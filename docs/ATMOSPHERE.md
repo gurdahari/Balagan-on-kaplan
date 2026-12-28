@@ -1,5 +1,5 @@
 # Tel Aviv atmosphere list (what makes a street feel like Tel Aviv)
-Original brands only, real people never. Each line is data in `game/data/`, so it is easy to add more.
+Vehicles and rental scooters have invented brands, restaurants and shops their real names as lettering, real people never. Each line is data in `game/data/`, so it is easy to add more.
 
 **Micro-mobility** green shared e-scooters left on pavements (brand "ZUZ" / "זוז"), a second orange brand ("TAKE" / "קח"), municipal-style green
 bikes at the real docking stations, private e-bikes chained to railings, delivery riders with big square bags, riders on the pavement who ring at you.

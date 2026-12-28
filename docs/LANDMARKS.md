@@ -20,6 +20,6 @@ buffers (indices of a part are relative to its `v0`)
 * kind `plain`: `l` = 0 matt, 1 satin, 2 metal, 3 chrome, 4 polished stone/gloss.   kind `glass`: transparent, tinted by colour.   kind `glow`: lamps and lit signs (bright at night, indoors always).
 
 Quality bar: recognisable at first sight to someone who lives there, correct proportions, crisp edges with small bevels or trims, enough depth (columns, mullions, ledges, soffits, railings, light strips), no flicker (no coplanar faces, at least 2 cm apart), counter-clockwise faces seen from outside, max ~250k triangles near + ~8k far per place.
-Everything commercial is invented: no real shop names, logos or advertising. No portrait of a real person. No copy of a protected artwork: put an original sculpture in its place.
+No logos and no advertising of real companies; shop names inside places are invented unless `places.json` knows them. No portrait of a real person. No copy of a protected artwork: put an original sculpture in its place.
 
 Look at it: `node tools/test/live.mjs 8790 'manual&id=<id>'`, then `curl 'localhost:8790/reload?page=dev/model.html'` and `curl 'localhost:8790/shot?out=/abs/file.png&cam=x,y,z,tx,ty,tz,fov,hour,clear'` (local coordinates of the first id). Use your own port; stop it with `/quit`. The computer is shared by several people: one browser each, no loops of pictures, every command under a minute.

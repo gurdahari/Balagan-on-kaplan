@@ -10,7 +10,7 @@ Someone who lives in Tel Aviv should believe the street. From the pavement (1.7 
 entrance, the clutter of the city (split air conditioners with pipes, trissim boxes, drainpipes, gas pipes, cables, laundry, plants, satellite dishes,
 stickers, peeling paint, patched plaster), no visible repetition between neighbours, clean corners, no floating or intersecting parts, no flicker.
 Tidy new towers, renovated white Bauhaus houses and tired 1960s blocks on pilotis must look clearly different from each other.
-No real brands or shop names. No political content on houses (that belongs to the protest system).
+Shop names come from `places.json` (real, lettering only) or are invented (`game/data/shops.js`); no logos. No political content on houses (that belongs to the protest system).
 
 ## Building record in JS (game/js/world/buildings.js, `Buildings.list`)
 `id` index, `rings` [[x,z]..] (three.js x/z metres, ring 0 outer), `edges` role per edge (0 back, 1 party wall/blank, 2 street front, 3 side/yard with view),

@@ -3,10 +3,16 @@
 This file is the hand-over for whoever continues (a new session, another person). Notes of every part are in `docs/handover/`.
 Private game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (artifact slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`, title "בלגן בקפלן", private to its owner).
 
-## Where we stopped (28 Dec 2026, 20:40 UTC; the owner's weekly usage ran out)
-Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan) and the playable version is in the artifact (version `1798490109-45db`, with a source backup under `backup/`).
+## Where we stopped (28 Dec 2026, night)
+Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); the playable version is in the artifact (see its latest version there, with a source backup under `backup/`).
+**The map stays as it is: only the area that is built (x -1190..1040, north -610..1070), no extension of Tel Aviv.**
 | Part | State | Next step | Notes |
 |---|---|---|---|
+| Restaurants and shops | real names on the fronts of the built area (`tools/map/places.py` -> `places.json`), matching windows, terraces with tables, parasols and seated guests who eat, talk, flee and shout | player sits down and orders, waiters, icons on the map, arcades of Ibn Gabirol | `game/js/world/dining.js`, `signs.js`, `game/data/shops.js` |
+| Wreckage | tables, chairs, parasols, planters, mopeds fly, a car is never held or flipped by them | bent lamp posts, broken shop windows | `game/js/fx/breakables.js` |
+| Traffic | lanes that do not lie on asphalt are closed at start (322 of 1,502) | repair them in the city rebuild | `cars.js` `lanes()` |
+| Street sound, radio | ambience by hour, terraces, nearby engines, horns, 5 radio stations (key R), lines spoken where the computer has a Hebrew voice | recorded Hebrew voices, crowd, the rest of the plan | `scape.js`, `radio.js`, handover/sound_system.md |
+| Film | `node tools/test/film.mjs <scene.js> <out>` records a scripted scene with its sound | scenes of the protest | `tools/test/film/*.js` |
 | Driving | gas + turn is sharp now (90 degrees in about 1.6 s at 75 km/h), two-wheelers keep the front wheel down | motorbike above 90 km/h still turns wide, lean up to 55 degrees is a bit much | `tools/test/scripts/pad.js` |
 | Crowd | figure pictures work, far crowd drawing written but never run | test `far.js`, write `crowd.js`, connect in `main.js` | design below |
 | Characters | 339 clips: protest motions 1-19 and 29 and 55 melee motions are in the pack, never tried in the running game | protest 20-28 and 30 (`clips_street.py`), combat A, D-H, throws, hero rebuild, look at 33 rebuilt avatars in `tools/characters/next_avatars/` | handover/characters.md |
@@ -18,7 +24,6 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan) and
 | Azrieli, Spiral | built, listed, not looked at in the full game | look, shop signs, roof trees | handover/azrieli.md |
 | Habima | theatre, square, concert hall outside | pavilion, concert hall inside, `lights` line in nightlights.js | handover/habima.md |
 | Sound files | 162, with 28 gun sounds | 91 combat sounds coded, not rendered; Hebrew voices (ZONOS3-Mini) and songs (ACE-Step 1.5) not started; host us.aws.cdn.hf.co is allowed | handover/audio.md |
-| Sound system | only planned; bug found: tyre screech almost never plays | drops 1-3 | handover/sound_system.md |
 | Dialogues | `road.js` first draft (177 lines) | files 2-11 and the check script | handover/dialogue.md, DIALOGUE.md |
 
 ## What the owner asked for (reply in Hebrew, short, gender-neutral)
@@ -34,7 +39,7 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan) and
 ## Fixed limits
 - Original game: own name, characters, brands, music, art. No real people as characters. No copyrighted songs or voices of real singers; the owner's own music files can be played by the player ("My Radio").
 - Politically neutral, both camps equal, no hate slogans, no children, no reward for hurting somebody for an opinion, 7 October with respect and never as gameplay, no memorial or hostage stickers as decoration, rough sleepers and animals never mission targets, no political content on ordinary house fronts. A drawn weapon in a crowd brings panic and police within seconds.
-- Aerial photos and street photos are only looked at, never stored in the repo or the game. Municipal layer 925 holds personal data: never request it. Attribution: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo municipality, Microsoft Rocketbox avatars (MIT).
+- Aerial photos and street photos are only looked at, never stored in the repo or the game. Municipal layer 925 holds personal data: never request it. Attribution: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo municipality, Microsoft Rocketbox avatars (MIT); full list in `CREDITS.md`.
 
 ## Where things are
 - `game/` the game (plain ES modules, no build step; run any static server in `game/`). `game/data/` everything that is easy to edit.
