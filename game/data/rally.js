@@ -7,7 +7,7 @@ export const PLACE = {
   density:[[0, 3.2], [40, 3.0], [90, 2.3], [150, 2.1], [300, 1.6], [500, 1.0], [740, .6]],   // people per square metre by distance from the stage
 };
 /** people in the picture at once, by quality preset */
-export const SIZE = { low:9000, medium:20000, high:34000, ultra:46000 };
+export const SIZE = { low:16000, medium:26000, high:38000, ultra:50000 };
 export const HOURS = { from:19, full:19.75, end:23 };
 const IL = 0, PRIDE = 1, PINK = 2, BLACK = 3, BLUE = 4, WHITE = 5;
 export const FLAGS = { IL, PRIDE, PINK, BLACK, BLUE, WHITE };
@@ -49,3 +49,6 @@ export const RALLIES = {
 };
 /** wool caps: knitted, black, white, blue */
 export const KIPPOT = [[.23,.27,.42],[.03,.03,.035],[.86,.85,.80],[.10,.22,.52],[.42,.30,.20],[.20,.36,.28]];
+
+/** when somebody squeezes past */
+export const SHOVES = ['לאט לאט, אחי, אין לאן לברוח.','סליחה? יש פה תור!','תעבור, תעבור. רק לא על הרגל.','מה אתה דוחף, יא אח?!','אל תדחוף, אני מחזיק פה דגל!','איי! זאת הייתה הבוהן שלי!','רוצה לקדימה? היית צריך לבוא בארבע.','בזהירות, יש פה קפה רותח!','לאן אתה ממהר? הנאומים עד אחת־עשרה.','אח שלי, תבקש יפה ותעבור.'];
