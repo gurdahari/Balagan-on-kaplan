@@ -58,6 +58,8 @@ export class Game extends Emitter {
   // ------------------------------------------------------------------ states
   begin() { this.sound.start(); this.menu.clear(); this.state = 'play'; this.hud.show(true); this.input.wantLock = true; this.input.lock(); if (!this.started) { this.started = true; this.spawn(); this.hud.title(t('title'), t('preview')); this.hints = 14; } this.rig.cut(); this.canvas.focus(); }
   /** straight into a rally evening: loads the crowd behind a cover, then puts the player on foot into the middle of the street */
+  /** the rally is over: the street opens again */
+  homeward() { this.rally.stop(); this.resume(); this.hud.title(t('rallyover'), t('rallyoversub'), 3600); }
   async evening(year) { this.sound.start(); this.menu.loading(); this.menu.bar?.(12); this.sky.set(20.05, 'clear'); this.started = true; const x = 268, z = -57; this.player.leaveNow?.(); this.player.place(x, z, Math.PI/2); this.rig.yaw = Math.PI/2; this.rig.pitch = .1; let k = 0; const n = await this.rally.start(year, { step:() => { this.menu.bar?.(12+86*(1-Math.exp(-++k/60))); return idle(); } }); this.menu.clear(); this.state = 'play'; this.hud.show(true); this.input.wantLock = true; this.input.lock(); const R = this.rally.R; this.hud.title(t(R), t(R.sub), 5200); this.hints = 0; this.rig.cut(); this.canvas.focus(); return n; }
   pause() { if (this.state !== 'play') return; this.state = 'pause'; this.input.wantLock = false; this.input.unlock(); this.menu.pause(); this.sound.set('master', this.sound.vol.master); this.sound.ctx?.suspend?.(); this.scape.hush(); }
   resume() { this.menu.clear(); this.state = 'play'; this.sound.ctx?.resume?.(); this.input.wantLock = true; this.input.lock(); this.canvas.focus(); }
