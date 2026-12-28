@@ -1,0 +1,1 @@
+Downloaded open municipal layers (Tel Aviv-Yafo municipality) and build results of the 19:17 city build, xz-packed, so that the city can be rebuilt without fetching everything again. The layer with personal data (925) is not here and must never be requested.

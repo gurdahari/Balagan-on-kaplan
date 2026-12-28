@@ -1,0 +1,1 @@
+(async () => { const m = await import('/dev/test.js'), g = game; window.T = m; await m.start(); m.lane('sedan', 1); g.run(30); const v = g.player.car.v; return 'CAM'+[v.x-v.fx*8+v.rx*4, 3.2, v.z-v.fz*8+v.rz*4, v.x+v.fx*20, 2.2, v.z+v.fz*20].map(q => q.toFixed(2)).join(','); })()

@@ -3,6 +3,24 @@
 This file is the hand-over for whoever continues (a new session, another person). Notes of every part are in `docs/handover/`.
 Private game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (artifact slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`, title "בלגן בקפלן", private to its owner).
 
+## Where we stopped (28 Dec 2026, 20:40 UTC; the owner's weekly usage ran out)
+Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan) and the playable version is in the artifact (version `1798490109-45db`, with a source backup under `backup/`).
+| Part | State | Next step | Notes |
+|---|---|---|---|
+| Driving | gas + turn is sharp now (90 degrees in about 1.6 s at 75 km/h), two-wheelers keep the front wheel down | motorbike above 90 km/h still turns wide, lean up to 55 degrees is a bit much | `tools/test/scripts/pad.js` |
+| Crowd | figure pictures work, far crowd drawing written but never run | test `far.js`, write `crowd.js`, connect in `main.js` | design below |
+| Characters | 339 clips: protest motions 1-19 and 29 and 55 melee motions are in the pack, never tried in the running game | protest 20-28 and 30 (`clips_street.py`), combat A, D-H, throws, hero rebuild, look at 33 rebuilt avatars in `tools/characters/next_avatars/` | handover/characters.md |
+| Vehicles | 20 types with helicopter and pickup | trains into the pack, shopping cart, falafel truck | handover/vehicles.md |
+| Things (weapons, bottles) | 25 of 160 | the other 135 | handover/things.md |
+| Event kit | big stage only | stage_b, screen tower, loudspeaker tower, light mast, barriers, then the second list | handover/event_kit.md |
+| City map | unchanged; corrections collected in `tools/map/fixes.py`; ground traces of Kaplan, Habima, Sarona finished | plug in heights, Habima cuts, traces, rebuild, then `dna.py pack` | handover/city_build.md, trace_kaplan.md |
+| Facades | night windows in, medium works | Kaplan budget 60 draw calls / 250k triangles, holes behind shop doors, high and ultra | handover/facade_system.md, facade_kit.md |
+| Azrieli, Spiral | built, listed, not looked at in the full game | look, shop signs, roof trees | handover/azrieli.md |
+| Habima | theatre, square, concert hall outside | pavilion, concert hall inside, `lights` line in nightlights.js | handover/habima.md |
+| Sound files | 162, with 28 gun sounds | 91 combat sounds coded, not rendered; Hebrew voices (ZONOS3-Mini) and songs (ACE-Step 1.5) not started; host us.aws.cdn.hf.co is allowed | handover/audio.md |
+| Sound system | only planned; bug found: tyre screech almost never plays | drops 1-3 | handover/sound_system.md |
+| Dialogues | `road.js` first draft (177 lines) | files 2-11 and the check script | handover/dialogue.md, DIALOGUE.md |
+
 ## What the owner asked for (reply in Hebrew, short, gender-neutral)
 - GTA-style open world on the real Kaplan Street / Habima area of Tel Aviv, as realistic as possible, up to date, no commercial use. Their computer is weak and cannot run Unreal, so: WebGL (three.js) in the browser, later also installers for Windows and Mac.
 - **Heart of the game: the weekend-evening protests on Kaplan, tens of thousands of NPCs at once.** Two eras: 2023 (against the Netanyahu government) and December 2026 (right-wing rallies against the Eisenkot government). Crowd mix differs per rally, plus people in between.
@@ -25,7 +43,7 @@ Private game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (
 - Coordinates: map x east, y north in metres, origin 32.0728 N 34.7862 E; three.js X = x, Y up, Z = -y; vehicles and people look along +Z, +X is their left.
 
 ## Order of work
-1. **Protest evening** (task 18). Done: `game/js/crowd/moves.js` (motion table), `atlas.js` (pictures of every figure from 5 sides x 2 heights taken at run time, tested), `far.js` (draws far people as pictures, written, NOT tested, not connected). Next: `crowd.js`.
+1. **Protest evening** (task 18). Done: `game/js/crowd/moves.js` (motion table), `atlas.js` (pictures of every figure from 5 sides x 2 heights taken at run time, tested), `far.js` (draws far people as pictures, written, NOT tested, not connected). Next: `crowd.js`. The motions chant_fist, chant_both, clap_high, clap_chest, jump_chant, sway, phone_light, flag_big, flag_small, sign_pump, drum_march ... are in the clip pack now; `moves.js` picks them up by itself.
 2. Combat system as motions, sounds and things arrive.
 3. City fixes (tower heights, Habima, traces), night look, frame rate on weak computers.
 4. Basics: hospital respawn after `wasted`, health in the HUD, hints, police reaction, ambulance.
