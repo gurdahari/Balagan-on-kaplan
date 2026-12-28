@@ -3,13 +3,15 @@
 import { THREE } from '../render/shared.js';
 import { clamp, damp, dampAngle, rng, dist2 } from '../core/util.js';
 import { CLOTHES } from '../../data/people.js';
-import { PLACE, KIPPOT, FLAGS, SHOVES } from '../../data/rally.js';
+import { PLACE, KIPPOT, FLAGS, SHOVES, BANDS } from '../../data/rally.js';
+import { PropGeo } from '../actors/bodies.js';
 import { CrowdAtlas, SIZE as PIC } from './atlas.js';
 import { FarCrowd, FS, CU } from './far.js';
 import { Banners, sheet } from './banners.js';
 import { MV } from './moves.js';
 const fr = v => v-Math.floor(v), CELL = 4, BLOCK = 10, RS = .5, WALK = new Set([0,1,2,3,4,5,6,7,8,12,25,32]), ROAD = new Set([0,1,32]);
 const VF = new THREE.Frustum(), VM = new THREE.Matrix4(), QY = { x:0, y:0, z:0, w:1 }, K = { girth:0, tone:1, tint:[1,1,1,0], seed:0 };
+const DRUM = [['drum','hip',[0,.10,.30],[.03,.14,.55]]], MEGA = [['mega','head',[-.02,-.075,.17],[.80,.80,.78]]];
 const CW = CLOTHES.reduce((a, c) => a+c[0], 0);
 /** what a crowd does: shares of people per motion for front, middle, back and edge. Whoever is left over stands, looks around or folds the arms */
 const MODES = {
@@ -62,9 +64,20 @@ export class Crowd {
       this.role[a] = role; F[o] = x; F[o+1] = y; F[o+2] = z; F[o+3] = yaw; F[o+7] = role; F[o+8] = this.at.layer.get(av.id); F[o+9] = s; F[o+10] = seed; F[o+11] = av.lum; let q = null; if (av.tintable && r() < .88) { if (r() < .42) { let t = r()*SW; for (const c of R.shirts) if ((t -= c[0]) <= 0) { q = c; break; } } if (!q) { let t = r()*CW; for (const c of CLOTHES) if ((t -= c[0]) <= 0) { q = c; break; } } }
       if (q) { const v = .9+r()*.2; T[a*8] = clamp(q[1]*v, 0, 255); T[a*8+1] = clamp(q[2]*v, 0, 255); T[a*8+2] = clamp(q[3]*v, 0, 255); T[a*8+3] = 255; } T[a*8+4] = tone*127.5; T[a*8+5] = clamp(girth*1.6)*255; T[a*8+6] = Math.round(this.zone[a]*63.75); if (av.sex === 'm' && r() < R.kippa && !/beanie|helmet|hood_up|cap/.test(av.tags.join())) T[a*8+7] = this.kip[a] = 1+Math.floor(r()*r()*KIPPOT.length); this.girth ||= []; this.girth[a] = girth; if (performance.now()-tick > 12) { await step(); tick = performance.now(); }
     }
-    this.far = new FarCrowd(g.R, this.at, F, T, [...this.ban.hand('phone_light'), ...this.ban.hand('film')]); this.far.F.count = n; const NB = Math.ceil(this.nx/BLOCK); this.blocks = []; for (let b = 0; b < NB; b++) { const s = C[b*BLOCK*this.nz], e = C[Math.min(this.nx, (b+1)*BLOCK)*this.nz]; if (e <= s) continue; const c = this.far.cell(s, e-s), x = this.x0+(b+.5)*BLOCK*CELL; c.g.boundingSphere.center.set(x, g.city.T(x, -64)+1.5, (PLACE.z0+PLACE.z1)/2); c.g.boundingSphere.radius = 48; this.blocks.push(c); }
+    this.bands = this.band(X, Z, id); this.far = new FarCrowd(g.R, this.at, F, T, [...this.ban.hand('phone_light'), ...this.ban.hand('film')]); this.far.F.count = n; const NB = Math.ceil(this.nx/BLOCK); this.blocks = []; for (let b = 0; b < NB; b++) { const s = C[b*BLOCK*this.nz], e = C[Math.min(this.nx, (b+1)*BLOCK)*this.nz]; if (e <= s) continue; const c = this.far.cell(s, e-s), x = this.x0+(b+.5)*BLOCK*CELL; c.g.boundingSphere.center.set(x, g.city.T(x, -64)+1.5, (PLACE.z0+PLACE.z1)/2); c.g.boundingSphere.radius = 48; this.blocks.push(c); }
     this.own = bans.length; bans.push({ x:0, y:-50, z:0, yaw:0, size:0, seed:.37, ds:-1, sign:false, cell:FLAGS.IL, w:1.25, h:.91, pole:1.15 }); this.ban.build(bans, tex); this.t = 0; this.beat = 0; this.set('calm'); this.set('calm'); this.on = true; return n;
   }
+  /** rings of drummers with somebody who leads the chants through a megaphone */
+  band(X, Z, id) {
+    const S = PLACE.stage, F = this.F, n = this.n, out = []; this.gear(); for (const [dx, cz] of BANDS) { const cx = S.x+dx, L = []; for (let a = 0; a < n; a++) { const o = a*FS, d = (F[o]-cx)**2+(F[o+2]-cz)**2; if (d < 30 && this.role[a] === 0) L.push([d, a]); } if (L.length < 12) continue; L.sort((p, q) => p[0]-q[0]); L.slice(0, 8).forEach(([, a], i) => { const o = a*FS, lead = i === 0; this.role[a] = F[o+7] = (lead ? MV.mega : MV.drum)+1; const A = i*.8976, R = lead ? 0 : 1.35; F[o] = cx+Math.sin(A)*R; F[o+2] = cz+Math.cos(A)*R; F[o+3] = lead ? Math.atan2(S.x-cx, S.z-cz) : A+Math.PI; }); for (const [d, a] of L.slice(8)) if (d < 4.6) { const o = a*FS, k = 2.25/Math.max(.3, Math.sqrt(d)); F[o] = cx+(F[o]-cx)*k; F[o+2] = cz+(F[o+2]-cz)*k; if (this.role[a] === 0) F[o+3] = Math.atan2(cx-F[o], cz-F[o+2]); } out.push({ x:cx, z:cz, y:this.g.city.T(cx, cz)+1.1 }); } return out;
+  }
+  /** drum on a strap and megaphone */
+  gear() {
+    const B = this.g.bodies; if (B.props.drum) return; const chrome = [.72,.73,.75], skin = [.90,.88,.82]; let p = new PropGeo(); p.tube([0,-.13,0], [0,.13,0], .185, .185, [1,1,1], 1, 18, false); for (const y of [-.13, .118]) p.tube([0,y,0], [0,y+.022,0], .195, .195, chrome, 3, 18, false); p.tube([0,.128,0], [0,.131,0], .184, .184, skin, 0, 18); for (let i = 0; i < 6; i++) { const a = i*1.047; p.tube([Math.sin(a)*.196,-.12,Math.cos(a)*.196], [Math.sin(a)*.196,.125,Math.cos(a)*.196], .006, .006, chrome, 3, 4, false); } p.tube([-.17,.12,-.08], [-.13,.50,-.17], .014, .014, [.05,.05,.055], 0, 5, false); p.tube([.17,.12,-.08], [.10,.52,-.17], .014, .014, [.05,.05,.055], 0, 5, false); B.prop('drum', p);
+    p = new PropGeo(); p.tube([0,0,-.02], [0,0,.10], .045, .045, [.08,.08,.085], 0, 12); p.tube([0,0,.09], [0,.012,.31], .045, .125, [1,1,1], 1, 16, false); p.tube([0,.012,.312], [0,0,.10], .118, .04, [.16,.16,.17], 0, 16, false); p.tube([0,.012,.305], [0,.012,.318], .128, .128, [.10,.10,.11], 0, 16, false); p.tube([0,-.02,.03], [0,-.13,.02], .016, .018, [.08,.08,.085], 0, 8); B.prop('mega', p);
+  }
+  /** what somebody with this role carries */
+  carries(role) { return role === MV.drum+1 ? DRUM : role === MV.mega+1 ? MEGA : null; }
   clear() { this.on = false; for (const p of [...this.full]) this.g.people.remove(p); this.full.length = 0; this.loose.length = 0; this.far?.clear(); this.far = null; this.ban?.clear(); this.n = 0; }
   // ------------------------------------------------------------------ what everybody does
   /** a new mood; it travels through the street from the stage like the sound does */
@@ -98,7 +111,7 @@ export class Crowd {
     for (let i = L.length-1; i >= 0; i--) { const p = L[i]; if (p.gone || p.state !== 'crowd') { p.brain = p.brain === this.brain ? null : p.brain; p.keep = false; L.splice(i, 1); continue; } if (dist2(p.x, p.z, x, z) > out && !(p.busy > g.people.time) && p.say < g.people.time) { L.splice(i, 1); this.lower(p); } }
   }
   raise(a) {
-    const g = this.g, F = this.F, o = a*FS, T = this.T, k = a*8, av = this.who[a], p = g.people.add(av, { state:'crowd' }); p.crowd = a; p.crole = F[o+7]; p.x = p.hx = this.px(a); p.z = p.hz = this.pz(a); p.y = p.yT = F[o+1]; p.yaw = p.hyaw = F[o+3]; p.s = F[o+9]; p.k = { girth:this.girth[a], tone:T[k+4]/127.5+10*this.kip[a], tint:T[k+3] ? [T[k]/255, T[k+1]/255, T[k+2]/255, 3] : [1, 1, 1, 2], seed:F[o+10] }; p.keep = true; p.sd = F[o+10]; p.czone = this.zone[a]; p.cds = this.ds[a]; p.brain = this.brain; p.mv = -1; p.wear.length = 0; p.arms = null; p.temper = fr(p.sd*31.7); p.courage = fr(p.sd*57.3); p.curious = fr(p.sd*77.9); this.full.push(p);
+    const g = this.g, F = this.F, o = a*FS, T = this.T, k = a*8, av = this.who[a], p = g.people.add(av, { state:'crowd' }); p.crowd = a; p.crole = F[o+7]; p.x = p.hx = this.px(a); p.z = p.hz = this.pz(a); p.y = p.yT = F[o+1]; p.yaw = p.hyaw = F[o+3]; p.s = F[o+9]; p.k = { girth:this.girth[a], tone:T[k+4]/127.5+10*this.kip[a], tint:T[k+3] ? [T[k]/255, T[k+1]/255, T[k+2]/255, 3] : [1, 1, 1, 2], seed:F[o+10] }; p.keep = true; p.sd = F[o+10]; p.czone = this.zone[a]; p.cds = this.ds[a]; p.brain = this.brain; p.mv = -1; p.wear = this.carries(p.crole) || []; p.arms = null; p.temper = fr(p.sd*31.7); p.courage = fr(p.sd*57.3); p.curious = fr(p.sd*77.9); this.full.push(p);
     if (F[o+4] || F[o+5]) { p.brain = null; p.keep = false; p.state = 'walk'; g.people.flee(p, { x:p.x-F[o+4]*3, z:p.z-F[o+5]*3 }, 6); this.full.pop(); } F[o+7] = -1-Math.max(0, p.crole); F[o+4] = F[o+5] = 0; this.far.F.addUpdateRange(o, FS); this.dirty = true;
   }
   lower(p) { const a = p.crowd, F = this.F, o = a*FS; F[o] = p.x; F[o+2] = p.z; F[o+1] = p.y; F[o+3] = p.yaw; F[o+4] = F[o+5] = 0; F[o+7] = p.crole; this.far.F.addUpdateRange(o, FS); this.dirty = true; if (dist2(p.x, p.z, p.hx, p.hz) > 1) { (this.away ||= new Set()).has(a) || (this.away.add(a), this.loose.push(a)); } if (this.bi[a] >= 0) this.ban.move(this.bi[a], p.x, p.y, p.z, p.yaw); this.g.people.remove(p); }
@@ -121,7 +134,7 @@ export class Crowd {
     this.each(c.x, c.z, R, a => {
       const o = a*FS, role = F[o+7]; if (role < -.5) return; const x = this.px(a), y = F[o+1], z = this.pz(a), dx = x-c.x, dy = y+.95-c.y, dz = z-c.z, D = Math.sqrt(dx*dx+dy*dy+dz*dz), sd = F[o+10]; if (D >= near*(.94+.12*fr(sd*91.7))) return; for (let i = 0; i < 4; i++) { const N = pl[i].normal; if (N.x*x+N.y*(y+.95)+N.z*z+pl[i].constant < -1.15) return; } if (this.hides(x, z, c)) return;
       const av = this.who[a], m = this.move(role, sd, this.zone[a], this.ds[a]), q = this.at.mv[m][av.sex], w = this.cyc(m, sd, this.ds[a]), f = fr(w)*q.span*(q.c.frames-1), i = f|0, k = a*8, lod = D < 3.6 ? 0 : D < 8.5 ? 1 : 2, h = F[o+3]/2; QY.y = Math.sin(h); QY.w = Math.cos(h); K.girth = this.girth[a]; K.tone = T[k+4]/127.5+10*this.kip[a]; K.seed = sd; K.tint[0] = T[k]/255; K.tint[1] = T[k+1]/255; K.tint[2] = T[k+2]/255; K.tint[3] = T[k+3] ? 3 : 2;
-      B.push(av.slots[lod], x, y+(m === MV.jump ? Math.abs(Math.sin(w*Math.PI))*.16 : 0), z, F[o+9], QY, q.c.start+i, q.c.start+i+1, lod < 2 ? f-i : 0, av.i, av.lum, K); n++;
+      B.push(av.slots[lod], x, y+(m === MV.jump ? Math.abs(Math.sin(w*Math.PI))*.16 : 0), z, F[o+9], QY, q.c.start+i, q.c.start+i+1, lod < 2 ? f-i : 0, av.i, av.lum, K); if (role > .5) { const w = this.carries(role); if (w) for (const [name, at, off, tint] of w) B.attach(name, av.sex, at, x, y, z, F[o+9], QY, q.c.start+i, q.c.start+i+1, lod < 2 ? f-i : 0, off, tint, 0, sd); } n++;
     }); this.drawn = n;
   }
   /** does somebody at x, z stand between the camera and the player? Those are not drawn, or one would only see backs of heads */
