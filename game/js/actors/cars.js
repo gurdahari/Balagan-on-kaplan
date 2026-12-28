@@ -20,7 +20,11 @@ export class Cars {
   /** where the lane data does not fit the surface map the lane stays empty: nobody drives on a pavement. Links that only lead to closed lanes are closed as well */
   lanes() {
     const G = this.g.graph, S = this.g.ground, road = c => c < 2 || c === 35; for (const l of G.links) l.open = l.off.map(o => { if (l.low || l.cls === 'motorway' || l.len < 9) return true; let a = 0, n = 0; for (let s = 4; s < l.len-3; s += 3) { const p = G.at(l, s, o); n++; if ([-.75, 0, .75].every(e => road(S.surface(p.x-p.dz*e, p.z+p.dx*e)))) a++; } return !n || a/n > .72; });
-    for (const l of G.links) l.go = l.open.some(Boolean); for (let k = 0, ch = true; ch && k < 60; k++) { ch = false; for (const l of G.links) if (l.go && !l.next.some(n => n.go) && Math.abs(G.nodes[l.b].x) < 1100 && G.nodes[l.b].z > -1000 && G.nodes[l.b].z < 540) { l.go = false; ch = true; } }
+    this.flow();
+  }
+  /** links that only lead to closed lanes are closed as well */
+  flow() {
+    const G = this.g.graph; for (const l of G.links) l.go = l.open.some(Boolean); for (let k = 0, ch = true; ch && k < 60; k++) { ch = false; for (const l of G.links) if (l.go && !l.next.some(n => n.go) && Math.abs(G.nodes[l.b].x) < 1100 && G.nodes[l.b].z > -1000 && G.nodes[l.b].z < 540) { l.go = false; ch = true; } }
   }
   buildParked() {
     const b = this.g.city.buf.park, C = this.g.city, n = [0,0,0]; for (let i = 0; i < b.length; i += 4) { const k = b[i+3]; if (!k) continue; const r = hash(i, 1), type = pick(k === 2 ? this.F.yard : this.F.park, r) || this.any; const x = b[i], z = -b[i+1], c = new Car(type, { x, z, yaw:b[i+2]+Math.PI/2 + (hash(i, 6) < .10 ? Math.PI : 0) + (hash(i, 8)-.5)*.05, c1:pickPaint(hash(i, 3)), c2:[.05,.05,.055], dirt:.12+hash(i, 4)**2*.85, slot:i }); this.ground(c); const key = Math.floor(x/64)*4096+Math.floor(z/64); (this.cell.get(key) || this.cell.set(key, []).get(key)).push(c); this.parked.push(c); }

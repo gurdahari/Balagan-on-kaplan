@@ -15,8 +15,11 @@ export class NightLights {
     const eat = blob(8, [128,92,54]), shut = blob(7, [104,84,58]); x.globalCompositeOperation = 'lighten'; for (const u of this.g.buildings.units || []) if (u.u.open) put(KINDS[u.u.kind].dine ? eat : shut, u.x+u.nx*2.2, u.z+u.nz*2.2); x.globalCompositeOperation = 'lighter';
     // many lamps close together brighten the street less and less, like the eye sees it
     { const im = x.getImageData(0, 0, W, H), d = im.data, C = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) { const v = i/127.5; C[i] = 255*1.12*v/(v+.74); } for (let i = 0; i < d.length; i += 4) { d[i] = C[d[i]]; d[i+1] = C[d[i+1]]; d[i+2] = C[d[i+2]]; } x.putImageData(im, 0, 0); }
-    const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; U.uLight.value = t;
+    this.cv = cv; this.blob = blob;
+    const t = this.t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; U.uLight.value = t;
   }
+  /** extra light for an event: [[x, z, radius, [r, g, b]]]; null = back to normal */
+  event(L) { const a = this.cv, R = U.uMapR.value; if (!L) { this.t.image = a; this.t.needsUpdate = true; return; } const b = document.createElement('canvas'); b.width = a.width; b.height = a.height; const x = b.getContext('2d'); x.drawImage(a, 0, 0); x.globalCompositeOperation = 'lighter'; for (const [px, pz, r, c] of L) { const q = this.blob(r, c); x.drawImage(q, (px-R.x)/M2-q.width/2, (pz-R.y)/M2-q.height/2); } this.t.image = b; this.t.needsUpdate = true; }
   glows(cap = 420) {
     this.cap = cap; const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]), 3)); q.setIndex([0,1,2,0,2,3]); this.A = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); this.B = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); this.C = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); q.setAttribute('gA', this.A); q.setAttribute('gB', this.B); q.setAttribute('gC', this.C); q.instanceCount = 0; this.q = q;
     // gA = position, size ; gB = colour, kind (0 glow facing the camera, 1 pool on the road) ; gC = direction, facing power

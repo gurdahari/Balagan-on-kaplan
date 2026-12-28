@@ -23,6 +23,8 @@ export class Scape {
     const S = window.speechSynthesis; if (!S || !store.get('voices', true) || !(p.d2 < 15*15) || S.speaking || S.pending) return; const L = lang() === 'en' ? 'en' : 'he', V = S.getVoices().filter(v => v.lang.toLowerCase().replace('iw', 'he').startsWith(L)); if (!V.length) return; const f = V.filter(v => /female|carmit|hila|zira|samantha|jenny|aria/i.test(v.name)), m = V.filter(v => /asaf|avri|david|mark|guy|daniel/i.test(v.name)), W = p.sex === 'f' ? f : m;
     const u = new SpeechSynthesisUtterance(text), own = W.length > 0; u.voice = own ? W[p.id%W.length] : V[0]; u.lang = u.voice.lang; u.pitch = p.sex === 'f' ? (own ? 1 : 1.35)+p.r*.3 : (own ? .85 : .6)+p.r*.3; u.rate = 1.02+p.temper*.3; u.volume = clamp(this.A.vol.master*(1.05-Math.sqrt(p.d2)/16)); try { S.speak(u); } catch {}
   }
+  /** the voice from the loudspeakers of a stage */
+  announce(text, sex, near) { this.say({ d2:(1-near)**2*160, sex, id:sex === 'f' ? 4 : 7, r:.4, temper:.3 }, text); }
   hush() { try { window.speechSynthesis?.cancel(); } catch {} }
   update(dt) {
     const g = this.g, A = this.A; if (!A.ready || !(dt > 0)) return; const c = g.R.cam.position, car = g.player.car, h = g.sky.hours;
