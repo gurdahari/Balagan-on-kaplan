@@ -1,202 +1,225 @@
-"""Step 2: ground surfaces, levels (Ayalon trench, Begin underpass, bridges), curbs -> ground.pkl
-Input: roads.pkl (city1.py) + Overture parquet files."""
-import sys, os, pickle, math, collections, numpy as np
+"""Step 2: ground surfaces, levels (Ayalon trench, Begin underpass, bridges) -> ground.pkl
+Input: roads.pkl (city1.py: street centre lines), municipal plots / buildings / parks / cycle paths (gis.py), hand-traced streets (trace/)."""
+import sys, os, pickle, math, collections, numpy as np, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *
-import shapely
+import gis, sources, trace_load, shapely
 from shapely.geometry import *
 from shapely.ops import unary_union, substring, linemerge
-from shapely import STRtree
-W='/tmp/claude-0/s/565722510795/scratchpad/work/'
+from shapely import STRtree, prepare
+t0=time.time(); W='/tmp/claude-0/s/565722510795/scratchpad/work/'
 DATA=box(-1440,-960,1260,1310)          # everything that gets geometry
 PLAY=(-1190,-610,1040,1070)
-D=pickle.load(open(W+'roads.pkl','rb')); roads=D['roads']; rails=D['rails']
-B=load('building'); U=load('land_use')
+D=pickle.load(open(W+'roads.pkl','rb')); roads=D['roads']; rails=D['rails']; U=load('land_use')
 def polys(g,mina=0.):
-    if g.is_empty: return []
+    if g is None or g.is_empty: return []
     if g.geom_type=='Polygon': return [g] if g.area>mina else []
     return [p for p in getattr(g,'geoms',[]) for p in polys(p,mina)] if hasattr(g,'geoms') else []
 def clean(g): return shapely.make_valid(g) if not g.is_valid else g
 def pj(g): return unary_union([p for p in polys(clean(g))])
-# ---------------------------------------------------------------- buildings (valid ones that stand on the ground)
-bl=[]
-for r in B:
-    if r.get('is_underground') or (r.get('level') or 0)<0: continue
-    for p in polys(clean(r['g']),18):
-        if p.intersects(DATA): bl.append((p,r))
-btree=STRtree([b[0] for b in bl]); BU=unary_union([b[0] for b in bl])
+TR=trace_load.load(); REG=TR['REG']; print('traced regions',TR['files'],round(REG.area))
+# ---------------------------------------------------------------- buildings that stand on the ground
+bl,shelters=sources.buildings(DATA); btree=STRtree([b[0] for b in bl]); BU=unary_union([b[0] for b in bl])
+# ---------------------------------------------------------------- plots and street space (municipal land use)
+LU=[a for a in gis.layer(514) if a['g'].intersects(DATA)]
+ROADS={'דרך קיימת','דרך מאושרת','מפגש דרך-מסילה','שצפ כלול בדרך','שביל להולכי רגל','ככר הולכי רגל','כיכר עירונית','תחנת תחבורה ציבורית'}
+ROW=unary_union([a['g'] for a in LU if a['t_yeud_karka'] in ROADS]).buffer(.15,join_style='mitre').buffer(-.15,join_style='mitre')
+PROP=unary_union([a['g'] for a in LU if a['t_yeud_karka']=='דרך מוצעת'])
+OPEN=[a['g'] for a in LU if a['t_yeud_rashi']=='שטחים פתוחים' and a['t_yeud_karka'] not in ROADS]; OPENU=unary_union(OPEN)
+PLOTS=[a for a in LU if a['t_yeud_rashi'] not in('תחבורה','שטחים פתוחים')]
+ROW=ROW.difference(OPENU.buffer(-.1)); ROWB=ROW.boundary; prepare(ROW); print('street space',round(ROW.area),'open',round(OPENU.area),'plots',len(PLOTS),round(time.time()-t0,1),'s')
 # ---------------------------------------------------------------- road widths and lanes
-OV={'אליעזר קפלן':(3,10.4),'קפלן':(3,10.4),'גבעת התחמושת':(3,10.8),'השלום':(3,10.8),'שאול המלך':(3,10.2),'אבן גבירול':(2,7.6),
-    'דיזנגוף':(2,8.6),'שדרות רוטשילד':(1,5.6),'רוטשילד':(1,5.6),'בן ציון':(1,5.8),'שדרות בן ציון':(1,5.8),'מוזס':(2,7.6),'יצחק נבון':(1,4)}
+OV={'אליעזר קפלן':3,'קפלן':3,'גבעת התחמושת':3,'השלום':3,'שאול המלך':3,'אבן גבירול':2,'דיזנגוף':2,'שדרות רוטשילד':1,'רוטשילד':1,'בן ציון':1,'שדרות בן ציון':1,'מוזס':2,'יצחק נבון':1,'ארלוזורוב':2,'המסגר':2,'יגאל אלון':2,'הרכבת':2,"המלך ג'ורג'":1,'קרליבך':2,'החשמונאים':2,'לינקולן':1,'ויצמן':2,'יהודה הלוי':1,'נמיר':3,'מרדכי נמיר':3}
 def isbegin(r): return r['name']=='מנחם בגין'
-under=[]; ramps=[]; hw=[]; surf=[]; paths=[]
-Zc=-6.0; Zt=-7.0
-def zbegin(y):
-    def s(t): t=min(max(t,0),1); return t*t*(3-2*t)*.35+t*.65
-    if y>=185 or y<=-60: return 0.
-    if 31<=y<=97: return Zc
-    return Zc*(1-s((y-97)/88.)) if y>97 else Zc*(1-s((31-y)/91.))
+under=[]; ramps=[]; hw=[]; surf=[]; paths=[]; Zc=-6.0; Zt=-7.0
 for r in roads:
     if r['bw'] and not r['fw'] and r['lanes']>0:
-        r['g']=r['g'].reverse(); r['fw'],r['bw']=True,False
-        fl=lambda L:[(1-b,1-a) for a,b in L]
+        r['g']=r['g'].reverse(); r['fw'],r['bw']=True,False; fl=lambda L:[(1-b,1-a) for a,b in L]
         r['tun'],r['bri'],r['cov']=fl(r['tun']),fl(r['bri']),fl(r['cov']); r['con']=[(c,1-a) for c,a in r['con']][::-1]
 for r in roads:
     g=r['g']; k=r['k']; c=g.interpolate(.5,normalized=True)
     if isbegin(r): r['lanes'],r['w']=(2,7.6) if r['link'] else (3,10.8)
-    elif r['name'] in OV and k!='pedestrian': r['lanes'],r['w']=OV[r['name']]
+    elif r['name'] in OV and k!='pedestrian' and k!='service': r['lanes']=OV[r['name']]; r['w']=max(r['w'],r['lanes']*3.4+(2.2 if r['lanes']<2 else 0))
     if k=='motorway':
-        if g.length>200:
-            if r['link']:
-                ramps.append(r)
-            else: hw.append(r)
-            continue
+        if g.length>200: (ramps if r['link'] else hw).append(r); continue
         r['lanes'],r['w']=1,6.0
-    if isbegin(r) and not r['link'] and g.length>30 and c.y<250 and c.y>-215 and 300<c.x<470:
-        r['under']=True; r['lanes'],r['w']=2,7.8
-        under.append(r); continue
+    if isbegin(r) and not r['link'] and g.length>30 and -215<c.y<250 and 300<c.x<470: r['under']=True; r['lanes'],r['w']=2,7.8; under.append(r); continue
     t=sum(b-a for a,b in r['tun'])
-    if t>.25 or r['noacc'] and k=='service': 
+    if t>.25 or r['noacc'] and k=='service':
         if k in('service','residential','unclassified'): continue
         if t>.6: continue
-    if r['lanes']>0: surf.append(r)
-    else: paths.append(r)
-print('surface',len(surf),'paths',len(paths),'ramps',len(ramps),'hw',len(hw),'under',len(under))
-# the outer ends of the underpass roads are ordinary surface road
-ulines=[]
-for r in under:
-    cs=np.array(r['g'].coords); ulines.append(r)
-stree=STRtree([r['g'] for r in surf])
-def side_limits(r):
-    g=r['g']; n=max(2,int(g.length/6)); L=[];R=[];LO=[]
+    (surf if r['lanes']>0 else paths).append(r)
+stree=STRtree([r['g'] for r in surf]); OPB=STRtree(OPEN)
+def limits(r):
+    """distances from the centre line to the plot line on both sides, and to the opposite carriageway on the left"""
+    g=r['g']; n=max(3,int(g.length/5)); out={1:[],-1:[]}; soft={1:0,-1:0}; LO=[]
     for i in range(n):
-        s=g.length*(i+.5)/n; p=g.interpolate(s); a=g.interpolate(max(0,s-1)); b=g.interpolate(min(g.length,s+1))
-        dx,dy=b.x-a.x,b.y-a.y; m=math.hypot(dx,dy) or 1; dx/=m;dy/=m
-        for sg,out in((1,L),(-1,R)):
-            ray=LineString([(p.x,p.y),(p.x-dy*sg*26,p.y+dx*sg*26)]); d=26.
+        s=g.length*(i+.5)/n; p=g.interpolate(s); a=g.interpolate(max(0,s-1)); b=g.interpolate(min(g.length,s+1)); dx,dy=b.x-a.x,b.y-a.y; m=math.hypot(dx,dy) or 1; dx/=m; dy/=m
+        for sg in(1,-1):
+            ray=LineString([(p.x,p.y),(p.x-dy*sg*32,p.y+dx*sg*32)]); d=32.
+            if ROW.contains(p):
+                q=ray.intersection(ROWB); d=min(d,p.distance(q)) if not q.is_empty else d
+                if d<31 and len(OPB.query(Point(p.x-dy*sg*(d+1.5),p.y+dx*sg*(d+1.5)),predicate='within')): soft[sg]+=1
+            else: d=None
             for j in btree.query(ray,predicate='intersects'):
-                d=min(d,Point(p).distance(ray.intersection(bl[j][0])))
-            out.append(d)
-        # opposite carriageway on the left
+                e=p.distance(ray.intersection(bl[j][0])); d=e-.6 if d is None else min(d,e-.1)
+            if d is not None: out[sg].append(d)
         ray=LineString([(p.x-dy*1.5,p.y+dx*1.5),(p.x-dy*30,p.y+dx*30)]); d=99.
         if r['fw']!=r['bw']:
             for j in stree.query(ray,predicate='intersects'):
                 o=surf[j]
-                if o is r or (o['name']!=r['name'] and not (o['name'] and r['name'] and 'קפלן' in o['name'] and 'קפלן' in r['name'])): continue
-                q=ray.intersection(o['g']); d=min(d,Point(p).distance(q))
+                if o is r or o['fw']==o['bw'] or (o['name']!=r['name'] and not (o['name'] and r['name'] and 'קפלן' in o['name'] and 'קפלן' in r['name'])): continue
+                d=min(d,p.distance(ray.intersection(o['g'])))
         LO.append(d)
-    q=lambda a,f: float(np.quantile(a,f))
-    return q(L,.12),q(R,.12),q(LO,.3)
+    q=lambda a,f:float(np.quantile(a,f)) if a else 32.
+    return q(out[1],.3),q(out[-1],.3),q(LO,.3),soft[1]>n*.5,soft[-1]>n*.5
 for r in surf:
-    l,rr,lo=side_limits(r); h=r['w']/2; mins=2.0 if r['k']!='service' else .3
-    wl=min(h,max(1.7,l-mins)); wr=min(h,max(1.7,rr-mins)); r['med']=False
-    if lo<90:
-        if lo<2*h+1.4: wl=min(wl,lo/2)
-        else: r['med']=True
-    r['wl'],r['wr']=wl,wr; tot=wl+wr
-    r['lanes']=max(1,min(r['lanes'],int(tot/2.75))) if r['fw']!=r['bw'] else 1
+    L_,R_,lo,sl,sr=limits(r); srv=r['k']=='service'; r['med']=False
+    if srv: h=r['w']/2; r['wl'],r['wr']=min(h,max(1.6,L_-.3)),min(h,max(1.6,R_-.3)); r['lanes']=1; continue
+    tot=L_+R_ if lo>90 else R_*2+min(lo,2*L_); side=min(6.,max(1.6,.18*tot)); cap={'primary':15.,'secondary':12.5,'tertiary':9.5}.get(r['k'],5.4)
+    wr=R_-(.35 if sr else side); wl=L_-(.35 if sl else side); need=r['lanes']*2.9/2
+    if lo<90:                                             # one half of a dual carriageway
+        if lo<2*max(need,3.)+1.6: wl=lo/2
+        else: wl=min(wl,max(need,min(lo/2-.9,need+1.2))); r['med']=True
+        wr=min(wr,max(need,r['lanes']*3.4-min(wl,need)+2.3))
+    r['wl'],r['wr']=min(cap,max(1.8,wl)),min(cap,max(1.8,wr)); w=r['wl']+r['wr']; r['lanes']=max(1,min(r['lanes'],int(w/2.8))) if r['fw']!=r['bw'] else 1; r['row']=(round(L_,1),round(R_,1))
 def strip(g,wl,wr,cap='flat'):
     off=(wr-wl)/2; c=g if abs(off)<.05 else g.offset_curve(-off)
     if c.is_empty: c=g
     return c.buffer((wl+wr)/2,cap_style=cap,join_style='round',quad_segs=4)
 R=[]
 for r in surf: r['poly']=strip(r['g'],r['wl'],r['wr'],'round'); R.append(r['poly'])
+print('surface',len(surf),'paths',len(paths),'ramps',len(ramps),'hw',len(hw),'under',len(under),round(time.time()-t0,1),'s')
 # ---------------------------------------------------------------- Ayalon trench
 Tparts=[strip(r['g'],9.6,9.6) for r in hw]+[strip(r['g'],4.4,4.4) for r in ramps]+[g.buffer(5,cap_style='flat') for g in rails]
-T=unary_union(Tparts).buffer(21).buffer(-21)
-T=T.intersection(DATA.buffer(40)); T=max(polys(T),key=lambda p:p.area); T=Polygon(T.exterior)
-near_bridge=[r for r in surf if r['bri'] and T.intersects(r['g'])]
+T=unary_union(Tparts).buffer(21).buffer(-21); T=T.intersection(DATA.buffer(40)); T=max(polys(T),key=lambda p:p.area); T=Polygon(T.exterior)
 cutters=[r['poly'].buffer(3.2) for r in surf if not r['bri'] and r['k']!='motorway' and not (r['name'] in('גבעת התחמושת','השלום','מוזס')) and T.intersects(r['poly'])]
 T=T.difference(unary_union(cutters)) if cutters else T
-T=T.difference(unary_union([p.buffer(2.5) for p,r in bl if p.intersects(T) and r.get('class')!='train_station' and p.intersection(T).area<p.area*.8]))
-T=max(polys(T.buffer(-3).buffer(3)),key=lambda p:p.area); T=Polygon(T.exterior).simplify(.6)
-print('trench area',round(T.area),'bounds',[round(v) for v in T.bounds])
-# ---------------------------------------------------------------- bridge decks over the trench
+station=box(610,40,690,125)
+T=T.difference(unary_union([p.buffer(2.5) for p,r in bl if p.intersects(T) and not station.contains(p.centroid) and p.intersection(T).area<p.area*.8]))
+T=max(polys(T.buffer(-3).buffer(3)),key=lambda p:p.area); T=Polygon(T.exterior).simplify(.6); print('trench area',round(T.area),'bounds',[round(v) for v in T.bounds])
 def deck(sel,close,extra=0.):
-    g=unary_union([r['poly'].buffer(extra) if 'poly' in r else r['g'].buffer(max(r['w'],3.4)/2+extra,cap_style='flat') for r in sel])
-    return g.buffer(close,join_style='mitre').buffer(-close,join_style='mitre')
-hash_=[r for r in surf+paths if r['g'].intersects(T) and (r['name'] in('גבעת התחמושת','השלום') or (r['k'] in('motorway','path','footway','cycleway') and box(560,-60,800,70).contains(r['g'].centroid)) )]
-moz=[r for r in surf+paths if r['g'].intersects(T) and r['g'].centroid.y>270 and r['g'].centroid.y<400 and (r['name']=='מוזס' or r['bri'])]
-nav=[r for r in surf+paths if r['g'].intersects(T) and r['name'] and 'נבון' in r['name']]
-yeh=[r for r in paths if r['g'].intersects(T) and r['name'] and 'יהודית' in r['name']]
-stairs=[r for r in paths if r['bri'] and box(590,60,665,145).contains(r['g'].centroid)]
-decks=[]
+    g=unary_union([r['poly'].buffer(extra) if 'poly' in r else r['g'].buffer(max(r['w'],3.4)/2+extra,cap_style='flat') for r in sel]); return g.buffer(close,join_style='mitre').buffer(-close,join_style='mitre')
+hash_=[r for r in surf+paths if r['g'].intersects(T) and (r['name'] in('גבעת התחמושת','השלום') or (r['k'] in('motorway','path','footway','cycleway') and box(560,-60,800,70).contains(r['g'].centroid)))]
+moz=[r for r in surf+paths if r['g'].intersects(T) and 270<r['g'].centroid.y<400 and (r['name']=='מוזס' or r['bri'])]
+nav=[r for r in surf+paths if r['g'].intersects(T) and r['name'] and 'נבון' in r['name']]; yeh=[r for r in paths if r['g'].intersects(T) and r['name'] and 'יהודית' in r['name']]
+stairs=[r for r in paths if r['bri'] and box(590,60,665,145).contains(r['g'].centroid)]; decks=[]
 for nm,sel,cl,ex in(('hashalom',hash_,14,1.8),('moses',moz,9,1.2),('navon',nav,3,.6),('yehudit',yeh,1.5,.4),('station',stairs,1,.6)):
     if not sel: print('no deck',nm); continue
-    g=deck(sel,cl,ex).intersection(T.buffer(1.0)); g=unary_union(polys(g,25))
-    decks.append((nm,g)); print('deck',nm,len(sel),round(g.area),[round(v) for v in g.bounds])
+    g=deck(sel,cl,ex).intersection(T.buffer(1.0)); g=unary_union(polys(g,25)); decks.append((nm,g)); print('deck',nm,len(sel),round(g.area),[round(v) for v in g.bounds])
 DK=unary_union([g for _,g in decks])
 # ---------------------------------------------------------------- Begin underpass
-Uline=[]
-for r in under: Uline.append(strip(r['g'],3.9,3.9,'flat'))
-Uall=unary_union(Uline).buffer(2.4).buffer(-2.4)
-Ucut=pj(Uall.intersection(unary_union([box(200,-60,600,31),box(200,97,600,185)])))
-Ucov=pj(Uall.intersection(box(200,31,600,97)))
-Usurf=pj(Uall.difference(box(200,-60,600,185)))
-R.append(Usurf)
-# ---------------------------------------------------------------- level 0
-R0=unary_union(R)
+Uall=unary_union([strip(r['g'],3.9,3.9,'flat') for r in under]).buffer(2.4).buffer(-2.4)
+Ucut=pj(Uall.intersection(unary_union([box(200,-60,600,31),box(200,97,600,185)]))); Ucov=pj(Uall.intersection(box(200,31,600,97))); R.append(pj(Uall.difference(box(200,-60,600,185))))
+# ---------------------------------------------------------------- asphalt
 nodes=collections.defaultdict(list)
 for r in surf:
-    cs=list(r['g'].coords); nodes[(round(cs[0][0],1),round(cs[0][1],1))].append(r); nodes[(round(cs[-1][0],1),round(cs[-1][1],1))].append(r)
-con=collections.Counter()
-for r in surf:
-    for cid,at in r['con']: con[(cid)]+=1
-jn=[]
-cp={}
-for r in surf:
-    for cid,at in r['con']:
-        if con[cid]>=2 and cid not in cp: 
-            a=at if not r.get('rev') else 1-at; cp[cid]=r
-pts=[k for k,v in nodes.items() if len(v)>=3]
-fill=[]
-for x,y in pts:
-    d=Point(x,y).buffer(24); loc=R0.intersection(d); f=loc.buffer(4.6,quad_segs=5).buffer(-4.6,quad_segs=5).intersection(Point(x,y).buffer(17)); fill.append(f)
-R0=unary_union([R0]+fill).difference(BU.buffer(.9))
-G0=DATA.difference(T).union(DK.intersection(DATA)).difference(Ucut)
-R0=pj(R0.intersection(G0).buffer(.05).buffer(-.05)).simplify(.08)
-# ---------------------------------------------------------------- other surfaces
+    cs=r['g'].coords; nodes[(round(cs[0][0],1),round(cs[0][1],1))].append(r); nodes[(round(cs[-1][0],1),round(cs[-1][1],1))].append(r)
+R0=unary_union(R); fill=[]; plotu=DATA.buffer(50).difference(ROW).buffer(0); prepare(plotu)
+for (x,y),v in nodes.items():
+    if len(v)<3 or REG.contains(Point(x,y)): continue
+    big=[r for r in v if r['k']!='service']
+    if len(big)>=3:                                       # junction: the street space minus a pavement along the plots gives real corner radii
+        rad=min(22.,max(r['wl']+r['wr'] for r in big)*.75+4); sw=min(max(1.4,min(r['row'][0]-r['wl'],r['row'][1]-r['wr'])) for r in big if 'row' in r); d=Point(x,y).buffer(rad); j=ROW.intersection(d).difference(plotu.intersection(d.buffer(9)).buffer(min(3.4,max(1.6,sw)),quad_segs=5))
+        fill+=[p for p in polys(j,4) if p.intersects(Point(x,y).buffer(5))]
+    else:
+        d=Point(x,y).buffer(24); fill.append(R0.intersection(d).buffer(3.6,quad_segs=5).buffer(-3.6,quad_segs=5).intersection(Point(x,y).buffer(14)))
+R0=unary_union([R0]+fill).difference(BU.buffer(.6))
+srvp=unary_union([r['poly'] for r in surf if r['k']=='service']+[r['poly'] for r in surf if r['bri']]+[Uall])
+near=ROW.union(PROP).union(DATA.difference(unary_union([a['g'] for a in LU]).buffer(.6))).buffer(.7,join_style='mitre').buffer(-2.,join_style='mitre').union(srvp); R0=R0.intersection(near.buffer(.05))
+if not REG.is_empty: R0=pj(R0.difference(REG)).union(pj(unary_union([o['g'] for o in TR['road']]).intersection(REG)))
+G0=DATA.difference(T).union(DK.intersection(DATA)).difference(Ucut); R0=pj(R0.intersection(G0).buffer(.06).buffer(-.12).buffer(.06)).simplify(.07); R0=unary_union(polys(R0,6)); print('asphalt',round(R0.area),round(time.time()-t0,1),'s')
+# ---------------------------------------------------------------- everything else
 def lu(*cl): return [(p,r) for r in U if r['class'] in cl for p in polys(clean(r['g']),30) if p.intersects(DATA)]
-park=unary_union([p for p,_ in lu('park','garden','grass','village_green','flowerbed','dog_park','playground','grassland','meadow')])
-plaza=unary_union([p for p,_ in lu('plaza','pedestrian')])
-play=unary_union([p for p,_ in lu('playground')]); pitch=unary_union([p for p,_ in lu('pitch')])
-constr=unary_union([p for p,_ in lu('construction','brownfield')]); mil=max((p for p,_ in lu('military')),key=lambda p:p.area)
-pedw=unary_union([r['g'].buffer(r['w']/2+.6) for r in paths if r['k']=='pedestrian'])
-foot=unary_union([r['g'].buffer(max(1.1,r['w']/2)) for r in paths if r['k'] in('footway','path','steps') and not r['tun'] and not r['bri']])
-cyc=unary_union([r['g'].buffer(1.05) for r in paths if r['k']=='cycleway' and not r['tun']])
-band=R0.buffer(4.6,quad_segs=3).difference(R0)
-NR=G0.difference(R0)
-# medians: non-road slivers between carriageways
-med=[]
-for p in polys(NR,6):
-    ins=p.buffer(-9)
-    if ins.is_empty and p.area<9000 and p.intersection(BU).area<p.area*.02: med.append(p)
-MED=unary_union(med)
-blv=[]
-BN=('רוטשילד','בן ציון','ח"ן','חן','דוד המלך','בן גוריון','נורדאו','מסריק')
-bl_lines=unary_union([r['g'] for r in surf if r['name'] and any(n in r['name'] for n in BN)])
-for p in polys(NR,60):
-    if p.area<30000 and p.intersection(BU).area<p.area*.04 and p.boundary.length>0:
-        near=p.boundary.intersection(bl_lines.buffer(7)).length/p.boundary.length
-        if near>.6: blv.append(p)
-BLV=unary_union(blv)
-print('medians',len(med),'boulevards',len(blv),round(BLV.area))
-hab=[p for p,r in lu('plaza') if name(r)=='כיכר הבימה'][0]
-surfaces=collections.OrderedDict()
-rem=NR.difference(BU.buffer(-.4))
+park=unary_union([p for p,_ in lu('park','garden','grass','village_green','flowerbed','dog_park','playground','grassland','meadow')]+[a['g'] for a in gis.layer(551)])
+plaza=unary_union([p for p,_ in lu('plaza','pedestrian')]); play=unary_union([p for p,_ in lu('playground')]); pitch=unary_union([p for p,_ in lu('pitch')])
+mil=max((p for p,_ in lu('military')),key=lambda p:p.area)
+sites=[a['g'] for a in gis.layer(499) if a['matzav_bniya'] in('עבודות עפר וביסוס','גמר יסודות','תחילת עבודות') and a['g'].area>250 and a['g'].intersection(BU).area<.12*a['g'].area]; constr=unary_union(sites+[p for p,_ in lu('construction','brownfield')]).difference(ROW); print('open building sites',len(sites))
+pedw=unary_union([r['g'].buffer(r['w']/2+.6) for r in paths if r['k']=='pedestrian']); foot=unary_union([r['g'].buffer(max(1.1,r['w']/2)) for r in paths if r['k'] in('footway','path','steps') and not r['tun'] and not r['bri']])
+cyc=unary_union([a['g'].buffer(max(.75,min(1.6,(a['width'] or 1.8)/2)),cap_style='flat') for a in gis.layer(577) if a['miflas']!='כביש'])
+hab=[p for p,r in lu('plaza') if name(r)=='כיכר הבימה'][0]; NR=G0.difference(R0)
+med=[]; blv=[]; nb=plotu.difference(OPENU.buffer(.2)).buffer(.6); prepare(nb)
+for p in polys(NR.intersection(ROW.union(OPENU).buffer(.3)),3):
+    if p.intersects(REG) and p.intersection(REG).area>.5*p.area: continue
+    if p.intersects(nb): continue
+    w=2*p.area/p.length if p.length else 0
+    (blv if (w>4.2 and p.area>140) else med).append(p)
+MED=unary_union(med); BLV=unary_union(blv).union(unary_union([p for p in OPEN if p.length>90 and 2*p.area/p.length<13 and p.buffer(3).intersection(R0).area>.12*p.buffer(3).area and p.intersection(BU).area<.04*p.area])); print('medians',len(med),'boulevards',len(blv),round(BLV.area))
+surfaces=collections.OrderedDict(); BUS=BU.buffer(-.4,join_style='mitre').simplify(.1); QT=256   # work in 256 m tiles: differences of small pieces are fast
+tl=[(x,y) for x in range(-1536,1280,QT) for y in range(-1024,1536,QT)]
+def clip(g,t): return pj(cut(g,t[0],t[1],t[0]+QT,t[1]+QT)) if not g.is_empty else g
+REMT={t:pj(clip(G0,t).difference(clip(R0,t)).difference(clip(BUS,t))) for t in tl}
 def take(nm,g):
-    global rem
-    q=pj(rem.intersection(g)); surfaces[nm]=q; rem=pj(rem.difference(g)); print(' ',nm,round(q.area))
-take('plaza',unary_union([plaza,pedw]).difference(park.difference(hab)).union(hab))
-take('boulevard',BLV)
-take('cycle',cyc.difference(plaza))
-take('path',foot.intersection(unary_union([park,mil])))
-take('playground',play); take('pitch',pitch)
-take('median',MED.difference(BLV))
-take('grass',park)
-take('sidewalk',band)
-take('construction',constr)
-take('yard',rem.buffer(1))
-surfaces['road']=R0
-pickle.dump(dict(surfaces=surfaces,T=T,decks=decks,Ucut=Ucut,Ucov=Ucov,Uall=Uall,surf=surf,paths=paths,ramps=ramps,hw=hw,under=under,rails=rails,G0=G0,mil=mil,hab=hab,
-  buildings=[(p,{k:v for k,v in r.items() if k!='g'}) for p,r in bl],park=park,constr=constr,PLAY=PLAY,DATA=DATA,BLV=BLV),open(W+'ground.pkl','wb'))
+    n=0; g=pj(g)
+    for t in tl:
+        r=REMT[t]
+        if r.is_empty: continue
+        c=clip(g,t)
+        if c.is_empty: continue
+        q=pj(r.intersection(c)); 
+        if q.is_empty: continue
+        REMT[t]=pj(r.difference(c)); surfaces.setdefault(nm,[]).extend(polys(q,.05)); n+=q.area
+    surfaces.setdefault(nm,[]); print(' ',nm,round(n),round(time.time()-t0,1),'s')
+if not REG.is_empty:                                      # inside the traced regions the tracing decides
+    M=dict(grass='median',planted='median',lawn='median',lawn_synthetic='median',paved='sidewalk',stone='plaza',concrete='slab',cycle='cycle',water='water',wood='wood',gravel='path',soil='soil',rubber='playground'); 
+    for o in sorted(TR['area'],key=lambda o:o['g'].area): take(M.get(o['k'],'sidewalk'),o['g'].intersection(REG))
+    take('sidewalk',REG)
+take('plaza',unary_union([plaza,pedw]).difference(park.difference(hab)).union(hab)); take('cycle',cyc.difference(plaza)); take('boulevard',BLV)
+take('path',foot.intersection(unary_union([park,mil]+OPEN))); take('playground',play); take('pitch',pitch); take('median',MED); take('construction',constr); take('grass',unary_union([park,OPENU]))
+take('sidewalk',ROW.union(PROP.intersection(R0.buffer(9)))); inrow=DATA.difference(unary_union([a['g'] for a in LU]).buffer(.5)); take('sidewalk',R0.buffer(3.4,quad_segs=3).intersection(inrow))
+# yards plot by plot, so that each one has its own ground (read from the photo: green, paved, parking, bare)
+import photo; PH=photo.Photo(); yards=[]; cnt=collections.Counter()
+cells=[]                                                  # cut the rest into 64 m cells first: plots then only meet small pieces
+for t,g in REMT.items():
+    for cx in range(t[0],t[0]+QT,64):
+        for cy in range(t[1],t[1]+QT,64): cells+=polys(cut(g,cx,cy,cx+64,cy+64),.2)
+ctree=STRtree(cells); print('yard cells',len(cells),round(time.time()-t0,1),'s')
+left=[]
+for a in PLOTS:
+    if not a['g'].intersects(DATA): continue
+    q=ctree.query(a['g'],predicate='intersects')
+    if not len(q): continue
+    for p in polys(unary_union([cells[j].intersection(a['g']) for j in q]).buffer(.01,join_style='mitre'),3):
+        v=PH.sample(p); k='paved'
+        if len(v)>8:
+            r_,g_,b_=v.T; lum=v.mean(1); gr=float(np.mean((g_>r_*1.02)&(g_>b_*1.10))); m=np.median(v[lum>=np.percentile(lum,30)],0); sat=(m.max()-m.min())/max(m.max(),1)
+            k='green' if gr>.42 else 'soil' if m[0]>m[2]*1.22 and m.mean()>85 else 'asphalt' if m.mean()<104 and sat<.13 else 'paved'
+        yards.append((p,k)); cnt[k]+=1
+print('yards sampled',len(yards),round(time.time()-t0,1),'s')
+PU=unary_union([a['g'] for a in PLOTS]).buffer(.02)
+for c in cells:
+    for p in polys(c.difference(PU) if not PU.contains(c) else None,1): yards.append((p,'paved')); cnt['rest']+=1
+print('yards',dict(cnt))
+for k in('green','soil','asphalt','paved'): surfaces['yard_'+k]=polys(unary_union([p for p,q in yards if q==k]).simplify(.12))
+for k in list(surfaces):
+    if not k.startswith('yard'): surfaces[k]=polys(MultiPolygon([p for p in surfaces[k] if p.area>.05]).simplify(.05))
+surfaces['road']=polys(R0)
+surfaces={k:MultiPolygon([q for p in v for q in polys(clean(p),.05)]) for k,v in surfaces.items()}; print('points',{k:shapely.get_num_coordinates(v) for k,v in surfaces.items()})
+# low garden walls along the front of the plots
+fences=[]; 
+def segs(g):
+    if g.is_empty: return []
+    if g.geom_type=='LineString': return [g]
+    return [q for x in getattr(g,'geoms',[]) for q in segs(x)]
+import random; rnd=random.Random(3); RB=ROW.buffer(.25); rc=[]
+for cx in range(-1216,1088,64):
+    for cy in range(-640,1088,64): rc+=polys(cut(RB,cx,cy,cx+64,cy+64))
+rct=STRtree(rc); BUC=[p.buffer(1.1) for p,_ in bl]; but=STRtree(BUC)
+for a in PLOTS:
+    if a['t_yeud_rashi'] not in('מגורים','מגורים-תעסוקה מעורב') or not box(*PLAY).intersects(a['g']): continue
+    e=a['g'].boundary; q=rct.query(e,predicate='intersects')
+    if not len(q): continue
+    f=e.intersection(unary_union([rc[j] for j in q])); q=but.query(f,predicate='intersects'); f=f.difference(unary_union([BUC[j] for j in q])) if len(q) else f; L=[l for l in segs(linemerge(f) if f.geom_type=='MultiLineString' else f) if l.length>2.5]
+    if not L: continue
+    z=rnd.random(); kind=0 if z<.42 else 1 if z<.72 else 2 if z<.82 else 3 if z<.90 else -1
+    if kind<0: continue
+    h=[.62,.62,1.1,1.25][kind]*(.8+.5*rnd.random())
+    for l in L:
+        gap=l.length*(.3+.4*rnd.random()); w=1.5 if rnd.random()<.7 or l.length<9 else 3.2
+        for s0,s1 in((0,gap-w/2),(gap+w/2,l.length)):
+            if s1-s0<.8: continue
+            c=list(substring(l,s0,s1).simplify(.06).coords)
+            for p,q in zip(c[:-1],c[1:]):
+                if math.dist(p,q)>.25: fences.append((p[0],p[1],q[0],q[1],round(h,2),kind))
+print('front walls',len(fences),round(sum(math.dist(f[:2],f[2:4]) for f in fences)),'m',round(time.time()-t0,1),'s')
+pickle.dump(dict(surfaces=surfaces,T=T,decks=decks,Ucut=Ucut,Ucov=Ucov,Uall=Uall,surf=surf,paths=paths,ramps=ramps,hw=hw,under=under,rails=rails,G0=G0,mil=mil,hab=hab,buildings=bl,shelters=shelters,park=pj(unary_union([park,OPENU])),constr=constr,PLAY=PLAY,DATA=DATA,BLV=BLV,ROW=ROW,fences=fences,trace=TR,yards=yards),open(W+'ground.pkl','wb'))

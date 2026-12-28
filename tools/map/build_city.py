@@ -1,8 +1,10 @@
 """Step 3: everything the game loads -> game/assets/city/city.pack.json, ao.png, map.webp
-three.js space: X = east, Z = -north, Y = up."""
+three.js space: X = east, Z = -north, Y = up. Heights here are relative to the terrain (terrain.py); everything is cut along the 32 m terrain
+triangles, so the game only has to add T(x,y) to each point."""
 import sys, os, pickle, math, random, collections, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from geo import *
+import gis, terrain
 from pack import write_pack
 import shapely, mapbox_earcut as earcut
 from shapely.geometry import *
@@ -12,7 +14,7 @@ W='/tmp/claude-0/s/565722510795/scratchpad/work/'; OUT=os.path.join(os.path.dirn
 G=pickle.load(open(W+'ground.pkl','rb')); surf,paths,ramps,hw,under,rails=[G[k] for k in('surf','paths','ramps','hw','under','rails')]
 S=G['surfaces']; T=G['T']; decks=G['decks']; Ucut,Ucov,Uall=G['Ucut'],G['Ucov'],G['Uall']; G0=G['G0']; PLAY=G['PLAY']; DATA=G['DATA']
 DK=unary_union([g for _,g in decks]); PB=box(*PLAY)
-I=load('infrastructure'); L=load('land'); rnd=random.Random(7)
+I=load('infrastructure'); L=load('land'); rnd=random.Random(7); TRC=G['trace']; REG=TRC['REG']; shapely.prepare(REG); print('traced',TRC['files'])
 ZT=-7.0; ZC=-6.0
 def polys(g,mina=.02):
     if g is None or g.is_empty: return []
@@ -39,9 +41,25 @@ def ramp_z(r):
         d=s if f=='a' else g.length-s; t=min(1,max(0,d-3)/LEN); t=t*t*(3-2*t)*.4+t*.6; return ZT*t
     return z
 # =============================================================== ground mesh
-LAY=dict(road=0,sidewalk=2,plaza=4,boulevard=5,cycle=32,path=3,playground=25,pitch=33,median=6,grass=6,construction=7,yard=34,hwy=1,ballast=19,trench=8)
-HT=dict(road=0.,plaza=.14,boulevard=.14,sidewalk=.14)
-TS=128.; gv=[];gh=[];gl=[];gi=[];tiles={}; nv=0
+LAY=dict(road=0,sidewalk=2,plaza=4,boulevard=5,cycle=32,path=3,playground=25,pitch=33,median=6,grass=6,construction=7,yard_green=6,yard_soil=7,yard_asphalt=35,yard_paved=34,slab=8,water=36,wood=12,soil=7,hwy=1,ballast=19,trench=8)
+TS=128.; CELL=terrain.CELL; gv=[];gh=[];gl=[];gi=[];tiles={}; nv=0; GRID=terrain.grid()
+def flat(X,Y):
+    i,j=int(round((X-terrain.X0)/CELL)),int(round((Y-terrain.Y0)/CELL))
+    if not(0<=i<terrain.NX-1 and 0<=j<terrain.NY-1): return True
+    return abs(GRID[j,i]+GRID[j+1,i+1]-GRID[j,i+1]-GRID[j+1,i])<.03
+def crease(pts):
+    """adds the points where a line crosses the terrain triangles"""
+    out=[pts[0]]
+    for a,b in zip(pts[:-1],pts[1:]):
+        ts=[]
+        for f0,f1 in((a[0],b[0]),(a[1],b[1]),(a[0]+a[1],b[0]+b[1])):
+            if abs(f1-f0)<1e-6: continue
+            lo,hi=min(f0,f1),max(f0,f1); k=math.floor(lo/CELL)+1
+            while k*CELL<hi: ts.append((k*CELL-f0)/(f1-f0)); k+=1
+        for t in sorted(ts):
+            if .002<t<.998: out.append(tuple(a[n]+(b[n]-a[n])*t for n in range(len(a))))
+        out.append(b)
+    return out
 def tri(p):
     p=shapely.geometry.polygon.orient(p,1.0); rings=[np.array(p.exterior.coords)[:-1,:2]]+[np.array(h.coords)[:-1,:2] for h in p.interiors]
     v=np.concatenate(rings); e=np.cumsum([len(r) for r in rings]).astype(np.uint32)
@@ -53,20 +71,27 @@ def add(key,v,h,ix,layer):
     global nv
     t=tiles.setdefault(key,[]); gv.append(np.asarray(v,np.float32)); gh.append(np.asarray(h,np.float32)); gl.append(np.full(len(v),layer,np.uint8)); t.append(ix.astype(np.uint32)+nv); nv+=len(v)
 def tiled(g,layer,hf,flip=False,strips=None):
-    if g.is_empty: return
-    x0,y0,x1,y1=g.bounds
-    for i in range(int(math.floor(x0/TS)),int(math.floor(x1/TS))+1):
-        for j in range(int(math.floor(y0/TS)),int(math.floor(y1/TS))+1):
-            q=g.intersection(box(i*TS,j*TS,(i+1)*TS,(j+1)*TS))
-            if strips:
-                q=unary_union([]) if q.is_empty else [q.intersection(box(x0-1,y,x1+1,y+strips)) for y in np.arange(math.floor(max(y0,j*TS)/strips)*strips,min(y1,(j+1)*TS),strips)]
-            else: q=[q]
-            for qq in (q if isinstance(q,list) else []):
-                for p in polys(qq):
-                    v,ix=tri(p)
-                    if len(ix): add((i,j),v,[hf(x,y) for x,y in v],ix[:,::-1] if flip else ix,layer)
-for k in('road','sidewalk','plaza','boulevard','cycle','path','playground','pitch','median','grass','construction','yard'):
-    h=HT.get(k,.14 if k!='yard' else .12); tiled(S[k],LAY[k],lambda x,y,h=h:h)
+    for p in polys(g):
+        x0,y0,x1,y1=p.bounds
+        for i in range(int(math.floor(x0/TS)),int(math.floor(x1/TS))+1):
+            for j in range(int(math.floor(y0/TS)),int(math.floor(y1/TS))+1):
+                q=p if x0>=i*TS and x1<=(i+1)*TS and y0>=j*TS and y1<=(j+1)*TS else cut(p,i*TS,j*TS,(i+1)*TS,(j+1)*TS)
+                if q.is_empty: continue
+                a0,b0,a1,b1=q.bounds
+                for X in np.arange(math.floor(a0/CELL)*CELL,a1,CELL):
+                    for Y in np.arange(math.floor(b0/CELL)*CELL,b1,CELL):
+                        c=q if a0>=X and a1<=X+CELL and b0>=Y and b1<=Y+CELL else cut(q,X,Y,X+CELL,Y+CELL)
+                        if c.is_empty: continue
+                        parts=[c] if flat(X,Y) else [c.intersection(Polygon([(X,Y),(X+CELL,Y),(X,Y+CELL)])),c.intersection(Polygon([(X+CELL,Y+CELL),(X,Y+CELL),(X+CELL,Y)]))]
+                        if strips: parts=[cut(c_,X,y,X+CELL,y+strips) for c_ in parts if not c_.is_empty for y in np.arange(Y,Y+CELL,strips)]
+                        for c_ in parts:
+                            for t in polys(c_,.004):
+                                v,ix=tri(t)
+                                if len(ix): add((i,j),v,[hf(x,y) for x,y in v],ix[:,::-1] if flip else ix,layer)
+import time; t0=time.time()
+for k,g in S.items(): h=0. if k=='road' else .14; tiled(g,LAY[k],lambda x,y,h=h:h)
+UL=cut(DATA,*DATA.bounds).difference(T.buffer(.4)).difference(Ucut.buffer(.4)); tiled(UL,37,lambda x,y:-.22)      # under-layer: closes hairline gaps
+print('surfaces',nv,round(time.time()-t0,1),'s')
 def strip(g,wl,wr):
     off=(wr-wl)/2; c=g if abs(off)<.05 else g.offset_curve(-off); return c.buffer((wl+wr)/2,cap_style='flat',join_style='round',quad_segs=4)
 HWP=unary_union([strip(r['g'],8.4,8.4) for r in hw]+[strip(r['g'],3.3,3.3) for r in ramps]).intersection(T)
@@ -118,7 +143,7 @@ for g in polys(Ucov):
 print('ground',nv,'verts',sum(len(i) for t in tiles.values() for i in t),'tris',len(tiles),'tiles; walls',len(walls))
 # =============================================================== kerbs
 R0=S['road']; curbs=[]; edge_ban=unary_union([T.exterior.buffer(.6),DATA.exterior.buffer(1.5)]+[g.exterior.buffer(.5) for g in polys(Ucut)])
-cross=[r['g'] for r in I if r['g'].geom_type=='Point' and r['class']=='crossing']; sigp=[r['g'] for r in I if r['g'].geom_type=='Point' and r['class']=='traffic_signals']
+jn=[a['g'] for a in gis.layer(547) if a.get('sw_ramzor')==1]; cross=[r['g'] for r in I if r['g'].geom_type=='Point' and r['class']=='crossing']; sigp=[r['g'] for r in I if r['g'].geom_type=='Point' and r['class']=='traffic_signals']+jn; R0U=unary_union(polys(R0)); print('municipal signal junctions',len(jn))
 ctree=STRtree(cross)
 for p in polys(R0):
     for ring in [p.exterior]+list(p.interiors):
@@ -126,7 +151,7 @@ for p in polys(R0):
             ln=ln.simplify(.05); 
             if ln.length<.6: continue
             c=ln.coords; ccw=shapely.is_ccw(LinearRing(ring.coords)); isext=ring is p.exterior
-            curbs.append(([(round(x,2),round(y,2)) for x,y in c],rnd.random()))
+            curbs.append(([(round(x,2),round(y,2)) for x,y in crease(list(c))],rnd.random()))
 # =============================================================== lane graph
 drv=[r for r in surf if r['k']!='service']+hw+ramps+under
 cnt=collections.Counter(c for r in drv for c,_ in r['con'])
@@ -173,9 +198,9 @@ deg=collections.Counter();
 for l in links: deg[l['a']]+=1; deg[l['b']]+=1
 for p in sigp:
     if not PB.contains(p): continue
-    for j in ntree.query(p.buffer(20)):
+    for j in ntree.query(p.buffer(24)):
         n=used[j]
-        if abs(NX[n][2])<.5 and deg[n]>=3 and p.distance(Point(NX[n][0],NX[n][1]))<20: sign.add(n)
+        if abs(NX[n][2])<.5 and deg[n]>=3 and p.distance(Point(NX[n][0],NX[n][1]))<24: sign.add(n)
 sl=sorted(sign); par={n:n for n in sl}
 def find(a):
     while par[a]!=a: a=par[a]
@@ -199,7 +224,33 @@ for p in cross:
     if any((q.x-x)**2+(q.y-y)**2<16 for x,y in seen): continue
     seen.append((q.x,q.y)); mid=(r['wr']-r['wl'])/2; cx,cy=q.x+math.sin(th)*mid,q.y-math.cos(th)*mid
     xw.append(dict(x=cx,y=cy,th=th,w=r['wl']+r['wr'],d=3.6 if r['k'] in('secondary','tertiary') else 3.0))
+if not REG.is_empty:                                      # traced crossings replace the generated ones
+    xw=[c for c in xw if not REG.contains(Point(c['x'],c['y']))]
+    for x,y,th,L_,wd in TRC['xw']: xw.append(dict(x=x,y=y,th=math.radians(th)-math.pi/2,w=L_,d=wd))
 xt=STRtree([Point(c['x'],c['y']) for c in xw])
+# lanes: inside traced regions the lane positions come from the painted lanes
+if TRC['lane']:
+    LL=[LineString([p[:2] for p in l['p']]) for l in links]; lt=STRtree(LL); got=collections.defaultdict(lambda:collections.defaultdict(list))
+    def heading(g,s_): a=g.interpolate(max(0,s_-1)); b=g.interpolate(min(g.length,s_+1)); return math.atan2(b.y-a.y,b.x-a.x)
+    for k,la in enumerate(TRC['lane']):
+        g=la['g']
+        for s_ in np.arange(3,max(3.1,g.length-2),6):
+            p=g.interpolate(s_); th=heading(g,s_); best=None
+            for j in lt.query(p.buffer(17)):
+                q=LL[j].project(p)
+                if q<1.5 or q>LL[j].length-1.5 or abs(links[j]['p'][0][2])>1 or abs(links[j]['p'][-1][2])>1: continue
+                h=heading(LL[j],q); d=abs((math.degrees(h-th)+180)%360-180)
+                if d>28: continue
+                c=LL[j].interpolate(q); o=(p.x-c.x)*math.sin(h)-(p.y-c.y)*math.cos(h)
+                if best is None or abs(o)<abs(best[1]): best=(j,o)
+            if best: got[best[0]][k].append(best[1])
+    fixed=0
+    for j,v in got.items():
+        o=sorted(float(np.median(x)) for x in v.values() if len(x)>=2 or LL[j].length<16); u=[]
+        for x in o:
+            if not u or x-u[-1]>1.9: u.append(x)
+        if u: links[j]['o']=[round(x,2) for x in u]; links[j]['trc']=1; fixed+=1
+    print('links with traced lanes',fixed,'of',len(links))
 for l in links:
     ls=LineString([(p[0],p[1]) for p in l['p']]); cw=[]
     if abs(l['p'][0][2])<1 and abs(l['p'][-1][2])<1:
@@ -247,5 +298,16 @@ for l in links:
         marks.append((p.x+nx*(m-hw_),p.y+ny*(m-hw_),p.x+nx*(m+hw_),p.y+ny*(m+hw_),.4,3,0))
 for c in xw:
     nx,ny=math.sin(c['th']),-math.cos(c['th']); h=c['w']/2-.25; marks.append((c['x']-nx*h,c['y']-ny*h,c['x']+nx*h,c['y']+ny*h,c['d'],4,0))
-print('marks',len(marks),'crosswalks',len(xw))
-pickle.dump(dict(gv=gv,gh=gh,gl=gl,tiles=tiles,walls=walls,curbs=curbs,links=links,NX=NX,names=names,xw=xw,marks=marks,ncl=len(cl)),open(W+'city_a.pkl','wb'))
+if not REG.is_empty:
+    marks=[m for m in marks if not REG.contains(Point((m[0]+m[2])/2,(m[1]+m[3])/2)) or abs(m[5])==4]
+    KD=dict(solid=0,dash=1,double=2,stop=3,yellow=5)
+    for l in TRC['line']:
+        k=KD.get(l['k'],0); c=list(l['g'].coords); d=0
+        for p0,p1 in zip(c[:-1],c[1:]): marks.append((p0[0],p0[1],p1[0],p1[1],{3:.4,5:.16}.get(k,.12),k,d)); d+=math.dist(p0,p1)
+arrows=[(x,y,math.radians(d),'SLR'.index(t[0]) if len(t)==1 else {'SL':3,'LS':3,'SR':4,'RS':4,'LR':5,'RL':5}.get(t,0)) for x,y,d,t in TRC['arrow']]
+m2=[]
+for m in marks:                                           # thin lines follow the terrain exactly
+    if m[5] in(3,4): m2.append(m); continue
+    c=crease([(m[0],m[1],m[6]),(m[2],m[3],m[6]+math.dist(m[:2],m[2:4]))]); m2+=[(a[0],a[1],b[0],b[1],m[4],m[5],a[2]) for a,b in zip(c[:-1],c[1:])]
+marks=m2; print('marks',len(marks),'crosswalks',len(xw),'arrows',len(arrows))
+pickle.dump(dict(gv=gv,gh=gh,gl=gl,tiles=tiles,walls=walls,curbs=curbs,links=links,NX=NX,names=names,xw=xw,marks=marks,ncl=len(cl),arrows=arrows),open(W+'city_a.pkl','wb'))

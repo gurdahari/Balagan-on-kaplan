@@ -2,6 +2,7 @@
 import sys, os, pickle, math, random, collections, json, re, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.path.insert(0,os.path.join(HERE,'..'))
 from geo import *
+import gis, photo, terrain, time
 from pack import write_pack
 import shapely
 from shapely.geometry import *
@@ -20,61 +21,56 @@ def lines(g):
     if g.geom_type in('LineString','LinearRing'): return [g]
     return [p for q in getattr(g,'geoms',[]) for p in lines(q)]
 # ------------------------------------------------------------------ building list
-LM={ # name fragment -> (id,height,floors,style)
- 'מגדל הספירלה':('spiral',350,91,'glass_blue'),'עזריאלי עגול':('az_round',187,49,'grid'),'עזריאלי משולש':('az_tri',169,46,'grid'),'עזריאלי מרובע':('az_square',154,42,'grid'),
- 'עזריאלי שרונה':('az_sarona',238,61,'glass_blue'),'מגדל מרגנית':('marganit',138,22,'concrete'),'מגדל המטכ"ל':('tower_k1',107,18,'office'),'מגדל היובל':('tower_k2',158,42,'glass_grey'),
- 'תיאטרון הבימה':('habima',26,3,'public'),'היכל התרבות':('heichal',25,3,'public'),'ביתן הלנה':('helena',11,2,'public')}
+t0=time.time()
 STY=['bauhaus','block','modern','office','glass_blue','glass_grey','glass_dark','fins','resi','grid','stone','public','shed','concrete','bronze']; SI={s:i for i,s in enumerate(STY)}
-fl=[(p,r) for p,r in G['buildings'] if (r.get('num_floors') or r.get('height'))]; ft=STRtree([p.centroid for p,_ in fl]); ff=[r.get('num_floors') or max(1,(r['height']-1)/3.5) for _,r in fl]
+PH=photo.Photo(); LU=[a for a in gis.layer(514) if a['t_yeud_rashi'] not in('תחבורה','שטחים פתוחים')]; lut=STRtree([a['g'] for a in LU]); PRES=[a['g'] for a in gis.layer(682)]; prt=STRtree(PRES)
+def zone(c):
+    q=lut.query(c,predicate='within'); return LU[int(q[0])]['t_yeud_rashi'] if len(q) else ''
+fl=[(p,r) for p,r in G['buildings'] if r['num_floors']]; ft=STRtree([p.centroid for p,_ in fl]); ff=[r['num_floors'] for _,r in fl]
 sarona=box(-20,-160,330,52)
+def style(p,r,c,f,z):
+    y=r['year']; use=r['use']; home='מגורים' in z and 'תעסוקה' not in z; w=lambda d:rnd.choices(list(d),list(d.values()))[0]
+    if use=='temp' or p.area<45 and f<2: return 'shed'
+    if sarona.contains(c) and p.area<900 and f<=3: return 'stone'
+    if f>=22: return w(dict(resi=5,fins=2,modern=1)) if home or 'מגורים' in z and rnd.random()<.6 else w(dict(glass_blue=4,glass_grey=4,fins=2,glass_dark=2,grid=1))
+    if f>=10: return w(dict(resi=4,modern=4,office=1)) if home else w(dict(office=3,glass_grey=3,bronze=2,glass_dark=2,modern=1))
+    if use=='public' or z=='מבנים ומוסדות ציבור': return 'public' if p.area>900 else w(dict(concrete=3,public=1))
+    old=len(prt.query(c,predicate='within'))>0
+    if old and y<1956: return 'bauhaus'
+    if y:
+        if y<1949: return w(dict(bauhaus=9,block=1))
+        if y<1975: return w(dict(block=8,bauhaus=1,office=1)) if home else w(dict(block=5,office=4,concrete=2))
+        if y<1999: return w(dict(modern=5,block=4)) if home else w(dict(office=5,concrete=2,bronze=1))
+        return w(dict(modern=1)) if home else w(dict(office=2,glass_grey=2,modern=2,bronze=1))
+    if c.x<-380: return w(dict(bauhaus=62,block=24,modern=14))
+    return w(dict(bauhaus=2,block=5,modern=2)) if home else w(dict(block=4,office=3,modern=1,shed=1))
 B=[]; seen=set()
-cand=sorted(G['buildings'],key=lambda t:-t[0].area); ctree=STRtree([p for p,_ in cand])
-for idx,(p,r) in enumerate(cand):
-    if p.is_empty or p.area<6: continue
-    n=name(r) or ''; c=p.centroid; key=(round(c.x),round(c.y),round(p.area))
+for idx,(p,r) in enumerate(sorted(G['buildings'],key=lambda t:-t[0].area)):
+    if p.is_empty or p.area<7: continue
+    c=p.centroid; key=(round(c.x),round(c.y),round(p.area))
     if key in seen: continue
-    seen.add(key); lm=None
-    for k,v in LM.items():
-        if k in n: lm=v
-    f=r.get('num_floors'); h=r.get('height'); inplay=PB.contains(c); cls=r.get('class') or ''; sub=r.get('subtype') or ''
-    known=bool(f or h)
+    seen.add(key); inplay=PB.contains(c); f=r['num_floors']; h=r['height']; z=zone(c)
     if not f:
-        if h: f=max(1,round((h-1)/3.4))
-        else:
-            j=ft.query(c.buffer(130)); v=sorted((fl[k][0].centroid.distance(c),ff[k]) for k in j)[:7]; v=[x for _,x in v if x<11]
-            m=sorted(v)[len(v)//2] if v else (4 if c.x<150 else 5)
-            f=max(1,round(m+rnd.choice([-1,0,0,0,0,1])))
-            if p.area<45: f=1
-            elif p.area<110: f=min(f,2)
-            if cls in('roof','parking') : f=1
-    if sarona.contains(c) and p.area<700 and not lm and f<6: f=min(f,2) if known else rnd.choice([1,2,2])
-    st=None
-    if lm: h,f,st=lm[1],lm[2],lm[3]
-    elif sarona.contains(c) and p.area<900 and f<=3: st='stone'
-    elif p.area<45: st='shed'
-    elif f>=22: st=rnd.choice(['resi','glass_blue','glass_grey','fins','grid','resi']) if sub!='commercial' else rnd.choice(['glass_blue','glass_dark','fins','glass_grey'])
-    elif f>=11: st=rnd.choice(['resi','office','glass_grey','bronze','modern']) if sub!='commercial' else rnd.choice(['office','glass_dark','bronze','glass_grey'])
-    elif sub in('civic','entertainment','religious') or cls in('theatre','museum'): st='public'
-    elif sub in('education','medical') or cls in('school','kindergarten','hospital'): st='concrete'
-    elif sub in('industrial',) or cls in('warehouse','industrial'): st='shed' if f<2 else 'block'
-    elif sub=='commercial' or cls in('office','commercial','retail'): st=rnd.choice(['office','office','modern','bronze','glass_grey'])
-    elif c.x<-380: st=rnd.choices(['bauhaus','block','modern'],[.62,.24,.14])[0]
-    elif c.x<520: st=rnd.choices(['bauhaus','block','modern','office'],[.28,.44,.18,.10])[0]
-    else: st=rnd.choices(['block','office','modern','shed'],[.45,.28,.17,.10])[0]
+        v=sorted((fl[k][0].centroid.distance(c),ff[k]) for k in ft.query(c.buffer(130)))[:7]; v=sorted(x for _,x in v if x<11); f=max(1,(v[len(v)//2] if v else 4)+rnd.choice([-1,0,0,0,1]))
+        if p.area<45: f=1
+        elif p.area<110: f=min(f,2)
+        h=None
     if not h: h=f*3.2+(.7 if f<8 else 1.2)+(.7 if f>1 else 0)
-    B.append(dict(p=p,h=float(h),f=int(f),st=st,lm=lm[0] if lm else None,n=n,inplay=inplay,mh=float(r.get('min_height') or 0),roof=1 if (st=='stone' or r.get('roof_material')=='roof_tiles') and p.area<900 else 0,parts=bool(r.get('has_parts')),cls=cls,sub=sub))
-# buildings that lie on top of others (towers on podiums): keep both, podium keeps its own low height
+    st=r.get('st') or style(p,r,c,f,z); rf=PH.roof(p) if DATA.buffer(-150).contains(c) else None; tiles=bool(rf and rf['red']>.33 and p.area<1100 and f<=4)
+    site=r['use']=='site' or r['lm']=='spiral'; tint=[255,255,255]
+    if rf: m=np.array(rf['rgb']); tint=[int(v) for v in np.clip(m/max(150.,m.max()*.62+62)*235,70,255)]
+    B.append(dict(p=p,h=float(h),f=int(f),st='stone' if tiles and f<=2 and sarona.contains(c) else st,lm=r['lm'],n=r['nm'],inplay=inplay,mh=0.,roof=1 if tiles else 0,parts=False,sub='civic' if r['use']=='public' else 'commercial' if z in('תעסוקה','מסחר') else '',pil=bool(r['pilotis']) and f>1,pv=bool(rf and rf['dark']>.30 and p.area>260 and f>1 and not tiles),site=site,tint=tint,year=r['year'],id=r['id'],zone=z))
 bt=STRtree([b['p'] for b in B])
-for i,b in enumerate(B):
-    b['on']=0
-    for j in bt.query(b['p'].representative_point()):
-        o=B[j]
-        if j!=i and o['p'].area>b['p'].area*1.25 and o['p'].contains(b['p'].representative_point()):
-            b['on']=max(b['on'],1); b['host']=j
-print('buildings',len(B),'on podium',sum(b['on'] for b in B),collections.Counter(b['st'] for b in B).most_common())
-pod=max((b for b in B if b['p'].contains(Point(540,200)) and not b['lm']),key=lambda b:b['p'].area); pod['lm']='az_podium'; pod['h']=17.5; pod['f']=4; pod['st']='grid'; print('podium',round(pod['p'].area))
+for i,b in enumerate(B):                                 # towers on podiums: keep both, the podium keeps its own low height
+    b['on']=0; q=b['p'].representative_point()
+    for j in bt.query(q,predicate='within'):
+        o=B[int(j)]
+        if j!=i and o['p'].area>b['p'].area*1.25 and o['h']<b['h']-2: b['on']=1; b['host']=int(j)
+print('buildings',len(B),'on podium',sum(b['on'] for b in B),collections.Counter(b['st'] for b in B).most_common(),'tiles',sum(b['roof'] for b in B),'pv',sum(b['pv'] for b in B),'pilotis',sum(b['pil'] for b in B),'sites',sum(b['site'] for b in B),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ street edges
-walk=unary_union([S['sidewalk'],S['plaza'],S['boulevard'],S['path'],S['cycle']]).buffer(0); prepare(walk); roadp=S['road']; prepare(roadp)
+def union(*k): return unary_union([p for q in k for p in polys(S[q])])
+roadp=union('road'); prepare(roadp); WP=[p for k in('sidewalk','plaza','boulevard','path','cycle') for p in polys(S[k])]; WT=STRtree(WP); RP=[p for t in range(0,1) for p in polys(roadp)]; 
+def wdist(q): j,d=WT.query_nearest(q,return_distance=True); return float(d[0])
 solid=STRtree([b['p'] for b in B]); RT=STRtree([r['g'] for r in surf])
 MAIN=('primary','secondary','tertiary')
 def edge_info(b,ax,ay,bx,by):
@@ -85,22 +81,28 @@ def edge_info(b,ax,ay,bx,by):
     for j in solid.query(p1):
         if B[j] is not b and B[j]['p'].contains(p1) and B[j]['h']>=b['h']*.6: return 1       # party wall
     q=LineString([(mx+nx*.6,my+ny*.6),(mx+nx*13,my+ny*13)])
-    if q.intersects(walk) or q.intersects(roadp):
+    if len(WT.query(q,predicate='intersects')) or roadp.intersects(q):
         for j in solid.query(q):
             if B[j] is not b and not B[j]['on'] and B[j]['p'].intersects(q): 
-                d=B[j]['p'].distance(Point(mx,my)); w=walk.distance(Point(mx,my))
+                d=B[j]['p'].distance(Point(mx,my)); w=wdist(Point(mx,my))
                 if d<w: return 0
-        d=walk.distance(Point(mx+nx*.3,my+ny*.3)); return 2 if d<5.5 else 3   # 2 on the street line, 3 set back
+        d=wdist(Point(mx+nx*.3,my+ny*.3)); return 2 if d<5.5 else 3   # 2 on the street line, 3 set back
     return 0
-places=[(r['g'],r.get('basic_category')) for r in PL if r.get('basic_category')]; ptree=STRtree([g for g,_ in places])
-RETAIL={'restaurant':'rest','casual_eatery':'rest','fast_food_restaurant':'falafel','coffee_shop':'cafe','cafe':'cafe','bar':'bar','dance_club':'bar','fashion_and_apparel_store':'clothes','shopping':'clothes','food_and_beverage_store':'market','electronics_store':'electro','pharmacy_and_drug_store':'pharm','personal_or_beauty_service':'barber','flowers_and_gifts_store':'flowers','art_gallery':'gallery','bank_or_credit_union':'bank','gym':'gym','fitness_studio':'gym','books_music_and_video_store':'books','hardware_home_and_garden_store':'home','sporting_goods_store':'sport','second_hand_store':'clothes','smoothie_juice_bar':'juice','real_estate_service':'office','animal_and_pet_store':'pets','arts_crafts_and_hobby_store':'home','toys_and_games_store':'home','specialty_store':'market'}
+BUS={'בתי קפה ומסעדות':'cafe|rest|rest','מזנונים':'falafel','קיוסקים':'juice','מסחר בביגוד וטקסטיל':'clothes','מסחר בנעליים':'clothes','מסחר בתיקים ומזוודות':'clothes','מסחר בתכשיטים':'clothes','שעונים וצורפים':'clothes','מסחר קמעוני כללי':'home|market','כל בו לבית':'home',
+ 'מסחר במזון':'market','סופר מרקט':'market','חנות מכולת':'market','מסחר בפירות וירקות':'market','מסחר במשקאות':'market','מספרה':'barber','מכוני יופי':'barber','מסחר במוצרי קוסמטיקה':'barber|pharm','בית מרקחת':'pharm','מסחר באופטיקה':'pharm','מסחר במחשבים וטלפונים':'electro','מסחר במוצרי וצרכי חשמל':'electro',
+ 'סניף בנק':'bank','"שרותי מט"ח"':'bank','מכוני כושר ואולמות ספורט':'gym','אולמות התעמלות':'gym','מסחר בספרים':'books','מסחר בצורכי משרד':'books','מסחר בפרחים':'flowers','מסחר בדברי אומנות':'gallery','מסחר בדברי מאפה':'juice','גלידריה':'juice','הכנה וממכר מיצים':'juice','מסחר בצרכי פנאי וספורט':'sport','מסחר בכלי תחבורה':'sport',
+ 'מסחר בצעצועים ומתנות':'home','מסחר וציוד לבעלי חיים':'pets','מרפאות לבעלי חיים':'pets','משרד תיווך':'office','סוכנויות נסיעות':'office','מקומות לבילוי ופנאי':'bar','אולם ארועים':'bar','מסחר בצרכי בניין וציוד טכני':'home'}
+SHOPS=[(a['g'],rnd.choice(BUS[a['shimush']].split('|'))) for a in gis.layer(925) if a['shimush'] in BUS and PB.contains(a['g'])]; print('real shops in the area',len(SHOPS))
+for g,k in SHOPS:
+    j,d=bt.query_nearest(g,return_distance=True)
+    if len(j) and d[0]<16: B[int(min(j,key=lambda i:B[int(i)]['p'].area))].setdefault('retail',[]).append(k)
 KINDS=['rest','falafel','cafe','bar','clothes','market','electro','pharm','barber','flowers','gallery','bank','gym','books','home','sport','juice','office','pets']; KI={k:i for i,k in enumerate(KINDS)}
 nedge=0
 for b in B:
     p=shapely.geometry.polygon.orient(b['p'].simplify(.12),1.0)
     if p.geom_type!='Polygon' or p.is_empty: p=shapely.geometry.polygon.orient(b['p'],1.0)
     b['rings']=[list(p.exterior.coords)[:-1]]+[list(h.coords)[:-1] for h in p.interiors if Polygon(h).area>4]; b['q']=p; b['e']=[]
-    near=[places[j][1] for j in ptree.query(p.buffer(6)) if places[j][0].distance(p)<6]; b['retail']=[RETAIL[k] for k in near if k in RETAIL]
+    b.setdefault('retail',[])
     for k,ring in enumerate(b['rings']):
         for i in range(len(ring)):
             a,c=ring[i],ring[(i+1)%len(ring)]; b['e'].append(edge_info(b,*a,*c) if (k==0 and b['inplay']) else 0); nedge+=1
@@ -110,10 +112,10 @@ for b in B:
     if st2 and b['inplay'] and b['st'] not in('stone','shed','public') and b['f']>1:
         i=max(st2,key=lambda i:math.dist(b['rings'][0][i],b['rings'][0][(i+1)%len(b['rings'][0])])); a,c=b['rings'][0][i],b['rings'][0][(i+1)%len(b['rings'][0])]; m=Point((a[0]+c[0])/2,(a[1]+c[1])/2)
         kk=[surf[j]['k'] for j in RT.query(m.buffer(24)) if surf[j]['g'].distance(m)<24]
-        main=any(k in MAIN for k in kk); b['shops']=1 if (len(b['retail'])>=2 or (main and rnd.random()<.8) or (b['retail'] and rnd.random()<.7)) else 0
+        main=any(k in MAIN for k in kk); b['shops']=1 if b['retail'] or (main and not b['pil'] and b['zone'] not in('מגורים','מבנים ומוסדות ציבור') and rnd.random()<.6) else 0
 print('edges',nedge,'street',sum(e==2 for b in B for e in b['e']),'shops',sum(b['shops'] for b in B))
 # ------------------------------------------------------------------ enterable rooms
-KIRYA=G['mil'] if G['mil'] is not None else Polygon(); doors=[]; used=[]
+print('edges done',round(time.time()-t0,1),'s'); KIRYA=G['mil'] if G['mil'] is not None else Polygon(); doors=[]; used=[]
 TARGET=dict(cafe=11,market=9,clothes=9,falafel=6,rest=6,bar=6,pharm=4,electro=4,barber=4,gym=3,gallery=4,books=3,flowers=2,bank=3,juice=2,sport=2,home=2); have=collections.Counter()
 def fit(b,i,w,d):
     ring=b['rings'][0]; a,c=ring[i],ring[(i+1)%len(ring)]; L_=math.dist(a,c)
@@ -172,23 +174,113 @@ def near_xw(x,y,m=2.2):
     return False
 doorp=[(d['x']+math.cos(d['a'])*2,d['y']+math.sin(d['a'])*2) for d in doors]
 def near_door(x,y,r=2.6): return any((x-a)**2+(y-b)**2<r*r for a,b in doorp)
+RT_=STRtree([r['g'] for r in surf]); EDGE=[ls for p in polys(roadp) for ls in [LineString(p.exterior.coords)]+[LineString(h.coords) for h in p.interiors]]; ET=STRtree(EDGE)
+def kerb_out(x,y,m=.75):
+    """a point that lies on the asphalt moves to just behind the nearest kerb; None if that is far away"""
+    P_=Point(x,y)
+    if not roadp.contains(P_): return x,y
+    j,d=ET.query_nearest(P_,return_distance=True); d=float(d[0]); e=EDGE[int(j[0])]
+    if d>3.6: return None
+    q=e.interpolate(e.project(P_)); k=(d+m)/max(d,1e-3); return x+(q.x-x)*k,y+(q.y-y)*k
+def to_road(x,y):
+    P_=Point(x,y); j,d=RT_.query_nearest(P_,return_distance=True); g=surf[int(j[0])]['g']; q=g.interpolate(g.project(P_)); return math.atan2(q.y-y,q.x-x),float(d[0]),surf[int(j[0])]
+def okp(x,y,m=.2): P_=Point(x,y); return not bad.contains(P_) and (not blds.contains(P_) if m<=0 else not bldt(P_,m))
+BLP=[b['p'] for b in B if b['inplay']]; BLT=STRtree(BLP)
+def bldt(P_,m): return len(BLT.query(P_.buffer(m),predicate='intersects'))>0
+tm=time.time()
+# bus stops: municipal shelters (real outline) and stop posts
+for g in G['shelters']:
+    c=g.centroid
+    if not PB.contains(c) or bad.contains(c): continue
+    mr=list(g.minimum_rotated_rectangle.exterior.coords); a_,b_,c_=mr[0],mr[1],mr[2]; u=max(((b_[0]-a_[0],b_[1]-a_[1]),(c_[0]-b_[0],c_[1]-b_[1])),key=lambda v:math.hypot(*v)); an=math.atan2(-u[0],u[1]); t,_,_=to_road(c.x,c.y)
+    if math.cos(an-t)<0: an+=math.pi
+    k=kerb_out(c.x,c.y,1.1)
+    if k: put('busstop',k[0],k[1],an,max(.6,min(1.6,math.hypot(*u)/4.)),r=3,chk=False)
+BSH=STRtree([Point(p[0],p[1]) for p in props['busstop']]) if props['busstop'] else None
+for a in gis.layer(956):
+    g=a['g']; k=kerb_out(g.x,g.y,.6)
+    if not PB.contains(g) or not k or not okp(*k): continue
+    put('busflag',k[0],k[1],to_road(*k)[0],1,r=.8)
+# lamp posts, exactly where they stand
+KL={'דקורטיבי':'lamp2','עץ':'lamp2','חח"י ברזל':'pole','חח"י עץ':'pole','חח"י בטון':'pole','גבוה':'lampH'}
+for a in gis.layer(543):
+    g=a['g']; t=a['t_sug'] or ''
+    if not PB.buffer(20).contains(g) or t=='בתוך קיר': continue
+    k=kerb_out(g.x,g.y,.5)
+    if not k or not okp(*k,m=.1) or near_door(*k,1.2): continue
+    an,d,_=to_road(*k); n=max(1,min(4,int(a['ms_panasim'] or 1))) if (a['ms_panasim'] or 1)<9 else 1; kd=KL.get(t,'lamp')
+    if kd=='lamp' and d>16: kd='lamp2'                    # posts inside parks and squares are the low kind
+    put(kd,k[0],k[1],an,n,r=1.0)
+# trees: municipal survey with species, then every other crown seen in the 2024 canopy map
+SP=(('וושינגט',5),('תמר',4),('קוקוס',4),('דקל',5),('ציי',6),('ברוש',9),('אראוקר',9),('אורן',3),('קוזהר',3),('אשל',3),('סיסם',1),('מכנף',2),('סיגל',10),('צאלון',10),('אלביצ',10),('לגרס',10),('לגוס',10),('בוהני',10),('פלתפ',2),('פאלת',2),('אלמוג',10),('פיקוס',0),('ברכי',11),('מייש',1),('זית',6),('הדר',6),('פלומר',6),('רימון',6),('הרדוף',8),('תות',11),('מגנול',11),('דולב',11))
+def species(n):
+    for k,v in SP:
+        if n and k in n: return v
+    return rnd.choice([1,11,11,0])
+R0C={0:5.2,1:4.6,2:5.4,3:3.4,4:3.2,5:1.7,6:2.4,7:1.0,8:1.2,9:1.3,10:4.2,11:3.6}      # crown radius in metres at scale 1
+CAN=[(a['g'],a['g'].area) for a in gis.layer(574) if a['g'].intersects(PB.buffer(60)) and a['g'].area>7]; CT=STRtree([g for g,_ in CAN]); taken=collections.defaultdict(list); nreal=ncan=0
+for a in gis.layer(628):
+    g=a['g']
+    if not PB.buffer(50).contains(g): continue
+    k=kerb_out(g.x,g.y,.7)
+    if not k or not okp(*k,m=.35): continue
+    sp=species(a['tree_name']); q=CT.query(g,predicate='intersects'); rr=None
+    if len(q):
+        j=int(q[0]); taken[j].append(k); A_=CAN[j][1]; rr=math.sqrt(A_/math.pi) if A_<170 else None
+    sc=rr/R0C[sp] if rr else rnd.uniform(.8,1.12)
+    if put('tree',k[0],k[1],sp,round(min(1.45,max(.5,sc)),2),r=2.0): nreal+=1
+PK=G['park']; prepare(PK); BL_=G['BLV']; prepare(BL_)
+def guess(x,y,A_):
+    P_=Point(x,y)
+    if BL_.contains(P_): return rnd.choices([0,1,11,10],[.62,.22,.1,.06])[0]
+    if PK.contains(P_): return rnd.choices([0,1,2,3,4,6,10,11,9],[.24,.12,.13,.13,.06,.08,.08,.12,.04])[0] if A_>18 else rnd.choice([6,8,5,9])
+    if to_road(x,y)[1]<11: return rnd.choices([0,1,2,10,11,6],[.30,.2,.13,.15,.18,.04])[0] if A_>18 else rnd.choice([6,11,10])
+    return rnd.choices([0,1,2,3,4,5,6,11,9,10],[.14,.08,.08,.08,.05,.07,.26,.14,.04,.06])[0] if A_>14 else rnd.choice([6,6,8,7])
+for j,(g,A_) in enumerate(CAN):
+    if A_<95:
+        if taken[j]: continue
+        c=g.centroid if g.contains(g.centroid) else g.representative_point(); cand=[(c.x,c.y,math.sqrt(A_/math.pi))]
+    else:
+        q=g.buffer(-1.7); q=q if not q.is_empty else g; x0,y0,x1,y1=q.bounds; prepare(q); st_=7.4 if A_<900 else 7.9; cand=[]; oy=y0+1
+        row=0
+        while oy<y1+1:
+            ox=x0+(st_/2 if row%2 else 0)
+            while ox<x1+1:
+                xx,yy=ox+rnd.uniform(-1.5,1.5),oy+rnd.uniform(-1.5,1.5)
+                if q.contains(Point(xx,yy)): cand.append((xx,yy,rnd.uniform(3.4,5.2)))
+                ox+=st_
+            oy+=st_*.87; row+=1
+        if not cand: c=g.representative_point(); cand=[(c.x,c.y,min(5,math.sqrt(A_/math.pi)))]
+    for x,y,r_ in cand:
+        k=kerb_out(x,y,.8)
+        if not k or not okp(*k,m=.45) or near_door(*k,2.6) or near_xw(*k,.4): continue
+        sp=guess(k[0],k[1],A_)
+        if put('tree',k[0],k[1],sp,round(min(1.4,max(.45,r_/R0C[sp])),2),r=min(4.6,max(1.6,r_*.95))): ncan+=1
+print('trees: surveyed',nreal,'from the canopy map',ncan,round(time.time()-tm,1),'s')
+# the rest of the municipal street furniture
+def lay(i,kind,r=1.,f=None,m=.6,wall=False):
+    n=0
+    for a in gis.layer(i):
+        g=a['g']
+        if not PB.contains(g) or f and not f(a): continue
+        k=kerb_out(g.x,g.y,m)
+        if not k: continue
+        if wall or not okp(*k,m=.3):                       # recorded inside the house: put it against the front
+            j,d=BLT.query_nearest(Point(k),return_distance=True); e=BLP[int(j[0])].exterior; q=e.interpolate(e.project(Point(k))); q1=e.interpolate((e.project(Point(k))+.3)%e.length); an=math.atan2(q1.y-q.y,q1.x-q.x)-math.pi/2
+            if not BLP[int(j[0])].exterior.is_ccw: an+=math.pi
+            k=(q.x+math.cos(an)*.5,q.y+math.sin(an)*.5)
+            if roadp.contains(Point(k)) or near_door(*k,1.5): continue
+        else: an=to_road(*k)[0]
+        n+=put(kind,k[0],k[1],an,1,r=r)
+    return n
+got=dict(hydrant=lay(673,'hydrant',.8,lambda a:'תחתי' not in (a['t_sug'] or '')),glass=lay(787,'recycling',1.6,lambda a:'קרטון' not in (a['t_sug'] or '')),carton=lay(787,'cage',1.8,lambda a:'קרטון' in (a['t_sug'] or '')),dock=lay(835,'bikeshare',5,m=1.2),moto=lay(951,'motopark',3,m=1.3),board=lay(841,'board',1.4),atm=lay(690,'atm',1,wall=True),wc=lay(662,'wc',3,m=2),shelter=lay(592,'shelter',4,lambda a:(a['t_sug'] or '').startswith('מקלט ציבורי'),m=2.4),sculpt=lay(606,'artwork',2,lambda a:Point(-614,-34).distance(a['g'])>60,m=1.5),gym=lay(834,'gym',5,m=2),play=lay(696,'playground',5,m=2)); print('municipal furniture',got)
 for r in I:
     g=r['g']; c=r['class']
     if g.geom_type!='Point' or not PB.contains(g): continue
-    if c=='bus_stop': 
-        # face the nearest road
-        k=[(surf[j]['g'].distance(g),surf[j]) for j in RT.query(g.buffer(25))]
-        if not k: continue
-        d,q=min(k,key=lambda t:t[0]); s=q['g'].project(g); o=q['g'].interpolate(s); a=math.atan2(o.y-g.y,o.x-g.x); hw=(q['wl']+q['wr'])/2
-        e=q['g'].interpolate(min(q['g'].length,s+1)); f_=q['g'].interpolate(max(0,s-1)); th=math.atan2(e.y-f_.y,e.x-f_.x); side=1 if math.cos(th)*(g.y-o.y)-math.sin(th)*(g.x-o.x)>0 else -1
-        w=(q['wl'] if side>0 else q['wr'])+2.6; x,y=o.x-math.sin(th)*side*w,o.y+math.cos(th)*side*w
-        if not blds.contains(Point(x,y)) and not bad.contains(Point(x,y)): put('busstop',x,y,math.atan2(o.y-y,o.x-x),1,r=4)
-    elif c in('bench','waste_basket','bicycle_parking','bicycle_rental','drinking_water','recycling','fire_hydrant','bollard','vending_machine','atm','motorcycle_parking','artwork'):
+    if c in('bench','waste_basket','bicycle_parking','drinking_water','bollard','vending_machine'):
         if blds.contains(g) or roadp.contains(g): continue
-        if c=='artwork' and g.distance(Point(-614,-34))<60: continue
-        put({'waste_basket':'bin','bicycle_parking':'bikerack','bicycle_rental':'bikeshare','drinking_water':'fountain','fire_hydrant':'hydrant','vending_machine':'vending','motorcycle_parking':'motopark'}.get(c,c),g.x,g.y,rnd.random()*6.28,1,r=1.2)
-# along kerbs: trees, lamps, bins, bollards, poles, cabinets
-SW=unary_union([S['sidewalk'],S['plaza'],S['boulevard']]).buffer(0); prepare(SW); med=S['median']; prepare(med); BLV=S['boulevard']; 
+        put({'waste_basket':'bin','bicycle_parking':'bikerack','drinking_water':'fountain','vending_machine':'vending'}.get(c,c),g.x,g.y,to_road(g.x,g.y)[0],1,r=1.1)
+SW=unary_union(polys(S['sidewalk'])+polys(S['plaza'])+polys(S['boulevard'])).buffer(0); prepare(SW); med=unary_union(polys(S['median'])); prepare(med); BLV=G['BLV']
 def kerb_iter(step,off,ring_min=20):
     for c,_ in A['curbs']:
         ls=LineString(c)
@@ -200,76 +292,42 @@ def kerb_iter(step,off,ring_min=20):
                 x,y=p.x-math.sin(th)*off*sg,p.y+math.cos(th)*off*sg
                 if SW.contains(Point(x,y)): yield x,y,th+(math.pi/2 if sg<0 else -math.pi/2),s; break      # angle points to the road
             s+=step*(.85+.3*rnd.random())
-def roadclass(x,y):
-    k=[(surf[j]['g'].distance(Point(x,y))-(surf[j]['wl']+surf[j]['wr'])/2,surf[j]) for j in RT.query(Point(x,y).buffer(20))]
-    return min(k,key=lambda t:t[0])[1]['k'] if k else 'none'
-n=0
-for x,y,a,s in kerb_iter(29,.7):
-    if PB.contains(Point(x,y)) and not near_xw(x,y,1) and not near_door(x,y) and not bad.contains(Point(x,y)):
-        k=roadclass(x,y); put('lamp' if k in MAIN else 'lamp2',x,y,a,1,r=5 if k in MAIN else 13)
-for x,y,a,s in kerb_iter(9.5,.95):
+for x,y,a,s in kerb_iter(34,1.3):
     P_=Point(x,y)
-    if not PB.buffer(20).contains(P_) or near_xw(x,y,2.4) or near_door(x,y,3.4) or bad.contains(P_) or decks.contains(P_): continue
-    d=blds.distance(P_)
-    if d<1.6: continue
-    k=roadclass(x,y); z=rnd.random(); kind=0
-    if k in MAIN: kind=rnd.choices([0,1,4,2,6],[.42,.16,.2,.1,.12])[0]
-    else: kind=rnd.choices([0,1,6,2,4,9],[.46,.2,.16,.06,.06,.06])[0]
-    if z<.72: put('tree',x,y,kind,.62+.5*rnd.random()*(min(d,6)/6) if d<4 else .8+.45*rnd.random(),r=4.6)
-for x,y,a,s in kerb_iter(46,1.3):
-    if PB.contains(Point(x,y)) and not near_xw(x,y,1) and not near_door(x,y): put(rnd.choices(['bin','cabinet','bench','sign','recycling','planter','news','escooters','moto'],[.2,.12,.12,.12,.06,.12,.06,.1,.1])[0],x,y,a,1,r=1.5)
+    if PB.contains(P_) and okp(x,y,1.1) and not near_xw(x,y,1) and not near_door(x,y): put(rnd.choices(['bin','cabinet','bench','sign','cage','planter','news','escooters','moto','ebike','greenbin','cooler'],[.16,.10,.11,.12,.05,.10,.04,.13,.10,.06,.09,.02])[0],x,y,a,1,r=1.5)
 # corner bollards
 for c in XW:
     for sg in(1,-1):
         for t in(-1.9,1.9):
             v=(c['w']/2+.55)*sg; x=c['x']+math.cos(c['th'])*t*1.15-math.sin(c['th'])*v; y=c['y']+math.sin(c['th'])*t*1.15+math.cos(c['th'])*v
             if SW.contains(Point(x,y)): put('bollard',x,y,0,1,r=.7)
-# boulevards: double rows of trees, benches, kiosks
+# boulevards: benches and low lamps along the inner edge
 for p in polys(BLV,120):
-    inn=p.buffer(-2.6)
-    for q in polys(inn,10):
-        ring=q.exterior; s=0
-        while s<ring.length:
-            pt=ring.interpolate(s)
-            if not near_xw(pt.x,pt.y,1.5): put('tree',pt.x,pt.y,rnd.choices([0,1],[.7,.3])[0],.95+.35*rnd.random(),r=5.5)
-            s+=8.2+rnd.random()*1.6
     for q in polys(p.buffer(-4.2),10):
         ring=q.exterior; s=5
         while s<ring.length:
-            pt=ring.interpolate(s); q1=ring.interpolate(min(ring.length,s+.3)); th=math.atan2(q1.y-pt.y,q1.x-pt.x); put('bench' if rnd.random()<.75 else 'lamp2',pt.x,pt.y,th+math.pi/2,1,r=1.8); s+=13+rnd.random()*9
-# parks / grass / medians
-gp=G['park']
+            pt=ring.interpolate(s); q1=ring.interpolate(min(ring.length,s+.3)); th=math.atan2(q1.y-pt.y,q1.x-pt.x)
+            if okp(pt.x,pt.y,.8) and not near_xw(pt.x,pt.y,1): put('bench',pt.x,pt.y,th+math.pi/2,1,r=1.8)
+            s+=15+rnd.random()*11
 def scatter(poly,dens,kinds,wts,smin,smax,r,cap=400,margin=1.2):
-    for p in polys(poly,14):
+    for p in polys(poly,8):
         q=p.buffer(-margin)
         if q.is_empty: continue
         x0,y0,x1,y1=q.bounds; prepare(q); n=min(cap,int(q.area*dens+rnd.random()))
         for _ in range(n*2):
             if n<=0: break
             x,y=rnd.uniform(x0,x1),rnd.uniform(y0,y1)
-            if q.contains(Point(x,y)) and put('tree',x,y,rnd.choices(kinds,wts)[0],rnd.uniform(smin,smax),r=r): n-=1
-scatter(S['grass'].intersection(PB.buffer(60)),1/95.,[0,1,2,3,4,5,6,9],[.24,.14,.18,.08,.08,.08,.12,.08],.8,1.35,4.4)
-for p in polys(med.intersection(PB),6):
-    q=p.buffer(-.7)
-    for c in polys(q,2):
-        x0,y0,x1,y1=c.minimum_rotated_rectangle.bounds; mr=list(c.minimum_rotated_rectangle.exterior.coords); a,b_,c_=mr[0],mr[1],mr[2]; l1,l2=math.dist(a,b_),math.dist(b_,c_)
-        u=((b_[0]-a[0])/l1,(b_[1]-a[1])/l1) if l1>l2 else ((c_[0]-b_[0])/l2,(c_[1]-b_[1])/l2); m=c.centroid; n=int(max(l1,l2)/9)+1
-        for i in range(-n,n+1):
-            x,y=m.x+u[0]*i*9,m.y+u[1]*i*9; near=c.exterior if not c.contains(Point(x,y)) else None
-            if c.contains(Point(x,y)) and not near_xw(x,y,3) and not bad.contains(Point(x,y)): put('tree',x,y,rnd.choice([4,4,5,1]),.9+.3*rnd.random(),r=6)
-    scatter(p,1/14.,[7,8,7,9],[.6,.15,.15,.1],.7,1.2,2.0,cap=60,margin=.7)
-# yards: small trees and shrubs between the houses (very Tel Aviv)
-scatter(S['yard'].intersection(box(PLAY[0],PLAY[1],560,PLAY[3])).difference(KIRYA.buffer(1)),1/170.,[0,6,2,3,7,8,4,9],[.2,.2,.07,.07,.2,.12,.07,.07],.55,1.0,3.6,cap=30,margin=1.5)
-for l in L:
-    g=l['g']
-    if l['class']=='tree' and PB.contains(g): put('tree',g.x,g.y,rnd.choice([0,2,5]),1.1,r=3)
-print({k:len(v) for k,v in props.items()},collections.Counter(int(t[2]) for t in props['tree']).most_common())
+            if q.contains(Point(x,y)) and okp(x,y,.3) and put('tree',x,y,rnd.choices(kinds,wts)[0],round(rnd.uniform(smin,smax),2),r=r): n-=1
+scatter(med.intersection(PB),1/16.,[7,8],[.6,.4],.6,1.1,1.5,cap=40,margin=.7)
+scatter(unary_union([g for g in polys(S['yard_green']) if g.intersects(PB)]).difference(G['mil']),1/70.,[7,8,6],[.55,.3,.15],.6,1.1,1.7,cap=9,margin=.9)
+scatter(unary_union([g for g in polys(S['grass']) if g.intersects(PB)]),1/160.,[7,8],[.6,.4],.7,1.2,1.8,cap=40,margin=.9)
+print({k:len(v) for k,v in props.items()},collections.Counter(int(t[2]) for t in props['tree']).most_common(),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ parking
 park=[]; ptr=[]
-xn=STRtree([Point(n[0],n[1]) for n in A['NX']]); bsp=[Point(p[0],p[1]) for p in props['busstop']]; bst=STRtree(bsp) if bsp else None
+xn=STRtree([Point(n[0],n[1]) for n in A['NX']]); bsp=[Point(p[0],p[1]) for p in props['busstop']]; bst=STRtree(bsp) if bsp else None; deg=collections.Counter(n for l in A['links'] for n in(l['a'],l['b'])); REG=G['trace']['REG']
 for r in surf:
     if r['k'] not in('residential','tertiary','unclassified','living_street') or r['constr']: continue
-    g=r['g'].intersection(PB); 
+    g=r['g'].intersection(PB).difference(REG); 
     for ls in lines(g):
         tot=r['wl']+r['wr']; free_=tot-r['lanes']*(3.0 if r['k']!='tertiary' else 3.1)
         for side in(1,-1):
@@ -277,11 +335,35 @@ for r in surf:
             s=9.; hw=(r['wr'] if side==1 else r['wl'])-1.08
             while s<ls.length-9:
                 p=ls.interpolate(s); q=ls.interpolate(min(ls.length,s+1)); q0=ls.interpolate(max(0,s-1)); th=math.atan2(q.y-q0.y,q.x-q0.x); x,y=p.x+math.sin(th)*hw*side,p.y-math.cos(th)*hw*side; P_=Point(x,y)
-                ok=roadp.contains(P_.buffer(.7)) and not near_xw(x,y,5.5) and not bad.contains(P_) and all(A['NX'][j][0:2]==[p.x,p.y] or P_.distance(Point(A['NX'][j][0],A['NX'][j][1]))>10.5 or sum(1 for l in A['links'] if l['a']==j or l['b']==j)<3 for j in xn.query(P_.buffer(11)))
+                ok=roadp.contains(P_.buffer(.7)) and not near_xw(x,y,5.5) and not bad.contains(P_) and all(A['NX'][j][0:2]==[p.x,p.y] or P_.distance(Point(A['NX'][j][0],A['NX'][j][1]))>10.5 or deg[j]<3 for j in xn.query(P_.buffer(11)))
                 if ok and bst is not None and len(bst.query(P_.buffer(13))): ok=False
                 if ok: park.append((x,y,th if (r['fw'] and not r['bw']) or side==1 else th+math.pi,1 if rnd.random()<.72 else 0))
                 s+=5.7
-print('parking slots',len(park),'filled',sum(p[3] for p in park))
+for o in G['trace']['bay']:                               # traced bays: cars stand along the long side
+    if o['k'] not in('parking','loading','taxi'): continue
+    mr=list(o['g'].minimum_rotated_rectangle.exterior.coords); a,b_,c_=mr[0],mr[1],mr[2]; l1,l2=math.dist(a,b_),math.dist(b_,c_); (u,L1,L2)=((b_[0]-a[0])/l1,(b_[1]-a[1])/l1),l1,l2
+    if l2>l1: u,L1,L2=((c_[0]-b_[0])/l2,(c_[1]-b_[1])/l2),l2,l1
+    m=o['g'].centroid; th=math.atan2(u[1],u[0]); j=RT.query_nearest(m)[0]; g=surf[int(j)]['g']; q=g.project(m); e=g.interpolate(min(g.length,q+1)); e0=g.interpolate(max(0,q-1)); h=math.atan2(e.y-e0.y,e.x-e0.x)
+    if L2<3.6:
+        if math.cos(th-h)<0: th+=math.pi
+        n=int(L1/5.8)
+        for i in range(n): t=(i-(n-1)/2)*L1/max(n,1); park.append((m.x+u[0]*t,m.y+u[1]*t,th,1 if rnd.random()<.8 else 0))
+    else:
+        n=int(L1/2.6); th+=math.pi/2
+        for i in range(n): t=(i-(n-1)/2)*L1/max(n,1); park.append((m.x+u[0]*t,m.y+u[1]*t,th,1 if rnd.random()<.8 else 0))
+nst=len(park)
+for p in polys(unary_union([g for g in polys(S['yard_asphalt']) if g.intersects(PB)]),70):   # car parks and paved yards
+    q=p.buffer(-.4)
+    if q.is_empty: continue
+    mr=list(p.minimum_rotated_rectangle.exterior.coords); a,b_,c_=mr[0],mr[1],mr[2]; l1,l2=math.dist(a,b_),math.dist(b_,c_); u=((b_[0]-a[0])/l1,(b_[1]-a[1])/l1) if l1>l2 else ((c_[0]-b_[0])/l2,(c_[1]-b_[1])/l2); w=(-u[1],u[0]); m=p.centroid; L1,L2=max(l1,l2),min(l1,l2); prepare(q); th=math.atan2(w[1],w[0]); pitch=11.4 if L2>15 else 8.; rows=max(1,int(L2/pitch))
+    for r_ in range(rows):
+        for sd in((1,-1) if L2>13 else (1,)):
+            for i in range(int(L1/2.7)):
+                t=(i+.5)*2.7-L1/2; v=(r_-(rows-1)/2)*pitch+sd*(2.7 if L2>13 else 0); x,y=m.x+u[0]*t+w[0]*v,m.y+u[1]*t+w[1]*v
+                if not PB.contains(Point(x,y)) or not q.contains(box(-1,-2.2,1,2.2) if False else Polygon([(x+w[0]*2.3*k1+u[0]*1.0*k2,y+w[1]*2.3*k1+u[1]*1.0*k2) for k1,k2 in((1,1),(1,-1),(-1,-1),(-1,1))])) or not free(x,y,1.7): continue
+                if rnd.random()<.74: park.append((x,y,th if rnd.random()<.5 else th+math.pi,2 if rnd.random()<.72 else 0))
+print('street slots',nst,'yard slots',len(park)-nst,'filled',sum(p[3]>0 for p in park))
+print('parking slots',len(park),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ pedestrian loops
 loops=[]
 for c,_ in A['curbs']:

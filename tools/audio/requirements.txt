@@ -1,0 +1,8 @@
+numpy
+scipy
+numba
+soundfile
+matplotlib
+pyloudnorm
+pyworld
+setuptools<81
