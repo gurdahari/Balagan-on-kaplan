@@ -45,7 +45,7 @@ export class Ground {
   // 1 m grid of surface kinds: 255 = nothing (building). bit 7 marks places that also have a lower level
   raster() {
     const [x0, y0, x1, y1] = this.city.meta.play, W = this.gw = Math.ceil(x1-x0) + 40, H = this.gh = Math.ceil(y1-y0) + 40; this.gx = x0 - 20; this.gz = -y1 - 20; const g = this.grid = new Uint8Array(W*H).fill(255);
-    for (const pass of [0, 1]) for (const t of this.tiles) for (let k = 0; k < t.ix.length; k += 3) { if (t.L[t.ix[k]] === 37) continue; const a = t.ix[k]*3, b = t.ix[k+1]*3, c = t.ix[k+2]*3, P = t.P, low = (t.H[a/3]+t.H[b/3]+t.H[c/3])/3 < -.3; if (low === !!pass) continue;
+    for (const pass of [0, 1]) for (const t of this.tiles) for (let k = 0; k < t.ix.length; k += 3) { if (t.L[t.ix[k]] === 37) continue; const a = t.ix[k]*3, b = t.ix[k+1]*3, c = t.ix[k+2]*3, P = t.P, low = (t.H[a/3]+t.H[b/3]+t.H[c/3])/3 < -.3; if (low !== !!pass) continue;
       const ax = P[a]-this.gx, az = P[a+2]-this.gz, bx = P[b]-this.gx, bz = P[b+2]-this.gz, cx = P[c]-this.gx, cz = P[c+2]-this.gz, mz = Math.max(0, Math.ceil(Math.min(az,bz,cz)-.5)), Mz = Math.min(H-1, Math.floor(Math.max(az,bz,cz)-.5)), d = (bz-cz)*(ax-cx)+(cx-bx)*(az-cz); if (Math.abs(d) < 1e-6) continue;
       for (let z = mz; z <= Mz; z++) { const pz = z+.5; let lo = 1e9, hi = -1e9; for (const [px,pz0,qx,qz] of [[ax,az,bx,bz],[bx,bz,cx,cz],[cx,cz,ax,az]]) if ((pz0<=pz&&qz>pz)||(qz<=pz&&pz0>pz)) { const x = px+(pz-pz0)/(qz-pz0)*(qx-px); lo = Math.min(lo,x); hi = Math.max(hi,x); } for (let x = Math.max(0, Math.ceil(lo-.5)); x < Math.min(W, hi-.5); x++) { const o = z*W+x; if (pass === 0 && low) continue; if (pass === 1 && !low) continue; g[o] = pass ? (g[o] === 255 ? t.L[t.ix[k]] : g[o]) : t.L[t.ix[k]]; } } }
   }

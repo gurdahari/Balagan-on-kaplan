@@ -1,6 +1,7 @@
 // Light at night: a map of everything that shines on the street (lamps, shop windows), beams and glows of vehicles.
 import { THREE, U } from '../render/shared.js';
 import { hash, clamp } from '../core/util.js';
+import { KINDS } from '../../data/shops.js';
 const M2 = 2; // metres per pixel of the light map
 export class NightLights {
   constructor(g) { this.g = g; this.map(); this.glows(); }
@@ -11,6 +12,7 @@ export class NightLights {
     const white = blob(23, [196,180,150]), warm = blob(20, [190,128,66]), small = blob(12, [150,116,74]), tall = blob(44, [205,198,180]), stop = blob(8, [190,190,180]), shop = blob(8, [150,122,86]), K = this.g.props.k, put = (b, px, pz) => x.drawImage(b, (px-R.x)/M2-b.width/2, (pz-R.y)/M2-b.height/2);
     const G = this.g.graph; for (const [n, f] of [['lamp', t => { const big = t.vv || hash(t.i, 3) < .55; return big ? white : warm; }], ['lamp2', () => small], ['lampH', () => tall], ['busstop', () => stop]]) for (const F of K[n] || []) for (const t of F.items) put(f(t), t.x+(n === 'lamp' ? Math.sin(t.yaw)*1.5 : 0), t.z+(n === 'lamp' ? Math.cos(t.yaw)*1.5 : 0));
     for (const s of this.g.buildings.shopfronts || []) { const px = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), pz = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(px) && Number.isFinite(pz) && hash(Math.round(px*7), Math.round(pz*3)) < .75) put(shop, px+(s.nx ?? 0)*2.5, pz+(s.nz ?? 0)*2.5); }
+    const eat = blob(9, [176,132,82]); for (const u of this.g.buildings.units || []) if (u.u.open) put(KINDS[u.u.kind].dine ? eat : shop, u.x+u.nx*2.4, u.z+u.nz*2.4);
     const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; U.uLight.value = t;
   }
   glows(cap = 420) {
