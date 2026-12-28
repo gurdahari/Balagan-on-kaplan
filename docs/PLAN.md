@@ -83,3 +83,7 @@ Cast (invented): Savta Mazal (falafel kiosk), Dubi Flash (old press photographer
 
 ## Real events for the archive (neutral, with sources)
 2023: 7 Jan first protest at Habima; 14 Jan about 80,000 (police) in the rain; weekly on Kaplan; 11 Mar organisers 500,000 nationwide; 26-27 Mar thousands block the Ayalon after the dismissal of Gallant was announced; 23 Jul rally for the reform on Kaplan, about 200,000 reported; ended 7 Oct with the war. 2026: election 27 Oct; 10 Dec Eisenkot sworn in; 12 Dec first right-wing Kaplan rally and a counter rally, Ayalon blocked about 5 hours, 32 arrests; 19 Dec bigger rally, about 45 arrests; 26 Dec tens of thousands, about 100 arrests, sources differ on injuries. Sources: Wikipedia (2023 Israeli judicial reform protests), Times of Israel, Al Jazeera, JNS, Jerusalem Post, Haaretz, Maariv, Davar, France 24.
+
+## Notes on traffic lights
+
+`link.stop` is the place of the stop line measured from the START of the lane. Until 2026-12-28 drivers and lamp posts read it as the distance from the end: cars waited at the start of the street and ran the red light at the junction. Fixed in `actors/cars.js` (`wish`) and `world/signals.js` (`kerb` looks for the pavement beside the stop line). 11 short lanes inside big junctions (ids 361, 365, 402, 875, 998, 1027, 1028, 1138, 1279, 1289, 1344) have no pavement near and therefore no lamp; drivers obey there all the same.
