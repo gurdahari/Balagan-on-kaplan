@@ -1,8 +1,8 @@
 # Handover: dialogue (stopped early on 28 Dec 2026, weekly usage ran out)
 ## State
-* `game/data/dialogue/road.js`: first draft, part of the planned kinds and amounts (see the comment at its top). NOT proofread and NOT checked by a script yet.
+* `game/data/dialogue/road.js`: 177 of about 260 lines, all 16 kinds started: cutoff 16, horn 13, green 12, crash_small 12, crash_big 10, blocked 12, parking 12, scooter 11, bus_driver 11, taxi 16, sherut 10, delivery 9, bike_lane 8, truck 7, steal 11, siren 7. It loads and its ids are unique; that is all that was tested. NOT proofread. Still wanted: about 80 more lines (thinnest: siren, truck, bike_lane, delivery), a kind `retort` (window-to-window answers), `reply:` links, a few TALKS (taxi with hero).
 * Everything else (files 2-11 below) is open, nothing written. Voices were to be recorded first from road, fight, police, hero.
-* `tools/dialogue/check.mjs`: see "Checker" below; if the file is missing it still has to be written.
+* `tools/dialogue/check.mjs`: NOT written yet, only planned (see "Checker" below).
 ## Decisions already taken
 * Camp names as in `slogans.js`: `camp:'against'|'for'` + `era`. 2023 against = left, for = right; 2026 against = right, for = left.
 * `slogans.js` has no ids: in speeches `{ chant:'...' }` holds the exact `call` text of a CHANTS row of the same era and camp. Other reactions: `{ cheer:1 } { boo:1 } { silence:2 }`.
