@@ -48,7 +48,6 @@ def kiosk(m, x, y, ang, id, he, en, kind, l=1, bg='#1f8a4c', fg='#ffffff', wood=
                 if goods == 'boxes': cartons(g, r, -w/2+.15, w/2-.15, d/2-.10, 1.02, .28, .42, BRIGHT+['#20242c', '#f6f6f2'], (.10, .18), (.35, .95), 3)
                 elif goods == 'tickets': [slab(g, glow(tuple(v*.6 for v in C(r.choice(BRIGHT)))), (-w/2+.3+.42*i, d/2-.16, 1.24), .34, .36, pi/2, .3, .02) for i in range(int((w-.4)/.42))]
                 elif goods == 'pastry': g.quad(SHOPGLASS, (w/2-.2, d/2-.04, 1.02), (-w/2+.2, d/2-.04, 1.02), (-w/2+.2, d/2-.06, 1.42), (w/2-.2, d/2-.06, 1.42)); pastry(g, r)(0, -w/2+.25, w/2-.25, d/2-.42, d/2-.10, 1.03)
-        if goods == 'pastry': espresso(g, -w/2+.62, 0, 1.02-.0, pi) if False else None
         m.spot('keeper', .35, .0, 0, -pi/2, shop=id); m.spot('customer', .35, -d/2-.45, 0, pi/2, shop=id); m.spot('customer', -.5, d/2+.45, 0, -pi/2, shop=id)
         q = m.tp(sbox(-w/2, -d/2, w/2, d/2)); p = m.pt((.35, -d/2-.45, 0)); k = m.spots[n0]; b = q.bounds
     m.shops.append(dict(id=id, he=he, en=en, kind=kind, level=l, keeper=[*m.loc(k['p']), m.yaw(k['a'])], door=m.loc(p), box=[round(b[0]-m.ox, 2), Z[l], round(-(b[3]-m.oy), 2), round(b[2]-m.ox, 2), Z[l]+3.1, round(-(b[1]-m.oy), 2)], poly=[[round(c[0]-m.ox, 2), round(-(c[1]-m.oy), 2)] for c in ring(q)]))
@@ -92,7 +91,7 @@ def seat4(m, g, r, x, y, a, z, c):
 def foodcourt(m):
     g = grp(m, 'h', 3); r = rng('food'); X, Y = HALL; z = L3
     with m.at(X, Y, z, 0): g.lathe(P('#dcd6ca'), 0, 0, [(1.5, 0), (1.55, .5), (1.35, .5)], 20); g.cyl(world(7), 0, 0, .30, 1.36, .12, 16); [plant(g, r, .7*cos(a), .7*sin(a), .0, h, '#dcd6ca', .3, 'palm', 16, False) for a, h in ((.3, 2.6), (2.4, 3.2), (4.5, 2.4))]; m.cprism(circle(0, 0, 1.55, 12), 0, .9)
-    cols = ('#e8743b', '#f1f1ee', '#3f5a63', '#f2b632')
+    cols = ('#e8743b', '#f1f1ee', '#3f5a63', '#f2b632'); m.path([(X+14.55*cos(rad(a)), Y+14.55*sin(rad(a)), z) for a in range(0, 375, 15)])       # free ring in front of the counters
     for R, n, a0 in ((4.5, 7, .2), (7.4, 11, .0), (10.2, 14, .1)):
         for i in range(n):
             a = a0+2*pi*i/n; x, y = X+R*cos(a), Y+R*sin(a)
@@ -115,7 +114,7 @@ def cinema(m):
         with m.at(W-.12, D*.5+5.2, 0, pi/2): menu(g, r, .6, 9.8, 2.2, 3.4, .06, 5, '#2a161c', '#ffd98a')
         # doors to the halls
         for i in range(3):
-            x = 3.6+5.6*i; g.box(P('#3a2026'), x, D-.12, 0, 2.6, .24, 2.75, faces='nsewt'); [g.quad(P('#15101a', 0), (x+e+1.02, D-.255, .02), (x+e, D-.255, .02), (x+e, D-.255, 2.4), (x+e+1.02, D-.255, 2.4), (0, -1, 0)) if False else g.quad(P('#15101a', 0), (x+e, D-.255, .02), (x+e+1.02, D-.255, .02), (x+e+1.02, D-.255, 2.4), (x+e, D-.255, 2.4), (0, -1, 0)) for e in (-1.04, .02)]; [g.box(CHROME, x+e, D-.30, .9, .03, .05, .5, faces='sew') for e in (-.12, .12)]; g.poly(L('#ffd98a'), [(x+.26*cos(2*pi*j/14), D-.26, 3.15+.26*sin(2*pi*j/14)) for j in range(14)], (0, -1, 0)); m.sign('migdalor', x, D-.272, 3.15, -pi/2, .36, .36, (255, 217, 138), (32, 22, 28), text_he=str(i+1), text_en=str(i+1)); m.spot('door', x, D-.9, 0, pi/2, name='hall', locked=True, shop='migdalor')
+            x = 3.6+5.6*i; g.box(P('#3a2026'), x, D-.12, 0, 2.6, .24, 2.75, faces='nsewt'); [g.quad(P('#15101a', 0), (x+e, D-.255, .02), (x+e+1.02, D-.255, .02), (x+e+1.02, D-.255, 2.4), (x+e, D-.255, 2.4), (0, -1, 0)) for e in (-1.04, .02)]; [g.box(CHROME, x+e, D-.30, .9, .03, .05, .5, faces='sew') for e in (-.12, .12)]; g.poly(L('#ffd98a'), [(x+.26*cos(2*pi*j/14), D-.26, 3.15+.26*sin(2*pi*j/14)) for j in range(14)], (0, -1, 0)); m.sign('migdalor', x, D-.272, 3.15, -pi/2, .36, .36, (255, 217, 138), (32, 22, 28), text_he=str(i+1), text_en=str(i+1)); m.spot('door', x, D-.9, 0, pi/2, name='hall', locked=True, shop='migdalor')
         for i in range(4): x = 4.+3.2*i; [(g.cyl(CHROME, x, y, 0, .16, .03, 10), g.cyl(CHROME, x, y, .03, .025, .92, 6)) for y in (21.5, 23.5)]; g.pipe(BELT, [(x, 21.5, .90), (x, 22.5, .74), (x, 23.5, .90)], .025, 5)
         for x, y in ((4., 4.), (8.2, 3.2), (13., 4.4)): pouf(g, x, y, 1.6, .75, '#7a1c24', .3); m.spot('seat', x, y, .42, pi/2)
         n0 = [k for k in m.spots if k.get('shop') == 'migdalor' and k['kind'] == 'keeper'][0]; q = m.tp(sbox(0, 0, W, D)); b = q.bounds; d_ = m.pt((.5, 13.25, 0))
@@ -127,7 +126,7 @@ def security(m, g, x, y, z, ang, name, belts=True):
         for s in (-1, 1): g.bevel(BODY, 0, s*.56, 0, .52, .13, 2.16, .02); g.box(DK, -.262, s*.56, .3, .01, .05, 1.5, faces='w'); m.cbox(0, s*.56, 0, .52, .14, 2.2)
         g.box(BODY, 0, 0, 2.06, .52, 1.25, .20); g.quad(glow(C('#5ad08a')), (-.265, .3, 2.12), (-.265, -.3, 2.12), (-.265, -.3, 2.17), (-.265, .3, 2.17), (-1, 0, 0)); m.cbox(0, 0, 2.08, .52, 1.25, .2)
         table(g, -.25, 1.55, 0, 1.15, .62, .80, P('#3a3f45'), DINOX); g.box(P('#b8bec4'), -.42, 1.55, .80, .42, .32, .09, .1); g.box(P('#b8bec4'), .08, 1.5, .80, .42, .32, .05, -.1); g.box(P('#f2b632'), .22, 1.68, .85, .07, .26, .05, .4)
-        m.spot('guard', .15, 2.25, 0, pi+.75, name=name); m.spot('stand', -1.4, .1, 0, 0, name=name)
+        m.path([(-1.25, 0, 0), (0, 0, 0), (1.3, 0, 0)]); m.spot('guard', .15, 2.25, 0, pi+.75, name=name); m.spot('stand', -1.4, .1, 0, 0, name=name)
         if belts:
             for y0, y1 in ((-.75, -2.3), (2.75, 3.6)):
                 for q in (y0, y1): g.cyl(DK, -.2, q, 0, .15, .03, 10); g.cyl(DK, -.2, q, .03, .03, .93, 6)
@@ -141,4 +140,4 @@ def furnish(m):
     kiosk(m, HALL[0], HALL[1]+5.5, 0., 'yogurt', 'יוגורט קריר', 'Cool Yogurt', 'icecream', l=2, bg='#ff8fb0', fg='#ffffff', goods='boxes', wood=world(29, srgb('#fdeef2')))
     for x, y, a in ((*sw(481., -127.), rad(200)), (536., 257.4, pi), (556.8, 246.4, 0.), (*se(425.6, 419.8), rad(150)), (538.2, 172.6, rad(-20))): totem(m, x, y, a)
     for l, x, y, a in ((2, 540.4, 251.6, 0.), (3, 553., 262., rad(200)), (2, *sw(484., -126.), rad(200))): totem(m, x, y, a, l)
-    r = rng('atm'); g = grp(m, 'h', 1); [atm(g, r, 526.8, y, 0., 'migdalbank') for y in (268.6, 269.7)]; g = grp(m, 'c', 1); p = [sw(476.2+1.1*k, -123.3) for k in (0, 1)]; [atm(g, r, *q, rad(-74)) for q in p]
+    r = rng('atm'); g = grp(m, 'h', 1); [atm(g, r, x, 270.55, -pi/2, 'migdalbank') for x in (530.6, 531.8)]; g = grp(m, 'c', 1); p = [sw(476.2+1.1*k, -123.3) for k in (0, 1)]; [atm(g, r, *q, rad(-74)) for q in p]

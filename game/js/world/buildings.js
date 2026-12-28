@@ -39,6 +39,21 @@ const FAM = { A:{ blank:0, win:1, wide:3, narrow:1, bal:5, stair:6, bath:7, util
 const PANE = { 1:[.72,2.48,2.285,1.66, 9,0,0,.985], 2:[1.02,2.055,2.30,2.095, 9,0,0,1.18], 3:[.133,1.547,2.265,1.833, 1.665,1.532,2.25,1.03], 5:[.37,2.43,2.21,1.96, 9,0,0,.10], 9:[.805,2.42,2.16,1.833, 9,0,0,1.01], 10:[.37,1.835,2.18,1.727, 9,0,0,1.045], 11:[.31,1.575,2.16,1.313, 1.655,1.345,2.02,.985] };
 const ERA = ['none','eclectic','international','b50','b70','b90','new','tower','stone','public','office','office_new','shed','army'];
 const HOUSES = { none:'B', eclectic:'A', international:'A', b50:'B', b70:'B', b90:'C', new:'C', army:'B' };
+// light in the evening, one state per bay (upper 4 bits of the fourth byte of the layout): 0 nobody, 1 ceiling lamp, 2 side lamp, 3 white light, 4 television, 5 lamp behind
+// a curtain, 6 light from the corridor, 7 stairs, 8 office on, 9 office half on, 10 cleaners, 11 lift lobby, 12 entrance hall, 13 open shop, 14 closed shop, 15 lamp on the balcony.
+// lampOf: brightness and colour (lc) of a state. seed = flat 0..255 (decides who goes to bed first, see uEve), sd = building, r2 r3 = per window, tn = per tenant
+export const LAMP = `uniform float uEve;
+float lampOf(int nc,float seed,float sd,float r2,float r3,float tn,out vec3 lc){ float b=0.; lc=mix(vec3(1.,.67,.34),vec3(1.,.80,.55),r2);
+ if(nc==0) return 0.; if((nc<7||nc==15)&&seed>uEve*255.) return 0.;
+ if(nc==1||nc==15) b=.98+.50*r3; else if(nc==2){ b=.46+.26*r3; lc=vec3(1.,.64,.31); } else if(nc==3){ b=.74+.30*r3; lc=mix(vec3(1.,.88,.70),vec3(.93,.97,1.),r2); }
+ else if(nc==4){ float t=uTime*1.6+seed+sd,q=mix(hash11(floor(t)),hash11(floor(t)+1.),smoothstep(0.,.25,fract(t))); b=.10+.28*q; lc=mix(vec3(.38,.56,1.),vec3(.86,.90,1.),fract(q*7.)); }
+ else if(nc==5) b=.58+.34*r3; else if(nc==6) b=.11; else if(nc==7){ b=.44*step(hash12(vec2(floor(uTime/80.+sd*.37),sd)),.40); lc=vec3(1.,.87,.66); }
+ else if(nc<12){ lc=mix(vec3(1.,.82,.58),vec3(.965,.985,1.),smoothstep(.15,.95,tn)); b=nc==8?(r3<.10?.10:.50+.42*r3):nc==9?.20+.18*r3:nc==10?.10*step(.4,r3):.40; }
+ else if(nc==12){ lc=vec3(1.,.85,.63); b=.60; } else if(nc==13){ lc=mix(vec3(1.,.78,.52),vec3(1.,.92,.80),r2); b=.72*step(.5,uEve); } else { lc=vec3(1.,.90,.76); b=.09; }
+ return b; }
+`;
+// street lamps shine down: walls get less than the pavement, and next to nothing above the lamp heads (gH = height above ground in the shared light code)
+export const LAMPS = `float wallLamp(float h){ return .52*(1.-.88*smoothstep(3.6,10.5,h)); }\n#define uLampK (uLampK*wallLamp(gH))\n`;
 const lin = (c, k = 1) => c.map(v => Math.pow(v/255, 2.2)*k);
 let DNA = null, HOLES = null; const dnaReady = Promise.all([loadPack('assets/city/dna.pack.json').then(d => DNA = d, () => null), loadJSON('assets/tex/facade_open.json').then(d => HOLES = d.holes, () => null)]);
 /** growing typed arrays for the merged static geometry: position, normal, colour, surface layer, owner (0 = always drawn, else building + 1: hidden while the 3D dressing is up) */
@@ -92,8 +107,9 @@ export class Buildings {
     // ground level of every building: at its door, else the higher part of its street side; `low` is where the plinth has to start
     for (const B of this.list) { const r = B.rings[0], H = r.map(p => this.city.T(p[0], p[1])).sort((a, b) => a-b); B.low = H[0]; let y = H[Math.floor((H.length-1)*.75)]; const st = []; B.edges[0].forEach((e, i) => { if (e === 2) { const a = r[i], c = r[(i+1)%r.length]; st.push([this.city.T((a[0]+c[0])/2, (a[1]+c[1])/2), Math.hypot(c[0]-a[0], c[1]-a[1])]); } }); if (st.length) { let w = 0, q = 0; for (const [h, l] of st) { w += l; q += h*l; } y = q/w; }
       if (B.open.length) { const o = B.open[0], a = r[o.e], c = r[(o.e+1)%r.length], L = Math.hypot(c[0]-a[0], c[1]-a[1]); y = this.city.T(a[0]+(c[0]-a[0])*o.t/L, a[1]+(c[1]-a[1])*o.t/L); } B.y0 = y; }
-    this.lm = {}; for (const k in m.landmarks) { this.lm[k] = this.list[m.landmarks[k]]; this.lm[k].lm = k; if (this.skip.has(k)) this.lm[k].skip = true; }
+    this.lm = {}; for (const k in m.landmarks) { this.lm[k] = this.list[m.landmarks[k]]; this.lm[k].lm = k; if (this.skip.has(k)) this.lm[k].skip = true; } for (const B of this.list) if (B.mid && this.skip.has(String(B.mid))) B.skip = true;
     this.cells = new Map(); for (const B of this.list) for (let i = Math.floor(B.bb[0]/64); i <= Math.floor(B.bb[2]/64); i++) for (let j = Math.floor(B.bb[1]/64); j <= Math.floor(B.bb[3]/64); j++) { const k = i*4096+j; (this.cells.get(k) || this.cells.set(k, []).get(k)).push(B); }
+    for (const s of this.skip) { const m = /^at:\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)/.exec(s), B = m && this.at(+m[1], -m[2]); if (B) B.skip = true; }
   }
   static inside(ring, x, z) { let c = false; for (let i = 0, j = ring.length-1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0]-a[0])*(z-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; }
   at(x, z) { let best = null; for (const B of this.cells.get(Math.floor(x/64)*4096+Math.floor(z/64)) || []) if (x >= B.bb[0] && x <= B.bb[2] && z >= B.bb[1] && z <= B.bb[3] && Buildings.inside(B.rings[0], x, z) && (!best || B.h > best.h)) best = B; return best; }
@@ -147,12 +163,16 @@ export class Buildings {
       f.cells = new Uint8Array(R*n*4); this.fill(P, f, q, clean); }
     return P;
   }
-  /** writes the bays of one face: R tile | 64 mirrored | 128 balcony here, G shutter drop | tint << 4, B seed of the flat, A paint | 4 slab above | 8 patch | 16 dark | 32 weathered */
+  /** light state of one bay of a flat; t = column type */
+  home(fk, h, t, p = .66) { const u = hash(fk, 81); if (u > p) return u > .94 && t !== 'u' ? 6 : 0; const v = hash(h, 83), w = hash(fk, 82); if (t === 'u') return v < .28 ? 3 : 0; if (w < .11) return t === 'b' || t === 'W' ? 4 : v < .25 ? 6 : 0; if (t === 'b' || t === 'f') return v < .47 ? 1 : v < .64 ? 15 : v < .74 ? 2 : v < .86 ? 5 : v < .92 ? 4 : 0; return v < .34 ? 1 : v < .50 ? 2 : v < .60 ? 3 : v < .80 ? 5 : v < .86 ? 6 : 0; }
+  /** offices on a Saturday evening: tenants of 1..3 floors, a few leave everything on, some a part of the floor */
+  tenants(P) { if (P.ten) return P.ten; const B = P.B, T = P.ten = [], big = B.tower; for (let k = 0, i = 0; k < P.R; i++) { const m = 1+Math.floor(hash(B.id*3+i, 46)*2.99), r = hash(B.id*5+i, 47), s = r < (big ? .13 : .06) ? 8 : r < (big ? .21 : .12) ? 9 : r < (big ? .46 : .30) ? -1 : r < .52 ? 10 : 0, w = 3+Math.floor(hash(B.id*5+i, 48)*5), id = Math.floor(hash(B.id*9+i, 49)*1e5); for (let j = 0; j < m && k < P.R; j++, k++) T.push({ s, w, id }); } const F = P.F.filter(f => f.ri === 0 && f.cols > 4).sort((a, b) => b.L-a.L); P.core = big && F.length && hash(B.id, 50) < .62 ? F.slice(0, 1+(B.seed&1)).map(f => ({ f, c:Math.floor(f.cols*(.35+.3*hash(B.id+f.k, 51))) })) : []; return T; }
+  /** writes the bays of one face: R tile | 64 mirrored | 128 balcony here, G shutter drop | tint << 4, B seed of the flat, A paint | 4 slab above | 8 patch | light state << 4 */
   fill(P, f, q, clean) {
     const { B, R, era } = P, n = f.cols, T = f.T, X = f.cells, row = ROWS[B.row], tower = B.tower, front = f.role === 2, closed = f.closedB = new Map(), flipC = new Uint8Array(n); for (let c = 0; c < n; c++) flipC[c] = q() < .5 ? 64 : 0;
     const drop = h => { const u = hash(h, 21); return u < .22 ? 0 : u < .60 ? 1+Math.floor(hash(h, 22)*7) : u < .82 ? 8+Math.floor(hash(h, 23)*6) : 15; };
     for (let k = 0; k < R; k++) for (let c = 0; c < n; c++) {
-      const o = (k*n+c)*4, fk = B.id*131+f.k*37+f.flat[c]*7+k*1009, hs = hash(fk, 3), h = fk*3+c*17, u = hash(h, 5), t = T[c]; let tile = 0, pal = 0, bal = 0, tint = P.sh, dr = 0, fl = 0; const added = B.add && k >= R-B.add, fam = FAM[B.house ? (added || k > 0 && !B.stone && hash(fk, 71) < (clean ? 0 : .06) ? 'C' : B.fam) : 'B'];
+      const o = (k*n+c)*4, fk = B.id*131+f.k*37+f.flat[c]*7+k*1009, hs = hash(fk, 3), h = fk*3+c*17, u = hash(h, 5), t = T[c]; let tile = 0, pal = 0, bal = 0, tint = P.sh, dr = 0, fl = 0, nc = 0, sd = hs; const added = B.add && k >= R-B.add, fam = FAM[B.house ? (added || k > 0 && !B.stone && hash(fk, 71) < (clean ? 0 : .06) ? 'C' : B.fam) : 'B'];
       if (B.house) {
         if (k === 0) tile = this.ground(P, f, c, u, fam);
         else {
@@ -163,13 +183,16 @@ export class Buildings {
           if (added) pal = P.pal2 ? 1 : 2;
         }
         if (!clean && hash(fk, 31) < .16) tint = [0,4,5,0,3,1][Math.floor(hash(fk, 32)*6)]; dr = k === 0 && !B.stone ? Math.max(6, drop(h)) : drop(hash(h, 9) < .6 ? fk : h);
+        nc = t === 's' && k ? 7 : tile === fam.blank ? 0 : B.army ? (hash(h, 84) < .24 ? 3 : 0) : this.home(fk, h, t, k ? .66 : .52); if (nc && nc < 6 && dr > 6 && hash(h, 86) < .82 || nc === 15) dr = Math.floor(hash(h, 87)*6);
       } else {
         const ty = colType(c+f.k*3, B.seed), side = !(front || tower || f.role === 3), a = k === 0 ? row.gf : side ? row.side : row.st; tile = a[ty*2+(u < .36 ? 1 : 0)]; if (t === 'b' && k) { tile = 19; bal = 128; }
         if (k === 0) { if (P.door && P.door.f === f && P.door.c === c && tile !== 47) tile = B.style === 'shed' ? 49 : 51; else if (B.shops && front) tile = SHOP[(c*5+B.seed+f.k) % SHOP.length]; else if (!front && !tower && (tile === 51 || tile === 42 || tile === 43)) tile = row.blank; }
         const fs = hash(B.id*7+k, 41); if (k === R-1 && tower && fs < .75 || tower && R > 26 && k === Math.floor(R*.55)) { tile = 59; pal = 3; } else dr = fs < .28 ? Math.floor(fs*50) : drop(hash(h, 9) < .5 ? fk : h); tint = 3; pal ||= (c+f.k) % 5 === 0 && !tower ? P.pal2 : 0;
+        if (row.style === 'resi' || t === 'b') nc = this.home(fk, h, t === 'b' ? 'b' : 'w', .54); else if (B.hotel) nc = this.home(h, h+7, 'w', .46); else if (row.style === 'shed') nc = u < .05 ? 3 : 0; else { const q = this.tenants(P)[k]; nc = q.s >= 0 ? q.s : hash(q.id+f.k*7+Math.floor(c/q.w), 45) < .36 ? 8 : 0; sd = hash(q.id, 52); if (B.army || row.style === 'public') nc = hash(h, 84) < .16 ? 3 : 0; } if (tower && k && k < R-1) { this.tenants(P); for (const q of P.core) if (q.f === f && (c === q.c || c === q.c+1)) nc = 11; }
+
       }
-      if (B.site && k > 0) { tile = 28; }
-      X[o] = tile | (NOFLIP.has(tile) ? 0 : tile === fam.blank ? (hash(h, 8) < .5 ? 64 : 0) : flipC[c]) | bal; X[o+1] = dr | tint << 4; X[o+2] = hs*255; if (!clean && B.wear > .4 && hash(h, 51) < .07*B.wear) fl |= 8; X[o+3] = pal | fl;
+      if (B.site && k > 0) { tile = 28; nc = 0; } if (k === 0 && tile > 41) nc = tile === 47 || tile === 51 || tile === 48 ? 12 : tile < 47 || tile === 53 || tile === 54 ? (hash(B.id*17+Math.floor((c+B.seed)/(1+(B.seed&1))), 85) < .66 && tile !== 45 ? 13 : 14) : 0;
+      X[o] = tile | (NOFLIP.has(tile) ? 0 : tile === fam.blank ? (hash(h, 8) < .5 ? 64 : 0) : flipC[c]) | bal; X[o+1] = dr | tint << 4; X[o+2] = sd*255; if (!clean && B.wear > .4 && hash(h, 51) < .07*B.wear) fl |= 8; X[o+3] = pal | fl | nc << 4;
     }
     // what a flat did with its balcony, and slab shadows
     for (let k = 1; k < R; k++) for (let c = 0; c < n; c++) if (X[(k*n+c)*4] & 128) { const fk = B.id*131+f.k*37+f.flat[c]*7+k*1009; if (!(B.add && k >= R-B.add) && B.house && hash(fk, 61) < P.closeP) closed.set(k*256+c, hash(fk, 62) < .6 ? 'trissim' : 'alu'); X[((k-1)*n+c)*4+3] |= 4; }
@@ -189,7 +212,9 @@ export class Buildings {
     for (let i = 0; i < 64; i++) { const p = PANE[i], o = OP[i], q = i*4; if (p) { a.set([p[0]/S, p[1]/S, p[2]/S, p[3]/S], q); a.set([p[4]/S, p[5]/S, p[6]/S, p[7]/S], q+256); } if (o) a.set(o.map(v => v/S), q+512); a.set([p ? slat[i]/S : 0, ROLL[i] || 0, rg ? rg[i].x : 0, rg ? rg[i].y : 0], q+768); }
     const t = this.tiT = new THREE.DataTexture(a, 64, 4, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t;
   }
-  share() { const one = (f, ty, d) => { const t = new THREE.DataTexture(d, 1, 1, f, ty); t.needsUpdate = true; return t; }; this.ns ||= noiseTex(); this.uBi ||= { value:one(THREE.RGBAFormat, THREE.FloatType, new Float32Array(4)) }; this.uLay ||= { value:one(THREE.RGBAFormat, THREE.UnsignedByteType, new Uint8Array(4)) }; this.uDr ||= { value:one(THREE.RedFormat, THREE.UnsignedByteType, new Uint8Array(4)) }; }
+  share() { const one = (f, ty, d) => { const t = new THREE.DataTexture(d, 1, 1, f, ty); t.needsUpdate = true; return t; }; this.ns ||= noiseTex(); this.uBi ||= { value:one(THREE.RGBAFormat, THREE.FloatType, new Float32Array(4)) }; this.uLay ||= { value:one(THREE.RGBAFormat, THREE.UnsignedByteType, new Uint8Array(4)) }; this.uDr ||= { value:one(THREE.RedFormat, THREE.UnsignedByteType, new Uint8Array(4)) }; this.uEve ||= { value:1 }; }
+  /** share of the lamps in flats that are on at this hour */
+  evening(h) { const T = [[0,.50],[1,.28],[2,.15],[4,.07],[5.5,.10],[6.5,.30],[7.5,.35],[16,.35],[17.5,.66],[19,.93],[20.5,1],[22,.95],[23,.76],[24,.50]]; let i = 0; while (i < T.length-2 && h > T[i+1][0]) i++; const a = T[i], b = T[i+1]; this.uEve.value = a[1]+(b[1]-a[1])*clamp((h-a[0])/(b[0]-a[0])); }
   material() {
     this.share(); this.lut = this.uLay.value;
     this.mat = this.facadeMat({ side:THREE.DoubleSide, vertexColors:true }, {}); this.trim = this.trimMat(false); this.trimT = this.trimMat(true);
@@ -201,10 +226,10 @@ export class Buildings {
    *  aB = bays per row | tile, -, seed, flags (1 fixed tile aB.y with aF in bays, 8 belongs to building aO.y and aF.y is metres above its door, 16 hidden while the 3D parts are up), aO = first bay in the layout texture, building */
   facadeMat(params, o = {}) {
     this.share(); const T = this.tex, defs = { ...(Q.interiors ? { INTERIOR:1 } : {}), ...(Q.relief && T.fh ? { RELIEF:Q.relief } : {}) };
-    return std(params, { key:'facade2' + (Q.interiors ? 1 : 0) + (Q.relief || 0), tint:false, ao:'gAo', uniforms:{ fC:{value:T.fc}, fN:{value:T.fn}, fM:{value:T.fm}, fH:{value:T.fh || T.fm}, uTi:{value:this.tileInfo()}, uNs:{value:this.ns}, uLay:this.uLay, uBi:this.uBi, uDr:this.uDr }, defs, sunMul:'gRs',
+    return std(params, { key:'facade2' + (Q.interiors ? 1 : 0) + (Q.relief || 0), tint:false, ao:'gAo', uniforms:{ fC:{value:T.fc}, fN:{value:T.fn}, fM:{value:T.fm}, fH:{value:T.fh || T.fm}, uTi:{value:this.tileInfo()}, uNs:{value:this.ns}, uLay:this.uLay, uBi:this.uBi, uDr:this.uDr, uEve:this.uEve }, defs, sunMul:'gRs',
       vs:`attribute vec2 aF,aO; attribute vec4 aB; uniform highp sampler2D uBi,uDr; varying vec2 vF; flat varying vec4 vB,vP,vQ,vR,vS; flat varying vec2 vO; varying vec3 vWn; varying vec3 vW;`,
       vmain:`vF=aF; vB=aB; vO=aO; vWn=normal; vW=transformed; vP=vec4(3.2,3.2,99.,2.); vQ=vec4(1.,1.,1.,.4); vR=vec4(99.,0.,0.,0.); vS=vec4(0.); { int fl=int(aB.w+.5); if((fl&8)!=0){ int k=int(aO.y+.5); ivec2 t=ivec2((k&63)*4,k>>6); vP=texelFetch(uBi,t,0); vQ=texelFetch(uBi,t+ivec2(1,0),0); vR=texelFetch(uBi,t+ivec2(2,0),0); vS=texelFetch(uBi,t+ivec2(3,0),0); if((fl&16)!=0&&texelFetch(uDr,ivec2(k&127,k>>7),0).r>.5) transformed=vec3(0.,-900.,0.); } }`,
-      fs:`uniform mediump sampler2DArray fC,fN,fM,fH; uniform highp sampler2D uTi,uLay; uniform sampler2D uNs; varying vec2 vF; flat varying vec4 vB,vP,vQ,vR,vS; flat varying vec2 vO; varying vec3 vWn; varying vec3 vW;
+      fs:LAMP + LAMPS + `uniform mediump sampler2DArray fC,fN,fM,fH; uniform highp sampler2D uTi,uLay; uniform sampler2D uNs; varying vec2 vF; flat varying vec4 vB,vP,vQ,vR,vS; flat varying vec2 vO; varying vec3 vWn; varying vec3 vW;
        vec4 gN,gM,gA,gB2; vec3 gEm,gRev; float gRs,gCw,gAo,gMx,gE,gE2,gZ; bool gPane; int gTile;
        vec2 rm(vec2 q){ if(gMx<0.) q.x=1.-q.x; if(gPane){ bool s=q.x>=gB2.x; float x=q.x-(s?gB2.y:0.),e=s?gE2:gE; if(x>=gA.x&&x<=gA.y&&q.y>=gB2.w&&q.y<=gA.z){ if(q.y>e){ float d=q.y-e; q.x=x; q.y=gA.w+(d<.0156?d:.0156+mod(d-.0156,gZ)); } else q.y=gB2.w+(q.y-gB2.w)*((s?gB2.z:gA.w)-gB2.w)/max(e-gB2.w,.01); } } return q; }
        float reliefH(vec2 q,vec2 dx,vec2 dy){ q=rm(clamp(q,.003,.997)); return (textureGrad(fH,vec3(q.x,1.-q.y,float(gTile)),dx,dy).r*255.-128.)*.004; }`,
@@ -236,14 +261,22 @@ export class Buildings {
         vec3 col=mix(c.rgb,w*paint,pw); if(!info) col=mix(c.rgb,c.rgb*paint,gM.g);
         if(shut){ int si=LG>>4; vec3 t=si==0?vec3(1.,.99,.97):si==1?vec3(.98,.92,.79):si==2?vec3(.84,.76,.62):si==3?vec3(.80,.81,.81):si==4?vec3(.50,.51,.52):si==5?vec3(.40,.31,.24):si==6?vec3(.20,.20,.21):vec3(.60,.66,.58); col=mix(vec3(dot(c.rgb,vec3(.34))),c.rgb,.35)*t*(1.-wear*.25*n1.g); }
         // glass: rooms, blinds, lamps
-        float rf=info?hash11(L.b*.713+cell.y*.37+sd*.11):hash12(cell*vec2(1.7,3.1)+sd*2.3),rc=hash12(cell*vec2(1.7,3.1)+sd*2.3),rnd=mix(rf,rc,.35),rn2=hash12(cell*vec2(5.1,2.3)+sd*7.1); bool shop=info&&cell.y<.5&&gTile>40; gEm=vec3(0.); float gLit=0.; float rn3=hash12(cell*vec2(2.9,1.7)+sd*5.3),fl1=hash12(vec2(cell.y*1.31+.7,sd+3.)); bool desk=isGl||gTile>21&&gTile<27||gTile==33||gTile==34; float on=0.; if(uNight>.01) on=desk?step(rc,fl1>.92?.93:hash12(vec2(floor(cell.x*.25+fl1*4.),cell.y)*1.7+sd)<.30?.80:.08):step(shop?rc:rnd,shop?.62:.47); float lum=shop?.7:desk?(.35+1.25*rn3*rn3)*(.62+.5*f.y):.8+1.1*rn3*rn3; vec3 lc=mix(vec3(1.,.66,.34),vec3(1.,.82,.58),rn2); lc=mix(lc,vec3(.86,.93,1.),step(.80,rn2)*(shop?.5:.8)); if(desk) lc=mix(vec3(1.,.86,.66),vec3(.90,.96,1.),smoothstep(.3,.9,rn2));
+        float rf=info?hash11(L.b*.713+cell.y*.37+sd*.11):hash12(cell*vec2(1.7,3.1)+sd*2.3),rc=hash12(cell*vec2(1.7,3.1)+sd*2.3),rnd=mix(rf,rc,.35),rn2=hash12(cell*vec2(5.1,2.3)+sd*7.1); bool shop=info&&cell.y<.5&&gTile>40; gEm=vec3(0.); float gLit=0.; float rn3=hash12(cell*vec2(2.9,1.7)+sd*5.3),br=0.; bool desk=isGl||gTile>21&&gTile<27||gTile==33||gTile==34; int nc=0; vec3 lc=vec3(1.);
+        if(uNight>.01&&(gl>.02||gM.b>.02||LA>191)){ float tn=hash11(L.b*.377+sd*.11+.3);
+          if(info) nc=LA>>4; else if(desk){ float fl=cell.y+floor(hash11(sd*.371+.2)*4.),tb=floor(fl/(1.+floor(hash12(vec2(floor(fl/7.),sd+3.))*2.99))),r=hash12(vec2(tb*1.31+.7,sd+17.)),z=hash12(vec2(floor(cell.x/(3.+floor(hash12(vec2(tb,sd+5.))*5.))),tb*2.3+sd)); tn=hash12(vec2(tb,sd+29.)); nc=r<.13?8:r<.21?9:r<.46?(z<.34?8:z<.44?9:0):r<.52?10:0; }
+          else nc=cell.y<.5&&gTile>41&&gTile<55?(rc<.75?13:14):rc<.26?1:rc<.38?5:rc<.46?2:0;
+          br=lampOf(nc,L.b,sd,rn2,rn3,tn,lc)*uNight; }
         if(info&&isGl) col*=1.+gl*(hash12(cell*3.1+floor(f.x*2.)+sd)-.5)*.34; float bl=0.; if(info&&mi.y>.5&&gl>.3){ float e=mix(op.w,op.y,dr*.92); bl=smoothstep(e-.004,e+.004,p.y)*step(.05,dr); } vec3 blc=mix(vec3(.62,.60,.55),vec3(.46,.47,.48),step(.6,rn2))*(.93+.07*sin(p.y*330.)*(1.-smoothstep(12.,40.,dc)));
         #ifdef INTERIOR
         if(gl>.3&&dc<110.){ vec3 d=vec3(dot(fV,fT),fV.y,max(abs(dot(fV,fN0)),.02)); vec3 q0=vec3(clamp(p,0.,1.),0.); vec3 iv=1./(d+vec3(1e-5)); vec2 tm=(step(vec2(0.),d.xy)-q0.xy)*iv.xy; float tz=(shop?1.7:1.25)*iv.z; float t=min(min(tm.x,tm.y),tz); vec3 q=q0+d*t; vec3 wall=mix(vec3(.62,.56,.48),vec3(.52,.58,.60),rn2)*(.8+.4*rc); vec3 ic;
-          if(t==tz){ ic=wall; vec2 g=q.xy*vec2(3.,2.4)+rc*9.; vec2 gi=floor(g),gf=fract(g); float hh=hash12(gi+sd); if(hh>.45) ic=mix(ic,mix(vec3(dot(hash32(gi+sd),vec3(.33))),hash32(gi+sd),shop?.5:.16)*(shop?.8:.5),step(.12,gf.x)*step(gf.x,.88)*step(.16,gf.y)*step(gf.y,.84)); if(q.y<.32) ic*=.55; } else if(t==tm.y){ ic=d.y>0.?vec3(.74):vec3(.34,.27,.21)*(.8+.4*rc); } else ic=wall*.8; 
-          float dep=exp(-q.z*.9); float k=1.-smoothstep(70.,110.,dc); vec3 dayl=uFogCol*(.05+.13*dep); vec3 I=ic*(dayl*(1.-uNight)+on*uNight*lc*(shop?.44:.92)*lum*(.45+.55*dep)+uNight*.006); I=mix(I,blc*(uFogCol*.15*(1.-uNight)+on*uNight*lc*.30),bl); gEm=I*gl*k*(isGl?.55:1.); col=mix(col,col*.35,gl*k); gLit=k; }
+          if(t==tz){ ic=wall; vec2 g=q.xy*vec2(3.,2.4)+rc*9.; vec2 gi=floor(g),gf=fract(g); float hh=hash12(gi+sd); if(hh>.45) ic=mix(ic,mix(vec3(dot(hash32(gi+sd),vec3(.33))),hash32(gi+sd),shop?.5:.16)*(shop?.8:.5),step(.12,gf.x)*step(gf.x,.88)*step(.16,gf.y)*step(gf.y,.84)); if(q.y<.32) ic*=.55; } else if(t==tm.y){ ic=d.y>0.?vec3(.74):vec3(.34,.27,.21)*(.8+.4*rc); if(d.y>0.&&br>.2){ if(desk||shop||nc==12){ vec2 g=fract(q.xz*vec2(2.,1.7)+vec2(0.,.2)); ic=mix(ic,vec3(2.3),step(.17,g.x)*step(g.x,.83)*step(.34,g.y)*step(g.y,.66)); } else if(nc!=2) ic=mix(ic,vec3(3.),smoothstep(.095,.075,length(q.xz-vec2(.5,.55)))); } } else ic=wall*.8; 
+          float dep=exp(-q.z*.9); float k=1.-smoothstep(70.,110.,dc); vec3 dayl=uFogCol*(.05+.13*dep); bool low=nc==2||nc==4; float ld=length(q-(low?vec3(.24+.5*rn3,.34,.9):vec3(.5,.84,.55))),li=desk||shop?.66+.30*dep:low?.10+1.25*exp(-ld*3.1):.38+.85*exp(-ld*2.3);
+          vec3 I=ic*(dayl*(1.-uNight)+br*lc*li+uNight*.006); if(nc==5) I=mix(I,lc*br*(.36+.46*exp(-length(p-vec2(.5,.62))*2.))*(.82+.18*sin(p.x*58.+sin(p.x*17.+sd)*2.2))*mix(vec3(1.),vec3(.96,.88,.74),rn3),.94); I=mix(I,blc*(uFogCol*.15*(1.-uNight)+br*lc*.34),bl); gEm=I*gl*k*(isGl?.62:1.); col=mix(col,col*.35,gl*k); gLit=k; }
         #endif
-        col=mix(col,blc*.55,bl*gl*(1.-gLit)*.75); gEm+=on*uNight*lc*gM.b*(shop?.42:.62)*lum*(1.-gLit)*mix(1.,.55,bl)*mix(vec3(1.),c.rgb/max(dot(c.rgb,vec3(.3,.59,.11)),.02),shop?.6:0.); diffuseColor.rgb=col; }`,
+        col=mix(col,blc*.55,bl*gl*(1.-gLit)*.75); if(br>0.){ float far=.56; if(desk&&nc<12){ vec3 d=vec3(dot(fV,fT),fV.y,max(abs(dot(fV,fN0)),.05)); far=.30+.34*f.y; if(d.y>.02){ float t=(1.-f.y)/d.y,z=t*d.z; vec2 g=fract(vec2(p.x+t*d.x,z*1.15)*vec2(1.,1.)+vec2(0.,.35)); float c2=z<2.4?mix(.42,1.65,step(.16,g.x)*step(g.x,.84)*step(.36,g.y)*step(g.y,.64)):.34; far=mix(.52,c2,1.-smoothstep(260.,620.,dc)); } }
+          gEm+=br*lc*gM.b*far*(nc==5?.66:1.)*(1.-gLit)*mix(1.,.55,bl)*mix(vec3(1.),c.rgb/max(dot(c.rgb,vec3(.3,.59,.11)),.02),shop?.6:0.);
+          if(pw>.2&&nc==15) gEm+=w*paint*pw*lc*br*.34*exp(-2.3*length((f-vec2(.5,.90))*vec2(.9,1.)))*smoothstep(0.,.22,f.x)*smoothstep(1.,.78,f.x); else if(pw>.2&&nc==12&&info) gEm+=w*paint*pw*lc*br*.42*exp(-4.2*length(f-vec2(.5,.84))); }
+        if(info&&vS.x<.01&&y>vR.x-.40&&uNight>.01) gEm+=vS.yzw*uNight*step(y,vR.x+.02); diffuseColor.rgb=col; }`,
       rough:`roughnessFactor=mix(clamp(gN.b,.12,1.),.05,gM.r); metalnessFactor=0.;`,
       normal:`{ vec3 N=normalize(vWn)*(gl_FrontFacing?1.:-1.); vec3 T=normalize(vec3(N.z,0.,-N.x)); vec3 tn=vec3(gN.rg*2.-1.,1.); tn.x*=gMx; if(gRev.z>.5) N=normalize(T*gRev.x+vec3(0.,1.,0.)*gRev.y+N*.12); float k=1.-smoothstep(60.,220.,length(vViewPosition)); tn.xy*=1.3*k; vec2 pane=floor(vec2(vF.x*2.,vF.y*.3125)); vec2 wob=(hash32(pane+vB.z).xy-.5)*(.012+.020*gCw)+(texture(uNs,vF*vec2(.21,.06)+vB.z*.17).rg-.5)*.03; wob*=gM.r; vec3 nn=normalize(T*(tn.x+wob.x)+vec3(0.,1.,0.)*(tn.y+wob.y)+N); normal=normalize((viewMatrix*vec4(nn,0.)).xyz); }`,
       emissive:`totalEmissiveRadiance+=gEm;`,
@@ -257,7 +290,7 @@ export class Buildings {
     return std({ vertexColors:true, side:THREE.DoubleSide, ...(tr ? { transparent:true, depthWrite:false } : {}) }, { key:'btrim' + (tr ? 'T' : '') + (Q.normals ? 1 : 0), tint:false, ao:'vColor.a', uniforms:{ mC:{value:this.tex.c}, mN:{value:this.tex.n}, mS:{value:m}, uNs:{value:this.ns}, uBi:this.uBi, uDr:this.uDr },
       vs:`attribute float aL,aI; uniform highp sampler2D uBi,uDr; flat varying int vL; flat varying float vWe; varying vec3 vW,vWn;`,
       vmain:`{ int l=int(aL+.5),k=int(aI+.5)-1; vL=${tr ? 'l' : '(l&127)'}; vWn=normal; vWe=.4; if(k>=0){ vWe=texelFetch(uBi,ivec2((k&63)*4+1,k>>6),0).a; if(${tr ? 'true' : 'l>127'}&&texelFetch(uDr,ivec2(k&127,k>>7),0).r>.5) transformed=vec3(0.,-900.,0.); } vW=transformed; }`,
-      fs:`uniform mediump sampler2DArray mC,mN; uniform float mS[32]; uniform sampler2D uNs; flat varying int vL; flat varying float vWe; varying vec3 vW,vWn; vec4 gNm; vec3 gT,gB;`,
+      fs:LAMPS + `uniform mediump sampler2DArray mC,mN; uniform float mS[32]; uniform sampler2D uNs; flat varying int vL; flat varying float vWe; varying vec3 vW,vWn; vec4 gNm; vec3 gT,gB;`,
       map:`{ vec3 N0=normalize(vWn); vec2 q; if(abs(N0.y)>.97){ gT=vec3(1.,0.,0.); gB=vec3(0.,0.,-1.); q=vec2(vW.x,-vW.z); } else { gT=normalize(vec3(N0.z,0.,-N0.x)); gB=cross(N0,gT); q=vec2(dot(vW,gT),dot(vW,gB)); } vec3 col=vColor.rgb*1.301; gNm=vec4(.5,.5,.6,0.); float al=1.;
        ${tr ? `if(vL==240){ float x=q.x/.115,wx=fwidth(x),b=.18,d=abs(fract(x)-.5),a=clamp((.5*b-d)/max(wx,1e-3)+.5,0.,1.); al=mix(a,b,clamp(wx*1.3-.35,0.,1.)); gNm.b=.5; } else if(vL==241){ float fz=pow(1.-abs(dot(normalize(vViewPosition),normalize(mat3(viewMatrix)*N0))),4.); al=.20+.55*fz; gNm.b=.06; } else { al=.62+.25*texture(uNs,q*.4).a; gNm.b=.95; }`
       : `int L=vL; if(L<32){ vec4 c=texture(mC,vec3(q*mS[L],float(L))); gNm=texture(mN,vec3(q*mS[L],float(L))); vec4 n1=texture(uNs,q*.057),n2=texture(uNs,vec2(q.x*.16,q.y*.07)),n3=texture(uNs,q*.8); if(L==9||L==10){ float lu=dot(c.rgb,vec3(.3334)); c.rgb=vec3(.81,.80,.78)*(1.+(lu-.75)*.3); c.rgb*=1.+(n1.r-.5)*(.06+.24*vWe)+(n3.a-.5)*.05; if(abs(N0.y)<.6) c.rgb=mix(c.rgb,c.rgb*vec3(.60,.575,.54),smoothstep(.46,.86,n2.b)*vWe*.55); else if(N0.y>.6) c.rgb*=1.-.34*vWe*smoothstep(.35,.8,n1.g); else c.rgb*=1.-.22*vWe*smoothstep(.5,.8,n1.g); } else c.rgb*=.86+.28*n1.r; col*=c.rgb; } else { gNm.b=L==74?.35:L==73?.55:.8; }`}
@@ -285,7 +318,7 @@ export class Buildings {
   }
   /** hides the light version of a building's balconies and roof things while facades.js shows the real parts */
   setDressed(B, on) { const v = on ? 255 : 0; if (this.dressed[B.id] === v) return; this.dressed[B.id] = v; this.uDr.value.needsUpdate = true; }
-  plinth(B) { const r = hash(B.id, 14), q = hash(B.id, 15); if (!B.house) return B.tower || B.style.startsWith('glass') ? [0,0,0,0] : [.45, .30, .29, .28]; if (B.stone) return [.35, .60, .52, .38]; if (B.era === 'eclectic') return [.8, .50, .45, .36]; if (r < .30) return [0,0,0,0]; const h = r < .62 ? .45 : r < .86 ? .8 : 1.1, k = q < .35 ? [.44,.42,.38] : q < .6 ? [.56,.47,.34] : q < .8 ? [.30,.29,.28] : B.col.map(v => v*.52); return [h, ...k]; }
+  plinth(B) { const r = hash(B.id, 14), q = hash(B.id, 15); if (!B.house) { if (!B.tower && !B.style.startsWith('glass')) return [.45, .30, .29, .28]; const u = hash(B.id, 16); return B.f < 12 || u > .55 ? [0,0,0,0] : u < .26 ? [0, 1.5,1.62,1.75] : u < .44 ? [0, 1.7,1.36,.92] : [0, .62,.95,1.7]; } if (B.stone) return [.35, .60, .52, .38]; if (B.era === 'eclectic') return [.8, .50, .45, .36]; if (r < .30) return [0,0,0,0]; const h = r < .62 ? .45 : r < .86 ? .8 : 1.1, k = q < .35 ? [.44,.42,.38] : q < .6 ? [.56,.47,.34] : q < .8 ? [.30,.29,.28] : B.col.map(v => v*.52); return [h, ...k]; }
   /** wall of a face between t0..t1 and y0..y1 (metres above the door) */
   wall(c, B, f, t0, t1, y0, y1, hide = 0, col = B.col) { const n = f.cols, s = n ? 1/f.W : 1/3.2; for (const q of f.S) { const a = Math.max(t0, q.t), b = Math.min(t1, q.t+q.L); if (b-a < 1e-3) continue; const u = (a-q.t)/q.L, v = (b-q.t)/q.L, N = k => [q.n0[0]+(q.n1[0]-q.n0[0])*k, q.n0[1]+(q.n1[1]-q.n0[1])*k], A = f.bent ? N(u) : [q.nx, q.nz], C = f.bent ? N(v) : A; c.W.quad(q.a[0]+q.ux*(a-q.t), q.a[1]+q.uz*(a-q.t), q.a[0]+q.ux*(b-q.t), q.a[1]+q.uz*(b-q.t), y0+B.y0, y1+B.y0, A, C, a*s, y0, b*s, y1, col, n, 0, B.seed, 8|hide, f.base || 0, B.id); } }
   shell(c, B, P) {

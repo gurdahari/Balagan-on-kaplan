@@ -4,13 +4,13 @@ import { THREE, U, std, lit } from '../render/shared.js';
 import { loadPack, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { Clips, NB, TW, FRAMES_PER_ROW, B } from './anim.js';
 const STRIDE = 20, DYN_ROWS = 10; export const DYN = DYN_ROWS*FRAMES_PER_ROW;
-const SK = /* glsl */`
+export const SK = /* glsl */`
 attribute vec4 aP,aQ,aR,aK,aT; uniform highp sampler2D uBake,uDyn; flat varying vec4 vT; flat varying vec4 vK; flat varying float vPt; varying vec2 vBu;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void bone(float f,int b,out vec4 q,out vec3 t){ if(f<0.){ int i=int(-f-.5); ivec2 c=ivec2((i%${FRAMES_PER_ROW})*${NB*2}+b*2,i/${FRAMES_PER_ROW}); q=texelFetch(uDyn,c,0); t=texelFetch(uDyn,c+ivec2(1,0),0).xyz; } else { int i=int(f+.5); ivec2 c=ivec2((i%${FRAMES_PER_ROW})*${NB*2}+b*2,i/${FRAMES_PER_ROW}); q=texelFetch(uBake,c,0); t=texelFetch(uBake,c+ivec2(1,0),0).xyz; } }
 void boneMix(int b,out vec4 q,out vec3 t){ bone(aR.x,b,q,t); if(aR.z>0.){ vec4 q2; vec3 t2; bone(aR.y,b,q2,t2); q=mix(q,dot(q,q2)<0.?-q2:q2,aR.z); t=mix(t,t2,aR.z); } q=normalize(q); }
 `;
-const BODY = `attribute vec4 aUv,aJ,aW;
+export const BODY = `attribute vec4 aUv,aJ,aW;
 void body(inout vec3 p,inout vec3 n){ vec4 W=aW,J=aJ; float part=floor(aUv.z*255.+.5); p+=n*aK.x*(part==1.||part==2.?1.:.3); vec3 P=vec3(0.),N=vec3(0.); float s=0.; for(int k=0;k<INF;k++){ float w=W[k]; if(w<.004) continue; vec4 q; vec3 t; boneMix(int(J[k]+.5),q,t); P+=w*(qr(q,p)+t); N+=w*qr(q,n); s+=w; } p=qr(aQ,P/s*aP.w)+aP.xyz; n=qr(aQ,normalize(N)); }
 `;
 const PROP = `attribute vec4 aUv; uniform vec4 uAq[24]; uniform vec3 uAt[24];

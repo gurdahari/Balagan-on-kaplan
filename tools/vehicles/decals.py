@@ -124,7 +124,7 @@ def build(path, preview=None):
     x, y, w, h = R['hazard']; q = Image.new('RGBA', (w, h), (250, 200, 20, 255)); e = ImageDraw.Draw(q)
     for k in range(-2, 9): e.polygon([(k * 40, h), (k * 40 + 20, h), (k * 40 + 20 + h, 0), (k * 40 + h, 0)], fill=(200, 26, 26, 255))
     im.paste(q, (x, y))
-    text(im, R['train_num'], '7041', (255, 255, 255), 'rubik', 700, .84); text(im, R['heli'], '4X-BLG', (20, 24, 40), 'heebo', 900, .80)
+    text(im, R['train_num'], '7041', (28, 34, 40), 'rubik', 700, .84); text(im, R['heli'], '4X-BLG', (20, 24, 40), 'heebo', 900, .80)
     x, y, w, h = R['cart']; rect('cart', (226, 60, 44), 8); text(im, (x, y, w, h), 'סל מלא', (255, 255, 255), 'rubik', 900, .72)
     x, y, w, h = R['cargo']; rect('cargo', (238, 176, 40), 6); text(im, (x, y, w, h), 'שביר', (30, 30, 30), 'rubik', 900, .74)
     x, y, w, h = R['star']; d.ellipse([x + 2, y + 2, x + 70, y + 70], fill=(238, 110, 24, 255))      # invented pulse icon, no organisation emblem
@@ -134,7 +134,7 @@ def build(path, preview=None):
     x, y, w, h = R['speaker']; d.rectangle([x, y, x + w - 1, y + h - 1], fill=(16, 16, 17, 255))
     for r_, c_ in ((48, 44), (42, 22), (30, 38), (13, 60)): d.ellipse([x + 53 - r_, y + 53 - r_, x + 53 + r_, y + 53 + r_], fill=(c_, c_, c_ + 2, 255))
     rect('white', (255, 255, 255)); rect('glow', (255, 240, 200))
-    if path: im.save(path, 'WEBP', quality=90, method=6, alpha_quality=95, exact=True)
+    if path: im.save(path, 'WEBP', lossless=True, method=6, exact=True)                       # flat artwork: lossless is smaller than quality 90
     if preview:
         b = Image.new('RGBA', im.size, (92, 128, 104, 255)); b.alpha_composite(im); b.convert('RGB').save(preview)
     return im

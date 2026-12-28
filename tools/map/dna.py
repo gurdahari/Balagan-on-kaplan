@@ -214,9 +214,103 @@ def survey(B, T):
     print('survey records used', k)
 
 
+# ---------------------------------------------------------------------------------------------- roofs
+def roofs(limit=48):
+    """numbers from the 2026 aerial photo (zoom 20, 12.65 cm per pixel): heaters, solar fields, stairhouse. Stops after `limit` seconds and resumes"""
+    import time, math
+    from PIL import Image
+    from shapely.geometry import Polygon
+    from scipy import ndimage as nd
+    from scipy.spatial import cKDTree
+    LAT0, LON0 = 32.0728, 34.7862; KX = math.cos(math.radians(LAT0)) * 111319.49; KY = 110902.0; K = 2 ** 20 * 256; T0 = time.time(); D = os.environ.get('GISDATA', '/tmp/claude-0/s/565722510795/scratchpad/gis/') + 'tiles/2026/20/'
+    px = lambda x: ((x / KX + LON0) + 180) / 360 * K; py = lambda y: (1 - np.arcsinh(np.tan(np.radians(y / KY + LAT0))) / math.pi) / 2 * K; PM = 360 / K * KX    # metres per pixel
+    B = city()[1]
+    for b in B: c = b['g'].representative_point(); b['x'], b['y'] = c.x, c.y; q = b['g'].bounds; b['bx'], b['by'] = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2    # the game counts from the middle of the bounding box
+    cache = {}; f1, f2 = WORK + 'roof_off.pkl', WORK + 'roofs.pkl'; off = pickle.load(open(f1, 'rb')) if os.path.exists(f1) else {}; out = pickle.load(open(f2, 'rb')) if os.path.exists(f2) else {}
+    def crop(b, m):
+        x0, y0, x1, y1 = b['g'].bounds; X0, X1 = int(px(x0 - m)), int(px(x1 + m)); Y0, Y1 = int(py(y1 + m)), int(py(y0 - m)); A = np.zeros((Y1 - Y0, X1 - X0, 3), np.uint8)
+        for tx in range(X0 >> 8, ((X1 - 1) >> 8) + 1):
+            for ty in range(Y0 >> 8, ((Y1 - 1) >> 8) + 1):
+                q = cache.get((tx, ty))
+                if q is None:
+                    try: q = np.asarray(Image.open(f'{D}{tx}_{ty}').convert('RGB'))
+                    except Exception: return None
+                    cache[(tx, ty)] = q
+                    if len(cache) > 500: cache.pop(next(iter(cache)))
+                u0, v0 = tx * 256 - X0, ty * 256 - Y0; a0, a1, c0, c1 = max(u0, 0), min(u0 + 256, A.shape[1]), max(v0, 0), min(v0 + 256, A.shape[0]); A[c0:c1, a0:a1] = q[c0 - v0:c1 - v0, a0 - u0:a1 - u0]
+        return A, X0, Y0
+    key = lambda b: (b['id'], round(b['x']), round(b['y'])); L = [b for b in B if b['g'].area > 38]; L.sort(key=lambda b: (round(b['x'] / 130), b['y'])); R = 12; S = np.arange(-R, R + 1) * 2
+    # 1. where does the outline fit best on the photo (score map for shifts of +-3 m)
+    for b in L:
+        k = key(b)
+        if k in off: continue
+        if time.time() - T0 > limit: break
+        c = crop(b, 4.2)
+        if c is None: off[k] = None; continue
+        A, X0, Y0 = c; Y = nd.gaussian_filter(A.astype(np.float32) @ np.array([.3, .59, .11], np.float32), 1.1); gy, gx = np.gradient(Y); P = np.array(b['g'].exterior.coords); pts = []; nn = []
+        for a, e in zip(P[:-1], P[1:]):
+            d = np.hypot(*(e - a)); m = int(d / .3)
+            if m < 2: continue
+            t = (np.arange(m) + .5) / m; pts.append(a + (e - a) * t[:, None]); nn.append(np.repeat([[(e[1] - a[1]) / d, (e[0] - a[0]) / d]], m, 0))
+        if not pts: off[k] = None; continue
+        pts = np.concatenate(pts); nn = np.concatenate(nn); u = np.round(px(pts[:, 0]) - X0).astype(int); v = np.round(py(pts[:, 1]) - Y0).astype(int); U = np.clip(u[:, None, None] + S[None, None, :], 0, Y.shape[1] - 1); V = np.clip(v[:, None, None] + S[None, :, None], 0, Y.shape[0] - 1)
+        g = np.abs(gx[V, U] * nn[:, None, None, 0] + gy[V, U] * nn[:, None, None, 1]); z = np.minimum(g, 25).mean(0); off[k] = ((z - z.mean()) / (z.std() + 1e-3)).astype(np.float16)
+    pickle.dump(off, open(f1, 'wb')); todo = sum(key(b) not in off for b in L); print('offsets', len(off), 'left', todo)
+    if todo: return
+    # 2. pooled over the neighbourhood
+    Z = [b for b in L if off.get(key(b)) is not None]; T = cKDTree([(b['x'], b['y']) for b in Z]); hits = collections.Counter()
+    for b in L:
+        k = key(b)
+        if k in out: continue
+        if time.time() - T0 > limit: break
+        J = T.query_ball_point((b['x'], b['y']), 70)
+        if len(J) < 3 or off.get(k) is None: out[k] = None; continue
+        z = sum(off[key(Z[j])].astype(float) * math.exp(-((Z[j]['x'] - b['x']) ** 2 + (Z[j]['y'] - b['y']) ** 2) / 1800) * min(1.5, Z[j]['g'].area / 200) * math.exp(-abs(Z[j]['h'] - b['h']) / 8) for j in J) + off[k].astype(float) * .6; i, j = np.unravel_index(np.argmax(z), z.shape); du, dv = S[j], S[i]
+        c = crop(b, 4.2); A, X0, Y0 = c; W = Image.new('L', (A.shape[1], A.shape[0]), 0)
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(W); d.polygon([(px(x) - X0 + du, py(y) - Y0 + dv) for x, y in b['g'].exterior.coords], fill=1)
+        for h in b['g'].interiors: d.polygon([(px(x) - X0 + du, py(y) - Y0 + dv) for x, y in h.coords], fill=0)
+        In = nd.binary_erosion(np.asarray(W).astype(bool), iterations=2); F = A.astype(np.float32); Y = F @ np.array([.3, .59, .11], np.float32)
+        if In.sum() < 300: out[k] = None; continue
+        med = float(np.median(Y[In])); s1 = nd.uniform_filter(Y, 3); dark = (Y < min(98, max(62, .62 * med))); dk = nd.uniform_filter((dark & In).astype(np.float32), (13, 7)); ring = nd.uniform_filter(Y, 11); items = [];
+        def mp(u, v): lon = (u + X0 - du) / K * 360 - 180; lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (v + Y0 - dv) / K)))); return (lon - LON0) * KX, (lat - LAT0) * KY
+        def item(t, u, v, w, d, yaw, h): x, y = mp(u, v); items.append([t, int(round((x - b['bx']) * 100)), int(round(-(y - b['by']) * 100)), int(w * 100), int(d * 100), int(round(yaw * 10)), int(h * 100)])
+        # white tank with a dark collector south of it (south = down)
+        south = np.zeros_like(dk); south[:-9] = dk[9:]; side = np.minimum(np.roll(dark, 9, 1), np.roll(dark, -9, 1)); wide = np.zeros_like(dk); wide[:-9] = nd.uniform_filter(side.astype(np.float32), (9, 3))[9:]; cand = (s1 > max(146, med * .90)) & (s1 - ring > 17) & (s1 == nd.maximum_filter(s1, 5)) & In & (south > .60) & (south * 1.2 + (s1 - ring) / 90 - wide * .25 > 1.02); vs, us = np.nonzero(cand); o = np.argsort(-(south[vs, us] + (s1 - ring)[vs, us] / 200)); got = []
+        for q in o:
+            u, v = us[q], vs[q]
+            if all(abs(u - a) > 7 or abs(v - c) > 10 for a, c in got): got.append((u, v))
+            if len(got) > 60: break
+        for u, v in got: item(2, u, v + 6, 1, 1, 0, 1)
+        # solar field: large, dark, blue, filled rectangle
+        blue = nd.binary_opening((Y < 88) & (F[..., 2] > F[..., 0] + 5) & In, np.ones((5, 5))); blue = nd.binary_closing(blue, np.ones((5, 5))); lab, n = nd.label(blue); fields = []
+        for q, sl in enumerate(nd.find_objects(lab)):
+            m = lab[sl] == q + 1; a = m.sum() * PM * PM
+            if a < 14: continue
+            yy, xx = np.nonzero(m); C = np.cov(np.stack([xx, yy])); w_, V_ = np.linalg.eigh(C); ax = V_[:, 1]; p1 = xx * ax[0] + yy * ax[1]; p2 = -xx * ax[1] + yy * ax[0]; w, h = np.ptp(p1) * PM, np.ptp(p2) * PM
+            if min(w, h) < 2.6 or a / (w * h) < .74: continue
+            th = math.degrees(math.atan2(ax[1], ax[0])); th = (th + 90) % 180 - 90; ww, hh = (w, h) if abs(th) <= 45 else (h, w); th = th if abs(th) <= 45 else th - 90 * np.sign(th); fields.append((sl[1].start + xx.mean(), sl[0].start + yy.mean(), ww, hh, -th))
+        for u, v, w, h, th in fields: item(5, u, v, w, h, th, .4)
+        if fields: items = [i for i in items if i[0] != 2 or not any(abs(i[1] / 100 - f[1] / 100) < f[3] / 200 and abs(i[2] / 100 - f[2] / 100) < f[4] / 200 for f in items if f[0] == 5)]
+        # stairhouse: a rectangle along the main axis of the house, even inside, with a shadow behind its north side
+        P = np.array(b['g'].exterior.coords); E = P[1:] - P[:-1]; ln = np.hypot(*E.T); e = E[np.argmax(ln)]; th = math.degrees(math.atan2(e[1], e[0])); th = (th + 45) % 90 - 45; cy, cx = (np.array(Y.shape) - 1) / 2; N = int(max(Y.shape) * 1.2); c_, s_ = math.cos(math.radians(th)), math.sin(math.radians(th)); M = np.array([[c_, -s_], [s_, c_]]); rot = lambda I, o: nd.affine_transform(I.astype(np.float32), M, offset=np.array([cy, cx]) - M @ np.array([N / 2, N / 2]), output_shape=(N, N), order=o)
+        rI, rD, rY = rot(In, 0), rot(dark, 0), rot(Y, 1); ii = lambda I: np.pad(I.cumsum(0).cumsum(1), ((1, 0), (1, 0))); SI, SD, SY, SQ = ii(rI), ii(rD), ii(rY / 255), ii((rY / 255) ** 2); best = None
+        for wm, dm in ((2.6, 3.6), (3.2, 4.4), (4.2, 3.4), (3.4, 6.2), (5.4, 4.2), (6.4, 5.0)):
+            w, d = int(wm / PM), int(dm / PM); sh = int(1.5 / PM)
+            if N <= w + 2 or N <= d + sh + 2: continue
+            v = np.arange(sh, N - d, 3)[:, None]; u = np.arange(0, N - w, 3)[None, :]; box = lambda Q, v0, v1: (Q[v1, u + w] - Q[v0, u + w] - Q[v1, u] + Q[v0, u]); n = w * d; inside = box(SI, v, v + d) / n; mean = box(SY, v, v + d) / n; var = np.maximum(box(SQ, v, v + d) / n - mean ** 2, 0) ** .5; sc = box(SD, v - sh, v) / (w * sh) - 1.6 * box(SD, v, v + d) / n - 2.2 * var + .25 * np.clip(mean / (med / 255) - 1, -.5, .6) + .006 * wm * dm; sc[(inside < .97) | (box(SD, v - sh, v) / (w * sh) < .55) | (box(SD, v, v + d) / n > .05)] = -9; q = np.unravel_index(np.argmax(sc), sc.shape)
+            if best is None or sc[q] > best[0]: best = (float(sc[q]), int(u[0, q[1]] + w / 2), int(v[q[0], 0] + d / 2), wm, dm)
+        if best and best[0] > .62 and b['f'] > 1: r = M @ (np.array([best[2], best[1]]) - N / 2) + np.array([cy, cx]); item(1, r[1], r[0], best[3], best[4], th, 2.3 + .2 * h01(b['id'], 'st')); hits['stair'] += 1
+        # nothing may stand inside the stairhouse
+        st = next((i for i in items if i[0] == 1), None)
+        if st: items = [i for i in items if i[0] == 1 or math.hypot(i[1] - st[1], i[2] - st[2]) > min(st[3], st[4]) * .55]
+        hits['heater'] += sum(i[0] == 2 for i in items); hits['field'] += sum(i[0] == 5 for i in items); hits['roofs'] += 1; out[k] = dict(items=items, off=(du * PM, -dv * PM), s=best[0] if best else 0)
+    pickle.dump(out, open(f2, 'wb')); print('roofs', len(out), 'left', sum(key(b) not in out for b in L), dict(hits))
+
+
 def pack():
     from pack import write_pack
-    m, B = facts(); n = len(B); names = B[0]['names']; NL = sorted(names); NI = {s: i for i, s in enumerate(NL)}; roofs = pickle.load(open(WORK + 'roofs.pkl', 'rb')) if os.path.exists(WORK + 'roofs.pkl') else {}
+    m, B = facts(); n = len(B); names = B[0]['names']; NL = sorted(names); NI = {s: i for i, s in enumerate(NL)}; roofs = pickle.load(open(WORK + 'roofs.pkl', 'rb')) if os.path.exists(WORK + 'roofs.pkl') else {}   # noqa
     fl = np.zeros(n, np.uint16); ad = []; bl = np.zeros(n, np.uint8); ri = []; ro = np.zeros(n + 1, np.uint32)
     for k, b in enumerate(B):
         s = b.get('sv', {}); arc = str(s.get('ground') or '') == 'arcade'
@@ -224,12 +318,13 @@ def pack():
         gnd = str(s.get('ground') or ''); fl[k] |= (256 if gnd == 'pilotis' else 512 if gnd in ('garden', 'shops', 'lobby', 'blank', 'arcade') else 0)   # photo survey: open ground floor yes / no
         q = str(s.get('balcony') or ''); bl[k] = {'curved': 1, 'solid': 2, 'rail': 4, 'bars': 4, 'glass': 5, 'closed': 7, 'none': 8}.get(q, 0)
         for s, no, e, t in b['adr'][:4]: ad.append([k, NI[s], no, e, int(t * 10)])
-        for it in roofs.get((b['id'], round(b['x']), round(b['y'])), {}).get('items', []): ri.append(it)
+        rf = roofs.get((b['id'], round(b['x']), round(b['y']))); fl[k] |= 1024 * bool(rf)
+        for it in (rf or {}).get('items', []): ri.append(it)
         ro[k + 1] = len(ri)
     u8 = lambda v: np.clip(np.round(np.array(v, float)), 0, 255).astype(np.uint8)
     bufs = dict(id=np.array([b['id'] for b in B], np.uint32), at=np.array([[round(b['x'] * 10), round(b['y'] * 10)] for b in B], np.int16), era=u8([EI[b['era']] for b in B]), fl=fl, add=u8([b['add'] for b in B]), wear=u8([b['wear'] * 255 for b in B]), fin=u8([FIN.index(b['fin']) for b in B]), yr=np.array([b['y2'] for b in B], np.uint16), c1=u8([b['c1'] for b in B]), c2=u8([b['c2'] for b in B]), bal=bl,
                 ad=np.array(ad, np.uint16).reshape(-1, 5), ro=ro, ri=np.array(ri, np.int16).reshape(-1, 7))
-    meta = dict(n=n, eras=ERA, finishes=FIN, balconies=BAL, flags=['preserved', 'eclectic', 'renovated', 'scaffold', 'arcade', 'army', 'survey', 'hotel', 'pilotis yes', 'pilotis no'], streets=[[s, names[s]] for s in NL], roof=['type', 'x cm', 'z cm', 'w cm', 'd cm', 'yaw 0.1 deg', 'h cm / count'], attribution='Tel Aviv-Yafo Municipality GIS')
+    meta = dict(n=n, eras=ERA, finishes=FIN, balconies=BAL, flags=['preserved', 'eclectic', 'renovated', 'scaffold', 'arcade', 'army', 'survey', 'hotel', 'pilotis yes', 'pilotis no', 'roof measured'], streets=[[s, names[s]] for s in NL], roof=['type', 'x cm', 'z cm', 'w cm', 'd cm', 'yaw 0.1 deg', 'h cm / count'], attribution='Tel Aviv-Yafo Municipality GIS')
     write_pack(GAME + 'city/dna.pack.json', meta, bufs); print('dna.pack.json', os.path.getsize(GAME + 'city/dna.pack.json') // 1024, 'kB', {k: v.shape for k, v in bufs.items()})
     print(collections.Counter(b['era'] for b in B if b['play']).most_common()); print('renovated', sum(b['ren'] for b in B if b['play']), 'added', collections.Counter(b['add'] for b in B if b['play']), 'scaffold', sum(bool(b.get('scaf')) for b in B if b['play']), 'preserved', sum(bool(b['pres']) for b in B if b['play']), 'with address', sum(bool(b['adr']) for b in B if b['play']))
 

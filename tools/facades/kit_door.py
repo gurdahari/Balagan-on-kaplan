@@ -15,7 +15,7 @@ def pull(g, x, y0, y1, z, m=INX, r=.014, d=.06):
     g.rod(m, (x, y0, z+d), (x, y1, z+d), r, 8, True); g.hi and [g.rod(m, (x, y, z+d), (x, y, z), r*.62, 5) for y in (y0+.09, y1-.09)]
 def leaf(g, m, x0, y0, x1, y1, z, w=.06, wb=.12, glass=GLZ, d=.04, b=.003, gask=True):
     """glazed door wing from z to z + d"""
-    g.ring(m, x0, y0, x1, y1, w, z, z+d, b, wb=wb); g.hi and gask and g.ring(GASKET, x0+w-.001, y0+wb-.001, x1-w+.001, y1-w+.001, .007, z+d*.4, z+d-.010, 0); pane(g, glass, x0+w-.003, y0+wb-.003, x1-w+.003, y1-w+.003, z+d*.45)
+    g.ring(m, x0, y0, x1, y1, w, z, z+d, b, wb=wb, outer=g.hi); g.hi and gask and g.ring(GASKET, x0+w-.001, y0+wb-.001, x1-w+.001, y1-w+.001, .007, z+d*.4, z+d-.010, 0); pane(g, glass, x0+w-.003, y0+wb-.003, x1-w+.003, y1-w+.003, z+d*.45)
 GASKET = M(MATT, '#2c2d2e', var=0, dust=.05)
 def fixed(g, x0, y0, x1, y1, z, glass=GLZ):
     """fixed light with its black gasket"""
@@ -61,7 +61,7 @@ def door_bauhaus(g):
         [g.box(m.k(.9), -X+.045, y, zd+.02, -X+.075, y+.09, zd+.042, 0, 'z') for y in (h0+.2, h0+1.75)]
     pull(g, xm-.13, h0+.78, h0+1.30, zd+.026, M(SATIN, '#a08a5c', var=.03, dust=.05), .015); mat_(g, -.86, .12, zd+.52, zd+.06, h0)
     g.lamps = [(.1, H-.16, -1.0, .55)]; shell(g, -X, h0, X, H, zd-.03, zb, R_('#d2c7ad', 0), R_WHITE, R_FLOOR, R_('#cdc3ab', 0), .45); g.quad(R_('#8d8168', 0), (-X, h0, zb+.003), (X, h0, zb+.003), (X, h0+1.15, zb+.003), (-X, h0+1.15, zb+.003), 4, 2)
-    stairs_x(g, -.10, h0, -.98, zb, 5, .245, .165, R_('#a79f90', .03), R_WOODD); g.hi and letterboxes(g, -.66, h0+1.0, zb+.004, 2, 4, .235, .115, .10); lamp_disc(g, .1, H, -1.0, .12)
+    stairs_x(g, -.10, h0, -.98, zb, 5, .245, .165, R_('#a79f90', .03), R_WOODD); letterboxes(g, -.66, h0+1.0, zb+.004, 2, 4, .235, .115, .10); lamp_disc(g, .1, H, -1.0, .12)
     canopy(g, -1.42, 1.42, H+.20, 1.0, .11, .24); lamp_disc(g, 0, H+.20, .48, .11); bell(g, X+.30, 1.38, 6)
 CERAM_G = M(29, '#a9b3a6', t=0, var=.02); CERAM_B = M(29, '#c9bfa8', var=.02)
 @ent('door_block', (-1.45, 0, 1.45, 2.62), tint='paint', tags=['entrance', 'block'], steps=.15)
@@ -76,10 +76,10 @@ def door_block(g):
     pull(g, x0+.145, h0+.82, h0+1.32, zd+.056, INX); g.hi and (g.box(DARK, x0+.075, h0+.90, zd+.056, x0+.102, h0+1.06, zd+.062, .001, 'z'), g.box(A.k(.8), x0+.25, yT-.05, zd+.056, x0+.52, yT-.004, zd+.105, .004, 'z')); mat_(g, x0+.05, xm, zd+.62, zd+.12, h0)
     # letter boxes on the tiled wall, sunk half way into it
     BX = M(SATIN, '#aeb0ac', var=.05, dust=.08); g.box(BX.k(.75), -1.36, h0+.98, zd, -.42, h0+.98+.58, zd+.10, 0, 'z'); n = 0
-    for i in range(3):
+    if g.lo: pane(g, BX, -1.35, h0+.99, -.43, h0+1.55, zd+.106); [pane(g, VOID.k(2), -1.33, h0+1.09+j*.14, -.45, h0+1.11+j*.14, zd+.112) for j in range(4)]; pane(g, M(MATT, '#c4c0b3', var=0), -1.02, h0+1.72, -.62, h0+2.08, zd+.02)
+    for i in range(3) if g.hi else ():
         for j in range(4):
             a, b = -1.345+i*.305, h0+.995+j*.14
-            if g.lo: continue
             if (i, j) == (2, 1): g.quad(VOID.k(2.5), (a, b, zd+.102), (a+.297, b, zd+.102), (a+.297, b+.132, zd+.102), (a, b+.132, zd+.102)); g.quad(BX, (a, b, zd+.104), (a+.25, b-.004, zd+.19), (a+.25, b+.128, zd+.19), (a, b+.132, zd+.104)); continue
             g.box(BX, a, b, zd+.10, a+.297, b+.132, zd+.109, .0015, 'z'); g.quad(VOID, (a+.03, b+.092, zd+.1105), (a+.267, b+.092, zd+.1105), (a+.267, b+.112, zd+.1105), (a+.03, b+.112, zd+.1105)); g.quad(M(MATT, '#d2cec0', var=.08), (a+.03, b+.030, zd+.1105), (a+.17, b+.030, zd+.1105), (a+.17, b+.058, zd+.1105), (a+.03, b+.058, zd+.1105)); g.poly(GALV_D, [(a+.25+.008*cos(q), b+.045+.008*sin(q), zd+.1108) for q in np.arange(6)*pi/3], (0, 0, 1))
             if (i, j) in ((0, 2), (1, 0)): g.quad(M(MATT, '#cfcabb', var=.1), (a+.05, b+.094, zd+.1115), (a+.22, b+.094, zd+.1115), (a+.215, b+.075, zd+.165), (a+.06, b+.080, zd+.170), two=True)
@@ -92,7 +92,7 @@ def pillar(g, m, x, z, r, y0, y1, n=14): g.lathe(m, x, 0, z, [(r, y0), (r, y1)],
 @ent('door_pilotis', (-1.6, 0, 1.6, 2.86), tint='paint', tags=['entrance', 'block', 'lobby'], steps=0.)
 def door_pilotis(g):
     X, H, y0, zd, zb = 1.6, 2.86, .03, -1.35, -3.0; m = M(SATIN, '#5b5e5d', t=2, var=.02, dust=.12); yT = 2.16
-    shell(g, -X, y0, X, H, 0, zd, PAINT, PAINT, TERRAZZO, cell=.55); g.box(TERRAZZO.k(.9), -X, 0, 0, X, y0, .30, .006, 'zxX')
+    shell(g, -X, y0, X, H, 0, zd, PAINT, PAINT, TERRAZZO, cell=.55, lip=True); g.box(TERRAZZO.k(.9), -X, 0, 0, X, y0, .30, .006, 'zxX')
     for s in (-1, 1): pillar(g, PAINT, s*1.36, -.27, .17, y0, H); g.hi and g.lathe(TERRAZZO.k(.85), s*1.36, 0, -.27, [(.176, y0), (.176, y0+.10), (.171, y0+.105)], 14, crease=40)
     g.ring(m, -X, y0, X, H-.24, .05, zd-.03, zd+.05, .003, wb=.05); g.box(PAINT, -X, H-.24, zd-.03, X, H, zd+.07, 0, 'zYxX'); g.box(m, -X+.05, yT, zd-.02, X-.05, yT+.05, zd+.045, .003, 'zxX'); xs = (-.62, .40)
     for x in xs: g.box(m, x-.025, y0+.05, zd-.02, x+.025, yT, zd+.045, .003, 'zyY')
@@ -101,13 +101,14 @@ def door_pilotis(g):
     g.lamps = [(-.7, H-.35, -2.1, .7), (.8, H-.35, -2.1, .7)]; shell(g, -X, y0, X, H-.24, zd-.03, zb, R_('#cbc4b4', 0), R_WHITE, R_('#aaa294', 0), R_('#c9c0ac', 0), .6)
     lift(g, .62, y0, zb+.002); letterboxes(g, -X+.002, .95, -2.12, 4, 4, .24, .13, .12, ry=pi/2); stairs_x(g, -.25, y0, -2.35, zb, 5, .27, .17, R_('#9c9486', .03), R_WOODD, s=-1)
     [lamp_disc(g, x, H-.24, -2.1, .12, R_WHITE) for x in (-.7, .8)]; [lamp_disc(g, x, H, -.75, .11) for x in ((0,) if g.lo else (-.62, .62))]; mat_(g, -.60, .38, zd+.75, zd+.12, y0)
-    if g.hi: indoor_plant(g, 1.18, y0, -1.75, 1.15); foliage(g, -1.18, .64, zd+.42, .25, .34, .24, [LEAF[2], LEAF[0], LEAF[4]], .115, .8, low=.36); g.lathe(M(9, '#b7b0a1'), -1.18, 0, zd+.42, [(.13, y0), (.19, .40), (.175, .40), (0, .36)], 12, crease=40)
+    indoor_plant(g, 1.18, y0, -1.75, 1.15); foliage(g, -1.18, .64, zd+.42, .25, .34, .24, [LEAF[2], LEAF[0], LEAF[4]], .115, .8, low=.36); g.lathe(M(9, '#b7b0a1'), -1.18, 0, zd+.42, [(.13, y0), (.19, .40), (.175, .40), (0, .36)] if g.hi else [(.13, y0), (.19, .40)], 12 if g.hi else 6, crease=40)
     with g.at(X, 1.30, -.95, ry=-pi/2): bell(g, 0, 0, 10)
 
 WCL = M(30, '#6e5c4b', var=.05, dust=.15); WCD = M(30, '#4b3b2e', var=0, dust=0)
 def battens(g, m, x0, x1, y0, y1, z, n, d=.028, gap=.014, back=WCD, vertical=True):
     """wood-look cladding: narrow boards on a dark ground"""
     pane(g, back if g.hi else m.k(.85), x0, y0, x1, y1, z)
+    if g.lo: [pane(g, back, x0+(x1-x0)*i/n-gap*.6, y0, x0+(x1-x0)*i/n+gap*.6, y1, z+.005) for i in range(1, n)]
     if g.hi: p = (x1-x0)/n; [g.box(m, x0+i*p+gap/2, y0, z, x0+(i+1)*p-gap/2, y1, z+d, 0, 'zyY') for i in range(n)]
 @ent('door_modern', (-1.5, 0, 1.5, 3.0), tint='none', tags=['entrance', 'modern', 'lobby'], steps=0.)
 def door_modern(g):
@@ -122,7 +123,7 @@ def door_modern(g):
     if g.hi: g.box(M(SATIN, '#1f2123', var=0, dust=.05), xs-.52, 1.28, zd+.028, xs-.36, 1.60, zd+.046, .004, 'z'); g.quad(LAMP_W.see_('#5f7f8c'), (xs-.50, 1.45, zd+.0482), (xs-.38, 1.45, zd+.0482), (xs-.38, 1.575, zd+.0482), (xs-.50, 1.575, zd+.0482)); [g.poly(INX, [(xs-.44+dx*.034+.011*cos(q), 1.32+dy*.034+.011*sin(q), zd+.0482) for q in np.arange(6)*pi/3], (0, 0, 1)) for dx in (-1, 0, 1) for dy in (0, 1, 2)]; g.box(PLASTIC_K, xs+.55, yT-.055, zd+.028, xs+.86, yT-.006, zd+.085, .004, 'z')
     g.lamps = [(-.8, H-.4, -1.9, .85), (.8, H-.4, -1.9, .85)]; W = R_('#d6d1c5', 0); shell(g, -X, y0, X, H-.12, zd-.03, zb, W, R_WHITE, R_('#aaa69b', 0), R_('#8f8a80', 0), .6); joints(g, R_('#6f6b63', 0), (-.75, .30), (.95, 1.9), -X, X, y0, H-.12, zb+.002); pane(g, R_WHITE, xs, H-.12, X, H, zd-.031)
     lift(g, .78, y0, zb+.006, .92, 2.12, R_('#a4a6a3', 0)); g.box(LAMP_W, -X+.25, H-.135, -1.92, X-.25, H-.12, -1.84, 0, 'Y')
-    if g.hi:
+    if 1:
         letterboxes(g, -X+.002, .85, -2.35, 4, 7, .24, .11, .05, m=R_('#c9c6bc', .02), ry=pi/2); battens(g, R_('#8a694c', .10), -.62, .10, y0, H-.12, zb+.006, 7, .03, .02, R_WOODD); rbox(g, R_WOOD, -.62, .42, zb+.04, .12, .47, zb+.46, 'z'); [rbox(g, R_BLACK, x-.02, y0, zb+.10, x+.02, .42, zb+.40, 'zyY') for x in (-.54, .04)]; indoor_plant(g, 1.18, y0, -1.35, 1.35, 1.1, R_('#55565a'))
 @ent('door_office', (-1.5, 0, 1.5, 2.86), tint='none', tags=['entrance', 'office', 'lobby'], steps=0.)
 def door_office(g):
@@ -130,11 +131,13 @@ def door_office(g):
     a, yT = X-.06, 2.30; side(g, S, -a, y0, H-.06, 0, zd-.09, 1, 1, 3); side(g, S, a, y0, H-.06, 0, zd-.09, -1, 1, 3); g.quad(S, (-a, H-.06, zd-.09), (a, H-.06, zd-.09), (a, H-.06, 0), (-a, H-.06, 0), 3, 1); g.quad(G_, (-a, y0, 0), (a, y0, 0), (a, y0, zd-.09), (-a, y0, zd-.09), 3, 1)
     g.box(A, -a, yT, zd-.07, a, yT+.14, zd+.07, .004, 'zxX'); fixed(g, -a+.03, yT+.14, a-.03, H-.09, zd); g.ring(A, -a, y0, a, H-.06, .03, zd-.03, zd+.03, 0, wb=0)
     for x0, x1, z in ((-a+.03, -.70, zd-.055), (.70, a-.03, zd-.055), (-.74, -.055, zd-.005), (.055, .74, zd-.005)): leaf(g, A, x0, y0+.008, x1, yT, z, .036, .075, d=.030, b=.002)
+    if g.lo: pane(g, M(SATIN, '#c9c8c2', var=0), -a+.07, 1.395, a-.07, 1.430, zd+.020)
     if g.hi: g.box(PLASTIC_K, -.13, yT+.035, zd+.07, .13, yT+.105, zd+.12, .008, 'z'); [g.quad(M(SATIN, '#c9c8c2', var=0), (q, 1.40, z+.0175), (w, 1.40, z+.0175), (w, 1.425, z+.0175), (q, 1.425, z+.0175)) for q, w, z in ((-a+.07, -.74, zd-.055), (-.70, -.095, zd-.005), (.095, .70, zd-.005), (.74, a-.07, zd-.055))]; mat_(g, -.78, .78, .72, .06, y0)
     canopy(g, -1.75, 1.75, H+.30, 1.25, .15, .0, S, S); [g.poly(LAMP_W, [(x+.055*cos(q), H+.2975, .72+.055*sin(q)) for q in np.arange(10)*pi/5], (0, -1, 0)) for x in (-1.05, 0, 1.05)]
     g.lamps = [(-.8, H-.35, -1.2, .8), (.8, H-.35, -1.2, .8), (0, H-.4, -2.4, .8)]; shell(g, -a, y0, a, H-.06, zd-.09, zb, R_('#b9b2a5', 0), R_WHITE, R_('#8e8a84', 0), R_('#6d5a48', 0), .6); joints(g, R_('#3d332a', 0), np.arange(-1.26, 1.3, .18), (), 0, 0, y0, H-.06, zb+.003, .010)
     spots_(g, (-.9, 0, .9), H-.06, (-.8, -1.7, -2.5)); rbox(g, R_('#d4d0c6', 0), -.80, y0, -2.45, .55, 1.08, -1.95); rbox(g, R_WOODD, -.86, 1.08, -2.50, .61, 1.12, -1.88, 'z'); g.box(LAMP_W, -.79, .10, -1.952, .54, .13, -1.944, 0, 'z')
-    if g.hi: rbox(g, R_BLACK, -.35, 1.12, -2.2, .02, 1.40, -2.17, 'zy'); indoor_plant(g, 1.05, y0, -2.35, 1.6, 1.25, R_('#4b4c4e')); lift(g, 1.02, y0, zb+.004, .72, 2.1) if False else None; [g.rod(R_STEEL, (x, y0, -1.35), (x, 1.0, -1.35), .025, 6, True) for x in (-1.15, .95)]
+    rbox(g, R_BLACK, -.35, 1.12, -2.2, .02, 1.40, -2.17, 'zy'); indoor_plant(g, 1.05, y0, -2.35, 1.6, 1.25, R_('#4b4c4e'))
+    if g.hi: [g.rod(R_STEEL, (x, y0, -1.35), (x, 1.0, -1.35), .025, 6, True) for x in (-1.15, .95)]
 @ent('door_wood', (-.63, 0, .63, 2.88), False, tint='free', tags=['entrance', 'stone'], steps=.30)
 def door_wood(g):
     h0 = .30; r = .62; y = h0+1.95; zd = -.23; k = 16 if g.hi else 6; steps(g, STONE, -1.02, 1.02, 2, .15, .30, .46, nose=False); w = .31; A = arc(0, y, r, 0, pi, k); O = arc(0, y, r+w, 0, pi, k)
@@ -181,8 +184,8 @@ def garage_ramp(g):
         for s in (-1, 1): g.box(RUBBER, s*(X+.05)-.035, .20, .055, s*(X+.05)+.035, 1.05, .085, .008, 'z'); [g.quad(M(SATIN, '#c4a94e', var=.03), (s*(X+.05)-.036, .25+.17*i, .0872), (s*(X+.05)+.036, .29+.17*i, .0872), (s*(X+.05)+.036, .36+.17*i, .0872), (s*(X+.05)-.036, .32+.17*i, .0872)) for i in range(4)]
 def bands(g, m, x0, x1, y0, y1, z, pitch=.080):
     """rolled steel shutter: soft waves, dirt in the grooves"""
-    if g.lo: g.quad(m.k(.88), (x0, y0, z+.01), (x1, y0, z+.01), (x1, y1, z+.01), (x0, y1, z+.01)); return
     n = round((y1-y0)/pitch); p = (y1-y0)/n
+    if g.lo: g.quad(m.k(.94), (x0, y0, z+.01), (x1, y0, z+.01), (x1, y1, z+.01), (x0, y1, z+.01)); [pane(g, m.k(.60), x0, y0+i*p-.008, x1, y0+i*p+.010, z+.0125) for i in range(1, n)]; return
     for i in range(n): y = y0+i*p; k = 1+g.j(m.var); d = g.j(.0012); g.mesh(m, [(x, y+p*q, z+zz+d) for q, zz in ((0, 0), (.22, .013), (.74, .013), (1, 0)) for x in (x0, x1)], [n_ for n_ in ((0, -.75, .66), (0, -.2, .98), (0, .2, .98), (0, .6, .8)) for _ in (0, 1)], [t for j in range(3) for t in ((2*j, 2*j+1, 2*j+3), (2*j, 2*j+3, 2*j+2))], k, [c for c in (.62, .97, 1., .80) for _ in (0, 1)])
 @ent('shop_shutter', (-1.5, 0, 1.5, 2.62), False, tint='none', tags=['shop', 'closed'], sign=[-1.5, 2.72, 1.5, 3.08, .345])
 def shop_shutter(g):
@@ -204,18 +207,18 @@ def shop_glass_a(g):      # things for the house: vases, books, lamps
     g.lamps = [(-.8, 2.4, -.7, .55), (.8, 2.4, -.9, .55), (0, 2.4, -2.0, .8)]; shell(g, -X, y0, X, H, zd-.03, zb, R_('#d3cdbf', 0), R_WHITE, R_('#93795f', 0), R_('#cfc5b1', 0), .6); W = R_WOOD; C = [R_(c, .06) for c in ('#c9bfa9', '#7d8b87', '#a56a4f', '#4d5a66', '#d5cfc2', '#8c8a5e')]
     rbox(g, R_('#c3b59d', 0), -X+.01, yP, -.72, xm-.05, yP+.05, zd-.04, 'zx'); track(g, -1.3, 1.2, H, -.50, 4)
     Y = (.42, .86, 1.30, 1.74, 2.12); shelf(g, -1.40, .30, Y, zb+.30, zb, W, ends=g.hi)
-    if g.lo: [rbox(g, C[i % 6].k(.8), -1.3+.3*(i % 5), Y[i//5*2], zb+.02, -1.08+.3*(i % 5), Y[i//5*2]+.25, zb+.2, 'zyxX') for i in range(6)]; return
+    rr = np.random.default_rng(21)      # the same arrangement near and far
     y = yP+.05
     for x, z, h, r, k, c in ((-1.24, -.36, .44, .11, 0, 0), (-1.02, -.52, .26, .09, 2, 2), (-.78, -.32, .16, .13, 3, 1), (.08, -.40, .54, .10, 2, 5), (.24, -.60, .24, .10, 1, 4)): vase(g, C[c], x, y, z, h, r, k)
     stack(g, -.36, y, -.42, .30, .22, 4, C[1:], .034); vase(g, C[2], -.36, y+.136, -.42, .13, .07, 1); pendant(g, -.62, 1.62, -.45, H, .17, R_('#c9b48e'))
     for i, yy in enumerate(Y[:-1]):
         x = -1.34
         while x < .16:
-            q = g.r.integers(4); u = g.r.uniform(.05, .09)
+            q = rr.integers(4); u = rr.uniform(.05, .09)
             if q == 0: row(g, x, x+.34, yy, zb+.26, .27, C[1:4]); x += .40
-            elif q == 1: vase(g, C[int(g.r.integers(6))], x+u, yy, zb+.15, g.r.uniform(.14, .34), u, int(g.r.integers(4)), 6); x += 2.6*u
-            elif q == 2: stack(g, x+.13, yy, zb+.16, .24, .22, int(g.r.integers(2, 6)), C, .04); x += .32
-            else: [rbox(g, C[int(g.r.integers(6))], x+.09*j, yy, zb+.06, x+.09*j+.075, yy+.10, zb+.2, 'zy') for j in range(2)]; x += .26
+            elif q == 1: vase(g, C[int(rr.integers(6))], x+u, yy, zb+.15, rr.uniform(.14, .34), u, int(rr.integers(4)), 6); x += 2.6*u
+            elif q == 2: stack(g, x+.13, yy, zb+.16, .24, .22, int(rr.integers(2, 6)), C, .04); x += .32
+            else: [rbox(g, C[int(rr.integers(6))], x+.09*j, yy, zb+.06, x+.09*j+.075, yy+.10, zb+.2, 'zy' if g.hi else 'zyxXY') for j in range(2)]; x += .26
     table(g, .92, y0, -1.75, .62, .62, .76, W, R_BLACK); vase(g, C[4], .84, y0+.76, -1.72, .32, .10, 0); stack(g, 1.06, y0+.76, -1.62, .2, .16, 3, C, .03); pendant(g, .92, 1.78, -1.75, H, .20, R_('#565c5a'))
 @ent('shop_glass_b', (-1.5, 0, 1.5, 2.72), tint='free', tags=['shop'], sign=[-1.5, 2.76, 1.5, 3.12, .206])
 def shop_glass_b(g):      # clothes
@@ -224,7 +227,6 @@ def shop_glass_b(g):      # clothes
     g.box(m, -a+.02, yT, zd-.02, a-.02, yT+.040, zd+.030, .003, 'zxX'); fixed(g, -a+.02, yT+.04, a-.02, H-.04, zd); g.quad(STONE_D, (-X, y0, 0), (X, y0, 0), (X, y0, zd-.03), (-X, y0, zd-.03)); side(g, PAINT, -X+.002, y0, H, .02, zd-.03, 1, 1, 1); side(g, PAINT, X-.002, y0, H, .02, zd-.03, -1, 1, 1); g.quad(PAINT, (-X, H-.002, zd-.03), (X, H-.002, zd-.03), (X, H-.002, .02), (-X, H-.002, .02))
     g.lamps = [(-.9, 2.5, -.6, .7), (.9, 2.5, -.6, .7), (0, 2.5, -2.0, .8)]; shell(g, -X, y0, X, H, zd-.03, zb, R_('#d8d3c8', 0), R_WHITE, R_('#a8a29a', 0), R_('#8b9a92', 0), .6); track(g, -1.3, 1.3, H, -.55, 6); C = [R_(c, .08) for c in ('#b8a58a', '#5b6774', '#9c5a48', '#d2cbbd', '#7c8a70', '#3f4247', '#c08e6a')]
     for s in (-1, 1): x0, x1 = sorted((s*(a+.04), s*(X-.01))); rbox(g, R_('#bdb6a9', 0), x0, y0, -.86, x1, .16, zd-.04, 'zy')
-    if g.lo: [g.lathe(C[i], x, 0, -.5, [(.20, .5), (.13, 1.08), (.17, 1.42)], 5) for i, x in ((0, -1.05), (2, 1.05))]; rbox(g, C[1], -1.48, .8, -2.3, -1.2, 1.6, -1.2, 'zyY'); return
     dressform(g, -1.18, .16, -.46, C[6], True, .3); dressform(g, -.80, .16, -.62, C[1], False, -.2); dressform(g, 1.04, .16, -.48, C[4], True, -.25)
     with g.at(-X+.24, 0, -1.7, ry=pi/2): clothes_rail(g, -.60, .60, 1.55, 0, 13, C)
     with g.at(X-.24, 0, -1.7, ry=-pi/2): clothes_rail(g, -.60, .60, 1.55, 0, 13, C[1:])
@@ -238,17 +240,32 @@ def shop_wood(g):         # small cafe with a counter, painted timber front
     for a, b in ((-X, a0-.03), (a1+.03, X)):
         g.box(m, a, y0, zd-.04, b, .60, zd+.03, 0, 'zxXyY'); g.box(m, a-.0, .60, zd-.04, b, .65, zd+.075, .005, 'zxX'); g.hi and g.box(m, a+.10, .12, zd+.03, b-.10, .50, zd+.052, .012, 'z'); g.hi and g.box(m, (a+b)/2-.015, .65, zd-.02, (a+b)/2+.015, yT, zd+.03, 0, 'zyY'); fixed(g, a, .65, b, yT, zd-.01); fixed(g, a, yT+.055, b, H-.06, zd-.01)
     leaf(g, m, a0+.034, y0+.010, a1-.034, yT-.004, zd-.022, .088, .52, d=.045, b=.004); g.hi and g.box(m, a0+.15, .16, zd+.012, a1-.15, .44, zd+.036, .012, 'z'); fixed(g, a0+.03, yT+.055, a1-.03, H-.06, zd-.01); pull(g, a1-.115, .86, 1.26, zd+.023, M(SATIN, '#a08a5c', var=.03, dust=.05))
+    if g.lo: [card(g, M(SATIN, '#4f514e', var=0), x, H+.36, .34, [(.085, 0), (.05, .08), (.01, .24)]) for x in (-1., 0, 1.)]
     if g.hi: [(g.lathe(M(SATIN, '#4f514e', var=0), x, H+.36, .34, [(.085, 0), (.078, .03), (.035, .10), (0, .12)], 9, crease=60), g.poly(LAMP_W, [(x+.074*cos(q), H+.362, .34+.074*sin(q)) for q in np.arange(9)*2*pi/9], (0, -1, 0)), g.tube(M(SATIN, '#4f514e', var=0), fillet([(x, H+.30, .13), (x, H+.62, .20), (x, H+.62, .34), (x, H+.46, .34)], .08, 2), .009, 5)) for x in (-1., 0, 1.)]
     g.lamps = [(-.9, 1.9, -.9, .45), (0, 1.9, -1.0, .45), (.8, 1.9, -1.2, .45), (0, 2.4, -2.0, .5)]; g.amb = .34; shell(g, -X, y0, X, H-.05, zd-.04, zb, R_('#c4b393', 0), R_('#8c8272', 0), R_('#8c8478', 0), R_('#4d5a52', 0), .6); W = R_WOOD; C = [R_(c, .1) for c in ('#5b3f2b', '#3f5145', '#b9b09c', '#8e5a3a', '#39424a')]
     rbox(g, R_('#6e5540', .02), -.30, y0, -1.95, X, 1.02, -1.45, 'zyX'); rbox(g, W, -.36, 1.02, -2.0, X, 1.06, -1.40, 'zX'); shelf(g, -.55, X-.05, (1.42, 1.80, 2.18), zb+.24, zb, W, ends=False)
-    if g.lo: [rbox(g, C[0], -.5, y, zb+.05, 1.4, y+.24, zb+.2, 'zyxX') for y in (1.42, 1.80)]; [pendant(g, x, 1.86, -1.2, H, .13, R_BLACK) for x in (0, .8)]; return
     bottles(g, -.5, .75, 1.42, zb+.13, 6, C); bottles(g, .3, 1.4, 1.80, zb+.13, 5, C); [vase(g, C[2], -.42+.16*i, 1.80, zb+.12, .09, .045, 3, 5) for i in range(3)]; row(g, .85, 1.35, 1.42, zb+.2, .24, C); [rbox(g, C[(i+2) % 5], -.3+.3*i, 2.18, zb+.05, -.3+.3*i+.22, 2.30, zb+.2, 'zy') for i in range(4)]
     # espresso machine, grinder, cake dome, cups
     rbox(g, R_('#b7b8b4', 0), .55, 1.10, -1.90, 1.15, 1.46, -1.52, 'z'); rbox(g, R_BLACK, .60, 1.06, -1.88, 1.10, 1.10, -1.50, 'zy'); [g.rod(R_BLACK, (.70+.3*i, 1.22, -1.52), (.70+.3*i, 1.20, -1.40), .016, 5, True) for i in range(2)]; [rbox(g, C[2], .60, 1.46, -1.80, 1.08, 1.52, -1.62, 'zy')]; rbox(g, R_BLACK, .30, 1.06, -1.82, .44, 1.40, -1.64, 'zy'); g.lathe(R_('#a9b4b2'), .37, 1.40, -1.73, [(.04, 0), (.075, .16), (0, .17)], 7); g.lathe(R_('#b3bfbb'), -.06, 1.06, -1.68, [(.15, 0), (.15, .10), (.10, .17), (0, .20)], 9, crease=70)
-    [pendant(g, x, 1.86, -1.22, H, .13, R_('#23272a')) for x in (-.15, .45, 1.05)]; [(g.cyl(W, x, .74, -1.12, .16, .035, 9, 0, bottom=False), [g.rod(R_BLACK, (x+.11*cos(q), .74, -1.12+.11*sin(q)), (x+.17*cos(q), y0, -1.12+.17*sin(q)), .010, 4) for q in (.8, 2.4, 3.9, 5.5)]) for x in (.15, .72)]
+    [pendant(g, x, 1.86, -1.22, H, .13, R_('#23272a')) for x in (-.15, .45, 1.05)]; [(g.cyl(W, x, .74, -1.12, .16, .035, 9 if g.hi else 5, 0, bottom=False), [g.quad(R_BLACK, (x+e-.012, y0, -1.12), (x+e+.012, y0, -1.12), (x+e*.6+.012, .74, -1.12), (x+e*.6-.012, .74, -1.12)) for e in (-.15, .15)] if g.lo else [g.rod(R_BLACK, (x+.11*cos(q), .74, -1.12+.11*sin(q)), (x+.17*cos(q), y0, -1.12+.17*sin(q)), .010, 4) for q in (.8, 2.4, 3.9, 5.5)]) for x in (.15, .72)]
     rbox(g, R_('#35383a', 0), -1.42, 1.15, zb+.004, -.72, 2.05, zb+.03, 'z'); [g.quad(R_('#b9b6aa', 0), (-1.34, 1.92-.09*i, zb+.032), (-1.34+.5*(.6+.4*sin(i*2.3)), 1.92-.09*i, zb+.032), (-1.34+.5*(.6+.4*sin(i*2.3)), 1.935-.09*i, zb+.032), (-1.34, 1.935-.09*i, zb+.032)) for i in range(7)]; table(g, -1.05, y0, -.85, .55, .55, .74, W, R_BLACK); vase(g, C[2], -1.10, y0+.74, -.80, .09, .04, 3, 6); indoor_plant(g, -1.2, y0, -2.05, 1.25)
+HLV_ = [cl('#566140', occ=.6), cl('#434f33', occ=.6), cl('#6b7450', occ=.6)]
 @mod('shop_terrace_deck', kind='ground', tint='none', tags=['shop', 'terrace'], origin='ground', bay=3.2, ghost=[(3.2, 0, 0), (-3.2, 0, 0)])
-def shop_terrace_deck(g):
-    n = 14 if g.hi else 1; D = 2.0; [g.box(WOOD_G, -1.6, .10, .03+D*i/n+(.003 if n > 1 else 0), 1.6, .128, .03+D*(i+1)/n-(.003 if n > 1 else 0), .003, 'xX' if n > 1 else 'xXzy') for i in range(n)]; g.box(WOOD_G.k(.8), -1.6, 0, D+.0, 1.6, .10, D+.028, .003, 'xXz'); m = STEEL_K
-    for x in (-1.2, .4): g.box(m, x-.02, .128, D-.03, x+.02, 1.0, D+.01, .003, 'y')
-    g.box(m, -1.6, 1.0, D-.035, 1.6, 1.04, D+.015, .004, 'xX'); g.box(m, -1.6, .22, D-.02, 1.6, .24, D, 0, 'xX'); [g.box(m, -1.6+3.2*(i+.5)/(20 if g.hi else 7)-.005, .24, D-.015, -1.6+3.2*(i+.5)/(20 if g.hi else 7)+.005, 1.0, D-.005, 0, 'yYz') for i in range(20 if g.hi else 7)]
+def shop_terrace_deck(g):      # raised deck of planks with a slim railing and two planters towards the street
+    D = 2.0; T = .128; m = M(SATIN, '#3d4041', var=.02, dust=.25); w = M(12, '#8f8272', var=.13, dust=.10)
+    if g.lo:
+        g.quad(w, (-1.6, T, D), (1.6, T, D), (1.6, T, .02), (-1.6, T, .02)); g.quad(w.k(.75), (-1.6, 0, D), (1.6, 0, D), (1.6, T, D), (-1.6, T, D)); g.quad(m, (-1.6, 1.0, D-.02), (1.6, 1.0, D-.02), (1.6, 1.04, D-.02), (-1.6, 1.04, D-.02), two=True); [g.quad(m, (-1.6+.4*i+.19, .13, D-.02), (-1.6+.4*i+.21, .13, D-.02), (-1.6+.4*i+.21, 1.0, D-.02), (-1.6+.4*i+.19, 1.0, D-.02), two=True) for i in range(8)]
+        for x in (-.8, .8): g.box(m.k(1.4), x-.55, T, D-.40, x+.55, T+.42, D-.12, 0, 'yY'); foliage(g, x, T+.52, D-.26, .55, .22, .17, HLV_, .10, .75, up=.4, droop=.2, bottom=-.4, low=T+.39)
+        return
+    n = 14; g.quad(VOID, (-1.6, .085, D), (1.6, .085, D), (1.6, .085, .02), (-1.6, .085, .02))
+    for i in range(n):
+        a, b = .02+(D-.02)*i/n+.004, .02+(D-.02)*(i+1)/n-.004; cut = (-1.6, (-.62, .35, .9, -.1)[i % 4], 1.6)
+        for p, q in zip(cut, cut[1:]): g.box(w, p+(.0015 if p > -1.6 else 0), .10, a, q-(.0015 if q < 1.6 else 0), T+g.j(.0012), b, 0, 'xXy')
+    g.box(w.k(.82), -1.6, .012, D+.003, 1.6, T-.006, D+.027, .003, 'xXz'); [g.lathe(GALV_D, x, .07, D+.027, [(.006, 0), (0, .002)], 6, 'z') for x in (-1.3, -.45, .45, 1.3)]
+    for x in (-.8, .8):
+        g.box(m, x-.020, T, D-.045, x+.020, 1.0, D-.005, .003, 'yY'); g.box(m, x-.055, T, D-.080, x+.055, T+.008, D-.0, .002, 'y')
+        # planter between the posts
+        xa, xb, zb, h = x-.57, x+.57, D-.10, .42; c = M(SATIN, '#5a5d5a', var=.02, dust=.3); g.box(c, xa, T+.012, zb-.30, xb, T+h, zb, .004, 'yY'); g.quad(SOIL, (xa+.01, T+h-.04, zb-.01), (xb-.01, T+h-.04, zb-.01), (xb-.01, T+h-.04, zb-.29), (xa+.01, T+h-.04, zb-.29))
+        for i in range(3): foliage(g, x-.37+.37*i, T+h+.10+g.j(.02), zb-.15, .24, .21+g.j(.03), .17, [HLV_[i % 3], HLV_[1], HLV_[0]], .088, .50, up=.4, droop=.2, bottom=-.5, low=T+h-.03)
+    g.box(m, -1.6, 1.0, D-.050, 1.6, 1.035, D+.0, .005, 'xX'); g.box(m, -1.6, .235, D-.034, 1.6, .255, D-.016, 0, 'xX')
+    for i in range(24): x = -1.6+3.2*(i+.5)/24; g.box(m, x-.005, .255, D-.030, x+.005, 1.0, D-.020, 0, 'yY')

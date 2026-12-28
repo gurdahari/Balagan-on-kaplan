@@ -2,8 +2,8 @@
 from azrieli_plan import *
 PW = (250, 250, 250)                                          # painted grid
 W = plain(1, (236, 238, 241)); DK = plain(1, (44, 50, 58)); SLOT = plain(1, (30, 36, 44)); FLOODN = (96, 104, 128)
-DEEP = .32                                                    # the windows lie this far behind the white grid
-SOFF = glow((46, 48, 58))                                     # undersides of the bands: grey by day, a cool shimmer of floodlight at night
+FARF = glow((196, 200, 208)); DEEP = .32                                                    # the windows lie this far behind the white grid
+CLIT = glow((112, 120, 138)); SOFF = glow((46, 48, 58))                                     # undersides of the bands: grey by day, a cool shimmer of floodlight at night
 def tiles(g, m, a, b, z0, z1, nb, seed=0, step=(2, 3)):
     """window plane of a straight stretch of nb bays: patches of a few bays and floors take one of the two tiles, so that no pattern repeats"""
     F = 2*ROW; z = z0; rnd = random.Random(seed); v = max(1, round(z0/F)+1)
@@ -49,11 +49,11 @@ def crown_screen(g, gl, ring_, z0, z1, mod, closed=True, inner=.6):
     P = ring_+[ring_[0]] if closed else ring_; top = z1
     g.sweep(W, ring_, [(-inner, top-.55), (-inner, top), (.12, top), (.12, top-.55), (-.10, top-.55), (-inner, top-.55)], closed)
     g.sweep(W, ring_, [(-.10, z0-.25), (.12, z0-.25), (.12, z0+.18), (-inner, z0+.18)], closed)
-    gl.sweep(glow((255, 250, 238)), ring_, [(-inner+.02, z0+.20), (-inner+.36, z0+.20)], closed)
+    gl.sweep(glow((255, 250, 238)), ring_, [(-inner+.02, z0+.20), (-inner+.36, z0+.20)], closed); gl.sweep(CLIT, ring_, [(-inner, top-.57), (.12, top-.57)][::-1], closed)
     for a, b in zip(P[:-1], P[1:]):
         L = hypot(b[0]-a[0], b[1]-a[1]); n = max(1, round(L/mod)); ang = math.atan2(b[1]-a[1], b[0]-a[0]); t = (cos(ang), sin(ang)); r = (t[1], -t[0])
         for i in range(n):
-            u = L*(i+.5)/n if L < mod*1.5 else L*i/n; x, y = a[0]+t[0]*u-r[0]*.10, a[1]+t[1]*u-r[1]*.10; g.box(W, x, y, z0+.18, .34, .44, top-.55-z0-.18, ang, 'nsew')
+            u = L*(i+.5)/n if L < mod*1.5 else L*i/n; x, y = a[0]+t[0]*u-r[0]*.10, a[1]+t[1]*u-r[1]*.10; gl.box(FARF, x, y, z0+.18, .34, .44, top-.55-z0-.18, ang, 's'); gl.box(CLIT, x, y, z0+.18, .34, .44, top-.55-z0-.18, ang, 'new')     # floodlit from inside at night
 def tower_top(g, gl, poly, z, core, corez, seed, cool=()):
     """deck behind the screen, walkway ring, core block with plant, cooling units"""
     g.flat(world(8, (196, 188, 172)), poly, z); g.prism(world(8, (206, 204, 198)), core, z, corez, top=world(10, (198, 200, 202)))
@@ -112,7 +112,7 @@ def far_top(F, P, zt, top, core, cz):
     for i in range(m):
         a, b = P[i], P[(i+1) % m]; L = hypot(b[0]-a[0], b[1]-a[1]); r = ((b[1]-a[1])/L, -(b[0]-a[0])/L, 0); F.quad(SLOT, (*a, zt), (*b, zt), (*b, top), (*a, top), r); k = max(1, round(L/4.3)); x = lambda u, z, o=.12: (a[0]+(b[0]-a[0])*u/L+r[0]*o, a[1]+(b[1]-a[1])*u/L+r[1]*o, z)
         F.quad(W, x(0, top-.8), x(L, top-.8), x(L, top), x(0, top), r); F.quad(W, x(0, zt-.3), x(L, zt-.3), x(L, zt+.5), x(0, zt+.5), r); F.quad(glow((150, 146, 138)), x(0, zt+.6), x(L, zt+.6), x(L, zt+1.5), x(0, zt+1.5), r)
-        for j in range(k): u = L*(j+.5)/k; F.quad(W, x(u-.4, zt+.5, .16), x(u+.4, zt+.5, .16), x(u+.4, top-.8, .16), x(u-.4, top-.8, .16), r)
+        for j in range(k): u = L*(j+.5)/k; F.quad(FARF, x(u-.4, zt+.5, .16), x(u+.4, zt+.5, .16), x(u+.4, top-.8, .16), x(u-.4, top-.8, .16), r)
     F.flat(world(8, (200, 192, 176)), Polygon(P), top-.02); F.prism(world(8, (206, 204, 198)), core, top-.02, top+1.2, bottom=False)
 def flat_tower(m, N, F, CR, FC, P, top, nb, crown, bases, seed, notch=None):
     zt = top-crown; k = len(P)

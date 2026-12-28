@@ -1,0 +1,122 @@
+"""Builds the things pack: python build.py make [names]  |  labels  |  pack  |  check  |  list
+make   models the named items (default: all) into the cache, two at a time
+labels draws things.webp
+pack   collects the cache into game/assets/things/things.pack.json
+Items live in guns.py police.py melee.py bottles.py street.py protest.py daily.py food.py head.py body.py; needs numpy, scipy, shapely, numba, mapbox_earcut, pillow."""
+import os, sys, json, pickle, time
+os.environ.setdefault('NUMBA_NUM_THREADS', '1'); os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, '..'))
+import numpy as np, importlib
+import kit, labels
+from bake import ITEMS, UNIT, compile_item
+from pack import write_pack, read_pack
+WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); CACHE = os.path.join(WORK, 'cache'); OUT = os.path.join(HERE, '../../game/assets/things')
+MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body']
+for _m in MODULES:
+    if os.path.exists(os.path.join(HERE, _m + '.py')): importlib.import_module(_m)
+MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather']
+
+
+def make(name):
+    t = time.time(); r = {'lod': []}
+    for lo in (False, True):
+        a, o = compile_item(name, lo); r['lod'].append(a)
+        if not lo:
+            P = a['p'].astype(float) * UNIT; lo_, hi = P.min(0), P.max(0); d = ITEMS[name]; tip = o.tip if o.tip is not None else (0, float(hi[1]), 0); c, h = (lo_ + hi) / 2, (hi - lo_) / 2
+            if o.box is not None: c, h = np.array(o.box[0], float), np.array(o.box[1], float)
+            k = d['col'].split(':'); ax = k[1] if len(k) > 1 else 'y'
+            if k[0] == 'ball': h = np.full(3, h.max())
+            if k[0] == 'cyl': i = 'xyz'.index(ax); q = max(h[j] for j in range(3) if j != i); h = np.array([h[j] if j == i else q for j in range(3)])
+            col = dict(t=k[0], c=c.tolist(), h=h.tolist()); col.update({'ax': ax} if k[0] == 'cyl' and ax != 'y' else {})
+            r['meta'] = dict(box=lo_.tolist() + hi.tolist(), mass=d['mass'], col=col, grip2=None if o.grip2 is None else list(map(float, o.grip2)), tip=list(map(float, tip)), tags=d['tags'], **{**d['meta'], **o.meta})
+    os.makedirs(CACHE, exist_ok=True); fn = f'{CACHE}/{name}.pkl'; pickle.dump(r, open(fn + '.tmp', 'wb')); os.replace(fn + '.tmp', fn); a, b = r['lod']
+    return f"{name:18s} {len(a['ix']) // 3:5d} t {len(a['p']):5d} v | {len(b['ix']) // 3:4d} t {len(b['p']):4d} v | {np.round((np.array(r['meta']['box'][3:]) - r['meta']['box'][:3]) * 100, 1)} cm {time.time() - t:.1f}s"
+
+
+def rnd(x, k=4):
+    if isinstance(x, dict): return {a: rnd(b, k) for a, b in x.items()}
+    if isinstance(x, (list, tuple, np.ndarray)): return [rnd(b, k) for b in x]
+    if isinstance(x, (bool, np.bool_)): return bool(x)
+    if isinstance(x, (float, np.floating)): return round(float(x), k)
+    if isinstance(x, np.integer): return int(x)
+    return x
+
+
+NOTES = {
+    'unit': 'position in metres = p * unit', 'space': '+Y up along the gripped axis towards the thumb, +Z where the stretched fingers point, +X out of the palm of the right hand; origin = centre of the grip, worn things: the joint named in `at`',
+    'lod': 'v0, nv: range in p n c m uv; i0, ni: range in ix (values relative to v0); g0: number of indices before the first glass triangle',
+    'parts': 'moving parts are contiguous sub-ranges of lod[0] at rest (v0, i0 absolute; index values relative to lod[0].v0). slide: move along axis by travel; turn: rotate about axis through pivot by angle (radians)',
+    'uv': 'v = 0 at the bottom of the picture. material 5: rectangle in things.webp, colour = texture * c. material 2: 0..1 over the printed sheet, front and back both upright', 'c': 'sRGB, ambient occlusion multiplied in'}
+
+
+def pack(names=None):
+    B = {k: [] for k in ('p', 'n', 'c', 'm', 'uv', 'ix')}; nv = ni = 0; items = {}; seen = {}
+    for name in ITEMS:
+        fn = f'{CACHE}/{name}.pkl'
+        if not os.path.exists(fn) or (names and name not in names): continue
+        r = pickle.load(open(fn, 'rb')); L = []
+        for a in r['lod']:
+            key = b''.join(a[k].tobytes() for k in B)
+            if key in seen: v0, i0 = seen[key]
+            else:
+                v0, i0 = nv, ni; seen[key] = (v0, i0); nv += len(a['p']); ni += len(a['ix'])
+                for k in B: B[k].append(a[k])
+            L.append(dict(v0=v0, nv=len(a['p']), i0=i0, ni=len(a['ix']), g0=a['g0']))
+        q = r['lod'][0]['parts']; m = dict(r['meta']); it = dict(lod=L, **m)
+        if q: it['parts'] = {k: {**p, 'v0': p['v0'] + L[0]['v0'], 'i0': p['i0'] + L[0]['i0']} for k, p in q.items()}
+        items[name] = rnd(it)
+    os.makedirs(OUT, exist_ok=True); fn = os.path.join(OUT, 'things.pack.json')
+    write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {k: np.concatenate(v) for k, v in B.items()})
+    print(len(items), 'items,', nv, 'vertices,', ni // 3, 'triangles,', round(os.path.getsize(fn) / 1e6, 3), 'MB'); return items
+
+
+def check():
+    m, b = read_pack(os.path.join(OUT, 'things.pack.json')); bad = 0
+    def say(*a):
+        nonlocal bad; bad += 1; print('  !!', *a)
+    n = b['n'].astype(float); l = np.linalg.norm(n, axis=1) / 127
+    if (np.abs(l - 1) > .02).any(): say('normals not unit length', int((np.abs(l - 1) > .02).sum()))
+    if b['m'].max() > 13: say('material id')
+    for name, it in m['items'].items():
+        for i, q in enumerate(it['lod']):
+            ix = b['ix'][q['i0']:q['i0'] + q['ni']].astype(int); p = b['p'][q['v0']:q['v0'] + q['nv']].astype(float) * m['unit']; mt = b['m'][q['v0']:q['v0'] + q['nv']]; T = ix.reshape(-1, 3)
+            if len(ix) == 0 or ix.max() >= q['nv'] or q['i0'] + q['ni'] > len(b['ix']): say(name, i, 'indices out of range'); continue
+            if len(np.unique(ix)) != q['nv']: say(name, i, 'unused vertices')
+            if (mt[T] != mt[T[:, :1]]).any(): say(name, i, 'mixed materials in a triangle')
+            g = mt[T[:, 0]] == 8
+            if g[:q['g0'] // 3].any() or not g[q['g0'] // 3:].all(): say(name, i, 'glass order')
+            a = p[T]; fn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); nn = n[q['v0']:q['v0'] + q['nv']][T].mean(1); w = (fn * nn).sum(1) < 0
+            if w.mean() > .002: say(name, i, f'{w.mean():.1%} of the triangles look against their normals')
+            if i == 0:
+                bx = np.r_[p.min(0), p.max(0)]
+                if np.abs(bx - it['box']).max() > 2e-3: say(name, 'box')
+                hi = int(q['ni'] // 3)
+            elif q['ni'] // 3 > 330 or q['ni'] // 3 > hi * .75: say(name, 'lod 1 has', q['ni'] // 3, 'of', hi)
+        for k, t in it.get('parts', {}).items():
+            q = it['lod'][0]; ix = b['ix'][t['i0']:t['i0'] + t['ni']].astype(int)
+            if ix.min() < t['v0'] - q['v0'] or ix.max() >= t['v0'] - q['v0'] + t['nv']: say(name, k, 'part range')
+    miss = [n for n in WANT if n not in m['items']]; extra = [n for n in m['items'] if n not in WANT]; print(len(m['items']), 'items', 'missing:', miss, 'extra:', extra, 'problems:', bad); return bad
+
+
+WANT = '''pistol revolver smg shotgun rifle marksman taser flaregun paintgun gas_launcher mag_pistol mag_rifle shell_box casing baton riot_shield handcuffs stun_grenade smoke_grenade
+police_radio pepper_spray metal_detector bat pipe crowbar wrench hammer broom umbrella_closed umbrella_open cane frying_pan kitchen_knife golf_club plank broken_bottle matkot skateboard guitar
+beer_bottle beer_green wine_bottle arak_bottle water_bottle soda_bottle can coffee_cup juice_cup tumbler mug chair_plastic chair_cafe stool table_round cone barrier sandwich_board crate box_card
+trash_bag bin_lid brick stone tyre flowerpot fire_extinguisher jerrycan gas_bottle parcel sign_stick sign_hand flag_small flag_big megaphone drum drumsticks air_horn whistle smoke_flare
+camera_photo camera_video microphone mic_boom tripod light_panel phone tablet laptop headphones book newspaper backpack_hand shopping_bag tote suitcase handbag wallet cash coins keys cigarette
+lighter sunglasses_hand football basketball yoga_mat guitar_case leash first_aid_kit stretcher defibrillator screwdriver spray_can paint_bucket mop tray pita_falafel sabich challah baguette
+watermelon watermelon_slice tomato egg orange banana popsicle ice_cream pizza_slice hummus_plate cake fish candle bouquet flower kippah_knit kippah_black hat_black cap bucket_hat beanie headscarf
+sunglasses glasses headphones_on helmet_bike helmet_moto helmet_open helmet_riot helmet_riot_down police_cap face_mask hard_hat press_helmet backpack delivery_bag handbag_worn sling_bag
+guitar_case_worn tallit_fringes'''.split()
+
+if __name__ == '__main__':
+    cmd, names = (sys.argv[1] if len(sys.argv) > 1 else 'list'), sys.argv[2:]
+    if cmd == 'make':
+        names = [n for n in (names or ITEMS) if n in ITEMS or print('unknown', n)]
+        if len(names) < 4: [print(make(n)) for n in names]
+        else:
+            from multiprocessing import Pool
+            with Pool(2) as p: [print(s, flush=True) for s in p.imap(make, names)]
+    elif cmd == 'labels': labels.draw(os.path.join(OUT, 'things.webp'), os.path.join(WORK, 'labels.png')); print(round(os.path.getsize(os.path.join(OUT, 'things.webp')) / 1e3), 'kB')
+    elif cmd == 'pack': pack(names or None)
+    elif cmd == 'check': sys.exit(1 if check() else 0)
+    else: print(len(ITEMS), 'of', len(WANT), 'modelled; missing:', [n for n in WANT if n not in ITEMS])

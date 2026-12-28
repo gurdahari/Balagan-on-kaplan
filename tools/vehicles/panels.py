@@ -93,7 +93,7 @@ PROF = {0: [], 1: [(.011, .0045, DARK)],                                  # V gr
 
 class Loop:
     """closed boundary: vertices P, per edge gap g and profile id fl (edge i runs from vertex i to i+1)"""
-    def __init__(s, P, info=None, tol=.0019, maxlen=.16, corner=24, gap=.0024, prof=1, closed=True):
+    def __init__(s, P, info=None, tol=.0019, maxlen=.16, corner=24, gap=.0024, prof=1, closed=True, must=()):
         P = np.asarray(P, float); n = len(P)
         # corners: turning angle measured over ~6 mm
         L = np.linalg.norm(P - np.roll(P, 1, 0), axis=1); P = P[L > 1e-5]; n = len(P)
@@ -105,7 +105,7 @@ class Loop:
             if not cs or i - cs[-1] > h: cs.append(i)
         k0 = cs[0] if cs else 0
         P = np.roll(P, -k0, 0); cs = [(c - k0) % n for c in cs]; Pc = np.vstack([P, P[:1]])
-        ix = simplify(Pc, tol, maxlen, keep=cs)
+        ix = simplify(Pc, tol, maxlen, keep=sorted(set(cs) | {int(np.argmin(((P - x) ** 2).sum(1))) for x in must}))
         s.dense, s.ix = Pc, ix; s.P = Pc[ix][:-1]; m = len(s.P)
         s.g = np.full(m, float(gap)); s.fl = np.full(m, int(prof))
         if info is not None:

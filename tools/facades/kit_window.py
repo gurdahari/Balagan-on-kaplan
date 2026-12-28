@@ -33,7 +33,7 @@ def win_sill(g, w, h, k):
     if g.hi: g.quad(MARBLE.k(.45), (-x+.03, -.040, .058), (x-.03, -.040, .058), (x-.03, -.039, .066), (-x+.03, -.039, .066)); g.quad(MARBLE.k(.6), (w*.11-.0012, -.034, .0785), (w*.11+.0012, -.034, .0785), (w*.11+.0012, -.006, .0785), (w*.11-.0012, -.006, .0785)); g.quad(MARBLE.k(.6), (w*.11-.0012, .0025, .068), (w*.11+.0012, .0025, .068), (w*.11+.0012, .0025, .004), (w*.11-.0012, .0025, .004))      # drip groove, joint of two slabs
 def slats(g, m, x0, x1, y0, y1, z, pitch=.050, bulge=.0075, ajar=False, gapat=None, tilt=0., dark=.60):
     """roller shutter curtain: convex plastic slats that throw a soft line of shade on the next one; no two exactly alike"""
-    if g.lo: g.quad(m.k(.86 if not ajar else .80), (x0, y0, z+.004), (x1, y0, z+.004), (x1, y1, z+.004), (x0, y1, z+.004)); return
+    if g.lo: g.quad(m.k(.95 if not ajar else .84), (x0, y0, z+.004), (x1, y0, z+.004), (x1, y1, z+.004), (x0, y1, z+.004)); return
     n = max(1, round((y1-y0)/pitch)); p = (y1-y0)/n; e = .10 if not ajar else .17
     if gapat is not None: g.quad(TRIS_B, (x0, y0, z-.0022), (x1, y0, z-.0022), (x1, y1, z-.0022), (x0, y1, z-.0022))
     for i in range(n):
@@ -72,7 +72,12 @@ def awning_fold(g, w, h, k):
     g.box(ALU_WD, -W, y1-.02, 0, W, y1+.075, .085, .012, 'z')
     for s in (1, -1):
         V = [(-W+2*W*i/n, y1+(y0-y1)*j/3-(.012*sin(pi*j/3) if s > 0 else .012*sin(pi*j/3)+.003), .08+(d-.08)*j/3) for j in range(4) for i in range(n+1)]; w_ = n+1; I = [t for j in range(3) for i in range(n) for t in ((j*w_+i, j*w_+w_+i, j*w_+w_+i+1), (j*w_+i, j*w_+w_+i+1, j*w_+i+1))]; N = unit((0, d, y1-y0))*s; g.mesh(m, V, N, I if s > 0 else [t[::-1] for t in I], 1. if s > 0 else .8)
-    nv = 12 if g.hi else 1
+    sc = g.hi and k in 'sn'; nv = max(4, round(2*W/.21)) if sc else 12 if g.hi else 1
+    if sc:      # scalloped valance with a darker border
+        for i in range(nv):
+            a, b = -W+2*W*i/nv, -W+2*W*(i+1)/nv; P = [(a, y0+.012), (a, y0-.105)]+[((a+b)/2-(b-a)/2*cos(pi*u/4), y0-.105-.055*sin(pi*u/4)) for u in (1, 2, 3)]+[(b, y0-.105), (b, y0+.012)]; zf = [d+.004+.006*(y0+.012-y)/.17+.006*sin(x*9) for x, y in P]
+            for sg in (1, -1): V = [(x, y, z-(.0 if sg > 0 else .0025)) for (x, y), z in zip(P, zf)]; g.poly(m, V if sg > 0 else V[::-1], (0, 0, sg), 1.02 if sg > 0 else .8)
+        nv = 0
     for i in range(nv):
         a, c = -W+2*W*i/nv, -W+2*W*(i+1)/nv; k_ = 1+(.05 if i % 2 else -.03); z = d+.004
         g.quad(m, (a, y0-.17, z+.006), (c, y0-.17, z+.006), (c, y0+.012, z), (a, y0+.012, z), two=True, tone=k_)
@@ -80,7 +85,7 @@ def awning_fold(g, w, h, k):
     for s in (-1, 1): g.rod(ALU_WD, (s*(W-.03), y0, d-.01), (s*(W-.03), h-.42, .012), .011, 6); g.hi and g.box(ALU_WD, s*(W-.03)-.025, h-.47, 0, s*(W-.03)+.025, h-.37, .016, .003, 'z')
 @win('awning_plastic', tint='free')
 def awning_plastic(g, w, h, k):
-    m = M(SATIN, '#cfcabb', t=1, var=.03); W = w/2+.12; d = .62; y1 = h+.17; n = 6 if g.hi else 3; P = [(y1-.34*(1-cos(pi/2*i/n)), .01+d*sin(pi/2*i/n)) for i in range(n+1)]; ribs = round(2*W/.18) if g.hi else 1
+    m = M(SATIN, '#cfcabb', t=1, var=.03); W = w/2+.12; d = .62; y1 = h+.17; n = 6 if g.hi else 2; P = [(y1-.34*(1-cos(pi/2*i/n)), .01+d*sin(pi/2*i/n)) for i in range(n+1)]; ribs = round(2*W/.18) if g.hi else 1
     for s in (1, -1): g.ext(m if s > 0 else m.k(.8), [(p[0]-(0 if s > 0 else .004), p[1]) for p in P][::s], -W, W, 'x', closed=False, crease=60)
     if g.hi:
         for i in range(ribs+1): x = -W+2*W*i/ribs; g.ext(m.k(.93), [(p[0]+.006, p[1]+.003) for p in P], x-.008, x+.008, 'x', closed=False, crease=60)
@@ -88,7 +93,7 @@ def awning_plastic(g, w, h, k):
 GRL = M(SATIN, '#cfccc2', t=2, var=.03); GRD = M(SATIN, '#4b4d4d', t=2, var=.03)
 @win('bars_a', tint='none', tags=['bars'])
 def bars_a(g, w, h, k):      # flat grille: square bars pushed through two or three flat ones, held by lugs in the plaster
-    m = GRL; x = w/2+.03; z = .060; st = .108 if g.hi else .32; r = .0062 if g.hi else .013; n = round((2*x-.06)/st); Y = [.055, h/2, h-.055] if h < 2 else [.055, h*.35, h*.67, h-.055]
+    m = GRL; x = w/2+.03; z = .060; st = .108 if g.hi else .16; r = .0062 if g.hi else .0095; n = round((2*x-.06)/st); Y = [.055, h/2, h-.055] if h < 2 else [.055, h*.35, h*.67, h-.055]
     if g.lo: Y = [Y[0], Y[-1]]
     for y in Y: g.box(m, -x, y-.0125, z-.004, x, y+.0125, z+.0035, 0, '' if g.hi else 'xXyYz')
     for i in range(n+1): a = -(x-.03)+(2*x-.06)*i/n; g.box(m, a-r, .008, z-r, a+r, h-.008, z+r, 0, 'yYz' if g.hi else 'yYzxX')
@@ -97,9 +102,9 @@ def bars_a(g, w, h, k):      # flat grille: square bars pushed through two or th
             for y in (Y[0], Y[-1]): X = s*(x-.022); g.box(m, X-.011, y-.011, 0, X+.011, y+.011, z-.0045, 0, 'zZ'); g.poly(RUST, [(X+.034*cos(q)*.8, y+.030*sin(q), .0022) for q in np.arange(8)*pi/4], (0, 0, 1), tone=1.15)
 @win('bars_b', tint='none', tags=['bars'])
 def bars_b(g, w, h, k):      # basket: stands off the wall, belly bars at the bottom, room for pots
-    m = GRD; x = w/2+.03; z = .245; st = .125 if g.hi else .40; r = .0062 if g.hi else .013; n = round(2*x/st); Y = [-.02, h*.30, h*.70, h+.02]
+    m = GRD; x = w/2+.03; z = .245; st = .125 if g.hi else .15; r = .0062 if g.hi else .0095; n = round(2*x/st); Y = [-.02, h*.30, h*.70, h+.02]
     if g.lo:
-        for y in (Y[0], Y[-1]): g.box(m, -x, y-.012, z-.01, x, y+.012, z+.010, 0, 'xXyYz')
+        for y in Y: g.box(m, -x, y-.011, z-.01, x, y+.011, z+.0125, 0, 'xXyYz')
         for i in range(n+1): a = -x+2*x*i/n; g.box(m, a-r, Y[0], z-r, a+r, Y[-1], z+r, 0, 'yYzxX')
         for s in (-1, 1): g.box(m, s*x-.01, h*.5-.012, 0, s*x+.01, h*.5+.012, z, 0, 'zZyY')
         return
@@ -118,7 +123,7 @@ def flowerbox(g, w, h, k):      # clay troughs on two iron angles; geraniums tha
         with g.at(0, g.j(.002), g.j(.004)):
             g.ext(m, [(.180, .035), (.180, .172), (.040, .165), (.040, .055)], a+.010, b-.010, 'x', crease=0, skip=(0,) if g.hi else ()); g.box(m, a, .158, .020, b, .192, .187, .005, 'Y'); g.quad(SOIL, (a+.004, .184, .183), (b-.004, .184, .183), (b-.004, .184, .024), (a+.004, .184, .024))
     q = max(1, round(w/.24)); L_ = [LEAF[1], LEAF[0], LEAF[2]]
-    if g.lo: [g.blob(HEDGE, -W+2*W*(i+.5)/n, .22, .115, L*.47, .12, .10, 5, .3, low=.17) for i in range(n)]; [g.leaves(F, [(-W+2*W*(i+.5)/q, .32, .14, 0, .5, 1)], .13, wide=1.) for i in range(0, q, 2)]; return
+    if g.lo: [g.blob(HEDGE, -W+2*W*(i+.5)/n, .22, .115, L*.45, .10, .09, 5, .3, low=.17) for i in range(n)]; [g.leaves(L_[i % 3], [(-W+2*W*(i+.5)/(5*q)+g.j(.03), .235+.075*(i*.618 % 1), .115+.10*(i*.37 % 1), 0, .6, 1)], .125, .7, .3, wide=1., droop=.3) for i in range(5*q)]; [g.leaves(F, [(-W+2*W*(i+.5)/(2*q)+g.j(.03), .345+g.j(.03), .13+g.j(.04), 0, .5, 1)], .062, wide=1.) for i in range(2*q)]; return
     for i in range(q):       # one geranium after the other, some thin, some lean out
         x = -W+(2*W)*(i+.5)/q+g.j(.02); s = g.r.uniform(.78, 1.12)*(.55 if i == q//2 and q > 3 and k != 'm' else 1); o = g.r.uniform() < .45
         foliage(g, x, .19+.05*s, .110+(.035 if o else .0), .125*s, .105*s, .100*s, L_, .082, .62, low=.15, up=.5, wide=1.0, droop=.3, bottom=-.35, core=CORE if s > .7 else None)
@@ -132,9 +137,10 @@ def louvre_leaf(g, m, w, h, z=.0, n=None, t=.036, sg=1):
     g.ring(m, 0, 0, w, h, .055, z, z+t, .004, wb=.075); ym = h*.48; g.box(m, .054, ym-.03, z+.002, w-.054, ym+.03, z+t-.002, .003, 'xXz')
     for a, b in ((.075, ym-.03), (ym+.03, h-.055)):
         k = max(3, round((b-a)/.052)) if g.hi else 1; p = (b-a)/k
-        if g.lo: g.quad(m.k(.8), (.05, a, z+t*.5), (w-.05, a, z+t*.5), (w-.05, b, z+t*.5), (.05, b, z+t*.5)); continue
+        if g.lo: g.quad(m.k(.98), (.05, a, z+t*.5), (w-.05, a, z+t*.5), (w-.05, b, z+t*.5), (.05, b, z+t*.5)); continue
         g.quad(m.k(.35), (.05, a, z+.004), (w-.05, a, z+.004), (w-.05, b, z+.004), (.05, b, z+.004))
-        for i in range(k): y = a+i*p; q = 1+g.j(.04); g.quad(m, (.052, y-.002, z+t*.86), (w-.052, y-.002, z+t*.86), (w-.052, y+p*1.02, z+t*.22), (.052, y+p*1.02, z+t*.22), tone=q)
+        for i in range(k):      # each slat: light lower lip, falling back into the shade of the one above
+            y = a+i*p; q = 1+g.j(.05); e = g.j(.0012); V = [(x, yy, z+zz+e) for yy, zz in ((y-.004, t*.80), (y+.004, t*.90), (y+p*.55, t*.58), (y+p*1.0, t*.24)) for x in (.052, w-.052)]; g.mesh(m, V, [(0, -.6, .8)]*2+[(0, .35, .94)]*2+[(0, .45, .89)]*4, [t_ for j in range(3) for t_ in ((2*j, 2*j+1, 2*j+3), (2*j, 2*j+3, 2*j+2))], q, [.55]*2+[1.]*2+[.84]*2+[.34]*2)
 @win('shutter_wood_open', tint='free', tags=['stone'])
 def shutter_wood_open(g, w, h, k):
     lw = w/2 if k != 'n' else w

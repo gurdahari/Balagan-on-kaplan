@@ -89,9 +89,10 @@ export class Vehicle {
     if (I.hand > .1) this.handT = this.help ? .25 : 1; else this.handT = Math.max(0, this.handT - dt);
     const hold = !this.parked && I.throttle < .02 && I.brake < .02 && av < .9 ? 1 : 0;   // automatic brake hold at standstill
     // ---------------------------------------------------------------- steering
-    const K = this.bike ? 0 : this.help, hbT = I.hand > .1 && av > 3 ? 1 : 0; this.hb = clamp(this.hb + clamp(hbT - this.hb, -dt/.20, dt/.06), 0, 1); const hb = this.hb, gF = 1 + .36*K, gR = (1 + .46*K) * (1 - hb * (K ? .30 + .22*Math.min(1, Math.abs(I.steer)*1.5) : 0));
-    const muG = s.mu * gF * this.muScale * G * (this.bike ? .74 : 1), maxA = (s.steer || 37) * Math.PI / 180, lim = Math.min(maxA, Math.atan(this.wb * muG * 1.02 / Math.max(1, v*v)) + (this.bike ? .05 : .135));
+    const K = this.help, hbT = I.hand > .1 && av > 3 ? 1 : 0; this.hb = clamp(this.hb + clamp(hbT - this.hb, -dt/.20, dt/.06), 0, 1); const hb = this.hb, big = s.mass > 5000, gK = this.bike ? .55*K : big ? .45*K : .92*K, gF = 1 + gK, gR = (1 + gK*1.10) * (1 - hb * (K ? .38 + .24*Math.min(1, Math.abs(I.steer)*1.5) : 0));
+    const muG = this.bike ? s.mu * this.muScale * G * (.74 + .38*K) : s.mu * gF * this.muScale * G, maxA = (s.steer || 37) * Math.PI / 180, lim = Math.min(maxA, Math.atan(this.wb * muG * 1.02 / Math.max(1, v*v)) + (this.bike ? .05 : .135));
     const vfLat = this.vlat + this.yawRate * (this.zf - this.zcg), bf = av > 4 ? clamp(Math.atan2(vfLat, av), -.7, .7) * Math.min(1, (av-4)/6) * A.counter * (v > 0 ? 1 : 0) : 0;
+    const vc = Math.sqrt(muG * (this.bike ? 7 : 8.5)), turnIn = clamp((Math.abs(I.steer) - .72) / .24, 0, 1) * (v > vc && !hbT ? 1 : 0); this.cs = clamp((this.cs || 0) + clamp(turnIn - (this.cs || 0), -dt/.16, dt/.40), 0, 1); const ease = this.help * this.cs * this.cs, fast = clamp((v - vc) / 5, 0, 1);
     const slide = Math.abs(this.beta) > .1 && v > 5 ? 1 : 0, target = clamp(I.steer * lim + bf * (slide ? 1 : .55), -maxA, maxA);
     const rate = A.steerRate * (1 + .75*K) * (I.steer === 0 ? 1.35 : 1) * (slide ? 1.8 : 1) * maxA * (s.mass > 5000 ? .55 : 1); this.steer += clamp(target - this.steer, -rate*dt, rate*dt); this.lim = lim;
     // ---------------------------------------------------------------- gather contacts
@@ -105,11 +106,11 @@ export class Vehicle {
       if (this.up > -.2) {
         // the ray is exact on flat ground, the swept ball finds kerbs, debris and other cars
         const ray = this.ray; ray.origin = _o; ray.dir = _d; let tp = 1e9; const hr = this.world.castRayAndGetNormal(ray, max + w.r * 1.2, false, undefined, this.groups, undefined, b, this.filter);
-        if (hr) { const n = hr.normal, nu = n.x*this.ux + n.y*this.uy + n.z*this.uz; if (nu > .3) { tp = hr.timeOfImpact - w.r / nu; if (tp < max) { w.hit = true; sNew = w.sb + up - tp; w.nx = n.x; w.ny = n.y; w.nz = n.z; w.nu = nu; w.other = hr.collider; } } }
+        if (hr) { const n = hr.normal, nu = n.x*this.ux + n.y*this.uy + n.z*this.uz; if (nu > .3) { tp = hr.timeOfImpact - (this.bike ? w.r - .05 + .05/nu : w.r / nu); if (tp < max) { w.hit = true; sNew = w.sb + up - tp; w.nx = n.x; w.ny = n.y; w.nz = n.z; w.nu = nu; w.other = hr.collider; } } }
         const h = this.simple ? null : this.world.castShape(_o, _id, _d, w.shape, 0, max, false, undefined, this.groups, undefined, b, this.filter);
         if (h && h.time_of_impact < tp - .006) {
           const n = h.normal1; let nx = n.x, ny = n.y, nz = n.z, nu = nx*this.ux + ny*this.uy + nz*this.uz; if (nu < 0) { nx = -nx; ny = -ny; nz = -nz; nu = -nu; }
-          if (nu > .12) { w.hit = true; sNew = w.sb + up - h.time_of_impact; w.nx = nx; w.ny = ny; w.nz = nz; w.nu = nu; w.other = h.collider; }
+          if (nu > .12 && !(this.bike && w.hit && nx*w.nx + ny*w.ny + nz*w.nz > .97)) { w.hit = true; sNew = w.sb + up - h.time_of_impact; w.nx = nx; w.ny = ny; w.nz = nz; w.nu = nu; w.other = h.collider; }
         }
       }
       const s0 = w.s; let sv = (sNew - s0) / dt; if (sv > 4.5) { sv = 4.5; } w.sv = sv; w.s = w.hit ? Math.min(sNew, w.sb + .05) : Math.max(sNew, s0 - 2.2*dt);
@@ -123,7 +124,7 @@ export class Vehicle {
     }
     this.grounded = ng; this.airT = ng ? 0 : this.airT + dt;
     // ---------------------------------------------------------------- drivetrain
-    this.gearbox(dt, v); const ratio = this.gear > 0 ? s.gears[this.gear-1] * s.final : this.gear < 0 ? -(s.gears[0] * s.final * 1.05) : 0, thr = this.engineOn && this.shiftT <= 0 ? I.throttle * this.tcsCut(v) * clamp((s.top * (this.gear < 0 ? .22 : 1) - av * 3.6) / 6, 0, 1) : 0;
+    this.gearbox(dt, v); const ratio = this.gear > 0 ? s.gears[this.gear-1] * s.final : this.gear < 0 ? -(s.gears[0] * s.final * 1.05) : 0, thr = this.engineOn && this.shiftT <= 0 ? I.throttle * (1 - .9*ease*fast) * this.tcsCut(v) * (this.bike ? this.keepDown(dt, ratio) : 1) * clamp((s.top * (this.gear < 0 ? .22 : 1) - av * 3.6) / 6, 0, 1) : 0;
     const totB = this.mass * G * (1.22 + .5*K) * W[0].r * (s.brake || 1), nF = W.reduce((a, w) => a + w.front, 0) || 1, nR = W.length - nF || 1, bias = clamp(s.front + .10, .5, .74);
     // ---------------------------------------------------------------- per wheel kinematics
     let om = 0, sh = 0; const h = dt / SUB;
@@ -146,7 +147,7 @@ export class Vehicle {
     }
     om /= sh || 1;
     // ---------------------------------------------------------------- sub-stepped wheel spin + engine + clutch
-    const ice = !s.ev, Ie = s.mass > 5000 ? 1.6 : this.bike ? .02 : .16; let we = this.we, lastC = 0; this.whp = 0;
+    const cut = 1 - .62*K*(1 - hb), ice = !s.ev, Ie = s.mass > 5000 ? 1.6 : this.bike ? .02 : .16; let we = this.we, lastC = 0; this.whp = 0;
     for (let k = 0; k < SUB; k++) {
       let axleT = 0;
       if (ratio && !this.dead) {
@@ -164,8 +165,8 @@ export class Vehicle {
         if (w.Fz > 0) {
           const Vs = w.om * w.r - w.vf, Lx = .17; let ux = (w.ux + Vs * h) / (1 + w.V * h / Lx); let ex = ux / Lx / w.kp, ey = w.uy / w.Ly / w.ap, e = Math.hypot(ex, ey);
           if (e > w.emax) { const q = w.emax / e; ux *= q; ex *= q; ey *= q; e = w.emax; }
-          w.ux = ux; const m = e > 1e-4 ? w.D * curve(e) / e : w.D * C * B; const dmp = w.V < 1.5 ? (1.5 - w.V) / 1.5 : 0;
-          let Fx = m * ex + dmp * clamp(Vs * w.Fz0 * .25, -w.D*.3, w.D*.3), Fy = m * ey - dmp * clamp(w.vl * w.Fz0 * .35, -w.D*.3, w.D*.3); w.Fx = Fx; w.Fy = Fy; w.sFx += Fx; w.sFy += Fy; w.e = e; w.ex = ex;
+          w.ux = ux; const m = e > 1e-4 ? w.D * curve(e) / e : w.D * C * B, el = K ? Math.hypot(ex * cut, ey) : e, ml = K ? (el > 1e-4 ? w.D * curve(el) / el : w.D * C * B) : m; const dmp = w.V < 1.5 ? (1.5 - w.V) / 1.5 : 0;
+          let Fx = m * ex + dmp * clamp(Vs * w.Fz0 * .25, -w.D*.3, w.D*.3), Fy = ml * ey - dmp * clamp(w.vl * w.Fz0 * .35, -w.D*.3, w.D*.3); w.Fx = Fx; w.Fy = Fy; w.sFx += Fx; w.sFy += Fy; w.e = e; w.ex = ex;
           // brakes with anti-lock
           let Tb = w.brk; if (A.abs && !(I.hand && !w.front) && Tb > 0 && w.V > 1.6) { w.abs = clamp(w.abs + clamp((1.04 + (w.vf > 0 ? ex : -ex)) * 22, -30, 9) * h, .06, 1); Tb *= w.abs; } else w.abs = 1;
           Tb += w.Fz * .012 * w.roll * w.r * (w.burst ? 6 : 1); if (w.eb) Tb += w.eb;
@@ -177,7 +178,7 @@ export class Vehicle {
     }
     this.we = we; this.rpm = s.ev ? we * 9.5493 : we * 9.5493; this.load = clamp(lastC / (s.nm || 1), -1, 1.2);
     // ---------------------------------------------------------------- sum forces
-    const hrc = this.cg * (this.bike ? 0 : .10 + .52*K); let maxSlip = 0;
+    const hrc = this.cg * (this.bike ? 0 : .10 + .66*K); let maxSlip = 0;
     for (const w of W) {
       w.rot += w.om * dt; if (!(w.Fz > 0)) { w.slip = 0; continue; }
       const Fx = w.sFx / SUB, Fy = w.sFy / SUB, Fn = w.Fz / Math.max(.4, w.nu); w.Fx = Fx; w.Fy = Fy;
@@ -188,13 +189,15 @@ export class Vehicle {
     this.slip = maxSlip;
     // air
     const q = .6 * this.speed; fX -= this.vx*q*s.cda; fY -= this.vy*q*s.cda; fZ -= this.vz*q*s.cda; if (s.cla) { const d = .6 * v * v * s.cla; fX -= this.ux*d; fY -= this.uy*d; fZ -= this.uz*d; }
+    if (ease > .01 && ng >= (this.bike ? 1 : 2)) { const a = this.mass * ease * clamp((v - vc) * 1.3, 0, big ? 4 : 7.5) * (I.throttle > .1 ? 1 : .35); fX -= this.fx*a; fY -= this.fy*a; fZ -= this.fz*a; }
     // ---------------------------------------------------------------- stability control and balance
     for (const w of W) w.eb = 0;
-    if (K && ng >= 2 && av > 2) { // direct reaction to the wheel, slides that stay catchable and end when the hand brake is released
-      const soft = Math.min(1, (av - 2) / 4), g0 = muG * .96 / Math.max(av, 1), gm = v * Math.tan(clamp(I.steer * lim, -1.2, 1.2)) / this.wb; let ref = clamp(gm, -g0, g0) * (1 + .75*hb); const be = v > 0 ? this.beta : 0, ab = Math.abs(be), wide = .10 + .42*hb;
+    const bk = this.bike, v0 = bk ? .8 : 2; this.refY = 0;
+    if (K && ng >= (bk ? 1 : 2) && av > v0) { // direct reaction to the wheel, slides that stay catchable and end when the hand brake is released
+      const soft = Math.min(1, (av - v0) / (bk ? 2 : 4)), g0 = muG * .96 / Math.max(av, 1), gm = v * Math.tan(clamp(I.steer * lim, -1.2, 1.2)) / this.wb; let ref = clamp(gm, -g0, g0) * (1 + .75*hb); const be = v > 0 ? this.beta : 0, ab = Math.abs(be), wide = .10 + .42*hb;
       if (hb > .02 && ref * be < 0) ref *= 1 - clamp((ab - .38) / .34, 0, 1);          // far enough sideways: stop turning in further
-      const acc = clamp((ref - this.yawRate) * (7 + 3*hb), -13, 13) * soft, over = be - clamp(be, -wide, wide), al = clamp(over * 16, -9, 9) * Math.min(1, av / 7) * (1 - .6*hb), T = this.Iyaw * K * (acc + al) * (ng / W.length); tX += this.ux*T; tY += this.uy*T; tZ += this.uz*T;
-      const dl = v > 0 ? this.vlat - clamp(this.vlat, -av*wide, av*wide) : 0, F = -this.mass * K * clamp(dl * 4.2, -8.5, 8.5) * (1 - .8*hb) * (ng / W.length); fX += this.rx*F; fY += this.ry*F; fZ += this.rz*F; if (dl) { const push = Math.min(Math.abs(F) * .55 * Math.min(1, ab*1.6), this.mass * 4.5) * (I.brake > .1 ? 0 : 1); fX += this.fx*push; fY += this.fy*push; fZ += this.fz*push; }
+      this.refY = ref * soft; const yr = bk ? this.wy : this.yawRate, acc = clamp((ref - yr) * (8.5 + 2*hb), -16, 16) * soft, over = be - clamp(be, -wide, wide), al = clamp(over * 16, -9, 9) * Math.min(1, av / 7) * (1 - .6*hb), T = this.Iyaw * K * (acc + al) * (ng / W.length); if (bk) tY += T; else { tX += this.ux*T; tY += this.uy*T; tZ += this.uz*T; }
+      const hl = bk ? Math.hypot(this.rx, this.rz) || 1 : 1, dl = v > 0 ? this.vlat - clamp(this.vlat, -av*wide, av*wide) : 0, F = -this.mass * K * clamp(dl * 4.6, -10, 10) * (1 - .8*hb) * (ng / W.length) / hl; fX += this.rx*F; if (!bk) fY += this.ry*F; fZ += this.rz*F; if (dl) { const push = Math.min(Math.abs(F) * .55 * Math.min(1, ab*1.6), this.mass * 4.5) * (I.brake > .1 ? 0 : 1); fX += this.fx*push; fY += this.fy*push; fZ += this.fz*push; }
     }
     if (!K && A.esc && ng >= 3 && v > 7 && !this.handT && !this.bike) {
       const ref = clamp(v * Math.tan(this.steer) / (this.wb * (1 + v*v/900)), -muG*.95/v, muG*.95/v), err = this.yawRate - ref, lim2 = .07;
@@ -208,7 +211,9 @@ export class Vehicle {
   }
   tcsCut(v) { // traction control: hold the driven wheels near peak grip; `pro` lets them spin
     const A = this.assist; if (!A.tcs || this.handT) { this.tcs = 1; return 1; } let e = 0, n = 0; for (const w of this.wheels) if (w.share && w.Fz > 0) { e += w.ex * (this.gear < 0 ? -1 : 1); n++; } e /= n || 1;
-    const lim = 1.05 + (1 - A.tcs) * 2.2; this.tcs = clamp(this.tcs + clamp((lim - e) * .06, -.10, .03), .1, 1); return this.tcs; }
+    const lim = 1.05 + (1 - A.tcs) * (2.2 - 1.4*this.help); this.tcs = clamp(this.tcs + clamp((lim - e) * .06, -.10, .03), .1, 1); return this.tcs; }
+  /** two-wheelers: as much gas as the front wheel can take without leaving the road */
+  keepDown(dt, ratio) { const s = this.s, W = this.wheels, F = W.find(w => w.front); this.fl = (this.fl ?? 1) + clamp(clamp(((F.Fz || 0) / F.Fz0 - .12) / .4, 0, 1) - (this.fl ?? 1), -dt*14, dt*3); const cap = s.ev || !ratio ? 1 : Math.min(1, this.mass * 7.6 * W[1].r / (s.nm * (1 + .5*this.help) * Math.abs(ratio) * .92)); return this.help ? cap * (.25 + .75*this.fl) : 1; }
   gearbox(dt, v) {
     const s = this.s; if (this.shiftT > 0) this.shiftT -= dt; this.shiftHold -= dt; if (s.ev || this.gear < 1) { if (s.ev && this.gear >= 0) this.gear = this.dirn; return; }
     if (this.manual) return; const n = s.gears.length, W = this.wheels; let om = 0; for (const w of W) om += Math.abs(w.vf || v) / w.r; om /= W.length; const rr = g => om * s.gears[g-1] * s.final * 9.5493, thr = this.input.throttle, r = rr(this.gear);
@@ -218,9 +223,9 @@ export class Vehicle {
     else if (this.gear > 1 && thr > .93 && rr(this.gear-1) < s.red * .80) { this.gear--; this.shiftT = (s.shift || .2) * .7; this.shiftHold = .3; }
   }
   balance(dt, v) { // two-wheelers: a virtual rider keeps the balance and leans into corners
-    if (this.fallen) return; const b = this.body, lat = clamp(v * v * Math.tan(this.steer) / this.wb / G, -1, 1), want = this.grounded ? -Math.atan(lat) + (Math.abs(v) < 1.2 && this.parked ? .16 : 0) : 0;   // lean angle about forward axis
+    if (this.fallen) return; const b = this.body, lat = this.help ? clamp(v * (this.refY*.75 + this.wy*.25) / G, -1.15, 1.15) : clamp(v * v * Math.tan(this.steer) / this.wb / G, -1, 1), want = this.grounded ? -Math.atan(lat) + (Math.abs(v) < 1.2 && this.parked ? .16 : 0) : 0;   // lean angle about forward axis
     const roll = Math.atan2(this.ry, this.uy), rr = this.wx*this.fx + this.wy*this.fy + this.wz*this.fz, I = this.mass * .32, k = 90, c = 17; this.lean = roll; const T = (-(roll + want) * k - rr * c) * I * dt; _tq.x = this.fx*T; _tq.y = this.fy*T; _tq.z = this.fz*T; b.applyTorqueImpulse(_tq, true);
-    if (!this.grounded) { const pr = this.wx*this.rx + this.wy*this.ry + this.wz*this.rz, P = -(Math.asin(clamp(-this.fy, -1, 1)) * 14 + pr * 5) * I * dt; _tq.x = this.rx*P; _tq.y = this.ry*P; _tq.z = this.rz*P; b.applyTorqueImpulse(_tq, true); }
+    if (this.grounded < 2) { const ga = this.grounded ? 34 : 14, gd = this.grounded ? 9 : 5, pr = this.wx*this.rx + this.wy*this.ry + this.wz*this.rz, P = -(Math.asin(clamp(-this.fy, -1, 1)) * ga + pr * gd) * I * dt; _tq.x = this.rx*P; _tq.y = this.ry*P; _tq.z = this.rz*P; b.applyTorqueImpulse(_tq, true); }
   }
   dispose() { this.world.removeRigidBody(this.body); }
 }

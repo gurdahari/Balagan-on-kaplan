@@ -402,6 +402,7 @@ class Group:
             s.quad(panel.k(.86), (a0+.25+.9, B, 0.), (a1+.35, B, H-.85), (a1+.35, -B, H-.85), (a0+.25+.9, -B, 0.)); s.quad(panel.k(.86), (a1+.35, B, H-.85), (L+.05, B, H-.85), (L+.05, -B, H-.85), (a1+.35, -B, H-.85)); s.quad(panel, (L+.05, -B, H-.85), (L+.05, B, H-.85), (L+.05, B, H+.0), (L+.05, -B, H+.0))
             s.m.cflat(sbox(-.05, -W, a0+.02, W), .012); s.m.cquad((a0, -W, .012), (a1, -W, H+.012), (a1, W, H+.012), (a0, W, .012)); s.m.cflat(sbox(a1-.02, -W, L+.05, W), H+.012)
             s.m.cquad((a0+1.15, -B, 0.), (a1+.35, -B, H-.85), (a1+.35, B, H-.85), (a0+1.15, B, 0.))
+            s.m.obst.append((s.m.tp(sbox(a0-.05, -B, min(L, a0+5.2), B)), s.m.fr[2]+.3, s.m.fr[2]+2.))      # too low to walk under
             if spot:
                 A, C = (.35, 0, 0), (L-.35, 0, H)
                 if up: s.m.spot('escalator', *A, 0., to=s.m.pt(C), up=True)
@@ -436,6 +437,14 @@ class Group:
     def strip_light(s, a, b, z, w=.08, mat=LED):
         L = hypot(b[0]-a[0], b[1]-a[1]); n = (-(b[1]-a[1])/L*w/2, (b[0]-a[0])/L*w/2); s.quad(mat, (a[0]+n[0], a[1]+n[1], z), (b[0]+n[0], b[1]+n[1], z), (b[0]-n[0], b[1]-n[1], z), (a[0]-n[0], a[1]-n[1], z))
 
+def _tiles(g, k):
+    """cuts a big floor into squares: well shaped collision triangles, no long slivers to stumble over"""
+    x0, y0, x1, y1 = g.bounds; P = shapely.prepared.prep(g)
+    for x in cuts(x0, x1, k)[:-1]:
+        for y in cuts(y0, y1, k)[:-1]:
+            b = sbox(x, y, x+(x1-x0)/math.ceil((x1-x0)/k-1e-6), y+(y1-y0)/math.ceil((y1-y0)/k-1e-6))
+            if P.contains(b): yield b
+            elif P.intersects(b): yield g.intersection(b)
 class Model:
     def __init__(s, id, ox, oy, h0, replaces=(), seed=1):
         s.id, s.ox, s.oy, s.h0, s.replaces = id, ox, oy, h0, list(replaces); s.groups = {}; s.fr = (0., 0., 0., 1., 0.); s.st = []; s.rnd = random.Random(seed)
@@ -465,7 +474,7 @@ class Model:
         if max(z)-min(z) > .3 and abs(n) < .02: s.obst.append((s.tp(LineString([a[:2], b[:2]])), min(z), max(z)))
     def cflat(s, g, z, skew=None):
         if skew is None: s.floors.append((s.tp(g), z+s.fr[2]))
-        for p in polys(g): v, t = triangulate(p); o = len(s.cp); s.cp += [s.pt((a[0], a[1], z if skew is None else skew(a[0], a[1]))) for a in v]; s.ci += [(int(a)+o, int(b)+o, int(c)+o) for a, b, c in t]
+        for p in (polys(g) if g.area < 60 else [q for c in _tiles(g, 5.) for q in polys(c)]): v, t = triangulate(p); o = len(s.cp); s.cp += [s.pt((a[0], a[1], z if skew is None else skew(a[0], a[1]))) for a in v]; s.ci += [(int(a)+o, int(b)+o, int(c)+o) for a, b, c in t]
     def cprism(s, g, z0, z1, caps=True):
         s.obst.append((s.tp(g), z0+s.fr[2], z1+s.fr[2]))
         for p in polys(g):

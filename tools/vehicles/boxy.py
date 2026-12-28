@@ -39,7 +39,7 @@ OWN = {'shut': (.0026, 1), 'door': (.0026, 2), 'part': (.0024, 2)}
 
 class Boxy:
     def __init__(s, spec, only=None):
-        s.k = k = spec; s.S = BoxShape(**k['shape']); s.f = s.lo = s.gh = s.S.f; s.zf, s.zr = k['axis']; s.yc = k.get('yc', 1.0); s.g = defaultdict(Mesh); s.meta = {}; s.log = []
+        s.k = k = spec; s.S = k['shape'] if hasattr(k['shape'], 'f') else BoxShape(**k['shape']); s.f = s.lo = s.gh = s.S.f; s.zf, s.zr = k['axis']; s.yc = k.get('yc', 1.0); s.g = defaultdict(Mesh); s.meta = {}; s.log = []
         s.K = s.L = Skin(s.f, s.zf, s.zr, s.yc); s.C = s.CL = Cap(s.f, s.yc, s.zf, s.zr, k.get('R', 1.0), 8.0); s.T = Top(s.f, yin=k.get('ytop', 1.5), yout=6.0); s.gate = False; s.lite = False
         s.half = sbox(s.C.u0, -9, s.C.u1, 9); s.frame(); s.rows()
 
@@ -72,8 +72,11 @@ class Boxy:
         s.ul = lu = acols(C, C.u0 + .10, C.u1 - .10, lambda u: C.to2(C.level(u, 0 * u + ym))[:, 1], k.get('lodcols', 13), L0=1.1, a0=24); s.Rl = [(C.level(lu, 0 * lu + y), .07) for y in k.get('lodrows', (.95, 1.75))]
         co = s.corners(); s.R = co + [(s.clear(q), d) for q, d in cr] + [(s.clear(q), d) if d == .045 else (q, d) for q, d in s.R]
         for L in k.get('lines', ()):                                             # colour borders [(z, y)..]: exact constraint rows
-            q = np.array(L, float); mid = resample(q, step=k.get('line_step', .16)); u = np.array([s.uz(z, y) for z, y in mid]); u = np.concatenate([np.arange(C.u0 + .0005, u[0] - .02, .12), u, np.arange(u[-1] + .08, C.u1, .12) if mid[-1, 0] < s.zr + .2 and len(q) <= 3 else []]); n0 = len(u); y = np.interp(np.arange(n0), np.arange(n0), 0 * u)
+            q = np.array(L, float); mid = resample(q, step=k.get('line_step', .16)); u = np.array([s.uz(z, y) for z, y in mid]); u = np.concatenate([np.arange(C.u0 + (.0005 if not k.get('line_ext') else -.004), u[0] - .02, .12), u, np.arange(u[-1] + .08, C.u1, .12) if mid[-1, 0] < s.zr + .2 and len(q) <= 3 else [C.u1 + .004] if k.get('line_ext') else []]); n0 = len(u); y = np.interp(np.arange(n0), np.arange(n0), 0 * u)
             z = np.array([-a if -s.zf < a < -s.zr else 0 for a in u]); y = np.concatenate([np.full(int((u < s.uz(*mid[0]) - 1e-6).sum()), mid[0, 1]), mid[:, 1]]); y = np.concatenate([y, np.full(n0 - len(y), mid[-1, 1])]); s.R.insert(0, (C.level(u, y), 0, 'exact')); s.Rl.insert(0, (C.level(u[::2], y[::2]), 0, 'exact'))
+        for q in k.get('xlines', ()): q = s.K.curve(q, step=.2, proj=True); s.R.insert(0, (q, 0, 'exact')); s.Rl.insert(0, (q[::2], 0, 'exact'))      # further colour borders: tagged points on the skin
+        for zc in k.get('cuts', ()):                                             # joints across the whole section (used to divide long vehicles into meshes)
+            v = np.linspace(np.interp(-zc, bl[:, 0], bl[:, 1]) - .06, np.interp(-zc, rl[:, 0], rl[:, 1]) + .06, 16); q = C.to3(np.stack([0 * v - zc, v], 1)); s.R.insert(0, (q, 0, 'exact')); s.Rl.insert(0, (q[::5], 0, 'exact'))
         for y in k.get('levels', ()): s.R.insert(0, (C.level(np.linspace(C.u0 + .03, C.u1 - .03, 40), 0 * np.linspace(0, 1, 40) + y), .012))
 
     def corners(s):
@@ -131,6 +134,11 @@ class Boxy:
 
     def rl(s, coords, rules, gap=0, prof=0, **kw):
         P = s.C.to3(densify(np.array(coords)[:-1] if np.allclose(coords[0], coords[-1]) else np.array(coords), .012))
+        if s.k.get('line_ext'):                                                  # a vertex exactly where a colour border meets the edge of the panel
+            rg = LineString(coords); X = [rg.intersection(LineString(s.C.to2(r[0]))) for r in (s.Rl if s.lite else s.R) if len(r) == 3]; X = [q.coords[0] for x in X for q in getattr(x, 'geoms', [x]) if q.geom_type == 'Point' and not q.is_empty]
+            if X:
+                X = s.C.to3(np.array(X)); kw['must'] = X
+                for x in X: P[np.argmin(((P - x) ** 2).sum(1))] = x
         def info(m, a, b):
             for t, g, p in rules:
                 if t(m): return g, (9 if p == 'press' else p)
@@ -180,19 +188,21 @@ class Boxy:
         for k in kids: k.setdefault('off', -d - .003); getattr(s, 'k_' + k['kind'])(k, sd, mir, dst)
 
     def k_window(s, c, sd, mir, dst):
-        P = c['P']; b = c.get('frit', .030); M, G = Mesh(), Mesh(); kw = dict(tol=.004, maxlen=.5)
+        P = c['P']; b = c.get('frit', .030); M, G = Mesh(), Mesh(); kw = dict(tol=s.k.get('wtol', .004), maxlen=s.k.get('wlen', .5))
         if s.lite: panel(M, s.f, s.C, s.rl(P.buffer(.004).exterior.coords, []), mat=GLASS, tol=0); s.put('lod', M, sd, mir); return
         from shapely.affinity import scale as _sc
         ctr = c.get('centre', False); full = P.union(_sc(P, -1, 1, origin=(s.C.u0 if P.centroid.x < 0 or s.zf > 0 and P.bounds[0] < s.C.u0 + .1 else s.C.u1, 0))).buffer(1e-5) if ctr else P
         inn = full.buffer(-b); parts = [q for q in (inn.geoms if hasattr(inn, 'geoms') else [inn]) if q.area > .002]
-        for x in c.get('posts', ()):                                              # dark posts between panes (z of the centre, half width)
+        strips = [s.chart2(sbox(x[0] - x[1], .05, x[0] + x[1], 5)).intersection(inn.buffer(.004)) for x in c.get('posts', ())] if c.get('strip') else []      # one long pane, posts painted on it
+        for q in strips: panel(M, s.f, s.C, s.rl(biggest(q).exterior.coords, [], **kw), mat=c.get('fritm', DARK), off=c.get('off', -.003) + .001, tol=0)
+        for x in c.get('posts', ()) if not strips else ():                        # dark posts between panes (z of the centre, half width)
             a = s.chart2(sbox(x[0] - x[1], .05, x[0] + x[1], 5)); parts = [g for q in parts for g in ((lambda d: d.geoms if hasattr(d, 'geoms') else [d])(q.difference(a)))]
         parts = [soften(q, c.get('ri', .025)) for q in parts if q.area > .002]; parts = [biggest(q.intersection(s.half)) for q in parts] if ctr else [biggest(q) for q in parts]
         ho = [s.rl(q.exterior.coords, [], **kw) for q in parts]; off = c.get('off', -.003)
         ringp = P.difference(unary_union(parts)); 
         for q in (ringp.geoms if hasattr(ringp, 'geoms') else [ringp]):
             if q.area > 1e-4: panel(M, s.f, s.C, s.rl(q.exterior.coords, [], **kw), [s.rl(r.coords, [], **kw) for r in q.interiors], mat=c.get('fritm', DARK), off=off, tol=0)
-        for q in parts: panel(G, s.f, s.C, s.rl(q.buffer(.001).exterior.coords, [], **kw), mat=c.get('gm', GLASS), off=off - .001, fill=(.45, .45), dfill=.2, tol=0)
+        for q in parts: panel(G, s.f, s.C, s.rl(q.buffer(.001).exterior.coords, [], **kw), mat=c.get('gm', GLASS), off=off - .001, fill=c.get('gfill', (.45, .45)), dfill=c.get('gd', .2), tol=0)
         s.put(dst, M, sd, mir); s.put((dst + '_glass') if dst != 'body' else 'glass', G, sd, mir) if c.get('gm', GLASS) == GLASS else s.put(dst, G, sd, mir)
 
     def k_lamp(s, c, sd, mir, dst):
@@ -221,25 +231,27 @@ class Boxy:
     # ------------------------------------------------ inner sides
     def doorinner(s, n, sd, mir, dst, kids):
         """card + edge of a hinged door (n['pts'] in the side view)"""
-        th = n.get('thick', .055); m = Mesh(); C = s.C; pg = n['P']; w = [c['P'].buffer(-.012) for c in kids if c['kind'] == 'window']; inn = biggest(pg.buffer(-.018)); card = inn.difference(unary_union(w)) if w else inn; kw = dict(tol=.008, maxlen=.5)
+        th = n.get('thick', .055); m = Mesh(); C = s.C; pg = n['P']; w = [c['P'].buffer(-.012) for c in kids if c['kind'] == 'window']; inn = biggest(pg.buffer(-.018)); card = inn.difference(unary_union(w)) if w else inn; kw = dict(tol=.008, maxlen=s.k.get('wlen', .5))
         for q in (card.geoms if hasattr(card, 'geoms') else [card]):
             if q.area > .002: panel(m, s.f, C, s.rl(q.exterior.coords, [], **kw), [s.rl(r.coords, [], **kw) for r in q.interiors], mat=n.get('cardm', INTER), off=-th, flip=True, tol=0, fill=(.4, .4))
         for ww in w:                                                             # reveal between the glass and the card
             for q in (ww.geoms if hasattr(ww, 'geoms') else [ww]): L = s.rl(q.exterior.coords, [], **kw).P; N = normals(s.f, L); grid(np.stack([np.vstack([L, L[:1]]) - np.vstack([N, N[:1]]) * .006, np.vstack([L, L[:1]]) - np.vstack([N, N[:1]]) * th], 1), INTER, mesh=m)
-        A = s.rl(biggest(pg.buffer(-.003)).exterior.coords, [], tol=.006, maxlen=.6).P; r2 = inn.exterior; q2 = C.to2(A); B = C.to3(np.array([r2.interpolate(r2.project(Point(*a))).coords[0] for a in q2])); nA, nB = normals(s.f, A), normals(s.f, B); A = A - nA * .016; B = B - nB * th
+        A = s.rl(biggest(pg.buffer(-.003)).exterior.coords, [], tol=.006, maxlen=max(.6, s.k.get('wlen', .5))).P; r2 = inn.exterior; q2 = C.to2(A); B = C.to3(np.array([r2.interpolate(r2.project(Point(*a))).coords[0] for a in q2])); nA, nB = normals(s.f, A), normals(s.f, B); A = A - nA * .016; B = B - nB * th
         grid(np.stack([np.vstack([A, A[:1]]), np.vstack([B, B[:1]])], 1), n.get('mat', PAINT), mesh=m); s.put(dst, m, sd, mir)
 
     def lining(s, z0, z1, y0, y1, windows, sd, th=.06, mat=INTER, mesh='body'):
         """inner side wall between z0 and z1 with holes for the windows (chart polygons)"""
-        R = s.chart2(sbox(z0, y0, z1, y1)).difference(unary_union([w.buffer(-.012) for w in windows]) if windows else Polygon()); m = Mesh(); kw = dict(tol=.010, maxlen=1.0)
+        R = s.chart2(sbox(z0, y0, z1, y1)).difference(unary_union([w.buffer(-.012) for w in windows]) if windows else Polygon()); m = Mesh(); kw = dict(tol=.010, maxlen=max(1.0, s.k.get('wlen', .5)))
         for q in (R.geoms if hasattr(R, 'geoms') else [R]):
             if q.area > .004: panel(m, s.f, s.C, s.rl(q.exterior.coords, [], **kw), [s.rl(r.coords, [], **kw) for r in q.interiors], mat=mat, off=-th, flip=True, tol=0)
         s.put(mesh, m, sd, False)
 
     def roofpanel(s, mat=PAINT, holes=()):
-        T, RL = s.T, s.RL; L = np.vstack([RL, (RL * [-1, 1, 1])[::-1][1:-1]]); z = np.linspace(RL[-1, 2] + .12, RL[0, 2] - .12, s.k.get('roof_n', 12) if not s.lite else 3); rows = [(T.to3(np.stack([0 * z + x, -z], 1)), .08) for x in ((0, .35, -.35, .7, -.7) if not s.lite else (0,))]
-        lp = Loop(L, None, tol=.0022 if not s.lite else .014, maxlen=.35 if not s.lite else 1.5, gap=.0012 if not s.lite else 0, prof=1 if not s.lite else 0)
-        panel(s.g['body' if not s.lite else 'lod'], s.f, T, lp, rows=rows, mat=mat, tol=0)
+        T, RL = s.T, s.RL; L = np.vstack([RL, (RL * [-1, 1, 1])[::-1][1:-1]]); ends = [RL[-1, 2] + .12, *[z + d for z in s.k.get('cuts', ()) for d in (-.10, .10)], RL[0, 2] - .12]; nn = s.k.get('roof_n', 12) if not s.lite else 3
+        rows = [(T.to3(np.stack([0 * z + x, -z], 1)), .08) for a, b in zip(ends[::2], ends[1::2]) for z in [np.linspace(a, b, max(2, int(round(nn * (b - a) / (ends[-1] - ends[0])))) if len(ends) > 2 else nn)] for x in (s.k.get('roof_x', (0, .35, -.35, .7, -.7)) if not s.lite else (0,))]
+        for zc in (*s.k.get('cuts', ()), *s.k.get('roof_cuts', ())): x = np.array([-1.3, *sorted({*s.k.get('roof_x', (0, .35, -.35, .7, -.7)), 1.0, -1.0}), 1.3]) if not s.lite else np.linspace(-1.3, 1.3, 5); rows.insert(0, (T.to3(np.stack([x, 0 * x - zc], 1)), 0, 'exact'))
+        lp = Loop(L, None, tol=s.k.get('roof_tol', .0022) if not s.lite else .014, maxlen=s.k.get('roof_len', .35) if not s.lite else max(1.5, s.k.get('roof_len', .35)), gap=.0012 if not s.lite else 0, prof=1 if not s.lite else 0)
+        panel(s.g['body' if not s.lite else 'lod'], s.f, T, lp, rows=rows, mat=mat, tol=0, classify=s.k.get('roof_classify'))
 
     def underbody(s, y0, xs=.90, xi=.52, m=DARK):
         """closed floor: follows the lower edge of the skin all around, wheel boxes left out"""
@@ -274,7 +286,7 @@ class Boxy:
         import finish
         M = s.g['lod']
         if extra: extra(M)
-        for w in s.meta['wheels']: finish.lodwheel(M, w, face=s.k.get('lodface', METAL))
+        for w in s.meta['wheels'] if s.k.get('lodwheels', True) else (): finish.lodwheel(M, w, face=s.k.get('lodface', METAL))
         s.g = g0; s.lite = False; s.meta = m0; s.g['lod'] = M; return M
 
 
@@ -335,6 +347,6 @@ def finishbox(c, tree, inf, parts=None, lod_extra=None, mirror_door=True, ao=Tru
     meta = registry.base_meta(c.meta, g, inf, [k for k, q in (parts or {}).items() if q.get('optional')]); meta['wheelbase'] = c.k['wb']
     if extra_meta: meta.update(extra_meta)
     if ao:
-        opt = [k for k, q in (parts or {}).items() if q.get('optional')]; finish.bake_ao(g, c.meta['wheels'], n=32, skip=opt, only=[k for k in g if k not in opt])
+        opt = [k for k, q in (parts or {}).items() if q.get('optional') or q.pop('alone', False)]; finish.bake_ao(g, c.meta['wheels'], n=32, skip=opt, only=[k for k in g if k not in opt])
         for k in opt: finish.bake_ao(g, c.meta['wheels'], n=32, skip=[j for j in opt if j != k], only=[k])
     return dict(g), parts or {}, meta

@@ -39,17 +39,27 @@ def board(m, g, x, y, z, ang, w, h, he, en, bg=(28, 32, 40), fg=(255, 255, 255),
     with m.at(x, y, z, ang): g.box(plain(1, srgb(*bg)), -.07, 0, -h/2, .14, w, h); g.quad(LED, (.02, -w/2, -h/2-.04), (.02, w/2, -h/2-.04), (-.02, w/2, -h/2-.04), (-.02, -w/2, -h/2-.04), (0, 0, -1)); m.sign(shop, .012, 0, 0, 0, w-.2, h-.14, bg, fg, text_he=he, text_en=en)
 def corner(m, g):
     """glass hall at the Kaplan / Begin corner: doors on both street sides, step-free"""
-    gi = grp(m, 'c', 1)
+    gi = grp(m, 'c', 1); c = ((CUBE[0][0]+CUBE[2][0])/2, (CUBE[0][1]+CUBE[2][1])/2); [m.light(c[0]+u, c[1]+v, 21.5, C_WHITE, 16.) for u in (-4.5, 0, 4.5) for v in (-4.5, 0, 4.5)]
     for k in (0, 1):
-        a, b = CUBE[k], CUBE[k+1]; L = 17.; ang = math.atan2(b[1]-a[1], b[0]-a[0]); portal(m, g, a, b, 0, 3.80, 9, {1: 'lr', 3: 'lr', 5: 'lr', 7: 'lr'}, name=('corner_nw', 'corner_sw')[k]); w = L/9
+        a, b = (CUBE[0], CUBE[1]) if k == 0 else (CUBE[1], lerp(CUBE[1], CUBE[2], .506)); L = hypot(b[0]-a[0], b[1]-a[1]); nb = (9, 5)[k]; bays = (1, 3, 5, 7) if k == 0 else (1, 3); ang = math.atan2(b[1]-a[1], b[0]-a[0]); portal(m, g, a, b, 0, 3.80, nb, {i: 'lr' for i in bays}, name=('corner_nw', 'corner_sw')[k]); w = L/nb
         with m.at(a[0], a[1], 0, ang):
             G = lambda u, v: (lambda p: ground(p[0], p[1])+.02)(m.pt((u, v))); K = 6
             for i in range(K): u0, u1 = L*i/K, L*(i+1)/K; A, B = (u0, -1.8, G(u0, -1.8)), (u1, -1.8, G(u1, -1.8)); g.quad(STEP, A, B, (u1, .05, -.005), (u0, .05, -.005)); m.cquad(A, B, (u1, .4, 0), (u0, .4, 0), False)
             for e in (0, L): s = -1 if e == 0 else 1; T_ = [(e, -1.8, G(e, -1.8)), (e, .05, -.005), (e, .05, G(e, 0)-.1), (e, -1.8, G(e, -1.8)-.1)]; g.quad(STEP, *(T_ if s < 0 else T_[::-1]))
             g.quad(PLATE, (0, .04, .0), (L, .04, .0), (L, .34, .0), (0, .34, .0)); gi.flat(MATM, sbox(w*.6, .55, L-w*.6, 1.9), .021)
             canopy(g, g, (w*.55, -.10), (L-w*.55, -.10), 3.02, 2.3); board(m, g, L/2, -2.62, 3.42, -pi/2, 5.4, .66, 'הקניון', 'The Mall')
-            for i in (1, 3, 5, 7): c = w*(i+.5); way(m, (c, -3.0, G(c, -3.)), (c, -1., -.05), (c, 1.0, 0)); m.spot('stand', c+.9, -2.7, G(c, -2.7), -pi/2)
-            security(m, gi, L/2+(-3.6 if k == 0 else 2.2), 2.55, 0, pi/2, ('corner_nw', 'corner_sw')[k])
+            for i in bays: c = w*(i+.5); way(m, (c, -3.0, G(c, -3.)), (c, -1., -.05), (c, 1.0, 0)); m.spot('stand', c+.9, -2.7, G(c, -2.7), -pi/2)
+            security(m, gi, L/2+(-3.6 if k == 0 else -.4), 2.55, 0, pi/2, ('corner_nw', 'corner_sw')[k])
+    # the other half of the south-west side lies behind the rounded wall: white inner wall over the whole height with a big mural
+    p, q = lerp(CUBE[1], CUBE[2], .506), CUBE[2]; L = hypot(q[0]-p[0], q[1]-p[1]); r = rng('hall')
+    with m.at(p[0], p[1], 0, math.atan2(q[1]-p[1], q[0]-p[0])):
+        gi.quad(WALLC, (L, .42, 0), (.1, .42, 0), (.1, .42, L4-.1), (L, .42, L4-.1), None, 1.9); gi.quad(WALLC, (.1, .42, 0), (.1, .02, 0), (.1, .02, L4-.1), (.1, .42, L4-.1)); m.cwall(L/2, .30, 0, L, .24, L4)
+        for i in range(3): gi.box(P('#d8d2c6'), L/2, .44, (L1, L2, L3)[i]+4.6, L-.1, .05, .10, faces='ntb')
+        cols = ('#f2b632', '#e8743b', '#2f6b5a', '#22304a', '#7fb8d8', '#f6f3ea', '#c94f63'); X0, X1, Z0, Z1 = .7, L-.6, 5.6, 15.4; gi.quad(P('#f0e6d2', 0), (X1, .47, Z0), (X0, .47, Z0), (X0, .47, Z1), (X1, .47, Z1))
+        for i in range(9):                                    # paper birds climbing over coloured hills (own design)
+            t = i/8; x = X0+.9+(X1-X0-1.9)*(.5+.45*sin(i*1.9)); z = Z0+2.6+(Z1-Z0-3.6)*t; s = .95-.4*t; f = 1 if i % 2 else -1; c1, c2 = P(cols[i % 5], 0), P(cols[i % 5], 0).k(.7); gi.tri(c1, (x+f*1.1*s, .50, z), (x-f*.9*s, .50, z+.1*s), (x-f*.1*s, .50, z+1.1*s), (0, 1, 0)); gi.tri(c2, (x+f*1.1*s, .52, z), (x-f*.9*s, .52, z+.1*s), (x-f*.2*s, .52, z-.5*s), (0, 1, 0))
+        for k, (h, c) in enumerate(((2.0, '#7fb8d8'), (1.35, '#2f6b5a'), (.8, '#22304a'))): n = 14; H_ = [Z0+h*(.75+.3*sin(j*.7+k*1.7)) for j in range(n+1)]; [gi.quad(P(c, 0), (X0+(X1-X0)*(j+1)/n, .49+.02*k, Z0), (X0+(X1-X0)*j/n, .49+.02*k, Z0), (X0+(X1-X0)*j/n, .49+.02*k, H_[j]), (X0+(X1-X0)*(j+1)/n, .49+.02*k, H_[j+1]), (0, 1, 0)) for j in range(n)]
+        for k in range(3): gi.box(BLK, X0+(X1-X0)*(k+.5)/3, .72, 15.75, .16, .30, .12, faces='nsewb'); m.light(X0+(X1-X0)*(k+.5)/3, 1.3, 15.6, C_WARM, 6.)
 def west(m, g):
     """entrance from Begin Road under the bridge: nine steps and a ramp inside the arcade"""
     gi = grp(m, 'h', 1); zf = ground(521.5, 264.)+.03; X = 526.0; portal(m, g, (X, 270.7), (X, 259.5), 0, 4.36, 7, {1: 'lr', 3: 'lr', 5: 'lr'}, name='west')
@@ -61,7 +71,7 @@ def west(m, g):
     r = rng('west'); [poster(m, g, r, 525.44, y, zf+1.5, 1.5, 2.1, -pi/2) for y in (274.2, 277.6, 281.)]
     canopy(g, g, (521.16, 271.2), (521.16, 258.4), 4.35, 2.4, ties=False); board(m, g, 518.62, 264.8, 4.75, pi, 5.4, .66, 'הקניון', 'The Mall'); g.lamps([(524.9, y) for y in (260.6, 263.4, 266.2, 269.)], 4.99, .13, mat=glow((255, 232, 196)))
     for y in (268.3, 265.1, 261.9): way(m, (519.6, y, ground(519.6, y)), (521.2, y, zf), (524.4, y, 0.), (525.2, y, 0.), (527.3, y, 0.))
-    way(m, (521.9, 286.6, ground(521.9, 286.6)), (524.5, 286.4, zf-.04), (524.5, 278.3, zf/2), (524.55, 270.7, 0.), (525.2, 268.3, 0.)); security(m, gi, 529.4, 263.3, 0, 0., 'west')
+    way(m, (521.4, 289.2, ground(521.4, 289.2)), (524.2, 287.6, ground(524.2, 287.6)), (524.5, 285.9, zf-.04), (524.5, 278.3, zf/2), (524.55, 270.7, 0.), (525.2, 268.3, 0.)); security(m, gi, 529.4, 263.3, 0, 0., 'west')
     for y in (287., 243.): m.spot('stand', 520.2, y, ground(520.2, y), pi)
 def southeast(m, g):
     """entrance from the south-east street: four steps and a ramp"""
@@ -70,13 +80,13 @@ def southeast(m, g):
         L = 10.4; portal(m, g, (0, 0), (L, 0), 0, 4.36, 7, {1: 'lr', 3: 'lr', 5: 'lr'}, name='southeast')
         for x0, x1 in ((-1.35, 0), (L, L+1.35)): g.box(JAMB, (x0+x1)/2, -.22, zf-.3, x1-x0, .62, ZP-zf+.3, faces='nsew'); m.cwall((x0+x1)/2, -.22, zf-.3, x1-x0, .62, ZP-zf+.3)
         g.box(JAMB, L/2, -.1, 4.36, L+.1, .3, ZP-4.36, faces='sb'); land = sbox(-.95, -1.85, L+.95, .05); g.prism(STEP, land, zf-.3, 0, bottom=False); m.cprism(land, zf-.3, 0); m.cflat(land, 0); g.flat(MATM, sbox(.3, -1.3, L-.3, -.4), .021); gi.flat(MATM, sbox(.3, .45, L-.3, 2.), .021)
-        n = 4; g.stairs(L/2, -1.85-n*.32, zf, pi/2, L+1.9, n, -zf/n, .32, STEP, nose=NOSE, under=False)
-        for x in (-.85, 2.9, 7.5, L+.85): g.railing([(x, -1.85-n*.32-.05), (x, -1.85), (x, -1.6)], [zf+.08, 0., 0.], 'tube', .95, post=1.5)
-        g.ramp((L+.95, -1.12, 0.), (L+6.9, -1.12, zf-.03), 1.3, STEP); g.railing([(L+.95, -1.74), (L+6.9, -1.74)], [0., zf-.03], 'tube', .95, post=1.8); r = rng('se'); poster(m, g, r, L+4.2, -.60, zf+1.3, 1.5, 2.1, 0.)
+        n = 4; XR = 8.15; g.stairs((XR-.95)/2, -1.85-n*.32, zf, pi/2, XR+.95, n, -zf/n, .32, STEP, nose=NOSE, under=False); pl = sbox(XR, -3.25, 9.6, -1.84); g.prism(STEP, pl, zf-.3, 0, bottom=False); m.cprism(pl, zf-.3, 0); m.cflat(pl, 0)
+        for x in (-.85, 3.6): g.railing([(x, -1.85-n*.32-.05), (x, -1.85), (x, -1.6)], [zf+.08, 0., 0.], 'tube', .95, post=1.5)
+        X1 = 15.4; g.ramp((9.6, -2.55, 0.), (X1, -2.55, zf-.02), 1.4, STEP); g.railing([(XR+.06, -1.9), (XR+.06, -3.19), (9.6, -3.19), (X1, -3.19)], [0., 0., 0., zf-.02], 'tube', .95, post=1.8); g.railing([(9.6, -1.92), (X1, -1.92)], [0., zf-.02], 'tube', .95, post=1.8); g.railing([(L+.9, -1.8), (L+.9, -.6)], 0, 'tube', .95, post=1.2); r = rng('se'); poster(m, g, r, L+3.2, -.60, zf+1.3, 1.5, 2.1, 0.)
         canopy(g, g, (-.6, -4.22), (L+.6, -4.22), 4.35, 2.3, ties=False); board(m, g, L/2, -6.72, 4.75, -pi/2, 5.4, .66, 'הקניון', 'The Mall')
         G = lambda u, v: (lambda p: ground(p[0], p[1]))(m.pt((u, v)))
-        for i in (1, 3, 5): c = L/7*(i+.5); way(m, (c, -5.4, G(c, -5.4)), (c, -3.3, zf), (c, -1.4, 0), (c, -.6, 0), (c, 1.3, 0))
-        way(m, (L+7.6, -3.3, G(L+7.6, -3.3)), (L+7.5, -1.2, zf), (L+4., -1.12, zf/2), (L+.4, -1.1, 0), (L/7*5.5, -.6, 0)); security(m, gi, L/2-.9, 3.2, 0, pi/2, 'southeast')
+        for i in (1, 3, 5): c = L/7*(i+.5); way(m, *([(c, -5.4, G(c, -5.4)), (c, -3.3, zf)] if i < 5 else []), (c, -1.4, 0), (c, -.6, 0), (c, 1.3, 0))
+        way(m, (X1+.5, -5.3, G(X1+.5, -5.3)), (X1+.7, -2.9, zf), (12.6, -2.55, zf/2), (9.2, -2.5, 0), (8.9, -1.2, 0), (L/7*5.5, -.8, 0)); security(m, gi, L/2-.9, 3.2, 0, pi/2, 'southeast')
 def east(m, g):
     """pointed glass lobby on the east side, one metre and a half lower than the mall"""
     gi = grp(m, 'n', 1); A, B, C = E_WALL[1:4]; zf = -1.44; zc = 4.62; lob = TRI.buffer(-.02).union(sbox(569.5, 250.2, 573.4, 258.6)); gi.flat(world(14, srgb('#d8ccb8')), lob, zf, cell=2.); gi.flat(CEIL, lob.union(sbox(566.8, 250.2, 569.6, 258.6)), zc, False, 2.4); m.cflat(lob, zf)
@@ -96,12 +106,12 @@ def bridge_doors(m, g):
     # ---- Begin Road bridge
     portal(m, g, (521.75, 248.8), (521.75, 243.0), z, 4.36, 4, {1: 'l', 2: 'r'}, name='bridge_w'); g.quad(PLATE, (521.15, 242.5, z+.004), (521.8, 242.5, z+.004), (521.8, 249.3, z+.004), (521.15, 249.3, z+.004)); m.cflat(sbox(521.1, 242.5, 521.85, 249.3), z)
     for y0, y1 in ((242.35, 243.0), (248.8, 249.45)): g.box(JAMB, 521.50, (y0+y1)/2, z-.1, .52, y1-y0, H+.1, faces='nsew'); m.cwall(521.5, (y0+y1)/2, z-.1, .52, y1-y0, H+.1)
-    g.box(JAMB, 521.50, 245.9, z+H-.02, .52, 7.1, .30, faces='wb'); board(m, g, 521.22, 245.9, z+H+.65, pi, 4.6, .6, 'הקניון', 'The Mall'); way(m, (519.5, 246.2, z), (521.0, 246.2, z), (523.0, 246.2, z)); security(m, gi, 524.9, 245.0, z, 0., 'bridge_w'); gi.flat(MATM, sbox(522.2, 243.3, 523.7, 248.5), z+.021)
+    g.box(JAMB, 521.50, 245.9, z+H-.02, .52, 7.1, .30, faces='wb'); board(m, g, 521.22, 245.9, z+H+.65, pi, 4.6, .6, 'הקניון', 'The Mall'); way(m, (519.5, 246.62, z), (521.0, 246.62, z), (522.7, 246.62, z), (523.6, 245.0, z)); security(m, gi, 524.9, 245.0, z, 0., 'bridge_w'); gi.flat(MATM, sbox(522.2, 243.3, 523.7, 248.5), z+.021)
     # ---- bridge to the railway station
     gi = grp(m, 'se', 2); a, b = se(450.9, 412.8), se(450.9, 419.4); portal(m, g, a, b, z, 4.36, 4, {1: 'l', 2: 'r'}, name='bridge_e'); (ax, ay), (bx_, by) = EB; t = math.atan2(by-ay, bx_-ax); W = EW/2-.12; E0 = lambda s, u=0.: (ax+cos(t)*u-sin(t)*s*W, ay+sin(t)*u+cos(t)*s*W); R0, L0 = E0(-1, .02), E0(1, .02); q = [a, R0, L0, b]
     g.poly(world(13, (226, 224, 220)), [(*p, z+.006) for p in q], (0, 0, 1)); m.cflat(Polygon(q), z); g.poly(CEIL, [(*p, z+3.28) for p in q[::-1]], (0, 0, -1)); m.cflat(Polygon(q), z+3.3)
     for p, k in ((b, L0), (R0, a)): g.quad(JAMB, (*p, z-.05), (*k, z-.05), (*k, z+3.3), (*p, z+3.3), None); m.cquad((*p, z-.05), (*k, z-.05), (*k, z+3.3), (*p, z+3.3))
-    way(m, E0(0, .8)+(z,), se(451.4, 416.1)+(z,), se(449.5, 416.1)+(z,)); security(m, gi, *se(447.6, 417.0), z, pi-S30, 'bridge_e'); gi.flat(MATM, bx(se, 448.8, 413.2, 450.4, 419.), z+.021)
+    way(m, E0(-.1, .8)+(z,), se(451.35, 415.27)+(z,), se(449.9, 415.27)+(z,), se(448.9, 417.)+(z,)); security(m, gi, *se(447.6, 417.0), z, pi-S30, 'bridge_e'); gi.flat(MATM, bx(se, 448.8, 413.2, 450.4, 419.), z+.021)
 def carpark(m, g):
     """car park: wide opening in the arcade, barriers, two roller doors, one of them up"""
     r = rng('cars'); CON = world(8, (150, 150, 148)); Y = P('#f2c21c', 0)

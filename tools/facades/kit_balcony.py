@@ -82,7 +82,7 @@ def bal_pipe(g, b):      # ship's railing: low wall and three pipes
         if g.hi: [g.tube(RAIL.k(.97), [(x-.016, y, b.D-.055), (x+.016, y, b.D-.055)], .0255, 7) for y in (.485, .725)]; [g.poly(RUST, [(x+dx+.005*cos(q), .3085, b.D-.055+dz-.005*sin(q)) for q in np.arange(5)*2*pi/5], (0, 1, 0)) for dx in (-.026, .026) for dz in (-.012, .012)]
     for on, x, s in bpair(b, .055): g.box(RAIL, x-.022, .30, .52, x+.022, .960, .53, 0, 'yY')
     if g.hi: scupper(g, b, .52 if b.v != 'l' else .9, .035)
-def pickets(g, b, m, y0, y1, step, w, i, lo=.46, wl=.014):
+def pickets(g, b, m, y0, y1, step, w, i, lo=.215, wl=.0140):
     """square bars all round, evenly divided"""
     st, w = (step, w) if g.hi else (lo, wl-.002); zf = b.D-i
     for x in spots(b, st, i+st*.5 if g.hi else i+.1): g.box(m, x-w, y0, zf-w, x+w, y1, zf+w, 0, 'yYz' if g.hi else 'yYzxX')
@@ -92,8 +92,10 @@ def pickets(g, b, m, y0, y1, step, w, i, lo=.46, wl=.014):
 @bal('bal_bars', tags=['block'])
 def bal_bars(g, b):      # the bent steel railing of the sixties
     slab(g, b, ins=.03); p0 = b.path(); g.sweep(PAINT, chamfer(-.075, -.16-LIP, 0, .040, .010, (0, 1, 1, 1)), p0, caps=(0, 0)); m = RAIL; i = .045; p = b.path(0, 1, i)
-    g.sweep(m, chamfer(-.024, 1.006, .024, 1.018, 0), p, caps=(0, 0)); g.sweep(PLASTIC_K if False else m.k(.92), [(-.029, 1.016), (-.029, 1.030), (-.018, 1.040), (.018, 1.040), (.029, 1.030), (.029, 1.016)] if g.hi else [(-.029, 1.016), (-.029, 1.04), (.029, 1.04), (.029, 1.016)], p, caps=(0, 0)); g.sweep(m, chamfer(-.015, .095, .015, .107, 0), p, caps=(0, 0)); pickets(g, b, m, .105, 1.008, .108, .0065, i)
-    for x in ((-1.2, 0., 1.2) if b.v == 'm' else (0.,) if b.v == '1' else (.4, 1.2) if b.L else (-1.2, -.4)): g.box(m, x-.013, .04, b.D-i-.030, x+.013, 1.008, b.D-i-.006 if False else b.D-i+.010, 0, 'yY'); fl(g, m, x, .040, b.D-i-.01, .034, 'y')
+    if g.lo: g.sweep(m.k(.92), [(-.029, 1.040), (.029, 1.040), (.029, 1.004)][::-1], p, closed=False); g.sweep(m, [(.015, .090), (.015, .112)], p, closed=False)
+    else: g.sweep(m, chamfer(-.024, 1.006, .024, 1.018, 0), p, caps=(0, 0)); g.sweep(m.k(.92), [(-.029, 1.016), (-.029, 1.030), (-.018, 1.040), (.018, 1.040), (.029, 1.030), (.029, 1.016)], p, caps=(0, 0)); g.sweep(m, chamfer(-.015, .095, .015, .107, 0), p, caps=(0, 0))
+    pickets(g, b, m, .105, 1.008, .108, .0065, i)
+    for x in () if g.lo else ((-1.2, 0., 1.2) if b.v == 'm' else (0.,) if b.v == '1' else (.4, 1.2) if b.L else (-1.2, -.4)): g.box(m, x-.013, .04, b.D-i-.030, x+.013, 1.008, b.D-i-.006 if False else b.D-i+.010, 0, 'yY'); fl(g, m, x, .040, b.D-i-.01, .034, 'y')
     for on, x, s in bpair(b, i): g.box(m, x-.019, .04, b.D-i-.019, x+.019, 1.008, b.D-i+.019, 0, 'yY')
     if g.hi: g.stain(PAINT, mid(b)[0]+.4, -.155, .03, .30, b.D+.0022, .84, 1.); g.stain(PAINT, mid(b)[1]-.1, -.155, .03, .20, b.D+.0022, .88, 1.)
 @bal('bal_glass', tags=['modern'], meta=dict(clear=True))
@@ -112,6 +114,8 @@ CB = M(8, '#a8a296', var=.03, dust=.12)
 def bal_block(g, b):     # heavy ribbed precast parapet of the seventies
     slab(g, b, ins=.05, under=CB, y0=-.17); p = b.path(); m = CB; g.sweep(m if g.hi else m.k(.90), chamfer(-.10, -.34, 0 if g.hi else .030, .885, .010, (1, 1, 0, 0)), p, caps=(0, 0)); g.sweep(m, chamfer(-.135, .88, .062, 1.015, .014), p, caps=(0, 0)); g.hi and g.sweep(m, chamfer(-.004, -.342, .052, -.225, .009, (0, 1, 1, 0)), p, caps=(0, 0))
     st = .152; w = .040
+    if g.lo:      # the grooves between the ribs as dark stripes
+        for x in spots(b, .30, .10): g.quad(m.k(.52), (x-.042, -.215, b.D+.034), (x+.042, -.215, b.D+.034), (x+.042, .87, b.D+.034), (x-.042, .87, b.D+.034))
     for x in spots(b, st, .07) if g.hi else (): g.ext(m, [(b.D, x-w), (b.D+.046, x-w*.62), (b.D+.046, x+w*.62), (b.D, x+w)], -.226, .881, 'y', closed=False, caps=(0, 0), crease=0)
     if g.hi:
         for on, x, s in bpair(b, 0):
@@ -147,7 +151,7 @@ def bal_trissim(g, b):   # old balcony closed with sliding panels of plastic sla
     def panel(x0, x1, z, a, tone):
         g.ring(TR_F, x0, y0+.030, x1, y1-.040, .034, z-.012, z+.012, 0); f = (lambda t: a if a < .3 else (a if .30 < t < .80 else .2)); louvre(g, x0+.030, x1-.030, y0+.066, y1-.076, z, TRIS, f, .056, tone, .07 if a > .3 else .0)
     if g.lo:
-        for i, a in enumerate(ST): x = xa+i*w; c, k = (TRIS, .97-.25*(a > .3)) if a is not None else (TRIS, .55); g.quad(c, (x, y0+.02, zf), (x+w, y0+.02, zf), (x+w, y1-.04, zf), (x, y1-.04, zf), tone=k); (i or not b.L) and g.quad(TR_F, (x-.030, y0+.02, zf+.02), (x+.030, y0+.02, zf+.02), (x+.030, y1-.04, zf+.02), (x-.030, y1-.04, zf+.02))
+        for i, a in enumerate(ST): x = xa+i*w; k = 1.08-.10*((a or 0) > .3); e = 0 if a is not None else w*.42*(1 if i else -1); u0, u1 = x-min(e, 0), x+w-max(e, 0); g.quad(TRIS, (u0, y0+.02, zf), (u1, y0+.02, zf), (u1, y1-.04, zf), (u0, y1-.04, zf), tone=k); e and g.quad(M(MATT, '#5d574e', var=0, dust=0).k(.55), *[(p, q, zf) for p, q in ((u1 if e > 0 else x, y0+.02), (x+w if e > 0 else u0, y0+.02), (x+w if e > 0 else u0, y1-.04), (u1 if e > 0 else x, y1-.04))]); R_ = x+w-.05 if i > 2 or ST[i+1] is not None else x+w*.52; (a or 0) > .3 and [g.quad(TRIS.k(.30), (x+.05, y, zf+.003), (R_, y, zf+.003), (R_, y+.022, zf+.003), (x+.05, y+.022, zf+.003)) for y in np.linspace(y0+(y1-y0)*.32, y0+(y1-y0)*.76, 7)]; (i or not b.L) and g.quad(TR_F, (x-.030, y0+.02, zf+.02), (x+.030, y0+.02, zf+.02), (x+.030, y1-.04, zf+.02), (x-.030, y1-.04, zf+.02))
         for on, x, s in bpair(b, .058):
             if on: P = [(x, y0+.03, .05), (x, y0+.03, b.D-.1), (x, y1-.04, b.D-.1), (x, y1-.04, .05)]; g.quad(TRIS, *(P if s < 0 else P[::-1]), tone=.95)
         return
@@ -164,7 +168,7 @@ def bal_alu(g, b):       # closed later with sliding aluminium windows, fixed li
     y0, y1, yt = .88, H0, 2.12; closed_base(g, b, y0); m = M(SATIN, '#d9d6cc', t=2, var=.012); tracks(g, b, m, y0, y1); corner_post(g, b, m, y0+.012, y1); zf = b.D-.058; p = b.path(0, 1, .058); g.sweep(m, chamfer(-.040, yt-.022, .040, yt+.022, .003), p, caps=(0, 0)); xa = b.x0+(.096 if b.L else 0); xb = b.x1-(.096 if b.R else 0); w = (xb-xa)/4; op = {'l':2, 'm':1, 'r':2, '1':2}[b.v]
     if g.lo:
         for s in range(-1, 2):
-            if s == 0: g.quad(GLASS_D, (xa, y0+.03, zf), (xb, y0+.03, zf), (xb, y1-.04, zf), (xa, y1-.04, zf)); [g.box(m, xa+i*w-.034, y0+.03, zf-.01, xa+i*w+.034, y1-.04, zf+.03, 0, 'yYz') for i in range(0 if not b.L else 1, 4)]; e = xa+op*w+w*.60; g.quad(VOID.k(3), (e, y0+.05, zf+.012), (e+w*.36, y0+.05, zf+.012), (e+w*.36, yt-.03, zf+.012), (e, yt-.03, zf+.012))
+            if s == 0: g.quad(GLASS_D, (xa, y0+.03, zf), (xb, y0+.03, zf), (xb, y1-.04, zf), (xa, y1-.04, zf)); [g.box(m, xa+i*w-.034, y0+.03, zf-.01, xa+i*w+.034, y1-.04, zf+.03, 0, 'yYz') for i in range(0 if not b.L else 1, 4)]; e = xa+op*w+w*.60; g.quad(M(MATT, '#5d574e', var=0, dust=0).k(.34), (e, y0+.05, zf+.012), (e+w*.36, y0+.05, zf+.012), (e+w*.36, yt-.03, zf+.012), (e, yt-.03, zf+.012))
             elif (b.L if s < 0 else b.R): x = (b.x0+.058) if s < 0 else (b.x1-.058); P = [(x, y0+.03, .05), (x, y0+.03, b.D-.1), (x, y1-.04, b.D-.1), (x, y1-.04, .05)]; g.quad(GLASS_D, *(P if s < 0 else P[::-1]))
         return
     for i in range(4):
@@ -176,7 +180,9 @@ def bal_alu(g, b):       # closed later with sliding aluminium windows, fixed li
         with g.at(x, 0, 0, ry=pi/2*s): X = sorted((-.055*s, -(b.D-.10)*s)); [(g.ring(m, X[0], u, X[1], v, .040, -.012, .012, 0), g.quad(GLASS_D, (X[0]+.035, u+.035, 0), (X[1]-.035, u+.035, 0), (X[1]-.035, v-.035, 0), (X[0]+.035, v-.035, 0))) for u, v in ((y0+.018, yt-.020), (yt+.020, y1-.040))]
     if g.hi: g.stain(PAINT, mid(b)[0]+.35, .45, .87, .26, b.D+.0022, .87, .8); g.stain(PAINT, mid(b)[1]-.15, .60, .87, .18, b.D+.0022, .88, .8); scupper(g, b, -.3, .04)
 def iron_panel(g, b, i, y0=.08, y1=1.0, step=.115, m=IRON, curls=True):
-    p = b.path(0, 1, i); g.sweep(m, chamfer(-.020, y1-.012, .020, y1, .003), p, caps=(0, 0)); g.sweep(m, chamfer(-.011, y1-.13, .011, y1-.118, 0), p, caps=(0, 0)); g.sweep(m, chamfer(-.012, y0, .012, y0+.012, 0), p, caps=(0, 0)); w = .0065 if g.hi else .0095; st = step if g.hi else .4
+    p = b.path(0, 1, i); g.sweep(m, chamfer(-.020, y1-.012, .020, y1, .003), p, caps=(0, 0)); w = .0065 if g.hi else .0110; st = step if g.hi else .20
+    if g.hi: g.sweep(m, chamfer(-.011, y1-.13, .011, y1-.118, 0), p, caps=(0, 0)); g.sweep(m, chamfer(-.012, y0, .012, y0+.012, 0), p, caps=(0, 0))
+    else: [g.sweep(m, [(.022, y), (.022, y+.018)], p, closed=False) for y in (y0, y1-.13)]
     for x in spots(b, st, i+.05): g.box(m, x-w, y0, b.D-i-w, x+w, y1-.012, b.D-i+w, 0, 'yYz' if g.hi else 'yYzxX')
     for on, x in ((b.L, b.x0+i), (b.R, b.x1-i)):
         if on:
@@ -193,7 +199,7 @@ def baluster(g, m, x, z, y0, y1, n=6):
 def bal_stone(g, b):
     flat(g, STONE, b.poly(0, 1, .0), 0, True, 0); flat(g, PAINT, b.poly(0, 1, .06), -.16, False); g.sweep(STONE, [(-.06, -.16), (-.02, -.12), (.0, -.075), (.03, -.05), (.03, 0)], b.path(), closed=False)
     g.sweep(STONE, chamfer(-.13, 0, .0, .09, .008), b.path(), caps=(0, 0)); g.sweep(STONE, chamfer(-.155, .86, .025, .97, .014), b.path(), caps=(0, 0)); z = b.D-.065
-    xs = [x for x in spots(b, .32 if g.hi else .46, .20)]
+    xs = [x for x in spots(b, .32 if g.hi else .36, .20)]
     for x in xs: baluster(g, STONE, x, z, .09, .865)
     for on, x in ((b.L, b.x0+.065), (b.R, b.x1-.065)):
         if on:

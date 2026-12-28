@@ -69,8 +69,8 @@ def groups(P, T, crease=40, soft=None):
 
 
 class G:
-    """P points, T triangles, per corner: S smoothing group, C colour, U uv; per face: M material, W normal weight, E is a bevel"""
-    __slots__ = ('P', 'T', 'S', 'C', 'U', 'M', 'W', 'E')
+    """P points, T triangles, per corner: S smoothing group, C colour, U uv; per face: M material, W normal weight, E is a bevel, A how much baked shade it takes"""
+    __slots__ = ('P', 'T', 'S', 'C', 'U', 'M', 'W', 'E', 'A')
 
     def __init__(s, P, T, col=(.8, .8, .8), m=MATTE, crease=40, soft=None, uv=None, w=None, S=None, fc=None):
         P = np.asarray(P, float).reshape(-1, 3); T = np.asarray(T, int).reshape(-1, 3); nt = len(T)
@@ -79,7 +79,7 @@ class G:
         if not k.all():
             T, soft, m, w = T[k], soft[k], m[k], w[k]; S = None if S is None else S[k]; fc = None if fc is None else np.asarray(fc)[k]
             if uv is not None and np.ndim(uv) == 3: uv = np.asarray(uv)[k]
-        nt = len(T); s.P, s.T, s.M, s.W, s.E = P, T, np.array(m, np.uint8), np.array(w, float), soft
+        nt = len(T); s.P, s.T, s.M, s.W, s.E, s.A = P, T, np.array(m, np.uint8), np.array(w, float), soft, np.ones(nt)
         s.S = groups(P, T, crease, soft) if S is None else np.asarray(S)
         if fc is not None: c = np.repeat(np.asarray(fc, float)[:, None], 3, 1)
         elif callable(col): c = np.broadcast_to(col(P), (len(P), 3))[T]
@@ -111,7 +111,8 @@ class G:
     def edge(s, k): """worn or shiny edges: bevel faces get lighter (k > 1)"""; return s.new(C=np.where(s.E[:, None, None], np.clip(s.C * k + .03 * (k - 1), 0, 1), s.C))
     def grime(s, a=.12, f=30., seed=1): return s.new(C=s.C * (1 - a * noise(s.P * f, seed)[s.T][..., None]))
     def mat(s, m): return s.new(M=np.full(len(s.T), m, np.uint8))
-    def sel(s, k): return s.new(T=s.T[k], S=s.S[k], C=s.C[k], U=s.U[k], M=s.M[k], W=s.W[k], E=s.E[k])
+    def sel(s, k): return s.new(T=s.T[k], S=s.S[k], C=s.C[k], U=s.U[k], M=s.M[k], W=s.W[k], E=s.E[k], A=s.A[k])
+    def ao(s, k=1., cast=True): """0 = keeps its full colour, 1 = takes all the baked shade; cast=False: throws no shade on others (fine relief)"""; return s.new(A=np.full(len(s.T), float(k) if cast else -float(k) - 1e-6))
     @property
     def ctr(s): return s.P[s.T].mean(1)
     @property
@@ -138,7 +139,7 @@ def join(*gs):
     if not L_: L_ = [G(np.zeros((0, 3)), np.zeros((0, 3), int), S=np.zeros((0, 3), int))]
     for g in L_: T.append(g.T + np_); S.append(g.S + ns); np_ += len(g.P); ns += int(g.S.max()) + 1 if len(g.S) else 0
     o.T, o.S = np.concatenate(T), np.concatenate(S)
-    for a in ('P', 'C', 'U', 'M', 'W', 'E'): setattr(o, a, np.concatenate([getattr(g, a) for g in L_]))
+    for a in ('P', 'C', 'U', 'M', 'W', 'E', 'A'): setattr(o, a, np.concatenate([getattr(g, a) for g in L_]))
     return o
 
 
@@ -181,9 +182,8 @@ def arc(cx, cy, r, a0, a1, n=8, lo=None): a = np.radians(np.linspace(a0, a1, seg
 
 
 def fillet(pts, closed=True, rs=3, rs_lo=1, soft=False):
-    """polyline whose corners (x, y[, z], radius) are rounded. returns points (and a flag per following span: belongs to a rounding)"""
-    pts = [tuple(p) for p in pts]; dim = min(len(p) for p in pts); dim = dim if all(len(p) == dim for p in pts) and dim in (2,) else (2 if dim == 2 else 3)
-    return _fillet(pts, dim, closed, rs if not Q.lo else rs_lo, soft)
+    """flat polyline whose corners (x, y[, radius]) are rounded. returns points (and a flag per following span: belongs to a rounding)"""
+    return _fillet([tuple(p) for p in pts], 2, closed, rs if not Q.lo else rs_lo, soft)
 
 
 def _fillet(pts, dim, closed, k, soft):
@@ -321,12 +321,12 @@ def inset(p, d):
 AX = {'z': np.eye(3), 'x': np.array([[0, 0, 1.], [0, 1, 0], [1, 0, 0]]), 'y': np.array([[1., 0, 0], [0, 0, 1], [0, 1, 0]])}
 
 
-def prism(out, h, col, m=MATTE, b=0., ax='x', holes=(), c=(0, 0, 0), crease=35, bs=1, rs=3, rs_lo=1, capm=None, capcol=None, capuv=None, caps=(True, True), b2=None):
+def prism(out, h, col, m=MATTE, b=0., ax='x', holes=(), c=(0, 0, 0), crease=35, bs=1, rs=3, rs_lo=1, capm=None, capcol=None, capuv=None, caps=(True, True), wall=True):
     """plate: outline [(u, v[, corner radius])], thickness h, bevel b. ax = direction of the thickness: 'x' (u,v)=(z,y), 'y' (x,z), 'z' (x,y).
     capuv: rectangle in the label sheet for the two big faces (u follows the viewer from the +side, mirrored on the other side)"""
     lp = [fillet(out, True, rs, rs_lo)] + [fillet(q, True, rs, rs_lo) for q in holes]; lp = [l if (area2(l) > 0) == (i == 0) else l[::-1] for i, l in enumerate(lp)]; b = 0 if Q.lo else b
     rw, sf = _rows(h, b, bs); g = []; B = AX[ax]
-    for l in lp:
+    for l in lp if wall else ():
         k = len(l); R = np.stack([np.c_[inset(l, i), np.full(k, w)] for i, w in rw]); P = R.reshape(-1, 3); g.append(G(P, quads(len(rw), k, True), col, m, crease, np.repeat(sf, 2 * k)))
     for e, w, do in ((0, rw[0][1], caps[0]), (1, rw[-1][1], caps[1])):
         if not do: continue
@@ -483,7 +483,7 @@ def clip(g, n, d, cap=None, m=MATTE):
     if not T: return a
     F = np.array(F); b = G(np.array(P), np.array(T), (1, 1, 1), 0, uv=np.array(U));
     if len(b.T) != len(F): return a
-    b.C = np.array(C, float); b.M = g.M[F]; b.W = g.W[F]; b.E = g.E[F]; r = join(a, b); r = r.new(S=groups(r.P, r.T, 50, r.E))
+    b.C = np.array(C, float); b.M = g.M[F]; b.W = g.W[F]; b.E = g.E[F]; b.A = g.A[F]; r = join(a, b); r = r.new(S=groups(r.P, r.T, 50, r.E))
     if cap is None: return r
     x = unit(np.cross(n, [.3, .8, .5])); y = np.cross(n, x); lp = chain([(np.array([p @ x, p @ y]), np.array([q @ x, q @ y])) for p, q in sg]); o = [r]
     lp = sorted([l if area2(l) > 0 else l[::-1] for l in lp if len(l) > 2], key=lambda l: -area2(l))

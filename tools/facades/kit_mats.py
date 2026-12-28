@@ -21,12 +21,12 @@ def hoop(g, m, x, y, z, r, w=.0045, n=14, e=.5, tone=None):
     """flat ring facing out: wire of a guard"""
     A, B = disc(x, y, r-w/2, n, e), disc(x, y, r+w/2, n, e); g.mesh(m, [(*p, z) for p in A+B], (0, 0, 1), [t for i in range(n) for t in ((i, n+i, n+(i+1) % n), (i, n+(i+1) % n, (i+1) % n))], tone)
 def spoke(g, m, x, y, z, a, r0, r1, w=.0045, tone=None): c, s = cos(a), sin(a); g.quad(m, *[(x+q*c-e*s, y+q*s+e*c, z) for q, e in ((r0, -w/2), (r1, -w/2), (r1, w/2), (r0, w/2))], n=(0, 0, 1), tone=tone)
-HEDGE = M(21, '#5c7340', var=.05, dust=0, occ=.8); HEDGE_D = M(21, '#475b33', var=.05, dust=0, occ=.8); HEDGE_G = M(21, '#6b7452', var=.05, dust=0, occ=.8)
-CORE = M(MATT, '#37432b', var=.04, dust=0, occ=.9); GOLD = pi*(3-sqrt(5))
-def foliage(g, x, y, z, rx, ry, rz, mats=None, size=.08, cov=.9, half=False, low=0., up=.30, droop=.5, core=CORE, wide=.62, rough=.18, bottom=-.72, cr=.70):
+HEDGE = M(21, '#38462a', var=.05, dust=0, occ=.7); HEDGE_D = M(21, '#303d25', var=.05, dust=0, occ=.7); HEDGE_G = M(21, '#38452b', var=.05, dust=0, occ=.7)
+CORE = M(21, '#2f3a24', var=.04, dust=0, occ=.8); GOLD = pi*(3-sqrt(5))
+def foliage(g, x, y, z, rx, ry, rz, mats=None, size=.08, cov=.9, half=False, low=0., up=.30, droop=.5, core=CORE, wide=.62, rough=.18, bottom=-.72, cr=.78):
     """bush: a dark lumpy inside under a shell of single leaves, evenly spread; cov = how densely they cover it. Far away: one lump with the texture of small leaves"""
     mats = mats or [LEAF[0], LEAF[1], LEAF[2]]; p = 1.6; A = 4*pi*(((rx*ry)**p+(rx*rz)**p+(ry*rz)**p)/3)**(1/p)*(.5 if half else 1)*(1-bottom)/2; n = int(cov*A/(size*size*.30))
-    if g.lo: g.blob(HEDGE, x, y, z, rx*.98, ry*.98, rz*.98, 5, rough, half=half, low=low); n = max(4, n//14); size *= 2.2
+    if g.lo: g.blob(HEDGE, x, y, z, rx*.98, ry*.98, rz*.98, 5, rough, half=half, low=low); n = max(6, n//5); size *= 1.75
     else: core and g.blob(core, x, y, z, rx*cr, ry*cr, rz*cr, 7, rough, half=half, low=low)
     P = []; a0 = g.r.uniform(0, 6)
     for i in range(n):
@@ -34,15 +34,15 @@ def foliage(g, x, y, z, rx, ry, rz, mats=None, size=.08, cov=.9, half=False, low
     for i, m in enumerate(mats): g.leaves(m, P[i::len(mats)], size, .75, up, wide=wide, droop=droop)
 def climber(g, E, mats=None, size=.10, cov=.9, up=.15, droop=.6, core=CORE, z0=.02, wide=.62):
     """plant that lies on a wall or trellis: E = [(x, y, rx, ry, depth)..] masses that grow into each other"""
-    mats = mats or [LEAF[0], LEAF[2], LEAF[1]]; P = []; S = size if g.hi else size*2.6
+    mats = mats or [LEAF[0], LEAF[2], LEAF[1]]; P = []; S = size if g.hi else size*2.0
     def top(e, x, y): q = 1-((x-e[0])/e[2])**2-((y-e[1])/e[3])**2; return z0+e[4]*sqrt(q) if q > 0 else -1
     for a, e in enumerate(E):
         x, y, rx, ry, rz = e
-        if g.hi: core and g.blob(core, x, y, z0*.5, rx*.68, ry*.68, rz*.52, 7, .22, half=True, low=None)
-        else: g.blob(HEDGE, x, y, z0*.5, rx*1.0, ry*1.0, rz, 5, .2, half=True, low=None)
-        n = int(cov*pi*rx*ry/(size*size*.30)) if g.hi else 2; f0 = g.r.uniform(0, 6)
+        if g.hi: core and g.blob(core, x, y, z0*.5, rx*.70, ry*.70, rz*.60, 7, .22, half=True, low=None)
+        else: g.blob(HEDGE, x, y, z0*.5, rx*.82, ry*.82, rz*.8, 5, .3, half=True, low=None)
+        n = int(cov*(1 if g.hi else 1.15)*pi*rx*ry/(S*S*.30)); f0 = g.r.uniform(0, 6)
         for i in range(n):
-            q = sqrt((i+.5)/n)*(1+g.j(.10)); f = f0+i*GOLD+g.j(.2); dx, dy = q*cos(f), q*sin(f); px, py = x+rx*dx, y+ry*dy; pz = z0+rz*sqrt(max(.02, 1-q*q))*g.r.uniform(.72, 1.1)
+            q = sqrt((i+.5)/n)*(1+g.j(.10)) if i%4 or g.lo else g.r.uniform(.72, 1.06); f = f0+i*GOLD+g.j(.2); dx, dy = q*cos(f), q*sin(f); px, py = x+rx*dx, y+ry*dy; pz = z0+rz*sqrt(max(.02, 1-q*q))*g.r.uniform(.72, 1.1)
             if any(top(o, px, py) > pz+.02 for b, o in enumerate(E) if b != a): continue
             P.append((px, py, max(.015, pz), dx*.8, dy*.8+.1, 1.))
     for i, m in enumerate(mats): g.leaves(m, P[i::len(mats)], S, .7, up, wide=wide, droop=droop)

@@ -7,7 +7,10 @@ def connect(m, seed=4):
     LV = [(L1, 'l1'), (L2, 'l2'), (L3, 'l3'), (L4, 'l4'), (-1.44, 'east'), (L3+.0, None)]
     K = {e['id']: e['kind'] for e in m.shops}
     for q in m.rooms:                                        # through the door of every shop
-        if K.get(q['id']) != 'stall': m.path([(*p, q['z']) for p in q['inner']])
+        if K.get(q['id']) == 'stall': continue
+        ob = [g for g, a, b in m.obst if a < q['z']+1.7 and b > q['z']+.22 and g.distance(q['poly']) < .1]; ok = [p for p in q['inner'] if all(g.distance(Point(p)) > .33 for g in ob)]
+        ok = ok[:2] if K.get(q['id']) == 'lobby' else ok
+        if len(ok) > 1: m.path([(*p, q['z']) for p in ok])
     man = list(range(len(m.nodes)))                          # nodes made by hand: doors, moving stairs, lifts, ramps
     for z, _ in LV[:5]:
         F = unary_union([g.buffer(.02) for g, e in m.floors if abs(e-z) < .03 and not g.is_empty])
@@ -35,7 +38,7 @@ def connect(m, seed=4):
                         x, y = x0+step*(i+rnd.uniform(-.3, .3)*t), y0+step*(j+.5*(i % 2)+rnd.uniform(-.3, .3)*t)
                         if pp.contains(Point(x, y)): add(x, y, d); break
         # links
-        A = N+fixed; wide = F.buffer(.02).difference(unary_union([g.buffer(.31, quad_segs=2) for g in ob])); pw = shapely.prepared.prep(wide.buffer(.01)); P2 = {i: m.nodes[i][:2] for i in A}; mx = 5.2 if z != L4 else 7.6; grid = defaultdict(list)
+        A = N+fixed; wide = F.buffer(-.18).union(unary_union([Point(m.nodes[i][:2]).buffer(.9, quad_segs=3).intersection(F.buffer(.02)) for i in fixed]) if fixed else Polygon()).difference(unary_union([g.buffer(.31, quad_segs=2) for g in ob])); pw = shapely.prepared.prep(wide.buffer(.01)); P2 = {i: m.nodes[i][:2] for i in A}; mx = 5.2 if z != L4 else 7.6; grid = defaultdict(list)
         for i in A: grid[(int(P2[i][0]//mx), int(P2[i][1]//mx))].append(i)
         L = []
         for i in A:

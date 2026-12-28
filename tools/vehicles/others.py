@@ -78,3 +78,6 @@ BUILD['ambulance'] = lambda ao=True: variant('van', {'class': 'ambulance', 'mass
 
 def _bike(n): return lambda ao=True: __import__('bikes').BIKES[n](ao)
 for _n in ('motorbike', 'policebike', 'scooter', 'escooter', 'bicycle'): BUILD[_n] = _bike(_n)
+BUILD['heli'] = lambda ao=True: __import__('heli').heli(ao)
+BUILD['train_car'] = lambda ao=True: __import__('trains').train_car(ao)
+BUILD['train_loco'] = lambda ao=True: __import__('trains').train_loco(ao)

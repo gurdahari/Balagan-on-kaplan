@@ -70,8 +70,7 @@ def brise_soleil(g):   # screen of precast square blocks, each a little out of l
     behind(g, X0, .004)
     for i in range(n):
         for j in range(k):
-            x, y = -X0+i*s, j*s; z = d+g.j(.0025); t = 1+g.j(.035); g.ring(m, x+.0015, y+.0015, x+s-.0015, y+s-.0015, w, .004, z, 0, tone=t)
-    g.quad(m.k(.62), (-X0, 0, d-.012), (X0, 0, d-.012), (X0, 3.2, d-.012), (-X0, 3.2, d-.012)) if False else None
+            x, y = -X0+i*s, j*s; z = d+g.j(.0025); t = 1+g.j(.035); g.ring(m, x+.0015, y+.0015, x+s-.0015, y+s-.0015, w, .004, z, 0, tone=t, outer=False)
     for q in (-1, 1): a, b = sorted((q*X0, q*(X0+.055))); g.box(m, a, 0, 0, b, 3.2, d+.022, .008, 'yYz')
 @mod('stair_glass', tint='paint', tags=['bauhaus', 'run'], origin='floor', ghost=RY, run=3.2, dist=.7)
 def stair_glass(g):    # the "thermometer" of a Bauhaus stairwell: tall strip of small steel panes in a plaster frame
@@ -89,17 +88,17 @@ def stair_glass(g):    # the "thermometer" of a Bauhaus stairwell: tall strip of
         g.box(m, -w+.026, p*i-.013, .012, w-.026, p*i+.013, .050, .003, 'zxX')
 @mod('scaffold', kind='wall', tint='none', tags=['site', 'run', 'run_x'], origin='floor', ghost=RX+RY, run=3.2, run_x=3.2)
 def scaffold(g):       # one storey and one bay: two rows of tubes, planks at floor level, rails, debris net tied to the outer row
-    z0, z1 = .28, 1.08; m = GALV; net = M(23, '#9aa79b', t=2, var=.0, dust=.1); Xs = (-.8, .8)
+    z0, z1 = .28, 1.08; m = GALV; net = M(MATT, '#8f9b90', t=2, var=.0, dust=.12); Xs = (-.8, .8)
     f = lambda x, y: .040*sin(pi*(x+.8)/1.6)**2*(1 if True else 0)*(.35+.65*sin(pi*max(0, min(1, (y-.30)/2.75))))+.016*sin(x*2*pi/3.2*5+y*1.7)*sin(y*2.1)
     if g.lo:
         [g.quad(m, (x-.03, 0, z1), (x+.03, 0, z1), (x+.03, .35, z1), (x-.03, .35, z1)) for x in Xs]; g.box(WOOD_G, -1.6, -.02, z0, 1.6, .20, z1+.02, 0, 'xXzY'); g.quad(net, (-1.6, .32, z1+.10), (1.6, .32, z1+.10), (1.6, 3.02, z1+.10), (-1.6, 3.02, z1+.10)); g.quad(net.k(.7), (1.6, .32, z1+.09), (-1.6, .32, z1+.09), (-1.6, 3.02, z1+.09), (1.6, 3.02, z1+.09)); return
     for x in Xs:
         [g.tube(m, [(x, 0, z), (x, 3.2, z)], .024, 7) for z in (z0, z1)]; g.tube(m, [(x, -.055, z0-.10), (x, -.055, z1+.08)], .022, 6); [g.box(GALV_D, x-.034, y-.026, z-.034, x+.034, y+.026, z+.034, .006) for z in (z0, z1) for y in (-.03+.0,)]; g.tube(m, [(x+.03, 1.95, z0), (x+.03, 1.95, .0)], .020, 5) if x < 0 else None
     for y, r in ((.52, .019), (1.05, .021), (-.012, .021)): g.tube(m, [(-1.6, y, z1+.045), (1.6, y, z1+.045)], r, 6)
-    g.rod(m, (-.8, .05, z1+.085), (.8, 3.1, z1+.085), .019, 6); g.tube(m, [(-1.6, -.012, z0-.045), (1.6, -.012, z0-.045)], .021, 5)
+    g.rod(m, (-.76, .05, z1+.043), (.76, 3.1, z1+.043), .018, 6); g.tube(m, [(-1.6, -.012, z0-.045), (1.6, -.012, z0-.045)], .021, 5)
     for i in range(3): a = z0+.045+i*.255; [g.box(WOOD_G, x0+.004, -.030+g.j(.003), a, x1-.004, .008+g.j(.004), a+.245, .004, '') for x0, x1 in (((-1.6, .3), (.3, 1.6)) if i % 2 else ((-1.6, 1.6),))]
     g.box(WOOD_G.k(1.05), -1.6, .012, z1-.052, 1.6, .165, z1-.026, .003, 'xX')
-    nx, ny = 10, 5; Y = [.30, .75, 1.35, 2.0, 2.6, 3.04]; W = nx+1; e = lambda x, y: (y-.30)/2.74
-    def P(i, j): x = -1.6+3.2*i/nx; y = Y[j]; t = sin(pi*((x+.8) % 1.6)/1.6); y += (.085*t*(j == 0) - .07*t*(j == ny)); return (x, y, z1+.068+f(x, y)+.010*(j in (0, ny)))
-    V = [P(i, j) for j in range(ny+1) for i in range(W)]; N = [unit((-(f(x+.02, y)-f(x-.02, y))/.04*2.4, -(f(x, y+.02)-f(x, y-.02))/.04*2.4, 1)) for x, y, z in V]; C = [1+3.0*(f(x, y)-.02) for x, y, z in V]; I = [t for j in range(ny) for i in range(nx) for t in ((j*W+i, j*W+i+1, j*W+W+i+1), (j*W+i, j*W+W+i+1, j*W+W+i))]
-    g.mesh(net, V, N, I, 1., C); g.mesh(net.k(.72), np.array(V)-[0, 0, .003], -np.array(N), [t[::-1] for t in I], 1., C); [g.tube(CABLE_W, [(x+.02, y, z1+.02), (x+.03, y, z1+.085)], .006, 3) for x in Xs for y in (.36, 1.7, 2.94)]
+    nx, ny = 12, 5; Y = [.30, .75, 1.35, 2.0, 2.6, 3.04]; W = nx+1; e = lambda x, y: (y-.30)/2.74
+    def P(i, j): x = -1.6+3.2*i/nx; y = Y[j]; t = sin(pi*((x+.8) % 1.6)/1.6); y += (.085*t*(j == 0) - .07*t*(j == ny)); return (x, y, z1+.094+f(x, y)+.006*(j in (0, ny)))
+    V = [P(i, j) for j in range(ny+1) for i in range(W)]; N = [unit((-(f(x+.02, y)-f(x-.02, y))/.04*2.4, -(f(x, y+.02)-f(x, y-.02))/.04*2.4, 1)) for x, y, z in V]; C = [(1+3.4*(f(x, y)-.02))*(.86 if abs(abs(x)-.8) < .05 else 1)*(1-.10*((k//W) in (0, ny)))*(1+.05*sin(x*5.89+k//W*2)) for k, (x, y, z) in enumerate(V)]; I = [t for j in range(ny) for i in range(nx) for t in ((j*W+i, j*W+i+1, j*W+W+i+1), (j*W+i, j*W+W+i+1, j*W+W+i))]
+    g.mesh(net, V, N, I, 1., C); g.mesh(net.k(.72), np.array(V)-[0, 0, .003], -np.array(N), [t[::-1] for t in I], 1., C); [g.tube(CABLE_W, [(x+.02, y, z1+.02), (x+.03, y, z1+.110)], .006, 3) for x in Xs for y in (.36, 1.7, 2.94)]

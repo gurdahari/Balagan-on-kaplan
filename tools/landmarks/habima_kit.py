@@ -620,7 +620,7 @@ class Light:
                 p.C = [tuple(v) for v in np.clip(C*np.clip(E, lo, hi)[:, None], 0, 255)]
 # ------------------------------------------------------------------ shared materials of the quarter
 WR = plain(0, (222, 220, 213)); WRT = world(9, (255, 254, 250)); WRD = plain(0, (204, 202, 195)); WP = plain(0, (224, 222, 216)); WPS = plain(1, (228, 227, 221)); SOFF = plain(0, (218, 216, 210)); JOINT = plain(0, (164, 162, 156))
-FR = plain(1, srgb('#474d51')); ALU = plain(1, (158, 162, 166)); SHEET = plain(1, srgb('#8d9294')); SHEETL = plain(0, (214, 214, 208)); GRAVELR = world(8, (222, 222, 226)); DARK = plain(0, (30, 32, 35)); GG = glass((168, 196, 196)); GT = glass((176, 208, 200)); PAVE = world(4, (214, 216, 224)); DECKT = world(4, (206, 210, 222)); NAVY = plain(4, (20, 27, 31))
+FR = plain(1, srgb('#474d51')); ALU = plain(1, (158, 162, 166)); SHEET = plain(1, srgb('#8d9294')); SHEETL = plain(0, (214, 214, 208)); GRAVELR = world(8, (222, 222, 226)); DARK = plain(0, (30, 32, 35)); GG = glass((168, 196, 196)); GT = glass((176, 208, 200)); PAVE = world(4, (214, 216, 224)); DECKT = world(4, (206, 210, 222)); NAVY = plain(4, (20, 27, 31)); LITW = glow((50, 35, 18)); GLN = glow((22, 21, 17))
 def spline(P, n=8):
     """smooth line through points (Catmull-Rom), any dimension"""
     P = [tuple(p) for p in P]; Q = [tuple(2*a-b for a, b in zip(P[0], P[1]))]+P+[tuple(2*a-b for a, b in zip(P[-1], P[-2]))]; out = []
@@ -636,11 +636,12 @@ def joints(g, a, b, zs, us=(), z0=0., z1=1., w=.022):
 def fins(g, a, b, z0, z1, step, w=.10, d=.34, mat=WPS, ends=True):
     L = hypot(b[0]-a[0], b[1]-a[1]); n = max(1, round(L/step)); ang = math.atan2(b[1]-a[1], b[0]-a[0])
     for i in range(0 if ends else 1, n+(1 if ends else 0)): p = lerp(a, b, i/n); g.box(mat, p[0], p[1], z0, w, d, z1-z0, ang, 'nsew')
-def window(g, a, b, z0, z1, nu, nv=1, rec=.32, frame=FR, pane=GG, fin=0, trans=None, dark=True):
+def window(g, a, b, z0, z1, nu, nv=1, rec=.32, frame=FR, pane=GG, fin=0, trans=None, dark=True, lit=None):
     """glass set back into a wall opening: a, b = ends of the opening on the outside face"""
     L = hypot(b[0]-a[0], b[1]-a[1]); r = ((b[1]-a[1])/L, -(b[0]-a[0])/L); I = lambda p, d: (p[0]-r[0]*d, p[1]-r[1]*d); g.glazing(I(a, rec), I(b, rec), z0, z1, nu, nv, frame, pane, .055, .10, solid=False, trans=trans)
     if fin: fins(g, I(a, .17), I(b, .17), z0, z1, fin, .09, .30, WPS, False)
-    if dark: A, B = I(a, rec+.5), I(b, rec+.5); g.quad(NAVY.k(.8), (*A, z0), (*B, z0), (*B, z1), (*A, z1))
+    if dark and not lit: A, B = I(a, rec+.5), I(b, rec+.5); g.quad(NAVY.k(.8), (*A, z0), (*B, z0), (*B, z1), (*A, z1))
+    if lit: A, B = I(a, rec+.5), I(b, rec+.5); h = z1-z0; [g.quad(lit.k(k), (*A, z0+h*u), (*B, z0+h*u), (*B, z0+h*v), (*A, z0+h*v)) for u, v, k in ((0, .30, .55), (.30, .72, .85), (.72, 1., 1.15))]
 def vwall(g, mat, P, tops, z0, t, inner=None, cap=None, solid=True):
     """thin curved wall whose upper edge follows `tops`; faceted, outside on the right"""
     I = offset_path(P, -t); cap = cap or mat; inner = inner or mat

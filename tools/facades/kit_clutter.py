@@ -1,11 +1,11 @@
 """kit_clutter.py - what people hang on walls. Origin on the wall plane, x = middle, y = bottom of the part (coolers, boxes) or floor level (vertical runs, exactly 3.2 m, repeat in y)."""
 from kit import *
 from kit_mats import *
-from kit_room import letterboxes
+from kit_room import letterboxes, pane
 CASE = M(SATIN, '#d6d2c6', var=.0, dust=.30); CASE_Y = M(SATIN, '#cfc6ae', var=.0, dust=.30); CASE_G = M(SATIN, '#c5c6c1', var=.0, dust=.28); FOAM = M(MATT, '#cfcbc0', var=.03); FOAM_K = M(MATT, '#3b3c3e', var=.05); FIN = M(SATIN, '#5d6162', var=0, dust=.05)
 def fan(g, x, y, z, r, m=CASE, n=14, deep=.055, style=0, hub=PLASTIC_K, wall=True):
     """what one sees in the round opening of a cooler: dark drum, blades, guard. z = front face"""
-    if g.lo: g.poly(VOID.k(2.2), [(*p, z+.005) for p in disc(x, y, r*.96, 8)], (0, 0, 1)); return
+    if g.lo: g.poly(M(SATIN, '#34373a', var=0, dust=0), [(*p, z+.005) for p in disc(x, y, r*1.02, 10)], (0, 0, 1)); g.poly(m.k(.60), [(*p, z+.010) for p in disc(x, y, r*.20, 4)], (0, 0, 1)); g.mesh(m.k(.55), [(*p, z+.0075) for p in disc(x, y, r*.60, 8)+disc(x, y, r*.67, 8)], (0, 0, 1), [t for i in range(8) for t in ((i, 8+i, 8+(i+1) % 8), (i, 8+(i+1) % 8, (i+1) % 8))]); return
     g.poly(VOID, [(*p, z-deep) for p in disc(x, y, r, n)], (0, 0, 1))
     if wall: P = disc(x, y, r, n); [g.quad(FIN.k(.8), (*P[(i+1) % n], z), (*P[i], z), (*P[i], z-deep), (*P[(i+1) % n], z-deep), n=(x-P[i][0]-.0, y-P[i][1], .0), tone=1) for i in range(n)]
     bl = M(SATIN, '#5b6166', var=0, dust=.0); a0 = g.r.uniform(0, 2)
@@ -22,7 +22,7 @@ def fan(g, x, y, z, r, m=CASE, n=14, deep=.055, style=0, hub=PLASTIC_K, wall=Tru
 def split_unit(g, w=.80, h=.56, d=.285, z0=.09, m=CASE, side=1, style=0, n=18, feet=True, back=False):
     """outdoor unit standing on y = 0, back at z0. side = where the pipes leave (+1 right)"""
     zf = z0+d; r = h*.395; cx, cy = -side*(w/2-r-.045), h*.515; lid = .026; W = w/2
-    if g.lo: g.box(m, -W, .0, z0, W, h, zf, 0, 'z' if not back else '', tone=1); fan(g, cx, cy, zf, r, m); return
+    if g.lo: g.box(m, -W, .0, z0, W, h, zf, 0, 'z' if not back else '', tone=1); fan(g, cx, cy, zf, r, m); q = side*(w*.5-.165); pane(g, M(SATIN, '#a3a69f', var=0, dust=0), q-.05, h*.62, q+.05, h*.71, zf+.004); q = side*(w*.5-.235); pane(g, m.k(.72), q-.004, .02, q+.004, h-.03, zf+.003); return
     f = lambda px, py: 1-.10*max(0, 1-py/(h*.35))
     g.box(m, -W, .018, z0, W, h-lid, zf-.014, 0, 'ZY' if back else 'zZY', tone=1)
     g.plate(m, Polygon([(-W, .018), (W, .018), (W, h-lid), (-W, h-lid)]).difference(Polygon(disc(cx, cy, r, n))), zf-.014, zf, .009, col=f, tone=1, bh=0)
@@ -68,12 +68,12 @@ def ac_split_b(g):
         if g.hi:       # no channel: the wrapped pipes run bare over the plaster, held by clips
             for i, (r, mm) in enumerate(((.0185, FOAM), (.0135, FOAM.k(.86)), (.0055, CABLE))): o = .031*i; g.tube(mm, fillet([(-.455, .13+.045*i, .19), (-.520, .125+.045*i, .18), (-.548-o, .30, r+.006), (-.540-o, .80+.01*i, r+.004), (-.552-o, 1.12, r+.004), (-.552-o, 1.16, -.01)], .05, 2), r, 5 if i < 2 else 3)
             [g.box(GALV_D, -.640, q, 0, -.520, q+.016, .046, .002, 'z') for q in (.52, .92)]; g.cyl(PVC_W, -.583, 1.155, 0, .075, .012, 10, .004, 'z'); drip(g, -.2, .0, .26, -.36, .50)
-        else: g.box(FOAM, -.60, .15, 0, -.53, 1.16, .035, 0, 'zyY')
+        else: g.box(FOAM.k(.94), -.60, .15, 0, -.53, 1.16, .035, 0, 'zyY'); pane(g, M(MATT, '#6f6c66', var=0), -.573, .15, -.562, 1.16, .038); pane(g, M(MATT, '#6f6c66', var=0), -.615, .30, -.603, 1.16, .020)
 @mod('ac_window', tags=['ac'], origin='part')
 def ac_window(g):      # old window unit on an angle-iron shelf
     m = CASE_Y; w, h, d, y = .66, .42, .44, .30
     with g.at(0, y, 0):
-        if g.lo: g.box(m, -w/2, 0, 0, w/2, h, d, 0, 'z', tone=.9); g.quad(FIN, (-w/2+.04, .04, d+.003), (w/2-.04, .04, d+.003), (w/2-.04, h-.05, d+.003), (-w/2+.04, h-.05, d+.003))
+        if g.lo: g.box(m, -w/2, 0, 0, w/2, h, d, 0, 'z', tone=.9); g.quad(m.k(.60), (-w/2+.035, .035, d+.003), (w/2-.035, .035, d+.003), (w/2-.035, h-.035, d+.003), (-w/2+.035, h-.035, d+.003)); [pane(g, m.k(.30), -w/2+.035, y_, w/2-.035, y_+.016, d+.006) for y_ in np.arange(.075, h-.06, .068)]
         else:
             g.box(m, -w/2, 0, 0, w/2, h, d-.03, .008, 'zZ', tone=1); g.ring(m, -w/2, 0, w/2, h, .034, d-.03, d, .005, tone=1); g.quad(FIN.k(.55), (-w/2+.03, .03, d-.026), (w/2-.03, .03, d-.026), (w/2-.03, h-.03, d-.026), (-w/2+.03, h-.03, d-.026)); n = 11; p = (h-.068)/n
             for i in range(n): yy = .034+i*p; g.quad(m, (-w/2+.034, yy, d-.004), (w/2-.034, yy, d-.004), (w/2-.034, yy+p*.62, d-.020), (-w/2+.034, yy+p*.62, d-.020), tone=.96+g.j(.04))
@@ -178,7 +178,7 @@ def dish(g, x, y, z, R=.40, tilt=.62, yaw=.5, m=M(SATIN, '#bab9b1', var=.02, dus
     """dish antenna: pressed bowl with a rolled rim, arm, receiver head, mount"""
     with g.at(x, y, z, ry=yaw):
         with g.at(0, 0, 0, rx=-tilt):
-            k = 18; f = lambda n: [(R*i/n, .16*(i/n)**2) for i in range(n+1)]; g.lathe(m, 0, 0, 0, f(3 if g.hi else 1)[::-1], k, 'z', crease=60); g.lathe(m.k(.72), 0, 0, -.006, f(2 if g.hi else 1), k, 'z', crease=60)
+            k = 18 if g.hi else 14; m = m if g.hi else m.k(.78); f = lambda n: [(R*i/n, .16*(i/n)**2) for i in range(n+1)]; g.lathe(m, 0, 0, 0, f(3 if g.hi else 1)[::-1], k, 'z', crease=60); g.lathe(m.k(.72), 0, 0, -.006, f(2 if g.hi else 1), k, 'z', crease=60)
             if g.hi:
                 g.lathe(m.k(.95), 0, 0, 0, [(R, .152), (R+.007, .154), (R, .162)], k, 'z', crease=30); g.tube(GALV_D, fillet([(0, -R*.90, .10), (0, -R*.92, .20), (0, -R*.26, .46)], .05, 1), .011, 5); g.lathe(M(SATIN, '#c2bfb3', var=.02), 0, -R*.16, .33, [(.0, .0), (.024, .0), (.028, .030), (.020, .046), (.020, .12)], 8, 'z', crease=35); g.box(M(SATIN, '#c2bfb3', var=.02), -.022, -R*.16-.055, .40, .022, -R*.16+.01, .455, .006); g.tube(CABLE, fillet([(0, -R*.16-.05, .43), (0, -R*.42, .435), (0, -R*.86, .24), (.01, -R*.80, -.02)], .05, 1), .0045, 3)
                 g.box(GALV_D, -.055, -.055, -.028, .055, .055, -.008, .003)
@@ -200,7 +200,7 @@ def peg(g, x, y, z): m = PEGS[int(g.r.integers(4))]; g.box(m, x-.005, y-.034, z-
 def hang(g, m, x, y, z, h, rows, pegs=(), folds=3., amp=.018, nx=8, sag=.018, tilt=.0, ph=None, k=1., bands=(), two=True, stripes=0, neck=None):
     """cloth hanging from a line. rows: [(v, left, right)..] outline, v = 0 at the line, 1 at the hem; pegs = where the clothes pegs hold it (the edge sags between them and the folds start there);
     bands: [(v0, v1, brightness)..] woven stripes across; stripes: number of stripes down the cloth; neck: (half width, depth) of a scoop in the upper edge"""
-    ph = g.r.uniform(0, 6) if ph is None else ph; nx = nx if g.hi else 2; rows = rows if g.hi else [rows[0], max(rows, key=lambda r: r[2]-r[1]), rows[-1]] if len(rows) > 2 else rows; R = []; W = nx+1; pg = sorted(pegs)
+    ph = g.r.uniform(0, 6) if ph is None else ph; nx = nx if g.hi else (5 if nx > 9 else 2); amp = amp if g.hi else amp*.45; rows = rows if g.hi else [rows[0], max(rows, key=lambda r: r[2]-r[1]), rows[-1]] if len(rows) > 2 else rows; R = []; W = nx+1; pg = sorted(pegs)
     def top(u):      # sag of the upper edge between two pegs, 0..1
         if len(pg) < 2: return 0.
         if u <= pg[0] or u >= pg[-1]: d = max(pg[0]-u, u-pg[-1], 0); return min(1.4, d*7)
@@ -212,7 +212,8 @@ def hang(g, m, x, y, z, h, rows, pegs=(), folds=3., amp=.018, nx=8, sag=.018, ti
         for i in range(W):
             u = i/nx; e = .012; p = P(v, u, xl, xr); du = P(v, u+e, xl, xr)-P(v, u-e, xl, xr); dv = P(v+e, u, xl, xr)-P(v-e, u, xl, xr); n = unit(np.cross(dv, du)); V.append(p); N.append(n if n[2] > 0 else -n); c = k*(1+5.*(p[2]-z-tilt*v)*(.5 if amp > .02 else 1))
             for a, b, q in bands: c *= q if a-1e-6 <= v <= b+1e-6 else 1
-            if stripes: c *= (1.03, .82)[int(u*stripes*.999+.5) % 2]
+            if stripes and g.hi: c *= (1.03, .82)[int(u*stripes*.999+.5) % 2]
+            if g.lo: c *= (1.02, .86)[i % 2] if nx > 2 else (.95, .90, .98)[i]
             C.append(max(.55, min(1.2, c)))
     I = [t for j in range(len(rows)-1) for i in range(nx) for t in ((j*W+i, j*W+W+i, j*W+W+i+1), (j*W+i, j*W+W+i+1, j*W+i+1))]; t = 1+g.j(m.var); g.mesh(m, V, N, I, t, C)
     if two: g.mesh(m, np.array(V)-np.array(N)*.0025, -np.array(N), [q[::-1] for q in I], t*.86, C)
@@ -230,7 +231,7 @@ def tee(g, m, x, y, z, w=.46, h=.62, sl=.36, nx=8):
         I = [t for i in range(n) for j in (0, 1) for t in ((3*i+j, 3*i+j+1, 3*i+j+4), (3*i+j, 3*i+j+4, 3*i+j+3))]; I = I if s > 0 else [t[::-1] for t in I]; I = [t[::-1] for t in I] if np.cross(np.subtract(V[I[0][1]], V[I[0][0]]), np.subtract(V[I[0][2]], V[I[0][0]]))[2] < 0 else I
         g.mesh(m, V, N, I, 1., Cc); g.mesh(m, np.array(V)-[0, 0, .003], -np.array(N), [t[::-1] for t in I], .86, Cc)
 def trousers(g, m, x, y, z, w=.38, h=.96):
-    if g.lo: hang(g, m, x, y, z, h, [(0, -w/2, w/2), (1, -w*.46, w*.46)]); return
+    if g.lo: [g.quad(m, (x+a, y-h, z+.004), (x+b, y-h, z+.004), (x+d, y, z), (x+c, y, z), two=True, tone=.94+.06*(a > 0)) for a, b, c, d in ((-w*.47, -.035, -w/2, 0), (.035, w*.47, 0, w/2))]; return
     for s in (-1, 1): a, b = (-w/2, .001) if s < 0 else (-.001, w/2); e = s*w*.5; hang(g, m, x, y, z+.004*s, h, [(0, a, b), (.10, a*1.03, b*1.03), (.30, *sorted((e*1.06, -s*.002))), (.36, *sorted((e*1.05, s*.012))), (1, *sorted((e*.96, s*.050)))], (.15, .85), 1.1, .013, 4, .012, bands=((0, .035, .80),), k=1+.03*s)
 def towel(g, m, x, y, z, w=.5, h=.72, stripe=.80, nx=7, **o): hang(g, m, x, y, z, h, [(v, -w/2, w/2) for v in ((0, .40, .765, .83, .945, 1) if g.hi else (0, 1))], (.05, .5, .95) if w > .6 else (.07, .93), 1.6+w*2, .014, nx, .022, bands=((.765, .83, stripe), (.945, 1., .9)), **o)
 def sheet(g, m, x, y, z, w=1.2, h=1.2, back=.8, stripes=0):
@@ -250,6 +251,7 @@ def lines(g, W, zs, y=0., L=None):
 def laundry_a(g):      # shirts, trousers, towels, socks on three lines
     y = .95; Z = [.15, .30, .45]; lines(g, .88, Z, y); f = lambda x, l: y-.016*(1-(x/.88)**2)
     tee(g, CLOTH[1], -.52, f(-.52, 2), Z[2], .44, .62); trousers(g, CLOTH[4], .02, f(0, 2), Z[2]+.004, .36, .80); towel(g, CLOTH[0], .54, f(.54, 2), Z[2], .50, .66)
+    if g.lo: hang(g, CLOTH[2], -.40, f(-.4, 1), Z[1], .78, [(0, -.28, .28), (1, -.28, .28)], two=False); hang(g, CLOTH[9], .50, f(.5, 0), Z[0], .80, [(0, -.28, .28), (1, -.28, .28)], two=False)
     if g.hi:
         for x in (-.52-.165, -.52+.165, .02-.12, .02+.12, .54-.215, .54+.215): peg(g, x, f(x, 2), Z[2])
         towel(g, CLOTH[2], -.40, f(-.4, 1), Z[1], .56, .78, .88, nx=5); tee(g, CLOTH[7], .32, f(.32, 1), Z[1], .42, .58, nx=5); [sock(g, CLOTH[8 if i < 2 else 6], .66+.075*i, f(.6, 1), Z[1], (1, -1)[i % 2]) for i in range(3)]; towel(g, CLOTH[9], .50, f(.5, 0), Z[0], .56, .80, nx=4)
@@ -257,6 +259,7 @@ def laundry_a(g):      # shirts, trousers, towels, socks on three lines
 def laundry_b(g):      # bed linen
     y = 1.35; Z = [.17, .37]; lines(g, .88, Z, y); f = lambda x: y-.016*(1-(x/.88)**2)
     sheet(g, CLOTH[0], -.20, f(-.2), Z[1], 1.16, 1.18, stripes=13); towel(g, CLOTH[5], .63, f(.63), Z[1], .38, .60, .86)
+    if g.lo: hang(g, CLOTH[6], .12, f(.12), Z[0], .92, [(0, -.65, .65), (1, -.64, .64)], two=False)
     if g.hi: [peg(g, x, f(x)+.006, Z[1]) for x in (-.745, -.37, .01, .345, .47, .79)]; sheet(g, CLOTH[6], .12, f(.12), Z[0], 1.30, .92, 0); [sock(g, CLOTH[4], -.72+.07*i, f(-.7), Z[0], (1, -1)[i % 2]) for i in range(2)]
 @mod('laundry_rack', kind='balcony', tags=['laundry', 'balcony_item'], origin='floor', dist=.8)
 def laundry_rack(g):
@@ -265,6 +268,7 @@ def laundry_rack(g):
     for z in (z0, z1): g.rod(m, (-W, y, z), (W, y, z), r, 5)
     if g.hi: [g.rod(m, (-W, y, z0+.54*i/8), (W, y, z0+.54*i/8), .0024, 3) for i in range(1, 8)]; [g.rod(m, (-W, .30, z), (W, .30, z), .006, 5) for z in (.69, .91)]; [g.box(PLASTIC_K, x+dx-.012, 0, z-.012, x+dx+.012, .025, z+.012, .003, 'y') for x in (-W, W) for dx, z in ((-.012, z0-.046), (.012, z1+.046))]
     towel(g, CLOTH[3], -.28, y+.008, z1+.004, .44, .50); tee(g, CLOTH[5], .27, y+.008, z1+.002, .36, .52)
+    if g.lo: pane(g, CLOTH[1].k(.9), -.40, y-.46, .40, y, z0+.27); g.box(m, -W, .295, .90, W, .309, .912, 0, 'zyxX')
     if g.hi: towel(g, CLOTH[1], .0, y+.006, z0+.27, .80, .46, .9); [sock(g, CLOTH[(6, 4, 0, 7)[i]], -.36+.09*i, y+.002, z0+.405, (1, -1)[i % 2]) for i in range(4)]
 def pot(g, x, z, r, h, y=0., m=None, n=11):
     m = m or TERRA; g.lathe(m, x, y, z, [(r*.68, 0), (r*.92, h*.78), (r*1.04, h*.80), (r*1.04, h), (r*.90, h), (r*.88, h*.92)] if g.hi else [(r*.7, 0), (r, h)], n if g.hi else 6, crease=30); g.poly(SOIL, [(x+r*.90*cos(q), y+h*.925, z-r*.90*sin(q)) for q in np.arange(8 if g.hi else 6)*2*pi/(8 if g.hi else 6)], (0, 1, 0)); g.hi and g.lathe(m.k(.9), x, y, z, [(r*.70, 0), (r*.92, .022), (r*.88, .022)], n, crease=30)
@@ -307,7 +311,7 @@ def balcony_set(g):      # folding metal table and two chairs
     for s, a in ((-1, .35), (1, -.5)):
         with g.at(s*.62, 0, .55, ry=a+(-pi/2 if s > 0 else pi/2)):
             c = M(SATIN, '#b9b5a8', var=.03, dust=.3); r = .010
-            if g.lo: g.box(c, -.20, .425, -.20, .20, .445, .20, 0, 'z'); g.quad(c, (-.18, .50, -.235), (.18, .50, -.235), (.18, .84, -.285), (-.18, .84, -.285)); [g.box(c, x-.012, 0, z-.012, x+.012, .425, z+.012, 0, 'yYz') for x in (-.18, .18) for z in (.17, -.19)]; continue
+            if g.lo: g.box(c, -.20, .425, -.20, .20, .445, .20, 0, 'z'); [g.quad(c, (-.18, y, -.215-(y-.45)*.21), (.18, y, -.215-(y-.45)*.21), (.18, y+.066, -.228-(y-.45)*.21), (-.18, y+.066, -.228-(y-.45)*.21), two=True) for y in (.54, .66, .78)]; [g.box(c, x-.012, .43, -.29, x+.012, .86, -.265, 0, 'yYz') for x in (-.18, .18)]; [g.box(c, x-.012, 0, z-.012, x+.012, .425, z+.012, 0, 'yYz') for x in (-.18, .18) for z in (.17, -.19)]; continue
             [g.box(c, -.205+.082*i, .432, -.20, -.205+.082*i+.072, .446, .205, .003, 'y') for i in range(5)]; [g.bar(c, (-.20, .423, z), (.20, .423, z), .020, .016) for z in (-.16, .17)]
             for x in (-.19, .19): g.tube(c, fillet([(x*1.05, 0, .23), (x, .42, .185), (x, .425, -.10)], .04, 1), r, 5); g.tube(c, [(x*1.05, 0, -.27), (x, .43, -.195), (x*.95, .86, -.285)], r, 5); g.box(PLASTIC_K, x*1.05-.014, 0, -.284, x*1.05+.014, .02, -.256, .003, 'y')
             for y in (.54, .66, .78): z = -.205-(y-.45)*.21; g.sweep(c, chamfer(-.004, y, .004, y+.062, 0), [(.185, z-.0), (.09, z-.022), (-.09, z-.022), (-.185, z)][::-1], caps=(0, 0))
@@ -363,7 +367,7 @@ def bougainvillea_wall(g):
     [g.tube(TWIG, fillet(p, .2, 2 if g.hi else 1), r, 5 if g.hi else 3) for p, r in (([(.10, 0, .13), (.05, .55, .10), (-.08, 1.05, .09), (-.25, 1.8, .06)], .024), ([(.12, 0, .16), (.16, .6, .11), (.42, 1.2, .08), (.6, 2.0, .05)], .019), ([(.05, 0, .11), (-.12, .5, .07), (-.45, 1.1, .05), (-.75, 1.7, .04)], .012))[:3 if g.hi else 1]]
     E = [(-.66, 2.44, .50, .42, .24, .55), (.02, 2.58, .52, .38, .30, .35), (.70, 2.38, .46, .44, .26, .8), (-.24, 2.02, .48, .38, .24, .9), (.44, 1.90, .40, .36, .20, .3), (-.86, 1.86, .30, .38, .16, .2), (-.02, 1.52, .28, .30, .13, .7), (.66, 1.46, .22, .28, .11, .5)]
     if g.lo:
-        climber(g, [e[:5] for e in E[:4]], size=.13); [g.leaves(BOUG[i % 2], [(e[0]+g.j(.3), e[1]+g.j(.25), .05+e[4]*.95, 0, .3, 1) for _ in range(3)], .30, .5, .2, wide=1.) for i, e in enumerate(E[:4])]; return
+        climber(g, [e[:5] for e in E], [LEAF[2].k(.74), LEAF[0].k(.74)], .115, .36, droop=.4); [g.leaves(BOUG[i % 3], [(e[0]+e[2]*q*cos(f), e[1]+e[3]*q*sin(f), .05+e[4]*sqrt(max(.03, 1-q*q)), .7*q*cos(f), .3, 1) for q, f in [(sqrt(g.r.uniform(.02, .95)), g.r.uniform(-.5, pi+.5)) for _ in range(round(9*e[5]*e[2]/.45))]], .135, .5, .1, wide=1.) for i, e in enumerate(E)]; return
     climber(g, [e[:5] for e in E], [LEAF[2], LEAF[0], LEAF[4]], .135, .62, droop=.4)
     for e in E:      # bunches of three-leaved bracts
         for i in range(round(9*e[5]*e[2]/.45)):

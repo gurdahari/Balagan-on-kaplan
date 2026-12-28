@@ -399,8 +399,11 @@ def podium():
             top = H1; n = max(1, round(L/3.2)); op = None
             if L > 20 and cz < P(0, -26)[1] and abs(a[1]-b[1]) < .6: op = (N_DOOR[0]-OX-cx-.3, N_DOOR[1]-OX-cx+.3)
             if L > 45 and abs(a[0]-b[0]) < .6: s = 1; op = tuple(sorted(((-1)*(OY-y_-cz)*(-1 if False else 1) for y_ in W_DOOR))); op = (min(op)-.3, max(op)+.3)
-            M.wallpoly('world', sbox(-L/2, g, L/2, .02), lin('#b9b2a6'), CO, .04)
-            low = sbox(-L/2, .02, L/2, 5.6); low = low.difference(sbox(op[0], -.5, op[1], 4.6)) if op else low
+            lob = L > 15 and abs(a[1]-38) < .6 and abs(b[1]-38) < .6                                    # wall behind the lobby front of the tower
+            if lob: k = -(b[0]-a[0])/L; op = tuple(sorted((x-cx)*k for x in LOBX))
+            base = sbox(-L/2, g, L/2, .02); M.wallpoly('world', base.difference(sbox(op[0], -9, op[1], 1)) if lob else base, lin('#b9b2a6'), CO, .04)
+            low = sbox(-L/2, .02, L/2, 5.6); low = low.difference(sbox(op[0], -.5, op[1], F0+LH if lob else 4.6)) if op else low
+            for u0, u1 in (((-L/2, op[0]), (op[1], L/2)) if op else ((-L/2, L/2),)): u1-u0 > .1 and M.solid(u0, g-1, -.42, u1, H1, -.02)
             if L < 7: M.wallpoly('world', low, CLAD, PL, 0)
             else:
                 m = max(1, round(L/6.4)); W = []                                                     # shop windows between stone piers
@@ -433,8 +436,11 @@ def podium():
                 if not p.buffer(-1).contains(sbox(x-w/2, z-d/2, x+w/2, z+d/2)): continue
                 if w == 1.6: M.box('plain', x-.8, H2, z-.55, x+.8, H2+1.15, z+.55, lin('#c3c7c6'), 1, 'xXYzZ')
                 else: M.box('world', x-w/2, H2, z-d/2, x+w/2, H2+.5, z+d/2, lin('#d9d4c8'), CO, 'xXzZ'); M.box('world', x-w/2+.06, H2+.4, z-d/2+.06, x+w/2-.06, H2+.8, z+d/2-.06, lin('#e6ecd8'), 21, 'xXYzZ')
-    sk = [P(271.5, -47.5), P(284.5, -47.5), P(281.5, -92), P(277.5, -92)]; q = Polygon(sk)                 # long skylight over the inner street
-    M.flat('facade', q, H1+1.1, (1, 1, 1), 32); M.prism('plain', q, H1, H1+1.1, lin('#d9dcdc'), 1, top=False)
+    sk = [P(277.2, -47.5), P(284.5, -47.5), P(281.5, -92), P(278.6, -92)]; q = Polygon(sk)                 # long skylight over the inner street, white strip beside it
+    M.flat('plain', q, H1+.9, lin('#1f3a44'), 4); M.prism('world', q.buffer(.35, join_style=2).difference(q), H1, H1+1.0, CLAD, PL); n = 18
+    for k in range(1, n): t = k/n; a, b = [tuple(sk[i][j]+(sk[m][j]-sk[i][j])*t for j in (0, 1)) for i, m in ((0, 3), (1, 2))]; M.box('plain', a[0], H1+.9, a[1]-.05, b[0], H1+1.0, a[1]+.05, lin('#e4e8e8'), 1, 'YzZ')
+    for t in (.33, .67): a, b = [tuple(sk[i][j]+(sk[m][j]-sk[i][j])*t for j in (0, 1)) for i, m in ((0, 1), (3, 2))]; M.quad('plain', (b[0]-.05, H1+1.0, b[1]), (b[0]+.05, H1+1.0, b[1]), (a[0]+.05, H1+1.0, a[1]), (a[0]-.05, H1+1.0, a[1]), lin('#e4e8e8'), 1)
+    M.flat('world', Polygon([P(285.2, -47), P(288.2, -47), P(288.2, -92), P(282.2, -92)]), H1+.05, lin('#d9d5ca'), CO)
 def walkgraph():
     """aisles: points that see each other are linked"""
     pts = [(252.5, -21.6), (252.5, -24.6), (252.5, -28.6), (252.5, -32.2), (245.0, -32.4), (240.2, -36.4), (240.0, -43.6), (240.6, -46.4), (237.0, -49.6), (233.0, -52.1), (230.6, -52.1), (238.8, -55.4), (239.4, -58.4), (244.0, -56.0), (248.6, -55.6), (242.6, -62.0), (242.4, -68.0), (243.6, -71.0), (249.0, -46.2), (244.6, -46.0), (252.5, -43.2), (252.5, -49.4), (252.6, -40.2), (252.5, -52.2), (252.5, -55.6), (257.4, -46.4), (257.2, -55.4), (262.6, -46.4), (262.6, -55.2), (269.4, -46.6), (270.4, -52.6), (273.4, -59.2), (269.6, -41.0), (268.0, -38.6), (262.0, -36.6), (258.0, -31.8), (260.6, -31.6), (258.0, -37.0), (275.6, -37.8), (281.4, -38.0), (281.6, -42.6), (275.6, -47.2), (281.8, -51.6), (275.8, -56.6), (281.4, -60.4), (278.6, -62.0), (279.6, -68.0), (278.2, -71.0), (270.0, -55.2)]; ids = []
@@ -450,9 +456,134 @@ def walkgraph():
             for p, q in ((a, b), (b, a)):
                 if p == k and q not in seen: seen.add(q); todo.append(q)
     print('walk nodes', len(pts), 'links', len(M.links), 'not reached', [pts[i] for i in range(len(pts)) if i not in seen]); M.meta['entries'] = [dict(shop='market', node=0), dict(shop='market', node=10)]
+# ------------------------------------------------------------------ lobby of the tower above: glass corner towards the plaza by Begin Road
+LOBX, LOBZ = (4.5, 16.75), (38.75, 45.84)                                                 # entrance hall (model x, z); the lobby hall lies north of it under the podium
+F0, DF = -.71, -.38; LH = 6.2                                                            # floor of the hall (just above the ground under the podium), entrance hall below it, ceiling height
+def pool(room, lamps, T0, l, c=1.5, base=.5, y=0.):
+    """floor with the light of the lamps baked in"""
+    x0, z0, x1, z1 = room.bounds; nx, nz = int((x1-x0)/c)+1, int((z1-z0)/c)+1; f = lambda x, z: min(1.2, base+sum(k*math.exp(-((x-a)**2+(z-b)**2)/(q*q)) for a, b, k, q in lamps)); pts, col, idx = [], [], []
+    for j in range(nz+1):
+        for i in range(nx+1): pts.append((x0+i*c, y, z0+j*c)); col.append(sh(T0, f(x0+i*c, z0+j*c)))
+    for j in range(nz):
+        for i in range(nx):
+            q = sbox(x0+i*c, z0+j*c, x0+i*c+c, z0+j*c+c); a = j*(nx+1)+i
+            if room.buffer(1e-4).contains(q): idx += [(a, a+nx+1, a+nx+2), (a, a+nx+2, a+1)]
+            else: [M.flat('world', p, y, sh(T0, f(x0+i*c+c/2, z0+j*c+c/2)), l) for p in polys(q.intersection(room), .02)]
+    M.mesh('world', pts, idx, col, l)
+def sofa(x, z, yaw, w, col, seats=2):
+    with M.push(x, 0, z, yaw):
+        M.bbox('plain', -w/2, .12, -.42, w/2, .42, .42, col, 0, .05); M.bbox('plain', -w/2, .42, -.46, w/2, .80, -.22, sh(col, .95), 0, .06); [M.bbox('plain', s_*(w/2-.1)-.1, .3, -.44, s_*(w/2-.1)+.1, .60, .42, sh(col, .9), 0, .05) for s_ in (-1, 1)]; M.box('plain', -w/2+.1, 0, -.34, w/2-.1, .12, .34, BLACK, 0, 'xXzZ')
+        q = (w-.4)/seats; [M.bbox('plain', -w/2+.22+q*i, .42, -.22, -w/2+.18+q*(i+1), .50, .40, sh(col, 1.08), 0, .03) for i in range(seats)]; [M.spot('seat', -w/2+.2+q*(i+.5), 0, .04, 0) for i in range(seats)]; M.solid(-w/2, 0, -.46, w/2, .78, .42)
+def indoor_tree(x, z, h, r, s=1.):
+    with M.push(x, 0, z):
+        M.lathe('world', 0, 0, 0, [(.42*s, 0), (.50*s, .62), (.46*s, .66), (.42*s, .60)], 14, lin('#e9e5dc'), CO, cap=False); M.lathe('world', 0, .54, 0, [(.45*s, 0), (0, .04)], 10, lin('#5a4a3a'), 7); [M.path('world', [(0, .5, 0), (.05*math.sin(a), h*.45, .05*math.cos(a)), (.22*math.sin(a), h*.8, .22*math.cos(a))], .035, lin('#b9a88c'), 22, 5) for a in (0, 2.1, 4.2)]
+        for k in range(8): a = k*2.4; q = (.25+.35*((k*3) % 4)/3)*s; leaves(q*math.sin(a), h*(.72+.09*(k % 4)), q*math.cos(a), .5*s, .42*s, .5*s, 46, .17, VINE, r, .55)
+        M.solid(-.45*s, 0, -.45*s, .45*s, .7, .45*s)
+def lobby():
+    M.group('lobby', indoor=.82, far=190., cast=False); r = random.Random(21); hall = sbox(-12, 16.2, 19.2, 37.2); front = Polygon([(LOBX[0], 37.2), (LOBX[1], 37.2), (LOBX[1], 45.55), (LOBX[0], 45.95)]); room = unary_union([hall, front]); BRZ, STO = lin('#5b4a3c'), (.80, .82, .86); WHT = lin('#f3f1ec')
+    M.push(0, F0, 0)
+    lines = [(-8.6, 24, 35.6), (-2.6, 24, 35.6), (3.4, 24, 35.6), (9.4, 24, 35.6), (15.4, 24, 35.6)]; lamps = [(x, z, .30, 2.3) for x, a, b in lines for z in np.arange(a+1, b, 3.)]+[(10.6, 41.8, .62, 4.2), (10.6, 45.2, .4, 3.4)]+[(x, 18.4, .42, 1.8) for x in np.arange(-4, 12, 3.)]
+    pool(hall, lamps, (.86, .90, .97), 14); pool(Polygon([(LOBX[0], 38.75), (LOBX[1], 38.75), (LOBX[1], 45.55), (LOBX[0], 45.95)]), lamps, (.86, .90, .97), 14, y=DF); M.cflat(hall, 0.); M.cflat(sbox(LOBX[0], 38.75, LOBX[1], 46), DF); M.cface([(LOBX[0], DF, 38.75), (LOBX[1], DF, 38.75), (LOBX[1], 0, 37.2), (LOBX[0], 0, 37.2)])
+    for k in range(3): z = 37.2+.516*k; h_ = DF/3; M.quad('world', (LOBX[0], h_*(k+1), z+.516), (LOBX[1], h_*(k+1), z+.516), (LOBX[1], h_*(k+1), z), (LOBX[0], h_*(k+1), z), (.72, .75, .80), 14) if k < 2 else M.quad('world', (LOBX[0], DF, 38.75), (LOBX[1], DF, 38.75), (LOBX[1], DF, z), (LOBX[0], DF, z), (.72, .75, .80), 14); M.quad('world', (LOBX[0], h_*(k+1), z), (LOBX[1], h_*(k+1), z), (LOBX[1], h_*k, z), (LOBX[0], h_*k, z), (.46, .47, .50), 14); M.quad('world', (LOBX[0], h_*k+.004, z), (LOBX[1], h_*k+.004, z), (LOBX[1], h_*k+.004, z-.05), (LOBX[0], h_*k+.004, z-.05), (3.4, 3.2, 3.), 27)
+    for x in (LOBX[0]+.35, LOBX[1]-.35): M.path('plain', [(x, DF, 38.95), (x, DF+.92, 38.95), (x, .92, 37.05), (x, 0, 37.05)], .022, STEEL, 2, 6); M.solid(x-.03, DF, 37.0, x+.03, .95, 39.0)
+    for a, b in (((4.62, 23.4), (4.62, 37.0)), ((16.6, 23.4), (16.6, 37.0)), ((-11.8, 23.4), (19.0, 23.4)), ((-11.8, 37.0), (4.5, 37.0)), ((-2.0, 23.4), (-2.0, 37.0))): q = LineString([a, b]).buffer(.07, cap_style=2).bounds; M.quad('world', (q[0], .012, q[3]), (q[2], .012, q[3]), (q[2], .012, q[1]), (q[0], .012, q[1]), (3.2, 3.0, 2.8), 27)
+    # ceilings with light lines, timber fins over the way to the lifts
+    M.flat('plain', hall, LH, WHT, 0, up=False); M.flat('plain', front.intersection(sbox(0, 38.75, 20, 50)), 8.5, WHT, 0, up=False); M.flat('plain', sbox(LOBX[0], 37.2, LOBX[1], 38.75), LH, WHT, 0, up=False)
+    for x, a, b in lines: M.box('plain', x-.16, LH-.07, a, x+.16, LH, b, lin('#cfcac0'), 0, 'xXzZ'); M.box('glow', x-.10, LH-.075, a+.05, x+.10, LH-.06, b-.05, lin('#fff3e0'), 0, 'y')
+    for k in range(17): z = 24.6+k*.68; M.box('world', 4.3, LH-.62, z, 8.6, LH-.34, z+.07, sh(WOOD, 1.15), VN, 'xXyzZ')
+    for k in (0, 1): M.box('plain', 4.6+3.6*k, LH-.34, 24.4, 4.66+3.6*k, LH, 35.8, BLACK, 0, 'xXzZ')
+    W = lambda x, z, yaw: M.push(x, 0, z, yaw)
+    # north wall: six lifts in dark stone frames, timber slats at the sides
+    with W(3.6, 16.2, 0):
+        M.quad('world', (-9.6, 0, 0), (9.6, 0, 0), (9.6, LH, 0), (-9.6, LH, 0), STO, 4); M.solid(-15.6, 0, -.4, 15.6, LH, 0); M.box('glow', -9.4, LH-.16, .02, 9.4, LH-.10, .10, lin('#fff0d8'), 0, 'yZ')
+        for i in range(6):
+            x = -7.5+3*i; [M.box('world', *q, (9, 9, 9), 27, f) for q, f in (((x-.98, 0, 0, x-.68, 2.95, .10), 'xXZ'), ((x+.68, 0, 0, x+.98, 2.95, .10), 'xXZ'), ((x-.68, 2.38, 0, x+.68, 2.95, .10), 'yZ'), ((x-.98, 2.95, 0, x+.98, 3.0, .10), 'YZ'))]
+            M.quad('world', (x-.68, 0, .015), (x-.01, 0, .015), (x-.01, 2.38, .015), (x-.68, 2.38, .015), STEELW, 26); M.quad('world', (x+.01, 0, .015), (x+.68, 0, .015), (x+.68, 2.38, .015), (x+.01, 2.38, .015), STEELW, 26); M.quad('plain', (x-.01, 0, .012), (x+.01, 0, .012), (x+.01, 2.38, .012), (x-.01, 2.38, .012), BLACK, 0)
+            M.box('plain', x-.26, 2.58, .10, x+.26, 2.76, .112, BLACK, 1, 'xXyYZ'); M.quad('glow', (x-.10, 2.62, .114), (x+.10, 2.62, .114), (x+.10, 2.72, .114), (x-.10, 2.72, .114), lin('#ffc46a'), 0); i < 5 and (M.box('plain', x+1.44, 1.0, 0, x+1.56, 1.32, .02, STEEL, 1, 'xXyYZ'), M.lathe('glow', x+1.5, 1.2, .021, [(0, 0), (0, 0)], 3, lin('#ffffff'), 0) if False else None); M.spot('lift', x, 0, .75, pi)
+        for sg in (-1, 1):
+            x0, x1 = sorted((sg*9.6, sg*15.6)); M.quad('plain', (x0, 0, .0), (x1, 0, .0), (x1, LH, .0), (x0, LH, .0), lin('#2b2420'), 0)
+            for k in range(21): x = x0+.14+k*.286; M.box('world', x-.055, .12, 0, x+.055, LH-.1, .07, sh(WOOD, r.uniform(.95, 1.2)), VN, 'xXZ')
+    # speed gates and glass rail in front of the lifts
+    xs = [0.0, 1.15, 2.3, 3.45, 4.6, 5.75, 7.1]
+    for i, x in enumerate(xs):
+        with W(x, 21.8, 0): M.bbox('plain', -.10, 0, -.75, .10, .98, .75, lin('#c9cdcd'), 1, .02); M.box('plain', -.11, .98, -.76, .11, 1.01, .76, BLACK, 1); M.box('glow', -.03, 1.012, .45, .03, 1.016, .62, lin('#6fd48c' if i else '#e05a4a'), 0, 'Y'); M.solid(-.11, 0, -.76, .11, 1.0, .76)
+        if i < 6:
+            w = xs[i+1]-x-.2
+            for sg in (-1, 1):
+                a = x+.10 if sg > 0 else xs[i+1]-.10; b = a+sg*(w/2-.02)
+                if i < 5: M.box('glass', min(a, b), .25, 21.79, max(a, b), 1.45, 21.81, lin('#d9ecec'), 0, 'zZ')
+                else: M.box('glass', a-.005, .25, 21.3, a+.005, 1.45, 21.78, lin('#d9ecec'), 0, 'xX')
+            if i < 5: M.solid(x+.1, 0, 21.7, xs[i+1]-.1, 1.4, 21.9)
+    for a, b in ((-12, -.1), (7.2, 19.2)):
+        n = round((b-a)/1.6); M.box('glass', a, .08, 21.79, b, 1.08, 21.81, lin('#d9ecec'), 0, 'zZ'); M.box('plain', a, 1.08, 21.77, b, 1.12, 21.83, STEEL, 1); [M.box('plain', x-.02, 0, 21.77, x+.02, 1.08, 21.83, STEEL, 1, 'xXzZ') for x in np.linspace(a+.02, b-.02, n+1)]; M.solid(a, 0, 21.72, b, 1.12, 21.88)
+    # west wall: bronze fins in a wave, reception desk in front of it
+    with W(-12, 26.7, pi/2):
+        M.quad('plain', (-10.5, 0, 0), (10.5, 0, 0), (10.5, LH, 0), (-10.5, LH, 0), lin('#3a3029'), 1); M.solid(-10.5, 0, -.4, 10.5, LH, 0)
+        for k in range(46): x = -10.2+k*.452; d = .06+.26*(.5+.5*math.sin(k*.33))*(.6+.4*math.sin(k*.11+1)); M.box('plain', x-.05, .35, 0, x+.05, LH-.3, d, mix(BRZ, lin('#b08a5a'), .5+.5*math.sin(k*.33)), 2 if False else 1, 'xXyYZ')
+        M.box('glow', -10.3, .10, .02, 10.3, .16, .06, lin('#ffdca8'), 0, 'YZ'); M.box('plain', -2.7, 3.15, .30, 2.7, 4.35, .40, lin('#241d19'), 1); p = M.pt((0, 3.75, .41)); M.meta.setdefault('signs', []).append(dict(shop='lobby', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(M.yaw, 4), w=4.9, h=.86, bg='#241d19', fg='#ead9b4'))
+    with W(-6.6, 28.4, pi/2):
+        M.box('plain', -3.9, .10, -.36, 3.9, 1.04, .30, lin('#efece6'), 1, 'xXzZ'); M.box('plain', -3.86, 0, -.32, 3.86, .10, .24, BLACK, 0, 'xXzZ'); M.box('glow', -3.8, .055, .245, 3.8, .085, .25, lin('#ffe2b4'), 0, 'Z'); M.box('plain', -4.0, 1.04, -.42, 4.0, 1.10, .42, lin('#f7f5f0'), 4); M.box('world', -2.3, .18, .30, 2.3, .96, .34, sh(WOOD, 1.2), VN, 'xXyYZ'); M.box('plain', -3.7, .70, -.95, 3.7, .74, -.36, lin('#d9d4c8'), 1)
+        for x in (-2.4, 0., 2.4): M.box('plain', x-.30, .86, -.60, x+.30, 1.22, -.57, BLACK, 1); M.quad('glow', (x+.27, .89, -.605), (x-.27, .89, -.605), (x-.27, 1.19, -.605), (x+.27, 1.19, -.605), lin('#7fa6bc'), 0); M.box('plain', x-.03, .74, -.60, x+.03, .88, -.57, BLACK, 1, 'xXzZ'); M.box('plain', x-.22, .74, -.86, x+.22, .755, -.72, lin('#e9e7e2'), 0, 'xXYzZ')
+        for x in (-2.4, 2.4): M.bbox('plain', x-.25, .44, -1.55, x+.25, .52, -1.05, BLACK, 0, .02); M.bbox('plain', x-.23, .58, -1.60, x+.23, 1.08, -1.54, BLACK, 0, .02); M.lathe('plain', x, 0, -1.3, [(.28, 0), (.05, .06), (.03, .44)], 8, STEEL, 1, cap=False)
+        [M.spot('keeper', x, 0, -1.02, 0, shop='lobby') for x in (-2.4, 2.4)]; [M.spot('counter', x, 0, .85, pi, shop='lobby') for x in (-2.4, 0, 2.4)]; M.solid(-4., 0, -.95, 4., 1.1, .42); M.lathe('plain', 3.5, 1.10, 0, [(.07, 0), (.11, .16), (.05, .30), (.07, .34)], 10, lin('#35505a'), 4); leaves(3.5, 1.62, 0, .24, .26, .24, 40, .11, VINE, r, .3)
+    # south wall of the hall and the reveals of the passage
+    with W(-3.75, 37.2, pi): M.quad('world', (-8.25, 0, 0), (8.25, 0, 0), (8.25, LH, 0), (-8.25, LH, 0), STO, 4); M.solid(-8.25, 0, -.4, 8.25, LH, 0); [picture(M, x, 2.3, 2.2, 1.6, .03, 'art', r, BLACK) for x in (-4.6, 0, 4.6)]; bench(M, -2.3, .55, 0, 2.2, back=False); bench(M, 2.3, .55, 0, 2.2, back=False)
+    with W(17.98, 37.2, pi): M.quad('world', (-1.22, 0, 0), (1.23, 0, 0), (1.23, LH, 0), (-1.22, LH, 0), STO, 4); M.solid(-1.22, 0, -1.4, 1.23, LH, 0)
+    M.quad('world', (LOBX[0], DF, 45.95), (LOBX[0], DF, 37.2), (LOBX[0], 8.6, 37.2), (LOBX[0], 8.6, 45.95), STO, 4); M.quad('world', (LOBX[1], DF, 37.2), (LOBX[1], DF, 38.75), (LOBX[1], LH, 38.75), (LOBX[1], LH, 37.2), STO, 4); M.quad('world', (LOBX[0], LH, 38.75), (LOBX[1], LH, 38.75), (LOBX[1], 8.6, 38.75), (LOBX[0], 8.6, 38.75), WHT, PL); M.solid(LOBX[0]-.4, DF, 37.2, LOBX[0], 8.6, 46)
+    # east wall: planted wall with a long stone bench
+    with W(19.2, 26.7, -pi/2):
+        M.quad('world', (-10.5, 0, 0), (10.5, 0, 0), (10.5, LH, 0), (-10.5, LH, 0), STO, 4); M.solid(-10.5, 0, -.4, 10.5, LH, 0); x0, x1 = -9.6, 4.2; M.quad('plain', (x0, .9, .02), (x1, .9, .02), (x1, 5.5, .02), (x0, 5.5, .02), lin('#26331f'), 0); [M.box('world', *q, sh(WOOD, 1.1), VN) for q in ((x0-.12, .78, 0, x1+.12, .9, .22), (x0-.12, 5.5, 0, x1+.12, 5.62, .22), (x0-.12, .9, 0, x0, 5.5, .22), (x1, .9, 0, x1+.12, 5.5, .22))]
+        n = 1050; G = [lin(c) for c in ('#3f6e2e', '#5a8f3a', '#2f5a34', '#7aa84c', '#4a7f48', '#8fae5a')]
+        for i in range(n):
+            x, y = r.uniform(x0+.1, x1-.1), r.uniform(1.0, 5.45); k = int(3+2.2*math.sin(x*.8+y*.7)+1.6*math.sin(y*1.9-x*.5)) % 6; q = r.uniform(.12, .24); a = r.uniform(-.7, .7); z = .05+r.random()*.14; tx, ty = math.sin(a), -math.cos(a); nx, ny = -ty*q*.38, tx*q*.38; c = sh(G[k], r.uniform(.75, 1.2)); M.poly3('plain', [(x, y, z), (x+tx*q*.5+nx, y+ty*q*.5+ny, z+.07), (x+tx*q, y+ty*q, z+.02), (x+tx*q*.5-nx, y+ty*q*.5-ny, z+.07)][::-1], c, 0)
+        M.box('world', x0, .0, .1, x1, .42, .62, lin('#e9e5dc'), CO, 'xXYZ'); M.solid(x0, 0, 0, x1, .44, .62); [M.spot('seat', x, 0, .42, 0) for x in (-8, -5.6, -3.2, -.8, 1.6)]
+    # seating
+    for cx, cz, c1, c2 in ((14.4, 27.0, lin('#8c8f8c'), lin('#c08a4e')), (14.6, 33.2, lin('#5f7480'), lin('#d9d2c4'))):
+        with W(cx, cz, 0): M.box('plain', -2.5, 0, -1.9, 2.5, .014, 1.9, lin('#b7ada0'), 0, 'xXYzZ'); [M.quad('plain', (-2.4, .018, z_), (2.4, .018, z_), (2.4, .018, z_-.05), (-2.4, .018, z_-.05), lin('#8f8478'), 0) for z_ in np.arange(-1.75, 1.85, .25)]; sofa(0, -1.45, 0, 2.6, c1, 3); sofa(0, 1.45, pi, 2.6, c1, 3); chair(M, -2.05, 0, pi/2, 'arm', c2); M.lathe('plain', -.4, 0, 0, [(.42, 0), (.42, .34), (.40, .36)], 18, lin('#ece8df'), 4); M.lathe('plain', .45, 0, .1, [(.30, 0), (.30, .26), (.28, .28)], 16, BRZ, 1); M.solid(-.8, 0, -.4, .75, .36, .42); M.box('plain', -.5, .36, -.1, -.25, .375, .1, lin('#c8694a'), 0, 'xXYzZ')
+    indoor_tree(17.9, 36.0, 3.4, r, 1.1); indoor_tree(-10.7, 35.7, 3.2, r, 1.); indoor_tree(5.6, 36.1, 3.0, r, .9)
+    # ring lamps in the high entrance
+    for R_, y, dx, dz in ((2.3, 6.9, 0, 0), (1.65, 6.05, .5, -.2), (1.05, 5.3, -.3, .25)):
+        with W(10.6+dx, 42.0+dz, 0): M.lathe('plain', 0, y, 0, [(R_-.02, 0), (R_+.05, 0), (R_+.05, .12), (R_-.02, .12)], 40, BRASS, 1, cap=False); M.lathe('glow', 0, y-.004, 0, [(R_-.02, 0), (R_+.045, 0)][::-1], 40, lin('#ffedd0'), 0, cap=False); M.lathe('glow', 0, y+.01, 0, [(R_-.024, .1), (R_-.024, 0)], 40, lin('#ffedd0'), 0, cap=False); [M.tube('plain', (R_*math.sin(a), y+.12, R_*math.cos(a)), (R_*.3*math.sin(a), 8.5, R_*.3*math.cos(a)), .008, BLACK, 0, 3) for a in (0, 2.1, 4.2)]
+    # guard next to the entrance, screens
+    M.spot('guard', 6.0, DF, 42.6, pi/2, shop='lobby')
+    with M.push(5.0, DF, 40.9, pi/2): M.box('plain', -.42, .0, -.12, .42, .06, .12, BLACK, 0); M.box('plain', -.38, .06, -.04, .38, 2.0, .04, BLACK, 1); M.quad('glow', (-.34, .5, .041), (.34, .5, .041), (.34, 1.92, .041), (-.34, 1.92, .041), lin('#53707f'), 0); [M.quad('glow', (-.28, 1.70-.16*k, .043), (.28-.12*(k % 3), 1.70-.16*k, .043), (.28-.12*(k % 3), 1.76-.16*k, .043), (-.28, 1.76-.16*k, .043), lin('#dfe9ec'), 0) for k in range(7)]; M.solid(-.42, 0, -.12, .42, 2, .12)
+    M.group('lobby_front', far=420.)
+    # glass front: mullions, panes, parked sliding leaves, canopy
+    def glazed(L, open_, hs, xs_):
+        for x in xs_: M.box('plain', x-.045, 0, -.16, x+.045, 8.95, .02, DGREY, 1, 'xXzZ')
+        for i, (a, b) in enumerate(zip(xs_, xs_[1:])):
+            dr_ = open_ and a > -1.6 and b < 1.6
+            for y0, y1 in zip(hs, hs[1:]):
+                if dr_ and y0 < 3: continue
+                M.box('glass', a+.045, y0+.03, -.08, b-.045, y1-.03, -.06, lin('#dcebee'), 0, 'zZ')
+            for y in hs[0 if not dr_ else 1:]: M.box('plain', a+.045, y-.05, -.14, b-.045, y+.05, 0, DGREY, 1, 'yYzZ')
+            if not dr_: M.box('world', a, -1.1, -.14, b, hs[0]-.05, .02, lin('#b9b2a6'), CO, 'YzZ'); M.solid(a, -1.1, -.2, b, 9, .05)
+    with M.push(10.64, DF, 45.84, .0317):
+        glazed(12.6, True, [.36, 3.05, 6.1, 8.90], [-6.0, -3.75, -1.5, 1.5, 3.75, 6.0])
+        for s_ in (-1, 1): x0, x1 = sorted((s_*1.42, s_*2.62)); M.box('glass', x0+.04, .05, -.24, x1-.04, 2.96, -.22, lin('#dcebee'), 0, 'zZ'); [M.box('plain', *q, DGREY, 1) for q in ((x0, .02, -.25, x1, .07, -.21), (x0, 2.94, -.25, x1, 3.0, -.21), (x0, .07, -.25, x0+.05, 2.94, -.21), (x1-.05, .07, -.25, x1, 2.94, -.21))]
+        M.box('plain', -2.6, 3.22, .02, 2.6, 3.36, 2.3, lin('#e9e7e1'), 1); [M.box('glow', x-.07, 3.212, 1.1, x+.07, 3.218, 1.24, lin('#fff0d8'), 0, 'y') for x in (-1.8, -.6, .6, 1.8)]; [M.tube('plain', (x, 3.36, 2.1), (x, 5.0, .02), .018, STEEL, 2, 5) for x in (-2.4, 2.4)]
+        M.box('plain', -2.3, 3.62, .03, 2.3, 4.42, .12, lin('#241d19'), 1); p = M.pt((0, 4.02, .13)); M.meta['signs'].append(dict(shop='lobby', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(M.yaw, 4), w=4.2, h=.62, bg='#241d19', fg='#ead9b4'))
+        # ramp between planted troughs, broad enough for a crowd
+        RL = 3.9; q = [M.pt((x, 0, RL)) for x in (-1.7, 1.7)]; g = [M.gy(a[0], a[2])-F0-DF+.012 for a in q]; M.quad('world', (-1.7, g[0], RL), (1.7, g[1], RL), (1.7, 0, 0), (-1.7, 0, 0), (.88, .93, 1.), 2); M.quad('world', (-1.5, 0, .0), (1.5, 0, .0), (1.5, 0, -.5), (-1.5, 0, -.5), (9, 9, 9), 27)
+        M.cface([(-1.8, g[0], RL), (1.8, g[1], RL), (1.8, 0, 0), (-1.8, 0, 0)]); M.cface([(-1.8, 0, 0), (1.8, 0, 0), (1.8, 0, -.6), (-1.8, 0, -.6)]); M.cface([(-1.8, g[0]-.012, RL+1.2), (1.8, g[1]-.012, RL+1.2), (1.8, g[1], RL), (-1.8, g[0], RL)])
+        for s_ in (-1, 1):
+            x0, x1 = sorted((s_*1.7, s_*2.9)); M.box('world', x0, -1.2, .04, x1, .34, RL-.2, lin('#d8d2c6'), CO, 'xXYZ'); M.box('world', x0+.1, .30, .14, x1-.1, .36, RL-.3, lin('#5a4a3a'), 7, 'Y'); M.solid(x0, -1.2, 0, x1, .5, RL-.2); [leaves((x0+x1)/2+r.uniform(-.25, .25), .62, .45+.52*k, .48, .34, .40, 44, .15, VINE, r, .25) for k in range(7)]; M.tube('plain', (s_*1.62, .90, .1), (s_*1.62, g[0 if s_ < 0 else 1]+.9, RL-.2), .022, STEEL, 2, 6); [M.tube('plain', (s_*1.62, (g[0 if s_ < 0 else 1])*t, .1+(RL-.3)*t), (s_*1.62, .9+(g[0 if s_ < 0 else 1])*t, .1+(RL-.3)*t), .018, STEEL, 2, 5) for t in (0, .33, .66, 1)]
+        M.spot('door', 0, 0, .2, 0, shop='lobby')
+    with M.push(16.9, DF, 42.2, pi/2): glazed(6.9, False, [.36, 3.05, 6.1, 8.90], [-3.4, -1.15, 1.1, 3.4])
+    # walk graph
+    pts = [(10.9, 52.4), (10.8, 48.6), (10.64, 45.6), (10.62, 42.0), (10.4, 38.95), (10.2, 36.8), (8.6, 33.0), (3.0, 30.0), (-4.6, 28.4), (9.6, 29.4), (6.42, 24.4), (6.42, 19.9), (2.4, 18.6), (-1.6, 18.6), (10.6, 18.6), (11.4, 30.2), (-3.4, 34.6)]; ids = []
+    for x, z in pts: ids.append(M.node(x, 0 if z < 37.3 else DF if z < 46 else M.gy(x, z)-F0+(.18 if z < 49 else 0), z))
+    for i in range(len(pts)):
+        for j in range(i):
+            if math.dist(pts[i], pts[j]) < 9 and M.free(pts[i], pts[j]): M.links.append([ids[j], ids[i]])
+    seen = {ids[0]}; more = True
+    while more: more = [q for a, b in M.links for p, q in ((a, b), (b, a)) if p in seen and q not in seen]; seen.update(more)
+    print('lobby nodes', len(ids), 'not reached', [pts[i-ids[0]] for i in ids if i not in seen]); M.meta['entries'].append(dict(shop='lobby', node=ids[0]))
+    b = hall.bounds; M.zone('tower_lobby', b[0], -.3, b[1], b[2], LH, b[3], True, sound='lobby'); M.zone('tower_lobby_front', LOBX[0], DF-.3, 37.2, LOBX[1], 9.2, 45.7, True, sound='lobby'); k = [s_ for s_ in M.spots if s_['kind'] == 'keeper' and s_.get('shop') == 'lobby'][0]
+    M.meta['shops'].append(dict(id='lobby', he='מגדל ברוש', en='Cypress Tower', kind='lobby', level=0, keeper=[k['x'], k['y'], k['z'], k['yaw']], door=[10.64, round(F0+DF, 2), 45.84], box=[-12, round(F0, 2), 16.2, 19.2, round(F0+LH, 2), 45.9])); M.pop()
 if __name__ == '__main__':
     for g in ('wn', 'ws', 'en', 'es', 'wi', 'ei'): M.group('stalls_'+g, indoor=.98, far=300., cast=False)
     hall(); stalls(); M.meta.setdefault('shops', []).insert(0, dict(id='market', he='שוק הרימון', en='Pomegranate Market', kind='market', level=0, keeper=None, door=[round(v, 2) for v in (*P(252.5, -25.2)[:1], 0, P(0, -25.2)[1])], box=[round(v, 2) for v in (HALL.bounds[0], 0, HALL.bounds[1], HALL.bounds[2], HC, HALL.bounds[3])]))
-    b = HALL.bounds; M.zone('sarona_market', b[0], -.3, b[1], b[2], HC, b[3], True, sound='market'); entrance(252.5, -25.25, pi, 9.0, True); entrance(233.75, -52.1, -pi/2, 8.6, False); podium(); walkgraph(); c = {}
+    b = HALL.bounds; M.zone('sarona_market', b[0], -.3, b[1], b[2], HC, b[3], True, sound='market'); entrance(252.5, -25.25, pi, 9.0, True); entrance(233.75, -52.1, -pi/2, 8.6, False); podium(); walkgraph(); lobby(); c = {}
     for (g, k), q in M.parts.items(): c[g] = c.get(g, 0)+len(q.I)//3
     print(c); M.write(); index_add('sarona_market'); print('%.1f s' % (time.time()-_t0))

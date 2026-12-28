@@ -97,7 +97,7 @@ class G:
         if col is not None: q = np.asarray(col, float); c = c*(q.reshape(-1, 1) if q.ndim == 1 else q)
         if m.l == ROOM and s.lamps:      # rooms behind glass: light and shade of their own lamps, (x, y, z, strength)
             e = np.full(len(V), s.amb)
-            for x, y, z, p in s.lamps: d = np.array((x, y, z))-V; r = (d*d).sum(1); e += 1.35*p*np.maximum(0, (d*N).sum(1)/np.sqrt(r+1e-6))/(r+.25)
+            for x, y, z, p in s.lamps: d = np.array((x, y, z))-V; r = (d*d).sum(1); e += (1.35 if s.hi else 1.9)*p*np.maximum(0, (d*N).sum(1)/np.sqrt(r+1e-6))/(r+.25)
             c = c*np.minimum(1.35, e)[:, None]
         if m.dust: d = np.clip(N[:, 1:2], 0, 1)**2*m.dust; base = np.array([lin(v) for v in MEAN[m.l]]) if m.l < 200 else np.ones(3); dc = np.minimum(1., DUST/base); lum = c.mean(1, keepdims=True); c = c*(1-d)+(dc*.55+lum*.45)*d
         s.V.append(V); s.N.append(N); s.C.append(np.clip(c, 0, 1)); s.A.append(np.tile([m.l, m.t, m.occ], (len(V), 1))); s.I.append(I+s.n); s.n += len(V)
@@ -270,14 +270,14 @@ class G:
                     V += [(*a, z0), (*c, z0), (*c, z1-b), (*a, z1-b)]; N += [(*na, 0), (*nc, 0), (*nc, 0), (*na, 0)]; I += [(o, o+1, o+2), (o, o+2, o+3)]
                     if b: ai, ci = a-w[i]*b, c-w[j]*b; o = len(V); V += [(*a, z1-b), (*c, z1-b), (*ci, z1), (*ai, z1)]; N += [(*na, 0), (*nc, 0), (0, 0, 1), (0, 0, 1)]; I += [(o, o+1, o+2), (o, o+2, o+3)]
                 s.mesh(side or m, V, N, I, k)
-    def ring(s, m, x0, y0, x1, y1, w, z0, z1, b=0., back=False, wb=None, wt=None, tone=None):
+    def ring(s, m, x0, y0, x1, y1, w, z0, z1, b=0., back=False, wb=None, wt=None, tone=None, outer=True):
         """window or door frame of four mitred bars around x0..x1, y0..y1, w wide (inside), from z0 to z1. wb / wt = other width at the bottom / top (0 = none)"""
         wb = w if wb is None else wb; wt = w if wt is None else wt; b = 0 if s.lo else b; k = 1+s.j(m.var) if tone is None else tone; bb, bt = (b if wb > 0 else 0), (b if wt > 0 else 0)
         f = lambda l, u, r, o: [(l, u), (r, u), (r, o), (l, o)]; O, OB = f(x0, y0, x1, y1), f(x0+b, y0+bb, x1-b, y1-bt); I_, IB = f(x0+w, y0+wb, x1-w, y1-wt), f(x0+w-b, y0+wb-bb, x1-w+b, y1-wt+bt); T = [(0, 1, 2), (0, 2, 3)]
         for i in range(4):
             if (i == 0 and not wb > 0) or (i == 2 and not wt > 0): continue
             j = (i+1) % 4; t = unit(np.subtract(O[j], O[i])); o = np.array([t[1], -t[0], 0]); z = (0, 0, 1); q = z1-b
-            s.mesh(m, [(*OB[i], z1), (*OB[j], z1), (*IB[j], z1), (*IB[i], z1)], z, T, k); s.mesh(m, [(*O[i], z0), (*O[j], z0), (*O[j], q), (*O[i], q)], o, T, k); s.mesh(m, [(*I_[j], z0), (*I_[i], z0), (*I_[i], q), (*I_[j], q)], -o, T, k)
+            s.mesh(m, [(*OB[i], z1), (*OB[j], z1), (*IB[j], z1), (*IB[i], z1)], z, T, k); outer and s.mesh(m, [(*O[i], z0), (*O[j], z0), (*O[j], q), (*O[i], q)], o, T, k); s.mesh(m, [(*I_[j], z0), (*I_[i], z0), (*I_[i], q), (*I_[j], q)], -o, T, k)
             if b: s.mesh(m, [(*O[i], q), (*O[j], q), (*OB[j], z1), (*OB[i], z1)], [o, o, z, z], T, k); s.mesh(m, [(*I_[j], q), (*I_[i], q), (*IB[i], z1), (*IB[j], z1)], [-o, -o, z, z], T, k)
             if back: s.mesh(m, [(*O[i], z0), (*I_[i], z0), (*I_[j], z0), (*O[j], z0)], (0, 0, -1), T, k)
     # ------------------------------------------------------ weathering: patches that melt into the surface below (same layer, same colour at the rim)

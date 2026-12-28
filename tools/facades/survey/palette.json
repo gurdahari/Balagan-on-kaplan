@@ -1,0 +1,2141 @@
+{
+ "about": "Typical colours per era, sRGB 0-255 as seen in even daylight. \"photos\" = houses of that era whose main wall was measured in a photo and is closest to this tone (each house counts once). All shares are estimates from general knowledge steered by the few photos, not counts. rgb null = same colour as the wall.",
+ "sure": false,
+ "eras": {
+  "eclectic": {
+   "photo_houses": 0,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "pale yellow",
+     "rgb": [
+      236,
+      221,
+      172
+     ],
+     "share": 0.24,
+     "photos": 0
+    },
+    {
+     "name": "cream",
+     "rgb": [
+      233,
+      218,
+      186
+     ],
+     "share": 0.22,
+     "photos": 0
+    },
+    {
+     "name": "off-white",
+     "rgb": [
+      235,
+      228,
+      212
+     ],
+     "share": 0.18,
+     "photos": 0
+    },
+    {
+     "name": "faded pink",
+     "rgb": [
+      224,
+      192,
+      172
+     ],
+     "share": 0.14,
+     "photos": 0
+    },
+    {
+     "name": "peach / light terracotta",
+     "rgb": [
+      208,
+      160,
+      130
+     ],
+     "share": 0.08,
+     "photos": 0
+    },
+    {
+     "name": "pale green",
+     "rgb": [
+      198,
+      206,
+      188
+     ],
+     "share": 0.06,
+     "photos": 0
+    },
+    {
+     "name": "white",
+     "rgb": [
+      240,
+      238,
+      231
+     ],
+     "share": 0.05,
+     "photos": 0
+    },
+    {
+     "name": "pale blue-grey",
+     "rgb": [
+      196,
+      206,
+      210
+     ],
+     "share": 0.03,
+     "photos": 0
+    }
+   ],
+   "trim": [
+    {
+     "name": "white mouldings",
+     "rgb": [
+      242,
+      240,
+      233
+     ],
+     "share": 0.62
+    },
+    {
+     "name": "cream",
+     "rgb": [
+      232,
+      220,
+      194
+     ],
+     "share": 0.22
+    },
+    {
+     "name": "same as the wall",
+     "rgb": null,
+     "share": 0.16
+    }
+   ],
+   "shutters": [
+    {
+     "name": "green wooden leaves",
+     "rgb": [
+      74,
+      98,
+      78
+     ],
+     "share": 0.34
+    },
+    {
+     "name": "brown wood",
+     "rgb": [
+      122,
+      84,
+      58
+     ],
+     "share": 0.24
+    },
+    {
+     "name": "white or cream wood",
+     "rgb": [
+      232,
+      226,
+      210
+     ],
+     "share": 0.26
+    },
+    {
+     "name": "grey-blue",
+     "rgb": [
+      118,
+      134,
+      142
+     ],
+     "share": 0.16
+    }
+   ],
+   "railing": [
+    {
+     "name": "black or dark green wrought iron",
+     "rgb": [
+      44,
+      50,
+      48
+     ],
+     "share": 0.6
+    },
+    {
+     "name": "white balusters",
+     "rgb": [
+      238,
+      235,
+      226
+     ],
+     "share": 0.4
+    }
+   ],
+   "door": [
+    {
+     "name": "brown or dark green wood with glass and iron grille",
+     "rgb": [
+      92,
+      70,
+      52
+     ],
+     "share": 0.7
+    },
+    {
+     "name": "grey steel",
+     "rgb": [
+      120,
+      122,
+      122
+     ],
+     "share": 0.3
+    }
+   ]
+  },
+  "international": {
+   "photo_houses": 4,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "restored white",
+     "rgb": [
+      236,
+      236,
+      233
+     ],
+     "share": 0.34,
+     "photos": 2
+    },
+    {
+     "name": "old off-white",
+     "rgb": [
+      233,
+      230,
+      223
+     ],
+     "share": 0.26,
+     "photos": 1
+    },
+    {
+     "name": "cream",
+     "rgb": [
+      230,
+      219,
+      198
+     ],
+     "share": 0.14,
+     "photos": 0
+    },
+    {
+     "name": "dirty light grey",
+     "rgb": [
+      172,
+      170,
+      166
+     ],
+     "share": 0.13,
+     "photos": 1
+    },
+    {
+     "name": "sand",
+     "rgb": [
+      212,
+      197,
+      168
+     ],
+     "share": 0.07,
+     "photos": 0
+    },
+    {
+     "name": "pale yellow",
+     "rgb": [
+      234,
+      218,
+      170
+     ],
+     "share": 0.03,
+     "photos": 0
+    },
+    {
+     "name": "faded pink",
+     "rgb": [
+      224,
+      196,
+      180
+     ],
+     "share": 0.03,
+     "photos": 0
+    }
+   ],
+   "trim": [
+    {
+     "name": "same as the wall",
+     "rgb": null,
+     "share": 0.72
+    },
+    {
+     "name": "white",
+     "rgb": [
+      238,
+      238,
+      235
+     ],
+     "share": 0.16
+    },
+    {
+     "name": "dark steel frames",
+     "rgb": [
+      48,
+      48,
+      50
+     ],
+     "share": 0.07
+    },
+    {
+     "name": "grey-green",
+     "rgb": [
+      120,
+      128,
+      118
+     ],
+     "share": 0.05
+    }
+   ],
+   "shutters": [
+    {
+     "name": "white plastic roller",
+     "rgb": [
+      238,
+      239,
+      236
+     ],
+     "share": 0.52
+    },
+    {
+     "name": "old cream or grey plastic",
+     "rgb": [
+      208,
+      202,
+      190
+     ],
+     "share": 0.22
+    },
+    {
+     "name": "grey aluminium",
+     "rgb": [
+      164,
+      166,
+      166
+     ],
+     "share": 0.1
+    },
+    {
+     "name": "wooden slats, brown",
+     "rgb": [
+      136,
+      98,
+      68
+     ],
+     "share": 0.1
+    },
+    {
+     "name": "grey-green wood",
+     "rgb": [
+      128,
+      138,
+      124
+     ],
+     "share": 0.06
+    }
+   ],
+   "railing": [
+    {
+     "name": "solid wall, no railing",
+     "rgb": null,
+     "share": 0.62
+    },
+    {
+     "name": "steel tubes in white or grey",
+     "rgb": [
+      206,
+      208,
+      206
+     ],
+     "share": 0.2
+    },
+    {
+     "name": "dark thin bars",
+     "rgb": [
+      62,
+      62,
+      62
+     ],
+     "share": 0.18
+    }
+   ],
+   "door": [
+    {
+     "name": "wood and glass, varnished",
+     "rgb": [
+      124,
+      84,
+      54
+     ],
+     "share": 0.4
+    },
+    {
+     "name": "white or grey steel with narrow glass",
+     "rgb": [
+      206,
+      206,
+      202
+     ],
+     "share": 0.34
+    },
+    {
+     "name": "dark steel frame, restored",
+     "rgb": [
+      48,
+      48,
+      50
+     ],
+     "share": 0.26
+    }
+   ]
+  },
+  "b50": {
+   "photo_houses": 13,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "off-white",
+     "rgb": [
+      234,
+      230,
+      221
+     ],
+     "share": 0.33,
+     "photos": 4
+    },
+    {
+     "name": "cream",
+     "rgb": [
+      231,
+      222,
+      204
+     ],
+     "share": 0.24,
+     "photos": 4
+    },
+    {
+     "name": "yellow-beige",
+     "rgb": [
+      225,
+      208,
+      183
+     ],
+     "share": 0.18,
+     "photos": 4
+    },
+    {
+     "name": "light grey",
+     "rgb": [
+      196,
+      192,
+      184
+     ],
+     "share": 0.11,
+     "photos": 0
+    },
+    {
+     "name": "sooty brown-grey",
+     "rgb": [
+      156,
+      147,
+      138
+     ],
+     "share": 0.06,
+     "photos": 1
+    },
+    {
+     "name": "restored white",
+     "rgb": [
+      238,
+      238,
+      234
+     ],
+     "share": 0.05,
+     "photos": 0
+    },
+    {
+     "name": "pale green or pink",
+     "rgb": [
+      206,
+      204,
+      188
+     ],
+     "share": 0.03,
+     "photos": 0
+    }
+   ],
+   "trim": [
+    {
+     "name": "same as the wall",
+     "rgb": null,
+     "share": 0.44
+    },
+    {
+     "name": "white plastic panels",
+     "rgb": [
+      240,
+      240,
+      238
+     ],
+     "share": 0.34
+    },
+    {
+     "name": "lighter slab edge",
+     "rgb": [
+      236,
+      230,
+      218
+     ],
+     "share": 0.12
+    },
+    {
+     "name": "brown-grey",
+     "rgb": [
+      110,
+      103,
+      97
+     ],
+     "share": 0.1
+    }
+   ],
+   "shutters": [
+    {
+     "name": "white plastic roller or panels",
+     "rgb": [
+      238,
+      239,
+      236
+     ],
+     "share": 0.64
+    },
+    {
+     "name": "yellowed plastic",
+     "rgb": [
+      216,
+      207,
+      186
+     ],
+     "share": 0.18
+    },
+    {
+     "name": "grey",
+     "rgb": [
+      172,
+      172,
+      168
+     ],
+     "share": 0.1
+    },
+    {
+     "name": "brown",
+     "rgb": [
+      128,
+      98,
+      74
+     ],
+     "share": 0.08
+    }
+   ],
+   "railing": [
+    {
+     "name": "solid wall or closed by panels",
+     "rgb": null,
+     "share": 0.52
+    },
+    {
+     "name": "thin upright steel bars, dark",
+     "rgb": [
+      72,
+      68,
+      64
+     ],
+     "share": 0.24
+    },
+    {
+     "name": "thin steel bars, white or grey",
+     "rgb": [
+      206,
+      206,
+      202
+     ],
+     "share": 0.24
+    }
+   ],
+   "door": [
+    {
+     "name": "anodised aluminium with glass",
+     "rgb": [
+      166,
+      166,
+      162
+     ],
+     "share": 0.46
+    },
+    {
+     "name": "white aluminium",
+     "rgb": [
+      232,
+      232,
+      228
+     ],
+     "share": 0.26
+    },
+    {
+     "name": "brown aluminium or wood",
+     "rgb": [
+      108,
+      80,
+      60
+     ],
+     "share": 0.28
+    }
+   ]
+  },
+  "b70": {
+   "photo_houses": 0,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "grey spray render",
+     "rgb": [
+      190,
+      185,
+      176
+     ],
+     "share": 0.3,
+     "photos": 0
+    },
+    {
+     "name": "off-white",
+     "rgb": [
+      229,
+      223,
+      210
+     ],
+     "share": 0.24,
+     "photos": 0
+    },
+    {
+     "name": "beige",
+     "rgb": [
+      212,
+      198,
+      172
+     ],
+     "share": 0.18,
+     "photos": 0
+    },
+    {
+     "name": "light concrete",
+     "rgb": [
+      198,
+      194,
+      186
+     ],
+     "share": 0.1,
+     "photos": 0
+    },
+    {
+     "name": "white",
+     "rgb": [
+      236,
+      234,
+      228
+     ],
+     "share": 0.08,
+     "photos": 0
+    },
+    {
+     "name": "brown strips or tiles",
+     "rgb": [
+      150,
+      126,
+      104
+     ],
+     "share": 0.06,
+     "photos": 0
+    },
+    {
+     "name": "cream",
+     "rgb": [
+      230,
+      218,
+      192
+     ],
+     "share": 0.04,
+     "photos": 0
+    }
+   ],
+   "trim": [
+    {
+     "name": "exposed slab edge, light grey",
+     "rgb": [
+      204,
+      200,
+      192
+     ],
+     "share": 0.46
+    },
+    {
+     "name": "white panels",
+     "rgb": [
+      238,
+      238,
+      235
+     ],
+     "share": 0.28
+    },
+    {
+     "name": "brown strip",
+     "rgb": [
+      146,
+      116,
+      92
+     ],
+     "share": 0.14
+    },
+    {
+     "name": "same as the wall",
+     "rgb": null,
+     "share": 0.12
+    }
+   ],
+   "shutters": [
+    {
+     "name": "white plastic",
+     "rgb": [
+      236,
+      236,
+      232
+     ],
+     "share": 0.52
+    },
+    {
+     "name": "yellowed plastic",
+     "rgb": [
+      214,
+      204,
+      182
+     ],
+     "share": 0.22
+    },
+    {
+     "name": "grey",
+     "rgb": [
+      170,
+      170,
+      166
+     ],
+     "share": 0.14
+    },
+    {
+     "name": "brown",
+     "rgb": [
+      120,
+      92,
+      72
+     ],
+     "share": 0.12
+    }
+   ],
+   "railing": [
+    {
+     "name": "solid concrete or rendered",
+     "rgb": null,
+     "share": 0.58
+    },
+    {
+     "name": "brown or black flat bars",
+     "rgb": [
+      78,
+      66,
+      58
+     ],
+     "share": 0.24
+    },
+    {
+     "name": "white bars",
+     "rgb": [
+      222,
+      222,
+      218
+     ],
+     "share": 0.18
+    }
+   ],
+   "door": [
+    {
+     "name": "anodised aluminium with glass",
+     "rgb": [
+      160,
+      160,
+      156
+     ],
+     "share": 0.5
+    },
+    {
+     "name": "brown aluminium",
+     "rgb": [
+      94,
+      72,
+      58
+     ],
+     "share": 0.32
+    },
+    {
+     "name": "white aluminium",
+     "rgb": [
+      230,
+      230,
+      226
+     ],
+     "share": 0.18
+    }
+   ]
+  },
+  "b90": {
+   "photo_houses": 0,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "sawn limestone",
+     "rgb": [
+      222,
+      206,
+      176
+     ],
+     "share": 0.32,
+     "photos": 0
+    },
+    {
+     "name": "off-white",
+     "rgb": [
+      233,
+      226,
+      211
+     ],
+     "share": 0.24,
+     "photos": 0
+    },
+    {
+     "name": "white",
+     "rgb": [
+      238,
+      236,
+      230
+     ],
+     "share": 0.2,
+     "photos": 0
+    },
+    {
+     "name": "cream",
+     "rgb": [
+      230,
+      217,
+      188
+     ],
+     "share": 0.13,
+     "photos": 0
+    },
+    {
+     "name": "light grey",
+     "rgb": [
+      204,
+      200,
+      192
+     ],
+     "share": 0.07,
+     "photos": 0
+    },
+    {
+     "name": "peach",
+     "rgb": [
+      226,
+      200,
+      180
+     ],
+     "share": 0.04,
+     "photos": 0
+    }
+   ],
+   "trim": [
+    {
+     "name": "white bands",
+     "rgb": [
+      240,
+      239,
+      234
+     ],
+     "share": 0.55
+    },
+    {
+     "name": "same as the wall",
+     "rgb": null,
+     "share": 0.3
+    },
+    {
+     "name": "light stone",
+     "rgb": [
+      224,
+      210,
+      184
+     ],
+     "share": 0.15
+    }
+   ],
+   "shutters": [
+    {
+     "name": "white",
+     "rgb": [
+      238,
+      238,
+      235
+     ],
+     "share": 0.66
+    },
+    {
+     "name": "aluminium",
+     "rgb": [
+      172,
+      174,
+      174
+     ],
+     "share": 0.22
+    },
+    {
+     "name": "beige",
+     "rgb": [
+      218,
+      208,
+      186
+     ],
+     "share": 0.12
+    }
+   ],
+   "railing": [
+    {
+     "name": "solid with a tube on top",
+     "rgb": null,
+     "share": 0.5
+    },
+    {
+     "name": "white tubes",
+     "rgb": [
+      232,
+      232,
+      230
+     ],
+     "share": 0.3
+    },
+    {
+     "name": "glass",
+     "rgb": [
+      176,
+      196,
+      200
+     ],
+     "share": 0.2
+    }
+   ],
+   "door": [
+    {
+     "name": "white aluminium with glass",
+     "rgb": [
+      234,
+      234,
+      231
+     ],
+     "share": 0.55
+    },
+    {
+     "name": "bronze aluminium",
+     "rgb": [
+      104,
+      86,
+      70
+     ],
+     "share": 0.25
+    },
+    {
+     "name": "aluminium",
+     "rgb": [
+      168,
+      170,
+      170
+     ],
+     "share": 0.2
+    }
+   ]
+  },
+  "new": {
+   "photo_houses": 1,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "white",
+     "rgb": [
+      236,
+      235,
+      231
+     ],
+     "share": 0.58,
+     "photos": 1
+    },
+    {
+     "name": "light grey",
+     "rgb": [
+      206,
+      204,
+      199
+     ],
+     "share": 0.17,
+     "photos": 0
+    },
+    {
+     "name": "off-white",
+     "rgb": [
+      230,
+      224,
+      211
+     ],
+     "share": 0.14,
+     "photos": 0
+    },
+    {
+     "name": "anthracite parts",
+     "rgb": [
+      96,
+      95,
+      95
+     ],
+     "share": 0.07,
+     "photos": 0
+    },
+    {
+     "name": "light stone",
+     "rgb": [
+      219,
+      206,
+      182
+     ],
+     "share": 0.04,
+     "photos": 0
+    }
+   ],
+   "trim": [
+    {
+     "name": "dark grey metal",
+     "rgb": [
+      74,
+      75,
+      78
+     ],
+     "share": 0.46
+    },
+    {
+     "name": "white",
+     "rgb": [
+      238,
+      238,
+      236
+     ],
+     "share": 0.3
+    },
+    {
+     "name": "wood-look slats",
+     "rgb": [
+      156,
+      114,
+      78
+     ],
+     "share": 0.14
+    },
+    {
+     "name": "anodised aluminium",
+     "rgb": [
+      160,
+      162,
+      164
+     ],
+     "share": 0.1
+    }
+   ],
+   "shutters": [
+    {
+     "name": "dark grey aluminium",
+     "rgb": [
+      86,
+      87,
+      90
+     ],
+     "share": 0.48
+    },
+    {
+     "name": "light grey aluminium",
+     "rgb": [
+      184,
+      186,
+      186
+     ],
+     "share": 0.32
+    },
+    {
+     "name": "white",
+     "rgb": [
+      238,
+      238,
+      236
+     ],
+     "share": 0.2
+    }
+   ],
+   "railing": [
+    {
+     "name": "clear glass",
+     "rgb": [
+      182,
+      202,
+      206
+     ],
+     "share": 0.56
+    },
+    {
+     "name": "dark grey flat bars",
+     "rgb": [
+      70,
+      71,
+      74
+     ],
+     "share": 0.34
+    },
+    {
+     "name": "solid",
+     "rgb": null,
+     "share": 0.1
+    }
+   ],
+   "door": [
+    {
+     "name": "dark grey frame, full glass",
+     "rgb": [
+      62,
+      63,
+      66
+     ],
+     "share": 0.78
+    },
+    {
+     "name": "wood look",
+     "rgb": [
+      148,
+      108,
+      74
+     ],
+     "share": 0.22
+    }
+   ]
+  },
+  "tower": {
+   "photo_houses": 14,
+   "aerial_tones": 19,
+   "wall": [
+    {
+     "name": "white bands, frames or grid",
+     "rgb": [
+      238,
+      239,
+      236
+     ],
+     "share": 0.52,
+     "photos": 6
+    },
+    {
+     "name": "light beige bands",
+     "rgb": [
+      227,
+      220,
+      206
+     ],
+     "share": 0.16,
+     "photos": 4
+    },
+    {
+     "name": "light grey",
+     "rgb": [
+      200,
+      201,
+      196
+     ],
+     "share": 0.16,
+     "photos": 0
+    },
+    {
+     "name": "blue-grey glass skin",
+     "rgb": [
+      116,
+      150,
+      178
+     ],
+     "share": 0.11,
+     "photos": 0
+    },
+    {
+     "name": "warm stone",
+     "rgb": [
+      212,
+      197,
+      184
+     ],
+     "share": 0.05,
+     "photos": 1
+    }
+   ],
+   "other_measured": [
+    {
+     "addr": "Begin 41 / Lincoln 20",
+     "rgb": [
+      88,
+      120,
+      150
+     ]
+    },
+    {
+     "addr": "HaArba'a 13 / Leonardo da Vinci 4",
+     "rgb": [
+      140,
+      182,
+      204
+     ]
+    },
+    {
+     "addr": "HaArba'a 28",
+     "rgb": [
+      70,
+      92,
+      118
+     ]
+    }
+   ],
+   "trim": [
+    {
+     "name": "dark glass between the bands",
+     "rgb": [
+      72,
+      78,
+      88
+     ],
+     "share": 0.62
+    },
+    {
+     "name": "grey aluminium",
+     "rgb": [
+      110,
+      118,
+      128
+     ],
+     "share": 0.26
+    },
+    {
+     "name": "bronze",
+     "rgb": [
+      96,
+      84,
+      72
+     ],
+     "share": 0.12
+    }
+   ]
+  },
+  "office": {
+   "photo_houses": 11,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "light plaster or stone",
+     "rgb": [
+      229,
+      223,
+      213
+     ],
+     "share": 0.3,
+     "photos": 3
+    },
+    {
+     "name": "beige concrete",
+     "rgb": [
+      216,
+      199,
+      175
+     ],
+     "share": 0.18,
+     "photos": 1
+    },
+    {
+     "name": "light grey",
+     "rgb": [
+      196,
+      194,
+      190
+     ],
+     "share": 0.18,
+     "photos": 1
+    },
+    {
+     "name": "brown-grey",
+     "rgb": [
+      142,
+      122,
+      114
+     ],
+     "share": 0.12,
+     "photos": 2
+    },
+    {
+     "name": "white cladding",
+     "rgb": [
+      238,
+      236,
+      231
+     ],
+     "share": 0.12,
+     "photos": 2
+    },
+    {
+     "name": "worn brown-beige",
+     "rgb": [
+      190,
+      163,
+      140
+     ],
+     "share": 0.06,
+     "photos": 1
+    },
+    {
+     "name": "dark brown",
+     "rgb": [
+      134,
+      103,
+      90
+     ],
+     "share": 0.04,
+     "photos": 1
+    }
+   ],
+   "trim": [
+    {
+     "name": "dark brown window strips",
+     "rgb": [
+      76,
+      64,
+      58
+     ],
+     "share": 0.45
+    },
+    {
+     "name": "grey aluminium",
+     "rgb": [
+      150,
+      152,
+      154
+     ],
+     "share": 0.35
+    },
+    {
+     "name": "white",
+     "rgb": [
+      236,
+      234,
+      229
+     ],
+     "share": 0.2
+    }
+   ]
+  },
+  "stone": {
+   "photo_houses": 0,
+   "aerial_tones": 0,
+   "wall": [
+    {
+     "name": "local sandstone",
+     "rgb": [
+      206,
+      176,
+      136
+     ],
+     "share": 0.45,
+     "photos": 0
+    },
+    {
+     "name": "cream render",
+     "rgb": [
+      232,
+      220,
+      194
+     ],
+     "share": 0.3,
+     "photos": 0
+    },
+    {
+     "name": "white wash",
+     "rgb": [
+      238,
+      235,
+      226
+     ],
+     "share": 0.15,
+     "photos": 0
+    },
+    {
+     "name": "brick red",
+     "rgb": [
+      168,
+      86,
+      64
+     ],
+     "share": 0.1,
+     "photos": 0
+    }
+   ]
+  }
+ },
+ "measured": [
+  {
+   "id": null,
+   "addr": "Kaplan 35",
+   "era": "army",
+   "wall": [
+    168,
+    86,
+    64
+   ],
+   "wall2": [
+    168,
+    86,
+    64
+   ],
+   "renovated": true
+  },
+  {
+   "id": 31091,
+   "addr": "Huberman 10",
+   "era": "b50",
+   "wall": [
+    230,
+    221,
+    203
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31574,
+   "addr": "Huberman 12",
+   "era": "b50",
+   "wall": [
+    234,
+    227,
+    212
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31575,
+   "addr": "Huberman 14",
+   "era": "b50",
+   "wall": [
+    233,
+    226,
+    211
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31576,
+   "addr": "Huberman 16",
+   "era": "b50",
+   "wall": [
+    236,
+    233,
+    226
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31088,
+   "addr": "Huberman 4",
+   "era": "b50",
+   "wall": [
+    232,
+    229,
+    220
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31089,
+   "addr": "Huberman 6",
+   "era": "b50",
+   "wall": [
+    233,
+    223,
+    204
+   ],
+   "wall2": [
+    233,
+    226,
+    216
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31090,
+   "addr": "Huberman 8",
+   "era": "b50",
+   "wall": [
+    236,
+    232,
+    222
+   ],
+   "wall2": [
+    212,
+    187,
+    156
+   ],
+   "renovated": null
+  },
+  {
+   "id": 30956,
+   "addr": "Ibn Gabirol 67 / Malkhei Israel 10",
+   "era": "b50",
+   "wall": [
+    156,
+    147,
+    138
+   ],
+   "wall2": [
+    214,
+    212,
+    206
+   ],
+   "renovated": false
+  },
+  {
+   "id": 23856,
+   "addr": "Ibn Gabirol 70 / David HaMelech 1",
+   "era": "b50",
+   "wall": [
+    224,
+    208,
+    186
+   ],
+   "wall2": [
+    224,
+    208,
+    186
+   ],
+   "renovated": null
+  },
+  {
+   "id": 23858,
+   "addr": "Ibn Gabirol 72",
+   "era": "b50",
+   "wall": [
+    226,
+    210,
+    186
+   ],
+   "wall2": [
+    242,
+    242,
+    240
+   ],
+   "renovated": false
+  },
+  {
+   "id": 23859,
+   "addr": "Ibn Gabirol 74",
+   "era": "b50",
+   "wall": [
+    226,
+    210,
+    186
+   ],
+   "wall2": [
+    242,
+    242,
+    240
+   ],
+   "renovated": false
+  },
+  {
+   "id": 23860,
+   "addr": "Ibn Gabirol 76",
+   "era": "b50",
+   "wall": [
+    224,
+    203,
+    172
+   ],
+   "wall2": [
+    238,
+    234,
+    226
+   ],
+   "renovated": false
+  },
+  {
+   "id": 31419,
+   "addr": "Toscanini 2; Huberman 18",
+   "era": "b50",
+   "wall": [
+    232,
+    229,
+    221
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31934,
+   "addr": "Habima Square 4; Rothschild 141",
+   "era": "international",
+   "wall": [
+    236,
+    236,
+    234
+   ],
+   "wall2": [
+    236,
+    236,
+    234
+   ],
+   "renovated": true
+  },
+  {
+   "id": 30986,
+   "addr": "Marmorek 1; Huberman 2",
+   "era": "international",
+   "wall": [
+    233,
+    231,
+    226
+   ],
+   "wall2": [
+    238,
+    239,
+    236
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31976,
+   "addr": "Marmorek 2; Rothschild 142",
+   "era": "international",
+   "wall": [
+    236,
+    236,
+    232
+   ],
+   "wall2": [
+    236,
+    236,
+    232
+   ],
+   "renovated": true
+  },
+  {
+   "id": 32817,
+   "addr": "Marmorek 8",
+   "era": "international",
+   "wall": [
+    172,
+    170,
+    166
+   ],
+   "wall2": [
+    214,
+    213,
+    209
+   ],
+   "renovated": false
+  },
+  {
+   "id": 24895,
+   "addr": "Ibn Gabirol 62 / Zeitlin 2",
+   "era": "new",
+   "wall": [
+    234,
+    233,
+    230
+   ],
+   "wall2": [
+    234,
+    233,
+    230
+   ],
+   "renovated": null
+  },
+  {
+   "id": 24790,
+   "addr": "David HaMelech 2",
+   "era": "office",
+   "wall": [
+    222,
+    220,
+    216
+   ],
+   "wall2": null,
+   "renovated": null
+  },
+  {
+   "id": 51148,
+   "addr": "Ibn Gabirol 2-4 (podium)",
+   "era": "office",
+   "wall": [
+    225,
+    218,
+    204
+   ],
+   "wall2": [
+    206,
+    197,
+    182
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31182,
+   "addr": "Ibn Gabirol 28-30 / Shaul HaMelech 2-4",
+   "era": "office",
+   "wall": [
+    190,
+    163,
+    140
+   ],
+   "wall2": [
+    204,
+    182,
+    162
+   ],
+   "renovated": false
+  },
+  {
+   "id": 24791,
+   "addr": "Ibn Gabirol 64 / Zeitlin 1-3",
+   "era": "office",
+   "wall": [
+    238,
+    236,
+    231
+   ],
+   "wall2": [
+    238,
+    236,
+    231
+   ],
+   "renovated": null
+  },
+  {
+   "id": 29332,
+   "addr": "Ibn Gabirol 66-68",
+   "era": "office",
+   "wall": [
+    216,
+    199,
+    175
+   ],
+   "wall2": [
+    216,
+    199,
+    175
+   ],
+   "renovated": null
+  },
+  {
+   "id": 29140,
+   "addr": "Ibn Gabirol 78 / Bloch 2",
+   "era": "office",
+   "wall": [
+    231,
+    221,
+    213
+   ],
+   "wall2": [
+    231,
+    221,
+    213
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31440,
+   "addr": "Kaplan 8; Laskov 15",
+   "era": "office",
+   "wall": [
+    232,
+    230,
+    224
+   ],
+   "wall2": [
+    152,
+    146,
+    140
+   ],
+   "renovated": true
+  },
+  {
+   "id": 31972,
+   "addr": "Marmorek 10",
+   "era": "office",
+   "wall": [
+    196,
+    194,
+    190
+   ],
+   "wall2": [
+    224,
+    221,
+    214
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31973,
+   "addr": "Marmorek 12",
+   "era": "office",
+   "wall": [
+    134,
+    103,
+    90
+   ],
+   "wall2": [
+    150,
+    132,
+    120
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31937,
+   "addr": "Marmorek 4",
+   "era": "office",
+   "wall": [
+    142,
+    122,
+    114
+   ],
+   "wall2": [
+    186,
+    178,
+    170
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31938,
+   "addr": "Marmorek 6",
+   "era": "office",
+   "wall": [
+    142,
+    122,
+    114
+   ],
+   "wall2": [
+    186,
+    178,
+    170
+   ],
+   "renovated": null
+  },
+  {
+   "id": 63466,
+   "addr": "Begin 41 / Lincoln 20",
+   "era": "tower",
+   "wall": [
+    88,
+    120,
+    150
+   ],
+   "wall2": [
+    196,
+    186,
+    166
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31529,
+   "addr": "Daniel Frisch 3 / Dubnov 5",
+   "era": "tower",
+   "wall": [
+    212,
+    196,
+    186
+   ],
+   "wall2": [
+    34,
+    36,
+    46
+   ],
+   "renovated": null
+  },
+  {
+   "id": 68715,
+   "addr": "HaArba'a 13 / Leonardo da Vinci 4",
+   "era": "tower",
+   "wall": [
+    140,
+    182,
+    204
+   ],
+   "wall2": [
+    238,
+    241,
+    242
+   ],
+   "renovated": null
+  },
+  {
+   "id": 44261,
+   "addr": "HaArba'a 28",
+   "era": "tower",
+   "wall": [
+    70,
+    92,
+    118
+   ],
+   "wall2": [
+    120,
+    140,
+    160
+   ],
+   "renovated": null
+  },
+  {
+   "id": 51111,
+   "addr": "Ibn Gabirol 2-4 (tower)",
+   "era": "tower",
+   "wall": [
+    226,
+    219,
+    205
+   ],
+   "wall2": [
+    206,
+    197,
+    182
+   ],
+   "renovated": null
+  },
+  {
+   "id": 36732,
+   "addr": "Kaplan 2",
+   "era": "tower",
+   "wall": [
+    228,
+    226,
+    220
+   ],
+   "wall2": [
+    228,
+    226,
+    220
+   ],
+   "renovated": null
+  },
+  {
+   "id": 31064,
+   "addr": "Kaplan 2 / Ibn Gabirol 16-18",
+   "era": "tower",
+   "wall": [
+    228,
+    226,
+    220
+   ],
+   "wall2": [
+    228,
+    226,
+    220
+   ],
+   "renovated": null
+  },
+  {
+   "id": 68140,
+   "addr": "Kaplan 23 / Leonardo da Vinci 12",
+   "era": "tower",
+   "wall": [
+    236,
+    238,
+    238
+   ],
+   "wall2": [
+    128,
+    156,
+    184
+   ],
+   "renovated": null
+  },
+  {
+   "id": 68143,
+   "addr": "Leonardo da Vinci 14",
+   "era": "tower",
+   "wall": [
+    236,
+    238,
+    238
+   ],
+   "wall2": [
+    128,
+    156,
+    184
+   ],
+   "renovated": null
+  },
+  {
+   "id": 30989,
+   "addr": "Leonardo da Vinci 23-25",
+   "era": "tower",
+   "wall": [
+    234,
+    224,
+    204
+   ],
+   "wall2": [
+    234,
+    224,
+    204
+   ],
+   "renovated": null
+  },
+  {
+   "id": 30990,
+   "addr": "Shaul HaMelech 8 / Dubnov 12",
+   "era": "tower",
+   "wall": [
+    242,
+    239,
+    231
+   ],
+   "wall2": [
+    242,
+    239,
+    231
+   ],
+   "renovated": null
+  },
+  {
+   "id": 65497,
+   "addr": "גרציאני יצחק (זיקו) 4; קניוק יורם 8",
+   "era": "tower",
+   "wall": [
+    240,
+    240,
+    238
+   ],
+   "wall2": [
+    110,
+    118,
+    126
+   ],
+   "renovated": null
+  },
+  {
+   "id": 65498,
+   "addr": "גרציאני יצחק (זיקו) 6; קניוק יורם 6",
+   "era": "tower",
+   "wall": [
+    240,
+    240,
+    238
+   ],
+   "wall2": [
+    110,
+    118,
+    126
+   ],
+   "renovated": null
+  },
+  {
+   "id": 65499,
+   "addr": "קניוק יורם 4; גרציאני יצחק (זיקו) 8",
+   "era": "tower",
+   "wall": [
+    240,
+    240,
+    238
+   ],
+   "wall2": [
+    110,
+    118,
+    126
+   ],
+   "renovated": null
+  }
+ ],
+ "wear": {
+  "share of clearly renovated houses": {
+   "eclectic": 0.55,
+   "international": 0.4,
+   "b50": 0.15,
+   "b70": 0.08,
+   "b90": 0.05
+  },
+  "sure": false
+ },
+ "accents": {
+  "measured": {
+   "green cycle lane": [
+    92,
+    140,
+    96
+   ],
+   "sandstone garden wall": [
+    198,
+    166,
+    126
+   ]
+  },
+  "sure": false
+ }
+}

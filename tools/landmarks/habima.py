@@ -15,7 +15,7 @@ def glo(u, v): c, s = cos(AX), sin(AX); return SW[0]+u*c-v*s, SW[1]+u*s+v*c
 def ground(u, v): x, y = glo(u, v); return T(x, y)+.14-H0
 def on(r, a): return CX+r*cos(a), CY+r*sin(a)
 COURSE = [7.72, 9.98, 12.24, 14.50, 16.78, 19.03, 21.29, 23.56]      # the walls are built up in courses of 2.26 m, each with a smooth band on top
-BAND = plain(0, (238, 236, 230)); LINE = plain(0, (150, 148, 142))
+PLAW = plain(0, (206, 200, 188)); BAND = plain(0, (238, 236, 230)); LINE = plain(0, (150, 148, 142))
 def courses(g, a, b, z0, z1, holes=()):
     """smooth bands between the courses of a big wall, with a shadow line above; holes (s0, s1, z0, z1) stay free"""
     L = hypot(b[0]-a[0], b[1]-a[1]); t = ((b[0]-a[0])/L, (b[1]-a[1])/L); r = (t[1], -t[0]); P = lambda s, z, d: (a[0]+t[0]*s+r[0]*d, a[1]+t[1]*s+r[1]*d, z)
@@ -40,11 +40,11 @@ def shell(m):
     g = m.group('shell', far=275); gd = m.group('trim', far=170); t = .45; hw = lambda z: z
     # ---- south: the big white face with its long window, floating over the terrace
     s0, s1, w0, w1 = 12.7, 29.2, 18.4, 23.2
-    g.wall(WR, (0, 0), (W, 0), ZL, H, .5, [(s0, s1, w0, w1)], inner=WRD, reveal=WPS, top=WPS, cell=1.6); window(gd, (s0, 0), (s1, 0), w0, w1, 11, 1, .42, trans=[w0+.03, 22.0, w1-.03]); g.box(WPS, (s0+s1)/2, .16, w0-.08, s1-s0+.1, .66, .10); g.flat(SOFF, sbox(.45, .5, W-.45, 3.2), ZL, up=False); courses(gd, (0, 0), (W, 0), ZL, H, [(s0, s1, w0, w1)])
+    g.wall(WR, (0, 0), (W, 0), ZL, H, .5, [(s0, s1, w0, w1)], inner=WRD, reveal=WPS, top=WPS, cell=1.6); window(gd, (s0, 0), (s1, 0), w0, w1, 11, 1, .42, trans=[w0+.03, 22.0, w1-.03], lit=LITW); g.box(WPS, (s0+s1)/2, .16, w0-.08, s1-s0+.1, .66, .10); g.flat(SOFF, sbox(.45, .5, W-.45, 3.2), ZL, up=False); courses(gd, (0, 0), (W, 0), ZL, H, [(s0, s1, w0, w1)])
     # ---- the two wing walls: they carry the box down to the first floor on the street side and on the side of the square
     vw = lambda v: D-v
     g.wall(WR, (0, D), (0, 0), ZS, H, t, [(vw(14.5), vw(4.0), 14.8, 18.9), (vw(67.4), vw(57.3), 13.2, 19.7)], inner=WRD, reveal=WPS, top=WPS, bottom=WPS, cell=1.6); g.quad(WR, (0, 0, ZS), (t, 0, ZS), (t, 0, ZL), (0, 0, ZL))
-    window(gd, (0, 14.5), (0, 4.0), 14.8, 18.9, 9, 1, .28, fin=1.17, dark=False); gd.quad(NAVY.k(.8), (.6, 14.5, 17.9), (.6, 4.0, 17.9), (.6, 4.0, 18.9), (.6, 14.5, 18.9), (-1, 0, 0)); window(gd, (0, 67.4), (0, 57.3), 13.2, 19.7, 9, 2, .28, fin=.72)
+    window(gd, (0, 14.5), (0, 4.0), 14.8, 18.9, 9, 1, .28, fin=1.17, dark=False); gd.quad(LITW, (.6, 14.5, 17.9), (.6, 4.0, 17.9), (.6, 4.0, 18.9), (.6, 14.5, 18.9), (-1, 0, 0)); window(gd, (0, 67.4), (0, 57.3), 13.2, 19.7, 9, 2, .28, fin=.72, lit=LITW)
     g.wall(WRT, (0, 61.4), (0, 8.7), -1.2, ZS, t, inner=WRD, reveal=WPS); g.wall(WR, (0, D), (0, 61.4), 7.0, ZS, t, inner=WRD, bottom=WPS); courses(gd, (0, D), (0, 0), ZS, H, [(vw(14.5), vw(4.0), 14.8, 18.9), (vw(67.4), vw(57.3), 13.2, 19.7), (15.5, 53.5, 7, 8)])
     # towards the square: 65 m of white wall, the lettering, one large opening with the stairs behind it
     e0, e1, k0, k1 = 29.9, 41.25, 7.84, 14.28; V1 = 64.0
@@ -54,12 +54,13 @@ def shell(m):
     f = Frame((W, 9.15, 0), 0.); L1 = plain(1, (238, 238, 234)); L2 = plain(1, (70, 73, 77)); wide(gd, L1, f, 'הבימה', 2.14, 10.2, 19.08, .30, .05, .25, .10, L2); wide(gd, L1, f, 'התיאטרון הלאומי', .92, 10.2, 17.5, .12, .05, .19, .17, L2)
     # the opening: glass strip above, behind it a white staircase between the floors
     window(gd, (W, e0), (W, e1), 12.15, k1, 8, 1, .5, pane=glass((92, 112, 118)), dark=False); window(gd, (W, e0), (W, e1), k0, 12.15, 4, 1, .5, dark=False); g.quad(SOFF, (W-t, e0, k0), (W-t, e1, k0), (W-6, e1, k0), (W-6, e0, k0), (0, 0, 1)) if False else None
-    B = lambda a, b, z0, z1: g.quad(WRD, (W-5.5, a, z0), (W-5.5, b, z0), (W-5.5, b, z1), (W-5.5, a, z1), (1, 0, 0)); B(e0-1.5, e1+1.5, k0-.1, k1+.6); g.flat(DECKT, sbox(W-5.5, e0-1.5, W-t+.02, e1+1.5), k0); g.flat(SOFF, sbox(W-5.5, e0-1.5, W-t+.02, e1+1.5), k1+.6, up=False)
-    g.quad(WRD, (W-5.5, e0-1.5, k0), (W-t, e0-1.5, k0), (W-t, e0-1.5, k1+.6), (W-5.5, e0-1.5, k1+.6), (0, 1, 0)); g.quad(WRD, (W-t, e1+1.5, k0), (W-5.5, e1+1.5, k0), (W-5.5, e1+1.5, k1+.6), (W-t, e1+1.5, k1+.6), (0, -1, 0))
-    gd.stairs(W-4.2, e0+.2, k0, pi/2, 1.7, 18, .17, .30, WP, under=True, solid=False); gd.box(WP, W-3.1, e0+7.0, k0+2.9, 4.0, 2.4, .16); gd.stairs(W-2.1, e0+5.8, k0+3.06, -pi/2, 1.7, 18, .17, .30, WP, under=True, solid=False)
+    gi = m.group('well', far=275, indoor=1.1)
+    B = lambda a, b, z0, z1: gi.quad(PLAW, (W-5.5, a, z0), (W-5.5, b, z0), (W-5.5, b, z1), (W-5.5, a, z1), (1, 0, 0)); B(e0-1.5, e1+1.5, k0-.1, k1+.6); gi.flat(DECKT, sbox(W-5.5, e0-1.5, W-t+.02, e1+1.5), k0); gi.flat(SOFF, sbox(W-5.5, e0-1.5, W-t+.02, e1+1.5), k1+.6, up=False)
+    gi.quad(PLAW, (W-5.5, e0-1.5, k0), (W-t, e0-1.5, k0), (W-t, e0-1.5, k1+.6), (W-5.5, e0-1.5, k1+.6), (0, 1, 0)); gi.quad(PLAW, (W-t, e1+1.5, k0), (W-5.5, e1+1.5, k0), (W-5.5, e1+1.5, k1+.6), (W-t, e1+1.5, k1+.6), (0, -1, 0))
+    gi.stairs(W-4.2, e0+.2, k0, pi/2, 1.7, 18, .17, .30, WP, under=True, solid=False); gi.box(WP, W-3.1, e0+7.0, k0+2.9, 4.0, 2.4, .16); gi.stairs(W-2.1, e0+5.8, k0+3.06, -pi/2, 1.7, 18, .17, .30, WP, under=True, solid=False)
     for x, s in ((W-3.3, 1), (W-1.2, -1)):
-        a, b = ((x, e0+.2, k0), (x, e0+5.6, k0+3.06)) if s > 0 else ((x, e0+5.8, k0+3.06), (x, e0+.4, k0+6.1)); q = [(a[0], a[1], a[2]+.0), (b[0], b[1], b[2]), (b[0], b[1], b[2]+1.0), (a[0], a[1], a[2]+1.0)]; gd.quad(WPS, *q); gd.quad(WPS, *[(p[0]-.08, p[1], p[2]) for p in q[::-1]]); gd.quad(WPS, q[3], q[2], (q[2][0]-.08, *q[2][1:]), (q[3][0]-.08, *q[3][1:]))
-    gd.lamps([(W-3, e0+1.5+2.0*i) for i in range(5)], k1+.6, .14); gd.railing([(W-t-.25, e0), (W-t-.25, e1)], k0, 'glass', 1.05, pane=GT, rail=STEEL)
+        a, b = ((x, e0+.2, k0), (x, e0+5.6, k0+3.06)) if s > 0 else ((x, e0+5.8, k0+3.06), (x, e0+.4, k0+6.1)); q = [(a[0], a[1], a[2]+.0), (b[0], b[1], b[2]), (b[0], b[1], b[2]+1.0), (a[0], a[1], a[2]+1.0)]; gi.quad(WPS, *q); gi.quad(WPS, *[(p[0]-.08, p[1], p[2]) for p in q[::-1]]); gi.quad(WPS, q[3], q[2], (q[2][0]-.08, *q[2][1:]), (q[3][0]-.08, *q[3][1:]))
+    gi.lamps([(W-3, e0+1.5+2.0*i) for i in range(5)], k1+.6, .14); gi.railing([(W-t-.25, e0), (W-t-.25, e1)], k0, 'glass', 1.05, pane=GT, rail=STEEL)
     # ---- north: old stage house, blind but for two rows of small windows; the block in front of it holds the workshops
     hn = [(W-u-.25, W-u+.25, 20.3, 21.3) for u in (40.2, 38.1, 36.2, 34.3)]+[(W-u-.25, W-u+.25, 20.3, 21.3) for u in (8.1, 6.4, 4.5, 2.6)]
     g.wall(WR, (W, D), (0, D), -1.2, H, t, hn+[(W-8.6, W-6.2, 0, 2.5)], inner=WRD, reveal=WPS, top=WPS, cell=1.6)
@@ -106,7 +107,7 @@ def terrace_plan(): return Point(CX, CY).buffer(R-.02, quad_segs=48).intersectio
 def loggia(m, g, gd):
     """covered terrace under the white face, curved wall of the upper foyer"""
     sl = terrace_plan(); P = lens_path(); seg = Polygon(P); zt = 16.9
-    g.flat(DECKT, sl.difference(seg).intersection(sbox(-5, -20, 60, 3.25)), ZT); m.cflat(sl, ZT); g.flat(SOFF, sbox(.45, .5, W-.45, 3.2).difference(seg), ZL-.01, up=False) if False else None
+    g.flat(DECKT, sl.difference(seg).intersection(sbox(-5, -20, 60, 3.25)), ZT); m.cflat(sl.difference(sbox(.6, 8.7, 3.2, 10.2)), ZT); g.flat(SOFF, sbox(.45, .5, W-.45, 3.2).difference(seg), ZL-.01, up=False) if False else None
     dr = Point(CX, CY).buffer(R-.1, quad_segs=48); ov = sbox(.0, 3.0, W, 14.0).difference(dr); g.flat(SOFF, ov, ZS, up=False)
     for u0, u1 in ((.45, 3.4), (38.8, W-.45)): g.quad(WPS, (u0, 3.0, ZS), (u1, 3.0, ZS), (u1, 3.0, ZT), (u0, 3.0, ZT)); rail(gd, [(u0, 3.12), (u1, 3.12)], ZT, 1.05)
     g.flat(SHEETL, seg, zt-.15); g.sweep(WPS, P, [(0, 14.8), (.20, 14.8), (.20, zt), (-.22, zt), (-.22, zt-.15)], smooth=True); g.strip(WP, P, ZT, ZT+.5, smooth=True); gd.glasswall(offset_path(P, -.12), ZT+.5, 14.8, 1.32, [13.3], FR, GG, .055, .10)
@@ -218,15 +219,15 @@ def roofs(m, g, gd):
 # ===================================================================================================================== far version
 def far(m):
     g = m.group('lod', near=275); g.prism(WR, sbox(0, 0, W, D), ZS, H, top=False, bottom=SOFF); g.flat(SHEETL, sbox(0, 0, W, D), 25.9); n = 20; ed = [on(R, rad(-168.5)+(rad(-17.5)-rad(-168.5))*i/n) for i in range(n+1)]
-    g.sweep(WPS, ed, [(-1.2, 9.55), (0, 9.55), (0, ZT+.3), (-.3, ZT+.3), (-.3, ZT)]); g.flat(DECKT, Polygon(ed), ZT); gl = offset_path(ed, -1.25); g.sweep(NAVY.k(1.5), gl, [(0, -1.2), (0, 9.55)]); g.strip(NAVY.k(1.3), [(.5, 3.2), (W-.5, 3.2)], ZT, ZL)
+    g.sweep(WPS, ed, [(-1.2, 9.55), (0, 9.55), (0, ZT+.3), (-.3, ZT+.3), (-.3, ZT)]); g.flat(DECKT, Polygon(ed), ZT); gl = offset_path(ed, -1.25); g.sweep(GLN, gl, [(0, -1.2), (0, 9.55)]); g.strip(GLN, [(.5, 3.2), (W-.5, 3.2)], ZT, ZL)
     for i in range(30): p = on(R-.42, rad(-168.5)+(rad(-17.5)-rad(-168.5))*(i+.5)/30); g.box(WPS, p[0], p[1], -1.2, .3, .3, 10.8, 0, 'nsew')
-    g.quad(NAVY, (12.7, -.05, 18.4), (29.2, -.05, 18.4), (29.2, -.05, 23.2), (12.7, -.05, 23.2)); g.quad(NAVY, (W+.05, 30, 12.2), (W+.05, 41.2, 12.2), (W+.05, 41.2, 14.2), (W+.05, 30, 14.2)); g.quad(WRD.k(.8), (W+.05, 30, 8.1), (W+.05, 41.2, 8.1), (W+.05, 41.2, 12.2), (W+.05, 30, 12.2))
-    for a, b, z0, z1 in ((14.5, 4.0, 14.8, 18.9), (67.4, 57.3, 13.2, 19.7)): g.quad(NAVY.k(1.6), (-.05, a, z0), (-.05, b, z0), (-.05, b, z1), (-.05, a, z1))
+    g.quad(GLN, (12.7, -.05, 18.4), (29.2, -.05, 18.4), (29.2, -.05, 23.2), (12.7, -.05, 23.2)); g.quad(GLN, (W+.05, 30, 12.2), (W+.05, 41.2, 12.2), (W+.05, 41.2, 14.2), (W+.05, 30, 14.2)); g.quad(WRD.k(.8), (W+.05, 30, 8.1), (W+.05, 41.2, 8.1), (W+.05, 41.2, 12.2), (W+.05, 30, 12.2))
+    for a, b, z0, z1 in ((14.5, 4.0, 14.8, 18.9), (67.4, 57.3, 13.2, 19.7)): g.quad(GLN, (-.05, a, z0), (-.05, b, z0), (-.05, b, z1), (-.05, a, z1))
     g.quad(WR, (0, 0, ZS), (.45, 0, ZS), (.45, 0, ZL), (0, 0, ZL)); g.strip(WR, [(0, D), (0, 8.7)], -1.2, ZS); g.strip(WR, [(W, D), (0, D)], -1.2, ZS); g.prism(WR, sbox(-1.1, 17.4, 0, 54.6), -1.2, 9.5, bottom=False); g.prism(WR, sbox(10.1, D, 32.1, D+1.2), -1.2, 20.2, bottom=False); g.quad(DARK, (-.05, 69.6, 0), (-.05, 61.8, 0), (-.05, 61.8, 6.8), (-.05, 69.6, 6.8))
-    g.prism(WPS, sbox(W, 0.5, UE, 65.6), 3.6, 5.45, top=DECKT); g.quad(NAVY.k(1.4), (48.6, 5, -1.2), (48.6, 65.6, -1.2), (48.6, 65.6, 3.6), (48.6, 5, 3.6))
+    g.prism(WPS, sbox(W, 0.5, UE, 65.6), 3.6, 5.45, top=DECKT); g.quad(GLN, (48.6, 5, -1.2), (48.6, 65.6, -1.2), (48.6, 65.6, 3.6), (48.6, 5, 3.6))
     for i in range(20): g.box(WPS, 50.0, 6.8+3.05*i, -1.2, .32, .32, 4.8, 0, 'nsew')
     vwall(g, WP, [(42.6, 2.4), (46.3, 1.6), (49.4, .75), (51.86, 0)], [11, 7, 5.75, 5.45], -1.2, .3, solid=False); vwall(g, WP, [(42.62, 5.35), (45, 5.5), (47.2, 5.6), (50.5, 2.9), (51.6, .5)], [11.6, 7.8, 6.05, 5.5, 5.45], 3.6, .3, solid=False)
-    g.cyl(WPS, 47.65, 66.9, -1.4, 3.05, 31.6, 18, top=True); g.prism(WR, sbox(W, 65.6, 45.2, 68), -1.2, 26.3, bottom=False); g.quad(NAVY, (43.32, 65.55, 5.6), (44.15, 65.55, 5.6), (44.15, 65.55, 24.8), (43.32, 65.55, 24.8)); g.prism(WR, sbox(12.5, 42.5, 31.4, 58.7), 25.9, 27.7, bottom=False)
+    g.cyl(WPS, 47.65, 66.9, -1.4, 3.05, 31.6, 18, top=True); g.prism(WR, sbox(W, 65.6, 45.2, 68), -1.2, 26.3, bottom=False); g.quad(GLN, (43.32, 65.55, 5.6), (44.15, 65.55, 5.6), (44.15, 65.55, 24.8), (43.32, 65.55, 24.8)); g.prism(WR, sbox(12.5, 42.5, 31.4, 58.7), 25.9, 27.7, bottom=False)
     f = Frame((W, 9.15, 0), 0.); L1 = plain(1, (150, 152, 152)); wide(g, L1, f, 'הבימה', 2.14, 10.2, 19.08, 0, .06, .25, .10, L1); wide(g, L1, f, 'התיאטרון הלאומי', .92, 10.2, 17.5, 0, .06, .19, .17, L1)
 def build(path=None, quiet=False):
     ox, oy = glo(21.3, 32.); m = Model('habima', round(ox, 1), round(oy, 1), H0, replaces=['habima'])

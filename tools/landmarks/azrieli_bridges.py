@@ -85,12 +85,11 @@ def west(m):
             m.cprism(sbox(b0, -W, a0, W), z0, z1)
     # ---- stair well: moving stairs up, stairs beside them
     c, s = cos(HA), sin(HA); Q = lambda u, v, z: (HOLE_C[0]+c*u-s*v, HOLE_C[1]+s*u+c*v, z); gz = ground(*HOLE_C)
-    g.flat(world(2), Polygon([Q(-6, -4.6, 0)[:2], Q(10.5, -4.6, 0)[:2], Q(10.5, 4.6, 0)[:2], Q(-6, 4.6, 0)[:2]]), 0, cell=4., skew=lambda x, y: ground(x, y)+.03) if False else None
     p, q = Q(5.7, 2.0, 0), Q(-5.35, 2.0, D); zb = ground(p[0], p[1])+.0; g.escalator((p[0], p[1], zb), q, 1.0, True, panel=TUBE)
     p = Q(4.2, -1.75, 0); zb = ground(p[0], p[1]); nst = 30; e = g.stairs(p[0], p[1], zb, HA+pi, 2.3, nst, (D-zb)/nst, .30, CONC, side=TUBE, nose=plain(1, (214, 178, 40)), rails='tube'); g.quad(DECKTOP, Q(-4.75, -.6, D), Q(-4.75, -2.9, D), Q(-5.4, -2.9, D), Q(-5.4, -.6, D)); m.cflat(Polygon([Q(-4.7, -.6, 0)[:2], Q(-5.4, -.6, 0)[:2], Q(-5.4, -2.9, 0)[:2], Q(-4.7, -2.9, 0)[:2]]).buffer(0), D)
     bot = m.node(*Q(5.4, -1.75, zb)); top = m.node(*Q(-6.3, -1.75, D)); m.link(bot, top); w0 = m.node(*Q(9.6, .6, ground(*Q(9.6, .6, 0)[:2]))); m.link(bot, w0); m.link(m.node(*Q(6.4, 2.0, ground(*Q(6.4, 2., 0)[:2]))), w0); t2 = m.node(*Q(-6.6, .3, D)); m.link(top, t2); m.link(m.node(*Q(-6.05, 2.0, D)), t2)
     # ---- lifts and the spiral stair at the mall end
-    z = ground(*WLIFT); N = lift_tower(m, g, *WLIFT, z, D, rad(200), rad(-25)); w2 = m.node(428.2, 298.6, D); m.link(N[1], w2); s1 = m.node(436.4, 288.6, D); s2 = m.node(442.4, 286.1, D); m.link(w2, m.node(430.8, 293.6, D)); m.link(m.node(430.8, 293.6, D), s1); m.link(s1, s2); m.link(s2, t2); m.link(N[0], m.node(420.6, 297.5, ground(420.6, 297.5))); m.link(m.node(420.6, 297.5, ground(420.6, 297.5)), w0) if False else None
+    z = ground(*WLIFT); N = lift_tower(m, g, *WLIFT, z, D, rad(200), rad(-25)); w2 = m.node(428.2, 298.6, D); m.link(N[1], w2); m.link(w2, m.node(430.8, 293.6, D)); m.link(N[0], m.node(420.6, 297.5, ground(420.6, 297.5)))
     (bx, by), (ex, ey) = BRANCH; ang = math.atan2(ey-by, ex-bx); L = hypot(ex-bx, ey-by)
     with m.at(bx, by, 0, ang):
         w = 1.2; g.quad(DECKTOP, (-.7, -w, D), (L+1.2, -w, D), (L+1.2, w, D), (-.7, w, D)); g.quad(UNDER, (-.7, w, D-.5), (L+1.2, w, D-.5), (L+1.2, -w, D-.5), (-.7, -w, D-.5)); m.cflat(sbox(-.7, -w, L+1.2, w), D); m.cflat(sbox(-.7, -w, L+1.2, w), D-.5)
@@ -99,7 +98,7 @@ def west(m):
     z = ground(*ELIFT); aa = math.atan2(ey-ELIFT[1], ex-ELIFT[0]); N = lift_tower(m, g, *ELIFT, z, D, rad(95), aa); b1 = m.node(ex-.4, ey-.2, D); m.link(N[1], b1); b0 = m.node(bx, by-1.2, D); m.link(b1, b0)
     spiral(m, g, *SPIRAL, ground(*SPIRAL), D, (ex, ey), b1)
     # ---- walk line and the guard's shelter in front of the mall door
-    W = m.path([(519.5, 246.2, D), (513.4, 246.6, D), (507.0, 252.8, D), (503.0, 254.0, D), (494.4, 257.6, D), (484.0, 264.6, D), (470.0, 273.4, D), (456.0, 281.6, D), (447.6, 287.2, D)]); m.link(W[-1], t2); m.link(b0, W[2]); m.extra.setdefault('ports', {})['bridge_w'] = W[0]; m.spot('view', 480., 271.6, D, rad(60)); m.spot('view', 477., 264.6, D, rad(240)); m.spot('stand', 462, 276, D, rad(240))
+    m.spot('view', 480., 271.6, D, rad(60)); m.spot('view', 477., 264.6, D, rad(240)); m.spot('stand', 462, 276, D, rad(240))
     x, y = 515.3, 248.6
     for a in (-1, 1):
         for b in (-1, 1): X, Y = x+cos(rad(60))*a*1.6-sin(rad(60))*b*1.6, y+sin(rad(60))*a*1.6+cos(rad(60))*b*1.6; g.box(RAIL, X, Y, D, .07, .07, 2.5, rad(60), 'nsew'); m.cbox(X, Y, D, .1, .1, 2.5, rad(60))
@@ -118,7 +117,7 @@ def spiral(m, g, x, y, z0, z1, land, node):
         if i % 5 == 0: nodes.append(m.node(*P(a, 1.3, zl)))
     g.pipe(RAIL, out, .03, 6); s = m.node(*P(a0-.45, 1.5, z0)); m.link(s, nodes[0])
     for a, b in zip(nodes[:-1], nodes[1:]): m.link(a, b)
-    m.link(nodes[-1], node); m.extra.setdefault('ports', {})['spiral'] = s
+    e = m.node(*P(a1-da*.6, 1.3, z1)); p1 = m.node(*P(a1+.22, 1.75, z1)); m.link(nodes[-1], e); m.link(e, p1); m.link(p1, m.node(land[0]-.75, land[1]+.55, z1)); m.link(m.node(land[0]-.75, land[1]+.55, z1), node)
     # small platform between the last step and the branch walkway
     q = Polygon([P(a1-.02, .3, 0)[:2], P(a1-.02, 2.25, 0)[:2], (land[0]+.35, land[1]+.9), (land[0]-1.2, land[1]+1.0), P(a1+.9, 1.9, 0)[:2]]).convex_hull; g.prism(step, q, z1-.12, z1-.004); m.cflat(q, z1-.004)
 def _on(path, t): L = LineString(path); p = L.interpolate(t, normalized=True); return (p.x, p.y)
@@ -141,7 +140,7 @@ def east(m):
                 if i < k: v = L*(i+1)/k; g.tube(fr, (u, y-sg*.30, .1 if i % 2 else H-.1), (v, y-sg*.30, H-.1 if i % 2 else .1), .05, 6)
             g.box(fr, L/2, y-sg*.05, 2.05, L, .12, .06, faces='nstb'); g.tube(WOODRAIL, (.4, y-sg*.42, .95), (L-.4, y-sg*.42, .95), .028, 6)
         seg = 8; R = [(W+.45-(2*W+.9)*i/seg, H+.12+.62*math.sin(pi*i/seg)) for i in range(seg+1)]     # curved roof
-        for (y0, z0), (y1, z1) in zip(R[:-1], R[1:]): g.quad(roof, (0, y1, z1), (0, y0, z0), (L, y0, z0), (L, y1, z1)) if False else g.quad(roof, (L, y0, z0), (L, y1, z1), (0, y1, z1), (0, y0, z0))
+        for (y0, z0), (y1, z1) in zip(R[:-1], R[1:]): g.quad(roof, (L, y0, z0), (L, y1, z1), (0, y1, z1), (0, y0, z0))
         g.poly(wh, [(L, y, z) for y, z in R]); g.quad(wh, (0, W+.45, H+.10), (L, W+.45, H+.10), (L, -W-.45, H+.10), (0, -W-.45, H+.10), (0, 0, -1)); 
         for sg in (-1, 1): g.box(wh, L/2, sg*(W+.42), H+.0, L, .08, .2)
         g.quad(plain(1, (120, 126, 128)), (0, W, -1.15), (L, W, -1.15), (L, -W, -1.15), (0, -W, -1.15), (0, 0, -1)); m.cflat(sbox(0, -W, L, W), -1.15)
@@ -153,7 +152,16 @@ def east(m):
         # gate at the station end
         E = L-.7; g.quad(plain(1, (70, 76, 82)), (E, W, 2.5), (E, -W, 2.5), (E, -W, H), (E, W, H)); m.cquad((E, W, 0), (E, -W, 0), (E, -W, H), (E, W, H)); m.sign('station', E-.02, 0, 2.9, pi, 5.2, .55, (24, 60, 130), (255, 255, 255), text_he='רכבת - תחנת השלום', text_en='Railway station'); g.box(plain(1, (24, 60, 130)), E-.01, 0, 2.6, .04, 5.4, .62)
         for i in range(4): y0 = -W+.12+i*(EW-.24)/4; g.doors((E, y0+(EW-.24)/4), (E, y0), 0, 2.48, leaves=2)
-        for y in (-2.2, -1.1, 0, 1.1, 2.2): g.bevel(STEEL, E-3., y, 0, 1.3, .28, 1.0, .04); m.cbox(E-3., y, 0, 1.3, .28, 1.0); g.box(glass((214, 90, 80)), E-3., y+.35, .45, .06, .5, .5) if False else None
-        m.spot('door', E-1., 0, 0, 0, name='station', locked=True); m.path([(.8, 0, 0), (L*.33, 0, 0), (L*.66, 0, 0), (E-4.6, 0, 0)]); m.extra.setdefault('ports', {})['bridge_e'] = m.node(.8, 0, 0); m.spot('stand', L*.4, 2.6, 0, pi/2); m.spot('view', L*.55, -2.7, 0, -pi/2)
+        for y in (-2.2, -1.1, 0, 1.1, 2.2): g.bevel(STEEL, E-3., y, 0, 1.3, .28, 1.0, .04); m.cbox(E-3., y, 0, 1.3, .28, 1.0)
+        m.spot('door', E-1., 0, 0, 0, name='station', locked=True); m.path([(.8, 0, 0), (4., 0, 0)]); m.spot('stand', L*.4, 2.6, 0, pi/2); m.spot('view', L*.55, -2.7, 0, -pi/2)
     m.zone('bridge_e', 598, 84, D-.2, 648, 137, D+3.4, False, 'street')
-def bridges(m): west(m); east(m)
+def far(m):
+    """what is left of both bridges from more than 420 m away"""
+    f = m.group('bridges_far', near=420); D = L2; p = DECK_P.simplify(.8); f.flat(DECKTOP, p, D+.1); f.flat(UNDER, p, D-.9, up=False); f.strip(TUBE, ring(p), D-.9, D+.1, True)
+    for C in (((434.0, 304.4, 1.0), (440.0, 298.6, 6.4), (446.0, 293.6, 10.3), (452.5, 288.2, 12.8), (460.0, 282.4, 13.9), (468.0, 276.8, 13.7), (476.0, 271.3, 12.2), (484.0, 266.2, 9.9), (494.6, 260.3, 6.3)), ((427.5, 292.2, .9), (434.0, 288.0, 6.0), (440.0, 284.2, 9.9), (448.0, 279.7, 12.9), (456.0, 275.8, 13.9), (464.0, 272.2, 13.8), (472.0, 268.6, 12.6), (480.0, 264.6, 10.7), (494.3, 258.9, 6.2))): f.pipe(TUBE, C, .45, 5)
+    for x, y in (WLIFT, ELIFT): z = ground(x, y); f.cyl(CONC, x, y, z-.4, 1.5, D+3.4-z+.4, 8)
+    z = ground(498, 257); f.box(CONC, 498.5, 257.6, z-.4, 6., 1.3, D-.9-z+.4, rad(150.5), 'nsew'); (ax, ay), (bx, by) = EB; L = hypot(bx-ax, by-ay); ang = math.atan2(by-ay, bx-ax)
+    with m.at(ax, ay, D, ang):
+        f.box(plain(1, (216, 218, 216)), L/2, 0, -1.15, L, EW, 2.07, faces='nsewb'); f.box(plain(4, (70, 84, 90)), L/2, 0, .92, L, EW-.1, 2.4, faces='nsew'); f.box(world(20, (176, 190, 180)), L/2, 0, 3.32, L, EW+.9, .5, faces='nsewt')
+        for u, zg in ((11.5, -1.6), (33.5, -13.2), (54., -13.6)): f.box(CONC, u, 0, zg-D, 1.1, 4., -1.15-zg+D, faces='nsew')
+def bridges(m): west(m); east(m); far(m)

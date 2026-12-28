@@ -105,7 +105,7 @@ def foyer(m, Hm):
             v += r.uniform(.11, .22)
     m.spot('keeper', 2.75, 14.0, 0, 0., shop='cloakroom'); m.spot('customer', 4.4, 13.2, 0, pi, shop='cloakroom')
     # under the terrace: way to the long foyer
-    east = sbox(30.2, 5.5, 42.1, 19.4).intersection(Polygon([(30.1, 8.4), (42.3, 2.3), (42.3, 19.4), (30.1, 19.4)])); g.flat(SOFF, east, 4.0, up=False, cell=C); g.quad(WPS, (30.15, 8.5, 4.0), (31.9, 19.4, 4.0), (31.9, 19.4, 4.58), (30.15, 8.5, 4.58), (-1, 0, 0)); gd.lamps([(33+2.6*i, 10.2+3.3*j) for i in range(4) for j in range(3)], 4.0, .10, rim=WR_)
+    east = sbox(30.2, 1.6, 42.1, 19.4).intersection(Polygon([(30.1, 8.4), (33.0, 6.6), (36.2, 4.95), (39.2, 3.2), (42.3, 1.7), (42.3, 19.4), (30.1, 19.4)])); g.flat(SOFF, east, 4.0, up=False, cell=C); g.quad(WPS, (30.15, 8.5, 4.0), (31.9, 19.4, 4.0), (31.9, 19.4, 4.58), (30.15, 8.5, 4.58), (-1, 0, 0)); gd.lamps([(33+2.6*i, 10.2+3.3*j) for i in range(4) for j in range(3)], 4.0, .10, rim=WR_)
     A_ = [p for p in spline([(28.4, 9.4), (36.2, 5.45), (42.3, 2.45), (46.3, 1.62), (49.4, .75), (51.86, .0)], 7) if p[0] < 42.4]; fw = [p for p in offset_path(A_, -.36) if p[0] < 42.12]+[(42.1, 2.95)]; g.strip(PLA, fw[::-1], 0, 4.0, cell=C); g.strip(PLA, [fw[0], (28.30, 9.62), (28.12, 9.40), (28.3, 9.18)][::-1], 0, 4.0)
     g.wall(PLA, (42.1, 2.9), (42.1, 19.4), 0, 4.0, .5, [(3.6, 10.4, 0, 3.25)], inner=False, reveal=WPS, cell=C); m.cwall(42.35, 4.4, 0, .5, 3.2, 4.); m.cwall(42.35, 16.4, 0, .5, 6.2, 4.)
     N = gd.lift(36.6, 16.6, -pi/2, [0., ZG, ZU], 1.9, 1.8, .8, 0, BRONZE, plain(1, srgb('#8c8f90'))); N2 = gd.lift(39.0, 16.6, -pi/2, [0., ZG, ZU], 1.9, 1.8, .8, 1, BRONZE, plain(1, srgb('#8c8f90')))

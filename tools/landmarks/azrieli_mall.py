@@ -35,7 +35,7 @@ def surfaces(m):
         else: pat += [(TRIM, circle(*HALL, 11.2, 48).difference(circle(*HALL, 10.9, 48)))]
         for mat, p in pat: p = p.intersection(left); flat(m, l, mat, p, z); left = left.difference(p)
         edge = left.difference(inn); flat(m, l, EDGE, edge, z); flat(m, l, TRIM, trims, z); flat(m, l, FIELD, left.difference(edge), z); m.cflat(F, z)
-        up = VOID.get(l+1, Polygon()); zc = z+HPL[l]; C = PUB[l].difference(up)
+        up = VOID.get(l+1, Polygon()); zc = z+HPL[l]; C = PUB[l].difference(up).difference(CUBEP.buffer(.02) if l == 1 else Polygon())
         if l == 3: C = C.difference(unary_union(SKY))
         flat(m, l, CEIL, C, zc, False, 3.2)
     for l in (2, 3, 4):                                      # edges of the openings
@@ -103,7 +103,7 @@ def fronts(m):
 def lamps(m, cols):
     keep = unary_union([Point(x, y).buffer(.9) for x, y, _ in cols])
     for l in (1, 2, 3):
-        z = Z[l]+HPL[l]; up = VOID.get(l+1, Polygon()); C = PUB[l].difference(up); C = C.difference(unary_union(SKY)) if l == 3 else C; R = C.buffer(-.75).difference(keep); pts = []
+        z = Z[l]+HPL[l]; up = VOID.get(l+1, Polygon()); C = PUB[l].difference(up).difference(CUBEP.buffer(.3)); C = C.difference(unary_union(SKY)) if l == 3 else C; R = C.buffer(-.75).difference(keep); pts = []
         pts += [(547.+x, 184.5+3.3*i) for i in range(25) for x in (-6.5, -2.2, 2.2, 6.5)]+[(XW-3.6-4*i, y) for i in range(5) for y in (244.3, 247.5, 262.5, 267.5)]+[(XE+2.2+3.6*i, y) for i in range(4) for y in (252.4, 256.4)]
         pts += [sw(484.5+3.3*i, -132.3+n) for i in range(17) for n in (-6.2, -2.2, 2.2, 6.2)]+[sw(464+3.2*i, n) for i in range(6) for n in (-138.5, -135., -127., -123.5)]
         pts += [(cx+14.6*cos(rad(a)), cy+14.6*sin(rad(a))) for a in range(9, 369, 18)]+[(cx+5*cos(rad(a)), cy+5*sin(rad(a))) for a in range(0, 360, 60)]+[(562+4*i, 164+4*j) for i in range(4) for j in range(8) if hypot(562+4*i-cx, 164+4*j-cy) > 19]+[(556+3.5*i, 184+3.6*j) for i in range(2) for j in range(3)]
