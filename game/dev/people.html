@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>people</title><style>body{margin:0;background:#888}canvas{width:100vw;height:100vh;display:block}</style><canvas id="view"></canvas>
+<script type="module">
+// developer page: shows the characters without the city
+import { THREE, U } from '../js/render/shared.js'; import { Renderer, PRESETS } from '../js/render/renderer.js'; import { Bodies } from '../js/actors/bodies.js'; import { Animator, B } from '../js/actors/anim.js'; import { Sky } from '../js/world/sky.js';
+const R = new Renderer(document.getElementById('view'), 'medium'), t0 = performance.now(), d = await Bodies.load(), b = window.b = new Bodies(R, d), t1 = performance.now(); window.THREE = THREE; window.R = R; window.B = B; window.Animator = Animator;
+const g = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI/2), new THREE.MeshStandardMaterial({ color:0x77736c })); g.receiveShadow = true; R.scene.add(g); const sky = window.sky = new Sky(R); sky.set(15.2, 'clear'); await b.need(b.list.map(a => a.id)); window.ms = [t1-t0, performance.now()-t1]; const Q = new THREE.Quaternion(), up = new THREE.Vector3(0,1,0);
+window.game = { ready:false, R, shot(...a) { const c = R.cam; c.fov = a[6] || 40; c.updateProjectionMatrix(); c.position.set(a[0], a[1], a[2]); c.up.set(0,1,0); c.lookAt(a[3], a[4], a[5]); if (a[7]) sky.set(a[7]); sky.update(0, true); R.first = true; b.begin(); window.draw?.(); b.end(); R.render(.016, 1, new THREE.Vector3(a[3], a[4], a[5])); return { calls:R.calls, tris:R.tris }; } };
+window.put = (id, x, z, yaw, clip, t, lod = 0, look = {}) => { const a = b.av[id], c = b.lib.get(clip, a.sex), f = (t % c.dur)*c.fps, i = c.start+Math.floor(f); b.push(a.slots[lod], x, 0, z, look.s || 1, Q.setFromAxisAngle(up, yaw), i, Math.min(i+1, c.start+c.frames-1), f%1, a.i, a.lum, look); }; window.game.ready = true;
+</script>

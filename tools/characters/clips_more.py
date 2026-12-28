@@ -162,10 +162,10 @@ def read_book():
 @clip
 def sleep_side():
     """asleep on the left side, knees drawn up, across the origin: head towards the own left, face to the front"""
-    T = 5.0; c = Clip('sleep_side', T, 20, True, frame={'lh': 'head', 'rh': 'world', 'lhe': 'world', 'rhe': 'world'}); c.k('pel', (0, -.80, -.12)); c.k('pelr', (0, -4, -89)); c.k('chest', (22, -8, -3)); c.k('headref', 0.0); c.k('head', (14, -6, -15))
-    c.k('lh', (.118, -.030, .085)); c.k('lhf', (.06, .92, -.34)); c.k('lhp', (-1, .06, 0)); c.k('lhe', (-.35, -.25, .9)); c.k('rh', (.385, .055, .34)); c.k('rhf', (.80, -.12, .50)); c.k('rhp', (.05, -1, 0)); c.k('rhe', (-.75, .35, .25))
+    T = 5.0; c = Clip('sleep_side', T, 20, True, frame={'lh': 'head', 'rh': 'world', 'lhe': 'world', 'rhe': 'world'}); c.k('pel', (0, -.80, -.12)); c.k('pelr', (0, -4, -84)); c.k('chest', (22, -8, -6)); c.k('shl', (0, 32)); c.k('headref', 0.0); c.k('head', (14, -6, -34))
+    c.k('lh', (.150, -.030, .085)); c.k('lhf', (.06, .92, -.34)); c.k('lhp', (-1, .06, 0)); c.k('lhe', (-.2, .25, .95)); c.k('rh', (.365, .055, .305)); c.k('rhf', (.80, -.12, .50)); c.k('rhp', (.05, -1, 0)); c.k('rhe', (-.75, .35, .25))
     c.k('lf', (-.44, .062, -.03, 0, 30, -82)); c.k('rf', (-.50, .150, .08, 0, 30, 78)); c.k('lft', 0.0); c.k('rft', 0.0); c.k('rfk', 4.0)
-    c.osc('chest', (-1.6, 0, .8), 1); c.osc('shr', (2.0, 1.0), 1, -.03); c.osc('head', (.5, 0, 0), 1, .1); c.osc('rh', (0, .004, .003), 1, .02); c.hand_floor = True; c.ground = on_ground(lambda t: np.ones_like(t), .016, 6, [B['pelvis'], B['thighL'], B['spine'], B['spine1']]); return c
+    c.osc('chest', (-1.6, 0, .8), 1); c.osc('shr', (2.0, 1.0), 1, -.03); c.osc('head', (.5, 0, 0), 1, .1); c.osc('rh', (0, .004, .003), 1, .02); c.hand_floor = True; c.ground = on_ground(lambda t: np.ones_like(t), .016, 6, [B['pelvis'], B['thighL'], B['spine'], B['spine1'], B['spine2'], B['clavL'], B['armL'], B['foreL'], B['handL']]); return c
 
 # ================================================================ moving
 @clip

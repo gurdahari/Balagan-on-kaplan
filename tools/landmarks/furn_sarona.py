@@ -93,11 +93,11 @@ def goods(M, x0, x1, y, z, h, r, kinds=('jar', 'box', 'bottle'), half=True):
     """row of things on a shelf (half: seen from the front only)"""
     x = x0+.04; H = math.pi*.52
     def turn(px, prof, col, l, seg=7):
-        if half: M.lathe('plain', px, y, z, prof, 4, col, l, -H, H, cap=False); (R, h_) = prof[-1]; M.poly3('plain', [(px+R*math.sin(-H+2*H*i/4), y+h_, z+R*math.cos(-H+2*H*i/4)) for i in range(5)], sh(col, 1.1), l)
+        if half: M.lathe('plain', px, y, z, prof, 3, col, l, -H, H, cap=False); (R, h_) = prof[-1]; M.poly3('plain', [(px+R*math.sin(-H+2*H*i/3), y+h_, z+R*math.cos(-H+2*H*i/3)) for i in range(4)], sh(col, 1.1), l)
         else: M.lathe('plain', px, y, z, prof, seg, col, l)
     while x < x1-.05:
         k = r.choice(kinds)
-        if k == 'jar': w = r.uniform(.08, .11); hh = min(h-.04, r.uniform(.11, .17)); c = r.choice([lin('#c98f3a'), lin('#7a8a3a'), lin('#a8442c'), lin('#e4d6b0'), lin('#5c3b2a'), lin('#c9b26a')]); turn(x+w/2, [(w*.46, 0), (w*.46, hh*.82), (w*.40, hh)], c, 4); x += w+.025
+        if k == 'jar': w = r.uniform(.08, .11); hh = min(h-.04, r.uniform(.11, .17)); c = r.choice([lin('#c98f3a'), lin('#7a8a3a'), lin('#a8442c'), lin('#e4d6b0'), lin('#5c3b2a'), lin('#c9b26a')]); turn(x+w/2, [(w*.46, 0), (w*.44, hh)], c, 4); x += w+.03
         elif k == 'box': w = r.uniform(.09, .18); hh = min(h-.04, r.uniform(.12, .24)); c = r.choice([lin('#d9c7a2'), lin('#b04a3a'), lin('#4f6f7f'), lin('#e8e2d2'), lin('#78865a'), lin('#d8a548')]); M.box('plain', x, y, z-.06, x+w, y+hh, z+.07, c, 0, 'xXYZ' if half else 'xXYzZ'); M.quad('plain', (x+.015, y+hh*.25, z+.0735), (x+w-.015, y+hh*.25, z+.0735), (x+w-.015, y+hh*.6, z+.0735), (x+.015, y+hh*.6, z+.0735), LWHITE if c[0]*c[1] < .4 else sh(c, .5), 0); x += w+.012
         elif k == 'book': w = r.uniform(.025, .05); hh = min(h-.03, r.uniform(.20, .28)); M.box('plain', x, y, z-.08, x+w, y+hh, z+.08, r.choice([lin('#7d3b32'), lin('#33506a'), lin('#5f6b45'), lin('#c8b58a'), lin('#ddd8cc'), lin('#8d6a45')]), 0, 'XYZ' if half else 'xXYzZ'); x += w+.003
         elif k == 'bottle': bottle(M, x+.05, y, z, r.randrange(6), 6, min(.31, h-.03), half); x += .116

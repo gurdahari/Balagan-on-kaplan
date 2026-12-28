@@ -51,26 +51,40 @@ def patch(im, box, bg, text=None, fg=(236, 238, 240), angle=0.0, shade=.55, bord
     L = lum(cv2.GaussianBlur(R, (0, 0), 9)); L = 1 + shade * np.clip(L / (np.median(L) + 1e-3) - 1, -.6, .6); rs = np.random.default_rng(3); g = 1 + weave * cv2.GaussianBlur(rs.standard_normal(L.shape).astype(np.float32), (0, 0), .7) * 1.6
     im[Y + ay:Y + by, X + ax:X + bx, :3] = np.clip(R * (1 - al) + col * L[..., None] * g[..., None] * al + .5, 0, 255).astype(np.uint8)
 
+def plain(im, box, far=95):
+    """embossed lettering on a plain light ground gets the colour of the ground; darker lines around it stay"""
+    x0, y0, x1, y1 = px(im, box); r = im[y0:y1, x0:x1, :3]; L = lum(r.astype(np.float32)); g = np.median(r[L > np.percentile(L, 75)], 0); r[np.abs(r.astype(int) - g).max(-1) < far] = np.round(g).astype(np.uint8)
+def unshade(im, box, f, blur=1.2):
+    """painted shadow that darkens a box to the share f"""
+    m = np.zeros(im.shape[:2], np.float32); x0, y0, x1, y1 = px(im, box); m[y0:y1, x0:x1] = 1; m = cv2.GaussianBlur(m, (0, 0), blur)[..., None]; im[..., :3] = np.clip(im[..., :3] * (1 + (1 / f - 1) * m) + .5, 0, 255).astype(np.uint8)
+def sole_label(im): plain(im, (.255, .780, .285, .812)); plain(im, (.715, .780, .745, .812))
+
 # ------------------------------------------------------------------ per avatar.  maps: material -> uint8 image; isl(letters or numbers) -> soft mask of the body map
 def male_adult_17(maps, isl): wipe(maps['m022_body'], (.519, .494, .563, .521), bright=52, grow=7)
-def female_adult_08(maps, isl): heal(maps['f008_body'], (.42, .465, .575, .625), (.42, .07, .575, .23))
-def female_adult_17(maps, isl): wipe(maps['f006_body'], (.5295, .5625, .557, .5745), 6, 7)
+def female_adult_08(maps, isl): im = maps['f008_body']; heal(im, (.42, .465, .575, .625), (.42, .07, .575, .23)); wipe(im, (.522, .818, .5375, .846), bright=34, grow=5)
+def female_adult_17(maps, isl): im = maps['f006_body']; wipe(im, (.5295, .5625, .557, .5745), 6, 7); wipe(im, (.574, .763, .612, .784), 7, 7)
+def female_adult_04(maps, isl): wipe(maps['f004_body'], (.866, .618, .897, .634), 12, 7)
 def male_adult_04(maps, isl):
     im = maps['m006_body']; x0, y0, x1, y1 = px(im, (.45, .46, .55, .56)); r = im[y0:y1, x0:x1, :3].astype(np.float32); pink = (r[..., 0] > r[..., 1] + 22) & (r[..., 2] > r[..., 1] + 12); cyan = (r[..., 2] > r[..., 0] + 60)
     L = lum(r); t = np.median(r[cyan], 0) * np.power(L / np.median(L[pink]), .7)[..., None]; w = cv2.GaussianBlur(cv2.dilate(pink.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.2)[..., None]
-    im[y0:y1, x0:x1, :3] = np.clip(r * (1 - w) + t * w, 0, 255).astype(np.uint8); m = np.zeros(im.shape[:2], np.uint8); e = cv2.morphologyEx(pink.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((9, 9), np.uint8)); m[y0:y1, x0:x1] = e; wipe(im, (.45, .46, .55, .56), mask=m)
+    im[y0:y1, x0:x1, :3] = np.clip(r * (1 - w) + t * w, 0, 255).astype(np.uint8); m = np.zeros(im.shape[:2], np.uint8); e = cv2.morphologyEx(pink.astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((9, 9), np.uint8)); m[y0:y1, x0:x1] = e; wipe(im, (.45, .46, .55, .56), mask=m); wipe(im, (.095, .036, .1175, .0475), 6, 7)
 def male_adult_06(maps, isl): wipe(maps['m011_body'], (.596, .803, .622, .831), 30, 7)
 def male_adult_09(maps, isl):
-    im = maps['m017_body']; heal(im, (.405, .525, .625, .70), (.405, .13, .625, .305)); heal(im, (.525, .775, .625, .832), (.40, .775, .50, .832)); wipe(im, (.085, .735, .13, .835), 24, 11, k=151)
+    im = maps['m017_body']; heal(im, (.054, .084, .1185, .129), (.17, .20, .2345, .245)); heal(im, (.8835, .086, .9435, .137), (.765, .20, .825, .251)); heal(im, (.405, .525, .625, .70), (.405, .13, .625, .305)); heal(im, (.525, .775, .625, .832), (.40, .775, .50, .832)); wipe(im, (.085, .735, .13, .835), 24, 11, k=151); sole_label(im)
 def male_adult_11(maps, isl):
     im = maps['m001_body']; heal(im, (.058, .058, .1185, .110), (.20, .20, .2605, .252), .25); heal(im, (.8815, .058, .942, .110), (.7395, .20, .80, .252), .25)
 def male_adult_12(maps, isl):
-    im = maps['m007_body']; heal(im, (.074, .056, .122, .108), (.075, .16, .123, .212), .25); heal(im, (.878, .056, .926, .108), (.877, .16, .925, .212), .25)
+    im = maps['m007_body'];  heal(im, (.074, .056, .122, .108), (.075, .16, .123, .212), .25); heal(im, (.878, .056, .926, .108), (.877, .16, .925, .212), .25); heal(im, (.914, .067, .9505, .106), (.879, .067, .9155, .106), .2)
 def female_adult_01(maps, isl): im = maps['f001_body']; heal(im, (.083, .632, .125, .672), (.10, .70, .142, .74), .3); heal(im, (.875, .632, .917, .672), (.858, .70, .90, .74), .3)
 def male_adult_16(maps, isl):
-    im = maps['m019_body']; heal(im, (.415, .515, .59, .74), (.415, .13, .59, .355)); wipe(im, (.315, .895, .345, .94), 40, 9); wipe(im, (.655, .895, .685, .94), 40, 9)
-def male_adult_18(maps, isl): im = maps['m023_body']; patch(im, (.266, .948, .322, 1.0), (40, 40, 37), shade=.2, round_=0); patch(im, (.678, .948, .734, 1.0), (40, 40, 37), shade=.2, round_=0)
-def construction_male_07(maps, isl): wipe(maps['m107_body'], (.838, .124, .856, .15), whole=True)
+    im = maps['m019_body']; heal(im, (.067, .068, .1235, .108), (.067, .150, .1235, .190)); heal(im, (.887, .070, .944, .109), (.887, .150, .944, .189)); heal(im, (.486, .417, .515, .447), (.44, .385, .469, .415)); heal(im, (.415, .515, .59, .74), (.415, .13, .59, .355)); plain(im, (.250, .775, .292, .812), 60); plain(im, (.708, .775, .750, .812), 60); wipe(im, (.315, .895, .345, .94), 40, 9); wipe(im, (.655, .895, .685, .94), 40, 9)
+def male_adult_08(maps, isl): im = maps['m014_body']; wipe(im, (.0815, .010, .108, .028), 5, 7); heal(im, (.068, .072, .129, .111), (.068, .155, .129, .194)); heal(im, (.8835, .073, .9425, .115), (.8835, .155, .9425, .197))
+def male_adult_14(maps, isl): wipe(maps['m012_body'], (.073, .0145, .1005, .0245), 9, 3)
+def male_adult_18(maps, isl): im = maps['m023_body']; sole_label(im); wipe(im, (.0885, .0405, .1135, .0505), 8, 3); patch(im, (.266, .948, .322, 1.0), (40, 40, 37), shade=.2, round_=0); patch(im, (.678, .948, .734, 1.0), (40, 40, 37), shade=.2, round_=0)
+def construction_male_07(maps, isl):
+    im = maps['m107_body']; wipe(im, (.838, .124, .856, .15), whole=True); h, w = im.shape[:2]; c = im[..., :3].astype(int)                       # tag, lettering on the boots, shadow of the loose strap
+    yellow = (c[..., 0] - c[..., 2] > 34) & (np.abs(c[..., 0] - c[..., 1]) < 60); yellow[:int(.90 * h)] = False; yellow = cv2.dilate(yellow.astype(np.uint8), np.ones((9, 9), np.uint8)); [wipe(im, b, mask=yellow) for b in ((.24, .93, .39, .995), (.61, .93, .76, .995))]
+    unshade(im, (.4463, .5862, .4879, .5947), .51); unshade(im, (.5361, .5852, .5640, .5966), .44)
 
 def police_male_07(maps, isl):
     im = maps['m176_body']; recolour(im, isl('T'), (142, 172, 210), .85)

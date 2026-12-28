@@ -56,7 +56,7 @@ ASPHALT, PAVERS, HERRING, LIMESTONE, GRAVEL, GRASS, SOIL, CONCRETE, PLASTER = [w
 ROOF, TILES, DECK, TERRAZZO, MARBLE, PARQUET, CARPET, CEILING, STONE = [world(i) for i in (10, 11, 12, 13, 14, 15, 16, 17, 18)]
 METAL, HEDGE, BARK, CANVAS, PATTERN, RUBBERFLOOR, BRUSHED, BLACKSTONE, BRICK, CERAMIC, VENEER, CARDBOARD = [world(i) for i in (20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)]
 STEEL = plain(2, (188, 191, 196)); DARKSTEEL = plain(2, (62, 64, 68)); CHROME = plain(3, (222, 224, 228)); WHITE = plain(1, (238, 238, 235)); OFFWHITE = plain(0, (226, 224, 218))
-BLACK = plain(1, (24, 25, 27)); RUBBER = plain(0, (22, 22, 24)); GREY = plain(1, (120, 122, 125)); WOODRAIL = plain(1, (176, 122, 70)); GLASS = glass(); LED = glow((255, 246, 230)); WARM = glow((255, 206, 138)); COOL = glow((214, 232, 255))
+BLACK = plain(1, (24, 25, 27)); RUBBER = plain(0, (22, 22, 24)); GREY = plain(1, (120, 122, 125)); WOODRAIL = plain(1, (176, 122, 70)); GLASS = glass((52, 60, 62)); LED = glow((255, 246, 230)); WARM = glow((255, 206, 138)); COOL = glow((214, 232, 255))
 
 # ------------------------------------------------------------------ plan helpers
 def rect(x, y, w, d, ang=0.):
@@ -312,7 +312,7 @@ class Group:
                 with s.m.at(0, 0, 0, open_*sg):
                     x0, x1 = sorted((sg*.02, sg*(w-.02))); s.quad(pane, (x0, 0, .03), (x1, 0, .03), (x1, 0, h-.02), (x0, 0, h-.02)); c = (x0+x1)/2; W = x1-x0
                     s.box(frame, c, 0, .01, W, .05, .10); s.box(frame, c, 0, h-.08, W, .05, .07); s.box(frame, x0+.025, 0, .11, .05, .05, h-.19, faces='nsew'); s.box(frame, x1-.025, 0, .11, .05, .05, h-.19, faces='nsew')
-                    for y in (-.07, .07): s.tube(handle, (sg*(w-.12), y, .75), (sg*(w-.12), y, 1.65), .016, 6, True)
+                    for y in (-.06, .06): s.box(handle, sg*(w-.12), y, .75, .03, .03, .9, faces='nsew')
         if solid: s.m.cwall((a[0]+b[0])/2, (a[1]+b[1])/2, z, L, .1, h, ang)
     def column(s, x, y, z0, z1, r=.42, mat=None, seg=20, base=DARKSTEEL, joints=(), cap=True, solid=True, cell=1.6):
         """round clad column with a dark foot ring and shadow joints"""
@@ -323,7 +323,7 @@ class Group:
             lo = z
         if solid: s.m.cprism(circle(x, y, r+.02, 10), z0, z1)
     # ---------------------------------------------------------- railings, stairs, moving stairs
-    def railing(s, path, z, style='glass', h=1.08, closed=False, post=1.6, rail=WOODRAIL, metal=STEEL, pane=glass((200, 222, 226)), solid=True, end_posts=True):
+    def railing(s, path, z, style='glass', h=1.08, closed=False, post=1.6, rail=WOODRAIL, metal=STEEL, pane=glass((70, 84, 86)), solid=True, twin=True):
         """path: plan points; z: height, or a list with one height per point (sloping railings)"""
         P = list(path)+([path[0]] if closed else []); Z = list(z) if isinstance(z, (list, tuple)) else [z]*len(P)
         if closed and len(Z) < len(P): Z = Z+[Z[0]]
@@ -335,7 +335,7 @@ class Group:
                 s.quad(pane, Q(0, .08), Q(L, .08), Q(L, h-.09), Q(0, h-.09)); s.beam(rail, Q(0, h-.02), Q(L, h-.02), .07, .05, caps=not closed)
                 for k in range(n+1 if (i == len(P)-2 and not closed) else n):
                     q = Q(L*k/n, 0)
-                    for d in (-.035, .035): s.box(metal, q[0]-sin(ang)*d, q[1]+cos(ang)*d, q[2]-.16, .055, .014, h+.10, ang, 'nsew')
+                    for d in (-.035, .035) if twin else (0.,): s.box(metal, q[0]-sin(ang)*d, q[1]+cos(ang)*d, q[2]-.16, .055, .014 if twin else .03, h+.10, ang, 'nsew')
             else:
                 r = .024 if style != 'tube' else .03; s.tube(metal if style != 'wood' else rail, Q(0, h), Q(L, h), r*1.25, 6)
                 for k in range(n+1 if (i == len(P)-2 and not closed) else n): q = Q(L*k/n, 0); s.box(metal, q[0], q[1], q[2], .05, .03, h, ang, 'nsew')
@@ -373,7 +373,7 @@ class Group:
             s.quad(side, (0, -W, c), (L, -W, d), (L, -W, b), (0, -W, a)); s.quad(side, (L, W, d), (0, W, c), (0, W, a), (L, W, b)); s.quad(side, (L, -W, d), (L, W, d), (L, W, b), (L, -W, b)); s.quad(side, (0, W, c), (0, -W, c), (0, -W, a), (0, W, a))
             if thick is not None: s.quad(side, (0, W, c), (L, W, d), (L, -W, d), (0, -W, c))
             if solid: s.m.cramp((0, 0, a), (L, 0, b), w)
-    def escalator(s, p, q, w=1.0, up=True, panel=WHITE, flat_=1.25, pane=glass((190, 214, 220)), spot=True, light=True):
+    def escalator(s, p, q, w=1.0, up=True, panel=WHITE, flat_=1.25, pane=glass((70, 84, 86)), spot=True, light=True):
         """moving stairs between the edges of two floors: p, q = middle of the comb plates (x, y, z) at the lower and the upper end"""
         L = hypot(q[0]-p[0], q[1]-p[1]); H = q[2]-p[2]; ang = math.atan2(q[1]-p[1], q[0]-p[0]); W = w/2; B = W+.30; tread = plain(2, (72, 74, 78)); riser = plain(2, (52, 54, 57)); yel = plain(1, (214, 178, 40)); skirt = plain(2, (128, 131, 135))
         a0, a1 = flat_, L-flat_; run = a1-a0; n = max(6, round(H/.23)); prof = lambda u: 0. if u <= a0 else H if u >= a1 else H*(u-a0)/run
@@ -417,7 +417,7 @@ class Group:
             for a, b in ((-D, 0), (0, -W), (0, W)): s.box(frame, a, b, z0, .07, .07, z1-z0, faces='nsew')
             zz = z0+1.35
             while zz < z1: s.box(ringc, 0, -W, zz, d, .06, .07); s.box(ringc, 0, W, zz, d, .06, .07); s.box(ringc, -D, 0, zz, .06, w, .07); zz += 2.7
-            pane = glass((186, 206, 214)); s.quad(pane, (-D, -W, z0), (D, -W, z0), (D, -W, z1), (-D, -W, z1)); s.quad(pane, (D, W, z0), (-D, W, z0), (-D, W, z1), (D, W, z1)); s.quad(pane, (-D, W, z0), (-D, -W, z0), (-D, -W, z1), (-D, W, z1))
+            pane = glass((60, 72, 78)); s.quad(pane, (-D, -W, z0), (D, -W, z0), (D, -W, z1), (-D, -W, z1)); s.quad(pane, (D, W, z0), (-D, W, z0), (-D, W, z1), (D, W, z1)); s.quad(pane, (-D, W, z0), (-D, -W, z0), (-D, -W, z1), (-D, W, z1))
             s.box(frame, 0, 0, z1, d+.24, w+.24, .22)
             for a in (-.4, .4): s.cyl(DARKSTEEL, a, .3, z1+.22, .22, .30, 10)
             for i, z in enumerate(levels):                            # landing doors
@@ -439,7 +439,7 @@ class Group:
 class Model:
     def __init__(s, id, ox, oy, h0, replaces=(), seed=1):
         s.id, s.ox, s.oy, s.h0, s.replaces = id, ox, oy, h0, list(replaces); s.groups = {}; s.fr = (0., 0., 0., 1., 0.); s.st = []; s.rnd = random.Random(seed)
-        s.zones, s.spots, s.signs, s.shops, s.nodes, s.links, s.boxes, s.extra = [], [], [], [], [], [], [], {}; s.cp, s.ci = [], []; s.nk = {}; s.obst, s.floors, s.lights = [], [], []
+        s.zones, s.spots, s.signs, s.shops, s.nodes, s.links, s.boxes, s.extra = [], [], [], [], [], [], [], {}; s.cp, s.ci = [], []; s.nk = {}; s.obst, s.floors, s.lights, s.rooms = [], [], [], []
     # ---- frames
     class _At:
         def __init__(s, m, f): s.m, s.f = m, f

@@ -4,7 +4,7 @@ AXES       metres. +X = to the RIGHT seen from outside, +Y up, +Z out of the wal
 MODULE     @mod('ac_split_a', kind='wall', tint='none', tags=['ac'])            kind: wall | balcony | roof | ground | front (wall + ground)
            def ac_split_a(g): ...        called twice: g.hi True = LOD0 (near), False = LOD1 (far, at most a quarter of the triangles; bevels disappear by themselves)
 MATERIAL   M(layer, '#rrggbb', t=0, var=.03)     layer of assets/tex/mat.json or MATT SATIN METAL CHROME GLASS LAMP; the colour is what one should SEE (sRGB, average of the
-           textured surface). Stored as linear multiplier / 255 like everywhere in the game. t=1 wall colour (tint 'paint') or free colour (tint 'free'), t=2 trim colour.
+           textured surface; ROOM = surface of a room behind glass, shaded by g.lamps). Stored as linear multiplier / 255 like everywhere in the game. t=1 wall colour (tint 'paint') or free colour (tint 'free'), t=2 trim colour.
 SHAPES     g.box(m, x0,y0,z0, x1,y1,z1, b)  chamfered box with rounded shading; skip='z' leaves faces out (xXyYzZ = low/high side)
            g.bar(m, p, q, w, h, b)  g.rod(m, p, q, r, n)  g.tube(m, path, r, n)  g.ext(m, profile, a0, a1, axis)  g.sweep(m, profile, path)  g.lathe(m, x,y,z, profile, n, axis)
            g.cyl(m, x,y,z, r, h, n)  g.plate(m, polygon, z0, z1)  g.quad(m, a,b,c,d, nu, nv)  g.slats(...)  g.cloth(...)  g.leaves(...)     with g.at(x,y,z, ry=..): local frame
@@ -18,7 +18,7 @@ from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box as sb
 from shapely.ops import unary_union
 import mapbox_earcut as earcut
 pi, sin, cos, tan, hypot, rad, sqrt = math.pi, math.sin, math.cos, math.tan, math.hypot, math.radians, math.sqrt
-MATT, SATIN, METAL, CHROME, GLASS, LAMP = 200, 201, 202, 203, 204, 205
+MATT, SATIN, METAL, CHROME, GLASS, LAMP, ROOM = 200, 201, 202, 203, 204, 205, 206
 
 # ------------------------------------------------------------------ colour
 def lin(v): v = v/255.; return v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4
@@ -29,7 +29,7 @@ GREY = .80     # share of the colour that is kept
 class Mat:
     __slots__ = ('l', 'c', 't', 'var', 'dust', 'see', 'occ', 'dark')
     def __init__(s, l, see='#ffffff', t=0, var=.03, dust=None, occ=1., dark=.0):
-        s.l, s.t, s.var, s.occ, s.see, s.dark = l, t, var, occ, hexc(see), dark; s.dust = (.10 if l in (METAL, CHROME, GLASS) else .20) if dust is None else dust
+        s.l, s.t, s.var, s.occ, s.see, s.dark = l, t, var, occ, hexc(see), dark; s.dust = (.10 if l in (METAL, CHROME, GLASS) else 0 if l == ROOM else .20) if dust is None else dust
         g = .30*s.see[0]+.55*s.see[1]+.15*s.see[2]; q = [g+(v-g)*(1 if s.see == MEAN.get(l) else GREY) for v in s.see]
         base = [lin(v) for v in MEAN[l]] if l < 200 else [1., 1., 1.]; s.c = np.array([min(1., lin(v)/b) for v, b in zip(q, base)])
     def k(s, f, **o):
@@ -81,7 +81,7 @@ def rotm(rx=0, ry=0, rz=0):
 # ------------------------------------------------------------------ builder
 class G:
     def __init__(s, lod, seed):
-        s.lod, s.hi, s.lo, s.r = lod, lod == 0, lod > 0, np.random.default_rng(seed); s.X = [np.eye(4)]; s.V, s.N, s.C, s.A, s.I, s.n = [], [], [], [], [], 0; s.mark = 0
+        s.lod, s.hi, s.lo, s.r = lod, lod == 0, lod > 0, np.random.default_rng(seed); s.X = [np.eye(4)]; s.V, s.N, s.C, s.A, s.I, s.n = [], [], [], [], [], 0; s.mark = 0; s.lamps, s.amb = [], .42
     def at(s, x=0., y=0., z=0., ry=0., rx=0., rz=0., s_=1.):
         m = np.eye(4); m[:3, :3] = rotm(rx, ry, rz) @ np.diag([s_]*3 if np.isscalar(s_) else s_); m[:3, 3] = (x, y, z); return _At(s, m)
     def mirror(s): m = np.diag([-1., 1., 1., 1.]); return _At(s, m)
@@ -95,6 +95,10 @@ class G:
         if np.linalg.det(R) < 0: I = I[:, ::-1]
         k = (1+s.j(m.var)) if tone is None else tone; c = np.tile(m.c*k, (len(V), 1))
         if col is not None: q = np.asarray(col, float); c = c*(q.reshape(-1, 1) if q.ndim == 1 else q)
+        if m.l == ROOM and s.lamps:      # rooms behind glass: light and shade of their own lamps, (x, y, z, strength)
+            e = np.full(len(V), s.amb)
+            for x, y, z, p in s.lamps: d = np.array((x, y, z))-V; r = (d*d).sum(1); e += 1.35*p*np.maximum(0, (d*N).sum(1)/np.sqrt(r+1e-6))/(r+.25)
+            c = c*np.minimum(1.35, e)[:, None]
         if m.dust: d = np.clip(N[:, 1:2], 0, 1)**2*m.dust; base = np.array([lin(v) for v in MEAN[m.l]]) if m.l < 200 else np.ones(3); dc = np.minimum(1., DUST/base); lum = c.mean(1, keepdims=True); c = c*(1-d)+(dc*.55+lum*.45)*d
         s.V.append(V); s.N.append(N); s.C.append(np.clip(c, 0, 1)); s.A.append(np.tile([m.l, m.t, m.occ], (len(V), 1))); s.I.append(I+s.n); s.n += len(V)
     def quad(s, m, a, b, c, d, nu=1, nv=1, n=None, two=False, tone=None, col=None):
@@ -166,11 +170,25 @@ class G:
             a = join(k-1, k) if (closed or k > 0) else None; b = join(k, (k+1) % n) if (closed or k < n-2) else None; o.append((P[k], P[(k+1) % n], nn[k] if a is None else a, nn[k] if b is None else b))
         return o
     AX = {'x': ((1, 2, 0)), 'y': ((2, 0, 1)), 'z': ((0, 1, 2))}
+    @staticmethod
+    def coarse(prof, closed, e=.024):
+        """profile for LOD1: short bevels become plain corners"""
+        P = [np.asarray(p, float) for p in prof]; k = 0
+        while len(P) > 4 and k < len(P):
+            n = len(P); a, b, c, d = P[k-1], P[k], P[(k+1) % n], P[(k+2) % n]
+            if (closed or 0 < k < n-2) and np.linalg.norm(c-b) < e and np.linalg.norm(b-a) >= np.linalg.norm(c-b) and np.linalg.norm(d-c) >= np.linalg.norm(c-b):
+                u, v = b-a, c-d; q = u[0]*v[1]-u[1]*v[0]
+                if abs(q) > .2*np.linalg.norm(u)*np.linalg.norm(v):
+                    t = ((d[0]-a[0])*v[1]-(d[1]-a[1])*v[0])/q; x = a+u*t
+                    if np.linalg.norm(x-b) < 2*e: P[k] = x; del P[(k+1) % n]; k = max(0, k-1) if (k+1) % n else 0; continue
+            k += 1
+        return P
     def ext(s, m, prof, a0, a1, axis='x', closed=True, caps=(True, True), crease=50., tone=None, cuts=1, skip=(), col=None):
         """extrudes a profile. axis x: points (y, z); axis y: (z, x); axis z: (x, y). Closed profiles: any direction. Open ones: outside is on the right of the direction of travel"""
         if closed:
             q = np.asarray(prof, float); ar = sum(q[i-1][0]*q[i][1]-q[i][0]*q[i-1][1] for i in range(len(q)))
             if ar < 0: prof = list(prof)[::-1]
+        if s.lo and not skip: prof = s.coarse(prof, closed)
         iu, iv, iw = s.AX[axis]; k = 1+s.j(m.var) if tone is None else tone; V, N, I, C = [], [], [], []; cuts = 1 if s.lo else cuts
         def pt(p, w): o = [0, 0, 0]; o[iu], o[iv], o[iw] = p[0], p[1], w; return o
         for i, (a, b, na, nb) in enumerate(s.segs(prof, closed, crease)):
@@ -186,6 +204,7 @@ class G:
         if closed:
             q = np.asarray(prof, float); ar = sum(q[i-1][0]*q[i][1]-q[i][0]*q[i-1][1] for i in range(len(q)))
             if ar < 0: prof = list(prof)[::-1]
+        if s.lo and not skip: prof = s.coarse(prof, closed)
         P = [np.asarray(p, float) for p in path]; n = len(P); J = range(n if loop else n-1); D = [unit(P[(j+1) % n]-P[j]) for j in J]; O = [np.array([-d[1], d[0]]) for d in D]; k = 1+s.j(m.var) if tone is None else tone; ct = cos(rad(turn))
         def miter(j):
             a, b = O[j-1] if (loop or j > 0) else O[j], O[j % len(O)] if (loop or j < n-1) else O[j-1]; q = a+b; return q/max(.2, 1+a @ b)
@@ -234,16 +253,17 @@ class G:
     def cyl(s, m, x, y, z, r, h, n=16, b=0., axis='y', top=True, bottom=False, r2=None, tone=None):
         r2 = r if r2 is None else r2; b = 0 if s.lo else b; p = ([(0, 0)] if bottom else [])+([(r-b, 0), (r, b)] if b and bottom else [(r, 0)])+([(r2, h-b), (r2-b, h)] if b and top else [(r2, h)])+([(0, h)] if top else []); s.lathe(m, x, y, z, p, n, axis, tone=tone)
     # ------------------------------------------------------ plates in the plane of the wall
-    def plate(s, m, poly, z0, z1, b=0., back=False, side=None, tone=None, front=True, col=None):
-        """shapely polygon (holes allowed) in x, y, from z0 to z1, front face at z1; b = chamfer of the outline"""
-        b = 0 if s.lo else b; k = 1+s.j(m.var) if tone is None else tone
+    def plate(s, m, poly, z0, z1, b=0., back=False, side=None, tone=None, front=True, col=None, bh=None):
+        """shapely polygon (holes allowed) in x, y, from z0 to z1, front face at z1; b = chamfer of the outline, bh = of the holes"""
+        b = 0 if s.lo else b; b0 = b; bh = b if bh is None or s.lo else bh; k = 1+s.j(m.var) if tone is None else tone
         for p in polys(poly):
-            p = shapely.geometry.polygon.orient(p, 1.); inn = p.buffer(-b, join_style=2) if b else p
+            p = shapely.geometry.polygon.orient(p, 1.); b = b0; inn = p.buffer(-b, join_style=2) if b else p
+            if b and bh != b: inn = Polygon(Polygon(p.exterior).buffer(-b, join_style=2).exterior, [Polygon(h).buffer(bh, join_style=2).exterior if bh else h for h in p.interiors])
             if front:
                 for q in polys(inn): v, t = triangulate(q); s.mesh(m, np.c_[v, np.full(len(v), z1)], (0, 0, 1), t, k, [col(*p) for p in v] if col else None)
             if back: v, t = triangulate(p); s.mesh(m, np.c_[v, np.full(len(v), z0)], (0, 0, -1), t[:, ::-1], k)
             for ring in [p.exterior]+list(p.interiors):
-                R = np.array(ring.coords)[:-1]; hole = ring is not p.exterior
+                R = np.array(ring.coords)[:-1]; hole = ring is not p.exterior; b = bh if hole else b0
                 n = len(R); d = [unit(R[(i+1) % n]-R[i]) for i in range(n)]; nn = [np.array([e[1], -e[0]]) for e in d]; w = [(nn[i-1]+nn[i])/max(.25, 1+nn[i-1] @ nn[i]) for i in range(n)]; V, N, I = [], [], []
                 for i in range(n):
                     j = (i+1) % n; a, c = R[i], R[j]; na = unit(nn[i-1]+nn[i]) if nn[i-1] @ nn[i] > .8 else nn[i]; nc = unit(nn[i]+nn[j]) if nn[i] @ nn[j] > .8 else nn[i]; o = len(V)
@@ -252,17 +272,14 @@ class G:
                 s.mesh(side or m, V, N, I, k)
     def ring(s, m, x0, y0, x1, y1, w, z0, z1, b=0., back=False, wb=None, wt=None, tone=None):
         """window or door frame of four mitred bars around x0..x1, y0..y1, w wide (inside), from z0 to z1. wb / wt = other width at the bottom / top (0 = none)"""
-        wb = w if wb is None else wb; wt = w if wt is None else wt; b = 0 if s.lo else b; k = 1+s.j(m.var) if tone is None else tone
-        O = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; I_ = [(x0+w, y0+wb), (x1-w, y0+wb), (x1-w, y1-wt), (x0+w, y1-wt)]; bot = wb > 0; top = wt > 0
+        wb = w if wb is None else wb; wt = w if wt is None else wt; b = 0 if s.lo else b; k = 1+s.j(m.var) if tone is None else tone; bb, bt = (b if wb > 0 else 0), (b if wt > 0 else 0)
+        f = lambda l, u, r, o: [(l, u), (r, u), (r, o), (l, o)]; O, OB = f(x0, y0, x1, y1), f(x0+b, y0+bb, x1-b, y1-bt); I_, IB = f(x0+w, y0+wb, x1-w, y1-wt), f(x0+w-b, y0+wb-bb, x1-w+b, y1-wt+bt); T = [(0, 1, 2), (0, 2, 3)]
         for i in range(4):
-            if (i == 0 and not bot) or (i == 2 and not top): continue
-            j = (i+1) % 4; a, c, d, e = [np.array(q, float) for q in (O[i], O[j], I_[j], I_[i])]; t = unit(c-a); o = np.array([t[1], -t[0]])
-            A, C, D, E = [np.array([*q, z1]) for q in (a-o*b, c-o*b, d+o*b, e+o*b)]
-            if b: A[:2] += t*b*(1 if (bot if i in (1, 3) else True) else 0)*0;
-            s.poly(m, [A, C, D, E], (0, 0, 1), tone=k)
-            V = [(*a, z0), (*c, z0), (*c, z1-b), (*a, z1-b)]; s.mesh(m, V, (*o, 0), [(0, 1, 2), (0, 2, 3)], k); V = [(*d, z0), (*e, z0), (*e, z1-b), (*d, z1-b)]; s.mesh(m, V, (*-o, 0), [(0, 1, 2), (0, 2, 3)], k)
-            if b: s.mesh(m, [(*a, z1-b), (*c, z1-b), C, A], [(*o, 0), (*o, 0), (0, 0, 1), (0, 0, 1)], [(0, 1, 2), (0, 2, 3)], k); s.mesh(m, [(*d, z1-b), (*e, z1-b), E, D], [(*-o, 0), (*-o, 0), (0, 0, 1), (0, 0, 1)], [(0, 1, 2), (0, 2, 3)], k)
-            if back: s.mesh(m, [(*a, z0), (*e, z0), (*d, z0), (*c, z0)], (0, 0, -1), [(0, 1, 2), (0, 2, 3)], k)
+            if (i == 0 and not wb > 0) or (i == 2 and not wt > 0): continue
+            j = (i+1) % 4; t = unit(np.subtract(O[j], O[i])); o = np.array([t[1], -t[0], 0]); z = (0, 0, 1); q = z1-b
+            s.mesh(m, [(*OB[i], z1), (*OB[j], z1), (*IB[j], z1), (*IB[i], z1)], z, T, k); s.mesh(m, [(*O[i], z0), (*O[j], z0), (*O[j], q), (*O[i], q)], o, T, k); s.mesh(m, [(*I_[j], z0), (*I_[i], z0), (*I_[i], q), (*I_[j], q)], -o, T, k)
+            if b: s.mesh(m, [(*O[i], q), (*O[j], q), (*OB[j], z1), (*OB[i], z1)], [o, o, z, z], T, k); s.mesh(m, [(*I_[j], q), (*I_[i], q), (*IB[i], z1), (*IB[j], z1)], [-o, -o, z, z], T, k)
+            if back: s.mesh(m, [(*O[i], z0), (*I_[i], z0), (*I_[j], z0), (*O[j], z0)], (0, 0, -1), T, k)
     # ------------------------------------------------------ weathering: patches that melt into the surface below (same layer, same colour at the rim)
     def stain(s, m, x, y0, y1, w, z, k=.78, warm=0., top=True, ax='z', at=0.):
         """dirty run on a flat wall: strongest under its upper end y1, fades out sideways and downwards. ax 'x' = on a face that looks to +-x (then x is the depth and `at` the place)"""
@@ -288,11 +305,11 @@ class G:
         I = [t for j in range(ny) for i in range(nx) for t in ((j*W+i, j*W+W+i, j*W+W+i+1), (j*W+i, j*W+W+i+1, j*W+i+1))]
         s.mesh(m, V, N, I, k, C)
         if two: s.mesh(m, np.array(V)-np.array(N)*.002, -np.array(N), [t[::-1] for t in I], k*.92, C)
-    def leaves(s, m, pts, size=.06, spread=1., up=.35, out=None, tone=.25, fold=.25, wide=.55, count=1, mats=None):
+    def leaves(s, m, pts, size=.06, spread=1., up=.35, tone=.25, fold=.25, wide=.55, droop=0.):
         """little folded leaves at the points (two triangles each); pts [(x, y, z, nx, ny, nz)..]"""
         V, N, I, C = [], [], [], []
         for q in pts:
-            p = np.array(q[:3], float); d = unit(np.array(q[3:6], float)+s.r.normal(0, .45*spread, 3)); d = unit(d+np.array([0, up, 0])); t = unit(np.cross(d, s.r.normal(0, 1, 3))); L = size*(1+s.j(.35)); w = np.cross(d, t); b = p+t*L*.5; a = p-t*L*.5; o = len(V); f = d*L*fold
+            p = np.array(q[:3], float); d = unit(np.array(q[3:6], float)+s.r.normal(0, .45*spread, 3)); d = unit(d+np.array([0, up, 0])); t = unit(np.cross(d, s.r.normal(0, 1, 3))); t = unit(t-droop*(np.array([0, 1, 0])-d*d[1])) if droop else t; L = size*(1+s.j(.35)); w = np.cross(d, t); b = p+t*L*.5; a = p-t*L*.5; o = len(V); f = d*L*fold
             V += [a, p+w*L*wide*.5+f*.6, b-d*L*.12, p-w*L*wide*.5+f*.6]; n1 = unit(np.cross(V[o+1]-a, V[o+2]-a)); g = 1 if n1 @ d > 0 else -1; N += [d, unit(d+w*.5), d, unit(d-w*.5)]; I += [(o, o+1, o+2), (o, o+2, o+3)] if g > 0 else [(o, o+2, o+1), (o, o+3, o+2)]; C += [1+s.j(tone)]*4
         if V: s.mesh(m, V, N, I, 1., C)
 
@@ -315,12 +332,13 @@ def lib():
         _lib = ctypes.CDLL(so)
     return _lib
 def cast(tri, w, pts, nr, dist, planes):
-    f = lambda a: np.ascontiguousarray(a, np.float32); p = lambda a: a.ctypes.data_as(ctypes.c_void_p); tri, w, pts, pl = f(tri).reshape(-1, 9), f(w), f(pts).reshape(-1, 6), f(planes).reshape(-1, 5); out = np.zeros(len(pts), np.float32); op = np.zeros(len(pts), np.float32)
+    f = lambda a: np.ascontiguousarray(a, np.float32); p = lambda a: a.ctypes.data_as(ctypes.c_void_p); tri, w, pts, pl = f(tri).reshape(-1, 9), f(w), f(pts).reshape(-1, 6), f(planes).reshape(-1, 9); out = np.zeros(len(pts), np.float32); op = np.zeros(len(pts), np.float32)
     lib().ao(p(tri), len(tri), p(w), p(pts), len(pts), nr, ctypes.c_float(dist), p(pl), len(pl), p(out), p(op)); return out, op
 
 # ------------------------------------------------------------------ registry and finishing
 MODS = {}
-PLANES = {'wall':[(2, 0, .55, 1, 0)], 'balcony':[(2, 0, .55, 1, 0)], 'roof':[(1, 0, .6, 1, 0)], 'ground':[(1, 0, .6, 1, 0)], 'front':[(2, 0, .55, 1, 0), (1, 0, .6, 1, 0)], 'free':[]}
+WP, GP = (2, 0, .55, 1, 0, 0, 0, 0, 0), (1, 0, .6, 1, 0, 0, 0, 0, 0)
+PLANES = {'wall':[WP], 'balcony':[WP], 'roof':[GP], 'ground':[GP], 'front':[WP, GP], 'free':[]}
 def mod(name, kind='wall', tint='none', tags=(), ghost=(), dist=1.3, rays=128, keep=False, **meta):
     """ghost = offsets of neighbours that also throw shade (pieces that repeat); keep = do not remove faces nobody can see"""
     def deco(f):
@@ -333,14 +351,18 @@ def finish(g, d):
     V, N, C, A = np.concatenate(g.V), np.concatenate(g.N), np.concatenate(g.C), np.concatenate(g.A); I = np.concatenate(g.I); V = np.round(V*1000)/1000
     e = np.cross(V[I[:, 1]]-V[I[:, 0]], V[I[:, 2]]-V[I[:, 0]]); ar = np.linalg.norm(e, axis=1)/2; I, e, ar = I[ar > 2e-7], e[ar > 2e-7], ar[ar > 2e-7]; fn = e/(2*ar[:, None])
     kind = d['kind']; z = V[I][:, :, 2]; y = V[I][:, :, 1]
-    if kind in ('wall', 'balcony', 'front'): k = ~((z.max(1) < .0015) & (np.abs(fn[:, 2]) > .9)); I, fn = I[k], fn[k]
+    if kind in ('wall', 'balcony', 'front'): k = ~((np.abs(z).max(1) < .0015) & (np.abs(fn[:, 2]) > .9)); I, fn = I[k], fn[k]
     y = V[I][:, :, 1]
     if kind in ('roof', 'ground', 'front'): k = ~((y.max(1) < .0015) & (fn[:, 1] < -.9)); I, fn = I[k], fn[k]
-    pl = PLANES[kind]; T = V[I]; glass = A[I[:, 0], 0] == GLASS; occ = A[I[:, 0], 2]*np.where(glass, 0, 1); solid = occ > .01
+    pl = PLANES[kind]; h = d['meta'].get('hole'); pl = [(*p[:4], 1, *h) if h and p[0] == 2 else p for p in pl]; T = V[I]; glass = A[I[:, 0], 0] == GLASS; occ = A[I[:, 0], 2]*np.where(glass, 0, 1); solid = occ > .01
     # faces nobody can see: several points of the triangle, no ray leaves
     if not d['keep']:
-        w = [(1/3, 1/3, 1/3), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8), (.45, .45, .1), (.1, .45, .45), (.45, .1, .45)]; S = np.concatenate([np.c_[(T*np.array(q)[None, :, None]).sum(1)+fn*.0012, fn] for q in w]); hard = [(p[0], p[1], 1, p[3], 0) for p in pl]
-        _, op = cast(T[solid], occ[solid], S, 96, 1., hard); vis = op.reshape(len(w), -1).max(0) > 0; g.hidden = int((~vis).sum()); I, fn, T, occ, solid = I[vis], fn[vis], T[vis], occ[vis], solid[vis]
+        def seen(k, w):
+            S = np.concatenate([np.c_[(T[k]*np.array(q)[None, :, None]).sum(1)+fn[k]*.0012, fn[k]] for q in w]); _, op = cast(T[solid], occ[solid], S, 96, 1., hard); return op.reshape(len(w), -1).max(0) > 0
+        hard = [(p[0], p[1], 1, *p[3:]) for p in pl]; al = np.arange(len(I)); vis = seen(al, [(1/3, 1/3, 1/3), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8), (.45, .45, .1), (.1, .45, .45), (.45, .1, .45)]) | (A[I[:, 0], 2] > 1.2); k = al[~vis]
+        if len(k):      # second look along the edges, faces are often covered in the middle only
+            e = .015; vis[k] = seen(k, [(1-2*e, e, e), (e, 1-2*e, e), (e, e, 1-2*e)]+[q for f in (.12, .3, .5, .7, .88) for q in ((f, 1-f-e, e), (e, f, 1-f-e), (1-f-e, e, f))])
+        g.hidden = int((~vis).sum()); I, fn, T, occ, solid = I[vis], fn[vis], T[vis], occ[vis], solid[vis]
     # shade per corner, sampled a little inside the triangle, averaged over the corners that share a vertex
     cen = T.mean(1, keepdims=True); L = np.linalg.norm(T-cen, axis=2, keepdims=True); q = np.minimum(.35, .006/np.maximum(L, 1e-6)); S = T+(cen-T)*q+fn[:, None]*.0012; n = N[I]; bad = (n*fn[:, None]).sum(2) < .15; n = np.where(bad[..., None], fn[:, None], n)
     occT = T[solid]; occW = occ[solid]

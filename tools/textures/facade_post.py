@@ -1110,6 +1110,7 @@ def atlas():
         c, n, r, m = load(i)
         y, x = (i // 8) * 512, (i % 8) * 512
         C[y:y + 512, x:x + 512] = enc_c(c)
+        r = np.where((m[..., 0] > 0.2) & (r < 0.2), np.where(r < 0.13, 16, 40) / 255, r)     # one value for clear glass, one for spandrels: keeps the flat normals exact in webp
         Nn[y:y + 512, x:x + 512] = enc_n(n, r)
         Mm[y:y + 512, x:x + 512] = mask8(m)
     os.makedirs(OUT, exist_ok=True)

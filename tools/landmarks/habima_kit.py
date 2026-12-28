@@ -502,7 +502,7 @@ class Model:
         meta['colliders'] = [dict(c=[round(b[0]-s.ox, 3), round(b[2], 3), round(-(b[1]-s.oy), 3)], h=[round(b[3], 3), round(b[5], 3), round(b[4], 3)], **({'yaw': round(b[6], 4)} if abs(math.sin(b[6]*2)) > 1e-4 or abs(math.sin(b[6])) > 1e-4 else {})) for b in s.boxes]
         meta.update(s.extra); buf = {k: (np.concatenate(v) if v else np.zeros((0, 2), np.int16)) for k, v in B.items()}
         if s.cp: P = np.array(s.cp, float); buf['cp'] = np.stack([P[:, 0]-s.ox, P[:, 2], -(P[:, 1]-s.oy)], 1).astype(np.float32); I = np.array(s.ci, np.int64); a, b, c = (buf['cp'][I[:, k]].astype(float) for k in range(3)); ok = np.linalg.norm(np.cross(b-a, c-a), axis=1) > 1e-5; buf['cp'], buf['ci'] = weld(buf['cp'], I[ok])
-        write_pack(path, meta, buf); T = sum(tot.values())
+        buf['ix'] = buf['ix'].astype(np.uint16) if len(buf['ix']) and buf['ix'].max() < 65536 else buf['ix']; write_pack(path, meta, buf); T = sum(tot.values())
         if not quiet:
             for k, v in tot.items(): print(f'  {k:28s}{v:8d}')
             print(f'{s.id}: {T} triangles, {nv} vertices, {len(parts)} parts, collision {len(s.ci)} triangles + {len(s.boxes)} boxes, {len(s.spots)} spots, {len(s.shops)} shops, walk {len(s.nodes)}/{len(s.links)}, {os.path.getsize(path)/1e6:.2f} MB')
@@ -544,7 +544,7 @@ def _fbox(g, mat, f, x0, y0, x1, y1, d0, d1, back=False, faces='lrtb'):
 Group.fbox = _fbox
 # ------------------------------------------------------------------ own plain letters: strokes on a 1 high grid (width, [polylines]); drawn for this project
 _G = {
- 'א': (.74, [[(0, 1), (.74, 0)], [(.06, 0), (.06, .36), (.27, .62)], [(.68, 1), (.68, .62), (.46, .38)]]), 'ב': (.66, [[(0, 1), (.52, 1), (.52, 0)], [(0, 0), (.66, 0)]]), 'ג': (.46, [[(0, 1), (.36, 1), (.36, .34), (.46, 0)], [(.36, .30), (.0, 0)]]),
+ 'א': (.74, [[(0, 1), (.74, 0)], [(.06, 0), (.06, .36), (.27, .62)], [(.68, 1), (.68, .62), (.46, .38)]]), 'ב': (.78, [[(0, 1), (.54, 1), (.54, 0)], [(0, 0), (.78, 0)]]), 'ג': (.46, [[(0, 1), (.36, 1), (.36, .34), (.46, 0)], [(.36, .30), (.0, 0)]]),
  'ד': (.64, [[(0, 1), (.64, 1)], [(.52, 1), (.52, 0)]]), 'ה': (.68, [[(0, 1), (.68, 1), (.68, 0)], [(.05, .62), (.05, 0)]]), 'ו': (.20, [[(0, 1), (.20, 1), (.20, 0)]]), 'ז': (.34, [[(0, 1), (.34, 1)], [(.17, 1), (.17, 0)]]), 'ח': (.68, [[(0, 0), (0, 1), (.68, 1), (.68, 0)]]),
  'ט': (.70, [[(.28, .70), (.28, 1), (.0, 1), (0, 0), (.70, 0), (.70, 1), (.55, 1)]]), 'י': (.18, [[(0, 1), (.18, 1), (.18, .52)]]), 'כ': (.58, [[(0, 1), (.58, 1), (.58, 0), (0, 0)]]), 'ך': (.60, [[(0, 1), (.60, 1), (.60, -.3)]]), 'ל': (.56, [[(0, 1.34), (0, 1), (.56, 1), (.56, .58), (.22, 0)]]),
  'מ': (.72, [[(0, 0), (.0, .62), (.16, 1)], [(.04, 1), (.26, .72)], [(.20, 1), (.72, 1), (.72, 0), (.34, 0)]]), 'ם': (.66, [[(0, 0), (0, 1), (.66, 1), (.66, 0), (0, 0)]]), 'נ': (.42, [[(.06, 1), (.42, 1), (.42, 0), (0, 0)]]), 'ן': (.20, [[(0, 1), (.20, 1), (.20, -.3)]]), 'ס': (.70, [[(0, 1), (.70, 1), (.70, .30), (.48, 0), (.24, 0), (.06, .30), (.06, 1)]]),
@@ -618,7 +618,64 @@ class Light:
                 for fr, x0, y0, z0, x1, y1, z1, k in s.dark:
                     fx, fy, fz, c, sn = fr; X = P[:, 0]-fx; Y = P[:, 1]-fy; a = X*c+Y*sn; b = -X*sn+Y*c; z = P[:, 2]-fz; w = np.minimum.reduce([a-x0, x1-a, b-y0, y1-b, z-z0, z1-z]); E *= np.where(w > 0, 1-(1-k)*np.clip(w/.4, 0, 1), 1)
                 p.C = [tuple(v) for v in np.clip(C*np.clip(E, lo, hi)[:, None], 0, 255)]
-# ------------------------------------------------------------------ files
+# ------------------------------------------------------------------ shared materials of the quarter
+WR = plain(0, (222, 220, 213)); WRT = world(9, (255, 254, 250)); WRD = plain(0, (204, 202, 195)); WP = plain(0, (224, 222, 216)); WPS = plain(1, (228, 227, 221)); SOFF = plain(0, (218, 216, 210)); JOINT = plain(0, (164, 162, 156))
+FR = plain(1, srgb('#474d51')); ALU = plain(1, (158, 162, 166)); SHEET = plain(1, srgb('#8d9294')); SHEETL = plain(0, (214, 214, 208)); GRAVELR = world(8, (222, 222, 226)); DARK = plain(0, (30, 32, 35)); GG = glass((168, 196, 196)); GT = glass((176, 208, 200)); PAVE = world(4, (214, 216, 224)); DECKT = world(4, (206, 210, 222)); NAVY = plain(4, (20, 27, 31))
+def spline(P, n=8):
+    """smooth line through points (Catmull-Rom), any dimension"""
+    P = [tuple(p) for p in P]; Q = [tuple(2*a-b for a, b in zip(P[0], P[1]))]+P+[tuple(2*a-b for a, b in zip(P[-1], P[-2]))]; out = []
+    for i in range(1, len(Q)-2):
+        for k in range(n): t = k/n; out.append(tuple(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3) for a, b, c, d in zip(Q[i-1], Q[i], Q[i+1], Q[i+2])))
+    return out+[P[-1]]
+def joints(g, a, b, zs, us=(), z0=0., z1=1., w=.022):
+    """thin expansion joints drawn on a rendered wall"""
+    L = hypot(b[0]-a[0], b[1]-a[1]); t = ((b[0]-a[0])/L, (b[1]-a[1])/L); r = (t[1], -t[0]); P = lambda s, z: (a[0]+t[0]*s+r[0]*.02, a[1]+t[1]*s+r[1]*.02, z); n = (r[0], r[1], 0)
+    for z in zs:
+        z, s0, s1 = z if isinstance(z, tuple) else (z, 0, L); g.quad(JOINT, P(s0, z), P(s1, z), P(s1, z+w), P(s0, z+w), n)
+    for s in us: g.quad(JOINT, P(s, z0), P(s+w, z0), P(s+w, z1), P(s, z1), n)
+def fins(g, a, b, z0, z1, step, w=.10, d=.34, mat=WPS, ends=True):
+    L = hypot(b[0]-a[0], b[1]-a[1]); n = max(1, round(L/step)); ang = math.atan2(b[1]-a[1], b[0]-a[0])
+    for i in range(0 if ends else 1, n+(1 if ends else 0)): p = lerp(a, b, i/n); g.box(mat, p[0], p[1], z0, w, d, z1-z0, ang, 'nsew')
+def window(g, a, b, z0, z1, nu, nv=1, rec=.32, frame=FR, pane=GG, fin=0, trans=None, dark=True):
+    """glass set back into a wall opening: a, b = ends of the opening on the outside face"""
+    L = hypot(b[0]-a[0], b[1]-a[1]); r = ((b[1]-a[1])/L, -(b[0]-a[0])/L); I = lambda p, d: (p[0]-r[0]*d, p[1]-r[1]*d); g.glazing(I(a, rec), I(b, rec), z0, z1, nu, nv, frame, pane, .055, .10, solid=False, trans=trans)
+    if fin: fins(g, I(a, .17), I(b, .17), z0, z1, fin, .09, .30, WPS, False)
+    if dark: A, B = I(a, rec+.5), I(b, rec+.5); g.quad(NAVY.k(.8), (*A, z0), (*B, z0), (*B, z1), (*A, z1))
+def vwall(g, mat, P, tops, z0, t, inner=None, cap=None, solid=True):
+    """thin curved wall whose upper edge follows `tops`; faceted, outside on the right"""
+    I = offset_path(P, -t); cap = cap or mat; inner = inner or mat
+    for i in range(len(P)-1):
+        a, b, c, d = P[i], P[i+1], I[i+1], I[i]; g.quad(mat, (*a, z0), (*b, z0), (*b, tops[i+1]), (*a, tops[i])); g.quad(inner, (*c, z0), (*d, z0), (*d, tops[i]), (*c, tops[i+1])); g.quad(cap, (*a, tops[i]), (*b, tops[i+1]), (*c, tops[i+1]), (*d, tops[i]))
+        if solid: g.m.cquad((*a, z0), (*b, z0), (*b, tops[i+1]), (*a, tops[i])); g.m.cquad((*c, z0), (*d, z0), (*d, tops[i]), (*c, tops[i+1]))
+    for i, s in ((0, 1), (len(P)-1, -1)): a, d = P[i], I[i]; q = [(*d, z0), (*a, z0), (*a, tops[i]), (*d, tops[i])]; g.quad(mat, *(q if s > 0 else q[::-1]))
+    return I
+def wide(g, mat, f, text, h, width, y, depth, d, w, gap, side):
+    """raised letters stretched to a given line width"""
+    s, L = text_shape(text, h, w, gap); s = shapely.affinity.scale(s, width/L, 1, origin=(0, 0)); g.fpoly(mat, f, shapely.affinity.translate(s, -width/2, y), d, depth, side)
+def poster(m, g, f, w, h, seed, lit=True):
+    """flat original colour composition: abstract shapes, no copied artwork"""
+    r = random.Random(seed*7919); pal = [((196, 62, 48), (244, 226, 196), (34, 38, 52)), ((36, 74, 110), (236, 190, 92), (240, 238, 228)), ((232, 178, 60), (44, 44, 48), (214, 84, 52)), ((58, 104, 92), (238, 228, 204), (206, 92, 74)), ((92, 58, 104), (240, 204, 120), (232, 232, 236)), ((228, 222, 210), (180, 44, 56), (28, 30, 36))][seed % 6]; pal = [srgb(*c) for c in pal]
+    mt = (lambda c: glow(tuple(v*.8 for v in c))) if lit else (lambda c: plain(1, c)); B = sbox(-w/2, 0, w/2, h); g.fpoly(mt(pal[0]), f, B, 0.); k = (seed//6+seed) % 5; d = .014
+    if k == 0:
+        for i in range(3): g.fpoly(mt(pal[1] if i % 2 == 0 else pal[2]), f, Point(w*(-.18+.2*i), h*(.62-.13*i)).buffer(w*(.30-.05*i), quad_segs=10).intersection(B), d*(i+1))
+    elif k == 1:
+        for i in range(5): x = -w/2+w*i/5; g.fpoly(mt(pal[1+(i % 2)]), f, Polygon([(x+.02, h*.18), (x+w*.18, h*.18), (x+w*(.06+.10*r.random()), h*(.5+.4*r.random()))]), d)
+        g.fpoly(mt(pal[2]), f, Point(w*.2, h*.78).buffer(w*.11, quad_segs=8), d*2)
+    elif k == 2:
+        g.fpoly(mt(pal[1]), f, Polygon([(-w*.36, h*.2), (w*.36, h*.2), (0, h*.86)]), d); g.fpoly(mt(pal[2]), f, Polygon([(-w*.17, h*.2), (w*.17, h*.2), (0, h*.52)]), d*2); g.fpoly(mt(pal[0]), f, Point(0, h*.62).buffer(w*.055, quad_segs=6), d*2)
+    elif k == 3:
+        for i in range(6): g.fpoly(mt(pal[1+(i % 2)]), f, sbox(-w*.4+w*.05*i, h*(.2+.1*i), w*.12+w*.05*i, h*(.265+.1*i)), d)
+    else:
+        P = [(-w*.30, h*.2), (-w*.04, h*.2), (-w*.02, h*.5), (-w*.10, h*.66), (-w*.24, h*.66), (-w*.32, h*.5)]; g.fpoly(mt(pal[1]), f, Polygon(P), d); g.fpoly(mt(pal[1]), f, Point(-w*.17, h*.74).buffer(w*.075, quad_segs=8), d); g.fpoly(mt(pal[2]), f, Polygon([(w*.05, h*.2), (w*.34, h*.2), (w*.30, h*.84), (w*.12, h*.70)]), d)
+    for i in range(2): g.fpoly(mt(pal[2] if k != 3 else pal[1]), f, sbox(-w*.4, h*(.10-.045*i), w*(.4-.25*i), h*(.125-.045*i)), d)
+def rail(gd, P, z, h=1.0, closed=False):
+    """light steel guard rail of the roofs"""
+    P = list(P)+([P[0]] if closed else [])
+    for a, b in zip(P[:-1], P[1:]):
+        L = hypot(b[0]-a[0], b[1]-a[1]); n = max(1, round(L/2.2))
+        for e in (.5, 1.): gd.tube(ALU, (*a, z+h*e), (*b, z+h*e), .02, 5)
+        for i in range(n+1): p = lerp(a, b, i/n); gd.box(ALU, p[0], p[1], z, .04, .04, h, 0, 'nsew')
+# ------------------------------------------------------------------ files (see also habima.py for walls that sweep, lettering bands and posters)
 def save_pack(m, quiet=False, path=None):
     """write beside the target and swap, so that nobody ever loads half a file"""
     f = path or os.path.join(OUT, m.id+'.pack.json'); t = f+'.tmp'; meta = m.save(t, quiet); os.replace(t, f); return meta

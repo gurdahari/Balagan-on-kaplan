@@ -1,0 +1,6 @@
+// compares every squeezed pack of a staged game with the plain pack in the repo: node check_squeeze.mjs <staged folder>
+import { readFileSync, readdirSync, existsSync } from 'fs'; import { fileURLToPath, pathToFileURL } from 'url'; import { join, resolve } from 'path';
+globalThis.fetch = async u => new Response(readFileSync(fileURLToPath(u)));
+const A = resolve(process.argv[2]), B = resolve(fileURLToPath(new URL('../../game', import.meta.url))), { loadPack } = await import(pathToFileURL(join(A, 'js/core/util.js'))), { loadPack: plain } = await import(pathToFileURL(join(B, 'js/core/util.js')));
+let n = 0, bad = 0, t = 0; for (const d of readdirSync(join(A, 'assets'))) for (const f of readdirSync(join(A, 'assets', d))) { if (!f.endsWith('.pack.json') || f.startsWith('sfx') || !existsSync(join(B, 'assets', d, f))) continue; const t0 = performance.now(), a = await loadPack(`assets/${d}/${f}`); t += performance.now()-t0; const b = await plain(`assets/${d}/${f}`); for (const k in b.buf) { n++; const x = a.buf[k], y = b.buf[k]; if (!x || x.constructor !== y.constructor || x.length !== y.length || Buffer.compare(Buffer.from(x.buffer, x.byteOffset, x.byteLength), Buffer.from(y.buffer, y.byteOffset, y.byteLength))) { bad++; console.log('differs', f, k); } } }
+console.log(n, 'buffers compared,', bad, 'differ, decoding took', Math.round(t), 'ms');

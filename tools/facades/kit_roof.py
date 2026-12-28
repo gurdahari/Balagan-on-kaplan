@@ -1,47 +1,82 @@
 """kit_roof.py - what stands on roofs. Origin on the roof surface, middle of the part; +z = the side it looks to (collectors: +z is where the sun is, turn it south)."""
 from kit import *
 from kit_mats import *
-from kit_clutter import dish, split_unit, fan, pot, bush, boxes
-def tank(g, y, z, L, r, m=None):
-    """insulated drum lying along x"""
-    m = m or M(SATIN, '#d3d1c8', var=.015); n = 16; p = [(0, 0), (r*.80, .0), (r*.97, .018), (r, .05), (r, L-.05), (r*.97, L-.018), (r*.80, L), (0, L)] if g.hi else [(0, 0), (r, 0), (r, L), (0, L)]; g.lathe(m, -L/2, y, z, [(a, b) for a, b in p][::-1] if False else p, n, 'x', crease=50)
-    if g.hi: [g.lathe(GALV, x, y, z, [(r+.003, -.018), (r+.006, -.014), (r+.006, .014), (r+.003, .018)], n, 'x', crease=0) for x in (-L*.30, L*.30)]; g.cyl(DARK, L/2-.002, y-.03, z, .055, .016, 10, axis='x') if False else g.lathe(DARK, L/2, y-.02, z, [(.06, 0), (.06, .014), (0, .016)], 10, 'x')
-def collector(g, x, w=.95, L=1.90, tilt=.72, y0=.22, z0=.55):
-    """flat plate leaning back; its lower edge is at z0"""
-    with g.at(x, y0, z0, rx=-(pi/2-tilt)):
-        g.box(ALU_G, -w/2, 0, -.045, w/2, L, .045, .006); g.quad(M(SATIN, '#191d24', var=.05, dust=.35), (-w/2+.03, .03, .048), (w/2-.03, .03, .048), (w/2-.03, L-.03, .048), (-w/2+.03, L-.03, .048))
-        if g.hi: [g.box(M(SATIN, '#2b3038', var=0), -w/2+.03+(w-.06)*i/8-.002, .03, .047, -w/2+.03+(w-.06)*i/8+.002, L-.03, .0505, 0, 'zyY') for i in range(1, 8)]
-def heater_at(g, x=0., n=1, L=1.25, r=.26):
-    w = .95; W = n*w/2+.04; m = GALV; t = .72; cz, cy = .62, .20; top = (cy+1.9*sin(t), cz-1.9*cos(t)); ty = 1.62; tz = -.68; C = [(-w*(n-1)/2+w*i*1.02) for i in range(n)]
-    for i, c in enumerate(C): collector(g, x+c, w-.02, 1.90, t, cy, cz)
-    for s in (-1, 1):
-        q = x+s*(W-.10); g.bar(m, (q, .02, cz+.02), (q, .02, tz-.22), .035, .035, up=(0, 1, 0)); g.bar(m, (q, .02, tz+.20), (q, ty-.24, tz+.20), .035, .035); g.bar(m, (q, .02, tz-.20), (q, ty-.24, tz-.20), .035, .035); g.bar(m, (q, .04, cz), (q, cy+.0, cz-.02), .035, .035); g.bar(m, (q, top[0]-.10, top[1]+.02), (q, .04, tz-.18), .025, .025); g.box(m, q-.02, ty-.27, tz-.24, q+.02, ty-.235, tz+.24, 0); [g.box(CONC, q-.10, 0, z-.10, q+.10, .05, z+.10, .006, 'y') for z in (cz, tz-.12)]
-    g.hi and g.bar(m, (x-W+.10, .35, tz-.22), (x+W-.10, ty-.35, tz-.22), .025, .008); LL = L if n == 1 else 1.55
-    with g.at(x, 0, 0): tank(g, ty, tz, LL, r)
+from kit_clutter import dish, split_unit, fan, pot, bush, boxes, CASE, CASE_Y, FIN, FOAM
+TANK = M(SATIN, '#dcdad1', var=.012, dust=.42); INS = M(MATT, '#3b3b3b', var=.06, dust=.25); TAPE = M(SATIN, '#9b9c99', var=.05); ABS = M(SATIN, '#161a22', var=.04, dust=.05); FOOT = M(8, '#a19b8f', var=.05)
+def tank(g, y, z, L, r, m=TANK, n=14, cap=1):
+    """insulated drum lying along x: domed ends, two steel straps, plastic cover of the heating element"""
+    n = n if g.hi else 7; g.lathe(m, 0, y, z, [(0, -L/2-.040), (r*.62, -L/2-.028), (r*.93, -L/2), (r, -L/2+.035), (r, L/2-.035), (r*.93, L/2), (r*.62, L/2+.028), (0, L/2+.040)] if g.hi else [(0, -L/2-.02), (r, -L/2), (r, L/2), (0, L/2+.02)], n, 'x', crease=62 if g.hi else 40)
     if g.hi:
-        P = PVC_W.k(.8); g.tube(M(MATT, '#3a3b3d'), fillet([(x+W-.05, top[0]-.03, top[1]+.0), (x+W+.06, top[0]+.02, top[1]), (x+W+.06, ty+.02, tz+.08), (x+LL/2, ty+.05, tz+.05)], .05, 2), .019, 6); g.tube(M(MATT, '#3a3b3d'), fillet([(x-W+.05, cy+.06, cz), (x-W-.06, cy+.05, cz), (x-W-.06, .70, tz), (x-LL/2, ty-.12, tz)], .06, 2), .019, 6); g.tube(P, fillet([(x-LL/2+.2, ty-.24, tz), (x-LL/2+.2, .06, tz-.05), (x-LL/2+.2, .03, tz-.60)], .06, 2), .016, 5); g.tube(P, fillet([(x-LL/2+.32, ty-.24, tz), (x-LL/2+.32, .06, tz-.05), (x-LL/2+.32, .03, tz-.60)], .06, 2), .016, 5); g.cyl(BRASS, x+.1, ty+r-.005, tz, .02, .08, 8, .003)
+        for x in (-L*.30, L*.30): g.lathe(GALV, x, y, z, [(r+.004, -.016), (r+.004, .016)], n, 'x')
+        for x in (-L*.47, L*.47): g.lathe(m.k(.72), x, y, z, [(r+.0025, -.004), (r+.0025, .004)], n, 'x')      # rolled seam near the ends
+        q = cap*(L/2+.024); g.lathe(M(SATIN, '#4a4b4c', var=0), q, y-.02, z, ([(.070, 0), (.066, .034), (0, .038)] if cap > 0 else [(0, -.038), (.066, -.034), (.070, 0)]), 9, 'x', crease=40)
+def collector(g, w=.94, L=1.90):
+    """flat plate in its local frame: x sideways, y up along the plate, z = towards the sun; aluminium tray, glass, black absorber with its risers"""
+    g.box(ALU_G, -w/2, 0, -.045, w/2, L, .034 if g.hi else .040, 0, 'Z' if g.hi else '')
+    if g.lo: g.quad(ABS, (-w/2+.03, .03, .043), (w/2-.03, .03, .043), (w/2-.03, L-.03, .043), (-w/2+.03, L-.03, .043)); return
+    g.ring(ALU_N, -w/2, 0, w/2, L, .030, .034, .044, 0); x, y0, y1 = w/2-.03, .03, L-.03; q = [1.9, 1.15, 1., 1.05]; Y = [y0, y0+.10, y0+.8, y1]
+    g.mesh(ABS, [(s*x, v, .0352) for v in Y for s in (-1, 1)], (0, 0, 1), [t for i in range(3) for t in ((2*i, 2*i+1, 2*i+3), (2*i, 2*i+3, 2*i+2))], 1., [c for c in q for _ in (0, 1)])
+    for i in range(1, 9): u = -x+2*x*i/9; g.quad(ABS.k(2.0), (u-.0045, y0, .0384), (u+.0045, y0, .0384), (u+.0045, y1, .0384), (u-.0045, y1, .0384), tone=1.)
+def angle(g, p, q, w=.036, m=None, up=(0, 1, 0)): g.bar(m or GALV, p, q, w, w, caps=False, up=up)
+def heater_at(g, n=1, L=1.22, r=.265, seed=0):
+    """thermosiphon unit: collector(s) leaning at 45 degrees, drum on top behind them, frame of galvanised angles on concrete feet"""
+    w = .95; W = n*w/2+(n-1)*.02; t = .74; y0, z0 = .16, .66; top = np.array([y0+1.9*sin(t), z0-1.9*cos(t)]); tz = top[1]-.20; ty = top[0]+.20; X = W-.12; zb = tz-.20; zf = tz+.20
+    for i in range(n):
+        with g.at((i-(n-1)/2)*(w+.03), y0, z0, rx=-(pi/2-t)): collector(g, w-.02)
+    for s in (-1, 1):
+        x = s*X; angle(g, (x, .068, z0+.04), (x, .068, zb-.05)); yb = ty-r-.018
+        for z in (zf, zb): angle(g, (x, .07, z), (x, yb, z)); 
+        angle(g, (x-s*.037, .072, z0-.01), (x-s*.037, y0+.02, z0-.03)) if g.hi else None; angle(g, (x-s*.037, y0+.02, z0-.06), (x-s*.037, top[0]-.06, top[1]-.045), .034); g.box(GALV, x-.020, yb-.004, zb-.02, x+.020, yb+.032, zf+.02, 0)
+        if g.hi: angle(g, (x+s*-.02, .10, zf), (x+s*-.02, yb-.10, zb), .024); [g.box(FOOT, x-.10, 0, z-.10, x+.10, .050, z+.10, 0, 'y') for z in (z0-.02, zb+.02)]
+    if g.hi: angle(g, (-X, .42, zb-.018), (X, ty-r-.12, zb-.018), .024)
+    LL = L if n == 1 else 1.50; tank(g, ty, tz, LL, r)
+    if g.hi:
+        e = LL/2; P = INS
+        g.tube(P, fillet([(W-.10, top[0]-.055, top[1]+.02), (W+.075, top[0]-.03, top[1]+.02), (W+.085, ty+.02, tz+.05), (e+.02, ty+.06, tz+.02)], .07, 1), .024, 6); g.tube(P, fillet([(-W+.10, y0+.05, z0-.02), (-W-.075, y0+.05, z0-.03), (-W-.085, .62, tz+.10), (-e-.02, ty-.13, tz+.02)], .08, 1), .024, 6)
+        g.tube(TAPE, [(-W-.079, .30, z0-.31), (-W-.082, .37, z0-.41)], .0262, 6); g.tube(TAPE, [(W+.079, top[0]+.05, top[1]+.022), (W+.081, top[0]+.11, top[1]+.02)], .0262, 6)
+        for q, l in ((.18, .36), (.30, .52)): g.tube(P if q < .2 else PVC_G, fillet([(-e+q, ty-r+.02, tz-.02), (-e+q, .05, tz-.03), (-e+q, .035, tz-.25-l)], .07, 1), .017, 5)
+        g.cyl(BRASS, -e+.30, ty-r-.13, tz-.021, .026, .05, 6, top=False); g.box(RED_GER, -e+.255, ty-r-.112, tz-.012, -e+.345, ty-r-.100, tz+.004, 0); g.tube(GALV_D, fillet([(e-.22, ty+r-.01, tz), (e-.22, ty+r+.10, tz), (e-.22, ty+r+.10, tz-.12)], .03, 1), .009, 4)
 @mod('heater', kind='roof', tags=['heater'], origin='roof')
-def heater(g): heater_at(g, 0, 1)
+def heater(g): heater_at(g, 1)
 @mod('heater_double', kind='roof', tags=['heater'], origin='roof')
-def heater_double(g): heater_at(g, 0, 2)
+def heater_double(g): heater_at(g, 2)
 @mod('heater_modern', kind='roof', tags=['heater', 'modern'], origin='roof')
-def heater_modern(g):
-    m = GALV; collector(g, -.5, .98, 1.95, .55, .12, .85); collector(g, .52, .98, 1.95, .55, .12, .85); g.cyl(M(SATIN, '#cfcdc4', var=.01), 0, .10, -1.15, .29, 1.35, 20, .04); [g.box(m, s*.22-.03, 0, -1.15-.03, s*.22+.03, .12, -1.15+.03, 0, 'yY') for s in (-1, 1)]
-    for x in (-.85, .85): g.bar(m, (x, .03, .85), (x, .03, -.85), .035, .035); g.bar(m, (x, .03, -.72), (x, 1.08, -.72), .035, .035)
-    g.hi and [g.tube(M(MATT, '#3a3b3d'), p, .02, 6) for p in (fillet([(.95, 1.10, -.78), (.45, 1.16, -.95), (.10, 1.10, -1.15)], .06, 2), fillet([(-.98, .15, .78), (-1.06, .10, -.6), (-.2, .25, -1.15)], .08, 2))]
+def heater_modern(g):      # standing boiler behind two low collectors
+    t = .52; y0, z0 = .13, .95; top = (y0+1.9*sin(t), z0-1.9*cos(t)); r, H = .285, 1.42; cz = top[1]-.42
+    for x in (-.495, .495):
+        with g.at(x, y0, z0, rx=-(pi/2-t)): collector(g, .96)
+    g.lathe(TANK, 0, .13, cz, [(0, 0), (r*.95, .0), (r, .03), (r, H-.05), (r*.90, H), (r*.55, H+.028), (0, H+.038)] if g.hi else [(r, 0), (r, H-.02), (0, H+.02)], 16 if g.hi else 14, crease=60)
+    for s in (-1, 1): x = s*.80; angle(g, (x, .068, z0+.02), (x, .068, top[1]-.08)); angle(g, (x-s*.037, .054, top[1]-.04), (x-s*.037, top[0]-.05, top[1]-.04)); g.hi and angle(g, (x, y0+.0, z0-.05), (x, top[0]-.07, top[1]-.035), .034)
+    if g.hi:
+        [g.box(FOOT, s*.80-.10, 0, z-.10, s*.80+.10, .050, z+.10, 0, 'y') for s in (-1, 1) for z in (z0-.06, top[1]-.02)]; [g.box(GALV_D, a-.03, 0, cz+b-.03, a+.03, .135, cz+b+.03, 0, 'yY') for a, b in ((-.18, .14), (.18, .14), (0, -.21))]; [g.lathe(TANK.k(.74), 0, y, cz, [(r+.0025, -.004), (r+.0025, .004)], 16) for y in (.19, .13+H-.09)]
+        g.tube(INS, fillet([(.86, top[0]-.04, top[1]+.03), (1.04, top[0]-.02, top[1]+.02), (1.04, 1.22, cz+.05), (.10, 1.22, cz+.02)], .08, 1), .024, 6); g.tube(INS, fillet([(-.86, y0+.05, z0-.02), (-1.05, y0+.05, z0-.03), (-1.05, .11, cz+.05), (-.10, .30, cz+.02)], .08, 1), .024, 6)
+        g.box(M(SATIN, '#4a4b4c', var=0), -.075, .42, cz+r-.02, .075, .60, cz+r+.030, .008, 'z'); g.tube(CABLE, fillet([(0, .43, cz+r+.01), (.0, .05, cz+r+.05), (.4, .012, cz+.2), (.55, .012, cz-.5)], .06, 1), .007, 4); g.tube(PVC_G, fillet([(-.15, .32, cz-.18), (-.15, .035, cz-.25), (-.15, .035, cz-.75)], .06, 1), .017, 5)
+def vrf(g, w=1.18, h=1.52, d=.76, seed=0):
+    """big outdoor unit that blows upwards: service panels in front, coils behind wire on the other sides"""
+    m = CASE; W, D = w/2, d/2; y0 = .16; y1 = y0+h; r = .325
+    if g.lo: g.box(m, -W, y0, -D, W, y1, D, 0, 'y'); g.poly(VOID.k(2.2), [(r*cos(a), y1+.004, -r*sin(a)) for a in np.arange(8)*pi/4], (0, 1, 0)); [g.quad(FIN.k(1.1), *P) for P in ([(W-.06, y0+.45, -D-.004), (-W+.06, y0+.45, -D-.004), (-W+.06, y1-.1, -D-.004), (W-.06, y1-.1, -D-.004)],)]; return
+    g.box(m, -W, y0, -D, W, y1, D, .010, 'yY')
+    with g.at(0, y1, 0, rx=-pi/2): g.plate(m, sbox(-W, -D, W, D).difference(Polygon(disc(0, 0, r+.02, 18))), -.02, .004, .004, bh=0); g.lathe(m.k(.96), 0, 0, 0, [(r+.055, .003), (r+.040, .075), (r+.012, .080), (r, .070), (r, -.10)], 18, 'z', crease=45); fan(g, 0, 0, .072, r, STEEL_G, 18, .15, 0, wall=False)
+    for x in (0.,): g.box(m.k(.55), x-.002, y0+.02, D, x+.002, y1-.03, D+.0022, 0, 'zyYxX')
+    g.box(m.k(.55), -W+.02, y0+h*.42-.002, D, W-.02, y0+h*.42+.002, D+.0022, 0, 'zyYxX'); [g.box(PLASTIC_K, x-.03, y0+h*.42+.05, D, x+.03, y0+h*.42+.08, D+.012, .003, 'z') for x in (-W+.10, W-.10)]
+    zf = lambda sd: [(W+.0025, -D+.05, D-.10), (-W-.0025, -D+.05, D-.10)][sd]
+    a, b = y0+h*.36, y1-.10
+    for P, ax in (([(W-.05, a, -D-.0025), (-W+.05, a, -D-.0025), (-W+.05, b, -D-.0025), (W-.05, b, -D-.0025)], 0), ([(W+.0025, a, D-.12), (W+.0025, a, -D+.05), (W+.0025, b, -D+.05), (W+.0025, b, D-.12)], 1), ([(-W-.0025, a, -D+.05), (-W-.0025, a, D-.12), (-W-.0025, b, D-.12), (-W-.0025, b, -D+.05)], 2)):
+        g.quad(FIN, *P); P = [np.array(p) for p in P]; k = 8
+        for i in range(k+1):
+            y = a+(b-a)*i/k; o = np.array([(0, 0, -.008), (.008, 0, 0), (-.008, 0, 0)][ax]); p, q = P[0].copy(), P[1].copy(); p[1] = q[1] = y; g.quad(m.k(.80), p+o, q+o, q+o+[0, .008, 0], p+o+[0, .008, 0])
 @mod('roof_ac_big', kind='roof', tags=['ac'], origin='roof')
 def roof_ac_big(g):
-    m = M(SATIN, '#c3c1b7', var=.02); W, H, D = 2.2, 1.25, 1.1; [g.box(GALV_D, -W/2, 0, z-.05, W/2, .12, z+.05, 0, 'y') for z in (-.40, .40)]; g.box(m, -W/2, .12, -D/2, W/2, .12+H, D/2, .012, 'y'); y = .12+H
-    for x in (-.55, .55):
-        with g.at(x, y, 0, rx=-pi/2): fan(g, 0, 0, .05, .40, STEEL_G) if g.hi else fan(g, 0, 0, .052, .40, STEEL_G, deep=0); g.lathe(m, 0, 0, 0, [(.45, 0), (.43, .05), (.405, .05)], 20, 'z', crease=20)
-    for s in (1, -1):
-        z = s*(D/2+.003)
-        for x in (-.55, .55): a, b = (x-.48, x+.48) if s > 0 else (x+.48, x-.48); g.quad(DARK, (a, .24, z), (b, .24, z), (b, y-.12, z), (a, y-.12, z)); g.hi and [g.box(m.k(.85), min(a, b), q, min(z, z+s*.008), max(a, b), q+.010, max(z, z+s*.008), 0, 'zxX' if s > 0 else 'ZxX') for q in np.arange(.28, y-.14, .085)]
+    [g.box(GALV_D, -1.28, 0, z-.05, 1.28, .10, z+.05, 0, 'y') for z in (-.28, .28)]; g.hi and [g.box(RUBBER, x-.05, .10, z-.05, x+.05, .16, z+.05, 0, 'yY') for z in (-.28, .28) for x in (-1.14, -.10, .10, 1.14)]
+    for x in (-.62, .62):
+        with g.at(x, 0, 0): vrf(g)
+    if g.hi: [g.tube(INS if i < 2 else CABLE, fillet([(-1.0+.10*i, .30, .36), (-1.0+.10*i, .30, .47), (-1.0+.10*i, .05, .50), (-1.0+.10*i, .05, .85)], .05, 1), .028-.007*i, 6) for i in range(3)]
 @mod('roof_ac_row', kind='roof', tags=['ac'], origin='roof')
 def roof_ac_row(g):
-    for i in range(3):
-        with g.at(-1.05+1.05*i, .12, -.19, ry=rad(g.j(2))): split_unit(g, .82, .60, .30, .04, PVC_W if i != 2 else M(SATIN, '#cbc4b2'), 1)
-    [g.box(GALV_D, -1.5, .07, z-.02, 1.5, .11, z+.02, 0) for z in (-.09, .09)]; [g.box(CONC, x-.12, 0, -.16, x+.12, .07, .16, .006, 'y') for x in (-1.3, 0, 1.3)]; g.hi and [g.tube(PVC_W.k(.85), fillet([(-1.05+1.05*i+.40, .28, -.02), (-1.05+1.05*i+.47, .28, -.05), (-1.05+1.05*i+.47, .03, -.30), (1.6, .03, -.30-.03*i)], .05, 2), .016, 5) for i in range(3)]
+    for i, (m, st, w, h) in enumerate(((CASE, 0, .80, .56), (CASE_Y, 1, .84, .62), (CASE, 0, .80, .56))):
+        with g.at(-1.05+1.05*i, .13, -.19, ry=rad((1.2, -.8, .4)[i])): split_unit(g, w, h, .30, .04, m, 1, st, 12, back=True)
+    [g.box(GALV_D, -1.5, .085, z-.02, 1.5, .128, z+.02, 0, 'xX' if g.lo else '') for z in (-.09, .09)]; [g.box(FOOT, x-.10, 0, -.17, x+.10, .085, .17, 0, 'y') for x in ((-1.3, 0, 1.3) if g.hi else (0,))]
+    if g.hi: [g.tube(FOAM if i != 1 else INS, fillet([(-1.05+1.05*i+.40, .28, -.02), (-1.05+1.05*i+.49, .28, -.05), (-1.05+1.05*i+.49, .03, -.30), (1.62, .03, -.30-.04*i)], .06, 1), .019, 5) for i in range(3)]
 @mod('vent_pipe', kind='roof', tags=['small'], origin='roof')
 def vent_pipe(g): g.cyl(CONC, 0, 0, 0, .13, .06, 12, .01, r2=.09); g.tube(PVC_G, [(0, .0, 0), (0, .95, 0)], .055, 12); g.cyl(PVC_G, 0, .99, 0, .085, .05, 12, .01, bottom=True); g.hi and g.cyl(PVC_G, 0, .92, 0, .035, .08, 6, top=False)
 @mod('vent_mushroom', kind='roof', tags=['small'], origin='roof')
@@ -61,7 +96,7 @@ def antenna_mast(g):
 def water_tank(g): m = M(SATIN, '#cbc9bf', var=.02); [g.box(CONC, x-.10, 0, -.55, x+.10, .35, .55, .008, 'y') for x in (-.45, .45)]; g.lathe(m, 0, .35, 0, [(0, 0), (.62, 0), (.64, .03), (.64, 1.35), (.60, 1.42), (.30, 1.52), (.22, 1.52), (.22, 1.58), (0, 1.58)] if g.hi else [(0, 0), (.64, 0), (.64, 1.37), (.22, 1.55), (0, 1.55)], 22, crease=35); g.hi and [g.lathe(m, 0, .35+y, 0, [(.64, 0), (.655, .02), (.655, .05), (.64, .07)], 22, crease=60) for y in (.30, .65, 1.0)]; g.tube(GALV_D, fillet([(.60, .50, .2), (.80, .50, .25), (.80, .03, .27), (1.2, .03, .3)], .05, 2), .022, 6)
 @mod('pergola', kind='roof', tags=['pergola'], origin='roof')
 def pergola(g):
-    m = WOOD; H = 2.35; [g.box(m, x-.05, 0, z-.05, x+.05, H, z+.05, .006, 'yY') for x in (-1.45, 1.45) for z in (-1.45, 1.45)]; [g.box(m, -1.6, H, z-.03, 1.6, H+.15, z+.03, .005) for z in (-1.45, 1.45)]; n = 9 if g.hi else 5; [g.box(m, -1.5+3.0*i/(n-1)-.02, H+.15, -1.65, -1.5+3.0*i/(n-1)+.02, H+.25, 1.65, .004) for i in range(n)]; k = 8 if g.hi else 3; f = lambda x, z: H+.262-.05*abs(sin(x/3*pi*(n-1)))*.6; c = M(23, '#cfc5ab', var=.02)
+    m = WOOD_G; H = 2.35; [g.box(m, x-.05, 0, z-.05, x+.05, H, z+.05, .006, 'yY') for x in (-1.45, 1.45) for z in (-1.45, 1.45)]; [g.box(m, -1.6, H, z-.03, 1.6, H+.15, z+.03, .005) for z in (-1.45, 1.45)]; n = 9 if g.hi else 5; [g.box(m, -1.5+3.0*i/(n-1)-.02, H+.15, -1.65, -1.5+3.0*i/(n-1)+.02, H+.25, 1.65, .004) for i in range(n)]; k = 8 if g.hi else 3; f = lambda x, z: H+.262-.05*abs(sin(x/3*pi*(n-1)))*.6; c = M(23, '#cfc5ab', var=.02)
     for sg in (1, -1): V = [(-1.5+3.0*i/k, f(0, 0)+.012*sin(i*2.1)-(.004 if sg < 0 else 0), -1.4+2.2*j/3) for j in range(4) for i in range(k+1)]; W = k+1; I = [t for j in range(3) for i in range(k) for t in ((j*W+i, j*W+W+i, j*W+W+i+1), (j*W+i, j*W+W+i+1, j*W+i+1))]; g.mesh(c, V, (0, sg, 0), I if sg > 0 else [t[::-1] for t in I], 1 if sg > 0 else .8)
 @mod('roof_rail', kind='roof', tags=['run_x'], origin='roof', ghost=[(3.2, 0, 0), (-3.2, 0, 0)], run_x=3.2)
 def roof_rail(g):
@@ -69,7 +104,7 @@ def roof_rail(g):
 @mod('roof_planter', kind='roof', tags=['plants'], origin='roof')
 def roof_planter(g):
     g.box(M(30, '#7d6650'), -.70, .03, -.22, .70, .48, .22, .010, 'y'); g.box(SOIL, -.67, .40, -.19, .67, .483, .19, 0, 'xXyzZ')
-    for i in range(3): bush(g, -.42+.42*i, .42, 0, .27, .62+.25*(i == 1), 90, [LEAF[i], LEAF_OLIVE], .09)
+    for i in range(3): bush(g, -.42+.42*i, .44, 0, .25, .60+.25*(i == 1), [LEAF[i], LEAF_OLIVE, LEAF[1]], .105, .62, up=.6, droop=(.4, -.3, .2)[i], wide=(.6, .42, .6)[i])
 @mod('roof_chairs', kind='roof', tags=['chairs'], origin='roof')
 def roof_chairs(g):
     c = M(SATIN, '#cfccc1', var=.02); m = M(SATIN, '#a5a6a1')
@@ -78,13 +113,13 @@ def roof_chairs(g):
     g.cyl(c, 0, .42, .25, .22, .02, 16, .004, bottom=True); g.rod(m, (0, 0, .25), (0, .42, .25), .02, 6)
 @mod('pv_row', kind='roof', tags=['solar', 'run_x'], origin='roof', ghost=[(3.2, 0, 0), (-3.2, 0, 0)], run_x=3.2)
 def pv_row(g):
-    t = .22; c = M(SATIN, '#1d2733', var=.03, dust=.25)
+    t = .22; c = M(SATIN, '#161f2d', var=.04, dust=.05)
     for i in range(3):
         x = -1.6+3.2*(i+.5)/3
         with g.at(x, .16, .82, rx=-(pi/2-t)):
             w, L = 1.045, 1.70; g.box(ALU_N, -w/2, 0, -.018, w/2, L, .018, .003); g.quad(c, (-w/2+.012, .012, .0205), (w/2-.012, .012, .0205), (w/2-.012, L-.012, .0205), (-w/2+.012, L-.012, .0205))
-            if g.hi: [g.box(M(SATIN, '#5b6670', var=0), -w/2+.012, L*j/10-.0012, .020, w/2-.012, L*j/10+.0012, .0225, 0, 'zxX') for j in range(1, 10)]; [g.box(M(SATIN, '#5b6670', var=0), -w/2+w*j/6-.0012, .012, .020, -w/2+w*j/6+.0012, L-.012, .0225, 0, 'zyY') for j in range(1, 6)]
+            if g.hi: [g.box(M(SATIN, '#56616c', var=0, dust=0), -w/2+.012, L*j/10-.0012, .020, w/2-.012, L*j/10+.0012, .0225, 0, 'zxX') for j in range(1, 10)]; [g.box(M(SATIN, '#56616c', var=0, dust=0), -w/2+w*j/6-.0012, .012, .020, -w/2+w*j/6+.0012, L-.012, .0225, 0, 'zyY') for j in range(1, 6)]
     for x in (-1.1, 1.1): g.bar(GALV, (x, .04, .85), (x, .04, -.90), .04, .04); g.bar(GALV, (x, .04, -.80), (x, .50, -.80), .04, .04); g.bar(GALV, (x, .06, .80), (x, .12, .80), .04, .04); [g.box(CONC, x-.12, 0, z-.12, x+.12, .05, z+.12, .006, 'y') for z in (.7, -.75)]
     g.box(GALV, -1.6, .10, .55, 1.6, .14, .59, 0, 'xX'); g.box(GALV, -1.6, .42, -.62, 1.6, .46, -.58, 0, 'xX')
 @mod('chimney_steel', kind='roof', tags=['kitchen'], origin='roof')
-def chimney_steel(g): g.box(GALV_D, -.24, 0, -.24, .24, .22, .24, .008, 'y'); g.tube(INOX, [(0, .2, 0), (0, 2.4, 0)], .16, 18); g.lathe(INOX, 0, 2.42, 0, [(0, .06), (.23, .0), (.23, .015), (0, .16)] if False else [(.23, 0), (.23, .015), (0, .14)], 18, crease=20); g.lathe(GALV_D, 0, 2.42, 0, [(0, .001), (.229, .0)], 18) if False else None; g.hi and [g.lathe(GALV, 0, y, 0, [(.16, -.02), (.168, -.015), (.168, .015), (.16, .02)], 18, crease=0) for y in (.8, 1.6, 2.3)]; g.hi and [g.tube(GALV_D, [(.15*cos(a), 1.62, .15*sin(a)), (.9*cos(a), .02, .9*sin(a))], .004, 3) for a in (.4, 2.5, 4.6)]
+def chimney_steel(g): g.box(GALV_D, -.24, 0, -.24, .24, .22, .24, .008, 'y'); g.tube(INOX_S, [(0, .2, 0), (0, 2.4, 0)], .16, 16); g.lathe(INOX_S, 0, 2.42, 0, [(0, .06), (.23, .0), (.23, .015), (0, .16)] if False else [(.23, 0), (.23, .015), (0, .14)], 18, crease=20); g.lathe(GALV_D, 0, 2.42, 0, [(0, .001), (.229, .0)], 18) if False else None; g.hi and [g.lathe(GALV, 0, y, 0, [(.16, -.02), (.168, -.015), (.168, .015), (.16, .02)], 18, crease=0) for y in (.8, 1.6, 2.3)]; g.hi and [g.tube(GALV_D, [(.15*cos(a), 1.62, .15*sin(a)), (.9*cos(a), .02, .9*sin(a))], .004, 3) for a in (.4, 2.5, 4.6)]

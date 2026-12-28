@@ -407,9 +407,15 @@ def enc_c(lin):
     return dither8(l2s(lin))
 
 
-def enc_n(nrm, rough):
+def enc_n(nrm, rough, dead=0.008):
+    """normal x, y and roughness as 8 bit. Slopes below half a degree become exactly 128 and glossy roughness moves in
+    steps of 4: otherwise webp flips whole blocks of flat glass by one level, which shows in mirror reflections"""
     v = nrm / np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-6)
-    return dither8(np.stack([v[..., 0] * 0.5 + 0.5, v[..., 1] * 0.5 + 0.5, np.clip(rough, 0, 1)], -1))
+    r = np.clip(rough, 0, 1) * 255
+    r = np.where(r < 34, np.round(r / 4) * 4, np.round(r))
+    q = dither8(np.stack([v[..., 0] * 0.5 + 0.5, v[..., 1] * 0.5 + 0.5, r / 255], -1))
+    q[..., :2][np.abs(v[..., :2]) < dead] = 128
+    return q
 
 
 def lit(alb, nrm, rough, sun=(-0.5, 0.65, 0.57), sun_col=(3.0, 2.8, 2.45), sky=(0.36, 0.44, 0.58), ground=(0.2, 0.17, 0.13), view=(0, 0, 1), expo=0.62):

@@ -159,21 +159,12 @@ def enter(i, s, WS, inner):
         for n in range(len(P)):                                                                 # link neighbours that see each other without furniture between
             for m in range(n):
                 p, q = P[n], P[m]
-                if math.dist(p, q) < 6.2 and free(M, p, q): M.links.append([ids[m], ids[n]])
+                if math.dist(p, q) < 6.2 and M.free(p, q): M.links.append([ids[m], ids[n]])
     M.group(g)
     for n in s['od']:
         _, d, u, wd, hd = s['doors'][n]; wx, wz, yaw, hl = w.wall(d)
         with M.push(wx, 0, wz, yaw):
             M.spot('door', u, 0, .1, 0, shop=k); q = [M.pt((u, 0, z)) for z in (-.9, .5)]; far = 3.2 if not s.get('portico') else 4.6; e = M.pt((u, 0, far)); gy = M.gy(e[0], e[2]); a0 = len(M.nodes); M.nodes += [[round(v, 2) for v in q[0]], [round(v, 2) for v in q[1]], [round(e[0], 2), round(gy, 2), round(e[2], 2)]]; M.links += [[a0, a0+1], [a0+1, a0+2]]; j = min(ids, key=lambda j: math.dist(M.nodes[j], q[0])); M.links.append([j, a0]); M.meta.setdefault('entries', []).append(dict(shop=k, node=a0+2)); rooms.sign(M, k, u, hd+.62 if hd < 2.8 else hd+.72, .075, 2.0, .46); M.box('plain', u-1.03, hd+.36 if hd < 2.8 else hd+.46, 0, u+1.03, hd+.88 if hd < 2.8 else hd+.98, .06, lin(rooms.SHOPS[k][3]), 1, 'xXyYZ')
-def free(M, p, q, r=.30):
-    """no collision box between two points of the current frame (0.3 m wide body)"""
-    a, b = M.pt((p[0], 0, p[1])), M.pt((q[0], 0, q[1])); L = LineString([(a[0], a[2]), (b[0], b[2])]).buffer(r)
-    for c in M.col:
-        x, y, z = c['c']; h = c['h']
-        if y+h[1] < a[1]+.25 or y-h[1] > a[1]+1.7 or abs(x-(a[0]+b[0])/2) > 9 or abs(z-(a[2]+b[2])/2) > 9: continue
-        w = c.get('yaw', 0); C, S = math.cos(w), math.sin(w)
-        if L.intersects(Polygon([(x+u*C+v*S, z-u*S+v*C) for u, v in ((h[0], h[2]), (-h[0], h[2]), (-h[0], -h[2]), (h[0], -h[2]))])): return False
-    return True
 def parapet(M, w, hl, g, stone, tier):
     """gable wall that rises above the tiles, with coping and kneelers"""
     q = .34; y0 = w.h; pts = [(-hl-.10, y0+q-.10), (-.35, y0+g+q), (.35, y0+g+q), (hl+.10, y0+q-.10)]; c = sh(stone, 1.02)

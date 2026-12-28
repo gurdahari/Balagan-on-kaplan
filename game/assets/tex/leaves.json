@@ -1,7 +1,7 @@
 [
 {"i": 0, "name": "ficus_a", "kind": "tree", "x": 0, "y": 0, "w": 512, "h": 512, "metres": [0.914, 0.914], "anchor": "bottom", "cover": 0.51},
 {"i": 1, "name": "ficus_b", "kind": "tree", "x": 512, "y": 0, "w": 512, "h": 512, "metres": [0.914, 0.914], "anchor": "bottom", "cover": 0.5},
-{"i": 2, "name": "ficus_c", "kind": "tree", "x": 1024, "y": 0, "w": 512, "h": 512, "metres": [0.914, 0.914], "anchor": "bottom", "cover": 0.52},
+{"i": 2, "name": "ficus_c", "kind": "tree", "x": 1024, "y": 0, "w": 512, "h": 512, "metres": [0.914, 0.914], "anchor": "bottom", "cover": 0.51},
 {"i": 3, "name": "hibiscus", "kind": "shrub", "x": 1536, "y": 0, "w": 512, "h": 512, "metres": [0.812, 0.812], "anchor": "bottom", "cover": 0.57},
 {"i": 4, "name": "flame_a", "kind": "tree", "x": 0, "y": 512, "w": 512, "h": 512, "metres": [1.016, 1.016], "anchor": "bottom", "cover": 0.36},
 {"i": 5, "name": "flame_b", "kind": "tree", "x": 512, "y": 512, "w": 512, "h": 512, "metres": [1.016, 1.016], "anchor": "bottom", "cover": 0.4},

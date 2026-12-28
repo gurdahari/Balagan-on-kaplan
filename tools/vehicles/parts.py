@@ -57,6 +57,10 @@ def alloy(R, w, rr, style='twin5', n=28, face=METAL, side=DARK, lipm=METAL, capm
         for i in range(5):
             a = 2 * pi * i / 5 + pi / 2
             bar(me, [(rh * .6, a, .036, xh, .045), (rh + (r1 - rh) * .45, a, .024, xf - .014, .04), (r1 - .02, a, .032, xf - .002, .03), (r1, a, .046, xf - .002, .03)], face, side, bevel=.3)
+    elif style == 'six':                                                # sturdy six-spoke wheel of a work vehicle
+        for i in range(6):
+            a = 2 * pi * i / 6 + pi / 2
+            bar(me, [(rh * .6, a, .033, xh, .05), (rh + (r1 - rh) * .45, a, .025, xf - .018, .045), (r1 - .022, a, .029, xf - .003, .035), (r1, a, .042, xf - .003, .03)], face, side, bevel=.25)
     elif style == 'ten':
         for i in range(10):
             a = 2 * pi * i / 10 + pi / 2

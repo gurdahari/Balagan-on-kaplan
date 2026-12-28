@@ -8,43 +8,64 @@ def win(name, **o):
         for k, (w, h) in SZ.items(): mod(f'{name}_{k}', kind='wall', tint=o.get('tint', 'none'), tags=['window']+o.get('tags', []), dist=o.get('dist', .6), origin='opening', opening=[w, h])(lambda g, w=w, h=h, k=k: f(g, w, h, k))
         return f
     return deco
-def sash(g, m, x0, y0, x1, y1, z, w=.042, glass=GLASS_D): g.ring(m, x0, y0, x1, y1, w, z, z+.026, .0035); g.quad(glass, (x0+w-.004, y0+w-.004, z+.012), (x1-w+.004, y0+w-.004, z+.012), (x1-w+.004, y1-w+.004, z+.012), (x0+w-.004, y1-w+.004, z+.012))
+FR = M(SATIN, '#dedbd1', t=1, var=.012); GASK = M(MATT, '#2f3031', var=0, dust=.05)
+def sash(g, m, x0, y0, x1, y1, z, w=.042, glass=GLASS_D, t=.024):
+    """sliding wing: profile frame, black gasket, glass set back"""
+    g.ring(m, x0, y0, x1, y1, w, z, z+t, .003); q = .005 if g.hi else -.004
+    if g.hi: g.ring(GASK, x0+w-.001, y0+w-.001, x1-w+.001, y1-w+.001, .007, z+.008, z+t-.009, 0)
+    g.quad(glass, (x0+w+q, y0+w+q, z+.009), (x1-w-q, y0+w+q, z+.009), (x1-w-q, y1-w-q, z+.009), (x0+w+q, y1-w-q, z+.009))
 
 @win('win_frame', tint='free')
 def win_frame(g, w, h, k):
-    m = M(SATIN, '#dedbd1', t=1, var=.012); f = .042; g.ring(m, -w/2, 0, w/2, h, f, .0, .056, .004); n = 1 if k == 'n' else 2; W = (w-2*f)/n
-    for i in range(n): a = -w/2+f+i*W; sash(g, m, a-(.02 if i else 0), f-.006, a+W+(.02 if i < n-1 else 0), h-f+.006, .006+(.020 if i % 2 else 0) if n > 1 else .012)
-    if g.hi and n > 1: g.box(RUBBER, -.030, h*.45, .050, -.018, h*.45+.13, .060, .002, 'z')
+    m = FR; f = .040; n = 1 if k == 'n' else 2; W = (w-2*f)/n
+    if g.lo: g.quad(GLASS_D, (-w/2+.02, .02, .012), (w/2-.02, .02, .012), (w/2-.02, h-.02, .012), (-w/2+.02, h-.02, .012)); [g.box(m, x0, y0, 0, x1, y1, .05, 0, 'z'+s) for x0, y0, x1, y1, s in ((-w/2, 0, w/2, .075, 'xXy'), (-w/2, h-.075, w/2, h, 'xXY'), (-w/2, .075, -w/2+.075, h-.075, 'xyY'), (w/2-.075, .075, w/2, h-.075, 'XyY'))]; n > 1 and g.quad(m, (-.03, .07, .046), (.03, .07, .046), (.03, h-.07, .046), (-.03, h-.07, .046)); return
+    g.ring(m, -w/2, 0, w/2, h, f, .0, .058, .004)
+    if n == 1: sash(g, m, -w/2+f-.004, f-.006, w/2-f+.004, h-f+.006, .014, .040)
+    else:      # two wings on two tracks, the front one a hand's breadth open now and then
+        o = .0 if k != 'd' else .035
+        for i in range(2): a = -w/2+f+i*W; sash(g, m, a-(.022 if i else .004), f-.004, a+W+(.022 if not i else .004), h-f+.004, .004+(.026 if i else 0), .044)
+    if g.hi:
+        if n > 1: g.box(GASK, -.014, h*.46, .050, .006, h*.46+.115, .0605, .002, 'z'); [g.box(m.k(.45), -w/2+f+.02, y, .0575 if False else .044, w/2-f-.02, y+.003, .0592, 0, 'zxXyY') for y in ()]
+        for x in (-w*.30, w*.30) if n > 1 else (0,): g.box(VOID.k(2.5), x-.018, .012, .0572, x+.018, .020, .0602, 0, 'zxXyY')       # drain slots of the bottom track
 @win('win_sill', tint='none')
 def win_sill(g, w, h, k):
-    g.ext(MARBLE, [(0, 0), (-.002, .062), (-.006, .068), (-.034, .068), (-.038, .064), (-.038, 0)], -w/2-.05, w/2+.05, 'x', skip=(5,))
-def slats(g, m, x0, x1, y0, y1, z, pitch=.050, gap=.005, bulge=.0085, tilt=0., back=True):
-    """roller shutter curtain: convex slats with narrow dark slots, no two exactly alike"""
-    if g.lo: g.quad(m.k(.88), (x0, y0, z+.004), (x1, y0, z+.004), (x1, y1, z+.004), (x0, y1, z+.004)); return
-    n = max(1, round((y1-y0)/pitch)); p = (y1-y0)/n
-    if back: g.quad(TRIS_B, (x0, y0, z-.004), (x1, y0, z-.004), (x1, y1, z-.004), (x0, y1, z-.004))
+    x = w/2+.05; g.ext(MARBLE, [(0, 0), (.0, .070), (-.006, .076), (-.030, .076), (-.036, .070), (-.038, 0)], -x, x, 'x', skip=(5,) if g.hi else ())
+    if g.hi: g.quad(MARBLE.k(.45), (-x+.03, -.040, .058), (x-.03, -.040, .058), (x-.03, -.039, .066), (-x+.03, -.039, .066)); g.quad(MARBLE.k(.6), (w*.11-.0012, -.034, .0785), (w*.11+.0012, -.034, .0785), (w*.11+.0012, -.006, .0785), (w*.11-.0012, -.006, .0785)); g.quad(MARBLE.k(.6), (w*.11-.0012, .0025, .068), (w*.11+.0012, .0025, .068), (w*.11+.0012, .0025, .004), (w*.11-.0012, .0025, .004))      # drip groove, joint of two slabs
+def slats(g, m, x0, x1, y0, y1, z, pitch=.050, bulge=.0075, ajar=False, gapat=None, tilt=0., dark=.60):
+    """roller shutter curtain: convex plastic slats that throw a soft line of shade on the next one; no two exactly alike"""
+    if g.lo: g.quad(m.k(.86 if not ajar else .80), (x0, y0, z+.004), (x1, y0, z+.004), (x1, y1, z+.004), (x0, y1, z+.004)); return
+    n = max(1, round((y1-y0)/pitch)); p = (y1-y0)/n; e = .10 if not ajar else .17
+    if gapat is not None: g.quad(TRIS_B, (x0, y0, z-.0022), (x1, y0, z-.0022), (x1, y1, z-.0022), (x0, y1, z-.0022))
     for i in range(n):
-        y = y1-(i+1)*p; d = g.j(.0012); s = g.j(.0012); k = 1+g.j(m.var); V, N, I = [], [], []
-        for q, (yy, zz, ny, nz) in enumerate(((y+gap, 0, -.62, .78), (y+gap+(p-gap)*.5, bulge, 0, 1), (y+p, .001, .55, .83))): V += [(x0, yy-s, z+zz+d), (x1, yy+s, z+zz+d)]; N += [(0, ny, nz)]*2; I += [(2*q-2, 2*q-1, 2*q+1), (2*q-2, 2*q+1, 2*q)] if q else []
-        g.mesh(m, V, N, I, k)
-def roller(g, w, h, part, z=.060, ajar=False):
-    G = .030; x = w/2
-    for s in (-1, 1): g.box(TRIS_G, s*x-(0 if s < 0 else G), 0, z-.016, s*x+(G if s < 0 else 0), h, z+.022, .003, 'yz')
-    y0 = h*(1-part)
-    if part < 1: g.box(TRIS_G, -x+G-.004, y0, z-.010, x-G+.004, y0+.045, z+.014, .004, 'xX')
-    else: y0 = .004; g.box(TRIS_G, -x+G-.004, y0, z-.010, x-G+.004, y0+.045, z+.014, .004, 'xX')
-    slats(g, TRIS, -x+G-.003, x-G+.003, y0+.047, h, z, .050 if h < 2 else .055, .0085 if ajar else .005)
+        y = y1-(i+1)*p; d = g.j(.0010); s = g.j(.0010)+tilt*(1-i/n); k = 1+g.j(m.var)-(.05 if g.r.uniform() < .08 else 0); lift = .013 if gapat == i else 0; V, N, I, C = [], [], [], []
+        for q, (yy, zz, ny, nz, c) in enumerate(((y+lift, .0, -.75, .66, dark if not ajar else dark*.6), (y+lift+(p-lift)*e, bulge*.72, -.35, .93, .97), (y+p, .0010, .38, .92, .93))): V += [(x0, yy-s, z+zz+d), (x1, yy+s, z+zz+d)]; N += [(0, ny, nz)]*2; C += [c, c]; I += [(2*q-2, 2*q-1, 2*q+1), (2*q-2, 2*q+1, 2*q)] if q else []
+        g.mesh(m, V, N, I, k, C)
+def roller(g, w, h, part, z=.063, ajar=False, tilt=0., gapat=None):
+    """guide rails, curtain down over `part` of the height, bottom bar with its two stops"""
+    G = .032; x = w/2; full = part >= 1
+    for s in (-1, 1):
+        a, b = (s*x, s*(x-G)); g.box(TRIS_G, min(a, b), 0, z-.018, max(a, b), h, z+.022, .003, 'yz')
+        if g.hi: q = s*(x-G*.5); g.quad(TRIS_G.k(.55), (q-.0016, .01, z+.0242), (q+.0016, .01, z+.0242), (q+.0016, h-.01, z+.0242), (q-.0016, h-.01, z+.0242))
+    y0 = .003 if full else h*(1-part); A, B = (-x+G-.002, y0-tilt), (x-G+.002, y0+tilt)
+    if g.lo: g.quad(TRIS_G, (A[0], y0, z+.012), (B[0], y0, z+.012), (B[0], y0+.045, z+.012), (A[0], y0+.045, z+.012))
+    else:
+        g.bar(TRIS_G, (A[0], A[1]+.0225, z+.001), (B[0], B[1]+.0225, z+.001), .024, .045, .005, caps=False)
+        for s in (-1, 1): X = s*(x-G-.13); Y = y0+s*tilt*.7; g.box(RUBBER, X-.017, Y+.006, z+.010, X+.017, Y+.034, z+.026, .003, 'z')
+    slats(g, TRIS, A[0], B[0], y0+.043, h, z, .050 if h < 2 else .055, .0075, ajar, gapat, tilt)
+TILT = {'s':.004, 'm':-.0055, 'n':.0015, 'd':.0035}
 @win('tris_half', tint='none')
-def tris_half(g, w, h, k): roller(g, w, h, .46)
+def tris_half(g, w, h, k): roller(g, w, h, {'s':.46, 'm':.40, 'n':.52, 'd':.38}[k], tilt=TILT[k])
 @win('tris_full', tint='none')
 def tris_full(g, w, h, k): roller(g, w, h, 1.)
 @win('tris_low', tint='none')
-def tris_low(g, w, h, k): roller(g, w, h, .82, ajar=True)
+def tris_low(g, w, h, k): roller(g, w, h, {'s':.82, 'm':.86, 'n':.78, 'd':.90}[k], ajar=True, tilt=-.6*TILT[k], gapat={'s':7, 'm':12, 'n':None, 'd':19}[k])
 @win('tris_box', tint='none')
 def tris_box(g, w, h, k):
-    m = TRIS_G; x = w/2+.02; H = .235; g.box(m, -x, h, 0, x, h+H, .078, .006, 'z')
+    m = TRIS_G; x = w/2+.022; H = .235; g.box(m, -x, h+.002, 0, x, h+H, .080, .007, 'z')
     if g.hi:
-        for i in range(2): y = h+H*(i+1)/3; g.box(m.k(.62), -x+.01, y-.0025, .070, x-.01, y+.0025, .0805, 0, 'zxX')
+        for y in (h+.062, h+H-.045): g.box(m.k(.58), -x+.008, y-.0018, .070, x-.008, y+.0018, .0822, 0, 'zxXyY')
+        for sx in (-1, 1): [g.poly(m.k(.5), [(sx*(x-.05)+.006*cos(q), h+H*.5+.006*sin(q), .0822) for q in np.arange(6)*pi/3], (0, 0, 1))]
+        g.stain(m, x*.3, h+.07, h+H-.05, w*.4, .0821, .90, .6)
 @win('awning_fold', tint='free')
 def awning_fold(g, w, h, k):
     m = M(23, MEAN[23], t=1, var=.02); W = w/2+.14; d = .78; y1 = h+.20; y0 = h-.22; n = 6 if g.hi else 2; V, C = [], []
@@ -64,25 +85,49 @@ def awning_plastic(g, w, h, k):
     if g.hi:
         for i in range(ribs+1): x = -W+2*W*i/ribs; g.ext(m.k(.93), [(p[0]+.006, p[1]+.003) for p in P], x-.008, x+.008, 'x', closed=False, crease=60)
     for x in (-W+.05, W-.05): g.bar(GALV, (x, y1-.33, d-.02), (x, h-.24, .01), .012, .022); g.bar(GALV, (x, y1-.015, .02), (x, y1-.33, d-.02), .012, .016) if False else None
+GRL = M(SATIN, '#cfccc2', t=2, var=.03); GRD = M(SATIN, '#4b4d4d', t=2, var=.03)
 @win('bars_a', tint='none', tags=['bars'])
-def bars_a(g, w, h, k):
-    m = M(SATIN, '#cfccc2', t=2, var=.03); x = w/2-.01; z = .055; st = .105 if g.hi else .30; r = .0062 if g.hi else .011; n = round(2*x/st)
-    for y in ([.05, h/2, h-.05] if h < 2 else [.05, h*.35, h*.67, h-.05]): g.box(m, -x-.03, y-.011, z-.004, x+.03, y+.011, z+.004, 0, 'xX')
-    for i in range(n+1): a = -x+2*x*i/n; g.box(m, a-r, .01, z-r+.001, a+r, h-.01, z+r+.001, 0, 'yYz')
-    for s in (-1, 1):
-        for y in (.05, h-.05): g.box(m, s*(x+.02)-.010, y-.010, 0, s*(x+.02)+.010, y+.010, z+.004, 0, 'z')
+def bars_a(g, w, h, k):      # flat grille: square bars pushed through two or three flat ones, held by lugs in the plaster
+    m = GRL; x = w/2+.03; z = .060; st = .108 if g.hi else .32; r = .0062 if g.hi else .013; n = round((2*x-.06)/st); Y = [.055, h/2, h-.055] if h < 2 else [.055, h*.35, h*.67, h-.055]
+    if g.lo: Y = [Y[0], Y[-1]]
+    for y in Y: g.box(m, -x, y-.0125, z-.004, x, y+.0125, z+.0035, 0, '' if g.hi else 'xXyYz')
+    for i in range(n+1): a = -(x-.03)+(2*x-.06)*i/n; g.box(m, a-r, .008, z-r, a+r, h-.008, z+r, 0, 'yYz' if g.hi else 'yYzxX')
+    if g.hi:
+        for s in (-1, 1):
+            for y in (Y[0], Y[-1]): X = s*(x-.022); g.box(m, X-.011, y-.011, 0, X+.011, y+.011, z-.0045, 0, 'zZ'); g.poly(RUST, [(X+.034*cos(q)*.8, y+.030*sin(q), .0022) for q in np.arange(8)*pi/4], (0, 0, 1), tone=1.15)
 @win('bars_b', tint='none', tags=['bars'])
-def bars_b(g, w, h, k):
-    m = M(SATIN, '#4a4c4c', t=2, var=.03); x = w/2+.02; z = .24; r = .006 if g.hi else .010; Y = [.0, h*.36, h*.72, h]; st = .125 if g.hi else .34; n = round(2*x/st)
-    for y in (0, h): g.box(m, -x, y-.010, z-.006, x, y+.010, z+.006, 0); [g.box(m, s*x-.006, y-.010, 0, s*x+.006, y+.010, z, 0, 'zZ') for s in (-1, 1)]
-    for i in range(n+1): a = -x+2*x*i/n; g.box(m, a-r, .0, z-r, a+r, h, z+r, 0, 'yYz')
-    for y in Y[1:3]: g.box(m, -x, y-.007, z-.004, x, y+.007, z+.004, 0, 'z')
-    for s in (-1, 1): [g.box(m, s*x-r, 0, q-r, s*x+r, h, q+r, 0, 'yY') for q in ((.08, .16) if g.hi else (.12,))]
+def bars_b(g, w, h, k):      # basket: stands off the wall, belly bars at the bottom, room for pots
+    m = GRD; x = w/2+.03; z = .245; st = .125 if g.hi else .40; r = .0062 if g.hi else .013; n = round(2*x/st); Y = [-.02, h*.30, h*.70, h+.02]
+    if g.lo:
+        for y in (Y[0], Y[-1]): g.box(m, -x, y-.012, z-.01, x, y+.012, z+.010, 0, 'xXyYz')
+        for i in range(n+1): a = -x+2*x*i/n; g.box(m, a-r, Y[0], z-r, a+r, Y[-1], z+r, 0, 'yYzxX')
+        for s in (-1, 1): g.box(m, s*x-.01, h*.5-.012, 0, s*x+.01, h*.5+.012, z, 0, 'zZyY')
+        return
+    for y in Y: q = .0105 if y in (Y[0], Y[-1]) else .0085; g.sweep(m, chamfer(-.004, y-q, .004, y+q, 0), [(-x, 0), (-x, z), (x, z), (x, 0)], caps=(0, 0))
+    for i in range(1, n): a = -x+2*x*i/n; g.box(m, a-r, Y[0], z-r-.0045, a+r, Y[-1], z+r-.0045-.0055, 0, 'yYz')
+    for s in (-1, 1):
+        for q in (.085, .165): g.box(m, s*x-r+s*-.010, Y[0], q-r, s*x+r+s*-.010, Y[-1], q+r, 0, 'yY')
+        g.box(m, s*x-.0085, Y[0], z-.0085, s*x+.0085, Y[-1], z+.0085, 0, 'yY')
+        for y in Y[::3]: g.box(GALV_D, s*(x+.006)-.022, y-.028, 0, s*(x+.006)+.022, y+.028, .0045, 0, 'z')
+    for i in range(3): zz = .06+.065*i; g.box(m, -x, Y[0]-.0105-.004, zz-.0085, x, Y[0]-.0105, zz+.0085, 0, 'xX')
 @win('flowerbox', tint='none', tags=['plants'])
-def flowerbox(g, w, h, k):
-    W = w/2-.03; g.ext(TERRA, [(.0, .05), (.0, .19), (.17, .215), (.17, .03)], -W, W, 'x', crease=0); g.box(TERRA, -W-.012, .165, .02, W+.012, .19, .225, .004); g.box(SOIL, -W+.01, .15, .035, W-.01, .192, .21, 0, 'xXyzZ'); n = int(46*w/1.2) if g.hi else 12
-    P = [(g.r.uniform(-W, W), .19+abs(g.r.normal(0, .085)), .12+g.r.uniform(-.09, .13), 0, .5, 1) for _ in range(n)]; g.leaves(LEAF[0], P[::2], .085 if g.hi else .16); g.leaves(LEAF[1], P[1::2], .085 if g.hi else .16); q = [(p[0]+.02, p[1]+.05, p[2]+.03, 0, .6, 1) for p in P[::3]]; g.leaves(RED_GER if k in 'sd' else PINK, q, .06 if g.hi else .1, wide=.9)
-    for s in (-1, 1): g.box(IRON, s*W*.8-.008, -.03, 0, s*W*.8+.008, .0, .20, 0, 'z')
+def flowerbox(g, w, h, k):      # clay troughs on two iron angles; geraniums that lean out over the rim
+    m = {'s':M(MATT, '#86695a', var=.06, dust=.45), 'm':M(MATT, '#a39f94', var=.05, dust=.35), 'n':M(MATT, '#7d6153', var=.06, dust=.45), 'd':M(MATT, '#86695a', var=.06, dust=.45)}[k]; W = w/2-.03; n = {'s':2, 'm':2, 'n':1, 'd':2}[k]; L = 2*W/n; F = {'s':RED_GER, 'm':PINK, 'n':WHITE_F, 'd':RED_GER}[k]
+    for i in range(n):
+        a, b = -W+i*L+.006, -W+(i+1)*L-.006
+        with g.at(0, g.j(.002), g.j(.004)):
+            g.ext(m, [(.180, .035), (.180, .172), (.040, .165), (.040, .055)], a+.010, b-.010, 'x', crease=0, skip=(0,) if g.hi else ()); g.box(m, a, .158, .020, b, .192, .187, .005, 'Y'); g.quad(SOIL, (a+.004, .184, .183), (b-.004, .184, .183), (b-.004, .184, .024), (a+.004, .184, .024))
+    q = max(1, round(w/.24)); L_ = [LEAF[1], LEAF[0], LEAF[2]]
+    if g.lo: [g.blob(HEDGE, -W+2*W*(i+.5)/n, .22, .115, L*.47, .12, .10, 5, .3, low=.17) for i in range(n)]; [g.leaves(F, [(-W+2*W*(i+.5)/q, .32, .14, 0, .5, 1)], .13, wide=1.) for i in range(0, q, 2)]; return
+    for i in range(q):       # one geranium after the other, some thin, some lean out
+        x = -W+(2*W)*(i+.5)/q+g.j(.02); s = g.r.uniform(.78, 1.12)*(.55 if i == q//2 and q > 3 and k != 'm' else 1); o = g.r.uniform() < .45
+        foliage(g, x, .19+.05*s, .110+(.035 if o else .0), .125*s, .105*s, .100*s, L_, .082, .62, low=.15, up=.5, wide=1.0, droop=.3, bottom=-.35, core=CORE if s > .7 else None)
+        if o: g.leaves(LEAF[1], [(x+g.j(.09), .16-g.r.uniform(0, .10), .205+g.j(.018), 0, .1, 1) for _ in range(6)], .070, .5, .1, wide=.95)
+        for _ in range(max(1, round(2.4*s))): px, py, pz = x+g.j(.085)*s, .19+.16*s+g.r.uniform(-.015, .045), .13+g.j(.05)+(.045 if o else 0); umbel(g, F, px, py, pz, 6 if k != 'n' else 5); g.rod(LEAF[0], (px, py-.07*s, pz-.02), (px, py-.01, pz), .0022, 3)
+    for s_ in (-1, 1): g.box(IRON, s_*W*.72-.011, .014, 0, s_*W*.72+.011, .030, .19, 0, 'z'); g.bar(IRON, (s_*W*.72, -.10, .006), (s_*W*.72, .016, .17), .020, .006, caps=False)
+def umbel(g, m, x, y, z, n=6, r=.026, size=.036):
+    """head of a geranium: a little ball of petals"""
+    g.leaves(m, [(x+r*sqrt(1-u*u)*cos(i*GOLD), y+r*u, z+r*sqrt(1-u*u)*sin(i*GOLD), sqrt(1-u*u)*cos(i*GOLD), u, sqrt(1-u*u)*sin(i*GOLD)) for i in range(n) for u in (1-1.5*(i+.5)/n,)], size, .3, .1, wide=1.05, fold=.12)
 def louvre_leaf(g, m, w, h, z=.0, n=None, t=.036, sg=1):
     g.ring(m, 0, 0, w, h, .055, z, z+t, .004, wb=.075); ym = h*.48; g.box(m, .054, ym-.03, z+.002, w-.054, ym+.03, z+t-.002, .003, 'xXz')
     for a, b in ((.075, ym-.03), (ym+.03, h-.055)):

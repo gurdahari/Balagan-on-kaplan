@@ -124,9 +124,9 @@ class Full(Car):
         y0 = s.k.get('under', .185); half = [(0, s.k['shape']['zf'][2][1] - .04)]
         zf, zr = s.zf, s.zr; af, ar = s.k['archF']['a'] + .012, s.k['archR']['a'] + .012; xi = s.k.get('house_x', .50); xs = .83
         nose, tail = s.S.zf(np.array([y0 + .02]))[0], s.S.zr(np.array([y0 + .02]))[0]
-        L = [(0, nose - .03), (.55, nose - .12), (.74, nose - .30), (.80, zf + af), (xi, zf + af), (xi, zf - af), (xs, zf - af), (xs, zr + ar), (xi, zr + ar), (xi, zr - ar), (.78, zr - ar), (.70, tail + .16), (.5, tail + .06), (0, tail + .04)]
+        L = [(0, nose - .03), (.55, nose - .12), (.74, max(nose - .30, zf + af + .03)), (.80, zf + af), (xi, zf + af), (xi, zf - af), (xs, zf - af), (xs, zr + ar), (xi, zr + ar), (xi, zr - ar), (.78, zr - ar), (.70, tail + .16), (.5, tail + .06), (0, tail + .04)]
         L = np.array(L); F = np.vstack([L, (L * [-1, 1])[::-1][1:-1]]); T = tri2(np.stack([F[:, 0], F[:, 1]], 1)); P = np.stack([F[:, 0], 0 * F[:, 0] + y0, F[:, 1]], 1)
-        P[:, 1] += np.where((P[:, 2] < zr - ar + .01), .05, 0)
+        P[:, 1] += np.where((P[:, 2] < zr - ar + .01), s.k.get('under_rear', .05), 0)
         nn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T[nn[:, 1] > 0] = T[nn[:, 1] > 0][:, ::-1]
         g.add(P, [0, -1, 0], T, DARK)
 
@@ -226,6 +226,7 @@ class Full(Car):
             for x0, x1, dz in ((-.62, -.30, -.07), (-.30, .30, 0), (.30, .62, -.07)):
                 P = np.array([[(x, yb + u, zb_ + sg * (dz if (x == x0 and x0 < -.4) or (x == x1 and x1 > .4) else 0)) for u in (-.05, .05)] for x in (x0, x1)]); grid(P, METAL, flip=sg < 0, mesh=g)
             box((0, .44, zb_ - sg * .10), (1.16, .36, .02), DARK, 0, mesh=g, faces='Z' if sg > 0 else 'z')
+        if k.get('bed'): return
         # luggage tub
         tk = s.c['trunk']; zt0 = k.get('tub_z', min(float(tk[0, 2]) - .02, s.zr - .10)); zt1 = float(tk[-1, 2]) + .10; yy = float(tk[-1, 1]) - .02; f_ = k.get('tub_y', .52)
         if s.gate: zt0 = k['cabin']['rear'][2] - .30; f_ = yy; w0, w1, h1 = .53, .55, .36

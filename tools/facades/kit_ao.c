@@ -30,7 +30,7 @@ static float trace(const Bvh *b, const float *o, const float *d, float best, int
     if (n->n > 0) { for (int i = n->a; i < n->a + n->n; i++) { float t = hit(b->t + b->ix[i]*9, o, d); if (t > 1e-4f && t < best) { best = t; *who = b->ix[i]; } } } else { st[sp++] = n->a; st[sp++] = n->a + 1; } }
   return best;
 }
-/* tri [nt][9], w [nt] weight of each triangle as an occluder, pts [np][6] position + normal; planes [npl][5]: axis, position, weight, sign, - ; out ambient occlusion 0..1, open = share of rays that leave */
+/* tri [nt][9], w [nt] weight of each triangle as an occluder, pts [np][6] position + normal; planes [npl][9]: axis, position, weight, sign, opening yes/no, its x0 y0 x1 y1 ; out ambient occlusion 0..1, open = share of rays that leave or fly at least 0.4 m before they meet the wall or the ground (a place to look from) */
 void ao(const float *tri, int nt, const float *w, const float *pts, int np, int nr, float dist, const float *pl, int npl, float *out, float *open) {
   Bvh b = { tri, malloc(sizeof(int)*(nt+1)), malloc(sizeof(float)*3*(nt+1)), malloc(sizeof(Node)*(2*nt+4)), 1 };
   for (int i = 0; i < nt; i++) { b.ix[i] = i; for (int k = 0; k < 3; k++) b.cen[i*3+k] = (tri[i*9+k]+tri[i*9+3+k]+tri[i*9+6+k])/3; } if (nt) split(&b, 0, 0, nt);
@@ -38,9 +38,10 @@ void ao(const float *tri, int nt, const float *w, const float *pts, int np, int 
     unsigned h = 2166136261u; for (int k = 0; k < 6; k++) { int q = (int)lrintf(p[k]*2000); h = (h ^ (unsigned)q) * 16777619u; } float rot = (h & 0xffff) / 65536.f, occ = 0, esc = 0;
     for (int r = 0; r < nr; r++) { unsigned x = r; x = (x << 16) | (x >> 16); x = ((x & 0x55555555u) << 1) | ((x & 0xAAAAAAAAu) >> 1); x = ((x & 0x33333333u) << 2) | ((x & 0xCCCCCCCCu) >> 2); x = ((x & 0x0F0F0F0Fu) << 4) | ((x & 0xF0F0F0F0u) >> 4); x = ((x & 0x00FF00FFu) << 8) | ((x & 0xFF00FF00u) >> 8);
       float e1 = (r + .5f)/nr, e2 = x*2.3283064365386963e-10f + rot; e2 -= floorf(e2); float s = sqrtf(e1), c = sqrtf(1-e1), f = 6.2831853f*e2, cu = s*cosf(f), cv = s*sinf(f), d[3]; for (int k = 0; k < 3; k++) d[k] = n[k]*c + u[k]*cu + v[k]*cv;
-      int who; float t = nt ? trace(&b, p, d, 1e9f, &who) : 1e9f, wt = 0; if (t < 1e8f) wt = w[who];
-      for (int k = 0; k < npl; k++) { const float *q = pl + k*5; int ax = (int)q[0]; if (d[ax]*q[3] < -1e-6f) { float tt = (q[1]-p[ax])/d[ax]; if (tt > -1e-3f && tt < t) { t = tt < 0 ? 0 : tt; wt = q[2]; } } }
-      if (t >= 1e8f) esc += 1; else if (t < dist) { float g = 1 - t/dist; occ += wt * g; } }
+      int who, pla = 0; float t = nt ? trace(&b, p, d, 1e9f, &who) : 1e9f, wt = 0; if (t < 1e8f) wt = w[who];
+      for (int k = 0; k < npl; k++) { const float *q = pl + k*9; int ax = (int)q[0]; if (d[ax]*q[3] < -1e-6f) { float tt = (q[1]-p[ax])/d[ax]; if (tt > -1e-3f && tt < t) {
+        if (q[4] > 0) { float hx = p[0]+d[0]*tt, hy = p[1]+d[1]*tt; if (hx > q[5] && hx < q[7] && hy > q[6] && hy < q[8]) continue; } t = tt < 0 ? 0 : tt; wt = q[2]; pla = 1; } } }
+      if (t >= 1e8f || (pla && t > .4f)) esc += 1; float D = pla && dist > 1.3f ? 1.3f : dist; if (t < D) { float g = 1 - t/D; occ += wt * g; } }
     out[i] = 1 - occ/nr; open[i] = esc/nr; }
   free(b.ix); free(b.cen); free(b.nd);
 }

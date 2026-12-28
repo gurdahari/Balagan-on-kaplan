@@ -113,7 +113,7 @@ class Car(Net):
         dn = s.near(doors, .004); pil = LineString(C.to2(s.c['pillar']))
         df = s.near(p['doorF'], .004); rules = arch_rules + [(df, .0026, 5), (dn, .0026, 1), (s.near(pil, .004), .001, 8), (lambda P: P[1] < k['sillbot'][0][1] + .012, 0, 6)]
         if s.quarter is not None: rules.insert(0, (s.near(s.side_poly(s.quarter.buffer(.03))), 0, 4))
-        panel(W, f, C, s.loop(uni, rules), rows=rows, fill=(.13, .11), classify=ccl)
+        for part, more, own in s.split(uni): panel(W, f, C, s.loop(part, more + rules), [s.loop(Polygon(q.coords), gap=0, prof=7) for q in part.interiors], rows=rows if own is None else cr + own, fill=(.13, .11), classify=ccl)
         # ---- doors
         s.doorskin(g['doorL'], s.doorF, True, seal, trimm)
         if s.doorR is not None: s.doorskin(W, s.doorR, False, seal, trimm)
@@ -140,6 +140,8 @@ class Car(Net):
         s.bumper('F'); s.bumper('R')
         # ---- boot lid
         s.bootlid()
+
+    def split(s, uni): return [(uni, [], None)]                                # hook: pieces of the body side: (polygon, extra edge rules, own rows)
 
     def hoodline(s):
         q = s.C.to2(s.c['hood'][1]); o = np.argsort(q[:, 0]); return q[o, 0], q[o, 1]
@@ -172,13 +174,15 @@ class Car(Net):
         def between(a, b):                                                     # pillar line between two cross lines
             i, j = nearest(pl, a[-1]), nearest(pl, b[-1]); return pl[min(i, j):max(i, j) + 1]
         def sym(h): return np.vstack([h, (h * [-1, 1, 1])[::-1][1:-1]])
-        def closeloop(a, b, r):
+        def closeloop(a, b, r, T=T):
             """a: centre->side line, pillar, b: side->centre; rounded corners"""
             P = between(a, b); P = P if P[0, 2] > P[-1, 2] else P[::-1]
             i, j = nearest(a, P[0]), nearest(b, P[-1])
             L = sym(np.vstack([a[:i], P, b[:j][::-1]]))
             pg = soften(Polygon(T.to2(L)).buffer(0), r); return pg
-        ws = closeloop(cowl, head, .022); rf = closeloop(head, btop, .012); bl = None if s.gate else closeloop(btop, bbot, .045); s.rf = rf
+        TB = RollX(gh, *q['back_chart']) if q.get('back_chart') else None              # steep rear wall of a pickup cab
+        ws = closeloop(cowl, head, .022); rf = closeloop(head, btop, .012); bl = None if s.gate or TB else closeloop(btop, bbot, .045); s.rf = rf
+        if TB: s.backwall(closeloop(btop, bbot, .012, TB), TB)
         s.ws, s.bl = ws, bl
         lp = lambda pg, **k_: Loop(T.to3(densify(ring(pg), .01)), **k_)
         # roof

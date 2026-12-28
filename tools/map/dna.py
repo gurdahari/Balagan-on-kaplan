@@ -23,7 +23,7 @@ def openings():
     M = M.reshape(8, K, 8, K, 3).transpose(0, 2, 1, 3, 4).reshape(64, K, K, 3); k = K // S; M = M.reshape(64, S, k, S, k, 3).mean((2, 4)); H = H.reshape(8, S, 8, S).transpose(0, 2, 1, 3).reshape(64, S, S)
     rect = lambda s: [float(round(v, 3)) for v in (s[1].start * px, 3.2 - s[0].stop * px, s[1].stop * px, 3.2 - s[0].start * px)]
     for t in info:
-        i = t['i']; d = (H[i] - 128) * .004; gl = M[i, ..., 0] > .3; e = dict(i=i, name=t['name'], style=t['style'], kind=t['kind'], open=[], out=[])
+        i = t['i']; d = (H[i] - 128) * .004; gl = M[i, ..., 0] > .2; e = dict(i=i, name=t['name'], style=t['style'], kind=t['kind'], open=[], out=[])
         # holes: deeper than 2.5 cm, or glass; small bars inside a window do not split it
         hole = nd.binary_closing((d > .025) | gl, np.ones((9, 9))) if t['kind'] not in ('curtain',) else gl | (d > .025); lab, n = nd.label(hole)
         for j, s in enumerate(nd.find_objects(lab)):
@@ -40,7 +40,11 @@ def openings():
             if w * h < .012: continue
             m = lab[s] == j + 1; z = float(-np.percentile(d[s][m], 20)); kind = 'pipe' if h > 1.2 and w < .7 else 'ledge' if w > 4 * h else 'box' if z > .2 else 'part'; e['out'].append(dict(r=rect(s), d=round(z, 3), k=kind))
         e['out'].sort(key=lambda q: -(q['r'][2] - q['r'][0]) * (q['r'][3] - q['r'][1])); e['out'] = e['out'][:6]; out.append(e)
-    json.dump(dict(tile=3.2, tiles=out), open(T + 'facade_open.json', 'w'), separators=(',', ':')); print('facade_open.json', os.path.getsize(T + 'facade_open.json'), 'bytes')
+    # openings of the entrances and shop fronts of the kit: x0, y0, x1, y1, height of the whole part, depth of the room behind the wall
+    from pack import read_pack
+    try: mod = read_pack(GAME + 'landmarks/facade_kit.pack.json')[0]['modules']; holes = {k: [*e['hole'], round(e['box'][4], 2), round(-e['box'][2], 2)] for k, e in mod.items() if e.get('hole')}
+    except Exception as e: print('no kit', e); holes = json.load(open(T + 'facade_open.json')).get('holes', {})
+    json.dump(dict(tile=3.2, tiles=out, holes=holes), open(T + 'facade_open.json', 'w'), separators=(',', ':')); print('facade_open.json', os.path.getsize(T + 'facade_open.json'), 'bytes')
     for e in out: print(e['i'], e['name'], ' '.join(f"{q['r']}d{q['d']}" + (f"g{q['g']}" if 'g' in q else '') for q in e['open'][:3]), '| out', ' '.join(f"{q['k']}{q['r']}d{q['d']}" for q in e['out'][:4]))
 
 
@@ -53,8 +57,8 @@ PRES, ECL, RENO, SCAF, ARCADE, ARMY, SURVEY, HOTEL = (1 << i for i in range(8))
 WHITE = [(243, 241, 236), (240, 237, 229), (236, 234, 228), (245, 243, 240)]; OFF = [(236, 229, 214), (231, 223, 206), (238, 232, 219), (229, 222, 209)]; CREAM = [(232, 219, 190), (236, 224, 198), (226, 212, 182), (233, 215, 184)]
 GREY = [(203, 198, 188), (192, 187, 177), (212, 207, 198), (181, 176, 167), (199, 190, 176)]; SAND = [(214, 197, 166), (205, 187, 155), (222, 206, 178), (196, 178, 149)]; YELL = [(238, 223, 172), (232, 213, 156), (241, 229, 188)]; PINK = [(226, 194, 176), (219, 182, 163), (233, 207, 194)]
 GREEN = [(199, 207, 190), (188, 199, 184)]; BLUE = [(197, 209, 214)]; TERRA = [(196, 142, 114), (184, 128, 104)]; BROWN = [(158, 134, 110), (142, 122, 102)]; JSTONE = [(224, 207, 176), (216, 198, 168), (230, 216, 190), (208, 192, 164)]; DARK = [(112, 110, 108), (94, 92, 91)]
-MIX = dict(eclectic=[(YELL, 24), (PINK, 20), (CREAM, 24), (OFF, 14), (GREEN, 6), (TERRA, 6), (BLUE, 4)], international=[(OFF, 28), (CREAM, 26), (GREY, 22), (WHITE, 10), (SAND, 7), (YELL, 5), (PINK, 2)], b50=[(GREY, 32), (OFF, 22), (CREAM, 20), (SAND, 14), (WHITE, 4), (GREEN, 3), (PINK, 3), (YELL, 2)],
-    b70=[(GREY, 32), (SAND, 26), (OFF, 18), (BROWN, 10), (CREAM, 10), (WHITE, 4)], b90=[(JSTONE, 34), (OFF, 22), (WHITE, 18), (CREAM, 14), (GREY, 8), (PINK, 4)], new=[(WHITE, 58), (GREY, 18), (OFF, 16), (DARK, 5), (JSTONE, 3)], tower=[(WHITE, 60), (GREY, 25), (JSTONE, 15)], stone=[(CREAM, 30), (OFF, 40), (JSTONE, 30)],
+MIX = dict(eclectic=[(YELL, 24), (PINK, 20), (CREAM, 24), (OFF, 14), (GREEN, 6), (TERRA, 6), (BLUE, 4)], international=[(OFF, 36), (WHITE, 19), (GREY, 20), (CREAM, 16), (SAND, 4), (YELL, 3), (PINK, 2)], b50=[(GREY, 31), (OFF, 31), (CREAM, 14), (WHITE, 11), (SAND, 7), (GREEN, 2), (PINK, 2), (YELL, 2)],
+    b70=[(GREY, 34), (OFF, 26), (SAND, 16), (WHITE, 9), (CREAM, 8), (BROWN, 7)], b90=[(JSTONE, 34), (OFF, 22), (WHITE, 18), (CREAM, 14), (GREY, 8), (PINK, 4)], new=[(WHITE, 58), (GREY, 18), (OFF, 16), (DARK, 5), (JSTONE, 3)], tower=[(WHITE, 60), (GREY, 25), (JSTONE, 15)], stone=[(CREAM, 30), (OFF, 40), (JSTONE, 30)],
     public=[(GREY, 45), (OFF, 25), (WHITE, 20), (SAND, 10)], office=[(GREY, 40), (SAND, 22), (OFF, 22), (WHITE, 8), (BROWN, 8)], office_new=[(WHITE, 40), (GREY, 34), (DARK, 12), (JSTONE, 14)], shed=[(GREY, 60), (OFF, 25), (SAND, 15)], army=[(SAND, 45), (GREY, 30), (CREAM, 25)], none=[(OFF, 30), (GREY, 30), (CREAM, 25), (SAND, 15)], clean=[(WHITE, 66), (OFF, 22), (CREAM, 7), (GREY, 5)])
 
 
@@ -130,6 +134,11 @@ def facts():
     colours(B); address(B, C, T); survey(B, T); return m, B
 
 
+def calm(c, k=.60):
+    """wall colours in the sun look far stronger than on a chart: keep only a part of the chroma, warm it slightly"""
+    c = np.array(c, float); g = c.mean(-1, keepdims=True); return np.clip(g + (c - g) * k + (g - 128) * .03, 0, 250)
+
+
 def colours(B):
     """every building gets a colour of its era that differs from the neighbours it is seen with"""
     from shapely import STRtree
@@ -147,7 +156,7 @@ def colours(B):
             d = min([np.abs(c - np.array(n)).sum() for n in near] or [99]); s = min(d, 24) - t * 1.5
             if best is None or s > best[0]: best = (s, c, fam)
             if d > 24: break
-        b['c1'] = [int(v) for v in best[1]]; e = b['era']; r = h01(b['id'], round(b['x']), '2'); lum = np.array(b['c1'], float)
+        b['c1'] = [int(v) for v in calm(best[1])]; e = b['era']; r = h01(b['id'], round(b['x']), '2'); lum = np.array(b['c1'], float)
         # second colour: balcony fronts, stairwell, added floors
         if b['ren'] or e == 'new': c2 = np.array([(244, 242, 238), (238, 236, 230), (206, 203, 197), (120, 116, 112), (176, 138, 98)][min(4, int(r * r * 6))], float)
         elif e in ('b50', 'b70', 'office'): c2 = lum * .82 if r < .3 else np.array(OFF[int(r * 97) % 4], float) if r < .62 else lum * 1.0
@@ -195,8 +204,12 @@ def survey(B, T):
             k += 1; b['sv'] = r; ok3 = lambda v: isinstance(v, (list, tuple)) and len(v) == 3
             if ok3(r.get('wall')): b['c1'] = [int(v) for v in r['wall']]; b['c2'] = [int(v) for v in (r['wall2'] if ok3(r.get('wall2')) else r['wall'])]
             if isinstance(r.get('year'), int): b['y2'] = r['year']
-            s = str(r.get('style') or '').lower(); e = next((v for q, v in F.items() if q in s), None)
-            if e and b['era'] not in ('tower', 'army'): b['era'] = e
+            s = str(r.get('style') or '').lower(); e = r.get('era') if r.get('era') in EI else next((v for q, v in F.items() if q in s), None)
+            if e and b['era'] != 'army': b['era'] = e
+            w = b['c1']; tr = r.get('trim') if ok3(r.get('trim')) else None
+            if tr and not ok3(r.get('wall2')): b['c2'] = [int(v) for v in tr]
+            if r.get('finish') in FIN: b['fin'] = r['finish']
+            if isinstance(r.get('added'), int): b['add'] = r['added']
             if r.get('renovated') is not None: b['ren'] = int(bool(r['renovated'])); b['wear'] = min(b['wear'], .2) if b['ren'] else max(b['wear'], .5)
     print('survey records used', k)
 
@@ -208,6 +221,7 @@ def pack():
     for k, b in enumerate(B):
         s = b.get('sv', {}); arc = str(s.get('ground') or '') == 'arcade'
         fl[k] = PRES * bool(b['pres']) | ECL * (b['era'] == 'eclectic') | RENO * b['ren'] | SCAF * bool(b.get('scaf')) | ARCADE * arc | ARMY * b['army'] | SURVEY * bool(s) | HOTEL * ('מלון' in (b['raw'].get('shem_mivne') or ''))
+        gnd = str(s.get('ground') or ''); fl[k] |= (256 if gnd == 'pilotis' else 512 if gnd in ('garden', 'shops', 'lobby', 'blank', 'arcade') else 0)   # photo survey: open ground floor yes / no
         q = str(s.get('balcony') or ''); bl[k] = {'curved': 1, 'solid': 2, 'rail': 4, 'bars': 4, 'glass': 5, 'closed': 7, 'none': 8}.get(q, 0)
         for s, no, e, t in b['adr'][:4]: ad.append([k, NI[s], no, e, int(t * 10)])
         for it in roofs.get((b['id'], round(b['x']), round(b['y'])), {}).get('items', []): ri.append(it)
@@ -215,7 +229,7 @@ def pack():
     u8 = lambda v: np.clip(np.round(np.array(v, float)), 0, 255).astype(np.uint8)
     bufs = dict(id=np.array([b['id'] for b in B], np.uint32), at=np.array([[round(b['x'] * 10), round(b['y'] * 10)] for b in B], np.int16), era=u8([EI[b['era']] for b in B]), fl=fl, add=u8([b['add'] for b in B]), wear=u8([b['wear'] * 255 for b in B]), fin=u8([FIN.index(b['fin']) for b in B]), yr=np.array([b['y2'] for b in B], np.uint16), c1=u8([b['c1'] for b in B]), c2=u8([b['c2'] for b in B]), bal=bl,
                 ad=np.array(ad, np.uint16).reshape(-1, 5), ro=ro, ri=np.array(ri, np.int16).reshape(-1, 7))
-    meta = dict(n=n, eras=ERA, finishes=FIN, balconies=BAL, flags=['preserved', 'eclectic', 'renovated', 'scaffold', 'arcade', 'army', 'survey', 'hotel'], streets=[[s, names[s]] for s in NL], roof=['type', 'x cm', 'z cm', 'w cm', 'd cm', 'yaw 0.1 deg', 'h cm / count'], attribution='Tel Aviv-Yafo Municipality GIS')
+    meta = dict(n=n, eras=ERA, finishes=FIN, balconies=BAL, flags=['preserved', 'eclectic', 'renovated', 'scaffold', 'arcade', 'army', 'survey', 'hotel', 'pilotis yes', 'pilotis no'], streets=[[s, names[s]] for s in NL], roof=['type', 'x cm', 'z cm', 'w cm', 'd cm', 'yaw 0.1 deg', 'h cm / count'], attribution='Tel Aviv-Yafo Municipality GIS')
     write_pack(GAME + 'city/dna.pack.json', meta, bufs); print('dna.pack.json', os.path.getsize(GAME + 'city/dna.pack.json') // 1024, 'kB', {k: v.shape for k, v in bufs.items()})
     print(collections.Counter(b['era'] for b in B if b['play']).most_common()); print('renovated', sum(b['ren'] for b in B if b['play']), 'added', collections.Counter(b['add'] for b in B if b['play']), 'scaffold', sum(bool(b.get('scaf')) for b in B if b['play']), 'preserved', sum(bool(b['pres']) for b in B if b['play']), 'with address', sum(bool(b['adr']) for b in B if b['play']))
 

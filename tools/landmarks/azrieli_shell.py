@@ -22,20 +22,33 @@ def part(path, s0, s1):
         c += hypot(b[0]-a[0], b[1]-a[1])
         if s0+.01 < c < s1-.01: out.append(b)
     return out+[at(path, s1)[0]]
-def panel_wall(g, path, z0=ZP, z1=PAR, bands=BANDS, joint=.17, pw=3.3, seed=1, col=PANEL):
-    """horizontal bands of flat panels in front of a dark wall"""
-    rnd = random.Random(seed); H = (z1-z0)/bands; g.sweep(GAP, path, [(-.12, z0), (-.12, z1)], smooth=False)
-    for a, b in zip(path[:-1], path[1:]):
-        L = hypot(b[0]-a[0], b[1]-a[1]); n = max(1, round(L/pw)); t = ((b[0]-a[0])/L, (b[1]-a[1])/L); r = (t[1], -t[0])
+def rects(u0, u1, z0, z1, holes):
+    """rectangle minus rectangular holes -> rectangles"""
+    R = [(u0, u1, z0, z1)]
+    for h in holes:
+        N = []
+        for a, b, c, d in R:
+            x0, x1, y0, y1 = max(a, h[0]), min(b, h[1]), max(c, h[2]), min(d, h[3])
+            if x1-x0 < 1e-3 or y1-y0 < 1e-3: N.append((a, b, c, d)); continue
+            N += [(a, x0, c, d), (x1, b, c, d), (x0, x1, c, y0), (x0, x1, y1, d)]
+        R = [r for r in N if r[1]-r[0] > .015 and r[3]-r[2] > .015]
+    return R
+def panel_wall(g, path, z0=ZP, z1=PAR, bands=BANDS, joint=.17, pw=3.3, seed=1, col=PANEL, holes=()):
+    """horizontal bands of flat panels in front of a dark wall; holes = [(s0, s1, z0, z1)] with s = metres along the path"""
+    rnd = random.Random(seed); H = (z1-z0)/bands; S = 0.; back = off(path, .12); deep = off(path, .4)
+    if not holes: g.sweep(GAP, path, [(-.12, z0), (-.12, z1)], smooth=False); g.m.cprism(Polygon(path+deep[::-1]).buffer(0), z0, z1)
+    for q_, (a, b) in enumerate(zip(path[:-1], path[1:])):
+        L = hypot(b[0]-a[0], b[1]-a[1]); n = max(1, round(L/pw)); t = ((b[0]-a[0])/L, (b[1]-a[1])/L); r = (t[1], -t[0]); HO = [(h[0]-S, h[1]-S, h[2], h[3]) for h in holes if h[1]-S > .02 and h[0]-S < L-.02]; S += L
         P = lambda u, z, d=0.: (a[0]+t[0]*u+r[0]*d, a[1]+t[1]*u+r[1]*d, z)
+        if holes:
+            for u0, u1, e0, e1 in rects(0, L, z0, z1, HO): B = lambda u: lerp(back[q_], back[q_+1], u/L); D = lambda u: lerp(deep[q_], deep[q_+1], u/L); g.quad(GAP, (*B(u0), e0), (*B(u1), e0), (*B(u1), e1), (*B(u0), e1)); g.m.cprism(Polygon([P(u0, 0)[:2], P(u1, 0)[:2], D(u1), D(u0)]), e0, e1)
         for k in range(bands):
             e0, e1 = z0+k*H+(joint/2 if k else 0), z0+(k+1)*H-(joint/2 if k < bands-1 else 0)
             for i in range(n):
                 u0, u1 = L*i/n+(.012 if i else 0), L*(i+1)/n-(.012 if i < n-1 else 0); f = .965+.05*rnd.random(); c = col.k(f); d = tuple(int(v*.94) for v in c.c)
-                g.mesh(c, [P(u0, e0), P(u1, e0), P(u1, e1), P(u0, e1)], (r[0], r[1], 0), ((0, 1, 2), (0, 2, 3)), C=[d, d, c.c, c.c])
-            if k: g.quad(col.k(.8), P(0, e0, -.12), P(L, e0, -.12), P(L, e0), P(0, e0), (0, 0, -1))
-            if k < bands-1: g.quad(col, P(0, e1), P(L, e1), P(L, e1, -.12), P(0, e1, -.12), (0, 0, 1))
-    g.m.cprism(Polygon(path+off(path, .4)[::-1]).buffer(0), z0, z1)
+                for x0, x1, y0, y1 in (rects(u0, u1, e0, e1, HO) if HO else ((u0, u1, e0, e1),)): g.mesh(c, [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], (r[0], r[1], 0), ((0, 1, 2), (0, 2, 3)), C=[d, d, c.c, c.c])
+            for x0, x1, _, _ in (rects(0, L, e0-.01, e0+.01, HO) if k and HO else ((0, L, 0, 0),) if k else ()): g.quad(col.k(.8), P(x0, e0, -.12), P(x1, e0, -.12), P(x1, e0), P(x0, e0), (0, 0, -1))
+            for x0, x1, _, _ in (rects(0, L, e1-.01, e1+.01, HO) if k < bands-1 and HO else ((0, L, 0, 0),) if k < bands-1 else ()): g.quad(col, P(x0, e1), P(x1, e1), P(x1, e1, -.12), P(x0, e1, -.12), (0, 0, 1))
 def coping(g, path, z=PAR, w=.5): g.sweep(WHITE, path, [(.07, z-.10), (.07, z+.06), (-w, z+.06), (-w, z-1.3)], smooth=False)
 def arcade(g, gl, path, d, colstep=8.3, soff=ZP, floor=PAVERS, col=True, lamps=True, phase=.5):
     """recessed ground floor: soffit with lamps, paving at street level, round columns"""
@@ -99,13 +112,14 @@ def shell(m):
     g = m.group('shell', far=420); gl = g; f = m.group('shell_far', near=420)
     # ------------ upper panel walls
     walls = [N_ARC, W_WALL, NW_WALL, CONCAVE, SW_ARC, S_WALL, SE_WALL[1:], SE_ARC, E2_WALL, [E_WALL[0], E_WALL[1]], [E_WALL[1], E_WALL[2], E_WALL[3]], [E_WALL[3], E_WALL[4]]]
-    for i, w in enumerate(walls): panel_wall(g, w, seed=i+1); coping(g, w); f.sweep(PANEL, w, [(0, ZP), (0, PAR), (-.5, PAR)], smooth=False); f.sweep(GAP, w, [(-2.5, -2.), (-2.5, ZP), (0, ZP)], smooth=False)
+    LS = LineString(SE_ARC); HOLES = {1: [(303.34-249.3, 303.34-242.5, L2-.06, L2+3.55)], 7: [(LS.project(Point(597.33, 131.44)), LS.project(Point(600.85, 137.32)), L2-.10, L2+3.34)]}       # mouths of the bridges
+    for i, w in enumerate(walls): panel_wall(g, w, seed=i+1, holes=HOLES.get(i, ())); coping(g, w); f.sweep(PANEL, w, [(0, ZP), (0, PAR), (-.5, PAR)], smooth=False); f.sweep(GAP, w, [(-2.5, -2.), (-2.5, ZP), (0, ZP)], smooth=False)
     # ------------ west arcade under the bridge, with the entrance from Begin Road
-    inn = arcade(g, gl, W_WALL, 4.2); A = inn; street_front(g, part(A, 0, 32.2), [(59, 4), (None, 1), (42, 7), (43, 3.4), (42, 7), (None, 1.4), (54, 8)]); street_front(g, part(A, 45.0, length(A)-.1), [(44, 7), (43, 3.4), (None, 1.5), (42, 10), (43, 3.4), (None, 1.5), (53, 14), (None, 1), (52, 4), (59, 6)])
+    inn = arcade(g, gl, W_WALL, 4.2); A = inn; street_front(g, part(A, 0, 32.2), [(59, 4), (None, 1), (42, 5.4), (43, 3.4), (42, 3.6), (None, 14.8)]); street_front(g, part(A, 45.0, length(A)-.1), [(44, 7), (43, 3.4), (None, 1.5), (42, 10), (43, 3.4), (None, 1.5), (53, 14), (None, 1), (52, 4), (59, 6)])
     inn = arcade(g, gl, NW_WALL, 5.6); street_front(g, inn, [(59, 6), (49, 8), (None, 1.2), (52, 4), (None, 1.2), (42, 7), (43, 3.4), (42, 7)])
     street_front(g, CONCAVE, [(42, 13.6), (52, 3.4)]); street_front(g, SW_ARC, [(42, 7), (43, 3.4), (42, 14)])
     inn = arcade(g, gl, S_WALL, 2.6); street_front(g, inn, [(42, 7), (43, 3.4), (42, 7), (None, 1.2), (54, 8), (52, 3.4)])
-    street_front(g, SE_WALL[:2], [(59, 8)]); inn = arcade(g, gl, SE_WALL[1:], 3.6, col=False); street_front(g, part(inn, 14.6, 19.6), [(52, 5)]); street_front(g, part(inn, 32.4, length(inn)), [(42, 5.4)])
+    street_front(g, SE_WALL[:2], [(59, 8)]); inn = arcade(g, gl, SE_WALL[1:], 3.6, col=False); street_front(g, part(inn, 14.6, 19.6), [(52, 5)]); street_front(g, part(inn, 32.4, length(inn)), [(None, 5.4)])
     street_front(g, SE_ARC, [(42, 14), (43, 3.4), (42, 14), (53, 12), (42, 10)]); street_front(g, E2_WALL, [(59, 10), (52, 4), (59, 10)])
     street_front(g, [E_WALL[0], E_WALL[1]], [(59, 6), (49, 12), (None, 1.5), (49, 12), (52, 4), (59, 4)]); street_front(g, [E_WALL[3], E_WALL[4]], [(52, 4), (59, 8), (49, 12), (None, 2), (59, 12), (None, 2), (59, 8)]); street_front(g, N_ARC, [(59, 20), (None, 3), (52, 4), (59, 20)])
     c, a = glass_cube(m, g, gl)

@@ -129,7 +129,8 @@ def bake_ao(meshes, wheels=(), n=40, dist=.9, ground=True, strength=1.0, skip=()
                 h = bv.ray_cast(pt_, d, dist)[3]
                 if h is not None: s += (1 - h / dist) ** .6
             A[j] = 1 - strength * s / len(W[::max(1, len(W) // nr)])
-        U[M != DECAL, 0] = np.clip(A[inv], 0, 1)[M != DECAL]; U[M != DECAL, 1] = 0
+        A = np.clip(A[inv], 0, 1); dc = M == DECAL; U[~dc, 0] = A[~dc]; U[~dc, 1] = 0
+        if dc.any(): U[dc, 0] = (np.floor(np.clip(np.round(U[dc, 0] * 65535), 0, 65535) / 8) * 8 + np.round(A[dc] * 7)) / 65535          # decals: AO in the 3 lowest bits of u (0.1 texel)
     return meshes
 
 
@@ -148,6 +149,12 @@ def car_lod(c, extra=None):
     dlo = c.side_poly(c.dlo.buffer(.012)); parts = [p[k] for k in ('wing', 'uni', 'doorF', 'doorR', 'bumperF', 'bumperR') if not p[k].is_empty]
     seal = c.side_poly(c.dlo.buffer(.03))
     U = biggest(unary_union([q.buffer(.006) for q in parts] + [seal]).buffer(-.006)); U = U.difference(unary_union([dlo] + [q for q in p['openF'].values()] + [q for q in p['openR'].values()]))
+    dark = []
+    if c.k.get('lodlip'):                                                        # large unpainted bumper areas
+        for w, tag, sp in (('F', 'w', c.k['front']), ('R', 'v', c.k['rear'])):
+            yl = Sp(sp['lip'], kind='pchip', hold=True); q = C.to2(c.L.curve([(tag, t, min(float(yl(t)), .72)) for t in np.linspace(0, 80, 24)])); q = q[np.argsort(q[:, 0])]; low = Polygon(np.vstack([q, [[q[-1, 0], -1.4], [q[0, 0], -1.4]]])).buffer(0)
+            dark.append((biggest(p['bumper' + w].buffer(.004).intersection(low)), sp.get('lip_mat', DARK)))
+        U = biggest(U.difference(unary_union([g for g, _ in dark])))
     ys = S.creases[0]['y']; us = np.concatenate([np.linspace(C.u0 + .12, -c.zf - .1, 5), np.linspace(-c.zf + .1, -c.zr - .1, 7), np.linspace(-c.zr + .1, C.u1 - .1, 5)]); z = np.clip(-us, c.zr - .8, c.zf + .7)
     rows = [(C.level(us, np.minimum(ys(z), 5)), .05), (C.level(us, ys(z) * .72), .07), (C.level(us, ys(z) * .45), .09)]
     top = C.to2(c.c['trunk']); i = int(len(top) * .30); q = np.stack([np.linspace(-c.zr + .15, -c.zr + .55, 3), np.interp(np.linspace(-c.zr + .15, -c.zr + .55, 3), top[:i, 0], top[:i, 1]) * .7 + .3 * C.to2(C.level(np.linspace(-c.zr + .15, -c.zr + .55, 3), 0 * np.ones(3) + float(ys(c.zr - .3))))[:, 1]], 1)
@@ -155,10 +162,11 @@ def car_lod(c, extra=None):
     holes = [c.loop(Polygon(r.coords), **kw) for r in biggest(U).interiors]
     panel(H, f, C, c.loop(Polygon(biggest(U).exterior), **kw), holes, rows=rows, tol=0)
     panel(H, f, C, c.loop(dlo.buffer(.002), **kw), mat=GLASS, off=-.002, tol=0)
-    for q, m in [(p['lampF'], HEAD), (p['lampR'], TAIL), (p['lampT'], TAIL)] + [(v, DARK) for v in list(p['openF'].values()) + list(p['openR'].values())]:
+    for q, m in [(p['lampF'], HEAD), (p['lampR'], TAIL), (p['lampT'], TAIL)] + [(v, c.k[e]['open'][n].get('back', DARK)) for e, w in (('front', 'openF'), ('rear', 'openR')) for n, v in p[w].items()]:
         if q.is_empty: continue
         for g in (q.geoms if hasattr(q, 'geoms') else [q]):
             if g.area > .002: panel(H, c.lo, c.CL, c.loop(g.buffer(.004), chart=c.CL, **dict(kw, tol=.012)), mat=m, off=.0 if m == DARK else .002, tol=0)
+    for g, m in dark: panel(H, f, C, c.loop(Polygon(biggest(g.buffer(.004)).exterior), **dict(kw, tol=.016)), [c.loop(Polygon(r.coords), **kw) for r in biggest(g.buffer(.004)).interiors], mat=m, tol=0)
     M.addm(H.both())
     # hood, boot, roof, screens
     T, TG = Top(c.lo), Top(c.gh, yin=.75); hf, hs_, hr = c.c['hood']; ringh = np.vstack([hf, hs_[1:], hr[1:]]); ringh = np.vstack([ringh, (ringh * [-1, 1, 1])[::-1][1:-1]])
@@ -169,7 +177,7 @@ def car_lod(c, extra=None):
         b = pg.bounds; xm = .32; zz = -np.linspace(b[1], b[3], 4)[1:-1]; rows = [(TG.to3(np.stack([0 * zz + x, -zz], 1)), .08) for x in (0, xm, -xm)]
         panel(M, c.gh, TG, Loop(TG.to3(densify(ring(pg.buffer(.004)), .01)), **kw), rows=rows, mat=m, tol=0)
     c.lod_rear(M, kw)
-    x = .60; y0, y1 = c.k.get('under', .185), .62; za, zb = c.zf + .62, c.zr - .72                       # dark core visible through the arches
+    x = .60; y0, y1 = c.k.get('under', .185), .62; za, zb = min(c.zf + .62, float(S.zf(np.array([y0 + .03]))[0]) - .30), max(c.zr - .72, float(S.zr(np.array([y0 + .03]))[0]) + .30)                       # dark core visible through the arches
     box((0, (y0 + y1) / 2, (za + zb) / 2), (2 * x, y1 - y0, za - zb), DARK, 0, mesh=M, faces='xXyzZ')
     k = c.k['fit']; m = k['mirror']; q = np.array(m['c'], float); sz = m.get('size', (.205, .135, .115))
     for sx in (1, -1): M.addm(pt.superbox(q * [sx, 1, 1], sz, m.get('m', PAINT), 6, 2, (.6, .6)))
@@ -185,7 +193,7 @@ def table(c):
     hr = c.c['hood'][2]; q['hood'] = dict(pivot=[0, float(hr[0, 1]) - .03, float(hr[0, 2]) + .02], axis=[1, 0, 0], open=-.95)
     t = k['rear'].get('hinge')
     if t is None: tk = c.c['trunk'][0]; t = [0, float(tk[1]) - .03, float(tk[2]) + .01]
-    q['trunk'] = dict(pivot=t, axis=[1, 0, 0], open=k['rear'].get('open_angle', 1.15))
+    q['trunk'] = dict(pivot=t, axis=k['rear'].get('hinge_axis', [1, 0, 0]), open=k['rear'].get('open_angle', 1.15))
     for n, sg in (('bumperF', 1), ('bumperR', -1)):
         P = c.g[n].arrays()[0]; e = P[np.argmin(P[:, 2] * sg)]; q[n] = dict(pivot=[0, .55, float((P[:, 2] * sg).max() * sg - sg * .12)], axis=[0, 0, 1], mounts=[[abs(float(e[0])) - .02, .60, float(e[2])], [-abs(float(e[0])) + .02, .60, float(e[2])]])
     for a, b in (('doorL_glass', 'doorL'), ('doorR_glass', 'doorR'), ('trunk_glass', 'trunk')): q[a] = dict(q[b], parent=b)

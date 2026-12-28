@@ -78,7 +78,7 @@ def render(places, W, H, ss=4, margin=4, normals=False):
         S = np.s_[lo[1]:hi[1], lo[0]:hi[0]]
         if p.get('hair'):
             a = c[..., 3] * inner; wt = a + 1e-6 * m; al = rd(a)[..., 0]; hal[S] = np.maximum(hal[S], al); ci = rd(inner.astype(np.float32))[..., 0]; hcov[S] = np.maximum(hcov[S], ci)
-        else: wt = m.astype(np.float32); ci = rd(inner.astype(np.float32))[..., 0]
+        else: wt = inner.astype(np.float32); ci = rd(wt)[..., 0]                                       # outside the island the source can be black: the free space is filled from the edges below
         rw = rd(wt)[..., 0]; new = rd(c[..., :3] * wt[..., None])
         # texels claimed by two islands: the one that really covers the texel wins, margins never overwrite
         cur = cov[S]; take = ci > cur + 1e-6; free = (wsum[S] <= 1e-9) & (rw > 0); t = take | free

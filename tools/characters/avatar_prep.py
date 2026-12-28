@@ -66,6 +66,14 @@ def close_mouth(m):
     m['tri'] = np.concatenate([m['tri'], [[m['tri'][g(x)] for x in t] for t in add]]); m['uv'] = np.concatenate([m['uv'], [[m['uv'][g(x)] for x in t] for t in add]]); m['nrm'] = np.concatenate([m['nrm'], [[m['nrm'][g(x)] for x in t] for t in add]])
     m['mat'] = np.concatenate([m['mat'], np.full(n, m['mat'][f[0]])]); m['lab'] = np.concatenate([m['lab'], np.full(n, m['face'])]); return n
 
+def relax_lids(m, deg=4.5):
+    """the source faces stare: the upper lids are turned down a little around the eyeballs, fading out towards the brows and the corners of the eyes"""
+    fv = np.unique(m['tri'][m['lab'] == m['face']]); v = m['v'] = m['v'].copy(); ss = lambda x: x * x * (3 - 2 * x)
+    for e in m['eyes']:
+        b = v[np.unique(m['tri'][m['lab'] == e])]; x = np.linalg.lstsq(np.c_[2 * b, np.ones(len(b))], (b ** 2).sum(1), rcond=None)[0]; c = x[:3]; r = np.sqrt(x[3] + c @ c)                  # sphere through the front half of the eyeball
+        p = v[fv] - c; el = np.degrees(np.arctan2(p[:, 1], p[:, 2])); d = np.linalg.norm(p, axis=1) / r; w = ss(np.clip((el + 2) / 7, 0, 1)) * (1 - ss(np.clip((el - 17) / 26, 0, 1))) * np.clip(1 - (p[:, 0] / (.86 * r)) ** 2, 0, 1) ** .7 * np.clip((1.75 - d) / .3, 0, 1) * (d > .8) * (p[:, 2] > 0)
+        a = -np.radians(deg) * w; y, z = p[:, 1].copy(), p[:, 2].copy(); v[fv, 1], v[fv, 2] = c[1] + y * np.cos(a) + z * np.sin(a), c[2] + z * np.cos(a) - y * np.sin(a)
+
 def single_cards(m):
     """hair cards come as two sheets back to back: drop the second one (build_avatars turns every kept triangle into two again) -> two-sided flag, dropped triangles"""
     k = np.array(m['kinds'])[m['lab']]; w = weld_ids(m['v']); T = w[m['tri']]; r = np.argmin(T, 1); C = np.stack([np.take_along_axis(T, ((r + i) % 3)[:, None], 1)[:, 0] for i in range(3)], 1); two = np.zeros(len(T), bool); drop = np.zeros(len(T), bool); seen = {}
@@ -87,4 +95,4 @@ def prepare(aid, rawav):
         if tf[n][0] is None: raise SystemExit(f'{aid}: no colour map for {n}')
         im = Image.open(tf[n][0]); im = np.array(im.convert('RGBA' if im.mode == 'RGBA' else 'RGB')); maps[n] = im.copy(); sizes[n] = (im.shape[1], im.shape[0]); nmaps[n] = tf[n][1]
     if aid in AP.FIX: AP.FIX[aid](maps, I.paint_masks(m, lab, kinds, sizes))
-    m.update(lab=lab, isl=isl, kinds=kinds, face=face, eyes=eyes, maps=maps, nmaps=nmaps, aid=aid); m['sewn'] = close_mouth(m); m['two'], m['drop'] = single_cards(m); return m
+    m.update(lab=lab, isl=isl, kinds=kinds, face=face, eyes=eyes, maps=maps, nmaps=nmaps, aid=aid); relax_lids(m, AL.LIDS.get(aid, 4.5 if m['rig'].sex == 'm' else 2.5)); m['sewn'] = close_mouth(m); m['two'], m['drop'] = single_cards(m); return m

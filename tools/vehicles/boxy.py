@@ -70,11 +70,37 @@ class Boxy:
             if 'arch' + w in k:
                 for gr in k.get('arch_rows', (.035, .085, .15)): a = s.arch(w, gr, 17)[1:-1]; a = a[a[:, 1] > .12]; cr.append((s.K.cast('s', a), .022))
         s.ul = lu = acols(C, C.u0 + .10, C.u1 - .10, lambda u: C.to2(C.level(u, 0 * u + ym))[:, 1], k.get('lodcols', 13), L0=1.1, a0=24); s.Rl = [(C.level(lu, 0 * lu + y), .07) for y in k.get('lodrows', (.95, 1.75))]
-        s.R = cr + s.R
+        co = s.corners(); s.R = co + [(s.clear(q), d) for q, d in cr] + [(s.clear(q), d) if d == .045 else (q, d) for q, d in s.R]
         for L in k.get('lines', ()):                                             # colour borders [(z, y)..]: exact constraint rows
-            q = np.array(L, float); mid = resample(q, step=.16); u = np.array([s.uz(z, y) for z, y in mid]); u = np.concatenate([np.arange(C.u0 + .0005, u[0] - .02, .12), u, np.arange(u[-1] + .08, C.u1, .12) if mid[-1, 0] < s.zr + .2 and len(q) <= 3 else []]); n0 = len(u); y = np.interp(np.arange(n0), np.arange(n0), 0 * u)
+            q = np.array(L, float); mid = resample(q, step=k.get('line_step', .16)); u = np.array([s.uz(z, y) for z, y in mid]); u = np.concatenate([np.arange(C.u0 + .0005, u[0] - .02, .12), u, np.arange(u[-1] + .08, C.u1, .12) if mid[-1, 0] < s.zr + .2 and len(q) <= 3 else []]); n0 = len(u); y = np.interp(np.arange(n0), np.arange(n0), 0 * u)
             z = np.array([-a if -s.zf < a < -s.zr else 0 for a in u]); y = np.concatenate([np.full(int((u < s.uz(*mid[0]) - 1e-6).sum()), mid[0, 1]), mid[:, 1]]); y = np.concatenate([y, np.full(n0 - len(y), mid[-1, 1])]); s.R.insert(0, (C.level(u, y), 0, 'exact')); s.Rl.insert(0, (C.level(u[::2], y[::2]), 0, 'exact'))
         for y in k.get('levels', ()): s.R.insert(0, (C.level(np.linspace(C.u0 + .03, C.u1 - .03, 40), 0 * np.linspace(0, 1, 40) + y), .012))
+
+    def corners(s):
+        """body corners: vertical polylines where the skin has turned by a given angle; other rows keep out of the corner (clear), so that the shading interpolates cleanly"""
+        C, k = s.C, s.k; o = []; s.cz = []; y0, y1 = float(s.BL[:, 1].min()) + .03, float(s.RL[:, 1].max()); ys = np.arange(y0, y1, k.get('corner_step', .16)); ym = k.get('ymid', 1.0)
+        for a, b, zc, rev in ((C.u0 + .01, -s.zf + .45, s.zf, True), (-s.zr - .45, C.u1 - .01, s.zr, False)):
+            U = np.linspace(a, b, 220); V = U[::-1] if rev else U
+            def turn(y): P = C.level(V, 0 * V + y); N = normals(s.f, P); return P, np.maximum.accumulate(np.degrees(np.arctan2(np.abs(N[:, 2]), N[:, 0])))
+            P, g = turn(ym); L = cumlen(P); at = lambda q: np.interp(q, g, L); n = int(np.clip(round((at(74) - at(12)) / .07) + 1, 3, 6)); az = np.linspace(12, 76, n); pol = {q: [] for q in az}
+            yy = ys if not s.S.creases else np.unique(np.round(np.concatenate([[y for y in ys if min(abs(y - float(c['y'](zc)) - d) for c in s.S.creases for d in (0, c['up'] * .9, -c['dn'] * .35)) > .035], [float(c['y'](zc)) + d for c in s.S.creases for d in (0, c['up'] * .9, -c['dn'] * .35)]]), 4)); R_ = []
+            for y in yy:
+                P, g = turn(y); row = []
+                for q in az:
+                    j = int(np.searchsorted(g, q)); X = None
+                    if 0 < j < len(g): t = (q - g[j - 1]) / max(g[j] - g[j - 1], 1e-9); u = V[j - 1] + (V[j] - V[j - 1]) * t; X = C.level(np.array([u]), np.array([y])); row.append(u)
+                    else: row.append(np.nan)
+                    pol[q].append(X[0] if X is not None and abs(normals(s.f, X)[0, 1]) < .75 else [np.nan] * 3)
+                R_.append((row[0], row[-1]))
+            R_ = np.array(R_); ok = ~np.isnan(R_).any(1); s.cz.append((yy[ok], R_[ok].min(1), R_[ok].max(1))) if ok.sum() > 2 else None
+            o += [(np.array(v), .012) for v in pol.values()]
+        return o
+
+    def clear(s, P):
+        """remove the points of a row that lie inside a corner"""
+        P = np.array(P, float); q = s.C.to2(P); r = 99 * np.ones(len(P)); w = ~np.isnan(P[:, 0]); n = np.zeros((len(P), 3)); n[w] = normals(s.f, P[w])
+        for y, a, b in s.cz: i = w & (P[:, 1] > y[0] - .05) & (P[:, 1] < y[-1] + .05) & (q[:, 0] > np.interp(P[:, 1], y, a) - .015) & (q[:, 0] < np.interp(P[:, 1], y, b) + .015) & (np.abs(n[:, 1]) < .7); P[i] = np.nan
+        return P
 
     def uz(s, z, y=.8):
         """chart abscissa of the point of the side at length z, height y"""
@@ -293,7 +319,7 @@ def truckwheel(R=.50, w=.30, rr=.286, n=28, face=METAL, dual=False, deep=False):
     me = Mesh(); h = w / 2; pt.tyre(me, R, w, rr, n); pt.rim(me, w, rr, n, lipm=face); xf = h * .80; r1 = rr - .016
     if deep: pr = [(xf - .09, r1 + .008), (xf - .17, r1 - .02), (xf - .18, .12), (xf - .10, .115), (xf - .04, .085), (xf - .03, 0)]
     else: pr = [(xf - .10, r1 + .008), (xf - .055, r1 - .03), (xf - .012, r1 * .66), (xf - .012, .13), (xf + .030, .110), (xf + .045, .070), (xf + .048, 0)]
-    revolve(pr, [face] * (len(pr) - 1), n, crease=35, mesh=me); nx = xf - (.18 if deep else .012)
+    revolve(pr, [face + LOCK] * (len(pr) - 1), n, crease=35, mesh=me); nx = xf - (.18 if deep else .012)
     for i in range(10): a = 2 * pi * (i + .5) / 10; revolve([(nx - .002, .017), (nx + .026, .015), (nx + .028, 0)], CHROME, 5, c=(0, .152 * cos(a), .152 * sin(a)), mesh=me)
     for i in range(8): a = 2 * pi * i / 8; q = np.arange(8) / 8 * 2 * pi; xh = nx + (.004 if deep else -.020); me.add(np.stack([0 * q + xh, (r1 * .82) * cos(a) + .020 * np.cos(q), (r1 * .82) * sin(a) + .020 * np.sin(q)], 1), [1, 0, 0], [[0, k, k + 1] for k in range(1, 7)], DARK + LOCK)
     if dual:
@@ -306,7 +332,7 @@ def finishbox(c, tree, inf, parts=None, lod_extra=None, mirror_door=True, ao=Tru
     import finish, registry
     g = c.g; finish.orient(g, c.meta['wheels'], verbose=True); g['lod'] = c.lod(tree, lod_extra); finish.unlock(g)
     for m in g.values(): m.weld()
-    meta = registry.base_meta(c.meta, g, inf); meta['wheelbase'] = c.k['wb']
+    meta = registry.base_meta(c.meta, g, inf, [k for k, q in (parts or {}).items() if q.get('optional')]); meta['wheelbase'] = c.k['wb']
     if extra_meta: meta.update(extra_meta)
     if ao:
         opt = [k for k, q in (parts or {}).items() if q.get('optional')]; finish.bake_ao(g, c.meta['wheels'], n=32, skip=opt, only=[k for k in g if k not in opt])

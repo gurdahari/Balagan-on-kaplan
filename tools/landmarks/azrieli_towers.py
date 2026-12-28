@@ -23,12 +23,12 @@ def grid(g, a, b, z0, z1, cols, e, bar=(.64, .56), tops=60., lines=True):
         z = z0+(z1-z0)*j/n; e0, e1 = (z, z+bar[1]/2) if j == 0 else (z-bar[1]/2, z) if j == n else (z-bar[1]/2, z+bar[1]/2); g.quad(W, P(0, 0, e0), P(L, 0, e0), P(L, 0, e1), P(0, 0, e1))
         if j: g.quad(SOFF, P(0, D, e0), P(L, D, e0), P(L, 0, e0), P(0, 0, e0))
         if j < n and e1 < tops: g.quad(W, P(0, 0, e1), P(L, 0, e1), P(L, D, e1), P(0, D, e1))
-def ring_grid(g, r, i0, i1, z0, z1, bar=(.64, .56), tops=60.):
+def ring_grid(g, r, i0, i1, z0, z1, bar=(.64, .56), tops=60., skip=1):
     """the same grid around the circular tower, columns i0..i1 of 64"""
     n = 64; K = pi*2/n; C = lambda a, R, z: (RC[0]+R*cos(a), RC[1]+R*sin(a), z); N = lambda a: (cos(a), sin(a), 0.); h = bar[0]/2/r; D = DEEP+.02; k = .03
     for i in range(i0, i1+1):
         a = K*i; g.quad(W, C(a-h, r-k, z0), C(a+h, r-k, z0), C(a+h, r-k, z1), C(a-h, r-k, z1)); g.quad(W, C(a+h, r-k, z0), C(a+h, r-D, z0), C(a+h, r-D, z1), C(a+h, r-k, z1)); g.quad(W, C(a-h, r-D, z0), C(a-h, r-k, z0), C(a-h, r-k, z1), C(a-h, r-D, z1))
-    m = round((z1-z0)/ROW); s = range(i0, i1+1); T = [(j, j+1, j+3) for j in ()]
+    m = round((z1-z0)/ROW); s = range(i0, i1+1, skip)
     for j in range(m+1):
         z = z0+(z1-z0)*j/m; e0, e1 = (z, z+bar[1]/2) if j == 0 else (z-bar[1]/2, z) if j == m else (z-bar[1]/2, z+bar[1]/2); c = len(s); I = [t for q in range(c-1) for t in ((q, q+1, c+q+1), (q, c+q+1, c+q))]
         g.mesh(W, [C(K*i, r, e0) for i in s]+[C(K*i, r, e1) for i in s], [N(K*i) for i in s]*2, I)
@@ -76,7 +76,7 @@ def towers(m):
             for (p, q, w, n0, n1, du) in ((a, b, .5, nr(i), nr(i+1), 0.), (b, c, .5, nr(i+1), nr(i+2), .5)):
                 N.mesh(facade(t, PW), [(p[0], p[1], z0), (q[0], q[1], z0), (q[0], q[1], z1), (p[0], p[1], z1)], [n0, n1, n1, n0], ((0, 1, 2), (0, 2, 3)), [(u+du, v), (u+du+w, v), (u+du+w, v+(z1-z0)/(2*ROW)), (u+du, v+(z1-z0)/(2*ROW))])
             k += n
-    I = [i for i in range(seg) if out(2*pi*(i+.5)/seg)]; i0, i1 = min(I), max(I)+1; Q = m.group('round_up', far=150, cast=False); ring_grid(N, RR, i0, i1, 0., L4); ring_grid(N, RR, 0, 64, L4, L4+ROW*8); ring_grid(Q, RR, 0, 64, L4+ROW*8, zt)
+    I = [i for i in range(seg) if out(2*pi*(i+.5)/seg)]; i0, i1 = min(I), max(I)+1; Q = m.group('round_up', far=150, cast=False); ring_grid(N, RR, i0, i1, 0., L4); ring_grid(N, RR, 0, 64, L4, L4+ROW*8); ring_grid(Q, RR, 0, 64, L4+ROW*8, zt, skip=2)
     N.sweep(world(27, (190, 190, 194)), [(RC[0]+(RR+.03)*cos(2*pi*i/seg), RC[1]+(RR+.03)*sin(2*pi*i/seg)) for i in range(i0, i1+1)], [(0, base-.6), (0, -.02), (-.4, .02)])
     m.cprism(circle(*RC, RR, 32), base-.6, L4+20)
     crown_screen(CR, GL, P[::1], zt, TOPR, 2.2)

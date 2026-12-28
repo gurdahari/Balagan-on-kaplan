@@ -143,7 +143,7 @@ def ambulance_extra(g, parts, meta):
 
 
 # ================================================================ city bus, 12 m, low floor, electric
-BUS = dict(tol=.004, lodtol=.026, lodmin=.03, axis=(4.55, -5.35), yc=1.45, wb=5.90, R=1.0, ytop=2.0, ncol=36, nrow=8, L0=.62, under=.27, wheel_xi=.70, maxlen=.42, fill=(.42, .32), hem=[(-6.4, .36), (-5, .32), (4.6, .31), (5.7, .33)], archF=dict(z=2.95, y=.478, a=.605, b=.590), archR=dict(z=-2.95, y=.478, a=.605, b=.590), arch_rows=(.05,),
+BUS = dict(nedge=52, line_step=.10, tol=.004, lodtol=.026, lodmin=.03, axis=(4.55, -5.35), yc=1.45, wb=5.90, R=1.0, ytop=2.0, ncol=36, nrow=8, L0=.62, under=.27, wheel_xi=.70, maxlen=.42, fill=(.42, .32), hem=[(-6.4, .36), (-5, .32), (4.6, .31), (5.7, .33)], archF=dict(z=2.95, y=.478, a=.605, b=.590), archR=dict(z=-2.95, y=.478, a=.605, b=.590), arch_rows=(.05,),
     lines=[[(5.3, .985), (-1.6, .985), (-2.9, 1.10), (-4.2, 1.60), (-5.0, 2.30), (-5.45, 3.00)]], lodrows=(2.52,), lodcols=11, roof_n=22,
     shape=dict(zf=[(.25, 5.54), (.45, 5.61), (.8, 5.655), (1.2, 5.655), (1.7, 5.625), (2.3, 5.545), (2.8, 5.43), (3.1, 5.32), (3.3, 5.22)], bowf=[(0, 0), (.6, .045), (1.0, .15), (1.275, .28)], zr=[(.3, -6.28), (.6, -6.33), (1.4, -6.34), (2.4, -6.31), (3.0, -6.24), (3.3, -6.18)], bowr=[(0, 0), (.8, .018), (1.275, .06)],
         wm=[(-6.3, 1.255), (-5.6, 1.272), (0, 1.275), (4.5, 1.272), (5.6, 1.24)], side=[(.25, .030), (.5, .006), (.9, 0), (1.5, .004), (2.2, .022), (2.8, .055), (3.1, .085), (3.3, .11)], roof=[(-6.3, 3.02), (-5.5, 3.055), (0, 3.065), (4.4, 3.055), (5.2, 3.02), (5.7, 2.95)], floor=[(0, .19)], crown=.040,
@@ -381,7 +381,7 @@ def watercannon(ao=True):
     c = Boxy(WC); tree = wc_tree(); c.skin(tree); c.roofpanel(); g = c.g; B = g['body']; K = c.K; f = c.f
     inf = {'mass': 17500, 'top': 96, 'accel': 26, 'class': 'watercannon', 'doorz': [2.35], 'comy': 1.35, 'colors': ['#5f7180'], 'paint2': '#22384f', 'plate': 'plate_police', 'cam': dict(dist=11.5, height=4.6)}
     # window grids, bull bar, plough blade, steps
-    mesh_guard(B, c, 'f', (-1.00, 1.00), (-.90, .90), 1.90, 2.68, nx=13, ny=5); G = Mesh(); mesh_guard(G, c, 's', (1.78, 3.14), (1.78, 2.90), 1.86, 2.55, nx=8, ny=4, off=.06); g['doorL'].addm(G); g['doorR'].addm(G.mirrored()); G = Mesh(); mesh_guard(G, c, 's', (.58, 1.22), (.58, 1.20), 1.84, 2.56, nx=5, ny=4, off=.06); B.addm(G.both())
+    mesh_guard(B, c, 'f', (-1.00, 1.00), (-.90, .90), 1.90, 2.68, nx=11, ny=4); G = Mesh(); mesh_guard(G, c, 's', (1.78, 3.14), (1.78, 2.90), 1.86, 2.55, nx=7, ny=3, off=.06); g['doorL'].addm(G); g['doorR'].addm(G.mirrored()); G = Mesh(); mesh_guard(G, c, 's', (.58, 1.22), (.58, 1.20), 1.84, 2.56, nx=4, ny=3, off=.06); B.addm(G.both())
     F = g['bumperF']; S = []
     for y, z in ((.40, 4.62), (.46, 4.56), (.62, 4.50), (.86, 4.52), (1.04, 4.60), (1.10, 4.67)): S.append([(x, y, z - .16 * abs(x) / 1.28 * (abs(x) / 1.28)) for x in np.linspace(-1.28, 1.28, 9)])
     S = np.array(S); grid(S, PAINT2, flip=True, mesh=F); grid(S - [0, 0, .035], PAINT2, flip=False, mesh=F); e = np.vstack([S[0], S[-1][::-1]]); grid(np.stack([np.vstack([S[-1]]), S[-1] - [0, 0, .035]], 1), PAINT2, flip=False, mesh=F); grid(np.stack([S[0], S[0] - [0, 0, .035]], 1), RUBBER, flip=True, mesh=F)

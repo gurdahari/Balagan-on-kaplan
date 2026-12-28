@@ -1,94 +1,252 @@
-"""kit_door.py - entrances, garages and shop fronts: fill one 3.2 m bay (x -1.6..1.6), origin on the wall plane at ground level. Everything stands in front of z = 0."""
+"""kit_door.py - entrances, garages and shop fronts: fill one 3.2 m bay (x -1.6..1.6), origin on the wall plane at ground level.
+`hole` = opening the wall has to leave free (x0, y0, x1, y1); everything behind it is a closed box down to z = -3 at most. `clear` = the glass is transparent."""
 from kit import *
 from kit_mats import *
-def handle_bar(g, x, y0, y1, z, m=INOX): g.rod(m, (x, y0, z), (x, y1, z), .013, 8, True); [g.rod(m, (x, y, z), (x, y, z-.045), .008, 6) for y in (y0+.08, y1-.08)]
-def pane(g, m, x0, y0, x1, y1, z): g.quad(m, (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z))
-def leaf(g, m, x0, y0, x1, y1, z, w=.06, wb=.12, glass=GLASS_D, d=.04): g.ring(m, x0, y0, x1, y1, w, z, z+d, .004, wb=wb); pane(g, glass, x0+w-.005, y0+wb-.005, x1-w+.005, y1-w+.005, z+d*.4)
-def step(g, m, x0, x1, y0, y1, z1, nose=.0): g.box(m, x0, y0, 0, x1, y1, z1, .008, 'zy')
-@mod('door_bauhaus', kind='front', tint='paint', tags=['entrance', 'bauhaus'], origin='ground', bay=3.2, steps=.30)
-def door_bauhaus(g):
-    h0 = .30; [step(g, TERRAZZO, -.95-.0, .95+.0, .15*i, .15*(i+1), .95-.32*i) for i in range(2)]; m = M(SATIN, '#4c5552', t=2, var=.02); H = h0+2.15; g.ring(m, -.80, h0, .80, H+.45, .05, 0, .09, .004, wb=.0)
-    g.box(m, -.75, H, .02, .75, H+.05, .085, .003, 'zxX'); g.box(m, .28, h0, .02, .33, H, .085, .003, 'zyY'); leaf(g, m, -.745, h0+.012, .275, H-.004, .030, .055, .16); pane(g, GLASS_D, .335, h0+.02, .745, H, .035); pane(g, GLASS_F, -.75, H+.05, .75, H+.40, .035)
-    if g.hi: [g.box(m, -.69, y, .045, .22, y+.016, .062, 0, 'zxX') for y in (h0+.62, h0+1.08, h0+1.54)]; [g.box(m, .33, y, .036, .75, y+.016, .056, 0, 'zxX') for y in (h0+.72, h0+1.44)]
-    handle_bar(g, .18, h0+.85, h0+1.35, .115, BRASS); g.box(PAINT, -1.25, H+.55, 0, 1.25, H+.67, 1.05, .012, 'z'); g.box(PAINT, -1.24, H+.525, 1.0, 1.24, H+.56, 1.04, 0, 'zY')
-    g.ring(PAINT, -.98, 0, .98, H+.55, .18, 0, .055, .010, wb=0, wt=.10); g.cyl(ALU_G, 0, H+.515, .55, .13, .035, 16, bottom=True, top=False); g.cyl(LAMP_W, 0, H+.500, .55, .11, .016, 14, bottom=True, top=False)
-    with g.at(1.16, 1.42, 0): boxes(g, 1, 1, .20, .34, .03, INOX) if False else (g.box(INOX, -.06, 0, 0, .06, .30, .02, .003, 'z'), g.hi and [g.box(CHROM, -.036+.045*c, .03+.034*r, .019, -.010+.045*c, .046+.034*r, .025, 0, 'z') for r in range(6) for c in range(2)])
-@mod('door_block', kind='front', tint='paint', tags=['entrance', 'block'], origin='ground', bay=3.2, steps=.15)
-def door_block(g):
-    h0 = .15; step(g, TERRAZZO, -1.55, 1.55, 0, h0, .55); H = 2.75; g.box(CERAM, -1.58, h0, 0, -.52, H, .022, .003, 'z', cell=.9); g.box(CERAM, 1.02, h0, 0, 1.58, H, .022, .003, 'z', cell=.9); g.box(CERAM, -.52, 2.50, 0, 1.02, H, .022, 0, 'zxX'); g.ring(ALU_N, -.52, h0, 1.02, 2.50, .05, 0, .085, .004, wb=0)
-    g.box(ALU_N, .47, h0, .01, .52, 2.45, .080, .003, 'zyY'); g.box(ALU_N, -.47, 2.18, .01, .97, 2.225, .080, .003, 'zxX'); leaf(g, ALU_N, -.465, h0+.012, .465, 2.175, .025, .065, .22, GLASS_F); g.box(ALU_N, -.40, 1.02, .03, .40, 1.12, .066, .003, 'zxX'); leaf(g, ALU_N, .525, h0+.012, .965, 2.175, .02, .04, .22, GLASS_F); pane(g, GLASS_D, -.47, 2.225, .97, 2.45, .03); handle_bar(g, -.36, .85, 1.45, .115)
-    with g.at(-1.06, 1.05, .022): boxes(g, 3, 4, .27, .135, .13)
-    g.box(CONC_L, -1.6, H, 0, 1.6, H+.12, .70, .010, 'zxX'); g.cyl(LAMP_W, .25, H-.05, .40, .10, .05, 14, bottom=True, top=False)
-    with g.at(1.28, 1.35, .022): g.box(INOX, -.06, 0, 0, .06, .30, .02, .003, 'z'); g.hi and [g.box(CHROM, -.036+.045*c, .03+.034*r, .019, -.010+.045*c, .046+.034*r, .025, 0, 'z') for r in range(7) for c in range(2)]
-from kit_clutter import boxes
-@mod('door_pilotis', kind='front', tint='paint', tags=['entrance', 'block', 'lobby'], origin='ground', bay=3.2, steps=0.)
-def door_pilotis(g):
-    H = 2.75; m = ALU_D; g.ring(m, -1.6, 0, 1.6, H, .05, 0, .10, .004, wb=.06); g.box(m, -1.55, 2.22, .01, 1.55, 2.27, .095, .003, 'zxX')
-    for x in (-.80, .42): g.box(m, x-.025, .05, .01, x+.025, H-.05, .095, .003, 'zyY')
-    leaf(g, m, -.775, .02, .395, 2.215, .03, .055, .10); pane(g, GLASS_D, -1.55, .05, -.82, 2.22, .04); pane(g, GLASS_D, .44, .05, 1.55, 2.22, .04); pane(g, GLASS_D, -1.55, 2.27, 1.55, H-.05, .04); handle_bar(g, .30, .80, 1.60, .115); step(g, TERRAZZO, -1.6, 1.6, 0, .02, .9)
-@mod('door_modern', kind='front', tint='none', tags=['entrance', 'modern', 'lobby'], origin='ground', bay=3.2, steps=0.)
-def door_modern(g):
-    H = 3.1; m = STEEL_K; W = M(30, '#8a6a4c', var=.05); n = 9 if g.hi else 1; g.box(W.k(.35), -1.6, 0, 0, -.72, H, .02, 0, 'z'); [g.box(W, -1.6+i*.88/n+.004, .02, .018, -1.6+(i+1)*.88/n-.004, H, .055, .004, 'z') for i in range(n)]
-    g.ring(m, -.72, 0, 1.6, H, .05, 0, .12, .004, wb=.03); g.box(m, .38, .03, .01, .42, H-.05, .11, .003, 'zyY'); leaf(g, m, -.665, .02, .375, 2.45, .05, .045, .06); g.box(m, -.67, 2.45, .01, .38, 2.50, .11, .003, 'zxX'); pane(g, GLASS_D, -.67, 2.50, .38, H-.05, .05); pane(g, GLASS_D, .42, .03, 1.55, H-.05, .05); handle_bar(g, .27, .55, 1.95, .14); g.box(LAMP_W, -1.55, H-.045, .056, -.76, H-.02, .07, 0, 'z'); g.box(m, -1.6, H, 0, 1.6, H+.10, .85, .008, 'zxX'); g.box(LAMP_W, -1.4, H-.012, .70, 1.4, H+.002, .74, 0, 'zY')
-    with g.at(-1.14, 1.35, .055): g.box(DARK, -.07, 0, 0, .07, .28, .018, .003, 'z')
-@mod('door_office', kind='front', tint='none', tags=['entrance', 'office', 'lobby'], origin='ground', bay=3.2, steps=0.)
-def door_office(g):
-    H = 2.95; m = INOX; g.ring(M(26, '#bdbcb9'), -1.6, 0, 1.6, H, .22, 0, .42, .008, wb=0); g.box(ALU_D, -1.38, 2.32, .02, 1.38, 2.42, .16, .003, 'zxX'); pane(g, GLASS_D, -1.38, 2.42, 1.38, H-.22, .06)
-    for a, b, z in ((-1.38, -.68, .05), (.68, 1.38, .05), (-.70, .002, .09), (-.002, .70, .09)): leaf(g, ALU_D, a, .015, b, 2.32, z, .035, .07, d=.03)
-    g.box(m, -1.75, H, 0, 1.75, H+.16, 1.25, .010, 'z'); [g.cyl(LAMP_W, x, H-.006, .75, .055, .008, 10, bottom=True, top=False) for x in (-1.0, 0, 1.0)]; g.box(PLASTIC_K, -.16, 2.33, .155, .16, 2.41, .20, .008, 'z'); step(g, M(27, '#3a3b3d'), -1.6, 1.6, 0, .02, 1.0)
-@mod('door_wood', kind='front', tint='free', tags=['entrance', 'stone'], origin='ground', bay=3.2, steps=.30)
-def door_wood(g):
-    h0 = .30; [step(g, STONE, -1.0+.0*i, 1.0, .15*i, .15*(i+1), .85-.32*i) for i in range(2)]; r = .62; y = h0+1.95; k = 14 if g.hi else 6; A = arc(0, y, r, 0, pi, k); O = arc(0, y, r+.24, 0, pi, k); g.plate(STONE, Polygon([(r+.24, h0)]+O+[(-r-.24, h0), (-r, h0)]+A[::-1]+[(r, h0)]), 0, .075, .010)
+from kit_balcony import flat, fl
+from kit_room import *
+INX = M(SATIN, '#b4b5b2', var=.02, dust=.05); NOSE = M(MATT, '#3b3a38', dust=.25); GLZ = GLASS_C
+def ent(name, hole=None, clear=True, **o):
+    m = dict(kind='front', origin='ground', bay=3.2, dist=5., rays=160); m.update(o)
+    if hole: m['hole'] = list(hole)
+    if clear: m['clear'] = True
+    return mod(name, **m)
+def pull(g, x, y0, y1, z, m=INX, r=.014, d=.06):
+    """long bar handle on two stand-offs; z = face of the door"""
+    g.rod(m, (x, y0, z+d), (x, y1, z+d), r, 8, True); g.hi and [g.rod(m, (x, y, z+d), (x, y, z), r*.62, 5) for y in (y0+.09, y1-.09)]
+def leaf(g, m, x0, y0, x1, y1, z, w=.06, wb=.12, glass=GLZ, d=.04, b=.003, gask=True):
+    """glazed door wing from z to z + d"""
+    g.ring(m, x0, y0, x1, y1, w, z, z+d, b, wb=wb); g.hi and gask and g.ring(GASKET, x0+w-.001, y0+wb-.001, x1-w+.001, y1-w+.001, .007, z+d*.4, z+d-.010, 0); pane(g, glass, x0+w-.003, y0+wb-.003, x1-w+.003, y1-w+.003, z+d*.45)
+GASKET = M(MATT, '#2c2d2e', var=0, dust=.05)
+def fixed(g, x0, y0, x1, y1, z, glass=GLZ):
+    """fixed light with its black gasket"""
+    if g.hi: g.ring(GASKET, x0-.001, y0-.001, x1+.001, y1+.001, .007, z, z+.012, 0)
+    pane(g, glass, x0-.003, y0-.003, x1+.003, y1+.003, z)
+def steps(g, m, x0, x1, n, rise, run, last, ends=True, nose=True):
+    """n steps in front of the wall; the top one sticks out by `last`"""
+    for i in range(n):
+        d = last+run*(n-1-i); g.box(m, x0, rise*i, 0, x1, rise*(i+1), d, .008, 'zy', cell=.6)
+        if g.hi and nose: [g.quad(NOSE, (x0+.03, rise*(i+1)+.0022, d-q), (x1-.03, rise*(i+1)+.0022, d-q), (x1-.03, rise*(i+1)+.0022, d-q-.012), (x0+.03, rise*(i+1)+.0022, d-q-.012)) for q in (.028, .052)]
+def canopy(g, x0, x1, y, d, t=.12, r=0., m=PAINT, top=None, k=4, b=.012):
+    """concrete slab over a door: rounded corners, small arris, drip groove"""
+    k = k if g.hi else 2; b = b if g.hi else 0; P = [(x0, 0)]+(arc(x0+r, d-r, r, pi, pi/2, k)+arc(x1-r, d-r, r, pi/2, 0, k) if r else [(x0, d), (x1, d)])+[(x1, 0)]
+    g.sweep(m, [(-b, y), (0, y+b), (0, y+t-b), (-b, y+t)] if b else [(0, y), (0, y+t)], P, closed=False); Q = Polygon(P); Q = Q.buffer(-b, join_style=2).union(sbox(x0+b, 0, x1-b, d*.5)) if b else Q; flat(g, m, Q, y, False, .5); flat(g, top or M(8, '#a59f93'), Q, y+t, True, 0)
+    if g.hi: q = Polygon(P).buffer(-.05, join_style=2); w = q.difference(q.buffer(-.012, join_style=2)).difference(sbox(x0-1, -.1, x1+1, .06)); flat(g, m.k(.45), w, y-.0022, False, 0); g.stain(m, x0+(x1-x0)*.72, y+.012, y+t-.012, .5, d+.0022, .80, .8)
+def bell(g, x, y, n=8, z=0., m=INX, cols=2):
+    """panel with call buttons, blank name strips and a speaker"""
+    h = .13+.030*n; g.box(m, x-.062, y, z, x+.062, y+h, z+.016, .003, 'z')
     if g.hi:
-        for i in range(0, 9): a = pi*i/8; g.bar(STONE_D.k(.6), ((r+.012)*cos(a), y+(r+.012)*sin(a), .0755), ((r+.23)*cos(a), y+(r+.23)*sin(a), .0755), .006, .003, up=(0, 0, 1)) 
-        for s in (-1, 1): [g.box(STONE_D.k(.6), s*(r+.12)-.108, q-.003, .070, s*(r+.12)+.108, q+.003, .0775, 0, 'z') for q in np.arange(h0+.33, y, .33)]
-        g.plate(STONE, Polygon([(-.09, y+r-.03), (.09, y+r-.03), (.13, y+r+.30), (-.13, y+r+.30)]), 0, .11, .010)
-    m = M(SATIN, '#8b7a64', t=1, var=.03); m = M(30, '#8c6d50', t=1, var=.05); g.box(m, -r, y-.03, .012, r, y+.03, .06, .004, 'zxX')
+        for i in range(n):
+            for c in ((-1, 1) if cols == 2 else (1,)): q = y+.022+.030*i; g.quad(M(SATIN, '#d8d5ca', var=.05), (x+c*.028-.020, q, z+.0182), (x+c*.028+.008, q, z+.0182), (x+c*.028+.008, q+.018, z+.0182), (x+c*.028-.020, q+.018, z+.0182)); g.box(INOX_S, x+c*.028+.011, q+.002, z+.016, x+c*.028+.023, q+.014, z+.0205, 0, 'z')
+        [g.quad(VOID, (x-.030, y+h-.028-.012*i, z+.0182), (x+.030, y+h-.028-.012*i, z+.0182), (x+.030, y+h-.023-.012*i, z+.0182), (x-.030, y+h-.023-.012*i, z+.0182)) for i in range(5)]
+def mat_(g, x0, x1, z0, z1, y): g.quad(M(MATT, '#37342f', dust=.12), (x0, y+.006, z0), (x1, y+.006, z0), (x1, y+.006, z1), (x0, y+.006, z1))
+def surround(g, m, X, H, w=.13, z=.042, b=.010, y0=0., wt=None): g.ring(m, -X-w, y0, X+w, H+(wt or w), w, 0, z, b, wb=0, wt=wt or w)
+def joints(g, m, xs, ys, x0, x1, y0, y1, z, w=.004):
+    """thin dark lines between slabs or tiles"""
+    if g.hi: [g.quad(m, (x-w/2, y0, z), (x+w/2, y0, z), (x+w/2, y1, z), (x-w/2, y1, z)) for x in xs]; [g.quad(m, (x0, y-w/2, z), (x1, y-w/2, z), (x1, y+w/2, z), (x0, y+w/2, z)) for y in ys]
+
+@ent('door_bauhaus', (-1., 0, 1., 2.62), tint='paint', tags=['entrance', 'bauhaus'], steps=.30)
+def door_bauhaus(g):
+    h0, X, H, zd, zb = .30, 1.0, 2.62, -.62, -1.40; m = M(SATIN, '#4a534f', t=2, var=.02, dust=.12); yT = h0+2.02; xm = .24
+    steps(g, TERRAZZO, -1.24, 1.24, 2, .15, .32, .60); surround(g, PAINT, X, H, .12)
+    shell(g, -X, h0, X, H, 0, zd+.03, PAINT, PAINT, TERRAZZO, cell=.4)
+    if g.hi:       # polished terrazzo dado along the sides, with its little cap
+        for s in (-1, 1): g.box(TERRAZZO.k(.93), min(s*X, s*(X-.016)), h0, zd+.03, max(s*X, s*(X-.016)), h0+1.22, -.004, 0, 'yz'+('x' if s < 0 else 'X')); g.box(TERRAZZO.k(1.05), min(s*X, s*(X-.024)), h0+1.22, zd+.03, max(s*X, s*(X-.024)), h0+1.25, -.002, 0, 'z'+('x' if s < 0 else 'X'))
+    g.ring(m, -X, h0, X, H, .050, zd-.03, zd+.035, .003, wb=.02); g.box(m, -X+.045, yT, zd-.02, X-.045, yT+.05, zd+.030, .003, 'zxX'); g.box(m, xm-.025, h0+.02, zd-.02, xm+.025, yT, zd+.030, .003, 'zyY')
+    leaf(g, m, -X+.055, h0+.014, xm-.029, yT-.004, zd-.014, .062, .20); fixed(g, xm+.025, h0+.02, X-.05, yT, zd-.01); fixed(g, -X+.05, yT+.05, X-.05, H-.05, zd-.01)
+    if g.hi:
+        for y in (h0+.62, h0+1.02, h0+1.42): g.box(m, -X+.115, y, zd-.004, xm-.09, y+.018, zd+.018, 0, 'zxX')
+        for y in (h0+.82, h0+1.42): g.box(m, xm+.025, y, zd-.008, X-.05, y+.018, zd+.018, 0, 'zxX')
+        for x in (-.33, .33): g.box(m, x-.009, yT+.05, zd-.008, x+.009, H-.05, zd+.018, 0, 'zyY')
+        g.box(M(SATIN, '#8f8c82', var=.02), -X+.13, h0+.035, zd+.026, xm-.10, h0+.195, zd+.0285, 0, 'z'); g.cyl(BRASS, xm-.060, h0+1.02, zd+.026, .014, .010, 8, 0, 'z')
+        [g.box(m.k(.9), -X+.045, y, zd+.02, -X+.075, y+.09, zd+.042, 0, 'z') for y in (h0+.2, h0+1.75)]
+    pull(g, xm-.13, h0+.78, h0+1.30, zd+.026, M(SATIN, '#a08a5c', var=.03, dust=.05), .015); mat_(g, -.86, .12, zd+.52, zd+.06, h0)
+    g.lamps = [(.1, H-.16, -1.0, .55)]; shell(g, -X, h0, X, H, zd-.03, zb, R_('#d2c7ad', 0), R_WHITE, R_FLOOR, R_('#cdc3ab', 0), .45); g.quad(R_('#8d8168', 0), (-X, h0, zb+.003), (X, h0, zb+.003), (X, h0+1.15, zb+.003), (-X, h0+1.15, zb+.003), 4, 2)
+    stairs_x(g, -.10, h0, -.98, zb, 5, .245, .165, R_('#a79f90', .03), R_WOODD); g.hi and letterboxes(g, -.66, h0+1.0, zb+.004, 2, 4, .235, .115, .10); lamp_disc(g, .1, H, -1.0, .12)
+    canopy(g, -1.42, 1.42, H+.20, 1.0, .11, .24); lamp_disc(g, 0, H+.20, .48, .11); bell(g, X+.30, 1.38, 6)
+CERAM_G = M(29, '#a9b3a6', t=0, var=.02); CERAM_B = M(29, '#c9bfa8', var=.02)
+@ent('door_block', (-1.45, 0, 1.45, 2.62), tint='paint', tags=['entrance', 'block'], steps=.15)
+def door_block(g):
+    h0, X, H, zd = .15, 1.45, 2.62, -.95; A = ALU_N; T = CERAM_B; steps(g, TERRAZZO, -1.58, 1.58, 1, h0, .3, .42); x0, x1 = -.28, 1.30; yT = h0+2.05
+    shell(g, -X, h0, X, H, 0, zd, T, PAINT, TERRAZZO, T, .5); surround(g, PAINT, X, H, .10, .035); g.box(T.k(.9), X-.10, h0, zd, X, H, zd+.12, .004, 'zyYX') if g.hi else None
+    # aluminium door with rippled glass that lets only light through
+    FROST = R_('#8f9a92', 0); g.ring(A, x0, h0, x1, H-.12, .048, zd, zd+.075, .003, wb=.018); g.box(A, x0+.045, yT, zd+.002, x1-.045, yT+.045, zd+.068, .003, 'zxX'); xm = .74; g.box(A, xm-.022, h0+.018, zd+.002, xm+.022, yT, zd+.068, .003, 'zyY'); g.box(PAINT, x0, H-.12, zd, x1, H, zd+.05, 0, 'zYxX')
+    g.lamps = [(.35, 2.5, zd+.9, .9), (.3, 2.0, zd+.5, .3)]; g.amb = .35
+    def frost(a, b, c, d, z): g.quad(FROST, (a, b, z), (c, b, z), (c, d, z), (a, d, z), 2, 4); g.hi and g.ring(GASKET, a-.001, b-.001, c+.001, d+.001, .007, z, z+.014, 0)
+    g.ring(A, x0+.052, h0+.022, xm-.026, yT-.004, .064, zd+.014, zd+.056, .003, wb=.24); g.box(A, x0+.112, h0+1.00, zd+.016, xm-.086, h0+1.085, zd+.054, .003, 'zxX'); frost(x0+.116, h0+.262, xm-.090, h0+1.0, zd+.026); frost(x0+.116, h0+1.085, xm-.090, yT-.068, zd+.026); frost(xm+.022, h0+.018, x1-.048, yT, zd+.022); frost(x0+.048, yT+.045, x1-.048, H-.168, zd+.022)
+    pull(g, x0+.145, h0+.82, h0+1.32, zd+.056, INX); g.hi and (g.box(DARK, x0+.075, h0+.90, zd+.056, x0+.102, h0+1.06, zd+.062, .001, 'z'), g.box(A.k(.8), x0+.25, yT-.05, zd+.056, x0+.52, yT-.004, zd+.105, .004, 'z')); mat_(g, x0+.05, xm, zd+.62, zd+.12, h0)
+    # letter boxes on the tiled wall, sunk half way into it
+    BX = M(SATIN, '#aeb0ac', var=.05, dust=.08); g.box(BX.k(.75), -1.36, h0+.98, zd, -.42, h0+.98+.58, zd+.10, 0, 'z'); n = 0
+    for i in range(3):
+        for j in range(4):
+            a, b = -1.345+i*.305, h0+.995+j*.14
+            if g.lo: continue
+            if (i, j) == (2, 1): g.quad(VOID.k(2.5), (a, b, zd+.102), (a+.297, b, zd+.102), (a+.297, b+.132, zd+.102), (a, b+.132, zd+.102)); g.quad(BX, (a, b, zd+.104), (a+.25, b-.004, zd+.19), (a+.25, b+.128, zd+.19), (a, b+.132, zd+.104)); continue
+            g.box(BX, a, b, zd+.10, a+.297, b+.132, zd+.109, .0015, 'z'); g.quad(VOID, (a+.03, b+.092, zd+.1105), (a+.267, b+.092, zd+.1105), (a+.267, b+.112, zd+.1105), (a+.03, b+.112, zd+.1105)); g.quad(M(MATT, '#d2cec0', var=.08), (a+.03, b+.030, zd+.1105), (a+.17, b+.030, zd+.1105), (a+.17, b+.058, zd+.1105), (a+.03, b+.058, zd+.1105)); g.poly(GALV_D, [(a+.25+.008*cos(q), b+.045+.008*sin(q), zd+.1108) for q in np.arange(6)*pi/3], (0, 0, 1))
+            if (i, j) in ((0, 2), (1, 0)): g.quad(M(MATT, '#cfcabb', var=.1), (a+.05, b+.094, zd+.1115), (a+.22, b+.094, zd+.1115), (a+.215, b+.075, zd+.165), (a+.06, b+.080, zd+.170), two=True)
+    if g.hi: g.box(M(SATIN, '#9b9a92'), -1.02, h0+1.72, zd, -.62, h0+2.08, zd+.02, .003, 'z'); g.quad(M(MATT, '#b9b4a4'), (-1.0, h0+1.74, zd+.0222), (-.64, h0+1.74, zd+.0222), (-.64, h0+2.06, zd+.0222), (-1.0, h0+2.06, zd+.0222)); g.quad(M(MATT, '#d8d4c8'), (-.97, h0+1.80, zd+.0245), (-.80, h0+1.79, zd+.0245), (-.80, h0+2.03, zd+.0245), (-.97, h0+2.03, zd+.0245)); g.quad(M(MATT, '#cfd0c4'), (-.77, h0+1.88, zd+.0245), (-.66, h0+1.885, zd+.0245), (-.66, h0+2.04, zd+.0245), (-.77, h0+2.04, zd+.0245))
+    lamp_disc(g, .1, H, zd+.48, .13); canopy(g, -1.60, 1.60, H+.14, .75, .12)
+    with g.at(X, 1.42, -.30, ry=-pi/2): bell(g, 0, 0, 9)
+    for s in (-1, 1): g.box(T.k(.72), min(s*X, s*(X-.010)), h0, zd+.0, max(s*X, s*(X-.010)), h0+.10, 0, 0, 'yz'+('x' if s < 0 else 'X')) if g.hi else None
+
+def pillar(g, m, x, z, r, y0, y1, n=14): g.lathe(m, x, 0, z, [(r, y0), (r, y1)], n if g.hi else 7, crease=80)
+@ent('door_pilotis', (-1.6, 0, 1.6, 2.86), tint='paint', tags=['entrance', 'block', 'lobby'], steps=0.)
+def door_pilotis(g):
+    X, H, y0, zd, zb = 1.6, 2.86, .03, -1.35, -3.0; m = M(SATIN, '#5b5e5d', t=2, var=.02, dust=.12); yT = 2.16
+    shell(g, -X, y0, X, H, 0, zd, PAINT, PAINT, TERRAZZO, cell=.55); g.box(TERRAZZO.k(.9), -X, 0, 0, X, y0, .30, .006, 'zxX')
+    for s in (-1, 1): pillar(g, PAINT, s*1.36, -.27, .17, y0, H); g.hi and g.lathe(TERRAZZO.k(.85), s*1.36, 0, -.27, [(.176, y0), (.176, y0+.10), (.171, y0+.105)], 14, crease=40)
+    g.ring(m, -X, y0, X, H-.24, .05, zd-.03, zd+.05, .003, wb=.05); g.box(PAINT, -X, H-.24, zd-.03, X, H, zd+.07, 0, 'zYxX'); g.box(m, -X+.05, yT, zd-.02, X-.05, yT+.05, zd+.045, .003, 'zxX'); xs = (-.62, .40)
+    for x in xs: g.box(m, x-.025, y0+.05, zd-.02, x+.025, yT, zd+.045, .003, 'zyY')
+    leaf(g, m, xs[0]+.029, y0+.012, xs[1]-.029, yT-.004, zd-.010, .058, .11); fixed(g, -X+.05, y0+.05, xs[0]-.025, yT, zd); fixed(g, xs[1]+.025, y0+.05, X-.05, yT, zd); fixed(g, -X+.05, yT+.05, X-.05, H-.29, zd); pull(g, xs[1]-.12, .86, 1.56, zd+.030)
+    if g.hi: g.box(m.k(.85), xs[0]+.10, yT-.055, zd+.030, xs[0]+.40, yT-.006, zd+.085, .004, 'z'); [g.quad(M(SATIN, '#c8c7c0', var=0), (a, 1.42, zd+.0135), (b, 1.42, zd+.0135), (b, 1.445, zd+.0135), (a, 1.445, zd+.0135)) for a, b in ((-X+.06, xs[0]-.035), (xs[1]+.035, X-.06))]
+    g.lamps = [(-.7, H-.35, -2.1, .7), (.8, H-.35, -2.1, .7)]; shell(g, -X, y0, X, H-.24, zd-.03, zb, R_('#cbc4b4', 0), R_WHITE, R_('#aaa294', 0), R_('#c9c0ac', 0), .6)
+    lift(g, .62, y0, zb+.002); letterboxes(g, -X+.002, .95, -2.12, 4, 4, .24, .13, .12, ry=pi/2); stairs_x(g, -.25, y0, -2.35, zb, 5, .27, .17, R_('#9c9486', .03), R_WOODD, s=-1)
+    [lamp_disc(g, x, H-.24, -2.1, .12, R_WHITE) for x in (-.7, .8)]; [lamp_disc(g, x, H, -.75, .11) for x in ((0,) if g.lo else (-.62, .62))]; mat_(g, -.60, .38, zd+.75, zd+.12, y0)
+    if g.hi: indoor_plant(g, 1.18, y0, -1.75, 1.15); foliage(g, -1.18, .64, zd+.42, .25, .34, .24, [LEAF[2], LEAF[0], LEAF[4]], .115, .8, low=.36); g.lathe(M(9, '#b7b0a1'), -1.18, 0, zd+.42, [(.13, y0), (.19, .40), (.175, .40), (0, .36)], 12, crease=40)
+    with g.at(X, 1.30, -.95, ry=-pi/2): bell(g, 0, 0, 10)
+
+WCL = M(30, '#6e5c4b', var=.05, dust=.15); WCD = M(30, '#4b3b2e', var=0, dust=0)
+def battens(g, m, x0, x1, y0, y1, z, n, d=.028, gap=.014, back=WCD, vertical=True):
+    """wood-look cladding: narrow boards on a dark ground"""
+    pane(g, back if g.hi else m.k(.85), x0, y0, x1, y1, z)
+    if g.hi: p = (x1-x0)/n; [g.box(m, x0+i*p+gap/2, y0, z, x0+(i+1)*p-gap/2, y1, z+d, 0, 'zyY') for i in range(n)]
+@ent('door_modern', (-1.5, 0, 1.5, 3.0), tint='none', tags=['entrance', 'modern', 'lobby'], steps=0.)
+def door_modern(g):
+    X, H, y0, zd, zb = 1.5, 3.0, .03, -.80, -3.0; m = M(SATIN, '#3a3c3e', var=.02, dust=.12); F = M(29, '#b3aea4', var=.0); g.ring(m, -X-.10, 0, X+.10, H+.10, .10, 0, .10, .004, wb=0); g.box(F, -X-.094, 0, 0, X+.094, y0, .45, .004, 'z')
+    n = 8; xs = -X+.86; g.quad(F, (-X, y0, 0), (X, y0, 0), (X, y0, zd), (-X, y0, zd), 5, 2); side(g, M(29, '#c9c5bb', var=0), X, y0, H, 0, zd, -1, 2, 5)
+    with g.at(-X, 0, 0, ry=pi/2): battens(g, WCL, -zd*0, -zd, y0, H, .0, 8) if False else None
+    with g.at(-X, 0, zd, ry=pi/2): battens(g, WCL, zd, 0, y0, H, .0, 8)      # left side of the niche
+    with g.at(0, 0, zd): battens(g, WCL, -X+.03, xs, y0, H, .0, 8)          # panel beside the door
+    g.quad(M(30, '#6e5c4b', var=0, dust=0), (-X, H, zd), (X, H, zd), (X, H, 0), (-X, H, 0), 5, 2); g.box(LAMP_W, -X+.15, H-.012, zd+.38, X-.15, H, zd+.42, 0, 'Y')
+    if g.hi: [g.quad(WCD, (-X, H-.0022, z), (X, H-.0022, z), (X, H-.0022, z+.008), (-X, H-.0022, z+.008), n=(0, -1, 0)) for z in (zd+.14, zd+.27, zd+.55, zd+.68)]
+    xm = xs+1.06; yT = 2.42; g.ring(m, xs, y0, X, H, .035, zd-.03, zd+.05, .003, wb=.03); g.box(m, xm-.018, y0, zd-.02, xm+.018, H-.03, zd+.045, 0, 'zyY'); g.box(m, xs+.035, yT, zd-.02, xm-.018, yT+.036, zd+.045, 0, 'zxX'); leaf(g, m, xs+.039, y0+.010, xm-.022, yT-.004, zd-.012, .040, .055); fixed(g, xm+.018, y0+.03, X-.035, H-.035, zd); fixed(g, xs+.035, yT+.036, xm-.018, H-.035, zd); pull(g, xm-.10, .55, 1.95, zd+.028, M(SATIN, '#26282a'), .016, .065)
+    if g.hi: g.box(M(SATIN, '#1f2123', var=0, dust=.05), xs-.52, 1.28, zd+.028, xs-.36, 1.60, zd+.046, .004, 'z'); g.quad(LAMP_W.see_('#5f7f8c'), (xs-.50, 1.45, zd+.0482), (xs-.38, 1.45, zd+.0482), (xs-.38, 1.575, zd+.0482), (xs-.50, 1.575, zd+.0482)); [g.poly(INX, [(xs-.44+dx*.034+.011*cos(q), 1.32+dy*.034+.011*sin(q), zd+.0482) for q in np.arange(6)*pi/3], (0, 0, 1)) for dx in (-1, 0, 1) for dy in (0, 1, 2)]; g.box(PLASTIC_K, xs+.55, yT-.055, zd+.028, xs+.86, yT-.006, zd+.085, .004, 'z')
+    g.lamps = [(-.8, H-.4, -1.9, .85), (.8, H-.4, -1.9, .85)]; W = R_('#d6d1c5', 0); shell(g, -X, y0, X, H-.12, zd-.03, zb, W, R_WHITE, R_('#aaa69b', 0), R_('#8f8a80', 0), .6); joints(g, R_('#6f6b63', 0), (-.75, .30), (.95, 1.9), -X, X, y0, H-.12, zb+.002); pane(g, R_WHITE, xs, H-.12, X, H, zd-.031)
+    lift(g, .78, y0, zb+.006, .92, 2.12, R_('#a4a6a3', 0)); g.box(LAMP_W, -X+.25, H-.135, -1.92, X-.25, H-.12, -1.84, 0, 'Y')
+    if g.hi:
+        letterboxes(g, -X+.002, .85, -2.35, 4, 7, .24, .11, .05, m=R_('#c9c6bc', .02), ry=pi/2); battens(g, R_('#8a694c', .10), -.62, .10, y0, H-.12, zb+.006, 7, .03, .02, R_WOODD); rbox(g, R_WOOD, -.62, .42, zb+.04, .12, .47, zb+.46, 'z'); [rbox(g, R_BLACK, x-.02, y0, zb+.10, x+.02, .42, zb+.40, 'zyY') for x in (-.54, .04)]; indoor_plant(g, 1.18, y0, -1.35, 1.35, 1.1, R_('#55565a'))
+@ent('door_office', (-1.5, 0, 1.5, 2.86), tint='none', tags=['entrance', 'office', 'lobby'], steps=0.)
+def door_office(g):
+    X, H, y0, zd, zb = 1.5, 2.86, .02, -.16, -3.0; S = M(26, '#c3c2be', var=.0, dust=.1); A = M(SATIN, '#6b6e70', var=.02, dust=.1); g.ring(S, -X-.10, 0, X+.10, H+.22, .16, -.0, .34, .006, wb=0, wt=.28); G_ = M(13, '#8f8b84', var=0); g.box(G_, -X-.094, 0, 0, X+.094, y0, .95, .004, 'z', cell=.7)
+    a, yT = X-.06, 2.30; side(g, S, -a, y0, H-.06, 0, zd-.09, 1, 1, 3); side(g, S, a, y0, H-.06, 0, zd-.09, -1, 1, 3); g.quad(S, (-a, H-.06, zd-.09), (a, H-.06, zd-.09), (a, H-.06, 0), (-a, H-.06, 0), 3, 1); g.quad(G_, (-a, y0, 0), (a, y0, 0), (a, y0, zd-.09), (-a, y0, zd-.09), 3, 1)
+    g.box(A, -a, yT, zd-.07, a, yT+.14, zd+.07, .004, 'zxX'); fixed(g, -a+.03, yT+.14, a-.03, H-.09, zd); g.ring(A, -a, y0, a, H-.06, .03, zd-.03, zd+.03, 0, wb=0)
+    for x0, x1, z in ((-a+.03, -.70, zd-.055), (.70, a-.03, zd-.055), (-.74, -.055, zd-.005), (.055, .74, zd-.005)): leaf(g, A, x0, y0+.008, x1, yT, z, .036, .075, d=.030, b=.002)
+    if g.hi: g.box(PLASTIC_K, -.13, yT+.035, zd+.07, .13, yT+.105, zd+.12, .008, 'z'); [g.quad(M(SATIN, '#c9c8c2', var=0), (q, 1.40, z+.0175), (w, 1.40, z+.0175), (w, 1.425, z+.0175), (q, 1.425, z+.0175)) for q, w, z in ((-a+.07, -.74, zd-.055), (-.70, -.095, zd-.005), (.095, .70, zd-.005), (.74, a-.07, zd-.055))]; mat_(g, -.78, .78, .72, .06, y0)
+    canopy(g, -1.75, 1.75, H+.30, 1.25, .15, .0, S, S); [g.poly(LAMP_W, [(x+.055*cos(q), H+.2975, .72+.055*sin(q)) for q in np.arange(10)*pi/5], (0, -1, 0)) for x in (-1.05, 0, 1.05)]
+    g.lamps = [(-.8, H-.35, -1.2, .8), (.8, H-.35, -1.2, .8), (0, H-.4, -2.4, .8)]; shell(g, -a, y0, a, H-.06, zd-.09, zb, R_('#b9b2a5', 0), R_WHITE, R_('#8e8a84', 0), R_('#6d5a48', 0), .6); joints(g, R_('#3d332a', 0), np.arange(-1.26, 1.3, .18), (), 0, 0, y0, H-.06, zb+.003, .010)
+    spots_(g, (-.9, 0, .9), H-.06, (-.8, -1.7, -2.5)); rbox(g, R_('#d4d0c6', 0), -.80, y0, -2.45, .55, 1.08, -1.95); rbox(g, R_WOODD, -.86, 1.08, -2.50, .61, 1.12, -1.88, 'z'); g.box(LAMP_W, -.79, .10, -1.952, .54, .13, -1.944, 0, 'z')
+    if g.hi: rbox(g, R_BLACK, -.35, 1.12, -2.2, .02, 1.40, -2.17, 'zy'); indoor_plant(g, 1.05, y0, -2.35, 1.6, 1.25, R_('#4b4c4e')); lift(g, 1.02, y0, zb+.004, .72, 2.1) if False else None; [g.rod(R_STEEL, (x, y0, -1.35), (x, 1.0, -1.35), .025, 6, True) for x in (-1.15, .95)]
+@ent('door_wood', (-.63, 0, .63, 2.88), False, tint='free', tags=['entrance', 'stone'], steps=.30)
+def door_wood(g):
+    h0 = .30; r = .62; y = h0+1.95; zd = -.23; k = 16 if g.hi else 6; steps(g, STONE, -1.02, 1.02, 2, .15, .30, .46, nose=False); w = .31; A = arc(0, y, r, 0, pi, k); O = arc(0, y, r+w, 0, pi, k)
+    g.plate(STONE, Polygon([(r+w, h0)]+O+[(-r-w, h0), (-r, h0)]+A[::-1]+[(r, h0)]), 0, .070, .010, bh=.010)
+    # reveal: the thickness of the wall
+    P = [(r, h0)]+A+[(-r, h0)]; V, N, I = [], [], []
+    for i, p in enumerate(P):
+        d = unit((-(p[0]), -(p[1]-y))) if p[1] > y+1e-6 else np.array([-np.sign(p[0]), 0]); V += [(*p, 0), (*p, zd)]; N += [(d[0], d[1], 0)]*2; I += [(2*i-2, 2*i+1, 2*i-1), (2*i-2, 2*i, 2*i+1)] if i else []
+    g.mesh(STONE.k(.96), V, N, I); g.quad(STONE, (-r, h0, 0), (r, h0, 0), (r, h0, zd), (-r, h0, zd))
+    if g.hi:       # joints between the wedge stones and the blocks of the jambs, key stone
+        J = STONE_D.k(.55)
+        for i in range(0, 10): a = pi*i/9; u = np.array([cos(a), sin(a)]); t = np.array([-u[1], u[0]])*.0025; q = [np.array([0, y])+u*b for b in (r+.012, r+w-.012)]; g.quad(J, (*(q[0]-t), .0745), (*(q[1]-t), .0745), (*(q[1]+t), .0745), (*(q[0]+t), .0745), n=(0, 0, 1))
+        for s in (-1, 1): [g.quad(J, (s*(r+w/2)-w/2+.012, q-.0025, .0745), (s*(r+w/2)+w/2-.012, q-.0025, .0745), (s*(r+w/2)+w/2-.012, q+.0025, .0745), (s*(r+w/2)-w/2+.012, q+.0025, .0745)) for q in (h0+.32, h0+.70, h0+1.00, h0+1.40, h0+1.70)]
+        g.plate(STONE, Polygon([(-.085, y+r-.035), (.085, y+r-.035), (.125, y+r+w+.05), (-.125, y+r+w+.05)]), .0, .115, .012); g.stain(STONE, r+w*.5, h0+.02, h0+.5, w*.9, .0721, .82, .8)
+    m = M(SATIN, '#867a62', t=1, var=.05, dust=.15); g.box(m, -r, y-.035, zd, r, y+.045, zd+.085, .008, 'zxX')
     for s in (-1, 1):
-        x0, x1 = (-r+.004, -.004) if s < 0 else (.004, r-.004); g.ring(m, x0, h0+.01, x1, y-.03, .085, .008, .046, .004, wb=.14); g.quad(m.k(.75), (x0+.08, h0+.14, .020), (x1-.08, h0+.14, .020), (x1-.08, y-.11, .020), (x0+.08, y-.11, .020))
-        for a, b in ((h0+.19, h0+.72), (h0+.86, y-.17)): g.box(m, x0+.12, a, .018, x1-.12, b, .038, .014, 'z')
-        g.box(m, x0+.08, h0+.75, .018, x1-.08, h0+.83, .046, .003, 'zxX')
-    pane(g, GLASS_D, -r, y+.03, r, y+.03, .02) if False else g.poly(GLASS_D, [(px, max(y+.03, py), .020) for px, py in arc(0, y, r, .04, pi-.04, k)], (0, 0, 1)); g.hi and [g.bar(m, (0, y+.03, .030), (r*.98*cos(a), y+r*.98*sin(a), .030), .022, .022, up=(0, 0, 1)) for a in (pi*.25, pi*.5, pi*.75)]
-    g.cyl(BRASS, .075, h0+1.02, .046, .028, .03, 10, .006, 'z'); g.hi and g.box(BRASS, .055, h0+.86, .044, .095, h0+1.12, .050, .002, 'z')
-@mod('door_service', kind='front', tint='none', tags=['service'], origin='ground', bay=3.2, steps=0.)
+        a, b = (-r+.004, -.003) if s < 0 else (.003, r-.004); g.ring(m, a, h0+.012, b, y-.035, .088, zd, zd+.050, .004, wb=.15); g.quad(m.k(.62), (a+.08, h0+.15, zd+.020), (b-.08, h0+.15, zd+.020), (b-.08, y-.12, zd+.020), (a+.08, y-.12, zd+.020)); g.box(m, a+.088, h0+.72, zd+.01, b-.088, h0+.82, zd+.049, .004, 'zxX')
+        for c, d in ((h0+.185, h0+.69), (h0+.85, y-.155)): g.box(m, a+.115, c, zd+.02, b-.115, d, zd+.044, .020, 'z')
+    g.box(m, -.028, h0+.012, zd+.048, .028, y-.04, zd+.066, .005, 'zyY'); g.poly(GLASS_D, [(px, max(y+.04, py), zd+.012) for px, py in arc(0, y, r, .05, pi-.05, k)], (0, 0, 1))
+    if g.hi:
+        for a in (pi*.2, pi*.4, pi*.6, pi*.8): g.bar(IRON, (.15*cos(a), y+.045+.15*sin(a), zd+.05), (r*cos(a), y+r*sin(a), zd+.05), .013, .013, up=(0, 0, 1), caps=False)
+        for q in (.16, .40): g.tube(IRON, [(q*cos(a), y+.045+q*sin(a), zd+.05) for a in np.linspace(0, pi, 9)], .008, 4)
+        g.cyl(BRASS, .085, h0+1.06, zd+.050, .026, .035, 10, .006, 'z'); g.box(BRASS, .064, h0+.88, zd+.049, .106, h0+1.13, zd+.053, 0, 'z'); g.box(BRASS, -.36, h0+1.15, zd+.0, -.16, h0+1.20, zd+.054, .002, 'z'); g.box(IRON, -.355, h0+1.166, zd+.0535, -.165, h0+1.184, zd+.0560, 0, 'z')
+@ent('door_service', (-.49, 0, .49, 2.11), False, tint='none', tags=['service'], steps=0.)
 def door_service(g):
-    m = M(SATIN, '#7e837f', t=2, var=.03); g.ring(m.k(.9), -.55, 0, .55, 2.18, .06, 0, .055, .004, wb=0); g.box(m, -.488, .012, .004, .488, 2.115, .038, .004, 'z')
-    if g.hi: [g.box(m.k(.55), -.30, y, .037, .30, y+.012, .0405, 0, 'zxX') for y in list(np.arange(.28, .55, .034))+list(np.arange(1.62, 1.90, .034))]; [g.box(GALV, .49, y, .03, .52, y+.11, .062, .003, 'z') for y in (.25, 1.05, 1.80)]
-    g.box(DARK, -.42, .98, .037, -.36, 1.16, .044, .002, 'z'); g.tube(GALV, fillet([(-.39, 1.08, .04), (-.39, 1.08, .085), (-.28, 1.08, .085)], .02, 2), .010, 6, True); step(g, CONC, -.65, .65, 0, .02, .45)
-@mod('garage_ramp', kind='front', tint='none', tags=['garage'], origin='ground', bay=3.2, steps=0.)
+    X, H, zd = .49, 2.11, -.10; m = M(SATIN, '#7e837f', t=2, var=.03); shell(g, -X, .02, X, H, 0, zd, PAINT, PAINT, CONC, None, .8); g.ring(m.k(.92), -X, .02, X, H, .045, zd, zd+.050, .003, wb=0); g.box(m, -X+.043, .032, zd-.005, X-.043, H-.043, zd+.034, .004, 'z'); g.ring(PAINT, -X-.06, 0, X+.06, H+.06, .06, 0, .012, .004, wb=0)
+    if g.hi:
+        for y0 in (.24, 1.62):
+            g.quad(VOID.k(1.6), (-.30, y0, zd+.0362), (.30, y0, zd+.0362), (.30, y0+.27, zd+.0362), (-.30, y0+.27, zd+.0362)); [g.quad(m, (-.30, y0+.027*i+.002, zd+.050), (.30, y0+.027*i+.002, zd+.050), (.30, y0+.027*i+.027, zd+.038), (-.30, y0+.027*i+.027, zd+.038)) for i in range(10)]; g.ring(m, -.32, y0-.02, .32, y0+.29, .02, zd+.034, zd+.052, 0)
+        [g.box(GALV_D, X-.062, y, zd+.030, X-.030, y+.11, zd+.062, .003, 'z') for y in (.25, 1.05, 1.80)]; g.quad(M(MATT, '#66635b', var=.0, dust=0), (-.42, .034, zd+.0358), (.42, .034, zd+.0358), (.36, .085, zd+.0358), (-.39, .11, zd+.0358), col=[1, .9, 1.15, 1.1])
+    g.box(DARK, -.395, .97, zd+.034, -.335, 1.17, zd+.040, .002, 'z'); g.tube(INX, fillet([(-.365, 1.08, zd+.04), (-.365, 1.08, zd+.085), (-.25, 1.08, zd+.085)], .02, 2), .010, 6, True); g.box(CONC, -X-.08, 0, 0, X+.08, .02, .40, .004, 'z')
+@ent('garage_ramp', (-1.5, 0, 1.5, 2.42), False, tint='none', tags=['garage'], steps=0.)
 def garage_ramp(g):
-    H = 2.45; g.ring(CONC_L, -1.6, 0, 1.6, H+.28, .10, 0, .16, .010, wb=0, wt=.28); m = M(SATIN, '#bdb9ac', t=2, var=.02); n = 5
-    for i in range(n): y0 = .03+(H-.03)*i/n; y1 = .03+(H-.03)*(i+1)/n-.006; g.box(m, -1.5, y0, .012, 1.5, y1, .05, .005, 'zxX'); g.hi and [g.box(m.k(.80), -1.49, y0+(y1-y0)*q-.004, .049, 1.49, y0+(y1-y0)*q+.004, .0525, 0, 'zxX') for q in (.33, .66)]
-    g.box(RUBBER, -1.5, 0, .012, 1.5, .03, .048, 0, 'zxX'); g.box(M(SATIN, '#c9a43a'), 1.12, H+.06, .16, 1.24, H+.18, .23, .012, 'z') if g.hi else None; g.box(DARK, -.10, .95, .049, .10, 1.0, .058, .004, 'z'); [g.box(M(SATIN, '#c7ac4c' if i % 2 else '#3b3b3b', var=0), s*1.55-.052, .02+.16*i, .158, s*1.55+.052, .02+.16*(i+1), .1635, 0, 'zyY') for i in (range(6) if g.hi else range(0)) for s in (-1, 1)]
-def bands(g, m, x0, x1, y0, y1, z, pitch=.075):
-    """corrugated shop shutter"""
-    n = round((y1-y0)/pitch) if g.hi else 1; p = (y1-y0)/n
-    if g.lo: g.quad(m.k(.9), (x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)); return
-    P = []
-    for i in range(n): y = y0+i*p; P += [(y, z), (y+p*.22, z+.014), (y+p*.72, z+.014), (y+p*.94, z)]
-    g.ext(m, (P+[(y1, z)])[::-1], x0, x1, 'x', closed=False, crease=30)
-def shop_frame(g, m, H=2.62, sign=.52, pl=.10):
-    """side pillars, plinth and the box for the sign"""
-    for s in (-1, 1): g.box(m, s*1.55-.05, 0, 0, s*1.55+.05, H, .12, .006, 'z')
-    g.box(m, -1.6, H, 0, 1.6, H+sign, .20, .012, 'z')
-@mod('shop_shutter', kind='front', tint='none', tags=['shop', 'closed'], origin='ground', bay=3.2)
+    X, H, zd = 1.5, 2.42, -.26; m = M(SATIN, '#c0bcb0', t=2, var=.015, dust=.12); shell(g, -X, .015, X, H, 0, zd, CONC_L, CONC_L, CONC, None, .8); g.ring(CONC_L, -X-.10, 0, X+.10, H+.22, .10, 0, .055, .008, wb=0, wt=.22); g.box(CONC, -X-.094, 0, 0, X+.094, .015, .55, 0, 'z')
+    n = 5 if g.hi else 1; pane(g, VOID.k(4), -X+.05, .03, X-.05, H, zd+.002)
+    for i in range(n):       # sectional door: five panels, each with two pressed ribs
+        a, b = .03+(H-.03)*i/n, .03+(H-.03)*(i+1)/n-(.005 if g.hi else 0); g.box(m, -X+.05, a, zd, X-.05, b, zd+.045, .004, 'zxX')
+        if g.hi: [(g.quad(m.k(.72), (-X+.05, a+(b-a)*q-.010, zd+.0472), (X-.05, a+(b-a)*q-.010, zd+.0472), (X-.05, a+(b-a)*q, zd+.0472), (-X+.05, a+(b-a)*q, zd+.0472)), g.quad(m.k(1.08), (-X+.05, a+(b-a)*q, zd+.0472), (X-.05, a+(b-a)*q, zd+.0472), (X-.05, a+(b-a)*q+.006, zd+.0472), (-X+.05, a+(b-a)*q+.006, zd+.0472))) for q in (.25, .5, .75)]
+    for s in (-1, 1): g.box(GALV, min(s*X, s*(X-.055)), .015, zd-.01, max(s*X, s*(X-.055)), H, zd+.075, 0, 'zyY'+('x' if s < 0 else 'X'))
+    g.box(RUBBER, -X+.05, .012, zd, X-.05, .032, zd+.040, 0, 'zxX')
+    if g.hi:
+        g.stain(m, .35, .06, .5, 1.3, zd+.0476, .90, .6, top=False) if False else None; g.box(DARK, -.10, .93, zd+.044, .10, .985, zd+.055, .004, 'z'); L = 1.06
+        with g.at(1.30, H+.10, .055): g.box(M(SATIN, '#3c3d3f'), -.055, -.02, 0, .055, .20, .07, .006, 'z'); [g.lathe(M(SATIN, c, var=0), 0, y, .07, [(.034, 0), (.030, .012), (0, .018)], 9, 'z') for c, y in (('#8c3430', .145), ('#4e7a52', .045))]
+        for s in (-1, 1): g.box(RUBBER, s*(X+.05)-.035, .20, .055, s*(X+.05)+.035, 1.05, .085, .008, 'z'); [g.quad(M(SATIN, '#c4a94e', var=.03), (s*(X+.05)-.036, .25+.17*i, .0872), (s*(X+.05)+.036, .29+.17*i, .0872), (s*(X+.05)+.036, .36+.17*i, .0872), (s*(X+.05)-.036, .32+.17*i, .0872)) for i in range(4)]
+def bands(g, m, x0, x1, y0, y1, z, pitch=.080):
+    """rolled steel shutter: soft waves, dirt in the grooves"""
+    if g.lo: g.quad(m.k(.88), (x0, y0, z+.01), (x1, y0, z+.01), (x1, y1, z+.01), (x0, y1, z+.01)); return
+    n = round((y1-y0)/pitch); p = (y1-y0)/n
+    for i in range(n): y = y0+i*p; k = 1+g.j(m.var); d = g.j(.0012); g.mesh(m, [(x, y+p*q, z+zz+d) for q, zz in ((0, 0), (.22, .013), (.74, .013), (1, 0)) for x in (x0, x1)], [n_ for n_ in ((0, -.75, .66), (0, -.2, .98), (0, .2, .98), (0, .6, .8)) for _ in (0, 1)], [t for j in range(3) for t in ((2*j, 2*j+1, 2*j+3), (2*j, 2*j+3, 2*j+2))], k, [c for c in (.62, .97, 1., .80) for _ in (0, 1)])
+@ent('shop_shutter', (-1.5, 0, 1.5, 2.62), False, tint='none', tags=['shop', 'closed'], sign=[-1.5, 2.72, 1.5, 3.08, .345])
 def shop_shutter(g):
-    m = M(SATIN, '#a9aaa5', var=.02); [g.box(GALV_D, s*1.52-.035, 0, 0, s*1.52+.035, 2.62, .085, .004, 'z') for s in (-1, 1)]; bands(g, m, -1.49, 1.49, .09, 2.62, .030); g.box(GALV_D, -1.49, .0, .02, 1.49, .095, .058, .004, 'zxX'); g.box(M(SATIN, '#b9b8b0'), -1.58, 2.62, 0, 1.58, 3.02, .34, .010, 'z'); [g.box(DARK, x-.05, .03, .055, x+.05, .07, .066, .003, 'z') for x in (-.9, .9)]; g.hi and [g.box(M(SATIN, '#b9b8b0').k(.7), x-.004, 2.63, .338, x+.004, 3.01, .343, 0, 'z') for x in (-.53, .53)]; step(g, STONE_D, -1.6, 1.6, 0, .03, .20)
-@mod('shop_glass_a', kind='front', tint='free', tags=['shop'], origin='ground', bay=3.2, sign=[-1.5, 2.66, 1.5, 3.10, .206])
-def shop_glass_a(g):
-    m = ALU_D; shop_frame(g, M(SATIN, '#d2cfc6', t=1), 2.62, .52); g.box(M(27, '#4a4b4d'), -1.5, 0, 0, .42, .38, .10, .006, 'z'); g.ring(m, -1.5, .38, .42, 2.62, .05, .02, .09, .004); g.box(m, -.56, .43, .03, -.52, 2.57, .085, .003, 'zyY'); pane(g, GLASS_D, -1.45, .43, .37, 2.57, .05); g.ring(m, .42, 0, 1.5, 2.62, .05, .02, .09, .004, wb=0); leaf(g, m, .475, .012, 1.445, 2.10, .03, .06, .14); g.box(m, .47, 2.10, .03, 1.45, 2.15, .085, .003, 'zxX'); pane(g, GLASS_D, .47, 2.15, 1.45, 2.57, .05); handle_bar(g, .58, .8, 1.5, .115); step(g, STONE_D, -1.6, 1.6, 0, .02, .22)
-@mod('shop_glass_b', kind='front', tint='free', tags=['shop'], origin='ground', bay=3.2, sign=[-1.5, 2.76, 1.5, 3.12, .206])
-def shop_glass_b(g):
-    m = ALU_N; shop_frame(g, M(SATIN, '#c9c6bd', t=1), 2.72, .44); g.ring(m, -1.5, .10, 1.5, 2.72, .05, .02, .10, .004); g.box(M(29, '#cfccc3'), -1.5, 0, 0, 1.5, .10, .10, .004, 'zxX')
-    for x in (-.52, .52): g.box(m, x-.022, .15, .03, x+.022, 2.67, .095, .003, 'zyY')
-    pane(g, GLASS_D, -1.45, .15, -.54, 2.67, .05); pane(g, GLASS_D, .54, .15, 1.45, 2.67, .05); [leaf(g, m, a, .15, b, 2.18, .035, .045, .10) for a, b in ((-.495, -.003), (.003, .495))]; g.box(m, -.5, 2.18, .03, .5, 2.23, .09, .003, 'zxX'); pane(g, GLASS_D, -.5, 2.23, .5, 2.67, .05); [handle_bar(g, s*.07, .8, 1.6, .12) for s in (-1, 1)]
-@mod('shop_wood', kind='front', tint='free', tags=['shop', 'cafe'], origin='ground', bay=3.2, sign=[-1.45, 2.66, 1.45, 3.02, .146])
-def shop_wood(g):
-    m = M(30, '#8d6e51', t=1, var=.05); H = 2.60; g.box(m, -1.6, H, 0, 1.6, H+.48, .14, .014, 'z'); g.ext(m, [(H+.48, 0), (H+.56, 0), (H+.56, .22), (H+.52, .22), (H+.48, .15)], -1.62, 1.62); [g.box(m, s*1.55-.05, 0, 0, s*1.55+.05, H, .13, .008, 'z') for s in (-1, 1)]
-    for a, b, door in ((-1.5, -.50, 0), (-.50, .50, 1), (.50, 1.5, 0)):
-        if door: g.ring(m, a, .0, b, H, .05, .02, .10, .005, wb=0); leaf(g, m, a+.055, .012, b-.055, 2.08, .03, .09, .55); g.box(m, a+.16, .14, .05, b-.16, .46, .074, .010, 'z'); g.box(m, a+.05, 2.08, .03, b-.05, 2.14, .095, .004, 'zxX'); pane(g, GLASS_D, a+.05, 2.14, b-.05, H-.05, .05); handle_bar(g, b-.15, .85, 1.35, .115, BRASS)
-        else: g.box(m, a, 0, 0, b, .62, .09, .006, 'z'); g.box(m, a+.10, .10, .085, b-.10, .52, .105, .012, 'z'); g.ring(m, a, .62, b, H, .06, .02, .10, .005); pane(g, GLASS_D, a+.06, .68, b-.06, H-.06, .05); g.box(m, a+.05, 2.05, .035, b-.05, 2.09, .09, .003, 'zxX'); g.box(m, (a+b)/2-.018, .68, .035, (a+b)/2+.018, H-.06, .085, .003, 'zyY')
-    [(g.cyl(BRASS, x, H+.44, .30, .055, .07, 10, .005, bottom=True, r2=.03), g.tube(BRASS, fillet([(x, H+.40, .14), (x, H+.62, .24), (x, H+.50, .30)], .05, 2), .007, 5)) for x in (-.9, 0, .9)] if g.hi else None; step(g, STONE_D, -1.6, 1.6, 0, .02, .2)
+    X, H, zd = 1.5, 2.62, -.09; m = M(SATIN, '#aaaba6', var=.025, dust=.15); shell(g, -X, .02, X, H, 0, zd, PAINT, PAINT, STONE_D, None, .9); g.box(STONE_D, -1.6, 0, 0, 1.6, .02, .16, .004, 'zxX'); bands(g, m, -X+.04, X-.04, .115, H, zd); g.box(m.k(.92), -X+.04, .025, zd-.01, X-.04, .118, zd+.030, .005, 'zxX')
+    for s in (-1, 1): g.box(GALV_D, min(s*X, s*(X-.055)), .02, zd-.02, max(s*X, s*(X-.055)), H, zd+.045, .003, 'zyY'+('x' if s < 0 else 'X')); g.hi and g.quad(VOID.k(3), (s*(X-.028)-.008, .03, zd+.0472), (s*(X-.028)+.008, .03, zd+.0472), (s*(X-.028)+.008, H, zd+.0472), (s*(X-.028)-.008, H, zd+.0472))
+    B_ = M(SATIN, '#c0beb5', var=.015); g.box(B_, -1.58, H, 0, 1.58, 3.12, .335, .008, 'z')
+    if g.hi: [g.quad(B_.k(.6), (x-.002, H+.012, .3372), (x+.002, H+.012, .3372), (x+.002, 3.108, .3372), (x-.002, 3.108, .3372)) for x in (-.53, .53)]; [g.box(DARK, x-.05, .045, zd+.03, x+.05, .095, zd+.042, .003, 'z') for x in (-.95, .95)]; [g.box(GALV_D, x-.012, .022, zd+.028, x+.012, .060, zd+.058, .002, 'z') for x in (-.72, .72)]; g.stain(B_, .9, H+.03, 3.1, .6, .3374, .86, .8)
+def shop_box(g, m, X, H, h, z=.20, lamp=True):
+    """long flat box over the shop for the sign (painted by the game), side posts, sill"""
+    g.box(m, -1.6, H, 0, 1.6, H+h, z, .008, 'zxX'); [g.box(m, min(s*1.6, s*X), 0, 0, max(s*1.6, s*X), H, .075, .005, 'zY'+('x' if s < 0 else 'X')) for s in (-1, 1)]
+    if g.hi: g.box(m.k(1.04), -1.6, H+h, 0, 1.6, H+h+.022, z+.030, .004, 'zxX')
+@ent('shop_glass_a', (-1.5, 0, 1.5, 2.62), tint='free', tags=['shop'], sign=[-1.5, 2.66, 1.5, 3.10, .206])
+def shop_glass_a(g):      # things for the house: vases, books, lamps
+    X, H, y0, zd, zb = 1.5, 2.62, .02, -.10, -2.60; m = M(SATIN, '#4a4c4e', var=.02, dust=.12); xm, yT, yP = .46, 2.08, .40; shop_box(g, M(SATIN, '#d2cfc6', t=1, var=.02), X, H, .52); g.box(STONE_D, -1.6, 0, 0, 1.6, y0, .20, .004, 'zxX')
+    g.ring(m, -X, y0, X, H, .045, zd-.03, zd+.035, .003, wb=.0); g.box(m, xm-.022, y0, zd-.02, xm+.022, H-.045, zd+.030, .003, 'zyY'); g.box(m, xm+.022, yT, zd-.02, X-.045, yT+.045, zd+.030, .003, 'zxX'); g.box(M(29, '#8e8a83', var=0), -X, y0, zd-.03, xm-.022, yP, zd+.024, .004, 'zxX'); g.box(m, -X+.045, yP, zd-.02, xm-.022, yP+.045, zd+.045, .003, 'zxX'); g.hi and g.box(m, -.52, yP+.045, zd-.015, -.48, H-.045, zd+.022, 0, 'zyY')
+    for a, b in (((-X+.045, -.52), (-.48, xm-.022)) if g.hi else ((-X+.045, xm-.022),)): fixed(g, a, yP+.045, b, H-.045, zd)
+    leaf(g, m, xm+.026, y0+.010, X-.049, yT-.004, zd-.012, .058, .13); fixed(g, xm+.022, yT+.045, X-.045, H-.045, zd); pull(g, xm+.12, .82, 1.42, zd+.028)
+    g.quad(STONE_D, (-X, y0, 0), (X, y0, 0), (X, y0, zd-.03), (-X, y0, zd-.03)); side(g, PAINT, -X+.002, y0, H, .02, zd-.03, 1, 1, 1); side(g, PAINT, X-.002, y0, H, .02, zd-.03, -1, 1, 1); g.quad(PAINT, (-X, H-.002, zd-.03), (X, H-.002, zd-.03), (X, H-.002, .02), (-X, H-.002, .02))
+    g.lamps = [(-.8, 2.4, -.7, .55), (.8, 2.4, -.9, .55), (0, 2.4, -2.0, .8)]; shell(g, -X, y0, X, H, zd-.03, zb, R_('#d3cdbf', 0), R_WHITE, R_('#93795f', 0), R_('#cfc5b1', 0), .6); W = R_WOOD; C = [R_(c, .06) for c in ('#c9bfa9', '#7d8b87', '#a56a4f', '#4d5a66', '#d5cfc2', '#8c8a5e')]
+    rbox(g, R_('#c3b59d', 0), -X+.01, yP, -.72, xm-.05, yP+.05, zd-.04, 'zx'); track(g, -1.3, 1.2, H, -.50, 4)
+    Y = (.42, .86, 1.30, 1.74, 2.12); shelf(g, -1.40, .30, Y, zb+.30, zb, W, ends=g.hi)
+    if g.lo: [rbox(g, C[i % 6].k(.8), -1.3+.3*(i % 5), Y[i//5*2], zb+.02, -1.08+.3*(i % 5), Y[i//5*2]+.25, zb+.2, 'zyxX') for i in range(6)]; return
+    y = yP+.05
+    for x, z, h, r, k, c in ((-1.24, -.36, .44, .11, 0, 0), (-1.02, -.52, .26, .09, 2, 2), (-.78, -.32, .16, .13, 3, 1), (.08, -.40, .54, .10, 2, 5), (.24, -.60, .24, .10, 1, 4)): vase(g, C[c], x, y, z, h, r, k)
+    stack(g, -.36, y, -.42, .30, .22, 4, C[1:], .034); vase(g, C[2], -.36, y+.136, -.42, .13, .07, 1); pendant(g, -.62, 1.62, -.45, H, .17, R_('#c9b48e'))
+    for i, yy in enumerate(Y[:-1]):
+        x = -1.34
+        while x < .16:
+            q = g.r.integers(4); u = g.r.uniform(.05, .09)
+            if q == 0: row(g, x, x+.34, yy, zb+.26, .27, C[1:4]); x += .40
+            elif q == 1: vase(g, C[int(g.r.integers(6))], x+u, yy, zb+.15, g.r.uniform(.14, .34), u, int(g.r.integers(4)), 6); x += 2.6*u
+            elif q == 2: stack(g, x+.13, yy, zb+.16, .24, .22, int(g.r.integers(2, 6)), C, .04); x += .32
+            else: [rbox(g, C[int(g.r.integers(6))], x+.09*j, yy, zb+.06, x+.09*j+.075, yy+.10, zb+.2, 'zy') for j in range(2)]; x += .26
+    table(g, .92, y0, -1.75, .62, .62, .76, W, R_BLACK); vase(g, C[4], .84, y0+.76, -1.72, .32, .10, 0); stack(g, 1.06, y0+.76, -1.62, .2, .16, 3, C, .03); pendant(g, .92, 1.78, -1.75, H, .20, R_('#565c5a'))
+@ent('shop_glass_b', (-1.5, 0, 1.5, 2.72), tint='free', tags=['shop'], sign=[-1.5, 2.76, 1.5, 3.12, .206])
+def shop_glass_b(g):      # clothes
+    X, H, y0, zd, zb = 1.5, 2.72, .02, -.10, -2.60; m = M(SATIN, '#b2b2ad', var=.02, dust=.12); yT = 2.16; shop_box(g, M(SATIN, '#c9c6bd', t=1, var=.02), X, H, .44); g.box(STONE_D, -1.6, 0, 0, 1.6, y0, .20, .004, 'zxX'); g.ring(m, -X, y0, X, H, .040, zd-.03, zd+.035, .003, wb=0); a = .56
+    for s in (-1, 1): g.box(m, s*a-.020, y0, zd-.02, s*a+.020, H-.04, zd+.030, .003, 'zyY'); x0, x1 = sorted((s*(a+.020), s*(X-.040))); g.box(M(29, '#cfccc3', var=0), x0, y0, zd-.03, x1, .14, zd+.030, .003, 'zxX'); fixed(g, x0, .14, x1, H-.04, zd); b0, b1 = sorted((s*.003, s*(a-.023))); leaf(g, m, b0, y0+.010, b1, yT-.004, zd-.012, .042, .085); pull(g, s*.075, .72, 1.52, zd+.028)
+    g.box(m, -a+.02, yT, zd-.02, a-.02, yT+.040, zd+.030, .003, 'zxX'); fixed(g, -a+.02, yT+.04, a-.02, H-.04, zd); g.quad(STONE_D, (-X, y0, 0), (X, y0, 0), (X, y0, zd-.03), (-X, y0, zd-.03)); side(g, PAINT, -X+.002, y0, H, .02, zd-.03, 1, 1, 1); side(g, PAINT, X-.002, y0, H, .02, zd-.03, -1, 1, 1); g.quad(PAINT, (-X, H-.002, zd-.03), (X, H-.002, zd-.03), (X, H-.002, .02), (-X, H-.002, .02))
+    g.lamps = [(-.9, 2.5, -.6, .7), (.9, 2.5, -.6, .7), (0, 2.5, -2.0, .8)]; shell(g, -X, y0, X, H, zd-.03, zb, R_('#d8d3c8', 0), R_WHITE, R_('#a8a29a', 0), R_('#8b9a92', 0), .6); track(g, -1.3, 1.3, H, -.55, 6); C = [R_(c, .08) for c in ('#b8a58a', '#5b6774', '#9c5a48', '#d2cbbd', '#7c8a70', '#3f4247', '#c08e6a')]
+    for s in (-1, 1): x0, x1 = sorted((s*(a+.04), s*(X-.01))); rbox(g, R_('#bdb6a9', 0), x0, y0, -.86, x1, .16, zd-.04, 'zy')
+    if g.lo: [g.lathe(C[i], x, 0, -.5, [(.20, .5), (.13, 1.08), (.17, 1.42)], 5) for i, x in ((0, -1.05), (2, 1.05))]; rbox(g, C[1], -1.48, .8, -2.3, -1.2, 1.6, -1.2, 'zyY'); return
+    dressform(g, -1.18, .16, -.46, C[6], True, .3); dressform(g, -.80, .16, -.62, C[1], False, -.2); dressform(g, 1.04, .16, -.48, C[4], True, -.25)
+    with g.at(-X+.24, 0, -1.7, ry=pi/2): clothes_rail(g, -.60, .60, 1.55, 0, 13, C)
+    with g.at(X-.24, 0, -1.7, ry=-pi/2): clothes_rail(g, -.60, .60, 1.55, 0, 13, C[1:])
+    g.ring(R_BRASS, -.42, .25, .10, 2.05, .03, zb+.002, zb+.035, 0); pane(g, R_('#9fb0ae', 0), -.39, .28, .07, 2.02, zb+.012); table(g, .72, y0, zb+.36, .95, .45, .92, R_('#c8c2b6', 0), t=.90); rbox(g, R_BLACK, .60, .94, zb+.38, .86, 1.16, zb+.41, 'zy'); [stack(g, x, .94, zb+.36, .22, .24, 3, C, .03) for x in (1.05,)]
+@ent('shop_wood', (-1.5, 0, 1.5, 2.60), tint='free', tags=['shop', 'cafe'], sign=[-1.45, 2.66, 1.45, 3.02, .146])
+def shop_wood(g):         # small cafe with a counter, painted timber front
+    X, H, y0, zd, zb = 1.5, 2.60, .02, -.08, -2.40; m = M(SATIN, '#867a62', t=1, var=.05, dust=.15); g.box(m, -1.6, H, 0, 1.6, H+.46, .14, .010, 'zxX'); g.ext(m, [(H+.46, 0), (H+.55, 0), (H+.55, .215), (H+.52, .215), (H+.46, .15)], -1.6, 1.6, caps=(0, 0)); g.box(STONE_D, -1.6, 0, 0, 1.6, y0, .20, .004, 'zxX')
+    for s in (-1, 1): g.box(m, min(s*X, s*1.6), 0, 0, max(s*X, s*1.6), H, .12, .007, 'zY'+('x' if s < 0 else 'X')); g.hi and g.box(m, min(s*(X-.01), s*1.6), 0, 0, max(s*(X-.01), s*1.6), .24, .140, .007, 'z'+('x' if s < 0 else 'X'))
+    a0, a1 = -.52, .48; side(g, m, -X+.002, y0, H, .02, zd-.04, 1, 1, 1); side(g, m, X-.002, y0, H, .02, zd-.04, -1, 1, 1); g.quad(m, (-X, H-.002, zd-.04), (X, H-.002, zd-.04), (X, H-.002, .02), (-X, H-.002, .02)); g.quad(STONE_D, (-X, y0, 0), (X, y0, 0), (X, y0, zd-.04), (-X, y0, zd-.04)); yT = 2.10
+    g.box(m, -X, yT, zd-.04, X, yT+.055, zd+.045, .005, 'zxX'); g.box(m, -X, H-.06, zd-.04, X, H, zd+.04, 0, 'zxXY'); [g.box(m, x-.030, y0, zd-.04, x+.030, H-.06, zd+.04, .004, 'zyY') for x in (a0, a1)]
+    for a, b in ((-X, a0-.03), (a1+.03, X)):
+        g.box(m, a, y0, zd-.04, b, .60, zd+.03, 0, 'zxXyY'); g.box(m, a-.0, .60, zd-.04, b, .65, zd+.075, .005, 'zxX'); g.hi and g.box(m, a+.10, .12, zd+.03, b-.10, .50, zd+.052, .012, 'z'); g.hi and g.box(m, (a+b)/2-.015, .65, zd-.02, (a+b)/2+.015, yT, zd+.03, 0, 'zyY'); fixed(g, a, .65, b, yT, zd-.01); fixed(g, a, yT+.055, b, H-.06, zd-.01)
+    leaf(g, m, a0+.034, y0+.010, a1-.034, yT-.004, zd-.022, .088, .52, d=.045, b=.004); g.hi and g.box(m, a0+.15, .16, zd+.012, a1-.15, .44, zd+.036, .012, 'z'); fixed(g, a0+.03, yT+.055, a1-.03, H-.06, zd-.01); pull(g, a1-.115, .86, 1.26, zd+.023, M(SATIN, '#a08a5c', var=.03, dust=.05))
+    if g.hi: [(g.lathe(M(SATIN, '#4f514e', var=0), x, H+.36, .34, [(.085, 0), (.078, .03), (.035, .10), (0, .12)], 9, crease=60), g.poly(LAMP_W, [(x+.074*cos(q), H+.362, .34+.074*sin(q)) for q in np.arange(9)*2*pi/9], (0, -1, 0)), g.tube(M(SATIN, '#4f514e', var=0), fillet([(x, H+.30, .13), (x, H+.62, .20), (x, H+.62, .34), (x, H+.46, .34)], .08, 2), .009, 5)) for x in (-1., 0, 1.)]
+    g.lamps = [(-.9, 1.9, -.9, .45), (0, 1.9, -1.0, .45), (.8, 1.9, -1.2, .45), (0, 2.4, -2.0, .5)]; g.amb = .34; shell(g, -X, y0, X, H-.05, zd-.04, zb, R_('#c4b393', 0), R_('#8c8272', 0), R_('#8c8478', 0), R_('#4d5a52', 0), .6); W = R_WOOD; C = [R_(c, .1) for c in ('#5b3f2b', '#3f5145', '#b9b09c', '#8e5a3a', '#39424a')]
+    rbox(g, R_('#6e5540', .02), -.30, y0, -1.95, X, 1.02, -1.45, 'zyX'); rbox(g, W, -.36, 1.02, -2.0, X, 1.06, -1.40, 'zX'); shelf(g, -.55, X-.05, (1.42, 1.80, 2.18), zb+.24, zb, W, ends=False)
+    if g.lo: [rbox(g, C[0], -.5, y, zb+.05, 1.4, y+.24, zb+.2, 'zyxX') for y in (1.42, 1.80)]; [pendant(g, x, 1.86, -1.2, H, .13, R_BLACK) for x in (0, .8)]; return
+    bottles(g, -.5, .75, 1.42, zb+.13, 6, C); bottles(g, .3, 1.4, 1.80, zb+.13, 5, C); [vase(g, C[2], -.42+.16*i, 1.80, zb+.12, .09, .045, 3, 5) for i in range(3)]; row(g, .85, 1.35, 1.42, zb+.2, .24, C); [rbox(g, C[(i+2) % 5], -.3+.3*i, 2.18, zb+.05, -.3+.3*i+.22, 2.30, zb+.2, 'zy') for i in range(4)]
+    # espresso machine, grinder, cake dome, cups
+    rbox(g, R_('#b7b8b4', 0), .55, 1.10, -1.90, 1.15, 1.46, -1.52, 'z'); rbox(g, R_BLACK, .60, 1.06, -1.88, 1.10, 1.10, -1.50, 'zy'); [g.rod(R_BLACK, (.70+.3*i, 1.22, -1.52), (.70+.3*i, 1.20, -1.40), .016, 5, True) for i in range(2)]; [rbox(g, C[2], .60, 1.46, -1.80, 1.08, 1.52, -1.62, 'zy')]; rbox(g, R_BLACK, .30, 1.06, -1.82, .44, 1.40, -1.64, 'zy'); g.lathe(R_('#a9b4b2'), .37, 1.40, -1.73, [(.04, 0), (.075, .16), (0, .17)], 7); g.lathe(R_('#b3bfbb'), -.06, 1.06, -1.68, [(.15, 0), (.15, .10), (.10, .17), (0, .20)], 9, crease=70)
+    [pendant(g, x, 1.86, -1.22, H, .13, R_('#23272a')) for x in (-.15, .45, 1.05)]; [(g.cyl(W, x, .74, -1.12, .16, .035, 9, 0, bottom=False), [g.rod(R_BLACK, (x+.11*cos(q), .74, -1.12+.11*sin(q)), (x+.17*cos(q), y0, -1.12+.17*sin(q)), .010, 4) for q in (.8, 2.4, 3.9, 5.5)]) for x in (.15, .72)]
+    rbox(g, R_('#35383a', 0), -1.42, 1.15, zb+.004, -.72, 2.05, zb+.03, 'z'); [g.quad(R_('#b9b6aa', 0), (-1.34, 1.92-.09*i, zb+.032), (-1.34+.5*(.6+.4*sin(i*2.3)), 1.92-.09*i, zb+.032), (-1.34+.5*(.6+.4*sin(i*2.3)), 1.935-.09*i, zb+.032), (-1.34, 1.935-.09*i, zb+.032)) for i in range(7)]; table(g, -1.05, y0, -.85, .55, .55, .74, W, R_BLACK); vase(g, C[2], -1.10, y0+.74, -.80, .09, .04, 3, 6); indoor_plant(g, -1.2, y0, -2.05, 1.25)
 @mod('shop_terrace_deck', kind='ground', tint='none', tags=['shop', 'terrace'], origin='ground', bay=3.2, ghost=[(3.2, 0, 0), (-3.2, 0, 0)])
 def shop_terrace_deck(g):
     n = 14 if g.hi else 1; D = 2.0; [g.box(WOOD_G, -1.6, .10, .03+D*i/n+(.003 if n > 1 else 0), 1.6, .128, .03+D*(i+1)/n-(.003 if n > 1 else 0), .003, 'xX' if n > 1 else 'xXzy') for i in range(n)]; g.box(WOOD_G.k(.8), -1.6, 0, D+.0, 1.6, .10, D+.028, .003, 'xXz'); m = STEEL_K

@@ -74,3 +74,7 @@ for _n in ('van', 'sherut', 'bus', 'truck', 'watercannon'): BUILD[_n] = _box(_n)
 
 
 BUILD['ambulance'] = lambda ao=True: variant('van', {'class': 'ambulance', 'mass': 3150, 'top': 165, 'accel': 12.0, 'colors': ['#fbfbfa'], 'paint2': '#f26a12'}, __import__('boxcars').ambulance_extra, ao)
+
+
+def _bike(n): return lambda ao=True: __import__('bikes').BIKES[n](ao)
+for _n in ('motorbike', 'policebike', 'scooter', 'escooter', 'bicycle'): BUILD[_n] = _bike(_n)

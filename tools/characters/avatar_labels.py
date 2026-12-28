@@ -8,7 +8,7 @@ LABEL = {
  'business_female_02': 'T0,3,4,7,8,16,17,20 X11,12,15 B1,2,18,19 S5,6 F9,10,13,14',
  'business_male_04':   'T3,4,11-15,23,24 X2,5,6,16,17,20-22,25-29 B0,1 S7,8 F9,10,18,19',
  'business_male_06':   'T0,3,4,7,12-14 B1,2 S5,6 F8-11',
- 'construction_male_07': 'T3,4,10,14-18,20,22 X2,5,6,19,21,23,24 B0,1 S7,8 F9,11-13',
+ 'construction_male_07': 'T3,4,10,14-18,20,22 X2,5,6,19,23,24 D21 B0,1 S7,8 F9,11-13',
  'delivery_male_01':   'T0,3,4,7,15,16 X14 B1,2 S5,6 F8-13,17,18',
  'female_adult_01':    'T0,7,12,13,15,16 S3-6,14 B1,2 F8-11',
  'female_adult_04':    'T0,6,10,13,14,18,21,26,33 X5,7,22-25,27-32,34,35 S3,4,17 B1,2,19,20 F8,9,11,12,15,16',
@@ -47,8 +47,10 @@ MATS = {'f202_opacity': 'D', 'f015_glasses': 'X', 'm107_helmet': 'X', 'm157_helm
 UNIFORM = {'medical_male_02', 'police_female_01', 'police_male_01', 'police_male_07'}        # keep their colours: tint mask is 1.0 everywhere
 
 # islands left out of the last level of detail (small gear inside or on top of bigger pieces), and islands moved back there by some metres
-LAST_DROP = {'police_female_01': '69-103,106,108,109,111-115'}
+LAST_DROP = {'police_female_01': '69-103,106,108,109,111-115', 'police_male_01': '5,36-46'}
 LAST_BACK = {'police_female_01': ('61-64', .009)}
+# long garments with walking legs under them: covered legs are looked for further away and move inwards more (factor)
+LONG = {'female_adult_06': 3.5, 'female_adult_15': 1.8}
 
 TAGS = {
  'business_female_02': 'older business', 'business_male_04': 'older business bald', 'business_male_06': 'young business shirt', 'construction_male_07': 'worker hivis helmet',
@@ -60,6 +62,7 @@ TAGS = {
  'male_adult_20': 'young hoodie casual', 'medical_male_02': 'medic uniform', 'police_female_01': 'police riot helmet uniform', 'police_male_01': 'police uniform cap', 'police_male_07': 'police detective vest uniform',
  'sports_male_04': 'young sport shorts',
 }
+LIDS = {}                                    # how far the upper eyelids are lowered, degrees (4.5 men, 2.5 women unless listed)
 SHOWN_SEX = {'police_female_01': 'f'}       # built on the male skeleton, but the person is a woman
 
 def parse(s):

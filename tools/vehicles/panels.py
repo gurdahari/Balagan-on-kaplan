@@ -9,7 +9,7 @@ class Skin:
 
     def pt(s, *q):
         """tagged points -> 3-D.  ('s',z,y) from the left, ('t',x,z) from above, ('f',x,y) from the front, ('r',x,y) from
-        the rear, ('w',az,y) horizontal ray from the front axle, ('v',az,y) same from the rear axle, ('p',x,y,z) near point"""
+        the rear, ('b',x,y) backwards from z=0 (rear wall of a cab), ('w',az,y) horizontal ray from the front axle, ('v',az,y) same from the rear axle, ('p',x,y,z) near point"""
         return np.array([s.one(a) for a in q])
 
     def one(s, a):
@@ -18,6 +18,7 @@ class Skin:
         if k == 't': return raycast(s.f, [[a[1], .5, a[2]]], [[0, 1., 0]], 0, 4)[0]
         if k == 'f': return raycast(s.f, [[a[1], a[2], s.zf]], [[0, 0, 1.]], 0, 3)[0]
         if k == 'r': return raycast(s.f, [[a[1], a[2], s.zr]], [[0, 0, -1.]], 0, 3)[0]
+        if k == 'b': return raycast(s.f, [[a[1], a[2], 0]], [[0, 0, -1.]], 0, 3)[0]
         if k in 'wv':
             t = radians(a[1]); g = 1 if k == 'w' else -1
             return raycast(s.f, [[0, a[2], s.zf if k == 'w' else s.zr]], [[sin(t), 0, g * cos(t)]], 0, 3)[0]

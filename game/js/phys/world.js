@@ -5,7 +5,7 @@ export const G = { STATIC:1, CAR:2, CHAR:4, PROP:8, RAG:16, SENSOR:32, KIN:64, T
 export const groups = (member, filter) => ((member << 16) | filter) >>> 0;
 const S = G.STATIC|G.THIN;                                        // posts, trunks, benches are THIN: solid for everything except the camera
 export const GR = {
-  static: groups(G.STATIC, 0xffff), thin: groups(G.THIN, 0xffff), car: groups(G.CAR, S|G.CAR|G.CHAR|G.PROP|G.RAG|G.KIN), char: groups(G.CHAR, S|G.CAR|G.PROP|G.CHAR|G.KIN), prop: groups(G.PROP, S|G.CAR|G.CHAR|G.PROP|G.RAG|G.KIN),
+  static: groups(G.STATIC, 0xffff), thin: groups(G.THIN, 0xffff), car: groups(G.CAR, S|G.CAR|G.PROP|G.RAG|G.KIN), char: groups(G.CHAR, G.PROP|G.SENSOR), charQ: groups(G.KIN, S|G.CAR|G.PROP|G.KIN), prop: groups(G.PROP, S|G.CAR|G.CHAR|G.PROP|G.RAG|G.KIN),
   rag: groups(G.RAG, S|G.CAR|G.PROP|G.KIN), kin: groups(G.KIN, G.CAR|G.CHAR|G.PROP|G.RAG), wheel: groups(0xffff, S|G.CAR|G.PROP|G.KIN), ray: groups(0xffff, S), rayAll: groups(0xffff, S|G.CAR|G.PROP|G.KIN|G.CHAR), cam: groups(0xffff, G.STATIC),
 };
 export class Physics {

@@ -21,7 +21,16 @@ async function get(url, kind) {
 }
 export const loadJSON = u => get(u, 'json');
 export const loadBuffer = u => get(u, 'arrayBuffer');
-export async function loadPack(url) { const d = await loadJSON(url), out = {}; for (const k in d.buffers) { const b = d.buffers[k], u = b64(b.b64); out[k] = new DT[b.dtype](u.buffer, u.byteOffset, u.byteLength / DT[b.dtype].BYTES_PER_ELEMENT); out[k].shape = b.shape; } return { meta: d.meta, buf: out }; }
+/** geometry pack: plain (one base64 text per buffer) or squeezed by tools/publish/squeeze.py */
+export async function loadPack(url) { const d = await loadJSON(url), out = {}; if (d.z) await unsqueeze(d, out); else for (const k in d.buffers) { const b = d.buffers[k], u = b64(b.b64); out[k] = new DT[b.dtype](u.buffer, u.byteOffset, u.byteLength / DT[b.dtype].BYTES_PER_ELEMENT); out[k].shape = b.shape; } return { meta: d.meta, buf: out }; }
+async function unsqueeze(d, out) {
+  const raw = new Uint8Array(await new Response(new Blob([b64(d.z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); let t0 = performance.now();
+  for (const k in d.bufs) { const b = d.bufs[k], T = DT[b.t], w = T.BYTES_PER_ELEMENT, n = b.n/w, s = raw.subarray(b.o, b.o+b.n), D = b.d; let a;
+    if (w === 1) { a = new Uint8Array(s); if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
+    else if (w === 2) { a = new Uint16Array(n); for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8; if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
+    else { a = new Uint32Array(n); const n2 = n*2, n3 = n*3; for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8 | s[n2+i] << 16 | s[n3+i] << 24; if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
+    out[k] = new T(a.buffer); out[k].shape = b.s; if (performance.now()-t0 > 24) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } }
+}
 export async function loadBitmap(url, opt) { return createImageBitmap(await get(url, 'blob'), { premultiplyAlpha:'none', colorSpaceConversion:'none', ...opt }); }
 export class Emitter { constructor() { this.h = {}; } on(e, f) { (this.h[e] ||= []).push(f); return () => { this.h[e] = this.h[e].filter(x => x !== f); }; } emit(e, ...a) { for (const f of this.h[e] || []) f(...a); } }
 export const idle = () => new Promise(r => setTimeout(r, 0));

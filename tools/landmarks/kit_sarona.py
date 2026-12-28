@@ -155,6 +155,15 @@ class Model:
     def node(s, x, y, z): s.nodes.append([round(v, 2) for v in s.pt((x, y, z))]); return len(s.nodes)-1
     def link(s, *a):
         for i, j in zip(a, a[1:]): s.links.append([i, j])
+    def free(s, p, q, r=.32):
+        """True if a body of radius r can walk straight from p to q (x, z of the current frame, floor at y = 0) without touching a collision box"""
+        a, b = s.pt((p[0], 0, p[1])), s.pt((q[0], 0, q[1])); L = LineString([(a[0], a[2]), (b[0], b[2])]).buffer(r); d = math.dist((a[0], a[2]), (b[0], b[2]))/2
+        for c in s.col:
+            x, y, z = c['c']; h = c['h']
+            if y+h[1] < a[1]+.25 or y-h[1] > a[1]+1.7 or math.hypot(x-(a[0]+b[0])/2, z-(a[2]+b[2])/2) > d+math.hypot(h[0], h[2])+r: continue
+            w = c.get('yaw', 0); C, S = math.cos(w), math.sin(w)
+            if L.intersects(Polygon([(x+u*C+v*S, z-u*S+v*C) for u, v in ((h[0], h[2]), (-h[0], h[2]), (-h[0], -h[2]), (h[0], -h[2]))])): return False
+        return True
     def count(s): return {k: len(b.I)//3 for k, b in s.parts.items()}
     # ---- ground
     def drape(s, kind, p, h, col, l, skirt=0.):
