@@ -27,6 +27,7 @@ import { CameraRig } from './player/camera.js';
 import { Input } from './player/input.js';
 import { Player } from './player/player.js';
 import { Sound } from './audio/audio.js';
+import { Scape } from './audio/scape.js';
 import { Particles, Skids } from './fx/particles.js';
 import { Breakables } from './fx/breakables.js';
 import { Hud } from './ui/hud.js';
@@ -44,7 +45,7 @@ export class Game extends Emitter {
     this.ground = new Ground(this.city, tex, this.R); mark('ground'); await step(88); this.buildings = new Buildings(this.city, tex, this.R, this.R.q, lms.flatMap(l => l.meta.replaces || [])); this.facades = new Facades(this, fk.dna, fk.kit); mark('buildings'); await step(92); phys.city(this.ground, this.buildings); mark('physics'); this.landmarks = new Landmarks(this); for (const l of lms) this.landmarks.add(l); await step(94);
     this.fields = new Fields(this.R.scene); this.plants = plants; plants.build(this.city, tex, this.R, this.fields); plants.solid(phys); mark('plants'); this.props = new Props(this.city, tex, this.R, this.fields, phys); mark('props'); this.dining = new Dining(this); mark('dining'); this.signals = new Signals(this); this.sys.push(this.signals); mark('signals'); await step(96); this.sky = new Sky(this.R); this.look = look; look.init(this.R); this.groundInfo = (x, y, z) => this.ground.surfaceAt(x, y, z);
     this.input = new Input(this.canvas); this.input.sens = store.get('sens', 1); this.sound = new Sound(); this.sound.vol.master = store.get('vol', .9); this.sound.vol.music = store.get('music', .6); this.rig = new CameraRig(this.R, phys); this.bodies = new Bodies(this.R, bod); this.player = new Player(this); this.particles = new Particles(this); this.skids = new Skids(this); this.breakables = new Breakables(this); this.sys.push(this.breakables, this.particles); if (look.pack) { this.cars = new Cars(this); this.sys.push(this.cars); } this.people = new People(this, this.bodies); this.sys.push(this.people); this.nights = new NightLights(this); mark('cars');
-    this.map = new CityMap(this); mark('map'); this.hud = new Hud(this); this.bubbles = new Bubbles(this); this.hud.show(false); this.ready = true; this.state = 'home'; mark('ready'); addEventListener('resize', () => this.R.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); }); this.input.onLock = on => { if (!on && this.state === 'play' && this.input.device !== 'pad' && !this.input.free) this.pause(); };
+    this.scape = new Scape(this); this.map = new CityMap(this); mark('map'); this.hud = new Hud(this); this.bubbles = new Bubbles(this); this.hud.show(false); this.ready = true; this.state = 'home'; mark('ready'); addEventListener('resize', () => this.R.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); }); this.input.onLock = on => { if (!on && this.state === 'play' && this.input.device !== 'pad' && !this.input.free) this.pause(); };
     this.people.load().catch(e => console.warn('people', e)); if (!manual) { await step(100); this.sky.set(16.1, 'clear'); this.menu.home(); this.loop(); }
   }
   /** a careful first guess of the picture quality; the user can change it, and the picture size adapts while playing */
@@ -54,7 +55,7 @@ export class Game extends Emitter {
   timers() { const L = this.later; if (!L?.length) return; for (let i = 0; i < L.length; i++) if (L[i][0] <= this.time) { const f = L[i][1]; L.splice(i--, 1); f(); } }
   // ------------------------------------------------------------------ states
   begin() { this.sound.start(); this.menu.clear(); this.state = 'play'; this.hud.show(true); this.input.wantLock = true; this.input.lock(); if (!this.started) { this.started = true; this.spawn(); this.hud.title(t('title'), t('preview')); this.hints = 14; } this.rig.cut(); this.canvas.focus(); }
-  pause() { if (this.state !== 'play') return; this.state = 'pause'; this.input.wantLock = false; this.input.unlock(); this.menu.pause(); this.sound.set('master', this.sound.vol.master); this.sound.ctx?.suspend?.(); }
+  pause() { if (this.state !== 'play') return; this.state = 'pause'; this.input.wantLock = false; this.input.unlock(); this.menu.pause(); this.sound.set('master', this.sound.vol.master); this.sound.ctx?.suspend?.(); this.scape.hush(); }
   resume() { this.menu.clear(); this.state = 'play'; this.sound.ctx?.resume?.(); this.input.wantLock = true; this.input.lock(); this.canvas.focus(); }
   /** what has to survive when a new version of the page replaces the one being played */
   snap() { if (!this.started) return this.saved || {}; const p = this.player.pos, v = this.player.car?.v; return { v:1, x:+p.x.toFixed(1), z:+p.z.toFixed(1), car:this.player.car?.type || null, c1:this.player.car?.c1, yaw:v ? Math.atan2(v.fx, v.fz) : this.player.yaw, hours:+this.sky.hours.toFixed(2), weather:this.sky.weather || 'clear' }; }
@@ -66,7 +67,7 @@ export class Game extends Emitter {
     this.streamT = (this.streamT || 0)-dt; if (play && this.streamT <= 0) { this.streamT = .3; this.phys.focus([this.player.pos]); }
     if (play) { this.player.update(dt); this.phys.update(dt, h => { this.cars?.pre(h); this.people.pre(h); this.player.pre(h); }, () => this.cars?.post()); } if (this.state !== 'pause') { this.sky.update(dt); this.graph.tick(dt); }
     this.bodies.begin(); for (const s of this.sys) s.update(sim); if (play) this.player.late(dt); else if (this.state === 'home') this.orbit(dt); this.bodies.end(); this.bubbles.update();
-    const c = this.R.cam; c.updateMatrixWorld(); this.sound.listener(c); this.world(c, dt); if (play) { this.hud.update(dt); this.tips(dt); } this.R.render(dt, this.time, this.focus || c.position); I.end();
+    const c = this.R.cam; c.updateMatrixWorld(); this.sound.listener(c); this.scape.update(sim); this.world(c, dt); if (play) { this.hud.update(dt); this.tips(dt); } this.R.render(dt, this.time, this.focus || c.position); I.end();
   }
   world(c, dt, force) { this.buildings.update(c.position); this.ground.update(c.position); this.landmarks.update(c.position, dt); this.fields.update(c, this.R.q.detail, force); this.nights.update(); this.facades?.update(c, dt, force); }
   orbit(dt) { const c = this.R.cam, a = this.oa = (this.oa ?? .6)+dt*.018, x = 90+Math.cos(a)*150, z = -70+Math.sin(a)*105; c.up.set(0,1,0); c.fov = 52; c.updateProjectionMatrix(); c.position.set(x, this.city.T(x, z)+34, z); c.lookAt(150, this.city.T(150, -70)+18, -78); }

@@ -27,7 +27,7 @@ export class Person {
   /** short gesture on top of whatever the legs do */
   gesture(clip, o = {}) { return this.anim().layer('gest', clip, { once:true, ...o }); }
   bark(kind, chance = 1) { const P = this.P; if (this.say > P.time || Math.random() > chance) return false; const L = BARKS[kind]; if (!L) return false; let i = Math.floor(Math.random()*L.length); if (i === P.lastBark) i = (i+1)%L.length; P.lastBark = i; this.speak(gendered(L[i][lang() === 'en' ? 1 : 0], this.sex)); return true; }
-  speak(text, ms) { const d = ms ?? 1500+text.length*58; this.say = this.P.time+d/1000+1.5; this.P.g.bubbles?.say(this, text, d); if (this.state !== 'down') this.gesture(['talk_neutral_1','talk_excited','talk_angry'][this.mood > .8 ? 2 : this.mood > .5 ? 1 : 0], { w:.8, fade:.25 }); }
+  speak(text, ms) { const d = ms ?? 1500+text.length*58; this.say = this.P.time+d/1000+1.5; this.P.g.bubbles?.say(this, text, d); this.P.g.scape?.say(this, text); if (this.state !== 'down') this.gesture(['talk_neutral_1','talk_excited','talk_angry'][this.mood > .8 ? 2 : this.mood > .5 ? 1 : 0], { w:.8, fade:.25 }); }
   lookAt(x, y, z, s = 2.5) { this.gz = { x, y, z, t:this.P.time+s }; }
 }
 function brawl(p, dt) { // simple fist fight against the player

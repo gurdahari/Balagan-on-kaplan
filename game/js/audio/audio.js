@@ -18,14 +18,14 @@ export class Sound {
   /** sound of the vehicle the player drives */
   engine(type, s) { return new EngineSound(this, type, s); }
 }
-const KIND = t => /bus|truck|van|sherut|ambulance|watercannon|kiosk/.test(t) ? 'diesel' : t === 'ev' ? 'electric' : /^scooter/.test(t) ? 'scooter' : /motorbike|policebike/.test(t) ? 'moto' : /escooter|bicycle|cart/.test(t) ? 'none' : 'car';
+export const KIND = t => /bus|truck|van|sherut|ambulance|watercannon|kiosk/.test(t) ? 'diesel' : t === 'ev' ? 'electric' : /^scooter/.test(t) ? 'scooter' : /motorbike|policebike/.test(t) ? 'moto' : /escooter|bicycle|cart/.test(t) ? 'none' : 'car';
 class EngineSound {
   constructor(A, type, s) { this.A = A; const k = this.k = KIND(type), names = k === 'car' ? ['engine_car_low','engine_car_mid','engine_car_high'] : k === 'none' ? [] : ['engine_'+k]; this.L = names.map(n => ({ n, h:A.loop(n, { vol:0 }), rpm:A.idx[n]?.rpm || 3000 })); this.road = A.loop('road_loop', { vol:0 }); this.sq = A.loop('tyre_screech_loop', { vol:0 }); this.gr = A.loop('skid_gravel_loop', { vol:0 }); this.wind = A.loop('amb_wind_high', { vol:0 }); this.s = s; this.load = 0; this.red = s.red || 6000; }
   update(v, dt) {
     const rpm = Math.max(v.rpm || 0, v.engineOn ? (v.s.idle || 0) : 0), thr = v.input.throttle, on = v.engineOn ? 1 : 0; this.load = damp(this.load, thr, 9, dt); const g = (.26 + .55*this.load) * on * (this.A.inside ? .8 : 1);
     if (this.k === 'car') { const r = rpm, R = this.red/6400, a = clamp((r/R-1500)/1500), b = clamp((r/R-3600)/1700); const w = [1-a, a*(1-b), b]; this.L.forEach((q, i) => { q.h.vol(Math.sqrt(w[i])*g*(i === 0 ? 1.25 : 1)); q.h.rate(r/R/q.rpm); }); }
     else if (this.L[0]) { const q = this.L[0], e = this.k === 'electric'; q.h.vol(e ? (.05+.4*this.load)*clamp(v.speed/9) : g); q.h.rate(e ? .35+v.speed/26 : rpm/q.rpm*(this.k === 'diesel' ? 1 : 1)); }
-    let slip = 0, soft = 0; for (const w of v.wheels) if (w.hit) { const e = Math.max(0, (w.slip || 0)-1.05)*Math.min(1, w.Fz/w.Fz0); if (w.surf === 6 || w.surf === 5 || w.surf === 7) soft = Math.max(soft, Math.min(1, v.speed*.03+e)); else slip = Math.max(slip, e); } const sp = clamp(v.speed/4); this.sq.vol(clamp(slip*.55)*sp*.55, .03); this.sq.rate(.82+clamp(v.speed/60)*.35+slip*.06); this.gr.vol(soft*.5, .05); const air = v.grounded ? 1 : .15; this.road.vol(clamp(v.speed/38)*.42*air); this.road.rate(.6+v.speed/45); this.wind.vol(clamp((v.speed-14)/50)*.7); this.wind.rate(.8+v.speed/80);
+    let slip = 0, soft = 0; for (const w of v.wheels) if (w.hit) { const e = clamp(((w.slip || 0)-.26)/.5)*Math.min(1, w.Fz/w.Fz0); if (w.surf === 6 || w.surf === 5 || w.surf === 7) soft = Math.max(soft, Math.min(1, v.speed*.03+e)); else slip = Math.max(slip, e); } const sp = clamp(v.speed/4); this.sq.vol(slip*sp*.42, .03); this.sq.rate(.82+clamp(v.speed/60)*.35+slip*.06); this.gr.vol(soft*.5, .05); const air = v.grounded ? 1 : .15; this.road.vol(clamp(v.speed/38)*.42*air); this.road.rate(.6+v.speed/45); this.wind.vol(clamp((v.speed-14)/50)*.7); this.wind.rate(.8+v.speed/80);
   }
   stop() { for (const q of this.L) q.h.stop(); this.road.stop(); this.sq.stop(); this.gr.stop(); this.wind.stop(); }
 }
