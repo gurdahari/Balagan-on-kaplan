@@ -1,5 +1,5 @@
 // Kaplan at dusk: fast through the traffic towards the Azrieli towers, then a handbrake turn into Begin Road
-({ len:20, warm:7, music:['radio_med_1'],
+({ len:14.5, warm:7, music:['radio_med_1'],
   async setup(g, F) {
     const { Car } = await import('./js/actors/cars.js'), P = g.player, old = P.car; g.sky.set(this.hour ?? 18.1, 'clear'); g.scape.radio.k = 0; P.car = null; old.view?.dispose(); old.view = null; g.cars.remove(old);
     // the eastbound carriageway: always the straightest next link

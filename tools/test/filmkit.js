@@ -5,6 +5,7 @@
   const OA = window.OfflineAudioContext, D = Object.getOwnPropertyDescriptor(AudioParam.prototype, 'value'), last = new WeakMap();
   window.AudioContext = window.webkitAudioContext = function () { const c = new OA(2, Math.ceil(48000*(F.len+.4)), 48000); Object.defineProperty(c, 'currentTime', { get:() => F.t }); return F.ctx = c; };
   Object.defineProperty(AudioParam.prototype, 'value', { configurable:true, get() { return D.get.call(this); }, set(v) { if (!F.rec) { D.set.call(this, v); last.set(this, v); return; } const p = last.get(this); last.set(this, v); if (p === undefined) this.setValueAtTime(v, F.t); else if (p !== v) { this.setValueAtTime(p, F.t); this.linearRampToValueAtTime(v, F.t+1/F.fps); } } });
+  const play = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (when = 0, ...a) { return play.call(this, F.rec ? Math.max(when, F.t) : when, ...a); };   // a sound made at 14 s must not play from the start
   // ---- time
   const ST = window.setTimeout.bind(window), CT = window.clearTimeout.bind(window); F.wait = ms => new Promise(r => ST(r, ms));
   F.clock = () => { window.setTimeout = (f, ms = 0, ...a) => { F.timers.push({ id:++F.id, at:F.gt+ms/1000, f:() => f(...a) }); return F.id; }; window.clearTimeout = id => { const i = F.timers.findIndex(q => q.id === id); if (i >= 0) F.timers.splice(i, 1); else CT(id); }; }; F.gt = 0;

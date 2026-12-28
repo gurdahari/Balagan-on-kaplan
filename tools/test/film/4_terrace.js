@@ -1,7 +1,7 @@
 // Late evening: the yellow car leaves the road and goes through empty tables; people jump aside and curse
-({ len:9, warm:7,
+({ len:6.8, warm:7,
   async setup(g, F) { g.sky.set(21.2, 'clear'); for (const t of g.dining.tables) if (Math.abs(t.z-299) < 9 && t.x < -238 && t.x > -300) t.shut = 1e9; this.L = F.path([[-214,303.5],[-228,302],[-240,300.6],[-250,299.4],[-262,298.9],[-274,298.7],[-284,300.5],[-300,303],[-318,304]]); const q = this.q = F.at(this.L, 0); this.c = await F.put('sport', q.x, q.z, Math.atan2(q.dx, q.dz), { c1:[.80,.36,.012], c2:[.02,.02,.02] }); },
   warmUp(dt, g, F) { g.input.touch.brake = 1; },
-  begin(g, F) { const q = this.q; g.input.touch.brake = 0; F.roll(this.c, q.x, q.z, Math.atan2(q.dx, q.dz), 13); this.L.s = 0; g.scape.wantRadio = 0; },
+  begin(g, F) { const q = this.q; g.input.touch.brake = 0; F.roll(this.c, q.x, q.z, Math.atan2(q.dx, q.dz), 13); this.L.s = 0; g.scape.wantRadio = 0; const P = g.people; for (const [x, z, a] of [[-233.5,303.6,2.6],[-245,297.4,.4],[-254.5,300.9,3],[-268,297.2,.3],[-270.5,300.7,2.8],[-279,301.3,2.4]]) { const p = P.add(P.pick(), { state:'watch', keep:true }); p.x = x; p.z = z; p.y = g.city.T(x, z)+.14; p.yaw = a; p.until = P.time+60; p.face = [x+Math.sin(a), z+Math.cos(a)]; p.edge = null; } },
   play(t, dt, g, F) { const v = this.c.v, r = F.drive(this.L, { speed:s => s < 72 ? 15 : 0, lat:[-.1, .1] }, dt); if (r.s > 74) { F.key('Space', v.speed > 1); g.input.touch.x = -.9; } if (Math.floor(t*2) !== Math.floor((t-dt)*2)) F.log.push(`${t.toFixed(1)} s ${r.s.toFixed(0)} v ${(r.sp*3.6).toFixed(0)} hurt ${(this.c.hurt || 0).toFixed(1)}`); }
 })
