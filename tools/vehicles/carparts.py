@@ -60,6 +60,12 @@ def module(me, c, d, w=.042, h=.036, dep=.03, lens=HEAD, ring_=CHROME, up=(0, 1,
     me.addm(o.moved(c, R)); return me
 
 
+def facing(m, c):
+    """turn every triangle (and its normals) towards point c and lock the winding: walls of open bays"""
+    P, N, U, M, T = m.arrays(); c = np.asarray(c, float); T = T.copy(); g = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); b = (g * (c - P[T].mean(1))).sum(1) < 0; T[b] = T[b][:, ::-1]
+    N = np.where(((c - P) * N).sum(1)[:, None] < 0, -N, N); o = Mesh(); o.add(P, N, T, np.where(M < LOCK, M + LOCK, M), U); return o
+
+
 class Full(Car):
     """complete car"""
     def lamps(s):
@@ -148,22 +154,25 @@ class Full(Car):
             tube(np.vstack([a + N1 * .006, P[2:3] + N[2:3] * .020]), .008, DARK, 4, mesh=M)
         g['body'].addm(M)
         # cowl panel between bonnet and screen
-        hr = s.c['hood'][2]; xs = np.linspace(-.72, .72, 13); zb = np.interp(np.abs(xs), hr[::-1][:, 0], hr[::-1][:, 2]) + .03; A = s.L.cast('t', np.stack([xs, zb], 1)) - [0, .020, 0]
-        zg = zc(np.abs(xs)); B = T.to3(np.stack([xs, -zg], 1)); B = B - normals(s.gh, B) * .006; zm = (zg + zb) / 2; Cm = s.K.cast('t', np.stack([xs, zm], 1)); Cm = Cm - normals(s.f, Cm) * .016
-        g['body'].addm(grid(np.stack([A, Cm, B], 1), DARK, flip=False))
+        s.cowlstrip(g['body'], 13)
         # bridge between backlight and boot lid
-        if not s.gate: s.bridge(T)
+        if not s.gate: s.bridge(g['body'], 11)
         else:                                                                    # rear wiper
             w = k['rear'].get('wiper')
             if w:
                 M = Mesh(); P = np.array([s.RK.one(('r', *a)) for a in w]); P = P + normals(s.f, P) * .016; tube(resample(P, 4), .008, DARK, 4, mesh=M); revolve([(0, .022), (.018, .018), (.02, 0)], DARK, 8, c=P[0], R=frame(normals(s.f, P[:1])[0]) @ np.array([[0, 1, 0], [1, 0, 0], [0, 0, -1.]]), mesh=M); g['trunk'].addm(M)
         s.fit_more()
 
-    def bridge(s, T):
-        g, k = s.g, s.k
-        bb = Sp([(a[1], a[2]) for a in k['glass']['back_bot']]); tf = Sp([(a[1], a[2]) for a in k['rear']['trunk_front'] if a[0] == 't']); xe = s.c['pillar'][-1][0] - .006; xs = np.linspace(-xe, xe, 11)
+    def cowlstrip(s, M, n):
+        T = Top(s.gh, yin=.75); zc = Sp([(a[1], a[2]) for a in s.k['glass']['cowl']]); hr = s.c['hood'][2]; xs = np.linspace(-.72, .72, n); zb = np.interp(np.abs(xs), hr[::-1][:, 0], hr[::-1][:, 2]) + .03; A = s.L.cast('t', np.stack([xs, zb], 1)) - [0, .020, 0]
+        zg = zc(np.abs(xs)); B = T.to3(np.stack([xs, -zg], 1)); B = B - normals(s.gh, B) * .006; zm = (zg + zb) / 2; Cm = s.K.cast('t', np.stack([xs, zm], 1)); Cm = Cm - normals(s.f, Cm) * .016
+        grid(np.stack([A, Cm, B], 1), DARK, flip=False, mesh=M)
+
+    def bridge(s, M, n):
+        k = s.k; T = Top(s.gh, yin=.75)
+        bb = Sp([(a[1], a[2]) for a in k['glass']['back_bot']]); tf = Sp([(a[1], a[2]) for a in k['rear']['trunk_front'] if a[0] == 't']); xe = s.c['pillar'][-1][0] - .006; xs = np.linspace(-xe, xe, n)
         A = T.to3(np.stack([xs, -(bb(np.abs(xs)) + .015)], 1)) - [0, .006, 0]; B = s.L.cast('t', np.stack([xs, tf(np.abs(xs)) - .02], 1)) - [0, .016, 0]
-        g['body'].addm(grid(np.stack([A, B], 1), DARK, flip=False))
+        grid(np.stack([A, B], 1), DARK, flip=False, mesh=M)
 
     def fit_more(s):
         g, k = s.g, s.k; q = k['fit']
@@ -200,18 +209,18 @@ class Full(Car):
         g, k = s.g['body'], s.k; hf, hs_, hr = s.c['hood']; M = Mesh(); z0, z1 = float(hr[0, 2]) - .02, s.zf + .50; xw = .66
         yt = lambda z, x=xw: float(s.L.cast('t', np.array([[x, z]]))[0, 1])
         zz = np.linspace(z0, z1, 5); y = np.array([yt(z) - .05 for z in zz]); W = np.stack([np.stack([0 * zz + xw, y, zz], 1), np.stack([0 * zz + .56, y * 0 + .34, zz], 1)], 1)
-        g.addm(grid(W, DARK, flip=True).both()); B = np.array([[(-.56, .34, z), (.56, .34, z)] for z in (z0, z1)]); grid(B, DARK, flip=True, mesh=g)
-        grid(np.array([[(-xw, y[0], z0), (xw, y[0], z0)], [(-.56, .34, z0), (.56, .34, z0)]]), DARK, flip=False, mesh=g); grid(np.array([[(-xw, y[-1] - .03, z1), (xw, y[-1] - .03, z1)], [(-.56, .30, z1), (.56, .30, z1)]]), DARK, flip=True, mesh=g)
+        bay = grid(W, DARK, flip=True).both(); B = np.array([[(-.56, .34, z), (.56, .34, z)] for z in (z0, z1)]); grid(B, DARK, flip=True, mesh=bay)
+        grid(np.array([[(-xw, y[0], z0), (xw, y[0], z0)], [(-.56, .34, z0), (.56, .34, z0)]]), DARK, flip=False, mesh=bay); grid(np.array([[(-xw, y[-1] - .03, z1), (xw, y[-1] - .03, z1)], [(-.56, .30, z1), (.56, .30, z1)]]), DARK, flip=True, mesh=bay); g.addm(facing(bay, (0, .52, (z0 + z1) / 2)))
         # gutter between the bonnet opening and the bay
         A = np.vstack([hf, hs_[1:], hr[1:]]); A = A[simplify(A, .02, .22)]; nA = normals(s.lo, A); q = A[:, 2]; B = np.stack([np.minimum(A[:, 0], xw), 0 * q, np.clip(q, z0, z1)], 1); B[:, 1] = np.interp(B[:, 2], [z0, z1], [y[0], y[-1] - .03])
-        A = A - nA * .020; B[:, 1] = np.minimum(B[:, 1], A[:, 1] - .01); g.addm(grid(np.stack([A, B], 1), DARK).both())
+        A = A - nA * .020; B[:, 1] = np.minimum(B[:, 1], A[:, 1] - .01); g.addm(facing(grid(np.stack([A, B], 1), DARK).both(), (0, 3.0, (z0 + z1) / 2)))
         h = yt((z0 + z1) / 2, 0) - .10; zc = (z0 + z1) / 2 + .02
         if k.get('engine', 'ice') == 'ice':
             box((0, h - .13, zc), (.62, .20, .44), DARK, .02, mesh=g, faces='xXYzZ'); box((0, h - .015, zc), (.50, .035, .30), INTER, .01, mesh=g, faces='xXYzZ')
             for x in (-.16, 0, .16): box((x, h + .008, zc), (.03, .014, .27), METAL, 0, mesh=g, faces='xXYzZ')
             tube([(.33, h - .05, zc + .05), (.45, h - .04, zc + .16), (.47, h - .10, zc + .34)], .035, DARK, 6, mesh=g)
         else: box((0, h - .10, zc), (1.0, .16, .62), INTER, .03, mesh=g, faces='xXYzZ')
-        box((.48, h - .06, zc - .20), (.17, .16, .23), INTER, .006, mesh=g, faces='xXYzZ'); box((-.49, h - .05, zc - .14), (.12, .12, .16), WHITE, .01, mesh=g, faces='xXYzZ'); revolve([(0, .028), (.02, .026), (.021, 0)], IND, 8, 'y', (-.49, h + .012, zc - .14), mesh=g)
+        box((.48, h - .06, zc - .20), (.17, .16, .23), INTER, .006, mesh=g, faces='xXYzZ'); box((-.49, h - .05, zc - .14), (.12, .12, .16), WHITE, .01, mesh=g, faces='xXYzZ'); revolve([(0, .028), (.02, .026), (.021, 0)], DARK, 8, 'y', (-.49, h + .012, zc - .14), mesh=g)
         # beams behind the bumpers
         for sg, zb_, yb in ((1, s.zf + s.k.get('beamF', .66), .50), (-1, s.zr - s.k.get('beamR', .72), .52)):
             for x0, x1, dz in ((-.62, -.30, -.07), (-.30, .30, 0), (.30, .62, -.07)):
@@ -224,18 +233,20 @@ class Full(Car):
         P = np.array([[(-w1, yy + h1, z), (-w0, f_, z), (w0, f_, z), (w1, yy + h1, z)] for z in (zt0, zt1)]); grid(P, INTER + LOCK, flip=True, mesh=g, hard=True)
         if not s.gate:                                                           # gutter around the boot opening
             A = np.vstack([s.L.curve(s.sub(k['rear']['trunk_front']))[:-1], tk]); A = A[simplify(A, .02, .22)]; nA = normals(s.lo, A); B = np.stack([np.minimum(A[:, 0], w1), np.minimum(A[:, 1] - .03, yy + h1), np.clip(A[:, 2], zt1, zt0)], 1); lowr = A[:, 1] < yy + h1; B[lowr, 1] = np.minimum(yy, A[lowr, 1])
-            g.addm(grid(np.stack([A - nA * .020, B], 1), DARK).both())
+            g.addm(facing(grid(np.stack([A - nA * .020, B], 1), DARK).both(), (0, 2.2, (zt0 + zt1) / 2 - .5)))
             grid(np.array([[(-w1, yy + h1, zt0), (w1, yy + h1, zt0)], [(-w0, f_, zt0), (w0, f_, zt0)]]), INTER + LOCK, flip=True, mesh=g)
         if not s.gate: grid(np.array([[(-w1, yy, zt1), (w1, yy, zt1)], [(-w0, f_, zt1), (w0, f_, zt1)]]), INTER, flip=False, mesh=g)
 
     def lod_rear(s, M, kw):
         """boot lid / tail gate of the low-poly version"""
+        s.cowlstrip(M, 5)
+        if not s.gate: s.bridge(M, 5)
         q = s.k['rear']; ch, pg = s.tchart, s.tpoly.buffer(.004); us = np.array([-.35, 0, .35]); b = pg.bounds; hs = []
         rows = [(ch.to3(np.stack([us, 0 * us + b[1] + (b[3] - b[1]) * t], 1)), .06) for t in ((.35, .62, .85) if s.gate else (.35, .52, .66))]
         if s.window is not None: hs = [Loop(ch.to3(densify(ring(s.window), .01)), **dict(kw, tol=.02))]; panel(M, ch.f, ch, Loop(ch.to3(densify(ring(s.window.buffer(.004)), .01)), **dict(kw, tol=.02)), mat=GLASS, off=.0, tol=0)
         panel(M, ch.f, ch, Loop(ch.to3(densify(ring(pg), .01)), **kw), hs, rows=rows, tol=0)
-        P = s.RK.one(('r', 0, s.k['fit']['plateR'])); n = unit(normals(s.RK.f, P[None])[0] * [0, 1, 1]); yv = unit(np.array([0, 1, 0]) - n * n[1]); pt.quad(M, P + n * .02, np.cross(yv, n) * .26, yv * .057, DECAL, s.k['fit']['uvR'])
-        P = s.L.one(('f', 0, s.k['fit']['plateF'])); pt.quad(M, P + [0, 0, .03], (.26, 0, 0), (0, .057, 0), DECAL, s.k['fit']['uvF'])
+        P = s.RK.one(('r', 0, s.k['fit']['plateR'])); n = unit(normals(s.RK.f, P[None])[0] * [0, 1, 1]); yv = unit(np.array([0, 1, 0]) - n * n[1]); pt.quad(M, P + n * .045, np.cross(yv, n) * .26, yv * .057, DECAL + LOCK, s.k['fit']['uvR'])
+        P = s.L.one(('f', 0, s.k['fit']['plateF'])); pt.quad(M, P + [0, 0, .035], (.26, 0, 0), (0, .057, 0), DECAL + LOCK, s.k['fit']['uvF'])
 
     def make(s):
         cnt = lambda: sum(m.tris * (2 if n.startswith('doorL') else 1) for n, m in s.g.items() if n != 'wheel'); s.log = []; c0 = 0

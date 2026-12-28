@@ -41,7 +41,7 @@ export class Vehicle {
     for (const a of this.wheels) for (const b of this.wheels) if (a !== b && Math.abs(a.z - b.z) < .05 && a.x * b.x < 0) a.pair = b.i;
     this.input = { throttle:0, brake:0, steer:0, hand:0 };  // what the driver wants; throttle/brake 0..1, steer -1 (right) .. 1 (left)
     this.assist = ASSIST.normal; this.steer = 0; this.gear = 1; this.rpm = s.idle || 0; this.we = (s.idle || 0) * Math.PI / 30; this.shiftT = 0; this.shiftHold = 0; this.clutch = 0; this.tcs = 1; this.dirn = 1;
-    this.engineOn = opt.engineOn !== false; this.health = 1; this.power = 1; this.speed = 0; this.vlong = 0; this.vlat = 0; this.yawRate = 0; this.beta = 0; this.grounded = 0; this.airT = 0; this.muScale = 1; this.parked = !!opt.parked; this.gx = 0; this.gy = 0; this.lean = 0; this.boost = 0; this.up = 1; this.handT = 0; this.flood = 0;
+    this.simple = !!opt.simple; this.engineOn = opt.engineOn !== false; this.health = 1; this.power = 1; this.speed = 0; this.vlong = 0; this.vlat = 0; this.yawRate = 0; this.beta = 0; this.grounded = 0; this.airT = 0; this.muScale = 1; this.parked = !!opt.parked; this.gx = 0; this.gy = 0; this.lean = 0; this.boost = 0; this.up = 1; this.handT = 0; this.flood = 0;
     this.ray = new R.Ray({ x:0,y:0,z:0 }, { x:0,y:-1,z:0 }); this.pw = this.peakTorqueScale(); this.groundInfo = opt.groundInfo || null; this.groups = opt.wheelGroups; this.filter = opt.wheelFilter;
     this.fx = this.fy = this.fz = this.tx = this.ty = this.tz = 0; this.x = pos.x; this.y = pos.y; this.z = pos.z;
   }
@@ -105,7 +105,7 @@ export class Vehicle {
         // the ray is exact on flat ground, the swept ball finds kerbs, debris and other cars
         const ray = this.ray; ray.origin = _o; ray.dir = _d; let tp = 1e9; const hr = this.world.castRayAndGetNormal(ray, max + w.r * 1.2, false, undefined, this.groups, undefined, b, this.filter);
         if (hr) { const n = hr.normal, nu = n.x*this.ux + n.y*this.uy + n.z*this.uz; if (nu > .3) { tp = hr.timeOfImpact - w.r / nu; if (tp < max) { w.hit = true; sNew = w.sb + up - tp; w.nx = n.x; w.ny = n.y; w.nz = n.z; w.nu = nu; w.other = hr.collider; } } }
-        const h = this.world.castShape(_o, _id, _d, w.shape, 0, max, false, undefined, this.groups, undefined, b, this.filter);
+        const h = this.simple ? null : this.world.castShape(_o, _id, _d, w.shape, 0, max, false, undefined, this.groups, undefined, b, this.filter);
         if (h && h.time_of_impact < tp - .006) {
           const n = h.normal1; let nx = n.x, ny = n.y, nz = n.z, nu = nx*this.ux + ny*this.uy + nz*this.uz; if (nu < 0) { nx = -nx; ny = -ny; nz = -nz; nu = -nu; }
           if (nu > .12) { w.hit = true; sNew = w.sb + up - h.time_of_impact; w.nx = nx; w.ny = ny; w.nz = nz; w.nu = nu; w.other = h.collider; }

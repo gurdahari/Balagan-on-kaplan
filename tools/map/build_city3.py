@@ -76,6 +76,8 @@ for k,b in enumerate(B):
     if b['lm']: lm[b['lm']]=k
     for o in b.get('open',[]): opens.append([k,o[0],o[1],o[2],o[3]])
 bufs['bv']=np.round(np.array(bv)*20).astype(np.int16); bufs['bn']=np.array(bn,np.uint16); bufs['be']=np.array(be,np.uint8); bufs['bm']=np.array(bm,np.float32); bufs['bo']=np.array(opens,np.float32); bufs['br']=np.array([b['tint'] for b in B],np.uint8)
+num=lambda v: int(v) if str(v or '').lstrip('-').isdigit() else -1
+bufs['bid']=np.array([num(b.get('id')) for b in B],np.int32).view(np.uint32); bufs['by']=np.array([int(b.get('year') or 0) for b in B],np.uint16)
 bufs['tg']=np.round(terrain.grid()*100).astype(np.int16).reshape(-1); bufs['fn']=np.array(G['fences'],np.float32); bufs['ar']=np.array(A['arrows'],np.float32).reshape(-1,4)
 # ---------------------------------------------------------------- props, parking, pedestrians
 pk=list(C['props'].keys()); off=[]; pa=[]

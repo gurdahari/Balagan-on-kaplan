@@ -185,10 +185,12 @@ def card_info(m, tri):
     hit = al[np.clip((p[..., 1] * h).astype(int), 0, h - 1), np.clip((p[..., 0] * w).astype(int), 0, w - 1)] >= 110; cov[test] = hit.mean(1)[test]
     return np.ascontiguousarray(test * 1 + m['two'][tri] * 2, np.uint8), uv, al, cov
 
-def join(body, h):
-    """all pieces plus the hair cards; every card gets its reversed twin (same vertices), so the whole avatar can be drawn with front faces only"""
+def join(body, h, one=None):
+    """all pieces plus the hair cards; every card gets its reversed twin (same vertices), so the whole avatar can be drawn with front faces only.
+    one = centre of the hair: coarse level, only the side that faces outwards is kept"""
+    if h and one is not None: v, ix = h['v'], h['ix']; a, b, c = v[ix[:, 0]], v[ix[:, 1]], v[ix[:, 2]]; f = (np.cross(b - a, c - a) * ((a + b + c) / 3 - one)).sum(1) < 0; h = dict(h, ix=np.where(f[:, None], ix[:, [0, 2, 1]], ix))
     all_ = body + ([h] if h else []); off = np.r_[0, np.cumsum([len(r['v']) for r in all_])]; o = {k: np.concatenate([r[k] for r in all_]) for k in ('v', 'n', 'uv', 'G', 'part')}; ix = [r['ix'] + d for r, d in zip(all_, off)]
-    if h: ix.append(ix[-1][:, [0, 2, 1]])
+    if h and one is None: ix.append(ix[-1][:, [0, 2, 1]])
     o['ix'] = np.concatenate(ix); o['err'] = max(r['err'] for r in all_); return o
 
 def flat_uv(m, uvn, c8, lab, tri, most=40):
@@ -196,10 +198,14 @@ def flat_uv(m, uvn, c8, lab, tri, most=40):
     dark colour all point to a single texel of that colour"""
     ids = sorted(set(m['lab'][tri])); u = uvn.copy()
     if len(ids) <= most: return u
-    c = c8.astype(float); st = {i: (c[lab == i].mean(0), c[lab == i].std(0).max(), (lab == i).sum()) for i in ids if (lab == i).any()}; pick = [i for i in st if st[i][0].max() < 62 and st[i][1] < 17 and i != m['face']]
+    c = c8.astype(float); st = {i: (c[lab == i].mean(0), c[lab == i].std(0).max(), (lab == i).sum()) for i in ids if (lab == i).any()}; pick = sorted((i for i in st if st[i][0].max() < 62 and st[i][1] < 17 and i != m['face']), key=lambda i: -st[i][2])
     if not pick: return u
-    mean = sum(st[i][0] * st[i][2] for i in pick) / sum(st[i][2] for i in pick); b = cv2.blur(c, (7, 7)); big = max(pick, key=lambda i: st[i][2]); inner = ndimage.binary_erosion(lab == big, iterations=5); d = np.abs(b - mean).sum(-1) + 999 * ~inner; y, x = np.unravel_index(d.argmin(), d.shape)
-    u[np.isin(m['lab'], pick)] = [(x + .5) / c8.shape[1], 1 - (y + .5) / c8.shape[0]]; print(f'   {len(pick)} of {len(ids)} dark islands share one texel at the last level'); return u
+    b = cv2.blur(c, (7, 7)); groups = []
+    for i in pick:                                                                                            # greedy colour groups, the biggest islands first
+        g = next((g for g in groups if np.abs(st[g[0]][0] - st[i][0]).max() < 14), None); groups.append([i]) if g is None else g.append(i)
+    for g in groups:
+        mean = sum(st[i][0] * st[i][2] for i in g) / sum(st[i][2] for i in g); inner = ndimage.binary_erosion(lab == g[0], iterations=4); inner = inner if inner.any() else lab == g[0]; d = np.abs(b - mean).sum(-1) + 999 * ~inner; y, x = np.unravel_index(d.argmin(), d.shape); u[np.isin(m['lab'], g)] = [(x + .5) / c8.shape[1], 1 - (y + .5) / c8.shape[0]]
+    print(f'   {len(pick)} of {len(ids)} dark islands share {len(groups)} texels at the last level'); return u
 
 def build(aid, rawav, clips, out, meshopt, hero=False):
     t0 = time.time(); m = AP.prepare(aid, rawav); cut, cap, flat = eye_caps(m); kinds = np.array(m['kinds']); half = 1024 if hero else 512; T = len(m['tri']); kt = kinds[m['lab']]; tri = np.where((kt != 'D') & ~m['drop'])[0]; weld = AP.weld_ids(m['v'])
@@ -222,20 +228,25 @@ def build(aid, rawav, clips, out, meshopt, hero=False):
     if not hero: b = cv2.GaussianBlur(c8.astype(np.float32), (0, 0), .8); c8 = np.clip(c8 + .35 * (c8 - b) + .5, 0, 255).astype(np.uint8)          # small unsharp mask after the 4x reduction
     a8 = np.clip(alpha * 255 + .5, 0, 255).astype(np.uint8); uvn = np.clip(img(uvpx / [2 * half, half]), 0, 1); part = np.array([AL.PART.get(k, 0) for k in kinds])
     vr = np.zeros(weld.max() + 1); np.maximum.at(vr, weld[m['tri'][tri]].reshape(-1), np.repeat(ratio[tri], 3)); inward = L.towards_bone(m['v'], m['G'], m['rig'])
-    sink = lambda v, d: v + inward * (d * np.clip(1 - vr[weld] / .15, 0, 1))[:, None]                             # hardly visible layers (shirt tails, waistbands) move inwards, so they cannot poke through once the cloth above gets coarse
-    def level(k, target, hair, eyes, job, hjob, deep=0, least=8, uvs=uvn):
+    bt = np.where(keep & body)[0]; cover = L.covered(m['v'], m['tri'][bt], L.parts(m['tri'][bt], weld), -inward); cw = np.zeros(weld.max() + 1, int); np.maximum.at(cw, weld, cover); cover = cw[weld]
+    def sink(v, d, under=0):
+        """hardly visible layers (shirt tails, waistbands) and everything right under another garment move inwards, so they cannot poke through once the cloth above gets coarse"""
+        return v + inward * np.maximum(d * np.clip(1 - vr[weld] / .15, 0, 1), under * np.array([0, .25, 1])[cover])[:, None]
+    def level(k, target, hair, eyes, job, hjob, deep=0, least=8, uvs=uvn, back=None, under=0, fit=0, sides=2):
         """one level of detail: hair cards, then every connected piece of the body, each reduced to its own budget"""
         t = np.where((k & ~two & (eyes | (kt != 'E') & ~cut)) | (cap & (not eyes)))[0]; h = np.where(k & two)[0]; work = []; out = []
-        if len(h): work.append((lod_mesh(m, h, uvs), dict(target=min(hair, len(h)), **hjob))); target -= 2 * min(hair, len(h))
-        c = L.parts(m['tri'][t], weld); n = np.bincount(c); goal = L.budgets(n, np.bincount(c, share[t]), target, least); v = sink(m['v'] if eyes else flat, deep)
+        if len(h): work.append((lod_mesh(m, h, uvs), dict(target=min(hair, len(h)), **hjob))); target -= sides * min(hair, len(h))
+        c = L.parts(m['tri'][t], weld); n = np.bincount(c); goal = L.budgets(n, np.bincount(c, share[t]), target, least); v = sink(m['v'] if eyes else flat, deep, under); ball = np.bincount(c, kt[t] == 'E') > 0
+        if ball.any(): want = np.minimum(n[ball], 84); goal[goal.argmax()] -= (want - goal[ball]).sum(); goal[ball] = want                                       # round eyes at the first level
+        if back: sel = np.unique(m['tri'][np.isin(m['lab'], AL.numbers(back[0]))]); v[sel, 2] -= back[1]
         for i in np.argsort(-goal): work += [(lod_mesh(m, t[c == i], uvs, v), dict(target=int(goal[i]), **job))] if goal[i] else []
         same = [j['target'] >= len(g['ix']) for g, j in work]; todo = [w for w, s in zip(work, same) if not s]; res = iter(L.reduce(todo, m['rig'], meshopt) if todo else [])
-        for (g, j), s in zip(work, same): r = dict(g, src=np.arange(len(g['v'])), err=0) if s else next(res); r['part'] = part[g['isl'][r['src']]]; out.append(r)
-        return join(out[1:] if len(h) else out, out[0] if len(h) else None)
+        for (g, j), s in zip(work, same): r = dict(g, src=np.arange(len(g['v'])), err=0) if s else next(res); r['part'] = part[g['isl'][r['src']]]; card = len(h) and g is work[0][0]; out.append(r if eyes else L.no_needles(r) if card else L.tidy(L.mend_normals(L.refit(r, g, fit) if fit and not s else r)))
+        return join(out[1:] if len(h) else out, out[0] if len(h) else None, None if sides == 2 else m['rig'].wp[K.BI['head']] + [0, .04, -.01])
     head = {'head': 1.7, 'neck': 1.2, 'handL': 1.15, 'handR': 1.15}; rl = ['RegularizeLight']; hj = dict(flags=['Permissive'], wuv=.6, wn=.15, ww=.2)
     if hero: lods = [level(keep, T, T, True, {}, {}), level(layer(.01, .03, 0), 2600, 260, False, dict(stretch=head, flags=rl, face=2), hj, .006)]
-    else: lods = [level(keep, 4900, 480, True, dict(stretch=head, flags=['RegularizeLight']), hj), level(layer(.03, .06, .0004), 1480, 130, False, dict(stretch=dict(head, head=2.1), flags=rl + ['Permissive'], wuv=1.6, ww=.35, face=3), hj, .012),
-                  level(layer(.08, .12, .004), 490, 26, False, dict(stretch={'head': 1.45}, flags=['Permissive'], wuv=1.2, wn=.35, ww=.25, face=2.5), hj, .02, 10, flat_uv(m, uvn, c8, m['labmap'], tri))]
+    else: lods = [level(keep, 4900, 480, True, dict(stretch=head, flags=['RegularizeLight']), hj), level(layer(.03, .06, .0004), 1480, 130, False, dict(stretch=dict(head, head=2.1), flags=rl + ['Permissive'], wuv=1.6, ww=.35, face=3), hj, .012, under=.018, fit=.008),
+                  level(layer(.08, .12, .004) & ~np.isin(m['lab'], AL.numbers(AL.LAST_DROP.get(aid, ''))), 495, 60, False, dict(stretch={'head': 1.75}, flags=['Permissive'], wuv=1.2, wn=.35, ww=.25, face=2.5), hj, .02, 10, flat_uv(m, uvn, c8, m['labmap'], tri), AL.LAST_BACK.get(aid), .05, .035, 1)]
     write(m, lods, c8, a8, out, hero)
     if hero:
         n = normal_atlas(m, places, half); n8 = np.clip(np.round(n * 63.5) * 2 + 127.5 + .5, 0, 255).astype(np.uint8); n8[..., 2] = np.clip(n[..., 2] * 127.5 + 128, 0, 255).astype(np.uint8) & 0xf8 | 4; Image.fromarray(n8).save(os.path.join(out, 'hero_n.webp'), lossless=True, quality=100, method=6)

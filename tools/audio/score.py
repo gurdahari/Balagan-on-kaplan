@@ -14,8 +14,8 @@ import inst as I
 import voice as vc
 from band import Ev, Song, master, parse, report
 from bank import loop_len, put, write_index
-from dsp import SR, TAU, conv, cyc, eq, fade, hp, lp, pan, rlfo, sat, secs, seg, shaped, svf, undb, white
-from radio import HIJAZ, MINOR, auto, bars_curve, comp, darb, prog, riq, scale, space
+from dsp import SR, TAU, cyc, eq, fade, hp, lp, pan, rlfo, secs, shaped, svf
+from radio import HIJAZ, bars_curve, darb, prog, riq, scale, space
 
 SOUNDS = {}
 

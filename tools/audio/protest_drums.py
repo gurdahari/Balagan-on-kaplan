@@ -7,7 +7,7 @@ import drums as D
 import dsp
 from bank import put, write_index
 from crowd import BEAT, L4, clap_grains, murmur_ring, pea_whistle, plaza_ir
-from dsp import SR, cconv, cyc, lp, rng, secs, unit, wrap
+from dsp import SR, cconv, cyc, lp, rng, unit, wrap
 
 STEP = BEAT / 4
 SWING = (0, -.003, -.008, -.011)       # samba push: 3rd and 4th sixteenth a little early

@@ -28,7 +28,7 @@ class Buf:
     def __init__(s): s.P = []; s.N = []; s.C = []; s.L = []; s.F = []; s.I = []
 class Model:
     def __init__(s, id, origin, replaces=()):
-        s.id = id; s.origin = origin; s.replaces = list(replaces); s.parts = {}; s.opt = {}; s.st = [(1., 0., 0., 0., 0.)]; s.g = 'main'; s.zones = []; s.spots = []; s.nodes = []; s.links = []; s.col = []; s.cp = []; s.ci = []; s.meta = {}; s.r = random.Random(7)
+        s.id = id; s.origin = origin; s.replaces = list(replaces); s.parts = {}; s.opt = {}; s.st = [(1., 0., 0., 0., 0.)]; s.g = 'main'; s.zones = []; s.spots = []; s.nodes = []; s.links = []; s.col = []; s.cp = []; s.ci = []; s.meta = {}; s.r = random.Random(7); s.lift = .14                       # pavements and lawns of the city lie 14 cm above the terrain grid (roads 0)
     # ---- frames
     def push(s, x=0, y=0, z=0, yaw=0.):
         c, n, tx, ty, tz = s.st[-1]; C, S = math.cos(yaw), math.sin(yaw); s.st.append((c*C-n*S, n*C+c*S, tx+x*c+z*n, ty+y, tz-x*n+z*c)); return s
@@ -150,7 +150,8 @@ class Model:
         for q in polys(p): v, t = tri2(q); Y = y if callable(y) else (lambda a, b: y); s.cface([(a, Y(a, b), b) for a, b in v], [(i, k, j) for i, j, k in t])
     def spot(s, kind, x, y, z, yaw=0., **k): p = s.pt((x, y, z)); a = (yaw+s.yaw+math.pi) % math.tau-math.pi; d = dict(kind=kind, x=round(p[0], 2), y=round(p[1], 2), z=round(p[2], 2), yaw=round(a, 3), **k); s.spots.append(d); return d
     def zone(s, name, x0, y0, z0, x1, y1, z1, indoor=True, **k):
-        q = [s.pt((x, y, z)) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]; a = np.array(q); s.zones.append(dict(name=name, box=[round(float(v), 2) for v in (*a.min(0), *a.max(0))], indoor=indoor, **k))
+        """box in model axes: turned by the nearest quarter turn, so that it does not reach through the walls of a slightly turned house"""
+        X, Y, Z = s.pt(((x0+x1)/2, y0, (z0+z1)/2)); hx, hz = abs(x1-x0)/2, abs(z1-z0)/2; hx, hz = (hz, hx) if abs(math.sin(s.yaw)) > .7071 else (hx, hz); a = np.array([(X-hx, Y, Z-hz), (X+hx, Y+y1-y0, Z+hz)]); s.zones.append(dict(name=name, box=[round(float(v), 2) for v in (*a.min(0), *a.max(0))], indoor=indoor, **k))
     def node(s, x, y, z): s.nodes.append([round(v, 2) for v in s.pt((x, y, z))]); return len(s.nodes)-1
     def link(s, *a):
         for i, j in zip(a, a[1:]): s.links.append([i, j])
@@ -167,14 +168,14 @@ class Model:
                     for g in polys(Polygon(t).intersection(q), 1e-3):
                         v, ix = tri2(g); a, b, c = [(u[0], u[1], T(*u)) for u in t]; det = (b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
                         gx = ((b[2]-a[2])*(c[1]-a[1])-(c[2]-a[2])*(b[1]-a[1]))/det; gy = ((c[2]-a[2])*(b[0]-a[0])-(b[2]-a[2])*(c[0]-a[0]))/det; H = lambda x, y: a[2]+gx*(x-a[0])+gy*(y-a[1])
-                        pts = [(x-ox, H(x, y)+h-oz, oy-y) for x, y in v]; s.poly3(kind, pts, col, l, None, ix)
+                        pts = [(x-ox, H(x, y)+h+s.lift-oz, oy-y) for x, y in v]; s.poly3(kind, pts, col, l, None, ix)
         if skirt:
             for g in polys(p):
                 for r, inner in [(g.exterior, 0)]+[(k, 1) for k in g.interiors]:
                     c = list(shapely.segmentize(r, 6.).coords)[:-1]; ar = sum(c[i][0]*c[(i+1) % len(c)][1]-c[(i+1) % len(c)][0]*c[i][1] for i in range(len(c)))
                     if (ar < 0) != bool(inner): c = c[::-1]
                     for a, b in zip(c, c[1:]+c[:1]): ya, yb = s.gy(*a)+h, s.gy(*b)+h; s.quad(kind, (b[0], yb-skirt, b[1]), (a[0], ya-skirt, a[1]), (a[0], ya, a[1]), (b[0], yb, b[1]), col, l)
-    def gy(s, x, z): return T(x+s.origin[0], s.origin[1]-z)-s.origin[2]       # ground height at model x, z
+    def gy(s, x, z): return T(x+s.origin[0], s.origin[1]-z)+s.lift-s.origin[2]       # height of the pavement at model x, z
     # ---- output
     def write(s, path=None, extra=None):
         order = sorted(s.parts.items(), key=lambda t: (t[0][1] != 'facade', t[0][0], t[0][1])); P = []; N = []; C = []; L = []; F = []; I = []; out = []; v0 = i0 = 0
@@ -187,7 +188,7 @@ class Model:
         meta = dict(id=s.id, origin=[round(float(v), 3) for v in s.origin], replaces=s.replaces, parts=out, zones=s.zones, spots=s.spots, walk=dict(nodes=s.nodes, links=s.links), colliders=s.col, **s.meta); meta.update(extra or {})
         P = np.concatenate(P)
         if np.abs(P).max() > 32767: raise ValueError('more than 327 m from the origin')
-        bufs = dict(p=P, n=np.concatenate(N), c=np.concatenate(C), l=np.concatenate(L), f=np.concatenate(F) if F else np.zeros((1, 2), np.int16), ix=np.concatenate(I).astype(np.uint32))
+        bufs = dict(p=P, n=np.concatenate(N), c=np.concatenate(C), l=np.concatenate(L), f=np.concatenate(F) if F else np.zeros((1, 2), np.int16), ix=np.concatenate(I).astype(np.uint16))                                     # every part has fewer than 65536 corners
         if s.ci: bufs['cp'] = np.array(s.cp, np.float32); bufs['ci'] = np.array(s.ci, np.uint32)
         path = path or os.path.join(OUT, s.id+'.pack.json'); tmp = path+'.tmp'; write_pack(tmp, meta, bufs); os.replace(tmp, path)
         print(s.id, 'triangles', i0//3, 'vertices', v0, 'parts', len(out), 'size %.2f MB' % (os.path.getsize(path)/1e6), 'spots', len(s.spots), 'colliders', len(s.col), 'collision tris', len(s.ci)//3); return meta

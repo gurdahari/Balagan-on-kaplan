@@ -122,8 +122,13 @@ class Solver:
         z = np.broadcast_to(np.asarray(o.pop('fwd', (0, 0, 1.)), float), (F, 3)); y = np.broadcast_to(np.asarray(o.pop('up', (0, 1., 0)), float), (F, 3)); at = o.pop('at', None); o.pop('time', None)
         if bone in ('handL', 'handR'):
             S = bone[-1]; p = np.asarray(s.grip[S]['p'], float)
-            if ('lh' if S == 'L' else 'rh') in c.grip: y = K.qrot(Q[:, j], np.broadcast_to(s.grip[S]['axis'], (F, 3)))
+            if ('lh' if S == 'L' else 'rh') in c.grip and not o.pop('free', False): y = K.qrot(Q[:, j], np.broadcast_to(s.grip[S]['axis'], (F, 3)))
             if 'offset' in o: p = p + np.asarray(o.pop('offset'), float)
+            if 'mid' in o:                                                            # held by both hands: offset from the point between the palms, in chest axes
+                D = K.qmul(Q[:, B['spine2']], K.qconj(np.broadcast_to(s.bq[B['spine2']], (F, 4)))); m = (s.palm(W, Q, 'L') + s.palm(W, Q, 'R')) / 2 + K.qrot(D, np.broadcast_to(np.asarray(o.pop('mid'), float), (F, 3)))
+                p = K.qrot(K.qconj(Q[:, j]), m - W[:, j])[f].mean(0); y, z = K.qrot(D, y), K.qrot(D, z)
+            if at is not None:                                                        # fixed offset from the palm in world axes, e.g. a camera on the shoulder
+                p = K.qrot(K.qconj(Q[:, j]), s.palm(W, Q, S) + np.asarray(at, float) - W[:, j])[f].mean(0)
         elif at is None:                                                              # something carried between both hands
             m = (s.palm(W, Q, 'L') + s.palm(W, Q, 'R')) / 2; up = K.qrot(K.qmul(Q[:, B['spine2']], K.qconj(np.broadcast_to(s.bq[B['spine2']], (F, 4)))), np.broadcast_to(np.asarray(o.pop('lift', (0, 0, 0)), float), (F, 3)))
             y = K.qrot(K.qmul(Q[:, B['spine2']], K.qconj(np.broadcast_to(s.bq[B['spine2']], (F, 4)))), y); z = K.qrot(K.qmul(Q[:, B['spine2']], K.qconj(np.broadcast_to(s.bq[B['spine2']], (F, 4)))), z)

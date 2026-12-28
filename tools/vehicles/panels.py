@@ -87,7 +87,7 @@ PROF = {0: [], 1: [(.011, .0045, DARK)],                                  # V gr
         3: [(.026, -.002, None)],                                         # wheel arch lip
         4: [(.006, 0, None)],                                             # step down to a trim / glass
         5: [(.011, .0045, DARK), (.080, .010, None)],                     # door aperture
-        6: [(.018, 0, None)], 7: [(.045, .004, DARK)], 8: [(.010, .0, DARK)]}
+        6: [(.018, 0, None)], 7: [(.045, .004, DARK)], 8: [(.010, .0, DARK)], 9: [(.010, .018, None)]}
 
 
 class Loop:
@@ -197,7 +197,17 @@ def panel(me, f, chart, loop, holes=(), rows=(), mat=PAINT, fmat=None, dmin=.045
             t = np.vstack(seen); ok[ok] &= ((r[ok][:, None] - t[None]) ** 2).sum(2).min(1) > (dm if dm == dfill else .4 * dm) ** 2
         return ok
     seen = []
+    ex = [r[0] for r in rows if isinstance(r, tuple) and len(r) == 3]            # (polyline, _, 'exact'): colour borders, cut off exactly at the panel edge
+    if ex:
+        from shapely.geometry import LineString as _LS, Polygon as _PG
+        pg_ = _PG(q2[0], [h for h in q2[1:]]).buffer(0).buffer(-.003)
+        for r in ex:
+            w = _LS(chart.to2(np.asarray(r, float))).intersection(pg_)
+            for pc in (w.geoms if hasattr(w, 'geoms') else [w]):
+                if pc.is_empty or pc.geom_type != 'LineString' or pc.length < .012: continue
+                c2 = np.array(pc.coords); c3 = chart.to3(c2); pts.extend(list(c3)); lin.append(list(range(cnt, cnt + len(c3)))); cnt += len(c3); seen.append(c3); SA.append(c2[:-1]); SB.append(c2[1:])
     for r in rows:
+        if isinstance(r, tuple) and len(r) == 3: continue
         dm = dmin
         if isinstance(r, tuple): r, dm = r
         r = np.asarray(r, float)

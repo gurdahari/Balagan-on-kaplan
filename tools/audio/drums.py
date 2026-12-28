@@ -7,7 +7,7 @@ from numba import njit
 
 import dsp
 import fx
-from dsp import SR, TAU, bp, dec, eq, fade, hp, lp, modal, norm, place, reson, sat, secs, seg, shaped, tt, white
+from dsp import SR, TAU, bp, dec, fade, hp, lp, modal, norm, place, reson, secs, seg, shaped, tt, white
 
 J = np.array([1, 1.594, 2.136, 2.296, 2.653, 2.918, 3.156, 3.501, 3.600, 3.652, 4.060, 4.154])   # ideal membrane
 

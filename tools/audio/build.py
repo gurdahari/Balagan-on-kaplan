@@ -7,7 +7,7 @@
     python build.py --check                no rendering: measure what is there, list problems
 
 All sounds are synthesised here: no samples, no downloads, fixed seeds. Work files (tts cache, float masters, statistics)
-go to $BALAGAN_AUDIO_WORK, default <tmp>/balagan-audio.
+go to $BALAGAN_AUDIO_WORK, default <tmp>/balagan-audio. $BALAGAN_AUDIO_OUT writes the result somewhere else (to compare).
 
     dsp.py fx.py drums.py inst.py voice.py   synthesis          bank.py   mp3 writer, loop points, loudness, index
     sfx_drive.py    engines, tyres, horns, sirens, crashes, street beds

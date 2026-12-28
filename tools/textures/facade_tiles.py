@@ -1007,7 +1007,7 @@ def t47(S):
     S.tube([(d - 0.13, y - 0.05, 0.80), (d - 0.13, y - 0.05, 1.45)], 0.014, ALU_G, 10)
     S.box(x0, x1, -0.02, 0.015, -0.05, 0.45, SILL, 0.004)
     content(S, x0, x1, 0.0, z1, 'stairs')
-    # letterboxes, intercom, number plate, lamp
+    # letterboxes, intercom, lamp. No house number: the tile repeats all over the city (free spot for a decal: x 3.03, z 1.98)
     lb = M('#c9c6bd', 0.42, 'metal', var=0.03)
     for i in range(3):
         for j in range(4):
@@ -1022,8 +1022,6 @@ def t47(S):
         S.dome(1.044, 1.341 + k * 0.034, -0.045, 0.008, 0.005, GALV, 8, 3)
     for k in range(5):
         S.box(0.975, 1.045, 1.565 + k * 0.014, 1.570 + k * 0.014, -0.0465, -0.04, RUB, 0.001)
-    S.hint('number', cx=2.98 + 0.05, cz=1.98, h=0.13, text='27')
-    S.box(2.93, 3.13, 1.87, 2.09, -0.034, -0.02, M('#2f4a66', 0.3, 'metal'), 0.004)
     lamp(S, 0.56, 2.16, 0.075, 0.075, -0.022)
 
 

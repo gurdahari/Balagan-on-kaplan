@@ -4,8 +4,9 @@
   python materials.py preview [ids..]   lit 3x3 tiling + 1:1 crop per material, for looking at
   python materials.py atlas             assemble the webp atlases
 
-Geometry-rich ones (grass, leaves on soil, roof tiles, ballast, hedge, stone) start from Blender renders made by
-mat_render.py; if such a render is missing a pure numpy fallback is used.
+Grass (6), leaves on soil (7), ballast (19) and hedge (21) start from Blender renders: run mat_render.py for them first
+(without its output a plainer numpy version is used).
+Change one material: edit its function here, run `build <id>`, look at `preview <id>`, then `atlas`.
 All albedo values are linear and were chosen from measured ranges (asphalt 0.08-0.14, concrete 0.3-0.45, whitewash 0.7-0.8 ...).
 """
 import json, os, sys, time

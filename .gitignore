@@ -4,3 +4,4 @@ bvenv/
 __pycache__/
 *.log
 .cache/
+build/

@@ -4,8 +4,8 @@ from numba import njit
 
 import dsp
 from bank import loop_len
-from dsp import (SR, TAU, bp, cconv, cyc, dec, eq, fade, hp, lp, modal, norm, pan, place, reson, rlfo, rng, sat,
-                 secs, seg, shaped, svf, tt, undb, unit, white, wrap)
+from dsp import (SR, TAU, bp, cyc, dec, fade, hp, lp, modal, norm, pan, place, reson, rlfo, rng, sat, secs, shaped,
+                 svf, tt, unit, white, wrap)
 
 
 # ---------------------------------------------------------------- grains

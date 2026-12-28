@@ -101,7 +101,7 @@ C.fog_fragment = /* glsl */`
 #endif
 `;
 /** turn a MeshStandard/Physical material into a game material.
- *  opt: { vs, fs: extra declarations, vmain: after begin_vertex, map/rough/normal/emissive: code injected after those chunks, defs, uniforms, indoor, thin, under, ao } */
+ *  opt: { vs, fs: extra declarations, vmain: after begin_vertex, map/rough/normal/emissive: code injected after those chunks, tint:false = vertex colour is not multiplied in, defs, uniforms, indoor, thin, under, ao } */
 export function lit(mat, opt = {}) {
   mat.defines = { ...(mat.defines || {}), GAME_LIT:1, GAME_THIN: opt.thin ? 1 : 0, UNDER: (opt.under ?? 1).toFixed(2), CASCADES: Q.cascades, ...(opt.defs || {}) };
   if (opt.indoor) mat.defines.INDOOR = (+opt.indoor).toFixed(3); if (opt.ao) mat.defines.GAME_AO = opt.ao; if (opt.sunMul) mat.defines.SUN_MUL = opt.sunMul;
@@ -114,6 +114,7 @@ export function lit(mat, opt = {}) {
     if (opt.vend) v = v.replace('#include <fog_vertex>', '#include <fog_vertex>\n' + opt.vend);
     f = f.replace('#include <clipping_planes_pars_fragment>', '#include <clipping_planes_pars_fragment>\n' + PARS + (opt.fs || ''));
     if (opt.map) f = f.replace('#include <map_fragment>', '#include <map_fragment>\n' + opt.map);
+    if (opt.tint === false) f = f.replace('#include <color_fragment>', '');   // the material uses vColor itself
     if (opt.rough) f = f.replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + opt.rough);
     if (opt.normal) f = f.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.normal);
     if (opt.emissive) f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + opt.emissive);

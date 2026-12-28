@@ -8,11 +8,10 @@ from collections import namedtuple
 from functools import lru_cache
 
 import numpy as np
-from numba import njit
 
 import dsp
-from dsp import (SR, TAU, bp, conv, dec, eq, fade, hp, lp, modal, mtof, norm, place, pulse, reson, rng, sat, saw, secs,
-                 seg, shaped, sine, string, svf, tt, unit, white)
+from dsp import (SR, TAU, bp, conv, dec, eq, fade, hp, lp, modal, mtof, place, pulse, reson, rng, sat, saw, secs, string,
+                 svf, tt, unit, white)
 
 N = namedtuple('N', 't dur m v f')
 

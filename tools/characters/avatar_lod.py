@@ -47,6 +47,58 @@ def towards_bone(v, G, rig):
         k = b == K.BI[i]; a, e = rig.wp[K.BI[i]], rig.wp[K.BI[j]]; d = e - a; t = np.clip((v[k] - a) @ d / (d @ d), 0, 1)[:, None]; q = a + t * d - v[k]; o[k] = q / (np.linalg.norm(q, axis=1, keepdims=True) + 1e-9)
     return o
 
+def covered(v, tri, piece, out, reach=.075, tol=.003):
+    """what lies just outside each vertex (direction `out`, unit): 0 nothing, 1 a fold of the same piece, 2 another garment.  Brute-force rays in chunks"""
+    a, e1, e2 = v[tri[:, 0]], v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]; nf = np.cross(e1, e2); r = np.zeros(len(v), int); own = np.full(len(v), -1); own[tri.reshape(-1)] = np.repeat(piece, 3)
+    lo, hi = v[tri].min(1) - tol, v[tri].max(1) + tol; ids = np.where((own >= 0) & (np.abs(out).sum(1) > .5))[0]
+    for i0 in range(0, len(ids), 256):
+        k = ids[i0:i0 + 256]; p, d = v[k], out[k]; q = p + d * reach; box = ((np.minimum(p, q)[:, None] <= hi[None]) & (np.maximum(p, q)[:, None] >= lo[None])).all(-1); I, T = np.nonzero(box)
+        if not len(I): continue
+        P, D, A, E, F = p[I], d[I], a[T], e1[T], e2[T]; h = np.cross(D, F); det = (E * h).sum(1); ok = (np.abs(det) > 1e-12) & ((nf[T] * D).sum(1) > 0); f = 1 / np.where(ok, det, 1); s = P - A; u = f * (s * h).sum(1); g = np.cross(s, E); w = f * (D * g).sum(1); t = f * (F * g).sum(1)
+        hit = ok & (u >= 0) & (w >= 0) & (u + w <= 1) & (t > tol) & (t < reach); np.maximum.at(r, k[I[hit]], np.where(piece[T[hit]] == own[k[I[hit]]], 1, 2))
+    return r
+
+def tidy(r, area=6e-4, most=4):
+    """strong reduction can tear off specks (a finger tip): leave them out"""
+    if len(r['ix']) < 24: return r
+    v, ix = r['v'], r['ix']; _, w = np.unique(np.round(v * 5000).astype(int), axis=0, return_inverse=True); c = parts(ix, w.reshape(-1)); n = np.bincount(c); a = np.bincount(c, np.linalg.norm(np.cross(v[ix[:, 1]] - v[ix[:, 0]], v[ix[:, 2]] - v[ix[:, 0]]), axis=1) / 2)
+    ok = ((n > most) | (a > area))[c]
+    if ok.all(): return r
+    ix = ix[ok]; u = np.unique(ix); re = np.full(len(v), -1); re[u] = np.arange(len(u)); o = dict(r, ix=re[ix]); [o.__setitem__(k, r[k][u]) for k in ('v', 'n', 'uv', 'G', 'src', 'part') if k in r]; return o
+
+def closest(p, a, b, c):
+    """closest points on triangles: p [N,3] against a,b,c [T,3] -> triangle number, barycentric weights (Ericson, vectorised)"""
+    tri = np.zeros(len(p), int); bar = np.zeros((len(p), 3)); ab, ac = b - a, c - a
+    for i0 in range(0, len(p), 512):
+        q = p[i0:i0 + 512, None]; ap = q - a; d1, d2 = (ab * ap).sum(-1), (ac * ap).sum(-1); bp = q - b; d3, d4 = (ab * bp).sum(-1), (ac * bp).sum(-1); cp = q - c; d5, d6 = (ab * cp).sum(-1), (ac * cp).sum(-1); vc, vb, va = d1 * d4 - d3 * d2, d5 * d2 - d1 * d6, d3 * d6 - d5 * d4; e = 1e-18
+        s = np.where(np.abs(va + vb + vc) > e, va + vb + vc, 1); v, w = vb / s, vc / s
+        ed = lambda n, m: np.clip(n / np.where(np.abs(m) > e, m, 1), 0, 1)
+        t1, t2, t3 = ed(d1, d1 - d3), ed(d2, d2 - d6), ed(d4 - d3, (d4 - d3) + (d5 - d6)); C = [(1 - v - w, v, w, (v >= 0) & (w >= 0) & (v + w <= 1)), (1 - t1, t1, 0 * t1, True), (1 - t2, 0 * t2, t2, True), (0 * t3, 1 - t3, t3, True)]; best = np.full(d1.shape, 1e9); B = np.zeros(d1.shape + (3,))
+        for x, y, z, ok in C:
+            r = a + ab * y[..., None] + ac * z[..., None] - q; d = np.where(ok, (r * r).sum(-1), 1e9); k = d < best; best = np.where(k, d, best); B[k] = np.stack([x, y, z], -1)[k]
+        j = best.argmin(1); tri[i0:i0 + 512] = j; bar[i0:i0 + 512] = B[np.arange(len(j)), j]
+    return tri, bar
+
+def refit(r, src, limit, n=3000, rounds=3, keep=.03, seed=5):
+    """moves the vertices of a reduced piece so that its surface runs through the middle of the original one (least squares over surface samples):
+    flat faces no longer cut into the body, a single vertex left at the crown no longer makes a pointed skull"""
+    v, ix = r['v'].copy(), r['ix']
+    if len(ix) < 8 or len(src['ix']) <= len(ix): return r
+    rng = np.random.default_rng(seed); A, B, C = (src['v'][src['ix'][:, k]] for k in range(3)); nf = np.cross(B - A, C - A); ar = np.linalg.norm(nf, axis=1); pr = ar * (1 + 6 * src['G'][src['ix'][:, 0], K.BI['head']]); t = rng.choice(len(ar), n, p=pr / pr.sum()); u = rng.random((n, 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1 - u, u); P = A[t] + (B - A)[t] * u[:, :1] + (C - A)[t] * u[:, 1:]; N = nf[t] / ar[t][:, None]
+    _, w = np.unique(np.round(v * 20000).astype(int), axis=0, return_inverse=True); w = w.reshape(-1); m = w.max() + 1; x0 = np.zeros((m, 3)); x0[w] = v; x = x0.copy(); f = w[ix]
+    a, b, c = x[f[:, 0]], x[f[:, 1]], x[f[:, 2]]; fn = np.cross(b - a, c - a); vn = np.zeros((m, 3)); [np.add.at(vn, f[:, i], fn) for i in range(3)]; vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-12
+    for _ in range(rounds):                                                                                   # vertices only move along their normal: the texture stays where it is
+        a, b, c = x[f[:, 0]], x[f[:, 1]], x[f[:, 2]]; g = np.cross(b - a, c - a); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-12; k, bar = closest(P, a, b, c); q0 = (x0[f[k]] * bar[..., None]).sum(1); q = (x[f[k]] * bar[..., None]).sum(1); ok = ((g[k] * N).sum(1) > .3) & (np.linalg.norm(q - P, axis=1) < .06)
+        F, W, D = f[k[ok]], bar[ok], (P - q0)[ok]; J = W[..., None] * vn[F]; M = np.zeros((m, m)); y = np.zeros(m); [np.add.at(M, (F[:, i], F[:, j]), (J[:, i] * J[:, j]).sum(1)) for i in range(3) for j in range(3)]; [np.add.at(y, F[:, i], (J[:, i] * D).sum(1)) for i in range(3)]
+        x = x0 + vn * np.clip(np.linalg.solve(M + np.diag(keep * np.diag(M) + .02), y), -limit, limit)[:, None]
+    return dict(r, v=x[w])
+
+def no_needles(r, limit=.11):
+    """hair cards at the coarse levels: long thin leftovers stick out like thorns"""
+    v, ix = r['v'], r['ix']; e = np.stack([v[ix[:, (k + 1) % 3]] - v[ix[:, k]] for k in range(3)], 1); l = np.linalg.norm(e, axis=-1).max(1); a = np.linalg.norm(np.cross(e[:, 0], e[:, 1]), axis=1); ok = a > limit * l * l
+    if ok.sum() < 2: return r
+    ix = ix[ok]; u = np.unique(ix); re = np.full(len(v), -1); re[u] = np.arange(len(u)); o = dict(r, ix=re[ix]); [o.__setitem__(k, r[k][u]) for k in ('v', 'n', 'uv', 'G', 'src', 'part') if k in r]; return o
+
 def ring(mask, tri, weld):
     """mask plus every triangle that touches it"""
     near = np.zeros(weld.max() + 1, bool); near[weld[tri[mask]].reshape(-1)] = True; return near[weld[tri]].any(1)
@@ -56,6 +108,13 @@ def parts(tri, weld):
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
     t = weld[tri]; n = weld.max() + 1; g = coo_matrix((np.ones(2 * len(t)), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (n, n)); return connected_components(g, False)[1][t[:, 0]]
+
+def mend_normals(r, limit=50):
+    """strong reduction averages normals that do not belong together: where one leaves the faces around it by more than `limit` degrees, take the faces' own"""
+    v, ix, n = r['v'], r['ix'], r['n']; f = np.cross(v[ix[:, 1]] - v[ix[:, 0]], v[ix[:, 2]] - v[ix[:, 0]]); g = np.zeros_like(v)
+    for k in range(3): np.add.at(g, ix[:, k], f)
+    l = np.linalg.norm(g, axis=1); g /= l[:, None] + 1e-12; d = (g * n).sum(1); bad = (d < np.cos(np.radians(limit))) & (l > 1e-9); soft = np.clip((np.cos(np.radians(limit * .6)) - d) / .35, 0, 1)[:, None] * (l > 1e-9)[:, None]
+    m = np.where(bad[:, None], g, n * (1 - .7 * soft) + g * .7 * soft); r['n'] = m / (np.linalg.norm(m, axis=1, keepdims=True) + 1e-9); return r
 
 def budgets(n, share, total, least):
     """triangles for connected pieces with n triangles each and their share of the visible area; pieces that would get fewer than `least` are left out (0)"""

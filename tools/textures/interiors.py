@@ -273,6 +273,70 @@ class Room(Geo):
                     c = np.array(lin(s.pick(cols))) * s.r.uniform(0.75, 1.15)
                     s.ball(*q, rad * s.r.uniform(0.92, 1.06), M('#ffffff', 0.35), 9, 6, rz=rad * sq, col=c)
 
+    def bike(s, x, y, m, basket=True):
+        """parked bicycle seen from its side"""
+        R, z = 0.33, 0.345
+        rub = M('#1d1c1b', 0.8)
+        for cx in (x, x + 1.03):
+            s.ring(cx, z, y, R, 0.017, rub, 40, 6)
+            s.ring(cx, z, y, R - 0.024, 0.007, STEEL, 40, 5)
+            for a in np.linspace(0, np.pi, 9)[:-1]:
+                s.tube([(cx - 0.31 * np.cos(a), y, z - 0.31 * np.sin(a)), (cx + 0.31 * np.cos(a), y, z + 0.31 * np.sin(a))], 0.0016, STEEL, 4, caps=False)
+            s.lathe(cx, y, [(0.022, z - 0.022), (0.022, z + 0.022)], STEEL, 8)
+        bb, st, hd = (x + 0.44, y, 0.31), (x + 0.31, y, 0.80), (x + 0.86, y, 0.80)
+        for a, b, r in ((bb, st, 0.015), (st, hd, 0.015), (bb, (x + 0.89, y, 0.68), 0.018), (bb, (x, y, z), 0.010), (st, (x, y, z), 0.009), ((x + 0.84, y, 0.88), (x + 0.93, y, 0.60), 0.017), ((x + 0.93, y, 0.60), (x + 1.03, y, z), 0.012)):
+            s.tube([a, b], r, m, 8)
+        s.tube([st, (x + 0.285, y, 0.90)], 0.012, STEEL, 6)
+        s.rb(x + 0.26, y, 0.90, 0.25, 0.13, 0.045, 0, rub)
+        s.tube([(x + 0.84, y, 0.88), (x + 0.82, y, 0.98)], 0.012, STEEL, 6)
+        s.tube([(x + 0.72, y - 0.28, 0.98), (x + 0.80, y - 0.20, 1.0), (x + 0.82, y, 0.98), (x + 0.80, y + 0.20, 1.0), (x + 0.72, y + 0.28, 0.98)], 0.012, rub, 6)
+        s.ring(x + 0.44, 0.31, y - 0.03, 0.09, 0.005, STEEL, 20, 4)
+        s.tube([(x + 0.44, y - 0.05, 0.31), (x + 0.50, y - 0.06, 0.16)], 0.008, STEEL, 5)
+        t = np.linspace(0.35, 2.3, 10)
+        s.tube([(x + 0.365 * np.cos(a), y, z + 0.365 * np.sin(a)) for a in t], 0.010, m, 5)              # mudguard
+        if basket:
+            for k in range(5):
+                s.frame_y(x + 0.90, x + 1.22, y - 0.14, y + 0.14, 0.80 + k * 0.055, 0.004, STEEL)
+            for a, b in ((0, 0), (1, 0), (0, 1), (1, 1), (0.5, 0), (0.25, 0), (0.75, 0)):
+                s.tube([(x + 0.90 + 0.32 * a, y - 0.14 + 0.28 * b, 0.80), (x + 0.90 + 0.32 * a, y - 0.14 + 0.28 * b, 1.02)], 0.004, STEEL, 4)
+
+    def frame_y(s, x0, x1, y0, y1, z, r, m):
+        s.tube([(x0, y0, z), (x1, y0, z)], r, m, 4)
+        s.tube([(x0, y1, z), (x1, y1, z)], r, m, 4)
+        s.tube([(x0, y0, z), (x0, y1, z)], r, m, 4)
+        s.tube([(x1, y0, z), (x1, y1, z)], r, m, 4)
+
+    def bin(s, x, y, col='#2f4a3a'):
+        m = M(col, 0.5, var=0.05)
+        s.rb(x, y, 0.06, 0.52, 0.60, 0.90, 0, m)
+        s.rb(x, y - 0.02, 0.96, 0.58, 0.68, 0.045, 0, m)
+        s.rb(x, y + 0.30, 0.93, 0.50, 0.05, 0.05, 0, M('#1d1c1b', 0.6))
+        for k in (0.2, 0.5, 0.8):
+            s.bx(x - 0.26 + 0.52 * k - 0.01, x - 0.26 + 0.52 * k + 0.01, y - 0.306, y - 0.30, 0.12, 0.86, m)
+
+    def foliage(s, P, n0, L, cols, k=0.5):
+        """leaves at the points P that look along n0 (k,3)"""
+        r, n = s.r, len(P)
+        c = np.array([lin(s.pick(cols)) for _ in range(n)]) * r.uniform(0.7, 1.3, (n, 1))
+        s.leaves(P, r.normal(0, 0.7, (n, 3)) + [0, 0, 0.35], n0 + r.normal(0, k, (n, 3)), r.uniform(*L, n), r.uniform(0.40, 0.55, n) * L[1], M('#4b6a34', 0.45), c, fold=0.25, curl=0.25, seg=3)
+
+    def hedge(s, x0, x1, y0, y1, h, n, cols=('#4b6a34', '#5d7d3e', '#3c5a2c', '#6c8a44'), L=(0.07, 0.12)):
+        r = s.r
+        f = r.random(n) < 0.7
+        x = r.uniform(x0, x1, n)
+        bump = 0.07 * np.sin(x * 4.1) + 0.05 * np.sin(x * 9.3 + 1)
+        P = np.stack([x, np.where(f, y0 + bump + np.abs(r.normal(0, 0.05, n)), r.uniform(y0, y1, n)), np.where(f, h * r.random(n) ** 0.8, h + bump * 0.7 - np.abs(r.normal(0, 0.04, n)))], 1)
+        s.foliage(P, np.where(f[:, None], [[0, -1.0, 0.35]], [[0, -0.2, 1.0]]), L, cols)
+        s.bx(x0, x1, y0 + 0.12, y1, 0, h - 0.08, M('#141c0d', 0.9))
+
+    def tree(s, x, y, z, rx, rz, n, cols=('#4f7038', '#62833f', '#40602f'), trunk=0.09):
+        r = s.r
+        v = r.normal(0, 1, (n, 3))
+        v /= np.linalg.norm(v, axis=1, keepdims=True)
+        q = r.uniform(0.72, 1.0, n)[:, None] * (1 + 0.14 * np.sin(v[:, :1] * 6 + 1) * np.sin(v[:, 2:] * 5))
+        s.foliage(np.array([x, y, z]) + v * q * [rx, rx, rz], v, (0.09, 0.15), cols)
+        s.tube([(x, y, 0), (x + 0.05, y, z * 0.5), (x - 0.03, y, z)], [trunk * 1.2, trunk, trunk * 0.7], M('#7a6a55', 0.9), 10)
+
     def picture(s, x, y, z, w, h, cols, frame=WALNUT):
         s.bx(x - w / 2, x + w / 2, y - 0.03, y, z - h / 2, z + h / 2, frame)
         s.bx(x - w / 2 + 0.02, x + w / 2 - 0.02, y - 0.032, y - 0.028, z - h / 2 + 0.02, z + h / 2 - 0.02, M('#e9e3d4', 0.7))
@@ -290,12 +354,15 @@ def fashion(s):
     s.shell(4.2, 2.75, WHITE, WHITE, back=M('#c9bda8', 0.8))
     s.planks(OAK)
     s.bx(0, W, 0.10, 1.05, 0, 0.40, M('#dcd6ca', 0.55))
-    s.mannequin(0.62, 0.58, 0.40, 0.25, dress='#b9563f')
-    s.mannequin(1.55, 0.66, 0.40, -0.05, top='#e6e0d2', trousers='#39465c')
-    s.mannequin(2.52, 0.56, 0.40, -0.30, dress='#3f6470')
-    s.lathe(2.05, 0.42, [(0.09, 0.40), (0.10, 0.60)], M('#8a5a3a', 0.4), 16, ex=1.5, ey=0.6)          # a bag
+    s.mannequin(0.52, 0.52, 0.40, 0.25, dress='#b9563f')
+    s.mannequin(1.14, 0.74, 0.40, 0.10, top='#e6e0d2', trousers='#39465c')
+    s.mannequin(2.56, 0.54, 0.40, -0.30, dress='#3f6470')
+    s.bx(1.86, 2.18, 0.50, 0.80, 0.40, 0.86, M('#efece4', 0.5))                                       # a bag on a cube
+    s.lathe(2.02, 0.65, [(0.09, 0.86), (0.10, 1.06)], M('#8a5a3a', 0.4), 16, ex=1.4, ey=0.6)
     t = np.linspace(0, np.pi, 9)
-    s.tube([(2.05 - 0.07 * np.cos(q), 0.42, 0.60 + 0.10 * np.sin(q)) for q in t], 0.006, M('#6a4227', 0.4), 6)
+    s.tube([(2.02 - 0.07 * np.cos(q), 0.65, 1.06 + 0.10 * np.sin(q)) for q in t], 0.006, M('#6a4227', 0.4), 6)
+    for k in (-1, 1):
+        s.lathe(1.78 + k * 0.05, 0.36, [(0.035, 0.402), (0.036, 0.425), (0.024, 0.45)], M('#6a4227', 0.4), 12, ex=0.8, ey=2.2)
     for y, z, x0, x1 in ((2.35, 1.52, 0.30, 1.45), (2.35, 1.52, 1.75, 2.9)):
         s.tube([(x0, y, z), (x1, y, z)], 0.014, STEEL, 8)
         for x in (x0, x1):
@@ -515,7 +582,87 @@ def stairwell(s):
     s.lamps.append(('POINT', (1.45, 3.3, 2.55), 18, (1.0, 0.88, 0.70), 0.12))
 
 
-ROOMS = dict(fashion=fashion, grocer=grocer, stockroom=stockroom, cafe=cafe, restaurant=restaurant, reception=reception, stairwell=stairwell)
+def pilotis(s):
+    """open ground floor of an apartment house: stair core, bicycles, bins, and a sunlit garden behind"""
+    H, D, A, B = 2.75, 7.6, -7.0, 10.0
+    s.D, s.H = D, H
+    r = s.r
+    s.sky, s.front = (0.60, 0.76, 1.0), 85
+    s.sundir = (-0.42, 0.60, -0.68)
+    t = 0.40
+    fl = M('#aaa294', 0.35, var=0.05)
+    for i in range(int(A / t) - 1, int(B / t) + 1):                                 # terrazzo floor tiles
+        for j in range(int(D / t)):
+            s.q4((i * t, j * t, 0), (i * t + t - 0.004, j * t, 0), (i * t + t - 0.004, j * t + t - 0.004, 0), (i * t, j * t + t - 0.004, 0), fl)
+    s.q4((A, -0.3, -0.004), (B, -0.3, -0.004), (B, D, -0.004), (A, D, -0.004), M('#5c564c', 0.8))
+    s.q4((A, -0.3, H), (B, -0.3, H), (B, D, H), (A, D, H), M('#cfcabd', 0.9))
+    pl = M('#cbc3b2', 0.85, var=0.01)
+    # stair core with an open, lit entrance
+    x1, y0, d0, d1, dz = 1.36, 2.6, 0.34, 1.12, 2.08
+    s.q4((A, y0, 0), (d0, y0, 0), (d0, y0, H), (A, y0, H), pl)
+    s.q4((d1, y0, 0), (x1, y0, 0), (x1, y0, H), (d1, y0, H), pl)
+    s.q4((d0, y0, dz), (d1, y0, dz), (d1, y0, H), (d0, y0, H), pl)
+    s.q4((x1, y0, 0), (x1, 5.4, 0), (x1, 5.4, H), (x1, y0, H), pl)
+    s.q4((A, 5.4, 0), (x1, 5.4, 0), (x1, 5.4, H), (A, 5.4, H), pl)
+    wa = M('#ddd5c4', 0.8)
+    s.q4((d0 - 0.9, y0 + 2.2, 0), (x1, y0 + 2.2, 0), (x1, y0 + 2.2, H), (d0 - 0.9, y0 + 2.2, H), wa)
+    s.q4((d0 - 0.9, y0, 0), (d0 - 0.9, y0 + 2.2, 0), (d0 - 0.9, y0 + 2.2, H), (d0 - 0.9, y0, H), wa)
+    for k in range(7):                                                              # first steps inside
+        s.bx(0.62 + k * 0.10, x1, y0 + 1.0 + k * 0.0, y0 + 2.2, k * 0.17, (k + 1) * 0.17, M('#b9b0a2', 0.4, var=0.02))
+    al = M('#b9bcbf', 0.35, paint=0.6)
+    for a, b, c, d in ((d0, d0 + 0.045, 0, dz), (d1 - 0.045, d1, 0, dz), (d0, d1, dz - 0.05, dz), (d0 + 0.52, d0 + 0.56, 0, dz), (d0, d1, 0, 0.09)):
+        e = 0.004 if b - a > 0.5 else 0.0                                            # rails sit a little behind the posts
+        s.bx(a, b, y0 - 0.03 + e, y0 + 0.03 - e, c, d, al)
+    s.tube([(d0 + 0.47, y0 - 0.06, 0.85), (d0 + 0.47, y0 - 0.06, 1.35)], 0.012, STEEL, 8)
+    s.lamps.append(('POINT', (0.6, y0 + 0.8, 2.45), 16, (1.0, 0.86, 0.66), 0.08))
+    for i in range(3):                                                             # letterboxes
+        for j in range(4):
+            a, b = -0.36 + i * 0.205, 0.95 + j * 0.155
+            s.bx(a, a + 0.195, y0 - 0.12, y0, b, b + 0.145, M('#d6d3c9', 0.4, var=0.02))
+            s.bx(a + 0.03, a + 0.165, y0 - 0.123, y0 - 0.12, b + 0.095, b + 0.108, DARK)
+    s.bx(1.18, 1.28, y0 - 0.02, y0, 1.20, 1.50, STEEL)
+    # columns
+    for x, y in ((2.62, 4.6), (-2.2, 4.6), (5.0, 4.6), (1.95, 7.1), (4.4, 7.1), (-0.6, 7.1)):
+        s.bx(x - 0.15, x + 0.15, y - 0.15, y + 0.15, 0, H, pl)
+        s.bx(x - 0.16, x + 0.16, y - 0.16, y + 0.16, 0, 0.12, M('#8d8779', 0.8))
+    s.bike(1.72, 3.45, M('#2f5d73', 0.35))
+    s.bike(2.05, 3.95, M('#a63d2c', 0.35), False)
+    s.tube([(1.55, 3.7, 0), (1.55, 3.7, 0.75), (3.5, 3.7, 0.75), (3.5, 3.7, 0)], 0.022, STEEL, 8)          # rack
+    s.bin(3.35, 6.3)
+    s.bin(4.0, 6.3, '#3a4650')
+    s.tube([(A, 1.6, 2.62), (B, 1.6, 2.62)], 0.045, M('#c9c5ba', 0.5), 10)                                  # pipes under the slab
+    s.tube([(A, 1.9, 2.66), (B, 1.9, 2.66)], 0.025, M('#8a8d8c', 0.5), 8)
+    for x, y in ((1.75, 2.2), (1.9, 5.6), (-1.6, 1.8), (4.6, 2.2)):
+        s.lathe(x, y, [(0.11, H), (0.11, H - 0.04), (0.08, H - 0.085), (0.01, H - 0.10)], glow('#fff2dc', 8), 20)
+        s.lamps.append(('POINT', (x, y, H - 0.16), 15, (1.0, 0.86, 0.66), 0.10))
+    # the garden
+    g = M('#b7a98c', 0.95, var=0.05)
+    s.q4((A - 8, D, -0.05), (B + 8, D, -0.05), (B + 8, 16, -0.05), (A - 8, 16, -0.05), M('#8f7f62', 0.95))
+    for i in range(26):
+        for j in range(3):
+            s.bx(-6 + i * 0.62, -6 + i * 0.62 + 0.59, D + 0.15 + j * 0.62, D + 0.15 + j * 0.62 + 0.59, -0.05, 0.0, g)
+    s.hedge(-7, 1.65, 10.4, 11.3, 1.05, 3600)
+    s.hedge(2.75, 9.5, 10.2, 11.2, 1.25, 3000)
+    n = 900                                                                        # lawn edge and small shrubs
+    P = np.stack([r.uniform(-6, 9, n), r.uniform(9.6, 10.3, n), r.uniform(0, 0.12, n)], 1)
+    s.leaves(P, r.normal(0, 0.3, (n, 3)) + [0, 0, 1], r.normal(0, 1, (n, 3)), r.uniform(0.10, 0.22, n), 0.014, M('#5d7d3e', 0.6), np.array([lin(s.pick(['#6c8a44', '#7f9a4e', '#58783a'])) for _ in range(n)]), seg=3)
+    s.tree(3.9, 12.0, 3.4, 1.7, 1.25, 2600)
+    s.tree(-1.6, 12.4, 3.7, 1.8, 1.3, 2200)
+    s.foliage(np.array([1.9, 13.4, 0.9]) + r.normal(0, 1, (900, 3)) * [0.55, 0.15, 0.75], np.tile([0, -1.0, 0.3], (900, 1)), (0.06, 0.10), ('#c0388a', '#d14f9d', '#a82c78', '#5d7d3e'))
+    wall = M('#ded2bb', 0.9)
+    s.q4((A - 6, 14, 0), (B + 6, 14, 0), (B + 6, 14, 9), (A - 6, 14, 9), wall)       # the house behind
+    for i in range(-3, 6):
+        x = 0.35 + i * 2.35
+        for z in (1.0, 4.1):
+            s.bx(x, x + 1.15, 13.97, 14.0, z, z + 1.2, M('#2a3338', 0.12))
+            for a, b in ((x - 0.04, x + 0.02), (x + 0.55, x + 0.60), (x + 1.13, x + 1.19)):
+                s.bx(a, b, 13.93, 14.0, z, z + 1.2, M('#e6e3da', 0.5))
+            s.bx(x - 0.045, x + 1.195, 13.915, 14.0, z + 1.2 - 0.42 * ((i + int(z)) % 3 != 0), z + 1.24, M('#d9d2bf', 0.6))
+            s.bx(x - 0.10, x + 1.25, 13.86, 14.0, z - 0.06, z, M('#cfc6b4', 0.7))
+    s.bx(A - 6, B + 6, 13.75, 14.0, 3.0, 3.16, M('#cfc6b4', 0.8))
+
+
+ROOMS = dict(pilotis=pilotis, fashion=fashion, grocer=grocer, stockroom=stockroom, cafe=cafe, restaurant=restaurant, reception=reception, stairwell=stairwell)
 DIST = 8.0        # the photographer stands this far in front of the glass
 
 
@@ -523,6 +670,7 @@ def photo(name, res, spp, threads):
     import bpy
     s = Room(sum(map(ord, name)))
     s.lamps = []
+    s.sky, s.sundir, s.front = None, None, 220
     ROOMS[name](s)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
@@ -584,8 +732,27 @@ def photo(name, res, spp, threads):
     w = bpy.data.worlds.new('w')
     sc.world = w
     w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs[0].default_value = (0, 0, 0, 1)
+    bg = w.node_tree.nodes['Background']
+    bg.inputs[0].default_value = (0, 0, 0, 1)
     art, sun = [], []
+    if s.sky:
+        # daylight reaches an open ground floor from behind; its street side is closed by a wall that only light can see
+        bm = bpy.data.meshes.new('b')
+        bm.from_pydata([(-9, -0.6, -0.1), (12, -0.6, -0.1), (12, -0.6, 3.5), (-9, -0.6, 3.5)], [], [(0, 1, 2, 3)])
+        bk = bpy.data.materials.new('b')
+        bk.use_nodes = True
+        bk.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.4, 0.38, 0.35, 1)
+        bm.materials.append(bk)
+        o = bpy.data.objects.new('b', bm)
+        o.visible_camera = False
+        sc.collection.objects.link(o)
+        ld = bpy.data.lights.new('s', 'SUN')
+        ld.energy, ld.angle, ld.color = 11.0, 0.01, (1.0, 0.95, 0.86)
+        o = bpy.data.objects.new('s', ld)
+        from mathutils import Vector
+        o.rotation_euler = Vector(s.sundir).to_track_quat('-Z', 'Y').to_euler()
+        sc.collection.objects.link(o)
+        sun.append(o)
     for kind, loc, e, col, size in s.lamps:
         ld = bpy.data.lights.new('l', kind)
         ld.color = col
@@ -604,7 +771,7 @@ def photo(name, res, spp, threads):
     ld = bpy.data.lights.new('d', 'AREA')
     ld.shape = 'RECTANGLE'
     ld.size, ld.size_y = 3.1, 2.7
-    ld.energy = 220
+    ld.energy = s.front
     ld.color = (0.93, 0.97, 1.0)
     o = bpy.data.objects.new('d', ld)
     o.location = (W / 2, -0.35, 1.75)
@@ -635,6 +802,7 @@ def photo(name, res, spp, threads):
         for o in on: o.hide_render = False
         for o in off: o.hide_render = True
         em.inputs[1].default_value = emi
+        bg.inputs[0].default_value = (*(s.sky if s.sky and key == 'sun' else (0, 0, 0)), 1)
         path = f'{WORK}/int_{os.getpid()}.exr'
         sc.render.filepath = path
         old, dn = os.dup(1), os.open(os.devnull, os.O_WRONLY)

@@ -2,7 +2,8 @@
 
 Loops: the file holds [tail of the loop | loop | head of the loop], so the join stays seamless even when a
 browser does not strip the mp3 encoder delay. Loop length is a multiple of 147 samples (1/300 s), which is a whole
-number of samples at 44.1 and at 48 kHz. loopStart / loopEnd are measured on the decoded mp3.
+number of samples at 44.1 and at 48 kHz. loopStart / loopEnd are measured on the decoded mp3 and sit where the two
+copies of the join agree best; chants, drums and music keep loopStart exactly on their first beat.
 
 `gain` is a mix-ready linear volume: it brings the sound to its target loudness (`level`, loudest 400 ms in LUFS)
 relative to all the others.
@@ -19,7 +20,7 @@ import dsp
 from dsp import SR, lufs, lufs_m, rng, true_peak
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(os.path.join(HERE, '../../game/assets/audio'))
+OUT = os.environ.get('BALAGAN_AUDIO_OUT') or os.path.normpath(os.path.join(HERE, '../../game/assets/audio'))
 WORK = os.environ.get('BALAGAN_AUDIO_WORK') or os.path.join(tempfile.gettempdir(), 'balagan-audio')
 META = os.path.join(WORK, 'meta')
 SRC = os.path.join(WORK, 'src')
@@ -55,6 +56,16 @@ def channels(path):
     while not (b[i] == 0xFF and b[i + 1] & 0xE0 == 0xE0):
         i += 1
     return 1 if b[i + 3] >> 6 == 3 else 2
+
+
+def entry(name):
+    return json.load(open(os.path.join(OUT, 'audio.json'), encoding='utf-8'))[name]
+
+
+def load(name):
+    """a finished sound as the game will hear it"""
+    p = os.path.join(OUT, entry(name)['file'])
+    return decode(p, channels(p))
 
 
 def encode(x, path, br, abr=False, tags=None):
@@ -119,13 +130,13 @@ def put(name, x, kind, level=-22, loop=False, br=64, abr=False, peak=-1.5, file_
           'bytes': os.path.getsize(path), 'br': br, 'level': level}
     e['gain'] = gain or round(float(min(1.0, dsp.undb(level - st['lufs_m']))), 3)
     if loop:
-        a = PRE + off
         L = x.shape[-1]
+        a = PRE + off if on_grid(name, kind) else best_join(dec, PRE + off, L)
         e['loopStart'], e['loopEnd'] = round(a / SR, 9), round((a + L) / SR, 9)
         st['seam'] = seam(dec, a, a + L)
     elif hold:
         L = loop_len(hold[1] - hold[0])
-        a = dsp.secs(hold[0]) + off
+        a = best_join(dec, dsp.secs(hold[0]) + off, L, 6)
         e['loopStart'], e['loopEnd'] = round(a / SR, 9), round((a + L) / SR, 9)
         st['seam'] = seam(dec, a, a + L)
     for k_, v in (('title', title), ('titleHe', titleHe), ('station', station)):
@@ -150,6 +161,19 @@ def trim_silence(x, thr=-62):
     m = min(400, b - a)
     y[..., -m:] *= np.linspace(1, 0, m)
     return y
+
+
+def on_grid(name, kind):
+    """loops that are played in time with others start exactly on the first beat"""
+    return kind in ('music', 'chant') or name.startswith(('drums_', 'crowd_clap'))
+
+
+def best_join(dec, a, n, reach=12):
+    """The mp3 codec adds different noise to the two copies of the join. Move both loop points together, by whole
+    quanta (still exact at 44.1 and 48 kHz), to where the two copies agree best."""
+    x = np.atleast_2d(dec)
+    c = [a + k * Q for k in sorted(range(-reach, reach + 1), key=abs) if a + k * Q >= 8 and a + k * Q + n + 8 <= x.shape[-1]]
+    return min(c, key=lambda p: float(np.mean((x[:, p - 3:p + 3] - x[:, p + n - 3:p + n + 3]) ** 2)))
 
 
 def seam(dec, a, b):

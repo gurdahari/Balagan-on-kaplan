@@ -46,6 +46,10 @@ MATS = {'f202_opacity': 'D', 'f015_glasses': 'X', 'm107_helmet': 'X', 'm157_helm
         'm157_pistol': 'D', 'm157_shotgun': 'D', 'm157_machinegun': 'D', 'm220_pistol': 'D'}
 UNIFORM = {'medical_male_02', 'police_female_01', 'police_male_01', 'police_male_07'}        # keep their colours: tint mask is 1.0 everywhere
 
+# islands left out of the last level of detail (small gear inside or on top of bigger pieces), and islands moved back there by some metres
+LAST_DROP = {'police_female_01': '69-103,106,108,109,111-115'}
+LAST_BACK = {'police_female_01': ('61-64', .009)}
+
 TAGS = {
  'business_female_02': 'older business', 'business_male_04': 'older business bald', 'business_male_06': 'young business shirt', 'construction_male_07': 'worker hivis helmet',
  'delivery_male_01': 'young casual beard beanie worker', 'female_adult_01': 'young casual', 'female_adult_04': 'young casual jacket', 'female_adult_05': 'young casual business',
@@ -66,6 +70,8 @@ def parse(s):
             a, _, b = p.partition('-')
             for i in range(int(a), int(b or a) + 1): out[i] = k
     return out
+
+def numbers(s): return [i for p in s.split(',') if p for i in range(int(p.split('-')[0]), int(p.split('-')[-1]) + 1)]
 
 def guess(isl):
     w = dict(zip(('root','pelvis','spine','spine1','spine2','neck','head','clavL','armL','foreL','handL','clavR','armR','foreR','handR','thighL','calfL','footL','toeL','thighR','calfR','footR','toeR'), isl['w']))

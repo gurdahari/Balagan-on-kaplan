@@ -16,7 +16,7 @@ import fx
 import inst as I
 import voice as vc
 from bank import put, write_index
-from dsp import SR, TAU, conv, dec, eq, fade, hp, lp, norm, place, reverb_ir, rng, sat, secs, seg, tt, undb, unit, white
+from dsp import SR, TAU, eq, fade, hp, lp, norm, place, reverb_ir, rng, sat, secs, tt, undb, unit, white
 
 SOUNDS = {}
 FS = vc.FS

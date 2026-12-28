@@ -130,7 +130,7 @@ def build(path, preview=None):
     x, y, w, h = R['star']; d.ellipse([x + 2, y + 2, x + 70, y + 70], fill=(238, 110, 24, 255))      # invented pulse icon, no organisation emblem
     d.line([(x + 9, y + 38), (x + 24, y + 38), (x + 30, y + 20), (x + 39, y + 54), (x + 46, y + 32), (x + 50, y + 38), (x + 63, y + 38)], fill=(255, 255, 255, 255), width=5, joint='curve')
     x, y, w, h = R['warn']; d.polygon([(x + w / 2, y + 8), (x + w - 8, y + h - 12), (x + 8, y + h - 12)], fill=(250, 200, 20, 255), outline=(20, 20, 20, 255), width=6); text(im, (x + 40, y + 44, 50, 66), '!', (20, 20, 20), 'rubik', 900, .9)
-    text(im, R['bus_logo'], 'אוטובוס העיר', (255, 255, 255), 'rubik', 700, .78); text(im, R['water_he'], 'משטרה', (255, 255, 255), 'heebo', 900, .86)
+    text(im, R['bus_logo'], 'אוטובוס העיר', (12, 104, 72), 'rubik', 700, .78); text(im, R['water_he'], 'משטרה', (255, 255, 255), 'heebo', 900, .86)
     x, y, w, h = R['speaker']; d.rectangle([x, y, x + w - 1, y + h - 1], fill=(16, 16, 17, 255))
     for r_, c_ in ((48, 44), (42, 22), (30, 38), (13, 60)): d.ellipse([x + 53 - r_, y + 53 - r_, x + 53 + r_, y + 53 + r_], fill=(c_, c_, c_ + 2, 255))
     rect('white', (255, 255, 255)); rect('glow', (255, 240, 200))

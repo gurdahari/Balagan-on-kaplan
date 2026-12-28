@@ -60,10 +60,36 @@ class Bag:
         f = lambda v: np.broadcast_to(np.asarray(v, float), (n,)).copy()
         b.r.append((np.asarray(P, float), nz(D), np.asarray(N, float), f(L), f(W), np.broadcast_to(np.asarray(col, float), (n, 3)).copy(), {q: f(v) for q, v in k.items()}))
 
+    box = None                                                            # (w, h, lowest z) of the card, set by bake(); plants that stand on the ground may touch it
+
+    @staticmethod
+    def fit(P, D, N, L, W, K):
+        """largest length factor (1 .. 0.5) that keeps the blade inside the card, and which blades fit at all"""
+        w, h, z0 = Bag.box
+        m = 0.006 * max(w, h)
+        S = np.cross(D, N)
+        z = np.zeros(len(P))
+        cu, sw = K.get('curl', z), K.get('sweep', z)
+        q, ok = np.ones(len(P)), np.zeros(len(P), bool)
+        for f in (1.0, 0.9, 0.8, 0.7, 0.6, 0.5):
+            hit = np.zeros(len(P), bool)
+            for t in (0.0, 0.3, 0.5, 0.7, 0.85, 1.0):
+                c = P + D * (t * f * L)[:, None] - N * (cu * t * t * f * L)[:, None] + S * (sw * t * t * f * L)[:, None]
+                e = np.abs(S) * (W * np.sqrt(f) * 0.5 * (0.15 if t in (0.0, 1.0) else 1.0))[:, None]
+                hit |= (c[:, 0] - e[:, 0] < m) | (c[:, 0] + e[:, 0] > w - m) | (c[:, 2] - e[:, 2] < z0 + m) | (c[:, 2] + e[:, 2] > h - m)
+            new = ~hit & ~ok
+            q[new] = f
+            ok |= ~hit
+        return q, ok
+
     def emit(b, S, shape=None, seg=5, under=None, rib=None, ribw=0.07, tip=None, tp=2.0, gap=0.0006, mat=None):
         P, D, N, L, W, C = [np.concatenate([q[i] for q in b.r]) for i in range(6)]
         K = {q: np.concatenate([z[6][q] for z in b.r]) for q in b.r[0][6]}
         N = nz(N - (N * D).sum(1, keepdims=True) * D)
+        if Bag.box:                                                       # a blade cut by the card border shows as a straight line in the game
+            q, ok = Bag.fit(P, D, N, L, W, K)
+            P, D, N, L, W, C = P[ok], D[ok], N[ok], (L * q)[ok], (W * np.sqrt(q))[ok], C[ok]
+            K = {a: v[ok] for a, v in K.items()}
         t2 = None if tip is None else C * (1 - 0.8) + 0.8 * np.asarray(tip)
         mt = mat or LEAF
         S.leaves(P + N * gap, D, N, L, W, mt, C, seg=seg, shape=shape, cols2=t2, tp=tp, **K)
@@ -102,6 +128,16 @@ FRONT = np.array([0.0, -1.0, 0.0])
 UP = np.array([0.0, 0.0, 1.0])
 
 
+def inside(p, w, h, m=0.05):
+    """mirror points that lie outside the card (minus a margin) back in: no pile-up along a line"""
+    p = np.array(p, float)
+    for k, s in ((0, w), (2, h)):
+        a, b = m * s, (1 - m) * s
+        p[..., k] = np.where(p[..., k] < a, 2 * a - p[..., k], p[..., k])
+        p[..., k] = np.where(p[..., k] > b, 2 * b - p[..., k], p[..., k])
+    return p
+
+
 def crown(S, r, w, h, ntw, base=(0.5, 0.02), centre=(0.5, 0.50), rad=(0.45, 0.24, 0.43), stem=0.010, col=BARK, droop=0.05, fill=0.30, square=0.55):
     """twigs from a short stem to points on / in an ellipsoid. Returns their polylines"""
     b = np.array([base[0] * w, 0.02, base[1] * h])
@@ -121,7 +157,7 @@ def crown(S, r, w, h, ntw, base=(0.5, 0.02), centre=(0.5, 0.50), rad=(0.45, 0.24
         s, _ = at(main, [np.clip(0.35 + 0.5 * (z * 0.5 + 0.5) + r.normal(0, 0.08), 0.15, 1.0)])
         s = s[0]
         mid = s * 0.45 + tip * 0.55 + [r.normal(0, 0.02 * w), r.normal(0, 0.02 * w), 0.05 * h + abs(d[0]) * 0.05 * h]
-        tip = tip - [0, 0, droop * h * r.uniform(0.2, 1.2) * (1 - 0.6 * z)]
+        tip = inside(tip - [0, 0, droop * h * r.uniform(0.2, 1.2) * (1 - 0.6 * z)], w, h, 0.05)
         p = bez(s, mid, tip, 12)
         S.tube(p, np.linspace(stem * 0.36, stem * 0.13, 12), col, 5, caps=False)
         out.append((p, d))
@@ -219,7 +255,7 @@ def _(S, r):
         if r.random() < 0.86:
             m = int(r.integers(6, 12))
             P, T = at(p, r.uniform(0.55, 1.0, m))
-            P = P + r.normal(0, 0.022, (m, 3)) + d * 0.014
+            P = inside(P + r.normal(0, 0.022, (m, 3)) + d * 0.014, 0.9, 0.9, 0.055)
             hue = r.random()
             for q in P:
                 ax = nz(d * 0.7 + np.array([0, -0.75, 0.30]) + r.normal(0, 0.45, 3))
@@ -326,21 +362,22 @@ def flame(S, r, flowers):
     b, f = Bag(), Bag()
     bk = M('#85796a', 0.9)
     tw = M('#9aa062', 0.7)
-    fork = np.array([0.50, 0.04, 0.16])
-    S.tube(bez([0.5, 0.04, 0.0], [0.49, 0.04, 0.08], fork, 5), np.linspace(0.011, 0.010, 5), bk, 8)
-    ends = [np.array(q) + r.normal(0, 0.015, 3) for q in ((0.25, 0.02, 0.38), (0.43, 0.10, 0.60), (0.62, -0.04, 0.52), (0.78, 0.06, 0.36), (0.47, -0.12, 0.33))]
+    # a leafy cluster that fills its card (tree crowns are built from many of these), only a short stub of branch below
+    fork = np.array([0.50, 0.04, 0.09])
+    S.tube(bez([0.5, 0.04, 0.0], [0.49, 0.04, 0.05], fork, 5), np.linspace(0.010, 0.009, 5), bk, 8)
+    ends = [np.array(q) + r.normal(0, 0.015, 3) for q in ((0.20, 0.02, 0.33), (0.36, 0.10, 0.60), (0.62, 0.00, 0.62), (0.81, 0.06, 0.36), (0.51, -0.10, 0.36))]
     for e in ends:
         q = bez(fork, fork * 0.45 + e * 0.55 + [0, 0, -0.03], e, 8)
-        S.tube(q, np.linspace(0.0085, 0.0055, 8), bk, 7)
+        S.tube(q, np.linspace(0.0075, 0.0050, 8), bk, 7)
         g = r.uniform(0, 6.28)
-        n = 8
+        n = 9
         for k in range(n):
             a = g + k * 2.4 + r.normal(0, 0.2)
-            el = r.uniform(0.05, 0.85) if k < n - 2 else r.uniform(0.9, 1.25)
+            el = r.uniform(-0.75, 0.80) if k < n - 2 else r.uniform(0.9, 1.25)
             L = r.uniform(0.25, 0.36)
             d = np.array([np.cos(a) * np.cos(el), np.sin(a) * np.cos(el) * 0.75, np.sin(el)])
             tip = e + d * L
-            tip[0], tip[2] = np.clip(tip[0], 0.075, 0.925), np.clip(tip[2], 0.12, 0.93)
+            tip[0], tip[2] = np.clip(tip[0], 0.075, 0.925), np.clip(tip[2], 0.075, 0.935)
             s0 = q[-1] - (q[-1] - q[-3]) * r.uniform(0, 1.0)
             p = bez(s0, (s0 + tip) / 2 + np.array([0, 0, 0.055 + 0.05 * np.cos(el)]), tip - [0, 0, 0.045 * np.cos(el)], 12)
             frond(b, S, r, p, nz(np.array([d[0] * -0.25, -0.62, 0.85]) + r.normal(0, 0.16, 3)), r.uniform(0.068, 0.088), ['#6d8c3a', '#789741', '#5f7e34'], tw, 0.0175)
@@ -667,6 +704,7 @@ def bake(name, draft):
     t = time.time()
     c = CARDS[name]
     S = Geo(77 + ORDER.index(name) * 13)
+    Bag.box = (c['w'], c['h'], 0.0 if c['kind'] in ('tree', 'shrub') else -1.0) if c['kind'] != 'ground' else None
     c['f'](S, S.r)
     x, y, w, h = RECT[name]
     # content keeps 4 px away from the cell border

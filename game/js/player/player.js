@@ -1,0 +1,50 @@
+// The person at the controls: walking, getting in and out of vehicles, driving.
+import { THREE, U } from '../render/shared.js';
+import { GR, G, H } from '../phys/world.js';
+import { clamp, damp, dampAngle, wrap, dist2, smooth } from '../core/util.js';
+import { ASSIST } from '../../data/vehicles.js';
+import { t, store } from '../core/i18n.js';
+import { Car } from '../actors/cars.js';
+const CAP = { r:.28, hh:.60 };                      // capsule: 1.76 m tall
+export class Player {
+  constructor(g) {
+    this.g = g; const P = g.phys, R = P.R; this.x = 0; this.y = 0; this.z = 0; this.vx = this.vy = this.vz = 0; this.yaw = 0; this.car = null; this.mode = 'foot'; this.ground = true; this.air = 0; this.speed = 0; this.move = [0,0]; this.anim = 'idle_neutral_1'; this.health = 100; this.hornT = 0; this.steer = 0; this.fwd = 0; this.back = 0;
+    this.body = P.w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -200, 0)); this.body.userData = { player:this }; this.col = P.w.createCollider(R.ColliderDesc.capsule(CAP.hh, CAP.r).setCollisionGroups(GR.char).setFriction(.2), this.body);
+    const c = this.cc = P.w.createCharacterController(.02); c.enableAutostep(.36, .16, true); c.enableSnapToGround(.35); c.setMaxSlopeClimbAngle(52*Math.PI/180); c.setMinSlopeSlideAngle(58*Math.PI/180); c.setApplyImpulsesToDynamicBodies(true); c.setCharacterMass(80); c.setSlideEnabled(true);
+  }
+  get pos() { return this.car ? this.car.v : this; }
+  place(x, z, yaw = 0, y) { const h = y ?? this.g.phys.floor(x, z, this.g.city.T(x, z)+3, 14) ?? this.g.city.T(x, z); this.x = x; this.z = z; this.y = h; this.yaw = yaw; this.vx = this.vy = this.vz = 0; this.body.setTranslation({ x, y:h+CAP.hh+CAP.r, z }, true); this.body.setNextKinematicTranslation({ x, y:h+CAP.hh+CAP.r, z }); this.col.setEnabled(true); this.px = [x, h, z]; }
+  // ------------------------------------------------------------------ vehicles
+  /** nearest vehicle within reach */
+  reach(r = 3.6) { let b = null, bd = 1e9; const f = c => { if (c.gone || c.type.startsWith('train')) return; const m = this.g.look.model(c.type), dx = this.x-c.x, dz = this.z-c.z, yaw = c.v ? Math.atan2(c.v.fx, c.v.fz) : c.yaw, lx = dx*Math.cos(yaw)-dz*Math.sin(yaw), lz = dx*Math.sin(yaw)+dz*Math.cos(yaw), d = Math.hypot(Math.max(0, Math.abs(lx)-m.wid/2), Math.max(0, Math.abs(lz)-m.len/2)); if (d < 1.9 && Math.abs(this.y-c.y) < 2 && d < bd) { bd = d; b = c; } }; for (const c of this.g.cars.active) f(c); this.g.cars.nearParked(this.x, this.z, r+3, c => { if (!c.v) f(c); }); for (const c of this.g.cars.traffic) if (!c.v) f(c); return b; }
+  enter(c, instant) {
+    const C = this.g.cars; if (c.ai) { c.ai = false; if (c.link) { const A = c.link.cars[c.lane], i = A.indexOf(c); if (i >= 0) A.splice(i, 1); c.link = null; } const i = C.traffic.indexOf(c); if (i >= 0) C.traffic.splice(i, 1); this.g.emit?.('carjack', c); } if (!c.v) C.wake(c); const v = c.v; v.parked = false; v.simple = false; v.engineOn = true; v.body.enableCcd(true); v.body.wakeUp(); c.mine = true; c.owned = true; c.moved = true; this.car = c; this.mode = 'car'; this.col.setEnabled(false); this.body.setTranslation({ x:0, y:-200, z:0 }, false); this.applyAssist(); if (!c.view) { c.view = this.g.look.make(c.type); this.g.R.scene.add(c.view.obj); } v.obj = c.view.obj; if (!instant) { c.doorT[0] = 1; setTimeout(() => { c.doorT[0] = 0; }, 650); this.g.sound.play('car_door_open', { vol:.7 }); this.g.sound.play('car_door_close', { vol:.8, delay:.75 }); if (!v.s.ev && !v.bike) this.g.sound.play('engine_start', { vol:.7, delay:.8 }); }
+    this.eng?.stop(); this.eng = this.g.sound.ready ? this.g.sound.engine(c.type, v.s) : null; this.g.rig.yaw = instant ? Math.atan2(v.fx, v.fz) : this.g.rig.yaw; this.g.cars.redo = true; this.g.emit?.('enter', c);
+  }
+  exit() {
+    const c = this.car; if (!c) return; const v = c.v; if (v.speed > 9) return; const m = this.g.look.model(c.type), rx = Math.cos(Math.atan2(v.fx, v.fz)), rz = -Math.sin(Math.atan2(v.fx, v.fz)); let ok = null; for (const s of [1, -1]) { const x = v.x+rx*s*(m.wid/2+.55), z = v.z+rz*s*(m.wid/2+.55), y = this.g.phys.floor(x, z, v.y+1.4, 4); if (y !== null && this.g.phys.cast(v.x, v.y+1, v.z, rx*s, 0, rz*s, m.wid/2+.8) === Infinity) { ok = [x, y, z, s]; break; } } if (!ok) ok = [v.x-v.fx*(m.len/2+.8), v.y, v.z-v.fz*(m.len/2+.8), 1];
+    this.car = null; this.mode = 'foot'; v.input.throttle = 0; v.input.brake = 0; v.input.hand = 1; v.parked = true; v.engineOn = false; c.mine = false; c.doorT[ok[3] > 0 ? 0 : 1] = 1; setTimeout(() => { c.doorT[0] = c.doorT[1] = 0; }, 900); this.place(ok[0], ok[2], Math.atan2(v.fx, v.fz), ok[1]); this.eng?.stop(); this.eng = null; this.g.sound.play('car_door_open', { vol:.7 }); this.g.sound.play('car_door_close', { vol:.8, delay:.9 }); this.g.cars.traffic.includes(c) || (c.slot === undefined && !this.g.cars.loose.includes(c) && this.g.cars.loose.push(c)); this.g.rig.dist = 3.4; this.g.emit?.('exit', c);
+  }
+  applyAssist() { const a = ASSIST[store.get('assist', 'normal')] || ASSIST.normal; if (this.car) this.car.v.assist = a; }
+  /** put the vehicle back on the nearest lane, upright */
+  recover() { const c = this.car, G = this.g.graph; if (!c) return; const n = G.nearest(c.v.x, c.v.z, undefined, 120, l => l.cls !== 'service') || G.nearest(c.v.x, c.v.z, undefined, 200); if (!n) return; const p = G.at(n.l, clamp(n.s, 4, Math.max(4, n.l.len-4)), n.l.off[n.l.off.length-1]); c.v.setPose(p.x, p.y+.25, p.z, p.yaw); c.v.read(); c.x = p.x; c.y = p.y; c.z = p.z; this.g.cars.clear(c, 1); c.v.dirn = 1; c.v.gear = 1; c.v.read(); this.g.cars.snap(c, true); this.g.rig.yaw = p.yaw; this.g.rig.cut(); }
+  /** debug-like convenience of the first version: cycle through the vehicle types */
+  nextCar(type) { const L = Object.keys(this.g.look.types).filter(k => !/^(heli|train)/.test(k)), old = this.car, i = (L.indexOf(type || old?.type || L[0])+(type ? 0 : 1)) % L.length; let x, y, z, yaw; if (old) { const v = old.v; x = v.x; y = v.y; z = v.z; yaw = Math.atan2(v.fx, v.fz); } else { x = this.x+Math.sin(this.yaw)*3; z = this.z+Math.cos(this.yaw)*3; y = this.y; yaw = this.yaw; } const c = new Car(L[i], { x, y:y+.15, z, yaw, c1:old ? old.c1 : [.62,.10,.06], dirt:.08 }); if (old) { this.eng?.stop(); this.eng = null; this.car = null; old.view?.dispose(); old.view = null; this.g.cars.remove(old); } this.enter(c, true); return L[i]; }
+  // ------------------------------------------------------------------ per frame, before physics
+  update(dt) {
+    const g = this.g, I = g.input; if (this.car) { const c = this.car, v = c.v, d = I.drive(); this.fwd = d.fwd > this.fwd ? Math.min(d.fwd, this.fwd+dt*6) : Math.max(d.fwd, this.fwd-dt*9); this.back = d.back > this.back ? Math.min(d.back, this.back+dt*7) : Math.max(d.back, this.back-dt*12); this.steer = d.steer; v.drive(this.fwd, this.back, d.steer, d.hand); v.body.wakeUp(); const night = U.uNight.value > .25 || g.sky.rain > .4; if (I.press('lights')) this.lightsOn = !(this.lightsOn ?? night); c.lights = (this.lightsOn ?? night) ? 1 : 0; c.brake = v.dirn < 0 && v.vlong < .3 && this.back > .05 ? 2 : v.input.brake > .04 || d.hand ? 1 : 0;
+      if (I.press('enter')) { this.exit(); return; } if (I.press('cam')) { g.rig.mode = (g.rig.mode+1)%4; g.rig.cut(); } if (I.press('reset')) this.recover(); this.horn(I.is('horn')); if (c.siren !== undefined && /police|ambulance/.test(c.type) && I.press('next')) { c.siren = c.siren ? 0 : 1; } if (v.up < .25 && v.speed < 1.5) { this.flip = (this.flip || 0)+dt; if (this.flip > 2.2) { this.flip = 0; const yaw = Math.atan2(v.fx, v.fz); v.setPose(v.x, v.y+.5, v.z, yaw); } } else this.flip = 0; return; }
+    // on foot
+    const m = I.move(), run = I.is('run'), yaw = g.rig.yaw, l = Math.hypot(m[0], m[1]); const sp = l > .05 ? (run ? 5.6 : 1.75 + .0)*Math.min(1, l) : 0, dir = Math.atan2(-m[0], m[1]) + yaw; const tx = Math.sin(dir)*sp, tz = Math.cos(dir)*sp, k = this.ground ? 10 : 1.6; this.vx = damp(this.vx, tx, k, dt); this.vz = damp(this.vz, tz, k, dt); this.speed = Math.hypot(this.vx, this.vz); if (l > .05) this.yaw = dampAngle(this.yaw, dir, run ? 9 : 11, dt); if (I.press('jump') && this.ground && !this.busy) { this.vy = 4.4; this.ground = false; this.jumped = true; }
+    if (!this.busy) { const c = this.near = this.reach(); if (I.press('enter') && c) { this.enter(c); return; } }
+  }
+  pre(h) { // physics step
+    if (this.car) return; const P = this.g.phys, t0 = this.body.translation(); this.px = [this.x, this.y, this.z]; this.vy = Math.max(-40, this.vy-9.81*h*1.25); this.cc.computeColliderMovement(this.col, { x:this.vx*h, y:this.vy*h, z:this.vz*h }, undefined, GR.char); const d = this.cc.computedMovement(), was = this.ground; this.ground = this.cc.computedGrounded(); if (this.ground && this.vy < 0) { if (!was && this.vy < -5) this.land = -this.vy; this.vy = -.6; } if (this.vy > 0 && d.y < this.vy*h*.2) this.vy = 0; this.air = this.ground ? 0 : this.air+h; const n = { x:t0.x+d.x, y:t0.y+d.y, z:t0.z+d.z }; this.body.setNextKinematicTranslation(n); this.x = n.x; this.y = n.y-CAP.hh-CAP.r; this.z = n.z; if (this.y < -40) this.place(this.x, this.z, this.yaw);
+  }
+  /** after physics: camera and sound */
+  late(dt) {
+    const g = this.g; if (this.car) { const v = this.car.v; g.rig.vehicle(v, dt, g.input); if (!this.eng && g.sound.ready && v.engineOn) this.eng = g.sound.engine(this.car.type, v.s); this.eng?.update(v, dt); return; } const a = g.phys.alpha, q = this.px || [this.x, this.y, this.z], p = this.rp ||= { x:0, y:0, z:0 }; p.x = q[0]+(this.x-q[0])*a; p.y = q[1]+(this.y-q[1])*a; p.z = q[2]+(this.z-q[2])*a; p.body = this.body; g.rig.foot(p, dt, g.input, this.aiming, { run:this.speed > 3 });
+  }
+  horn(on) { if (on && !this.hs) { const t = this.car.type, n = /bus|truck/.test(t) ? 'horn_4' : /scooter|motor|bike/.test(t) ? 'horn_3' : 'horn_1'; this.hs = this.g.sound.loop(n, { vol:.9 }); this.g.emit?.('horn', this.car); } else if (!on && this.hs) { this.hs.stop(.08); this.hs = null; } }
+  hint() { if (this.car) return null; return this.near ? [['F', t('enter')]] : null; }
+}

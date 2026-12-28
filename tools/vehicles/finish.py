@@ -26,7 +26,7 @@ def _bvh(meshes, wheels, ground=False, skip=()):
 def orient(meshes, wheels=(), n=9, dist=.7, verbose=False):
     """back faces are culled in the game: turn every connected piece so that its front looks at the more open side"""
     rnd = np.random.default_rng(5); d = rnd.normal(size=(64, 3)); d = unit(d); flipped = {}
-    MOVE = ('wheel', 'door', 'hood', 'trunk', 'steer', 'turret', 'rotor', 'tailrotor', 'basket', 'box', 'gate', 'flap')      # judged on their own; the rest with all of these removed
+    MOVE = ('wheel', 'door', 'hood', 'trunk', 'steer', 'turret', 'rotor', 'tailrotor', 'basket', 'box', 'gate', 'flap', 'load')      # judged on their own; the rest with all of these removed
     mv = lambda k: k.startswith(MOVE); allb = _bvh(meshes, (), skip=[k for k in meshes if mv(k)]) if any(not mv(k) and 'glass' not in k for k in meshes) else None
     for k, m in meshes.items():
         if 'glass' in k or k == 'lod': continue
@@ -112,9 +112,10 @@ def bake_ao(meshes, wheels=(), n=40, dist=.9, ground=True, strength=1.0, skip=()
     bvh = _bvh(meshes, wheels, ground, skip)
     i = np.arange(n) + .5; ph = i * pi * (3 - sqrt(5)); r = np.sqrt(i / n); D = np.stack([r * np.cos(ph), r * np.sin(ph), np.sqrt(1 - i / n)], 1)      # cosine weighted
     for k, m in meshes.items():
-        if k == 'lod' or (only is not None and k not in only): continue
-        P, N, U, M, T = m.arrays()
-        if len(P) == 0: continue
+        if only is not None and k not in only: continue
+        if not m.tris: continue
+        bv = _bvh({'x': m}, (), ground) if k == 'lod' else bvh; nr = 24 if k == 'lod' else n
+        P, N, U, M, T = m.arrays()                                               # last: every call of arrays() replaces the mesh's own arrays, U must be the live one
         if 'glass' in k: U[M != DECAL] = (1, 0); continue
         if k.startswith('wheel'):
             U[M != DECAL] = (1, 0); rad = np.hypot(P[:, 1], P[:, 2]); R = rad.max(); xx = P[:, 0] / max(P[:, 0].max(), 1e-3)
@@ -124,10 +125,10 @@ def bake_ao(meshes, wheels=(), n=40, dist=.9, ground=True, strength=1.0, skip=()
         for j, q in enumerate(idx):
             nn = N[q]; p = P[q] + nn * .006; X = np.cross(nn, [0, 0, 1.] if abs(nn[2]) < .8 else [1., 0, 0]); X /= max(np.linalg.norm(X), 1e-9); Y = np.cross(nn, X); W = D[:, :1] * X + D[:, 1:2] * Y + D[:, 2:] * nn
             s = 0.0; pt_ = tuple(p)
-            for d in W.tolist():
-                h = bvh.ray_cast(pt_, d, dist)[3]
+            for d in W[::max(1, len(W) // nr)].tolist():
+                h = bv.ray_cast(pt_, d, dist)[3]
                 if h is not None: s += (1 - h / dist) ** .6
-            A[j] = 1 - strength * s / n
+            A[j] = 1 - strength * s / len(W[::max(1, len(W) // nr)])
         U[M != DECAL, 0] = np.clip(A[inv], 0, 1)[M != DECAL]; U[M != DECAL, 1] = 0
     return meshes
 

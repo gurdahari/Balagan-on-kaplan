@@ -13,7 +13,7 @@ os.environ.setdefault('NUMBA_NUM_THREADS', '1')
 import numpy as np
 from numba import njit
 from scipy import signal as sg
-from scipy.fft import irfft, next_fast_len, rfft
+from scipy.fft import irfft, rfft
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 
 SR = 44100

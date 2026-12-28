@@ -4,7 +4,7 @@ import { clamp, lerp, smooth, damp } from '../core/util.js';
 const c3 = (r, g, b) => new THREE.Vector3(r, g, b);
 // key colours by sun height (sine): [height, zenith, horizon, sun colour, sun power, ambient, fog-sun]
 const K = [
-  [-.30, c3(.006,.010,.026), c3(.022,.028,.052), c3(.45,.55,.85), .10, .10, c3(.03,.035,.06)],
+  [-.30, c3(.011,.016,.036), c3(.050,.046,.058), c3(.45,.55,.85), .10, .10, c3(.03,.035,.06)],
   [-.10, c3(.016,.028,.075), c3(.105,.075,.085), c3(.45,.55,.85), .10, .16, c3(.22,.12,.09)],
   [ .00, c3(.075,.125,.27),  c3(.62,.36,.21),   c3(1.,.42,.16),  .55, .38, c3(1.05,.48,.20)],
   [ .10, c3(.13,.24,.49),    c3(.78,.60,.43),   c3(1.,.66,.36),  2.1, .68, c3(1.2,.80,.46)],
@@ -18,8 +18,8 @@ export class Sky {
     this.u = { zen:{value:c3(0,0,0)}, hor:{value:c3(0,0,0)}, sunc:{value:c3(0,0,0)}, moon:{value:c3(0,0,0)}, cl:{value:.3}, disc:{value:1}, nightK:{value:0}, cyc:{value:0}, lit:{value:c3(0,0,0)}, glow:{value:c3(0,0,0)} };
     const vs = `varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*1000.,1.); gl_Position=p.xyww; gl_Position.z=p.w*.999999; }`;
     const fs = env => `varying vec3 vD; uniform vec3 zen,hor,sunc,moon,lit,glow; uniform float cl,disc,nightK,cyc; ${GLSL_PARS.replace(/uniform highp sampler2DShadow[^;]*;/, '').replace(/#define TAP[\s\S]*?vec3 fogApply/, 'vec3 fogApply').replace(/vec3 toWorldDir[^\n]*\n/, '').replace(/uniform mat4 csmM\[3\]; uniform vec3 csmT,csmB;/, '')}
-      void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(1.-exp(-h*3.4),.72)); float s=max(dot(d,uSun),0.); c+=sunc*(pow(s,8.)*.055+pow(s,90.)*.22)*(1.-cl*.6); c=mix(c,hor*vec3(1.02,1.,.97),exp(-h*16.)*.65);
-       ${env ? '' : `if(disc>.5) c+=sunc*smoothstep(.99985,.99993,s)*22.*(1.-smoothstep(.3,.8,cl)*.9);
+      void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(1.-exp(-h*3.4),.72)); float s=max(dot(d,uSun),0.); c+=sunc*(pow(s,8.)*.055+pow(s,90.)*.22+pow(s,700.)*.55+pow(s,5200.)*2.6)*(1.-cl*.6); c=mix(c,hor*vec3(1.02,1.,.97),exp(-h*16.)*.65);
+       ${env ? '' : `if(disc>.5) c+=sunc*smoothstep(.99978,.99994,s)*26.*(1.-smoothstep(.3,.8,cl)*.9);
        if(nightK>.02){ vec3 q=floor(d*190.); float st=hash12(q.xy+q.z*7.13); vec3 f=fract(d*190.)-.5; c+=vec3(.9,.95,1.)*step(.9965,st)*smoothstep(.34,.0,length(f))*.55*nightK*(1.-cl)*smoothstep(.02,.25,h); float m=dot(d,moon); c+=vec3(.85,.9,1.)*smoothstep(.99962,.99975,m)*(1.1+.35*vnoise(d.xy*260.))*nightK*(1.-cl*.7)+vec3(.10,.12,.18)*pow(max(m,0.),220.)*nightK; }`}
        if(d.y>.008){ vec2 p=d.xz/(d.y+.10)*1.35+vec2(cyc*.8,cyc*.3); float n=fbm(p*1.25)+.42*fbm(p*3.6+3.)-.21; float dn=smoothstep(.72-cl*.62,1.02-cl*.40,n+.10); float sh=fbm(p*1.25+uSun.xz*.16); float li=clamp(1.15-(sh-.35)*1.5,.28,1.25); vec3 cc=lit*li+sunc*pow(s,10.)*.35*(1.-dn*.6); c=mix(c,cc,dn*smoothstep(.008,.16,d.y)*.93); }
        if(d.y<0.) c=mix(c,hor*.55,smoothstep(0.,-.18,d.y)); c+=glow*exp(-abs(d.y)*7.); gl_FragColor=vec4(c,1.); }`;
@@ -34,12 +34,12 @@ export class Sky {
     this.hours = (this.hours + dt * this.speed) % 24; const T = this.target; this.cloud = damp(this.cloud, T.cloud, .05, dt); this.rain = damp(this.rain, T.rain, .12, dt); this.haze = damp(this.haze, T.haze, .1, dt); this.wet = clamp(this.wet + dt * (this.rain > .15 ? .035 : -.006)); if (force) { this.cloud = T.cloud; this.rain = T.rain; this.haze = T.haze; }
     const d = this.sunAt(this.hours), h = d.y; let i = 0; while (i < K.length - 2 && h > K[i+1][0]) i++; const a = K[i], b = K[i+1], t = clamp((h - a[0]) / (b[0] - a[0])); const V = n => a[n].clone().lerp(b[n], t), N = n => lerp(a[n], b[n], t), u = this.u, cl = this.cloud, over = smooth(.55, 1, cl);
     this.night = smooth(.05, -.12, h); const zen = V(1), hor = V(2), sun = V(3), grey = c3(.36,.40,.45).multiplyScalar(clamp(h*2.2 + .12, .035, 1)); zen.lerp(grey, over*.85); hor.lerp(grey.clone().multiplyScalar(1.15), over*.8);
-    const glow = c3(.085,.062,.040).multiplyScalar(this.night); u.zen.value.copy(zen); u.hor.value.copy(hor); u.glow.value.copy(glow); u.cl.value = cl; u.nightK.value = this.night; u.cyc.value += dt * .0022; u.disc.value = h > -.05 ? 1 : 0; let pow = N(4) * (1 - over*.82);
+    const glow = c3(.120,.086,.054).multiplyScalar(this.night); u.zen.value.copy(zen); u.hor.value.copy(hor); u.glow.value.copy(glow); u.cl.value = cl; u.nightK.value = this.night; u.cyc.value += dt * .0022; u.disc.value = h > -.05 ? 1 : 0; let pow = N(4) * (1 - over*.82);
     const moon = this.sunAt((this.hours + 12.6) % 24); moon.y = Math.abs(moon.y)*.8 + .25; moon.normalize(); u.moon.value.copy(moon); const nightSun = h < -.045, dir = nightSun ? moon : d.clone(); if (!nightSun) { dir.y = Math.max(dir.y, .035); dir.normalize(); pow *= smooth(-.045, .05, h); } else pow = .16 * smooth(-.045, -.12, h) * (1 - over*.7);
     u.sunc.value.copy(nightSun ? c3(0,0,0) : sun).multiplyScalar(nightSun ? 0 : clamp(N(4)*.42, 0, 1.6)); u.lit.value.copy(hor).multiplyScalar(.45).add(sun.clone().multiplyScalar((nightSun ? .02 : N(4)*.17)*(1-over*.45))).add(glow.clone().multiplyScalar(.6));
     this.R.setSun(dir, new THREE.Color(nightSun ? .62 : sun.x, nightSun ? .74 : sun.y, nightSun ? 1 : sun.z), pow); this.sunH = h;
-    U.uAmb.value = .84; U.uTime.value += dt; U.uNight.value = this.night; U.uWet.value = this.wet; const fog = hor.clone().lerp(zen, .18); U.uFogCol.value.copy(fog).add(glow.clone().multiplyScalar(.55)); U.uFogSun.value.copy(V(6)).multiplyScalar(1-over*.7).lerp(U.uFogCol.value, over*.8); U.uFogD.value = .00021 * this.haze * (1 + this.rain*2.4 + over*.35); U.uLampK.value = this.night * 1.15 + over * .12 * (h < .25 ? 1 : 0);
-    const L = N(5); this.R.exposure = damp(this.R.exposure, (this.indoor ? 1.0 : lerp(1.22, 1.75, this.night)) * (1 + over*.25), force ? 1e3 : 1.6, dt); this.amb = L;
+    U.uAmb.value = .84; U.uTime.value += dt; U.uNight.value = this.night; U.uWet.value = this.wet; const fog = hor.clone().lerp(zen, .18); U.uFogCol.value.copy(fog).add(glow.clone().multiplyScalar(.55)); U.uFogSun.value.copy(V(6)).multiplyScalar(1-over*.7).lerp(U.uFogCol.value, over*.8); U.uFogD.value = .00021 * this.haze * (1 + this.rain*2.4 + over*.35); U.uLampK.value = this.night * 2.7 + over * .12 * (h < .25 ? 1 : 0);
+    const L = N(5); this.R.exposure = damp(this.R.exposure, (this.indoor ? 1.0 : lerp(1.22, 2.05, this.night)) * (1 + over*.25), force ? 1e3 : 1.6, dt); this.amb = L;
     // refresh sky reflections when the light has changed noticeably
     const key = this.hours * 6 + cl * 20; if (force || Math.abs(key - this.envT) > (Math.abs(h) < .25 ? .5 : 1.5)) { this.envT = key; const rt = this.pm.fromScene(this.envScene, 0, 1, 100); this.R.scene.environment = rt.texture; this.old?.dispose(); this.old = rt; }
     this.R.scene.environmentIntensity = 1.0;

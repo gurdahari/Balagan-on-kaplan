@@ -4,8 +4,6 @@
 
 rows: whole spectrogram, short-term loudness, chroma over time, zoom of two bars with the beat grid, long-term spectrum
 """
-import json
-import os
 import sys
 
 import matplotlib
@@ -57,9 +55,8 @@ def main():
     out, name, bpm = sys.argv[1], sys.argv[2], float(sys.argv[3])
     zb = int(sys.argv[4]) if len(sys.argv) > 4 else 8
     key = [float(v) for v in sys.argv[5].split(',')] if len(sys.argv) > 5 else None
-    m = json.load(open(os.path.join(bank.META, name + '.json')))
-    y = bank.decode(os.path.join(bank.OUT, m['entry']['file']), m['stat']['ch'])
-    x = dsp.to_mono(y)
+    y = bank.load(name)
+    x, loud = dsp.to_mono(y), dsp.lufs(y)
     bar = 240 / bpm
     fig, ax = plt.subplots(5, 1, figsize=(17, 14), gridspec_kw={'height_ratios': [3, 1, 1.6, 3, 1.4]})
     tk = [50, 100, 200, 500, 1000, 2000, 5000, 10000]
@@ -92,7 +89,7 @@ def main():
     ax[4].semilogx(c3, REF, '--', label='typical mastered pop')
     ax[4].grid(alpha=.3)
     ax[4].legend()
-    fig.suptitle(f"{name}  {m['stat']['dur']:.1f}s  LUFS {m['stat']['lufs']:.1f}")
+    fig.suptitle(f"{name}  {len(x) / SR:.1f}s  LUFS {loud:.1f}")
     fig.tight_layout(pad=.5)
     fig.savefig(out, dpi=62)
     tot = C.sum(1)
@@ -106,7 +103,7 @@ def main():
     lr = np.corrcoef(y[0], y[1])[0, 1] if y.ndim == 2 else 1
     low = np.corrcoef(dsp.lp(y[0], 120), dsp.lp(y[1], 120))[0, 1] if y.ndim == 2 else 1
     print('   short-term range %.1f LU, peak-to-loudness %.1f dB, L/R corr %.2f (below 120 Hz %.2f), side/mid %.1f dB, spectrum vs ref (dB) %s' % (
-        s[int(.95 * len(s))] - s[int(.1 * len(s))], 20 * np.log10(np.abs(y).max()) - m['stat']['lufs'], lr, low,
+        s[int(.95 * len(s))] - s[int(.1 * len(s))], 20 * np.log10(np.abs(y).max()) - loud, lr, low,
         dsp.db(dsp.rms(y[0] - y[1]) / dsp.rms(y[0] + y[1])) if y.ndim == 2 else -99, ' '.join(f'{v:+.0f}' for v in (T - REF)[::2])))
 
 

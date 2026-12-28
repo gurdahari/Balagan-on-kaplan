@@ -73,7 +73,8 @@ def pack():
     im = np.concatenate([enc_c(np.clip(C, 0, 1)), np.round(A * 255).astype(np.uint8)[..., None]], -1)
     os.makedirs(OUT, exist_ok=True)
     f = f'{OUT}/leaves.webp'
-    Image.fromarray(im, 'RGBA').save(f, quality=int(os.environ.get('QL', 84)), alpha_quality=int(os.environ.get('QA', 88)), method=6, exact=True)
+    Image.fromarray(im, 'RGBA').save(f + '.tmp', 'WEBP', quality=int(os.environ.get('QL', 90)), alpha_quality=int(os.environ.get('QA', 92)), method=6, exact=True)
+    os.replace(f + '.tmp', f)
     with open(f'{OUT}/leaves.json', 'w') as o:
         o.write('[\n' + ',\n'.join(json.dumps(q) for q in js) + '\n]\n')
     print('leaves %.2f MB' % (os.path.getsize(f) / 1e6))

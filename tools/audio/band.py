@@ -10,7 +10,7 @@ from collections import namedtuple
 import numpy as np
 
 import dsp
-from dsp import SR, lufs, place, rng, secs, to_stereo, undb
+from dsp import lufs, place, rng, secs, to_stereo, undb
 from inst import N
 
 Ev = namedtuple('Ev', 'b d m v f')          # beat, beats, midi, velocity, flags

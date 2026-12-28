@@ -11,11 +11,10 @@ import numpy as np
 
 import drums as D
 import dsp
-import fx
 import inst as I
-from band import CURVES, Ev, PC, Song, beats, chord, master, parse, report, shift, voicing
+from band import Ev, PC, Song, chord, master, parse, report, voicing
 from bank import put, write_index
-from dsp import SR, TAU, conv, eq, fade, hp, lp, reverb_ir, rng, sat, secs, seg, shaped, svf, tt, undb, white
+from dsp import SR, TAU, conv, eq, fade, hp, lp, reverb_ir, rng, sat, secs, shaped, svf, tt, undb, white
 
 SOUNDS = {}
 STATIONS = {'med': ('Radio Balagan Levant', 'רדיו בלגן לבנט'), 'techno': ('Marpeset FM', 'מרפסת אף־אם'),

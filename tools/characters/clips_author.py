@@ -42,7 +42,7 @@ def rods(*f):
     return g
 
 # ================================================================ driving / riding (hip point = pelvis joint)
-WHEEL = dict(c=np.array([0, .325, .345]), r=.183, tilt=25.0)      # steering wheel centre relative to the hip point
+WHEEL = dict(c=np.array([0, .38, .375]), r=.182, tilt=24.0)       # steering wheel centre relative to the hip point, as in game/assets/vehicles (sedan, hatch, suv)
 def _drive(name, steer):
     hip = np.array([0, .50, 0]); c = Clip(name, 3.0, 20, True, frame={'lh': 'world', 'rh': 'world'}, hip=hip.tolist()); a = np.radians(WHEEL['tilt']); u = np.array([0, np.cos(a), np.sin(a)]); n = np.array([0, np.sin(a), -np.cos(a)]); C = hip + WHEEL['c']; R = WHEEL['r']; ex = np.array([1., 0, 0])
     c.meta['wheel'] = dict(centre_from_hip=WHEEL['c'].tolist(), radius=R, tilt_deg=WHEEL['tilt'], steer_deg=steer)
@@ -63,7 +63,7 @@ def _drive(name, steer):
     c.k('lf', (.13, .235, .70, 8, -32, 0)); c.k('rf', (-.10, .235, .74, 4, -30, 0)); c.k('lfk', 6.0); c.k('rfk', 4.0)
     breathe(c, 1, .8); c.osc('pel', (0, .0025, 0), 7); c.osc('pel', (.002, .0015, 0), 4, .3); c.osc('head', (.7, 0, .5), 7, .1); c.osc('head', (.4, 3.0, .6), 1, .2); c.osc('chest', (.3, .3, .5), 4, .2)
     if steer:
-        s = np.sign(steer); c.k('chest', (9, 5 * s, -5 * s)); c.k('head', (3, 17 * s, -3 * s)); c.k('pelr', (-20, 0, -2 * s))
+        s = np.sign(steer); c.k('chest', (11, 9 * s, -5 * s)); c.k('head', (3, 15 * s, -3 * s)); c.k('pelr', (-19, 0, -2 * s)); c.k('shr' if s > 0 else 'shl', (5, 13))
     return c
 @clip
 def drive(): return _drive('drive', 0)

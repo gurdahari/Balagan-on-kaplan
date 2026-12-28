@@ -7,8 +7,8 @@ import drums as D
 import dsp
 import fx
 from bank import loop_len, put, write_index
-from dsp import (SR, TAU, bp, cconv, conv, cyc, dec, eq, fade, haas, hp, lp, modal, norm, pan, place, reson, reverb_ir,
-                 rlfo, rng, sat, saw, secs, seg, shaped, svf, tt, undb, unit, vdelay, white, wrap)
+from dsp import (SR, TAU, bp, cconv, conv, cyc, dec, fade, haas, hp, lp, modal, norm, pan, place, reson, reverb_ir, rlfo,
+                 rng, sat, saw, secs, seg, shaped, svf, tt, unit, white, wrap)
 from fx import chirp, grains, metal, noise_hit, thump
 
 SOUNDS = {}

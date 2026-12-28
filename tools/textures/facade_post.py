@@ -5,6 +5,10 @@
   python facade_post.py wall <style>         lit 8 x 6 wall of one style
   python facade_post.py seams                numeric check of neighbouring borders
   python facade_post.py atlas                facade_c / _n / _m.webp + facade.json
+
+Order for a full rebuild: facade_render.py, interiors.py (both with the bpy python), then `build` and `atlas` here.
+Change one tile: edit its function in facade_tiles.py, run facade_render.py <id>, `build <id>`, look at `sheet <id>`, then `atlas`.
+Glass mask (R of facade_m): 1 clear pane, about 0.6 pane with curtains or blinds, 0.25 pane that already shows a modelled room.
 """
 import json, os, sys, time
 sys.dont_write_bytecode = True
@@ -410,7 +414,8 @@ def paint_glass(t):
     for h in t.hints:
         if h['kind'] != 'content':
             continue
-        m = g & (t.X >= h['x0'] - 0.01) & (t.X <= h['x1'] + 0.01) & (t.Z >= h['z0'] - 0.01) & (t.Z <= h['z1'] + 0.01) & ~done
+        z0 = 0 if h['what'] == 'restaurant' else h['z0']                     # its glazed door reaches lower than the windows
+        m = g & (t.X >= h['x0'] - 0.01) & (t.X <= h['x1'] + 0.01) & (t.Z >= z0 - 0.01) & (t.Z <= h['z1'] + 0.01) & ~done
         done |= m
         C, O, L = interior(t, h)
         w = smooth(0.5, 0.95, t.glass) * m          # frosted panes (0.5) keep their own look
@@ -421,7 +426,8 @@ def paint_glass(t):
         dark = np.clip(lum(glass_a) / 0.036, 0.35, 1.15)[..., None]
         t.alb = mix(t.alb, C * f * dark + glass_a * 0.35, a)
         t.light = np.where(m, t.light * L, t.light)
-        t.glass = t.glass * (1 - 0.42 * a)
+        # the game draws its own generic room wherever the mask is above 0.3: panes with a modelled room are 0.25, rim included
+        t.glass = np.where(m, t.glass * 0.25, t.glass) if modelled(t, h) else t.glass * (1 - 0.42 * a)
     # panes without registered content
     r = g & ~done
     if r.any():
@@ -580,7 +586,7 @@ def d_sign(t, h):
 
 def d_number(t, h):
     k = t.R / W
-    m = text_mask(h['text'], h['h'] * k, '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
+    m = text_mask(h['text'], h['h'] * 0.72 * k, '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf')
     r0, c0 = int((W - h['cz']) * k - m.shape[0] / 2), int(h['cx'] * k - m.shape[1] / 2)
     M_ = np.zeros((t.R, t.R), np.float32)
     M_[r0:r0 + m.shape[0], c0:c0 + m.shape[1]] = m
@@ -648,7 +654,7 @@ def d_fallen(t, h):
     random_courses(b, [0.32, 0.30, 0.34, 0.32, 0.30, 0.32, 0.34, 0.32, 0.32, 0.32], 0.42, 0.75, 3, 0.12)
     b.done(0.02, 0.0, spec(t.R, 993, 6, 60, 1.0) * 0.006)
     q2 = np.hypot((t.X - h['cx']) / h['rx'], (t.Z - h['cz']) / h['rz']) + 0.16 * t.sp(995, 3, 26, 1.1)
-    f = smooth(1.02, 0.98, q2) * t.k['plaster']
+    f = smooth(1.02, 0.94, q2 * 1.35) * t.k['plaster'] * 0.55                    # small and faint: the tile repeats along a wall
     st = ramp(n01(spec(t.R, 996, 10, 200, 0.8)), [(0, '#a08a66'), (0.5, '#bda780'), (1, '#d2c09a')]) * (1 + 0.07 * b.gauss(6))[..., None]
     st = mix(st, hexl('#a59a84'), smooth(0.018, 0.006, b.e))
     t.alb = mix(t.alb, st, f)
@@ -922,6 +928,24 @@ def d_pilotis(t, h):
     """deep shade under the building, a sunlit yard behind it"""
     X, Z = t.X, t.Z
     deep = smooth(0.40, 0.60, t.y)
+    p = f'{WORK}/int/pilotis.npz'
+    if os.path.exists(p):                                            # the modelled ground floor of interiors.py
+        z = np.load(p)
+        sun, art = [np.stack([np.asarray(Image.fromarray(np.maximum(z[k][..., c], 0).astype(np.float32)).resize((t.R, t.R), Image.BICUBIC)) for c in range(3)], -1) for k in ('sun', 'art')]
+        m = (t.Z < 2.6) & (X > 0.2) & (X < 3.0)
+        e = 0.62 * np.maximum(sun, 0) / np.percentile(lum(sun)[m], 98)
+        e = 0.62 * (1 - np.exp(-e / 0.62)) + 0.008
+        t.alb = mix(t.alb, e, deep)
+        t.irr = mix(t.irr, np.ones_like(t.irr), deep)
+        t.nrm = mix(t.nrm, np.array((0, 0, 1), np.float32), deep)
+        t.rough = t.rough * (1 - deep) + 0.8 * deep
+        for c in t.k:
+            t.k[c] = t.k[c] * (1 - deep)
+        t.dirtk = t.dirtk * (1 - deep)
+        t.paint = t.paint * (1 - deep)
+        L = 1 - np.exp(-0.75 * lum(np.maximum(art, 0)) / np.median(lum(art)[m]))
+        t.light = np.where(deep > 0.5, L, t.light)
+        return
     t.irr = mix(t.irr, np.maximum(t.irr, 1e-3) ** 0.62 * 0.50, deep)
     f = blur(spec(t.R, 1061, 6, 90, 1.0), 1.0)
     g = blur(spec(t.R, 1062, 3, 24, 1.2), 1.0)
@@ -982,6 +1006,9 @@ def finish(i):
     fac += np.clip(1 - tot, 0, 1)[..., None]
     g = smooth(0.02, 0.4, t.glass)
     h *= (1 - g)
+    # one plaster tone for all painted styles: the game puts street tiles next to and below every one of them
+    pf = np.array(dict(block=(1.066, 1.068, 1.080), modern=(0.985, 0.982, 0.975)).get(t.style, (1, 1, 1)), np.float32)
+    fac = fac * (1 + t.k['plaster'][..., None] * (pf - 1))
     dirt = np.clip(t.dirt, -0.25, 2.2) * (1 - 0.75 * g)[..., None]
     alb = t.alb * fac * np.exp(-dirt)
     ao = np.clip(irr, 0.02, 1.1) ** 1.15
@@ -1060,6 +1087,20 @@ def wall(style, scale=2, night=False):
     return np.concatenate(rows, 0)
 
 
+def mask8(m):
+    """few, exact levels: compresses losslessly. The night light gets finer steps where it is dark"""
+    r, g, b = np.clip(m[..., 0], 0, 1), np.clip(m[..., 1], 0, 1), np.clip(m[..., 2], 0, 1)
+    q = np.stack([np.round(r * 32) / 32, np.round(g * 24) / 24, (np.round(np.sqrt(b) * 72) / 72) ** 2], -1)
+    return np.round(q * 255).astype(np.uint8)
+
+
+def put(im, name, **k):
+    """write next to the target, then swap: a page that loads the file meanwhile never sees half of it"""
+    f = f'{OUT}/{name}'
+    im.save(f + '.tmp', 'WEBP', **k)
+    os.replace(f + '.tmp', f)
+
+
 def atlas():
     from facade_tiles import TILES
     C = np.zeros((4096, 4096, 3), np.uint8)
@@ -1070,12 +1111,12 @@ def atlas():
         y, x = (i // 8) * 512, (i % 8) * 512
         C[y:y + 512, x:x + 512] = enc_c(c)
         Nn[y:y + 512, x:x + 512] = enc_n(n, r)
-        Mm[y:y + 512, x:x + 512] = dither8(m)
+        Mm[y:y + 512, x:x + 512] = mask8(m)
     os.makedirs(OUT, exist_ok=True)
-    qc, qn, qm = [int(os.environ.get(k, d)) for k, d in (('QC', 80), ('QN', 78), ('QM', 70))]
-    Image.fromarray(C).save(f'{OUT}/facade_c.webp', quality=qc, method=4, use_sharp_yuv=True)
-    Image.fromarray(Nn).save(f'{OUT}/facade_n.webp', quality=qn, method=4, use_sharp_yuv=True)
-    Image.fromarray(Mm).save(f'{OUT}/facade_m.webp', quality=qm, method=4, use_sharp_yuv=True)
+    qc, qn = [int(os.environ.get(k, d)) for k, d in (('QC', 94), ('QN', 92))]
+    put(Image.fromarray(C), 'facade_c.webp', quality=qc, method=5, use_sharp_yuv=True)
+    put(Image.fromarray(Nn), 'facade_n.webp', quality=qn, method=5, use_sharp_yuv=True)
+    put(Image.fromarray(Mm), 'facade_m.webp', lossless=True, quality=80, method=4)      # exact: lossy chroma would put false glass along every paint edge
     with open(f'{OUT}/facade.json', 'w') as f:
         f.write('[\n' + ',\n'.join(json.dumps({k: TILES[i][k] for k in ('i', 'name', 'style', 'kind')}) for i in range(64)) + '\n]\n')
     s = [os.path.getsize(f'{OUT}/facade_{k}.webp') / 1e6 for k in 'cnm']

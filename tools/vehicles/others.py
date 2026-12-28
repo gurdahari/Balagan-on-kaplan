@@ -55,14 +55,22 @@ def police_extra(g, parts, meta):
     for k, src in (('bumperF', 'bumperF'), ('trunk', 'trunk')):                       # official red plate in front of the yellow one
         P, N, U, M, T = g[src].arrays(); i = np.flatnonzero(M == DECAL); m = n.setdefault(k + '_livery', Mesh()); u = decals.uv('plate_police'); q = U[i]; f = (q - q.min(0)) / np.ptp(q, axis=0); mp = np.full(len(P), -1); mp[i] = np.arange(len(i)); t = T[np.isin(T[:, 0], i)]
         m.add(P[i] + N[i] * .003, N[i], mp[t], DECAL + LOCK, np.stack([u[0] + (u[2] - u[0]) * f[:, 0], u[1] + (u[3] - u[1]) * f[:, 1]], 1))
-    O = merged(g['lod']); lb = Mesh()
-    for sx in (-1, 1): box((sx * .33, y + .065, -.28), (.50, .06, .22), SBLUE if sx > 0 else SRED, 0, mesh=lb, faces='xXYzZ')
+    O = merged(g['lod']); lb = Mesh(); P, N, U, M, T = O.arrays(); u = decals.uv('plate_police'); u0 = decals.uv('plate0')                       # the low-poly plates turn red as well
+    i = (M == DECAL) & (np.abs(P[:, 0]) < .30); U[i] = [u[0], u[1]] + (U[i] - [u0[0], u0[1]]) / [u0[2] - u0[0], u0[3] - u0[1]] * [u[2] - u[0], u[3] - u[1]]
+    for sx in (-1, 1): box((sx * .29, y + .040, -.28), (.57, .115, .22), SBLUE if sx > 0 else SRED, 0, mesh=lb, faces='xXYzZ')
     O.addm(lb)
     for sd in (1, -1):
-        for q in BL[:1]: overlay(g['lod'], q, PAINT2, 'side', side=sd, mesh=O, off=.004)
+        for q in BL[:1]: overlay(g['lod'], q, PAINT2, 'side', side=sd, mesh=O, off=.004, box=((-2, 0, -1.80), (2, 2, 1.75)))
         overlay(g['lod'], rect((.375, .715), .70, .196), DECAL, 'side', decals.uv('police_he'), side=sd, mesh=O, off=.004)
     overlay(g['lod'], rect((0, 1.52), .88, .246), DECAL, 'top', decals.uv('police_he'), mesh=O, off=.004); n['lod'] = O; return n
 
 
 BUILD['taxi'] = lambda ao=True: variant('sedan', {'class': 'taxi', 'mass': 1500, 'colors': ['#f7f7f4']}, taxi_extra, ao)
 BUILD['police'] = lambda ao=True: variant('sedan', {'class': 'police', 'mass': 1590, 'top': 228, 'accel': 7.2, 'colors': ['#f5f6f7'], 'paint2': '#1646a8'}, police_extra, ao)
+
+
+def _box(n): return lambda ao=True: getattr(__import__('boxcars'), n)(ao)
+for _n in ('van', 'sherut', 'bus', 'truck', 'watercannon'): BUILD[_n] = _box(_n)
+
+
+BUILD['ambulance'] = lambda ao=True: variant('van', {'class': 'ambulance', 'mass': 3150, 'top': 165, 'accel': 12.0, 'colors': ['#fbfbfa'], 'paint2': '#f26a12'}, __import__('boxcars').ambulance_extra, ao)

@@ -1,6 +1,4 @@
 """QA pictures: python viz.py out.png name1 name2 ...   (log-frequency spectrogram + waveform + loop join of the decoded mp3)"""
-import json
-import os
 import sys
 
 import matplotlib
@@ -38,9 +36,11 @@ def draw(names, out, cols=3, nfft=2048, src=False):
     for a in ax.flat:
         a.axis('off')
     for i, nm in enumerate(names):
-        m = json.load(open(os.path.join(bank.META, nm + '.json')))
-        e, st = m['entry'], m['stat']
-        x = dsp.to_mono(bank.decode(os.path.join(bank.OUT, e['file']), st['ch']))
+        e, d = bank.entry(nm), bank.load(nm)
+        x = dsp.to_mono(d)
+        st = {'dur': len(x) / SR, 'lufs': dsp.lufs(d), 'lufs_m': dsp.lufs_m(d)}
+        if 'loopStart' in e:
+            st['seam'] = bank.seam(d, round(e['loopStart'] * SR), round(e['loopEnd'] * SR))
         r, c = (i // cols) * 2, i % cols
         P, g, hop = logspec(x, nfft)
         a = ax[r][c]

@@ -1,6 +1,4 @@
 """octave-band levels (dB relative to the total) and envelope modulation depth: python bands.py name ..."""
-import json
-import os
 import sys
 
 import numpy as np
@@ -25,8 +23,7 @@ def moddepth(x, lo, hi, win=.01):
 
 
 def load(name):
-    m = json.load(open(os.path.join(bank.META, name + '.json')))
-    return dsp.to_mono(bank.decode(os.path.join(bank.OUT, m['entry']['file']), m['stat']['ch']))
+    return dsp.to_mono(bank.load(name))
 
 
 if __name__ == '__main__':

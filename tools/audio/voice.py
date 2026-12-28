@@ -13,9 +13,8 @@ import soundfile as sf
 warnings.filterwarnings('ignore', category=UserWarning)
 import pyworld as pw
 
-import dsp
 from bank import WORK
-from dsp import rng, sg
+from dsp import sg
 
 FS = 22050          # espeak's own rate, crowd voices are built at this rate
 TTS = os.path.join(WORK, 'tts')

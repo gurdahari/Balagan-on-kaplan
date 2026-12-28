@@ -6,8 +6,8 @@ import numpy as np
 import dsp
 import fx
 from bank import loop_len, put, write_index
-from dsp import (SR, TAU, bp, cconv, conv, cyc, dec, eq, fade, haas, hp, lp, norm, pan, place, reson, reson_bank,
-                 reverb_ir, rlfo, rng, sat, saw, secs, seg, shaped, svf, tt, undb, unit, vdelay, white, wrap)
+from dsp import (SR, TAU, bp, cconv, conv, cyc, eq, fade, haas, hp, lp, norm, pan, place, reson, reson_bank, reverb_ir,
+                 rlfo, rng, sat, saw, secs, seg, shaped, tt, undb, unit, white, wrap)
 
 I4 = (0, 180, 360, 540)
 I6 = (0, 120, 240, 360, 480, 600)
@@ -318,15 +318,15 @@ def horn_2():
 
 @sound
 def horn_3():
-    """truck / bus air horn"""
-    put('horn_3', horn(((150, 1), (187, .9), (224, .8)), ((620, 1.6, 1.0), (1250, 2.2, .8), (2300, 2.5, .45)), dur=1.25, key=3,
-                       tilt=-.5, air=.10, att=.045, glide=.05, drive=2.0), 'vehicle', -13, br=64, hold=(.5, .8), cap_m=-9.5)
+    """scooter: one small tinny disc"""
+    put('horn_3', horn(((587, 1),), ((3100, 3.5, 1.2), (4600, 4, .7), (1500, 2.5, .4)), dur=.6, key=4, tilt=-.2, glide=.05), 'vehicle', -18, br=64, hold=(.22, .52), cap_m=-11)
 
 
 @sound
 def horn_4():
-    """scooter: one small tinny disc"""
-    put('horn_4', horn(((587, 1),), ((3100, 3.5, 1.2), (4600, 4, .7), (1500, 2.5, .4)), dur=.6, key=4, tilt=-.2, glide=.05), 'vehicle', -18, br=64, hold=(.22, .52), cap_m=-11)
+    """truck / bus air horn"""
+    put('horn_4', horn(((150, 1), (187, .9), (224, .8)), ((620, 1.6, 1.0), (1250, 2.2, .8), (2300, 2.5, .45)), dur=1.25, key=3,
+                       tilt=-.5, air=.10, att=.045, glide=.05, drive=2.0), 'vehicle', -13, br=64, hold=(.5, .8), cap_m=-9.5)
 
 
 def siren(f, key, wet=.2):

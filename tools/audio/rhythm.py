@@ -1,13 +1,10 @@
 """onset timing against a grid: python rhythm.py <step seconds> name ...   (offset = first grid line, loops use loopStart)"""
-import json
-import os
 import sys
 
 import numpy as np
 
 import bands
 import bank
-import dsp
 from dsp import SR
 
 
@@ -35,7 +32,7 @@ def grid_stats(t, step, t0=0.0):
 if __name__ == '__main__':
     step = float(sys.argv[1])
     for nm in sys.argv[2:]:
-        e = json.load(open(os.path.join(bank.META, nm + '.json')))['entry']
+        e = bank.entry(nm)
         t, s = onsets(bands.load(nm))
         t0 = e.get('loopStart', 0)
         d = grid_stats(t, step, t0)

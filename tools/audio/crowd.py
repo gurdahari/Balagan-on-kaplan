@@ -11,7 +11,7 @@ import dsp
 import fx
 import voice as vc
 from bank import loop_len, put, write_index
-from dsp import SR, TAU, bp, cconv, cyc, dec, eq, fade, haas, hp, lp, norm, pan, place, reson, rlfo, rng, seg, shaped, tt, unit, wrap
+from dsp import SR, TAU, bp, cconv, cyc, fade, haas, lp, norm, pan, place, reson, rlfo, rng, seg, shaped, tt, unit, wrap
 from voice import FS
 
 BEAT = .48
