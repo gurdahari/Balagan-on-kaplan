@@ -15,7 +15,7 @@ main.js already loads the module (`Facades.load()`, `this.facades = new Facades(
 * Kit dressing: balconies, sills, bars, awnings, coolers, pipes, cables, laundry, entrances and shops with real rooms, house number plates, open pilotis with lobby and columns, scaffolds, roofs.
 * `dna.py roofs`: heaters, solar fields and stairhouses measured from the 2026 aerial photo, 3164 buildings measured, 14313 items.
 * Night: light states (flats, TV, curtain, stairs, tenants on whole floors, lift core, entrance hall, open/closed shop, balcony lamp). GLSL `lampOf` (`LAMP` in buildings.js) is shared by walls and kit; landmark packs get the same tenant logic from floor, bay and part seed. `uEve` = share of lamps on, by hour (`evening(h)`, called from facades.js). `LAMPS` lets street light fade above 4 m on walls. Towers of the city list can have a light line on the roof edge (`plinth()`).
-* `replaces` of landmark packs works with names, municipal ids and `at:x,y` (map metres): 55 buildings are left out now.
+* `replaces` of landmark packs works with names, municipal ids and `at:x,y` (map metres): 56 buildings were left out at the last load.
 
 ## Open
 1. Budget. Goal: Kaplan x -420..440 at medium 60 draw calls and 250 k triangles for buildings + facades, low half of that. Not started in code. Measured at medium, 20:00, before that work:

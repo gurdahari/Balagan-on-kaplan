@@ -1,6 +1,6 @@
 # Handover: tools/map/trace/kaplan.json
 State saved 2026-12-28. The file is valid (all rings simple, areas inside the region, no lane against the traffic) and covers the whole area asked for.
-Source: `tools/map/trace/kaplan_src/` (one python file per zone, coordinates read from the 2026 aerial photo). Rebuild: run `publish.py` there with a python that has shapely. `render.py` draws the JSON as a plan, `v.py` / `strip.py` lay it over the photo (they need the photo tiles of `tools/map/aerial.py`), `kinks.py` lists sharp corners. `l513.json` / `l574.json` there are extracts of the municipal building and tree-canopy layers.
+Source: `tools/map/trace/kaplan_src/` (one python file per zone, coordinates read from the 2026 aerial photo). Rebuild: run `publish.py` there with a python that has shapely. `render.py` draws the JSON as a plan, `v.py` / `strip.py` lay it over the photo (they need the photo tiles of `tools/map/aerial.py`), `kinks.py` lists sharp corners. A rebuild from this copy is not byte-identical to the saved file: the region outline differs by about 5 m2 and the asphalt by less than 0.1 m2, because the layer extracts are rounded. `v.py`, `strip.py` and `img.py` have the photo tile folder written in as `G` at the top (a temporary folder that will be gone; set it to the folder `aerial.py` uses). `l513.json` / `l574.json` there are extracts of the municipal building and tree-canopy layers.
 
 ## Finished and checked against the photo (about 0.1-0.3 m, places under trees are estimated)
 - Kaplan from the Ibn Gabirol junction to Begin, the Begin / Kaplan / HaShalom junction, Begin north and south, the sunken road with its ramps and tunnels.
@@ -14,7 +14,7 @@ Source: `tools/map/trace/kaplan_src/` (one python file per zone, coordinates rea
 
 ## Additions to the format (optional keys, safe to ignore)
 - `xwr` [{i,r,bar}]: true outline of a skewed zebra, i = index in `xw`, bar = direction of the bars. `paint` [{k:cycle|hatch|white,r}]: colour or hatching on asphalt. `dia` [[x,y,dir]]: yellow bus lane diamonds.
-- `line`: `dash:true` on yellow = dashed bus lane line, `guide:true` = guide line inside a junction, `works:true` = temporary. `lane.turn`: SR, L... `arrow` kind `M` = merge.
+- `line`: `dash:true` on yellow = dashed bus lane line, `guide:true` = guide line inside a junction, `works:true` = temporary. `lane.turn`: SR, L... `merge` [[x,y,dir]]: the 6 painted merge arrows, kept out of `arrow` because build_city.py stops with an error on any single-letter kind other than S, L, R.
 - `low` [{k:open|covered|ramp,r,z0,z1,dir}] with `lowroad`, `lowarea`, `lowline`, `lowlane`, `lowarrow`, `lowpaint`: the level below. Inside a low ring that is not covered there is neither road nor pavement at street level. `mouth` [{p,z,h,dir,k:in|out}]: tunnel opening in a wall. `roof` [{k,r,h}]: canopy or bridge, h = height of its underside. `step` [{p,w,n,h}].
 - Wall kinds: parapet, barrier, fence, hoarding, security (army base; `gate:true` = gate), retaining, wall, low, railing. Extra area kinds: metal (gratings), cobble.
 
