@@ -12,13 +12,13 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); th
 | Wreckage | tables, chairs, parasols, planters, mopeds fly, a car is never held or flipped by them | bent lamp posts, broken shop windows | `game/js/fx/breakables.js` |
 | Traffic | lanes that do not lie on asphalt are closed at start (322 of 1,502) | repair them in the city rebuild | `cars.js` `lanes()` |
 | Street sound, radio | ambience by hour, terraces, nearby engines, horns, 5 radio stations (key R), lines spoken where the computer has a Hebrew voice | recorded Hebrew voices, crowd, the rest of the plan | `scape.js`, `radio.js`, handover/sound_system.md |
-| Film | `node tools/test/film.mjs <scene.js> <out>` records a scripted scene with its sound | scenes of the protest | `tools/test/film/*.js` |
+| Film | `node tools/test/film.mjs <scene.js> <out>` records a scripted scene with its sound; music is muted there and is added in the edit | - | `tools/test/film/0_habima ... 7_lights.js` |
 | Driving | gas + turn is sharp now (90 degrees in about 1.6 s at 75 km/h), two-wheelers keep the front wheel down | motorbike above 90 km/h still turns wide, lean up to 55 degrees is a bit much | `tools/test/scripts/pad.js` |
-| Crowd | figure pictures work, far crowd drawing written but never run | test `far.js`, write `crowd.js`, connect in `main.js` | design below |
+| **Protest evening** | plays: home and pause menu "מוצ״ש בקפלן 2026 / 2023", 16,000 people (low) to 50,000 (ultra) in the street, chants, applause, jumping, phone lights, flags and signs of each era, stage with speakers, LED walls, beams, police barriers and patrol cars at the closed streets, officers, ambulance, sellers, news crews; "סיום ההפגנה" opens the street again; a scare makes the people near it run and come back | the player's own actions (chant, wave a flag, light), drummers and megaphone leaders, car driving into the crowd, police reaction, arriving on foot from Habima, march and end of the evening, counter rally, speed on weak computers | `game/js/crowd/` (`crowd.js`, `far.js`, `atlas.js`, `banners.js`, `rally.js` = stage and programme, `edge.js` = what stands around), texts `game/data/rally.js`, `slogans.js`, `press.js` |
 | Characters | 339 clips: protest motions 1-19 and 29 and 55 melee motions are in the pack, never tried in the running game | protest 20-28 and 30 (`clips_street.py`), combat A, D-H, throws, hero rebuild, look at 33 rebuilt avatars in `tools/characters/next_avatars/` | handover/characters.md |
 | Vehicles | 20 types with helicopter and pickup | trains into the pack, shopping cart, falafel truck | handover/vehicles.md |
 | Things (weapons, bottles) | 25 of 160 | the other 135 | handover/things.md |
-| Event kit | big stage only | stage_b, screen tower, loudspeaker tower, light mast, barriers, then the second list | handover/event_kit.md |
+| Event kit | big stage; barriers and seller stands are built in `edge.js`, screen masts in `rally.js` | second stage (counter rally), light mast, generator, then the second list | handover/event_kit.md |
 | City map | unchanged; corrections collected in `tools/map/fixes.py`; ground traces of Kaplan, Habima, Sarona finished | plug in heights, Habima cuts, traces, rebuild, then `dna.py pack` | handover/city_build.md, trace_kaplan.md |
 | Facades | night windows in, medium works | Kaplan budget 60 draw calls / 250k triangles, holes behind shop doors, high and ultra | handover/facade_system.md, facade_kit.md |
 | Azrieli, Spiral | built, listed, not looked at in the full game | look, shop signs, roof trees | handover/azrieli.md |
@@ -48,7 +48,7 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); th
 - Coordinates: map x east, y north in metres, origin 32.0728 N 34.7862 E; three.js X = x, Y up, Z = -y; vehicles and people look along +Z, +X is their left.
 
 ## Order of work
-1. **Protest evening** (task 18). Done: `game/js/crowd/moves.js` (motion table), `atlas.js` (pictures of every figure from 5 sides x 2 heights taken at run time, tested), `far.js` (draws far people as pictures, written, NOT tested, not connected). Next: `crowd.js`. The motions chant_fist, chant_both, clap_high, clap_chest, jump_chant, sway, phone_light, flag_big, flag_small, sign_pump, drum_march ... are in the clip pack now; `moves.js` picks them up by itself.
+1. **Protest evening** (task 18): runs, see the table above. Next: the player's own actions in the crowd, drummers and megaphones, a car in the crowd, police reaction, the course of the evening (coming from Habima, march, end), performance.
 2. Combat system as motions, sounds and things arrive.
 3. City fixes (tower heights, Habima, traces), night look, frame rate on weak computers.
 4. Basics: hospital respawn after `wasted`, health in the HUD, hints, police reaction, ambulance.
@@ -58,8 +58,8 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); th
 
 ## Protest evening: design
 **Place** (map coordinates): Kaplan runs along x from -400 (Ibn Gabirol) to +350 (Begin / Azrieli), building lines y 42 and 86. South pavement and cycle path y 42-50, south roadway 50-62, green strip with trees 62-70 (x -120..345), north roadway 64-82, north pavement 78-86. Cross streets at x -418, -243, -135..-109, -12, 178, 350+. Large island x -400..-310, y 60-77. Stage at (349, 62) facing west with the Azrieli towers behind; loudspeaker and screen towers at x 270, 190, 110, 30, -60, -150, -240, -330; police and water cannon at the Begin junction. Remove parked cars in the zone.
-**Density** per square metre: 3.2 in the first 40 m, 2.2 to 150 m, 1.6 to 300 m, 1.0 to 500 m, 0.6 to 740 m: about 38,000. Presets: low 12k, medium 24k, high 36k, ultra 48k.
-**Three tiers:** full `Person` objects within ~4.5 m (promote 4.5, demote 6.5, same look); light agents drawn with `Bodies.push` up to ~25 m (LOD0 < 3.5 m, LOD1 < 8 m, then LOD2, about 600k triangles); pictures beyond (`far.js`), one instanced draw per ~40 m of street. The same tier rule in JS and GLSL.
+**Density** per square metre: 3.2 in the first 40 m, 2.2 to 150 m, 1.6 to 300 m, 1.0 to 500 m, 0.6 to 740 m: about 38,000. Presets as built: low 16k, medium 26k, high 38k, ultra 50k (`SIZE` in `game/data/rally.js`).
+**Three tiers:** full `Person` objects within ~4.5 m (promote 4.5, demote 6.5, same look); light agents drawn with `Bodies.push` up to ~25 m (LOD0 < 3.5 m, LOD1 < 8 m, then LOD2, about 600k triangles); pictures beyond (`far.js`), one instanced draw per ~40 m of street. The same tier rule in JS and GLSL. (Built: figures within 13/17/23/28 m by preset, whole persons within about 4 m.)
 **Agents** in typed arrays: position, heading, velocity + start time (the shader extrapolates), role, figure, clothes colour, size, seed. `far.js` layout: x y z yaw | vx vz since role | layer size seed lum; tint buffer 8 bytes.
 **Flags and signs:** 14 % flags (mostly Israeli in both camps), 8 % signs, 6 % filming; sign sheet 8x8 drawn from `SLOGANS[].look` (`game/data/slogans.js`).
 **Programme** by a director: listen, chant on the beat (125 bpm, 0.48 s), applause, boo, jump, sea of phone lights, sing, silence, panic; hash per person decides who joins; reactions travel from the stage as a wave. Same function in GLSL and JS (`PICK` in far.js).
