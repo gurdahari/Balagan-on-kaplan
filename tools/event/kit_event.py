@@ -200,7 +200,7 @@ def scaffold(K, X, Z, H, col=GAL, l=1, levels=2., diag=('front', 'back', 'left',
             for nm, x in (('left', xs[0]-r*2), ('right', xs[-1]+r*2)):
                 if nm in diag:
                     for j, (a, b) in enumerate(zip(zs, zs[1:])): u, v = (a, b) if (i+j) % 2 else (b, a); K.bar('plain', (x, y0+.06, u), (x, y1-.06, v), r*.85, col, l, 5)
-def deckplates(K, x0, z0, x1, z1, y, px=2., pz=1., col=(.055, .053, .055), l=0, edge=ALU, t=.09, f='xXzZ'):
+def deckplates(K, x0, z0, x1, z1, y, px=2., pz=1., col=(.105, .098, .095), l=0, edge=ALU, t=.09, f='xXzZ'):
     """stage floor of platforms: dark birch plywood in aluminium frames"""
     nx, nz = round((x1-x0)/px), round((z1-z0)/pz); w, d = (x1-x0)/nx, (z1-z0)/nz; r = random.Random(3)
     if K.q == 0:

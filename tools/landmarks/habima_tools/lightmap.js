@@ -1,0 +1,3 @@
+(async () => { const { U } = await import('/js/render/shared.js'), g = window.game, t = U.uLight.value, cv = t.image, x = cv.getContext('2d'), R = U.uMapR.value; x.globalCompositeOperation = 'lighter'; let n = 0;
+  for (const L of g.landmarks.list) for (const q of L.meta.lights || []) { const r = q.r/2, X = (L.x+q.x-R.x)/2, Y = (L.z+q.z-R.y)/2, G = x.createRadialGradient(X, Y, 0, X, Y, r); for (let i = 0; i <= 8; i++) { const k = i/8, a = Math.pow(1-k, 1.6); G.addColorStop(k, `rgb(${q.c.map(v => Math.round(v*a)).join(',')})`); } x.fillStyle = G; x.fillRect(X-r, Y-r, 2*r, 2*r); n++; }
+  t.needsUpdate = true; return n; })()

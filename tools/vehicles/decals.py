@@ -8,7 +8,7 @@ import os, sys, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-FONT_DIR = os.environ.get('BALAGAN_FONTS', '/tmp/claude-0/s/565722510795/scratchpad/veh/ttf')
+FONT_DIR = os.environ.get('BALAGAN_FONTS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts'))
 SIZE = 1024
 PLATES = ['12-345-67', '48-207-19', '73-918-54', '26-660-83', '91-472-35', '35-081-76', '64-539-02', '87-124-90']
 R = {  # name: (x, y, w, h) in pixels, y down

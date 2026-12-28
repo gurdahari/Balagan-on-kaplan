@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><base href="/"><meta charset="utf-8"><title>Event kit viewer</title><style>html,body{margin:0;height:100%;background:#222}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+import { THREE, U } from '/js/render/shared.js'; import { Renderer } from '/js/render/renderer.js'; import { loadTextures } from '/js/world/textures.js'; import { Buildings } from '/js/world/buildings.js'; import { Sky } from '/js/world/sky.js'; import { Landmarks } from '/js/world/landmarks.js'; import { worldMaterial } from '/js/world/ground.js'; import { start } from '/ev/evshow.js';
+const q = new URLSearchParams(location.search), g = window.game = { marks:[] }; g.R = new Renderer(document.getElementById('view'), q.get('q') || 'high', { shadow:[2048,2048,2048] });
+g.tex = await loadTextures(g.R.q); const B = g.buildings = Object.create(Buildings.prototype); B.tex = g.tex; B.lut = new THREE.DataTexture(new Uint8Array(4), 1, 1); B.lut.needsUpdate = true; g.sky = new Sky(g.R); g.lm = new Landmarks(g);
+const gp = new THREE.PlaneGeometry(3000, 3000); gp.rotateX(-Math.PI/2); gp.setAttribute('aL', new THREE.BufferAttribute(new Uint8Array(4).fill(0), 1)); gp.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(12).fill(235), 3, true)); const fl = new THREE.Mesh(gp, worldMaterial(g.tex, {})); fl.position.y = -.005; fl.receiveShadow = true; g.R.scene.add(fl);
+g.start = start; g.shot = (x, y, z, tx, ty, tz, fov = 55, hours = 14.5, weather = 'clear') => { const c = g.R.cam; c.fov = fov; c.updateProjectionMatrix(); c.up.set(0,1,0); c.position.set(x, y, z); c.lookAt(tx, ty, tz); g.sky.set(hours, weather); g.sky.indoor = false; g.sky.update(0, true); g.R.first = true; g.R.last = [null,null,null]; g.R.render(.016, 0, c.position); return { calls:g.R.calls, tris:g.R.tris }; };
+g.ready = true;
+</script></body></html>

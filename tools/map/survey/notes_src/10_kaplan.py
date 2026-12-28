@@ -1,0 +1,7 @@
+K8='Beit Halkarim building (Kaplan 8) in Tel Aviv.jpg'
+R('kaplan',31440,year=1950,style='office',era='office',finish='plaster',wall=(232,230,224),wall2=(152,146,140),trim=(178,160,152),renovated=True,added=3,balcony='none',ground='lobby',crown='flat',floors_visible=8,shutters='red-brown roller blinds behind small square windows',
+  fronts={'Kaplan':dict(bays=['window']*10,note='flat wall, four rows of ten or eleven small upright windows; ground floor of grey textured stone with a recessed entrance porch on slim rectangular columns'),
+          'Laskov':dict(bays=['window']*11,note='wall folded like a saw blade, four rows of eleven or twelve small square windows; ground floor of nine precast concrete screens with round holes in grey-pink frames')},
+  roofline='thin projecting cornice, above it one recessed glass storey and two larger glass storeys wrapped in black horizontal metal louvres that reach out over the old wall',
+  materials=['smooth off-white plaster','precast concrete screens with round holes','grey textured stone','black aluminium louvres','glass'],colour_accents=['red-brown blinds [128,70,58]','grey-pink frames of the screens [178,160,152]','black louvres [44,44,46]'],
+  distinct='white 1950 house of the farmers association with a saw-tooth wall and a black louvred box on its roof',notes='motorbikes parked in a row in front, palms and traffic lights at the corner, red and white kerb',src=[K8])

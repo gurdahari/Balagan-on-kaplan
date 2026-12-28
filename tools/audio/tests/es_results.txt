@@ -1,0 +1,47 @@
+# Tuned recipes found by tests/es.py (evolution strategy against the YAMNet classifier). Lines starting with P[...] can replace the same recipe in sfx_guns.py / sfx_melee.py.
+# The five shot_* recipes are already in sfx_guns.py. The others are not taken over yet.
+## bat_hit: 0.05 -> 0.33 (1298 tries, 16 steps) hears: Chop 0.58 | Wood 0.56 | Hammer 0.28 | Tools 0.22 | Arrow 0.14 | Chopping (food) 0.12
+P['bat_hit'] = dict(d=0.4, click=0.654, c_lo=1220.0, c_hi=12200.0, c_t=0.00506, th=0.741, f0=324.0, f1=62.2, tt=0.0487, sw=0.00603, ns=0.905, fc=1220.0, lo=6.79, hi=4.9, nt=0.0618, nx=0.449, att=0.000207, md=1.3, m_lo=567.0, m_hi=3010.0, m_n=10.6, mt=0.115, mx=1.37, m_tilt=-0.522, e=0.101, e_t=0.0169, drive=3.78)
+
+## block: -0.23 -> 0.17 (1353 tries, 20 steps) hears: Door 0.21 | Hammer 0.21 | Arrow 0.20 | Whack, thwack 0.19 | Wood 0.16 | Knock 0.15
+P['block'] = dict(d=0.27, click=0.737, c_lo=1190.0, c_hi=6670.0, c_t=0.00544, th=0.453, f0=283.0, f1=139.0, tt=0.117, sw=0.00329, ns=0.712, fc=1690.0, lo=4.43, hi=2.37, nt=0.0728, nx=0.768, att=0.00102, e=0.803, e_t=0.0149, drive=1.86)
+
+## body_slam: -0.01 -> 0.41 (344 tries, 13 steps) hears: Sound effect 0.31 | Crack 0.31 | Whack, thwack 0.29 | Breaking 0.27 | Thump, thud 0.25 | Door 0.22
+P['body_slam'] = dict(d=0.4, click=0.128, c_lo=546.0, c_hi=8100.0, c_t=0.00515, th=1.48, f0=111.0, f1=41.4, tt=0.17, sw=0.0532, ns=0.457, fc=513.0, lo=2.4, hi=3.33, nt=0.155, nx=0.755, att=0.000577, db=0.378, db_n=75.3, db_s=0.13, db_lo=690.0, db_hi=6750.0, db_t=0.00755, e=0.146, e_t=0.0174, drive=2.57)
+
+## cardboard: -0.23 -> 0.11 (1512 tries, 14 steps) hears: Crack 0.30 | Crackle 0.21 | Gunshot, gunfire 0.18 | Fire 0.15 | Crushing 0.13 | Sound effect 0.13
+P['cardboard'] = dict(d=0.5, click=0.16, c_lo=683.0, c_hi=8100.0, c_t=0.0158, th=0.523, f0=156.0, f1=127.0, tt=0.144, sw=0.016, ns=0.759, fc=464.0, lo=4.22, hi=5.73, nt=0.0308, nx=0.115, att=0.00121, md=1.13, m_lo=104.0, m_hi=1070.0, m_n=14.8, mt=0.171, mx=0.154, m_tilt=-0.488, db=0.59, db_n=133.0, db_s=0.0192, db_lo=688.0, db_hi=3850.0, db_t=0.00298, drive=1.48)
+
+## hit_body: -0.11 -> 0.09 (739 tries, 25 steps) hears: Chop 0.18 | Wood 0.15 | Arrow 0.14 | Door 0.12 | Knock 0.12 | Whack, thwack 0.11
+P['hit_body'] = dict(d=0.26, click=0.91, c_lo=712.0, c_hi=10800.0, c_t=0.0151, th=0.986, f0=338.0, f1=130.0, tt=0.0271, sw=0.00795, ns=0.544, fc=612.0, lo=4.07, hi=4.95, nt=0.0432, nx=1.08, att=0.000549, md=0, m_lo=316.0, m_hi=5170.0, m_n=7.69, mt=0.047, mx=1.3, m_tilt=-0.627, db=0, db_n=91.1, db_s=0.02, db_lo=678.0, db_hi=8100.0, db_t=0.00276, e=0.428, e_t=0.0113, g=0.209, rev=0.0433, drive=2.88)
+
+## hit_dirt: -0.01 -> 0.14 (1566 tries, 13 steps) hears: Knock 0.20 | Door 0.20 | Whack, thwack 0.15 | Thunk 0.15 | Arrow 0.14 | Slam 0.14
+P['hit_dirt'] = dict(d=0.5, click=0.206, c_lo=1460.0, c_hi=11700.0, c_t=0.00491, th=0.667, f0=141.0, f1=83.4, tt=0.0236, sw=0.0104, ns=1.18, fc=238.0, lo=5.61, hi=5.18, nt=0.0643, nx=0.398, att=0.00128, md=0, m_lo=337.0, m_hi=5080.0, m_n=16.1, mt=0.0563, mx=0.614, m_tilt=-0.03, db=0.923, db_n=256.0, db_s=0.0598, db_lo=608.0, db_hi=2670.0, db_t=0.00255, e=0, e_t=0.0136, g=0.132, rev=0.0269, drive=2.43)
+
+## hit_wood: -0.10 -> 0.92 (962 tries, 26 steps) hears: Chop 0.66 | Wood 0.59 | Chopping (food) 0.22 | Arrow 0.18 | Tools 0.13 | Hammer 0.10
+P['hit_wood'] = dict(d=0.4, click=1.59, c_lo=1540.0, c_hi=8150.0, c_t=0.00231, th=0.177, f0=372.0, f1=111.0, tt=0.0175, sw=0.00759, ns=1.0, fc=1920.0, lo=6.21, hi=3.55, nt=0.0162, nx=1.15, att=0.00104, md=1.44, m_lo=459.0, m_hi=5030.0, m_n=7.37, mt=0.0988, mx=0.638, m_tilt=0, db=1.28, db_n=105.0, db_s=0.00515, db_lo=519.0, db_hi=4670.0, db_t=0.00452, e=0, e_t=0.00535, g=0.0896, rev=0.0163, drive=1.58)
+
+## kick: -0.06 -> 0.34 (810 tries, 16 steps) hears: Door 0.33 | Knock 0.33 | Thunk 0.28 | Thump, thud 0.23 | Slam 0.22 | Arrow 0.20
+P['kick'] = dict(d=0.46, click=0.479, c_lo=552.0, c_hi=4440.0, c_t=0.026, th=1.11, f0=192.0, f1=70.2, tt=0.0615, sw=0.00692, ns=2.21, fc=648.0, lo=0.975, hi=3.21, nt=0.182, nx=0.91, att=0.000457, db=0.0769, db_n=19.2, db_s=0.00769, db_lo=370.0, db_hi=2220.0, db_t=0.0032, e=0.547, e_t=0.0119, drive=2.31)
+
+## plastic_hit: -0.04 -> 0.17 (559 tries, 20 steps) hears: Door 0.32 | Knock 0.29 | Bouncing 0.21 | Wood 0.14 | Sliding door 0.12 | Slam 0.10
+P['plastic_hit'] = dict(d=0.48, click=0.269, c_lo=1180.0, c_hi=9660.0, c_t=0.00911, th=0.558, f0=193.0, f1=91.5, tt=0.103, sw=0.00444, ns=0.48, fc=916.0, lo=2.87, hi=4.87, nt=0.069, nx=0.828, att=0.000278, md=1.16, m_lo=183.0, m_hi=2220.0, m_n=13.1, mt=0.111, mx=0.531, m_tilt=0.569, e=0.268, e_t=0.0119, drive=2.97)
+
+## punch_heavy: 0.09 -> 0.34 (859 tries, 23 steps) hears: Door 0.24 | Whack, thwack 0.23 | Explosion 0.23 | Slam 0.22 | Arrow 0.22 | Knock 0.19
+P['punch_heavy'] = dict(d=0.42, click=0.41, c_lo=825.0, c_hi=8670.0, c_t=0.0095, th=0.963, f0=310.0, f1=73.8, tt=0.051, sw=0.0145, ns=0.926, fc=933.0, lo=1.48, hi=0.823, nt=0.143, nx=0.631, att=0.000599, db=0.555, db_n=55.1, db_s=0.0241, db_lo=479.0, db_hi=5130.0, db_t=0.00795, e=0.547, e_t=0.0198, drive=2.73)
+
+## shot_marksman: 0.68 -> 1.18 (378 tries, 10 steps) hears: Gunshot, gunfire 0.87 | Explosion 0.87 | Machine gun 0.30 | Burst, pop 0.23 | Artillery fire 0.17 | Cap gun 0.16
+P['shot_marksman'] = dict(d=1.55, ms=0.577, bl=0.476, th=0.556, f0=178.0, f1=65.5, tt=0.442, pts={60: (-4, 0.24), 140: (0, 0.25), 320: (0, 0.2), 800: (-1, 0.155), 1900: (-2, 0.12), 4500: (-5, 0.085), 10000: (-9, 0.055)}, tilt=3.42, t=1.83, hf=0.75, tail=-5.56, tm=3.8, drive=11.5, slap=0.0738, mech=0)
+
+## shot_pistol: 0.74 -> 0.88 (394 tries, 8 steps) hears: Explosion 0.79 | Gunshot, gunfire 0.74 | Machine gun 0.35 | Artillery fire 0.28 | Burst, pop 0.25 | Firecracker 0.11
+P['shot_pistol'] = dict(d=0.8, ms=0.288, bl=2.14, th=0.356, f0=334.0, f1=92.8, tt=0.145, pts={90: (-7, 0.13), 180: (-1, 0.14), 400: (0, 0.12), 900: (0, 0.095), 2000: (-2, 0.075), 4500: (-5, 0.055), 10000: (-10, 0.035)}, tilt=2.09, t=1.96, hf=0.879, tail=-11.2, tm=7.49, drive=9.65, slap=0.0, mech=0.193)
+
+## shot_rifle: 0.83 -> 1.15 (254 tries, 13 steps) hears: Explosion 0.81 | Gunshot, gunfire 0.80 | Machine gun 0.56 | Artillery fire 0.20 | Burst, pop 0.14 | Firecracker 0.09
+P['shot_rifle'] = dict(d=1.05, ms=0.404, bl=1.75, th=0.743, f0=215.0, f1=85.0, tt=0.286, pts={90: (-7, 0.13), 180: (-1, 0.14), 400: (0, 0.12), 900: (0, 0.095), 2000: (-2, 0.075), 4500: (-5, 0.055), 10000: (-10, 0.035)}, tilt=1.06, t=3.6, hf=0.956, tail=-8.9, tm=3.75, drive=11.1, slap=0.234, mech=0.0346)
+
+## shot_shotgun: 0.38 -> 1.20 (547 tries, 28 steps) hears: Explosion 0.85 | Gunshot, gunfire 0.85 | Machine gun 0.37 | Artillery fire 0.34 | Burst, pop 0.20 | Outside, rural o 0.07
+P['shot_shotgun'] = dict(d=1.15, ms=1.12, bl=1.4, th=1.28, f0=156.0, f1=44.8, tt=0.494, pts={60: (-4, 0.24), 140: (0, 0.25), 320: (0, 0.2), 800: (-1, 0.155), 1900: (-2, 0.12), 4500: (-5, 0.085), 10000: (-9, 0.055)}, tilt=1.48, t=0.871, hf=0.654, tail=-6.55, tm=7.8, drive=8.06, slap=0.0373, mech=0)
+
+## shot_smg: 1.36 -> 1.69 (680 tries, 18 steps) hears: Machine gun 1.00 | Gunshot, gunfire 0.99 | Explosion 0.99 | Outside, rural o 0.01 | Sound effect 0.00 | Reverberation 0.00
+P['shot_smg'] = dict(d=0.34, ms=0.214, bl=0.7, th=0.358, f0=473.0, f1=162.0, tt=0.115, pts={90: (-7, 0.13), 180: (-1, 0.14), 400: (0, 0.12), 900: (0, 0.095), 2000: (-2, 0.075), 4500: (-5, 0.055), 10000: (-10, 0.035)}, tilt=1.74, t=2.24, hf=1.15, tail=-22.2, tm=1.38, drive=10.3, slap=0.0, mech=0.0886)
+

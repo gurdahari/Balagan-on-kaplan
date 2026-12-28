@@ -174,7 +174,7 @@ def mega_chant():
 @clip
 def bang_pot():
     """a spoon on the bottom of a pot, one hit on every beat, the pot jumps a little"""
-    c = beat('bang_pot'); T = c.T; near = bump(BEAT, 0, .13, .0, .21); k = bump(BEAT, .02, .05, .02, .20); s = wave(T, 1, .1); c.grip.update(('lh', 'rh')); n = unit(np.array([-.72, .38, .20])); C = np.array([.055, .115, .385]); P = np.array([.205, -.010, .330])
+    c = beat('bang_pot'); T = c.T; near = bump(BEAT, 0, .13, .0, .21); k = bump(BEAT, .02, .05, .02, .20); s = wave(T, 1, .1); c.grip.update(('lh', 'rh')); n = unit(np.array([-.72, .38, .20])); C = np.array([.045, -.030, .400]); P = np.array([.195, -.130, .330])
     # pot: left hand on the long handle, the bottom looks to the own right and up; the spoon meets the middle of the bottom
     drive(c, 'lh', tuple(P), ((.018, -.022, 0), k), ((0, .014, 0), s)); c.k('lha', tuple(unit(C - P))); c.k('lhp', (-.35, .35, -.85)); c.k('lhauto', .9); c.k('lhe', (.75, -.70, -.05)); c.k('lhs', 25.0)
     L = .25; A0, A1 = unit(np.array([.62, .30, .50])), unit(np.array([.05, 1.0, -.05])); ax = lambda t: unit(A1 + (A0 - A1) * near(t)[:, None]); hit = C + n * .035

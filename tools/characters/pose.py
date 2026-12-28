@@ -54,7 +54,7 @@ def pchip(ts, vs, t, period=None):
 class Clip:
     def __init__(s, name, T, fps=24, loop=False, frame=None, speed=0.0, **meta):
         s.name, s.T, s.fps, s.loop, s.speed = name, T, fps, loop, speed; s.ch = {}; s.fn = {}; s.meta = meta
-        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []
+        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}
     def k(s, ch, *keys):
         """keys: (t, value) pairs or a single constant value"""
         if len(keys) == 1 and not (isinstance(keys[0], tuple) and len(keys[0]) == 2 and np.ndim(keys[0][1]) > 0): keys = [(0.0, keys[0])]
@@ -320,6 +320,7 @@ class Solver:
             if w.max() > 72: warn['wrist'+S] = round(float(w.max()))
             if np.abs(tw).max() > 112: warn['twist'+S] = round(float(tw[np.abs(tw).argmax()]))
         s.last = dict(W=W, Q=Q, t=t, warn=warn)
+        for n, b in c.points.items(): c.meta.setdefault('points', {})[n] = np.round((W[:, B[b]] if b in B else (s.palm(W, Q, 'L') + s.palm(W, Q, 'R')) / 2)[:-1].mean(0), 3).tolist()      # mean places in the space of the person
         if c.prop: c.meta['prop'] = s.prop_transform(c, W + trav[:, None], Q, c.prop)
         if c.extra: c.meta['props'] = ([c.meta['prop']] if c.prop else []) + [s.prop_transform(c, W + trav[:, None], Q, o) for o in c.extra]
         if verbose: print(f'{c.name:16s} {F:4d}f {fps:5.2f}fps', warn if warn else '')

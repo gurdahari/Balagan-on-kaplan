@@ -6,7 +6,7 @@ os.environ.setdefault('NUMBA_NUM_THREADS', '2')
 import numpy as np, numba as nb
 from math import radians, sin, cos, pi, sqrt
 from PIL import Image, ImageDraw, ImageFont
-WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); UNIT = 1e-4
+WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); UNIT = 1e-4; HERE = os.path.dirname(os.path.abspath(__file__))
 #             metal, rough
 LOOK = np.array([(0, .85), (0, .8), (0, .75), (1, .2), (.7, .42), (0, .45), (0, .95), (0, .7), (0, .06), (0, .5), (0, .3), (0, .55), (0, .2), (0, .5)], np.float32)
 TINT = np.array([.045, .22, .36], np.float32); SUN = np.array([.45, .72, .53]); SUN /= np.linalg.norm(SUN); SUNC = np.array([2.9, 2.75, 2.45], np.float32)
@@ -112,7 +112,7 @@ def glass(S, T, order, P, N, C, eye, E, L, Lc, Z, out, red):
 _K = {}
 def data():
     if not _K:
-        _K['env'] = environment().astype(np.float64); p = WORK + '/labels.png'; _K['tex'] = lin(np.asarray(Image.open(p).convert('RGB')) / 255.).astype(np.float64) if os.path.exists(p) else np.ones((2, 2, 3)); im = Image.new('RGB', (512, 640), (250, 248, 240)); d = ImageDraw.Draw(im); f = ImageFont.truetype(WORK + '/ttf/heebo-900.ttf', 120); d.text((256, 180), 'למעלה', font=f, fill=(200, 30, 30), anchor='mm', direction='rtl'); d.text((256, 400), 'UP F', font=f, fill=(20, 40, 120), anchor='mm'); d.rectangle([6, 6, 505, 633], outline=(20, 20, 20), width=6); _K['sheet'] = lin(np.asarray(im) / 255.).astype(np.float64)
+        _K['env'] = environment().astype(np.float64); p = WORK + '/labels.png'; _K['tex'] = lin(np.asarray(Image.open(p).convert('RGB')) / 255.).astype(np.float64) if os.path.exists(p) else np.ones((2, 2, 3)); im = Image.new('RGB', (512, 640), (250, 248, 240)); d = ImageDraw.Draw(im); f = ImageFont.truetype(HERE + '/ttf/heebo-900.ttf', 120); d.text((256, 180), 'למעלה', font=f, fill=(200, 30, 30), anchor='mm', direction='rtl'); d.text((256, 400), 'UP F', font=f, fill=(20, 40, 120), anchor='mm'); d.rectangle([6, 6, 505, 633], outline=(20, 20, 20), width=6); _K['sheet'] = lin(np.asarray(im) / 255.).astype(np.float64)
     return _K
 
 
@@ -135,7 +135,7 @@ def load(name): return pickle.load(open(f'{WORK}/cache/{name}.pkl', 'rb'))
 
 def hand(left=None):
     """the hero's right hand in item space (written by hand.py); left = grip2: mirrored copy at that place"""
-    d = np.load(WORK + '/handR.npz'); P, N, T = d['P'], d['N'], d['T']
+    d = np.load(HERE + '/handR.npz'); P, N, T = d['P'], d['N'], d['T']
     if left is not None: P = P * [-1, 1, 1] + np.array(left); N = N * [-1, 1, 1]; T = T[:, ::-1]
     n = len(P); return dict(P=P, n=N * 127, c=np.tile([196, 142, 108], (n, 1)), m=np.zeros(n, np.uint8), uv=np.zeros((n, 2)), ix=T.ravel())
 
@@ -144,7 +144,7 @@ def orbit(c, az, el, d): a, e = radians(az), radians(el); return np.array(c) + d
 
 
 def contact(names, out, size=600, cols=4, views=((35, 20), (215, 15)), lod=0, red=False, aspect=1.0, zoom=1., at=None, hands=0, fov=24):
-    f = ImageFont.truetype(WORK + '/ttf/heebo-500.ttf', 14); ims = []; h = int(size * aspect)
+    f = ImageFont.truetype(HERE + '/ttf/heebo-500.ttf', 14); ims = []; h = int(size * aspect)
     for n in names:
         d = load(n); a = d['lod'][lod]; ms = [a] + ([hand()] if hands else []) + ([hand(d['meta']['grip2'])] if hands > 1 and d['meta'].get('grip2') else []); P = a['p'] * UNIT; b = d['meta']['box']; mid = (P.min(0) + P.max(0)) / 2 if at is None else np.array(at)
         for az, el in views:

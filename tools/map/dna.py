@@ -308,9 +308,23 @@ def roofs(limit=48):
     pickle.dump(out, open(f2, 'wb')); print('roofs', len(out), 'left', sum(key(b) not in out for b in L), dict(hits))
 
 
+def old_roofs():
+    """measured roofs out of the pack that is already in the repo (photo tiles and roofs.pkl live only in the scratch folder)"""
+    from pack import read_pack
+    f = GAME + 'city/dna.pack.json'
+    if not os.path.exists(f): return {}
+    b = read_pack(f)[1]; ri = b['ri'].reshape(-1, 7); ro = b['ro']; out = {}
+    for k in range(len(b['id'])):
+        if int(b['fl'][k]) & 1024:    # `at` is in decimetres, the key in rounded metres: enter both sides of a rounding border
+            x, y = (int(v) for v in b['at'][k]); r = dict(items=ri[int(ro[k]):int(ro[k + 1])].tolist())
+            for p in (-.51, .51):
+                for q in (-.51, .51): out[(int(b['id'][k]), round((x + p) / 10), round((y + q) / 10))] = r
+    return out
+
+
 def pack():
     from pack import write_pack
-    m, B = facts(); n = len(B); names = B[0]['names']; NL = sorted(names); NI = {s: i for i, s in enumerate(NL)}; roofs = pickle.load(open(WORK + 'roofs.pkl', 'rb')) if os.path.exists(WORK + 'roofs.pkl') else {}   # noqa
+    m, B = facts(); n = len(B); names = B[0]['names']; NL = sorted(names); NI = {s: i for i, s in enumerate(NL)}; roofs = pickle.load(open(WORK + 'roofs.pkl', 'rb')) if os.path.exists(WORK + 'roofs.pkl') else old_roofs()
     fl = np.zeros(n, np.uint16); ad = []; bl = np.zeros(n, np.uint8); ri = []; ro = np.zeros(n + 1, np.uint32)
     for k, b in enumerate(B):
         s = b.get('sv', {}); arc = str(s.get('ground') or '') == 'arcade'

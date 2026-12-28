@@ -15,6 +15,9 @@ go to $BALAGAN_AUDIO_WORK, default <tmp>/balagan-audio. $BALAGAN_AUDIO_OUT write
     sfx_world.py    impacts, steps, shops, phone, interface, animals, interiors
     band.py radio.py score.py                                   songs, menu / tension / chase music, stings
     dj.py           Golem, the robot host
+    sfx_guns.py     guns, bullet hits, explosions, fire      sfx_melee.py   fists, bottles, tools, alarms, police radio
+    sfx_voice.py    grunts, pain, screams, panic (no words)
+    tests/          classifier checks and recipe tuning      speech/        Hebrew speech recogniser check, downloader
 """
 import importlib
 import os
@@ -25,8 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'dj']
-LIMIT = 15_000_000
+MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'dj', 'sfx_guns', 'sfx_melee', 'sfx_voice']
+LIMIT = 30_000_000
 JOBS = int(os.environ.get('JOBS', '2'))
 
 

@@ -1,0 +1,42 @@
+# Handover: facades of all buildings (saved in the middle of the work, 28 Dec 2026, about 20:35 UTC)
+
+Files: `game/js/world/buildings.js`, `game/js/world/facades.js`, `tools/map/dna.py`; made by them: `game/assets/city/dna.pack.json`, `game/assets/tex/facade_open.json`.
+main.js already loads the module (`Facades.load()`, `this.facades = new Facades(this, fk.dna, fk.kit)`, `facades.update(cam, dt, force)`). Nothing here is committed by me.
+
+## How it works
+* `dna.pack.json`: one record per building (era, flags, colours, address, wear, roof contents). `buildings.js` `records()` joins it to the city list by municipal id.
+* `design(B)` composes every house (columns of windows, balconies, stairs, entrance, shops), always the same for the same building. The result goes into a layout texture, 4 bytes per bay:
+  R tile | 64 mirrored | 128 balcony; G shutter drop | tint << 4; B seed of the flat (offices: of the tenant); A paint | 4 slab above | 8 patch | light state << 4.
+* `facades.js` bakes the kit parts of near houses into one mesh per house and level (far level up to 26+84*detail m, near level up to 7+23*detail m, 11 m at low). `setDressed` hides the light version underneath.
+* Preset switch, optional: `facades:{ far, near, max, ms }` (metres, metres, houses, milliseconds per frame).
+
+## Done
+* Records for 6192 buildings, 278 with photo survey data, 2941 with an address, 522 preserved.
+* Kit dressing: balconies, sills, bars, awnings, coolers, pipes, cables, laundry, entrances and shops with real rooms, house number plates, open pilotis with lobby and columns, scaffolds, roofs.
+* `dna.py roofs`: heaters, solar fields and stairhouses measured from the 2026 aerial photo, 3164 buildings measured, 14313 items.
+* Night: light states (flats, TV, curtain, stairs, tenants on whole floors, lift core, entrance hall, open/closed shop, balcony lamp). GLSL `lampOf` (`LAMP` in buildings.js) is shared by walls and kit; landmark packs get the same tenant logic from floor, bay and part seed. `uEve` = share of lamps on, by hour (`evening(h)`, called from facades.js). `LAMPS` lets street light fade above 4 m on walls. Towers of the city list can have a light line on the roof edge (`plinth()`).
+* `replaces` of landmark packs works with names, municipal ids and `at:x,y` (map metres): 55 buildings are left out now.
+
+## Open
+1. Budget. Goal: Kaplan x -420..440 at medium 60 draw calls and 250 k triangles for buildings + facades, low half of that. Not started in code. Measured at medium, 20:00, before that work:
+   main pass 93-132 calls and 152-625 k triangles; sun shadow passes 22-37 calls and 24-195 k on top. Kit houses are only 7-13 calls and 8-40 k of it.
+   The cost is the static city: 111 blocks of 256 m, each drawn as `walls` + `trim` at full detail to the horizon (all together walls 236 k, trim 565 k, small 598 k, rails 41 k, signs and awnings 65 k triangles).
+   Plan: (a) near cells of 128 m with today's full detail only within about 40+230*detail m; (b) for the rest one mesh per region of about 700 m in one material without relief and rooms: outline simplified by about 1.3 m, balconies painted in the shader from the 128 bit, flat roof, heaters and stairhouses only when the camera is high; (c) leave out dressed or near houses by rewriting the tail of the index buffer instead of the `uDr` texture, then the custom depth materials can go; (d) signs and awnings as one instanced list each, nearest first; (e) near kit level only for parts within some metres of the camera height. Expected about 35 calls and 130-200 k triangles. This is an estimate, not a measurement.
+2. Night: the last tuning (more lit flats, brighter rooms, softer balcony glow) was loaded without errors but not judged in several streets. Not looked at: lit balcony ceilings from below, closed shops, 23:00 and later, low preset at night. Red lamps on tower tops are not made.
+3. Another helper corrects tower heights and rebuilds `city.pack.json`: afterwards run `dna.py pack`. Also run it when `tools/facades/survey/*.json` has grown, and `dna.py openings` when the kit pack or the facade tiles change.
+4. Never checked: high and ultra presets, walking and collision under pilotis, scaffold sites, Sarona stone houses close up, dev/model.html after the last changes.
+5. Not made: fences and gates, arcades (`B.arcade`), corner balconies round the edge, survey fields `edges.bays`, `crown`, `shutters`.
+
+## Commands
+* Python with shapely, numpy, scipy, PIL: `python tools/map/dna.py openings | roofs | pack` (`pack` is the default, about 4 s).
+* `roofs` needs the zoom 20 photo tiles in `$GISDATA/tiles/2026/20/{x}_{y}` (scratch only, `tools/map/aerial.py` fetches single areas); it stops after 48 s, start it again until "left 0". It writes `roofs.pkl` into the work folder. Without that file `pack` keeps the roofs that are in the present `dna.pack.json`.
+* Look: `node tools/test/live.mjs 8794 'manual&q=medium'`, then `curl 'localhost:8794/shot?out=/abs/x.png&cam=x,h,z,tx,th,tz,fov,hours,weather'`, `curl localhost:8794/js -d 'JSON.stringify([window.__errs, game.facades.stats])'`, `/reload`, `/quit`.
+* Good night views: `120,1.7,-66,260,12,-80,64,20.5,clear` (Kaplan east), `0,14,-40,150,10,-72,58,20.5,clear`, `60,30,40,330,75,-20,16,20.5,clear` (towers), `-839.24,1.7,313.98,-817.65,7.54,334.81,50,21,clear` (street with flats).
+* Calls and triangles per mesh kind: wrap `game.R.r.renderBufferDirect`, count `geo.drawRange` / index count per `object.name` (`walls`, `trim`, `small`, `rails`, `fac<id>`, `plates`), then `game.R.render(.016, game.time, game.R.cam.position)`; the shadow pass is the one with an orthographic camera.
+
+## Known faults
+* Roof measuring finds roughly half of the solar heaters (judged by eye on two photo crops); a few boxes sit on dark courtyards; stairhouses only where a clear shadow is seen. Buildings without a measurement get a guess.
+* Roller shutters flicker as fine lines at about 20 m.
+* Near level of one house is 13-76 k triangles.
+* Streets are too bright at night under white lamps (light map, `uLampK` 2.7 in sky.js, not my file): walls are corrected in my materials, ground, hedges and trees are not.
+* Small bright windows and stars look like little crosses: sharpen filter of the renderer.

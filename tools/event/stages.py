@@ -54,7 +54,7 @@ def stage_a(K):
         tower(K, sx*7.45, 0, 6.10, .30); K.solid(sx*7.45-.3, 0, -.3, sx*7.45+.3, 6, .3); truss(K, (sx*7.45, 6.26, -4.6), (sx*7.45, 6.26, 4.6), .30, side=(1, 0, 0))
     for z in AZ: trusspath(K, [(x, arch(x), z) for x in np.linspace(-7.45, 7.45, K.L(15, 11, 7))], .30, side=(0, 0, 1))
     if K.q < 2:
-        for x in (-6, -4, -2, 0, 2, 4, 6): K.bar('plain', (x, arch(x)+.17, -4.8), (x, arch(x)+.17, 5.9), .03, BLK, 1, 6)
+        for x in (-6, -4, -2, 0, 2, 4, 6): K.bar('plain', (x, arch(x)+.15, -5.0), (x, arch(x)+.15, 5.05), .03, BLK, 1, 6)
     cc = lin('#3b3d42'); bz = (6.2, 4.8, 1.6, -1.6, -4.8, -5.5)
     def can(u, v):
         x = -8.15+16.3*u; z = 6.25-11.8*v; s_ = min(abs(z-a) for a in AZ); return (x, arch(x)+.215-.035*min(1, s_/1.6)**2*3-(.22*((z-4.8)/1.45)**2 if z > 4.8 else 0), z)

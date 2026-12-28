@@ -6,7 +6,7 @@ from math import pi, sin, cos, radians
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 SIZE = 2048
-FONTS = os.environ.get('BALAGAN_THINGS_FONTS', '/tmp/claude-0/s/565722510795/scratchpad/things/ttf')
+FONTS = os.environ.get('BALAGAN_THINGS_FONTS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ttf'))
 PICS = {}                                                                         # name -> (w, h, draw function)
 _R = None
 

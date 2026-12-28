@@ -1,0 +1,62 @@
+# BALAGAN ON KAPLAN / בלגן בקפלן: plan and state
+
+This file is the hand-over for whoever continues (a new session, another person). Notes of every part are in `docs/handover/`.
+Private game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (artifact slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`, title "בלגן בקפלן", private to its owner).
+
+## What the owner asked for (reply in Hebrew, short, gender-neutral)
+- GTA-style open world on the real Kaplan Street / Habima area of Tel Aviv, as realistic as possible, up to date, no commercial use. Their computer is weak and cannot run Unreal, so: WebGL (three.js) in the browser, later also installers for Windows and Mac.
+- **Heart of the game: the weekend-evening protests on Kaplan, tens of thousands of NPCs at once.** Two eras: 2023 (against the Netanyahu government) and December 2026 (right-wing rallies against the Eisenkot government). Crowd mix differs per rally, plus people in between.
+- Everything GTA has: every action possible on everything, with a reaction; complete combat (fists, any object, guns, movement physics); fun varied missions; real events and speeches (spoken by invented characters); police that look Israeli; security guards; news crews; real protest stickers and signs in their real design (no incitement); shops and the Azrieli mall open; many buildings enterable; scooters (invented brand instead of a real one), homeless people as real characters, cats, everything that is Tel Aviv.
+- NPC brains: talk to people nearby and provoke them, light AI with knowledge per character and political position.
+- Loads of crazy Hebrew dialogues and curses, talking when one comes close, curses when something happens, crowd voices, a complete sound system, Israeli Mediterranean pop / English rap on the radio.
+- Main player: assets the owner will supply (stand-in hero until then).
+- Very high quality in graphics, physics and driving; trees and buildings super realistic, also the other ~6,000 buildings.
+- One repo with the game and all build tools, easy to edit.
+
+## Fixed limits
+- Original game: own name, characters, brands, music, art. No real people as characters. No copyrighted songs or voices of real singers; the owner's own music files can be played by the player ("My Radio").
+- Politically neutral, both camps equal, no hate slogans, no children, no reward for hurting somebody for an opinion, 7 October with respect and never as gameplay, no memorial or hostage stickers as decoration, rough sleepers and animals never mission targets, no political content on ordinary house fronts. A drawn weapon in a crowd brings panic and police within seconds.
+- Aerial photos and street photos are only looked at, never stored in the repo or the game. Municipal layer 925 holds personal data: never request it. Attribution: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo municipality, Microsoft Rocketbox avatars (MIT).
+
+## Where things are
+- `game/` the game (plain ES modules, no build step; run any static server in `game/`). `game/data/` everything that is easy to edit.
+- `tools/` generators: `map/` (city from open and municipal data, `build_all.sh`), `characters/`, `vehicles/`, `facades/`, `landmarks`, `audio/`, `publish/` (`stage.sh` makes the web version, `squeeze.py` compresses packs), `test/live.mjs` (test browser with `/shot`, `/js`, `/reload`).
+- `docs/` formats and rules (ASSET_FORMATS, TRACE_FORMAT, ATMOSPHERE, INTERACTIONS, LANDMARKS, FACADES, DIALOGUE, SOUND, EVENT_KIT).
+- Coordinates: map x east, y north in metres, origin 32.0728 N 34.7862 E; three.js X = x, Y up, Z = -y; vehicles and people look along +Z, +X is their left.
+
+## Order of work
+1. **Protest evening** (task 18). Done: `game/js/crowd/moves.js` (motion table), `atlas.js` (pictures of every figure from 5 sides x 2 heights taken at run time, tested), `far.js` (draws far people as pictures, written, NOT tested, not connected). Next: `crowd.js`.
+2. Combat system as motions, sounds and things arrive.
+3. City fixes (tower heights, Habima, traces), night look, frame rate on weak computers.
+4. Basics: hospital respawn after `wasted`, health in the HUD, hints, police reaction, ambulance.
+5. Voices and sound system, radio.
+6. Interaction engine, atmosphere, mall and interiors, missions, phone, map, save, NPC brains.
+7. Desktop installers (Electron: Windows x64, macOS arm64 + Intel).
+
+## Protest evening: design
+**Place** (map coordinates): Kaplan runs along x from -400 (Ibn Gabirol) to +350 (Begin / Azrieli), building lines y 42 and 86. South pavement and cycle path y 42-50, south roadway 50-62, green strip with trees 62-70 (x -120..345), north roadway 64-82, north pavement 78-86. Cross streets at x -418, -243, -135..-109, -12, 178, 350+. Large island x -400..-310, y 60-77. Stage at (349, 62) facing west with the Azrieli towers behind; loudspeaker and screen towers at x 270, 190, 110, 30, -60, -150, -240, -330; police and water cannon at the Begin junction. Remove parked cars in the zone.
+**Density** per square metre: 3.2 in the first 40 m, 2.2 to 150 m, 1.6 to 300 m, 1.0 to 500 m, 0.6 to 740 m: about 38,000. Presets: low 12k, medium 24k, high 36k, ultra 48k.
+**Three tiers:** full `Person` objects within ~4.5 m (promote 4.5, demote 6.5, same look); light agents drawn with `Bodies.push` up to ~25 m (LOD0 < 3.5 m, LOD1 < 8 m, then LOD2, about 600k triangles); pictures beyond (`far.js`), one instanced draw per ~40 m of street. The same tier rule in JS and GLSL.
+**Agents** in typed arrays: position, heading, velocity + start time (the shader extrapolates), role, figure, clothes colour, size, seed. `far.js` layout: x y z yaw | vx vz since role | layer size seed lum; tint buffer 8 bytes.
+**Flags and signs:** 14 % flags (mostly Israeli in both camps), 8 % signs, 6 % filming; sign sheet 8x8 drawn from `SLOGANS[].look` (`game/data/slogans.js`).
+**Programme** by a director: listen, chant on the beat (125 bpm, 0.48 s), applause, boo, jump, sea of phone lights, sing, silence, panic; hash per person decides who joins; reactions travel from the stage as a wave. Same function in GLSL and JS (`PICK` in far.js).
+**Light:** light map over the zone (`uEvt`, next to `uLight` in shared.js) for stage, screens, masts, police lights, flares, bonfires; crowd density darkens the ground; beams, smoke, LED screens with live picture. No sun shadow passes at night. Street lamps on Kaplan are white LED: the night picture is too dark and too red now.
+**Evening:** start Saturday; people come from Habima from 19:00, full 19:45, speeches 20:00-21:00, march to Begin / Ayalon, bonfires, police clear the road 22:30-00:00 (time runs faster).
+**Interfaces promised to the sound system:** `game.crowd.hear = { dir:Float32Array(8), near, all, heat, mode, chant, t0 }`, `game.event = { pa:[{x,y,z,dirx,dirz}], speech }`.
+
+## Known faults and to-do in the code
+- Driving: strong grip under gas and automatic easing in held turns are in (`vehicle.js`: `cs`, `ease`, `cut`, `refY`); test script idea: flat pad at height 300 m, 90 degrees from 75 km/h in about 1.6 s. Two-wheelers: front wheel is kept down (`keepDown`).
+- `renderer.js` `adapt()` ignores frames over 95 ms, so very slow computers never get a smaller picture: count slow frames in a row instead; add detail levels (shadow cascades, distances, people, cars) below the smallest picture size.
+- `nightlights.js` `map()`: add `for (const L of this.g.landmarks?.list || []) for (const q of L.meta.lights || []) put(blob(q.r, q.c), L.x+q.x, L.z+q.z);` before the texture is made (landmark packs carry `meta.lights`).
+- `input.js`: `crouch` is ControlLeft (Ctrl+W closes the tab): change to KeyX.
+- No handler for `wasted` yet (respawn at the hospital "איכילוב", x 349, z -854).
+- Not tested: entering a bus, driving bus/truck, pause and settings screens, gamepad, touch, rain, high and ultra with facades.
+
+## Combat design
+Data in `game/data/weapons.js`: kinds fist, melee, throw, gun, spray, tool. LMB use, RMB hold = aim / arc / guard, Space while aiming = roll, E pick up or grab, wheel and digits = weapon, Tab = wheel, R reload (radio in the car), X crouch, Q cover, G talk or drop. Melee sweeps the real hand or weapon through body capsules (per-zone damage), springs on bones for flinching, ragdoll with local impulse. Guns: hitscan, spread, recoil, fall-off, sparks by surface, bullet holes, glass, tyres, car fire. Generic original gun designs without real names; no fire bomb.
+
+## Story
+Cast (invented): Savta Mazal (falafel kiosk), Dubi Flash (old press photographer), Rita Sirena (garage and tow truck), Inspector Gabi, Moti "Megaphone" (sound contractor for both camps), the Tender Brothers, Nati Live (live-stream troll), a viral young woman with a megaphone, drummer, flag seller, stage host. Missions: First Shift, Sound Check, No Sides Just Frames, Generator Chase, Ayalon Ambulance Escort, Kaplan Switches Sides, Water Cannon / Kiosk Rescue, Two Rallies, Heat, Helicopter Photo, Last Siren.
+
+## Real events for the archive (neutral, with sources)
+2023: 7 Jan first protest at Habima; 14 Jan about 80,000 (police) in the rain; weekly on Kaplan; 11 Mar organisers 500,000 nationwide; 26-27 Mar thousands block the Ayalon after the dismissal of Gallant was announced; 23 Jul rally for the reform on Kaplan, about 200,000 reported; ended 7 Oct with the war. 2026: election 27 Oct; 10 Dec Eisenkot sworn in; 12 Dec first right-wing Kaplan rally and a counter rally, Ayalon blocked about 5 hours, 32 arrests; 19 Dec bigger rally, about 45 arrests; 26 Dec tens of thousands, about 100 arrests, sources differ on injuries. Sources: Wikipedia (2023 Israeli judicial reform protests), Times of Israel, Al Jazeera, JNS, Jerusalem Post, Haaretz, Maariv, Davar, France 24.

@@ -298,9 +298,9 @@ def pitfence(K, a, b, col=lin('#b9bec1')):
             x0, x1 = i*w+.006, (i+1)*w-.006
             if K.q == 0:
                 for x in (x0+.025, x1-.025): K.tube('plain', (x, .02, 0), (x, 1.10, 0), .024, col, 2, 7); K.tube('plain', (x, .72, -.02), (x, .06, -.92), .020, col, 2, 6); K.box('plain', x-.03, .008, -1.0, x+.03, .05, .02, col, 2, 'xXYzZ')
-                K.box('world', x0+.05, .10, -.006, x1-.05, .98, .010, sh(col, 1.05), 26, 'xXYyzZ')
+                K.box('plain', x0+.05, .10, -.006, x1-.05, .98, .010, sh(col, .62), 2, 'xXYyzZ'); [K.box('plain', x0+.09+k*(w-.18)/5, .14, .010, x0+.09+k*(w-.18)/5+.035, .94, .016, sh(col, .74), 2, 'xXYyZ') for k in range(6)]
                 for y in (.36, .66): K.box('plain', x0+.05, y-.014, .010, x1-.05, y+.014, .022, sh(col, .9), 2, 'YyZ')
-                K.box('world', x0, .0, .03, x1, .018, .95, sh(col, .9), 26, 'xXYZ'); K.box('plain', x0, .018, .02, x1, .06, .035, col, 2, 'YZz'); K.tube('plain', (x0, 1.13, 0), (x1, 1.13, 0), .037, col, 2, 8, cap=True)
+                K.box('plain', x0, .0, .03, x1, .018, .95, sh(col, .55), 1, 'xXYZ'); K.box('plain', x0, .018, .02, x1, .06, .035, col, 2, 'YZz'); K.tube('plain', (x0, 1.13, 0), (x1, 1.13, 0), .037, col, 2, 8, cap=True)
                 for y in (.30, .85): K.cyl('plain', x1, y, 0, .016, .10, 6, STEEL, 2)
             else: K.box('plain', x0, .08, -.01, x1, .98, .015, sh(col, .95), 1, 'xXYzZ'); K.box('plain', x0, 1.09, -.035, x1, 1.16, .035, col, 2); K.box('plain', x0, 0, .03, x1, .018, .95, sh(col, .7), 1, 'YZ'); K.strip('plain', (x0+.03, .72, -.02), (x0+.03, .06, -.92), .04, (1, 0, 0), col, 2)
         K.solid(0, 0, -.10, L, 1.18, .06)
