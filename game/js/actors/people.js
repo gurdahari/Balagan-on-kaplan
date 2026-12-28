@@ -6,6 +6,7 @@ import { Ragdoll, toPose } from '../phys/ragdoll.js';
 import { CLOTHES, MIX, NAMES, BARKS } from '../../data/people.js';
 import { ridePose } from '../player/hero.js';
 import { lang } from '../core/i18n.js';
+import { Dining } from '../world/dining.js';
 const UP = new THREE.Vector3(0,1,0), Q1 = new THREE.Quaternion(), V1 = new THREE.Vector3(), I0 = new THREE.Quaternion();
 const CW = CLOTHES.reduce((a, c) => a+c[0], 0), cloth = r => { let t = r*CW; for (const c of CLOTHES) if ((t -= c[0]) <= 0) return [c[1]/255, c[2]/255, c[3]/255, 1]; return [.2,.2,.2,1]; };
 const WALKS = ['walk_neutral_1','walk_neutral_3','walk_fast','walk_cool','walk_stroll','walk_neutral_2'], IDLES = ['idle_neutral_1','idle_neutral_2','idle_neutral_3','idle_look_around','idle_breathe','idle_waiting'];
@@ -35,7 +36,7 @@ function brawl(p, dt) { // simple fist fight against the player
 const vis = new THREE.Frustum(), MV = new THREE.Matrix4(), SP = new THREE.Sphere();
 export class People {
   constructor(g, B0) {
-    this.g = g; this.B = B0; this.lib = B0.lib; this.list = []; this.r = rng(4711); this.time = 0; this.density = 1; this.cap = { low:40, medium:84, high:140, ultra:210 }[g.R.preset] || 64; this.E = new Map(); this.onX = []; this.rags = []; this.grid = new Map(); this.near = []; this.benches = (g.props.k.bench || []).flatMap(F => F.items); this.stops = (g.props.k.busstop || []).flatMap(F => F.items); this.st = 0; g.crossing = (l, s) => this.crossing(l, s);
+    this.g = g; this.B = B0; this.lib = B0.lib; this.list = []; this.r = rng(4711); this.time = 0; this.density = 1; this.cap = { low:40, medium:84, high:140, ultra:210 }[g.R.preset] || 64; this.E = new Map(); this.onX = []; this.rags = []; this.grid = new Map(); this.near = []; this.benches = (g.props.k.bench || []).flatMap(F => F.items); this.stops = (g.props.k.busstop || []).flatMap(F => F.items); this.st = 0; this.guestCap = { low:16, medium:38, high:72, ultra:110 }[g.R.preset] || 30; this.guests = 0; this.gt = 0; g.crossing = (l, s) => this.crossing(l, s);
     g.on('horn', c => this.stim('horn', c.v?.x ?? c.x, c.v?.z ?? c.z, 26, c)); g.on('crash', (c, e) => { if (e.dv > 1.6) this.stim('crash', e.x, e.z, 34, c, e.dv); }); g.on('carjack', c => this.pullOut(c));
   }
   /** first avatars, enough for a lively street; the rest follows quietly */
@@ -63,6 +64,20 @@ export class People {
     if (k > .86 && E.len > 5) { const m = 2+(this.r() < .4 ? 1 : 0), s = E.len*(.3+this.r()*.4), o = 1.05, cx = E.x+E.dx*s+E.nx*o, cz = E.z+E.dz*s+E.nz*o, a0 = this.r()*6.283, gr = { m:[], t:0, k:0 }; if (E.obs.some(q => s > q[0]-1.2 && s < q[1]+1.2 && o > q[2]-1.2 && o < q[3]+1.2)) return; for (let i = 0; i < m; i++) { const p = this.add(i ? this.pick() : av, { state:'chat', group:gr }), b = a0+i/m*6.283; p.x = cx+Math.sin(b)*.52; p.z = cz+Math.cos(b)*.52; p.yaw = b+Math.PI+(this.r()-.5)*.3; p.pose = i ? 'listen' : 'talk_neutral_1'; p.t = this.r()*4; gr.m.push(p); } return; }
     const p = this.add(av, {}); p.edge = E; const s = this.r()*E.len; p.x = E.x+E.dx*s+E.nx*p.side; p.z = E.z+E.dz*s+E.nz*p.side; p.yaw = Math.atan2(E.dx, E.dz); p.v = p.v0; if (this.r() < .2) p.hold(this.r() < .65 ? 'phone_text' : 'phone_talk', this.r() < .5 ? 'arms' : 'upper');
   }
+  /** guests in front of restaurants, cafes and bars: at the same hour the same tables are taken */
+  dine(first) {
+    const g = this.g, D = g.dining, cap = Math.round(this.guestCap*this.density); if (!D || this.guests >= cap) return; const P = g.player.pos, c = g.R.cam.position, h = g.sky.hours, wet = g.sky.rain > .4 ? .3 : 1, L = [];
+    D.near(P.x, P.z, 76, (t, d2) => { if (t.shut > this.time || t.u > Dining.busy(t.kind, h)*wet || t.seats.some(s => s.occ > 0)) return; if (!first) { SP.center.set(t.x, t.y+.8, t.z); SP.radius = 2; if (vis.intersectsSphere(SP) && dist2(t.x, t.z, c.x, c.z) < 62*62) return; } L.push([d2, t]); });
+    L.sort((a, b) => a[0]-b[0]); for (const [, t] of L.slice(0, first ? 60 : 2)) { if (this.guests >= cap) return; const u = hash(t.id, 5), N = t.seats.length, n = Math.min(N, N < 3 ? (u < .80 ? 2 : 1) : u < .4 ? 2 : u < .7 ? 3 : 4), gr = { m:[], t:this.time+this.r()*3, k:0, tb:t }; for (let i = 0; i < n; i++) { const av = this.pick(), s = t.seats[i]; if (!av) return; const p = this.add(av, { state:'sit', spot:s }); s.occ = 1; this.guests++; p.yaw = s.yaw; p.x = s.x+Math.sin(s.yaw)*.03; p.z = s.z+Math.cos(s.yaw)*.03; p.y = s.y+s.h-.55; p.pose = s.h > .6 || this.r() < .3 ? 'sit_chair' : 'sit_table'; p.t = this.r()*5; if (n > 1) { p.group = gr; gr.m.push(p); } else p.hold(this.r() < .75 ? 'phone_text' : 'drink', 'arms'); } }
+  }
+  /** conversation at a table: one talks, the others listen, eat and drink */
+  tableTalk(p, d2) {
+    const G = p.group; if (this.time < G.t) return; const L = G.m.filter(q => q.state === 'sit' && !q.gone && !q.rag); if (L[0] !== p) return; G.t = this.time+2.4+Math.random()*4.2; if (L.length < 2) { p.group = null; p.hold('phone_text', 'arms'); return; } G.k = (G.k+1+(Math.random()*(L.length-1)|0))%L.length; const a = L[G.k];
+    L.forEach((q, i) => { const o = q === a ? L[(i+1)%L.length] : a, r = Math.random(); q.hold(q === a ? ['talk_neutral_1','talk_neutral_2','talk_excited'][r*3|0] : r < .24 ? 'drink' : r < .46 ? 'eat' : r < .54 ? 'laugh' : r < .62 ? 'phone_text' : null, 'arms'); q.lookAt(o.x, o.y+1.28, o.z, 5); });
+    if (d2 < 9*9 && Math.random() < .42) a.bark(/^(bar|wine)$/.test(G.tb.kind) && Math.random() < .6 ? 'bar' : 'table');
+  }
+  /** something crashed into the furniture next to these people */
+  upset(x, z) { for (const p of this.near) if (p.state === 'sit' && p.alive && !p.rag && dist2(p.x, p.z, x, z) < 2.3*2.3) { p.mood = 1; this.flee(p, { x, z }, 6+Math.random()*7); p.bark('terrace', .5); } }
   // ------------------------------------------------------------------ senses and reactions
   /** something happened: everybody within r notices it. src = car, person or player */
   stim(kind, x, z, r, src, k = 1) {
@@ -76,7 +91,7 @@ export class People {
   }
   /** stop walking and face a point for some seconds */
   stop(p, s, x, z) { if (p.state === 'sit' || p.state === 'down') return; if (p.state === 'walk' || p.state === 'flee') { p.state = 'watch'; } p.until = Math.max(p.until || 0, this.time+s); p.face = [x, z]; }
-  flee(p, from, s) { if (p.state === 'down' || p.rag) return; if (p.spot) { p.spot.occ--; p.spot = null; } p.act(null); p.hold(null); p.arms = null; p.state = 'flee'; p.from = from; p.until = this.time+s; p.group = null; if (!p.edge) this.attach(p); }
+  flee(p, from, s) { if (p.state === 'down' || p.rag) return; if (p.spot) { if (p.spot.tb) p.spot.tb.shut = this.time+180; p.spot.occ--; p.spot = null; } p.act(null); p.hold(null); p.arms = null; p.state = 'flee'; p.from = from; p.until = this.time+s; p.group = null; if (!p.edge) this.attach(p); }
   /** put somebody who stands anywhere back on the pavement graph */
   attach(p) { const G = this.g.graph, L = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = G.pcell.get(G.key(p.x+i*32, p.z+j*32)); if (q) L.push(...q); } let b = -1, bd = 1e9; for (const n of L) { const d = dist2(G.pn[n].x, G.pn[n].z, p.x, p.z); if (d < bd && G.pn[n].e.length) { bd = d; b = n; } } if (b < 0) return false; let E = null, w = 1e9; for (const e of G.pn[b].e) { const F = this.edge(b, e.to, e), s = clamp((p.x-F.x)*F.dx+(p.z-F.z)*F.dz, 0, F.len), d = dist2(F.x+F.dx*s, F.z+F.dz*s, p.x, p.z)+(p.from ? -Math.sqrt(dist2(G.pn[e.to].x, G.pn[e.to].z, p.from.x, p.from.z))*.6 : 0); if (d < w) { w = d; E = F; } } p.edge = E; p.nx = null; return !!E; }
   // ------------------------------------------------------------------ cars
@@ -123,6 +138,7 @@ export class People {
     else if (p.state === 'walk') this.walk(p, dt, near); else if (p.state === 'flee') { this.walk(p, dt, near); if (T > p.until) { p.state = 'walk'; p.nxE = null; } }
     else if (p.state === 'watch') { p.v = damp(p.v, 0, 6, dt); if (p.face) p.yaw = dampAngle(p.yaw, Math.atan2(p.face[0]-p.x, p.face[1]-p.z), 5, dt); if (T > p.until) { p.state = 'walk'; p.edge = null; p.hold(null); p.arms = null; } }
     else if (p.state === 'chat') { p.v = 0; const G = p.group; if (G && G.m[0] === p && T > G.t) { G.t = T+3+Math.random()*4; G.k = (G.k+1+(Math.random()*(G.m.length-1)|0))%G.m.length; G.m.forEach((q, i) => { if (q.rag || q.gone) return; q.act(i === G.k ? ['talk_neutral_1','talk_neutral_2','talk_excited'][Math.random()*3|0] : Math.random() < .2 ? 'laugh' : Math.random() < .3 ? 'arms_crossed' : 'listen', { fade:.4 }); }); } }
+    else if (p.state === 'sit' && p.group) { p.v = 0; if (near) this.tableTalk(p, d2); }
     else { p.v = 0; if (p.until && T > p.until && p.state === 'stand' && p.leave) { p.state = 'walk'; p.act(null); } }
     // height of the feet: exact near the camera, from the terrain far away
     const E = p.edge, base = g.city.T(p.x, p.z)+(E?.t ? .012 : .14); if (p.state !== 'sit') { if (near && d2 < 30*30) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .07+p.r*.05; const f = g.phys.floor(p.x, p.z, (p.y ?? base)+1.1, 2.6); p.yT = f !== null && Math.abs(f-base) < 1.4 ? f : base; } } else p.yT = base; p.y = p.y === undefined || Math.abs(p.y-p.yT) > 1.5 ? p.yT : damp(p.y, p.yT, 13, dt); }
@@ -146,9 +162,9 @@ export class People {
   road = [];
   update(dt, force) {
     const g = this.g, P = g.player.pos, cam = g.R.cam; if (!this.ok) return; this.time += dt; MV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); vis.setFromProjectionMatrix(MV); const h = g.sky.hours, day = h < 6 ? .22 : h < 8 ? .6 : h < 22 ? 1 : .55, want = Math.round(this.cap*this.density*day*(g.sky.rain > .4 ? .6 : 1));
-    if (dt > 0 || force) { this.st -= dt; const n = this.list.length; if (n < want && (this.st <= 0 || force)) { const first = !this.filled; for (let i = 0; i < (force ? 400 : first ? 9 : 2) && this.list.length < want; i++) this.spawn(first); this.st = first ? 0 : .12; if (this.list.length >= want*.94 || this.time > 12) this.filled = true; } }
+    if (dt > 0 || force) { const first = !this.filled; if ((this.gt -= dt) <= 0 || force) { this.gt = first ? .1 : .3; this.dine(first || force); } this.st -= dt; const G = this.guests; if (this.list.length-G < want && (this.st <= 0 || force)) { for (let i = 0; i < (force ? 400 : first ? 9 : 2) && this.list.length-G < want; i++) this.spawn(first); this.st = first ? 0 : .12; if (this.list.length-G >= want*.94 || this.time > 12) this.filled = true; } }
     // who is where
-    const cx = cam.position.x, cz = cam.position.z; this.grid.clear(); this.near.length = 0; this.onX.length = 0; this.road.length = 0; for (let i = this.list.length-1; i >= 0; i--) { const p = this.list[i], d2 = p.d2 = dist2(p.x, p.z, P.x, P.z); if (!p.keep && (d2 > 165*165 || d2 > 95*95 && this.list.length > want+6)) { this.remove(p); continue; } if (p.frozen && !p.keep && !p.alive && d2 > 70*70) { this.remove(p); continue; } if (d2 < 60*60) { this.near.push(p); const k = Math.floor(p.x/2)*8192+Math.floor(p.z/2); let L = this.grid.get(k); if (!L) this.grid.set(k, L = []); L.push(p); } if (p.edge?.t && (p.state === 'walk' || p.state === 'flee' || p.state === 'watch')) { this.onX.push(p); this.road.push(p); } else if (p.go) this.onX.push(p); else if (p.state === 'down' || p.leap || p.state === 'flee' || p.onRoad) this.road.push(p); } if (!g.player.car) this.onX.push(P);
+    const cx = cam.position.x, cz = cam.position.z; this.grid.clear(); this.near.length = 0; this.onX.length = 0; this.road.length = 0; const walkers = this.list.length-this.guests; this.guests = 0; for (let i = this.list.length-1; i >= 0; i--) { const p = this.list[i], d2 = p.d2 = dist2(p.x, p.z, P.x, P.z); const tb = p.spot?.tb; if (!p.keep && (tb ? d2 > 92*92 : d2 > 165*165 || d2 > 95*95 && walkers > want+6)) { this.remove(p); continue; } if (tb) this.guests++; if (p.frozen && !p.keep && !p.alive && d2 > 70*70) { this.remove(p); continue; } if (d2 < 60*60) { this.near.push(p); const k = Math.floor(p.x/2)*8192+Math.floor(p.z/2); let L = this.grid.get(k); if (!L) this.grid.set(k, L = []); L.push(p); } if (p.edge?.t && (p.state === 'walk' || p.state === 'flee' || p.state === 'watch')) { this.onX.push(p); this.road.push(p); } else if (p.go) this.onX.push(p); else if (p.state === 'down' || p.leap || p.state === 'flee' || p.onRoad) this.road.push(p); } if (!g.player.car) this.onX.push(P);
     if (dt > 0) { this.traffic(dt); for (const p of [...this.list]) this.one(p, dt, p.d2); } for (const p of this.list) this.draw(p, dt, cx, cz);
   }
   draw(p, dt, cx, cz) {

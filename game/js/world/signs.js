@@ -36,7 +36,7 @@ export class Signs {
   shop(s) {
     if (!A) return; const u = s.u, K = KINDS[u.kind] || KINDS.home, r = i => hash(u.id*31+7, i), pick = (a, i) => a[Math.floor(r(i)*a.length)], main = u.he && (!u.en || r(1) < .72) ? u.he : u.en || u.he, sub = main === u.he ? u.en : u.he, font = pick(K.f, 2), night = K.late > .6, late = K.dine || u.kind === 'bar';
     let [bg, fg] = pick(PAL, 3).map(hx), st = r(4); const mode = u.kind === 'rent' ? 'plain' : late && st < .20 ? 'neon' : st < .46 ? 'box' : st < .66 ? 'panel' : st < .84 ? 'raised' : 'halo';
-    const P = [s.x, s.y, s.z, s.yaw, s.z1+.012], W = s.w-.16; let lt = 0; if (mode === 'plain') { this.board(s.x, s.y, s.z, s.yaw, s.w*.62, s.h*.9, s.z1, hx('#f6f4ee'), 1); fg = hx('#c0201b'); lt = 1; }
+    const P = [s.x, s.y, s.z, s.yaw, s.z1+.012], W = mode === 'plain' ? s.w*.62-.12 : s.w-.16; let lt = 0; if (mode === 'plain') { this.board(s.x, s.y, s.z, s.yaw, s.w*.62, s.h*.9, s.z1, hx('#f6f4ee'), 1); fg = hx('#c0201b'); lt = 1; }
     else if (mode === 'neon') { bg = hx(pick(['#141416','#1d1a18','#10201c','#241318'], 5)); fg = hx(pick(NEON, 6)); this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, bg, 2, fg); lt = 3; }
     else if (mode === 'box') { this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, bg, s.off ? 1 : 0); lt = s.off ? 1 : 0; }
     else if (mode === 'panel') { this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, bg, 1); lt = 1; }

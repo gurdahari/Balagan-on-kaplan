@@ -39,10 +39,10 @@ export class Sky {
     u.sunc.value.copy(nightSun ? c3(0,0,0) : sun).multiplyScalar(nightSun ? 0 : clamp(N(4)*.42, 0, 1.6)); u.lit.value.copy(hor).multiplyScalar(.45).add(sun.clone().multiplyScalar((nightSun ? .02 : N(4)*.17)*(1-over*.45))).add(glow.clone().multiplyScalar(.6));
     this.R.setSun(dir, new THREE.Color(nightSun ? .62 : sun.x, nightSun ? .74 : sun.y, nightSun ? 1 : sun.z), pow); this.sunH = h;
     U.uAmb.value = .84; U.uTime.value += dt; U.uNight.value = this.night; U.uWet.value = this.wet; const fog = hor.clone().lerp(zen, .18); U.uFogCol.value.copy(fog).add(glow.clone().multiplyScalar(.55)); U.uFogSun.value.copy(V(6)).multiplyScalar(1-over*.7).lerp(U.uFogCol.value, over*.8); U.uFogD.value = .00021 * this.haze * (1 + this.rain*2.4 + over*.35); U.uLampK.value = this.night * 2.7 + over * .12 * (h < .25 ? 1 : 0);
-    const L = N(5); this.R.exposure = damp(this.R.exposure, (this.indoor ? 1.0 : lerp(1.22, 2.05, this.night)) * (1 + over*.25), force ? 1e3 : 1.6, dt); this.amb = L;
+    const L = N(5), ex = (this.indoor ? 1.0 : lerp(1.22, 2.05, this.night)) * (1 + over*.25); this.R.exposure = force ? ex : damp(this.R.exposure, ex, 1.6, dt); this.amb = L; this.R.eye?.set(lerp(.27, .045, this.night), lerp(.85, .52, this.night), lerp(2.0, 1.3, this.night), .8);
     // refresh sky reflections when the light has changed noticeably
     const key = this.hours * 6 + cl * 20; if (force || Math.abs(key - this.envT) > (Math.abs(h) < .25 ? .5 : 1.5)) { this.envT = key; const rt = this.pm.fromScene(this.envScene, 0, 1, 100); this.R.scene.environment = rt.texture; this.old?.dispose(); this.old = rt; }
-    this.R.scene.environmentIntensity = 1.0;
+    this.R.scene.environmentIntensity = (this.envK ?? 1.45) + (1 - (this.envK ?? 1.45))*this.night;   // skylight in the shade
   }
   set(hours, weather) { if (hours !== undefined) this.hours = hours; if (weather) { this.target = { clear:{cloud:.22,rain:0,haze:.9}, fair:{cloud:.38,rain:0,haze:1}, haze:{cloud:.15,rain:0,haze:2.6}, cloudy:{cloud:.72,rain:0,haze:1.3}, rain:{cloud:.95,rain:1,haze:1.8} }[weather] || this.target; this.weather = weather; } }
 }
