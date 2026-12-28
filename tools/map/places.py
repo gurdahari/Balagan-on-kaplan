@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Real street-level businesses for the game: Overture Maps places (CDLA-Permissive-2.0) put on the right house.
+usage: places.py  ->  game/assets/city/places.json      env: MAPDATA (folder with place.parquet)
+Only the name and the type are used, as a map does; the game writes them in its own lettering. No logos, no phone numbers, no reviews.
+Left out on purpose: lawyers, doctors, beauty and tattoo studios and other businesses that carry the name of a private person."""
+import base64, collections, difflib, json, math, os, re, sys, unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from shapely.geometry import box, Point, LineString
+from geo import load, name
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/assets/city/')
+FOOD = {'restaurant':'rest','mediterranean_restaurant':'rest','middle_eastern_restaurant':'rest','israeli_restaurant':'rest','kosher_restaurant':'rest','french_restaurant':'rest','italian_restaurant':'italian','pizza_restaurant':'pizza','burger_restaurant':'burger','american_restaurant':'burger','steakhouse':'grill','bar_and_grill_restaurant':'grill','barbecue_restaurant':'grill','seafood_restaurant':'fish','fish_and_chips_restaurant':'fish','asian_restaurant':'asian','japanese_restaurant':'asian','sushi_restaurant':'asian','thai_restaurant':'asian','ramen_restaurant':'asian','chinese_restaurant':'asian','dim_sum_restaurant':'asian','korean_restaurant':'asian','vietnamese_restaurant':'asian','indian_restaurant':'asian','mexican_restaurant':'rest','vegetarian_restaurant':'rest','vegan_restaurant':'rest','breakfast_and_brunch_restaurant':'cafe','diner':'rest','theme_restaurant':'rest','buffet_restaurant':'rest','turkish_restaurant':'grill','fast_food_restaurant':'street','falafel_restaurant':'falafel','chicken_restaurant':'street','hot_dog_restaurant':'street','sandwich_shop':'street','salad_bar':'juice','coffee_shop':'cafe','cafe':'cafe','tea_room':'cafe','bakery':'bakery','bagel_shop':'bakery','pancake_house':'sweet','dessert_shop':'sweet','donut_shop':'sweet','ice_cream_shop':'gelato','frozen_yogurt_shop':'gelato','chocolatier':'sweet','candy_store':'sweet','smoothie_juice_bar':'juice','bubble_tea_shop':'juice','delicatessen':'deli','bar':'bar','pub':'bar','wine_bar':'wine','cocktail_bar':'bar','lounge':'bar','beer_bar':'bar','brewery':'bar','food_and_drink':'rest'}
+SHOP = {'clothing_store':'clothes','womens_clothing_store':'clothes','mens_clothing_store':'clothes','childrens_clothing_store':'clothes','fashion_boutique':'clothes','bridal_shop':'clothes','lingerie_store':'clothes','sportswear_store':'sport','shoe_store':'shoes','jewelry_store':'jewels','pharmacy':'pharm','flowers_and_gifts_store':'flowers','florist':'flowers','grocery_store':'market','supermarket':'market','convenience_store':'market','produce_store':'greens','electronics_store':'electro','mobile_phone_store':'electro','computer_store':'electro','camera_and_photography_store':'electro','video_game_store':'electro','bike_store':'bikes','furniture_store':'home','home_goods_store':'home','hardware_store':'home','bookstore':'books','pet_store':'pets','eyewear_store':'optic','toy_store':'toys','liquor_store':'wineshop','sporting_goods_store':'sport','health_food_store':'health','vitamin_and_supplement_store':'health','luggage_store':'bags','fashion_accessories_store':'bags','butcher_shop':'butcher','tobacco_shop':'kiosk','music_and_dvd_store':'music','musical_instrument_store':'music','art_gallery':'gallery','bank':'bank','bank_or_credit_union':'bank','cosmetics_and_fragrance_store':'cosmetics','gym':'gym','printing_service':'print'}
+WORDS = [(r'חומוס|hummus|humus', 'hummus'), (r'פלאפל|falafel', 'falafel'), (r'שווארמה|shawarma|שוורמה', 'shawarma'), (r'סושי|sushi|ramen|ראמן|noodle|נודלס|wok|ווק|poke|פוקה', 'asian'), (r'פיצ|pizz', 'pizza'), (r'בורגר|burger', 'burger'), (r'גלידה|גלידר|gelat|ice ?cream', 'gelato'), (r'בורקס|bourek', 'bakery'), (r'כנאפה|knaf', 'sweet'), (r'מאפי|bakery|לחם', 'bakery'), (r'קפה|cafe|caffe|coffee|espresso|אספרסו|ארומה|aroma', 'cafe'), (r'\bbar\b|(?<![א-ת])בר(?![א-ת])|pub|פאב', 'bar')]
+SWORDS = [(r'ספרים|books|steimat|סטימצקי', 'books'), (r'פארם|pharm|מרקחת', 'pharm'), (r'שופרסל|מינימרקט|מרקט(?!ינג)|סופר(?!-| ?פארם)|ampm|am:pm|טיב טעם|מכולת', 'market'), (r'בנק|bank', 'bank'), (r'אופטיק|optic', 'optic'), (r'פרחים|flower', 'flowers'), (r'נעלי|shoes', 'shoes'), (r'אופניים|bike', 'bikes'), (r'צעצוע|toys', 'toys'), (r'קרביץ|kravitz', 'print')]
+DROP = r"\b(tlv|t\.l\.v|tel[ -]?aviv(-| )?(yafo|jaffa)?|israel|official|ltd|kosher|sarona|dizengoff( center)?|ibn (gabirol|gvirol)|rothschild|branch)\b|תל[ -]אביב([ -]יפו)?|ת\"א|ת״א|בע\"מ|הרשמי|(?<![א-ת])(כשרה?|ישראל|סניף|שרונה|דיזנגוף סנטר|אבן גבירול|דיזנגוף|רוטשילד|כיכר רבין|כיכר הבימה|דרום|מרכז|קניון עזריאלי|עזריאלי|לונדון מיניסטור|מתחם)(?![א-ת])"
+def tidy(s):
+    s = unicodedata.normalize('NFKC', s or ''); s = ''.join(c for c in s if unicodedata.category(c)[0] not in 'SC' or c in '+&|$€'); s = s.replace('״', '"').replace('׳', "'").replace('’', "'").replace('`', "'"); return re.sub(r'\s+', ' ', s).strip()
+def clean(s):
+    s = re.sub(DROP, ' ', s, flags=re.I); s = re.sub(r'\s+', ' ', s).strip(" -–—,.|:/&'\"*"); return s
+def cut(s, n=24):
+    if len(s) <= n: return s
+    w = s.split(' '); o = ''
+    while w and len(o)+len(w[0])+1 <= n: o = (o+' '+w.pop(0)).strip()
+    return o or s[:n]
+def names(n):
+    n = tidy(n); parts = [p for p in re.split(r'\s[-–—]\s|[|()•·:/]|\s[-–—]|[-–—]\s|,\s', n) if p.strip()]; he = en = None
+    for p in parts:
+        q = clean(p); q = re.sub(r'\s(של|by|של השף)\s\S+(\s\S+)?$', '', q)
+        if len(q) < 2: continue
+        H = len(re.findall('[א-ת]', q)); L = len(re.findall('[A-Za-z]', q))
+        if H and L > 2 and H > 1:      # both scripts in one part: split it
+            a = clean(' '.join(w for w in q.split() if re.search('[א-ת]', w))); b = clean(' '.join(w for w in q.split() if re.search('[A-Za-z]', w))); he = he or cut(a); en = en or cut(b)
+        elif H: he = he or cut(q)
+        elif L or re.search(r'\d', q): en = en or cut(q)
+    return he, en
+def key(s): return re.sub(r'[^a-z0-9א-ת]', '', (s or '').lower())
+# --- houses and addresses of the game's own map
+def pack(f):
+    J = json.load(open(ROOT+f)); D = {'f32':'<f4','i16':'<i2','u16':'<u2','i8':'i1','u8':'u1','u32':'<u4','i32':'<i4'}; return J['meta'], {k:np.frombuffer(base64.b64decode(b['b64']), D[b['dtype']]) for k, b in J['buffers'].items()}
+CM, C = pack('city.pack.json'); DM, D = pack('dna.pack.json'); B = []; ir = iv = ie = 0
+for k in range(len(C['bm'])//6):
+    nr = int(C['bn'][ir]); ir += 1; ring = None
+    for r in range(nr):
+        c = int(C['bn'][ir]); ir += 1; P = [(C['bv'][(iv+i)*2]/20, C['bv'][(iv+i)*2+1]/20) for i in range(c)]; E = [int(e) for e in C['be'][ie:ie+c]]; iv += c; ie += c
+        if r == 0: ring = (P, E)
+    fl = int(C['bm'][k*6+3]); B.append(dict(k=k, p=ring[0], e=ring[1], h=float(C['bm'][k*6]), f=int(C['bm'][k*6+1]), play=fl & 1, mid=int(C['bid'][k]) if 'bid' in C else 0))
+AD = collections.defaultdict(list); ST = DM['streets']
+for i in range(0, len(D['ad']), 5):
+    k, s, no, e, t = (int(v) for v in D['ad'][i:i+5]); b = B[k]; a, c = b['p'][e], b['p'][(e+1) % len(b['p'])]; L = math.dist(a, c) or 1; q = t/10/L; AD[(s, no)].append((k, a[0]+(c[0]-a[0])*q, a[1]+(c[1]-a[1])*q))
+EN = lambda s: re.sub(r"[^a-z ]", '', re.sub(r"\b(st|street|str|blvd|boulevard|ave|avenue|rd|road|sderot|sderoth|derech|derekh|rehov|rechov|shlomo|king|the)\b\.?", ' ', s.lower().replace("'", ''))).split()
+SHE = [(i, [w for w in re.sub(r"[\"'׳״]", '', a).split()]) for i, (a, b) in enumerate(ST)]; SEN = [(i, ''.join(EN(b))) for i, (a, b) in enumerate(ST) if b]
+def street(s):
+    h = [w for w in re.sub(r"[\"'׳״.]", '', re.sub(r"\b(רחוב|רח|שדרות|שד|דרך|סמטת)\b", ' ', s)).split() if re.search('[א-ת]', w)]
+    if h:
+        best = [(len(set(h) & set(w)), -abs(len(w)-len(h)), i) for i, w in SHE if set(h) <= set(w) or set(w) <= set(h) and len(w) > 0]
+        if best: return [i for n, _, i in sorted(best, reverse=True)[:4]]
+    e = ''.join(EN(s))
+    if len(e) > 3: r = sorted(((difflib.SequenceMatcher(None, e, v).ratio(), i) for i, v in SEN), reverse=True)[:3]; return [i for q, i in r if q > .78]
+    return []
+def address(a):
+    for m in re.finditer(r"([א-תA-Za-z'\"׳״ .]+?)\s*(\d{1,3})(?![\d])", a): 
+        s = street(m[1]); n = int(m[2])
+        if s: return s, n
+    m = re.match(r"\s*(\d{1,3})\s+([A-Za-z' .]+)", a)
+    if m: return street(m[2]), int(m[1])
+    return [], 0
+from shapely import STRtree
+EDG = []; EK = []
+for b in B:
+    if not b['play']: continue
+    n = len(b['p'])
+    for i in range(n):
+        if b['e'][i] == 2 and math.dist(b['p'][i], b['p'][(i+1) % n]) > 1.5: EDG.append(LineString([b['p'][i], b['p'][(i+1) % n]])); EK.append((b['k'], i))
+TR = STRtree(EDG); BYK = collections.defaultdict(list)
+for j, (k, i) in enumerate(EK): BYK[k].append(j)
+def snap(k, x, y):
+    p = Point(x, y); j = min(BYK[k], key=lambda j: EDG[j].distance(p)); q = EDG[j].interpolate(EDG[j].project(p)); return q.x, q.y, EDG[j].distance(p)
+# --- the list
+fix = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_fix.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_fix.json')) else {'drop':[], 'name':{}}
+play = CM['play']; A = box(play[0], play[1], play[2], play[3]); out = []; stat = collections.Counter()
+for r in load('place'):
+    if not A.contains(r['g']): continue
+    H = (r.get('taxonomy') or {}).get('hierarchy') or []; c = H[-1] if H else ''; n = name(r) or ''; food = c in FOOD; kind = FOOD.get(c) or SHOP.get(c)
+    if not kind: continue
+    a = (r.get('addresses') or [{}])[0].get('freeform') or ''; x, y = r['g'].x, r['g'].y; ss, no = address(a); at = None; ig = any('אבן גבירול' in ST[s][0] for s in ss)
+    if r['confidence'] < (.25 if ig and food else .42 if food else .5): stat['low'] += 1; continue
+    for s in ss:
+        L = [q for q in AD.get((s, no), []) if math.dist(q[1:], (x, y)) < 260 and BYK[q[0]]]
+        if L: at = min(L, key=lambda q: math.dist(q[1:], (x, y))); break
+    if food and kind in ('rest', 'street', 'grill', 'cafe', 'deli'):
+        for w, k in WORDS:
+            if re.search(w, n, re.I) and not (kind == 'cafe' and k == 'bar'): kind = k; break
+    if n in fix.get('at', {}) and ig: at = AD[(next(i for i, (a_, b_) in enumerate(ST) if a_ == 'אבן גבירול'), fix['at'][n])][0]; x, y = at[1:]
+    if at: k = at[0]; px, py = (x, y) if snap(k, x, y)[2] < 28 else at[1:]; X, Y, d = snap(k, px, py); src = 'addr'
+    else:
+        j, d = TR.query_nearest(Point(x, y), return_distance=True, all_matches=False)
+        if not len(j) or d[0] > 24: stat['no house'] += 1; continue
+        k = EK[int(j[0])][0]; X, Y, d = snap(k, x, y); src = 'near'
+    he, en = names(n); o = fix['name'].get(n)
+    if n in fix['drop'] or any(w in n for w in fix.get('dropWords', [])) or not (he or en): stat['dropped'] += 1; continue
+    if not food:      # shops are often filed under the wrong type: the words of the name decide
+        w = next((k for r_, k in SWORDS if re.search(r_, n, re.I)), None)
+        if kind == 'pharm' and w != 'pharm' and not w: stat['no pharmacy'] += 1; continue
+        kind = w or kind
+    en = en if en and len(re.findall('[A-Za-z]', en)) > 1 else (en if he is None and en and len(en) < 6 else None)
+    if o: he, en, kind = o[0], o[1], o[2] or kind
+    ph = set(r.get('phones') or []); web = {re.sub(r'^https?://(www\.)?|/.*$', '', w) for w in (r.get('websites') or [])} - {'facebook.com', 'instagram.com', 'wolt.com', 'linktr.ee', ''}
+    out.append(dict(k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no)); stat[src] += 1
+# the same business listed twice: same name, phone or site close by
+out.sort(key=lambda p: -p['c']-(.3 if p['src'] == 'addr' else 0)); keep = []
+for p in out:
+    dup = None
+    for q in keep:
+        d = math.dist((p['x'], p['y']), (q['x'], q['y']))
+        if d > 90: continue
+        same = {key(p['he']), key(p['en'])} & {key(q['he']), key(q['en'])} - {''}; a, b = key(p['en'] or p['he']), key(q['en'] or q['he'])
+        if same or p['ph'] & q['ph'] or (p['web'] & q['web'] and p['food'] == q['food']) or d < 60 and len(a) > 3 and len(b) > 3 and (a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() > .78): dup = q; break
+    if dup: dup['he'] = dup['he'] or p['he']; dup['en'] = dup['en'] or p['en']; stat['double'] += 1; continue
+    keep.append(p)
+print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
+KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x']))]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
+if '-v' in sys.argv:
+    for p in sorted([p for p in keep if p['ig']], key=lambda p: p['y']): print('%5d %6.0f %6.0f %-8s %.2f no %-3d %-26s| %-26s <- %s' % (p['mid'], p['x'], p['y'], p['kind'], p['c'], p['no'], p['he'], p['en'], p['raw']))
