@@ -4,6 +4,7 @@ import { clamp, damp, hash, loadPack, dist2 } from '../core/util.js';
 import { lang, t } from '../core/i18n.js';
 import { PLACE, SIZE, HOURS, RALLIES } from '../../data/rally.js';
 import { Crowd, DENS } from './crowd.js';
+import { Edge } from './edge.js';
 const BPM = 125, LOOP = 7.68, UP = new THREE.Vector3(0, 1, 0);
 /** the stage of the event kit (docs/EVENT_KIT.md): levels of detail, colliders, printed cloth, LED wall */
 class Stage {
@@ -27,13 +28,13 @@ class Stage {
   clear() { this.G.removeFromParent(); this.G.traverse(o => o.geometry?.dispose()); for (const c of this.cols) this.g.phys.w.removeCollider(c, false); }
 }
 export class Rally {
-  constructor(g) { this.g = g; this.crowd = new Crowd(g); this.on = false; this.snd = {}; this.id = 0; }
+  constructor(g) { this.g = g; this.crowd = new Crowd(g); this.edge = new Edge(g); this.on = false; this.snd = {}; this.id = 0; }
   // ------------------------------------------------------------------ building up and taking down
   async start(year = 2026, o = {}) {
-    if (this.busy) return; this.busy = true; const g = this.g, R = this.R = RALLIES[year], id = ++this.id, step = o.step || (() => new Promise(r => setTimeout(r, 0))); if (this.on) this.stop(); this.pack ||= await loadPack('assets/event/event.pack.json'); this.street(true); await step(); const n = Math.round((SIZE[g.R.preset] || SIZE.medium)*(o.size || 1)); this.crowd.raster(); const S = PLACE.stage, keep = [[S.x, S.z, 13, 13, 0]], T = this.masts(); for (const q of T) keep.push([q.x, q.z, 1.2, 2.8, 0]);
+    if (this.busy) return; this.busy = true; const g = this.g, R = this.R = RALLIES[year], id = ++this.id, step = o.step || (() => new Promise(r => setTimeout(r, 0))); if (this.on) this.stop(); this.pack ||= await loadPack('assets/event/event.pack.json'); this.street(true); await step(); const n = Math.round((SIZE[g.R.preset] || SIZE.medium)*(o.size || 1)); this.crowd.raster(); const S = PLACE.stage, keep = [[S.x, S.z, 13, 13, 0]], T = this.masts(); for (const q of T) keep.push([q.x, q.z, 1.2, 2.8, 0]); const Sp = this.edge.spots(this.crowd); for (const q of Sp) keep.push([q.x, q.z, q.kind === 'press' ? 1.5 : 1.1, q.kind === 'press' ? 1.9 : 1.2, 0]); this.edge.build(this.closed, Sp);
     this.led = this.screen(); this.stage = new Stage(g, this.pack, R, this.led.m); this.towers(T); await step(); this.crowd.lines = lang() === 'en' ? null : R.say; await this.crowd.build(R, n, step, keep); if (id !== this.id) { this.busy = false; return; } this.light(T); this.show('', 'מוצאי שבת בקפלן', true); this.on = true; this.busy = false; this.crew(); this.seg = -1; this.wait = 2.5; this.act = 'gap'; g.emit('rally', R); return this.crowd.n;
   }
-  stop() { if (!this.on) return; this.on = false; const g = this.g; this.speaker?.gone || (this.speaker && g.people.remove(this.speaker)); this.speaker = null; for (const p of this.staff || []) if (!p.gone) g.people.remove(p); this.staff = null; this.crowd.clear(); this.stage.clear(); this.T?.removeFromParent(); this.TS?.removeFromParent(); g.nights.event(null); this.street(false); for (const k in this.snd) this.snd[k].h.stop(.6); this.snd = {}; this.T0 = undefined; this.crowd.audio = false; }
+  stop() { if (!this.on) return; this.on = false; const g = this.g; this.speaker?.gone || (this.speaker && g.people.remove(this.speaker)); this.speaker = null; for (const p of this.staff || []) if (!p.gone) g.people.remove(p); this.staff = null; this.edge.clear(); this.crowd.clear(); this.stage.clear(); this.T?.removeFromParent(); this.TS?.removeFromParent(); g.nights.event(null); this.street(false); for (const k in this.snd) this.snd[k].h.stop(.6); this.snd = {}; this.T0 = undefined; this.crowd.audio = false; }
   /** no traffic and no parked cars between Ibn Gabirol and the stage */
   street(shut) {
     const g = this.g, C = g.cars, G = g.graph, In = (x, z) => x > PLACE.x0-4 && x < PLACE.x1+30 && z > PLACE.z0-4 && z < PLACE.z1+4; if (!C) return; if (!shut) { C.lanes(); for (const c of this.hid || []) c.gone = false; this.hid = []; C.px = 1e9; this.closed = null; return; }
@@ -84,5 +85,5 @@ export class Rally {
     if ((this.ot = (this.ot || 2)-q) <= 0 && this.presence > 0) { const loud = /cheer|chant|jump/.test(m); this.ot = loud ? .5+Math.random()*1.4 : 3+Math.random()*7; const a = Math.random(); this.once(a < .42 ? (Math.random() < .5 ? 'whistle_1' : 'whistle_2') : a < .62 ? 'air_horn' : loud ? 'crowd_cheer_'+(1+(a*20|0)%2) : 'whistle_1', loud ? .5 : .28); }
   }
   // ------------------------------------------------------------------ frame
-  update(dt) { if (!this.on) return; const g = this.g, c = g.R.cam.position; this.stage.update(c); if (dt > 0) { this.program(dt); this.sound(dt); } g.rig.crowd = damp(g.rig.crowd || 0, g.started && !g.player.car && this.crowd.inside(g.player.pos.x, g.player.pos.z) ? 1 : 0, 2, dt); this.crowd.update(dt); }
+  update(dt) { if (!this.on) return; const g = this.g, c = g.R.cam.position; this.stage.update(c); if (dt > 0) { this.program(dt); this.sound(dt); } g.rig.crowd = damp(g.rig.crowd || 0, g.started && !g.player.car && this.crowd.inside(g.player.pos.x, g.player.pos.z) ? 1 : 0, 2, dt); this.crowd.update(dt); this.edge.update(dt); }
 }
