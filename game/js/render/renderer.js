@@ -94,6 +94,12 @@ export class Renderer {
     const u = this.mFinal.uniforms, g = this.grade; this.curVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.tC.value = this.rt.texture; u.tAO.value = this.ao1?.texture; u.tB.value = up.texture; u.uExp.value = this.exposure; u.uTm.value = time % 100; u.uFade.value = this.fade; u.uG.value.set(g.sat, g.con, g.warm, g.vig); u.uG2.value.set(g.hurt, g.drunk, g.mono, 0); u.uRe.value.copy(this.curVP).invert().premultiply(this.first ? this.curVP : this.prevVP); u.uMB.value = this.first || this.noBlur ? 0 : clamp(.022 / Math.max(dt, .004), 0, 1.6) * this.q.mblur * (this.blurK ?? 1); this.prevVP.copy(this.curVP);
     this.fs(this.mFinal, this.ldr); this.mOut.uniforms.t.value = this.ldr.texture; this.mOut.uniforms.px.value.set(1/this.W, 1/this.H); this.mOut.uniforms.sh.value = this.q.sharpen; this.fs(this.mOut, null); this.first = false;
   }
-  // keep the frame rate: lower the internal resolution a little when the GPU cannot follow
-  adapt(ms, target) { this.avg = (this.avg || ms) * .95 + ms * .05; this.hold = (this.hold || 0) - 1; if (this.hold > 0) return; if (this.avg > target * 1.25 && this.dyn > .55) { this.dyn = Math.max(.55, this.dyn - .08); this.hold = 90; this.resize(); } else if (this.avg < target * .8 && this.dyn < 1) { this.dyn = Math.min(1, this.dyn + .05); this.hold = 240; this.resize(); } }
+  /** keep the frame rate: draw at a slightly lower resolution when the graphics card cannot follow, go back up when there is room.
+   *  A step up that turned out too heavy is not tried again for a while. */
+  adapt(ms, target) {
+    if (ms > 95) return; this.avg = (this.avg || ms)*.94+ms*.06; this.hold = (this.hold || 60)-1; if (this.hold > 0) return; const min = .5;
+    if (this.avg > target*1.12 && this.dyn > min) { if (this.rose) { this.cap = Math.max(min, this.dyn-.04); this.capT = 2400; } this.rose = false; this.dyn = Math.max(min, this.dyn*clamp(target/this.avg, .78, .95)); this.hold = 40; this.resize(); }
+    else if (this.avg < target*.93 && this.dyn < Math.min(1, this.capT > 0 ? this.cap : 1)) { this.dyn = Math.min(1, this.dyn+.05); this.rose = true; this.hold = 150; this.resize(); } if (this.capT > 0) this.capT -= 1;
+  }
+  get gpu() { if (this._gpu) return this._gpu; let n = ''; try { const c = this.r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); n = String(e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); } catch {} return this._gpu = n.replace(/^ANGLE \((.*)\)$/, '$1').split(',').slice(0, 2).pop().replace(/\s*(Direct3D|OpenGL|\(0x).*$/, '').trim().slice(0, 44); }
 }

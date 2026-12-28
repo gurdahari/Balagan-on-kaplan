@@ -36,9 +36,9 @@ export const SURFACE = {
   4:{mu:.88, roll:1,   name:'plaza'},  5:{mu:.66, roll:2.6, name:'gravel'}, 6:{mu:.56, roll:4.5, name:'grass'}, 7:{mu:.6, roll:4, name:'soil'},
   8:{mu:.92, roll:1,   name:'concrete'}, 19:{mu:.6, roll:4, name:'ballast'}, 25:{mu:.95, roll:1.2, name:'rubber'}, 32:{mu:.98, roll:1, name:'cycle'}, 33:{mu:.62, roll:3.5, name:'pitch'}, 34:{mu:.88, roll:1.3, name:'yard'},
 };
-// how much the game helps the driver
+// how much the game helps the driver; help: 0 = pure simulation, 1 = strongest grip, quickest steering, slides that end by themselves
 export const ASSIST = {
-  easy:   { counter:.85, abs:1, tcs:1,  esc:.75, steerRate:3.6 },
-  normal: { counter:.72, abs:1, tcs:.7, esc:.35, steerRate:3.4 },
-  pro:    { counter:.35, abs:1, tcs:.25, esc:0,  steerRate:3.2 },
+  easy:   { counter:.85, abs:1, tcs:1,  esc:.75, steerRate:3.6, help:1 },
+  normal: { counter:.72, abs:1, tcs:.7, esc:.35, steerRate:3.4, help:.85 },
+  pro:    { counter:.35, abs:1, tcs:.25, esc:0,  steerRate:3.2, help:.25 },
 };
