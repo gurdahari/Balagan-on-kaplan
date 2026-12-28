@@ -3,7 +3,7 @@ import { THREE, U, std } from '../render/shared.js';
 import { ELEV, FOOT, TALL } from './atlas.js';
 import { AZ, MV } from './moves.js';
 export const FS = 12;                                                                          // floats per person: x y z yaw | vx vz since role | layer size seed lum
-export const CU = { uCr:{ value:new THREE.Vector4() }, uCr2:{ value:new THREE.Vector4() }, uMv:{ value:[] }, uMr:{ value:[] }, uMd:{ value:[] }, uMo:{ value:[] }, uSt:{ value:new THREE.Vector4() }, uKp:{ value:[] } };   // time, beat, near radius, hop | time of the last change, -, -, size | motions: pictures, rates | what people do now and did before | stage | cap colours
+export const CU = { uCr:{ value:new THREE.Vector4() }, uCr2:{ value:new THREE.Vector4() }, uMv:{ value:[] }, uMr:{ value:[] }, uMd:{ value:[] }, uMo:{ value:[] }, uSt:{ value:new THREE.Vector4() }, uKp:{ value:[] }, uLk:{ value:new THREE.Vector4() } };   // time, beat, near radius, hop | time of the last change, -, -, size | motions: pictures, rates | what people do now and did before | stage | cap colours
 /** the same choice in the shader and in JS: which move somebody makes now. zone = 0..3, m = 8 pairs (up to, move) per zone */
 export const PICK = /* glsl */`
 uniform vec4 uCr,uCr2,uSt; uniform vec4 uMv[32]; uniform vec2 uMr[32]; uniform vec2 uMd[32],uMo[32];
