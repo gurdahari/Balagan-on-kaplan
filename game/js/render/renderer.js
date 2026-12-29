@@ -81,7 +81,7 @@ export class Renderer {
     for (let i = 0; i < this.sun.length; i++) {
       const l = this.sun[i], s = l.shadow, h = this.half[i], L = this.last[i], c = i === 2 ? new THREE.Vector3(-90, 0, -170) : new THREE.Vector3(focus.x + f.x*h*(i ? .55 : .62), Math.max(focus.y, i ? 0 : -8), focus.z + f.z*h*(i ? .55 : .62));
       const turned = L && L.d.dot(dir) < (i === 2 ? .99995 : .99999), moved = L ? L.c.distanceTo(c) : 1e9;
-      const every = i === 0 ? 1 : i === 1 ? 12 : 1e9; if (!(force || !L || i === 0 || (i === 1 && (moved > h*.18 || this.frame % every === 0)) || (i === 2 && turned && this.frame % 90 === 7))) continue;
+      const every = i === 0 ? 1 : i === 1 ? 12 : 1e9; if (this.deep && L && !force) continue; if (!(force || !L || i === 0 || (i === 1 && (moved > h*.18 || this.frame % every === 0)) || (i === 2 && turned && this.frame % 90 === 7))) continue;
       const t = h*2/s.mapSize.x, q = c.clone().applyMatrix4(inv); q.x = Math.round(q.x/t)*t; q.y = Math.round(q.y/t)*t; q.applyMatrix4(m); const far = i === 0 ? 420 : 1500; l.target.position.copy(q); l.position.copy(q).addScaledVector(dir, far); l.updateMatrixWorld(); l.target.updateMatrixWorld();
       const sc = s.camera; sc.left = sc.bottom = -h; sc.right = sc.top = h; sc.near = 1; sc.far = far + h * 1.6 + 60; sc.updateProjectionMatrix(); s.updateMatrices(l); U.csmM.value[i].copy(s.matrix); s.needsUpdate = true; this.last[i] = { c, d:dir.clone() };
     }
