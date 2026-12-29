@@ -4,7 +4,7 @@
 
 An unofficial, non-commercial fan game in the browser: an open world on the real streets around **Kaplan Street, Habima Square, Sarona and the Azrieli Center** in Tel Aviv. Drive, ride a scooter, walk, get into trouble, buy falafel in the mall, watch a comedy at the theatre, and stand among tens of thousands of people at the Saturday evening protests of 2023 and 2026. Hebrew and English.
 
-It is not made by, supported by or connected to Rockstar Games or Take-Two Interactive. All characters, brands, music and art are original; both political camps are treated alike.
+**Developer: Gur Dahari** (מפתח: גור דהרי). It is not made by, supported by or connected to Rockstar Games or Take-Two Interactive. All characters, brands, music and art are original; both political camps are treated alike.
 
 <div dir="rtl">
 

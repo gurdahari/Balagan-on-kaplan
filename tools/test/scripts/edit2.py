@@ -38,7 +38,7 @@ if out=='-': sys.exit()
 src=[]
 for s,*_ in rows: src+=['-i',O+s+'.v.mp4']
 fc=''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS[p%d];'%(k,i,j,k) for k,(s,i,j,g,_) in enumerate(rows))
-fc+=''.join('[p%d]'%k for k in range(len(rows)))+'concat=n=%d:v=1:a=0,fade=t=in:st=0:d=0.4,fade=t=out:st=%.3f:d=0.8%s,format=yuv420p[v];[%d:a]volume=%.2fdB,alimiter=limit=0.78:attack=3:release=90:level=disabled[a]'%(len(rows),T/FPS-.8,(',scale='+size) if size else '',len(rows),gain)
-c=['ffmpeg','-y','-loglevel','error',*src,'-i',F+'mix2.wav','-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','slow' if not size else 'veryfast','-crf',crf,'-maxrate','6.5M','-bufsize','13M','-profile:v','high','-r','30','-c:a','aac','-b:a','192k','-movflags','+faststart',out]
+fc+=''.join('[p%d]'%k for k in range(len(rows)))+'concat=n=%d:v=1:a=0[f];[%d:v]format=rgba,fade=t=in:st=%.3f:d=0.6:alpha=1[c];[f][c]overlay=0:0:shortest=1,fade=t=in:st=0:d=0.4,fade=t=out:st=%.3f:d=0.8%s,format=yuv420p[v];[%d:a]volume=%.2fdB,alimiter=limit=0.70:attack=3:release=90:level=disabled[a]'%(len(rows),len(rows)+1,at.get('h_2026',T/FPS-4)+5.9,T/FPS-.8,(',scale='+size) if size else '',len(rows),gain)
+c=['ffmpeg','-y','-loglevel','error',*src,'-i',F+'mix2.wav','-loop','1','-framerate','30','-t','%.3f'%(T/FPS),'-i',R+'tools/test/film/credit.png','-filter_complex',fc,'-map','[v]','-map','[a]','-c:v','libx264','-preset','slow' if not size else 'veryfast','-crf',crf,'-maxrate','6.5M','-bufsize','13M','-profile:v','high','-r','30','-c:a','aac','-b:a','192k','-movflags','+faststart',out]
 subprocess.run(c,check=True); print(out,os.path.getsize(out)/1e6,'MB')
 r=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',out,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; print(' '.join(r.rsplit('Summary:',1)[1].split()))
