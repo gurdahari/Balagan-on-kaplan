@@ -10,9 +10,11 @@ export class Input {
     addEventListener('mousemove', e => { if (this.locked || this.drag && (e.buttons & 3)) { this.mx += clamp(e.movementX, -180, 180); this.my += clamp(e.movementY, -180, 180); this.lastMove = performance.now(); } }); el.addEventListener('wheel', e => { this.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive:false });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; this.onLock?.(this.locked); }); document.addEventListener('pointerlockerror', () => { this.drag = true; });
   }
-  lock() { try { const p = this.el.requestPointerLock({ unadjustedMovement:false }); p?.catch?.(() => { this.drag = true; }); } catch { this.drag = true; } }
+  lock() { if (this.glass) return; try { const p = this.el.requestPointerLock({ unadjustedMovement:false }); p?.catch?.(() => { this.drag = true; }); } catch { this.drag = true; } }
   unlock() { try { document.exitPointerLock(); } catch {} }
-  is(a) { return this.enabled && (this.map[a] || []).some(k => this.down.has(k)) || !!this.pb?.[a]; }
+  is(a) { return this.enabled && (this.map[a] || []).some(k => this.down.has(k)) || !!this.pb?.[a] || !!this.tb?.[a]; }
+  /** a short press from code: a button on the glass, a hint that was tapped */
+  tap(c) { this.hit.add(c); this.down.add(c); setTimeout(() => { this.down.delete(c); this.up.add(c); }, 110); }
   press(a) { return this.enabled && (this.map[a] || []).some(k => this.hit.has(k)) || !!this.ph?.[a]; }
   key(c) { return this.hit.has(c); }
   poll() { // gamepad: standard mapping

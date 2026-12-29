@@ -9,7 +9,7 @@ export class Join {
   constructor(r) { this.r = r; this.g = r.g; this.fame = 0; this.temper = 0; this.k = null; this.t = 0; this.tip = 0; }
   /** the player stands in the crowd and has the hands free */
   get in() { const P = this.g.player, p = P.pos; return this.r.on && this.g.state === 'play' && !P.car && P.alive && !P.seq && !P.up && !P.hero.rag && this.r.crowd.inside(p.x, p.z, 4); }
-  hint() { return this.in && this.tip > 0 ? JOIN.keys.map((q, i) => [String(i+1), q[lang() === 'en' ? 1 : 0]]) : null; }
+  hint() { return this.in && (this.tip > 0 || this.g.touch?.on) ? JOIN.keys.map((q, i) => [String(i+1), q[lang() === 'en' ? 1 : 0]]) : null; }
   stop() { const a = this.g.player.hero.an; a.layer('join', null); if (this.k === 'flag') this.r.crowd.mine(false); if (this.lamp) this.lamp.visible = false; this.k = null; this.wave = null; }
   clear() { this.stop(); this.lamp?.removeFromParent(); this.lamp = null; this.tip = 0; this.seen = false; }
   // ------------------------------------------------------------------ the six keys
