@@ -4,7 +4,7 @@ This file is the hand-over for whoever continues (a new session, another person)
 Private game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (artifact slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`, title "בלגן בקפלן", private to its owner).
 
 ## Where we stopped (28 Dec 2026, night)
-Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); the playable version is in the artifact (see its latest version there, with a source backup under `backup/`).
+Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); the playable version is in the artifact (see its latest version there). The artifact may be shared with friends by link, and everybody who opens it can read all its files: never put the source backup or other private files into it. Its owner shares it from the page's Share menu; a shared artifact needs `shared_live` on every update.
 **The map stays as it is: only the area that is built (x -1190..1040, north -610..1070), no extension of Tel Aviv.**
 | Part | State | Next step | Notes |
 |---|---|---|---|
