@@ -2,7 +2,7 @@
 // {a|b} = said by a man | by a woman. The player is addressed without gender.
 /** seats = share of the taken seats, walk = how lively it is, noise = what one hears */
 export const PLACES = {
-  azrieli:{ he:'קניון עזריאלי', en:'Azrieli Mall', floors:['קומת כניסה','קומה 2','קומה 3','גג'], floorsEn:['Entrance floor','Floor 2','Floor 3','Roof'], levels:[-3, 4, 10, 16], seats:.52, walk:1, calls:true, song:['radio_jazz_1','radio_surf_1','radio_jazz_2'] },
+  azrieli:{ he:'קניון עזריאלי', en:'Azrieli Mall', floors:['כניסה','קומה 2','קומה 3','גג'], floorsEn:['Entrance','Floor 2','Floor 3','Roof'], levels:[-3, 4, 10, 16], seats:.52, walk:1, calls:true, song:['radio_jazz_1','radio_surf_1','radio_jazz_2'] },
   sarona_market:{ he:'שוק שרונה', en:'Sarona Market', seats:.62, walk:1 },
   sarona:{ he:'מתחם שרונה', en:'Sarona', seats:.36, walk:.6 },
   habima:{ he:'תיאטרון הבימה', en:'Habima Theatre', seats:.62, walk:.45, sound:'foyer', rooms:[[-26,4.5,7,-16,17,20], [-14,4.5,9,10,17,18], [-13,10,9,8,17,15], [-16,0,-11,-9,4.5,12], [8,0,-6,16,4.5,18]] },

@@ -23,3 +23,9 @@ Quality bar: recognisable at first sight to someone who lives there, correct pro
 No logos and no advertising of real companies; shop names inside places are invented unless `places.json` knows them. No portrait of a real person. No copy of a protected artwork: put an original sculpture in its place.
 
 Look at it: `node tools/test/live.mjs 8790 'manual&id=<id>'`, then `curl 'localhost:8790/reload?page=dev/model.html'` and `curl 'localhost:8790/shot?out=/abs/file.png&cam=x,y,z,tx,ty,tz,fov,hour,clear'` (local coordinates of the first id). Use your own port; stop it with `/quit`. The computer is shared by several people: one browser each, no loops of pictures, every command under a minute.
+
+## Life inside (`game/js/world/inside.js`, texts in `game/data/mall.js`)
+- `PLACES` in `mall.js` lists the landmarks with life: azrieli, sarona_market, sarona, habima, habima_square. For each: names of the floors, sign texts, posts (keeper, guard, usher, actor), rooms that are lit as indoors.
+- The pack's `meta` gives `walk` (graph for people), `shops` (names, kind, floor, place of the keeper, door, box of the room), `stairs` (moving stairs: `p` foot, `q` head, `w` width, `n` steps, `up`), `spots` (seats, counters, lifts and so on) and `signs` with `text_he` / `text_en`. The step shader draws all moving stairs in one mesh; whoever stands on one is carried.
+- Number of people by quality: 70 / 150 / 230 / 310, mostly on the player's floor. Deep inside a building the city outside is drawn in a short range only (`R.deep`).
+- To change what a shop sells, a price or what people say: edit `game/data/mall.js` only. No new pack is needed.

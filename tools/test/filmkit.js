@@ -31,6 +31,11 @@
   F.view = (yaw, pitch, dt, w = 3) => { const g = window.game, R = g.rig, S = g.input.sens; F.cy ??= 0; F.cp ??= 0; F.cy += (wrap(yaw-R.yaw)*w*w-2*w*F.cy)*dt; F.cp += ((pitch-R.pitch)*w*w-2*w*F.cp)*dt; g.input.mx -= F.cy*dt/(.0022*S); g.input.my += F.cp*dt/(.0020*S); };
   /** walk towards a point; returns the distance left */
   F.walk = (x, z, run) => { const g = window.game, P = g.player, I = g.input, dx = x-P.x, dz = z-P.z, d = Math.hypot(dx, dz), a = wrap(Math.atan2(dx, dz)-g.rig.yaw), k = d < .25 ? 0 : 1; I.touch.x = -Math.sin(a)*k; I.touch.y = Math.cos(a)*k; F.key('ShiftLeft', !!run && k > 0); return d; };
+  /** walk along points [x, z, run?]; the view turns softly with it (o.turn = added to the direction, o.pitch, o.w = speed of the hand, o.free = leave the view alone). returns true at the end */
+  F.go = (L, dt, o = {}) => { const P = window.game.player; L.i ??= 0; const p = L[Math.min(L.i, L.length-1)], d = F.walk(p[0], p[1], p[2]); if (d < (L.i < L.length-1 ? .55 : .3)) { if (L.i < L.length-1) L.i++; else { F.stand(); L.end = true; } } if (!o.free) { let k = Math.min(L.i, L.length-1), x = L[k][0], z = L[k][1], q = Math.hypot(x-P.x, z-P.z); while (q < 2.6 && k < L.length-1) { k++; q += Math.hypot(L[k][0]-x, L[k][1]-z); x = L[k][0]; z = L[k][1]; } if (Math.hypot(x-P.x, z-P.z) > .8) L.yaw = Math.atan2(x-P.x, z-P.z); F.view((L.yaw ?? window.game.rig.yaw)+(o.turn || 0), o.pitch ?? .06, dt, o.w ?? 2.4); } return !!L.end; };
+  /** put the player into a place one can enter: local coordinates of its pack */
+  F.in = (id, x, y, z, yaw) => { const g = window.game, o = g.landmarks.list.find(l => l.id === id); g.player.place(o.x+x, o.z+z, yaw, o.h+y+.02); g.rig.yaw = yaw; g.rig.cut(); return o; };
+  F.way = (o, P) => P.map(p => [o.x+p[0], o.z+p[1], p[2]]);
   F.stand = () => { const I = window.game.input; I.touch.x = I.touch.y = 0; F.key('ShiftLeft', false); };
   F.path = P => { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1])); return { P, S, len:S[S.length-1], i:0 }; };
   F.at = (L, s, o = 0) => { let i = 0; while (i < L.P.length-2 && s > L.S[i+1]) i++; const p = L.P[i], q = L.P[i+1], d = L.S[i+1]-L.S[i] || 1, t = (s-L.S[i])/d, dx = (q[0]-p[0])/d, dz = (q[1]-p[1])/d; return { x:p[0]+(q[0]-p[0])*t-dz*o, z:p[1]+(q[1]-p[1])*t+dx*o, dx, dz }; };

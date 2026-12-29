@@ -1,0 +1,9 @@
+// Dusk at the corner of Kaplan and Begin: a rented scooter to the glass corner of the Azrieli mall, in through the doors past the metal detector
+({ len:15, warm:6, music:[],
+  async setup(g, F) { g.sky.set(17.55, 'clear'); await F.put(null, 398, -92, Math.PI/2); this.road = F.path([[400,-90.6],[409,-91.4],[418,-93.6],[427,-97.4],[435,-101.6],[441,-104.4],[445.4,-106.2]]); const q = F.at(this.road, 0); this.q = q; this.c = await F.put('escooter', q.x, q.z, Math.atan2(q.dx, q.dz)); this.o = g.landmarks.list.find(l => l.id === 'azrieli'); this.L = F.way(this.o, [[-86.4,72.2,1],[-82.8,68.9],[-79.4,64.6],[-76.2,60.0],[-71.4,56.8],[-64,56]]); for (const l of g.graph.links) if (l.sig >= 0 && Math.hypot(l.x0-420, l.z0+90) < 90) (this.sig ||= []).push(l); },
+  warmUp(dt, g, F) { F.stand(); g.input.touch.brake = 1; },
+  begin(g, F) { const q = this.q; F.roll(this.c, q.x, q.z, Math.atan2(q.dx, q.dz), 6.4); g.cars.clear(this.c, 58); this.road.s = 0; g.rig.yaw = Math.atan2(q.dx, q.dz)+.05; g.rig.pitch = -.16; g.rig.cut(); },
+  play(t, dt, g, F) { const P = g.player; for (const c of g.cars.traffic) if (Math.hypot(c.x-425, c.z+98) < 95) c.speed = 0;
+    if (P.car) { if (!this.off) { const r = F.drive(this.road, { speed:s => Math.min(7.2, Math.sqrt(Math.max(0, 6.5*(this.road.len+.6-s)))), lat:[-.1,.1] }, dt); F.view(Math.atan2(r.dx, r.dz)-.10, -.10+.10*Math.min(1, r.s/40), dt, 2.2); if (r.s > this.road.len-1.6 || r.sp < .8 && r.s > this.road.len-5) { this.off = t; F.free(); F.tap('KeyF'); } } else { F.stand(); g.input.touch.brake = 1; } return; }
+    F.free(); if (P.seq) return; if (!this.k) { this.k = t; g.inside.quiet = 0; F.log.push('on foot '+t.toFixed(1)); } F.go(this.L, dt, { pitch:.03, w:2.6 }); if (Math.hypot(P.x-(this.o.x-82.2), P.z-(this.o.z+66.2)) < 5.5 && !this.h) { this.h = 1; g.inside.quiet = 0; F.log.push('guard '+t.toFixed(1)); } if (P.x > this.o.x-70 && !this.d) { this.d = 1; F.log.push('inside '+t.toFixed(1)); } }
+})

@@ -1,7 +1,8 @@
-# BALAGAN ON KAPLAN / בלגן בקפלן: plan and state
+# GTA TEL AVIV (until 29 Dec 2026: BALAGAN ON KAPLAN / בלגן בקפלן): plan and state
 
 This file is the hand-over for whoever continues (a new session, another person). Notes of every part are in `docs/handover/`.
-Private game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (artifact slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`, title "בלגן בקפלן", private to its owner).
+Game in the browser: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (artifact slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`, title "GTA TEL AVIV"). The owner wants it open to everybody: only the owner can switch that on (Share menu of the page, "Anyone with the link").
+The name was chosen by the owner on 29 Dec 2026. GTA is a trademark of Take-Two Interactive, so the home screen, `CREDITS.md` and the films say "unofficial fan game"; no logo, lettering, character, map or music of the real series may be used. The name stands in `game/data/text.js` (`title`, `fan`) and `game/index.html`.
 
 ## Where we stopped (28 Dec 2026, night)
 Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); the playable version is in the artifact (see its latest version there). The artifact may be shared with friends by link, and everybody who opens it can read all its files: never put the source backup or other private files into it. Its owner shares it from the page's Share menu; a shared artifact needs `shared_live` on every update.
@@ -21,7 +22,8 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); th
 | Event kit | big stage; barriers and seller stands are built in `edge.js`, screen masts in `rally.js` | second stage (counter rally), light mast, generator, then the second list | handover/event_kit.md |
 | City map | unchanged; corrections collected in `tools/map/fixes.py`; ground traces of Kaplan, Habima, Sarona finished | plug in heights, Habima cuts, traces, rebuild, then `dna.py pack` | handover/city_build.md, trace_kaplan.md |
 | Facades | night windows in, medium works | Kaplan budget 60 draw calls / 250k triangles, holes behind shop doors, high and ultra | handover/facade_system.md, facade_kit.md |
-| Azrieli, Spiral | built, listed, not looked at in the full game | look, shop signs, roof trees | handover/azrieli.md |
+| **Life indoors** | Azrieli mall, Sarona market and garden shops, Habima theatre and square: moving stairs, lifts, lit rooms, sellers, guards, ushers, guests at tables, strollers with friends, a comedy on the stage; buy food, talk, sit, lift, cash machine (key E); a fight brings the guards | mall at night, roof, the other entrances, rooms of the Sarona garden shops, being beaten down inside | `game/js/world/inside.js`, texts and prices in `game/data/mall.js`, LANDMARKS.md |
+| Spiral | built, listed, not looked at in the full game | look | handover/azrieli.md |
 | Habima | theatre, square, concert hall outside | pavilion, concert hall inside, `lights` line in nightlights.js | handover/habima.md |
 | Sound files | 162, with 28 gun sounds | 91 combat sounds coded, not rendered; Hebrew voices (ZONOS3-Mini) and songs (ACE-Step 1.5) not started; host us.aws.cdn.hf.co is allowed | handover/audio.md |
 | Dialogues | `road.js` first draft (177 lines) | files 2-11 and the check script | handover/dialogue.md, DIALOGUE.md |
@@ -37,7 +39,7 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); th
 - One repo with the game and all build tools, easy to edit.
 
 ## Fixed limits
-- Original game: own name, characters, brands, music, art. No real people as characters. No copyrighted songs or voices of real singers; the owner's own music files can be played by the player ("My Radio").
+- Original characters, brands, music and art; only the name refers to the GTA series (owner's wish, see top). No real people as characters. No copyrighted songs or voices of real singers; the owner's own music files can be played by the player ("My Radio").
 - Politically neutral, both camps equal, no hate slogans, no children, no reward for hurting somebody for an opinion, 7 October with respect and never as gameplay, no memorial or hostage stickers as decoration, rough sleepers and animals never mission targets, no political content on ordinary house fronts. A drawn weapon in a crowd brings panic and police within seconds.
 - Aerial photos and street photos are only looked at, never stored in the repo or the game. Municipal layer 925 holds personal data: never request it. Attribution: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo municipality, Microsoft Rocketbox avatars (MIT); full list in `CREDITS.md`.
 
