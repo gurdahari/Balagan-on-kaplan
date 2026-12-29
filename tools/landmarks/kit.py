@@ -381,9 +381,7 @@ class Group:
             for u0, u1, z in ((0, a0, 0), (a1, L, H)):               # comb plates
                 s.quad(tread.k(1.5), (u0, -W, z+.012), (u1, -W, z+.012), (u1, W, z+.012), (u0, W, z+.012))
                 e = u1 if z == 0 else u0; s.quad(yel, (e-.06, -W, z+.017), (e+.06, -W, z+.017), (e+.06, W, z+.017), (e-.06, W, z+.017))
-            for i in range(n):
-                X0, X1, Z0, Z1 = a0+run*i/n, a0+run*(i+1)/n, H*i/n, H*(i+1)/n; zt = Z1 if i else Z1
-                s.quad(riser, (X0, W, Z0), (X0, -W, Z0), (X0, -W, zt), (X0, W, zt)); s.quad(tread, (X0, -W, zt), (X1, -W, zt), (X1, W, zt), (X0, W, zt))
+            s.m.stairs.append(dict(p=s.m.pt((a0, 0, 0)), q=s.m.pt((a1, 0, H)), w=w, n=n, up=up))      # the steps themselves are drawn by the game, because they move (world/inside.js)
             path = [(0-.05, 0.), (a0-.35, 0.), (a0+.25, prof(a0+.25)), (a1-.25, prof(a1-.25)), (a1+.35, H), (L+.05, H)]
             for sg in (-1, 1):
                 y0, y1 = sg*W, sg*B
@@ -448,7 +446,7 @@ def _tiles(g, k):
 class Model:
     def __init__(s, id, ox, oy, h0, replaces=(), seed=1):
         s.id, s.ox, s.oy, s.h0, s.replaces = id, ox, oy, h0, list(replaces); s.groups = {}; s.fr = (0., 0., 0., 1., 0.); s.st = []; s.rnd = random.Random(seed)
-        s.zones, s.spots, s.signs, s.shops, s.nodes, s.links, s.boxes, s.extra = [], [], [], [], [], [], [], {}; s.cp, s.ci = [], []; s.nk = {}; s.obst, s.floors, s.lights, s.rooms = [], [], [], []
+        s.zones, s.spots, s.signs, s.shops, s.nodes, s.links, s.boxes, s.extra = [], [], [], [], [], [], [], {}; s.cp, s.ci = [], []; s.nk = {}; s.obst, s.floors, s.lights, s.rooms = [], [], [], []; s.stairs = []
     # ---- frames
     class _At:
         def __init__(s, m, f): s.m, s.f = m, f
@@ -545,6 +543,7 @@ class Model:
         meta['spots'] = [sp(r) for r in s.spots]; meta['walk'] = dict(nodes=[s.loc(p) for p in s.nodes], links=[[l[0], l[1]] for l in s.links], moving=[[l[0], l[1]] for l in s.links if l[2] == 'escalator'])
         if s.signs: meta['signs'] = [dict(shop=r['shop'], **dict(zip('xyz', s.loc(r['p'], 3))), yaw=s.yaw(r['a']), w=r['w'], h=r['h'], bg='#%02x%02x%02x' % tuple(r['bg']), fg='#%02x%02x%02x' % tuple(r['fg']), **{k: v for k, v in r.items() if k not in ('shop', 'p', 'a', 'w', 'h', 'bg', 'fg')}) for r in s.signs]
         if s.shops: meta['shops'] = s.shops
+        if s.stairs: meta['stairs'] = [dict(p=s.loc(r['p'], 3), q=s.loc(r['q'], 3), w=r['w'], n=r['n'], up=r['up']) for r in s.stairs]
         meta['colliders'] = [dict(c=[round(b[0]-s.ox, 3), round(b[2], 3), round(-(b[1]-s.oy), 3)], h=[round(b[3], 3), round(b[5], 3), round(b[4], 3)], **({'yaw': round(b[6], 4)} if abs(math.sin(b[6]*2)) > 1e-4 or abs(math.sin(b[6])) > 1e-4 else {})) for b in s.boxes]
         meta.update(s.extra); buf = {k: (np.concatenate(v) if v else np.zeros((0, 2), np.int16)) for k, v in B.items()}
         if s.cp: P = np.array(s.cp, float); buf['cp'] = np.stack([P[:, 0]-s.ox, P[:, 2], -(P[:, 1]-s.oy)], 1).astype(np.float32); I = np.array(s.ci, np.int64); a, b, c = (buf['cp'][I[:, k]].astype(float) for k in range(3)); ok = np.linalg.norm(np.cross(b-a, c-a), axis=1) > 1e-5; buf['cp'], buf['ci'] = weld(buf['cp'], I[ok])

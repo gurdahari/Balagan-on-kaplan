@@ -32,7 +32,7 @@ class Unit:
         n = len(s.en); tw = min(w-1.0, max(1.8, .23*max(n, len(s.he)*1.15)+.5)); th = min(.66, max(.42, tw*.17)); zc = H+.64
         if sign:
             c = C(bg); g.box(plain(1, c), w/2, -.11, zc-th/2-.09, tw+.34, .10, th+.18); (g.quad(glow(tuple(min(255, v*.9+4) for v in c)), (w/2-tw/2-.13, -.174, zc-th/2-.05), (w/2+tw/2+.13, -.174, zc-th/2-.05), (w/2+tw/2+.13, -.174, zc+th/2+.05), (w/2-tw/2-.13, -.174, zc+th/2+.05), (0, -1, 0)) if lit else None)
-            m.sign(s.id, w/2, -.185, zc, -pi/2, round(tw, 2), round(th, 2), tuple(int(bg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), tuple(int(fg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)))
+            m.sign(s.id, w/2, -.185, zc, -pi/2, round(tw, 2), round(th, 2), tuple(int(bg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), tuple(int(fg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), text_he=s.he, text_en=s.en)
         for a, b in ((pw, d0), (d1, w-pw)):
             if b-a < .3: continue
             L = b-a; k = max(1, round(L/1.7)); g.box(fr, (a+b)/2, .05, 0, L, .10, .10, faces='nst'); g.box(fr, (a+b)/2, .05, H-.05, L, .08, .05, faces='nsb'); g.quad(SHOPGLASS, (a, .05, .10), (b, .05, .10), (b, .05, H-.05), (a, .05, H-.05)); m.cwall((a+b)/2, .06, 0, L, .12, H)

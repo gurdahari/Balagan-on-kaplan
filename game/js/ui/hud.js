@@ -21,7 +21,7 @@ export class Hud {
   update(dt) {
     const g = this.g, p = g.player, car = p.car, v = car?.v; this.last += dt; if (this.last < 1/32) return; this.last = 0;
     this.sp.classList.toggle('on', !!v); if (v) this.speed(v, car); const H = Math.floor(g.sky.hours), M = Math.floor(g.sky.hours%1*60); this.set('clock', String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0')); if (p.money !== undefined) this.set('money', '₪' + Math.round(p.money).toLocaleString('en-US')); const heat = Math.ceil(g.heat?.level || 0); if (heat !== this.hl) { this.hl = heat; [...this.heat.children].forEach((c, i) => c.classList.toggle('on', i < heat)); this.heat.classList.toggle('any', heat > 0); }
-    this.stT = (this.stT || 0) - 1; if (this.stT <= 0) { this.stT = 12; const n = g.graph.streetAt(p.pos.x, p.pos.z); if (n && n[0] !== this.street) { this.street = n[0]; this.pHe.textContent = n[0]; this.pEn.textContent = n[1] || ''; this.plate.classList.remove('new'); void this.plate.offsetWidth; this.plate.classList.add('new'); } }
+    this.stT = (this.stT || 0) - 1; if (this.stT <= 0) { this.stT = 12; const n = g.inside?.name() || g.graph.streetAt(p.pos.x, p.pos.z); if (n && n[0] !== this.street) { this.street = n[0]; this.pHe.textContent = n[0]; this.pEn.textContent = n[1] || ''; this.plate.classList.remove('new'); void this.plate.offsetWidth; this.plate.classList.add('new'); } }
     this.map(p, v);
   }
   speed(v, car) {

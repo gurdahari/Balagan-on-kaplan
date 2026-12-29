@@ -75,6 +75,9 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
    float vis=1.; vec3 amb=uIndoorCol*INDOOR; reflectedLight.indirectDiffuse=material.diffuseColor*amb*(.62+.38*up)*RECIPROCAL_PI*3.; 
    reflectedLight.indirectSpecular*=.22*INDOOR;
   #else
+   #ifdef ROOMY
+   if(ROOMY){ vec3 amb=uIndoorCol*1.7; reflectedLight.indirectDiffuse=material.diffuseColor*amb*(.62+.38*up)*RECIPROCAL_PI*3.; reflectedLight.indirectSpecular*=.37; } else {
+   #endif
    float v0=texture2D(uAO,muv).r; float hk=clamp(gH/34.,0.,1.); float vis=mix(v0,1.,hk*(2.-hk)*.9); vis=mix(vis*.85+.02,1.,vis*vis);
    vis*=gH<-.6?mix(1.,.35,smoothstep(.6,5.,-gH)*UNDER):1.;
    #ifdef GAME_AO
@@ -85,6 +88,9 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
    reflectedLight.indirectSpecular*=mix(vis*vis,1.,smoothstep(.25,.0,material.roughness)*.55)*mix(.35,1.,vis);
    if(uLampK>.001){ vec3 L=texture2D(uLight,muv).rgb; L*=L; float fall=exp(-max(gH-1.,0.)*.16)*(gH<-.8?.25:1.); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.45+.55*up)*RECIPROCAL_PI*3.;
     vec3 rv=reflect(-geometryViewDir,geometryNormal); float gl=pow(max(dot(rv*mat3(viewMatrix),vec3(0.,1.,0.)),0.),mix(28.,3.,material.roughness))*(1.-material.roughness); reflectedLight.indirectSpecular+=L*uLampK*gl*fall*.8*material.specularColor*4.; }
+   #ifdef ROOMY
+   }
+   #endif
   #endif
  }
 #endif

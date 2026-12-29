@@ -26,7 +26,7 @@ export class Hero {
     else if (P.getOut) { const g = P.getOut; g.t += dt/g.d; const k = smooth(0, 1, g.t); x = lerp(g.x, x, k); y = lerp(g.y, y, k); z = lerp(g.z, z, k); Q.copy(Q2.copy(g.q).slerp(Q, k)); if (g.t >= 1) P.getOut = null; }
     f = B0.pose(this.an); this.cx = x; this.cy = y; this.cz = z; this.put(x, y, z, Q, f, cam);
   }
-  put(x, y, z, q, f, cam) { if (f === null) return; const d = Math.hypot(x-cam.x, y-cam.y, z-cam.z), H = this.B.hero, S = H[Math.min(H.length-1, d < 9 ? 0 : d < 26 ? 1 : 2)]; this.B.push(S, x, y, z, this.s, q, f, f, 0, 0, .2, this.k); for (const w of this.wear) this.B.attach(w[0], 'm', w[1], x, y, z, this.s, q, f, f, 0, w[2], w[3], w[4], .3); }
+  put(x, y, z, q, f, cam) { if (f === null) return; const d = Math.hypot(x-cam.x, y-cam.y, z-cam.z), H = this.B.hero, S = H[Math.min(H.length-1, d < 9 ? 0 : d < 26 ? 1 : 2)]; this.B.push(S, x, y, z, this.s, q, f, f, 0, 0, .2, this.k); for (const w of this.wear) this.B.attach(w[0], 'm', w[1], x, y, z, this.s, q, f, f, 0, w[2], w[3], (w[4] || 0)+(this.k.room ? 510 : 0), .3); }
   // ------------------------------------------------------------------ falling and getting up
   fall(P, vel, spin = [0,0,0]) { if (this.rag) return; const a = this.an; Q.setFromAxisAngle(UP, this.yaw); if (P.car) { const s = this.seat(P.car, this.B.lib.get('drive', 'm')); Q.copy(s.q); } a.solve(); a.layers.length = 0; this.rag = new Ragdoll(this.g.phys, this.sk, a.G, this.cx ?? this.x, (this.cy ?? this.y)+.03, this.cz ?? this.z, Q.clone(), this.s, vel, spin); this.ragT = 0; this.rag.read(this.G); }
   still(dt) { this.ragT += dt; return this.rag ? this.rag.rest(dt) : 9; }

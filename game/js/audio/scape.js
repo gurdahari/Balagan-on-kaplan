@@ -30,7 +30,7 @@ export class Scape {
     const g = this.g, A = this.A; if (!A.ready || !(dt > 0)) return; const c = g.R.cam.position, car = g.player.car, h = g.sky.hours;
     if (this.wantRadio && g.time > this.wantRadio) { this.wantRadio = 0; if (car && !/bicycle|scooter|motorbike|policebike/.test(car.type)) this.radio.start(); }
     // street, night, terraces
-    const day = smooth(5.2, 7.5, h)*(1-smooth(19.5, 22.5, h)), out = car ? (/scooter|bike|bicycle/.test(car.type) ? .8 : .42) : 1; let caf = 0; if ((this.ct = (this.ct || 0)-dt) <= 0) { this.ct = .3; for (const p of g.people.near) if (p.state === 'sit') { const d = dist2(p.x, p.z, c.x, c.z); if (d < 900) caf += 1/(1+d*.05); } this.caf = clamp(caf*.24); }
+    const day = smooth(5.2, 7.5, h)*(1-smooth(19.5, 22.5, h)), out = (car ? (/scooter|bike|bicycle/.test(car.type) ? .8 : .42) : 1)*(1-.86*(g.inside?.k || 0)); let caf = 0; if ((this.ct = (this.ct || 0)-dt) <= 0) { this.ct = .3; for (const p of g.people.near) if (p.state === 'sit') { const d = dist2(p.x, p.z, c.x, c.z); if (d < 900) caf += 1/(1+d*.05); } this.caf = clamp(caf*.24); }
     for (const [n, v] of [['amb_street_day', .5+1.3*day], ['amb_night', 1.5*(1-day)], ['amb_cafe', (this.caf || 0)*3.4], ['crowd_murmur_loop', (this.caf || 0)*1.1]]) { const q = this.am[n] ||= { h:A.loop(n, { vol:0, bus:'amb' }), v:0 }; q.v = damp(q.v, v*out, 1.6, dt); if (Math.abs(q.v-(q.set ?? -1)) > .008) { q.set = q.v; q.h.vol(q.v, .12); } }
     // the nearest running vehicles
     if ((this.t -= dt) <= 0) {

@@ -46,24 +46,25 @@ export class Signs {
   }
   /** words on the shop window: x y z on the glass */
   glass(x, y, z, yaw, s, H, max) { if (A) this.text([x, y, z, yaw, .02], HE.test(s) ? 'heebo' : 'assistant', s, 0, 0, H, max, [.93,.93,.91], 1); }
-  static mats() {
-    if (this.m) return this.m; const vP = 'attribute vec4 iP,iS,iC;', rot = 'float s=sin(iP.w),c=cos(iP.w);';
+  /** room = 1: letters under the lamps of a building, day and night the same */
+  static mats(room) {
+    if (this.m && !room) return this.m; if (this.r && room) return this.r; const vP = 'attribute vec4 iP,iS,iC;', rot = 'float s=sin(iP.w),c=cos(iP.w);';
     const board = std({ roughness:.5 }, { key:'sboard', vs:vP+'attribute vec4 iG; varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ;', vnormal:`{ ${rot} objectNormal=vec3(normal.x*c+normal.z*s,normal.y,normal.z*c-normal.x*s); }`, vmain:`{ ${rot} vec3 p=position*iS.xyz; if(iS.w>7.5) p.z-=0.; transformed=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+iP.xyz; vC=vec4(iC.rgb,mod(iS.w,8.)); vG=iG.rgb; vF=abs(normal.z); vQ=vec2(uv.x*iS.x,uv.y); }`,
       fs:'varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ;', map:`{ float n=vnoise(vec2(vQ.x*9.,vQ.y*5.)); diffuseColor.rgb*=vF>.5?vC.rgb*(.94+.10*n)*(vC.a>1.5?.92+.12*vQ.y:1.):vC.rgb*.55; }`, rough:'roughnessFactor=vC.a<.5?.32:vC.a<1.5?.7:.42;',
       emissive:`if(vF>.5&&uNight>.01){ if(vC.a<.5) totalEmissiveRadiance+=vC.rgb*uNight*.60; else { float l=.35+.65*vnoise(vec2(vQ.x*1.3+3.,1.)); if(vC.a<1.5) totalEmissiveRadiance+=vC.rgb*vec3(1.,.82,.6)*uNight*.42*l*(.25+.75*vQ.y*vQ.y); totalEmissiveRadiance+=vG*(.10+.9*vC.rgb)*uNight*.30*exp(-4.*(vQ.y-.5)*(vQ.y-.5)); } }` });
-    const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext', uniforms:{ tL:{value:tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} objectNormal=vec3(s,0.,c); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; transformed=vec3(p.x*c,p.y,-p.x*s)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
+    const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext'+(room ? 'R' : ''), indoor:room ? 1.7 : 0, uniforms:{ tL:{value:tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} objectNormal=vec3(s,0.,c); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; transformed=vec3(p.x*c,p.y,-p.x*s)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
       fs:'uniform sampler2D tL; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR; float gA,gH;\n#define vS vS2.x\n float sd(vec2 q){ vec2 h=.6/vec2(2048.,1536.); return texture2D(tL,clamp(q,vR.xy+h,vR.zw-h)).r+vS2.y; }',
       map:`{ float d=sd(vU),w=clamp(fwidth(d)*.8,.012,.45); gA=smoothstep(.5-w,.5+w,d+.16*smoothstep(.08,.40,w)); gH=0.; vec3 col=vC.rgb; float al=gA; 
        if(vS>1.5&&vS<2.5||vS>3.5){ vec2 o=vec2(2.2,3.4)/vec2(2048.,1536.); float s=smoothstep(.36,.62,sd(vU-o))*.5*(1.-uNight*.6); col*=mix(.70,1.,smoothstep(.5,.66,d)); al=max(gA,s); col*=gA/max(al,.001); } if(vS>4.5){ gH=smoothstep(.02,.5,d)*(1.-gA)*uNight; al=max(al,gH*.75); }
        if(vS>2.5&&vS<3.5){ float t=smoothstep(.34,.5,d)*(1.-smoothstep(.60,.80,d)*.55); gH=smoothstep(.0,.46,d); gH*=gH*.55*uNight; al=clamp(max(t,gH),0.,1.); gA=t; col=mix(vec3(.85),col,.55); }
        if(al<.012) discard; diffuseColor=vec4(col,al); }`,
-      emissive:`{ vec3 c=vC.rgb; if(vS<.5) totalEmissiveRadiance+=c*uNight*.62; else if(vS<1.5) totalEmissiveRadiance+=c*vec3(1.,.86,.66)*uNight*.30; else if(vS<2.5) totalEmissiveRadiance+=c*uNight*.10*gA; else if(vS<3.5) totalEmissiveRadiance+=(mix(c,vec3(1.),.35*gA)*(uNight*2.1+.22)*gA+c*gH*1.3); else if(vS<4.5) totalEmissiveRadiance+=c*uNight*1.35*gA; else totalEmissiveRadiance+=vec3(1.,.74,.42)*gH*1.7+c*uNight*.12*gA; }` });
-    return this.m = { board, text };
+      emissive:room ? 'totalEmissiveRadiance+=vC.rgb*(vS>3.5?1.5:.42);' : `{ vec3 c=vC.rgb; if(vS<.5) totalEmissiveRadiance+=c*uNight*.62; else if(vS<1.5) totalEmissiveRadiance+=c*vec3(1.,.86,.66)*uNight*.30; else if(vS<2.5) totalEmissiveRadiance+=c*uNight*.10*gA; else if(vS<3.5) totalEmissiveRadiance+=(mix(c,vec3(1.),.35*gA)*(uNight*2.1+.22)*gA+c*gH*1.3); else if(vS<4.5) totalEmissiveRadiance+=c*uNight*1.35*gA; else totalEmissiveRadiance+=vec3(1.,.74,.42)*gH*1.7+c*uNight*.12*gA; }` });
+    return room ? this.r = { board, text } : this.m = { board, text };
   }
   /** the two meshes of this collection */
-  build() {
+  build(room) {
     const mk = (arr, geo, mat, names) => { const n = arr.length/16; if (!n) return null; const g = new THREE.InstancedBufferGeometry(); g.setIndex(geo.index); for (const k of ['position','normal','uv']) g.setAttribute(k, geo.attributes[k]); const b = new THREE.InstancedInterleavedBuffer(new Float32Array(arr), 16, 1); names.forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i*4))); g.instanceCount = n; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < arr.length; i += 16) { x0 = Math.min(x0, arr[i]); x1 = Math.max(x1, arr[i]); y0 = Math.min(y0, arr[i+1]); y1 = Math.max(y1, arr[i+1]); z0 = Math.min(z0, arr[i+2]); z1 = Math.max(z1, arr[i+2]); } const c = new THREE.Vector3((x0+x1)/2, (y0+y1)/2, (z0+z1)/2); g.boundingSphere = new THREE.Sphere(c, Math.hypot(x1-x0, y1-y0, z1-z0)/2+6); const o = new THREE.Mesh(g, mat); o.matrixAutoUpdate = false; o.receiveShadow = true; o.userData.x = c.x; o.userData.z = c.z; o.userData.r = Math.hypot(x1-x0, z1-z0)/2; return o; };
-    const m = Signs.mats(); if (!Signs.geo) { const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, .5); Signs.geo = [g, new THREE.PlaneGeometry(1, 1)]; }
+    const m = Signs.mats(room); if (!Signs.geo) { const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, .5); Signs.geo = [g, new THREE.PlaneGeometry(1, 1)]; }
     const a = mk(this.b, Signs.geo[0], m.board, ['iP','iS','iC','iG']), t = A ? mk(this.t, Signs.geo[1], m.text, ['iP','iS','iU','iC']) : null; if (a) { a.name = 'boards'; a.castShadow = false; } if (t) { t.name = 'letters'; t.renderOrder = 1002; } return [a, t].filter(Boolean);
   }
 }
