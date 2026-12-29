@@ -137,6 +137,6 @@ export class Crowd {
       B.push(av.slots[lod], x, y+(m === MV.jump ? Math.abs(Math.sin(w*Math.PI))*.16 : 0), z, F[o+9], QY, q.c.start+i, q.c.start+i+1, lod < 2 ? f-i : 0, av.i, av.lum, K); if (role > .5) { const w = this.carries(role); if (w) for (const [name, at, off, tint] of w) B.attach(name, av.sex, at, x, y, z, F[o+9], QY, q.c.start+i, q.c.start+i+1, lod < 2 ? f-i : 0, off, tint, 0, sd); } n++;
     }); this.drawn = n;
   }
-  /** does somebody at x, z stand between the camera and the player? Those are not drawn, or one would only see backs of heads */
-  hides(x, z, c) { const b = this.block; if (!b) return false; const dx = x-c.x, dz = z-c.z, f = dx*b.x+dz*b.z; return f > -.3 && f < b.l-.5 && Math.abs(dx*b.z-dz*b.x) < .34+.22*(1-f/b.l); }
+  /** does somebody at x, z stand between the camera and the player? Those are not drawn, or one would only see backs of heads; neither is anybody who touches the lens */
+  hides(x, z, c) { const b = this.block; if (!b) return false; const dx = x-c.x, dz = z-c.z, f = dx*b.x+dz*b.z; if (dx*dx+dz*dz < .2) return true; return f > -.3 && f < b.l-.5 && Math.abs(dx*b.z-dz*b.x) < .34+.22*(1-f/b.l); }
 }

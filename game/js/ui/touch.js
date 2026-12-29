@@ -8,14 +8,14 @@ const PADS = [['hit','hit','foot'], ['jump','Space','foot'], ['gas','gas','car']
 const R = 58; // px from the middle of the stick to full deflection
 export class Touch {
   constructor(g) {
-    this.g = g; this.I = g.input; this.I.tb = {}; this.on = false; this.mode = ''; const r = this.root = el(''), hud = document.getElementById('hud'); r.id = 'touch'; hud.before(r); this.base = el('tbase', r); this.knob = el('tknob', this.base); this.turn = el('', document.body); this.turn.id = 'turn'; this.pads = PADS.map(([n, k, when]) => { const b = el('tpad '+n+' for-'+when, r); this.pad(b, k); b.name = n; return b; });
+    this.g = g; this.I = g.input; this.I.tb = {}; this.on = false; this.mode = ''; const r = this.root = el(''), hud = document.getElementById('hud'); r.id = 'touch'; hud.before(r); this.base = el('tbase', r); this.knob = el('tknob', this.base); this.turn = el('', document.body); this.turn.id = 'turn'; this.turn.onclick = () => this.turn.classList.add('no'); this.pads = PADS.map(([n, k, when]) => { const b = el('tpad '+n+' for-'+when, r); this.pad(b, k); b.name = n; return b; });
     r.addEventListener('pointerdown', e => this.start(e)); r.addEventListener('pointermove', e => this.move(e)); for (const n of ['pointerup','pointercancel','lostpointercapture']) r.addEventListener(n, e => this.stop(e)); for (const n of ['touchstart','contextmenu']) r.addEventListener(n, e => e.preventDefault(), { passive:false });
     // whoever touches gets these controls, whoever clicks with a mouse gets the mouse back
     addEventListener('pointerdown', e => this.set(e.pointerType === 'touch'), true); hud.addEventListener('pointerdown', e => { const k = this.on && e.target.closest?.('[data-k]')?.dataset.k; if (k) this.I.tap(/^\d$/.test(k) ? 'Digit'+k : 'Key'+k); });
     document.getElementById('screen').addEventListener('click', () => { if (this.on && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI:'hide' })?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }); if (coarse()) this.set(true);
   }
   set(on) { if (on === this.on) return; this.on = on; this.I.glass = on; this.I.drag = on; document.body.classList.toggle('touch', on); this.words(); if (!on) this.free(); }
-  words() { for (const b of this.pads) b.textContent = t('tc_'+b.name); this.turn.textContent = t('turn'); }
+  words() { for (const b of this.pads) b.textContent = t('tc_'+b.name); this.turn.textContent = t('turn'); el('', this.turn, 'small').textContent = t('turn2'); }
   pad(b, k) {
     const I = this.I, T = I.touch, go = v => { b.classList.toggle('on', !!v); if (k === 'hit') { I.mb[0] = v; if (v) I.mbHit[0] = 1; } else if (k === 'gas' || k === 'brake' || k === 'hand') T[k] = v; else if (v) { I.hit.add(k); I.down.add(k); } else { I.down.delete(k); I.up.add(k); } };
     b.addEventListener('pointerdown', e => { e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch {} go(1); }); for (const n of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(n, e => { e.stopPropagation(); if (b.classList.contains('on')) go(0); }); b.addEventListener('pointermove', e => e.stopPropagation()); b.go = go;

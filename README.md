@@ -1,0 +1,41 @@
+# GTA TEL AVIV
+
+![Kaplan Street on a Saturday evening](docs/img/protest_2026.jpg)
+
+An unofficial, non-commercial fan game in the browser: an open world on the real streets around **Kaplan Street, Habima Square, Sarona and the Azrieli Center** in Tel Aviv. Drive, ride a scooter, walk, get into trouble, buy falafel in the mall, watch a comedy at the theatre, and stand among tens of thousands of people at the Saturday evening protests of 2023 and 2026. Hebrew and English.
+
+It is not made by, supported by or connected to Rockstar Games or Take-Two Interactive. All characters, brands, music and art are original; both political camps are treated alike.
+
+<div dir="rtl">
+
+## בעברית
+
+משחק מעריצים לא רשמי ולא מסחרי בדפדפן: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, שרונה ועזריאלי. נוהגים, רוכבים על קורקינט, הולכים, מסתבכים, קונים פלאפל בקניון, נכנסים להצגה ועומדים בתוך עשרות אלפי אנשים בהפגנות מוצאי שבת של 2023 ושל 2026.
+
+</div>
+
+| | |
+|---|---|
+| ![Arriving at the Azrieli mall](docs/img/azrieli.jpg) | ![Falafel in the mall](docs/img/falafel.jpg) |
+
+## Play
+
+- Page of the game: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (its owner decides who can open it)
+- On your own computer: `cd game && python3 -m http.server 8000`, then open http://localhost:8000. There is no build step.
+- A computer with a current Chrome, Edge or Firefox is best. Phones and tablets get controls on the glass, but the game is heavy for them.
+
+| Keys | |
+|---|---|
+| W A S D / arrows | walk, drive |
+| mouse | look around, click: hit |
+| Shift, Space | run, jump (handbrake in a car) |
+| F, E | get in and out of vehicles, use things: buy, sit, talk, lift, cash machine |
+| 1 to 6 | in the protest: chant, clap, jump, phone light, flag, heckle |
+| H, R, L, C, Esc | horn, radio, lights, camera, menu |
+
+## In this repository
+
+- `game/` the game: plain JavaScript modules with three.js and Rapier. Texts, shops, prices, slogans and vehicles are in `game/data/`, easy to edit.
+- `tools/` everything that builds the city, buildings, people, vehicles, sounds and films.
+- `docs/` plan and state (`PLAN.md`), formats and rules.
+- `CREDITS.md` sources and licences.
