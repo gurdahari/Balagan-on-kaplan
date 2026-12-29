@@ -20,7 +20,8 @@ It is not made by, supported by or connected to Rockstar Games or Take-Two Inter
 
 ## Play
 
-- Page of the game: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (its owner decides who can open it)
+- Open page of the game: https://gurdahari.github.io/gta-tel-aviv/
+- The same game as an artifact: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (its owner decides who can open it)
 - On your own computer: `cd game && python3 -m http.server 8000`, then open http://localhost:8000. There is no build step.
 - A computer with a current Chrome, Edge or Firefox is best. Phones and tablets get controls on the glass, but the game is heavy for them.
 
