@@ -41,7 +41,7 @@ export class Sky {
     u.sunc.value.copy(nightSun ? c3(0,0,0) : sun).multiplyScalar(nightSun ? 0 : clamp(N(4)*.42, 0, 1.6)); u.lit.value.copy(hor).multiplyScalar(.45).add(sun.clone().multiplyScalar((nightSun ? .02 : N(4)*.17)*(1-over*.45))).add(glow.clone().multiplyScalar(.6));
     this.R.setSun(dir, new THREE.Color(nightSun ? .62 : sun.x, nightSun ? .74 : sun.y, nightSun ? 1 : sun.z), pow); this.sunH = h;
     U.uAmb.value = .84; U.uTime.value += dt; U.uNight.value = this.night; U.uWet.value = this.wet; const fog = hor.clone().lerp(zen, .18); U.uFogCol.value.copy(fog).add(glow.clone().multiplyScalar(.55)); U.uFogSun.value.copy(V(6)).multiplyScalar(1-over*.7).lerp(U.uFogCol.value, over*.8); U.uFogD.value = .00015 * this.haze * (1 + this.rain*2.4 + over*.35); U.uLampK.value = this.night * 2.7 + over * .12 * (h < .25 ? 1 : 0);
-    const L = N(5), ex = (this.indoor ? .82 : lerp(1.0, 1.7, this.night)) * (1 + over*.25); this.R.exposure = force ? ex : damp(this.R.exposure, ex, 1.6, dt); this.amb = L; this.R.eye?.set(lerp(.27, .045, this.night), lerp(.85, .52, this.night), lerp(2.0, 1.3, this.night), .8);
+    const L = N(5), ex = (this.indoor ? .82 : lerp(1.0, 1.7, this.night)) * (1 + over*.25); this.R.exposure = force ? ex : damp(this.R.exposure, ex, 1.6, dt); this.amb = L; this.R.eye?.set(lerp(.24, .045, this.night), lerp(.55, .52, this.night), lerp(1.9, 1.3, this.night), .8);
     // refresh sky reflections when the light has changed noticeably
     const key = this.hours * 6 + cl * 20; if (force || Math.abs(key - this.envT) > (Math.abs(h) < .25 ? .5 : 1.5)) { this.envT = key; const rt = this.pm.fromScene(this.envScene, 0, 1, 100); this.R.scene.environment = rt.texture; this.old?.dispose(); this.old = rt; }
     if (force || Math.abs(key - (this.irrT ?? -1)) > .08) { this.irrT = key; this.irradiance(this.envK ?? 1); }
@@ -51,6 +51,7 @@ export class Sky {
     const { zen:{value:z}, hor:{value:h}, sunc:{value:s}, lit:{value:l}, glow:{value:g} } = this.u, S = U.uSun.value, cl = this.cloud, lo = .72-cl*.62, hi = 1.02-cl*.40, veil = Math.min(.93, .05+smooth(lo, hi, .56)), o = U.uSky.value, N = 96; for (const v of o) v.set(0, 0, 0);
     for (let i = 0; i < N; i++) { const y = 1-(i+.5)*2/N, r = Math.sqrt(1-y*y), a = i*2.399963, x = Math.cos(a)*r, w = Math.sin(a)*r, up = Math.max(y, 0), t = Math.pow(1-Math.exp(-up*3.4), .72), e = Math.exp(-up*16)*.65, sd = Math.max(x*S.x+y*S.y+w*S.z, 0), sg = (sd**8*.055+sd**90*.22)*(1-cl*.6), dn = y > 0 ? veil*smooth(.008, .16, y) : 0, lw = smooth(0, -.18, y), gl = Math.exp(-Math.abs(y)*7);
       for (const c of ['x','y','z']) { let q = h[c]+(z[c]-h[c])*t+s[c]*sg; q += (h[c]-q)*e; q += (l[c]-q)*dn; if (y < 0) q += (h[c]*.55-q)*lw; q = (q+g[c]*gl)*k/N; o[0][c] += q; o[1][c] += 2*q*x; o[2][c] += 2*q*y; o[3][c] += 2*q*w; } }
+    for (const v of o) { const g = v.x*.2126+v.y*.7152+v.z*.0722; v.set(g+(v.x-g)*.52, g+(v.y-g)*.52, g+(v.z-g)*.52); }   // shade is blue, but the eye takes half of it away
   }
   set(hours, weather) { if (hours !== undefined) this.hours = hours; if (weather) { this.target = { clear:{cloud:.22,rain:0,haze:.9}, fair:{cloud:.38,rain:0,haze:1}, haze:{cloud:.15,rain:0,haze:2.6}, cloudy:{cloud:.72,rain:0,haze:1.3}, rain:{cloud:.95,rain:1,haze:1.8} }[weather] || this.target; this.weather = weather; } }
 }

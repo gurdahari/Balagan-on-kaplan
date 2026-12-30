@@ -41,7 +41,19 @@ def finish(name):
         q = blur(irr, 1.5)[m] + np.random.default_rng(3).normal(0, 1e-4, int(m.sum()))
         rank[m] = np.argsort(np.argsort(q)) / max(q.size - 1, 1)
     f = lambda q: fit(q, w, h)
-    return f(alb * (.55 + .45 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(rank * a)
+    return f(darker(name, alb) * (.55 + .45 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(rank * a)
+
+
+# leaves reflect less than the drawing suggests: 5-9 % of the red, 9-14 % of the green light (blossoms keep their colour)
+TONE = dict(ficus=.85, citrus=.80, sissoo=.52, tipuana=.48, jacaranda=.43, poinciana=.43, bauhinia=.50, brachy=.58, eucalypt=.52, pine=.46, cypress=.66, olive=.60, oleander=.50, hibiscus=.60,
+            bougain=.60, palm=.47, grass=.50, weeds=.50, bed=.55, dry=.72)
+
+
+def darker(n, c):
+    k = TONE[n.split('_')[0]]
+    r, g, b = [c[..., q] for q in range(3)]
+    leaf = np.ones_like(r) if n.startswith('dry') else np.clip((g - np.maximum(r * .92, b)) / np.maximum(g, 1e-4) * 9, 0, 1)
+    return c * (leaf * k + (1 - leaf) * .92)[..., None]
 
 
 def bleed(c, a):

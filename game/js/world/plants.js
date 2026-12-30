@@ -5,7 +5,7 @@
 // the sun is known per corner (t = c0 + c.d), leaves are lit from the front or shine through, shadows of other things are looked up outside the crown.
 import { THREE, U, Q, GLSL_PARS, GLSL_BASE, GLSL_CSM } from '../render/shared.js';
 import { rng, clamp, hash, loadBitmap, loadJSON, loadPack } from '../core/util.js';
-const LV = ['W0','S','M','W1','W2','L'], W2 = 2048, D2 = 3.2, D3 = 8;   // distances where a level ends, as multiples of the first
+const LV = ['W0','S','M','W1','W2','L'], W2 = 2048, D2 = 3.2, D3 = 8, DS = 1.6;   // distances where a level ends, as multiples of the first (DS: shadows)
 const LOD = { low:13, medium:20, high:27, ultra:34 }, TILE = { low:80, medium:128, high:128, ultra:160 };
 // what the map calls a tree: [plants with their crown radius on the map, share]; R0 = crown radius the map means at scale 1
 const R0 = [5.2, 4.6, 5.4, 3.4, 3.2, 1.7, 2.4, 1.0, 1.2, 1.3, 4.2, 3.6], BIG = { ficus:'ficus_y', sissoo:'sissoo_y', poinciana:'poin_y', brachy:'brachy_y' };
@@ -47,8 +47,11 @@ void main(){
   int id=(int(M0.x)+gl_VertexID)*4; ivec2 q=ivec2(id&2047,id>>11); uvec4 a=texelFetch(tV,q,0),b=texelFetch(tV,q+ivec2(1,0),0),c=texelFetch(tV,q+ivec2(2,0),0),d=texelFetch(tV,q+ivec2(3,0),0);
   int fl=int(a.w),ty=fl&3,lv=(fl>>2)&7; float th=float(fl>>8)/255.; vec2 t2=b2(b.w),nk; vec3 p=pt(a.xyz); float k=1.;
   float e1=.80+.20*th,e2=${D2.toFixed(1)}*(.80+.20*t2.x),e3=${D3.toFixed(1)}*(.84+.16*th);
-  #if defined(SHADOW)||defined(BAKE)
+  #if defined(BAKE)
    k=lv==2||lv>=3&&lv<5?1.:0.;
+  #elif defined(SHADOW)
+   // a shadow needs less: boughs near by, whole branches further away
+   { float e=${DS.toFixed(1)}*(.80+.20*t2.x); k=ty==3?(lv==2?step(rho,${DS.toFixed(1)}):lv==5?step(${DS.toFixed(1)},rho):0.):lv==2?1.-rise(e-.25,e,rho):lv==5?rise(e-.40,e-.15,rho):lv==4||lv==3&&rho<${DS.toFixed(1)}?1.:0.; }
   #else
    if(ty==3) k=lv==1?step(rho,e1):lv==2?step(e1,rho)*step(rho,e2):step(e2,rho)*(1.-rise(e3*.93,e3,rho));
    else if(lv==1) k=1.-rise(e1-.12,e1,rho); else if(lv==2) k=rise(e1-.17,e1-.05,rho)*(1.-rise(e2-.30,e2,rho)); else if(lv==5) k=rise(e2-.42,e2-.12,rho)*(1.-rise(e3*.93,e3,rho)); else if(lv>=3) k=rho<${(D3*.96).toFixed(2)}?1.:0.;
@@ -198,24 +201,38 @@ export class Plants {
     const M = (L, mat, name) => { const m = new THREE.Mesh(L.g, mat); m.frustumCulled = false; m.name = name; m.matrixAutoUpdate = false; R.scene.add(m); L.m = m; return L; }, t = B.tree, s = B.shrub;
     this.L = { t0:M(G(700, 0, t.W1), this.mat, 'plants near'), t1:M(G(2600, t.M, t.end), this.mat, 'plants middle'), t2:M(G(n, t.W2, t.end), this.mat, 'plants'), s0:M(G(500, 0, s.W1), this.mat, 'shrubs near'), s1:M(G(1800, s.M, s.end), this.mat, 'shrubs'), far:M(G(n, 0, 1), this.far, 'plants far') };
     // things that only cast a shadow live on layer 1, which the camera opens for the shadow pass alone
-    const sm = R.r.shadowMap; if (!sm.wrapped) { const f = sm.render; sm.wrapped = true; sm.render = function (l, sc, c) { c.layers.enable(1); f.call(this, l, sc, c); c.layers.disable(1); }; } const S = (L, dm, name, cascade) => { M(L, this.shadowOnly ||= new THREE.MeshBasicMaterial({ side:THREE.DoubleSide }), name); L.m.layers.set(1); L.m.castShadow = true; L.m.customDepthMaterial = dm; L.m.onBeforeShadow = (r, o, c, sc, g) => { g.instanceCount = R.sun[cascade]?.shadow.camera === sc ? L.n : 0; }; return L; };
-    const two = new THREE.BufferAttribute(quads(2), 1); this.C = { t:S(G(900, t.M, t.L), this.depth, 'plants shadow', 0), s:S(G(700, s.M, s.L), this.depth, 'shrubs shadow', 0), b:S(G(n, 0, 2, two), this.farDepth, 'plants far shadow', 1), a:R.sun.length > 2 ? S(G(n, 0, 2, two), this.farDepth, 'plants all shadow', 2) : null };
+    const sm = R.r.shadowMap, all = this; if (!sm.wrapped) { const f = sm.render; sm.wrapped = true; sm.render = function (l, sc, c) { all.casters(); c.layers.enable(1); f.call(this, l, sc, c); c.layers.disable(1); }; } const S = (L, dm, name, cascade) => { M(L, this.shadowOnly ||= new THREE.MeshBasicMaterial({ side:THREE.DoubleSide }), name); L.m.layers.set(1); L.m.castShadow = true; L.m.customDepthMaterial = dm; L.m.onBeforeShadow = (r, o, c, sc, g) => { g.instanceCount = R.sun[cascade]?.shadow.camera === sc ? L.n : 0; }; return L; };
+    const two = new THREE.BufferAttribute(quads(2), 1); this.C = { t:S(G(500, t.M, t.L), this.depth, 'plants shadow', 0), u:S(G(900, t.W2, t.end), this.depth, 'plants shadow 2', 0), s:S(G(500, s.M, s.L), this.depth, 'shrubs shadow', 0), v:S(G(900, s.L, s.end), this.depth, 'shrubs shadow 2', 0), b:S(G(n, 0, 2, two), this.farDepth, 'plants far shadow', 1), a:R.sun.length > 2 ? S(G(n, 0, 2, two), this.farDepth, 'plants all shadow', 2) : null };
     if (this.C.a) { let k = 0; const a = this.C.a; for (let i = 0; i < n; i++) if (!this.sh[i]) { a.a.set(this.A.subarray(i*8, i*8+8), k*8); k++; } a.n = k; a.buf.needsUpdate = true; }
     // a small tree that a car knocks over: breakables.js takes this part and moves it itself
     const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(quads(B.tree.W1), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); const k6 = this.kinds.find(q => q.k === 6); if (k6) k6.K.levels.push({ d2:0, n:0, cap:0, meshes:[{ geometry:g, material:this.mat, castShadow:true, customDepthMaterial:this.depth }], attrM:DUMMY, attrA:DUMMY });
   }
   update(cam, detail = 1, force) {
     const p = cam.position, e = cam.matrixWorld.elements, dx = -e[8], dy = -e[9], dz = -e[10], fov = cam.fov*Math.PI/360, zoom = Math.max(1, .52/Math.tan(fov)); this.u.uEye.value.copy(p); this.u.uLod.value.set(this.lod*zoom, 2*Math.tan(fov)/U.uRes.value.y);
-    if (!force && this.rev === this.fields.rev && this.last === this.R.last[1] && this.zoom === zoom && Math.hypot(p.x-this.px, p.y-this.py, p.z-this.pz) < 1.5 && dx*this.dx+dy*this.dy+dz*this.dz > .9965) return; this.rev = this.fields.rev; this.last = this.R.last[1]; this.zoom = zoom; this.px = p.x; this.py = p.y; this.pz = p.z; this.dx = dx; this.dy = dy; this.dz = dz;
-    const { A, sh, cy, ls, rr } = this, L = this.L, C = this.C, k0 = 1/(this.lod*zoom), view = this.R.q.view, asp = cam.aspect, half = Math.atan(Math.tan(fov)*Math.hypot(1, asp))+.16, ch = Math.cos(half), sn = Math.sin(half), m0 = U.csmM.value[0].elements, m1 = U.csmM.value[1].elements, h0 = this.R.half[0], h1 = this.R.half[1], g0 = 9/h0*.5, g1 = 12/h1*.5; for (const k in L) L[k].n = 0; C.t.n = C.s.n = C.b.n = 0;
-    const put = (l, o) => { if (l.n >= l.cap) return; const a = l.a, q = l.n++*8; for (let i = 0; i < 8; i++) a[q+i] = A[o+i]; };
-    for (const [K, from, cnt] of this.hideOf) { const hide = K.hide; for (let j = 0; j < cnt; j++) { if (hide[j]) continue; const i = from+j, o = i*8, x = A[o], z = A[o+2], y = cy[i], vx = x-p.x, vy = y-p.y, vz = z-p.z, d = Math.sqrt(vx*vx+vy*vy+vz*vz), S = sh[i];
-      if (d < 330) { const u0 = m0[0]*x+m0[4]*y+m0[8]*z+m0[12]-.5, v0 = m0[1]*x+m0[5]*y+m0[9]*z+m0[13]-.5; if (u0 > -.5-g0 && u0 < .5+g0 && v0 > -.5-g0 && v0 < .5+g0) put(S ? C.s : C.t, o); if (!S && d < 460) { const u1 = m1[0]*x+m1[4]*y+m1[8]*z+m1[12]-.5, v1 = m1[1]*x+m1[5]*y+m1[9]*z+m1[13]-.5; if (u1 > -.5-g1 && u1 < .5+g1 && v1 > -.5-g1 && v1 < .5+g1) put(C.b, o); } }
+    if (!force && this.rev === this.fields.rev && this.zoom === zoom && Math.hypot(p.x-this.px, p.y-this.py, p.z-this.pz) < 1.5 && dx*this.dx+dy*this.dy+dz*this.dz > .9965) return; this.rev = this.fields.rev; this.zoom = zoom; this.px = p.x; this.py = p.y; this.pz = p.z; this.dx = dx; this.dy = dy; this.dz = dz;
+    const { A, sh, cy, ls, rr, L } = this, k0 = 1/(this.lod*zoom), view = this.R.q.view, half = Math.atan(Math.tan(fov)*Math.hypot(1, cam.aspect))+.16, ch = Math.cos(half), sn = Math.sin(half); for (const k in L) L[k].n = 0;
+    for (const [K, from, cnt] of this.hideOf) { const hide = K.hide; for (let j = 0; j < cnt; j++) { if (hide[j]) continue; const i = from+j, o = i*8, S = sh[i], vx = A[o]-p.x, vy = cy[i]-p.y, vz = A[o+2]-p.z, d = Math.sqrt(vx*vx+vy*vy+vz*vz);
       if (d > view) continue; const r = rr[i]+2.5, al = vx*dx+vy*dy+vz*dz; if (d > r+6) { const side = Math.sqrt(Math.max(0, d*d-al*al)); if (side*ch-al*sn > r) continue; }   // outside the cone of view
-      const rho = d*k0*ls[i], mg = 1.6*k0*ls[i]; if (rho < 1+mg) put(S ? L.s0 : L.t0, o); else if (rho < D2+mg) put(S ? L.s1 : L.t1, o); else if (rho < D3+mg) put(S ? L.s1 : L.t2, o); if (rho > D3*.8-mg) put(L.far, o); } }
-    for (const l of [L.t0, L.t1, L.t2, L.s0, L.s1, L.far, C.t, C.s, C.b]) { l.buf.clearUpdateRanges(); l.buf.addUpdateRange(0, l.n*8); if (l.n) l.buf.needsUpdate = true; if (l.m.layers.mask === 1) { l.g.instanceCount = l.n; l.m.visible = l.n > 0; } }
+      const rho = d*k0*ls[i], mg = 1.6*k0*ls[i]; if (rho < 1+mg) this.put(S ? L.s0 : L.t0, o); else if (rho < D2+mg) this.put(S ? L.s1 : L.t1, o); else if (rho < D3+mg) this.put(S ? L.s1 : L.t2, o); if (rho > D3*.8-mg) this.put(L.far, o); } }
+    for (const k in L) { const l = L[k]; this.send(l); l.g.instanceCount = l.n; l.m.visible = l.n > 0; }
   }
-  // ---------------------------------------------- the pack becomes one texture: 4 corners per face, 4 texels of 4 x 16 bit per corner
+  put(l, o) { if (l.n >= l.cap) return; const a = l.a, A = this.A, q = l.n++*8; a[q] = A[o]; a[q+1] = A[o+1]; a[q+2] = A[o+2]; a[q+3] = A[o+3]; a[q+4] = A[o+4]; a[q+5] = A[o+5]; a[q+6] = A[o+6]; a[q+7] = A[o+7]; }
+  send(l) { l.buf.clearUpdateRanges(); l.buf.addUpdateRange(0, l.n*8); if (l.n) l.buf.needsUpdate = true; }
+  /** who stands in the squares of the sun maps; called when the maps are about to be drawn */
+  casters() {
+    const R = this.R, C = this.C, a = R.last[0], b = R.last[1], { A, sh, cy, ls, rr, hideOf } = this, p = this.u.uEye.value, k0 = 1/this.u.uLod.value.x;
+    if (a && (this.crev !== this.fields.rev || !this.c0 || a.c.distanceToSquared(this.c0.c) > 9 || a.d.dot(this.c0.d) < .9995)) {
+      this.crev = this.fields.rev; this.c0 = a; const m = U.csmM.value[0].elements, h = R.half[0]*2; for (const l of [C.t, C.u, C.s, C.v]) l.n = 0;
+      for (const [K, from, cnt] of hideOf) { const hide = K.hide; for (let j = 0; j < cnt; j++) { if (hide[j]) continue; const i = from+j, o = i*8, x = A[o], y = cy[i], z = A[o+2], g = .5+(rr[i]+4)/h; if (Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12]-.5) > g || Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13]-.5) > g) continue;
+        const rho = Math.hypot(x-p.x, y-p.y, z-p.z)*k0*ls[i], mg = 4.5*k0*ls[i]; if (rho < DS+mg) this.put(sh[i] ? C.s : C.t, o); if (rho > DS*.55-mg) this.put(sh[i] ? C.v : C.u, o); } }
+      for (const l of [C.t, C.u, C.s, C.v]) this.send(l);
+    }
+    if (b && b !== this.c1) {
+      this.c1 = b; const m = U.csmM.value[1].elements, h = R.half[1]*2, l = C.b; l.n = 0;
+      for (const [K, from, cnt] of hideOf) { const hide = K.hide; for (let j = 0; j < cnt; j++) { const i = from+j; if (hide[j] || sh[i]) continue; const o = i*8, x = A[o], y = cy[i], z = A[o+2], g = .5+rr[i]/h; if (Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12]-.5) < g && Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13]-.5) < g) this.put(l, o); } }
+      this.send(l);
+    }
+  }
   expand() {
     const { meta, buf:b } = this.pack, bud = this.bud = {}; for (const k in meta.budget) { let o = 0; bud[k] = {}; for (const l of LV) { bud[k][l] = o; o += meta.budget[k][l]; } bud[k].end = o; } const total = meta.models.reduce((a, m) => a+bud[m.kind].end*4, 0), H = Math.ceil(total*4/W2), D = new Uint16Array(W2*H*4), mod = this.mod = [], [gx, gy, gz] = meta.grid, F = new Float32Array(8); let base = 0;
     const q16 = (v, o) => clamp(Math.round((v+o)*65535/20), 0, 65535), sg = v => (v > 127 ? v-256 : v)/127, oct = (x, y, z) => { const e = Math.abs(x)+Math.abs(y)+Math.abs(z) || 1; let u = x/e, v = z/e; if (y < 0) { const a = (1-Math.abs(v))*(u < 0 ? -1 : 1); v = (1-Math.abs(u))*(v < 0 ? -1 : 1); u = a; } return Math.round((u*.5+.5)*255)<<8|Math.round((v*.5+.5)*255); };

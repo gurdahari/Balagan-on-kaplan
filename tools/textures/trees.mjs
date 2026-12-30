@@ -34,7 +34,7 @@ export const SPECIES = {
   eucalypt:  { cards:'eucalypt', bark:6, R:3.6, y0:4.6, H:13.2, prof:OVAL, trunk:{ r:.27, h:5.0, stems:1, lean:.8 }, limbs:{ n:5, el:[48,74], len:.75 }, pts:420, hollow:.30, rough:.55, n:760, size:1.06, out:.25, up:-.75, face:.10, droop:.9, floor:2.6, seeds:[161] },
   date:      { palm:'date', bark:7, R:3.4, H:9.5, trunk:{ r:.27 }, seeds:[171,172] },
   washi:     { palm:'fan', bark:8, R:1.9, H:15.0, trunk:{ r:.19 }, seeds:[181,182] },
-  bush:      { shrub:1, cards:'citrus', bark:1, R:1.0, y0:.05, H:1.15, prof:DOME, size:.56, stems:7, dull:1, seeds:[201,202] },
+  bush:      { shrub:1, cards:'ficus', bark:1, R:1.0, y0:.05, H:1.15, prof:DOME, size:.50, stems:7, dull:1, seeds:[201,202] },
   hibiscus:  { shrub:1, cards:'hibiscus', bark:1, R:1.05, y0:.1, H:1.7, prof:OVAL, size:.62, stems:7, seeds:[211] },
   bougain:   { shrub:1, cards:'bougain', bark:1, R:1.3, y0:.05, H:1.7, prof:DOME, size:.70, stems:9, arch:1, seeds:[221,222] },
   oleander:  { shrub:1, cards:'oleander', bark:1, R:1.15, y0:.15, H:2.3, prof:VASE, size:.80, stems:10, steep:1, seeds:[231,232] },

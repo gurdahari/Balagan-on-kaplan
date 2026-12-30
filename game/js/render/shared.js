@@ -91,7 +91,7 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
     vis*=GAME_AO;
    #endif
    vec3 bounce=uGround*uSunCol*(1.-up)*(.25+.75*vis)*.42; 
-   { vec3 sk=reflectedLight.indirectDiffuse; sk=mix(vec3(dot(sk,vec3(.3,.55,.15))/max(dot(material.diffuseColor,vec3(.3,.55,.15)),.004))*material.diffuseColor,sk,.74); reflectedLight.indirectDiffuse=sk*vis+material.diffuseColor*bounce*RECIPROCAL_PI*3.; } 
+   { vec3 sk=reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse=sk*vis+material.diffuseColor*bounce*RECIPROCAL_PI*3.; } 
    reflectedLight.indirectSpecular*=mix(vis*vis,1.,smoothstep(.25,.0,material.roughness)*.55)*mix(.35,1.,vis);
    if(uLampK>.001){ vec3 L=texture2D(uLight,muv).rgb; L*=L; float fall=exp(-max(gH-1.,0.)*.16)*(gH<-.8?.25:1.); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.45+.55*up)*RECIPROCAL_PI*3.;
     vec3 rv=reflect(-geometryViewDir,geometryNormal); float gl=pow(max(dot(rv*mat3(viewMatrix),vec3(0.,1.,0.)),0.),mix(28.,3.,material.roughness))*(1.-material.roughness); reflectedLight.indirectSpecular+=L*uLampK*gl*fall*.8*material.specularColor*4.; }
