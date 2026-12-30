@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Schools, synagogues, youth movements, clinics and all other institutions of the game area.
 institutions.py fetch   the city's public lists (gisn.tel-aviv.gov.il, credit "עיריית תל אביב-יפו") -> $INST/raw/l<id>.json
+institutions.py save    those raw files -> inputs/institutions.json.xz (in the repository)
+institutions.py build   + inputs/institutions_fix.txt (by hand) -> institutions.tsv, ../../game/data/institutions.js
 FIELDS is a whitelist on purpose: many of these layers also hold names and telephone numbers of teachers, head teachers, rabbis, wardens, owners
 and contact persons. Never ask for '*' here, never add such a field; layers 925 and 964 (businesses) are not to be used at all."""
 import json, os, re, sys, time
@@ -33,5 +35,24 @@ def fetch(ids):
             F += j.get('features', [])
             if not j.get('exceededTransferLimit') or not j.get('features'): break
         json.dump(F, open(f'{I}raw/l{i}.json', 'w'), ensure_ascii=False); print(i, len(F), flush=True); time.sleep(.5)
+
+# ---- saving the lists for the repository ----------------------------------------------------------------------------------------------------------
+IN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs/institutions.json.xz')
+PH = re.compile(r'(?:\+?972|\b0)[-\s]?\d{1,2}[-\s]?\d{3}[-\s]?\d{3,4}|\*\d{4}|@|https?:|www\.'); BAD = re.compile('סמים|התמכר|מתדון|אלכוהול|גמילה')
+def save():
+    """raw/ -> inputs/institutions.json.xz: without telephone numbers, mail, links and long texts, without the drug-treatment centres."""
+    import glob, lzma
+    out = {}
+    for p in sorted(glob.glob(I+'raw/l*.json')):
+        k = re.search(r'l(\d+)\.json', p).group(1); out[k] = []
+        for r in json.load(open(p)):
+            a = {n:v for n, v in r['attributes'].items() if v not in (None, '') and not (isinstance(v, str) and (PH.search(v) or len(v) > 140))}; g = r.get('geometry') or {}
+            if BAD.search(json.dumps(r, ensure_ascii=False)): continue
+            if 'x' in g: a['x'] = round(g['x'], 7); a['y'] = round(g['y'], 7)
+            out[k].append(a)
+    with lzma.open(IN, 'wt', encoding='utf-8') as f: f.write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
+    print(len(out), 'lists', sum(map(len, out.values())), 'rows')
 if __name__ == '__main__':
     if sys.argv[1:2] == ['fetch']: fetch([int(a) for a in sys.argv[2:]])
+    elif sys.argv[1:2] == ['save']: save()
+    elif sys.argv[1:2] == ['build']: import institutions_build; institutions_build.main()
