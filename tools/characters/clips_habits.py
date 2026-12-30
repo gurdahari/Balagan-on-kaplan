@@ -95,3 +95,19 @@ def sit_wall():
     T = 4.0; c = Clip('sit_wall', T, 20, True, frame=dict(WORLD), seat=[.80, .30]); c.k('headref', 1.0); base(c, dict(pel=(0, -.030, -.360), pelr=(-3, 0, 0), chest=(14, 0, 0), head=(-4, 0, 0), lf=(.115, .330, .100, 8, 14, 0), rf=(-.115, .330, .100, 8, 14, 0)))
     for h in ('lh', 'rh'): arm(c, h, (0, (.285, .865, -.335), (.40, -.35, .85), (-.10, -1, -.05), (.60, .10, -.80)))
     breathe(c, 1, 1.4); c.osc('lf', (0, .018, .075, 0, 14, 0), 2, 0.); c.osc('rf', (0, .018, .075, 0, 14, 0), 2, .5); c.osc('head', (4, 24, 3), 1, .2); c.osc('chest', (1, 5, 1), 1, .12); c.ground = on_ground(lambda t: np.ones_like(t), -.786, 6, SEAT); c.props = lambda im, cam, s, rig, rot, pos, off, t: im.box(cam, np.array([-.9, 0, -1.0]), np.array([.9, .80, -.30]), (165, 160, 150)); return c
+SWING = dict(lf=(.115, .330, .100, 8, 14, 0), rf=(-.115, .330, .100, 8, 14, 0)); TOP = ((.285, .865, -.335), (.40, -.35, .85), (-.10, -1, -.05), (.60, .10, -.80))
+def wall(im, cam, s, rig, rot, pos, off, t): im.box(cam, np.array([-.9, 0, -1.0]), np.array([.9, .80, -.30]), (165, 160, 150))
+@clip
+def hop_up():
+    """the back to the wall, both hands on its edge, a small jump, and he sits"""
+    T = 1.60; c = act('hop_up', T, EASY, (.26, dict(pel=(.010, -.015, -.040), pelr=(6, 0, 0), chest=(12, 14, 0), head=(16, 40, 0))), (.52, dict(pel=(0, -.105, -.105), pelr=(14, 0, 0), chest=(20, 0, 0), head=(10, 6, 0))), (.66, dict(pel=(0, -.130, -.115), pelr=(16, 0, 0), chest=(20, 0, 0), head=(6, 0, 0))), (.92, dict(pel=(0, .065, -.225), pelr=(20, 0, 0), chest=(16, 0, 0), head=(2, 0, 0))), (1.10, dict(pel=(0, .045, -.340), pelr=(8, 0, 0), chest=(14, 0, 0), head=(0, 0, 0))), (1.26, dict(pel=(0, -.036, -.366), pelr=(-5, 0, 0), chest=(18, 0, 0), head=(0, 0, 0))), end=dict(pel=(0, -.030, -.360), pelr=(-3, 0, 0), chest=(14, 0, 0), head=(-4, 0, 0)), frame=dict(WORLD), seat=[.80, .30], to='sit_wall')
+    for f, s in (('lf', 1), ('rf', -1)): c.ch[f] = F((0, H), (.70 - .02 * s, H), (.82 - .02 * s, (.110 * s, .07, .015, 9, 34, 0)), (1.02, (.112 * s, .27, .060, 8, 22, 0)), (1.24, (.115 * s, .345, .135, 8, 10, 0)), (1.42, (.115 * s, .325, .085, 8, 16, 0)), (T, SWING[f]))
+    for h, d in (('lh', 0), ('rh', .05)): arm(c, h, (0,), (.20 + d, (.31, .84, -.10), (.2, -.7, -.7), (-.35, -.9, .1), (.7, -.1, -.7)), (.40 + d, *TOP), (T, *TOP))
+    c.ground = on_ground([(0, 0), (1.16, 0), (1.28, 1), (T, 1)], -.786, 2.0, SEAT); c.props = wall; return c
+@clip
+def hop_down():
+    """slides off the wall, lands softly on both feet, brushes past the edge with the hands"""
+    T = 1.35; c = act('hop_down', T, dict(EASY, pel=(0, -.030, -.360), pelr=(-3, 0, 0), chest=(14, 0, 0), head=(-4, 0, 0)), (.22, dict(pel=(0, -.020, -.330), pelr=(6, 0, 0), chest=(24, 0, 0), head=(14, 0, 0))), (.46, dict(pel=(0, -.010, -.190), pelr=(10, 0, 0), chest=(18, 0, 0), head=(16, 0, 0))), (.62, dict(pel=(0, -.075, -.080), pelr=(8, 0, 0), chest=(16, 0, 0), head=(14, 0, 0))), (.78, dict(pel=(0, -.135, -.030), pelr=(12, 0, 0), chest=(18, 0, 0), head=(10, 0, 0))), (1.06, dict(pel=(0, -.030, -.005), pelr=(3, 0, 0), chest=(6, 0, 0), head=(4, 0, 0))), end=dict(pel=(0, 0, 0), pelr=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0)), frame=dict(WORLD), seat=[.80, .30])
+    for f, s in (('lf', 1), ('rf', -1)): c.ch[f] = F((0, SWING[f]), (.20, (.115 * s, .300, .040, 8, 18, 0)), (.46, (.112 * s, .160, .020, 9, 26, 0)), (.62 - .015 * s, H), (T, H))
+    for h in ('lh', 'rh'): arm(c, h, (0, *TOP), (.44, *TOP), (.66, (.33, .80, -.10), (.2, -.8, -.5), (-.5, -.8, .1), (.7, -.2, -.7)), (.90, (.34, .74, .12), (.2, -.85, .4), (-.75, -.5, -.2), (.7, -.4, -.6)), (T,))
+    c.ground = on_ground([(0, 1), (.26, 1), (.36, 0), (T, 0)], -.786, 2.0, SEAT); c.props = wall; return c

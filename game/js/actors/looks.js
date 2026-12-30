@@ -106,5 +106,21 @@ export const lookFor = (B, av, age, r, o = {}) => {
   if (av.tags.includes('hijab')) { const KIN = [0,1,2,3,3,5,6,6,8,1,10,5,12,2,14,15], t = (L, ...no) => { L = L.filter(k => !no.some(n => KIN[n] === KIN[k])); return L[Math.floor(r()*L.length)]; }; q.pants = t([3,3,4,4,9,9,10,8,13,12]); q.scarf = t([6,5,11,9,12,10,13,3,8,7], q.pants); q.blouse = t([11,6,5,13,7,2,14,9,4], q.pants, q.scarf); } else if (r() < .45) q.pants = f ? [3,1,9,4,3,10][Math.floor(r()*6)] : [1,1,3,4,8,7,9,6][Math.floor(r()*8)];
   const u = r(), v = r(), hair = o.hair ?? (age === 2 && f && u > .55 ? [HAIR.wine,HAIR.wine,HAIR.chestnut,HAIR.blond,HAIR.blond,HAIR.platinum,HAIR.dark,HAIR.black][Math.floor(v*8)] : !age && u < .035 && !hairy && !q.beard ? v < .5 ? HAIR.pink : HAIR.blue : hairOf(av, age === 2 ? u*(f ? .7 : .48) : age && u < .13 ? .1 : 1, v, true)); Object.assign(q, o); if (o.hat) { q.vol = 1; if (!SKULL.test(av.id)) q.hide ||= 2; } return { hair, look:pack(q), age:q.age || 0 };
 };
+const ownHead = (B, av) => B.heads[av.sex].find(h => h.id === av.id)?.n || 64+av.i;
+/** a face as two numbers: [whose head, head with colour and cut of the hair and the beard] */
+export const face = (B, av, q) => { const L = q.look[0], h = L%64 || ownHead(B, av); return [h, h+128*(q.hair || 0)+4096*(Math.floor(L/256)%16)+65536*(Math.floor(L/4096)%8)+524288*(Math.floor(L/131072)%4)]; };
+/** who looks how, and where: nobody gets the face of somebody within ten metres. Without a place (x undefined) it is one crowd that moves about */
+export class Faces {
+  constructor(r = 10) { this.r = r; this.m = new Map(); }
+  *near(x, z) { if (x === undefined) { yield* this.m.get(0) || []; return; } const r = this.r, i = Math.floor(x/r), j = Math.floor(z/r); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const e of this.m.get((i+a)*8192+j+b) || []) if ((e.x-x)**2+(e.z-z)**2 < r*r) yield e; }
+  /** how much [head, face] is like those around: 100 for each twin, a little for the same head */
+  like(f, x, z) { let s = 0; for (const e of this.near(x, z)) if (e.f[0] === f[0]) s += e.f[1] === f[1] ? 100 : x === undefined ? 1 : 4/(1+Math.hypot(e.x-x, e.z-z)); return s; }
+  /** figures that always keep their own head (dreadlocks, a hood, a scarf): how many of them stand around */
+  same(B, av, x, z) { if (!SAME.test(av.id)) return 0; const h = ownHead(B, av); let n = 0; for (const e of this.near(x, z)) if (e.f[0] === h) n++; return n; }
+  add(f, x, z) { const e = { f, x, z }, k = x === undefined ? 0 : Math.floor(x/this.r)*8192+Math.floor(z/this.r); (this.m.get(k) || this.m.set(k, []).get(k)).push(e); return e; }
+  drop(e) { const L = this.m.get(0), i = L ? L.indexOf(e) : -1; if (i >= 0) L.splice(i, 1); }
+  /** of up to twelve looks the one that is least like the neighbours */
+  look(B, av, age, r, o, x, z) { let b = null, bs = 1e9, bf; for (let k = 0; k < 12 && bs > .5; k++) { const q = lookFor(B, av, age, r, o), f = face(B, av, q), s = this.like(f, x, z); if (s < bs) { bs = s; b = q; bf = f; } } b.seen = this.add(bf, x, z); return b; }
+}
 /** everybody who joins the street gets a look; g.dress in people.js */
-export const dresser = g => p => { const B = g.bodies, av = p.av; if (!av.hair || p.state === 'crowd' || p.k.look) return; const r = g.people.r, u = r(), age = p.age ?? (av.tags.includes('older') ? u < .6 ? 2 : 1 : u < .10 ? 2 : u < .66 ? 1 : 0), q = lookFor(B, av, age, r); p.old = age; p.k.hair = q.hair; p.k.look = q.look; if (age === 2) p.s *= .975; };
+export const dresser = (g, F = new Faces()) => p => { const B = g.bodies, av = p.av; if (!av.hair || p.state === 'crowd' || p.k.look) return; const r = g.people.r, u = r(), age = p.age ?? (av.tags.includes('older') ? u < .6 ? 2 : 1 : u < .10 ? 2 : u < .66 ? 1 : 0), q = F.look(B, av, age, r); p.unsee = () => F.drop(q.seen); p.old = age; p.k.hair = q.hair; p.k.look = q.look; if (age === 2) p.s *= .975; };

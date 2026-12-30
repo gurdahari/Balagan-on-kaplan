@@ -118,6 +118,7 @@ export const WAYS = {
   load_l:   { w:1.1, walk:'walk_load_l', idle:'idle_bags', run:'run_bag', sit:'sit_chair', has:'tote:handL', x:{ age1:1.5, rush:1.3, night:.3, uniform:0 } },
   load:     { w:1.7, walk:'walk_load walk_bags', idle:'idle_bags', run:'run_bag', sit:'sit_chair', has:'shopping_bag:handR shopping_bag:handL', x:{ age1:1.5, rush:1.4, night:.2, uniform:0, sport:.2 } },
   trolley:  { w:1.0, walk:'walk_trolley', idle:'stand_trolley', run:'run_neutral_1', sit:'sit_chair', has:'suitcase:handR', x:{ night:.6, uniform:0, worker:0, sport:.3, age2:.6 } },
+  market:   { w:0, plus:{ age2:2.4, age1:.8 }, walk:'walk_trolley', idle:'stand_trolley', run:'run_aged', sit:'sit_chair', has:'market_trolley:handR', v:.74, x:{ business:0, uniform:0, worker:0, night:.05, eve:.4 } },
   strap:    { w:1.6, walk:'walk_strap', idle:'stand_hip stand_hip_r', run:'run_bag', sit:S0, has:'sling_bag:back', x:{ uniform:0, age2:.6 } },
   hiker:    { w:.9, walk:'walk_hiker', idle:'stand_wide stand_spent', run:'run_neutral_1', sit:'sit_forward', has:'backpack:back', x:{ age0:1.8, age2:.2, business:0, uniform:0 } },
   heels:    { w:9, if:'heels', walk:'walk_heels', idle:'stand_hip stand_hip_r stand_akimbo_1', run:'run_heels', sit:'sit_cross sit_ankles sit_prim', x:{ age2:.4 } },

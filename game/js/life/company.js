@@ -19,7 +19,7 @@ export class Company {
   get T() { return this.K.T; }
   get near() { let d = 1e9; for (const p of this.m) if (p.d2 < d) d = p.d2; return d; }
   /** hand in hand, arm in arm, arm round the shoulder have walks of their own; flip = the two change roles */
-  gait(on = true) { const W = WAYS[this.way], c = on && this.m.length === 2 && (this.flip && W.alt || W.clip); this.m.forEach((p, i) => { const n = c ? c[i] : p.limp && p.walk0 ? p.limp > .7 ? 'walk_bruised' : 'walk_injured' : p.walk0 || null; if (!n || p.walk?.name === n) return; p.walk0 ||= p.walk.name; const w = this.K.g.people.lib.get(n, p.sex); if (!w) return; p.walk = w; const a = p.an; if (a?.base) { a.base = { ...a.base, walk:n }; if (!a.legs) a.setLoco(a.base); } }); }
+  gait(on = true) { const W = WAYS[this.way], lib = this.K.g.people.lib; if (W.load && on) for (const p of this.m) { p.load = W.load; for (let i = p.wear.length-1; i >= 0; i--) if (/^hand/.test(p.wear[i][1])) p.wear.splice(i, 1); p.idle0 ||= p.idle; p.idle = lib.get(W.idle, p.sex) || p.idle; if (p.an?.base) p.an.base = { ...p.an.base, idle:p.idle.name }; } else for (const p of this.m) if (p.idle0) { p.load = null; p.idle = p.idle0; p.idle0 = null; if (p.an?.base) p.an.base = { ...p.an.base, idle:p.idle.name }; } const c = on && this.m.length === 2 && (this.flip && W.alt || W.clip); this.m.forEach((p, i) => { const n = c ? c[i] : p.limp && p.walk0 ? p.limp > .7 ? 'walk_bruised' : 'walk_injured' : p.walk0 || null; if (!n || p.walk?.name === n) return; p.walk0 ||= p.walk.name; const w = this.K.g.people.lib.get(n, p.sex); if (!w) return; p.walk = w; const a = p.an; if (a?.base) { a.base = { ...a.base, walk:n }; if (!a.legs) a.setLoco(a.base); } }); }
   /** the place of somebody in the company: how far ahead and how far to the side */
   slot(i) { const W = WAYS[this.way], n = this.m.length, row = this.row > this.T; OFF[0] = row ? WAYS.row.f[i] ?? -i : W.f?.[i] ?? (n > 3 ? (i > 1 ? -.9 : 0) : 0); OFF[1] = row ? 0 : n > 3 ? ((i%2)-.5)*W.d : (i-(n-1)/2)*W.d; return OFF; }
   // ------------------------------------------------------------------ what people.js asks while they walk
@@ -88,7 +88,7 @@ export class Company {
   /** something was forgotten: they turn round */
   back() { if (this.state !== 'walk') return; const p = this.m[0], s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.visit?.drop(); this.go(); p.from = { x:p.x+s*30, z:p.z+c*30 }; this.walkOn({ x:p.x-s*260, z:p.z-c*260 }); p.from = null; }
   /** those who sit get up and go on */
-  rise() { if (this.state === 'sit' && !this.visit) Visit.rise(this); }
+  rise() { if (this.seats) this.seats(); else if (this.state === 'sit' && !this.visit) Visit.rise(this); }
   /** they stop here for s seconds and stand in a circle */
   round(x, z, s) { this.state = 'stand'; this.at = [x, z]; this.a0 = R()*6.283; this.tb = null; this.next = this.T+s; for (const p of this.m) if (!this.busy(p)) { p.state = 'walk'; p.join = true; p.joinT = 0; p.held_ = false; } }
   /** they flee as one */
@@ -122,7 +122,7 @@ export class Companies {
   get T() { return this.g.people.time; }
   say(p, kind, to) { return this.g.life?.say(p, kind, 0, to) || 0; }
   /** half of those who walk want to go somewhere */
-  plan(C) { if (R() > PLANNED || this.g.rally?.on && R() < .7) return; const k = plan(this, C, counts); if (k) C.head(k); }
+  plan(C) { if (WAYS[C.way].load || R() > PLANNED || this.g.rally?.on && R() < .7) return; const k = plan(this, C, counts); if (k) C.head(k); }
   after(p, C) { this.talk?.after(p, C); }
   /** share of the people on foot who are not alone */
   share() { const h = this.g.sky.hours, d = this.g.life?.day ?? 4; return h < 5 ? .5 : (h < 9.5 ? SHARE.morning : h < 17.5 ? SHARE.day : SHARE.evening)+(d > 3 ? SHARE.weekend : 0); }
@@ -134,7 +134,7 @@ export class Companies {
   guess(m) { let n = 0; const L = []; for (const k in TIES) { const D = TIES[k]; if (D.w && this.fits(D, m) && !(k === 'running')) { L.push([k, D.w]); n += D.w; } } n *= R(); for (const q of L) if ((n -= q[1]) <= 0) return q[0]; return 'friends'; }
   /** a tie that this first person can have, and the others who fit */
   cast(av) {
-    const P = this.g.people, B = P.B.ready, sport = /^sports/.test(av.id); if (PLAIN.test(av.id)) return null; let n = 0; const L = []; for (const k in TIES) { const D = TIES[k], a = D.sex?.[0], b = D.age?.[0]; if (!D.w || sport !== (k === 'running') || a && a !== '=' && a !== 'x' && a !== av.sex || b && (b === 'old') !== old(av)) continue; L.push([k, D.w]); n += D.w; } if (!L.length) return null; n *= R(); let t = L[0][0]; for (const q of L) if ((n -= q[1]) <= 0) { t = q[0]; break; }
+    const P = this.g.people, B = P.B.ready, sport = /^sports/.test(av.id); if (PLAIN.test(av.id)) return null; let n = 0; const L = []; for (const k in TIES) { const D = TIES[k], a = D.sex?.[0], b = D.age?.[0]; if (!D.w || sport !== (k === 'running') || D.hours && (this.g.sky.hours < D.hours[0] || this.g.sky.hours > D.hours[1]) || a && a !== '=' && a !== 'x' && a !== av.sex || b && (b === 'old') !== old(av)) continue; L.push([k, D.w]); n += D.w; } if (!L.length) return null; n *= R(); let t = L[0][0]; for (const q of L) if ((n -= q[1]) <= 0) { t = q[0]; break; }
     const D = TIES[t], c = one(D.n), m = [av]; for (let i = 1; i < c; i++) { const s = D.sex?.[i], a = D.age?.[i], sx = s === '=' ? av.sex : s === 'x' ? (av.sex === 'f' ? 'm' : 'f') : s, same = D.is === 'work' ? null : old(av); let q = null; for (let k = 0; k < 26 && !q; k++) { const o = P.pick(); if (!o || PLAIN.test(o.id) || sx && o.sex !== sx || (a ? (a === 'old') !== old(o) : same !== null && old(o) !== same) || t === 'running' && !/young/.test(o.tags.join())) continue; if (m.some(x => x.id === o.id) && k < 20) continue; q = o; } if (!q) return null; m.push(q); } return [t, m];
   }
   /** people who stand in a circle and talk */

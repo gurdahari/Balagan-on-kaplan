@@ -22,12 +22,13 @@ export const TIES = {
   neighbours:{ he:'שכנים|שכנות', en:'neighbours', w:.9, n:[2,2,3], sex:null, age:['old',null,null], is:'', mind:['friend', .35], way:'side', v:.85, far:[5,14], met:.8 },
   running:{ he:'קבוצת ריצה|קבוצת ריצה', en:'a running group', w:.25, n:[3,4], sex:null, age:['young','young','young','young'], is:'friends', mind:['friend', .4], way:'ahead', v:2.2, far:[20,40], met:.4 },
   tourists:{ he:'תיירים|תיירות', en:'tourists', w:.8, n:[2,3,4], sex:null, age:null, is:'', mind:['friend', .6], way:'side ahead', v:.8, far:[30,60], met:.6 },
+  movers:{ he:'מעבירים דירה|מעבירות דירה', en:'moving house', w:.8, n:[2], sex:null, age:['young','young'], is:'', mind:['friend', .6], way:'haul', v:.92, far:[90,120], met:.6, hours:[8,21] },
   carer:{ he:'מטפל וקשיש|מטפלת וקשישה', en:'carer and the old person', w:.6, n:[2], sex:null, age:['old','young'], is:'', mind:['friend', .6], way:'arm', v:.72, far:[20,60], met:.8 },
 };
 /** how they walk: distance between two shoulders, how far one is ahead or behind, clip of the walk for the left and the right one (hand in hand), alt = the same with the roles changed
- *  (arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
+ *  (load = a thing both carry, drawn by js/actors/habits.js; idle = how they stand with it; arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
 export const WAYS = { side:{ d:.72 }, arm:{ d:.43, clip:['walk_arm_r', 'walk_arm_l'], alt:['walk_arm_lm', 'walk_arm_rm'] }, hug:{ d:.40, clip:['walk_hug_r', 'walk_hug_l'], alt:['walk_hug_lm', 'walk_hug_rm'] },
-  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
+  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, haul:{ d:0, f:[0, -1.55], clip:['walk_haul', 'walk_haul'], idle:'stand_haul', load:'mattress' }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
 /** share of the people on foot who are not alone, by the hour (day, evening) and on the weekend; share of the places taken by those who stand and talk */
 export const SHARE = { day:.42, evening:.62, morning:.2, weekend:.12, stand:.07 };
 /** what a gesture is made of: by the mood of the line 0 calm .. 1 furious, and by how it is meant */
