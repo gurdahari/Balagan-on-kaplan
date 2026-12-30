@@ -26,7 +26,7 @@ M['castro'] = lambda: T('CASTRO', 'heebo', 700, 100, 5, 1.2, W)
 M['renuar'] = lambda: T('RENUAR', 'heebo', 700, 100, 4, 1.6, W)
 M['twentyfourseven'] = lambda: T('TWENTYFOURSEVEN', 'heebo', 300, 60, 12, 1.25, W)
 M['hoodies'] = lambda: T('HOODIES.', 'heebo', 900, 100, 0, .8, K)
-M['pullbear'] = lambda: T('PULL&BEAR', 'assistant', 700, 100, 0, .95, K)
+
 M['americaneagle'] = lambda: T('AMERICAN EAGLE', 'assistant', 500, 76, 7, 1.1, K)
 M['urbanica'] = lambda: col(T('URBANICA', 'assistant', 700, 100, 3, 1.05, '#1cb5bd'), row(T('WEAR', 'assistant', 500, 34, 10, 1, '#55585a'), P('M10 0L13 7L19 6L17 13L20 16L12 20L11 26H9L8 20L0 16L3 13L1 6L7 7z', '#e3262e'), T('HOUSE', 'assistant', 500, 34, 10, 1, '#55585a'), g=14), g=12)
 M['femina'] = lambda: T('femina', 'bellefair', 400, 100, 2, 1.05, K)
@@ -62,5 +62,5 @@ M['mastercard'] = lambda: E(50, c='#eb001b', x=0)+E(50, c='#f79e1b', x=62)+P('M3
 M['pizzahut'] = lambda: col(raw_hut(), T('Pizza Hut', 'gveret', 400, 150, 0, 1, W).line(W, 3), g=-6)
 def raw_hut(): x = open(OUT+'/src/pizzahut.svg').read(); return P(re.findall(r'<path d="([^"]+)" style="fill:(?!none)', x)[-1], '#ee3124').fit(w=330)
 M['mango'] = lambda: T('MANGO', 'bellefair', 400, 100, 4, 1.02, K).line(K, 2)
-M['pandora'] = lambda: (lambda t: t+P('M-7 0H7V-3H-7zM-8 -5L-5 -15L-2 -8L0 -18L2 -8L5 -15L8 -5z', K).mv(t.wh()[0]*.553, -84))(T('PANDORA', 'heebo', 400, 100, 4, 1.08, K))
+
 M['pepsi'] = lambda: on(E(100, c='#0b1f4b')+E(88, c=W)+P('M-88 0A88 88 0 0 1 88 0C60 -30 30 -34 0 -24C-30 -14 -60 -18 -88 0z', '#e4002b')+P('M-88 0A88 88 0 0 0 88 0C60 30 30 18 0 26C-30 34 -60 30 -88 0z', '#005cb9'), T('PEPSI', 'heebo', 900, 52, 1, 1.02, '#0b1f4b'))
