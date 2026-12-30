@@ -20,9 +20,22 @@ def lane_points(links, shut, step=1.):
             s = np.arange(.5, g.length, step); q = shapely.get_coordinates(shapely.line_interpolate_point(g, s)); d = shapely.get_coordinates(shapely.line_interpolate_point(g, np.minimum(s+.4, g.length)))-shapely.get_coordinates(shapely.line_interpolate_point(g, np.maximum(s-.4, 0))); d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; C.append(q+np.stack([d[:, 1], -d[:, 0]], 1)*o)
     return np.concatenate(C)
 def entrances(B, doors):
-    """zones in front of all house doors (inputs/doors.json, read from the running game) and of the rooms that are open"""
+    """zones in front of all doors of houses and shops (inputs/doors.json, read from the running game: house, x, y, direction to the street, 1 = shop) and of the rooms that are open"""
     f = os.path.join(HERE, 'inputs/doors.json'); D = [(d[1], d[2], d[3], d[4], .8) for d in json.load(open(f)) if d[0] < len(B) and not B[d[0]].get('gone')] if os.path.exists(f) else []
     D += [(d['x'], d['y'], math.cos(d['a']), math.sin(d['a']), 1.2) for d in doors]; return D, [Polygon([(x+nx*u-ny*v, y+ny*u+nx*v) for u, v in ((.05, -w), (2.1, -w), (2.1, w), (.05, w))]) for x, y, nx, ny, w in D]
+def apart(P, along=5.6, beside=2.25):
+    """bays do not lie in each other: 5.6 m from middle to middle in one line, 2.25 m side by side; cars win against empty bays"""
+    G = {}; out = {}; n = 0
+    for i in sorted(range(len(P)), key=lambda i: P[i][3] == 0):
+        p = P[i]; c, s = math.cos(p[2]), math.sin(p[2]); k = int(p[0]//6), int(p[1]//6); hit = False
+        for q in (q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in G.get((k[0]+a, k[1]+b), ())):
+            dx, dy = q[0]-p[0], q[1]-p[1]; t = abs(math.cos(p[2]-q[2]))
+            if t > .94: hit = abs(dx*c+dy*s) < along-.02 and abs(dy*c-dx*s) < beside-.02
+            else: hit = car(p, 2.4, 1.).intersects(car(q, 2.4, 1.))
+            if hit: break
+        if hit: n += 1; continue
+        G.setdefault(k, []).append(p); out[i] = p
+    return [out[i] for i in sorted(out)], n
 def run(B, doors, props, park, S, links, shut, holes, bad):
     road = flat(S['road']); rt = STRtree(road); K = [LineString(r.coords) for p in road for r in [p.exterior]+list(p.interiors)]; kt = STRtree(K); pave = STRtree([p for k in ('sidewalk',) for p in flat(S[k])]); H = [b['p'] for b in B if not b.get('gone')]; ht = STRtree(H); C = lane_points(links, shut); lt = STRtree(shapely.points(C)); D, Z = entrances(B, doors); zt = STRtree(Z); n = collections.Counter(); out = collections.defaultdict(list); grid = {}
     def on_road(x, y): return len(rt.query(Point(x, y), predicate='within')) > 0
@@ -37,7 +50,7 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
         if on_road(q.x+nx*.25, q.y+ny*.25): nx, ny = -nx, -ny
         return float(d[0]), q.x, q.y, nx, ny, ux, uy
     def busy(x, y, r): return any((a-x)**2+(b-y)**2 < (r+c+.08)**2 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b, c in grid.get((int(x//4)+i, int(y//4)+j), ()))
-    def good(k, x, y, r): return not on_road(x, y) and not lane(x, y, r+.05) and not wall(x, y, r) and door(x, y, r) < 0 and not busy(x, y, r) and not holes.contains(Point(x, y))
+    def good(k, x, y, r): return not on_road(x, y) and not lane(x, y, r+.05) and not wall(x, y, r) and door(x, y, .35 if k == 'atm' else r) < 0 and not busy(x, y, r) and not holes.contains(Point(x, y))
     for k in sorted(props, key=lambda k: FIRST.index(k) if k in FIRST else 99):
         r = SIZE.get(k, .3)
         for t in props[k]:
@@ -49,7 +62,7 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
                 w = ht.query_nearest(Point(x, y), max_distance=2.2, return_distance=True)[1]; w = float(w[0]) if len(w) else 9.
                 if w > r+.35 or k in ('lamp', 'pole', 'busflag', 'sign'): o = STRIP[k]; x, y = q[1]+q[3]*o, q[2]+q[4]*o; moved = 'to the kerb strip'
             elif q and q[0] < r+.2 and k in STRIP and k != 'atm': o = STRIP[k]; x, y = q[1]+q[3]*o, q[2]+q[4]*o; moved = 'to the kerb strip'
-            if k in ('atm', 'artwork', 'playground', 'gym', 'wc', 'shelter') and not lane(x, y, r) and not on_road(x, y): ok = True
+            if k in ('atm', 'artwork', 'playground', 'gym', 'wc', 'shelter') and not lane(x, y, r) and not on_road(x, y): ok = door(x, y, .35 if k == 'atm' else r) < 0
             else: ok = good(k, x, y, r)
             if not ok:                                       # look for a free spot near by: along the kerb or the wall, then a little inwards
                 u = (q[5], q[6]) if q and q[0] < 5 else None; j = door(x, y, r)
@@ -68,4 +81,5 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
         c = car(p); q = gt.query(c, predicate='dwithin', distance=.02)
         if p[3] and (len(lt.query(c, predicate='dwithin', distance=.93)) or len(ht.query(c.buffer(-.1), predicate='intersects')) or len(zt.query(c, predicate='intersects')) or len(q) or c.intersects(holes)): n['car away'] += 1; continue
         P.append(p)
+    P, m = apart(P); n['bay too close', 'gone'] = m
     print('nothing in the way:', {(' '.join(k) if isinstance(k, tuple) else k): v for k, v in n.most_common()}); return dict(out), P

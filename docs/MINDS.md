@@ -1,0 +1,104 @@
+# Minds: how chains of happenings arise by themselves
+
+Nobody writes the stories. There are people with a character, a few general rules for what a happening does to somebody, and a list of deeds. What somebody does is a happening again, for others.
+
+**happening → what it means to me → feelings → the most useful deed (with a little chance) → happening**
+
+| File | What it holds |
+|---|---|
+| `game/data/minds.js` | All rules as data: `KINDS` (112 happenings: meaning, metres, sentence), `DEEDS` (83 deeds), `WORLD` (11 accidents nobody wants), `GOODS`, `FURNITURE`, `ROLES`, `STARTS` |
+| `game/js/life/minds.js` | The engine: `Mind`, `Minds`, `tie`. Pure numbers, no three.js, the same in the test and in the game |
+| `game/js/life/live.js` | `g.minds`: the running game as the street of the engine. Who is near, walking there, motion, words, things, the question to the player; drivers get out in the middle of the road (`out back enter`, the car waits as `c.out`), cats and dogs act through `L.animalDo` |
+| `game/data/mindmoves.js` | How each deed looks and sounds, what strangers are called by their looks, what people carry, what the player is asked; `WHEELS` names a driver by the car; `PACE` how often something begins |
+| `game/js/life/ears.js` | Older messages (`harm crash smash horn bump crime weapon panic`, rain) become happenings |
+| `game/js/life/tell.js` | A happening as a sentence, a chain as a story, Hebrew and English |
+| `game/js/life/street.js` | A street of numbers: for the test, and for what happens where the player is not |
+| `game/data/dialogue/minds.js`, `deeds.js` | What people say while they do it: `dm_<deed>`, `do_<deed>` |
+
+## The one language of happenings
+`g.emit('event', { kind, x, y, z, k, r, who, to, what, tags, by })`: `k` strength (.1 a look, .3 a rude word, .5 a shove, .8 a blow, 1 death), `r` metres (left out = the usual ones), `who` / `to` = Person, `'player'`, car, animal or null, `by` = the happening it came from. `kind` is a word of `KINDS` or `SAME`. Everything `life`, `scenes` and the minds do goes out like this, so whoever wants to know what is going on listens to `event`. The minds set `e.taken` (they answer for `to`) and `e.seen` (they do the witnesses); a sender who sets both only wants feelings to change.
+
+## A mind
+`g.minds.of(person)` makes it when it is first needed: traits 0..1 (`brave kind hot curious greedy lawful proud funny shy`), needs (`hurry hunger tired lonely broke`), feelings that fade (`anger fear joy sad guilt love wonder`), ties to others (-1..1, couple friend family colleague pet), things in hand and pocket, the last six happenings with the face that did them. Feelings, ties and memory stay as long as the person is in the street; whoever helped or hurt somebody is treated accordingly when they meet again.
+
+| Call | |
+|---|---|
+| `of(p)`, `knows(p, q)`, `ties(p)` | the mind, what p thinks of q (-1..1), whom p knows |
+| `feel(p, 'joy', .3)`, `tie(p, q, 'couple', .7)` | change it from outside |
+| `free(p)`, `best(f(mind, p), x, z, r)` | can p be taken for something; who suits best |
+| `will(p, verb, who)` | would p agree to be hugged, photographed, ...; undefined = no opinion |
+| `begin(kind)` | start something near the player now (for tests) |
+| `stories`, `tales` | the last chains near the player and far away: `{ he, en, hour, place, n, who, end }` |
+
+`p.own = 'mind'` and `p.brain` belong to the minds only while somebody carries out a deed; everything else (missions, scenes, fights, crowd) goes first.
+
+## Adding something
+* **A beginning**: one row in `STARTS`; the street picks one every 8-20 seconds near the player as long as fewer than `PACE.live` chains are going on. Everything after it is decided by the people.
+* **A deed**: one row in `DEEDS`: `at` (who it is done to: who to self hurt mate thing any cop crowd ...), `on` (after which happenings, empty = any), `if` (conditions), `w` (weights: which feelings, traits, needs make it useful), `min` (threshold; lower = more often), `does` (what changes), sentence in both languages; one row in `MOVES` (motion), a few lines `dm_...`. Then `node tools/test/chains.mjs 1000 --he` and read.
+* **A happening**: one row in `KINDS`: what it means (`pain loss rude good law risk fun show noise warm need loot mess`, 0..1). No deed has to know it: whoever is touched by "loss" will react.
+* **A thing**: `GOODS` with tags (`drink food soft gift lend loot music roll wind`). Deeds ask for tags, never for a thing.
+* **A role**: `ROLES`: tags, traits, things.
+
+## In the middle of a rally (`js/life/kaplan.js`, rows in `data/kaplan.js`)
+The crowd is a table of thousands of rows; `Square` raises a row to a full person as long as it takes part in something and gives it back afterwards, with its mind kept under its number. Beginnings of their own (`at:'rally'`: a flag in the face, a foot, the view blocked, drumming in the ear, shells on the shoes, a flat phone among thousands, a wrong song, a sign of the other side in the middle of the crowd ...), roles from the 24 figures of `data/figures.js`, called help comes out of the crowd (mother, cousin, officer). Something strong opens a ring first, then heads turn, phones go up, the evening gets hotter (`rally.heat`) and the police sends somebody. `calm` people and flags step back. 17 beginnings in the 5 minutes of 2023, 28 in 7 minutes of 2026, none failed, .12-.2 ms per frame on average, 4 ms in the worst 1 %.
+
+## Who they are: work, home, purse, day (`js/life/citylogic.js`, rows in `data/citylogic.js`)
+* `WORK` 65 kinds of places (hours, turns, Friday, Saturday, roles, what can happen), `JOBS` 102, `HOMES`, `RIDES`, `OUT` and `AFTER` (errands and evenings), `TROUBLES` 128 and `PRIVATE` 24 (what happened today or this week), `FIRMS` invented companies, `FLOORS` which of them sit in which house.
+* `new City({ shops, houses, streets, street })`, in the game `g.minds.city`. `life(seed, { sex, old, job, x, z, day, h, out, at })` gives a life that is always the same for the same number and fits the hour and the place somebody is met at: `{ job, J, work, home, love, purse, broke, shift, plan:[{ a, b, id, out, place, to, from }], lots:[{ id, h, ago, work }], tags, now }`; `floorsOf(house, type)` who sits on which floor; `lotOf(key, kind, day)` what happened in a place on a day, the same for all who work there. A real business is never named together with a trouble, only "a cafe on X Street".
+* `put(mind, life, hour)`: needs by the hour, the mood that stays under everything (`mind.low`), `mind.news` = what there is to tell, tags `news low cross glad honest hiring sacked seeking`. `NEWS` (end of the data file) makes happenings of it: somebody tells it (`badnews goodnews funnynews phonerow seekhelp box`), others comfort, congratulate, envy, raise a cup, say "me too", offer a job. Words: `data/dialogue/citylife.js`, one line per happening (`cl_...`).
+* For rooms: `g.minds.live(p, { at:{ key, kind, x, z }, job })` makes somebody the person who works there.
+* `node tools/test/day.mjs [weekday] [people] [seed]` lives a whole day of 320 people in 2 s and prints the day of three of them. A Thursday: 63 in the street at a time, 565 chains, 60 of them because of something that happened at work or at home.
+
+## Who walks together (`js/life/company.js`, rows in `data/company.js`)
+`p.co` is the company of a person: tie, way of walking, plan. `people.js` asks it for the next stretch, the pace, the side and the kerb, so they walk one path, wait for each other, stop, flee, kneel, sit and disappear as one. Whoever takes one member away (a deed, a fight, a fall) need not care: the others wait and look, follow, help, call. Two who chat after a chain become a company too (`met`).
+
+## Presence: near enough, face to face, in time (`js/life/present.js` = `g.present`)
+Every word that is meant for somebody goes through `word(p, to, seconds, speak, o)`; `Life.say(who, kinds, 0, to)` and `Talk.line(p, row, sex, to)` do it by themselves, so new code only names the addressee; plain text: `g.present.text(p, 'טקסט')` in place of `p.speak('טקסט')` (`{ loud:'loud' }` for a call, `{ must:true }` for a line that has to be said). 0 comes back when nobody was there to say it to.
+1. **Heard?** quiet 3 m, normal 4.5 m, called 12 m (`FAR`), less at a singing rally or in rain, same floor, no wall between. If not: nothing is said.
+2. **Face first**: the eyes at once, the body from 60 degrees on; who walks stops for it. The voice starts when the face is within 50 degrees (`FACE`). Who cannot turn within 1.3 s makes a sound at most. People side by side in a company need no face, scene actors speak in the end (`must`).
+3. **In time**: an answer starts .2 to .65 s after the last word of the other one. In passing (`passing`): a short word of `present.js` (`pr_hi`, `pr_hi_back`), .4 to .95 s after the key, both walk on; on the phone, or already past: a hand.
+4. **Too late** is nothing: a look, a shrug, a word to the friend, at most one in seven calls one line after him.
+5. **Left standing**: beyond 5 m, or when the other one walks off, the voice stops at the next pause, bubble and hands end, he looks after him.
+6. **Bound**: whoever is spoken to stands, looks, waits about 5 s, asks once ("I am listening"), says goodbye and goes. While the player turned to him himself, `g.focus = { p, t }` for the camera.
+7. **Too close** (.7 m: a look after 1 s, a word after 2), **listening** beside a company (look 4.5 s, "somebody is listening" 6.5 s, a word 10 s, then they walk on and speak low), **followed** (look 7 s, asked 12 s, 20 s runs or gets angry).
+
+`node tools/test/hello.mjs 8777`: 40 hellos standing, 40 in passing, 20 running, 20 from behind, 20 left in the middle; it listens to `Person.speak` only. 30 Dec: 0 of 116 answers begun beyond 4.5 m (before: 7 to 9 m), 0 with the face more than 50 degrees off, .4 s after the last word when both stand (before 2.8 to 4.9 s after the key), .6 s after the key in passing; the voice stops .7 s after the player turned away.
+
+## Conversations (`js/life/converse.js`, texts in `data/dialogue/threads_*.js`)
+The nearest company within eleven metres is loud, all others murmur with their hands. It plays one thread after the other, joined by bridges, small answers and what is on the way; a break is not an end ("where were we", the row that was cut is said again). Nobody hears a thread twice in an evening. The rows `LINES` for all this: `data/dialogue/company.js`.
+
+### Threads: how to write one
+Example that runs: `th_flat` in `threads_minds.js`. Your file: `game/data/dialogue/threads_<topic>.js`, `export const THREADS = [...]`, one import in `index.js`. Check: `node tools/dialogue/check.mjs` (0 errors), table of all: `node tools/dialogue/threads.mjs`, read one aloud: `node tools/dialogue/threads.mjs th_flat fm` (sex of a and b).
+```js
+{ id:'th_flat', he, en,            // what it is about, a few words
+  tie:['friends','couple'],        // names or groups of TIES in data/company.js: friends (friends best flatmates army study band running) family (sisters brothers parent) siblings couple (couple_new couple couple_old couple_cross) work (colleagues boss) date met neighbours tourists carer
+  n:2, sex:null, age:['young','adult'], where:['street','bench','cafe','bar','rally'], hour:null, w:1,  // sex: null | 'f' | ['f','m']; age young adult old; hour [18, 2]; era 2023 | 2026 only if it needs one
+  cast:{ a:'!owner' }, like:{ b:'kind>.5' },   // who can play a: must be true / is preferred
+  facts:{ short:{ he:'ל{a} חסר כסף', en:'{a} is short of money' } },   // what others can hear and tell on; {a} = name, {x|y} by the sex of a, <x|y> by that of b
+  say:[ ['a1','a','he','en',{ gives:'short', do:'stop', mood:.4 }], ... ],
+  ends:[ { id, needs:['short'], if:'b.kind>.55 !b.broke', w:1, say:[...], do:[['b','transfer'],['a','hug','b'],['both','go','cafe']], fact:'lent', next:'th_owe' }, ... ] }
+```
+* **Row** `[id, speaker, Hebrew, English, options]`; `{man|woman}` = the speaker, `<man|woman>` = who is spoken to, `{b:he|she}` = by the sex of b (when a third one is talked about). No names of a, b, c in what is said (a line is recorded once), names of people in the story are free. One breath: up to about 100 letters. Rows with the same id one after the other are variants; one of them without `if`, or the turn may be left out.
+* **Options**: `gives:'fact'`, `mood` 0 calm to 1 furious (moves by .3 at most from line to line), `sad:1`, `at:'c'` speaks to c, `wait` seconds of silence afterwards, `to:'x9'` jumps, `if`, and `do`: what the speaker shows, words of `ACTS` (stop go laugh cry facepalm shrug count point oy phone call whisper mimic pic bag ...) or `DUETS` with whoever is spoken to (hug kiss five shake comfort push give show). `do:'stop'`: everybody stands still, `do:'go'`: on they walk.
+* **Conditions** (`if cast like`), all of them must be true: `[!][a.|b.|c.]word` or `...number>.5`; without a letter it is the speaker. Numbers: brave kind hot curious greedy lawful proud funny shy anger fear joy sad guilt love hurry hunger tired lonely. Words: man woman young adult old night rain walk sit renter owner single broke student soldier badnews goodnews funnynews, every tie, every job of `data/citylogic.js`, every fact of the thread.
+* **Ends**: at least two, one of them without `if` and `needs`; 2 to 6 rows; `do` = list of `[who, verb, target]`, who = a b c both all, verbs = `DEEDS`, `DUETS`, `ACTS` in `data/company.js`, `go` with a place of `PLACES`. `next` = the thread that follows at once; a thread with `needs:['th_flat.lent']` comes only to those who know that, `only:1` only by `next`.
+
+## What keeps it decent
+Nothing in the rules knows a group, an origin or an opinion. Whoever hurts somebody feels guilt or gets the bill; there is no gain in it. Of 866 quarrels in 3000 chains 13 % came to a push or a blow, 1 % ended with one, 38 % ended with something friendly (calming, joke, forgiving, truce, thanks). Every step is weaker than the one before, everybody does the same thing to the same person once per chain, at most 26 deeds, 10 people (plus whoever is called: mother, cousin, police) and 170 seconds.
+
+## Numbers (`node tools/test/chains.mjs`, 30 Dec 2026)
+| | 10 000 beginnings | evening of 6 h, 150 people (`--evening 6`) |
+|---|---|---|
+| chains, different ones | 8 521 different (5 383 sequences of verbs), 1 842 beginnings nobody cared about | 1 444 chains, 1 157 different; an earlier chain comes again in 19.9 %, among those with an answer 8.2 % |
+| length | 5.1 happenings, longest 26, 3.3 people, 15 s | 4.5 happenings, longest 26, 3.1 people |
+| end by themselves | 99.8 %, 22 stopped by a limit, 0 loops | 99.9 %, never the same person the same thing twice |
+| time | about 1 ms for a whole chain | 0.004 ms per frame |
+
+`--grow` changes one thing at a time and estimates how many chains are likely: 10 deeds 10^0.8, 20: 10^1.3, 40: 10^2.7, 60: 10^4.4, all 83: 10^6.4. Without the deed "apology" 10^6.0, nobody with a phone 10^6.2, everybody equally kind 10^5.8, everybody of the same character 10^2.9: characters matter more than deeds.
+
+The bridge to the game (`live.js`): 0.08 ms per frame with 150 people near the player (test in node); in the running game at `low`, 60-100 people in the world, .02-.05 ms on average and .5 ms in 99 % of the frames, walking and speaking included.
+
+## Open
+* The lines `dm_...` (68 kinds, about 230 lines) and `do_...` have no recorded voices yet.
+* Ripples beyond the moment (gossip that travels, a video of it, the news, somebody who comes back another day) are the next steps; `tales` already collects what happened far away. The name of the event for `scenes` comes with them.
+* People in rooms and on chairs join from where they are; they do not get up.

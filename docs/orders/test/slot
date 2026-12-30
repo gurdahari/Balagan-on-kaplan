@@ -1,0 +1,61 @@
+#!/bin/bash
+# slot web|cpu <command...>   waits for a free place, then runs the command with low priority
+# slot list                   shows who holds a place now, and how many wait
+# web = a browser with the game (about 2 GB each), cpu = a build or render that takes more than about 10 seconds.
+# A place is held as long as the command, or anything it started, lives. A browser that is older than 10 minutes is closed as soon as somebody waits.
+D=${SLOTS:-/tmp/claude-0/s/565722510795/scratchpad/slots}
+MAX=${SLOTMAX:-600}
+kind=$1
+shift
+waiting() { local k=0 f; for f in "$D"/wait."$1".*; do [ -e "$f" ] || continue; kill -0 "${f##*.}" 2>/dev/null && k=$((k+1)); done; echo $k; }
+case "$kind" in
+  web) n=5 ;;
+  cpu) n=2 ;;
+  voice) n=1 ;;
+  main) n=1 ;; # the coordinator tests the joined version
+  list)
+    for f in "$D"/web.[1-9] "$D"/cpu.[1-9] "$D"/voice.[1-9] "$D"/main.[1-9]; do
+      [ -e "$f" ] || continue
+      flock -n "$f" true || echo "$(basename "$f"): $(cat "$f.who")"
+    done
+    echo "waiting: web $(waiting web), cpu $(waiting cpu)"
+    exit 0 ;;
+  *) echo "use: slot web|cpu <command...>   or: slot list" >&2; exit 2 ;;
+esac
+t0=$(date +%s)
+told=0
+mine="$D/wait.$kind.$$"
+trap 'rm -f "$mine"' EXIT
+while true; do
+  for i in $(seq "$n"); do
+    exec 9>>"$D/$kind.$i"
+    if flock -n 9; then
+      rm -f "$mine"
+      w=$(( $(date +%s) - t0 ))
+      [ "$w" -gt 3 ] && echo "[slot] waited $w s for a $kind place" >&2
+      echo "$(date -u +%H:%M:%S) $(pwd) $*" | cut -c1-200 > "$D/$kind.$i.who"
+      if [ "$kind" = main ]; then "$@"; exit $?; fi
+      if [ "$kind" != web ]; then nice -n 10 "$@"; exit $?; fi
+      nice -n 10 "$@" & c=$!
+      trap 'kill $c 2>/dev/null' TERM INT
+      s0=$(date +%s)
+      while kill -0 $c 2>/dev/null; do
+        sleep 5
+        if [ $(( $(date +%s) - s0 )) -gt "$MAX" ] && [ "$(waiting web)" -gt 0 ]; then
+          echo "[slot] $((MAX/60)) minutes are over and $(waiting web) others wait: this browser is closed now. Queue again when you have something to look at." >&2
+          kill $c 2>/dev/null
+        fi
+      done
+      wait $c
+      exit $?
+    fi
+    exec 9>&-
+  done
+  w=$(( $(date +%s) - t0 ))
+  if [ "$told" = 0 ] && [ "$w" -gt 2 ]; then : > "$mine"; fi
+  if [ "$told" = 0 ] && [ "$w" -gt 20 ]; then
+    told=1
+    echo "[slot] all $n $kind places are taken, still waiting (slot list shows by whom)" >&2
+  fi
+  sleep 0.5
+done

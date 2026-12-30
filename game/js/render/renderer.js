@@ -89,7 +89,7 @@ export class Renderer {
   get seen() { const b = new Uint16Array(4); this.r.readRenderTargetPixels(this.lum[0], 0, 0, 1, 1, b); return Math.exp(THREE.DataUtils.fromHalfFloat(b[0])); }
   fs(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.fsScene, this.fsCam); }
   render(dt, time, focus) {
-    const r = this.r, cam = this.cam; r.info.reset(); this.pieces = 0; cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
+    const r = this.r, cam = this.cam; r.info.reset(); this.pieces = 0; this.tick = (this.tick || 0)+1; cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
     r.shadowMap.enabled = true; r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.shadowMap.enabled = false; this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
     const D = this.D, t = Math.tan(cam.fov*Math.PI/360); D.tDepth.value = this.rt.depthTexture; D.uProj.value.set(t*cam.aspect, t, 0, 0); D.uNF.value.set(cam.near, cam.far);
     if (this.q.ao) { this.mAO.uniforms.uPx.value.set(1/this.W, 1/this.H); this.fs(this.mAO, this.ao1); this.mAOb.uniforms.t.value = this.ao1.texture; this.mAOb.uniforms.d.value.set(2/this.W, 0); this.fs(this.mAOb, this.ao2); this.mAOb.uniforms.t.value = this.ao2.texture; this.mAOb.uniforms.d.value.set(0, 2/this.H); this.fs(this.mAOb, this.ao1); }
@@ -102,8 +102,8 @@ export class Renderer {
   /** keep the frame rate: draw at a slightly lower resolution when the graphics card cannot follow, go back up when there is room.
    *  A step up that turned out too heavy is not tried again for a while. */
   adapt(ms, target) {
-    if (ms > 95) return; this.avg = (this.avg || ms)*.94+ms*.06; this.hold = (this.hold || 60)-1; if (this.hold > 0) return; const min = .5;
-    if (this.avg > target*1.12 && this.dyn > min) { if (this.rose) { this.cap = Math.max(min, this.dyn-.04); this.capT = 2400; } this.rose = false; this.dyn = Math.max(min, this.dyn*clamp(target/this.avg, .78, .95)); this.hold = 40; this.resize(); }
+    if (ms > 95) return; this.avg = (this.avg || ms)*.94+ms*.06; this.hold = (this.hold || 60)-1; if (this.hold > 0) return; const min = .5; if (!this.swift) target = this.dyn > .77 ? target : this.dyn > .62 ? Math.max(target, 27) : Math.max(target, 34);
+    if (this.avg > target*1.12 && this.dyn > min) { if (this.rose) { this.cap = Math.max(min, this.dyn-.04); this.capT = 2400; } this.rose = false; { const n = this.dyn*clamp(target/this.avg, .78, .95); this.dyn = Math.max(min, !this.swift && this.dyn > .77 && n < .76 ? .76 : n); } this.hold = 40; this.resize(); }
     else if (this.avg < target*.93 && this.dyn < Math.min(1, this.capT > 0 ? this.cap : 1)) { this.dyn = Math.min(1, this.dyn+.05); this.rose = true; this.hold = 150; this.resize(); } if (this.capT > 0) this.capT -= 1;
   }
   get gpu() { if (this._gpu) return this._gpu; let n = ''; try { const c = this.r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); n = String(e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); } catch {} return this._gpu = n.replace(/^ANGLE \((.*)\)$/, '$1').split(',').slice(0, 2).pop().replace(/\s*(Direct3D|OpenGL|\(0x).*$/, '').trim().slice(0, 44); }

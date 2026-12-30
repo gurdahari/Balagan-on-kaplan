@@ -9,7 +9,7 @@ from math import radians, sin, cos, pi, sqrt
 from PIL import Image, ImageDraw, ImageFont
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); UNIT = 1e-4; HERE = os.path.dirname(os.path.abspath(__file__))
 #             metal, rough
-LOOK = np.array([(0, .85), (0, .8), (0, .75), (1, .2), (.7, .42), (0, .45), (0, .95), (0, .7), (0, .06), (0, .5), (0, .3), (0, .55), (0, .2), (0, .5)], np.float32)
+LOOK = np.array([(0, .85), (0, .8), (0, .75), (1, .2), (.7, .42), (0, .45), (0, .95), (0, .7), (0, .06), (0, .5), (0, .3), (0, .55), (0, .2), (0, .5), (0, .2)], np.float32)
 TINT = np.array([.045, .22, .36], np.float32); SUN = np.array([.45, .72, .53]); SUN /= np.linalg.norm(SUN); SUNC = np.array([2.9, 2.75, 2.45], np.float32)
 
 
@@ -78,12 +78,12 @@ def shade(I, Bc, T, P, N, C, U, M, eye, E, L, Lc, tex, sheet, TL, look_, SM, SR,
             if back: n = -n
             al = C[a] * u + C[b] * v + C[c] * w; m = M[a]
             if m == 1: al = al * TL
-            elif m == 5 or m == 2:
-                q = U[a] * u + U[b] * v + U[c] * w; X = tex if m == 5 else sheet; h_, w_ = X.shape[0], X.shape[1]; fx, fy = q[0] * w_ - .5, (1 - q[1]) * h_ - .5; ix, iy = int(np.floor(fx)), int(np.floor(fy)); s0 = s1 = s2 = 0.
+            elif m == 5 or m == 2 or m == 14:
+                q = U[a] * u + U[b] * v + U[c] * w; X = sheet if m == 2 else tex; h_, w_ = X.shape[0], X.shape[1]; fx, fy = q[0] * w_ - .5, (1 - q[1]) * h_ - .5; ix, iy = int(np.floor(fx)), int(np.floor(fy)); s0 = s1 = s2 = 0.
                 for j in (0, 1):
                     for i in (0, 1): g = X[min(h_ - 1, max(0, iy + j)), min(w_ - 1, max(0, ix + i))]; k = (fx - ix if i else 1 - fx + ix) * (fy - iy if j else 1 - fy + iy); s0 += g[0] * k; s1 += g[1] * k; s2 += g[2] * k
                 al = al * np.array([s0, s1, s2])
-            if m == 9: out[y, x] = al * 1.3; continue
+            if m == 9 or m == 14: out[y, x] = al * 1.3; continue
             q = SR @ p; sx, sy, sz = q[0], q[1], q[2]; sh = 0.; ks = SM.shape[0]; e = .012 * sm + .0004
             for j in range(-1, 2):
                 for i in range(-1, 2):
@@ -165,7 +165,7 @@ def contact(names, out, size=600, cols=4, views=((35, 20), (215, 15)), lod=0, re
             if zoom == 1. and at is None:                                         # centre and fit the projected box
                 c = r * (np.ptp(q @ r) / 2 + (q @ r).min()) + u * (np.ptp(q @ u) / 2 + (q @ u).min()); mid2 = mid + c; q = P - mid2; dist = max((np.abs(q @ r) / t / (size / h) + q @ v).max(), (np.abs(q @ u) / t + q @ v).max()) * 1.10
             else: mid2 = mid; dist = np.linalg.norm(P.max(0) - P.min(0)) / 2 / t / zoom
-            im = render(ms, orbit(mid2, az, el, dist), mid2, fov, size, h, 2, red); ImageDraw.Draw(im).text((5, 3), f"{n}  {az:.0f}/{el:.0f}  {len(a['ix']) // 3}t {len(a['p'])}v  {(b[3] - b[0]) * 100:.1f}x{(b[4] - b[1]) * 100:.1f}x{(b[5] - b[2]) * 100:.1f}cm", font=f, fill=(255, 255, 190)); ims.append(im)
+            im = render(ms, orbit(mid2, az, el, dist), mid2, fov, size, h, 2, red, tint=d['meta'].get('tint')); ImageDraw.Draw(im).text((5, 3), f"{n}  {az:.0f}/{el:.0f}  {len(a['ix']) // 3}t {len(a['p'])}v  {(b[3] - b[0]) * 100:.1f}x{(b[4] - b[1]) * 100:.1f}x{(b[5] - b[2]) * 100:.1f}cm", font=f, fill=(255, 255, 190)); ims.append(im)
     rows = (len(ims) + cols - 1) // cols; S = Image.new('RGB', (cols * size, rows * h), (40, 40, 40)); [S.paste(im, ((i % cols) * size, (i // cols) * h)) for i, im in enumerate(ims)]; S.save(out); return out
 
 

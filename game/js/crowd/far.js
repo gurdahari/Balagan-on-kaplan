@@ -1,37 +1,44 @@
 // Draws the far part of a crowd: one flat picture per person, chosen on the graphics card by what the crowd is doing, the beat and the side one sees.
 import { THREE, U, std } from '../render/shared.js';
-import { ELEV, FOOT, TALL } from './atlas.js';
+import { FOOT, TALL } from './atlas.js';
 import { AZ, MV, NMV } from './moves.js';
-export const FS = 12;                                                                          // floats per person: x y z yaw | vx vz since role | layer size seed lum
+import { clamp } from '../core/util.js';
+import { SHOW, SIDE_FS, side } from './light.js';
+export const FS = 12;                                                                          // floats per person: x y z yaw | vx vz since role | layer+.99*step size seed lum
 export const NZ = 6, ZT = 40;                                                                   // groups with a mood of their own: 0 front, 1 middle, 2 back, 3 edge, 4 the other camp, 5 officers; their code in the byte buffer
-const V4 = n => Array.from({ length:n }, () => new THREE.Vector4());
-export const CU = { uCr:{ value:new THREE.Vector4() }, uCr2:{ value:new THREE.Vector4(-99, -99, 0, 1) }, uMv:{ value:V4(NMV) }, uMr:{ value:Array.from({ length:NMV }, () => new THREE.Vector2()) }, uMd:{ value:V4(NZ*8) }, uSt:{ value:new THREE.Vector4() }, uKp:{ value:Array.from({ length:8 }, () => new THREE.Vector3(-1, 0, 0)) }, uLk:{ value:new THREE.Vector4() } };   // time, beat, near radius, hop | time of the last change here and in the other camp, -, size | motions: pictures, rates | what people do now (xy) and did before (zw) | stage | cap colours
+const fr = v => v-Math.floor(v), V4 = n => Array.from({ length:n }, () => new THREE.Vector4());
+/** what one crowd tells the graphics card; every crowd has its own set. uCr time, beat, near radius, how lively the other camp is | uCr2 time of the last change here and in the other camp, slope of the view line, size | uMv motions: first picture*16 + how many from the front, the same from above, rate, 1 = with the beat or -cycles per metre | uMd what people do now (xy) and did before (zw) | uSt stage, how lively the crowd is (share of flags and signs that move) | uLk view line from the camera to the player: direction, length */
+export const crowdSet = () => ({ uCr:{ value:new THREE.Vector4(0, 0, 0, 1) }, uCr2:{ value:new THREE.Vector4(-99, -99, 0, 1) }, uMv:{ value:V4(NMV) }, uMd:{ value:V4(NZ*8) }, uSt:{ value:new THREE.Vector4(0, 0, 0, 1) }, uLk:{ value:new THREE.Vector4() } });
 /** the same choice in the shader and in JS: which move somebody makes now. 8 pairs (up to, move) per group */
 export const PICK = /* glsl */`
-uniform vec4 uCr,uCr2,uSt; uniform vec4 uMv[${NMV}]; uniform vec2 uMr[${NMV}]; uniform vec4 uMd[${NZ*8}];
-int crMove(float role,float sd,float zc,float ds){ if(role>.5) return int(role-.5); int zone=int(zc*${(255/ZT).toFixed(3)}+.5),z=zone*8; bool b=zone==4; float h=fract(sd*61.7+floor((uCr.x+sd*50.)/(6.+sd*5.))*.6180339)*(b?1.:1.35-.65*exp(-ds/70.)); bool nw=b?uCr.x-sd*.5>uCr2.y:uCr.x-ds*.003-sd*.35>uCr2.x; for(int i=0;i<8;i++){ vec4 q=uMd[z+i]; vec2 w=nw?q.xy:q.zw; if(h<w.x) return int(w.y+.5); } float q=fract(sd*17.3); return q<.36?0:q<.66?1:q<.84?2:q<.94?3:4; }
-float crCyc(int m,float sd,float ds){ return uMr[m].y>.5?uCr.y*uMr[m].x+sd*.13-ds*.0011:uCr.x*uMr[m].x*(.92+sd*.16)+sd*7.; }
+uniform vec4 uCr,uCr2,uSt; uniform vec4 uMv[${NMV}]; uniform vec4 uMd[${NZ*8}];
+int crMove(float role,float sd,float zc,float ds){ int zone=int(zc*${(255/ZT).toFixed(3)}+.5),z=zone*8; bool b=zone==4; if(role>.5){ int m=int(role-.5); return (m==${MV.sign}||m==${MV.flag})&&fract(sd*43.1)>(b?uCr.w:uSt.w)?${MV.hold}:m; } float h=fract(sd*61.7+floor((uCr.x+sd*50.)/(6.+sd*5.))*.6180339)*(b?1.:1.35-.65*exp(-ds/70.)); bool nw=b?uCr.x-sd*.5>uCr2.y:uCr.x-ds*.003-sd*.35>uCr2.x; for(int i=0;i<8;i++){ vec4 q=uMd[z+i]; vec2 w=nw?q.xy:q.zw; if(h<w.x) return int(w.y+.5); } float q=fract(sd*17.3); return q<.36?0:q<.66?1:q<.84?2:q<.94?3:4; }
+float crCyc(int m,float sd,float ds){ vec4 M=uMv[m]; return M.w>.5?uCr.y*M.z+sd*.13-ds*.0011:uCr.x*M.z*(.92+sd*.16)+sd*7.; }
+float crStep(int m,float sd,float ds,vec3 w,float ph,float s){ float v=length(w.xy),c=uMv[m].w; return c<0.&&v>.05?ph*1.0101-clamp(uCr.x-w.z,0.,2.)*v*c/s:crCyc(m,sd,ds); }   // whoever walks: the step follows the speed; w = speed and since, ph = step at that moment, s = size
 `;
 const VS = PICK + /* glsl */`
-attribute vec4 iA,iB,iC,iT,iU; uniform vec4 uCell; uniform vec2 uHalf; flat varying vec4 fT; flat varying vec4 fI; flat varying vec3 fR,fU,fF,fK; varying vec3 vCu; uniform vec3 uKp[8];
+attribute vec4 iA,iB,iC,iT,iU; uniform vec4 uCell; uniform vec2 uHalf; flat varying vec4 fT,fI,fH; flat varying vec3 fR,fU,fF; varying vec3 vCu;
 vec3 crowdQuad(){
   vec3 P=iA.xyz; float role=iB.w; float ds=distance(P.xz,uSt.xz); P.xz+=iB.xy*clamp(uCr.x-iB.z,0.,2.); vec3 V=cameraPosition-(P+vec3(0.,.95,0.)); float D=length(V),dh=max(length(V.xz),.001),sd=iC.z;
   if(role<-.5||D<uCr.z*(.94+.12*fract(sd*91.7))) return vec3(0.,-9999.,0.);
-  int m=crMove(role,sd,iU.z,ds); vec4 M=uMv[m]; float el=atan(V.y,dh); bool top=el>.40; float cyc=fract(crCyc(m,sd,ds)); float n=top?M.w:M.y,fr=floor(cyc*n+.0001);
-  float az=atan(V.x,V.z)-iA.w; az=mod(az+PI,PI2)-PI; float mir=az<0.?-1.:1.; float k=floor(abs(az)/.7853982+.5); float cell=(top?M.z:M.x)+fr*${AZ}.+k; vec2 c=vec2(mod(cell,uCell.z),floor(cell/uCell.z));
+  int m=crMove(role,sd,iU.z,ds); vec4 M=uMv[m]; float el=atan(V.y,dh); bool top=el>.40; float cyc=fract(crStep(m,sd,ds,iB.xyz,fract(iC.x),iC.y)),M1=top?M.y:M.x,n=mod(M1,16.),fr=floor(cyc*n+.0001);
+  float az=atan(V.x,V.z)-iA.w; az=mod(az+PI,PI2)-PI; float mir=az<0.?-1.:1.; float k=floor(abs(az)/.7853982+.5); float cell=floor(M1/16.)+fr*${AZ}.+k; vec2 c=vec2(mod(cell,uCell.z),floor(cell/uCell.z));
   vec3 Fh=vec3(V.x/dh,0.,V.z/dh),R=vec3(Fh.z,0.,-Fh.x); float e=top?max(el,.5):0.; vec3 Up=vec3(-sin(e)*Fh.x,cos(e),-sin(e)*Fh.z),F=vec3(cos(e)*Fh.x,sin(e),cos(e)*Fh.z); vec2 q=position.xy; float s=iC.y*uCr2.w; float yo=top?${FOOT[1].toFixed(3)}:${FOOT[0].toFixed(3)};
-  float hop=m==${MV.jump}?abs(sin(crCyc(m,sd,ds)*3.14159265))*.16*step(.0,uCr.w):0.; vCu=vec3((c+vec2(q.x*mir*.5+.5,q.y))*uCell.xy,q.y); fK=uKp[int(iU.w*255.+.5)]; fT=iT; fI=vec4(iC.x,iC.w,iU.x,clamp(log2(D*uHalf.y),0.,4.)); fR=R*mir; fU=Up; fF=F;
+  float hop=m==${MV.jump}?abs(sin(crCyc(m,sd,ds)*3.14159265))*.16:0.; vCu=vec3((c+vec2(q.x*mir*.5+.5,q.y))*uCell.xy,q.y); int hq=int(iU.w*255.+.5),tq=int(iT.w*255.+.5); fH=vec4(float(hq>>4),float(hq&15),float(tq&15),0.); fT=vec4(iT.rgb,tq>127?1.:0.); fI=vec4(floor(iC.x),iC.w,iU.x,clamp(log2(D*uHalf.y),0.,4.)); fR=R*mir; fU=Up; fF=F;
   return P+R*(q.x*uHalf.x*s*(1.+iU.y))+Up*((q.y*${TALL.toFixed(2)}-yo)*s)+vec3(0.,hop+(top?.1:0.),0.);
 }
 `;
-const FR = `precision highp sampler2DArray; uniform sampler2DArray uCa,uCn; flat varying vec4 fT; flat varying vec4 fI; flat varying vec3 fR,fU,fF,fK; varying vec3 vCu; vec4 gN;`;
+/** the step (0..1) in which somebody is at time t: F = table, o = place in it, mv = atlas.mv; to be kept in the fraction of F[o+8] when a new direction is written */
+export const stepOf = (F, o, t, mv) => { const r = F[o+7], q = mv[(r < -.5 ? -1-r : r)-1], v = Math.hypot(F[o+4], F[o+5]); let c = fr(F[o+8])*1.0101; if (q?.cpm && v > .05) c += clamp(t-F[o+6], 0, 2)*v*q.cpm/F[o+9]; else if (q && !q.beat) c = t*q.rate*(.92+F[o+10]*.16)+F[o+10]*7; return fr(c); };
+const FR = `precision highp sampler2DArray; uniform sampler2DArray uCa,uCn; uniform vec4 uKp[10],uHr[16],uPal[16]; flat varying vec4 fT,fI,fH; flat varying vec3 fR,fU,fF; varying vec3 vCu; vec4 gN;`;
 export class FarCrowd {
-  constructor(R, atlas, buf, tint, hands) {
+  /** atlas = CrowdAtlas.of(g), buf and tint = tables of the people, hands = where telephones are held, CU = crowdSet() */
+  constructor(R, atlas, buf, tint, hands, CU) {
     this.scene = R.scene; this.R = R; this.F = new THREE.InstancedInterleavedBuffer(buf, FS); this.F.setUsage(THREE.DynamicDrawUsage); this.T = new THREE.InstancedInterleavedBuffer(tint, 8); this.T.setUsage(THREE.DynamicDrawUsage); this.at = atlas;
-    this.n = buf.length/FS; const un = { ...CU, uCa:{ value:atlas.col.texture }, uCn:{ value:atlas.nor.texture }, uCell:{ value:new THREE.Vector4(1/atlas.cols, 1/atlas.rows, atlas.cols, 0) }, uHalf:this.half = { value:new THREE.Vector2(atlas.half, .01) } };
-    atlas.mv.forEach((m, i) => { CU.uMv.value[i].set(m.b0, m.n0, m.b1, m.top); CU.uMr.value[i].set(m.rate, m.beat); });
-    this.mat = std({ roughness:.86, envMapIntensity:1 }, { key:'crowdfar', uniforms:un, vs:VS, vnormal:'vec3 bp=crowdQuad(); objectNormal=vec3(0.,1.,0.);', vmain:'transformed=bp;', fs:FR,
-      map:`{ vec4 c=textureLod(uCa,vec3(vCu.xy,fI.x),fI.w); if(c.a<mix(.34,.16,fI.w*.3)) discard; vec3 k=c.rgb; float L=dot(k,vec3(.2126,.7152,.0722)); gN=textureLod(uCn,vec3(vCu.xy,fI.x),max(0.,fI.w-1.)); float m=clamp((1.-c.a)*2.,0.,1.)*step(.5,c.a+.18)*fT.a; vec3 t=pow(fT.rgb,vec3(2.2)); k=mix(k,t*clamp(pow(L/max(fI.y,.004),.72),0.,2.2),m); k*=mix(1.,fI.z*2.,gN.b/max(gN.a,.3)*.8); if(fK.x>=0.&&vCu.z>.7&&gN.b>.42*gN.a&&gN.y>.76*gN.a) k=fK; diffuseColor.rgb=k*mix(.24,1.,smoothstep(.10,.78,vCu.z)); }`,
+    this.n = buf.length/FS; const un = { ...CU, uKp:atlas.B.un.uKp, uHr:atlas.B.un.uHr, uPal:atlas.B.un.uPal, uCa:{ value:atlas.col.texture }, uCn:{ value:atlas.nor.texture }, uCell:{ value:new THREE.Vector4(1/atlas.cols, 1/atlas.rows, atlas.cols, 0) }, uHalf:this.half = { value:new THREE.Vector2(atlas.half, .01) }, ...SHOW };
+    atlas.mv.forEach((m, i) => { CU.uMv.value[i].set(m.b0*16+m.n0, m.b1*16+m.top, m.rate, m.beat || -m.cpm); });
+    this.mat = std({ roughness:.86, envMapIntensity:1 }, { key:'crowdfar', uniforms:un, vs:VS, vnormal:'vec3 bp=crowdQuad(); objectNormal=vec3(0.,1.,0.);', vmain:'transformed=bp;', fs:FR+SIDE_FS, emissive:side(),
+      map:`{ vec4 c=textureLod(uCa,vec3(vCu.xy,fI.x),fI.w); if(c.a<mix(.34,.16,fI.w*.3)) discard; vec3 k=c.rgb; float L=dot(k,vec3(.2126,.7152,.0722)); gN=textureLod(uCn,vec3(vCu.xy,fI.x),max(0.,fI.w-1.)); float m=clamp((1.-c.a)*2.,0.,1.)*step(.5,c.a+.18)*fT.a; vec3 t=pow(fT.rgb,vec3(2.2)); k=mix(k,t*clamp(pow(L/max(fI.y,.004),.72),0.,2.2),m); float hb=gN.b/max(gN.a,.3); float sk=smoothstep(.80,.95,hb),hw=smoothstep(.45,.62,hb)*(1.-sk); bool top=vCu.z>.60; if(hw>0.){ int hi=int(fH.x+.5); k=mix(k,(top?hi==0?vec3(.40,.25,.17)*fI.z*2.:uHr[hi].rgb:uPal[int(fH.z+.5)].rgb)*clamp(L*5.55,0.,2.),hw); } k*=mix(1.,fI.z*2.,sk*.8); vec4 fK=uKp[int(fH.y+.5)]; if(fK.x>=0.&&vCu.z>.7&&gN.b>.42*gN.a&&gN.y>(.5+fK.w*.32)*gN.a) k=fK.rgb; diffuseColor.rgb=k*mix(.24,1.,smoothstep(.10,.78,vCu.z)); }`,
       normal:`{ vec2 q=(gN.xy/max(gN.a,.2))*2.-1.; q=clamp(q,-1.,1.); vec3 n=fR*q.x+fU*q.y+fF*sqrt(max(.05,1.-dot(q,q))); normal=normalize(mat3(viewMatrix)*n); }` });
     this.shade = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3, uniforms:{ uCr:CU.uCr }, vertexShader:`attribute vec4 iA,iB; uniform vec4 uCr; varying vec2 p; varying float k; void main(){ vec3 P=iA.xyz; P.xz+=iB.xy*clamp(uCr.x-iB.z,0.,2.); float D=distance(P,cameraPosition); k=(1.-smoothstep(38.,60.,D))*step(-60.,iB.w); p=position.xy; vec3 w=P+vec3(p.x*.52,.022,p.y*.52); gl_Position=k<=0.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader:`varying vec2 p; varying float k; void main(){ float r=1.-dot(p,p); if(r<=0.) discard; gl_FragColor=vec4(0.,0.,0.,r*r*.62*k); }` });
     // telephones held up: torches as points of light that stay visible over the whole street, and the blue shine of screens that are filming

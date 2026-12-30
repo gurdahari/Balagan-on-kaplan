@@ -5,6 +5,8 @@ export const PLACE = {
   x0:-404, x1:334, z0:-88, z1:-41, stage:{ x:349, z:-62, yaw:-Math.PI/2 },
   towers:[270, 190, 104, 20, -64, -160, -236, -322],               // screens and loudspeakers along the street
   density:[[0, 3.2], [40, 3.0], [90, 2.3], [150, 2.1], [300, 1.6], [500, 1.0], [740, .6]],   // people per square metre by distance from the stage
+  // the junction with Begin behind the stage: full in the middle, thinning out into Begin and onto the bridge; share of everybody, two more masts with screens that look east
+  square:{ x0:364, x1:474, z0:-150, z1:34, x:404, z:-60, share:.18, density:[[0, 1.8], [28, 1.5], [52, .9], [78, .38], [104, .10], [130, 0]], towers:[[371,-88],[371,-36]] },
 };
 /** the chants. One voice calls, the street answers (answer '' = it repeats the call); beat = the syllables of one bar of four beats, 125 beats a minute, "|" between the beats, first the call, then the answer. bars = length of call and answer,
     [0, 1] = everybody shouts all the time. A round has four bars (7.68 s), shorter ones are repeated in it. All but `kaplan` and `oh` were documented by the press (slogans.js, CHANTS); none names a person */
@@ -30,7 +32,13 @@ export const SHOUTS = {
 /** the words of a chant as they are written on the screens, or in English */
 export const word = (id, en) => { const q = SHOUTS[id]; return !q ? '' : en ? q.en : q.answer ? q.call+' '+q.answer : q.call; };
 /** people in the picture at once, by quality preset */
-export const SIZE = { low:16000, medium:26000, high:38000, ultra:50000 };
+export const SIZE = { low:25000, medium:33000, high:44000, ultra:56000 };
+/** who can look how old: how well a figure suits people up to 25, people in between and people from 55 on. With grey hair and a little more round the middle many of them are twenty years older */
+export const AGES = {
+  young:{ male_adult_20:1.2, male_adult_18:1, male_adult_17:1, male_adult_04:.9, sports_male_04:1, delivery_male_01:.8, male_adult_06:.8, male_adult_16:.8, male_adult_01:.8, male_adult_09:.5, male_adult_12:.6, female_adult_12:1.5, female_adult_01:1.2, female_adult_04:1, female_adult_15:.8, female_adult_08:.7, female_adult_17:.6 },
+  mid:{ male_adult_08:1, male_adult_11:1, male_adult_09:1, male_adult_16:.8, male_adult_01:.8, male_adult_06:1, male_adult_12:1, male_adult_04:.7, male_adult_17:.5, male_adult_05:.4, male_adult_14:.3, business_male_06:1, business_male_04:.4, delivery_male_01:.5, female_adult_05:1.2, female_adult_17:1, female_adult_08:1, female_adult_01:.9, female_adult_15:1, female_adult_04:1, female_adult_12:.4, female_adult_13:.4, female_adult_06:.8, business_female_02:.7 },
+  old:{ male_adult_14:1.6, male_adult_05:1.4, male_adult_03:1.2, business_male_04:1, male_adult_08:1.2, male_adult_11:.8, male_adult_09:.6, female_adult_13:1.9, business_female_02:1.3, female_adult_05:1, female_adult_17:.8, female_adult_08:.8, female_adult_15:.6, female_adult_06:.8 },
+};
 export const HOURS = { from:19, full:19.75, end:23 };
 const IL = 0, PRIDE = 1, PINK = 2, BLACK = 3, BLUE = 4, WHITE = 5;
 export const FLAGS = { IL, PRIDE, PINK, BLACK, BLUE, WHITE };
@@ -38,9 +46,11 @@ export const RALLIES = {
   2023:{
     era:2023, camp:'against', year:'2023', he:'מוצ״ש בקפלן, 2023', en:'Saturday night on Kaplan, 2023', sub:{ he:'ההפגנה נגד המהפכה המשפטית', en:'The protest against the judicial overhaul' },
     stage:{ bg:'#12357e', fg:'#ffffff', header:{ he:'שומרים על הדמוקרטיה', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'ביחד' },
-    flags:.17, signs:.085, film:.055, mix:{ [IL]:.86, [PRIDE]:.05, [PINK]:.04, [BLACK]:.03, [WHITE]:.02 }, kippa:.05, hat:.0,
+    // who comes (docs/PROTEST_PEOPLE.md): share who look 55 or older and up to 25; how they come (share of the people who come with friends or in a big group, the others alone or as a couple); how hot the evening is, 0 calm to 1 riot; share who ever take part in trouble
+    age:{ old:.45, young:.12 }, come:{ friends:.45, big:.10 }, temperature:.35, trouble:.01,
+    flags:.17, signs:.085, film:.055, mix:{ [IL]:.86, [PRIDE]:.05, [PINK]:.04, [BLACK]:.03, [WHITE]:.02 }, kippa:.05, hat:0, warm:true,
     shirts:[[5,236,236,234],[2,34,60,120],[2,24,24,28],[1,196,70,120]],
-    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:.1, delivery_male_01:.5, female_adult_06:.22, male_adult_18:.5, business_male_04:.9, business_male_06:.8, business_female_02:1.2, male_adult_03:1.2, male_adult_05:1.3, male_adult_14:1.4, female_adult_13:1.4 },
+    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:0, female_adult_01:1.3, female_adult_08:1.2, female_adult_17:1.2, female_adult_13:1.4, female_adult_05:1.1, female_adult_12:.9, female_adult_15:.5, female_adult_04:.3, business_female_02:.6, female_adult_06:.12, male_adult_14:1.5, male_adult_05:.9, male_adult_03:.35, business_male_04:.4, male_adult_08:1.1, male_adult_11:1.3, male_adult_09:1.3, male_adult_16:1.1, male_adult_01:1.2, male_adult_06:.5, business_male_06:.4, sports_male_04:.5, male_adult_12:.3, male_adult_20:.4, male_adult_17:.1, male_adult_04:.1, delivery_male_01:.1, male_adult_18:.05 },
     chants:['chant_demokratya','chant_busha','chant_kaplan','chant_tshuva','chant_dor','chant_mefachadim','chant_oh'], road:['chant_dor','chant_mefachadim','chant_demokratya'], other:['chant_reforma','chant_pshara','chant_ayalon'],
     say:['אני פה כל מוצ״ש. הילדים כבר חושבים שזה חוג.','הבאתי תוף, הבאתי סנדוויץ׳, הבאתי את אמא שלי.','קפלן בשבת בערב, אין חניה עד חדרה.','תרימו את הדגל, לא רואים כלום מאחור!','דמוקרטיה! ומי לקח לי את הבקבוק מים?','יש לכם במקרה טוש? השלט שלי דהה.','אני לא צועק, זה הקול שלי.','מי שם לב שכבר חצי שנה אנחנו עומדים באותו מקום?','תשמרו לי מקום, אני קופץ לשירותים בעזריאלי.','סליחה! סליחה! עוברת עם אופניים! באמצע ההפגנה, כן!'],
     program:[
@@ -54,9 +64,10 @@ export const RALLIES = {
   2026:{
     era:2026, camp:'against', year:'2026', he:'מוצ״ש בקפלן, דצמבר 2026', en:'Saturday night on Kaplan, December 2026', sub:{ he:'ההפגנה נגד ממשלת איזנקוט', en:'The protest against the Eisenkot government' },
     stage:{ bg:'#0c1f57', fg:'#ffffff', header:{ he:'נלחמים על הבית', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'עם ישראל חי' },
-    flags:.18, signs:.075, film:.06, mix:{ [IL]:.88, [BLUE]:.07, [WHITE]:.05 }, kippa:.46, hat:.05,
-    shirts:[[6,238,238,236],[2,40,78,150],[2,26,26,30],[1,214,120,50],[1,196,168,60]],
-    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:.25, delivery_male_01:1.1, female_adult_06:.14, male_adult_18:.8, business_male_04:.8, business_male_06:.7, business_female_02:.8, male_adult_03:.9, male_adult_04:1.4, male_adult_05:1.2, male_adult_14:1.3, male_adult_17:1.7, male_adult_20:1.4, sports_male_04:1.3 },
+    age:{ old:.20, young:.38 }, come:{ friends:.45, big:.30 }, temperature:.80, trouble:.03,
+    flags:.18, signs:.075, film:.06, mix:{ [IL]:.88, [BLUE]:.07, [WHITE]:.05 }, kippa:.46, hat:.11,
+    shirts:[[4,232,232,228],[3,38,52,92],[3,30,31,36],[2,104,108,116],[2,74,80,62],[1.2,92,34,42],[1,58,96,150],[.8,150,124,92],[.4,196,150,58]],
+    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:0, sports_male_04:0, female_adult_04:1.7, female_adult_15:1.7, female_adult_05:1.2, business_female_02:1.1, female_adult_12:1, female_adult_08:.4, female_adult_13:1, female_adult_01:.4, female_adult_17:.1, female_adult_06:.2, male_adult_20:1.4, male_adult_04:1.4, male_adult_12:1.3, male_adult_17:1.3, male_adult_06:1.3, male_adult_08:1.1, delivery_male_01:1, male_adult_18:.8, male_adult_03:.7, business_male_06:.5, male_adult_14:.8, business_male_04:.6, male_adult_05:.9, male_adult_16:.15, male_adult_11:.1, male_adult_09:.1, male_adult_01:.05 },
     chants:['chant_yehudit','chant_busha','chant_kaplan','chant_bchirot','chant_rov','chant_eifo','chant_oh'], road:['chant_rov','chant_bchirot','chant_yehudit'], other:['chant_nilachem','chant_lonevater','chant_shutafut'],
     say:['נהוראי! נהוראי! תרים את הדגל שיראו אותנו בטלוויזיה!','באנו מבית שמש, שלוש שעות בפקק, היה שווה.','אחי, זה קפלן של השמאלנים או שלנו עכשיו?','סבא שלי הפגין, אבא שלי הפגין, ועכשיו גם לי כואבות הרגליים.','יש פה מניין לערבית ליד הדוכן של התירס!','תן שוופה, תן! שישמעו אותך בירושלים!','מי מביא דגל של שלושה מטר ועומד בשורה הראשונה?','הבאתי בורקס לכולם, גם לשוטרים.','פעם ראשונה שלי בתל אביב שלא חיפשתי חניה. באתי ברכבת.','אמא, אני בסדר! אני בקפלן! לא, לא מפגין נגדך!'],
     program:[
@@ -70,6 +81,8 @@ export const RALLIES = {
 };
 /** wool caps: knitted, black, white, blue */
 export const KIPPOT = [[.23,.27,.42],[.03,.03,.035],[.86,.85,.80],[.10,.22,.52],[.42,.30,.20],[.20,.36,.28]];
+/** knitted hats for cold evenings: black, grey, wine red */
+export const BEANIES = [[.09,.09,.10],[.40,.41,.43],[.36,.11,.14]];
 
 /** when somebody squeezes past */
 export const SHOVES = ['לאט לאט, אחי, אין לאן לברוח.','סליחה? יש פה תור!','תעבור, תעבור. רק לא על הרגל.','מה אתה דוחף, יא אח?!','אל תדחוף, אני מחזיק פה דגל!','איי! זאת הייתה הבוהן שלי!','רוצה לקדימה? היית צריך לבוא בארבע.','בזהירות, יש פה קפה רותח!','לאן אתה ממהר? הנאומים עד אחת־עשרה.','אח שלי, תבקש יפה ותעבור.'];
@@ -87,7 +100,7 @@ export const COPS = ['ערב טוב. עוברים פה ברגל, בלי רכב.'
 
 /** the player in the crowd: names of the keys 1-6, and what people say about it */
 export const JOIN = {
-  keys:[['לצעוק','Chant'],['למחוא כפיים','Clap'],['לקפוץ','Jump'],['פנס','Light'],['דגל','Flag'],['להתגרות','Heckle']],
+  keys:[['לצעוק','Chant'],['למחוא כפיים','Clap'],['לקפוץ','Jump'],['פנס','Light'],['דגל','Flag'],['להתגרות','Heckle']], more:['עוד…','More…'], back:['חזרה','Back'],
   all:['כל הרחוב איתך! {n} איש צועקים אותו דבר','זה התחיל ממך. {n} איש, רחוב אחד','קפלן עונה לך. {n} קולות!'],
   lights:['ים של אורות, והראשון היה שלך','{n} איש הרימו טלפון אחריך'],
   some:'{n} הצטרפו. אחד מהם בטעות.',
@@ -141,3 +154,17 @@ export const SIT = { title:{ he:'האיילון חסום', en:'The Ayalon is blo
   say:[['לשבת, לשבת! האספלט עוד חם מהיום!','Sit down, sit down! The asphalt is still warm from the day!'],['מי הביא מרשמלו? סתם, זה רק קרשים.','Who brought marshmallows? Just kidding, it is only planks.'],['שמישהו ינגן משהו שכולם יודעים!','Somebody play something everybody knows!'],['אבא שלי שונא את הכביש הזה. היום הוא יושב עליו.','My father hates this road. Tonight he is sitting on it.'],['לשלב ידיים, השוטרים מגיעים.','Link arms, the officers are coming.'],['הנהגים שם מצפצפים בקצב, שמעת?','The drivers over there are honking on the beat, did you hear?']],
   drivers:[['חברים, אשתי בדרך ללדת! טוב, לא באמת, אבל בבקשה!','Friends, my wife is in labour! Fine, not really, but please!'],['שעה אני פה! שעה! לפחות תביאו תירס!','I have been here for an hour! An hour! Bring me some corn at least!'],['אני בכלל איתכם! תנו לעבור!','I am even on your side! Let me through!']] };
 export const OVER = { title:{ he:'הכביש נפתח', en:'The road opens' }, sub:{ he:'הערב נגמר. הולכים הביתה', en:'The evening is over. People go home' }, say:[['נתראה בשבת הבאה!','See you next Saturday!'],['איבדתי את הקול. שווה.','I lost my voice. Worth it.'],['מי בא לחומוס?','Who is up for hummus?'],['איפה חנינו? לא, ברצינות, איפה חנינו?','Where did we park? No, seriously, where did we park?'],['הרגליים שלי מגישות תלונה.','My feet are filing a complaint.'],['לא לשכוח לזרוק את השלטים לפח.','Do not forget to put the signs in the bin.']], clean:[['כל שבת אותו סיפור. אבל כוסות הם יודעים להשאיר!','Every Saturday the same story. But leaving cups, that they can do!'],['אותי אף אחד לא שואל, אבל לי יש עמדה: פח.','Nobody asks me, but I do have a position: bin.'],['מצאתי שלושה תופים וצופר אחד. למישהו חסר?','I found three drums and one horn. Is anybody missing them?']] };
+/** how much of the temperature of a rally (`temperature` above) each part of the evening lets out */
+export const WARMTH = { arrive:.35, stage:.6, march:.8, sit:1, clear:1.1, home:.6, after:.2 };
+/** what happens near the player when it gets hot (js/crowd/heat.js): from which heat on, in which parts of the evening, how often against the others (w), seconds until the same may happen again, most times an evening.
+ *  2023 never gets above .39, so it stays with quarrels, one flare and a plastic bottle or two; 2026 reaches .88 */
+export const HEAT = {
+  quarrel:{ from:.10, in:'arrive stage march sit home', w:5, rest:34, max:99 }, flare:{ from:.12, in:'stage sit clear', w:1.6, rest:50, max:8 }, push:{ from:.38, in:'stage march', w:2, rest:110, max:3 },
+  bottle:{ from:.36, in:'stage march sit clear', w:3, rest:34, max:8 }, rocket:{ from:.42, in:'stage march sit clear', w:2.4, rest:30, max:10 }, stones:{ from:.60, in:'sit clear', w:7, rest:34, max:5 }, burn:{ from:.62, in:'march sit clear', w:9, rest:1e9, max:1 },
+};
+/** what the player can do about it, and what is said afterwards by people of every kind */
+export const PEACE = {
+  pair:['שניים שרבים','Two people quarrelling'], part:['להיכנס ביניהם','Step in between'], led:['מי שהפריד ביניהם','The one who made peace'], witness:['להגיד לשוטרים מי הפריד','Tell the officers who made peace'],
+  thanks:[['הפרדת ביניהם. מסביב מוחאים כפיים, משני צידי הוויכוח.','You got between them. People clap, on both sides of the argument.'],['נגמר לפני שהתחיל. מישהו מגיש לך יד, ומישהו אחר בקבוק מים.','Over before it began. Somebody shakes your hand, somebody else hands you water.'],['״סוף סוף מישהו עם שכל.״ את זה אמרו שניהם.','"Finally, somebody with sense." Both of them said it.']],
+  freed:[['השוטרים הקשיבו, בדקו ושחררו. מגיע לך תודה מכולם.','The officers listened, checked and let go. Everybody owes you a thank-you.'],['עדות אחת הספיקה. האזיקים ירדו.','One witness was enough. The handcuffs came off.']],
+};

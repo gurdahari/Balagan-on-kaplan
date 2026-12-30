@@ -4,6 +4,8 @@
 .ms{display:grid;grid-template-columns:auto auto;align-items:center;gap:.1em .7em;background:rgba(20,17,13,.74);border-radius:.55em;padding:.4em .8em;min-width:11em}
 .ms .l{font-weight:600}.ms .v{font:700 1.75em/1 Karantina,sans-serif;font-variant-numeric:tabular-nums;justify-self:end;color:var(--sun)}
 .ms .b{grid-column:1/-1;height:.46em;border-radius:1em;background:rgba(255,255,255,.2);overflow:hidden}.ms .b i{display:block;height:100%;background:var(--sun);border-radius:1em;transition:width .12s linear}
+/* a pointer that should stand in the middle */
+.ms.mid .b{direction:ltr;position:relative;overflow:visible;height:.55em;margin:.25em 0 .15em}.ms.mid .b i{position:relative;background:none!important;transition:width .08s linear}.ms.mid .b i::after{content:'';position:absolute;right:-.45em;top:-.18em;width:.9em;height:.9em;border-radius:50%;background:currentColor}.ms.mid .b::before{content:'';position:absolute;left:50%;top:-.25em;bottom:-.25em;width:.18em;transform:translateX(-50%);background:#fff}
 .ms.warn .v{color:#ff7a5c}.ms.warn{animation:mw .7s infinite}@keyframes mw{50%{background:rgba(150,34,18,.82)}}
 .mpick{position:absolute;left:50%;bottom:4.2em;transform:translateX(-50%);display:none;flex-direction:column;gap:.45em;width:min(38em,92vw);pointer-events:auto}.mpick.on{display:flex}
 .mpick .h{font:700 2.5em/1 Karantina,sans-serif;color:var(--sun);text-align:center;text-shadow:0 .06em .3em #000}.mpick .d{text-align:center;font-weight:600;font-size:1.05em;margin-bottom:.4em;text-shadow:0 0 .4em #000}
@@ -43,3 +45,10 @@
 .bm .fl{display:flex;flex-wrap:wrap;gap:.35em;margin-top:.7em;padding-top:.7em;border-top:1px solid rgba(255,255,255,.18)}.bm .fl button{display:flex;gap:.4em;align-items:center;border:0;border-radius:1em;padding:.28em .7em;font:600 .88em Heebo,sans-serif;background:rgba(255,255,255,.08);color:var(--dim);cursor:pointer;opacity:.6}.bm .fl button.on{opacity:1;color:var(--ink);background:rgba(255,255,255,.18)}.bm .fl i{margin:0}
 .bm .tip{position:absolute;left:0;top:0;display:none;background:rgba(20,17,13,.92);border-radius:.5em;padding:.4em .7em;pointer-events:none;max-width:16em}.bm .tip.on{display:block}.bm .tip b,.bm .tip span{display:block}.bm .tip span{color:var(--dim);font-size:.9em}.bm .hp{position:absolute;left:50%;bottom:1em;transform:translateX(-50%);background:rgba(20,17,13,.8);border-radius:.5em;padding:.4em .9em;font-weight:500;white-space:nowrap}.bm .cl{position:absolute;left:1em;top:1em;width:2.7em;height:2.7em;border-radius:50%;border:0;background:rgba(20,17,13,.88);color:#fff;font-size:1em;cursor:pointer}
 .touch .mm{pointer-events:auto}.touch .bm{font-size:12px}.touch .bm .side{width:16em;top:.6em;right:calc(.6em + env(safe-area-inset-right));max-height:calc(100% - 1.2em)}.touch .bm .hp{bottom:.5em}
+/* choices while driving: at the side, the road stays free */
+.mpick.free{bottom:auto;top:24%;left:auto;right:1.1em;transform:none;width:min(20em,42vw);gap:.32em;font-size:.95em}.mpick.free .h{font-size:1.7em;text-align:start}.mpick.free button{padding:.5em .7em;background:rgba(20,17,13,.78)}.mpick.free .bar{order:9}
+.mpick button.hot{box-shadow:0 0 0 .14em var(--sun);animation:mhot .7s infinite alternate}@keyframes mhot{to{box-shadow:0 0 .9em .1em var(--sun)}}
+.touch .mpick.free{top:3.5em;right:calc(.8em + env(safe-area-inset-right));width:min(19em,38vw);font-size:.88em}
+/* touch: phone and map beside camera and pause, crouching beside jumping */
+.tpad.cam,.tpad.pause,.tpad.phone,.tpad.map{width:66px;padding:0;height:34px;border-radius:17px;top:10px}.tpad.phone{right:calc(50% + 74px)}.tpad.map{left:calc(50% + 74px)}.tpad.duck{right:calc(204px + env(safe-area-inset-right));bottom:26px;width:58px;height:58px}#touch.sneak .for-sneak{display:flex}
+@media (orientation:portrait){.touch .tpad.phone{right:10px;top:156px}.touch .tpad.map{left:auto;right:10px;top:196px}}
