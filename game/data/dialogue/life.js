@@ -479,7 +479,7 @@ export const LINES = {
   ],
   l_wake: [
     ['lwk_1', 'סליחה... ... בוקר טוב.', "Excuse me... ... Good morning."],
-    ['lwk_2', 'היי. ... היי. ... הכול בסדר?', "Hey. ... Hey. ... Everything all right?"],
+    ['lwk_2', 'היי. ... היי! ... נרדמת כאן, הטלפון שלך כמעט נופל.', "Hey. ... Hey! ... You fell asleep here, your phone is about to fall."],
   ],
   l_wake_yes: [
     ['lwl_1', 'מה? ... הגענו? ... איפה אנחנו?', "What? ... Are we there? ... Where are we?"],

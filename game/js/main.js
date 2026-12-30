@@ -43,6 +43,7 @@ import { Combat } from './combat/combat.js';
 import { Missions } from './missions/engine.js';
 import { Bikes } from './vehicles/bikes.js';
 import { Life } from './life/engine.js';
+import { Director } from './life/director.js';
 import { LiveMinds } from './life/live.js';
 export class Game extends Emitter {
   constructor(canvas) { super(); this.canvas = canvas; this.time = 0; this.paused = false; this.sys = []; this.state = 'load'; }
@@ -58,6 +59,7 @@ export class Game extends Emitter {
     this.input = new Input(this.canvas); this.input.sens = store.get('sens', 1); this.sound = new Sound(); this.sound.vol.master = store.get('vol', .9); this.sound.vol.music = store.get('music', .6); this.sound.vol.voice = store.get('vvoice', 1); this.sound.vol.town = store.get('vtown', .9); this.rig = new CameraRig(this.R, phys); this.bodies = new Bodies(this.R, bod); this.things = new Things(this.bodies); this.player = new Player(this); this.particles = new Particles(this); this.skids = new Skids(this); this.breakables = new Breakables(this); this.sys.push(this.breakables, this.particles); if (look.pack) { this.cars = new Cars(this); this.sys.push(this.cars); } this.people = new People(this, this.bodies); this.sys.push(this.people); this.nights = new NightLights(this); this.rally = new Rally(this); this.sys.push(this.rally); this.inside = new Inside(this); this.sys.push(this.inside); this.player.money = PURSE; mark('cars');
     this.combat = new Combat(this); this.sys.push(this.combat); this.bikes = new Bikes(this); this.sys.push(this.bikes);
     this.scape = new Scape(this); this.map = new CityMap(this); mark('map'); this.hud = new Hud(this); this.touch = new Touch(this); this.bubbles = new Bubbles(this); this.missions = new Missions(this); this.sys.push(this.missions); this.life = new Life(this); this.sys.push(this.life); this.minds = new LiveMinds(this); this.sys.push(this.minds); this.hud.show(false); this.ready = true; this.state = 'home'; mark('ready'); addEventListener('resize', () => this.R.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); }); this.input.onLock = on => { if (!on && this.state === 'play' && this.input.device !== 'pad' && !this.input.free) this.pause(); };
+    this.scenes = new Director(this); this.sys.push(this.scenes);
     this.people.load().catch(e => console.warn('people', e)); if (!manual) { await step(100); this.sky.set(16.1, 'clear'); this.menu.home(); this.loop(); }
   }
   /** a careful first guess of the picture quality; the user can change it, and the picture size adapts while playing */

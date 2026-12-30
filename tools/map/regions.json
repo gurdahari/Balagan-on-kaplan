@@ -1,0 +1,3 @@
+{"regions":[
+ {"id":0, "name":"centre", "city":"game/assets/city/city.pack.json", "dna":"game/assets/city/dna.pack.json", "places":"game/assets/city/places.json", "ao":"game/assets/city/ao.webp"}
+]}
