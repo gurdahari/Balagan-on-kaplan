@@ -32,6 +32,9 @@ float skyVis(vec3 w,out vec3 lamp){ // how much sky the houses leave open here, 
   if(uLampK>.001){ vec3 L=textureLod(uLight,m,0.).rgb; lamp=L*L*uLampK*mix(.52,.22,smoothstep(5.,13.,gH)); } return mix(vis*.85+.02,1.,vis*vis); }`;
 // ------------------------------------------------ near and middle: every corner comes from the data texture
 const VS = /* glsl */`
+// a leaf card seen edge-on turns around its twig towards the eye (at most 31 degrees) and is gone at the moment it flips: no flat strokes in the crown
+void face(inout vec3 p,vec3 o,inout vec3 N,vec3 D,vec3 v){ vec3 W=cross(D,N),q=p-o; float c=dot(N,v),w=dot(W,v),l=sqrt(c*c+w*w)+1e-4,a=abs(c)/l,f=.55*(1.-a)*(1.-a)*sign(c*w),cs=cos(f),sn=sin(f); vec3 n=N*cs+W*sn;
+  p=o+(D*dot(q,D)+(W*cs-N*sn)*dot(q,W)+n*dot(q,N))*rise(.02,.14,a)*rise(.08,.3,l); N=n; }
 void main(){
  #ifdef BAKE
   int m=int(aM); float tone=.5,s=1.,rho=.2; mat3 R=mat3(1.); vec3 O=vec3(0.);
@@ -57,8 +60,15 @@ void main(){
    else if(lv==1) k=1.-rise(e1-.12,e1,rho); else if(lv==2) k=rise(e1-.17,e1-.05,rho)*(1.-rise(e3*.93,e3,rho)); else if(lv==3) k=1.-rise(e3*.90,e3*.97,rho); else if(lv==6) k=0.; else if(lv>3) k=rho<${(D3*.96).toFixed(2)}?1.:0.;
   #endif
   if(k<.004){ gl_Position=vec4(2.,2.,2.,1.); return; }
-  if(ty==2){ vec3 o=pt(b.xyz); p=o+(p-o)*k; }
-  vec2 mi=b2(d.w); vec3 N=R*octD(b2(c.x)*2.-1.),D=R*octD(b2(c.y)*2.-1.),wp=O+R*p*s; float h=p.y*s;
+  vec2 mi=b2(d.w); vec3 N=octD(b2(c.x)*2.-1.),D=octD(b2(c.y)*2.-1.);
+  if(ty==2){ vec3 o=pt(b.xyz); p=o+(p-o)*k;
+  #if defined(BAKE)
+   face(p,o,N,D,vec3(aP.x,0.,aP.y));
+  #elif !defined(SHADOW)
+   vec3 v=cameraPosition-O-R*(o+D*.3)*s; float l=length(v); face(p,o,N,D,(v/l)*R); p=o+(p-o)*rise(.3,1.2,l);
+  #endif
+  }
+  vec3 n0=N; N=R*N; D=R*D; vec3 wp=O+R*p*s; float h=p.y*s;
   // wind: the whole tree leans, limbs swing, leaves flutter
   float out1=clamp(length(p.xz)*.3+max(p.y-M0.z,0.)*.08,0.,1.),g=1.+uGust,ph=O.x*.35+O.z*.27; vec3 sw=vec3(sin(uTime*1.15+ph)+.4*sin(uTime*2.7+ph*2.1),0.,cos(uTime*.97+ph*1.3)+.4*sin(uTime*3.1+ph))*(h*h*.0004*g)+vec3(sin(uTime*1.7+wp.x*.8+wp.z*.6),.7*sin(uTime*2.1+wp.x*.5-wp.z*.9),cos(uTime*1.5+wp.z*.8+wp.y*.7))*(out1*.020*g); wp+=sw;
   if(ty>1) wp+=N*sin(uTime*(3.6+3.*t2.y)+t2.y*40.+mi.y*2.5)*mi.y*.018*g*s;
@@ -72,7 +82,7 @@ void main(){
  #ifdef SHADOW
   vB=vec4(0.,0.,0.,.42);
  #elif defined(BAKE)
-  { vec2 f0=b2(d.x),f1=b2(d.y); vec3 cc=vec3(f0.y,f1)*2.-1.; float r=0.; vec3 to=vec3(aP.x,0.,aP.y),rt=vec3(to.z,0.,-to.x); p=pt(a.xyz); vec3 T=octD(b2(c.y)*2.-1.); N=octD(b2(c.x)*2.-1.);
+  { vec2 f0=b2(d.x),f1=b2(d.y); vec3 cc=vec3(f0.y,f1)*2.-1.; float r=0.; vec3 to=vec3(aP.x,0.,aP.y),rt=vec3(to.z,0.,-to.x); vec3 T=octD(b2(c.y)*2.-1.); N=n0;
     if(ty==1){ r=max(float(b.x)/20000.,M1.y/TS*.12); vec3 S=normalize(cross(T,to)+1e-4); p+=S*x*r; N=to; vB.xyz=S; } else vB.xyz=cross(T,N)*((fl&64)!=0?-1.:1.);
     vec2 u=vec2(dot(p,rt)/M1.y*.5+.5,(p.y+.15)/M1.z); vA=vec4(N,f0.x); vB.w=0.; vC=vec4(T,x); vD=vec4(0.,0.,0.,ty>1?(fl&128)!=0?-1.:.80+.36*mi.x:.95); vE=vec4(cc,0.); vF=vec4(to,0.); vU.z=b2(d.z).x; gl_Position=vec4((aQ.xy+u*aQ.zw)*2.-1.,-dot(p,to)*.05,1.); }
  #else
