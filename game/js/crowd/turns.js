@@ -21,7 +21,7 @@ export class Turns {
   next(seg) { const r = this.r, q = this.L.find(q => q.at === seg && !q.done); if (!q || r.bare || r.tag || this.g.missions?.run) return false; q.done = true; this.now = { kind:q.kind, v:q.v || 0, L:q.L, i:0, re:null }; r.act = 'turn'; r.wait = .6; if (q.kind !== 'dark') r.bring(r.R.program[0]); return true; }
   /** the next line of the host, then what the street says to it */
   step() {
-    const r = this.r, C = r.crowd, q = this.now; if (!q) { r.act = 'gap'; return; } if (q.re) { const re = q.re; q.re = null; this.answer(re); return; }
+    const r = this.r, C = r.crowd, q = this.now; if (!q || this.g.missions?.run) { this.cut(); r.act = 'gap'; r.wait = 1; return; } if (q.re) { const re = q.re; q.re = null; this.answer(re); return; }
     const L = q.L[q.i++]; if (!L) { this.now = null; r.act = 'gap'; r.wait = 1.2+rnd()*1.5; r.reaction = null; C.set('calm'); r.show('', 'מוצאי שבת בקפלן', true); r.say('gap'); return; }
     if (L[1] === 'dark') { this.dark(q); return; } if (q.i > 1) C.set('listen'); if (q.kind === 'squeal' && q.i === 1) this.g.sound?.play?.('megaphone_squeal', { vol:.5*r.street0 }); q.re = L[1]; r.wait = r.pa([L[0], L[2] || L[0]], `turn_${q.kind}${q.v}_${q.i}`)+.2; r.say('turn', { kind:q.kind, text:L[0] });
   }
@@ -33,10 +33,10 @@ export class Turns {
   /** the generator gives up: no loudspeakers, no screens, no light but the telephones; the street helps itself */
   dark(q) {
     const r = this.r, C = r.crowd; q.k = (q.k || 0)+1;
-    if (q.k === 1) { q.i--; this.kit?.power(this.g, false); r.bring(r.R.program[0]); C.set('calm'); r.wait = 2.2; r.say('turn', { kind:'dark', text:'' }); } else if (q.k === 2) { q.i--; C.set('light'); r.wait = 4.5; } else if (q.k === 3) { q.i--; r.shout(some(r.heard()), 1, r.caller(true)); } else { this.kit?.power(this.g, true); r.led.key = ''; C.set('cheer'); r.once('crowd_cheer_1', 1); r.wait = 3.4; }
+    if (q.k === 1) { q.i--; this.off = true; this.kit?.power(this.g, false); r.bring(r.R.program[0]); C.set('calm'); r.wait = 2.2; r.say('turn', { kind:'dark', text:'' }); } else if (q.k === 2) { q.i--; C.set('light'); r.wait = 4.5; } else if (q.k === 3) { q.i--; r.shout(some(r.heard()), 1, r.caller(true)); } else { this.off = false; this.kit?.power(this.g, true); r.led.key = ''; C.set('cheer'); r.once('crowd_cheer_1', 1); r.wait = 3.4; }
   }
   /** something else is more important now */
-  cut() { this.now = null; if (this.r.dead) this.kit?.power(this.g, true); }
+  cut() { this.now = null; if (this.off && this.r.dead) this.kit?.power(this.g, true); this.off = false; }
   // ------------------------------------------------------------------ the people up there
   put(s, kind, way) {
     const r = this.r, g = this.g, B = g.bodies, av = B.av[s.av]?.slots ? B.av[s.av] : B.ready.find(a => a.sex === s.sex); if (!av) return null; const sp = r.stage.it.spots.find(q => q.kind === kind), p = g.people.add(av, { state:'sit' }), q = way ? { x:way[0][0], y:sp.y, z:way[0][1] } : sp; [p.x, p.y, p.z] = r.stage.at(q.x, q.y, q.z); p.yaw = r.stage.yaw+(sp.yaw || 0); p.keep = true; p.onStage = true; p.wear.length = 0; p.line0 = s;

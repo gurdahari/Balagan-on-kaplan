@@ -213,7 +213,7 @@ export class Small {
   }
   /** twice a second: has fright scattered them, does it rain, is everybody gone? */
   look() {
-    const C = this.crowd, q = this.q; let run = 0, here = 0; for (let a = 0; a < C.n; a++) { if (C.st[a] === OFF) continue; here++; if (C.st[a] === RUN) run++; } if (/come|stand|march/.test(q.phase)) { if (run > 3 && run > here*.45) { this.panic = true; q.to('go'); } this.wet = this.g.sky.rain > .35 ? this.wet+.6 : 0; if (this.wet > 25 && !this.o.stay) q.end(); } if (q.phase === 'go' && !here && !this.due?.length) q.over();
+    const C = this.crowd, q = this.q; let run = 0, here = 0; for (let a = 0; a < C.n; a++) { if (C.st[a] === OFF) continue; here++; if (C.st[a] === RUN) run++; } if (/come|stand|march/.test(q.phase)) { /* they run for good when most of them run, and for longer than the first fright; otherwise they stop, look round and come back */ this.fled = run > 3 && run > here*.45 ? (this.fled || 0)+.5 : 0; if (this.fled > 2.4 || run > here*.8 && run > 3) { this.fled = 0; this.panic = true; q.to('go'); } this.wet = this.g.sky.rain > .35 ? this.wet+.6 : 0; if (this.wet > 25 && !this.o.stay) q.end(); } if (q.phase === 'go' && !here && !this.due?.length) q.over();
   }
   /** the phase has changed */
   to(p) {
@@ -240,7 +240,7 @@ class Stand {
 export class Smalls {
   constructor(r) {
     this.r = r; const g = this.g = r.g; this.L = []; this.pool = []; this.stands = []; /* those that are there for real now: passers-by walk around them */ this.cur = null; const all = f => { for (const s of this.pool) if (s.on) f(s); }, near = (s, x, z, m) => dist2(s.x, s.z, x, z) < (s.r+m)**2;
-    g.on('harm', e => all(s => { if (s.crowd.inside(e.p.x, e.p.z, 3)) s.crowd.scare(e.p.x, e.p.z, e.dead ? 16 : e.how === 'fist' ? 4 : 9, e.how === 'fist' ? .45 : .9); })); g.on('crash', (c, e) => all(s => { if (e.dv > 2.4 && near(s, e.x, e.z, 8)) s.crowd.scare(e.x, e.z, 11, .7); })); g.on('weapon', e => { if (e?.kind) all(s => { if (near(s, e.x, e.z, 14)) s.crowd.scare(e.x, e.z, e.kind === 'gun' ? 30 : 12, .9); }); }); g.on('shot', e => all(s => { if (e.p === undefined && near(s, e.x, e.z, 45)) s.crowd.scare(e.x, e.z, 70, 1); }));
+    g.on('harm', e => all(s => { if (s.crowd.inside(e.p.x, e.p.z, 3)) s.crowd.scare(e.p.x, e.p.z, e.dead ? 16 : e.how === 'fist' ? 4 : 9, e.how === 'fist' ? .45 : .9); })); g.on('crash', (c, e) => all(s => { /* a bump makes the nearest jump aside, only a real accident frightens everybody */ if (e.dv > 2.4 && near(s, e.x, e.z, 8)) s.crowd.scare(e.x, e.z, Math.min(11, 2.5+e.dv*.8), Math.min(.7, .12+e.dv*.05)); })); g.on('weapon', e => { if (e?.kind) all(s => { if (near(s, e.x, e.z, 14)) s.crowd.scare(e.x, e.z, e.kind === 'gun' ? 30 : 12, .9); }); }); g.on('shot', e => all(s => { if (e.p === undefined && near(s, e.x, e.z, 45)) s.crowd.scare(e.x, e.z, 70, 1); }));
   }
   /** full persons of all of them, for the count of the street */
   get full() { let n = 0; for (const s of this.pool) n += s.crowd.full.length; return n; }

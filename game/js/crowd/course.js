@@ -64,7 +64,7 @@ export class Course {
   to(phase) {
     const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (this.free) g.sky.speed = SPEED/4; else if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); } const say = L => { C.lines = L.map(tr); };
     if (phase === 'arrive') { this.due = true; for (let a = 0; a < this.n; a++) C.off(a); this.fill(this.n*.09, true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
-    else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = r.pa(MARCH.host, 'march')+1; }
+    else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = r.pa(any(MARCH.host), 'march')+1; }
     else if (phase === 'sit') { say(SIT.say); this.litter(); this.bonfire(); this.drivers(); this.title(SIT); r.bring(null); r.wait = 2; }
     else if (phase === 'clear') { say(RETORT); this.litter(); this.bonfire(); this.drivers(); this.police(); }
     else if (phase === 'home') { say(OVER.say); this.litter(); this.title(OVER); this.reopen(); this.shuffle(); C.song = null; C.set('calm'); r.bring(null); r.wait = 1e9; for (const a of this.M) if (this.mark[a] === 1 && C.st[a] !== OFF) this.leave(a); }
@@ -205,7 +205,7 @@ export class Course {
   // ------------------------------------------------------------------ what is heard when nobody speaks on the stage
   talk() {
     const r = this.r, C = r.crowd, p = this.phase, k = this.k++, chant = L => { L = r.heard(L); r.shout(L[(k>>1)%L.length], 2); }, calm = s => { C.song = r.reaction = null; C.set('calm'); r.say('gap'); r.wait = s; }, sing = () => { C.set('sing'); C.song = r.chant = 'chant_oh'; r.reaction = 'sing'; r.say('sing'); r.wait = 15.4; };
-    if (p === 'arrive') { if (k%2 === 0) { calm(0); r.wait = r.pa(WARM[(k>>1)%WARM.length], 'warm'+k)+7; } else if (this.t > this.len*.5) chant(r.R.chants); else calm(12); } else if (p === 'march') { if (k%3 === 2) calm(7); else chant(r.R.road); } else if (p === 'sit') { if (k%3 === 0) sing(); else if (k%3 === 1) calm(8); else chant(r.R.road); } else if (p === 'clear') { if (k%2) { calm(5); C.set('boo'); } else chant(r.R.road); } else r.wait = 1e9;
+    if (p === 'arrive') { if (k%2 === 0) { calm(0); if (!k) this.w5 = Math.floor(rnd()*WARM.length); const w = ((k>>1)*5+this.w5)%WARM.length; r.wait = r.pa(WARM[w], 'warm'+w)+7; } else if (this.t > this.len*.5) chant(r.R.chants); else calm(12); } else if (p === 'march') { if (k%3 === 2) calm(7); else chant(r.R.road); } else if (p === 'sit') { if (k%3 === 0) sing(); else if (k%3 === 1) calm(8); else chant(r.R.road); } else if (p === 'clear') { if (k%2) { calm(5); C.set('boo'); } else chant(r.R.road); } else r.wait = 1e9;
   }
   // ------------------------------------------------------------------ one frame
   update(dt) {
