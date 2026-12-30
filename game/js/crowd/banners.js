@@ -76,6 +76,7 @@ export class Banners {
   /** those close to the camera are drawn from a second small table with finer cloth: r = up to which distance */
   start(r) { this.nr.value = r*r; this.r2 = r*r; this.k = 0; }
   take(i, dx = 0, dz = 0) { const k = this.k; if (k >= this.cap) return; this.k++; const A = this.A, D = this.N.A, o = i*BS, q = k*BS; for (let j = 0; j < BS; j++) D[q+j] = A[o+j]; D[q] += dx; D[q+2] += dz; }
+  show(on) { if (!this.mesh) return; this.mesh.visible = on; if (!on) this.N.o.visible = false; }
   /** let go of a flag, or take it up again */
   hide(i, on = true) { if (i < 0 || !this.A) return; this.A[i*BS+4] = on ? 0 : this.size[i]; this.dirt(i); }
   move(i, x, y, z, yaw, vx = 0, vz = 0, t = 0, step = 0) { if (i < 0 || !this.A) return; const A = this.A, o = i*BS; A[o+15] = Math.floor(A[o+15])+.99*step; A[o] = x; A[o+1] = y; A[o+2] = z; A[o+3] = yaw; A[o+12] = vx; A[o+13] = vz; A[o+14] = t; this.dirt(i); }

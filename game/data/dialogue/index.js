@@ -4,6 +4,7 @@ import * as fight from './fight.js';
 import * as police from './police.js';
 import * as hero from './hero.js';
 import * as protest from './protest.js';
+import * as groups from './groups.js';
 import * as life from './life.js';
 import * as life2 from './life_things.js';
 import * as scenes from './scenes.js';
@@ -18,6 +19,7 @@ const ALL = [
   police,
   hero,
   protest,
+  groups,
   life,
   life2,
   scenes,
