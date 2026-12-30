@@ -35,10 +35,12 @@ export class Mass {
   }
   /** the chant runs through the crowd: single voices close by, the rows behind a moment later, the whole street as a dull wall. It hangs on the first beat of the caller (t1), who stands at the lectern or has a megaphone */
   sing(H, m, dt) {
-    const g = this.g, A = this.A, c = SING.test(m) ? H.chant : null, P = A.space, S = this.S, now = A.ctx.currentTime, t1 = H.t1 === undefined ? this.T0 : now-(g.time-H.t1); if (c !== this.song || c && Math.abs(t1-this.T1) > .5 && t1 > now) { for (const q of this.cho) q?.h.stop(.9); this.lead?.forEach(q => q.h.stop(.5)); this.lead = null; this.cho.fill(null); this.song = c; this.T1 = t1; if (c && A.idx[c]) this.begin(c, H, t1); } if (!c) return; const go = now >= this.T1-.03 ? 1 : 0;
-    for (let k = 0; k < this.cho.length; k++) { const q = this.cho[k]; if (!q) continue; const s = S[this.O[q.far ? 0 : (k*2+(k > 1 ? 1 : 0))%this.n]], r = q.far ? 24 : 10+k*4; q.h.at(P.x+s.sx*r, P.y+.8, P.z+s.cz*r); q.h.cap = q.near ? 0 : 2200+9000*s.d; q.to(go*(m === 'sing' ? .75 : 1)*(q.near ? clamp(H.near*1.6) : q.far ? .35+.65*H.all : s.d)*q.g, dt, go && now-this.T1 < .5 ? 14 : 2.6, 1.6); }
-    for (const q of this.lead || []) q.to(go*q.g, dt, 14, 3);
+    const g = this.g, A = this.A, c = SING.test(m) ? H.chant : null, P = A.space, S = this.S, now = A.ctx.currentTime, t1 = H.t1 === undefined ? this.T0 : now-(g.time-H.t1); if (c !== this.song || c && Math.abs(t1-this.T1) > .5 && t1 > now) { for (const q of this.cho) q?.h.stop(.9); this.lead?.forEach(q => q.h.stop(.5)); this.lead = null; this.cho.fill(null); this.song = c; this.T1 = t1; if (c && A.idx[c]) this.begin(c, H, t1); } if (!c) return; const go = now >= this.T1-.05 ? 1 : 0;
+    for (let k = 0; k < this.cho.length; k++) { const q = this.cho[k]; if (!q) continue; const s = S[this.O[q.far ? 0 : (k*2+(k > 1 ? 1 : 0))%this.n]], r = q.far ? 24 : 10+k*4; q.h.at(P.x+s.sx*r, P.y+.8, P.z+s.cz*r); q.h.cap = q.near ? 0 : 2200+9000*s.d; this.hit(q, go, (m === 'sing' ? .75 : 1)*(q.near ? clamp(H.near*1.6) : q.far ? .35+.65*H.all : s.d)*q.g, dt); }
+    for (const q of this.lead || []) this.hit(q, go, q.g, dt);
   }
+  /** silent until the first beat, then there at once */
+  hit(q, go, v, dt) { if (go && !q.go) { q.go = 1; q.v = q.s = v; q.h.vol(v, .012); } else q.to(go*v, dt, 2.6, 1.6); }
   begin(c, H, t1) {
     const A = this.A, I = A.idx, n = this.cho.length, bed = (f, late, g, o) => { A.get(f); const b = new Bed(A, f, { x:0, y:0, z:0, ref:13, roll:.8, echo:.35, clear:true, sync:t1+late, fade:.01, ...o }); b.g = g; return b; }; let k = 0; if (I[c+'_near']) { const b = this.cho[k++] = bed(c+'_near', .01, 1, { echo:.15 }); b.near = true; } if (I[c+'_far'] && n > 2) { const b = this.cho[n-1] = bed(c+'_far', .14, 1, { ref:30, echo:.2 }); b.far = true; } for (let j = 0; k < n; k++, j++) if (!this.cho[k]) this.cho[k] = bed(c, .02+j*.05+R()*.02, 1-j*.14);
     const L = H.lead, f = I[c+'_lead'] ? c+'_lead' : I[c+'_call'] ? c+'_call' : null; if (!L || !f) return; A.get(f); this.lead = L.pa && this.g.event?.pa ? this.towers().map(x => { const b = new Bed(A, f, { x:x.t.x, y:x.t.y, z:x.t.z, ref:x.t === x.st ? 26 : 16, roll:1, echo:.4, clear:true, sync:t1+x.late, fade:.01, cone:x.t }); b.g = 1; return b; }) : [Object.assign(new Bed(A, f, { x:L.x, y:(L.y ?? A.space.y)+1.7, z:L.z, ref:7, roll:1.1, echo:.35, sync:t1, fade:.01 }), { g:1 })];
@@ -51,7 +53,7 @@ export class Mass {
   /** single voices of the many: whistles, horns, somebody with a megaphone */
   extras(M, m, dt, all, best) {
     const A = this.A, P = A.space, g = this.g; if (R() < dt*M.wh*clamp(all*1.4)) { const s = this.S[this.O[R()*R()*this.n|0]], r = 8+R()*30, x = P.x+s.sx*r+(R()-.5)*r*.6, z = P.z+s.cz*r+(R()-.5)*r*.6; A.event(R() < .62 ? 'crowd.whistle' : 'crowd.airhorn', { x, y:P.y+.5, z, vol:.5+.5*best }); }
-    if (/listen|silence|panic/.test(m) || (this.mt = (this.mt ?? 6)-dt) > 0) return; this.mt = 9+R()*12; const d = this.dr[0]; if (!d || P.dist(d.p.x, P.y, d.p.z) > 32) return; const p = d.p.lead ||= { x:d.p.x, y:d.p.y ?? P.y, z:d.p.z, sex:R() < .6 ? 'm' : 'f', id:7000+(d.p.x|0), temper:.7, height:1.9 }; p.d2 = P.dist(p.x, P.y, p.z)**2; const era = g.rally?.R?.year, q = this.L.pick(['megaphone','chant_call'], p, { era, camp:g.rally?.R?.camp, mood:.8 }, this.V); if (q && this.V.take(q[0], p, true)) this.V.say(p, this.L.words(q, p, 'm'), { id:q[0], shout:true, fx:'mega' }); else if (R() < .3) A.event('megaphone.squeal', { x:p.x, y:p.y+1.5, z:p.z, vol:.5 });
+    if (/listen|silence|panic/.test(m) || (this.mt = (this.mt ?? 6)-dt) > 0) return; this.mt = 9+R()*12; const d = this.dr[0]; if (!d || P.dist(d.p.x, P.y, d.p.z) > 32) return; const p = d.p.lead ||= { x:d.p.x, y:d.p.y ?? P.y, z:d.p.z, sex:R() < .6 ? 'm' : 'f', id:7000+(d.p.x|0), temper:.7, height:1.9 }; p.d2 = P.dist(p.x, P.y, p.z)**2; const era = g.rally?.R?.era, q = this.L.pick(['megaphone','chant_call'], p, { era, camp:g.rally?.R?.camp, mood:.8 }, this.V); if (q && this.V.take(q[0], p, true)) this.V.say(p, this.L.words(q, p, 'm'), { id:q[0], shout:true, fx:'mega' }); else if (R() < .3) A.event('megaphone.squeal', { x:p.x, y:p.y+1.5, z:p.z, vol:.5 });
   }
   /** the mood changes: that starts in one corner and runs through the street */
   turn(m, was) {
@@ -68,8 +70,10 @@ export class Mass {
     // no voice at all: one hears that somebody speaks, but not what
     const n = `mumble_${q.sex === 'f' ? 'f' : 'm'}_${1+(R()*4|0)}`; this.A.get(n).then(b => { if (b && g.event) this.pa({ buf:b, off:0, len:Math.min(b.duration, q.length), next:q.length }, (this.A.idx[n]?.gain ?? .3)*2.2, q); });
   }
-  /** the nearest loudspeakers; late = seconds after the first of them */
-  towers() { const E = this.g.event, P = this.A.space, st = E.pa[E.pa.length-1], T = E.pa.map(t => { const d = P.dist(t.x, t.y, t.z); return { t, st, d, late:(Math.hypot(t.x-st.x, t.z-st.z)+d)/AIR }; }).sort((a, b) => a.d-b.d).slice(0, this.g.R.preset === 'low' ? 2 : 4), t0 = Math.min(...T.map(x => x.late)); for (const x of T) x.late -= t0; return T; }
+  /** the loudspeakers that are loudest here (they point down the street, behind them it is quiet); late = seconds after the first of them */
+  towers() {
+    const E = this.g.event, P = this.A.space, st = E.pa[E.pa.length-1], T = E.pa.map(t => { const d = P.dist(t.x, t.y, t.z), a = ((P.x-t.x)*t.dirx+(P.z-t.z)*t.dirz)/Math.max(d, 1), ref = t === st ? 26 : 16; return { t, st, d, w:ref/Math.max(ref, d)*(a > .42 ? 1 : a < -.64 ? .3 : .3+.7*(a+.64)/1.06), late:(Math.hypot(t.x-st.x, t.z-st.z)+d)/AIR }; }).sort((a, b) => b.w-a.w).slice(0, this.g.R.preset === 'low' ? 2 : 4), t0 = Math.min(...T.map(x => x.late)); for (const x of T) x.late -= t0; return T;
+  }
   /** one line through the nearest towers. Each tower waits until the sound of the stage has come by, so near the stage everything is one voice and further back it trails off */
   pa(o, gain = 1, q) {
     const A = this.A, c = A.ctx; if (this.play) { for (const s of this.play.L) { try { s.g.gain.setTargetAtTime(0, c.currentTime, .06); s.stop(c.currentTime+.3); } catch {} } this.play = null; } if (!o) return; const E = this.g.event; if (!E?.pa?.length) return; const T = this.towers(), L = [], n0 = c.currentTime+.04; let k = 0, end = 0;

@@ -126,3 +126,85 @@ def stage_a(K):
         wire(K, [(-.4, .3, -6.35), (-.9, .03, -6.9), (-1.9, .03, -9.6)], .03, RUB, 6)
     for x, z, a in ((-7.0, -8.7, .3), (-5.3, -9.0, .1), (6.9, -8.8, -.3), (5.2, -9.1, 0)): K.spot('guest', x, 0, z, a)
     for sx in (1, -1): stagelamp(K, (sx*6.05, D+2.28, -4.15))
+# ================================================================ towers in the crowd
+def stay(K, x, z, h, bx, bz, r=.007):
+    """steel stay from the top of a tower to a concrete block, with a turnbuckle and red and white tape at eye level"""
+    block(K, bx, 0, bz, 1.0, .5, .6, math.atan2(bx-x, bz-z)); a, b = (x, h, z), (bx, .56, bz); K.bar('plain', a, b, r if K.q == 0 else r*1.6, STEEL, 2, 4)
+    if K.q == 0:
+        p = lambda t: tuple(a[i]+(b[i]-a[i])*t for i in range(3)); K.tube('plain', p(.90), p(.96), .016, GAL, 2, 6); k = (h-1.95)/(h-.56)
+        for i in range(3): K.box('plain', *(v-.03 for v in p(k+i*.035)), *(v+.03 for v in p(k+i*.035)), (RED, OFFW, RED)[i], 0)
+def screen_tower(K):
+    """LED wall for the people further back: scaffold, screen 5 x 3 m from y = 3, print below, small loudspeakers"""
+    X, Z, H = (-2.57, 0, 2.57), (-1.035, 1.035), 6.30; scaffold(K, X, Z, H, diag=('back', 'left', 'right'), rail=False); K.solid(-2.6, 0, -1.1, 2.6, H, 1.25)
+    K.picture('screen', 'main', -2.5, 3.0, 2.5, 6.0, 1.20); ledback(K, -2.5, 3.0, 2.5, 6.0, 1.20, c=.75); K.picture('print', 'banner', -2.5, .42, 2.5, 2.86, 1.10, .02, 14, 6, CLOTH, seed=3)
+    if K.q < 2:
+        for x in (-1.9, 0, 1.9): K.bar('plain', (x, 6.12, -1.0), (x, 6.12, 1.14), .035, GAL, 1, 6)
+        for sx in (1, -1): sidecloth(K, sx*2.62, -1.0, 1.0, .35, 6.1, sx, col=lin('#1d1d20'), fold=.02, pitch=.6)
+    for sx in (1, -1):
+        block(K, sx*1.6, 0, -1.65, 1.2, .5, .6, .04*sx); block(K, sx*1.6, .5, -1.65, 1.2, .5, .6, -.03*sx); K.bar('plain', (sx*1.6, 1.0, -1.65), (sx*1.6, 4.4, -1.08), .024, GAL, 1, 6); K.bbox('plain', sx*2.98-.19, 4.7, .96, sx*2.98+.19, 5.42, 1.32, BLK, 1, .02); K.box('plain', sx*2.98-.165, 4.725, 1.32, sx*2.98+.165, 5.395, 1.335, BLK2, 0, 'Z'); K.bar('plain', (sx*2.57, 5.06, 1.035), (sx*2.98, 5.06, 1.0), .024, GAL, 1, 6)
+    if K.q < 2: rack(K, -.7, .02, -.35, pi, .9, 6); distro(K, .7, .02, -.4, pi); wire(K, [(-.7, .7, -.72), (-.9, 2.0, -.98), (-.9, 4.3, .9)], .014, RUB, 4); wire(K, [(.7, .2, -.7), (1.0, .03, -1.6), (2.4, .03, -3.2)], .022, RUB, 5)
+def pa_tower(K):
+    """delay tower: scaffold with a hanging line array, bass boxes and four stays"""
+    X = (-1.035, 1.035); H = 6.5; scaffold(K, X, X, H, diag=('left', 'right', 'back'), rail=False); K.solid(-1.1, 0, -1.1, 1.1, H, 1.1); truss(K, (0, H+.16, -1.30), (0, H+.16, 1.95), .29); [K.bar('plain', (-1.035, H, z), (1.035, H, z), .026, GAL, 1, 6) for z in (-.9, .9)] if K.q < 2 else None
+    array(K, (0, 5.80, 1.62), 6, top=H+.02); [sub(K, dx, 0, 1.62) for dx in (-.56, .56)]
+    K.picture('print', 'banner', -1.0, 1.30, 1.0, 3.70, 1.10, .015, 6, 6, CLOTH, seed=5)
+    if K.q < 2:
+        for sx in (1, -1): sidecloth(K, sx*1.09, -1.0, 1.0, .3, 3.7, sx, col=lin('#1d1d20'), fold=.02, pitch=.6)
+        rack(K, 0, .02, -.2, pi, 1.0, 6); wire(K, [(.1, .9, -.55), (.9, 2.2, -.95), (.3, 6.3, .2)], .016, RUB, 5); wire(K, [(.2, .1, -.6), (.6, .03, -1.8), (.4, .03, -3.0)], .022, RUB, 5)
+    for sx in (1, -1):
+        for sz in (1, -1): stay(K, sx*1.035, sz*1.035, 6.2, sx*2.55, sz*2.35)
+# ================================================================ stage b: 18 x 12 m, flat silver roof, three screens
+def stage_b(K):
+    D, X, Z = 1.90, 9., 6.; q0 = K.q == 0; S_ = 9.7; HT = 9.55
+    deckplates(K, -X, -Z, X, Z, D, 2., 1.5); K.solid(-X, 0, -Z, X, D, Z)
+    if K.q < 2: legs(K, [-8.9+i*2.543 for i in range(8)], (-5.9,), D-.09); K.box('plain', -X+.1, 0, -4.6, X-.1, D-.1, -4.58, CLOTH, 0, 'z')
+    for sx, n in ((-1, 'skirtL'), (1, 'skirtR')): a, b = sorted((sx*4.62, sx*X)); K.picture('print', n, a, .05, b, D-.10, Z+.035, .016, 14, 3, CLOTH, seed=2+sx)
+    for sx in (1, -1): sidecloth(K, sx*(X+.03), -Z, Z, .03, D-.06, sx, fold=.03)
+    stairs(K, 0, D, Z, 9.2, 0., closed=True, rise=.173, tread=.32, step=lin('#3c3e42')); [K.solid(sx*4.6-.02, 0, Z, sx*4.6+.02, .6, Z+3) for sx in (1, -1)]
+    # ---- roof: four towers, frame, cross trusses, white cover
+    tr = dict(w=.52, col=ALU, l=2, r=.030)
+    for sx in (1, -1):
+        for z in (Z+.2, -Z-.1):
+            truss(K, (sx*S_, .16, z), (sx*S_, 10.55, z), **tr); K.solid(sx*S_-.4, 0, z-.4, sx*S_+.4, 9, z+.4); K.box('plain', sx*S_-.7, 0, z-.7, sx*S_+.7, .12, z+.7, GAL2, 2); K.box('plain', sx*S_-.34, HT-.34, z-.34, sx*S_+.34, HT+.34, z+.34, GAL2, 2)
+            if K.q < 2: [K.tube('plain', (sx*S_+dx*.30, .9, z+dz*.30), (sx*S_+dx*.95, .14, z+dz*.95), .035, GAL2, 2, 6) for dx, dz in ((1, 1), (1, -1), (-1, 1), (-1, -1))]
+            if q0: K.bbox('plain', sx*S_-.16, 10.55, z-.13, sx*S_+.16, 10.86, z+.13, YEL, 1, .02)
+        truss(K, (sx*S_, HT, -Z+.2), (sx*S_, HT, Z-.1), side=(1, 0, 0), **tr); block(K, sx*(S_+.95), 0, -Z-.1, 1.0, .8, 1.2)
+    for z in (Z+.2, .1, -Z-.1): truss(K, (-S_+.3, HT, z), (S_-.3, HT, z), **tr)
+    cov = lambda u, v: (-10.5+21*u, 10.02+.42*v-.10*abs(math.sin(u*pi*6))*(1 if K.q == 0 else .3), 7.3-14.4*(1-v) if False else -7.1+14.4*v)
+    K.sheet('plain', cov, 24, 8, lambda u, v: sh(OFFW, .93+.05*math.sin(v*24)), 1); K.sheet('plain', lambda u, v: (-10.5+21*u, 9.42+(1.02)*v, 7.31), 12, 1, OFFW, 1)
+    for sx in (1, -1): K.sheet('plain', lambda u, v, sx=sx: (sx*10.51, 9.45+(.57+.42*(u if sx < 0 else 1-u))*v, -7.1+14.4*(u if sx < 0 else 1-u)), 4, 1, OFFW, 1)
+    K.picture('print', 'header', -6.5, 9.50, 6.5, 10.38, 7.34, .0, 13, 1)
+    # ---- lamps
+    Y = HT-.42
+    for i, x in enumerate((-7.8, -5.2, -2.2, 2.2, 5.2, 7.8)): par(K, (x, Y, Z+.1), (-x*.06, -1, -.95), col=(WARM, COOL)[i % 2]) if i in (0, 2, 3, 5) else profile(K, (x, Y, Z+.15), (-x*.8, -4.6, -2.4), cone=14)
+    for x in (-6.6, 0, 6.6): blinder(K, (x, Y+.02, Z+.35), (x*.03, -.42, 1), (2, 2))
+    for i, x in enumerate((-7.2, -4.3, -1.5, 1.5, 4.3, 7.2)): movinghead(K, (x, Y+.12, .1), (x*.05, -.62, .78), col=((.45, .65, 1.), (1., .95, .9))[i % 2])
+    for i, x in enumerate((-8.4, -5.0, 5.0, 8.4)): movinghead(K, (x, D, -3.7), (x*.10, 1, .42), 1, col=(.6, .75, 1.), scale=.9)
+    # ---- screens
+    K.picture('screen', 'main', -8., 2.45, 8., 8.95, -4.9); ledback(K, -8., 2.45, 8., 8.95, -4.9, c=1.6 if q0 else 1.); K.solid(-8.05, 2.2, -5.1, 8.05, 9, -4.85); K.sheet('plain', lambda u, v: (-8.4+16.8*u, D+.01+.62*v, -5.0), 20, 1, CLOTH, 0)
+    if q0: [K.bar('plain', (x, D, -5.35), (x, 9.2, -5.35), .024, GAL, 1, 6) or K.bar('plain', (x, D+.02, -5.95), (x, 6.5, -5.35), .024, GAL, 1, 6) for x in (-7, -3.5, 0, 3.5, 7)]; [K.box('plain', x-.03, 8.95, -4.98, x+.03, 9.30, -4.92, GAL2, 2) for x in (-6, -2, 2, 6)]
+    for sx, n, w in ((-1, 'left', 'wingL'), (1, 'right', 'wingR')):
+        c = 13.*sx; sc = tuple(sorted((c-2.28, c, c+2.28))); scaffold(K, sc, (2.0, 4.07), 9.0, diag=('back',), rail=False); K.solid(c-2.35, 0, 1.95, c+2.35, 9, 4.3)
+        K.picture('screen', n, c-2.25, 2.9, c+2.25, 8.9, 4.22); ledback(K, c-2.25, 2.9, c+2.25, 8.9, 4.22, c=1.5 if q0 else 1.); K.picture('print', w, c-2.25, .35, c+2.25, 2.80, 4.14, .02, 12, 5, CLOTH, seed=7+sx)
+        if K.q < 2: [sidecloth(K, c+e*2.33, 2.0, 4.05, .3, 8.9, e, col=lin('#1d1d20'), fold=.02, pitch=.7) for e in (1, -1)]
+        for dx in (-1.5, 1.5): block(K, c+dx, .02, 1.35, 1.2, .8, .8)
+        # sound between roof and side screen
+        truss(K, (sx*10.20, 9.14, 5.2), (sx*10.20, 9.14, 7.6), .30, col=ALU, l=2); array(K, (sx*10.20, 8.45, 7.15), 10, yaw=-sx*.08, top=9.0)
+        for i in (0, 1):
+            for j in (0, 1, 2): sub(K, sx*(6.4+i*1.14), j*.565, 7.05)
+        for i in range(5): flagpole(K, sx*(11.0+i*1.0), 0, 5.9+.1*(i % 2), 6.6, 1.5, 1.05, yaw=.12*(i-2), wave=.25, seed=i+3*sx)
+        # wings, stairs, railings
+        sidecloth(K, sx*8.75, -4.9, 2.2, D-.02, 9.2, -sx, fold=.06, pitch=.5); K.solid(sx*8.75-.04, D, -4.9, sx*8.75+.04, 4, 2.2); stairs(K, sx*6.9, D, -Z, 1.4, pi)
+        fill(K, sx*2.4, D, 5.7); fill(K, sx*5.6, D, 5.7)
+    railing(K, (-6.1, D, -Z+.04), (6.1, D, -Z+.04)); railing(K, (7.7, D, -Z+.04), (X-.05, D, -Z+.04)); railing(K, (-X+.05, D, -Z+.04), (-7.7, D, -Z+.04))
+    # ---- people
+    lectern(K, 0, D, 4.35); K.spot('speaker', 0, D, 3.78, 0.); wedge(K, -1.25, D, 4.6, pi-.32); wedge(K, 1.25, D, 4.6, pi+.32); wedge(K, 3.0, D, 3.2, pi); wedge(K, 5.2, D, 3.0, pi+.1)
+    micstand(K, -2.8, D, 3.9, pi, 1.50); K.spot('host', -2.8, D, 3.45, 0.); K.box('plain', -6.9, D+.002, 3.5, -5.6, D+.28, 4.8, BLK, 1); K.solid(-6.9, D, 3.5, -5.6, D+.28, 4.8); K.spot('interpreter', -6.25, D+.28, 4.15, .12)
+    B = D+.40; deckplates(K, 2.4, -3.9, 4.9, -1.4, B, 1.25, 1.25, f='xXzZ'); K.solid(2.4, D, -3.9, 4.9, B, -1.4); drumkit(K, 3.65, B, -2.4); K.spot('band', 3.65, B, -2.97, 0., role='drums'); amp(K, 5.8, D, -2.9, -.22); keyboard(K, -.9, D, -1.6, .28); K.spot('band', -1.08, D, -2.23, .28, role='keys')
+    guitar(K, 5.6, D, -.4, -.4); micstand(K, 3.0, D, 2.3, pi, 1.52, 1., 'tri'); micstand(K, 5.2, D, 2.1, pi+.1, 1.55, 1., 'tri'); K.spot('band', 3.0, D, 1.6, 0., role='voice'); K.spot('band', 5.2, D, 1.4, 0., role='guitar')
+    if K.q < 2: rack(K, 1.2, 0, -7.2, pi, 1.2, 8); rack(K, 1.95, 0, -7.25, pi+.05, 1.2, 8); distro(K, -.4, 0, -7.3, pi); case(K, -3.4, 0, -8.0, 1.2, .75, .6, .05); case(K, -2.0, 0, -8.1, 1.2, .75, .6, -.04, lin('#23324a')); case(K, 3.6, 0, -8.2, 1.6, .55, .6, .1); wire(K, [(-.4, .3, -7.5), (-.9, .03, -8.4), (-1.9, .03, -11)], .03, RUB, 6)
+    # ---- pit
+    W = 9.9; pitfence(K, (-W, 11.2), (W, 11.2)); pitfence(K, (W, 11.2), (W, 8.0)); pitfence(K, (-W, 8.0), (-W, 11.2))
+    for x in (-7.4, -2.8, 2.8, 7.4): K.spot('guard', x, 0, 10.2, 0.)
+    for x in (-5.6, -4.2, -1.3, 1.1, 3.9, 5.5): K.spot('photographer', x, 0, 9.5, pi)
+    for x, z, a in ((-7.6, -9.6, .3), (-5.6, -9.9, .1), (7.5, -9.6, -.3), (5.6, -9.9, 0)): K.spot('guest', x, 0, z, a)
