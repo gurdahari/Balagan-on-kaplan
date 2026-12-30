@@ -94,6 +94,8 @@ def layout():
         w, h = [q // 16 for q in sz[n]]
         free = np.cumsum(np.cumsum(np.pad(used, ((1, 0), (1, 0))).astype(int), 0), 1)
         s = free[h:, w:] - free[:-h, w:] - free[h:, :-w] + free[:-h, :-w]
+        if w * 16 == 320:
+            s[:, 61:] = 1                                                    # four columns of the large ones, three of the 256 beside them: 4 x 320 + 3 x 256 = 2048
         ys, xs = np.nonzero(s == 0)
         if not len(ys):
             raise SystemExit(f'no room for {n}, {int((~used).sum())} of {G * G} cells free')
