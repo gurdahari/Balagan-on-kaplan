@@ -1,8 +1,9 @@
 // Vehicles on duty: ambulance and patrol cars. Far away they slide along the lanes without physics, near the player they are real cars with somebody at the wheel who overtakes, brakes and reverses out of a jam.
 import { THREE } from '../render/shared.js';
 import { Car } from '../actors/cars.js';
-import { clamp, damp, dampAngle, wrap, dist2, lerp } from '../core/util.js';
-const FR = new THREE.Frustum(), M4 = new THREE.Matrix4(), SP = new THREE.Sphere(), A = {}, D = {}, road = c => c < 2 || c === 35;
+import { GR } from '../phys/world.js';
+import { clamp, damp, dampAngle, wrap, dist2, lerp, smooth } from '../core/util.js';
+const FR = new THREE.Frustum(), M4 = new THREE.Matrix4(), SP = new THREE.Sphere(), A = {}, D = {}, road = c => c < 2 || c === 35, SIDES = [0, -2.9, 2.9, -5.4];
 /** can the camera see a point on the street? */
 export const seen = (g, x, z, far = 130) => { const c = g.R.cam; if (dist2(x, z, c.position.x, c.position.z) > far*far) return false; FR.setFromProjectionMatrix(M4.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); SP.center.set(x, g.city.T(x, z)+1, z); SP.radius = 2.5; return FR.intersectsSphere(SP); };
 /** a free place on a lane between r0 and r1 metres from a point that the camera does not show */
@@ -38,8 +39,15 @@ export class Driver {
     }
     this.wheel(v, dt, end());
   }
-  /** how far the way is free when the car keeps `r` metres to the right of its own line */
-  room(v, r, reach) { const c = this.c; let best = 1e9, bv = 0; for (const o of this.g.cars.active) { if (o === c || o.gone || !o.v || o === this.prey) continue; const w = o.v, dx = w.x-v.x, dz = w.z-v.z, f = dx*v.fx+dz*v.fz; if (f < 0 || f > reach+4) continue; const m = w.model, cs = Math.abs(w.fx*v.fx+w.fz*v.fz), sn = Math.abs(w.fx*v.fz-w.fz*v.fx), hw = m.wid/2*cs+m.len/2*sn, hl = m.len/2*cs+m.wid/2*sn, x = -dx*v.fz+dz*v.fx; if (Math.abs(x-r) > hw+this.hw+.30 || Math.abs(w.y-v.y) > 2) continue; const d = f-hl-this.hl; if (d < best) { best = d; bv = w.vx*v.fx+w.vz*v.fz; } } this.rv = bv; return best; }
+  /** how far the line `o` metres to the right of the way is free: vehicles, people, posts and walls on it. H = drives straight at somebody */
+  room(v, o, R, H) {
+    this.rv = 0; if (this.free0) return 1e9; const g = this.g, c = this.c, E = g.cars.eyes, W = c.way ||= new Float32Array(30), n = c.wn = Math.min(15, 4+Math.ceil(R/2.4)), F = E.hit; F.d = 1e9; F.v = 0; c.x = v.x; c.z = v.z; W[0] = v.x; W[1] = v.z; const hx = H ? H.x-v.x : 0, hz = H ? H.z-v.z : 0, hd = Math.hypot(hx, hz) || 1;
+    for (let i = 1; i < n; i++) { const d = i*2.4; if (H) { const k = Math.min(d, hd)/hd; W[i*2] = v.x+hx*k; W[i*2+1] = v.z+hz*k; continue; } const q = this.pt(this.s+d, D), f = this.lat+(o-this.lat)*smooth(0, 8, d); W[i*2] = q.x-q.dz*f; W[i*2+1] = q.z+q.dx*f; }
+    for (const a of g.cars.active) if (a !== c && !a.gone && a.v && a !== this.prey && Math.abs(a.v.y-v.y) < 2 && dist2(a.v.x, a.v.z, v.x, v.z) < 1800) E.body(c, a, a.v);
+    for (const p of g.people.near) if (!p.gone && !p.inCar && p !== this.prey && Math.abs((p.y ?? v.y)-v.y) < 2) E.see(c, p.x, p.z, 0, 0, .5); const P = g.player; if (!P.car && P !== this.prey && !this.hunt) E.see(c, P.pos.x, P.pos.z, 0, 0, .5);
+    const y = v.y+.6; for (let i = 0; i < n-1 && i*2.4-this.hl < F.d; i++) { const x = W[i*2], z = W[i*2+1], dx = W[i*2+2]-x, dz = W[i*2+3]-z, L = Math.hypot(dx, dz); if (L < .2) break; let b = 1e9; for (let e = -1; e < 2; e += 2) { const k = e*this.hw*.94/L, t = g.phys.cast(x-dz*k, y, z+dx*k, dx/L, 0, dz/L, L, GR.ray); if (t < b) b = t; } if (b <= L) { const d = Math.max(.05, i*2.4+b-this.hl); if (d < F.d) { F.d = d; F.v = 0; } break; } }
+    this.rv = F.v; return F.d;
+  }
   wheel(v, dt, end) {
     const g = this.g, I = v.input, sp = v.vlong, yaw = Math.atan2(v.fx, v.fz), c = this.c; c.brake = 0; v.engineOn = true; v.parked = false; v.simple = false;
     if (this.back > 0) { this.back -= dt; v.drive(0, .75, this.bs, 0); if (this.back <= 0) { this.plan(); I.brake = 1; } return; }
@@ -48,7 +56,7 @@ export class Driver {
     const look = 4.6+Math.max(0, sp)*.62, p = this.pt(this.s+look, A); let tx = p.x-p.dz*this.off, tz = p.z+p.dx*this.off, vt = end ? 0 : this.pace();
     const H = this.hunt; if (H) { const dx = H.x-v.x, dz = H.z-v.z, d = Math.hypot(dx, dz); if (d < 30 && g.phys.cast(v.x, v.y+1.1, v.z, dx/d, 0, dz/d, d) === Infinity) { const t = Math.min(1.1, d/22); tx = H.x+(H.vx || 0)*t; tz = H.z+(H.vz || 0)*t; vt = H.car ? Math.min(this.top, Math.hypot(H.vx || 0, H.vz || 0)+4+d*.35) : Math.sqrt(8*Math.max(0, d-this.stop))+.2; this.direct = true; } else this.direct = false; }
     // overtaking: the line with the most room
-    if ((this.scan -= dt) <= 0) { this.scan = .12; const R = 9+Math.max(0, sp)*1.5; let bs = -1e9, bo = 0, bf = 1e9, bv = 0; if (this.direct) { bf = this.room(v, 0, R); bv = this.rv; } else for (const o of [0, -2.9, 2.9, -5.4]) { if (o) { const q = this.pt(this.s+8, D), S = g.ground.surface(q.x-q.dz*o, q.z+q.dx*o); if (!road(S)) continue; } const f = this.room(v, o-this.lat, R), s = Math.min(f, R)-Math.abs(o)*1.1-(o === this.offT ? 0 : 2); if (s > bs) { bs = s; bo = o; bf = f; bv = this.rv; } } this.offT = bo; this.free = bf; this.fv = bv; }
+    if ((this.scan -= dt) <= 0) { this.scan = .12; const R = 9+Math.max(0, sp)*1.5; let bs = -1e9, bo = 0, bf = 1e9, bv = 0; if (this.direct) { bf = this.room(v, 0, R, H); bv = this.rv; } else for (const o of this.offT ? [this.offT, 0, -2.9, 2.9, -5.4] : SIDES) { if (o) { const q = this.pt(this.s+8, D), S = g.ground.surface(q.x-q.dz*o, q.z+q.dx*o); if (!road(S)) continue; } const f = this.room(v, o, R), s = Math.min(f, R)-Math.abs(o)*1.1-(o === this.offT ? 0 : 2); if (s > bs) { bs = s; bo = o; bf = f; bv = this.rv; } if (!bo && bf > R*.9) break; } this.offT = bo; this.free = bf; this.fv = bv; }
     this.off = damp(this.off, this.offT, 2.6, dt); if (this.free < 60) vt = Math.min(vt, Math.max(0, this.fv)+Math.sqrt(10*Math.max(0, this.free-1.4)));
     const dx = tx-v.x, dz = tz-v.z, e = wrap(Math.atan2(dx, dz)-yaw), L = Math.hypot(dx, dz) || 1, st = clamp(Math.atan2(2*v.wb*Math.sin(e), L)/(v.lim || .5), -1, 1);
     if (Math.abs(e) > 1.9 && sp < 4 && !end) { this.back = 1.1; this.bs = -Math.sign(e); return; } // the way lies behind: reverse with the wheel turned over

@@ -7,7 +7,7 @@ import { clamp, damp, wrap } from '../core/util.js';
 export const tr = (o, v = {}) => o[lang() === 'en' ? 'en' : 'he'].replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
 export class Status {
   constructor(g) { this.g = g; this.pain = 0; this.dirs = []; this.old = {}; g.on('hurt', (d, o) => this.hit(d, o)); }
-  make() { const h = this.g.hud.root; this.bar = el('hpb', h); this.hp = el('', this.bar, 'i'); this.st = el('', this.bar, 'u'); this.red = el('ouch', h); for (let i = 0; i < 3; i++) this.dirs.push({ e:el('hdir', h), t:0, a:0 }); this.box = el('armb', this.g.hud.top || h.querySelector('.top') || h); this.pic = el('', this.box, 'i'); this.num = el('', this.box, 'b'); this.sub = el('', this.box, 'u'); this.cross = h.querySelector('.cross'); this.arm(); }
+  make() { const h = this.g.hud.root; this.bar = el('hpb', h); this.hp = el('', this.bar, 'i'); this.st = el('', this.bar, 'u'); this.red = el('ouch', h); for (let i = 0; i < 3; i++) this.dirs.push({ e:el('hdir', h), t:0, a:0 }); this.box = el('armb', this.g.hud.top || h.querySelector('.top') || h); this.pic = el('', this.box, 'i'); this.num = el('', this.box, 'b'); this.sub = el('', this.box, 'u'); this.cross = h.querySelector('.cross'); this.bars = h.querySelector('.heat'); this.arm(); }
   /** what is in the hand, how many of it, how much is loaded */
   arm() { if (!this.box) return; const w = this.g.combat.arms.cur, u = w && icon(this.g.things, w.n, w.tint); this.box.classList.toggle('on', !!w); if (!w) return; this.pic.style.backgroundImage = u ? `url(${u})` : ''; this.num.textContent = w.D.gun ? w.mag : w.q > 1 ? '×'+w.q : ''; this.sub.textContent = w.D.gun ? w.am : ''; }
   hit(d, o) { this.pain = Math.min(1, this.pain+.25+d*.022); const b = o?.by, q = b?.v || b, D = this.dirs; if (!D.length || !q || q.x === undefined) return; const P = this.g.player.pos, a = Math.atan2(q.x-P.x, q.z-P.z); let e = D.find(k => k.t > 0 && Math.abs(wrap(k.a-a)) < .5) || D.reduce((m, k) => k.t < m.t ? k : m, D[0]); e.a = a; e.t = 1.1; }
@@ -16,6 +16,7 @@ export class Status {
   update(dt) {
     const g = this.g, P = g.player; if (!g.hud) return; if (!this.bar) this.make(); const h = clamp(P.health/100), low = h < .3 && P.alive; this.css(this.hp, 'hp', 'transform', `scaleX(${h.toFixed(3)})`); if (this.lo !== low) { this.lo = low; this.bar.classList.toggle('low', low); } const s = P.f.stam; this.css(this.st, 'st', 'transform', `scaleX(${s.toFixed(2)})`); this.css(this.st, 'so', 'opacity', P.f.guard || s < .98 && P.f.tense > 0 ? '1' : '0');
     const aim = !!P.aiming; if (this.aim !== aim && this.cross) { this.aim = aim; this.cross.classList.toggle('on', aim); }
+    const look = !!g.heat.search; if (this.look !== look && this.bars) { this.look = look; this.bars.classList.toggle('look', look); }
     this.pain = damp(this.pain, 0, 2.1, dt); this.css(this.red, 'red', 'opacity', Math.min(1, this.pain+(low ? .22+.12*Math.sin(g.time*4.4) : 0)).toFixed(2)); for (let i = 0; i < 3; i++) { const e = this.dirs[i]; if (e.t > 0) { e.t -= dt; e.on = true; e.e.style.opacity = clamp(e.t*1.6).toFixed(2); e.e.style.transform = `rotate(${(wrap(g.rig.yaw-e.a)).toFixed(3)}rad)`; } else if (e.on) { e.on = false; e.e.style.opacity = 0; } }
   }
 }

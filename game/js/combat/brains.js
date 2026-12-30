@@ -8,7 +8,7 @@ export const start = (p, T) => ({ until:T+22, next:T+.7+Math.random()*.8, side:M
 /** one step of somebody who fights; returns the speed he wants to move with, or null */
 export function think(C, p, f, dt, own) {
   const S = p.P, T = S.time, F = p.foe, q = p.fi, A = F.at, o = F.o, dx = A.x-p.x, dz = A.z-p.z, d = Math.hypot(dx, dz) || 1, ux = dx/d, uz = dz/d;
-  if (T > q.until || p.hp <= KO.hp+2 || !F.alive || F.me && o.car || d > 16 || Math.abs((A.y ?? p.y)-p.y) > 2.2) { const tired = p.hp < 50 || p.courage < .45; S.calm(p); if (tired) { S.flee(p, A, 9); if (d < 6) p.bark('beg', .8); } return null; }
+  if (T > q.until || p.hp <= KO.hp+2 || !F.alive || F.me && o.car || d > 16 || Math.abs((A.y ?? p.y)-p.y) > 2.2) { const tired = p.hp < 50 || p.courage < .45; S.calm(p); if (tired) { S.flee(p, A, 9); if (d < 6) p.bark('beg', .8); } else if (d < 7) C.cooled(p, F); return null; }
   if (f.stun > 0) return null; const M = F.mv;
   // a blow is coming: cover, step back or not see it
   if (M?.m && M.foe === f && q.seen !== F.no && F.t < M.h0) { q.seen = F.no; const r = Math.random(); if (r < q.skill*.6) q.block = T+.5+Math.random()*.3; else if (r < q.skill*.6+.09 && f.free(true)) { f.dodge(-ux+uz*q.side*.8, -uz-ux*q.side*.8); C.yield(p); return null; } }
@@ -27,8 +27,11 @@ export function provoke(C, p, A, how) {
   f.then = () => { if (p.gone || !p.alive || p.rag || p.foe) return; if (p.courage > .5 && p.hp > KO.hp+8) S.fight(p, A.o); else { S.flee(p, { x, z }, 12); if (Math.random() < .8) p.bark(p.hp < 55 ? 'beg' : 'hitme', 1); } };
 }
 /** straight to a point, round walls and cars; true = arrived */
+/** a car would hit him if he stepped off the kerb now */
+const traffic = (C, p, a) => { const g = C.g, S = g.ground, s = Math.sin(a), c = Math.cos(a); if (S.surface(p.x, p.z) < 2 || S.surface(p.x+s*1.3, p.z+c*1.3) > 1) return false; for (const o of g.cars.active) { const w = o.v; if (!w || w.speed < 2.2) continue; const dx = p.x+s*2-w.x, dz = p.z+c*2-w.z, f = dx*w.fx+dz*w.fz, q = Math.abs(dx*w.fz-dz*w.fx); if (f > -1 && f < w.speed*2+5 && q < 3) return true; } return false; };
 export function goTo(C, p, x, z, v, dt, near = .4) {
   const dx = x-p.x, dz = z-p.z, d = Math.hypot(dx, dz); p.running = v > 2.3; if (d < near) { p.v = damp(p.v, 0, 14, dt); return true; } let a = Math.atan2(dx, dz); if ((p.fe = (p.fe || 0)-dt) <= 0) {
-    p.fe = .15+Math.random()*.05; const P = C.g.phys, y = (p.y ?? 0)+.65, R = Math.min(2.6, d), test = q => P.cast(p.x, y, p.z, Math.sin(q), 0, Math.cos(q), R, GR.rag); if (test(a) >= R) p.bend = 0; else { p.bs ||= Math.random() < .5 ? -1 : 1; let b = 2.6*p.bs, m = 0; for (const k of [.5, 1, 1.5, 2.1]) { let e = test(a+k*p.bs); if (e > 1.5) { b = k*p.bs; break; } if (e > m) { m = e; b = k*p.bs; } e = test(a-k*p.bs); if (e > 2) { b = -k*p.bs; p.bs = -p.bs; break; } } p.bend = b; p.fe = .45; } }
+    p.fe = .15+Math.random()*.05; const P = C.g.phys, y = (p.y ?? 0)+.65, R = Math.min(2.6, d), test = q => P.cast(p.x, y, p.z, Math.sin(q), 0, Math.cos(q), R, GR.rag); if (test(a) >= R) p.bend = 0; else { p.bs ||= Math.random() < .5 ? -1 : 1; let b = 2.6*p.bs, m = 0; for (const k of [.5, 1, 1.5, 2.1]) { let e = test(a+k*p.bs); if (e > 1.5) { b = k*p.bs; break; } if (e > m) { m = e; b = k*p.bs; } e = test(a-k*p.bs); if (e > 2) { b = -k*p.bs; p.bs = -p.bs; break; } } p.bend = b; p.fe = .45; } if (!p.foe && traffic(C, p, a+(p.bend || 0)) && (p.kerbs = (p.kerbs || 0)+1) < 26) p.kerb = C.g.time+.25; else if (p.kerbs) p.kerbs--; }
+  if (p.kerb > C.g.time) { p.v = damp(p.v, 0, 12, dt); p.yaw = dampAngle(p.yaw, a, 10, dt); if (p.do?.t) p.do.t -= dt; return false; }
   a += p.bend || 0; p.yaw = dampAngle(p.yaw, a, 10, dt); p.v = damp(p.v, Math.min(v, .7+d*2), 7, dt); C.slide(p, Math.sin(a)*p.v, Math.cos(a)*p.v, dt); return false;
 }

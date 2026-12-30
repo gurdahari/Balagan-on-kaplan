@@ -10,6 +10,7 @@ All spoken text is in `game/data/dialogue/*.js`: plain modules, one row per line
 |---|---|
 | `mood` 0..1, `shout:true` | calm to furious; shouted |
 | `who:['taxi']` | who may say it: names from `cast.js` (left out = anybody) |
+| `need:'rain stop'` | only when this is true here and now: ids of `tools/brain/atoms.mjs`, `a\|b` = one of them, `!c` = not (see `docs/handover/brain.md`) |
 | `sex:'m'\|'f'`, `age:'young'\|'adult'\|'old'` | only this speaker (then no `{a\|b}`); young = about twenty, nobody is under eighteen |
 | `to:'m'\|'f'\|'any'` | said to a man, a woman, or to nobody in particular (then no `<a\|b>`) |
 | `era:2023\|2026` + `camp:'against'\|'for'` | against or for the government of that year, as in `slogans.js` |
