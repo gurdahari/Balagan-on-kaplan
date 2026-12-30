@@ -36,6 +36,9 @@ export function line(font, s) {
 const SOLID = [839/2048, 18/1536, .5/2048, .5/1536];                          // a spot of the letter picture that is full
 // panes of the fronts of the kit (metres of the module, tools/facades/kit_door.py): the one beside the door carries the opening hours
 const PANES = { shop_glass_a:{ door:[-.485,.445,.438,2.575], panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575]] }, shop_glass_b:{ door:[.58,.14,1.46,2.68], panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68]] }, shop_wood:{ door:[.53,.65,1.0,2.10], panes:[[-1.01,.65,-.57,2.10],[1.04,.65,1.5,2.10]] } }; PANES.shop_glass_f = PANES.shop_glass_m = PANES.shop_glass_b;
+const FIELD = new Set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm pelephone golda bug'.split(' '));   // marks with a ground of their own: they keep their colours on the glass
+const FILM = /^(market|pharm|electro|bank|home|print)$/;                       // large shops with a band of coloured film on the glass
+const lum = c => c[0]*.3+c[1]*.6+c[2]*.1;
 const hx = s => { const v = parseInt(s.slice(1), 16); return [v>>16&255, v>>8&255, v&255].map(c => Math.pow(c/255, 2.2)); };
 export class Signs {
   constructor() { this.b = []; this.t = []; this.p = []; }   // boards, letters and marks, small print on the windows
@@ -49,10 +52,10 @@ export class Signs {
   }
   /** plain rectangle in the plane of the letters (paper, sticker): u v = middle and lower edge */
   rect(P, u, v, w, h, col, st = 1) { const [x, y, z, yaw, o] = P, C = Math.cos(yaw), S = Math.sin(yaw); this.t.push(x+u*C+o*S, y+v+h/2, z-u*S+o*C, yaw, w, h, st, 0, ...SOLID, ...col, 1); }
-  /** the mark of a brand in the plane of a board: u v = middle and lower edge, H = height, max = widest; returns its width (0 = there is none). col tints the white version (id.w) */
-  logo(P, id, u, v, H, max, st, col = [1,1,1]) {
+  /** the mark of a brand in the plane of a board: u v = middle and lower edge, H = height, max = widest; returns its width (0 = there is none). flat = only its shape, in the colour col */
+  logo(P, id, u, v, H, max, st, col = [1,1,1], flat = false) {
     const c = L?.cells[id]; if (!c) return 0; const p = L.pad, [X, Y, w, h] = c, [x, y, z, yaw, o] = P, k = Math.min(H/h, max/w), C = Math.cos(yaw), S = Math.sin(yaw);
-    this.t.push(x+u*C+o*S, y+v+H/2, z-u*S+o*C, yaw, (w+2*p)*k, (h+2*p)*k, st+16, 0, (X-p)/L.w, (Y-p)/L.h, (w+2*p)/L.w, (h+2*p)/L.h, ...col, k); return w*k;
+    this.t.push(x+u*C+o*S, y+v+H/2, z-u*S+o*C, yaw, (w+2*p)*k, (h+2*p)*k, st+(flat ? 48 : 16), 0, (X-p)/L.w, (Y-p)/L.h, (w+2*p)/L.w, (h+2*p)/L.h, ...col, k); return w*k;
   }
   static hex(s) { return hx(s); }
   static has(id) { return !!L?.cells[id]; }
@@ -60,15 +63,15 @@ export class Signs {
   static ratio(id) { const c = L?.cells[id]; return c ? c[2]/c[3] : 0; }
   /** the sign of a real shop as it stands in the street (data/brands.js); s as in shop() */
   brand(s, b) {
-    const g = hx(b.board), ink = hx(b.ink), k = b.sign, P = [s.x, s.y, s.z, s.yaw, s.z1+.012], lt = { box:0, letters:4, halo:5, panel:1, neon:3, awning:1 }[k] ?? 2, W = s.w-.24;
-    if (k === 'box') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 0); else if (k === 'panel') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 1); else if (k !== 'glass' && k !== 'awning') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 2, k === 'neon' ? ink : k === 'halo' ? [1,.78,.48] : [0,0,0]);
+    const g = hx(b.board), ink = hx(b.ink), k = b.sign, P = [s.x, s.y, s.z, s.yaw, s.z1+.012], dim = k === 'letters' && lum(ink) < .14 && lum(g) > .3, lt = dim ? 5 : { box:0, letters:4, halo:5, panel:1, neon:3, awning:1 }[k] ?? 2, W = s.w-.24;   // dark letters on a light ground do not shine themselves: light behind them and lamps over the board
+    if (k === 'box') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 0); else if (k === 'panel' || dim) this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 1); else if (k !== 'glass' && k !== 'awning') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 2, k === 'neon' ? ink : k === 'halo' ? [1,.78,.48] : [0,0,0]);
     if (k !== 'glass' && k !== 'awning') this.mark(P, b, s.h, W, lt, ink);
     if (s.blade) { const [x, y, z, yaw] = s.blade, Y = yaw+Math.PI/2, m = b.sym || b.logo, r = Signs.ratio(m) || 2.2, w = r > 1.6 ? .86 : .62, h = r > 1.6 ? .44 : .62; this.board(x, y, z, Y, w, h, .10, g, 8); for (const [a, o] of [[Y, .102], [Y+Math.PI, .002]]) { const Q = [x, y, z, a, o]; if (!m || !this.logo(Q, m, 0, h*.14, h*.72, w*.84, 0, b.mono ? ink : [1,1,1])) this.text(Q, b.font || 'heebo', b.word, 0, h*.36, h*.34, w*.84, ink, 0); } }
   }
   /** what stands on the board: the mark, the mark with the word beside it (sub), or only the word */
   mark(P, b, h, W, lt, ink) {
     const f = b.font || 'heebo', he = HE.test(b.word || ''), c = b.mono ? ink : [1,1,1]; if (Signs.has(b.logo) && !b.sub) { const H = h*(b.word && Signs.ratio(b.logo) < 2.6 ? .76 : .60), w = Math.min(W, H*Signs.ratio(b.logo)), q = w/Signs.ratio(b.logo); return this.logo(P, b.logo, 0, (h-q)/2, q, W, lt, c); }
-    if (!Signs.has(b.logo)) return this.text(P, f, b.word, 0, h*.29, h*.42, W, ink, lt); const H = h*.42, a = h*.70*Signs.ratio(b.logo), w = Math.min(line(f, b.word).w*H/(he ? M[f].he : M[f].up), W-a-h*.3), T = a+h*.22+w, side = he ? 1 : -1;
+    if (!Signs.has(b.logo)) { if (b.word2) this.text(P, 'assistant', b.word2, 0, h*.13, h*.14, W*.9, b.ink2 && lum(hx(b.ink2)) > .02 ? hx(b.ink2) : ink, lt); return this.text(P, f, b.word || b.he || b.en, 0, h*(b.word2 ? .42 : .29), h*(b.word2 ? .38 : .42), W, ink, lt); } const H = h*.42, a = h*.70*Signs.ratio(b.logo), w = Math.min(line(f, b.word).w*H/(he ? M[f].he : M[f].up), W-a-h*.3), T = a+h*.22+w, side = he ? 1 : -1;
     this.logo(P, b.logo, side*(T-a)/2, h*.15, h*.70, W, lt, c); return this.text(P, f, b.word, -side*(T-w)/2, h*.29, H, w, ink, lt);
   }
   /** a shop sign above a front. s = { x y z (middle, lower edge, wall) yaw w h z1, u:{ kind, he, en, real, id }, kit, off, blade } */
@@ -91,7 +94,8 @@ export class Signs {
       const L = H[1]-H[0] >= 24 ? [WORD.always] : SHABBAT.includes(u.kind) ? [WORD.all, T(...H)] : [WORD.week+' '+T(...H), WORD.fri+' '+T(H[0], 15), H[1] > 20 ? WORD.eve+' '+T(19.5, H[1]) : WORD.sat+' '+WORD.closed];
       line(WORD.hours, x, y, .034, m); for (const s of L) line(s, x, y -= .058, .030, m); y -= .17; const pay = (KINDS[u.kind]?.dine || u.kind === 'market' ? ['wolt', 'tenbis', 'cibus'] : []).filter(k => Signs.ratio(k) && r(20+k.length) < .8); pay.forEach((k, j) => this.logo(P, k, x+(j-(pay.length-1)/2)*.13, y*sy, .10, .115, 1));
     }
-    if (br && i%2 === 0) { const p = G.panes[0]; for (const [id, col] of [[br.logo+'.w', white], [br.logo, [1,1,1]]]) if (Signs.ratio(id)) { this.logo(P, id, q(p, .5), 1.32*sy, .30, wide(p)*.66, 1, col); break; } }
+    if (br && FILM.test(u.kind)) { const c = hx(br.in?.accent || br.ink), light = lum(c) > .45; for (const p of G.panes) { this.rect(P, q(p, .5), 2.04*sy, wide(p), .20*sy, c); if (Signs.ratio(br.logo) > 1.6 && !FIELD.has(br.logo)) this.logo(P, br.logo, q(p, .5), 2.075*sy, .13*sy, wide(p)*.6, 1, light ? [.05,.05,.06] : white, true); } }
+    if (br && i%2 === 0 && !FILM.test(u.kind)) { const p = G.panes[0]; const plain = !FIELD.has(br.logo); this.logo(P, br.logo, q(p, .5), 1.32*sy, .30, wide(p)*.66, 1, plain ? white : undefined, plain); }
     else if (r(1) < .42 && BIG[u.kind]) { const s = BIG[u.kind][Math.floor(r(2)*BIG[u.kind].length)], p = G.panes[0], red = /SALE|%|1\+1|עונה/.test(s) && r(3) < .7; line(s, q(p, .5), r(4) < .5 ? .62+G.panes[0][1]*.6 : 1.94, .13, wide(p)*.80, red ? [.72,.04,.04] : white); }
     if (r(5) < .17) { const p = G.panes[r(6) < .5 ? 0 : G.panes.length-1], s = PAPER[Math.floor(r(7)*PAPER.length)], x = q(p, .3+.4*r(8)), y = (1.18+.3*r(9))*sy; this.rect(P, x, y, .297, .21, [.86,.85,.80]); this.text(P, 'heebo', s[0], x, y+.115, .042, .26, [.05,.05,.06], 1); this.text(P, 'gveret', s[1], x, y+.048, .026, .26, [.10,.12,.30], 1); }
     if (i === 0 && GLOW.test(u.kind) && r(10) < .4) { const p = G.panes[0], x = q(p, .5), c = r(11) < .6 ? [1,.10,.06] : [.10,.85,.35]; this.rect(P, x, 2.02*Math.min(1, sy), .46, .19, [.02,.02,.025]); line(WORD.open, x, 2.075*Math.min(1, sy), .085, .4, c, 3); }
@@ -100,12 +104,12 @@ export class Signs {
   /** room = 1: letters under the lamps of a building, day and night the same */
   static mats(room) {
     if (this.m && !room) return this.m; if (this.r && room) return this.r; const vP = 'attribute vec4 iP,iS,iC;', rot = 'float s=sin(iP.w),c=cos(iP.w);';
-    const board = std({ roughness:.5 }, { key:'sboard', vs:vP+'attribute vec4 iG; varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ;', vnormal:`{ ${rot} objectNormal=vec3(normal.x*c+normal.z*s,normal.y,normal.z*c-normal.x*s); }`, vmain:`{ ${rot} vec3 p=position*iS.xyz; if(iS.w>7.5) p.z-=0.; transformed=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+iP.xyz; vC=vec4(iC.rgb,mod(iS.w,8.)); vG=iG.rgb; vF=abs(normal.z); vQ=vec2(uv.x*iS.x,uv.y); }`,
-      fs:'varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ;', map:`{ float n=vnoise(vec2(vQ.x*9.,vQ.y*5.)); diffuseColor.rgb*=vF>.5?vC.rgb*(.94+.10*n)*(vC.a>1.5?.92+.12*vQ.y:1.):vC.rgb*.55; }`, rough:'roughnessFactor=vC.a<.5?.32:vC.a<1.5?.7:.42;',
-      emissive:`if(vF>.5&&uNight>.01){ if(vC.a<.5) totalEmissiveRadiance+=vC.rgb*uNight*.60; else { float l=.35+.65*vnoise(vec2(vQ.x*1.3+3.,1.)); if(vC.a<1.5) totalEmissiveRadiance+=vC.rgb*vec3(1.,.82,.6)*uNight*.42*l*(.25+.75*vQ.y*vQ.y); totalEmissiveRadiance+=vG*(.10+.9*vC.rgb)*uNight*.30*exp(-4.*(vQ.y-.5)*(vQ.y-.5)); } }` });
+    const board = std({ roughness:.5 }, { key:'sboard', vs:vP+'attribute vec4 iG; varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ; flat varying vec2 vW;', vnormal:`{ ${rot} objectNormal=vec3(normal.x*c+normal.z*s,normal.y,normal.z*c-normal.x*s); }`, vmain:`{ ${rot} vec3 p=position*iS.xyz; if(iS.w>7.5) p.z-=0.; transformed=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+iP.xyz; vC=vec4(iC.rgb,mod(iS.w,8.)); vG=iG.rgb; vF=abs(normal.z); vQ=vec2(uv.x*iS.x,uv.y); vW=iS.xy; }`,
+      fs:'varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ; flat varying vec2 vW; float edge(){ return vC.a<.5&&vF>.5?1.-smoothstep(.016,.022,min(min(vQ.x,vW.x-vQ.x),min(vQ.y,1.-vQ.y)*vW.y)):0.; }', map:`{ float n=vnoise(vec2(vQ.x*9.,vQ.y*5.)); diffuseColor.rgb*=vF>.5?vC.rgb*(.94+.10*n)*(vC.a>1.5?.92+.12*vQ.y:1.):vC.rgb*.55; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.31,.32),edge()); }`, rough:'roughnessFactor=vC.a<.5?.32:vC.a<1.5?.7:.42;',
+      emissive:`if(vF>.5&&uNight>.01){ if(vC.a<.5) totalEmissiveRadiance+=vC.rgb*uNight*(.50+.14*smoothstep(0.,.35,vQ.y)*smoothstep(1.,.65,vQ.y))*(1.-edge()); else { float l=.35+.65*vnoise(vec2(vQ.x*1.3+3.,1.)); if(vC.a<1.5) totalEmissiveRadiance+=vC.rgb*vec3(1.,.82,.6)*uNight*.42*l*(.25+.75*vQ.y*vQ.y); totalEmissiveRadiance+=vG*(.10+.9*vC.rgb)*uNight*.30*exp(-4.*(vQ.y-.5)*(vQ.y-.5)); } }` });
     const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext'+(room ? 'R' : ''), indoor:room ? 1.7 : 0, uniforms:{ tL:{value:tex}, tB:{value:texL || tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} objectNormal=vec3(s,0.,c); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; transformed=vec3(p.x*c,p.y,-p.x*s)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
-      fs:'uniform sampler2D tL,tB; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR; float gA,gH; vec3 gC;\n#define mk (vS2.x>15.5)\n#define vS (mk?vS2.x-16.:vS2.x)\n vec4 lg(vec2 q){ vec2 h=.6/vec2(textureSize(tB,0)); return texture2D(tB,clamp(q,vR.xy+h,vR.zw-h)); } float sd(vec2 q){ if(mk) return lg(q).a; vec2 h=.6/vec2(2048.,1536.); return texture2D(tL,clamp(q,vR.xy+h,vR.zw-h)).r+vS2.y; }',
-      map:`{ float d=sd(vU),w=clamp(fwidth(d)*.8,.012,.45); gA=smoothstep(.5-w,.5+w,mk?d:d+.16*smoothstep(.08,.40,w)); gH=0.; gC=vC.rgb; if(mk) gC*=lg(vU).rgb; vec3 col=gC; float al=gA; 
+      fs:'uniform sampler2D tL,tB; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR; float gA,gH; vec3 gC;\n#define mk (vS2.x>15.5)\n#define vS mod(vS2.x,16.)\n vec4 lg(vec2 q){ vec2 h=.6/vec2(textureSize(tB,0)); return texture2D(tB,clamp(q,vR.xy+h,vR.zw-h)); } float sd(vec2 q){ if(mk) return lg(q).a; vec2 h=.6/vec2(2048.,1536.); return texture2D(tL,clamp(q,vR.xy+h,vR.zw-h)).r+vS2.y; }',
+      map:`{ float d=sd(vU),w=clamp(fwidth(d)*.8,.012,.45); gA=smoothstep(.5-w,.5+w,mk?d:d+.16*smoothstep(.08,.40,w)); gH=0.; gC=vC.rgb; if(mk&&vS2.x<31.5) gC*=lg(vU).rgb; vec3 col=gC; float al=gA; 
        if(vS>1.5&&vS<2.5||vS>3.5){ vec2 o=mk?vec2(1.6,2.4)/vec2(textureSize(tB,0)):vec2(2.2,3.4)/vec2(2048.,1536.); float s=smoothstep(.36,.62,sd(vU-o))*.5*(1.-uNight*.6); col*=mix(.70,1.,smoothstep(.5,.66,d)); al=max(gA,s); col*=gA/max(al,.001); } if(vS>4.5){ gH=smoothstep(.02,.5,d)*(1.-gA)*uNight; al=max(al,gH*.75); }
        if(vS>2.5&&vS<3.5){ float t=smoothstep(.34,.5,d)*(1.-smoothstep(.60,.80,d)*.55); gH=smoothstep(.0,.46,d); gH*=gH*.55*uNight; al=clamp(max(t,gH),0.,1.); gA=t; col=mix(vec3(.85),col,.55); }
        if(al<.012) discard; diffuseColor=vec4(col,al); }`,
