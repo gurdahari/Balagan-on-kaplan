@@ -55,3 +55,12 @@ M['pelephone'] = lambda: row(T('פלאפון', 'varela', 400, 96, 0, 1, '#1a2fd8
 M['partner'] = lambda: T('Partner', 'varela', 400, 100, 0, 1, K).line(K, 3)
 M['leonidas'] = lambda: T('Leonidas', 'suez', 400, 100, 2, 1, '#1c2f6b')
 M['zara'] = lambda: open(OUT+'/src/zara.svg').read().strip()
+# --- repaired marks of the free sets
+M['burgerking'] = lambda: tint(raw('burgerking'), lambda b: '#ff8732' if b[2]-b[0] > 15 else '#d62300').sc(10)
+M['carlsberg'] = lambda: tint(raw('carlsberg'), lambda b: W if b[3] < 14.6 or b[2]-b[0] > 8 else None).sc(10)
+M['mastercard'] = lambda: E(50, c='#eb001b', x=0)+E(50, c='#f79e1b', x=62)+P('M31 -39.2A50 50 0 0 1 31 39.2A50 50 0 0 1 31 -39.2z', '#ff5f00')
+M['pizzahut'] = lambda: col(raw_hut(), T('Pizza Hut', 'gveret', 400, 150, 0, 1, W).line(W, 3), g=-6)
+def raw_hut(): x = open(OUT+'/src/pizzahut.svg').read(); return P(re.findall(r'<path d="([^"]+)" style="fill:(?!none)', x)[-1], '#ee3124').fit(w=330)
+M['mango'] = lambda: T('MANGO', 'bellefair', 400, 100, 4, 1.02, K).line(K, 2)
+M['pandora'] = lambda: (lambda t: t+P('M-7 0H7V-3H-7zM-8 -5L-5 -15L-2 -8L0 -18L2 -8L5 -15L8 -5z', K).mv(t.wh()[0]*.553, -84))(T('PANDORA', 'heebo', 400, 100, 4, 1.08, K))
+M['pepsi'] = lambda: on(E(100, c='#0b1f4b')+E(88, c=W)+P('M-88 0A88 88 0 0 1 88 0C60 -30 30 -34 0 -24C-30 -14 -60 -18 -88 0z', '#e4002b')+P('M-88 0A88 88 0 0 0 88 0C60 30 30 18 0 26C-30 34 -60 30 -88 0z', '#005cb9'), T('PEPSI', 'heebo', 900, 52, 1, 1.02, '#0b1f4b'))
