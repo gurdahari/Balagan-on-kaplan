@@ -4,7 +4,7 @@ triangles, so the game only has to add T(x,y) to each point."""
 import sys, os, pickle, math, random, collections, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from geo import *
-import gis, terrain, landcut
+import gis, terrain, landcut, streets, lanes
 from pack import write_pack
 import shapely, mapbox_earcut as earcut
 from shapely.geometry import *
@@ -95,6 +95,98 @@ def minus(g,c):
         try: out+=polys(p.difference(c))
         except shapely.errors.GEOSException: out+=polys(shapely.make_valid(p).difference(c))
     return MultiPolygon(out)
+shift=lambda p:Point(streets.Drift.at(G['drift'],p.x,p.y)); jn=[a['g'] for a in gis.layer(547) if a.get('sw_ramzor')==1]; cross=[shift(r['g']) for r in I if r['g'].geom_type=='Point' and r['class']=='crossing']; sigp=[shift(r['g']) for r in I if r['g'].geom_type=='Point' and r['class']=='traffic_signals']+jn
+ctree=STRtree(cross)
+# =============================================================== lane graph
+drv=[r for r in surf if r['k']!='service']+hw+ramps+under
+cnt=collections.Counter(c for r in drv for c,_ in r['con'])
+nodes={}; links=[]; NX=[]
+def node(cid,p,z):
+    if cid not in nodes: nodes[cid]=len(NX); NX.append([p.x,p.y,z,-1])
+    return nodes[cid]
+names=[]; nid={}
+def nameid(n):
+    if n not in nid: nid[n]=len(names); names.append(n or '')
+    return nid[n]
+TR=PB.buffer(16,join_style='mitre');   # the lane graph ends just outside the map: cars leave and come there
+SPD=dict(motorway=25,primary=15,secondary=14,tertiary=12.5,residential=8.5,living_street=6,unclassified=8.5)
+hwid=set(id(r) for r in hw); rid=set(id(r) for r in ramps); uid=set(id(r) for r in under)
+for r in drv:
+    g=r['g']
+    if not g.intersects(TR): continue
+    zf=(lambda s:0.)
+    if id(r) in hwid: zf=lambda s:ZT; r['wl']=r['wr']=7.6; r['lanes']=4
+    elif id(r) in rid: zf=ramp_z(r); r['wl']=r['wr']=2.6; r['lanes']=1
+    elif id(r) in uid: zf=lambda s,g=g:zbegin(g.interpolate(s).y); r['wl']=r['wr']=3.6; r['lanes']=2
+    con=sorted(r['con'],key=lambda c:c[1]); cc=[c for i,c in enumerate(con) if cnt[c[0]]>1 or i in(0,len(con)-1)]
+    for (c0,a0),(c1,a1) in zip(cc[:-1],cc[1:]):
+        if (a1-a0)*g.length<.5: 
+            continue
+        sg=substring(g,a0,a1,normalized=True)
+        if r['k']!='motorway' and not TR.contains(sg):
+            q=sg.intersection(TR); q=[t for t in lines(q) if t.length>6]
+            if not q: continue
+            q=max(q,key=lambda t:t.length); e0,e1=Point(q.coords[0]),Point(q.coords[-1])
+            if sg.project(e0)>sg.project(e1): q=q.reverse(); e0,e1=e1,e0
+            if e0.distance(Point(sg.coords[0]))>.01: c0=('edge',round(e0.x,1),round(e0.y,1))
+            if e1.distance(Point(sg.coords[-1]))>.01: c1=('edge',round(e1.x,1),round(e1.y,1))
+            a0,sg=a0+(a1-a0)*sg.project(e0,normalized=True),q
+        n=max(1,int(math.ceil(sg.length/12)))
+        base=sorted(set([0.,sg.length]+[sg.project(Point(c)) for c in sg.coords]+([sg.length*i/n for i in range(n+1)] if (id(r) in rid or id(r) in uid) else [])))
+        pts=[(sg.interpolate(s),zf(a0*g.length+s)) for s in base]; A=node(c0,pts[0][0],pts[0][1]); Bn=node(c1,pts[-1][0],pts[-1][1])
+        P=[[round(p.x,2),round(p.y,2),round(z,2)] for p,z in pts]; tot=r['wl']+r['wr']; two=r['fw'] and r['bw']
+        n=r['lanes']; mid=(r['wr']-r['wl'])/2
+        if two: off=[tot/4]
+        else: lw=min(3.5,tot/n); off=[mid+(i-(n-1)/2)*lw for i in range(n)]
+        base_=dict(k=r['k'],n=nameid(r['name']),v=SPD.get(r['k'],8),w=round(tot,2),mid=round(mid,2),len=round(sg.length,2))
+        links.append(dict(a=A,b=Bn,p=P,o=[round(o,2) for o in off],tw=int(two),**base_))
+        if two: links.append(dict(a=Bn,b=A,p=P[::-1],o=[round(tot/4,2)],tw=1,**base_))
+inside=lambda n:PB.contains(Point(NX[n][0],NX[n][1]))
+while True:
+    out=collections.Counter(l['a'] for l in links); k=[l for l in links if out[l['b']]>0 or not inside(l['b'])]
+    if len(k)==len(links): break
+    links=k
+print('links',len(links),'nodes',len(NX),'names',len(names))
+# signals
+used=sorted(set([l['a'] for l in links]+[l['b'] for l in links])); ntree=STRtree([Point(NX[n][0],NX[n][1]) for n in used]); sign=set()
+deg=collections.Counter(); 
+for l in links: deg[l['a']]+=1; deg[l['b']]+=1
+for p in sigp:
+    if not PB.contains(p): continue
+    for j in ntree.query(p.buffer(24)):
+        n=used[j]
+        if abs(NX[n][2])<.5 and deg[n]>=3 and p.distance(Point(NX[n][0],NX[n][1]))<24: sign.add(n)
+sl=sorted(sign); par={n:n for n in sl}
+def find(a):
+    while par[a]!=a: a=par[a]
+    return a
+for i,a in enumerate(sl):
+    for b in sl[i+1:]:
+        if math.hypot(NX[a][0]-NX[b][0],NX[a][1]-NX[b][1])<27: par[find(a)]=find(b)
+cl={}; 
+for n in sl: NX[n][3]=cl.setdefault(find(n),len(cl))
+print('signal junctions',len(cl))
+# crosswalks
+rs=[r for r in surf if r['k'] not in('motorway',) ]; rtree=STRtree([r['g'] for r in rs]); xw=[]; seen=[]
+for p in cross:
+    if not PB.contains(p): continue
+    best=None
+    for j in rtree.query(p.buffer(3.5)):
+        d=rs[j]['g'].distance(p)
+        if best is None or d<best[0]: best=(d,rs[j])
+    if not best or best[1]['k']=='service': continue
+    r=best[1]; g=r['g']; s=g.project(p); q=g.interpolate(s); a=g.interpolate(max(0,s-1.5)); b=g.interpolate(min(g.length,s+1.5)); th=math.atan2(b.y-a.y,b.x-a.x)
+    if any((q.x-x)**2+(q.y-y)**2<16 for x,y in seen): continue
+    seen.append((q.x,q.y)); mid=(r['wr']-r['wl'])/2; cx,cy=q.x+math.sin(th)*mid,q.y-math.cos(th)*mid
+    xw.append(dict(x=cx,y=cy,th=th,w=r['wl']+r['wr'],d=3.6 if r['k'] in('secondary','tertiary') else 3.0))
+if not REG.is_empty:                                      # traced crossings replace the generated ones
+    xw=[c for c in xw if not REG.contains(Point(c['x'],c['y']))]
+    for x,y,th,L_,wd in TRC['xw']: xw.append(dict(x=x,y=y,th=math.radians(th)-math.pi/2,w=L_,d=wd))
+xt=STRtree([Point(c['x'],c['y']) for c in xw])
+# lanes lie on the asphalt (lanes.py)
+links=lanes.recut(links,NX,S,TRC); SLOTS=lanes.fit(links,NX,S,TRC); sh=[k for k,_,_ in lanes.shut(links,S,PB) if PB.contains(LineString([p[:2] for p in links[k]['p']]).interpolate(.5,normalized=True))]; print('links',len(links),'nodes',len(NX),'lanes',sum(len(l['o']) for l in links),'closed inside the map',len(sh))
+for k,g in lanes.patch(links,S,REG,[b[0] for b in G['buildings']],T.difference(DK)).items(): S[k]=g
+# =============================================================== surfaces
 LC=landcut.cuts(); print('cut out for landmarks',round(LC.area,1),'m2')
 for k,g in S.items(): h=0. if k=='road' else .14; tiled(minus(g,LC),LAY[k],lambda x,y,h=h:h)
 UL=cut(DATA,*DATA.bounds).difference(T.buffer(.4)).difference(Ucut.buffer(.4)).difference(LC); tiled(UL,37,lambda x,y:-.22)      # under-layer: closes hairline gaps
@@ -150,8 +242,7 @@ for g in polys(Ucov):
 print('ground',nv,'verts',sum(len(i) for t in tiles.values() for i in t),'tris',len(tiles),'tiles; walls',len(walls))
 # =============================================================== kerbs
 R0=S['road']; curbs=[]; edge_ban=unary_union([T.exterior.buffer(.6),DATA.exterior.buffer(1.5)]+[g.exterior.buffer(.5) for g in polys(Ucut)])
-jn=[a['g'] for a in gis.layer(547) if a.get('sw_ramzor')==1]; cross=[r['g'] for r in I if r['g'].geom_type=='Point' and r['class']=='crossing']; sigp=[r['g'] for r in I if r['g'].geom_type=='Point' and r['class']=='traffic_signals']+jn; R0U=unary_union(polys(R0)); print('municipal signal junctions',len(jn))
-ctree=STRtree(cross)
+R0U=unary_union(polys(R0)); print('municipal signal junctions',len(jn))
 for p in polys(R0):
     for ring in [p.exterior]+list(p.interiors):
         for ln in lines(ring.difference(edge_ban)):
@@ -159,105 +250,6 @@ for p in polys(R0):
             if ln.length<.6: continue
             c=ln.coords; ccw=shapely.is_ccw(LinearRing(ring.coords)); isext=ring is p.exterior
             curbs.append(([(round(x,2),round(y,2)) for x,y in crease(list(c))],rnd.random()))
-# =============================================================== lane graph
-drv=[r for r in surf if r['k']!='service']+hw+ramps+under
-cnt=collections.Counter(c for r in drv for c,_ in r['con'])
-nodes={}; links=[]; NX=[]
-def node(cid,p,z):
-    if cid not in nodes: nodes[cid]=len(NX); NX.append([p.x,p.y,z,-1])
-    return nodes[cid]
-names=[]; nid={}
-def nameid(n):
-    if n not in nid: nid[n]=len(names); names.append(n or '')
-    return nid[n]
-TR=PB.buffer(45,join_style='mitre'); SPD=dict(motorway=25,primary=15,secondary=14,tertiary=12.5,residential=8.5,living_street=6,unclassified=8.5)
-hwid=set(id(r) for r in hw); rid=set(id(r) for r in ramps); uid=set(id(r) for r in under)
-for r in drv:
-    g=r['g']
-    if not g.intersects(TR): continue
-    zf=(lambda s:0.)
-    if id(r) in hwid: zf=lambda s:ZT; r['wl']=r['wr']=7.6; r['lanes']=4
-    elif id(r) in rid: zf=ramp_z(r); r['wl']=r['wr']=2.6; r['lanes']=1
-    elif id(r) in uid: zf=lambda s,g=g:zbegin(g.interpolate(s).y); r['wl']=r['wr']=3.6; r['lanes']=2
-    con=sorted(r['con'],key=lambda c:c[1]); cut=[c for i,c in enumerate(con) if cnt[c[0]]>1 or i in(0,len(con)-1)]
-    for (c0,a0),(c1,a1) in zip(cut[:-1],cut[1:]):
-        if (a1-a0)*g.length<.5: 
-            continue
-        sg=substring(g,a0,a1,normalized=True); n=max(1,int(math.ceil(sg.length/12))); 
-        base=sorted(set([0.,sg.length]+[sg.project(Point(c)) for c in sg.coords]+([sg.length*i/n for i in range(n+1)] if (id(r) in rid or id(r) in uid) else [])))
-        pts=[(sg.interpolate(s),zf(a0*g.length+s)) for s in base]; A=node(c0,pts[0][0],pts[0][1]); Bn=node(c1,pts[-1][0],pts[-1][1])
-        P=[[round(p.x,2),round(p.y,2),round(z,2)] for p,z in pts]; tot=r['wl']+r['wr']; two=r['fw'] and r['bw']
-        n=r['lanes']; mid=(r['wr']-r['wl'])/2
-        if two: off=[tot/4]
-        else: lw=min(3.5,tot/n); off=[mid+(i-(n-1)/2)*lw for i in range(n)]
-        base_=dict(k=r['k'],n=nameid(r['name']),v=SPD.get(r['k'],8),w=round(tot,2),mid=round(mid,2),len=round(sg.length,2))
-        links.append(dict(a=A,b=Bn,p=P,o=[round(o,2) for o in off],tw=int(two),**base_))
-        if two: links.append(dict(a=Bn,b=A,p=P[::-1],o=[round(tot/4,2)],tw=1,**base_))
-inside=lambda n:PB.contains(Point(NX[n][0],NX[n][1]))
-while True:
-    out=collections.Counter(l['a'] for l in links); k=[l for l in links if out[l['b']]>0 or not inside(l['b'])]
-    if len(k)==len(links): break
-    links=k
-print('links',len(links),'nodes',len(NX),'names',len(names))
-# signals
-used=sorted(set([l['a'] for l in links]+[l['b'] for l in links])); ntree=STRtree([Point(NX[n][0],NX[n][1]) for n in used]); sign=set()
-deg=collections.Counter(); 
-for l in links: deg[l['a']]+=1; deg[l['b']]+=1
-for p in sigp:
-    if not PB.contains(p): continue
-    for j in ntree.query(p.buffer(24)):
-        n=used[j]
-        if abs(NX[n][2])<.5 and deg[n]>=3 and p.distance(Point(NX[n][0],NX[n][1]))<24: sign.add(n)
-sl=sorted(sign); par={n:n for n in sl}
-def find(a):
-    while par[a]!=a: a=par[a]
-    return a
-for i,a in enumerate(sl):
-    for b in sl[i+1:]:
-        if math.hypot(NX[a][0]-NX[b][0],NX[a][1]-NX[b][1])<27: par[find(a)]=find(b)
-cl={}; 
-for n in sl: NX[n][3]=cl.setdefault(find(n),len(cl))
-print('signal junctions',len(cl))
-# crosswalks
-rs=[r for r in surf if r['k'] not in('motorway',) ]; rtree=STRtree([r['g'] for r in rs]); xw=[]; seen=[]
-for p in cross:
-    if not PB.contains(p): continue
-    best=None
-    for j in rtree.query(p.buffer(3.5)):
-        d=rs[j]['g'].distance(p)
-        if best is None or d<best[0]: best=(d,rs[j])
-    if not best or best[1]['k']=='service': continue
-    r=best[1]; g=r['g']; s=g.project(p); q=g.interpolate(s); a=g.interpolate(max(0,s-1.5)); b=g.interpolate(min(g.length,s+1.5)); th=math.atan2(b.y-a.y,b.x-a.x)
-    if any((q.x-x)**2+(q.y-y)**2<16 for x,y in seen): continue
-    seen.append((q.x,q.y)); mid=(r['wr']-r['wl'])/2; cx,cy=q.x+math.sin(th)*mid,q.y-math.cos(th)*mid
-    xw.append(dict(x=cx,y=cy,th=th,w=r['wl']+r['wr'],d=3.6 if r['k'] in('secondary','tertiary') else 3.0))
-if not REG.is_empty:                                      # traced crossings replace the generated ones
-    xw=[c for c in xw if not REG.contains(Point(c['x'],c['y']))]
-    for x,y,th,L_,wd in TRC['xw']: xw.append(dict(x=x,y=y,th=math.radians(th)-math.pi/2,w=L_,d=wd))
-xt=STRtree([Point(c['x'],c['y']) for c in xw])
-# lanes: inside traced regions the lane positions come from the painted lanes
-if TRC['lane']:
-    LL=[LineString([p[:2] for p in l['p']]) for l in links]; lt=STRtree(LL); got=collections.defaultdict(lambda:collections.defaultdict(list))
-    def heading(g,s_): a=g.interpolate(max(0,s_-1)); b=g.interpolate(min(g.length,s_+1)); return math.atan2(b.y-a.y,b.x-a.x)
-    for k,la in enumerate(TRC['lane']):
-        g=la['g']
-        for s_ in np.arange(3,max(3.1,g.length-2),6):
-            p=g.interpolate(s_); th=heading(g,s_); best=None
-            for j in lt.query(p.buffer(17)):
-                q=LL[j].project(p)
-                if q<1.5 or q>LL[j].length-1.5 or abs(links[j]['p'][0][2])>1 or abs(links[j]['p'][-1][2])>1: continue
-                h=heading(LL[j],q); d=abs((math.degrees(h-th)+180)%360-180)
-                if d>28: continue
-                c=LL[j].interpolate(q); o=(p.x-c.x)*math.sin(h)-(p.y-c.y)*math.cos(h)
-                if best is None or abs(o)<abs(best[1]): best=(j,o)
-            if best: got[best[0]][k].append(best[1])
-    fixed=0
-    for j,v in got.items():
-        o=sorted(float(np.median(x)) for x in v.values() if len(x)>=2 or LL[j].length<16); u=[]
-        for x in o:
-            if not u or x-u[-1]>1.9: u.append(x)
-        if u: links[j]['o']=[round(x,2) for x in u]; links[j]['trc']=1; fixed+=1
-    print('links with traced lanes',fixed,'of',len(links))
 for l in links:
     ls=LineString([(p[0],p[1]) for p in l['p']]); cw=[]
     if abs(l['p'][0][2])<1 and abs(l['p'][-1][2])<1:
@@ -317,4 +309,4 @@ for m in marks:                                           # thin lines follow th
     if m[5] in(3,4): m2.append(m); continue
     c=crease([(m[0],m[1],m[6]),(m[2],m[3],m[6]+math.dist(m[:2],m[2:4]))]); m2+=[(a[0],a[1],b[0],b[1],m[4],m[5],a[2]) for a,b in zip(c[:-1],c[1:])]
 marks=m2; print('marks',len(marks),'crosswalks',len(xw),'arrows',len(arrows))
-pickle.dump(dict(gv=gv,gh=gh,gl=gl,tiles=tiles,walls=walls,curbs=curbs,links=links,NX=NX,names=names,xw=xw,marks=marks,ncl=len(cl),arrows=arrows),open(W+'city_a.pkl','wb'))
+pickle.dump(dict(gv=gv,gh=gh,gl=gl,tiles=tiles,walls=walls,curbs=curbs,links=links,NX=NX,names=names,xw=xw,marks=marks,ncl=len(cl),arrows=arrows,S=S,slots=SLOTS),open(W+'city_a.pkl','wb'))

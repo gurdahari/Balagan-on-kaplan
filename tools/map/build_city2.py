@@ -10,7 +10,7 @@ from shapely.ops import unary_union, substring, polylabel
 from shapely import STRtree, prepare
 from PIL import Image, ImageDraw
 os.makedirs(OUT,exist_ok=True)
-G=pickle.load(open(W+'ground.pkl','rb')); A=pickle.load(open(W+'city_a.pkl','rb')); S=G['surfaces']; PLAY=G['PLAY']; DATA=G['DATA']; PB=box(*PLAY); surf=G['surf']
+G=pickle.load(open(W+'ground.pkl','rb')); A=pickle.load(open(W+'city_a.pkl','rb')); S=G['surfaces']=A['S']; PLAY=G['PLAY']; DATA=G['DATA']; PB=box(*PLAY); surf=G['surf']
 I=load('infrastructure'); L=load('land'); PL=load('place'); SEG=load('segment'); rnd=random.Random(11)
 def polys(g,mina=.02):
     if g is None or g.is_empty: return []
@@ -323,22 +323,12 @@ scatter(unary_union([g for g in polys(S['yard_green']) if g.intersects(PB)]).dif
 scatter(unary_union([g for g in polys(S['grass']) if g.intersects(PB)]),1/160.,[7,8],[.6,.4],.7,1.2,1.8,cap=40,margin=.9)
 print({k:len(v) for k,v in props.items()},collections.Counter(int(t[2]) for t in props['tree']).most_common(),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ parking
-park=[]; ptr=[]
-xn=STRtree([Point(n[0],n[1]) for n in A['NX']]); bsp=[Point(p[0],p[1]) for p in props['busstop']]; bst=STRtree(bsp) if bsp else None; deg=collections.Counter(n for l in A['links'] for n in(l['a'],l['b'])); REG=G['trace']['REG']
-for r in surf:
-    if r['k'] not in('residential','tertiary','unclassified','living_street') or r['constr']: continue
-    g=r['g'].intersection(PB).difference(REG); 
-    for ls in lines(g):
-        tot=r['wl']+r['wr']; free_=tot-r['lanes']*(3.0 if r['k']!='tertiary' else 3.1)
-        for side in(1,-1):
-            if free_<(2.0 if side==1 else 4.0): continue
-            s=9.; hw=(r['wr'] if side==1 else r['wl'])-1.08
-            while s<ls.length-9:
-                p=ls.interpolate(s); q=ls.interpolate(min(ls.length,s+1)); q0=ls.interpolate(max(0,s-1)); th=math.atan2(q.y-q0.y,q.x-q0.x); x,y=p.x+math.sin(th)*hw*side,p.y-math.cos(th)*hw*side; P_=Point(x,y)
-                ok=roadp.contains(P_.buffer(.7)) and not near_xw(x,y,5.5) and not bad.contains(P_) and all(A['NX'][j][0:2]==[p.x,p.y] or P_.distance(Point(A['NX'][j][0],A['NX'][j][1]))>10.5 or deg[j]<3 for j in xn.query(P_.buffer(11)))
-                if ok and bst is not None and len(bst.query(P_.buffer(13))): ok=False
-                if ok: park.append((x,y,th if (r['fw'] and not r['bw']) or side==1 else th+math.pi,1 if rnd.random()<.72 else 0))
-                s+=5.7
+park=[]
+bsp=[Point(p[0],p[1]) for p in props['busstop']+props['busflag']]; bst=STRtree(bsp) if bsp else None; deg=collections.Counter(n for l in A['links'] for n in(l['a'],l['b'])); jt=STRtree([Point(n[0],n[1]) for i,n in enumerate(A['NX']) if deg[i]>2])
+for x,y,th in A['slots']:                                # along the kerbs, clear of the lanes (lanes.py)
+    P_=Point(x,y)
+    if not PB.contains(P_) or not roadp.contains(P_.buffer(.7)) or near_xw(x,y,5.5) or bad.contains(P_) or len(jt.query(P_,predicate='dwithin',distance=10.5)) or bst is not None and len(bst.query(P_,predicate='dwithin',distance=12)): continue
+    park.append((x,y,th,1 if rnd.random()<.8 else 0))
 for o in G['trace']['bay']:                               # traced bays: cars stand along the long side
     if o['k'] not in('parking','loading','taxi'): continue
     mr=list(o['g'].minimum_rotated_rectangle.exterior.coords); a,b_,c_=mr[0],mr[1],mr[2]; l1,l2=math.dist(a,b_),math.dist(b_,c_); (u,L1,L2)=((b_[0]-a[0])/l1,(b_[1]-a[1])/l1),l1,l2
@@ -364,50 +354,6 @@ for p in polys(unary_union([g for g in polys(S['yard_asphalt']) if g.intersects(
                 if rnd.random()<.74: park.append((x,y,th if rnd.random()<.5 else th+math.pi,2 if rnd.random()<.72 else 0))
 print('street slots',nst,'yard slots',len(park)-nst,'filled',sum(p[3]>0 for p in park))
 print('parking slots',len(park),round(time.time()-t0,1),'s')
-# ------------------------------------------------------------------ pedestrian loops
-loops=[]
-for c,_ in A['curbs']:
-    ls=LineString(c)
-    if ls.length<24: continue
-    for sg in(1,-1):
-        o=ls.offset_curve(1.9*sg)
-        for q in lines(o):
-            if q.length<18: continue
-            m=[q.interpolate(f,normalized=True) for f in(.2,.4,.6,.8)]
-            if sum(SW.contains(k) for k in m)>=2: loops.append(q)
-pn=[];pe=[]; ptn=[]
-for q in loops:
-    if not q.intersects(PB): continue
-    n=max(2,int(q.length/7)); prev=None; first=None; closed=q.distance(Point(q.coords[0]))<.1 and Point(q.coords[0]).distance(Point(q.coords[-1]))<2.5
-    for i in range(n+(0 if closed else 1)):
-        p=q.interpolate(q.length*i/n)
-        ok=PB.contains(p) and not blds.contains(p) and not roadp.contains(p) and not (T.contains(p) and not decks.contains(p)) and not Ucut.contains(p)
-        if not ok: prev=None; continue
-        pn.append((p.x,p.y)); j=len(pn)-1
-        if first is None and i==0: first=j
-        if prev is not None: pe.append((prev,j,0,-1))
-        prev=j
-    if closed and first is not None and prev is not None and prev!=first: pe.append((prev,first,0,-1))
-pt=STRtree([Point(p) for p in pn]); nxw=0; sigj=[(i,n) for i,n in enumerate(A['NX']) if n[3]>=0]; st_=STRtree([Point(n[0],n[1]) for _,n in sigj])
-for ci,c in enumerate(XW):
-    e=[]
-    for sg in(1,-1):
-        v=(c['w']/2+1.7)*sg; P_=Point(c['x']-math.sin(c['th'])*v,c['y']+math.cos(c['th'])*v); k=sorted((Point(pn[j]).distance(P_),int(j)) for j in pt.query(P_.buffer(7.5)))
-        e.append(k[0][1] if k else None)
-    if None in e or e[0]==e[1]: continue
-    j=st_.query(Point(c['x'],c['y']).buffer(26)); sc=-1
-    if len(j): sc=sigj[min(j,key=lambda j:math.dist((c['x'],c['y']),sigj[j][1][:2]))][1][3]
-    # phase: pedestrians cross while the road they cross is red
-    ph=0
-    if sc>=0:
-        best=None
-        for l in A['links']:
-            if l['sig']==sc:
-                d=abs((l['h']-math.degrees(c['th'])+90)%180-90)
-                if best is None or d<best[0]: best=(d,l.get('ph',0))
-        ph=best[1] if best else 0
-    pe.append((e[0],e[1],1+ph,sc)); nxw+=1
-print('ped nodes',len(pn),'edges',len(pe),'crossings',nxw)
 # ------------------------------------------------------------------ corrections, after everything random (see fixes.py)
 import fixes, landcut, keep
 doors,props,park=keep.take(G,B,doors,dict(props),park); doors=fixes.apply(B,doors); solid=STRtree([b['p'] for b in B])
@@ -416,10 +362,9 @@ for b in B:
 LC=landcut.cuts(); LCb=LC.buffer(.35); prepare(LCb); nc=collections.Counter()
 for k in list(props): q=[t for t in props[k] if not LCb.contains(Point(t[0],t[1]))]; nc[k]=len(props[k])-len(q); props[k]=q
 park=[p for p in park if not LCb.contains(Point(p[0],p[1]))]
-if any(LCb.contains(Point(p)) for p in pn):
-    ix={}; q=[]
-    for i,p in enumerate(pn):
-        if not LCb.contains(Point(p)): ix[i]=len(q); q.append(p)
-    nc['walk']=len(pn)-len(q); pn=q; pe=[(ix[a],ix[b],t,s_) for a,b,t,s_ in pe if a in ix and b in ix and not LineString([pn[ix[a]],pn[ix[b]]]).intersects(LC)]
 print('taken out of the landmark holes',{k:v for k,v in nc.items() if v})
+import clear, walk, lanes
+shut={(k,j) for k,j,_ in lanes.shut(A['links'],S,PB)}; deep=unary_union([T.difference(decks),Ucut]).buffer(.3); prepare(deep); prepare(LCb)
+props,park=clear.run(B,doors,props,park,S,A['links'],shut,LCb,deep)
+pn,pe=walk.build(S,B,props,A['curbs'],G['paths'],XW,A['links'],A['NX'],LCb,deep,PB)
 pickle.dump(dict(B=B,doors=doors,props=dict(props),park=park,pn=pn,pe=pe,KINDS=KINDS,STY=STY),open(W+'city_b.pkl','wb'))
