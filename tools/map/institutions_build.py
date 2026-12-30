@@ -217,7 +217,8 @@ def main():
                 e = yard.exterior; n = 0
                 for i in FT.query(e.buffer(2.5), predicate='intersects'): n += math.hypot(*(fn[int(i)][2:4]-fn[int(i)][:2]))
                 r['fence'] = min(1, n/e.length); f += ['yard without fence'] if r['fence'] < .5 else []
-            if not lm: f.append('no sign')
+            ps = [u for u in un if u[3] and u[0] == 'pharm'] if k == 'pharmacy' else []            # pharmacies are shops: their sign comes from places_fix.json
+            if not lm: f.append('shop sign: '+(ps[0][1] or ps[0][2]) if ps else 'no sign')
             r['map'] = f; log.update(x.split(':')[0] if ':' in x else re.sub(r'\d+ of \d+', 'some', x) for x in f)
         kn = KINDS[k]; base_en = r['en'] or f"{kn[1]}, {r['ae'] or 'Tel Aviv'}"; r['en'] = base_en; i = slug(base_en) or slug(k); names[i] += 1; r['id'] = i if names[i] == 1 else f'{i}-{names[i]}'; res.append(r)
     byk = {r['key']: r['id'] for r in res}

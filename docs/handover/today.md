@@ -1,14 +1,14 @@
 # Handover: today (which businesses really stand where)
 
-State of 2026-12-30, about 13:15 UTC. Step 1 (businesses, street by street) is done for the core area only; the real
-tenants of the office buildings, the look of the streets and "what is hot this month" have not been started.
+State of 2026-12-30, about 16:45 UTC. Step 1 is done: businesses of the core area (451 signs, 304 of them looked at), the
+institutions and the tenants of the office towers. The look of the streets and "what is hot this month" have not been started.
 
 ## Files
 
 - `tools/map/places_fix.json`: **the table to edit by hand.** One row per line; the columns are described in `tables`, the
   pages in `sources` (key -> address, date of the page, what it is). Tables: `closed moved rename new open upper unknown`.
 - `tools/map/places.py`: puts the Overture businesses on their houses, then applies the table. A row that fits nothing is
-  printed with `!`, so read its output. Two such notes are normal (the municipality has no Ibn Gabirol 36 and Carlebach 6).
+  printed with `!`, so read its output. Two such notes are normal (the municipality has no HaHashmonaim 94 and Carlebach 6).
 - `tools/map/places_list.tsv`: the result as a table to read (state, floor, by whom, when). Generated, do not edit.
 - `tools/map/malls.tsv`: shops of Azrieli mall, Azrieli Sarona, Sarona Market and TLV Mall with floor, for the rooms.
   The first three come from the malls' own pages, TLV Mall only from search extracts. Kind `food` = exact kind not known.
@@ -38,17 +38,18 @@ Compare every row with the text of its source once more before it is saved. That
 
 | Area | open | listed | unknown | not looked at | closed or double | moved, renamed | new |
 |---|---|---|---|---|---|---|---|
-| Habima, 330 m | 5 | 14 | 6 | 24 | 7 | 4 | 1 |
-| Ibn Gabirol 1-80 | 11 | 36 | 26 | 44 | 5 | 6 | 7 |
-| Kaplan | 1 | 2 | 1 | 5 | 0 | 0 | 0 |
-| Sarona | 23 | 5 | 7 | 10 | 14 | 2 | 1 |
+| Habima, 330 m | 5 | 15 | 8 | 21 | 7 | 5 | 1 |
+| Ibn Gabirol 1-80 | 12 | 36 | 25 | 44 | 7 | 5 | 8 |
+| Kaplan | 1 | 3 | 1 | 4 | 0 | 0 | 0 |
+| Sarona | 24 | 5 | 7 | 9 | 15 | 2 | 2 |
 | Azrieli | 37 | 1 | 0 | 5 | 15 | 1 | 0 |
-| HaArbaa, HaHashmonaim, Carlebach, Givon | 19 | 58 | 24 | 51 | 6 | 5 | 14 |
-| Begin 137-150, Shaul HaMelech | 6 | 7 | 3 | 16 | 0 | 0 | 3 |
-| core area together (449 signs, 2 of them `upper`) | 102 | 123 | 67 | 155 | 47 | 18 | 26 |
-| everything else on the map (641 signs) | 14 | 6 | 3 | 618 | 4 | 2 | 0 |
+| HaArbaa, HaHashmonaim, Carlebach, Givon | 20 | 58 | 25 | 49 | 7 | 5 | 16 |
+| Begin 137-150, Shaul HaMelech | 8 | 7 | 3 | 15 | 1 | 0 | 5 |
+| core area together (451 signs, 3 of them `upper`) | 107 | 125 | 69 | 147 | 52 | 18 | 32 |
+| everything else on the map (641 signs) | 20 | 17 | 8 | 596 | 9 | 5 | 6 |
 
-14 of the 51 rows in `closed` are double entries, the other 37 are businesses that are gone.
+14 of the 61 rows in `closed` are double entries, 2 were never a shop (Apple Store on Bograshov, the hotel Play Midtown),
+the other 45 are businesses that are gone.
 
 ## Things to know
 
@@ -96,8 +97,16 @@ Compare every row with the text of its source once more before it is saved. That
 **Not certain** (`unknown`): post offices, Goethe and Cervantes institutes, Romanian and Czech centres, BPM college, absorption ministry, Kehilat Sinai, Beit Tefilah Israeli, Da Vinci 14 (list point and address disagree). `old` = name from the city's building map without a date. Party houses other than Metzudat Ze'ev, police and MDA stations: none found in the area.
 **Left out on purpose:** two drug-treatment centres, telephone numbers, names of persons on memorials and of pharmacists.
 
+## Third round of the shops (evening of 30 Dec)
+- **Pharmacies:** the city's own list (layer 564 of its open map, already in `inputs/institutions.json.xz`) settled 16 signs, 9 of them new; `Be Pharm` = what the list still calls New-Pharm. The one on King George 61 is not on that list.
+- **Shenkin 57 (Cafe Tamar, Cafe Rega)** was pulled down in 2021. The chain name Mega is gone since 2023. Four One Six closed in October 2023, Quattro by 2021.
+- **New:** Shushu on Rabin Square (Malkhei Israel 8, February 2026), Maison Kayser on Dizengoff Square (Reines 1), Karl Studio in Midtown (May 2026), hotel Dizengoff 99 (July 2026, in `tenants.js`).
+- **Will change soon:** the record shop Ozen HaShlishit (King George 48) moves a few dozen metres to the Street Center on Ben Zion Boulevard "at the end of the year"; whether it has moved is unknown, the old sign stays. Laila Bistro (corner Shenkin and Nafcha, autumn 2026) has no confirmed house number and no sign yet.
+- **For the step "what is hot":** a Japanese food festival runs in Dizengoff Center on Thursdays and Fridays from 24 December for eight weekends (ice.co.il 1142402).
+
 ## Tenants of the office towers, state 30 Dec 2026
-`game/data/tenants.js` (`TOWERS`, `TOWER[building number]`, `SRC`) is made by `tools/map/tenants.py` from `tools/map/inputs/tenants.txt`: 22 towers and houses, 57 tenants with the kind of work place from `citylogic.js`, floors where a source names them, state (`ok` 36, `old` 9, `soon` 9, `leaving` 3) and sources. Names are for the board in the lobby and for talk, the inside is invented.
+`game/data/tenants.js` (`TOWERS`, `TOWER[building number]`, `SRC`) is made by `tools/map/tenants.py` from `tools/map/inputs/tenants.txt`: 36 buildings (22 towers and houses with offices, flats or ministries, 14 hotels), 74 entries with the kind of work place from `citylogic.js`, floors where a source names them, state (`ok` 39, `old` 9, `soon` 9, `leaving` 3, `listed` 14 = only in the open map data) and sources. Names are for the board in the lobby and for talk, the inside is invented.
+- `k` is the nearest kind of work place (a holding company or head office stands as `accountants` or `insurance`). The names of the law firms are company names made of surnames; leave them off the board if the rule "no names of private persons" is read strictly.
 - Nvidia sits in the Rubinstein Twin Towers, Yitzhak Sadeh / Begin (18 of 34 floors, end of 2025), just south of the play area: for talk, not for a door.
 - Google still sits in the Electra Tower and moves to ToHa 2 during 2027; Wiz takes 13 floors of Landmark B in 2027; Meta left Azrieli Sarona in April 2025 and is in Landmark A.
 - No list found: Azrieli Square Tower, HaArbaa Towers, Platinum House, Alon Towers, Weizmann 2 and 14, Dubnov tower, Begin 154-158. Embassies, organisations and clinics in towers stand in `institutions.js`.
