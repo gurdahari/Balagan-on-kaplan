@@ -4,7 +4,7 @@ import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
 import { Brain, IDLE } from '../life/brain.js';
 /** the owner, 30 Dec 2026: "not everybody has to talk when I walk past him, it has to be random, as in GTA 6". Share of people and of companies whose words are heard at all (drawn anew every minute or two), share of remarks when something happens */
-const TELL = { one:.22, company:.45, react:.5 }, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
+const TELL = { one:.22, company:.45, react:.5 }, FULL = .3 /* share of the last minute with words close by, above it nothing new begins by itself */, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/, any = s => { const L = s.split(' '); return L[R()*L.length|0]; };
 /** what one hears together with a gesture, and how often */
 const WITH = { laugh:['laugh', .8], laugh_hard:['laugh', 1], laugh_low:['laugh', .45], yawn:['yawn', 1], stretch:['yawn', .4], whistle:['whistle', .8], hands_mouth:['gasp oy', .8], scared:['gasp scream', .5], facepalm:['oy sigh tss', .7], cover_nose:['tss', .4] };
@@ -34,6 +34,8 @@ export class Talk {
   company(C) { return this.tells(C, TELL.company); }
   /** after somebody was heard near the player nobody begins for a while: from a to a+2b seconds, mostly short */
   calm(a = 12, b = 42) { this.rest = Math.max(this.rest, this.T+a+R()*R()*b*2); }
+  /** a street is mostly quiet: how much of the last minute somebody was heard within about ten metres (0 to 1); street scenes ask for it too (life/director.js) */
+  listen(dt) { let on = 0; for (const b of this.g.bubbles?.l || []) if ((b.d ?? 99) < 14 && !b.p.mission) { on = 1; break; } this.air = (this.air || 0)+(on-(this.air || 0))*Math.min(1, dt/45); if (this.air > FULL) this.rest = Math.max(this.rest, this.T+2+R()*4); }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options], to = who is meant (null = nobody), o = see present.word; returns its length in seconds, 0 = there was nobody to say it to */
   line(p, q, you, to, o) {
@@ -73,7 +75,7 @@ export class Talk {
   // ------------------------------------------------------------------ small talk
   update(dt) {
     if (!(dt > 0)) return; const g = this.g, T = this.T; for (let i = 0; i < this.wait.length; i++) { const w = this.wait[i]; if (w.t > T) continue; this.wait.splice(i--, 1); if (w.f) w.f(); else this.witness(w); }
-    for (let i = this.S.length-1; i >= 0; i--) if (!this.step(this.S[i], T)) this.S.splice(i, 1); if ((this.t -= dt) > 0) return; this.t = .3; this.L.mind?.warm(KINDS); this.drivers(); if (T < this.quiet) return; if (T > (this.puffs ??= T+9)) this.body(T); if (T < this.rest) return;
+    this.listen(dt); for (let i = this.S.length-1; i >= 0; i--) if (!this.step(this.S[i], T)) this.S.splice(i, 1); if ((this.t -= dt) > 0) return; this.t = .3; this.L.mind?.warm(KINDS); this.drivers(); if (T < this.quiet) return; if (T > (this.puffs ??= T+9)) this.body(T); if (T < this.rest) return;
     const P = g.player, sp = P.car ? P.car.v?.speed || 0 : 0, loud = g.crowd?.hear && /cheer|chant|boo|sing|panic/.test(g.crowd.hear.mode); if (sp > 3.5 || P.alive === false || loud && R() < .8) return; let n = 0; for (const S of this.S) if (S.d < HEAR) n++; const max = g.R.preset === 'low' ? 1 : 2; if (n >= max || n > 0 && R() < .85) return; this.begin(T);
   }
   begin(T) {
