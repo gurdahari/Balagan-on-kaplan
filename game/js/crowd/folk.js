@@ -2,7 +2,7 @@
 import { clamp, hash, dist2 } from '../core/util.js';
 import { PropGeo } from '../actors/bodies.js';
 import { FS } from './far.js';
-import { AT, GO } from './flow.js';
+import { AT, GO, OFF } from './flow.js';
 import { MV } from './moves.js';
 const rnd = Math.random, CIRCLE = [.05, .10, .17, .30];   // share of the people who stand in circles: front, middle, back, pavement
 const HOLDS = { corn:[['corn','handR']], drinks:[['water_bottle','handR']] };
