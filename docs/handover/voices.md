@@ -6,7 +6,9 @@
   born here speak only with the 30 real Hebrew voices of the library (all are in the table; "Judah Israel" and "Bo", listed there under English, are not);
   at most ten real accents, few lines, only for figures who come from there (`ACCENT` in `cast.py`).
 - **Recorded:** 2,948 recordings of 1,887 lines, 107 minutes, 38.0 MB with the chants (limit 45). 43 voices speak, ten more only make sounds.
-- **Money:** ledger 28,233 of 34,285, account 28,261 of 38,349. So 6,052 may still be spent; they are promised to accidents and ambulance (`crash.js`,
+- **21:30, recorded by main:** the 284 lines of `tools/brain/record.txt` that are used most (first 288 rows; 4 left out by the limit): lines chosen by place, hour and deed. 0 of 284 rejected by the listener, 16 minutes, 4,793 credits. Now 3,232 recordings of 2,171 lines, 122 minutes, 42.7 MB (limit 45: the next recordings need 32 kbit or a second folder that loads by quarter). `listen7`: sixteen of them.
+- **Money now:** ledger 33,026 of 34,285, account about 33,054 of 38,349: about 1,250 may still be spent, 4,000 always stay.
+- **Money before that:** ledger 28,233 of 34,285, account 28,261 of 38,349. So 6,052 could be spent; they are promised to accidents and ambulance (`crash.js`,
   helper `combat`), the threads (`minds`) and reactions that fit place and moment (`brain`). 4,000 always stay on the account.
 - **Waiting for the owner's ear:** `listen5.mp3` (15 lines by persons made out of known voices through acting and a slightly slower or faster
   tape). Until the answer all 32 such persons stand in `WAIT` in `cast.py` and get no lines; empty the set for those who are approved. `listen6.mp3` (87 s): short answers, fights, police in v4.

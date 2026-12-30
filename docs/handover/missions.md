@@ -2,21 +2,18 @@
 
 Files: `game/js/missions/*` (engine), `game/data/missions/*` (stories, people, places, texts), `game/js/ui/phone.js`, `game/js/ui/map2d.js`, `game/css/missions.css`, `tools/test/play.js` (plays missions by itself).
 
-## State on 30 Dec, 13:41 UTC
-* **Open:** missions one (First Shift), two (Sound Check), three (No Sides, Just Frames). Main 58acad8 is merged in. Four to seven are in `DRAFT`: four has only been started, five to seven have not been played on this state.
-* Mission three was played from start to end by the test driver, calm, pictures of its key moments looked at. The driver jumps the long ways on foot, so walking through the crowd by hand has not been tried.
-* Repaired on the way: a scooter whose upright body touched a wall stuck to it at full throttle (no friction on body and rider while somebody sits on it, `setRider` in `phys/bike.js`; at that wall it now covers 11 m in 3 s). The offered way back (E) did nothing, because `Missions` had two functions called `back`; it is now `again`, tested with the real key. The place to begin again is the middle of the nearest lane (`Run.lane`).
-* Watchdog cases seen to work: car on its roof, dead partner, wedged vehicle with E. Not seen to work: rally in the way, no way, no progress.
-* **Next step:** clumsy runs of mission one with the repairs, then missions four to seven, one after the other (`docs/SENSE.md`: companies stay together, conversations lead somewhere, a reason one can see for everything).
+## State on 30 Dec, 21:55 UTC
+Merged with `work/join` 96b2fc8. Open for players (`CHAPTER1`): first, sound, frames, generator, pulse, switch, heat (each finished by the test driver calm and clumsy). `DRAFT` is empty. Chapter one still lacks 8 "Say yes" (rally), 9 "A million people" (helicopter), 10 "The last siren"; the seven side jobs are not begun.
+Quarters: a retry or a checkpoint far away stays under the black screen until the city there has loaded (`cover(f, at)`, `Run.spot`); a thing of a mission (`Thing`) that was put where nothing was loaded yet finds the ground later (`air`); people do that by themselves when somebody comes near, vehicles through `cars.rescue`.
 
 ## How it hangs together
 * `engine.js` `Missions` = `game.missions`: what is open, who waits where (`doors`), `start(id)`, win, lose, retry, give up, money, messages, music. `main.js` calls `early` (keys), `pre` (physics step), `update` (last system), `late` (camera), `hint`, `blips`, `done`.
 * `run.js` `Run` = the mission being played (`missions.run`): people and vehicles `A`, flags `F`, meters `X`, checkpoint, `at(name)`, `spawn`, `drop`, `ring`, `way`, `fail(text)`.
 * `steps.js` = the rules of every kind of step: go enter leave talk scene call say wait do pick collect carry follow chase lose race photo fight rally evening beat tow.
-* `actors.js`: `Actor` (people: go, follow, act, pose, board, leave), `Ride` (vehicles with cargo and passengers), `Pilot` (computer driver). `nav.js` ways on foot and by car, `scene.js` cameras and spoken lines, `photo.js` camera, `marks.js` rings and arrows, `props.js` things of the story, `panel.js` everything on the screen, `save.js`.
+* `actors.js`: `Actor` (people: go, follow, act, pose, board, leave), `Ride` (vehicles with cargo and passengers), `Pilot` (computer driver). `nav.js` ways on foot and by car, `scene.js` cameras and spoken lines, `photo.js` camera, `marks.js` rings, arrows and `Trail` (chevrons on the road along `g.route`: always until three missions are finished (`green`), else nine seconds for a new goal, and when somebody goes the wrong way or stands still), `props.js` things of the story, `panel.js` everything on the screen, `save.js`.
 
 ## Writing a mission
-One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start by name only, offered to nobody, until the test driver has finished it three times): `id title sub who at invite pay hours weather bonus steps end`. Copy `ch1_first.js`. Every step has `k` (kind) and may have `goal say time spawn drop free set meter fx after if cp hours weather music cars`. `drop` takes somebody or something away at once (only where nobody can see it), `free` lets go: people walk on as passers-by, vehicles and things stay until the player is 85 m away. `dark:1` = the step begins behind a short black-out (time passes, everybody has taken his place). `cp:{ at | in, put }` = checkpoint; after a failure all `spawn drop set meter fx` of the steps before it are done again. Spoken lines are `['mazal', 'עברית', 'English']`, 'me' = the player, who is always addressed without gender. Places by name in `places.js` ([x, z, direction, height], z = -north).
+One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start by name only, offered to nobody, until the test driver has finished it three times): `id title sub who at invite pay hours weather bonus steps end`. Copy `ch1_first.js`. Every step has `k` (kind) and may have `goal say time spawn drop free set meter fx after if cp hours weather music cars`. `drop` takes somebody or something away at once (only where nobody can see it), `free` lets go: people walk on as passers-by, vehicles and things stay until the player is 85 m away. `dark:1` = the step begins behind a short black-out (time passes, everybody has taken his place). `cp:{ at | in, put }` = checkpoint; after a failure all `spawn drop set meter fx` of the steps before it are done again. Spoken lines are `['mazal', 'עברית', 'English']`, 'me' = the player, who is always addressed without gender. `tale:[[he, en], ...]` = what strangers tell each other after the mission (goes into `g.overheard`; `{he|she}` = the player), `fame:[[he, en], ...]` = what passers-by say to the player himself, one every few minutes, after the newest mission. `later:{ gift:'food'|'heal'|'repair', say:[[lines], ...] }` = the host stays in the city as a friend (`Missions.pals`, `greet`): he remains where the last scene ended, later he stands at his usual place, E = a few words, at most every seven minutes something on the house. Places by name in `places.js` ([x, z, direction, height], z = -north).
 
 ## Forgiving rules (they hold in every mission)
 * `mercy`: blows cost 38 % (fights 70 %). A vehicle with `need:1` takes one third of the damage, none while nobody sits in it or in the five seconds after a breakdown; it breaks down twice (`spares`, still running) before the mission fails.
@@ -28,9 +25,16 @@ One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start b
 * A car of a mission that waits is locked in place, whoever leans against it.
 * Rally missions: the step `evening` may have `keep:[[x, z, half width, half depth, turn], ...]`, places without crowd (a lane to run along, a clear view). `stay(m)` holds the programme at the stage as long as the mission lasts.
 * Nobody is sent through the army base (`nav.closed`).
+* Lines outside of a scene go through the gate for words (`g.present.word`, `Talk.next`): whoever stands near turns to the player first; beyond nine metres he is on the phone and the subtitle says so.
+
+* What a finished mission leaves behind: `tale` (two sentences for strangers in the street, `g.overheard`), `fame` (what passers-by say to the player), `later` (what the friend says, gift), and in `data/missions/after.js` a letter for the mailbox, a line for the television's running text and `twist` = how the story is told wrong (words of `tale` that change in both languages). `CALL` there = the friend's call after mission one: she lays the way home if asked to. The home stands on the small map.
+* The way shown to a driver (`nav.show`): no turning on the spot (`graph.turn` makes sharp turns dear), small one-way streets backwards when that saves 250 m (`graph.back`, for players only), straight across a big junction instead of round its islands (`cut`), the service lane beside when the way would be three times as long as the distance.
+* Age, hair, beard and build of the cast: `look` in `cast.js`, words of `actors/looks.js`.
+* The first minute (`Missions.first`, `fresh`): a new game begins in a car a hundred metres before the kiosk, on its side of Kaplan; a goal line says where to, the chevrons show it, a ring on the road before the kiosk (`road` of the mission) shows where to stop and get out, then the view turns to the kiosk and the line says "talk to Savta Mazal".
+* Guards (`m.guards`, filled with `G(who, reach, eyes)` in `ch1_switch.js`): `alert` when he has half seen something, `calm` when it is gone, `look` = he comes and searches instead of catching (`chances`, two per attempt, more after failures). Nobody is caught in the first two seconds of a step. `m.flops` = failures in a row at the present checkpoint: mission six sends help after the third one.
 
 ## Toolbox `kit.js`
-`soft` (bar for driving gently), `Goods` (things that fall off a car), `Duo` (two loudspeakers with a point in the middle), `power` (black-out of the rally), `jump` (part of the rally programme), `group` (small groups), `patrol`, `sweep` (guards; an entry of `m.guards` may have `alert` and `calm`, called when he has half seen something and when it is gone again). `m.with(key, { update(dt), gone() })` keeps something alive until the mission ends or `m.without(key)`. A choice with `free` lets the player go on driving; `hot:i` lights up one answer as a help.
+`soft` (bar for driving gently), `Goods` (things that fall off a car), `Duo` (two loudspeakers with a point in the middle), `power` (black-out of the rally), `jump` (part of the rally programme), `group` (small groups), `patrol`, `sweep`, `search` (guards; an entry of `m.guards` may have `alert` and `calm`, called when he has half seen something and when it is gone again). `getin(m, who, car, seat)` = somebody walks round the car to his door and gets in. `m.with(key, { update(dt), gone() })` keeps something alive until the mission ends or `m.without(key)`. A choice with `free` lets the player go on driving; `hot:i` lights up one answer as a help.
 
 ## For other systems
 * `game.missions.busy` = a mission runs. `game.missions.start(id)`; event `mission {id, ok}`.
@@ -41,3 +45,46 @@ One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start b
 
 ## Testing
 `node tools/test/live.mjs 8810 'manual&q=low'`, then `curl localhost:8810/js --data-binary @tools/test/play.js`, `curl localhost:8810/js -d '__bot.go("first")'` and `-d '__bot.on(900)'` until it says `end`. The script uses the player's keys; it teleports only to shorten long ways. `__bot.go(id, { bad:1, retry:9 })` drives like somebody who plays badly: late, shaky, never teleporting, falls and gets on again; every mission has to survive that.
+
+## The forty lines that carry the story, in order of weight
+Mission, speaker (key in `cast.js`), line as it stands in the data. The task and the turn of every mission come first, mission one before all others because everybody hears it. Lines of `me` are left out: the hero stays silent text.
+1. first, mazal: השליח שלי ברח עם הטחינה, והערב כל קפלן רעב. שני הצדדים.
+2. first, mazal: ברור שהוא ריק. שלושים שנה גדי שולח אליי גנבים, ושלושים שנה אני רק מחליפה פתק.
+3. first, mazal: סוף סוף. פנים שאפשר לסמוך עליהן, פחות או יותר. ידיים נקיות?
+4. first, mazal: פלאפל נשאר חם שתי דקות. אחרי זה הוא כדור פטאנק.
+5. first, mazal: וכלל ברזל: לא שואלים לקוח למי הוא מצביע. שואלים רק עם חריף או בלי.
+6. first, rafi: כמון... כוסברה... שלושה עשר גרם... ומה זה, פתק? ״המתכון של מזל״?!
+7. first, rafi: עכשיו הוא חלק מהעתיד שלי! גדי, אני בדרך!
+8. first, mazal: הפתק שלי?! כדי להגיע לעזריאלי הוא חייב לעבור לידי. רק לדחוף אותו לכיוון שלי, אני כבר אסתדר.
+9. first, mazal: לטגן טרי, ולהגיש לכולם. בוא, חמוד, לשבת. גם מרגלים צריכים לאכול.
+10. call, shaked: בתל אביב? עוד לפני שזה נגמר. ויש גם בית, למי ששכח: ליד הבימה, קומה שלישית, בלי מעלית. לסמן את הדרך?
+11. sound, moti: הערב הזמינו אצלי סטריאו, בקפלן. צריך להעמיס, לנסוע כמו עם עוגת קצפת, ולהעמיד.
+12. sound, moti: רגע, רגע. זה מוטי, מהטלפון. לשירה הולכת רק שולה. יפה עוברת את הכביש, ליאיר עם התוף.
+13. sound, moti: עשרים שנה אני בהגברה. צד אחד לבד זה רעש. שני צדדים, זה כבר מוזיקה.
+14. frames, dubi: את מה שכולם מסתכלים עליו. ואז להסתובב. התמונה הטובה תמיד מאחורי הגב.
+15. frames, dubi: אין במה. אין הגברה. ותראו מה הם עושים... לא לזוז. לצלם.
+16. generator, moti: הערב יש לי שתי במות בקפלן, אחת מכל צד, וגנרטור אחד. כלומר היה.
+17. generator, moti: יש רק בעיה אחת. הוא מחזיק מיקרופון אחד. שניים ביחד, הנתיך קופץ.
+18. pulse, roni: שמתם לב? כשהם רבים, הדופק יורד. כשיש שקט, הוא עולה. אז רק לא שקט. לזרוק להם נושאים, אני עם המוניטור.
+19. pulse, hana: היו לך ידיים קרות. לקחתי את זה ממך עוד בקפלן. כל הדרך זה הלב שלי, טיפש.
+20. switch, samira: שתי הזמנות, אותו יום, אותו גודל. והעובד שלי הדביק את הכתובות הפוך.
+21. switch, samira: הזמינו מאותו אתר. תבנית מספר שבע: ״רק אנחנו מאחדים״. יש גם בוורוד, לוועדי בתים.
+22. heat, rita: סדאן כסופה, על המדרכה מול שרונה, מהצהריים. שני המחנות התקשרו להתלונן. אותו משפט בדיוק: ״זה בטח שלהם״.
+23. heat, gabi: כי זו השינה הכי טובה שהייתה לי בארבע שנים. שם יש שני מחנות עם תופים. כאן יש מנוע ושתיקה.
+24. heat, rita: גבי?! לא להעיר אותו! הוא לא ישן לילה שלם מאז ינואר 2023!
+25. first, dor: אותו דגל אני מוכר לשני הצדדים. חצי מנופפים ביד ימין, חצי ביד שמאל. ספק אחד.
+26. first, yair: עם חריף, ברור. ואם עוברים ליד דוכן הדגלים, לא מילה לדור. הוא חושב שאני מזמין סושי.
+27. sound, moti: מצוין. תכירו: זאת שולה, וזאת יפה. שני רמקולים, עשרים שנה ביחד, אף פעם לא נפרדו ללילה.
+28. sound, moti: סטריאו זה שני צדדים. יש פה שני צדדים. איפה הבעיה?
+29. sound, shira: שיהיה ברור: אנחנו לא ביחד. אנחנו רק עומדים באותו מקום.
+30. sound, yair: בדיוק. במקרה. באותו קצב.
+31. frames, dubi: ארבעים שנה אני מצלם את הרחוב הזה. השלטים מתחלפים. הנעליים אותן נעליים.
+32. frames, dubi: הם סוחבים את הגנרטור?! רגע... מי מחובר לגנרטור?
+33. frames, dubi: האחים טנדר. עמוד ראשון. הכותרת כבר מוכנה: ״הכוח בידי העם״.
+34. generator, moti: הנה המפתח. זה האוטו של אחותי. קוראים לה תקווה.
+35. generator, tomer: הוא לקח אותו ב־2019, ״לחמש דקות״. בחמש הדקות האלה היו שש מערכות בחירות.
+36. generator, moti: היסטוריה. שבעים ושמונה שנים חיכינו לזה, וכל מה שהיה צריך זה נתיך חלש.
+37. pulse, shimon: איזה חזה? זאת הייתה שווארמה! תסתכלו עליה!
+38. pulse, cop: שני הצדדים. כל צד מוחה נגד החסימה של הצד השני.
+39. switch, samira: צריך להחליף. בשקט, בלי שאף סדרן ישים לב. ובלי להציץ!
+40. switch, ofer: ברור. אנחנו שומרים שלא יוציאו. מי ישמור שלא יכניסו?

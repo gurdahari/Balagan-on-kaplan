@@ -43,7 +43,7 @@ export class Phone {
   pose(on) { const P = this.g.player; if (!P.car && !P.hero.rag) P.hero.an.layer('arms', on ? 'phone_talk' : null, { mask:'arms', fade:.25 }); this.held = on; }
   show(a, b) { const c = this.card; c.innerHTML = ''; c.dir = 'auto'; el('a', c).textContent = a; el('b', c).textContent = b; c.dataset.k = 'T'; c.classList.add('on'); }
   note(w, text) { this.g.sound.play('message_pop', { vol:.6 }); if (this.call || this.on) return; this.show(t(who(w)), t(text)); this.noteT = this.g.time+9; }
-  update(dt) { const c = this.call; if (c && !c.up && (c.t += dt) > 5.5) this.answer(); if (!c && this.noteT && this.g.time > this.noteT) { this.noteT = 0; this.card.classList.remove('on'); } if (this.on) { const h = hm(this.g.sky.hours); if (h !== this.hh) this.tc.textContent = this.hh = h; if (this.ms.scene || !this.g.player.alive) this.close(); } }
+  update(dt) { const c = this.call; if (c && !c.up && (c.t += dt) > 5.5) this.answer(); if (this.noteT && this.g.touch?.on && this.ms.panel.P?.free) this.noteT += dt; /* small screen: the message waits behind the answers */ if (!c && this.noteT && this.g.time > this.noteT) { this.noteT = 0; this.card.classList.remove('on'); } if (this.on) { const h = hm(this.g.sky.hours); if (h !== this.hh) this.tc.textContent = this.hh = h; if (this.ms.scene || !this.g.player.alive) this.close(); } }
   /** T answers a call first */
   early(I) { if (this.call && !this.call.up && I.press('phone')) { I.hit.delete('KeyT'); if (I.ph) I.ph.phone = 0; this.answer(); return true; } return false; }
   input(I) {

@@ -8,6 +8,8 @@ import { Ears } from './ears.js';
 import { cityOf, put } from './citylogic.js';
 import { Companies } from './company.js';
 import { Converse } from './converse.js';
+import { Overheard } from './overheard.js';
+import { Again } from './again.js';
 import { FITS } from '../../data/citylogic.js';
 import { Square } from './kaplan.js';
 import { STARTS, GOODS, FURNITURE, PLACES } from '../../data/minds.js';
@@ -34,11 +36,13 @@ const clock = h => `${Math.floor(h)}:${String(Math.floor(h%1*60)).padStart(2, '0
 /** strangers are called by what one sees */
 function faceOf(p) { const f = FACES[p.av.id]; if (!f) return null; const c = f[2] && colour(p.k?.tint); return c ? [f[0].replace('%', c[f[2] === 'f' ? 2 : 1]), f[1].replace('%', c[3])] : [f[0].replace(' %', ''), f[1].replace('% ', '')]; }
 
+/** deeds in which a witness may speak of what the hero did just now, place by place (data/dialogue/fame.js) */
+const MIND_IT = /^(laugh|joke|film|cheer|ask|complain|shout|tell|gossip|calm|warn|tease|advice|mimic|insult|report|defend|compliment|settle)$/;
 export class LiveMinds {
   constructor(g) {
     this.g = g; this.L = g.life; this.minds = new WeakMap(); this.held = []; this.afoot = []; this.low = []; this.props = new WeakMap(); this.stories = []; this.tales = []; this.t = 0; this.ms = 0; this.coming = []; this.lastKinds = []; this.next = 14; this.farT = 30; this.on = true; this.step = (p, dt) => this.move(p, dt);
     const P = g.player, me = this.me = new Mind('me', 'm'); me.tags = new Set(['me','single']); me.has = ['phone','wallet']; me.into = 'mf'; me.p = { get x() { return P.pos.x; }, get y() { return P.pos.y; }, get z() { return P.pos.z; }, sex:'m', me:true }; me.name = ['השחקן','you'];
-    this.M = new Minds(this); this.K = new Square(this); this.co = new Companies(g); this.talk = new Converse(g, this.co); g.on('event', e => this.hear(e)); this.ears = new Ears(this);
+    this.M = new Minds(this); this.K = new Square(this); this.co = new Companies(g); this.talk = new Converse(g, this.co); this.eaves = new Overheard(g); this.again = new Again(g); g.on('event', e => this.hear(e)); this.ears = new Ears(this);
   }
   get max() { return PACE.live[this.g.R.preset] || 3; }
   // ------------------------------------------------------------------ for others
@@ -70,7 +74,7 @@ export class LiveMinds {
   }
   /** a place of work, a home, a purse and a day for this person, always the same ones; o: { at:{ key, kind, x, z }, job } for somebody who works in a room */
   live(p, o = null) {
-    const g = this.g, m = this.of(p), C = this.city ||= cityOf(g); if (!C || !m || m.life && !o) return m?.life || null; const crowd = p.crowd !== undefined, wd = g.rally?.on ? 6 : g.life?.day ?? 4; if (wd < (this.wd ?? wd)) this.week = (this.week || 0)+1; this.wd = wd; const f = FITS[m.role], G = p.co, L0 = G && G.m.map(q => q !== p && this.minds.get(q)?.life).find(Boolean), W0 = L0 && G.D.is === 'work' && L0.work, L = C.life(crowd ? Math.floor(p.sd*1e6)*17+p.crowd : p.id*7919+101, { sex:p.sex, old:m.tags.has('old'), job:W0 ? null : f, at:W0 ? { key:W0.key, kind:W0.kind, x:W0.x, z:W0.z, firm:W0.firm, floor:W0.floor, tower:W0.tower, shop:W0.shop } : null, x:p.x, z:p.z, day:1400+wd+(this.week || 0)*7, h:g.sky.hours, out:!o?.at, rally:crowd, ...o }); if (L0) { if (/^(couple|flatmates)/.test(G.tie)) L.home = L0.home; if (/^couple/.test(G.tie)) L.love = 'couple'; L.now = L0.now; } put(m, L, g.sky.hours); return L;
+    const g = this.g, m = this.of(p), C = this.city ||= cityOf(g); if (!C || !m || m.life && !o) return m?.life || null; const crowd = p.crowd !== undefined, wd = g.rally?.on ? 6 : g.life?.day ?? 4; if (wd < (this.wd ?? wd)) this.week = (this.week || 0)+1; this.wd = wd; const f = FITS[m.role], G = p.co, L0 = G && G.m.map(q => q !== p && this.minds.get(q)?.life).find(Boolean), W0 = L0 && G.D.is === 'work' && L0.work, L = C.life(crowd ? Math.floor(p.sd*1e6)*17+p.crowd : (p.cid ?? p.id)*7919+101, { sex:p.sex, old:m.tags.has('old'), job:W0 ? null : f, at:W0 ? { key:W0.key, kind:W0.kind, x:W0.x, z:W0.z, firm:W0.firm, floor:W0.floor, tower:W0.tower, shop:W0.shop } : null, x:p.x, z:p.z, day:1400+wd+(this.week || 0)*7, h:g.sky.hours, out:!o?.at, rally:crowd, ...o }); if (L0) { if (/^(couple|flatmates)/.test(G.tie)) L.home = L0.home; if (/^couple/.test(G.tie)) L.love = 'couple'; L.now = L0.now; } put(m, L, g.sky.hours); return L;
   }
   animal(a) { const m = new Mind(a.animal === 'dog' ? 'dog' : 'cat', a.sex || 'm', rng(Math.floor((a.seed ?? a.id ?? 1)*97)+7), { p:a }); if (Array.isArray(a.name)) m.name = a.name; if (!a.owner) m.tags.delete('leash'); return m; }
   driver(c) { const m = new Mind(/taxi/.test(c.type) ? 'taxi' : 'driver', c.drv?.av?.sex || 'm', rng((c.id || hash(c.x|0, c.z|0)*9999|0)*13+5)); m.has = ['phone','wallet']; m.car = c; const q = WHEELS[c.type === 'hatch' ? 'sedan' : c.type]; if (q) { const u = q[2] && colour(c.c1), he = q[0].split('|')[m.sex === 'f' ? 1 : 0]; m.name = u ? [he.replace('%', u[q[2] === 'f' ? 2 : 1]), q[1].replace('%', u[3])] : [he.replace(' %', ''), q[1].replace('% ', '')]; } m.p = { get x() { return c.v?.x ?? c.x; }, get y() { return c.v?.y ?? c.y ?? 0; }, get z() { return c.v?.z ?? c.z; }, sex:m.sex, car:c }; return m; }
@@ -118,9 +122,11 @@ export class LiveMinds {
     if (q[0] && !A.start && !(q[2] === 'd' && tp === this.me)) { const t = tp ? tp === this.me ? 'player' : tp.car || tp.p : thing ? thing.t || thing.L : null; if (t) { A.verb = q[0]; A.live = true; this.busy = A; const s = this.L.act(p, q[0], t, { by:A.e.raw || null }); this.busy = null; if (s > 0) { A.end = T+s; m.wait = A.end+1.5+R()*2; return; } A.live = false; } }
     const said = this.say(A), s = Math.max(1.1, said, Math.min(d.s, 7)); A.end = T+s; m.wait = A.end+1.5+R()*2.5; const c = q[1]; if (!c) return; if (q[2] === 'g' || tp === this.me && q[2] === 'd') p.gesture(q[2] === 'd' ? 'give' : c, { fade:.25 }); else if (q[2] === 'h') { p.hold(c, 'upper'); A.arms = true; } else if (q[2] === 'd') { if (tp && tp !== this.me && !this.fixed(tp.p)) { this.L.meet(this.L.target(p), this.L.target(tp.p), .55); this.L.move(tp.p, c, { s:Math.min(s, 3) }); } this.L.move(p, c, { s:Math.min(s, 3) }); } else this.L.move(p, c, { s:q[2] === 'l' ? s : undefined, arms:this.fixed(p) }); this.show(A);
   }
+  /** words to the player are an answer when he had a part in the chain; otherwise the gate for unasked words decides (life/present.js) */
+  due(m, c) { if (c ? c.log.some(l => l.who === this.me) : this.M.chains.some(c => c.who.has(m) && c.log.some(l => l.who === this.me))) this.g.present?.due(m.p); }
   /** what one says while doing it; seconds */
-  say(A) { const { m, d, to } = A, q = A.q || MOVES[d.id] || ['','','','']; if (!m.p?.speak) return 0; m.p.mood = clamp(.12+m.anger*.9); const k = `do_${d.id} dm_${d.id} do_${d.say} dm_${d.say} ${q[3] || ''}`; return this.L.say(m.p, k, 0, to?.mind && to !== m ? to === this.me ? 'player' : to.p : null) || 0; }
-  words(m, kinds, to) { return m?.p?.speak && kinds ? this.L.say(m.p, kinds, 0, to === this.me ? 'player' : to?.p) : 0; }
+  say(A) { const { m, d, to } = A, q = A.q || MOVES[d.id] || ['','','','']; if (!m.p?.speak) return 0; if (to === this.me && A.c) this.due(m, A.c); m.p.mood = clamp(.12+m.anger*.9); const k = `do_${d.id} dm_${d.id} do_${d.say} dm_${d.say} ${q[3] || ''}${A.e?.who === this.me && MIND_IT.test(d.id) ? ' you_did' : ''}`; return this.L.say(m.p, k, 0, to?.mind && to !== m ? to === this.me ? 'player' : to.p : null) || 0; }
+  words(m, kinds, to) { if (to === this.me && m?.p && m.p.d2 < 400) this.due(m); return m?.p?.speak && kinds ? this.L.say(m.p, kinds, 0, to === this.me ? 'player' : to?.p) : 0; }
   /** things change hands where one can see it */
   show(A) { const g = A.what, m = A.m, t = A.to; if (!g || g.thing || !REAL[g]) return; if (/gift|lend|share|returnit/.test(A.d.id) && t?.p && t !== this.me && t.p.wear) this.g.after(.7, () => { if (!t.p.gone && t.p.alive) { this.bare(m, g); this.L.take(t.p, REAL[g]); } }); else if (A.d.id === 'splash' || A.d.id === 'hurl') this.fling(m, g, t); }
   /** out of the hand */
@@ -233,7 +239,7 @@ export class LiveMinds {
   update(dt) {
     if (dt <= 0 || !this.on) return; const t0 = performance.now(), T = this.t += dt, M = this.M; this.y = this.g.player.pos.y; if ((this.cnt = (this.cnt || 0)+1)%40 === 0) { let n = 0; for (const p of this.g.people.near) if (p.d2 < 625) n++; this.wide = clamp(18/(n+1), 1, 1.8); } this.g.sky.night !== undefined && (M.night = this.g.sky.night > .5 ? 1 : 0); this.ears.update(dt);
 for (let i = this.coming.length-1; i >= 0; i--) { const A = this.coming[i]; if (A.over || A.m.p.gone) { this.coming.splice(i, 1); if (!A.over) { A.over = true; A.got(null); } } } M.update(T);
-    this.co.update(dt); this.talk.update(dt); this.K.update(dt); for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
+    this.co.update(dt); this.talk.update(dt); this.eaves.update(dt); this.again.update(dt); this.K.update(dt); for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
     if (this.afoot.length) this.waiting(); this.kit(); if ((this.next -= dt) <= 0) { const [a, b] = PACE.every; this.next = a+R()*(b-a); if (M.chains.length < this.max && !this.g.player.car && !this.g.missions?.busy && !this.g.life.reach_.q && !(this.g.combat.me.tense > 0)) { if (!this.begin()) this.next = 5; } }
     this.far(); this.ms = this.ms*.98+(performance.now()-t0)*.02;
   }

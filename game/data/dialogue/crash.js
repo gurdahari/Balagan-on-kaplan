@@ -89,6 +89,13 @@ export const LINES = {
     ['ccl_03', '<אתה מחזיק|את מחזיקה> מעמד יפה. אני הייתי כבר {צורח|צורחת}.', "You're doing well. I'd have been screaming by now.", { mood:.2 }],
     ['ccl_04', 'רוצים לדבר על משהו? מה אוכלים אצלכם בשישי?', "Want to talk about something? What do you have for Friday dinner?", { mood:.1 }],
     ['ccl_05', '{אני לא הולך|אני לא הולכת} לשום מקום. גם ככה פספסתי את האוטובוס.', "I'm not going anywhere. I've missed my bus anyway.", { mood:.1 }],
+    ['ccl_06', '<תסתכל|תסתכלי> עליי. לא על הברך. ... הברך מסתדרת לבד.', "Look at me. Not at your knee. ... The knee is managing on its own.", { mood:.1 }],
+    ['ccl_07', 'שם? ... יפה. ואיזה יום היום? ... גם אני לא הייתי {בטוח|בטוחה}.', "Name? ... Nice. And what day is it? ... I wasn't sure either.", { mood:.1 }],
+    ['ccl_08', '<קח|קחי> את המעיל שלי. אחותי סרגה אותו. ... מישהו צריך ללבוש אותו.', "Take my coat. My sister knitted it. ... Somebody has to wear it.", { mood:.1 }],
+    ['ccl_09', 'עוד דקה. ובשעון של אמבולנס זה באמת דקה.', "One more minute. And on an ambulance's clock that really is a minute.", { mood:.1 }],
+    ['ccl_10', 'להתקשר למישהו? ... אמא? ... אולי נתחיל ממישהו רגוע.', "Shall I call somebody? ... Mum? ... Perhaps we start with somebody calm.", { mood:.1 }],
+    ['ccl_11', 'היד שלי פה. אפשר ללחוץ. ... חזק. ... פחות חזק.', "My hand is here. You can squeeze it. ... Hard. ... Less hard.", { mood:.2 }],
+    ['ccl_12', 'מחר זה יהיה סיפור. היום זה רק רצפה.', "Tomorrow this will be a story. Today it's only a floor.", { mood:.1 }],
   ],
   c_still: [
     ['cst_01', 'לא להזיז את הצוואר. ככה. ... מצוין.', "Don't move your neck. Like that. ... Excellent.", { mood:.2 }],
