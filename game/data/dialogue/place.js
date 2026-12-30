@@ -9,7 +9,7 @@ export const LINES = {
     ['plc_n4', 'שמונים שנה אני {הולך|הולכת} פה ברגל! ... לא היום נפסיק!', "Eighty years I've been walking here! ... We're not stopping today!", { need:'old', mood:.8, shout:true, to:'any' }],
     ['plc_n5', 'הביצים! ... יש לי פה ביצים!', "The eggs! ... I've got eggs in here!", { need:'bag', mood:.8, shout:true }],
     ['plc_n6', 'הייתי באמצע הודעה! ... עכשיו כתוב שם ״אעעעע״!', "I was in the middle of a message! ... Now it says 'aaaargh'!", { need:'phone', mood:.75, shout:true }],
-    ['plc_n7', 'כל הכביש ריק, ו<אתה בוחר|את בוחרת> דווקא בי?!', "The whole road's empty, and you choose me of all people?!", { need:'late|empty', mood:.8, shout:true }],
+    ['plc_n7', 'כל הכביש ריק, ו<אתה בוחר|את בוחרת> דווקא בי?!', "The whole road's empty, and you choose me of all people?!", { need:'late|empty night !jam', mood:.8, shout:true }],
     ['plc_n8', 'קודם כמעט דרסת, ואחר כך גם השפרצת!', "First you nearly ran me over, then you splashed me as well!", { need:'rain|wetground', mood:.75, shout:true, to:'any' }],
     ['plc_n9', 'בקפלן לא דורסים בלי אישור משטרה!', "On Kaplan nobody gets run over without a police permit!", { need:'kaplan', mood:.7, shout:true, to:'any' }],
     ['plc_n10', 'בין הקידוחים למכוניות, תשאירו לנו משהו ללכת עליו!', "Between the drilling and the cars, leave us something to walk on!", { need:'works', mood:.7, shout:true, to:'any' }],
@@ -82,7 +82,7 @@ export const LINES = {
   witness_hurt: [
     ['plc_x1', 'ראיתי אותך! ... כולם פה ראו אותך!', "I saw you! ... Everybody here saw you!", { need:'his people', mood:.75, shout:true, to:'any' }],
     ['plc_x2', 'לפני דקה זה עוד היה רחוב רגיל.', "A minute ago this was still an ordinary street.", { mood:.5, to:'any' }],
-    ['plc_x3', 'מגבות מבית הקפה! ... הרבה מגבות, מהר!', "Towels from the café! ... Lots of towels, quickly!", { need:'cafe|restaurant !shopshut', mood:.7, shout:true, to:'any' }],
+    ['plc_x3', 'מגבות מהמטבח! ... הרבה מגבות, מהר!', "Towels from the kitchen! ... Lots of towels, quickly!", { need:'cafe|restaurant !shopshut', mood:.7, shout:true, to:'any' }],
     ['plc_x4', 'כמה פעמים כתבנו לעירייה על המעבר הזה!', "How many times have we written to city hall about this crossing!", { need:'crossing e:crash|e:near', mood:.6, to:'any' }],
     ['plc_x5', 'יש פה שוטר! ... הלו, לפה! ... מהר!', "There's an officer here! ... Hello, over here! ... Quickly!", { need:'police', mood:.7, shout:true, to:'any' }],
     ['plc_x6', 'אני {זקן|זקנה} מדי לראות דברים כאלה.', "I'm too old to see things like this.", { need:'old', mood:.5, to:'any' }],
@@ -106,7 +106,7 @@ export const LINES = {
   wait: [
     ['plc_g1', 'האיש האדום עומד שם כל היום. ... עכשיו אני {מבין|מבינה} אותו.', "The little red man stands there all day. ... Now I understand him.", { need:'lights', mood:.35, to:'any' }],
     ['plc_g2', 'הכפתור הזה פה רק כדי שיהיה לנו מה לעשות.', "That button's only there to give us something to do.", { need:'lights', mood:.35, to:'any' }],
-    ['plc_g3', 'אין מכוניות, אין נפש חיה, ואני מחכה לירוק. ... מה קרה לי, עברתי לשווייץ?', "No cars, not a soul, and I'm waiting for green. ... What's happened to me, have I moved to Switzerland?", { need:'late|empty lights', mood:.3, to:'any' }],
+    ['plc_g3', 'אין מכוניות, אין נפש חיה, ואני מחכה לירוק. ... מה קרה לי, עברתי לשווייץ?', "No cars, not a soul, and I'm waiting for green. ... What's happened to me, have I moved to Switzerland?", { need:'late|empty lights !jam', mood:.3, to:'any' }],
     ['plc_g4', 'ברמזור הזה נרטבים ביסודיות.', "At this light one gets wet thoroughly.", { need:'rain lights', mood:.45, to:'any' }],
     ['plc_g5', 'הרמזורים יודעים בדיוק מתי אני {מאחר|מאחרת}. ... יש להם קבוצה.', "The lights know exactly when I'm late. ... They've got a group chat.", { need:'hurry|towork lights', mood:.5, to:'any' }],
     ['plc_g6', 'עד שיתחלף אפשר להזמין קפה, לשתות אותו ולהתחרט על המחיר.', "Before it changes one could order a coffee, drink it and regret the price.", { need:'cafe !shopshut lights', mood:.35, to:'any' }],
