@@ -56,7 +56,7 @@ export class Facades {
     const o = this.pMesh = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; o.name = 'plates'; o.visible = false; this.group.add(o);
   }
   plate(B) {
-    const a = B.adr[0]; if (!a) return -1; const k = a.s*1000+a.no; if (this.slots.has(k)) return this.slots.get(k); const i = this.pN++%this.pMax; for (const [q, v] of this.slots) if (v === i) this.slots.delete(q); this.slots.set(k, i); const c = this.cx, X = (i%8)*128, Y = Math.floor(i/8)*96, he = (this.b.streets[a.s]?.[0] || '').replace(/^(שדרות|שד'|רחוב)\s+/, ''), en = this.b.streets[a.s]?.[1] || '';
+    const a = B.adr[0]; if (!a || B.home) return -1; const k = a.s*1000+a.no; if (this.slots.has(k)) return this.slots.get(k); const i = this.pN++%this.pMax; for (const [q, v] of this.slots) if (v === i) this.slots.delete(q); this.slots.set(k, i); const c = this.cx, X = (i%8)*128, Y = Math.floor(i/8)*96, he = (this.b.streets[a.s]?.[0] || '').replace(/^(שדרות|שד'|רחוב)\s+/, ''), en = this.b.streets[a.s]?.[1] || '';
     c.fillStyle = '#14397c'; c.fillRect(X, Y, 128, 96); c.strokeStyle = '#e9edf2'; c.lineWidth = 2.5; c.strokeRect(X+4, Y+4, 120, 88); c.fillStyle = '#f4f6f8'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 44px Arial, Heebo'; c.fillText(String(a.no), X+64, Y+31); c.font = '600 17px Arial, Heebo'; c.fillText(he, X+64, Y+64, 112); c.font = '500 11px Arial, Heebo'; c.fillText(en.toUpperCase(), X+64, Y+81, 112); this.pTex.needsUpdate = true; return i;
   }
   // -------------------------------------------------------------------------------------------- one building
@@ -170,6 +170,8 @@ export class Facades {
     if (this.game.sky) this.b.evening(this.game.sky.hours); if (!this.K) return; const c = cam.position || cam, x = c.x, y = c.y, z = c.z, l = this.last, go = force || !l || Math.hypot(x-l[0], y-l[1], z-l[2]) > 1.2; if (go) { this.last = [x, y, z]; this.scan(x, y, z); }
     const t0 = performance.now(), lim = force ? 1e9 : this.budget; let fresh = go; while (this.jobs.length && performance.now()-t0 < lim) { const j = this.jobs[0], e = j.e, k = j.near ? 'g0' : 'g1'; e[k] ||= this.work(e, j.near); if (e[k].next().done) { e[k] = null; this.jobs.shift(); fresh = true; } } if (fresh) this.show(x, y, z);
   }
+  /** the houses of a quarter go */
+  forget(q) { const S = new Set(q.houses); for (const B of q.houses) { const e = this.E.get(B.id); if (!e || e.B !== B) continue; this.drop(e.near); this.drop(e.far); this.E.delete(B.id); } this.jobs = (this.jobs || []).filter(j => !S.has(j.e.B)); this.near = (this.near || []).filter(e => !S.has(e.B)); }
   /** which buildings are near enough, what still has to be made, what can go */
   scan(x, y, z) {
     const R = this.R1, near = [], seen = new Set(); for (let i = Math.floor((x-R)/64); i <= Math.floor((x+R)/64); i++) for (let j = Math.floor((z-R)/64); j <= Math.floor((z+R)/64); j++) for (const B of this.b.cells.get(i*4096+j) || []) { if (seen.has(B.id) || B.skip || B.lm || !B.play) continue; seen.add(B.id); const d = Math.hypot(Math.max(B.bb[0]-x, 0, x-B.bb[2]), Math.max(B.bb[1]-z, 0, z-B.bb[3]), Math.max(0, y-B.y0-B.h)); if (d < R) near.push([d, B]); }

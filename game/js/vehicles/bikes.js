@@ -29,7 +29,7 @@ export class Bikes {
     const hurt = f.why === 'tip' || sp < 2 ? 0 : clamp((over ? Math.max(0, f.dv-3)*3.1 : Math.max(0, sp-3)*1.5)*(light ? 1.15 : 1), 0, 88); for (const q of v.colliders) q.setCollisionGroups(LOOSE); c.freeT = g.time+.7;
     g.sound.event(light ? 'bike.fall' : 'moto.fall', { x:v.x, y:v.y+.4, z:v.z, k:clamp(sp/12, .25, 1) });
     if (P.car === c) { P.fall(vel, hurt, spin); P.leaveNow(); v.parked = false; v.input.hand = 0; g.rig.kick(clamp(sp*.03, .1, .7)); return; }
-    const w = c.drv, av = w?.av; if (!c.ai || !av?.slots) { if (c.ai) g.cars.release(c, true); return; } const m = g.look.model(c.type), clip = g.people.lib.get('ride', av.sex), h = m.rider.hip; V.set(h[0]-clip.hip[0], h[1]-clip.hip[1], h[2]-clip.hip[2]).applyQuaternion(Q.set(v.qx, v.qy, v.qz, v.qw)); g.cars.release(c, true); v.parked = false; v.input.hand = 0;
+    const w = c.drv, av = w?.av; if (!c.ai && !c.duty || !av?.slots) { if (c.ai) g.cars.release(c, true); return; } const m = g.look.model(c.type), clip = g.people.lib.get('ride', av.sex), h = m.rider.hip; V.set(h[0]-clip.hip[0], h[1]-clip.hip[1], h[2]-clip.hip[2]).applyQuaternion(Q.set(v.qx, v.qy, v.qz, v.qw)); g.cars.release(c, true); v.parked = false; v.input.hand = 0;
     const p = g.people.add(av, { state:'watch' }); p.k = w.k; p.x = v.x+V.x; p.y = v.y+V.y; p.z = v.z+V.z; p.yaw = Math.atan2(v.fx, v.fz); p.pose = 'ride'; p.wear.push(...(w.wear || [])); g.people.down(p, vel, spin); if (!p.rag) return; const by = g.time-(c.hitAt ?? -9) < 1 ? c.hitBy : null; p.struck = by; p.mount = c; if (hurt > 2) g.people.harm(p, hurt*.8, by === P.car && by ? 'player' : by || c, 'car');
   }
   /** a machine that already lies on the ground gets its body back (cars.js wake) */
