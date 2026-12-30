@@ -72,7 +72,7 @@ def si(n, c): d = re.search(r' d="([^"]+)"', open(f'{SI}/{n}.svg').read())[1]; r
 def raw(n, c=None):
     """paths of a flat SVG file of logos/src as a drawing"""
     x = open(f'{OUT}/src/{n}.svg', encoding='utf8').read(); f0 = re.search(r'<svg[^>]*? fill="(#\w+)"', x); r = S()
-    for t in re.findall(r'<path[^>]*>', x): f = re.search(r'fill="(#\w+)"', t); r += P(re.search(r' d="([^"]+)"', t)[1], c or (f or f0)[1])
+    for t in re.findall(r'<path[^>]*>', x): f = re.search(r'fill="(#\w+)"', t); r += P(re.search(r' d="([^"]+)"', t)[1], c or (f[1] if f else f0[1] if f0 else '#111111'))
     return r
 def split(s):
     """every closed outline of a drawing for itself"""
