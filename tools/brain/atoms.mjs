@@ -14,6 +14,7 @@ work|when|.15|שעות העבודה, משרד, ישיבות, בוס|working hour
 sunday|when|.4|יום ראשון בבוקר, תחילת השבוע, חזרה לעבודה|Sunday morning, the week begins, back to work
 weekday|when|0||
 midweek|when|.1|אמצע השבוע, יום רביעי|the middle of the week, Wednesday
+tuesday|when|0||
 wednesday|when|0||
 thursday|when|.45|יום חמישי בערב, סוף השבוע מתחיל|Thursday evening, the weekend begins
 friday|when|.7|יום שישי בצהריים, קניות לשבת, חלה, פרחים, הכול נסגר|Friday noon, shopping before Shabbat, challah, flowers, everything is closing
@@ -131,6 +132,8 @@ siren|see|0||
 rally|see|.9|הפגנה, דגלים, שלטים, מגפון, סיסמאות|a protest, flags, signs, megaphone, chants
 rallynear|see|.6|שומעים תופים וקריאות מרחוק, ההפגנה בקפלן|drums and shouting from far away, the protest on Kaplan
 drums|see|.5|תופים, רעש, קצב|drums, noise, rhythm
+party|see|.7|חוגגים ברחוב, הקבוצה של השכונה עלתה ליגה, שירים וצעיפים|a party in the street, the neighbourhood football team went up a league, songs and scarves
+vigil|see|.8|שורה שקטה עם נרות, עומדים בשקט וזוכרים|a silent row of people with candles, standing quietly, remembering
 crowd|see|.4|המון אנשים, צפוף, דוחפים|a crowd, packed, pushing
 queue|see|.9|תור, מי אחרון, מחכים|a queue, who is last, waiting
 empty|see|.5|רחוב ריק, אין אף אחד, שקט|an empty street, nobody here, silence
@@ -158,6 +161,7 @@ riding|me|.4|אני על קורקינט, אופניים, קסדה|I am riding a 
 walking|me|0||
 standing|me|0||
 sitting|me|.15|יושבים, שולחן, כיסא|sitting, a chair, a table
+attable|me|0||
 waiting|me|.4|מחכים, כמה זמן אפשר לחכות|waiting, how long can one wait
 running|me|.4|רץ, מתנשף, ממהר|running, out of breath
 phone|me|.4|טלפון, סוללה, הודעה, שיחה|a phone, battery, message, call

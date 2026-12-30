@@ -101,7 +101,7 @@ export class Life {
   /** says a line: kinds of lines in data/dialogue ("l_pet h_animal", best first), [he, en] or {he, en}; to = who is meant; returns seconds */
   say(who, q, ms, to) {
     const K = this.g.scape?.talk, me = who === 'player' || who === this.g.player || who === this.me, p = me ? K?.me : who instanceof Target ? who.o : who; if (!p || p.gone || !me && p.alive === false) return 0; const o = to instanceof Target ? to === this.me ? 'player' : to.o : to, you = o?.sex || (o === 'player' ? 'm' : 'm');
-    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you, o || null) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (me) this.saidT = this.time+s;
+    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p, o), K.V); return l ? K.line(p, l, you, o || null) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (me) this.saidT = this.time+s;
     return this.present.word(p, o, s, () => { if (p.speak) p.speak(text, d, { you, me:o === 'player' }); else { me ? K?.under(p, text, d) : this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } });
   }
   /** a conversation: [[who, he, en, { clip, wait }], ...]; ends by itself when somebody leaves; o.then, o.stop */
