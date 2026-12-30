@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Pictures of the marks: every logos/*.svg and logos/src/*.(svg|png|jpg) -> logos/png/<id>.png (own colours, 400 px wide) and <id>.w.png (one colour, white); with a second folder also large ones for the atlas.
+"""Pictures of the marks: every logos/*.svg and logos/src/*.(svg|png|jpg) -> logos/png/<id>.png (own colours, 320 px wide) and <id>.w.png (one colour, white); with a second folder also large ones for the atlas.
 usage: brands_png.py [folder for the large ones] [id ...]     needs resvg_py, pillow, numpy"""
 import glob, io, os, re, sys
 import numpy as np, resvg_py
 from PIL import Image
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logos/'); BIG = 1100
-FIELD = set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm superpharm.s pelephone'.split())      # marks with their own field: in the white version the white parts become holes
+FIELD = set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm superpharm.s pelephone sunglasshut swarovski victoriassecret celio hasbro illy milka twix bounty budweiser tictac nescafe jackdaniels tommy loccitane leumi levis tenbis dan xiaomi ikea amex lego kfc.s toblerone snickers smirnoff kitkat elite prigat osem danone haribo doritos pepsi pizzahut converse yvesrocher'.split())      # marks with their own field: in the white version the white parts become holes
 def sources():
     r = {}
     for f in sorted(glob.glob(D+'src/*'))+sorted(glob.glob(D+'*.svg')): r[os.path.splitext(os.path.basename(f))[0]] = f
@@ -34,6 +34,6 @@ if __name__ == '__main__':
         im = trim(unground(load(f))); w = im
         for q, s in ((im, id), (white(im, id), id+'.w')):
             if big: q.save(f'{big}/{s}.png')
-            h = min(400, round(400*q.height/q.width)); w = max(1, round(h*q.width/q.height)); q.resize((w, h), Image.LANCZOS).save(f'{D}png/{s}.png', optimize=True)
+            h = min(320, round(320*q.height/q.width)); w = max(1, round(h*q.width/q.height)); q.resize((w, h), Image.LANCZOS).save(f'{D}png/{s}.png', optimize=True)
         n += 1
     print(n, 'marks')
