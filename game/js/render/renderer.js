@@ -1,5 +1,6 @@
 // WebGL renderer, sun shadow cascades and the post-processing chain (AO, bloom, motion blur, tone mapping, grading, FXAA/sharpen).
 import { THREE, U, Q } from './shared.js';
+import { multi } from './multi.js';
 import { clamp } from '../core/util.js';
 export const PRESETS = {
   low:    { scale:.72, msaa:0, shadow:[1024,1024,0], cascades:2, ao:0, bloom:1, mblur:0, aniso:2, tex:256, crowd:260, traffic:16, view:1300, detail:.55, grass:0, interiors:false, relief:0, sharpen:.35, near:34 },
@@ -22,7 +23,7 @@ export class Renderer {
     U.csmB.value.set(this.half[0]*2/res[0]*1.6, this.half[1]*2/res[1]*1.5, res[2] ? this.half[2]*2/res[2]*1.6 : 1);
     this.spot = new THREE.SpotLight(0xfff2dd, 0, 62, .62, .55, 1.4); this.scene.add(this.spot, this.spot.target); this.points = [0,1].map(() => { const p = new THREE.PointLight(0xffffff, 0, 26, 1.8); this.scene.add(p); return p; });
     this.exposure = 1; this.fade = 0; this.blurAmt = 0; this.grade = { sat:1.06, con:1.04, warm:0, vig:.22, hurt:0, drunk:0, mono:0 }; this.prevVP = new THREE.Matrix4(); this.curVP = new THREE.Matrix4(); this.first = true;
-    this.build(); this.resize();
+    multi(this); this.build(); this.resize();
   }
   build() {
     const D = { tDepth:{value:null}, uProj:{value:new THREE.Vector4()}, uNF:{value:new THREE.Vector2()} }; this.D = D;
@@ -90,7 +91,7 @@ export class Renderer {
   get seen() { const b = new Uint16Array(4); this.r.readRenderTargetPixels(this.lum[0], 0, 0, 1, 1, b); return Math.exp(THREE.DataUtils.fromHalfFloat(b[0])); }
   fs(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.fsScene, this.fsCam); }
   render(dt, time, focus) {
-    const r = this.r, cam = this.cam; r.info.reset(); cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
+    const r = this.r, cam = this.cam; r.info.reset(); this.pieces = 0; cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
     r.shadowMap.enabled = true; r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.shadowMap.enabled = false; this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
     const D = this.D, t = Math.tan(cam.fov*Math.PI/360); D.tDepth.value = this.rt.depthTexture; D.uProj.value.set(t*cam.aspect, t, 0, 0); D.uNF.value.set(cam.near, cam.far);
     if (this.q.ao) { this.mAO.uniforms.uPx.value.set(1/this.W, 1/this.H); this.fs(this.mAO, this.ao1); this.mAOb.uniforms.t.value = this.ao1.texture; this.mAOb.uniforms.d.value.set(2/this.W, 0); this.fs(this.mAOb, this.ao2); this.mAOb.uniforms.t.value = this.ao2.texture; this.mAOb.uniforms.d.value.set(0, 2/this.H); this.fs(this.mAOb, this.ao1); }

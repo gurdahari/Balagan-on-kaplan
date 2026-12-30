@@ -1,0 +1,61 @@
+// The phone: messages, contacts, jobs, map, camera, album, bank, archive, statistics; and the card of an incoming call. T opens it, walking goes on meanwhile.
+// For other systems:  phone.add({ k, color, icon: svg path or text, t:{he,en}, f(phone) }) = one more application; f shows a page with
+//   phone.push({ title, sub, text, none, list:[{ t, s, r, col, f }] });  phone.ring(who, f) and phone.note(who, text): who = name in CAST or { he, en, col }
+import { el } from './hud.js';
+import { t } from '../core/i18n.js';
+import { CAST } from '../../data/missions/cast.js';
+import { ARCHIVE } from '../../data/missions/archive.js';
+import { CALLS } from '../../data/missions/calls.js';
+const P = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const APPS = [['msgs', '#3fae5a', P('M4 5h16v11H10l-5 4v-4H4z')], ['people', '#e0762b', P('M12 4a4 4 0 1 1 0 8a4 4 0 0 1 0-8M4 20c0-5 4-6 8-6s8 1 8 6z')], ['jobs', '#d5a021', P('M9 4h6v3h5v13H4V7h5zM11 6v1h2V6zM4 12h16v2H4z')], ['map', '#2f86c9', P('M3 5l6-2l6 2l6-2v16l-6 2l-6-2l-6 2zM9 3v16M15 5v16')], ['photo', '#7a5bd0', P('M4 7h4l2-3h4l2 3h4v12H4zM12 9a4 4 0 1 0 0 8a4 4 0 0 0 0-8')], ['album', '#c94f7c', P('M3 5h18v14H3zM5 16l5-6l4 4l2-2l3 4z')], ['bank', '#1f8f86', P('M3 9l9-5l9 5v2H3zM5 12h3v6H5zM10.5 12h3v6h-3zM16 12h3v6h-3zM3 19h18v2H3z')], ['archive', '#7d6a4f', P('M3 4h18v5H3zM4 10h16v10H4zM9 12h6v2H9z')], ['me', '#5b6470', P('M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z')]];
+const who = w => typeof w === 'string' ? CAST[w] || { he:w, en:w } : w || CAST.extra;
+const hm = h => String(Math.floor(h)).padStart(2, '0')+':'+String(Math.floor(h%1*60)).padStart(2, '0');
+export class Phone {
+  constructor(ms) { this.ms = ms; this.g = ms.g; this.on = false; const h = document.getElementById('hud'), r = this.root = el('ph', h); this.top = el('pt', r); this.tc = el('', this.top, 'b'); el('', this.top, 'span').textContent = t('ph_net'); this.body = el('pb', r); const n = el('pn', r); for (const [c, f] of [['◁', () => this.back()], ['○', () => this.home()], ['✕', () => this.close()]]) { const b = el('', n, 'button'); b.type = 'button'; b.textContent = c; b.onclick = f; } this.card = el('pc', h); this.card.onclick = () => this.call && !this.call.up ? this.answer() : !this.call && this.open(); this.stack = []; this.call = null; }
+  /** one more application, see above */
+  add(a) { this.more = (this.more || []).filter(q => q.k !== a.k); this.more.push(a); }
+  get unread() { return this.ms.save.d.msgs.filter(m => !m.r).length; }
+  // ---- open and closed
+  open(at) { if (this.on || this.ms.scene) return; const I = this.g.input; this.ms.camera.close(); this.on = true; this.root.classList.add('on'); this.card.classList.remove('on'); I.free = true; I.wantLock = false; I.unlock(); this.stack = []; this.home(); if (at) this.go(at); if (!this.g.player.car) this.g.player.hero.an.layer('arms', 'phone_text', { mask:'arms', fade:.25 }); this.g.sound.play('ui_confirm', { vol:.4 }); }
+  close() { if (!this.on) return; const I = this.g.input; this.on = false; this.root.classList.remove('on'); I.free = false; I.wantLock = true; if (this.g.state === 'play') I.lock(); if (!this.g.player.car) this.g.player.hero.an.layer('arms', null, { mask:'arms', fade:.25 }); }
+  back() { if (this.stack.length > 1) { this.stack.pop(); this.draw(); } else this.close(); this.g.sound.play('ui_back', { vol:.35 }); }
+  home() { this.stack = [{ grid:[...APPS.map(([k, c, i]) => ({ k, c, i, t:t('ph_'+k), n:k === 'msgs' ? this.unread : 0, f:() => this.app(k) })), ...(this.more || []).map(a => ({ k:a.k, c:a.color, i:/^[Mm][\d.\s-]/.test(a.icon) ? P(a.icon) : a.icon || '', t:t(a.t), n:a.n?.() || 0, f:() => a.f(this) }))], i:0 }]; this.draw(); }
+  go(k) { const a = this.stack[0].grid.findIndex(q => q.k === k); if (a >= 0) { this.stack[0].i = a; this.app(k); } }
+  push(s) { s.i = s.i || 0; this.stack.push(s); this.draw(); }
+  app(k) { const f = this['a_'+k]; if (f) f.call(this); }
+  // ---- applications
+  a_msgs() { const L = this.ms.save.d.msgs; this.push({ title:t('ph_msgs'), none:t('ph_nomsg'), list:L.map(m => ({ t:t(who(m.w)), s:t(m.t), r:hm(m.h), dot:!m.r, col:who(m.w).col || '#c9b48f', f:() => { m.r = 1; this.stack.at(-1).list = null; const M = m.m && this.ms.mission(m.m), open = M && this.ms.doors.some(d => d.M === M); this.push({ title:t(who(m.w)), text:t(m.t), list:open ? [{ t:t('ph_way'), f:() => this.way(M) }] : [] }); } })) }); }
+  a_people() { const d = this.ms.save.d, L = ['rita', ...new Set([...Object.keys(d.seen).flatMap(id => this.ms.mission(id)?.who || []), ...d.msgs.map(m => m.w)])].filter((k, i, a) => a.indexOf(k) === i && CALLS[k]); this.push({ title:t('ph_people'), list:L.map(k => ({ t:t(CAST[k]), s:t(CAST[k].role), col:CAST[k].col, f:() => this.dial(k) })) }); }
+  a_jobs() { const ms = this.ms, D = ms.save.d, L = []; if (ms.run) { L.push({ t:t(ms.run.M.title), s:t('ph_now'), col:'#ffb52e' }); if (ms.run.cp || !ms.run.M.job) L.push({ t:t('m_again'), f:() => { this.close(); if (!ms.wait4) ms.retry(); } }); L.push({ t:t('m_quit'), f:() => { this.close(); ms.giveup(); } }); } else { const S = ms.story; if (S) L.push({ t:t(S.title), s:t(CAST[S.who]), r:'★', col:'#ffb52e', f:() => this.way(S) }); for (const J of ms.jobs) { const b = D.jobs[J.id]; L.push({ t:t(J.title), s:t(J.sub), r:b?.s !== undefined ? String(b.s)+(J.unit ? ' '+t(J.unit) : '') : '', col:'#4fd36b', f:() => J.at ? this.way(J) : this.g.hud.toast(t(J.how), 5000) }); } } this.push({ title:t('ph_jobs'), sub:t('m_progress', { a:ms.all.filter(M => D.done[M.id]).length, b:ms.all.length }), list:L }); }
+  a_map() { this.close(); this.g.map.show?.(); }
+  a_photo() { this.close(); if (!this.ms.camera.open()) this.g.hud.toast(t('ph_nocam')); }
+  a_album() { const L = this.ms.save.pics; this.push({ title:t('ph_album'), none:t('ph_nopic'), pics:L, list:L.map(q => ({ pic:q, f:() => this.push({ title:q.cap, big:q.url, list:[] }) })) }); }
+  a_bank() { const d = this.ms.save.d, P = this.g.player; this.push({ title:t('ph_bank'), sub:'₪'+Math.round(P.money).toLocaleString('en-US'), none:t('ph_nobank'), list:d.bank.map(b => ({ t:t(b.t), r:(b.v > 0 ? '+' : '−')+'₪'+Math.abs(Math.round(b.v)).toLocaleString('en-US'), neg:b.v < 0, s:hm(b.h) })) }); }
+  a_archive() { this.push({ title:t('ph_archive'), sub:t('ph_archnote'), list:ARCHIVE.map(a => ({ t:t(a.t), s:a.d, f:() => this.push({ title:a.d, text:t(a.t)+'\n\n'+t(a.x), foot:t('ph_src')+': '+a.s, list:[] }) })) }); }
+  a_me() { const s = this.ms.save.d.stats, h = Math.floor(s.time/3600), m = Math.floor(s.time/60%60); this.push({ title:t('ph_me'), list:[['s_time', h+':'+String(m).padStart(2, '0')], ['s_km', s.km.toFixed(1)], ['s_passed', s.passed], ['s_failed', s.failed], ['s_photos', s.photos], ['s_earned', '₪'+Math.round(s.earned).toLocaleString('en-US')]].map(([a, b]) => ({ t:t(a), r:String(b) })) }); }
+  way(M) { const p = this.ms.place(M.at); this.ms.lead(p, M.id); this.close(); this.g.hud.toast(t('ph_led', { where:t(M.title) }), 3000); }
+  /** calling somebody: everybody has something to say, Rita also brings a car */
+  dial(k) { this.close(); const L = CALLS[k], ms = this.ms; if (ms.run || !L || ms.talk.busy) { this.g.hud.toast(t('ph_busy')); return; } const i = this.last = ((this.last ?? Math.floor(Math.random()*L.length))+1)%L.length, c = L[i]; this.call = { who:k, up:true }; this.show(t(CAST[k]), t('m_oncall')); this.pose(true); ms.talk.say([['me', c[0], c[1]], [k, c[2], c[3]]], () => this.hang()); if (k === 'rita') this.g.after(7, () => { if (!ms.run && !this.g.player.car) { this.g.player.nextCar(); } }); }
+  // ---- calls and notes
+  ring(w, f) { this.call = { who:w, f, t:0 }; this.show(t(who(w)), t('m_ringing')+' · T'); this.snd?.stop(); this.snd = this.g.sound.loop('phone_ring_loop', { vol:.45, bus:'ui' }); }
+  answer() { const c = this.call; if (!c || c.up) return; c.up = true; this.snd?.stop(.05); this.snd = null; this.show(t(who(c.who)), t('m_oncall')); this.pose(true); c.f?.(); }
+  hang() { if (this.snd) { this.snd.stop(.05); this.snd = null; } if (!this.call) return; this.call = null; this.card.classList.remove('on'); this.pose(false); }
+  pose(on) { const P = this.g.player; if (!P.car && !P.hero.rag) P.hero.an.layer('arms', on ? 'phone_talk' : null, { mask:'arms', fade:.25 }); this.held = on; }
+  show(a, b) { const c = this.card; c.innerHTML = ''; c.dir = 'auto'; el('a', c).textContent = a; el('b', c).textContent = b; c.dataset.k = 'T'; c.classList.add('on'); }
+  note(w, text) { this.g.sound.play('message_pop', { vol:.6 }); if (this.call || this.on) return; this.show(t(who(w)), t(text)); this.noteT = this.g.time+9; }
+  update(dt) { const c = this.call; if (c && !c.up && (c.t += dt) > 5.5) this.answer(); if (!c && this.noteT && this.g.time > this.noteT) { this.noteT = 0; this.card.classList.remove('on'); } if (this.on) { const h = hm(this.g.sky.hours); if (h !== this.hh) this.tc.textContent = this.hh = h; if (this.ms.scene || !this.g.player.alive) this.close(); } }
+  /** T answers a call first */
+  early(I) { if (this.call && !this.call.up && I.press('phone')) { I.hit.delete('KeyT'); if (I.ph) I.ph.phone = 0; this.answer(); return true; } return false; }
+  input(I) {
+    const s = this.stack.at(-1), L = s.grid || s.list || [], n = L.length, w = s.grid || s.pics ? 3 : 1, rtl = document.documentElement.dir === 'rtl' ? -1 : 1, H = I.ph || {}; I.mb = [0,0,0]; I.mbHit = [0,0,0]; let d = 0; if (I.press('phone') && !H.phone) { this.close(); I.hit.delete('KeyT'); return; } if (I.key('Backspace') || H.talk) this.back(); else if (n) { if (I.key('ArrowDown') || H.cam || I.wheel > 0) d = w; if (I.key('ArrowUp') || H.phone || I.wheel < 0) d = -w; if (w > 1 && (I.key('ArrowRight') || H.lights)) d = rtl; if (w > 1 && (I.key('ArrowLeft') || H.radio)) d = -rtl; if (d) { s.i = Math.max(0, Math.min(n-1, s.i+d)); this.mark(); this.g.sound.play('ui_click', { vol:.3 }); } else if (I.key('Enter') || I.key('KeyE') || H.jump || H.use) { L[s.i]?.f?.(); this.g.sound.play('ui_confirm', { vol:.35 }); } } else if (I.key('Enter') || H.jump) this.back();
+    for (const k of ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight']) { I.hit.delete(k); I.down.delete(k); } for (const k of ['Enter','Backspace','KeyE']) I.hit.delete(k); I.wheel = 0; if (I.ph) for (const k of ['phone','cam','radio','lights','jump','talk','use','enter']) I.ph[k] = 0;
+  }
+  // ---- drawing
+  mark() { const s = this.stack.at(-1), B = this.body.querySelectorAll('[data-i]'); B.forEach((b, i) => b.classList.toggle('on', i === s.i)); B[s.i]?.scrollIntoView?.({ block:'nearest' }); }
+  draw() {
+    const s = this.stack.at(-1), b = this.body; if (s.title === t('ph_msgs') && !s.list) { this.stack.pop(); this.a_msgs(); return; } b.innerHTML = ''; b.scrollTop = 0; b.className = 'pb'+(s.grid ? ' home' : ''); const hit = (e, q, i) => { e.dataset.i = i; e.onclick = () => { s.i = i; this.mark(); q.f?.(); }; };
+    if (s.grid) { const G = el('pg', b); s.grid.forEach((q, i) => { const e = el('', G, 'button'); e.type = 'button'; const c = el('ic', e); c.style.background = q.c; c.innerHTML = q.i; if (q.n) el('n', c).textContent = q.n; el('', e, 'span').textContent = q.t; hit(e, q, i); }); this.mark(); return; }
+    const h = el('hd', b); h.dir = 'auto'; el('', h, 'h3').textContent = s.title; if (s.sub) el('', h, 'p').textContent = s.sub; if (s.big) { const m = el('bigpic', b, 'img'); m.src = s.big; } if (s.text) { const x = el('tx', b); x.dir = 'auto'; x.textContent = s.text; } if (s.foot) { const x = el('ft', b); x.dir = 'auto'; x.textContent = s.foot; } if (s.none && !s.list.length) { const x = el('ft', b); x.dir = 'auto'; x.textContent = s.none; }
+    if (s.pics) { const G = el('pg pics', b); s.list.forEach((q, i) => { const e = el('', G, 'button'); e.type = 'button'; el('', e, 'img').src = q.pic.url; hit(e, q, i); }); } else (s.list || []).forEach((q, i) => { const e = el('li'+(q.f ? '' : ' flat'), b, 'button'); e.type = 'button'; e.dir = 'auto'; if (q.col) { const o = el('av', e, 'i'); o.style.background = q.col; o.textContent = q.t[0]; } const m = el('m', e); el('', m, 'b').textContent = q.t; if (q.s) el('', m, 'span').textContent = q.s; if (q.r) { const r = el('r'+(q.neg ? ' neg' : ''), e, 'em'); r.dir = 'ltr'; r.textContent = q.r; } if (q.dot) el('dot', e); hit(e, q, i); }); this.mark();
+  }
+}
