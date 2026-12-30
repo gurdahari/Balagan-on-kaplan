@@ -115,11 +115,11 @@ def anybody(u): return not [w for w in u['who'] if w != 'neutral']
 def hot(u): return bool(u.get('shout')) or (u.get('mood') or 0) >= .6
 CALM = {'road', 'people', 'menu'}          # drivers, passers-by, waiters
 def model(u, crowd=()):
-    """v4 for what carries the game: hero, missions, stage, fights, whatever is shouted or cried; Turbo, half the price, for passers-by, drivers, shops, phones and announcements. crowd = the other lines of a conversation, it gets one model as a whole"""
+    """v4 for what carries the game: hero, missions, stage, whatever is shouted or cried; Turbo, half the price, for passers-by, drivers, shops, phones and announcements. crowd = the other lines of a conversation, it gets one model as a whole"""
     L = [u, *crowd]; mood = sum(q.get('mood') or 0 for q in L)/len(L); loud = sum(bool(q.get('shout')) for q in L)/len(L)
     if u['type'] in ('phone', 'ad'): return 'turbo'
     if u['type'] == 'talk': return 'v4' if any('hero' in q['who'] for q in L) or mood >= .6 or loud >= .34 or any(re.search('cry|sob|scream', q.get('act') or '') for q in L) else 'turbo'
-    return 'v4' if u['file'] in ('hero', 'missions', 'fight', 'speeches', 'songs') or 'hero' in u['who'] or u['type'] == 'speech' or u['file'] not in CALM and u['kind'] != 'pol_mega' and loud and mood >= .5 else 'turbo'
+    return 'v4' if u['file'] in ('hero', 'missions', 'speeches', 'songs') or u['file'] == 'fight' and loud or 'hero' in u['who'] or u['type'] == 'speech' or u['file'] not in CALM and u['kind'] != 'pol_mega' and loud and mood >= .5 else 'turbo'
 def direct(u, v):
     """the text with its stage directions. The writer's own word (act) wins; else mood and shout. v = entry of the voice table"""
     m, a = u.get('mood') or 0, u.get('act')
