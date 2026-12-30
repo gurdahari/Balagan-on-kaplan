@@ -10,7 +10,7 @@ otherwise sex 'a', otherwise any.
 import numpy as np, os, sys, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 import rig as K, avatar_mesh as A, clips_mocap as M, pose
-from pack import write_pack, read_pack
+from pack import write_pack
 REF = {'m': 'male_adult_17', 'f': 'female_adult_01'}          # bodies used for ground contact tests
 FAST = {'cheer', 'clap', 'wave', 'dance'}                     # quick motions keep 24 fps, calm ones 20
 
@@ -50,7 +50,7 @@ def collect(raw, rawav, log=print, mocap=True, author=True):
             c['meta'] = {}; c['src'] = 'mocap'; out.append(c)
         order = list(M.LOCO) + list(M.STATIC); out.sort(key=lambda c: (order.index(c['name']), 'mf'.index(c['sex'])))
     if author:
-        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns
+        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street
         for x in 'mf':
             s = make_solver(body[x], raw, x)
             for n, f in AU.REG.items():
@@ -75,7 +75,7 @@ def write(out, path):
         F = len(c['rot']); cl.append(dict(name=c['name'], sex=c['sex'], start=s, frames=F, fps=round(c['fps'], 4), loop=bool(c['loop']), speed=round(c['speed'], 3), **num(c['meta']))); s += F
     meta = dict(bones=K.BONES, parents=K.PARENTS, refHeight=K.REF_H, sampling='duration=(frames-1)/fps; loops: the last frame equals the first, use t % duration; pos is multiplied by avatar.height/refHeight',
                 lookup="avatar sex first, then 'a', then any", source='Microsoft Rocketbox mocap (MIT) + original hand-keyed clips', clips=cl)
-    write_pack(path, meta, dict(rot=np.round(np.clip(rot, -1, 1) * 32767).astype(np.int16), pos=np.round(pos * 1000).astype(np.int16)))
+    write_pack(path, meta, dict(rot3=K.pack_rot(rot), pos=np.round(pos * 1000).astype(np.int16)))
     return cl
 
 if __name__ == '__main__':

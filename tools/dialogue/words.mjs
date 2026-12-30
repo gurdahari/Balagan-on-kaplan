@@ -2,15 +2,12 @@
 const w = s => s.trim().split(/\s+/);
 
 // ---------------------------------------------------------------- options a row may carry
-export const OPTIONS = w('mood who sex to camp era hour place shout reply tags');
+export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say');
 export const PLACES = w('kaplan ayalon habima azrieli sarona boulevard mall cafe bus beach stage');
+export const AGES = w('young adult old');
 export const WHERE = w('street car taxi bus shop cafe bench queue rally stage radio');
-/** the 25 people of replies.js: each of them answers the player */
+/** the 25 characters of replies.js: each of them answers the player. Everybody who may speak is in game/data/dialogue/cast.js */
 export const PERSONAS = w('neutral tel_aviv_hipster hitech grandma grandpa taxi trader religious_zionist haredi student soldier_on_leave activist_against activist_for police guard tourist olim_fr olim_ru olim_en arab_israeli ethiopian_israeli thug influencer homeless delivery');
-/** jobs and passing roles: they speak lines of their own, but have no replies */
-export const ROLES = w(`hero pedestrian passenger driver scooter_rider cyclist wheelchair truck bus_driver sherut ambulance medic busker dog_walker neighbour waiter
-  falafel falafel_rival sabich shawarma kiosk cashier barista baker clothes phone_repair barber pharmacist parking_attendant garage seller customer builder
-  yasam detective dispatcher inspector rider_police organiser water_volunteer drummer flag_seller corn_seller photographer reporter resident passer first_timer veteran cleaner host speaker caller stage_hand`);
 /** kinds that hold a sensitive scene: nobody young may be named in these files */
 export const ADULT_FILES = ['fight.js', 'police.js'];
 
@@ -29,6 +26,8 @@ export const BAD_HE = {
     שטראוס עלית אוסם גולדסטאר מכבי הפועל סלקום פרטנר פלאפון פנגו סלופארק פייבוקס גט יאנגו אובר וולט בירד טסלה טויוטה מאזדה יונדאי קיה סקודה סובארו סוזוקי פיאט פולקסווגן מרצדס אאודי טופי
     אייפון סמסונג אפל מיקרוסופט רב־קו אגד מטרופולין כתר נייקי אדידס זארה קסטרו פוקס גולף לוטו פיס טוטו`).filter(x => !['גט', 'כתר', 'אפל', 'פיס', 'פוקס', 'גולף', 'מכבי', 'הפועל', 'עלית'].includes(x)),
 };
+/** harmless words that only look like one of the above with a prefix */
+export const FINE_HE = w('לחטוף מבזק המבזק');
 /** the same as pieces of text, for things of more than one word */
 export const BAD_HE_TEXT = {
   'hate slogan': ['מוות ל', 'שייצאו מהארץ', 'לכו לעזה', 'שמאלנים בוגדים'], 'war, terror, the fallen': ['שבעה באוקטובר', 'שביעי באוקטובר'], 'death or illness wish': ['לך תמות', 'לכי תמותי', 'שתחטוף מחלה', 'הלוואי עליך סרטן', 'חולה נפש'],

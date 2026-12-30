@@ -1,5 +1,6 @@
 // Streets, pavements, squares, boulevards, trench, bridges, kerbs and painted markings.
 import { THREE, U, Q, std, lit, Geo, GLSL_PARS } from '../render/shared.js';
+import { Pool } from '../render/multi.js';
 import { hash } from '../core/util.js';
 const CH = 256;                                                              // render chunk size in metres
 export const ORIGIN = 0;
@@ -37,7 +38,7 @@ export function worldMaterial(tex, opt = {}) {
   });
 }
 export class Ground {
-  constructor(city, tex, R) { this.city = city; this.group = new THREE.Group(); this.group.name = 'ground'; R.scene.add(this.group); this.mat = worldMaterial(tex); this.matD = worldMaterial(tex, { double:true, key:'D' }); this.tex = tex; this.tiles = this.decode(); this.raster(); this.meshes(); this.walls(); this.kerbs(); this.marks(); this.fences(); this.arrows(); }
+  constructor(city, tex, R) { this.city = city; this.group = new THREE.Group(); this.group.name = 'ground'; R.scene.add(this.group); this.mat = worldMaterial(tex); this.matD = worldMaterial(tex, { double:true, key:'D' }); this.tex = tex; this.tiles = this.decode(); this.raster(); this.meshes(); this.walls(); this.kerbs(); this.marks(); this.fences(); this.arrows(); this.join(); }
   decode() {
     const b = this.city.buf, out = [], gt = b.gt; for (let k = 0; k < gt.length; k += 6) { const [i, j, v0, nv, i0, ni] = gt.subarray(k, k + 6), P = new Float32Array(nv*3), Hr = new Float32Array(nv), L = new Uint8Array(nv), ix = new Uint32Array(ni); for (let v = 0; v < nv; v++) { const x = P[v*3] = i*128 + (b.gv[(v0+v)*2] - 400) / 200, z = P[v*3+2] = -(j*128 + (b.gv[(v0+v)*2+1] - 400) / 200); Hr[v] = b.gh[v0+v] / 1000; P[v*3+1] = Hr[v] + this.city.T(x, z); L[v] = b.gl[v0+v]; } for (let t = 0; t < ni; t++) ix[t] = b.gi[i0+t]; out.push({ i, j, P, H:Hr, L, ix }); }
     return out;
@@ -54,7 +55,6 @@ export class Ground {
   surface(x, z) { const i = Math.floor(x-this.gx), j = Math.floor(z-this.gz); return i < 0 || j < 0 || i >= this.gw || j >= this.gh ? 255 : this.grid[j*this.gw+i]; }
   meshes() {
     const map = new Map(); for (const t of this.tiles) { const k = Math.floor(t.i/2) + ',' + Math.floor(t.j/2); (map.get(k) || map.set(k, []).get(k)).push(t); }
-    this.chunks = [];
     for (const [k, ts] of map) {
       let nv = 0, ni = 0; for (const t of ts) { nv += t.L.length; ni += t.ix.length; } const P = new Float32Array(nv*3), N = new Float32Array(nv*3), L = new Uint8Array(nv), C = new Uint8Array(nv*3), I = new Uint32Array(ni); let v0 = 0, i0 = 0;
       for (const t of ts) { P.set(t.P, v0*3); L.set(t.L, v0); for (let a = 0; a < t.ix.length; a++) I[i0+a] = t.ix[a]+v0; v0 += t.L.length; i0 += t.ix.length; }
@@ -63,7 +63,7 @@ export class Ground {
         const ux = P[r]-P[q], uy = P[r+1]-P[q+1], uz = P[r+2]-P[q+2], vx = P[s]-P[q], vy = P[s+1]-P[q+1], vz = P[s+2]-P[q+2]; let x = uy*vz-uz*vy, y = uz*vx-ux*vz, z = ux*vy-uy*vx; const m = Math.hypot(x,y,z)||1; x /= m; y /= m; z /= m; for (const e of [q,r,s]) { N[e] += x; N[e+1] += y; N[e+2] += z; } }
       for (let v = 0; v < nv; v++) { const m = Math.hypot(N[v*3], N[v*3+1], N[v*3+2]) || 1; N[v*3] /= m; N[v*3+1] /= m; N[v*3+2] /= m; const l = L[v]; let c = [255,255,255]; if (l === 32) { L[v] = 0; c = [214,108,78]; } else if (l === 33) { L[v] = 25; c = [255,255,255]; } else if (l === 34) { L[v] = 8; c = [208,202,190]; } else if (l === 7) c = [235,214,186]; else if (l === 35) { L[v] = 1; c = [232,228,222]; } else if (l === 36) { L[v] = 13; c = [60,110,120]; } else if (l === 37) { L[v] = 8; c = [96,92,84]; } C.set(c, v*3); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, true)); g.setAttribute('aL', new THREE.BufferAttribute(L, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m); this.chunks.push(m);
+      const m = new THREE.Mesh(g, this.mat); m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m);
     }
   }
   chunked(add) { // helper: distribute geometry builders over chunks
@@ -113,7 +113,7 @@ export class Ground {
     }
     // building sites: corrugated hoarding with a coloured band
     for (const ring of this.city.meta.constr || []) { const c = [[.80,.84,.86],[.30,.48,.66],[.86,.87,.85],[.35,.55,.42]][ring.length%4]; for (let i = 0; i < ring.length-1; i++) { const x0 = ring[i][0], z0 = -ring[i][1], x1 = ring[i+1][0], z1 = -ring[i+1][1], L = Math.hypot(x1-x0, z1-z0); if (L < .5) continue; const nx = -(z1-z0)/L, nz = (x1-x0)/L, [g] = at(x0, z0); seg(x0, z0, x1, z1, (a, b, ya, yb) => { slab(g, a, b, ya, yb, -.1, 2.35, .03, c, 20, nx, nz, 0); slab(g, a, b, ya, yb, 2.35, 2.42, .05, [.5,.5,.5], 26, nx, nz, 0); this.fenceTris.push([[a[0],ya-.2,a[1]],[b[0],yb-.2,b[1]],[b[0],yb+2.4,b[1]],[a[0],ya+2.4,a[1]]]); }); } }
-    for (const [g, m] of B.values()) for (const [q, near] of [[g, 0], [m, 1]]) if (q.count) { const o = new THREE.Mesh(q.build(), this.mat); o.castShadow = o.receiveShadow = true; o.geometry.computeBoundingSphere(); o.userData.far = near ? 190 : 900; this.group.add(o); (this.lod ||= []).push(o); }
+    for (const [g, m] of B.values()) for (const [q, near] of [[g, 0], [m, 1]]) if (q.count) { const o = new THREE.Mesh(q.build(), this.mat); o.castShadow = o.receiveShadow = true; o.geometry.computeBoundingSphere(); o.userData.far = near ? 190 : 900; this.group.add(o); }
   }
   /** lane arrows from the aerial photo: 0 ahead 1 left 2 right 3 ahead+left 4 ahead+right 5 left+right */
   arrows() {
@@ -122,7 +122,12 @@ export class Ground {
     for (let k = 0; k < A.length; k += 4) { const x = A[k], z = -A[k+1], d = A[k+2], t = A[k+3], fx = Math.cos(d), fz = -Math.sin(d), parts = [shaft]; if (t === 0 || t === 3 || t === 4) parts.push(head); if (t === 1 || t === 3 || t === 5) parts.push(...side(1)); if (t === 2 || t === 4 || t === 5) parts.push(...side(-1)); for (const p of parts) { const o = P.length/3; for (const [u, v] of p) { const X = x+fx*(v-2.2)+fz*u, Z = z+fz*(v-2.2)-fx*u; P.push(X, T(X, Z), Z); } for (let i = 1; i < p.length-1; i++) I.push(o, o+i, o+i+1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, std({ color:0xe9e7df, roughness:.7, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'arrow', map:`{ vec3 w=cameraPosition-vViewPosition*mat3(viewMatrix); float q=vnoise(w.xz*11.)*.6+vnoise(w.xz*31.)*.4; if(q<.20) discard; diffuseColor.rgb*=.80+.2*q; }` })); m.receiveShadow = true; this.group.add(m);
   }
-  update(p) { for (const o of this.lod || []) { const s = o.geometry.boundingSphere, d = Math.hypot(s.center.x-p.x, s.center.z-p.z)-s.radius; o.visible = d < o.userData.far; } }
+  /** the finished meshes become one pool per material (render/multi.js); fences are seen up to 900 m, railings up to 190 m */
+  join() {
+    const F = Float32Array, N = [Int16Array, 4, true], C = [Uint8Array, 4, true], M = new Map(); for (const o of this.group.children) if (o.geometry.attributes.aL || o.geometry.attributes.aK) (M.get(o.material) || M.set(o.material, []).get(o.material)).push(o);
+    for (const [m, L] of M) { const at = L[0].geometry.attributes, sun = m === this.matD ? [1,1,0] : [0,0,0], cls = [{ far:1e9, sun }, { far:900, sun:[1,1,0] }, { far:190, sun:[1,0,0] }], own = m === this.mat || m === this.matD; this.group.add(Pool.join(at.aK ? 'marks' : own ? 'ground' : 'kerbs', m, L, at.aK ? { position:[F, 3], normal:N, uv:[F, 2], aK:[F, 3] } : { position:[F, 3], normal:N, color:C, aL:[F, 1], ...(own ? {} : { uv:[F, 2] }) }, { cls, order:at.aK ? 1 : 0 }, o => m === this.matD ? 1 : o.userData.far ? o.userData.far > 500 ? 4 : 8 : 0).mesh); }
+  }
+  update() {}
   /** height of the driving surface relative to the terrain (0 on streets, down to -7 on the motorway) */
   markY(x, z) { return this.city.graph ? this.city.graph.levelAt(x, z) : 0; }
 }

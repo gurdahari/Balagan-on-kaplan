@@ -1,0 +1,27 @@
+// The people of the story. All invented. av = body from assets/chars, col = colour of the name in the subtitles, tint = colour of the clothes.
+const c = (r, g, b) => [r/255, g/255, b/255, 1];
+export const CAST = {
+  me:{ he:'', en:'', col:'#ffffff', sex:'m' },
+  mazal:{ he:'סבתא מזל', en:'Savta Mazal', role:{ he:'פלאפל, עצות ותלונות', en:'Falafel, advice, complaints' }, av:'business_female_02', sex:'f', col:'#ffb52e', tint:c(168,44,40), s:.94, girth:.02, tone:.98, pitch:.9 },
+  dubi:{ he:'דובי פלאש', en:'Dubi Flash', role:{ he:'צלם עיתונות, מאז שהיה סרט במצלמה', en:'Press photographer since cameras had film' }, av:'male_adult_05', sex:'m', col:'#9fd0ff', tint:c(120,104,70), s:.96, pitch:.8 },
+  rita:{ he:'ריטה סירנה', en:'Rita Sirena', role:{ he:'גרר ומוסך, בלי הנחות', en:'Tow truck and garage, no discounts' }, av:'female_adult_13', sex:'f', col:'#ff8fb0', tint:c(34,52,120), s:.98, pitch:.95 },
+  gabi:{ he:'פקד גבי', en:'Inspector Gabi', role:{ he:'משטרת מרחב קפלן, ישן מעט', en:'Kaplan district police, sleeps little' }, av:'police_male_01', sex:'m', col:'#8fb4ff', s:.99, pitch:.85 },
+  moti:{ he:'מוטי מגפון', en:'Moti Megaphone', role:{ he:'הגברה לכל המחנות', en:'Sound for every camp' }, av:'male_adult_16', sex:'m', col:'#b8f06a', tint:c(30,30,34), s:.99, girth:.03, pitch:.9 },
+  tal:{ he:'טל טנדר', en:'Tal Tender', role:{ he:'חצי מהאחים טנדר', en:'One half of the Tender Brothers' }, av:'male_adult_04', sex:'m', col:'#ffd98a', tint:c(150,92,30), s:1, pitch:1 },
+  tomer:{ he:'תומר טנדר', en:'Tomer Tender', role:{ he:'החצי השני', en:'The other half' }, av:'male_adult_18', sex:'m', col:'#ffc26a', tint:c(150,92,30), s:.95, pitch:1.15 },
+  nati:{ he:'נתי לייב', en:'Nati Live', role:{ he:'משדר כל מה שזז', en:'Streams whatever moves' }, av:'male_adult_12', sex:'m', col:'#ff7a6b', tint:c(212,20,42), s:.97, pitch:1.2 },
+  shira:{ he:'שירה', en:'Shira', role:{ he:'המגפון של המחנה הכחול', en:'The megaphone of the blue camp' }, av:'female_adult_12', sex:'f', col:'#7fd8ff', tint:c(36,96,190), s:.96, pitch:1.2 },
+  yair:{ he:'יאיר', en:'Yair', role:{ he:'מתופף במחנה הלבן', en:'Drummer of the white camp' }, av:'male_adult_01', sex:'m', col:'#fff0b0', tint:c(236,232,220), s:1, pitch:1 },
+  gadi:{ he:'גדי', en:'Gadi', role:{ he:'פלאפל הסבתא של גדי. לסבתא לא נמסר', en:"Gadi's Grandma Falafel. Grandma was not told" }, av:'business_male_04', sex:'m', col:'#e8a0ff', s:.97, pitch:.95 },
+  rafi:{ he:'רפי', en:'Rafi', role:{ he:'השליח של גדי', en:"Gadi's errand man" }, av:'male_adult_17', sex:'m', col:'#e8c0ff', tint:c(120,40,130), s:.97, pitch:1.1 },
+  hana:{ he:'חנה', en:'Hana', role:{ he:'חצי מזוג', en:'Half of a couple' }, av:'female_adult_15', sex:'f', col:'#a9e0c0', tint:c(70,120,96), s:.95, pitch:.95, fury:1 },
+  shimon:{ he:'שמעון', en:'Shimon', role:{ he:'החצי השני, ובצד השני', en:'The other half, on the other side' }, av:'male_adult_03', sex:'m', col:'#ffd0a8', s:.96, pitch:.8, fury:1 },
+  roni:{ he:'רוני', en:'Roni', role:{ he:'חובשת', en:'Paramedic' }, av:'female_adult_01', sex:'f', col:'#ffffff', tint:c(230,120,20), s:.96, pitch:1.1 },
+  ofer:{ he:'עופר', en:'Ofer', role:{ he:'סדרן ראשי', en:'Head usher' }, av:'male_adult_09', sex:'m', col:'#ffe95e', tint:c(240,214,40), s:1, pitch:.9 },
+  sigal:{ he:'סיגל', en:'Sigal', role:{ he:'טייסת', en:'Pilot' }, av:'female_adult_08', sex:'f', col:'#c0e8ff', tint:c(40,60,50), s:.97, pitch:1 },
+  dor:{ he:'דור', en:'Dor', role:{ he:'דוכן דגלים', en:'Flag stand' }, av:'male_adult_08', sex:'m', col:'#bfe0ff', tint:c(20,70,170), s:.98, pitch:1 },
+  noa:{ he:'נועה', en:'Noa', role:{ he:'סטודנטית', en:'Student' }, av:'female_adult_04', sex:'f', col:'#ffd0f0', s:.95, pitch:1.1 },
+  boaz:{ he:'בועז', en:'Boaz', role:{ he:'הייטק, בינתיים', en:'High-tech, for now' }, av:'business_male_06', sex:'m', col:'#c8d8ff', s:1, pitch:.95 },
+  zvika:{ he:'צביקה', en:'Zvika', role:{ he:'פקח חניה', en:'Parking warden' }, av:'male_adult_14', sex:'m', col:'#9ff0d0', tint:c(20,110,120), s:.97, pitch:.9 },
+  radio:{ he:'רדיו מזגן', en:'Radio Mazgan', col:'#d8d0c0', sex:'f', pitch:1 }, stage:{ he:'הבמה', en:'The stage', col:'#ffffff', sex:'m', pitch:.9 }, blue:{ he:'מהצד הזה', en:'From this side', col:'#7fd8ff', sex:'f' }, white:{ he:'מהצד השני', en:'From the other side', col:'#fff0b0', sex:'m' }, cop:{ he:'קשר משטרתי', en:'Police radio', col:'#8fb4ff', sex:'m', pitch:.8 }, extra:{ he:'', en:'', av:'male_adult_11', sex:'m', col:'#ffffff' },
+};
