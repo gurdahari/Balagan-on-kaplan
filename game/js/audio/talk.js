@@ -2,6 +2,7 @@
 import { clamp, dist2, hash } from '../core/util.js';
 import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
+import { Brain, IDLE } from '../life/brain.js';
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/, any = s => { const L = s.split(' '); return L[R()*L.length|0]; };
 /** what one hears together with a gesture, and how often */
 const WITH = { laugh:['laugh', .8], laugh_hard:['laugh', 1], laugh_low:['laugh', .45], yawn:['yawn', 1], stretch:['yawn', .4], whistle:['whistle', .8], hands_mouth:['gasp oy', .8], scared:['gasp scream', .5], facepalm:['oy sigh tss', .7], cover_nose:['tss', .4] };
@@ -15,14 +16,15 @@ class Driver { constructor(c, g) { this.c = c; this.g = g; this.id = c.id+5000; 
 class Me { constructor(g) { this.g = g; this.id = 0; this.sex = 'm'; this.temper = .5; this.mood = .4; this.height = 1.8; this.d2 = 0; this.say = 0; this.role = 'hero'; } get x() { const c = this.g.player.car; return c ? c.x : this.g.player.pos.x; } get y() { const c = this.g.player.car; return c ? c.y-.3 : this.g.player.pos.y; } get z() { const c = this.g.player.car; return c ? c.z : this.g.player.pos.z; } }
 export class Talk {
   constructor(g, V, L) {
-    this.g = g; this.V = V; this.L = L; this.S = []; this.t = 0; this.cool = {}; this.wait = []; this.me = new Me(g); this.quiet = 0; const on = (e, f) => g.on(e, f);
+    this.g = g; this.V = V; this.L = L; L.mind = new Brain(g, L); this.S = []; this.t = 0; this.cool = {}; this.wait = []; this.me = new Me(g); this.quiet = 0; const on = (e, f) => g.on(e, f);
     on('bump', p => this.react('bump', p.x, p.z, 3, .2, null, p)); on('horn', c => { this.react('horn', c.x, c.z, 15, .5); if (c === g.player.car) this.hooted(c); });
     on('crash', (c, e) => { if (e.dv < 1.6) return; const me = g.player.car, o = e.o?.parent?.()?.userData?.car; if (me && (c === me || o === me)) { const q = c === me ? o : c; if (q && q !== me && (q.ai || q.drv)) this.shout(q, e.dv > 4.5 ? ['crash_big','crash_small'] : ['crash_small'], .7); this.remark('h_crash', 1.6, e.dv > 4.5 ? .6 : .2); } this.react('crash', e.x, e.z, 24, .9); });
     on('smash', (k, x, z) => this.react('crash', x, z, 15, .8)); on('harm', e => { if (!e?.p) return; const p = e.p; if (p.sex) g.sound.event(e.dead || e.d > 45 ? 'voice.scream' : 'voice.pain', { x:p.x, y:(p.y ?? 0)+1.5, z:p.z, sex:p.sex, id:p.id, k:clamp((e.d || 10)/50, .4, 1) }); this.react('hurt', p.x, p.z, 20, 1.2, p); if (R() < .35) g.sound.event('voice.gasp', { x:p.x, y:(p.y ?? 0)+1.5, z:p.z, delay:.25 }); });
     on('crime', e => { if (/gun|shot|shoot/.test(e?.kind || '')) this.react('gun', e.x, e.z, 26, .6); }); on('carjack', c => { this.remark('h_steal', 3, .5); }); on('hurt', d => { if (d > 12) this.remark('h_hurt', .9, .35); });
   }
   get T() { return this.g.people.time; }
-  ctx(p) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z); return { night:g.sky.isNight, era:g.rally?.on ? g.rally.R?.era : undefined, camp:p.camp ?? (g.rally?.on ? g.rally.R?.camp : undefined), place:g.rally?.on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood }; }
+  /** what the choice of a line has to know; to = who is meant */
+  ctx(p, to) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z); return { night:g.sky.isNight, era:g.rally?.on ? g.rally.R?.era : undefined, camp:p.camp ?? (g.rally?.on ? g.rally.R?.camp : undefined), place:g.rally?.on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood, to }; }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options], to = who is meant (null = nobody), o = see present.word; returns its length in seconds, 0 = there was nobody to say it to */
   line(p, q, you, to, o) {
@@ -31,8 +33,8 @@ export class Talk {
   }
   /** what the player says: text at the bottom of the screen, unless something more important stands there; everybody else has a bubble */
   under(p, text, ms) { const H = this.g.hud, d = Math.sqrt(p.d2 ?? 0); if (!H || d > 7.5 || H.sub?.classList.contains('on') && !(this.subT > performance.now())) return; this.subT = performance.now()+ms; H.subtitle('', text, ms); }
-  /** short remark of a passer-by, asked for by people.js; true if a line was found */
-  bark(p, kind) { const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind)) return true; const q = this.L.pick(K, p, this.ctx(p), this.V); if (!q) return false; this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud' } : null); return true; }
+  /** short remark of a passer-by, asked for by people.js; true if it is settled: a line, a sound, or nothing because nothing fits this moment */
+  bark(p, kind) { const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind)) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (IDLE.has(K[0]) && R() < .4) this.breath(p, any('mhm sigh tss'), 0, .7); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud' } : null); return true; }
   /** not everybody at once: the same remark only every second and a half; idle talk waits while a conversation runs near the player */
   held(p, kind) { const T = this.T; if (/^(table|bar|greet|wait|rain|weather|mutter)$/.test(kind)) { if (p.scene) return true; for (const S of this.S) if (S.d < HEAR) return true; } return T-(this.cool['b_'+kind] ?? -9) < 1.4 && p.d2 > 9; }
   // ------------------------------------------------------------------ something happens
@@ -50,7 +52,7 @@ export class Talk {
   witness(w) { if ((this.last ?? -9) > w.s-.1 && !w.one) return; let b = null, bd = w.r*w.r; if (w.one) b = this.ok(w.one) && w.one.say < this.T ? w.one : null; else for (const p of this.g.people.near) { if (p === w.not || !this.ok(p) || p.say > this.T+.4) continue; const d = dist2(p.x, p.z, w.x, w.z)+(p.d2 > 300 ? 400 : 0); if (d < bd) { bd = d; b = p; } } if (!b) return; for (const S of this.S) if (S.m.includes(b)) S.t = Math.max(S.t, this.T+3); b.mood = Math.min(1, (b.mood || 0)+(/crash|hurt|bump|near/.test(w.kind) ? .45 : .25)); if (b.lookAt) b.lookAt(w.x, (b.y ?? 0)+1.3, w.z, 2.5); b.bark ? b.bark(w.kind, 1) : this.bark(b, w.kind); }
   driver(c) { return c.voice ||= new Driver(c, this.g); }
   /** a driver leans out of the window */
-  shout(c, kinds, delay = .4, chance = 1) { const p = this.driver(c), T = this.T; if (R() > chance || p.say > T || T < (this.cool.driver ?? -9)) return; this.cool.driver = T+3; this.wait.push({ t:T+delay, f:() => { if (c.gone || p.d2 > 30*30) return; const q = this.L.pick([...kinds], p, { ...this.ctx(p), role:DRIVER(c)[0], mood:.75 }, this.V); if (!q) return; const s = this.line(p, q, 'm'); const re = this.L.answer(this.L.kind); if (re && R() < .4) this.wait.push({ t:this.T+s+.5, f:() => this.say(this.L.pick([re], this.me, this.ctx(p), this.V), p.sex) }); } }); }
+  shout(c, kinds, delay = .4, chance = 1) { const p = this.driver(c), T = this.T; if (R() > chance || p.say > T || T < (this.cool.driver ?? -9)) return; this.cool.driver = T+3; this.wait.push({ t:T+delay, f:() => { if (c.gone || p.d2 > 30*30) return; const q = this.L.pick([...kinds], p, { ...this.ctx(p, this.me), role:DRIVER(c)[0], mood:.75 }, this.V); if (!q) return; const s = this.line(p, q, 'm'); const re = this.L.answer(this.L.kind); if (re && R() < .4) this.wait.push({ t:this.T+s+.5, f:() => this.say(this.L.pick([re], this.me, this.ctx(this.me, p), this.V), p.sex) }); } }); }
   say(q, you) { if (q && this.me.say < this.T) this.line(this.me, q, you); }
   /** the hero talks to himself now and then */
   remark(kind, delay, chance) { const T = this.T; if (!this.L.L[kind] || T < (this.cool.me ?? -9) || R() > chance) return; this.cool.me = T+16; this.wait.push({ t:T+delay, f:() => { if (this.g.player.alive !== false) this.say(this.L.pick([kind], this.me, this.ctx(this.me), this.V)); } }); }

@@ -3,8 +3,11 @@
 // 'never' = the game cannot know it, so nobody says it. A kind that is called for a thing or an event carries its truth itself and needs nothing here.
 export const KIND = {
   cutoff:'wheel', horn:'wheel', green:'wheel greenlight', crash_small:'wheel', crash_big:'wheel', blocked:'wheel', parking:'wheel nojam', bus_driver:'busdriver', taxi:'taxidriver', sherut:'sherutdriver', delivery:'courier', bike_lane:'riding|bikelane !wheel', truck:'truckdriver', retort:'wheel', siren:'siren wheel',
-  h_drive:'wheel', h_rally:'rally', h_back:'!wheel', h_steal:'wheel', see_price:'shop !shopshut', see_food:'food !shopshut', see_dog:'dog', see_scooter:'scooterriding|bikeriding', see_rally:'rally|rallynear', b_bar:'bar|sitting', b_rain:'rain', b_wait:'crossing|lights|waiting !wheel', b_near:'!wheel', b_horn:'!wheel',
-  pr_hi_morning:'morning', pr_hib_morning:'morning', pr_hi_evening:'evening|night !late', pr_hib_evening:'evening|night !late', l_waitbus:'stop', l_press:'crossing|lights', l_cash:'atm', p_ayalon:'ayalon', dm_drumming:'drums|instrument' };
+  h_drive:'wheel', h_back:'!wheel', h_steal:'wheel', b_bar:'bar|sitting', b_rain:'rain', b_wait:'crossing|lights|waiting !wheel', b_near:'!wheel', b_horn:'!wheel', drunk:'late|bar|thursday|satnight', pr_hi_evening:'!late', p_ayalon:'ayalon', dm_drumming:'drums|instrument' };
+/** what a kind is about. Whoever asks for the kind by name (somebody looks at a tree) has seen it himself; in talk for its own sake it has to be there */
+export const SEEN = {
+  l_look_tree:'tree', l_look_palm:'palm', l_look_flower:'flowerbed', l_look_bin:'bin', l_look_seat:'bench', l_look_pole:'pole', l_look_bus_stop:'stop', l_look_art:'art', l_look_shop:'shop !shopshut', l_look_bikes:'bikes', l_look_vehicle:'parked', l_look_animal:'cat', l_look_door:'door', l_look_table:'table', l_waitbus:'stop !shabbat', l_press:'lights', l_cash:'atm', l_look_phone:'youphone',
+  see_price:'shop !shopshut', see_food:'food !shopshut', see_dog:'dog', see_scooter:'scooterriding|bikeriding', see_rally:'rally|rallynear', h_rally:'rally', h_police:'police', h_wet:'wet', h_money:'atm', rain:'rain', b_rain:'rain', police_seen:'police' };
 const by = s => { const L = {}; for (const q of s.split(/;\s*/)) { const [c, ids] = q.split(': '); for (const id of ids.trim().split(' ')) L[id] = c.trim(); } return L; };
 /** by hand: condition: ids; condition: ids */
 export const LINE = by(`morning: lgy_3 lmx_16 pr_him_1 pr_him_2 pr_hibm_1 pr_hibm_2 pr_hibm_3; wheel greenlight morning: grn_06; truckdriver morning: trk_06 trk_13; sherutdriver morning: shr_02; day: sgr_07 lbu_1 lsm_2 lin_2 lmx_63; day !evening: mown_2;
@@ -38,6 +41,6 @@ export const LINE = by(`morning: lgy_3 lmx_16 pr_him_1 pr_him_2 pr_hibm_1 pr_hib
 export const RULES = [
   [/\bgood morning\b|^morning[.!]/i, 'morning'], [/\bgood evening\b/i, 'evening|night !late'], [/\bgood night\b/i, 'night'], [/\btonight\b/i, '!late !dawn'], [/\bshabbat shalom\b/i, 'friday|fridayeve|shabbat'], [/\b(it's|it is) (raining|pouring)\b|in this rain/i, 'rain'], [/\bthis heat\b/i, 'hot|summer'], [/\bin this cold\b/i, 'cold|winter'],
   [/\bthis (traffic )?light\b.*(red|green)/i, 'lights|crossing'], [/\bthis bench\b/i, 'bench'], [/\bthis (queue|line)\b/i, 'queue'], [/\bthis (traffic )?jam\b/i, 'jam'], [/\bmy dog\b/i, 'mydog'], [/\bmy (wife|husband)\b/i, 'partner'], [/\bofficer[,!?.]/i, 'police|youpolice|cop'], [/\bmy (landlord|flatmates?)\b/i, 'renter|flatmates'] ];
-const cut = s => s ? s.split(' ').map(c => c.split('|')) : [];
+export const cut = s => s ? s.split(' ').map(c => c.split('|')) : [];
 /** [[a, b], ['!c']] for a line: one of each has to be true. o.need (written into the line itself) wins, then LINE */
-export function needs(id, kind, en, o) { if (o?.need) return cut(o.need); if (LINE[id] !== undefined) return cut(LINE[id]); let s = KIND[kind] || ''; for (const [re, c] of RULES) if (re.test(en)) s += (s ? ' ' : '')+c; return cut(s); }
+export function needs(id, kind, en, o) { if (o?.need) return cut(KIND[kind] ? KIND[kind]+' '+o.need : o.need); if (LINE[id] !== undefined) return cut(LINE[id]); let s = KIND[kind] || ''; for (const [re, c] of RULES) if (re.test(en)) s += (s ? ' ' : '')+c; return cut(s); }
