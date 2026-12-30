@@ -92,10 +92,10 @@ export class Present {
   }
   /** somebody stands on his toes */
   crowded(p, n) { const hot = (this.g.minds?.of(p)?.hot ?? p.temper) > .6, P = this.g.player; this.L.say(p, n && hot ? 'pr_close_hot' : 'pr_close', 0, 'player'); this.L.like(p, n ? -.2 : -.06); this.g.after(1.2, () => { if (p.gone || p.rag || !p.alive || dist2(p.x, p.z, P.x, P.z) > 2) return; if (n && hot && p.courage > .5) { this.L.act(p, 'shove', 'player'); return; } if (this.b?.p === p) this.free(); if (FOOT.test(p.state) && !p.brain) { if (p.co) p.co.go?.(); p.until = 0; p.state = 'walk'; } else if (p.co?.state === 'stand') p.co.walkOn(); }); }
-  /** the player stands beside people who talk, and listens */
+  /** the player stands with his nose in the talk of others; from a metre and a half on he may listen as long as he likes */
   ear(dt, sp) {
-    const V = this.g.converse, C = V?.loud, P = this.g.player; if (!C || C.over || !C.conv?.on || sp > .4 || C.m.includes(this.b?.p)) { if (this.lis) this.lis.t = Math.max(0, this.lis.t-dt); return; } let b = null, bd = 6.3; for (const p of C.m) { const d = dist2(p.x, p.z, P.x, P.z); if (d < bd) { bd = d; b = p; } } const S = this.lis?.C === C ? this.lis : this.lis = { C, t:0, n:0 }; if (!b) { S.t = Math.max(0, S.t-dt); return; } S.t += dt;
-    if (S.t > 4.5 && S.n === 0) { S.n = 1; b.lookAt(P.x, P.y+1.6, P.z, 1.4); } else if (S.t > 6.5 && S.n === 1) { S.n = 2; this.stats.listen++; V.aside_(C, b, 'pr_listen_us'); } else if (S.t > 10 && S.n === 2) { S.n = 3; const q = C.m.find(q => q !== b) || b; this.L.say(q, 'pr_listen', 0, 'player'); this.L.like(q, -.05); this.g.after(2.6, () => { if (!C.over) V.away(C); }); }
+    const V = this.g.converse, C = V?.loud, P = this.g.player; if (!C || C.over || !C.conv?.on || sp > .4 || C.m.includes(this.b?.p)) { if (this.lis) this.lis.t = Math.max(0, this.lis.t-dt); return; } let b = null, bd = 2.4; for (const p of C.m) { const d = dist2(p.x, p.z, P.x, P.z); if (d < bd) { bd = d; b = p; } } const S = this.lis?.C === C ? this.lis : this.lis = { C, t:0, n:0 }; if (!b) { S.t = Math.max(0, S.t-dt); return; } S.t += dt;
+    if (S.t > 6 && S.n === 0) { S.n = 1; b.lookAt(P.x, P.y+1.6, P.z, 1.4); } else if (S.t > 10 && S.n === 1) { S.n = 2; this.stats.listen++; V.aside_(C, b, 'pr_listen_us'); } else if (S.t > 20 && S.n === 2) { S.n = 3; const q = C.m.find(q => q !== b) || b; this.L.say(q, 'pr_listen', 0, 'player'); this.L.like(q, -.05); this.g.after(2.6, () => { if (!C.over) V.away(C); }); }
   }
   // ------------------------------------------------------------------ every frame
   update(dt) {
