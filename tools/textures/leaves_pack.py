@@ -45,9 +45,9 @@ def finish(name):
 
 
 # what leaves really reflect, linear (dusty olive green, as measured in street photos: green/red 1.2-1.35, green/blue 1.8-2.4); blossoms keep their colour
-LEAF = dict(ficus=(.060, .079, .034), citrus=(.058, .079, .030), sissoo=(.080, .104, .045), tipuana=(.080, .103, .044), jacaranda=(.072, .095, .043), poinciana=(.076, .099, .041), bauhinia=(.080, .102, .051),
-            brachy=(.066, .089, .037), eucalypt=(.108, .121, .082), pine=(.060, .073, .038), cypress=(.040, .053, .027), olive=(.100, .115, .078), oleander=(.082, .101, .056), hibiscus=(.068, .092, .036),
-            bougain=(.072, .094, .042), palm=(.095, .115, .060), grass=(.100, .125, .046), weeds=(.092, .115, .046), bed=(.066, .092, .036))
+LEAF = dict(ficus=(.063, .090, .035), citrus=(.061, .090, .031), sissoo=(.084, .119, .046), tipuana=(.084, .117, .045), jacaranda=(.076, .108, .044), poinciana=(.080, .113, .042), bauhinia=(.084, .116, .052),
+            brachy=(.069, .101, .038), eucalypt=(.113, .138, .084), pine=(.063, .083, .039), cypress=(.042, .060, .028), olive=(.105, .131, .080), oleander=(.086, .115, .057), hibiscus=(.071, .105, .037),
+            bougain=(.076, .107, .043), palm=(.100, .131, .061), grass=(.105, .142, .047), weeds=(.097, .131, .047), bed=(.069, .105, .037))
 
 
 def toned(n, c, a):
@@ -56,7 +56,7 @@ def toned(n, c, a):
     if k is None:
         return c * .74
     if n == 'palm_date':
-        k = (.104, .120, .078)
+        k = (.108, .132, .079)
     r, g, b = [c[..., q] for q in range(3)]
     leaf = np.clip((g - np.maximum(r * .93, b * 1.02)) / np.maximum(g, 1e-4) * 9, 0, 1)
     m = [(c[..., q] * leaf * a).sum() / max((leaf * a).sum(), 1e-6) for q in range(3)]

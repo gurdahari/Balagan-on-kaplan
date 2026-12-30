@@ -29,7 +29,7 @@ vec3 pt(uvec3 u){ return vec3(u)*(20./65535.)-vec3(10.,1.5,10.); }
 float rise(float a,float b,float x){ return clamp((x-a)/(b-a),0.,1.); }
 float skyVis(vec3 w,out vec3 lamp){ // how much sky the houses leave open here, and the light of the lamps: they hang as high as the crowns, only the tops stay dark
   vec2 m=(w.xz-uMapR.xy)*uMapR.zw; float v0=textureLod(uAO,m,0.).r,gH=w.y-terH(w.xz),hk=clamp(gH/34.,0.,1.),vis=mix(v0,1.,hk*(2.-hk)*.9); lamp=vec3(0.);
-  if(uLampK>.001){ vec3 L=textureLod(uLight,m,0.).rgb; lamp=L*L*uLampK*mix(1.15,.28,smoothstep(6.5,15.,gH)); } return mix(vis*.85+.02,1.,vis*vis); }`;
+  if(uLampK>.001){ vec3 L=textureLod(uLight,m,0.).rgb; lamp=L*L*uLampK*mix(.52,.13,smoothstep(5.,12.,gH)); } return mix(vis*.85+.02,1.,vis*vis); }`;
 // ------------------------------------------------ near and middle: every corner comes from the data texture
 const VS = /* glsl */`
 void main(){
@@ -76,7 +76,7 @@ void main(){
     if(ty==1){ r=max(float(b.x)/20000.,M1.y/TS*.12); vec3 S=normalize(cross(T,to)+1e-4); p+=S*x*r; N=to; vB.xyz=S; } else vB.xyz=cross(T,N)*((fl&64)!=0?-1.:1.);
     vec2 u=vec2(dot(p,rt)/M1.y*.5+.5,(p.y+.15)/M1.z); vA=vec4(N,f0.x); vB.w=0.; vC=vec4(T,x); vD=vec4(0.,0.,0.,ty>1?(fl&128)!=0?-1.:.80+.36*mi.x:.95); vE=vec4(cc,0.); vF=vec4(to,0.); vU.z=b2(d.z).x; gl_Position=vec4((aQ.xy+u*aQ.zw)*2.-1.,-dot(p,to)*.05,1.); }
  #else
-  vec2 f0=b2(d.x),f1=b2(d.y),sg=b2(d.z); vec3 cc=(vec3(f0.y,f1)*2.-1.)*6.,L=uSun*R; float tau=clamp(f0.x*6.+dot(cc,L),0.,8.);
+  vec2 f0=b2(d.x),f1=b2(d.y),sg=b2(d.z); vec3 cc=(vec3(f0.y,f1)*2.-1.)*6.,L=uSun*R; float tau=clamp(f0.x*6.+dot(cc,L),0.,8.); if(lv==2){ tau*=.48; sg.x=pow(sg.x,.55); }   // a bough stands for the sprays around it, most of them lie further out
   // the shadow of houses and of the neighbours is looked up where the ray to the sun leaves the crown
   vec3 ax=vec3(M0.y*1.16,(M0.w-M0.z)*.55+.3,M0.y*1.16),e=(p-vec3(0.,(M0.w+M0.z)*.5,0.))/ax,l=L/ax; float A=dot(l,l),B=dot(e,l),C=dot(e,e)-1.,di=B*B-A*C,far=di>0.?max(0.,(-B+sqrt(di))/A):0.;
   float nd=dot(N,V); if(ty>1&&lv<6) far+=.2; float sh=ty>1||lv>0?csmV(wp+uSun*(far*s+.25)):1.;
@@ -89,9 +89,11 @@ void main(){
 const LEAFLIGHT = /* glsl */`
 #define RECIPROCAL_PI .31830989
 /* light on leaves, the same near and far. a colour; m mean normal, shorter where a pixel holds many leaves; lit share of them in the sun; tau how many lie between here and the sun; k how far a leaf lies on top of its neighbours (mean 1) */
-vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*(.25+.75*vis)*gnd*(.24-.14*n.y)+lamp*(.35+.65*open); return s*mix(vec3(1.),vec3(.78,1.10,.90),uNight); }
+vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*(.25+.75*vis)*gnd*(.10-.06*n.y)+lamp*(.35+.65*open); return s*mix(vec3(1.),vec3(.78,1.10,.90),uNight); }
 vec3 leafLight(vec3 a,vec3 m,float lit,float tau,float sh,vec3 amb,float k){
-  float d=dot(m,uSun),e=sqrt(d*d+.25*max(1.-dot(m,m),0.)); vec3 tr=a*vec3(1.30,1.32,.55); return uSunCol*(sh*RECIPROCAL_PI)*(lit*(a*(e+d)*.5+tr*(e-d)*${TRANS})+tr*exp(-tau*.55)*${SCAT})+a*amb*k; }`;
+  float d=dot(m,uSun),e=sqrt(d*d+.25*max(1.-dot(m,m),0.)); vec3 tr=a*vec3(1.30,1.32,.55)*smoothstep(.97,1.08,a.g/max(a.r,1e-4)); // bark lets nothing through
+  return uSunCol*(sh*RECIPROCAL_PI)*(lit*(a*(e+d)*.5+tr*(e-d)*${TRANS})+tr*exp(-tau*.55)*${SCAT})+a*amb*k;
+}`;
 const FS = /* glsl */`
 uniform sampler2D tC,tN; uniform highp sampler2DArray tB; uniform float uDep[9]; uniform vec2 uTs;
 flat varying vec2 vK; varying vec4 vU,vA,vB,vC,vD,vE,vF; varying vec3 vW;
@@ -112,7 +114,7 @@ void main(){
     #else
      if(al<vB.w) discard; al=1.;
     #endif
-    vec3 m=texture2D(tN,vU.xy).rgb,V=normalize(cameraPosition-vW),n=leafN(m,V),a=leafC(t.rgb); float lv=clamp(level()*.36,0.,1.),tau=max(vA.w,0.),w=mix(.15,.5,lv),lit=clamp((m.g-1.+exp(-tau))/(2.*w)+.5,0.,1.);
+    vec3 m=texture2D(tN,vU.xy).rgb,V=normalize(cameraPosition-vW),n=leafN(m,V),a=leafC(t.rgb); float lv=clamp(level()*.36,0.,1.),tau=max(vA.w,0.),p=exp(-tau),w=min(mix(.15,.5,lv),min(p,1.-p)+.02),lit=clamp((m.g-1.+p)/(2.*w)+.5,0.,1.);
     vec3 amb=ambient(n,vU.z,vE.w,vU.w,vD.rgb),c=leafLight(a,n*(1.-.42*lv),lit,tau,vC.w,amb,.45+1.1*m.g);
     float nv=max(dot(n,V),0.),gl=1.-lv; vec3 H=normalize(uSun+V); c+=uSunCol*(vC.w*lit*gl*step(0.,dot(n,uSun))*pow(max(dot(n,H),0.),30.)*.05)+amb*(.02+.16*pow(1.-nv,4.))*gl*m.g; // waxy leaves shine a little
     gl_FragColor=vec4(c*vF.w+vF.rgb,al);
