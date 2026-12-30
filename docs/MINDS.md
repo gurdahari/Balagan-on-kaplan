@@ -55,6 +55,7 @@ The crowd is a table of thousands of rows; `Square` raises a row to a full perso
 * **Room beside them**: `K.strip(E, s, o)` feels a stretch of pavement with rays, once for every metre and a half, and remembers it: up to a wall, a step, the kerb, the top of a low wall. Where the row does not fit they walk behind each other, and nobody is pushed off when somebody comes towards them; people who walk alone keep to the same strip.
 * **Pace**: everybody has his own way of walking; in a company nobody walks slower than .96 m/s (with old people and carers .66), so that one slow walk does not make them all creep.
 * **Something stays behind** (`lost.js`, rows `LOSE`): on the chair when they rise (3 of 10), or out of a pocket within sight of the player (at most every 110 s). After 13 to 29 s its owner notices, they turn round, walk back and search. If it still lies there, good; if the player has it, he is asked, and the ordinary verb "give" returns it; otherwise a phone call to cancel a card. A thing given back becomes a story (below).
+* **In the crowd of a rally** (`Companies.mob`): two of the same side who stand within 1.35 m of each other near the player become a company too (`state 'crowd'`, one at a time). They stay where they stand, talk only in the breaks of the chants, and play threads with `where:['rally']` (`th_other`, `th_sign`) and the short talks of the rally that fit their side.
 * **Whoever wants to use a company**: `C.stand(s)`, `C.go()`, `C.head(place, { who })`, `C.back()`, `C.round(x, z, s)`, `C.duet(p, q, 'hug')`; `p.co` is empty for people who are alone.
 
 ## Presence: near enough, face to face, in time (`js/life/present.js` = `g.present`)
@@ -82,6 +83,9 @@ The deeds of an end (`DEEDS`) are really done, one after the other: a place, a c
 
 ### Meeting again (`js/life/again.js` = `g.again`, rows `MEET`)
 Ten people whom the player helped, paid back, kissed, robbed or hit live on: a small record each in `save.d.met` (face, build, name, character, number of the city life, so work and home are the same; what happened, where, how strong). After at least 400 s, at most every 260 s, one of them walks alone towards the player, most likely near the place where it happened or where he works; he looks, comes within 4 m, turns to him and says so (`ag_*`). Somebody who was hurt and is not brave says it from 8 m and runs; a hot temper complains or insults; a very grateful one thanks. An apology changes the record.
+
+### How many are needed
+`node tools/dialogue/need.mjs [hours]` lets somebody stroll and listen: 34 threads in an hour of pure listening. So that 19 of 20 evenings have no repetition in that hour, about 70 are needed: friends 21, couples 14, family 8, work 8, date, neighbours and tourists 4 each, carer 3; for three hours 157. Threads with a wide `tie` and no `age` help most.
 
 ### Threads: how to write one
 Example that runs: `th_flat` in `threads_minds.js`. Your file: `game/data/dialogue/threads_<topic>.js`, `export const THREADS = [...]`, one import in `index.js`. Check: `node tools/dialogue/check.mjs` (0 errors), table of all: `node tools/dialogue/threads.mjs`, read one aloud: `node tools/dialogue/threads.mjs th_flat fm` (sex of a and b).
