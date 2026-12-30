@@ -80,7 +80,7 @@ export class Fighter {
   // ------------------------------------------------------------------ legs
   /** steps of the stance for the way the body moves; everyday walk when nothing threatens */
   legs(vx, vz, on) {
-    const a = this.an; if (!on) { a.stance(null); a.arms(false, false); return; } const y = this.o.yaw, c = Math.cos(y), s = Math.sin(y), l = vx*c-vz*s, f = vx*s+vz*c, m = Math.hypot(vx, vz); if (m > .15) a.stance(Math.abs(f) > Math.abs(l)*(a.legs === 'f' || a.legs === 'b' ? .8 : 1.25) ? (f > 0 ? 'f' : 'b') : l > 0 ? 'l' : 'r'); else if (!a.legs) a.stance('f'); a.arms(m > .15, this.guarding);
+    const a = this.an; if (!on) { a.stance(this.o.crouch ? 'low' : null); a.arms(false, false); return; } const y = this.o.yaw, c = Math.cos(y), s = Math.sin(y), l = vx*c-vz*s, f = vx*s+vz*c, m = Math.hypot(vx, vz); if (m > .15) a.stance(Math.abs(f) > Math.abs(l)*(a.legs === 'f' || a.legs === 'b' ? .8 : 1.25) ? (f > 0 ? 'f' : 'b') : l > 0 ? 'l' : 'r'); else if (!a.legs) a.stance('f'); a.arms(m > .15, this.guarding);
   }
   // ------------------------------------------------------------------ being hit
   /** gives way: zone, side (f b l r), force, push in the world; x z = push in model space */

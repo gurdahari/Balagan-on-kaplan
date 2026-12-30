@@ -4,7 +4,7 @@ import { clamp } from '../core/util.js';
 const el = (cls, p, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; p?.appendChild(e); return e; };
 export const coarse = () => matchMedia('(hover:none) and (pointer:coarse)').matches;
 // name, key it presses ('hit' = left mouse button, 'gas'/'brake'/'hand' = pedals), when it shows
-const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
+const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['duck','KeyX','sneak'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
 const R = 58; // px from the middle of the stick to full deflection
 export class Touch {
   constructor(g) {
@@ -27,5 +27,5 @@ export class Touch {
   }
   stop(e) { if (this.stick?.id === e.pointerId) { this.stick = null; this.I.touch.x = this.I.touch.y = 0; this.I.tb.run = 0; this.base.classList.remove('on'); this.knob.style.transform = ''; } else if (this.eye?.id === e.pointerId) this.eye = null; }
   free() { if (this.stick) this.stop({ pointerId:this.stick.id }); this.eye = null; for (const b of this.pads) if (b.classList.contains('on')) b.go(0); }
-  update() { if (!this.on) return; const g = this.g, m = g.state !== 'play' ? '' : g.player.car ? 'car' : 'foot'+(g.combat?.pads || ''); if (m === this.mode) return; this.mode = m; this.free(); this.words(); this.root.className = m; }
+  update() { if (!this.on) return; const g = this.g, m = g.state !== 'play' ? '' : g.player.car ? 'car' : 'foot'+(g.combat?.pads || '')+(g.missions?.m?.guards.length ? ' sneak' : ''); if (m === this.mode) return; this.mode = m; this.free(); this.words(); this.root.className = m; }
 }

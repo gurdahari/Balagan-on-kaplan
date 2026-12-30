@@ -11,7 +11,7 @@ export function turn(G, b, x, y, z, w) {
   }
 }
 /** legs in the stance: the same step for slow and fast, only the direction changes */
-const S = (n, m) => ({ idle:'guard_idle', walk:n, run:m, sprint:m }), LEGS = { f:S('walk_neutral_1', 'run_neutral_1'), b:S('walk_back', 'jog_back'), l:S('strafe_l', 'jog_strafe_l'), r:S('strafe_r', 'jog_strafe_r') };
+const S = (n, m) => ({ idle:'guard_idle', walk:n, run:m, sprint:m }), LEGS = { f:S('walk_neutral_1', 'run_neutral_1'), b:S('walk_back', 'jog_back'), l:S('strafe_l', 'jog_strafe_l'), r:S('strafe_r', 'jog_strafe_r'), low:{ idle:'crouch_idle', walk:'crouch_walk', run:'crouch_walk', sprint:'crouch_walk' } };
 // springs: bone, stiffness, damping, how much of a blow to head, chest, belly, leg gets there
 const SPR = [[B.spine1, 150, 15, .10, .45, .80, .15], [B.spine2, 170, 15, .22, .80, .35, .05], [B.neck, 190, 13, .75, .35, .20, 0], [B.head, 210, 12, 1.05, .30, .20, 0], [B.armL, 90, 9, .30, .55, .40, .1], [B.armR, 90, 9, .30, .55, .40, .1], [B.pelvis, 160, 16, .05, .20, .45, .35]], AT = { head:3, chest:4, back:4, arm:4, belly:5, leg:6 };
 const T1 = new Float32Array(PN), OFF = [0,0,0];
