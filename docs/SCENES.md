@@ -15,7 +15,7 @@ Little plays of real life in Tel Aviv near the player: no marker, no mission. Th
   can:[['a','gum','להציע מסטיק על שרוך','Suggest chewing gum on a shoelace',{ say:['אפשר מסטיק על שרוך.',"Try gum on a shoelace."] }]],
   ends:{ archive:{}, gum:{ like:{ a:.7 }, later:{ a:['המפתחות עדיין דביקים!',"The keys are still sticky!"] } } } }
 ```
-**Top:** `w` how often (3 usual, 1 rare) · `at` kinds of place, any of: `cafe bar food` (terrace, with seats), `bench stop door shop pavement kerb car square park rally` · `unit` kinds of shop (`bakery kiosk grocery` ...) · `when:{ hours:[from, to over 24], days:[0..6], rain, era, rally:true | anywhere }` · `dist:[near, far]` metres from the player, `near` = starts when the player is so close (21) · `room` free circle · `high:9` the house is at least so high · `set:{ thing:[side, out, turn, height] }` things that stand there (the scene then begins out of sight) · `rope` · `ties:[['a','b','couple',.8]]` · `kind`, `k` the event told on the bus if the script tells none.
+**Top:** `w` how often (3 usual, 1 rare) · `at` kinds of place, any of: `cafe bar food` (terrace, with seats), `bench stop door shop pavement kerb car ebike square park rally` · `unit` kinds of shop (`bakery kiosk grocery` ...) · `when:{ hours:[from, to over 24], days:[0..6], rain, era, rally:true | anywhere }` · `dist:[near, far]` metres from the player, `near` = starts when the player is so close (21) · `room` free circle · `high:9` the house is at least so high · `set:{ thing:[side, out, turn, height] }` things that stand there (the scene then begins out of sight) · `rope` · `ties:[['a','b','couple',.8]]` · `kind`, `k` the event told on the bus if the script tells none.
 **Places** have a frame: `side` along the wall, `out` away from it, in metres; turn 0 looks out. At a kerb and at a car keep `out` below 0.
 **Cast:** `who` = persona of `dialogue/cast.js` (voice) · `sex:'m' 'f' 'any' '!a' '=a'` · `age`, `look` (tags of the bodies), `av` one body, `tint` · `at:[side, out, turn]` or `sit:0` · `pose` what the body does when nothing is said, `hand:'thing'` (`lh` = left), `wear:{ head, back, chest }` · `far:true` comes later: sets out in time, waits ten metres off for the cue; with `inside:true` through the door · `to` whom he talks to and looks at · `mood` 0 calm to 1 furious (chooses gestures) · `voice:'a'` = only heard, from the phone of a; `voice:[side, height]` = a neighbour upstairs.
 **Lines:** `[role, 'עברית', "English", { to, mood, shout, any, do:'motion', over, w }]`; role `me` = the player, `*` = a bystander. The rules of the text are those of `docs/DIALOGUE.md`.
@@ -36,7 +36,7 @@ For missions and tests: `g.scenes.force(id, { r:[8, 30], place })`.
 `node tools/test/live.mjs 8816 'manual&q=low'`, then send `tools/test/scripts/scenes.js` to `/js`. `T.report('id,id', { hard:true })` plays every choice, reaction and answer, then a player who leaves and a shot; it names ends never reached and people never given back. `T.play(4)` = the director alone while the player strolls: what came, how it ended, what it cost. `T.show(id, { b:'block', i:3 })` = a camera at eye height for a picture.
 
 ## List
-STATUS
+67 scenes, 1453 lines (30 Dec 2026). Each one was played by script to every end with every choice, reaction and answer, then with a player who leaves in the middle and with a shot: no error, nobody left behind.
 
 | id | name | where and when | the player can | ends |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ STATUS
 | `oat_milk` | The last oat milk | shop (grocery market greens health kiosk); 8-21 h | Suggest sharing it; Mention that there is regular milk | spilled, united, morning |
 | `just_a_question` | Only a question | shop (bakery); 8-19 h | Ask them to let him go first; Claim that you were first | queue, thirty, space |
 | `no_dog` | I have no dog | pavement park; 7-24 h | Call the dog; Hand over a bag | picked, bag |
-| `zuz` | Move | pavement; 8-23 h, 2026 | Move the scooter; Suggest that he rides it | pushed, lifted |
+| `zuz` | Move | ebike; 8-23 h, 2026 | Move the scooter; Suggest that he rides it | pushed, lifted |
 | `rent_rise` | It is the market | door; 9-21 h, not Sa, 2026 | Pretend to be a city inspector; Offer more | mum, city, bid |
 | `bill_split` | Splitting the bill | food cafe bar; 12-1 h | Add the seven shekels; Suggest splitting it equally | week, seven, three |
 | `granny_sofa` | Grandma's sofa | bench; 9-22 h, dry | Offer to carry the sofa | alive, mover |
