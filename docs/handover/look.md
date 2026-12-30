@@ -8,10 +8,21 @@
 
 Light in a crown: every plant carries a field "how much leaf lies between here and there" along the sun and along the sky; `leafLight()` turns it into lit share, light through leaves and depth of shade. `ambient()` holds sky, ground, lamps from below. It was set against path traced pictures of the same plants under the same sun, so change numbers only with such a comparison.
 
+Leaf cards seen edge-on turn around their twig towards the eye (`face()` in plants.js), otherwise crowns fill with flat strokes. `LOD` = metres of the near level per preset, middle up to 4.6 times that, then the far picture. At night crowns get the glow of the city from above and the lamps from below (`ambient()`).
+
 Plants in landmarks: `meta.trees` of a landmark pack = `[x, y, z, species name or map kind, size, turn, indoors]`, metres from the origin of the pack. `furn_sarona.grown()` writes them (pots, planters, beds). Species for pots: `pot_ball`, `pot_tree`, `pot_bush`, `pot_flow`. `indoors = 1` takes the light of the room instead of sun and sky.
 
 ## Road marks (`ground.js`, `marks()`, `arrows()`)
 Kinds: 0 line, 1 dashed, 2 double, 3 stop line, 4 zebra, 5 yellow, 6 cycle crossing, 7 yellow dashed, 8/9 arrow white/yellow. Wear and pattern fade with distance, a thin line gets paler instead of thinner than a pixel. Arrow types 0-6 (6 = diamond), +8 = yellow.
 
+## Stairwells in `facades.js`
+Layer codes 207/208 (bar and pane of `stair_glass`) and 41/209 (bar and dark back of the far `brise_soleil`): bar and background melt into one tone where the bar gets narrower than a pixel. The same trick fits window frames and other thin parts.
+
+## Open, in this order
+1. Light: the bounce from the ground in `shared.js` (`vec3 bounce=...`) ignores the height of the sun (plants already use `min(uSun.y*1.4,1.)`), so walls in the shade are flat and warm in the late afternoon; white walls burn out at noon in high; shade in Sarona at 17 h is too dark.
+2. Ground: bare brown soil in medians and corner beds (corner of Ibn Gabirol and Kaplan), grass is a flat carpet, stone paving without dirt at the edges.
+3. Picture faults: dotted dark lines along window frames and joints on low, little crosses around small lamps (last pass `mOut` in `renderer.js`: edge smoothing and sharpening read the same picture, sharpening should be weaker where contrast is high).
+4. Walls at two metres.
+
 ## Cost on low
-See the report of the step; `R.renderer.info` split by mesh name `tree*` gives calls and triangles of the plants.
+PLANTCOST
