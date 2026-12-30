@@ -25,6 +25,7 @@ export function worldMaterial(tex, opt = {}) {
     map:`{ vec2 uvw=wuv(gT,gB); int L=vL; float s=mS[L]; vec2 u1=vec2(uvw.x,-uvw.y)*s; /* row 0 of the pictures is their top */ vec4 c=texture(mC,vec3(u1,float(L))); vec4 n=texture(mN,vec3(u1,float(L)));
       float far=smoothstep(14.,60.,length(vViewPosition)); float ma=fbm(uvw*.043),mb=vnoise(uvw*.31);
       if(L<8||L==19||L==32){ vec2 u2=mat2(.788,-.616,.616,.788)*uvw*s*.37+.37; vec3 c2=texture(mC,vec3(u2,float(L))).rgb; if(L<2||L>4) c.rgb=mix(c.rgb,c2,.42+.2*far); }
+      if(vW.y<-19.4) c.rgb*=mix(.56,1.,smoothstep(-19.95,-19.45,vW.y));      // wet sand
       if(L==0||L==1){ c.rgb*=vec3(1.42,1.38,1.32); float w=smoothstep(.52,.75,fbm(uvw*.11+7.)); c.rgb*=mix(1.,.80,w)*(.90+.26*ma); c.rgb=mix(c.rgb,c.rgb*vec3(1.05,1.02,.97),mb); }
       else if(L==6){ float g=dot(c.rgb,vec3(.3,.59,.11)); float dry=smoothstep(.38,.72,fbm(uvw*.075+11.)); c.rgb=mix(c.rgb,g*mix(vec3(1.02,1.16,.52),vec3(1.42,1.20,.66),dry),.62)*(1.12+.30*ma); }
       else if(vWn.y>.5&&L<8) c.rgb*=.86+.28*ma-.06*smoothstep(.6,.85,mb);
