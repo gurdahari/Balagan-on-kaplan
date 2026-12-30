@@ -26,7 +26,7 @@ const cap = s => s && s[0].toUpperCase()+s.slice(1);
 /** a chain as a short story, told along the causes: first everything that came out of the last thing, then back to the rest */
 export function story(c, en, place) {
   const kids = new Map(), L = [], seen = new Set(), order = []; for (const e of c.log) if (e.by) { const k = kids.get(e.by); if (k) k.push(e); else kids.set(e.by, [e]); } const walk = e => { order.push(e); for (const k of kids.get(e) || []) walk(k); }; walk(c.log[0]); let last = null;
-  for (const e of order) { const t = e.to || e.own, w = e.who, same = last && w && last.who === w && L.length, lt = last && (last.to || last.own), pro = t && last && t !== w && (t === last.who && (!same) || t === lt && (same || last.who?.sex !== t.sex) && w !== last.who); let s = sentence(e, en, { seen, pro, free:same }); if (w) seen.add(w); if (t) seen.add(t);
+  for (const e of order) { const t = e.to || e.own, w = e.who, same = last && w && last.who === w && L.length, lt = last && (last.to || last.own), pro = t && last && t !== w && (t === last.who || t === lt && (same || last.who?.sex !== t.sex)); let s = sentence(e, en, { seen, pro, free:same }); if (w) seen.add(w); if (t) seen.add(t);
     if (same) L[L.length-1] += en ? ' and '+s : ' ו'+s; else { if (last && e.by !== last && e.by !== last.by) s = (en ? 'Meanwhile ' : 'בינתיים ')+s; L.push(en ? cap(s) : s); } last = e; }
   if (place && L.length) L[0] = en ? cap(place.en)+', '+sentence(c.log[0], 1, { seen:new Set() }) + L[0].slice(sentence(c.log[0], 1, { seen:new Set() }).length) : place.he+' '+L[0]; return L.join('. ')+'.';
 }

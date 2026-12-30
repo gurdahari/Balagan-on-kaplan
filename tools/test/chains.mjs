@@ -1,5 +1,5 @@
 // A thousand beginnings in streets made of numbers, without a picture: how many different chains come out of the rules, how long they are, whether they end, and the most beautiful as sentences.
-//   node tools/test/chains.mjs [how many = 1000] [seed = 2026] [--all: print every story] [--he | --en] [--grow]
+//   node tools/test/chains.mjs [how many = 1000] [seed = 2026] [--all: print every story] [--he | --en] [--use: how often each deed] [--after: what follows what] [--grow]
 import { Minds, deed } from '../../game/js/life/minds.js';
 import { Street, play } from '../../game/js/life/street.js';
 import { story, sentence } from '../../game/js/life/tell.js';
@@ -29,6 +29,8 @@ console.log(`length: ${mean(len).toFixed(1)} happenings on average, longest ${Ma
 console.log(`end by themselves: ${self} (${pct(self, R.length)}) · stopped by a limit: ${R.length-self} · loops: ${loops.length}${loops.length ? ' '+loops.slice(0, 5).join(' | ') : ''}`);
 console.log(`what can come next: ${sp.b.toFixed(1)} equally likely ways per step, ${sp.len.toFixed(1)} steps -> about 10^${sp.log10.toFixed(1)} likely chains`);
 if (has('--use')) console.log(Object.entries(use).sort((a, b) => b[1]-a[1]).map(([k, n]) => k+' '+n).join(' · ')+'\nnever: '+Object.keys(DEEDS).filter(d => !use[d]).join(' '));
+
+if (has('--after')) { const T = {}, n = {}; for (const c of R) for (const e of c.log) { n[e.kind] = (n[e.kind] || 0)+1; const kids = c.log.filter(q => q.by === e); if (!kids.length) (T[e.kind] ||= {}).nothing = (T[e.kind].nothing || 0)+1; for (const q of kids) { const v = (q.deed || '~'+q.kind)+(q.who === e.to ? '' : q.who === e.who ? '<' : '*'); (T[e.kind] ||= {})[v] = (T[e.kind][v] || 0)+1; } } for (const k in n) console.log(k.padEnd(9), n[k], '->', Object.entries(T[k] || {}).sort((a, b) => b[1]-a[1]).slice(0, 12).map(([v, q]) => v+' '+(q/n[k]).toFixed(2)).join(' · ')); console.log('(<  = by the one who did it, * = by a witness, ~ = nobody meant it)'); }
 
 /** beautiful = different things happen, feelings turn round, several people, not too long, and the end is not a sulk */
 function beauty(c) { const n = c.log.length; if (n < 5 || n > 11) return -1; const G = { apology:1, forgive:1, truce:1, return:1.6, kiss:1.6, accept:1.4, dance:.9, sing:.9, treat:1.2, gift:.8, lend:1, hug:.9, invite:.9, confess:1.1, loose:.6, snatch:.8, roll:.8, lick:1.1, music:.5, jam:.4, brake:.4, bet:.6, call:.8, arrive:1, queue:.7, defend:1, laughoff:.6, jealous:.8, posing:.7, sell:.6, heal:.8, topple:.5 }, seen = new Set(), who = new Set(); let s = 0, turn = 0, last = 0; for (const e of c.log) { const k = e.deed || e.kind; if (!seen.has(k)) s += (G[k] ?? G[e.kind] ?? .15); seen.add(k); if (e.who) who.add(e.who.role); const v = KIND(e.kind); if (v && last && v !== last) turn++; if (v) last = v; } const end = c.log[n-1]; return s/Math.sqrt(n)+turn*.18+who.size*.16+seen.size/n*.8+((G[end.deed] ?? G[end.kind] ?? 0) > .7 ? .5 : 0); }

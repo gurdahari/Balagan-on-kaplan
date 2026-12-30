@@ -3,7 +3,7 @@ import { Mind, tie } from './minds.js';
 import { PLACES, STARTS, FURNITURE, GOODS, LOOKS, DOGS } from '../../data/minds.js';
 for (const f in FURNITURE) FURNITURE[f].set = new Set(FURNITURE[f][0].split(' '));
 const LONG = 30, WIDE = 8, two = s => { const w = s.split(' '), L = []; for (let i = 0; i+1 < w.length; i += 2) L.push([w[i], +w[i+1]]); return L; };
-let made = 0;
+let made = 0; const LIKE = /flagman|lover|driver|student|techie|tourist|neighbour/;
 /** something that stands or lies somewhere */
 export const stuff = (what, x, z, o) => ({ thing:true, id:'s'+(++made), what, x, z, gone:false, tags:(FURNITURE[what] || GOODS[what]).set, owner:null, ...o });
 
@@ -14,7 +14,7 @@ export class Street {
     for (const s of P.things.split(' ')) this.stuff.push(stuff(s, r()*LONG, r()*WIDE)); this.bind();
   }
   add(role, seen = {}, looks) {
-    const r = this.r, only = { grandma:'f', mum:'f', grandpa:'m', crow:'m' }[role], m = new Mind(role, only || (r() < .5 ? 'm' : 'f'), r, { x:r()*LONG, z:r()*WIDE }); if (role === 'passer' && looks?.length) m.name = looks.splice(r()*looks.length|0, 1)[0]; const n = seen[role] = (seen[role] || 0)+1; if (n > 1 && role !== 'passer') m.nth = n; this.m.push(m);
+    const r = this.r, only = { grandma:'f', mum:'f', grandpa:'m', crow:'m' }[role], m = new Mind(role, only || (r() < .5 ? 'm' : 'f'), r, { x:r()*LONG, z:r()*WIDE }); const n = seen[role] = (seen[role] || 0)+1; if ((role === 'passer' || n > 1 && LIKE.test(role)) && looks?.length) m.name = looks.splice(r()*looks.length|0, 1)[0]; else if (n > 1) m.nth = n; this.m.push(m);
     if (role === 'dogs') { const d = new Mind('dog', r() < .5 ? 'm' : 'f', r, { x:m.x+.8, z:m.z }), n = DOGS[r()*DOGS.length|0]; d.name = [n[0], n[1]]; d.owner = m; tie(m, d, 'pet'); this.m.push(d); } return m;
   }
   bind() {
@@ -31,7 +31,7 @@ export class Street {
   road() { return this.P.road; }
   go(A) { const { m, d, to } = A; let s = d.s; if (to && to !== m && to.x !== undefined) { const dx = to.x-m.x, dz = to.z-m.z, D = Math.hypot(dx, dz); if (D > d.far) { const k = (D-d.far*.8)/D; m.px += dx*k; m.pz += dz*k; s += (D-d.far)/(d.run ? 3.4 : 1.7); } } else if (d.id === 'flee') { m.px += this.r() < .5 ? -7 : 7; } return s; }
   come(role, m) { const n = this.add(role === 'mum' ? 'mum' : role); n.px = m.x+2; n.pz = m.z+1; return n; }
-  drop(m, g) { if (!g) return null; m.lose(g); const s = stuff(g, m.x, m.z, { owner:m, own:true }); this.stuff.push(s); return s; }
+  drop(m, g) { if (!g) return null; m.lose(g); const s = stuff(g, m.x, m.z, { owner:m, own:true, tags:new Set([...GOODS[g].set, 'dropped']) }); this.stuff.push(s); return s; }
   gone(s) { s.gone = true; }
   exit(m) { if (!m.goes) { m.goes = this.t+7; this.ends.push(m); } }
   update(t) { this.t = t; for (let i = this.ends.length-1; i >= 0; i--) if (this.ends[i].goes <= t) { this.ends[i].out = true; this.ends.splice(i, 1); } }
@@ -42,7 +42,7 @@ export class Street {
   start(M, q = null) {
     const r = this.r; if (!q) { let n = 0; for (const s of STARTS) n += s.w; n *= r(); for (const s of STARTS) if ((n -= s.w) <= 0) { q = s; break; } q ||= STARTS[0]; } const who = q.who ? this.pick(q.who) : null; if (q.who && !who) return null; const to = q.to ? this.pick(q.to, who) : null; if (q.to && !to) return null;
     let what = q.thing ? this.thing(who.x, who.z, 40, null, q.thing) : null; const m = to || who; if (who && to && who.partner !== to) { who.px = to.px+.8; who.pz = to.pz; } else if (what && who) { who.px = what.x+.6; who.pz = what.z; } const has = /has:(\w+)/.exec(q.to || '') || /has:(\w+)/.exec(q.who || ''), giver = q.to && /has:/.test(q.to) ? to : who; if (!what && has) what = giver.holds(has[1]); if (q.kind === 'music') what = who.holds('music'); if (q.thing && !what) return null;
-    const e = { kind:q.kind, x:m ? m.x : LONG/2, z:m ? m.z : WIDE/2, k:(q.k || .5)*(.8+r()*.45), who, to, what, acc:!!q.acc }; for (const f of (q.does || '').split(' ')) switch (f) { case 'spend': giver?.lose(what); break; case 'wet': if (to) to.wet = this.t+90; break; case 'mydown': who.down = this.t+12; break; case 'free': who.tags.delete('leash'); break; case 'give': who.lose(what); to.has.push(what); break; case 'dropit': e.what = this.drop(who, what); break; case 'take': to.lose(what); who.has.push(what); if (!who.tags.has('animal')) who.found = { thing:true, what, owner:to, own:true, tags:GOODS[what].set, id:'g'+who.id }; break; }
+    const e = { kind:q.kind, x:m ? m.x : LONG/2, z:m ? m.z : WIDE/2, k:(q.k || .5)*(.8+r()*.45), who, to, what, acc:!!q.acc }; for (const f of (q.does || '').split(' ')) switch (f) { case 'spend': giver?.lose(what); break; case 'wet': if (to) to.wet = this.t+90; break; case 'mydown': who.down = this.t+12; break; case 'free': who.tags.delete('leash'); break; case 'give': who.lose(what); to.has.push(what); break; case 'dropit': e.what = this.drop(m, what); if (!who) e.what.x += 5; break; case 'unseen': e.tags = new Set(['unseen']); break; case 'take': to.lose(what); who.has.push(what); if (!who.tags.has('animal')) who.found = { thing:true, what, owner:to, own:true, tags:GOODS[what].set, id:'g'+who.id }; break; }
     return M.event(e);
   }
 }
