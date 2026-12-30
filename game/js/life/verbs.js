@@ -37,7 +37,7 @@ const inHand = (L, a) => L.held.get(a.o) || null;
 function use(L, t, h) { const p = t.o; if (p === L.g.player) return; if (h.has('edible')) { const c = h.has('drink') ? 'drink' : 'eat'; later(L, .8, () => { if (p.gone || h.held !== t) return; if (p.state === 'walk' || p.state === 'watch' || p.state === 'stand') { p.hold(c, 'upper'); p.armsEnd = p.P.time+8; } later(L, 8, () => { if (h.held === t) L.hands.lose(h); }); }); } else later(L, h.has('gift') ? 40 : 2.4, () => { if (h.held === t) L.hands.lose(h); }); }
 
 /** whoever holds the leash has a word to say */
-function owner(L, a, t, kinds, p = .75) { const o = t.o.owner; if (o && !o.gone && o !== a.o && R() < p) later(L, 1.5, () => { if (o.gone || t.o.gone) return; L.stay(o, 4, a); L.say(o, kinds, a.o); }); }
+function owner(L, a, t, kinds, p = .75) { const o = t.o.owner; if (o && !o.gone && o !== a.o && R() < p) later(L, 1.5, () => { if (o.gone || t.o.gone) return; L.stay(o, 4, a); L.say(o, kinds, 0, a); }); }
 const SEEN = ['bikes','bin','seat','bus_stop','art','table','pole','electric','metal'];
 /** kinds of lines for a closer look, best first */
 function seen(L, t) {
@@ -46,7 +46,7 @@ function seen(L, t) {
 }
 export const DO = {
   /** a closer look: what one sees at this moment, by mood, state and kind */
-  look(L, a, t) { if (a === L.me) L.say('player', seen(L, t)); },
+  look(L, a, t) { if (a === L.me) L.say('player', seen(L, t)); else { a.o.lookAt?.(t.x, t.y+(t.k === 'person' ? 1.6 : .8), t.z, 3); L.move(a.o, R() < .5 ? 'idle_look_around' : 'point', { arms:1, s:2 }); } },
   photo(L, a, t) { if (a === L.me && t.k !== 'person' && R() < .6) later(L, .7, () => L.say('player', t.k === 'animal' ? 'l_talkto' : 'l_photo_thing')); }, lean(L, a) { if (a === L.me && R() < .5) later(L, 1, () => L.say('player', 'l_lean')); },
   // ---- people
   give(L, a, t, e) { const h = inHand(L, a); if (!h) return false; e.what = h.id; if (h.owner && h.owner === t.o) { e.kind = 'return'; e.k = .6; e.ok = true; h.owner = null; L.like(t.o, a === L.me ? .5 : 0); t.o.helped = (t.o.P?.time || 0)+30; e.taken = !!L.say(t, 'l_return', 0, a); if (a === L.me && h.nis > 60 && R() < .5) later(L, 2.4, () => { L.earn(20); L.say(t, 'l_finder', 0, a); }); } if (!e.ok) return; h.gift = t; L.take(t, h); use(L, t, h); },

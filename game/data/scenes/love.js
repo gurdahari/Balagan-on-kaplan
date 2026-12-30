@@ -54,7 +54,7 @@ export default [
   can:[['b','winter','לפסוק בעניין','Give a ruling',{ say:['הכלב שייך למי שאוסף אחריו.',"The dog belongs to whoever picks up after him."] }], ['a','cat','לשאול מי בכלל רצה כלב','Ask who wanted a dog in the first place',{ say:['ומי מכם בכלל רצה כלב?',"And which of you wanted a dog in the first place?"] }]],
   ends:{ friday:{}, winter:{ like:{ a:-.1, b:.4 } }, cat:{ like:{ a:.5, b:.5 }, later:{ b:['אתה עם השאלה על הכלב! אימצנו חתול. הכלב לא מדבר איתנו.',"You with the question about the dog! We adopted a cat. The dog isn't speaking to us."] } } } },
 
-{ id:'wrong_photo', name:['לא מי שבתמונה','Not the one in the picture'], w:3, at:'cafe bar', when:{ hours:[17, 25] }, seats:2,
+{ id:'wrong_photo', name:['לא מי שבתמונה','Not the one in the picture'], w:3, at:'cafe bar', when:{ hours:[17, 25], era:2026 }, seats:2,
   cast:{ a:{ sex:'any', age:'young', sit:0, pose:'sit_coffee' }, b:{ sex:'any', age:'young', far:true, to:'a', mood:.5 } },
   play:{
     start:['wait 2', 'b go a 1.2', 'b do phone_text 1.6', ['b','היי. <אתה|את> נועם?',"Hi. Are you Noam?"], ['a','כן. אבל <אתה|את> לא מי שבתמונה.',"Yes. But you're not the one in the picture."], ['b','{זה בן דוד שלי. הוא יוצא|זאת בת דודה שלי. היא יוצאת} יותר טוב.',"That's my cousin. Comes out better."], ['a','אז מי כתב לי את כל ההודעות?',"So who wrote me all those messages?"], ['b','את האימוג׳ים אני. את המשפטים הבינה המלאכותית.',"The emojis were me. The sentences were the AI."], ['a','האימוג׳ים היו החלק הטוב.',"The emojis were the good part."], 'b sit', 'wait 1', ['a','גם אני {חייב|חייבת} להתוודות. אני לא נועם.',"I have a confession too. I'm not Noam."], ['b','אז איפה נועם?',"So where's Noam?"], ['a','אין לי מושג. אני סתם {יושב|יושבת} פה.',"No idea. I just happen to sit here."], 'wait 1.5'],

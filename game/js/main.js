@@ -39,6 +39,7 @@ import { Rally } from './crowd/rally.js';
 import { PLACE } from '../data/rally.js';
 import { Rooms } from './world/rooms/index.js';
 import { Inside } from './world/inside.js';
+import { Eating } from './life/table.js';
 import { PURSE } from '../data/mall.js';
 import { Combat } from './combat/combat.js';
 import { Missions } from './missions/engine.js';
@@ -60,7 +61,7 @@ export class Game extends Emitter {
     this.input = new Input(this.canvas); this.input.sens = store.get('sens', 1); this.sound = new Sound(); this.sound.vol.master = store.get('vol', .9); this.sound.vol.music = store.get('music', .6); this.sound.vol.voice = store.get('vvoice', 1); this.sound.vol.town = store.get('vtown', .9); this.rig = new CameraRig(this.R, phys); this.bodies = new Bodies(this.R, bod); this.things = new Things(this.bodies); this.player = new Player(this); this.particles = new Particles(this); this.skids = new Skids(this); this.breakables = new Breakables(this); this.sys.push(this.breakables, this.particles); if (look.pack) { this.cars = new Cars(this); this.sys.push(this.cars); } this.people = new People(this, this.bodies); this.sys.push(this.people); this.nights = new NightLights(this); this.rally = new Rally(this); this.sys.push(this.rally); this.inside = new Inside(this); this.sys.push(this.inside); this.rooms = new Rooms(this); this.sys.push(this.rooms); this.player.money = PURSE; mark('cars');
     this.combat = new Combat(this); this.sys.push(this.combat); this.bikes = new Bikes(this); this.sys.push(this.bikes);
     this.scape = new Scape(this); this.map = new CityMap(this); mark('map'); this.hud = new Hud(this); this.touch = new Touch(this); this.bubbles = new Bubbles(this); this.missions = new Missions(this); this.sys.push(this.missions); this.life = new Life(this); this.sys.push(this.life); this.minds = new LiveMinds(this); this.sys.push(this.minds); this.hud.show(false); this.ready = true; this.state = 'home'; mark('ready'); addEventListener('resize', () => this.R.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); }); this.input.onLock = on => { if (!on && this.state === 'play' && this.input.device !== 'pad' && !this.input.free) this.pause(); };
-    this.scenes = new Director(this); this.sys.push(this.scenes);
+    this.scenes = new Director(this); this.sys.push(this.scenes); this.eat = new Eating(this); this.sys.push(this.eat);
     this.people.load().catch(e => console.warn('people', e)); if (!manual) { await step(100); this.sky.set(16.1, 'clear'); this.menu.home(); this.loop(); }
   }
   /** a careful first guess of the picture quality; the user can change it, and the picture size adapts while playing */
@@ -82,7 +83,7 @@ export class Game extends Emitter {
   blips() { return this.missions.blips(); }
   loop() { let last = performance.now(); const f = t => { requestAnimationFrame(f); const dt = clamp((t - last) / 1000, .001, .1); last = t; this.ft = (this.ft || dt)*.95+dt*.05; if (this.state === 'play' || this.state === 'home') this.R.adapt(dt*1000, this.R.preset === 'low' ? 23 : 19); try { this.frame(dt); } catch (e) { if (!this.err) { this.err = e; console.error(e); } } }; requestAnimationFrame(f); }
   frame(dt) {
-    if (this.state === 'load') return; if (this.rate) dt *= this.rate; const play = this.state === 'play', I = this.input; I.poll(); if (play && I.press('pause')) { if (!this.missions.back()) this.pause(); I.end(); return; } this.missions.early(dt, play); const sim = play ? dt : 0; if (this.state !== 'pause') { this.time += dt; this.timers(); }
+    if (this.state === 'load') return; if (this.rate) dt *= this.rate; const play = this.state === 'play', I = this.input; I.poll(); if (play && I.press('pause')) { if (!this.eat.card.shut() && !this.missions.back()) this.pause(); I.end(); return; } this.missions.early(dt, play); const sim = play ? dt : 0; if (this.state !== 'pause') { this.time += dt; this.timers(); }
     this.streamT = (this.streamT || 0)-dt; if (play && this.streamT <= 0) { this.streamT = .3; this.phys.focus(this.missions.focus([this.player.pos])); }
     if (play) { this.player.update(dt); this.phys.update(dt, h => { this.missions.pre(h); this.cars?.pre(h); this.people.pre(h); this.player.pre(h); }, () => this.cars?.post()); } if (this.state !== 'pause') { this.sky.update(dt); this.graph.tick(dt); }
     this.bodies.begin(); for (const s of this.sys) s.update(sim); if (play) { this.player.late(dt); this.missions.late(dt); } else if (this.state === 'home') this.orbit(dt); this.bodies.end(); this.bubbles.update();

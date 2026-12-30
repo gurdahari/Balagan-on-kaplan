@@ -10,7 +10,6 @@ A syllable sits on its beat with the start of its vowel. What has to be longer b
 import argparse, json, os, sys, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, HERE+'/..']
 import tape
-from scipy.signal import butter, sosfiltfilt, fftconvolve
 BEAT, ROUND, SR = .48, 16, 24000
 CROWD = 'm1 m3 m5 m9 m10 f1 f2 f3 f4 f10'.split()
 # words with "·" between the syllables; beat = which syllable falls on which beat, counted from the start of call or answer ("|" next beat, "-" rest); n = times in one request; bark = every syllable shouted alone
@@ -90,22 +89,9 @@ def record(a):
     with ThreadPoolExecutor(3) as X: R = list(X.map(one, O))
     print(len([1 for _, r in R if r]), 'of', len(O), 'recordings there,', f'{B[2].spent()-s0:.0f} credits'); [print('!', *b) for b in bad[:9]]
 
-# ---------------------------------------------------------------- when does a syllable begin
 def quiet(x, sr, a, z):
     """the quietest moment between a and z, in seconds"""
     a, z = max(0., a), min(len(x)/sr, max(z, a+.02)); f = tape.frames(x[int(a*sr):int(z*sr)], sr, 5); f = np.convolve(f, np.ones(3)/3, 'same') if len(f) > 6 else f; return a+(int(np.argmin(f))+.5)*.005 if len(f) else (a+z)/2
-def shouts(B, c, part, v, pay=False):
-    """every time the phrase was shouted: [(samples, [start of each vowel in s], how sure in s)]"""
-    import align; r = take(B, c, part, v, pay); q = (STREET if part == 'street' else CALL)[c]
-    if not r: return []
-    x, sr, (C, A, Z), k = r; S = starts(q['he']); n = len(plain(q['he']))+1; out = []; L = len(x)/sr; at = lambda i: A[i] if i < len(A) else L; edge = [0.]
-    for j in range(1, q['n']): p = len(TAG)+j*n; edge.append(quiet(x, sr, at(p-2)-.12, at(p)+.12))
-    edge.append(L)
-    for j in range(q['n']):
-        p = len(TAG)+j*n; cut = [edge[j]]+([quiet(x, sr, at(p+S[i]-2)-.05, at(p+S[i])+.12) for i in range(1, len(S))] if q.get('bark') else [])+[edge[j+1]]; ph = q['ph'].split() if q.get('bark') else [q['ph']]; V, sure, a0 = [], 0., cut[0]
-        for a, z, f in zip(cut, cut[1:], ph): y = x[int(a*sr):int(z*sr)]; t, e = align.onsets(y, sr, f); V += list(t+a-a0); sure = max(sure, e)
-        if len(V) == len(S): out.append((x[int(edge[j]*sr):int(edge[j+1]*sr)], np.maximum.accumulate(np.array(V)+np.arange(len(V))*1e-4), sure))
-    return out
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('do', choices='record table build beds'.split()); p.add_argument('ids', nargs='*'); a = p.parse_args()
