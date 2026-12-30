@@ -167,6 +167,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אלון יגאל	129	asian	ווק סושי ניין	wok sushi 9	ווק סושי ניין - wok sushi 9	0.94					923	357	יגאל אלון 129
 אלון יגאל	129	home	רהיטי אלון		רהיטי אלון	0.52					919	351	Yigal Alon St 129
 אלון יגאל	133	toys	כפר השעשועים יגאל אלון		כפר השעשועים יגאל אלון ת"א	0.83					929	386	יגאל אלון 133
+אליאב אריה לובה	4	rest	סמרקנד		סמרקנד	0.98	unknown		2026-12-30	only the restaurant at Ben Zvi 34 is listed, no trace of a branch here	323	0	דרך מנחם בגין 125
 אליאב אריה לובה	5	deli	דלי פליישמן		דלי פליישמן	0.73	unknown		2026-12-30	nothing found	155	-183	Rav Aluf David Elazar St 28-34
 אליאב אריה לובה	5	street	רוטיסרי צ'יקן קלאב		רוטיסרי צ'יקן קלאב	1	open		2026-12-30	sar	155	-188	Aluf Kalman Magen St 3
 אליאב אריה לובה	6	gym	יאללה רזים		יאללה רזים - חיטוב הגוף וירידה במשקל	0.55					232	-66	יאללה רזים | משרדי קבוצת יאללה
@@ -300,10 +301,8 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 בר כוכבא	63	jewels	העולם המופלא		העולם המופלא של גיא גיל	0.79					-1076	478	Bar Kochva St 63
 בר כוכבא	73	gallery		office Gallery Visual	Tel Aviv office Gallery Visual Arts Center	0.65					-1028	547	Zamenhoff St 6
 ברדיצ'בסקי	14	bar		Bellboy	Bellboy	1.0	listed		2026-12-30	tol	-553	-204	מלון, Berdyczewski St 14
-ברדיצ'בסקי	14	bar	בל בוי		בל בוי	0.49					-549	-205	ברדיצ'בסקי 14
 ברוריה	6	bakery	הטאבון בעיר		הטאבון בעיר	0.65					1038	610	Yigal Alon St 155
 ברקוביץ	2	rest		Toto	Toto	0.99					111	626	Berkovitch St 4
-גבעון	5	asian	ג'פניקה	Japanika	Japanika (ג'פניקה)	0.9	listed		2026-12-30	rest	-236	-295	הארבעה 10
 גבעון	5	bar	שניט	Schnitt	שניט	0.95	listed		2026-12-30	tol+ontopo	-234	-295	
 גבעון	6	cafe	בוזה		בוזה	0.77					-271	-327	חשמונאים 91
 גבעון	7	rest	השפכטל		השפכטל של רחל	0.71					-195	-298	
@@ -472,7 +471,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	106	bar		Alibi asian kitchen	Alibi asian kitchen	0.97					-1148	778	פרישמן 41
 דיזנגוף	106	bank		Mercantile Bank	Mercantile Bank	0.55					-1155	780	
 דיזנגוף	106	clothes		One O Six	One O Six	0.94					-1155	783	Dizengoff St 106
-דיזנגוף	106	cafe	קפה סגפרדו	Segafredo	Segafredo (קפה סגפרדו)	0.77					-1155	785	106 Dizengoff St
 דיזנגוף	107	books	סטימצקי		סטימצקי	0.7					-1180	813	כיכר דיזנגוף 87
 דיזנגוף	108	street	הסנדוויץ'		הסנדוויץ' של איציק ורותי	0.86					-1154	811	פרישמן 42
 דיזנגוף	110	clothes		Isabella	Isabella	0.74					-1154	818	כיכר דיזנגוף 92
@@ -537,7 +535,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 הארבעה	14	rest		PunchLine	PunchLine	0.98	listed		2026-12-30	ontopo	-165	-275	HaArba'a St 14
 הארבעה	14	bar	לה בוהם בר		לה בוהם בר	0.46					-164	-275	HaArba'a St 14
 הארבעה	16	asian		Oban Koban	Oban Koban	1.0	listed		2026-12-30	ontopo	-120	-276	HaArba'a St 16
-הארבעה	16	bar		Schnitzel Company	Schnitzel Company	0.99	listed		2026-12-30	atly	-140	-276	HaArba'a St 16
+הארבעה	16	street	Schnitzel Company	Schnitzel Company	Schnitzel Company	0.99	listed		2026-12-30	atly	-140	-276	HaArba'a St 16
 הארבעה	16	gym		Training Room	Training Room	0.57					-140	-286	הארבעה 16
 הארבעה	16	rest		Vegi Restaurant	Vegi Restaurant	0.62					-140	-277	HaArba'a St 16
 הארבעה	16	wine	סורסטו	Sorsetto	סורסטו	1	open		2026-12-30	sorsetto	-137	-276	
@@ -549,6 +547,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 הארבעה	23	rest	מסעדת קלארו במתחם	claro	claro	1	open		2026-12-30	to1811+claro	149	-264	Ha'arbaa st 23
 הארבעה	24	bar		Boy	Boy.Tlv	0.73					-37	-279	.
 הארבעה	24	cafe	ארומה אספרסו בר		ארומה אספרסו בר	0.9	listed		2026-12-30	easy	-37	-279	הארבעה 24
+הארבעה	24	bakery	רביבה וסיליה		רביבה וסיליה	0.7	unknown		2026-12-30	only old reports of a bakery in this street, a newer one is in HaZerem Street	-37	-279	הארבעה 24
 הארבעה	28	shawarma	בוטרה	Butra	בוטרה	0.95	listed		2026-12-30	wolt	36	-286	
 הבימה	2	clothes		ATA	ATA	0.92	listed		2026-12-30	tol	-718	-71	Kikar HaBima 2
 ההשכלה	17	rest		ALALI	ALALI	0.65					879	-469	Walter Moses St 10
@@ -644,7 +643,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 המלך ג'ורג'	47	home		Home Sale	Home Sale	0.94					-1048	105	King George St 47
 המלך ג'ורג'	47	jewels	מגונדרת		מגונדרת	0.84					-1048	105	King George St 47
 המלך ג'ורג'	48	bar	אוזן בר		"אוזן בר, ת"א"	0.72					-988	163	שדרות בן ציון 1
-המלך ג'ורג'	48	italian		Calabria Trattoria del	Calabria Trattoria del Sud	0.8					-983	173	Ben Tsiyon Blvd 1
+המלך ג'ורג'	48	italian		Calabria Trattoria del	Calabria Trattoria del Sud	1	open		2026-12-30	to1811	-983	173	Ben Tsiyon Blvd 1
 המלך ג'ורג'	48	music	האוזן השלישית		האוזן השלישית	0.99					-982	175	King George St 48
 המלך ג'ורג'	49	electro		Phone Market	Phone Market	0.55					-1037	127	King George St 49
 המלך ג'ורג'	49	health	גרינר מוצרי טבע		גרינר מוצרי טבע	0.96					-1038	122	המלך ג'ורג' 49
@@ -686,7 +685,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 המלך ג'ורג'	97	bakery		La Gaterie	La Gaterie	0.99					-825	487	King George St 97
 המלך ג'ורג'	97	wine	הפינר		הפינר	0.48					-825	488	המלך ג'ורג' 97
 המלך ג'ורג'	97	rest	מסעדת לודוויג		מסעדת לודוויג	0.48					-818	498	זמנהוף 26 פינת המלך ג'ורג'
-המלך ג'ורג'	105	italian		Kapara mio	Kapara mio	0.95					-777	559	King George St 105a
+המלך ג'ורג'	105	italian		Kapara mio	Kapara mio	1	open		2026-12-30	to1811	-777	559	King George St 105a
 המלך ג'ורג'	105	cafe	גרציאני	Grasyani	גרציאני Grasyani	0.91					-781	554	המלך ג'ורג' 105
 המסגר	55	sport	סקוט	Scott Sports	סקוט ישראל - Scott Sports Israel	0.72					78	-543	המסגר 55
 המסגר	64	print		iCopy	iCopy	0.67					97	-578	HaMasger St 62
@@ -875,7 +874,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 פיארברג	19	butcher	הקצביה בשינקין		הקצביה בשינקין	0.99					-918	-480	Sheinkin St 56
 פינסקר	68	wineshop		Alcohome	Alcohome	0.93					-1186	506	Pinsker St 68
 פינסקר	72	cafe		Jekyll and Hyde	Jekyll and Hyde	1.0					-1162	531	Pinsker St 72
-פריש דניאל	1	bar	בל בוי		בל בוי	0.49					-330	185	ברדיצ'בסקי 14
 פריש דניאל	3	bank	בנק הפועלים		בנק הפועלים	0.8	open		2026-11-29	chain	-293	191	דניאל פריש 3
 פרישמן	45	home	כלי וחומר		כלי וחומר	0.7					-1087	777	פרישמן 45
 פרישמן	49	clothes	סלון לילי		סלון לילי	0.86					-1025	775	Harav Reines St 20
@@ -1011,7 +1009,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 ריינס	1	flowers	פאפיז	Puffiz	פאפיז - Puffiz	0.91					-1106	618	הלהב 6
 ריינס	2	rest		Beer Garden	Beer Garden	0.99					-1088	605	Harav Reines St 2
 ריינס	4	cafe	קפה תמר	handpresso	קפה תמר - handpresso israel	0.7					-1075	626	ריינס 4
-ריינס	20	cafe	ליזלוטה	Lisselota	Lisselota (ליזלוטה)	0.77					-1031	785	20 Reins St.
+ריינס	20	cafe	נחת	Cafe Nahat	Lisselota (ליזלוטה)	0.9	listed		2026-12-30	war42+sat46	-1031	785	20 Reins St.
 שאול המלך	2	bar		Friday reality	Friday reality	0.5					-403	278	שדרות שאול המלך 2
 שאול המלך	2	asian	גנדי	Gandhi	Gandhi - גנדי	0.79					-403	277	שדרות שאול המלך 4
 שאול המלך	2	asian		Indira	Indira	0.98	listed		2026-12-30	tol	-403	277	Sderot Sha'ul HaMelech St 4
