@@ -5,7 +5,7 @@ export { THREE };
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), one = new THREE.DataTexture(new Uint8Array([255,255,255,255]), 1, 1), zero = new THREE.DataTexture(new Uint8Array([0,0,0,255]), 1, 1); one.needsUpdate = zero.needsUpdate = true;
 const dt = new THREE.DepthTexture(1, 1); dt.compareFunction = THREE.LessEqualCompare;
 export const U = {
-  uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)},
+  uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)}, uRoomK:{value:1},
   uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uGround:{value:v3(.32,.29,.25)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
   uAO:{value:one}, uLight:{value:zero}, uMapR:{value:new THREE.Vector4(-1440,-1310,1/2700,1/2270)}, uLampK:{value:0}, uTer:{value:zero}, uTerM:{value:new THREE.Vector4(0,0,0,0)},
   csm0:{value:dt}, csm1:{value:dt}, csm2:{value:dt}, csmM:{value:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]}, csmT:{value:v3(1/2048,1/2048,1/2048)}, csmB:{value:v3(.02,.08,.4)}, uCam:{value:v3(0,0,0)}, uRes:{value:new THREE.Vector2(1,1)},
@@ -13,7 +13,7 @@ export const U = {
 export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true };   // set by the quality preset before materials compile
 const C = THREE.ShaderChunk;
 const BASE = /* glsl */`
-uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
+uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK,uRoomK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
 float terH(vec2 xz){return texture2D(uTer,vec2(xz.x-uTerM.x,-xz.y-uTerM.y)*uTerM.zw).r;}
 #ifndef HASHES
 #define HASHES
@@ -87,7 +87,7 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
    reflectedLight.indirectSpecular*=.22*INDOOR;
   #else
    #ifdef ROOMY
-   if(ROOMY){ vec3 amb=uIndoorCol*1.7; reflectedLight.indirectDiffuse=material.diffuseColor*amb*(.62+.38*up)*RECIPROCAL_PI*3.; reflectedLight.indirectSpecular*=.37; } else {
+   if(ROOMY){ vec3 amb=uIndoorCol*(1.7*uRoomK); reflectedLight.indirectDiffuse=material.diffuseColor*amb*(.62+.38*up)*RECIPROCAL_PI*3.; reflectedLight.indirectSpecular*=.37; } else {
    #endif
    float v0=AO_AT(muv); float hk=clamp(gH/34.,0.,1.); float vis=mix(v0,1.,hk*(2.-hk)*.9); vis=mix(vis*.85+.02,1.,vis*vis);
    vis*=gH<-.6?mix(1.,.35,smoothstep(.6,5.,-gH)*UNDER):1.;

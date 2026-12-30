@@ -17,6 +17,7 @@ The game's own code, vehicles, buildings, sounds, music, texts and characters' n
 | Font Cairo (Arabic lines on signs of the small gatherings) | The Cairo Project Authors, @fontsource/cairo | SIL Open Font License 1.1 |
 | Icons on the shop signs | Material Icons, Google | Apache 2.0 |
 | three.js | three.js authors | MIT |
+| Numbers that say which line fits which moment | made with the sentence model multilingual-e5-large-instruct by Liang Wang, Nan Yang and others (Microsoft), huggingface.co/intfloat | MIT |
 | Rapier physics | Dimforge | Apache 2.0 |
 
 Names of restaurants and shops belong to their owners and are used only as lettering, to show the real street. No logos are used and nobody of them takes part in the game.

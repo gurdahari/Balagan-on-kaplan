@@ -2,6 +2,7 @@
 import { THREE, U, Q, std, lit, Geo, GLSL_PARS } from '../render/shared.js';
 import { Pool } from '../render/multi.js';
 import { hash } from '../core/util.js';
+import { WAY } from '../../data/home.js';
 const CH = 256, SIDE = 256;                                                  // render chunk, side of a quarter in metres
 export const ORIGIN = 0;
 /** the "world" material: picks one of 32 surface materials per vertex, mapped in world space */
@@ -129,8 +130,8 @@ export class Ground {
     // sloping box between two points: lo/hi above ground, half width w, offset o to the side
     const slab = (g, a, b, ya, yb, lo, hi, w, col, l, nx, nz, ends) => { const P = (p, y, s) => [p[0]+nx*w*s, y, p[1]+nz*w*s]; g.quad(P(a,ya+lo,1),P(b,yb+lo,1),P(b,yb+hi,1),P(a,ya+hi,1),col,l); g.quad(P(b,yb+lo,-1),P(a,ya+lo,-1),P(a,ya+hi,-1),P(b,yb+hi,-1),col,l); g.quad(P(a,ya+hi,1),P(b,yb+hi,1),P(b,yb+hi,-1),P(a,ya+hi,-1),col,l); if (ends) { g.quad(P(a,ya+lo,-1),P(a,ya+lo,1),P(a,ya+hi,1),P(a,ya+hi,-1),col,l); g.quad(P(b,yb+lo,1),P(b,yb+lo,-1),P(b,yb+hi,-1),P(b,yb+hi,1),col,l); } };
     for (let k = 0; k < F.length; k += 6) {
-      const x0 = F[k], z0 = -F[k+1], x1 = F[k+2], z1 = -F[k+3], h = F[k+4], kind = F[k+5], L = Math.hypot(x1-x0, z1-z0); if (L < .15) continue; const nx = -(z1-z0)/L, nz = (x1-x0)/L, [g, m] = at(x0, z0), nr = this.city.buf.fk[k/6], j = hash(nr*6, 3)*.16, wall = [[.98,.94,.86],[.94,.92,.88],[.90,.84,.74],[1,.98,.95]][nr%4].map(v => v-j), hd = [.62+j*1.6,.80+j,.50+j];
-      seg(x0, z0, x1, z1, (a, b, ya, yb) => { if (kind < 2) { slab(g, a, b, ya, yb, -.15, h, .09, wall, 9, nx, nz, 1); slab(g, a, b, ya, yb, h, h+.05, .125, [.88,.86,.82], 8, nx, nz, 1); } if (kind === 1) slab(g, a, b, ya, yb, h-.1, h+.55+j, .27, hd, 21, nx, nz, 1); if (kind === 3) slab(g, a, b, ya, yb, .05, h, .34, hd, 21, nx, nz, 1);
+      const x0 = F[k], z0 = -F[k+1], x1 = F[k+2], z1 = -F[k+3], h = F[k+4], kind = F[k+5], L = Math.hypot(x1-x0, z1-z0); if (L < .15) continue; const nx = -(z1-z0)/L, nz = (x1-x0)/L, [g, m] = at(x0, z0), nr = this.city.buf.fk[k/6], j = hash(nr*6, 3)*.16, wall = [[.98,.94,.86],[.94,.92,.88],[.90,.84,.74],[1,.98,.95]][nr%4].map(v => v-j), hd = [.62+j*1.6,.80+j,.50+j], ht = ((WAY.x-x0)*(x1-x0)+(WAY.z-z0)*(z1-z0))/L, open = Math.abs((WAY.x-x0)*nx+(WAY.z-z0)*nz) < .7 && ht > -WAY.w && ht < L+WAY.w ? [[0, ht-WAY.w], [ht+WAY.w, L]] : [[0, L]]; /* way to the hero's door */
+      for (const [u, v] of open) if (v-u > .15) seg(x0+(x1-x0)*u/L, z0+(z1-z0)*u/L, x0+(x1-x0)*v/L, z0+(z1-z0)*v/L, (a, b, ya, yb) => { if (kind < 2) { slab(g, a, b, ya, yb, -.15, h, .09, wall, 9, nx, nz, 1); slab(g, a, b, ya, yb, h, h+.05, .125, [.88,.86,.82], 8, nx, nz, 1); } if (kind === 1) slab(g, a, b, ya, yb, h-.1, h+.55+j, .27, hd, 21, nx, nz, 1); if (kind === 3) slab(g, a, b, ya, yb, .05, h, .34, hd, 21, nx, nz, 1);
         if (kind === 2) { slab(g, a, b, ya, yb, -.15, .32, .08, wall, 9, nx, nz, 1); for (const y of [.42, h-.04]) m.bar([a[0],ya+y,a[1]],[b[0],yb+y,b[1]],.02,[.16,.18,.17],26,4); const n = Math.max(1, Math.round(Math.hypot(b[0]-a[0], b[1]-a[1])/.16)); for (let i = 0; i < n; i++) { const t = (i+.5)/n, x = a[0]+(b[0]-a[0])*t, z = a[1]+(b[1]-a[1])*t, y = ya+(yb-ya)*t; m.bar([x,y+.34,z],[x,y+h+.05,z],.009,[.16,.18,.17],26,3); } }
         this.fenceTris.push([[a[0],ya-.2,a[1]],[b[0],yb-.2,b[1]],[b[0],yb+Math.max(h,.5),b[1]],[a[0],ya+Math.max(h,.5),a[1]]]); });
     }

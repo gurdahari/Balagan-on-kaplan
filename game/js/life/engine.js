@@ -101,7 +101,7 @@ export class Life {
   /** says a line: kinds of lines in data/dialogue ("l_pet h_animal", best first), [he, en] or {he, en}; to = who is meant; returns seconds */
   say(who, q, ms, to) {
     const K = this.g.scape?.talk, me = who === 'player' || who === this.g.player || who === this.me, p = me ? K?.me : who instanceof Target ? who.o : who; if (!p || p.gone || !me && p.alive === false) return 0; const o = to instanceof Target ? to === this.me ? 'player' : to.o : to, you = o?.sex || (o === 'player' ? 'm' : 'm');
-    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you, o || null) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (me) this.saidT = this.time+s;
+    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p, o), K.V); return l ? K.line(p, l, you, o || null) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (me) this.saidT = this.time+s;
     return this.present.word(p, o, s, () => { if (p.speak) p.speak(text, d, { you, me:o === 'player' }); else { me ? K?.under(p, text, d) : this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } });
   }
   /** a conversation: [[who, he, en, { clip, wait }], ...]; ends by itself when somebody leaves; o.then, o.stop */
@@ -138,7 +138,7 @@ export class Life {
   sound(n, t) { const S = this.g.sound, o = { x:t.x, y:(t.y || 0)+1, z:t.z }, L = { clap:['crowd.clap'], coins:['coins'], knock:['impact.wood', .5], kick:['hit.kick.body', .6], paper:['impact.paper'], water:['fountain'], buzz:['ui.vibrate'], thud:['impact.plastic'], whistle:['crowd.whistle'], cash_register:['cash'], camera_shutter:['camera.shutter'], ui_click:['ui.click'] }[n]; if (L && S.event) S.event(L[0], { ...o, k:L[1] ?? .7 }); else S.play(n, o); }
   // ------------------------------------------------------------------ every frame
   hint() { return this.reach_.hint(); }
-  input(dt) { return this.reach_.input(dt); }
+  input(dt, sits) { return this.reach_.input(dt, sits && this.first.some(p => p.sits?.())); } // sits: only where a table or the sofa owns the key
   update(dt) {
     const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } const P = this.g.player, G = this.glide;
     if (G?.length) for (let i = G.length-1; i >= 0; i--) { const q = G[i], p = q.p; q.t -= dt; if (q.t <= 0 || p.gone || p.rag) { G.splice(i, 1); continue; } const k = Math.min(1, dt*7); p.x += (q.x-p.x)*k; p.z += (q.z-p.z)*k; p.yaw = dampAngle(p.yaw, q.yaw, 9, dt); }
