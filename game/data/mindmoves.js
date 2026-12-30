@@ -35,7 +35,7 @@ export const FACES = {
 /** which part somebody plays when his looks do not say it: [part, weight] */
 export const PARTS = [['passer', 8],['student', 2.2],['techie', 2.4],['tourist', .9],['lover', 0],['barber', .4],['lawyer', .5],['influencer', .5],['neighbour', .9],['nurse', .3]];
 /** how often a beginning by chance happens near the player, in seconds: [least, most], and how many stories can run at once by quality */
-export const PACE = { every:[14, 38], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
+export const PACE = { every:[10, 26], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
 /** what the player is asked when somebody wants something from him: [question, [[answer, kind, price], ...]] */
 export const OFFERS = {
   demand:[['משלמים על הנזק?', 'Pay for the damage?'], [[['לשלם 50 ₪', 'Pay 50 shekels'], 'pay', 50], [['לסרב', 'Refuse'], 'refuse']]],
