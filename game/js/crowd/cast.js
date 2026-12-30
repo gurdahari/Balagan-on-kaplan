@@ -5,7 +5,7 @@ import { dist2, clamp } from '../core/util.js';
 import { FIGURES, HABIT } from '../../data/figures.js';
 import { LINES } from '../../data/dialogue/protest.js';
 import { PLACE, FLAGS, BANDS } from '../../data/rally.js';
-import { hairOf } from '../actors/bodies.js';
+import { lookFor, covered, HAIR } from '../actors/looks.js';
 import { Car } from '../actors/cars.js';
 import { gear } from '../life/gear.js';
 import { FS } from './far.js';
@@ -40,10 +40,10 @@ export class Cast {
     const C = this.r.crowd, lib = this.g.bodies.lib; C.hab = this.hab; this.all.length = 0; this.hab.clear();
     for (const F of this.L) {
       const d = F.d, c = Math.cos(F.f), s = Math.sin(F.f), G = C.sets.length, first = C.n;
-      for (const [who, u0, v0, turn, hab, things, o = {}] of d.who) {
+      for (const [who, u0, v0, turn, hab, things, o1] of d.who) { const o = o1 || {};
         const u = u0*F.s, v = v0*F.s;
         const [av, age] = this.av(who, r), h = HABIT[hab], base = MV[h.base], x = F.x-u*c+v*s, z = F.z+u*s+v*c, own = o.shirt || o.tint, k = .93+r()*.14, tint = !av.tintable ? null : own ? own.map(q => clamp(q*k, 0, 255)) : own === undefined ? C.cloth(av, true) : null, y = C.level(x, z);
-        const a = C.add(av, x, z, F.f-turn, { role:base+1, zone:3, camp:0, seed:r(), y:o.y ? y+o.y : undefined, size:((av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(age === 2 ? .018 : 0))*(o.size || 1), tone:.84+r()*.3, girth:o.girth ?? (age === 2 ? .006+r()*r()*.036 : age ? r()*r()*.026-.004 : r()*r()*.012-.005), tint, age, hair:o.hair ? hairOf(av, 0, o.hair === 'white' ? 0 : .9, true) : hairOf(av, age === 2 ? .2 : 1, r(), true), kip:o.kip && !/beanie|helmet|hood_up|cap|hijab/.test(av.tags.join()) ? o.kip === true ? 1+Math.floor(r()*5) : o.kip : 0 }); if (a < 0) return;
+        const kip = o.kip && !covered(av) ? o.kip === true ? 1+Math.floor(r()*5) : o.kip : 0, a = C.add(av, x, z, F.f-turn, { role:base+1, zone:3, camp:0, seed:r(), y:o.y ? y+o.y : undefined, size:((av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(age === 2 ? .018 : 0))*(o.size || 1), tone:.84+r()*.3, girth:o.girth ?? (age === 2 ? .006+r()*r()*.036 : age ? r()*r()*.026-.004 : r()*r()*.012-.005), tint, ...lookFor(this.g.bodies, av, age, r, { ...o.look, hair:o.hair && HAIR[o.hair], hat:kip > 6 }), age, kip }); if (a < 0) return;
         const on = [...(things || []), ...(C.carries(base+1) || [])], L = (h.L || []).map(([n, t, hold]) => { const q = lib.get(n, av.sex); return q && { c:q, span:1, secs:Math.max(1, Math.round(t/q.dur))*q.dur, t0:0, wear:[...on, ...(hold || [])] }; }).filter(Boolean), H = { a, F, base, L, i:L.length > 1 && !d.spin ? Math.floor(r()*L.length) : 0, till:L.length > 1 && !d.spin ? r()*7 : 1e9, on, u, v, turn, say:o.mute ? null : d.say, o, spin:false };
         if (o.flag !== undefined) { const cell = typeof o.flag === 'string' ? FLAGS[o.flag] : o.flag, w = 1.15+r()*.3, hh = w*(cell === FLAGS.IL ? .727 : .66); C.carry(a, { kind:0, cell, w, h:hh, pole:hh+1.15+r()*.4 }); } else if (o.board) C.carry(a, { sign:true, kind:1, cell:o.board, w:1.02, h:.72, pole:.66 });
         F.ids.push(a); C.fig[a] = 1; C.grp[a] = G; C.folk.used[a] = 1; C.busy[a] = 12; /* a van that settles on its springs is no reason to run */ this.hab.set(a, H); this.all.push(H);

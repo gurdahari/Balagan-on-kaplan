@@ -1,0 +1,111 @@
+# Rooms behind the shop fronts (`g.rooms`)
+
+Whoever sees a door goes through it: every shop front of the built area leads into a room of its own, without a black screen. A room is made from data and a seed when the player comes near and thrown away behind him. In the street nothing of it is loaded.
+
+**Numbers (30 Dec 2026)**: 1,089 real businesses; 79 stand inside landmarks (mall, Sarona market ...), 969 have a room, the others have no free front (most of them in and around Dizengoff Center, whose shops are entered from inside). With the invented shops there are about 3,450 rooms of 54 kinds, and 500 lobbies of office houses. Fronts without a room are shutters or answer with a sentence (`MUTE`).
+
+## How it works
+| file | does |
+|---|---|
+| `game/js/world/rooms/plan.js` | where a room lies: a rectangle behind the front, inside the outline of the house, beside the rooms of the other fronts. Only numbers. `FRONT` = doors, panes and bars of the three fronts of the kit, `out()`/`into()` = room space to world and back |
+| `lanes.js` | things of the street that stand in front of a door are moved aside before props and plants are built |
+| `make.js` | `Make`: tools for a layout (`on`, `at`, `put`, `hit`, `spot`, `lamp`, `text`), shell, front from inside, `flaws()`; `Ways` = short ways on a 25 cm grid |
+| `kinds*.js`, `tiny.js` | one generator per kind of shop. `tiny` = counter from side to side, for holes in the wall |
+| `kit*.js`, `shape.js`, `mat.js`, `lay.js` | pieces of furniture and goods, geometry with baked light, materials, common parts of the layouts |
+| `folk.js` | keeper, cook and customers, what they do and say |
+| `act.js` | what the player does; offers go through `inside.js` (E) and `g.life.first` (wheel) |
+| `index.js` | `Rooms`: which rooms exist, builds them in slices of a few ms, opens the wall, light, sound, opening hours |
+| `game/data/rooms.js` | sizes, hours, Shabbat, goods with prices, deeds (`DO`), sentences |
+
+Room space: x to the right seen from the street, y up from the floor, wall of the house at z = 0, room at z < 0.
+
+**The hole in the wall.** The front of the facade kit stays; `facades.mask` hides only what the kit painted behind it (room and door leaf), `buildings.gate(G, true)` opens the collider. The room brings its own floor, walls, door leaves and colliders. Seen from the street one looks into the real room.
+
+**Every shop stands at the level of its own pavement** (`buildings.js`, `level()`): on a slope the front is raised or lowered with its shop, a doorstep (`stoop`) lies in front of the door, a front on a bent wall stands on the chord.
+
+**A layout is tried, not hoped for.** `Make.flaws()` walks through the finished room: is every place in reach, does the way of the customers cross the keeper's, does anything stand in a door or in a wall, can the player (0.6 m wide, 1.8 m tall) get to the till? If not, the same shop gets another seed, after three attempts `tiny`.
+
+**Which bay belongs to which business** is decided once by `node tools/rooms/settle.mjs` and stored in `game/assets/city/fronts.json`: real businesses get a bay with a usable room as near as possible to their real position (788 stay, 191 move, on average 28 m), no door leads against a garden wall, a fence or the next house. Run it again after a change of `places.json`, of the houses or of the rules in `plan.js` (30 s).
+
+## Houses where people work (lobby, lift, floors)
+- **Lobby** (`kinds_desk.js`): every office house whose glass door is a `door_office` front (about 520). Sliding doors, guard at a desk, turnstiles, board with the firms, letter boxes, lift; small houses have the lift without a guard. A tower that stands behind the fence of a building site in the city data has none (`Plan.fenced`).
+- **Who sits where**: `firms.js`, `work(B)` = `{ type, guard, top, floors:[{ n, kind, firm, board }] }`. Invented firms come from `data/citylogic.js`; the real tenants of 36 towers (`data/tenants.js`) stand with their real name only on the board and in the list of the lift (`board`), on the floor itself one reads what they do (`firm`), all people and everything that happens is invented. Law firms carry surnames of real people: they always get an invented name.
+- **The way in** (`lift.js`, texts in `data/desk.js`, `GATE`): talk to the guard (appointment, delivery, "I work here", toilet, a coffee for ₪17), with his card the wing opens for ten minutes; slip in behind somebody; jump over the turnstile. Whoever is caught is led out by the arm, nobody gets hurt.
+- **Lift**: the cabin in the lobby and the cabin on the floor are the same piece. The doors close, meanwhile the floor is built (2-3 plans per tower, 60 ms of work spread over the ride), player, camera and the people in the cabin are moved into the same place of the other cabin, the doors open. No black screen. `Lifts.go(R, n)`, `g.emit('floor', R, n)`. Upstairs the house around the floor is not drawn (`buildings.hollow`), so one sees the town through the windows.
+- **Floors** (`kinds_floor.js`): plans `open`, `cubes`, `rooms`, `studio` with six looks; what a kind of work gets is one row in `FLOOR` of `data/desk.js`. People sit at their desks by the hours of `WORK` (lunch, late shift, Friday, Shabbat), go for coffee, to the printer, to the board, meet, take the lift. Things to do: coffee, wash a mug, steal the yoghurt, pull a cable in the server room, sit in the boss's chair, fire alarm, join a meeting, ping-pong ...
+- **Light**: `Rooms.sight` sets the eye for all rooms (`EYE` in `index.js`): the same at noon and at night, a white table top is about 215 to 225, and `soft()` in `mat.js` keeps the place right under a lamp below white.
+- **Speaking**: `Folk.say(p, lines, gap, how)` goes through `life/present.js`: to the player only when he is near, faced and still there; `how` = `'self'` to the room, `'loud'` across the shop, `'must'` for a price or an answer.
+
+## For the other parts
+- `g.rooms.list` rooms that exist now, `g.rooms.at` the one the player is in, `room.unit`, `.kind`, `.keeper`, `.tables`, `.bar`, `.door`, `.till`, `.kitchen`, `.panes`; `room.walk(from, to)` = way in world points, from / to = `[x, z]`, a table, `'door' 'till' 'bar' 'kitchen' 'wc'`.
+- `g.on('room', (room, what))` with what = `up` built, `down` taken away, `in` / `out` the player.
+- `g.rooms.guests = room => ({ ... })` decides who sits there; tables are like those of `dining.js` (`own` = in use by somebody else).
+- `g.life.first` gets the deeds of the nearest place in the room for the wheel.
+
+## A new kind of shop
+1. `game/data/shops.js`: the kind with the fronts it may have. `game/data/rooms.js`: `SIZE`, `HOURS`, `GOODS` (name, price, group of the picture), sentences in `SAY`.
+2. A generator in `kinds_*.js`: `KIND.x = function *(m) { const s = dress(m, [...]), ...; yield; ... }`. First back door and till (`yard`, `till`), then the pieces with `m.put(() => ...)`, which takes a piece back when it stands in something or closes a way. Needed: the spots `keep` and `till`, and at least one place with something to do (`m.spot('do', x, z, yaw, { do:'haircut' })`).
+3. `node tools/rooms/settle.mjs`, then `node tools/rooms/walk.mjs 0/3 -v` (and 1/3, 2/3).
+
+## Tests
+- `node tools/rooms/walk.mjs [0/3] [-all] [-v] [-k] [id ...]` without a browser: a body like the player's walks from the pavement through every door, five steps towards the counter and out again, among the real walls, trees, posts and tables. All 976 in three minutes.
+- `tools/test/scripts/shopdoors.js` the same with the real player in the running game (head of the file tells how).
+
+## Kinds
+real = businesses with a room / all of them outside the landmarks, others = invented shops, size = triangles on average. Common to all: keeper with sentences, buy, haggle, talk, steal (somebody shouts and runs), back door to the yard to shake off the police, toilet where there are seats.
+
+| kind | real | others | size | what one can do there |
+|---|---|---|---|---|
+| cafe | 115/116 | 193 | 13 k | toilet, sit |
+| rest | 93/94 | 171 | 5 k | toilet, sit |
+| clothes | 87/90 | 83 | 10 k | shelves: clothes, try on, mirror |
+| bar | 77/77 | 104 | 12 k | sit, play the guitar, toilet |
+| bakery | 45/45 | 77 | 13 k | toilet, sit |
+| electro | 38/40 | 88 | 10 k | shelves: electro, play a game |
+| asian | 35/35 | 58 | 8 k | toilet, sit |
+| gym | 30/31 | 51 | 5 k | weights, treadmill, punching bag, toilet, mat |
+| street | 30/30 | 161 | 7 k | toilet, sit |
+| jewels | 22/22 | 23 | 28 k | shelves: jewels, mirror |
+| market | 20/21 | 105 | 30 k | shelves: sweet, snack, dry, cold, clean, greens |
+| sweet | 21/21 | 42 | 13 k | toilet, sit |
+| burger | 21/21 | 0 | 6 k | sit, toilet |
+| pizza | 20/20 | 67 | 7 k | toilet, sit |
+| bikes | 20/20 | 40 | 14 k | shelves: bikes, spin a wheel |
+| shoes | 17/19 | 62 | 22 k | shelves: shoes, mirror, try shoes |
+| juice | 19/19 | 49 | 13 k | toilet, sit |
+| print | 17/19 | 37 | 6 k | shelves: print, play a game, copy your hand |
+| home | 16/16 | 87 | 14 k | shelves: home, sofa, lie on the bed, mirror, sit |
+| gallery | 15/16 | 21 | 2 k | look at art, sit |
+| flowers | 14/15 | 50 | 24 k | shelves: flowers, smell |
+| books | 15/15 | 19 | 12 k | shelves: books, sofa, read a page |
+| bank | 15/15 | 0 | 4 k | cash machine, take a number, ask for a loan, wait |
+| hummus | 14/14 | 47 | 5 k | toilet, sit |
+| wine | 14/14 | 30 | 12 k | sit, toilet |
+| italian | 12/13 | 0 | 4 k | toilet, sit |
+| grill | 12/12 | 0 | 8 k | toilet, sit |
+| gelato | 11/11 | 64 | 10 k | toilet, sit |
+| pets | 11/11 | 39 | 14 k | shelves: pets, watch the fish |
+| sport | 11/11 | 0 | 15 k | shelves: shoes, sport, try on, mirror, weights |
+| pharm | 9/9 | 28 | 24 k | shelves: pharm, scale |
+| optic | 8/9 | 24 | 22 k | shelves: optic, mirror, eye chart |
+| wineshop | 9/9 | 0 | 44 k | shelves: spirit, cold, taste |
+| music | 7/7 | 31 | 4 k | shelves: music, play the guitar, play the piano |
+| deli | 7/7 | 24 | 18 k | shelves: dry, cold, bread |
+| toys | 7/7 | 14 | 27 k | shelves: toys |
+| health | 7/7 | 0 | 25 k | shelves: health, cold |
+| kiosk | 6/6 | 56 | 8 k | shelves: snack, cold, coffee, scratch card |
+| shawarma | 6/6 | 39 | 5 k | toilet, sit |
+| bags | 5/6 | 0 | 9 k | shelves: bags, mirror |
+| falafel | 5/5 | 64 | 5 k | toilet, sit |
+| greens | 5/5 | 39 | 20 k | shelves: greens, dry |
+| butcher | 5/5 | 28 | 15 k | shelves: dry, cold |
+| fish | 2/2 | 0 | 17 k | shelves: dry, cold, watch the fish |
+| cosmetics | 1/1 | 0 | 30 k | shelves: cosmetics, smell |
+| hair | 0/0 | 122 | 8 k | haircut, wait |
+| estate | 0/0 | 53 | 7 k | look at flats, coffee |
+| nuts | 0/0 | 49 | 12 k | shelves: nuts, snack, cold |
+| laundry | 0/0 | 48 | 6 k | wash, wait |
+| tailor | 0/0 | 43 | 24 k | shelves: tailor, try on, mirror |
+| clinic | 0/0 | 26 | 3 k | wait, take a number, eye chart, scale, massage chair |
+| locks | 0/0 | 23 | 15 k | shelves: locks, copy a key |
+| office | 0/0 | 16 | 6 k | say hello, coffee |

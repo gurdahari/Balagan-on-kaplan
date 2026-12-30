@@ -8,9 +8,9 @@ const fr = v => v-Math.floor(v), any = L => L[Math.floor(Math.random()*L.length)
 export class Join {
   constructor(r) { this.r = r; this.g = r.g; this.fame = 0; this.temper = 0; this.k = null; this.t = 0; this.tip = 0; this.all = 0; this.page = 0; this.room = 3; }
   /** the player stands in the crowd and has the hands free */
-  get in() { const P = this.g.player, p = P.pos; return this.r.on && this.g.state === 'play' && !P.car && P.alive && !P.seq && !P.up && !P.hero.rag && this.r.crowd.inside(p.x, p.z, 4); }
+  get in() { const P = this.g.player, p = P.pos; return this.r.on && !this.r.quiet && this.g.state === 'play' && !P.car && P.alive && !P.seq && !P.up && !P.hero.rag && this.r.crowd.inside(p.x, p.z, 4); }
   /** at most four chips together with the n that stand there already (enter, action key): the usual ones and "more", which shows the others for some seconds */
-  hint(n = 0) { if (!this.in || !(this.tip > 0 || this.g.touch?.on)) return null; const e = lang() === 'en' ? 1 : 0, m = this.room = Math.max(1, 3-n), p = this.all > 0 ? this.page : 0; return [...ORDER.slice(p*m, p*m+m).map(i => [String(i+1), JOIN.keys[i][e]]), ['7', ((p+1)*m < 6 ? JOIN.more : JOIN.back)[e]]]; }
+  hint(n = 0) { const s = this.r.small?.cur; if (s && !this.in) return s.join.hint(n); if (!this.in || !(this.tip > 0 || this.g.touch?.on)) return null; const e = lang() === 'en' ? 1 : 0, m = this.room = Math.max(1, 3-n), p = this.all > 0 ? this.page : 0; return [...ORDER.slice(p*m, p*m+m).map(i => [String(i+1), JOIN.keys[i][e]]), ['7', ((p+1)*m < 6 ? JOIN.more : JOIN.back)[e]]]; }
   stop() { const a = this.g.player.hero.an; a.layer('join', null); if (this.k === 'flag') this.r.crowd.mine(false); if (this.lamp) this.lamp.visible = false; this.k = null; this.wave = null; }
   clear() { this.stop(); this.lamp?.removeFromParent(); this.lamp = null; this.tip = 0; this.seen = false; }
   // ------------------------------------------------------------------ the six keys
@@ -19,7 +19,7 @@ export class Join {
     if (k === 'heckle') { this.heckle(); return; } if (k === 'jump' && g.player.speed < .5) hero.an.play(CLIP.jump, { fade:.12, restart:true }); else hero.an.layer('join', CLIP[k], { mask:'upper', once:false, restart:true, fade:.18 }); this.k = k; this.t = 0; this.end = k === 'light' || k === 'flag' ? 1e9 : k === 'chant' ? 5.2 : 3.4; this.name = null; if (k === 'flag') { C.mine(true); g.sound.play('whoosh_1', { vol:.3 }); }
     if (k === 'chant') { const L = this.r.heard().filter(n => n !== this.last); this.name = this.last = any(L); this.shout(word(this.name), 2600); }
     // who joins: more people when nobody is speaking, and more for somebody who has started something before
-    const busy = this.r.act === 'answer' || this.r.act === 'line'; if (k === 'chant' && busy && this.r.presence > .5) { this.shush(); return; } const p0 = { chant:.42, clap:.55, jump:.40, light:.30, flag:0 }[k]+this.fame*.35; this.wave = { k, got:0, need:7, p:p0, at:g.time+.55, n:0 };
+    const busy = this.r.act === 'answer' || this.r.act === 'line'; if (k === 'chant' && busy && this.r.presence > .5) { this.shush(); return; } const p0 = { chant:.42, clap:.55, jump:.40, light:.30, flag:0 }[k]+this.fame*.35; this.wave = { k, got:0, need:this.need || 7, p:p0, at:g.time+.55, n:0 };
   }
   shout(text, ms) { const P = this.g.player; this.g.bubbles.say(P, text, ms, 'me'); this.g.scape?.say({ d2:0, sex:'m', id:3, r:.3, temper:.6 }, text); }
   /** the full persons around the player, nearest first */

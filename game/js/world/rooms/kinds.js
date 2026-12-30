@@ -5,7 +5,11 @@ import { PI, calm, other, back, from, bays, rows, run, till, backtill, yard, han
 import { EAT } from './kinds_eat.js';
 import { SHOP } from './kinds_shop.js';
 import { WORK } from './kinds_work.js';
+import { DESKS } from './kinds_desk.js';
+import { FLOORS } from './kinds_floor.js';
+import { TOWN } from './kinds_town.js';
 export const KIND = {
+  ...TOWN,
   /** grocer's, open late: till at the window, fridges, shelves to the ceiling, bread, vegetables, ice cream */
   *market(m) {
     const { w, d, r } = m, side = calm(m), opp = other(side), wide = w > 4.9, [wa, wb] = m.way(), clear = side === 'L' ? wa-m.x0 > 1.45 : m.x1-wb > 1.45, z = clear ? -.42 : -1.30, trim = m.pick(['#1f5fa8','#c8202a','#1c7a4a','#e07a1c']);
@@ -26,4 +30,4 @@ export const KIND = {
     K.mat(m, (wa+wb)/2, -.62, Math.min(1.3, wb-wa)); K.camera(m, side === 'L' ? m.x1-.2 : m.x0+.2, m.h, zb+.3); m.on(opp, -.62, 0); K.cooler(m, 0, m.h-.42); m.up();
   }
 };
-Object.assign(KIND, EAT, SHOP, WORK);
+Object.assign(KIND, EAT, SHOP, WORK, DESKS, FLOORS);
