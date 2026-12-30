@@ -47,7 +47,7 @@ export class March {
     const x = this.cv.getContext('2d'), w = 1024, h = 216, text = q.look.lines.join(' '); x.fillStyle = q.look.bg; x.fillRect(0, 0, w, h); x.fillStyle = q.look.fg; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = 150; x.font = `800 ${f}px Heebo`; const l = x.measureText(text).width; if (l > w*.93) { f *= w*.93/l; x.font = `800 ${f}px Heebo`; } x.fillText(text, w/2, h*.53); this.tex.needsUpdate = true; this.mesh.visible = s > 0; g.R.scene.add(this.mesh);
   }
   /** the small map and the cells move along */
-  move(x, z) { const S = this.S, C = S.crowd; this.cx = x; this.cz = z; S.y = S.g.city.T(x, z); C.shift(x, z); }
+  move(x, z) { const S = this.S, C = S.crowd; this.cx = x; this.cz = z; S.y = S.g.city.T(x, z); C.recentre(x, z); }
   /** the new place: everybody gets the same spot in the formation there */
   base(to) {
     const S = this.S, C = S.crowd, [x, z, yaw] = to, A = [S.bx, S.bz, S.co, S.si, S.yaw], put = [], own = a => { const dx = C.hx[a]-A[0], dz = C.hz[a]-A[1]; return [-dx*A[2]+dz*A[3], dx*A[3]+dz*A[2]]; }; this.home = true; this.move(x, z); S.settle(x, z, yaw);

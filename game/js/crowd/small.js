@@ -42,7 +42,7 @@ class People extends Crowd {
   inside(x, z, m = 0) { const s = this.s; return dist2(x, z, s.x, s.z) < (s.r+m)**2; }
   eye() { return this.s.eye; }
   /** the small map and the cells around another point */
-  shift(x, z) { this.ground(x-88, z-88, 44, 44); this.head.fill(-1); this.ce.fill(-1); for (let a = 0; a < this.n; a++) if (this.st[a] !== OFF) this.link(a, this.px(a), this.pz(a)); this.raster([], [x-HS, z-HS, x+HS, z+HS]); }
+  recentre(x, z) { this.ground(x-88, z-88, 44, 44); this.head.fill(-1); this.ce.fill(-1); for (let a = 0; a < this.n; a++) if (this.st[a] !== OFF) this.link(a, this.px(a), this.pz(a)); this.raster([], [x-HS, z-HS, x+HS, z+HS]); }
   level(x, z) { const T = this.g.city.T(x, z); return this.g.phys.floor(x, z, Math.max(T, this.s.y)+1.25, 2.4) ?? T+(this.free(x, z) === 2 ? .02 : .13); }
   /** what the ears get: the same as from a rally, but thirty people are a lot when one stands next to them */
   listen(dt) {
