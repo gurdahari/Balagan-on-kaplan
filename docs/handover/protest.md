@@ -24,3 +24,11 @@
 - A second crowd elsewhere: `CrowdAtlas.of(g, 'street')`, `new FarCrowd(R, atlas, F, T, hands, crowdSet())`, `stepOf(F, o, t, moves)`; own motion rows at the end of `M` with the last field `'s'`, and raise `NMV`.
 - bodies.js: `uHr` is a vec4 (w = how bright the hair may get), `bodies.dim` = people cast no shadow (set by the rally at night), `K.tint[3]`: +1 clothes take the tint, +2 stands in a crowd, +4 looks at a telephone, +8 films. A new instance attribute for the wardrobe has to be added in feed.js too.
 - Test page: `r.sound = () => {}` and `crowd.audio = false`, otherwise the beat waits for a sound that never starts.
+
+## Where it stands (30 Dec, 14:00 UTC)
+- **Done** (`90d4cee`, joined to main): the evening with 24 figures, temperature, moments, groups that stay together, the Ayalon.
+- **Begun** (`aa496c3`, not started once): small gatherings, part 1 of the next step. Ready: `Crowd(g, [west, north, cells x, cells z], true)` has a grid of its own and no ears on the street; `raster(keep, [x0, z0, x1, z1])` maps any place; `types`, `faces`, `wardrobe` choose figures and clothes without a rally; `sheet(R, { signs, flags })` paints 4 x 4 or 4 x 6 pictures, Arabic too; `Banners(..., cap)`, `build(L, tex, grid)`; every raised person knows his crowd (`p.mob`).
+- **Open for it:** `game/js/crowd/small.js` (class `Small`: people of one gathering with `Cast`, `Join`, `CarIn`; class `Smalls` = `g.rally.small`: `put({ type, at:[x, z, yaw], n, secs })` gives `{ phase: come stand pack go over, end(), clear() }`, event `gathering`), `game/data/groups.js` (18 groups: five of the left, five of the right, eight causes), their lines, `people.js` lines 168-175 (`p.mob` instead of `g.rally.crowd`), `join.js` `hint`, one line in `Rally.update`.
+- **How they should live:** come in companies along ways found on the half-metre map (never over a roadway), chat, chant, speak, sing, argue with a visitor in a thread, pack up, leave in companies and become ordinary walkers; far from the player only their clock runs.
+- **Then:** companies in a panic hold on to each other and look for each other; the calendar of evenings.
+- **Seen in a picture, to repair:** raised arms (chant, cheer) bend back until the fists touch the head; they have to go up and forward.
