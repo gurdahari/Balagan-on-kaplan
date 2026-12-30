@@ -16,6 +16,7 @@ import * as crash from './crash.js';
 import * as passing from './passing.js';
 import * as company from './company.js';
 import * as present from './present.js';
+import * as place from './place.js';
 import * as thMinds from './threads_minds.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
@@ -37,6 +38,7 @@ const ALL = [
   passing,
   company,
   present,
+  place,
   thMinds,
   ...T1,
   ...T2,
