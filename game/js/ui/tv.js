@@ -83,15 +83,15 @@ export class TV {
   voiceOf(ch, k, sex) { const n = ch+k, p = this.people[n] ||= { id:900+Object.keys(this.people).length*7, x:0, y:0, z:0, sex:sex || WHO[ch]?.[k]?.sex || 'm', d2:4 }; return p; }
   place() { const C = this.H.C.living; if (!C) return null; const t = C.m.tv; return this.H.of('living', t.x, t.y, t.z); }
   // ------------------------------------------------------------------ remote control
-  power(on, quiet) { if (this.on === on) return; this.on = on; this.fx = on ? 1 : 0; if (on) { this.prepare(); const c = this.c; c.run(this.g.time); this.b = null; this.lum = .4; if (!quiet) { this.click(); if (R() < .4) this.remark('on', 1.6); } } else { this.lum = 0; this.b = null; this.hush(); if (!quiet) { this.click(); if (R() < .3) this.remark('off', .8); } } }
+  power(on, quiet) { if (this.on === on) return; this.on = on; this.fx = on ? 1 : 0; if (on) { this.prepare(); const c = this.c; c.run(this.g.time); this.b = null; this.lum = .4; if (!quiet) this.click(); } else { this.lum = 0; this.b = null; this.hush(); if (!quiet) this.click(); } }
   step(d) { this.go((this.n+d+CHANS.length)%CHANS.length); }
-  go(i) { if (i < 0 || i >= CHANS.length) return; if (!this.on) { this.n = i; this.power(true); return; } if (i === this.n && this.b) { this.click(); return; } this.zaps = (this.zaps || 0)+1; this.hush(); this.n = i; this.fx = 1; this.b = null; this.key = this.bkey = ''; this.click(); this.T = 0; this.lt = 0; const c = this.c; c.run(this.g.time); if (c.b && c.t > 1) { if (c.t < c.b.d*.55) c.t = 0; else c.next(); } this.note = Math.min(this.note, 14); if (this.zaps%14 === 0) this.remark('zap', .8); }
+  go(i) { if (i < 0 || i >= CHANS.length) return; if (!this.on) { this.n = i; this.power(true); return; } if (i === this.n && this.b) { this.click(); return; } this.zaps = (this.zaps || 0)+1; this.hush(); this.n = i; this.fx = 1; this.b = null; this.key = this.bkey = ''; this.click(); this.T = 0; this.lt = 0; const c = this.c; c.run(this.g.time); if (c.b && c.t > 1) { if (c.t < c.b.d*.55) c.t = 0; else c.next(); } }
   names() { return CHANS.map((c, i) => ({ t:`${i+1}. ${tr(c)}`, s:tr(c.now) })); }
   louder(d) { this.vol = clamp(this.vol+d*.5, 0, 2); this.g.hud.toast('▮'.repeat(Math.round(this.vol*4)) || '—'); this.click(); if (!this.vol) this.hush(); }
   click() { const p = this.place(); if (p) this.g.sound.play('ui_click', { vol:.25, rate:1.4, x:p[0], y:p[1], z:p[2] }); }
-  /** the hero argues with the screen; the panel answers as if it had heard */
+  /** the player makes the hero argue with the screen; the panel answers as if it had heard. By himself he says nothing in front of it */
   argue() { const c = this.c, d = this.remark(HERO[c.c.id] ? c.c.id : 'zap', 0); if (d && c.c.id === 'pn') { const l = SHOWS.pal[1].filter(l => l.k === 'x')[1+Math.floor(R()*4)], k = pick(['l','r']); c.q.unshift(c.line({ ...l, k, o:{ ...l.o, sex:'m' } }, { show:'pn', r:'all', loud:1 })); c.t = c.b.d; } }
-  remark(k, wait = 0) { const L = HERO[k]; if (!L) return 0; const l = L.length > 1 ? pick(L.filter(q => q !== this.lr)) : L[0], s = lang() === 'en' ? l[2] : l[1], d = 1.3+s.length*.062; this.lr = l; this.note = 38+R()*40; const f = () => { if (!this.on && k !== 'off') return; this.hold = d+.3; this.H.at.me(l); }; if (wait) this.g.after(wait, f); else f(); return d; }
+  remark(k, wait = 0) { const L = HERO[k]; if (!L) return 0; const l = L.length > 1 ? pick(L.filter(q => q !== this.lr)) : L[0], s = lang() === 'en' ? l[2] : l[1], d = 1.3+s.length*.062; this.lr = l; const f = () => { if (!this.on && k !== 'off') return; this.hold = d+.3; this.H.at.me(l); }; if (wait) this.g.after(wait, f); else f(); return d; }
   hush() { if (this.g.player.sit?.s?.home === 'sofa') this.g.hud.subtitle(); const V = this.g.scape?.voices; if (V?.on && this.spk) for (const q of V.on) if (q.p === this.spk) V.drop(q); this.spk = null; this.bed(null); }
   // ------------------------------------------------------------------ pictures
   prepare() {
@@ -161,7 +161,7 @@ export class TV {
   /** each frame; flat = the room with the set is drawn */
   update(dt, flat) {
     if (!this.on) { if (this.st?.now && !flat && !this.H.in) { this.st.close(); this.castK = null; } return; } const g = this.g, c = this.c, u = this.H.tvMat?.uniforms; if (!flat || !u || !this.cv) return; this.T += dt; this.hold = Math.max(0, this.hold-dt); this.fx = Math.max(0, this.fx-dt*2.6);
-    const sit = g.player.sit?.s?.home === 'sofa'; c.run(g.time, this.hold > 0 && c.b && c.t+dt >= c.b.d); if (c.b !== this.b) { if (sit && this.note < 0 && !this.hold && !g.eat.card.on && this.b && !(c.b.story && STORY[c.b.story.k].sober)) { this.note = 40; const s = this.b.story; this.remark(s?.me && R() < .7 ? 'self' : c.c.id); } if (!this.hold) this.begin(c, c.b); } else this.note -= sit ? dt : 0;
+    const sit = g.player.sit?.s?.home === 'sofa'; c.run(g.time, this.hold > 0 && c.b && c.t+dt >= c.b.d); if (c.b !== this.b) { if (!this.hold) this.begin(c, c.b); }
     if ((this.k -= dt) <= 0) { const q = Math.min(.25, Math.max(1/12, 1/12-this.k)); this.k = Math.max(0, this.k+1/12); this.picturise(c, q); }
     u.uFx.value = this.fx*this.fx; u.uTv.value = this.T%64; u.uBw.value = c.c.bw ? 1 : 0; u.tLu.value = g.R.lum[0].texture; u.uExp.value = g.R.exposure; u.uEye.value = g.R.eye; const he = lang() !== 'en', len = this.tlen || 0, X = len ? (this.T*(c.c.id === 'sd' ? 82 : 52))%(len+W) : 0; u.uTk.value.set(he ? 4*W-X : X-W, 0, c.c.kind === 'news' ? 62/W : 0, this.tickOn && len ? 1 : 0);
   }

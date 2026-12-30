@@ -45,11 +45,10 @@ export class Radio {
   rustle() { this.A.play('radio_static', { vol:.5, bus:'radio', pri:8, rate:.9+Math.random()*.3 }); }
   /** the file behind a name, as it lies on the server or in the pack */
   blob(n) { if (typeof n === 'object') return Promise.resolve(n.blob); if (this.blobs.has(n)) return this.blobs.get(n); const A = this.A, e = A.idx[n]; if (!e) return Promise.resolve(null); let p; if (A.pack?.[n]) { const s = atob(A.pack[n]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); p = Promise.resolve(new Blob([u], { type:'audio/mpeg' })); } else p = fetch(new URL('assets/audio/'+e.file, base)).then(r => r.ok ? r.blob() : null).then(b => b && new Blob([b], { type:'audio/mpeg' })).catch(() => null); this.blobs.set(n, p); if (this.blobs.size > 4) this.blobs.delete(this.blobs.keys().next().value); return p; }
-  name(n) { return typeof n === 'string' && n.startsWith('dj_') ? 'dj_'+(lang() === 'en' ? 'en_' : 'he_')+n.slice(3) : n; }
-  title(n) { if (typeof n === 'object') return n.name; if (/^dj_/.test(n)) return ''; const e = this.A.idx[n] || {}; return lang() === 'en' ? e.title : e.titleHe; }
+  title(n) { if (typeof n === 'object') return n.name; const e = this.A.idx[n] || {}; return lang() === 'en' ? e.title : e.titleHe; }
   start(show = true) { const q = this.st; if (!q || this.d || this.busy === this.id && this.busy || !this.A.ready) return; if (!q.list.length) { if (show) this.show(lang() === 'en' ? q.en : q.he, t('radio_empty')); return; } q.i = (q.i ?? 0)%q.list.length; q.at ??= q.own ? 0 : 6+Math.random()*40; q.left ??= this.now; this.play(q, q.own ? q.at : q.at+this.now-q.left, show); }
   async play(q, at, show) {
-    const id = ++this.id, n = this.name(q.list[q.i]), b = await this.blob(n); if (id !== this.id) return; this.at = at; const go = f => { q.i = (q.i+1)%q.list.length; this.play(q, f, q.own); }; if (!b) { if ((this.tries = (this.tries || 0)+1) < 4) go(0); return; }
+    const id = ++this.id, n = q.list[q.i], b = await this.blob(n); if (id !== this.id) return; this.at = at; const go = f => { q.i = (q.i+1)%q.list.length; this.play(q, f, q.own); }; if (!b) { if ((this.tries = (this.tries || 0)+1) < 4) go(0); return; }
     const d = this.d = new Deck(this); this.pipe(d); const ok = await d.open(b, at); if (id !== this.id) { d.stop(.05); return; } if (!ok || !d.s) { this.d = null; d.stop(.01); if (!ok) { if ((this.tries = (this.tries || 0)+1) < 4) go(0); return; } go(clamp(at-d.dur, 0, 30)); return; } this.tries = 0;
     d.g.gain.setTargetAtTime(this.gain(n), this.now, show ? .12 : .02); d.onend = () => { if (id !== this.id) return; this.d = null; d.stop(.02); go(0); }; if (show) this.show(lang() === 'en' ? q.en : q.he, this.title(n));
   }
