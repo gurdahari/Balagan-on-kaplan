@@ -2,9 +2,9 @@
 import { THREE } from '../render/shared.js';
 import { clamp, damp } from '../core/util.js';
 import { make } from './props.js';
-/** a bar that falls when the player brakes hard, takes bends too fast or drives over kerbs; o: label, low, k = how sensitive, lim = m/s2 that nobody minds, back = recovery per second */
+/** a bar that falls when the player brakes hard, takes bends too fast or drives over kerbs; o: label, low, k = how sensitive, lim = m/s2 that nobody minds, back = recovery per second. The lower the bar, the slower it falls: the last third forgives most */
 export const soft = o => ({ v:1, rate:o.back ?? .012, ...o, tick(m, q, dt) {
-  const v = m.g.player.car?.v; if (!v || dt <= 0) { q.lx = undefined; return; } const S = q.S ||= { a:0, x:v.vx, y:v.vy || 0, z:v.vz }; if (Math.hypot(v.vx-S.x, v.vz-S.z) > 14) { S.x = v.vx; S.z = v.vz; return; } const a = Math.hypot((v.vx-S.x)/dt, (v.vz-S.z)/dt, ((v.vy || 0)-S.y)/dt*.4); S.x = v.vx; S.y = v.vy || 0; S.z = v.vz; S.a = damp(S.a, Math.min(a, 40), 7, dt); const over = S.a-(o.lim || 4.6); if (over > 0) { q.v = clamp(q.v-over*(o.k || .05)*dt); q.shock = Math.max(q.shock || 0, over); if (over > 5 && m.g.time > (q.cry || 0)) { q.cry = m.g.time+4; o.cry?.(m, q); } } } });
+  const v = m.g.player.car?.v; if (!v || dt <= 0) { q.lx = undefined; return; } const S = q.S ||= { a:0, x:v.vx, y:v.vy || 0, z:v.vz }; if (Math.hypot(v.vx-S.x, v.vz-S.z) > 14) { S.x = v.vx; S.z = v.vz; return; } const a = Math.hypot((v.vx-S.x)/dt, (v.vz-S.z)/dt, ((v.vy || 0)-S.y)/dt*.4); S.x = v.vx; S.y = v.vy || 0; S.z = v.vz; S.a = damp(S.a, Math.min(a, 40), 7, dt); const over = S.a-(o.lim || 4.6); if (over > 0) { q.v = clamp(q.v-over*(o.k || .05)*dt*m.ease*(.4+.6*q.v)); q.shock = Math.max(q.shock || 0, over); if (over > 5 && m.g.time > (q.cry || 0)) { q.cry = m.g.time+4; o.cry?.(m, q); } } } });
 /** goods in the air and on the road: they bounce, roll and slow down the player's car a little when it hits them */
 export class Goods {
   constructor(m) { this.m = m; this.g = m.g; this.L = []; this.hits = 0; }

@@ -5,7 +5,7 @@ At most ten helpers work at the same time (owner, 30 Dec): one step each, then t
 | name | port | owns | goal |
 |---|---|---|---|
 | protest | 8801 | `game/js/crowd/`, stage, edge of the rally | the evening from arriving at Habima to the police clearing the road; march, Ayalon blockade, counter rally, police reaction, news crews |
-| combat | 8802 | `js/combat/`, `js/player/`, `people.js` | fists, every object as weapon, throwing, guns, bodies, health and hospital, police heat |
+| combat | 8802 | `js/combat/`, `js/player/`, `people.js` | fists, every object as weapon, throwing, guns, bodies, health and hospital, police heat; injuries of every kind, accidents and who comes to help, climbing and crawling |
 | people | 8803 | `anim.js`, `bodies.js`, `tools/characters/` | realistic, varied people; all motions the others order |
 | things | 8804 | `tools/things/`, objects, event kit | 160+ objects, protest and media gear, street and home things |
 | city | 8805 | `tools/map/`, landmarks, `graph.js` | map true to the ground, Habima, the whole Ayalon with ramps, railway, bridges |
@@ -18,13 +18,14 @@ At most ten helpers work at the same time (owner, 30 Dec): one step each, then t
 | voices | 8811 | `tools/audio/speech/`, `game/assets/voice/` | recordings with ElevenLabs v4 |
 | life | 8812 | `js/life/`, `docs/ATMOSPHERE.md`, `docs/INTERACTIONS.md` | every action on everything (E, wheel) for player and passers-by; everyday scenes |
 | scenes | 8816 | `js/life/director.js`, `game/data/scenes/` | sixty random scenes: love, quarrels, trouble, joy, absurd |
-| minds | 8817 | `js/life/minds.js`, `game/data/minds.js` | traits, mood, ties, memory of every passer-by; chains of events nobody wrote; later talking with retrieval |
+| minds | 8817 | `js/life/minds.js`, `game/data/minds.js` | traits, mood, ties, memory of every passer-by; chains of events nobody wrote; companies, long conversations and what follows from them (`docs/SENSE.md`); later talking with retrieval |
 | ride | 8813 | two-wheelers, locks, thieves | good motorbikes and bicycles, stealing and being robbed |
 | indoor | 8814 | restaurants, home, television | book, sit, order, pay; hero's home near Habima with news and politics on television |
 | rooms | 8818 | `js/world/rooms/`, `game/data/rooms.js`, `game/data/citylogic.js`, `docs/ROOMS.md`, `docs/CITY_LOGIC.md` | every one of the 1,080 real shops can be entered, then stairs, flats, roofs, shelters, stations, offices |
 | sea | 8819 | `js/world/sea.js`, `beach.js`, `tools/landmarks/sea_*` | the sea strip from Hilton beach to Charles Clore: water, beaches, promenade, landmarks, people |
 | town | 8820 | `cars.js`, `game/data/town.js`, `docs/TOWN.md` | full streets by hour and weekday: hundreds of passers-by, 60 vehicles in view, buses, jams |
 | today | 8822 | `tools/map/places_fix.json`, `game/data/tenants.js` | which shops, restaurants, offices and institutions are really there in December 2026, how the streets look now |
+| pulse | 8823 | `docs/PULSE.md`, `game/data/pulse.js`, `js/life/pulse.js` | the whole city scanned field by field (25 fields, 400 entries), workshops and classes, groups, posters, the phone's feed |
 | damage | 8815 | `fx/damage.js`, `fx/marks.js`, `breakables.js` | walls, glass, street furniture break by their material |
 
 ## Shared brief (every helper reads it first)

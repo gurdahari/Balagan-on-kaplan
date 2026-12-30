@@ -9,7 +9,7 @@ Player and passers-by use the same verbs on the same targets; every deed sends e
 | `verbs.js` | `DO[id](L, a, t, e, v)`: what a verb does beyond motion, words and event |
 | `react.js` | `will` (does he want it?), `answer`, `witness`: simple versions, used only when nobody sets `e.taken` / `e.seen` |
 | `hands.js` `gear.js` | things in hands and on the ground; small models |
-| `animals.js` + `assets/life` | cats (at bins, benches, on parked cars) and dogs on the leash: behaviour, bones, drawing. Model: `tools/life/animals.py`. `L.pets.put('dog', x, z, { owner:p })` |
+| `animals.js` + `assets/life` | cats (at bins, benches, on parked cars) and dogs on the leash: behaviour, bones, drawing. Model: `tools/life/animals.py`. `L.pets.put('dog', x, z, { owner:p })`; its own deeds (bark, lick, pee, grab food, break loose): `L.animalDo` |
 | `reach.js` + `css/life.css` | key E, wheel, `L.ask` |
 | `game/data/dialogue/life.js`, `life_things.js`, `game/data/lifetexts.js` | spoken lines (`l_*`), texts one reads |
 

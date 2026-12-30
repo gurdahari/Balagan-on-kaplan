@@ -61,7 +61,7 @@ pshara `LO|ro TSIM|- psha|RA`; ayalon street `- ba|a ya|LON|-`; nilachem street 
 
 ## Recorded, missing (30 December 2026, texts of `main` 0ba0459)
 
-1,620 lines, 77 minutes, 37 files with 24 MB, and 4 MB chants and crowd: all remarks of passers-by, drivers and restaurants, the hero's everyday lines,
+1,619 lines, 77 minutes, 37 files with 24 MB, and 4 MB chants and crowd: all remarks of passers-by, drivers and restaurants, the hero's everyday lines,
 51 conversations and phone calls (the ones the writers rate .9 and better), 17 street scenes, the answers to greetings and small talk, crowd at the rally.
 
 | Subject | recorded | missing | characters v4 | characters Turbo | credits |
