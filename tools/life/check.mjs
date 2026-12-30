@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), load = f => import(path.join(ROOT, 'game/data', f)), bad = [];
 const { VERBS, PROPS, TREES, ITEMS, REPLIES, CATS } = await load('life.js'), { LINES } = await load('dialogue/index.js'), { LOOT } = await load('lifetexts.js');
-const need = (k, why) => { if (!LINES[k]?.length) bad.push(`no lines of the kind "${k}" (${why})`); };
+const need = (k, why) => { if (k.endsWith('_')) { if (!Object.keys(LINES).some(q => q.startsWith(k))) bad.push(`no lines of the kinds "${k}..." (${why})`); } else if (!LINES[k]?.length) bad.push(`no lines of the kind "${k}" (${why})`); };
 for (const v of Object.values(VERBS)) { for (const k of (v.say || '').split(' ').filter(Boolean)) need(k, v.id); for (const k of v.ans || []) need(k, v.id); if (!v.he || !v.en) bad.push(`${v.id}: name in one language only`); }
 for (const f of ['engine', 'verbs', 'react', 'reach', 'hands', 'animals']) { let s = ''; try { s = readFileSync(path.join(ROOT, `game/js/life/${f}.js`), 'utf8'); } catch { continue; } for (const m of s.matchAll(/'(l_[a-z_0-9]+)'/g)) need(m[1], f+'.js'); }
 for (const [n, p] of [...Object.entries(PROPS), ...Object.entries(TREES).map(([k, t]) => [k, { he:t[0], en:t[1], tags:t[2] }])]) { if (p.best && !VERBS[p.best]) bad.push(`${n}: there is no verb "${p.best}"`); if (!p.he || !p.en) bad.push(`${n}: name in one language only`); }
