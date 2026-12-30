@@ -29,7 +29,7 @@
   "ru_m":  { "voice": "TUQNWEvVPBLzMBSVDPUA", "name": "Alex Bell", "tag": "Russian accent" },
   "ru_f":  { "voice": "7G0NvIkWRnU0Dqjgz13p", "name": "Kate", "tag": "Russian accent" },
   "fr_f":  { "voice": "1T2MOlQA0Xp3hNv1dBxp", "name": "Loulou", "tag": "French accent" },
-  "en_m":  { "voice": "PBHwEnXdzx0yfhIO2UCH", "name": "(open)", "tag": "Canadian accent" },
+  "en_m": {"voice": "8rR7lSanqYt6DVpJHArb", "name": "Matthew, Canadian", "tag": "Canadian accent"},
   "hero":  { "voice": "PBHwEnXdzx0yfhIO2UCH", "name": "Dorian" },
   "cop_m": { "voice": "ZiofZHcEBTn5sRySe5h8", "name": "Nimrod" },
   "cop_f": { "voice": "nuuc5IxOF8nXjwigOQWK", "name": "Shani" },

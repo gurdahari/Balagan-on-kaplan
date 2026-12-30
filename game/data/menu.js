@@ -56,7 +56,7 @@ export const TX = {
   waiting:{ he:'מחכים לשולחן', en:'Waiting for a table' }, minutes:{ he:'דק׳', en:'min' }, barsip:{ he:'משהו לשתות בינתיים', en:'Something to drink meanwhile' },
   phone:{ he:'שולחנות', en:'Tables' }, phonesub:{ he:'הזמנת מקום במסעדות בסביבה', en:'Book a table around here' }, people:{ he:'לכמה?', en:'For how many?' }, when:{ he:'מתי?', en:'When?' }, none:{ he:'אין פה מסעדות. זה קורה. לא הרבה.', en:'No restaurants here. It happens. Not often.' }, today:{ he:'היום', en:'today' }, tomorrow:{ he:'מחר', en:'tomorrow' }, booked:{ he:'שמור לך שולחן: ', en:'A table is yours: ' }, mine:{ he:'ההזמנות שלי', en:'My bookings' }, cancel:{ he:'לבטל את ההזמנה', en:'Cancel this booking' }, cancelled:{ he:'בוטל. מישהו עכשיו מאושר.', en:'Cancelled. Somebody is very happy now.' }, late:{ he:'השולחן לא חיכה: ', en:'The table did not wait: ' }, near:{ he:'השולחן מחכה לך: ', en:'Your table is ready: ' }, way:{ he:'להראות את הדרך', en:'Show me the way' }, nofree:{ he:'אין מקום', en:'Nothing free' },
   billhead:{ he:'חשבון', en:'Bill' }, tipq:{ he:'השירות לא כלול', en:'Service is not included' }, tip:{ he:'טיפ', en:'Tip' }, pay:{ he:'לשלם', en:'Pay' }, notip:{ he:'בלי טיפ', en:'No tip' }, paid:{ he:'שולם', en:'Paid' }, short:{ he:'אין מספיק כסף. הכיור במטבח פנוי.', en:'Not enough money. The sink in the kitchen is free.' }, wash:{ he:'לשטוף כלים', en:'Wash the dishes' }, washed:{ he:'שטפת מאה וארבע צלחות. החשבון סגור.', en:'You washed a hundred and four plates. The bill is settled.' }, unpaid:{ he:'החשבון עוד לא שולם. עוד צעד וזה בריחה.', en:'The bill is not paid yet. One more step and you are running.' }, settle:{ he:'לשלם למלצר, עם התנצלות', en:'Pay the waiter, with an apology' }, owe:{ he:'החוב במסעדה', en:'What you owe' }, split:{ he:'חצי חצי עם שקד', en:'Fifty-fifty with Shaked' }, included:{ he:'כלול בעסקית', en:'part of the lunch' },
-  p_back:{ he:'להחזיר למטבח', en:'Send it back' }, p_moan:{ he:'להתלונן על ההמתנה', en:'Complain about the wait' }, p_share:{ he:'להציע לשולחן ליד', en:'Offer some to the next table' }, p_photo:{ he:'לצלם את האוכל', en:'Take a picture of the food' }, p_bag:{ he:'לארוז את מה שנשאר', en:'Have the rest packed' },
+  p_back:{ he:'להחזיר למטבח', en:'Send it back' }, p_moan:{ he:'להתלונן על ההמתנה', en:'Complain about the wait' }, p_share:{ he:'להציע לשולחן ליד', en:'Offer some to the next table' }, choose:{ he:'לבחור', en:'Choose' }, metres:{ he:' מ׳', en:' m' }, w_come:{ he:'רגע, כבר באים', en:'One moment, somebody is coming' }, w_hi:{ he:'למלצר', en:'To the waiter' }, w_rec:{ he:'מה מומלץ?', en:'What do you recommend?' }, w_shift:{ he:'איך המשמרת?', en:"How's the shift?" }, w_call:{ he:'לקרוא למלצר', en:'Call the waiter' }, w_door:{ he:'להזמין מקום לאחר כך', en:'Book for later' }, w_table:{ he:'השולחן מתפנה', en:'The table is getting ready' }, treat:{ he:'הכול עליי, שקד', en:'All on me, Shaked' }, f_call:{ he:'לקרוא לשקד', en:'Call Shaked over' }, f_way:{ he:'שקד בדרך', en:'Shaked is on the way' }, sitdown:{ he:'השולחן מחכה: לשבת', en:'The table is waiting: sit down' }, alone:{ he:'אין אף אחד בשולחן ליד', en:'Nobody at the next table' }, run:{ he:'להמשיך לרוץ', en:'Keep running' }, next:{ he:'השולחן ליד', en:'The next table' }, p_praise:{ he:'מחמאה לשף', en:'Praise the chef' }, p_photo:{ he:'לצלם את האוכל', en:'Take a picture of the food' }, p_bag:{ he:'לארוז את מה שנשאר', en:'Have the rest packed' },
   n_hi:{ he:'מה טוב פה?', en:"What's good here?" }, n_taste:{ he:'אפשר לטעום?', en:'May I taste that?' }, n_cheers:{ he:'לחיים!', en:'Cheers!' }, n_pol:{ he:'אז... מה אומרים על המצב?', en:'So... what do you say about the situation?' }, a_yes:{ he:'להסכים', en:'Agree' }, a_no:{ he:'להתווכח', en:'Argue' }, a_food:{ he:'להחזיר את השיחה לאוכל', en:'Turn the talk back to the food' },
   drunk:{ he:'הראש מסתובב. לאט, לאט.', en:'Your head is spinning. Slowly, slowly.' }, sober:{ he:'העולם שוב עומד במקום.', en:'The world stands still again.' }, enough:{ he:'מספיק לשתות להערב', en:'That was enough for tonight' }, packed:{ he:'ארוז. מחר זה יהיה עוד יותר טעים.', en:'Packed. It will taste even better tomorrow.' }, photoed:{ he:'צולם. האוכל בינתיים התקרר.', en:'Photographed. The food got cold meanwhile.' }, shut:{ he:'המקום סגור עכשיו', en:'Closed at the moment' }, poor:{ he:'חסר כסף', en:'Not enough money' }, friend:{ he:'שקד', en:'Shaked' }, host:{ he:'המארחת', en:'The host' }, waiter:{ he:'המלצר', en:'The waiter' }, line:{ he:'על הקו', en:'On the line' },
 };
@@ -157,6 +157,78 @@ export const LINES = {
     ['wrf_01', 'להחזיר? ... הצלחת ריקה.', "Send it back? ... The plate's empty.", { mood:.4 }],
     ['wrf_02', 'עוד פעם? השף כבר מסתכל מהחלון.', "Again? The chef's already looking out of the window.", { mood:.5 }],
   ],
+  wt_praise: [
+    ['wpr_01', '{אני מוסר|אני מוסרת}! השף יבכה. ... הוא גם ככה בוכה, מהבצל.', "I'll pass it on! The chef will cry. ... He's crying anyway, it's the onions.", { mood:.1 }],
+    ['wpr_02', 'מילה טובה? פה? ... רגע, {אני מצלם|אני מצלמת}.', "A kind word? Here? ... Hold on, I'm filming this.", { mood:.1 }],
+  ],
+  wt_spill: [
+    ['wsp_01', 'לא נורא! השולחן הזה שתה כבר יותר ממני.', "Never mind! This table's had more to drink than I ever have.", { mood:.2 }],
+    ['wsp_02', 'מפיות! הרבה מפיות! ... לא קרה כלום. קרה, אבל לא נורא.', "Napkins! Lots of napkins! ... Nothing happened. It did, but never mind.", { mood:.3 }],
+  ],
+  wt_rec: [
+    ['wrc_01', 'מה הכי טוב? מה שהשולחן ליד לא מפסיק לצלם.', "What's best? Whatever the next table can't stop photographing.", { mood:.1 }],
+    ['wrc_02', '{אני אוכל|אני אוכלת} פה כל יום. ... את מה שחוזר מהשולחנות.', "I eat here every day. ... Whatever comes back from the tables.", { mood:.1 }],
+    ['wrc_03', 'הכול טרי. חוץ מהבדיחות של השף.', "Everything's fresh. Except the chef's jokes.", { mood:.1 }],
+    ['wrc_04', '{אני ממליץ|אני ממליצה} על הראשון בתפריט. לשאר עוד לא הגעתי.', "I recommend the first one on the menu. I haven't got to the rest yet.", { mood:.1 }],
+    ['wrc_05', 'יש מנה אחת שאנשים בוכים ממנה. ... בעיקר מהמחיר.', "There's one dish that makes people cry. ... Mostly the price.", { mood:.1 }],
+  ],
+  wt_shift: [
+    ['wsf_01', 'ביום {אני שחקן|אני שחקנית}. בערב {אני משחק מלצר|אני משחקת מלצרית}. פה לפחות יש קהל.', "By day I'm an actor. In the evening I play a waiter. Here at least there's an audience.", { mood:.1 }],
+    ['wsf_02', 'שתים־עשרה שעות על הרגליים. הרגליים כבר לקחו עורך דין.', "Twelve hours on my feet. My feet have hired a lawyer.", { mood:.3 }],
+    ['wsf_03', 'הטיפים הולכים לשכירות. השכירות הולכת לבעל הבית. בעל הבית אוכל פה. ... בלי טיפ.', "The tips go to the rent. The rent goes to the landlord. The landlord eats here. ... No tip.", { mood:.3 }],
+    ['wsf_04', 'אתמול ישבו פה בדייט ראשון. עד הקינוח כבר חילקו רכוש.', "There was a first date here yesterday. By dessert they were dividing the furniture.", { mood:.1 }],
+    ['wsf_05', '{אני לומד|אני לומדת} פסיכולוגיה. כל שולחן פה זה תואר שני.', "I'm studying psychology. Every table here is a master's degree.", { mood:.1 }],
+    ['wsf_06', 'בשבת בערב חצי באים עם דגל. החצי השני עם דעה. ... בעצם לכולם יש דעה.', "On Saturday nights half of them come with a flag. The other half with an opinion. ... Actually they all have an opinion.", { mood:.2 }],
+  ],
+  wt_clear: [
+    ['wcl_01', 'אפשר לפנות? ... וואו. את זה כבר לא צריך לשטוף.', "May I take that? ... Wow. No need to wash this one.", { mood:.1 }],
+    ['wcl_02', 'לפנות? הצלחת מבקשת רחמים.', "Shall I take it? The plate's begging for mercy.", { mood:.1 }],
+  ],
+  eat_wait: [
+    ['ewt_01', 'רגע אחד. השולחן הזה בדיוק קם.', "One moment. That table's just getting up.", { mood:.2 }],
+    ['ewt_02', 'דקה. מנגבים, ואז אפשר לשבת.', "One minute. A quick wipe, and then it's free.", { mood:.2 }],
+  ],
+  eat_when: [
+    ['ewn_01', 'היומן פתוח. לאיזו שעה?', "The book's open. What time?", { mood:.1 }],
+  ],
+  gs_order: [
+    ['gso_01', 'לי סלט. בלי בצל, בלי רוטב, ובלי מבטים.', "A salad for me. No onion, no dressing, and no looks.", { mood:.1 }],
+    ['gso_02', '{אני לא רעב|אני לא רעבה}. {אני רק טועם|אני רק טועמת} מכולם.', "I'm not hungry. I'll just taste everybody else's.", { mood:.1 }],
+    ['gso_03', 'אפשר את זה, בלי הדבר הזה, ועם ההוא במקום?', "Can I have this one, without that thing, and with the other thing instead?", { mood:.2 }],
+    ['gso_04', 'חניתי על אדום־לבן. מה הכי מהיר במטבח?', "I'm parked on red and white. What's the fastest thing in the kitchen?", { mood:.4 }],
+    ['gso_05', 'קודם מים. אחר כך נחליט. אחר כך נתחרט.', "Water first. Then we'll decide. Then we'll regret it.", { mood:.1 }],
+    ['gso_06', '{אני טבעוני|אני טבעונית}. ... עד שמגיע הבשר.', "I'm vegan. ... Until the meat arrives.", { mood:.1 }],
+    ['gso_07', 'מה שמומלץ. ... לא, לא את זה.', "Whatever you recommend. ... No, not that one.", { mood:.2 }],
+    ['gso_08', 'זה גדול? קטן? אפשר לראות צלחת של מישהו?', "Is it big? Small? Can I see somebody's plate?", { mood:.2 }],
+  ],
+  gs_wait: [
+    ['gst_01', 'הזמנו לפני חצי שעה. ... טוב, חמש דקות. אבל דקות רעבות.', "We ordered half an hour ago. ... All right, five minutes. But hungry ones.", { mood:.4 }],
+    ['gst_02', 'כל פעם שהדלת נפתחת הלב שלי קופץ. ... לא, זה לא בשבילנו.', "Every time that door opens my heart jumps. ... No, not for us.", { mood:.3 }],
+    ['gst_03', 'הלחם פה בחינם? ... אז למה אכלת אותו?', "Is the bread free here? ... Then why did you eat it?", { mood:.3 }],
+  ],
+  gs_who: [
+    ['gsw_01', 'זה שלי! ... לא, זה שלך. ... נחליף באמצע.', "That's mine! ... No, that's yours. ... We'll swap halfway.", { mood:.1 }],
+    ['gsw_02', 'רגע, לא לגעת! צילום. ... עוד אחד. ... טוב, התקרר.', "Wait, nobody touch it! Photo. ... One more. ... Fine, it's cold.", { mood:.1 }],
+    ['gsw_03', 'וואו, זה בדיוק כמו בתמונה. ... חצי מהתמונה.', "Wow, it's exactly like the picture. ... Half the picture.", { mood:.2 }],
+    ['gsw_04', 'ביס אחד מהצלחת שלך, ו{אני מפסיק|אני מפסיקה}.', "One bite off your plate and I'll stop.", { mood:.1 }],
+  ],
+  gs_bill: [
+    ['gsb_01', 'עליי. נגמר הסיפור.', "On me. End of story.", { mood:.3 }],
+    ['gsb_02', 'מאוחר מדי! הכרטיס שלי כבר אצל המלצר!', "Too late! The waiter's already got my card!", { mood:.4 }],
+    ['gsb_03', 'חצי חצי? שלוש כוסות יין על השולחן, ואף אחת לא שלי.', "Fifty-fifty? Three glasses of wine on this table, and none of them mine.", { mood:.4 }],
+    ['gsb_04', 'נעביר בטלפון. שבעים ושלוש וחצי כל אחד. ... כולל החצי.', "We'll transfer by phone. Seventy-three and a half each. ... Including the half.", { mood:.2 }],
+  ],
+  gs_billno: [
+    ['gsn_01', 'מה פתאום! שילמת בפעם הקודמת!', "No way! You paid last time!", { mood:.4 }],
+    ['gsn_02', 'אין סיכוי! {אני נעלב|אני נעלבת} בקלות!', "Not a chance! I'm easily offended!", { mood:.4 }],
+    ['gsn_03', 'טוב, אם מתעקשים. ... לא התעקשת מספיק.', "All right, if you insist. ... You could've insisted harder.", { mood:.2 }],
+  ],
+  gs_bye: [
+    ['gsy_01', 'היה טעים. היה יקר. היה תל אביב.', "It was tasty. It was expensive. It was Tel Aviv.", { mood:.1 }],
+    ['gsy_02', 'הולכים ברגל? זה רק שעתיים במכונית.', "Shall we walk? It's only two hours by car.", { mood:.1 }],
+    ['gsy_03', '{אני מפוצץ|אני מפוצצת}. ... גלידה?', "I'm stuffed. ... Ice cream?", { mood:.1 }],
+    ['gsy_04', 'יאללה, קמים. מסתכלים לנו על הכיסאות כבר חצי שעה.', "Come on, up we get. They've been eyeing our chairs for half an hour.", { mood:.2 }],
+  ],
   wt_bill: [
     ['wbl_01', 'החשבון. השירות לא כלול. {אני רק אומר|אני רק אומרת}. בחיוך.', "The bill. Service isn't included. I'm just saying. With a smile.", { mood:.1 }],
     ['wbl_02', 'מזומן, כרטיס, או אפליקציה? רק לא בדמעות.', "Cash, card or app? Anything but tears.", { mood:.1 }],
@@ -235,13 +307,13 @@ export const LINES = {
     ['pop_01', 'סוף סוף ממשלה שאני לא {קורא|קוראת} עליה בשלוש בלילה.', "At last a government I don't have to read about at three in the morning.", { camp:'for', era:2026, mood:.3 }],
     ['pop_02', 'תנו להם מאה יום. לחומוס הזה נתנו חמישים שנה.', "Give them a hundred days. We gave this hummus fifty years.", { camp:'for', era:2026, mood:.3 }],
     ['pop_03', 'שלוש שנים עמדתי על האיילון. עכשיו אני שוב {עומד|עומדת} עליו. עם אוטו.', "Three years I stood on the Ayalon. Now I'm still standing on it. In a car.", { camp:'for', era:2026, mood:.3 }],
-    ['pop_04', 'הייתי בקפלן בשבת. כן, גם אנחנו יודעים לתופף.', "I was on Kaplan on Saturday. Yes, we can drum too.", { camp:'against', era:2026, mood:.3 }],
+    ['pop_04', 'הייתי בקפלן בשבת. כן, גם אנחנו יודעים לתופף. ... אפילו בקצב.', "I was on Kaplan on Saturday. Yes, we can drum too. ... Even in time.", { camp:'against', era:2026, mood:.3 }],
     ['pop_05', 'חצי מהעם לא בחר בהם. החצי הזה גם אוכל פה.', "Half the people didn't choose them. That half eats here too.", { camp:'against', era:2026, mood:.3 }],
     ['pop_06', 'כשהם חסמו את האיילון, קראו לזה דמוקרטיה. כשאנחנו חוסמים, קוראים לזה פקק.', "When they blocked the Ayalon, it was called democracy. When we do it, it's called a traffic jam.", { camp:'against', era:2026, mood:.4 }],
     ['pop_07', 'בשבת {אני הולך|אני הולכת} לקפלן. הנעליים כבר מכירות את הדרך לבד.', "On Saturday I'm going to Kaplan. By now the shoes know the way on their own.", { camp:'against', era:2023, mood:.3 }],
     ['pop_08', 'בלי בית משפט חזק, מי ישמור עליי? ... השוטר? הוא שומר על הדוח.', "Without a strong court, who'll look after me? ... The policeman? He's looking after the ticket.", { camp:'against', era:2023, mood:.4 }],
     ['pop_09', 'הצבעתי, ניצחנו, ועכשיו מסבירים לי שלא התכוונתי.', "I voted, we won, and now they explain to me that I didn't mean it.", { camp:'for', era:2023, mood:.4 }],
-    ['pop_10', 'שופטים בוחרים שופטים? אצלנו בוועד הבית גם ניסו.', "Judges choosing judges? They tried that in our house committee too.", { camp:'for', era:2023, mood:.4 }],
+    ['pop_10', 'שופטים בוחרים שופטים? אצלנו בוועד הבית גם ניסו. ... הגג עדיין דולף.', "Judges choosing judges? They tried that in our house committee too. ... The roof still leaks.", { camp:'for', era:2023, mood:.4 }],
     ['pop_11', 'הבטחתי לעצמי לא לדבר פוליטיקה עד הקינוח. ... איפה הקינוח?', "I promised myself no politics before dessert. ... Where's dessert?", { mood:.2 }],
     ['pop_12', 'בשולחן הזה יש שלוש דעות וארבעה כיסאות.', "This table has three opinions and four chairs.", { mood:.2 }],
   ],
@@ -260,8 +332,8 @@ export const LINES = {
     ['pht_02', 'חשבון! ... לא, לא בגללכם. ... כן, בגללכם.', "The bill! ... No, not because of you. ... Yes, because of you.", { mood:.7 }],
   ],
   pol_food: [
-    ['pfo_01', 'עם בצל. ברור שעם בצל. ... הנה, על זה אפשר להקים מפלגה.', "With onion. Obviously with onion. ... There, you could found a party on that.", { mood:.1 }],
-    ['pfo_02', 'נכון. החומוס מתקרר, המדינה תחכה.', "True. The hummus is getting cold, the country can wait.", { mood:.1 }],
+    ['pfy_01', 'עם בצל. ברור שעם בצל. ... הנה, על זה אפשר להקים מפלגה.', "With onion. Obviously with onion. ... There, you could found a party on that.", { mood:.1 }],
+    ['pfy_02', 'נכון. החומוס מתקרר, המדינה תחכה.', "True. The hummus is getting cold, the country can wait.", { mood:.1 }],
   ],
   // ------------------------------------------------------------ the player
   me_agree: [
@@ -282,6 +354,25 @@ export const LINES = {
     ['met_03', 'חריף. ... חריף! ... מים!', "Spicy. ... Spicy! ... Water!", { mood:.4 }],
     ['met_04', 'סבתא עושה את זה יותר טוב. ... שרק לא תדע שהייתי פה.', "Grandma makes it better. ... She must never know I was here.", { mood:.1 }],
   ],
+  me_rec: [
+    ['mrc_01', 'מה מומלץ פה? ... בכנות.', "What's good here? ... Honestly.", { mood:.1 }],
+    ['mrc_02', 'ואם אמא שלך הייתה יושבת פה, מה היא הייתה מקבלת?', "And if your mother sat here, what would she get?", { mood:.1 }],
+  ],
+  me_shift: [
+    ['msh_01', 'איך המשמרת? ... נראית כמו משמרת של שנתיים.', "How's the shift? ... It looks about two years long.", { mood:.1 }],
+    ['msh_02', 'יום ארוך? החיוך כבר עובד שעות נוספות.', "Long day? That smile's on overtime.", { mood:.1 }],
+  ],
+  me_praise: [
+    ['mpr_01', 'תמסרו לשף נשיקה. ... טוב, לחיצת יד.', "Give the chef a kiss from me. ... All right, a handshake.", { mood:.1 }],
+    ['mpr_02', 'בשביל מנה כזאת אני {מוכן|מוכנה} לסלוח על המחיר. ... כמעט.', "For a dish like that I forgive the price. ... Nearly.", { mood:.1 }],
+  ],
+  me_moan: [
+    ['mmo_01', 'סליחה, האוכל שלי יצא לדרך? ... מחיפה?', "Excuse me, is my food on its way? ... From Haifa?", { mood:.4 }],
+    ['mmo_02', 'זה קר. ... לא קריר. קר. כמו חשבון חשמל בינואר.', "This is cold. ... Not cool. Cold. Like the electricity bill in January.", { mood:.4 }],
+  ],
+  me_spill: [
+    ['msp_01', 'אופס. ... זה היה ככה כשהגעתי.', "Oops. ... It was like that when I got here.", { mood:.2 }],
+  ],
   me_drunk: [
     ['mdk_01', 'הרחוב הזה תמיד היה בשיפוע?', "Has this street always been sloping?", { mood:.2 }],
     ['mdk_02', 'הכול בסדר גמור. ... מי שם פה מדרכה?', "Everything's perfectly fine. ... Who put a pavement here?", { mood:.2 }],
@@ -300,8 +391,15 @@ export const LINES = {
     ['frc_04', 'הערב אף מילה על העבודה. ... טוב, אז בעבודה...', "Not a word about work tonight. ... All right, so, at work...", { mood:.1 }],
     ['frc_05', 'אתמול הלכתי לישון מוקדם. ... בארבע בבוקר. זה הכי מוקדם שיש.', "I went to bed early yesterday. ... Four in the morning. It doesn't get earlier than that.", { mood:.1 }],
   ],
+  fr_split: [
+    ['frs_01', 'חצי חצי? ... שתיתי מים.', "Fifty-fifty? ... I had water.", { mood:.2 }],
+    ['frs_02', 'סבבה, חצי חצי. ... גם את מה שנשפך?', "Fine, fifty-fifty. ... The spilt part too?", { mood:.1 }],
+  ],
+  fr_treat: [
+    ['frt_01', 'הכול עליך? תמיד אמרתי: לב גדול. ... בלי קשר לחשבון.', "It's all on you? I've always said it: a big heart. ... Nothing to do with the bill.", { mood:.1 }],
+  ],
   fr_bye: [
-    ['frb_01', 'היה מושלם. פעם הבאה עליי. ... חצי עליי.', "That was perfect. Next time's on me. ... Half on me.", { mood:.1 }],
+    ['fry_01', 'היה מושלם. פעם הבאה עליי. ... חצי עליי.', "That was perfect. Next time's on me. ... Half on me.", { mood:.1 }],
   ],
 };
 export const REPLY = {};

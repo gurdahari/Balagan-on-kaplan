@@ -9,7 +9,17 @@ Files: `game/js/missions/*` (engine), `game/data/missions/*` (stories, people, p
 * `actors.js`: `Actor` (people: go, follow, act, pose, board, leave), `Ride` (vehicles with cargo and passengers), `Pilot` (computer driver). `nav.js` ways on foot and by car, `scene.js` cameras and spoken lines, `photo.js` camera, `marks.js` rings and arrows, `props.js` things of the story, `panel.js` everything on the screen, `save.js`.
 
 ## Writing a mission
-One object in `data/missions/`, listed in `chapter1.js`: `id title sub who at invite pay hours weather bonus steps end`. Copy `ch1_first.js`. Every step has `k` (kind) and may have `goal say time spawn drop set meter fx after if cp hours weather music cars`. `cp:{ at | in, put }` = checkpoint; after a failure all `spawn drop set meter fx` of the steps before it are done again. Spoken lines are `['mazal', 'עברית', 'English']`, 'me' = the player, who is always addressed without gender. Places by name in `places.js` ([x, z, direction, height], z = -north).
+One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start by name only, offered to nobody, until the test driver has finished it three times): `id title sub who at invite pay hours weather bonus steps end`. Copy `ch1_first.js`. Every step has `k` (kind) and may have `goal say time spawn drop set meter fx after if cp hours weather music cars`. `cp:{ at | in, put }` = checkpoint; after a failure all `spawn drop set meter fx` of the steps before it are done again. Spoken lines are `['mazal', 'עברית', 'English']`, 'me' = the player, who is always addressed without gender. Places by name in `places.js` ([x, z, direction, height], z = -north).
+
+## Forgiving rules (they hold in every mission)
+* `mercy`: blows cost 38 % (fights 70 %). A vehicle with `need:1` takes two thirds of the damage, none while nobody sits in it; it breaks down twice (`spares`, still running) before the mission fails.
+* Off the vehicle that a step asks for (`in`): clock and meters rest for up to 45 s, drivers within 30 m wait, F prefers this vehicle (`wants`), a machine that slid far away is set upright beside the player (`care`).
+* Driving steps (`go`, `chase`) remember a good place every 8 s (`Run.remember`, `m.mem`): the next attempt starts there, with the bars at .6 or better.
+* `chase`: the one in front slows down beyond `keep.far` and practically waits at 1.5 times that distance (`waits` = his excuses); it is lost only after 25 s beyond `lose`. When the player is ahead of him he drives on. After `max` seconds he stops waiting and drives to the end (`until`) or, without one, the chase is over; `enough` = what somebody says then, `goal2` = the new objective.
+* Nobody is sent through the army base (`nav.closed`).
+
+## Toolbox `kit.js`
+`soft` (bar for driving gently), `Goods` (things that fall off a car), `Duo` (two loudspeakers with a point in the middle), `power` (black-out of the rally), `jump` (part of the rally programme), `group` (small groups), `patrol`, `sweep` (guards). `m.with(key, { update(dt), gone() })` keeps something alive until the mission ends or `m.without(key)`. A choice with `free` lets the player go on driving.
 
 ## For other systems
 * `game.missions.busy` = a mission runs. `game.missions.start(id)`; event `mission {id, ok}`.
@@ -19,4 +29,4 @@ One object in `data/missions/`, listed in `chapter1.js`: `id title sub who at in
 * Being knocked out or arrested: call `missions.onDown('wasted' | 'busted')`; `true` = the mission takes care of the player.
 
 ## Testing
-`node tools/test/live.mjs 8810 'manual&q=low'`, then `curl localhost:8810/js --data-binary @tools/test/play.js`, `curl localhost:8810/js -d '__bot.go("first")'` and `-d '__bot.on(900)'` until it says `end`. The script uses the player's keys; it teleports only to shorten long ways.
+`node tools/test/live.mjs 8810 'manual&q=low'`, then `curl localhost:8810/js --data-binary @tools/test/play.js`, `curl localhost:8810/js -d '__bot.go("first")'` and `-d '__bot.on(900)'` until it says `end`. The script uses the player's keys; it teleports only to shorten long ways. `__bot.go(id, { bad:1, retry:9 })` drives like somebody who plays badly: late, shaky, never teleporting, falls and gets on again; every mission has to survive that.
