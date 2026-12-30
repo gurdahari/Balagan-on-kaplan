@@ -23,7 +23,7 @@ export class Police {
     const g = this.g, y = g.city.T(x, z)+1.1; for (const p of g.people.near) if (/^police/.test(p.av.id) && this.fit(p) && dist2(p.x, p.z, x, z) < 40*40 && this.free(p.x, (p.y || 0)+1.6, p.z, x, y, z)) return true; for (const S of this.sq) if (S.k !== 'foot' && dist2(S.D.x, S.D.z, x, z) < 55*55 && this.free(S.D.x, S.D.c.y+1.4, S.D.z, x, y, z)) { this.turnTo(S); return true; } return false;
   }
   // ------------------------------------------------------------------ squads
-  one(i = this.no++) { const B = this.g.bodies.av, av = B[BOYS[i%3]] || B[BOYS[0]] || this.g.people.pick(); return { av, t:Math.random()*4, k:{ tone:.94+Math.random()*.14, girth:0, tint:null, seed:Math.random() } }; }
+  one(i = this.no++) { const B = this.g.bodies.av, L = BOYS.filter(n => B[n]?.slots), av = L.length ? B[L[i%L.length]] : this.g.people.pick(); return { av, t:Math.random()*4, k:{ tone:.94+Math.random()*.14, girth:0, tint:null, seed:Math.random() } }; }
   send(type, who, o = {}) {
     const g = this.g, T = who === 'player' ? g.heat.last : who || g.player.pos; if (!g.look.has(type)) type = 'police'; const q = start(g, T.x, T.z, o.r0 || 100, o.r1 || 190, type === 'police'); if (!q) return null; const crew = type === 'policebike' ? [this.one()] : [this.one(), this.one()], D = new Driver(g, type, q, { top:o.top || 15, drv:crew[0], mate:crew[1], siren:1 }), S = { who, type, crew, men:[], k:who ? 'drive' : 'patrol', t:0, re:0, bad:0, D, px:0, pz:0, pt:0, st:0, in:0 }; D.c.hush = !who; this.sq.push(S); return S;
   }
