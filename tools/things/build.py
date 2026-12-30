@@ -2,6 +2,7 @@
 make   models the named items (default: all) into the cache, two at a time
 labels draws things.webp
 pack   collects the cache into game/assets/things/things.pack.json
+add    models the named items and appends them to the pack that is there (no uv, no parts), the rest stays bit for bit
 Items live in guns.py police.py melee.py bottles.py street.py protest.py daily.py food.py head.py body.py medic.py; needs numpy, scipy, shapely, numba, mapbox_earcut, pillow."""
 import os, sys, json, pickle, time
 os.environ.setdefault('NUMBA_NUM_THREADS', '1'); os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
@@ -11,7 +12,7 @@ import kit, labels
 from bake import ITEMS, ALIAS, UNIT, compile_item, lie, qrot
 from pack import write_pack, read_pack
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); CACHE = os.path.join(WORK, 'cache'); OUT = os.path.join(HERE, '../../game/assets/things')
-MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic', 'bikes', 'scenes', 'body']
+MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic', 'bikes', 'scenes', 'moving', 'body']
 for _m in MODULES:
     if os.path.exists(os.path.join(HERE, _m + '.py')): importlib.import_module(_m)
 MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather', 'screen']
@@ -83,6 +84,18 @@ def pack(names=None):
     print(len(items), 'items,', nv, 'vertices,', ni // 3, 'triangles,', round(os.path.getsize(fn) / 1e6, 3), 'MB'); return items
 
 
+def add(names):
+    fn = os.path.join(OUT, 'things.pack.json'); m, b = read_pack(fn); B = {k: [v] for k, v in b.items()}; nv, ni = len(b['p']), len(b['ix'])
+    for name in names:
+        print(make(name)); r = pickle.load(open(f'{CACHE}/{name}.pkl', 'rb')); L = []; assert name not in m['items'] and not r['lod'][0]['parts'], name
+        for a in r['lod']:
+            assert not np.isin(a['m'], (2, 5, 14)).any(), name; L.append(dict(v0=nv, nv=len(a['p']), i0=ni, ni=len(a['ix']), g0=a['g0'])); nv += len(a['p']); ni += len(a['ix'])
+            for k in B:
+                if k != 'uv': B[k].append(a[k].astype(b[k].dtype))
+        m['items'][name] = rnd(dict(lod=L, **r['meta']))
+    write_pack(fn, m, {k: np.concatenate(v) for k, v in B.items()}); print(len(m['items']), 'items', round(os.path.getsize(fn) / 1e6, 3), 'MB')
+
+
 def check():
     m, b = read_pack(os.path.join(OUT, 'things.pack.json')); bad = 0
     def say(*a):
@@ -119,7 +132,7 @@ camera_photo camera_video microphone mic_cube_dekel mic_cube_sdera mic_cube_mazg
 lighter sunglasses_hand football basketball yoga_mat guitar_case leash first_aid_kit stretcher defibrillator screwdriver spray_can paint_bucket mop tray pita_falafel sabich challah baguette
 watermelon watermelon_slice tomato egg orange banana popsicle ice_cream pizza_slice hummus_plate cake fish candle bouquet milk_carton rope_piece hoist_beam kippah_knit kippah_black hat_black hat_straw cap bucket_hat beanie headscarf
 sunglasses glasses headphones_on helmet_bike helmet_moto helmet_open helmet_riot helmet_riot_down police_cap face_mask hard_hat press_helmet backpack delivery_bag handbag_worn sling_bag
-guitar_case_worn tallit_fringes lock_u lock_chain lock_cable lock_u_cut lock_chain_cut lock_cable_cut bolt_cutter angle_grinder pick_wire fork wine_glass shot_glass beer_glass menu_card bill_folder card_terminal remote_control kettle toothbrush watering_can phone_film phone_selfie phone_light envelope letter bill_glass table_knife tablespoon plate iced_coffee pilates_mat pilates_ring leash_six bucket rose ring_box cake_slice balloon_heart wedding_dress towel piano piano_sling piano_wreck folding_chair backgammon milk_jug cup_stack espresso_machine coffee_grinder cookie_jar plant_pot wall_chunk_1 wall_chunk_2 wall_chunk_3 glass_shard_1 glass_shard_2 glass_shard_3 glass_crumbs'''.split()
+mattress market_trolley sofa_two door_old picture_big pram_goods guitar_case_worn tallit_fringes lock_u lock_chain lock_cable lock_u_cut lock_chain_cut lock_cable_cut bolt_cutter angle_grinder pick_wire fork wine_glass shot_glass beer_glass menu_card bill_folder card_terminal remote_control kettle toothbrush watering_can phone_film phone_selfie phone_light envelope letter bill_glass table_knife tablespoon plate iced_coffee pilates_mat pilates_ring leash_six bucket rose ring_box cake_slice balloon_heart wedding_dress towel piano piano_sling piano_wreck folding_chair backgammon milk_jug cup_stack espresso_machine coffee_grinder cookie_jar plant_pot wall_chunk_1 wall_chunk_2 wall_chunk_3 glass_shard_1 glass_shard_2 glass_shard_3 glass_crumbs'''.split()
 
 if __name__ == '__main__':
     cmd, names = (sys.argv[1] if len(sys.argv) > 1 else 'list'), sys.argv[2:]
@@ -131,5 +144,6 @@ if __name__ == '__main__':
             with Pool(2) as p: [print(s, flush=True) for s in p.imap(safe, names)]
     elif cmd == 'labels': labels.draw(os.path.join(OUT, 'things.webp'), os.path.join(WORK, 'labels.png')); print(round(os.path.getsize(os.path.join(OUT, 'things.webp')) / 1e3), 'kB')
     elif cmd == 'pack': pack(names or None)
+    elif cmd == 'add': add(names)
     elif cmd == 'check': sys.exit(1 if check() else 0)
     else: print(len(ITEMS), 'of', len(WANT), 'modelled; missing:', [n for n in WANT if n not in ITEMS])
