@@ -970,7 +970,7 @@ export const THREADS = [
       message:{ he:'{a} לא {פותח|פותחת} הודעה מהמרפאה כבר ארבעה ימים', en:'{a} has not opened a message from the clinic for four days', own:1 },
       exes:{ he:'{a} {פתח|פתחה} קבוצה של כל האקסים כדי להתנצל, והם מסתדרים מצוין', en:'{a} started a group with all the exes in order to apologise, and they get on splendidly' },
       boards:{ he:'{a} לא {ישן|ישנה} ומנקה פאנלים באמצע הלילה מרוב דאגה', en:'{a} does not sleep and cleans the skirting boards in the middle of the night, out of worry' },
-      sun:{ he:'בבדיקה של {a} היה חסר רק ויטמין די, וההתנצלויות נשארות בתוקף', en:'{a}\'s test only showed too little vitamin D, and the apologies remain valid' },
+      sun:{ he:'בבדיקה של {a} היה חסר רק ויטמין די, וההתנצלויות נשארות בתוקף', en:'{a}\'s test only showed too little vitamin D, and the apologies remain valid', own:1 },
       monday:{ he:'{b} <הולך|הולכת> עם {a} לבדיקה ביום שני בשמונה בבוקר', en:'{b} is going with {a} to the test on Monday at eight in the morning', of:'b', own:1 },
       stars:{ he:'{a} לא {ישן|ישנה} ארבעה ימים בגלל סקר על אחות', en:'{a} did not sleep for four days because of a survey about a nurse' } },
     say:[
@@ -1387,7 +1387,7 @@ export const THREADS = [
       post:{ he:'אבא של {a} אומר שהעמוד זז לו', en:'{a}\'s father says that it was the post that moved' },
       km:{ he:'אבא של {a} ו{b} נוסע מאתיים קילומטר בשבוע, והילדים לא יודעים לאן', en:'{a} and {b}\'s father drives two hundred kilometres a week, and his children do not know where to' },
       lies:{ he:'אבא אמר ל{a} שהוא בחוג ברידג׳, ול{b} שהוא בהתעמלות', en:'Dad told {a} that he goes to a bridge club and {b} that he does gymnastics' },
-      dialysis:{ he:'אבא של {a} ו{b} מסיע שכן לדיאליזה שלוש פעמים בשבוע ויושב לידו ארבע שעות', en:'{a} and {b}\'s father drives a neighbour to dialysis three times a week and sits beside him for four hours' },
+      dialysis:{ he:'אבא של {a} ו{b} מסיע שכן לדיאליזה שלוש פעמים בשבוע ויושב לידו ארבע שעות', en:'{a} and {b}\'s father drives a neighbour to dialysis three times a week and sits beside him for four hours', own:1 },
       rota:{ he:'{a} ו{b} יסיעו את השכן בתורות, ואבא רק בימי חמישי, עם ליווי', en:'{a} and {b} will take turns to drive the neighbour, and Dad only on Thursdays, with company' },
       cards:{ he:'{a} ו{b} הולכים לשחק ברידג׳ בשש בבוקר עם אבא ועם השכן, ואף אחד מהארבעה לא יודע לשחק', en:'{a} and {b} are going to play bridge at six in the morning with Dad and the neighbour, and not one of the four can play' },
       taxi:{ he:'{a} ו{b} משלמים על מונית, ואבא יושב מקדימה ומתקן את הנהג', en:'{a} and {b} pay for a taxi, and Dad sits in front and corrects the driver' } },
