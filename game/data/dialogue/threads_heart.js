@@ -101,7 +101,7 @@ export const THREADS = [
       ['a6','a','״כן. אבל בלי מזרקת שוקולד.״',"'Yes. But no chocolate fountain.'",{ do:'mimic', gives:'fountain', mood:.4 }],
       ['b7','b','... זה באמת נשמע כמוני.',"... That does sound like me.",{ do:'think', mood:.4 }],
       ['a7','a','ואז ביקשת גלידה.',"And then you asked for ice cream.",{ mood:.4 }],
-      ['b8','b','זה היה לפני שלושה שבועות!',"That was three weeks ago!",{ mood:.6 }],
+      ['b8','b','שלושה שבועות עברו מאז!',"That was three weeks ago!",{ mood:.6 }],
       ['a8','a','חיכיתי שזה יחזור <אליך|אלייך>. כל בוקר אני {מביא|מביאה} לך קפה ו{מסתכל|מסתכלת} לך בפנים.',"I've been waiting for it to come back to you. Every morning I bring you coffee and watch your face.",{ gives:'waits', sad:1, mood:.3 }],
       ['b9','b','חשבתי שהקפה זה בגלל התפרים!',"I thought the coffee was because of the stitches!",{ mood:.5 }],
       ['a9','a','ולאמא סיפרתי באותו ערב. לא יכולתי להחזיק את זה לבד.',"And I told Mum the same evening. I couldn't carry it on my own.",{ do:'shrug', mood:.4 }],
@@ -246,7 +246,7 @@ export const THREADS = [
       ['a8','a','עם בורקס. ישבתי שעתיים. בכיתי איתם. היא הייתה אישה נהדרת, ברכה.',"With pastries. I sat there for two hours. I wept with them. She was a wonderful woman, Bracha.",{ do:'heart', mood:.4 }],
       ['b8','b','מי זאת ברכה?!',"Who's Bracha?!",{ mood:.6 }],
       ['a9','a','הדודה שלך! ככה חשבתי. עד שהבן שלה שאל אותי מאיפה אני {מכיר|מכירה} אותה.',"Your aunt! So I thought. Until her son asked me how I knew her.",{ do:'big', mood:.5 }],
-      ['b9','b','ומה ענית לו?',"And what did you answer?",{ mood:.45 }],
+      ['b9','b','ומה המצאת לו?',"And what did you make up?",{ mood:.45 }],
       ['a10','a','את האמת. שבאתי בגלל <מישהו שברח|מישהי שברחה> לי מהפסטה.',"The truth. That I'd come because of somebody who'd run out on me over pasta.",{ do:'shrug', mood:.4 }],
       ['b10','b','והם זרקו אותך מהמדרגות.',"And they threw you down the stairs.",{ mood:.45 }],
       ['a11','a','הם הוציאו עוד כיסא. מאז אני אצלם בכל ליל סדר.',"They fetched another chair. I've been at theirs every Seder night since.",{ gives:'family', mood:.4 }],
@@ -286,7 +286,7 @@ export const THREADS = [
         do:[['b','show','a'],['both','laugh']], fact:'sardine' } ],
     hero:[
       { id:'1', needs:['shiva'], who:'a', say:['ברכה מחולון? גם אני הייתי בשבעה הזאת! ישבתי ליד החלון.',"Bracha from Holon? I was at that shiva, too! I sat by the window."], ans:['רגע. גם <אתה|את> לא מהמשפחה?',"Hang on. You're not family, either?"], do:'stop' },
-      { id:'2', needs:['chair'], who:'b', say:['אם הכיסא הזה פנוי, אני {בא|באה}.',"If that chair's free, I'm coming."], ans:['התור מתחיל מאחוריי.',"The queue starts behind me."], do:'laugh' } ] },
+      { id:'2', needs:['chair'], who:'b', say:['אם הכיסא הזה פנוי, אני {בא|באה}.',"If that chair's free, I'm coming."], ans:['יש רשימת המתנה. אני {ראשון|ראשונה} בה.',"There's a waiting list. I'm first on it."], do:'laugh' } ] },
   { id:'th_robot', he:'השואב מצא אותך', en:'The vacuum cleaner found you', tie:['couple'], n:2, sex:null, age:['young','adult'], where:null, hour:null, era:2026, w:1.6,
     cast:{}, like:{ a:'kind>.4' }, want:{ a:'to be let in to the kitchen floor', b:'that somebody at home sleeps' },
     facts:{
@@ -731,7 +731,7 @@ export const THREADS = [
       ['a10','a','חשבתי שיהיה לך לא נוח לידי!',"I thought you'd be embarrassed beside me!",{ mood:.5 }],
       ['b10','b','ואני חשבתי שלך יהיה לא נוח! מהבוקר אני לומד לברך! על שבעה סוגי אוכל!',"And I thought you'd be! I've been learning blessings since this morning! For seven kinds of food!",{ gives:'bless', do:'count', mood:.6 }],
       ['a11','a','ואני קיללתי נהג אוטובוס. בשביל להתאמן.',"And I swore at a bus driver. For practice.",{ do:'whisper', mood:.45 }],
-      ['b11','b','לא! ומה הוא ענה לך?',"No! And what did he say?",{ mood:.5 }],
+      ['b11','b','לא! והוא קילל בחזרה?',"No! And did he swear back?",{ mood:.5 }],
       ['a12','a','״שבת שלום.״',"'Shabbat shalom.'",{ gives:'driver', mood:.45, wait:.8 }],
       ['b12','b','באמצע השבוע?!',"In the middle of the week?!",{ do:'laughhard', mood:.6 }],
       ['a13','a','זהו. גם בלי החצאית רואים אותה עליי. ... תמיד רואים אותה לפני שרואים אותי.',"That's just it. Even without the skirt they see it on me. ... They always see it before they see me.",{ gives:'skirt', sad:1, mood:.3 }],
@@ -819,7 +819,7 @@ export const THREADS = [
         ['y1','a','אני {כותב|כותבת} להם בחזרה. ״תודה שזכרתם. ומה שלומכם?״',"I'm writing back to them. 'Thank you for remembering. And how are you?'",{ do:'phone', mood:.45 }],
         ['y2','b','לבנק?! זה רובוט!',"To the bank?! That's a robot!",{ mood:.5 }],
         ['y3','a','... הוא ענה.',"... It's answered.",{ mood:.4 }],
-        ['y4','b','מה הוא אומר?',"What does it say?",{ mood:.4 }],
+        ['y4','b','לא נכון! <תקרא|תקראי>!',"It hasn't! Read it out!",{ mood:.4 }],
         ['y5','a','״לא הבנתי. לחזרה לתפריט הראשי, הקישו אפס.״',"'I did not understand. To return to the main menu, press zero.'",{ do:'mimic', mood:.45 }],
         ['y6','b','... תשע שנים, ואנחנו עוד לא לחצנו אפס.',"... Nine years, and we've never pressed zero.",{ do:'heart', mood:.35, wait:.6 }] ],
         do:[['both','laugh'],['b','hug','a']], fact:'robot' },
@@ -1218,8 +1218,8 @@ export const THREADS = [
         
         ['y3','b','מי?',"Who?",{ mood:.3 }],
         ['y4','a','אני. לא ידעתי מה לכתוב, אז כתבתי את המספר שלי.',"Me. I didn't know what to put, so I put my own number.",{ sad:1, mood:.15, wait:1 }],
-        ['y5','b','... <תן|תני> לי את הטלפון שלך. ... הנה. ״קרבה: משפחה.״',"... Give me your phone. ... There. 'Relation: family.'",{ do:'phone', mood:.3 }] ],
-        do:[['b','giveback','a'],['b','long','a']], fact:'own' },
+        ['y5','b','אז <תמחק|תמחקי>. ו<תכתוב|תכתבי> אותי. ״קרבה: משפחה.״',"Then delete it. And put me down. 'Relation: family.'",{ do:'point', mood:.3 }] ],
+        do:[['a','message'],['b','long','a']], fact:'own' },
       { id:'report', if:'a.funny>.45', say:[
         ['z1','a','טוב. אם זה התפקיד שלי, אני {לוקח|לוקחת} אותו ברצינות.',"Right. If that's my job, I'm taking it seriously.",{ do:'chop', mood:.45 }],
         ['z2','b','איזה תפקיד?',"What job?",{ mood:.4 }],
@@ -2126,7 +2126,7 @@ export const THREADS = [
         ['x1','a','אני {מתקשר|מתקשרת} לגברת זילבר.',"I'm ringing Mrs Zilber.",{ do:'phone', mood:.3 }],
         ['x2','b','עכשיו? ומה יש להגיד לה?',"Now? And what is there to say?",{ mood:.35 }],
         ['x3','a','את האמת. ... גברת זילבר? ... כן. ... לא, <הוא|היא> לא... ... מה זאת אומרת, ״ברור״?',"The truth. ... Mrs Zilber? ... Yes. ... No, not a doc... ... What do you mean, 'of course'?",{ do:'call', mood:.4, wait:.6 }],
-        ['x4','b','מה היא אומרת?',"What does she say?",{ mood:.4 }],
+        ['x4','b','רגע, היא ידעה?!',"Hang on, she knew?!",{ mood:.4 }],
         ['x5','a','״הרי <הוא כיוון|היא כיוונה> לי את הפסנתר. חשבתי שזה תחביב של רופאים.״',"'I've had my piano tuned, after all. I thought it was a hobby that doctors have.'",{ do:'laugh', mood:.45 }] ],
         do:[['a','call'],['b','hug','a']], fact:'truth' },
       { id:'shoe', if:'b.funny>.45', say:[
@@ -2193,7 +2193,6 @@ export const THREADS = [
         ['x2','a','הוא ייתן לך הערות.',"He'll give you remarks.",{ mood:.4 }],
         ['x3','b','שייתן. בלי טפסים.',"Let him. Without forms.",{ mood:.4 }],
         ['x4','a','ואם <תעבור|תעברי> בצהוב?',"And if you go through on yellow?",{ mood:.4 }],
-        ['x4','a','ואם תעברי בצהוב?',"And what if you go through on yellow?",{ if:'b.woman', mood:.4 }],
         ['x5','b','אני אצפור לו. לזכר אבא.',"I'll hoot at it. In memory of Dad.",{ do:'laugh', sad:1, mood:.35 }] ],
         do:[['a','message'],['b','hug','a']], fact:'lesson' },
       { id:'chairs', w:.9, say:[
