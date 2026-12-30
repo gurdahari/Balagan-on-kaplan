@@ -18,7 +18,7 @@ const POSE = {
     eat:pose({ y:-.42, pit:.14, nk:.95, hd:.5, t1:-.7, t2:.6, ty:.3, f:[.05, 0, 0], b:[.32, 0, .3] }), alert:pose({ nk:-.22, hd:.18, t1:-.5, t2:-.1, t3:.6 }), arch:pose({ y:.14, pit:-.42, sp:.85, nk:-.05, hd:.15, ear:-1, t1:1.25, t2:.2, t3:.1, f:[-.22, 0, 0], b:[.22, 0, .1] }), pounce:pose({ y:-.42, pit:.12, nk:-.15, hd:.05, t1:-.2, t2:.1, f:[.25, 0, .3], b:[.25, 0, .4] }), run:pose({ nk:.12, hd:0, ear:-.5, t1:.1, t2:-.2, t3:.1 }) },
   dog:{ stand:pose(curl, { nk:.05, hd:.08 }), happy:pose(curl, { nk:-.1, hd:.02 }), sit:pose({ y:-.80, pit:-.72, sp:-.05, nk:.5, hd:.3, t1:.1, t2:.45, ty:.2, f:[-.27, 0, 0], b:[.43, 0, 1.25] }), lie:pose({ y:-.83, pit:-.10, nk:0, hd:.12, t1:-.6, t2:.6, ty:.4, f:[.55, 0, 1.2], b:[.45, 0, 1.25] }),
     sleep:pose({ y:-.84, pit:.02, nk:.85, hd:-.55, hr:.2, ear:-.4, t1:-.65, t2:.65, ty:.7, f:[.6, 0, 1.2], b:[.45, 0, 1.25] }), groom:pose({ y:-.80, pit:-.68, sp:.1, sy:.3, nk:.4, hd:.35, hy:.8, hr:.5, t1:.1, t2:.45, ty:.2, f:[-.27, 0, 0], b:[.43, 0, 1.25], bl:[.8, 1.1, .2] }), stretch:pose({ y:.02, pit:.5, sp:0, nk:-.75, hd:-.1, ...curl, f:[1.05, 0, .6], b:[-.05, 0, -.1] }),
-    eat:pose(low, { pit:.3, sp:.2, nk:1.05, hd:.5, t1:.6, t2:.7, t3:.6, f:[.1, 0, 0] }), alert:pose(curl, { nk:-.25, hd:.15 }), arch:pose({ y:-.1, pit:.05, nk:.2, hd:.1, ear:-1, t1:-1.2, t2:-.2 }), pounce:pose({ y:.02, pit:.5, nk:-.75, hd:-.1, ...curl, f:[1, 0, .6], b:[-.05, 0, -.1] }), paw:pose({ y:-.80, pit:-.72, sp:-.05, nk:.42, hd:.22, t1:.1, t2:.45, ty:.2, f:[-.27, 0, 0], fr:[.55, .85, -.3], b:[.43, 0, 1.25] }), run:pose({ nk:.12, hd:0, ear:-.5, t1:.3, t2:.2, t3:.2 }) },
+    eat:pose(low, { pit:.3, sp:.2, nk:1.05, hd:.5, t1:.6, t2:.7, t3:.6, f:[.1, 0, 0] }), alert:pose(curl, { nk:-.25, hd:.15 }), arch:pose({ y:-.1, pit:.05, nk:.2, hd:.1, ear:-1, t1:-1.2, t2:-.2 }), pounce:pose({ y:.02, pit:.5, nk:-.75, hd:-.1, ...curl, f:[1, 0, .6], b:[-.05, 0, -.1] }), pee:pose(curl, { roll:-.10, nk:-.1, hd:.1, br:[-.05, .42, -.5] }), paw:pose({ y:-.80, pit:-.72, sp:-.05, nk:.42, hd:.22, t1:.1, t2:.45, ty:.2, f:[-.27, 0, 0], fr:[.55, .85, -.3], b:[.43, 0, 1.25] }), run:pose({ nk:.12, hd:0, ear:-.5, t1:.3, t2:.2, t3:.2 }) },
 };
 const REST = { cat:['sit', 'sit', 'lie', 'lie', 'groom', 'sleep', 'stretch', 'stand'], dog:['sit', 'lie', 'stand', 'groom'] }, UP = new Set(['stand', 'happy', 'alert', 'eat', 'arch', 'run', 'stretch', 'pounce']);
 // ---------------------------------------------------------------- bones
@@ -95,7 +95,7 @@ export class Animals {
       if (!b) g.cars.nearParked(p.x, p.z, r, c => { if (b || c.v || c === g.player.car || !/sedan|hatch|suv/.test(c.type)) return; const h = hash(Math.round(c.x*3), Math.round(c.z*3)); if (h > .05*night) return; const key = 'car'+Math.round(c.x)+','+Math.round(c.z), d = dist2(c.x, c.z, p.x, p.z); if (!far(d) || taken(key)) return; const m = g.look.model(c.type), s = -m.len*.06; b = { key, x:c.x+sin(c.yaw)*s, z:c.z+cos(c.yaw)*s, y:c.y ?? 0, top:m.hei-.02, n:Math.round(h*1e6), car:c }; });
       if (b) { const up = b.top > 0 && hash(b.n, 5) < .8, side = hash(b.n, 9)*6.28; let x = b.x, z = b.z; if (!up) for (let k = 0; k < 6; k++) { const a = side+k, X = b.x+sin(a)*1.3, Z = b.z+cos(a)*1.3; if (this.stand(X, Z)) { x = X; z = Z; break; } } const a = this.put('cat', x, z, { who:Math.floor(hash(b.n, 17)*997), yaw:hash(b.n, 3)*6.28, st:up ? any(['lie', 'lie', 'sleep', 'groom']) : any(['sit', 'lie', 'groom']), y:up ? b.y+b.top : undefined }); a.home = b; a.up = up; a.trust = this.homes.get(b.key) ?? .2+hash(b.n, 21)*.4; a.T = 10+R()*30; return true; }
     }
-    if (dogs < C.dog && g.bodies.ready) for (const q of g.people.near) if (!q.dog && q.state === 'walk' && !q.mission && !q.own && !q.life && !q.job && !q.keep && hash(q.id ?? 0, 77) < .055) { const d = dist2(q.x, q.z, p.x, p.z); if (!far(d) || d > r*r) continue; const a = this.put('dog', q.x-cos(q.yaw)*.6, q.z+sin(q.yaw)*.6, { owner:q, yaw:q.yaw, y:q.y0, who:Math.floor(hash(q.id, 13)*997) }); a.trust = .5; q.dog = a; return true; }
+    if (dogs < C.dog && g.bodies.ready) for (const q of g.people.near) if (!q.dog && q.state === 'walk' && !q.mission && !q.own && !q.life && !q.job && !q.keep && hash(q.id ?? 0, 77) < .13) { const d = dist2(q.x, q.z, p.x, p.z); if (!far(d) || d > r*r) continue; const a = this.put('dog', q.x-cos(q.yaw)*.6, q.z+sin(q.yaw)*.6, { owner:q, yaw:q.yaw, y:q.y0, who:Math.floor(hash(q.id, 13)*997) }); a.trust = .5; q.dog = a; return true; }
     return false;
   }
   /** may an animal stand here: no house, no carriageway */
@@ -112,16 +112,16 @@ export class Animals {
   rope(a, n) { const o = a.owner, s = sin(o.yaw), c = cos(o.yaw), x0 = o.x-c*.3+s*.08, z0 = o.z+s*.3+c*.08, y0 = (o.y ?? o.y0)+.86, H = this.B.dog.H*a.size, x1 = a.x+sin(a.yaw)*H*.55, z1 = a.z+cos(a.yaw)*H*.55, y1 = a.y+H*1.25, sag = Math.max(.02, 1.5-hypot(x1-x0, y1-y0, z1-z0))*.32, L = this.lp; let k = n*42; for (let i = 0; i < 7; i++) for (const t of [i/7, (i+1)/7]) { L[k++] = x0+(x1-x0)*t; L[k++] = y0+(y1-y0)*t-sag*4*t*(1-t); L[k++] = z0+(z1-z0)*t; } return n+1; }
 }
 // share of places with a cat, height it lies on (0 = beside it)
-const HOME = { greenbin:[.22, 0], cage:[.3, 0], bench:[.05, .46], cabinet:[.12, 0], planter:[.06, 0], shelter:[.5, 0], bin:[.05, 0], playground:[.2, 0] };
+const HOME = { greenbin:[.8, 0], cage:[.8, 0], bench:[.12, .46], cabinet:[.32, 0], planter:[.2, 0], shelter:[.9, 0], bin:[.14, 0], playground:[.6, 0], motopark:[.1, 0], recycling:[.5, 0] };
 const hex = (s, a) => [parseInt(s.slice(0, 2), 16)/255, parseInt(s.slice(2, 4), 16)/255, parseInt(s.slice(4, 6), 16)/255, a];
 let NR = 0;
 // ---------------------------------------------------------------- one animal
 class Pet {
   constructor(S, kind, w, x, z, o) {
-    this.S = S; this.animal = this.kind = kind; this.w = w; this.name = [w.he, w.en]; this.sex = w.sex || 'm'; this.x = x; this.z = z; this.y = o.y ?? S.g.phys.floor(x, z, S.g.player.pos.y+2.2, 6) ?? 0; this.ty = this.y; this.yaw = o.yaw ?? R()*6.28; this.size = w.s || 1; this.seed = (NR++*7.31) % 97; this.owner = o.owner || null; this.keep = o.keep; this.trust = .4; this.v = 0; this.ph = R(); this.d2 = 0; this.time = 0; this.T = 2+R()*6; this.st = o.st || (this.owner ? 'follow' : 'sit'); this.pose = this.st === 'follow' ? 'stand' : this.st; this.fy = 0; this.wag = 0; this.look = null; this.lookT = 0; this.tags = [];
+    this.S = S; this.id = 90000+NR; this.busy = false; this.animal = this.kind = kind; this.w = w; this.name = [w.he, w.en]; this.sex = w.sex || 'm'; this.x = x; this.z = z; this.y = o.y ?? S.g.phys.floor(x, z, S.g.player.pos.y+2.2, 6) ?? 0; this.ty = this.y; this.yaw = o.yaw ?? R()*6.28; this.size = w.s || 1; this.seed = (NR++*7.31) % 97; this.owner = o.owner || null; this.keep = o.keep; this.trust = .4; this.v = 0; this.ph = R(); this.d2 = 0; this.time = 0; this.T = 2+R()*6; this.st = o.st || (this.owner ? 'follow' : 'sit'); this.pose = this.st === 'follow' ? 'stand' : this.st; this.fy = 0; this.wag = 0; this.look = null; this.lookT = 0; this.tags = [];
     this.ca = hex(w.a, w.p || 0); this.cb = hex(w.b || w.a, w.w || 0); this.cc = hex(w.e || (kind === 'cat' ? 'c8b13a' : '4a2c14'), 0); const B = POSE[kind][this.pose] || POSE[kind].stand; this.P = Float32Array.from(B); this.G = new Float32Array(PN);
   }
-  get bones() { return this.S.B[this.kind]; }
+  get bones() { return this.S.B[this.kind]; } get leash() { return !!this.owner; }
   free(x, z) { return this.S.stand(x, z); }
   /** walks or runs to a place; then does f */
   go(x, z, v, f, st = 'go') { this.st = st; this.tx = x; this.tz = z; this.tv = v; this.then = f || null; this.goT = this.time+hypot(x-this.x, z-this.z)/v+2.5; this.up && this.hop(); }
@@ -146,6 +146,15 @@ class Pet {
     else if (what === 'talk') { this.tilt = this.time+2.4; later(S.g, 1.2, () => { if (!this.gone) this.voice(); }); }
     else if (what === 'shoo') { this.trust = Math.max(0, this.trust-.25); if (this.owner) { this.strike('arch', 3); return; } if (cat && R() < .3 && !this.up) { this.strike('arch', 1.1); this.voice(); later(S.g, 1, () => { if (!this.gone) this.flee(who.x, who.z); }); } else this.flee(who.x, who.z); }
   }
+  /** what a mind has decided for it (deeds of data/minds.js for dogs and cats); to has x and z; seconds it takes, -2 = not possible now */
+  deed(id, to) {
+    if (this.busy || this.up && id !== 'barks') return -2; const S = this.S, x = to?.x ?? this.x, z = to?.z ?? this.z, dx = x-this.x, dz = z-this.z, d = hypot(dx, dz) || 1, o = this.owner, o2 = { x, z }, done = s => { this.busy = true; later(S.g, s, () => { this.busy = false; }); return s; }; if (id === 'barks') { this.lookAt(o2, 2.4); this.strike('alert', 1.9); if (!o) this.yaw = atan2(dx, dz); for (const t of [.1, .55, 1.05]) later(S.g, t, () => { if (!this.gone) this.voice(); }); return done(2); }
+    if (id === 'bolt') { if (o) this.loose(16); this.flee(x+(d < .1 ? R()-.5 : 0), z+(d < .1 ? R()-.5 : 0), 1.2); return done(2.6); } if (o && dist2(x, z, o.x, o.z) > 9) return -2;
+    if (id === 'licks') { this.go(x-dx/d*.5, z-dz/d*.5, 2.4, () => { this.wag = 1; this.lookAt(o2, 2.5); this.rest('happy', 2.6); }); return done(d/2.4+2.6); } if (id === 'pees') { this.go(x-dx/d*.45, z-dz/d*.45, 1.8, () => { this.yaw += 1.57; this.rest('pee', 2.2); }); return done(d/1.8+2.4); }
+    if (id === 'grabfood') { this.go(x-dx/d*.4, z-dz/d*.4, 3.6, () => { const h = S.L.held.get(to?.p || to); if (h?.has?.('food')) S.L.hands.lose(h); this.strike('pounce', .5); this.wag = 1; if (o) this.rest('eat', 4); else this.go(this.x-dx/d*5, this.z-dz/d*5, 4, () => this.rest('eat', 5)); }); return done(d/3.6+1.6); } return -2;
+  }
+  /** off the leash; comes back to its owner by itself after some seconds */
+  loose(s) { const o = this.owner; if (!o) return; this.owner = null; o.dog = null; this.home = { key:'loose'+this.seed, x:this.x, z:this.z, top:0 }; later(this.S.g, s, () => { if (this.gone || o.gone || !o.alive || o.dog || dist2(o.x, o.z, this.x, this.z) > 45*45) return; this.go(o.x, o.z, 4.2, () => { if (!o.gone && !o.dog) { this.owner = o; o.dog = this; this.home = null; this.wag = 1; } }); }); }
   walkOff(who, r) { const a = atan2(this.x-who.x, this.z-who.z)+(R()-.5)*1.6; for (let i = 0; i < 6; i++) { const b = a+i*1.05, x = this.x+sin(b)*r, z = this.z+cos(b)*r; if (this.free(x, z)) { this.go(x, z, .8, () => this.rest(any(['sit', 'groom', 'lie']))); return; } } this.rest('sit'); }
   // -------------------------------------------------------------- mind
   step(dt) {

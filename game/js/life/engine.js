@@ -120,6 +120,8 @@ export class Life {
   // ------------------------------------------------------------------ places, things, money
   /** a place or thing with its own actions: { x, y, z, r, name, tags, acts, on, o }; x y z may change, end() removes it */
   spot(o) { const s = new Target('spot', o.o ?? null, o.name || ['', ''], ['spot', ...(o.tags || '').split(' ').filter(Boolean)]); s.r = o.r ?? 1.2; s.acts = o.acts; s.on = o.on; s.pull = o.pull; s.x = o.x; s.z = o.z; s.y = o.y ?? this.g.city.T(o.x, o.z); s.end = () => { this.spots.delete(s); if (this.focus === s) this.focus = null; }; this.spots.add(s); return s; }
+  /** a mind lets a cat or a dog do something (see minds: barks bolt licks pees grabfood) */
+  animalDo(p, id, _, A) { return p.deed?.(id, A?.to) ?? -2; }
   thing(id, o) { const D = ITEMS[id]; return D ? new Thing(id, D, o) : null; }
   /** puts something on the ground: name of ITEMS or a Thing */
   drop(q, x, y, z, o) { return this.hands.drop(typeof q === 'string' ? this.thing(q, o) : Object.assign(q, o), x, y, z); }

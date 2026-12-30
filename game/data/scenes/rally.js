@@ -51,7 +51,7 @@ export default [
   ends:{ heart:{}, tea:{ like:{ a:.2, b:.5 } }, drummer:{ like:{ a:.3, b:.6 }, later:{ b:['בום בום! קניתי תוף! עכשיו השכנים שלי באים אליי!',"Boom boom! I bought a drum! Now the neighbours come to me!"] } } } },
 
 { id:'flag_tangle', name:['ישר. ביחד.','Straight ahead. Together.'], w:3, at:'square pavement', when:{ rally:true }, room:1.8, kind:'truce', k:.5,
-  cast:{ a:{ who:'activist_against', sex:'m', at:[-.5, 0], hand:'flag_big', to:'b', mood:.6 }, b:{ who:'activist_for', sex:'m', at:[.6, 0], hand:'flag_big', to:'a', mood:.6 } },
+  cast:{ a:{ who:'activist_against', sex:'m', at:[-.5, 0], hand:'flag_big', pose:'flag_up', to:'b', mood:.6 }, b:{ who:'activist_for', sex:'m', at:[.6, 0], hand:'flag_big', pose:'flag_up', to:'a', mood:.6 } },
   play:{
     start:['wait .4', ['a','הדגל שלך תפס את הדגל שלי.',"Your flag has caught my flag."], ['b','הדגל שלך התחיל.',"Your flag started it."], ['a','תסתובב ימינה.',"Turn right."], ['b','אני לא פונה ימינה.',"I don't turn right."], ['a','אז שמאלה!',"Left, then!"], ['b','גם אתה לא פונה לאן שאני אומר.',"You don't turn where I tell you either."], ['a','זה אותו דגל, אתה יודע?',"It's the same flag, you know."], ['b','בגלל זה הוא נתפס.',"That's why it got caught."], 'wait 1.2'],
     ahead:[['b','אז מה עושים?',"So what do we do?",{ mood:.3 }], ['a','הולכים ישר. ביחד.',"We walk straight ahead. Together.",{ mood:.3 }], ['b','רק עד הרמזור.',"Only as far as the traffic light."], ['a','ולא מטר יותר.',"And not a metre further."], 'a+b go 7,.2', 'event truce .5 a b', 'wait 1', ['b','הרמזור אדום.',"The light's red."], ['a','אז מחכים.',"Then we wait."], 'end light'],
