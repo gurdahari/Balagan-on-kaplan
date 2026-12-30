@@ -33,7 +33,7 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 | `js/ui/tv.js` | the programme: `Desk` (stories from the event bus, with photograph), `Chan` (queue of beats per channel, runs on although nobody looks), `TV` (director: which figure, camera, board) |
 | `js/ui/tvstage.js`, `tvsets.js`, `tvboard.js` | small stage with up to five figures (512 x 288, 12 pictures a second), eleven sets, lettering and boards |
 | `js/audio/tune.js` | small sounds and jingles made on the spot |
-| `data/home.js`, `data/tv.js`, `data/dialogue/home.js`, `data/dialogue/tv.js` | texts, channels, figures; 127 and 311 lines for the voices |
+| `data/home.js`, `data/tv.js`, `data/dialogue/home.js`, `data/dialogue/tv.js` | texts, channels, figures; 133 and 311 lines for the voices |
 
 **A new line for the television:** id = show _ round _ number + letter of the speaker (`dk_crash_2r`); all lines of a round are said in order, `open` and `close` are alternatives, `era` in the options limits a line. A new round `dk_<kind>` needs an entry in `STORY` (weight, headline), an event kind in `FROM` (`tv.js`) and, when `data/press.js` has no headline of that kind, one in `HEADS` (`data/tv.js`). `sober:1` = no joke before or after it. Real events only from `docs/PLAN.md`, in `ARCHIVE`.
 
@@ -42,6 +42,8 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 **For others:** `g.home.tv.desk.story(kind, x, z, mine)` puts something on the evening news; `g.home.at.bell(kind)` sends a visitor to the intercom; a new letter is an entry in `LETTERS` (`data/home.js`), `g.home.at.d.q.push({ k:kind })` lets it come next morning.
 
 **People on television** wear a look of their own (`look` in `WHO`, words of `actors/looks.js`: hair, beard, age, grey, bald, belly ...), so one figure can be three persons. The stage has its own small shader for figures (`SKIN` in `tvstage.js`): when the layout of an instance in `bodies.js` or the parts of a head change, `N`, `NAMES`, `SKIN` and `mouth()` must follow.
+
+**Stairwell.** By day it lives from the pierced wall on every landing and a window of frosted glass above every half landing (`pane`, `frosted`, `yard` in `flat.js`: `yard` adds the daylight of openings in the back wall, which `Shape.light` does not know). In the dark `AtHome.minute()` rules: a switch glows on every floor (E), the light comes on by itself when the hero comes in from the street or has climbed 1.1 m without it, also for a visitor on his way up; after 60 seconds it clicks off and whoever stands there says something (`hm_dark`, `vs_dark`).
 
 **Sofa and bed.** `P.sit.s.view` replaces the place the camera turns round (`o`: height, arm, angle); `g.home.at.near` = close to the screen or across the room (C). The rig looks 0.18 m below the height it is given. E changes the channel, moving gets up: `life.input(dt, sits)` tells `reach.js` that the hero sits only where one of `life.first` owns the key (`sits()`: table, sofa, bed, balcony chair); everywhere else a tap on E still gets up.
 
