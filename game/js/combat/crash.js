@@ -77,7 +77,7 @@ export class Crash {
     const D = () => C.map(A => A.p).filter(p => this.ok(p)); if (Q.me) yield* this.mine(Q); else if (Q.hero) yield* this.hero(Q); // the player is the other one
     const v = Q.hurt.find(p => !p.gone && (p.sore || p.wound || p.out || p.state === 'down')); if (v) { const H = this.C.help, k = v.case || H.open(v), by = D(); for (const p of by.slice(0, 2)) if (p !== v) { Q.th.run(this.lend(Q, p, k, v)); yield .4; } yield () => Q.t > 75 || v.gone || v.aid || !v.sore && !v.wound && !v.out && v.state !== 'down'; yield 1.5; }
     if (!Q.me && !Q.hero) { const a = Q.by?.p && this.ok(Q.by.p) ? Q.by.p : D()[0], b = D().find(p => p !== a) || this.rider(Q); if (a && b) yield* this.words(Q, a, b); else if (a || b) yield* this.alone(Q, a || b); } Q.talked = true; for (const p of D()) Q.th.run(this.mill(Q, p));
-    yield () => !Q.hero && ['police', 'medic'].every(k => !Q.sent[k] || Q.sent[k].done) || Q.t > 260; for (const A of this.order(Q)) if (!A.wreck && !A.left) { Q.th.run(this.enter(Q, A)); yield 2.4+R(); }
+    yield () => ['police', 'medic'].every(k => !Q.sent[k] || Q.sent[k].done) || Q.t > 260; for (const A of this.order(Q)) if (!A.wreck && !A.left) { Q.th.run(this.enter(Q, A)); yield 2.4+R(); }
     yield () => Q.units.every(u => u.done) && (!Q.sent.tow || C.every(A => !A.wreck || A.c.gone || A.towed || A.stay)) || Q.t > 420; yield 1; yield* this.away(Q);
   }
   /** cars whose drivers stand beside them, the front one first */
