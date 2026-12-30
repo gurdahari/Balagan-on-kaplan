@@ -85,7 +85,7 @@ export const LINES = {
   eat_slip_yes: [
     ['esy_01', 'אהה. ... עכשיו שאני {חושב|חושבת} על זה, דווקא בוטלה הזמנה.', "Aha. ... Now that I think of it, somebody did cancel.", { mood:.1 }],
     ['esy_02', 'ששש. אחריי. כאילו תמיד היה פה מקום.', "Shhh. After me. As if there'd always been a table here.", { mood:.1 }],
-    ['esy_03', 'אה, קרובי משפחה! למה לא אומרים? בטח שיש שולחן.', "Ah, family! Why didn't you say? Of course there's a table.", { mood:.2 }],
+    ['esy_03', 'אה, משפחה! למה לא אומרים? בטח שיש שולחן.', "Ah, family! Why didn't anybody say so? Of course there's a table.", { mood:.2 }],
   ],
   eat_slip_no: [
     ['esn_01', 'חמישים שקל? בעיר הזאת? זה לחם וחמאה.', "Fifty shekels? In this city? That's bread and butter.", { mood:.3 }],
@@ -110,7 +110,7 @@ export const LINES = {
     ['eph_03', 'יש! ליד המזגן, ליד השירותים, או ליד שניהם?', "We do! Next to the air conditioner, next to the toilets, or next to both?", { mood:.1 }],
   ],
   eat_phone_no: [
-    ['epn_01', 'באותה שעה? מלא. ... גם בשעה שאחרי. ... גם אנחנו לא {מבין|מבינה} איך.', "At that time? Full. ... The hour after, too. ... We don't understand it either.", { mood:.2 }],
+    ['epn_01', 'באותה שעה? מלא. ... גם בשעה שאחרי. ... גם אנחנו לא מבינים איך.', "At that time? Full. ... The hour after, too. ... We don't understand it either.", { mood:.2 }],
   ],
   // ------------------------------------------------------------ the waiter
   wt_menu: [
@@ -132,7 +132,7 @@ export const LINES = {
   ],
   wt_food: [
     ['wfd_01', 'הצלחת לוהטת, לא לגעת! ... כולם נוגעים.', "The plate's burning hot, don't touch! ... Everybody touches it.", { mood:.1 }],
-    ['wfd_02', 'השף אומר שזה לא חריף. ... לשף כבר אין חוש טעם.', "The chef says it isn't spicy. ... The chef has no sense of taste left.", { mood:.1 }],
+    ['wfd_02', 'השף אומר שזה לא חריף. ... השף בוכה עכשיו במטבח.', "The chef says it isn't spicy. ... The chef's crying in the kitchen right now.", { mood:.1 }],
     ['wfd_03', 'בתיאבון! עוד משהו? לחם? לימון? עצה?', "Enjoy! Anything else? Bread? Lemon? Advice?", { mood:.1 }],
     ['wfd_04', 'הנה. חם, טרי, ובדיוק כמו בתמונה. כמעט.', "Here. Hot, fresh and just like the picture. Nearly.", { mood:.1 }],
   ],
@@ -234,10 +234,10 @@ export const LINES = {
   pol_open: [
     ['pop_01', 'סוף סוף ממשלה שאני לא {קורא|קוראת} עליה בשלוש בלילה.', "At last a government I don't have to read about at three in the morning.", { camp:'for', era:2026, mood:.3 }],
     ['pop_02', 'תנו להם מאה יום. לחומוס הזה נתנו חמישים שנה.', "Give them a hundred days. We gave this hummus fifty years.", { camp:'for', era:2026, mood:.3 }],
-    ['pop_03', 'שלוש שנים עמדתי על האיילון. עכשיו {אני עומד|אני עומדת} באיילון. עם אוטו.', "Three years I stood on the Ayalon. Now I'm still standing on it. In a car.", { camp:'for', era:2026, mood:.3 }],
+    ['pop_03', 'שלוש שנים עמדתי על האיילון. עכשיו אני שוב {עומד|עומדת} עליו. עם אוטו.', "Three years I stood on the Ayalon. Now I'm still standing on it. In a car.", { camp:'for', era:2026, mood:.3 }],
     ['pop_04', 'הייתי בקפלן בשבת. כן, גם אנחנו יודעים לתופף.', "I was on Kaplan on Saturday. Yes, we can drum too.", { camp:'against', era:2026, mood:.3 }],
     ['pop_05', 'חצי מהעם לא בחר בהם. החצי הזה גם אוכל פה.', "Half the people didn't choose them. That half eats here too.", { camp:'against', era:2026, mood:.3 }],
-    ['pop_06', 'כשהם חסמו את האיילון זאת הייתה דמוקרטיה. כשאנחנו חוסמים, זה פקק.', "When they blocked the Ayalon it was democracy. When we do it, it's a traffic jam.", { camp:'against', era:2026, mood:.4 }],
+    ['pop_06', 'כשהם חסמו את האיילון, קראו לזה דמוקרטיה. כשאנחנו חוסמים, קוראים לזה פקק.', "When they blocked the Ayalon, it was called democracy. When we do it, it's called a traffic jam.", { camp:'against', era:2026, mood:.4 }],
     ['pop_07', 'בשבת {אני הולך|אני הולכת} לקפלן. הנעליים כבר מכירות את הדרך לבד.', "On Saturday I'm going to Kaplan. By now the shoes know the way on their own.", { camp:'against', era:2023, mood:.3 }],
     ['pop_08', 'בלי בית משפט חזק, מי ישמור עליי? ... השוטר? הוא שומר על הדוח.', "Without a strong court, who'll look after me? ... The policeman? He's looking after the ticket.", { camp:'against', era:2023, mood:.4 }],
     ['pop_09', 'הצבעתי, ניצחנו, ועכשיו מסבירים לי שלא התכוונתי.', "I voted, we won, and now they explain to me that I didn't mean it.", { camp:'for', era:2023, mood:.4 }],
@@ -270,7 +270,7 @@ export const LINES = {
   ],
   me_argue: [
     ['mar_01', 'עם כל הכבוד, לא. ... ועם כל החומוס, עדיין לא.', "With all due respect, no. ... And with all due hummus, still no.", { mood:.4 }],
-    ['mar_02', 'אני {רואה|רואה} את זה הפוך. ... לא, לא קפה. הפוך.', "I see it exactly upside down. ... No, not the coffee. The matter.", { mood:.4 }],
+    ['mar_02', 'אני רואה את זה הפוך. ... לא, לא קפה. ... טוב, גם קפה.', "I see it the other way round. ... No, that wasn't a coffee order. ... All right, a coffee too.", { mood:.4 }],
   ],
   me_food: [
     ['mfo_01', 'רגע. השאלה האמיתית: עם בצל או בלי בצל?', "Hold on. The real question: with onion or without?", { mood:.1 }],
@@ -297,7 +297,7 @@ export const LINES = {
     ['frc_01', 'אז העלו לי שוב את השכירות. ביקשתי שיפוץ, קיבלתי עציץ.', "So they raised my rent again. I asked for repairs, I got a plant.", { mood:.3 }],
     ['frc_02', 'שלושה דייטים ראשונים השבוע. אותו בית קפה, אותו מלצר. ... הוא כבר מזמין בשבילי.', "Three first dates this week. Same café, same waiter. ... By now he orders for me.", { mood:.2 }],
     ['frc_03', 'התחלתי פילאטיס. שלוש מאות שקל כדי לשכב על הגב ולסבול.', "I've started Pilates. Three hundred shekels to lie on my back and suffer.", { mood:.2 }],
-    ['frc_04', 'הערב לא מדברים על עבודה. ... טוב, אז בעבודה...', "No talking about work tonight. ... All right, so, at work...", { mood:.1 }],
+    ['frc_04', 'הערב אף מילה על העבודה. ... טוב, אז בעבודה...', "Not a word about work tonight. ... All right, so, at work...", { mood:.1 }],
     ['frc_05', 'אתמול הלכתי לישון מוקדם. ... בארבע בבוקר. זה הכי מוקדם שיש.', "I went to bed early yesterday. ... Four in the morning. It doesn't get earlier than that.", { mood:.1 }],
   ],
   fr_bye: [
