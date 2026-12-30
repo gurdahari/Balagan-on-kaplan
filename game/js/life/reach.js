@@ -2,7 +2,7 @@
 import { el } from '../ui/hud.js';
 import { t as word, store } from '../core/i18n.js';
 import { say2 } from './engine.js';
-import { UI, CATS, REPLIES } from '../../data/life.js';
+import { UI, CATS, REPLIES, NEXT } from '../../data/life.js';
 const HOLD = .28, OF = {}; for (const c in CATS) for (const id of CATS[c][2].split(' ')) OF[id] = c;
 /** targets that announce themselves while one walks past; the rest shows up when one stands still */
 const LOUD = /person|animal|spot|thing/;
@@ -46,10 +46,10 @@ export class Reach {
     if (top.length+G.length <= 8) return [...top, ...G.map(g => g.sub.length === 1 ? g.sub[0] : g)]; return [...top.slice(0, 7), { he:UI.next[0], en:UI.next[1], sub:G.flatMap(g => g.sub.length === 1 ? g.sub : [g]) }];
   }
   show(name, t, A, sits) {
-    const r = this.root; r.innerHTML = ''; this.w = { t, A, i:-1, x:0, y:0, name, B:[], sits, t0:performance.now(), held:true }; const mid = el('mid', r); el('n', mid).textContent = name; this.w.l = el('v', mid); A.slice(0, 8).forEach((q, i) => { const a = i/Math.min(8, A.length)*Math.PI*2, b = el('it'+(q.sub ? ' grp' : '')+((OF[q.id] || q.c) === 'nasty' ? ' bad' : ''), r, 'button'); el('', b, 'b').textContent = i+1; el('', b, 'span').textContent = say2(q)+(q.sub ? ' …' : ''); b.style.left = 50+Math.sin(a)*36+'%'; b.style.top = 50-Math.cos(a)*41+'%'; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); this.choose(i); }; b.onpointerenter = e => { if (e.pointerType === 'mouse') this.mark(i); }; this.w.B.push(b); });
+    const r = this.root; r.innerHTML = ''; this.w = { t, A, i:-1, x:0, y:0, name, B:[], sits, t0:performance.now(), held:true }; el('n', r).textContent = name; A.slice(0, 8).forEach((q, i) => { const a = i/Math.min(8, A.length)*Math.PI*2, b = el('it'+(q.sub ? ' grp' : '')+((OF[q.id] || q.c) === 'nasty' ? ' bad' : ''), r, 'button'); el('', b, 'b').textContent = i+1; el('', b, 'span').textContent = say2(q)+(q.sub ? ' …' : ''); b.style.left = 50+Math.sin(a)*41+'%'; b.style.top = 50-Math.cos(a)*43+'%'; b.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); this.choose(i); }; b.onpointerenter = e => { if (e.pointerType === 'mouse') this.mark(i); }; this.w.B.push(b); });
     r.classList.add('on'); this.g.sound.play('wheel_open', { vol:.3 }); this.L.focus = null;
   }
-  mark(i) { const w = this.w; if (!w || w.i === i) return; w.B[w.i]?.classList.remove('sel'); w.i = i; w.B[i]?.classList.add('sel'); w.l.textContent = i >= 0 ? say2(w.A[i]) : ''; if (i >= 0) this.g.sound.play('wheel_tick', { vol:.25 }); }
+  mark(i) { const w = this.w; if (!w || w.i === i) return; w.B[w.i]?.classList.remove('sel'); w.i = i; w.B[i]?.classList.add('sel'); if (i >= 0) this.g.sound.play('wheel_tick', { vol:.25 }); }
   steer(dt) {
     const w = this.w, I = this.g.input, P = this.g.player, n = w.B.length; w.x = Math.max(-90, Math.min(90, w.x+I.mx)); w.y = Math.max(-90, Math.min(90, w.y+I.my)); I.mx = I.my = 0; let x = w.x, y = w.y; if (I.ax && Math.hypot(I.ax[2], I.ax[3]) > .5) { x = I.ax[2]*90; y = I.ax[3]*90; } if (Math.hypot(x, y) > 26) { const a = Math.atan2(x, -y); this.mark(Math.round((a < 0 ? a+6.2832 : a)/6.2832*n)%n); }
     P.vx *= .85; P.vz *= .85; P.speed = Math.hypot(P.vx, P.vz); for (let i = 0; i < n; i++) if (I.key('Digit'+(i+1))) { I.hit.delete('Digit'+(i+1)); this.choose(i); return; } if (I.mbHit[0]) { I.mbHit[0] = 0; if (w.i >= 0) { this.choose(w.i); return; } } if (I.mbHit[2] || I.press('jump') || I.press('enter')) { this.close(); return; }
@@ -58,8 +58,8 @@ export class Reach {
   choose(i) { const w = this.w, q = w?.A[i]; if (!q) return; if (q.sub) { const keep = this.g.input.is('use'); this.show(say2(q), w.t, this.sort(q.sub), w.sits); this.w.held = keep; return; } this.close(); if (q.who) { q.run(); return; } if (w.sits) this.g.player.standUp?.(); this.L.act('player', q, q.alone ? 'player' : w.t, { force:true }); this.due = .3; }
   close() { this.w = null; this.root.classList.remove('on'); this.due = 0; }
   // ------------------------------------------------------------------ answers
-  /** somebody did something to the player, or answered: the fitting reply is offered for some seconds */
-  offer(p, verb, s = 0) { const r = verb && REPLIES[verb]; if (r) this.said = { p, v:r, t:this.L.time+s+5 }; }
+  /** somebody did something to the player (kind of event), or answered the player: what fits next is offered for some seconds */
+  offer(p, kind, s = 0, answered) { const r = (answered ? NEXT : REPLIES)[kind]; if (r) this.said = { p, v:r, t:this.L.time+s+5 }; }
   reply(t) { return this.said && t.o === this.said.p ? this.said.v : null; }
   /** the player decides: q = [he, en] title, A = [{ he, en, run }, ...]; o.s seconds to think, o.no when nothing was chosen, o.at = who is asking */
   ask(q, A, o = {}) {

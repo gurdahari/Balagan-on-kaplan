@@ -21,9 +21,10 @@ At most ten helpers work at the same time (owner, 30 Dec): one step each, then t
 | minds | 8817 | `js/life/minds.js`, `game/data/minds.js` | traits, mood, ties, memory of every passer-by; chains of events nobody wrote; later talking with retrieval |
 | ride | 8813 | two-wheelers, locks, thieves | good motorbikes and bicycles, stealing and being robbed |
 | indoor | 8814 | restaurants, home, television | book, sit, order, pay; hero's home near Habima with news and politics on television |
-| rooms | 8818 | `js/world/rooms/`, `game/data/rooms.js`, `docs/ROOMS.md` | every one of the 1,080 real shops can be entered, then stairs, flats, roofs, shelters, stations, offices |
+| rooms | 8818 | `js/world/rooms/`, `game/data/rooms.js`, `game/data/citylogic.js`, `docs/ROOMS.md`, `docs/CITY_LOGIC.md` | every one of the 1,080 real shops can be entered, then stairs, flats, roofs, shelters, stations, offices |
 | sea | 8819 | `js/world/sea.js`, `beach.js`, `tools/landmarks/sea_*` | the sea strip from Hilton beach to Charles Clore: water, beaches, promenade, landmarks, people |
 | town | 8820 | `cars.js`, `game/data/town.js`, `docs/TOWN.md` | full streets by hour and weekday: hundreds of passers-by, 60 vehicles in view, buses, jams |
+| today | 8822 | `tools/map/places_fix.json`, `game/data/tenants.js` | which shops, restaurants, offices and institutions are really there in December 2026, how the streets look now |
 | damage | 8815 | `fx/damage.js`, `fx/marks.js`, `breakables.js` | walls, glass, street furniture break by their material |
 
 ## Shared brief (every helper reads it first)
