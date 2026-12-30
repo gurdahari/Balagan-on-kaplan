@@ -9,7 +9,7 @@ import { TIES } from '../../../data/company.js';
 import { out } from './plan.js';
 const any = L => L[Math.random()*L.length|0], lift = s => s.sit ? (s.h || .46)-.55 : s.src?.up || 0, TAU = Math.PI*2, PRAYER = /^(shacharit|mincha|arvit|shabbat)$/, SIT = ['sit_look','sit_relaxed','sit_table_look'], clock = h => { const m = Math.round(h*12)*5; return `${Math.floor(m/60)}:${String(m%60).padStart(2, '0')}`; };
 /** hours: so long before the beginning the first ones come; the prayer at sunset in December */
-export const BEFORE = .55, SUNSET = 16.3;
+export const BEFORE = .9, SUNSET = 16.3;
 
 // ------------------------------------------------------------------ the timetable (no browser needed: tools/rooms/hours.mjs prints it)
 /** the real times of a synagogue out of its record ('weekday: שחרית-6:20, מנחה-בזמן; Shabbat: ...'), those of the winter: [[key, from, to]] */
@@ -62,17 +62,19 @@ export function places(R, E, n) {
 
 // ------------------------------------------------------------------ two or three who go out together
 class By {
-  constructor(H, m, o) { this.H = H; this.m = m; this.o = o; this.got = []; this.t = 1e9; for (const p of m) p.by = this; H.by.push(this); }
+  constructor(H, m, o) { this.H = H; this.m = m; this.o = o; this.got = []; this.t = 1e9; this.a0 = Math.random()*6.283; this.q = null; for (const p of m) p.by = this; H.by.push(this); }
+  /** where p stands when he is out: in the ring beside the door in which they will talk */
+  spot(p) { const { d } = this.o, H = this.H, q = this.q ||= H.aside(d, 34) || [d.x+d.nx*2.4, d.z+d.nz*2.4], w = this.m.indexOf(p)/this.m.length*6.283+this.a0; return [q[0]+Math.sin(w)*.55, q[1]+Math.cos(w)*.55]; }
   /** p stands in front of the door and waits for the others; they come, too */
   came(p) { const T = this.H.T; p.state = 'watch'; p.until = 1e9; p.face = null; p.act(null); if (!this.got.length) { this.t = T+11; for (const q of this.m) if (q !== p && q.home && q.state === 'stay' && q.until > T+3) { q.until = T+Math.random()*2; q.todo = 0; q.paid = true; } } this.got.push(p); }
   tick(T) {
     this.m = this.m.filter(p => !p.gone && p.alive && !p.rag && p.by === this && p.state !== 'flee' && p.home); const n = this.m.length; if (!n) return true; const L = this.got.filter(p => this.m.includes(p)); if (!L.length && T < this.t || L.length < n && T < this.t) return false;
-    for (const p of this.m) p.by = null; for (const p of L) p.home.free(p); this.H.gather(L, this.o); return true;
+    for (const p of this.m) p.by = null; for (const p of L) p.home.free(p); this.H.gather(L, { ...this.o, q:this.q, a0:this.a0 }); return true;
   }
 }
 /** some on their way to a house; for a company it looks like the Visit of life/visit.js */
 class Come {
-  constructor(E, m, C) { this.E = E; this.m = m; this.C = C || null; this.k = 'way'; this.end = E.H.T+80; const G = { x:E.d.x+E.d.nx*.6, z:E.d.z+E.d.nz*.6, on:true }; if (C) { C.visit?.drop(); C.visit = this; C.goal = G; C.plan = null; } else m[0].goal = G; E.way.push(this); }
+  constructor(E, m, C) { this.E = E; this.m = m; this.C = C || null; this.k = 'way'; this.end = E.H.T+110; this.flow = E.flow; const G = { x:E.d.x+E.d.nx*.6, z:E.d.z+E.d.nz*.6, on:true, flow:E.flow }; if (C) { C.visit?.drop(); C.visit = this; C.goal = G; C.plan = null; } else m[0].goal = G; E.way.push(this); }
   check(T) {
     const E = this.E; if (this.k !== 'way') return false; for (const p of this.m) if (p.gone || !p.alive || p.rag || p.foe) { this.drop(); return false; } if (T > this.end || E.over) { this.drop(); return false; } let ok = false;
     for (const p of this.m) { if (this.C ? this.C.busy(p) : p.brain || p.own || p.home || p.state !== 'walk') return false; const d = dist2(p.x, p.z, E.d.x, E.d.z); if (d < 9 || d < E.r2 && !p.edge?.t && this.sees(p)) ok = true; } if (!ok) return false; this.k = 'in'; this.off(); if (this.C) { this.C.visit = null; this.C.end(); } for (const p of this.m) { p.goal = null; E.take(p); } return true;
@@ -123,9 +125,9 @@ class Event {
   // ---------------------------------------------------------------- they come
   /** somebody sets out for this house: a company or one alone who is near, or new ones round the corner whom the player has not seen come */
   call() {
-    const H = this.H, g = H.g, P = g.people, K = g.companies, d = this.d, left = this.left, own = !!WHO[this.e.kind] || this.D.old !== undefined; if (g.rally?.on && dist2(g.player.x, g.player.z, d.x, d.z) > 60*60) return;
-    if (!own && K && Math.random() < .55) for (const C of K.L) { const p = C.m[0]; if (C.over || C.visit || C.state !== 'walk' || C.conv?.on || C.m.length > left+1 || !p) continue; const e = dist2(p.x, p.z, d.x, d.z); if (e > 48*48 || e < 64 || C.m.some(p => C.busy(p) || p.state !== 'walk') || Math.random() < .5) continue; return new Come(this, C.m, C); }
-    const S = H.corner(d); if (!S) return; const n = K && left > 1 ? Math.random() < .35 && left > 2 ? 3 : Math.random() < .75 ? 2 : 1 : 1, m = []; for (let i = 0; i < n; i++) { const av = H.pick(this.e.kind, this.D.old); if (!av) break; const p = P.add(av, { edge:S.E }); g.way?.(p); m.push(p); } if (!m.length) return; const E = S.E, yaw = Math.atan2(E.dx, E.dz), C = m.length > 1 ? K.make(m, H.tie(m, this.D.tie), { goal:{ x:d.x, z:d.z } }) : null;
+    const H = this.H, g = H.g, P = g.people, K = g.companies, d = this.d, left = this.left, own = !!WHO[this.e.kind] || this.D.old !== undefined; if (g.rally?.on && dist2(g.player.x, g.player.z, d.x, d.z) > 60*60) return; const W = this.flow ??= K?.flow(d.x, d.z, 170, 14) || false;
+    if (!own && K && Math.random() < .55) for (const C of K.L) { const p = C.m[0]; if (C.over || C.visit || C.state !== 'walk' || C.conv?.on || C.m.length > left+1 || !p) continue; const e = dist2(p.x, p.z, d.x, d.z); if (e > 48*48 || e < 64 || C.m.some(p => C.busy(p) || p.state !== 'walk') || Math.random() < .5 || !C.lead(d, 14)) continue; return new Come(this, C.m, C); }
+    const n = K && left > 1 ? Math.random() < .35 && left > 2 ? 3 : Math.random() < .7 ? 2 : 1 : 1, S = W && H.corner(W, (this.q.from-H.h)*60-Math.random()*20+5, n > 1 ? .82 : 1.25), m = []; if (!S) return; for (let i = 0; i < n; i++) { const av = H.pick(this.e.kind, this.D.old); if (!av) break; const p = P.add(av, { edge:S.E }); g.way?.(p); m.push(p); } if (!m.length) return; const E = S.E, yaw = Math.atan2(E.dx, E.dz), C = m.length > 1 ? K.make(m, H.tie(m, this.D.tie), { goal:{ x:d.x, z:d.z } }) : null;
     m.forEach((p, i) => { const [f, o] = C ? C.slot(i) : [0, .3], q = clamp(S.s+f, .05, E.len-.05), w = (C ? C.side : 0)+o; p.x = E.x+E.dx*q+E.nx*w; p.z = E.z+E.dz*q+E.nz*w; p.yaw = yaw; p.cs = q; p.v = C ? C.v0 : 1.2; if (i) p.arms = null; }); if (C) { C.v = C.v0; C.ref = S.s; } new Come(this, m, C);
   }
   /** p stands at the door and goes in: to his place when the room is there, otherwise he is simply gone */
@@ -174,16 +176,19 @@ export class Hours {
   tie(m, t) { const K = this.g.companies, D = TIES[t]; return D && (!K.fits || K.fits(D, m)) ? t : null; }
   /** metres from a door to the nearest pavement one walks on */
   gap(d) { const G = this.g.graph; let b = 1e9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of G.pcell.get(G.key(d.x+i*32, d.z+j*32)) || []) for (const e of G.pn[n].e) { const a = G.pn[n], c = G.pn[e.to], ux = c.x-a.x, uz = c.z-a.z, t = clamp(((d.x-a.x)*ux+(d.z-a.z)*uz)/(ux*ux+uz*uz || 1), 0, 1); b = Math.min(b, Math.hypot(d.x-a.x-ux*t, d.z-a.z-uz*t)); } return Math.max(2.5, b); }
-  /** a stretch of pavement 24 to 58 m from the door that nobody looks at: { E, s } */
-  corner(d) { const g = this.g, G = g.graph, L = []; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const n of G.pcell.get(G.key(d.x+i*32, d.z+j*32)) || []) { const a = G.pn[n], r = dist2(a.x, a.z, d.x, d.z); if (r < 24*24 || r > 58*58) continue; for (const e of a.e) if (!e.t) { const b = G.pn[e.to]; if (dist2(b.x, b.z, d.x, d.z) < r) L.push([n, e]); } } for (let k = 0; k < 6 && L.length; k++) { const [n, e] = L.splice(Math.random()*L.length|0, 1)[0], E = g.people.edge(n, e.to, e), s = Math.min(E.len-.2, 1+Math.random()*3); if (E.len > 1.5 && this.unseen(E.x+E.dx*s, E.z+E.dz*s)) return { E, s }; } return null; }
+  /** a stretch of pavement that nobody looks at, about as far from the door (W = flow to it) as one walks in t seconds with v m/s: { E, s } */
+  corner(W, t, v) {
+    if (t*v > 92) return null; const g = this.g, P = g.graph.pn, L = [], want = Math.max(20, t*v); for (const [n, r] of W.D) { const m = W.N.get(n), e = r > 18 && r < 104 && P[n].e.find(e => e.to === m); if (e && !e.t) L.push([Math.abs(r-want)+Math.random()*9, n, e]); } L.sort((a, b) => a[0]-b[0]);
+    for (let k = 0; k < 9 && k < L.length; k++) { const [, n, e] = L[k], E = g.people.edge(n, e.to, e), s = Math.min(E.len-.2, 1+Math.random()*3); if (E.len > 1.5 && this.unseen(E.x+E.dx*s, E.z+E.dz*s)) return { E, s }; } return null;
+  }
   /** does the player see somebody who stands there? */
   unseen(x, z) { const g = this.g, c = g.R.cam, o = c.position, dx = x-o.x, dz = z-o.z, d = Math.hypot(dx, dz); if (d < 13) return false; if (d > 120) return true; const m = c.matrixWorld.elements; if ((-dx*m[8]-dz*m[10])/d < .3*Math.hypot(m[8], m[10])) return true; const dy = g.city.T(x, z)+1.5-o.y, D = Math.hypot(d, dy); return g.phys.cast(o.x, o.y, o.z, dx/D, dy/D, dz/D, D-1, GR.cam) < D-1.5; }
   /** they stand beside the door and talk about it, then they walk on together */
-  gather(L, { d, tie, talk }) {
-    const K = this.g.companies; L = L.filter(p => !p.gone && p.alive && !p.co && !p.own && !p.brain); if (!K || L.length < 2) return; const C = K.make(L, this.tie(L, tie), { state:'stand', at:[L[0].x, L[0].z] }), q = this.aside(d), th = talk && any(talk); if (q) { C.round(q[0], q[1], 14+Math.random()*16); this.stood = (this.stood || []).filter(s => s[2] > this.T); this.stood.push([q[0], q[1], this.T+16]); } else C.walkOn(); if (th) { C.conv = { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0, next:th }; C.t_ = this.T+1.5; }
+  gather(L, { d, tie, talk, q, a0 }) {
+    const K = this.g.companies; L = L.filter(p => !p.gone && p.alive && !p.co && !p.own && !p.brain); if (!K || L.length < 2) return; const C = K.make(L, this.tie(L, tie), { state:'stand', at:[L[0].x, L[0].z] }), T = this.T, th = talk && any(talk.filter(k => !(this.told?.[k] > T))); if (th) (this.told ||= {})[th] = T+260; /* one of the groups tells it, the others have their own subjects */ if (q ||= this.aside(d, 16)) { C.round(q[0], q[1], 16+Math.random()*16); if (a0 !== undefined) C.a0 = a0; } else C.walkOn(); if (th) { C.conv = { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0, next:th }; C.t_ = this.T+1.5; }
   }
-  /** a free place beside a door where nobody is in the way */
-  aside(d) { const S = this.g.scenes?.stage; for (const f of [1.8, 2.6, 1.3, 3.4]) for (const s of Math.random() < .5 ? [2.3, -2.3, 3.6, -3.6, 5, -5] : [-2.3, 2.3, -3.6, 3.6, -5, 5]) { const x = d.x+d.nx*f+d.nz*s, z = d.z+d.nz*f-d.nx*s; if (this.stood?.some(q => q[2] > this.T && dist2(q[0], q[1], x, z) < 4.4) || S && !S.free(x, z, .9)) continue; return [x, z]; } return null; }
+  /** a free place beside a door where nobody is in the way, kept for t seconds */
+  aside(d, t) { this.stood = (this.stood || []).filter(s => s[2] > this.T); const S = this.g.scenes?.stage; for (const f of [1.8, 2.6, 1.3, 3.4]) for (const s of Math.random() < .5 ? [2.3, -2.3, 3.6, -3.6, 5, -5] : [-2.3, 2.3, -3.6, 3.6, -5, 5]) { const x = d.x+d.nx*f+d.nz*s, z = d.z+d.nz*f-d.nx*s; if (this.stood?.some(q => q[2] > this.T && dist2(q[0], q[1], x, z) < 4.4) || S && !S.free(x, z, .9)) continue; this.stood.push([x, z, this.T+t]); return [x, z]; } return null; }
   /** two guests of a house leave together and talk about it outside */
   pair(H, p) { const A = AFTER[H.R.kind]; if (!A || p.by || p.ev || p.job || Math.random() > .65) return; const q = H.list.find(q => q !== p && !q.job && !q.ev && !q.by && !q.inn && q.state === 'stay' && q.at); if (!q) return; q.until = Math.min(q.until, this.T+1); q.todo = 0; q.paid = true; const h = this.h; new By(this, [p, q], this.about(H.R)); }
   about(R) { const h = this.h, A = AFTER[R.kind]?.find(q => h >= q[0] && h < q[1]); return { d:{ x:R.door.x, z:R.door.z, nx:R.p.nx, nz:R.p.nz }, tie:null, talk:A ? A[2] : null }; }

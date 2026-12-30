@@ -32,7 +32,7 @@ class Home {
   drop(p, gone) { p.ev?.lost(p); let i = this.list.indexOf(p); if (i >= 0) this.list.splice(i, 1); i = this.F.list.indexOf(p); if (i >= 0) this.F.list.splice(i, 1); this.leave(p); if (gone && !p.gone) this.g.people.remove(p); }
   leave(p) { const s = p.at; if (s) { s.occ = Math.max(0, (s.occ || 1)-1); p.at = null; } }
   /** back to the pavement as a normal passer-by */
-  free(p) { this.cover(p, false); this.drop(p); p.by = null; p.goal = null; p.home = null; p.brain = null; p.keep = false; p.k.room = 0; p.way = null; if (p.state !== 'flee') { p.state = 'walk'; p.act(null); } p.edge = null; p.y = this.g.city.T(p.x, p.z)+.14; this.g.people.attach(p); }
+  free(p) { p.been = [this.R.e.id, this.g.people.time+240]; this.cover(p, false); this.drop(p); p.by = null; p.goal = null; p.home = null; p.brain = null; p.keep = false; p.k.room = 0; p.way = null; if (p.state !== 'flee') { p.state = 'walk'; p.act(null); } p.edge = null; p.y = this.g.city.T(p.x, p.z)+.14; this.g.people.attach(p); }
   clear() { this.shut = true; for (const p of [...this.list]) { const a = into(this.R.p, p.x, this.R.y, p.z); if (a[2] > .4 && !p.job && p.alive && !p.rag) this.free(p); else if (p.rag || !p.alive || p.state === 'down') { this.drop(p); p.home = null; p.brain = null; p.keep = false; } else this.drop(p, true); } }
   /** staff at their places */
   staff() {
@@ -64,7 +64,7 @@ class Home {
   /** somebody from the street comes in, or somebody is already here (first) */
   guest(first) {
     const g = this.g, P = g.people, R = this.R; let p; if (first) { const av = P.pick(this.who()); if (!av) return; p = this.add(av, { state:'stay' }); if (WALKIN.test(R.kind)) p.paid = true; const s = this.spot(p); if (!s) { this.drop(p, true); return; } const q = R.at(s.x, -s.z); p.x = q[0]; p.y = R.y+lift(s); p.z = q[2]; p.yaw = R.yaw+s.yaw; p.at = s; s.occ = (s.occ || 0)+1; this.browse(p, s); }
-    else { const d = R.at(R.gate(0), .8); let bd = 12*12; for (const q of P.near) { if (q.state !== 'walk' || q.home || q.own || q.keep || q.brain || q.f?.busy || q.edge?.t || q.lead || q.co && !this.fits(q.co)) continue; const e = dist2(q.x, q.z, d[0], d[2]); if (e < bd && e > 1.5) { bd = e; p = q; } } if (!p || !g.phys || g.phys.cast(p.x, (p.y ?? R.y)+.9, p.z, (d[0]-p.x)/Math.sqrt(bd), 0, (d[2]-p.z)/Math.sqrt(bd), Math.sqrt(bd)-.3, GR.cam) !== Infinity) return; const C = p.co; if (C) { const m = [...C.m]; C.end(); for (const q of m) if (q !== p) { this.take(q); if (this.go(q)) this.plan(q); else this.free(q); } if (m.length > 1) this.F.Q.hours.party(this, m, C.tie); } this.take(p); if (!this.go(p)) { this.free(p); return; } g.emit('event', { kind:'enter', x:p.x, z:p.z, k:.05, who:p, to:null, what:R.kind, tags:['room'], r:5 }); }
+    else { const d = R.at(R.gate(0), .8); let bd = 12*12; for (const q of P.near) { if (q.state !== 'walk' || q.home || q.own || q.keep || q.brain || q.f?.busy || q.edge?.t || q.lead || this.been(q) || q.co && !this.fits(q.co)) continue; const e = dist2(q.x, q.z, d[0], d[2]); if (e < bd && e > 1.5) { bd = e; p = q; } } if (!p || !g.phys || g.phys.cast(p.x, (p.y ?? R.y)+.9, p.z, (d[0]-p.x)/Math.sqrt(bd), 0, (d[2]-p.z)/Math.sqrt(bd), Math.sqrt(bd)-.3, GR.cam) !== Infinity) return; const C = p.co; if (C) { const m = [...C.m]; C.end(); for (const q of m) if (q !== p) { this.take(q); if (this.go(q)) this.plan(q); else this.free(q); } if (m.length > 1) this.F.Q.hours.party(this, m, C.tie); } this.take(p); if (!this.go(p)) { this.free(p); return; } g.emit('event', { kind:'enter', x:p.x, z:p.z, k:.05, who:p, to:null, what:R.kind, tags:['room'], r:5 }); }
     this.plan(p);
   }
   /** what he has in mind: so many places to look at, then the till */
@@ -72,7 +72,9 @@ class Home {
   /** somebody from the street belongs to this room from here on */
   take(p) { p.home = this; p.keep = true; p.brain = this.brain; p.k = { ...p.k }; this.cover(p, true); p.edge = null; p.goal = null; this.list.push(p); this.F.list.push(p); p.hold(null); p.arms = null; }
   /** would a whole company come in here? two or three who have nothing else in mind */
-  fits(C) { return !C.over && !C.visit && !C.conv?.on && C.state === 'walk' && C.m.length < 4 && C.m.every(p => !C.busy(p) && p.state === 'walk' && !p.join); }
+  fits(C) { return !C.over && !C.visit && !C.conv?.on && C.state === 'walk' && C.m.length < 4 && C.m.every(p => !C.busy(p) && p.state === 'walk' && !p.join && !this.been(p)); }
+  /** has he just come out of here? */
+  been(p) { return p.been?.[0] === this.R.e.id && p.been[1] > this.g.people.time; }
   spot(p) { const L = this.R.m.spots.filter(s => (!s.sex || s.sex === p.sex) && (s.name === 'look' || s.folk || s.do && DOES.test(s.do)) && !s.occ); return L.length ? any(L) : null; }
   /** somebody gets up from the desk: coffee, printer, window, a word at the board */
   pause(p) { const L = this.R.m.spots.filter(s => !s.occ && (s.folk || BREAK.test(s.do || '')) && !s.p), s = L.length && any(L); if (!s) return false; p.act(null); if (!this.route(p, s.x, s.z)) { this.idle(p); return false; } s.occ = 1; p.at = s; p.state = 'walk'; p.goal = 'break'; return true; }
@@ -86,7 +88,7 @@ class Home {
   /** on to the next thing: another shelf, the till, a seat, the street */
   go(p) {
     const R = this.R; if (R.m.lift && !p.down && (p.todo === undefined || p.todo <= 0) && (R.n || R.open && R.lift && !this.g.rooms?.lifts.ride) && Math.random() < (R.n ? 1 : .8)) { this.leave(p); if (this.toLift(p)) return true; } this.leave(p); p.act(null); const to = (s, st) => { if (!this.route(p, s.x, s.z)) return false; s.occ = (s.occ || 0)+1; p.at = s; p.state = 'walk'; p.goal = st; return true; }; if (p.todo-- > 0 || p.todo === undefined) { const s = this.spot(p); if (s && to(s, 'look')) return true; } if (!p.paid) { const t = R.m.spots.find(s => s.name === 'till' && !s.occ); if (t && R.keeper && to(t, 'pay')) return true; }
-    this.F.Q.hours.pair(this, p); const e = R.at(R.gate(0)+(Math.random()-.5)*.4, 1.1); const a = into(R.p, e[0], R.y, e[2]); if (this.route(p, a[0], a[2])) { p.state = 'walk'; p.goal = 'out'; return true; } return false;
+    this.F.Q.hours.pair(this, p); const s = p.by?.spot(p), e = s ? [s[0], 0, s[1]] : R.at(R.gate(0)+(Math.random()-.5)*.4, 1.1); const a = into(R.p, e[0], R.y, e[2]); if (this.route(p, a[0], a[2])) { p.state = 'walk'; p.goal = 'out'; return true; } return false;
   }
   browse(p, s) { if (p.ev) { p.ev.settle(p); return; } const long = s.sit || s.do && s.folk; p.state = 'stay'; p.v = 0; p.until = this.g.people.time+(long ? 24+Math.random()*50 : 5+Math.random()*11); p.act(any(s.clips || (s.sit ? SIT : s.do && (DO[s.do] || DESK[s.do])?.clip && Math.random() < .6 ? [(DO[s.do] || DESK[s.do]).clip] : ['idle_look_around','think','phone_text','idle_neutral_4','fid_think','pickup'])), { fade:.4 }); }
   mind(p, dt, near) {
