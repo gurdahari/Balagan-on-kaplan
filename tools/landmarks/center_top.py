@@ -112,7 +112,8 @@ m.cprism(circle(*C.CA, 17.4, 16), DECK_A, TA); m.cprism(circle(*CB, 11.8, 12), D
 # ------------------------------------------------------------------ roofs
 SAIL = [(-1090.7, 267.7), (-1038.9, 223.4)], C.A_NE; HA = C.LA.V; HB = C.LB.V
 CIN = Polygon([(-1007.7, 223.4), (-992.9, 215.0), (-1003.8, 193.9), (-1018.8, 202.3)]); PLANT = Polygon([(-1040, 222), (-1024.6, 231), (-1012, 231), (-1012, 212), (-1020, 206), (-1036, 212)])
-pa = Polygon(A).buffer(-.42); pb = Polygon(B).buffer(-.42); STRIP = Polygon([(-1066, 300), (-1022, 243), (-1014, 252), (-1058, 309)])
+OUTA = Polygon(F1.P+F2.P+F3.P+F4.P[1:]+F5.P[1:]+F6.P[1:]).buffer(0); OUTB = Polygon(F7.P+F8.P[1:]+F9.P[1:]+F10.P).buffer(0)      # what the walls really enclose, with the round corners
+pa = OUTA.buffer(-.42); pb = OUTB.buffer(-.42); STRIP = Polygon([(-1066, 300), (-1022, 243), (-1014, 252), (-1058, 309)])
 dk = pa.difference(HA.buffer(.3)).difference(circle(*C.CA, 14.4, 24)); dark = dk.intersection(Polygon(C.A_NE+[(-1012, 238), (-1066, 312)])); ro.flat(world(8, srgb('#d9c9a8')), dk.difference(dark), DECK_A); ro.flat(ASPHALT.tint(200, 200, 200), dark, DECK_A); m.cflat(dk, DECK_A)
 db = pb.difference(HB.buffer(.3)).difference(circle(*CB, 11.4, 24)); hi = db.intersection(Polygon([(-990, 262), (-960, 320), (-930, 312), (-972, 238), (-992, 252)])); lb = db.difference(hi); ro.flat(ASPHALT.tint(205, 205, 205), lb, DECK_B); ro.flat(world(10, srgb('#cfcabd')), hi, 14.6); m.cflat(lb, DECK_B); m.cflat(hi, 14.6)
 q = list(hi.exterior.coords); ro.strip(STONE, [p for p in C.arc(CB, 27.4, 60, -40, 1)][:0] or [(-960, 320), (-990, 262)], DECK_B, 14.6)
@@ -126,9 +127,9 @@ sails([(-1090.7, 267.7), (-1038.9, 223.4)], C.A_NE, 13, 14.3, 14.9, plain(0, srg
 sails(C.arc(CB, 22.6, 112, 33, 8), C.arc(CB, 32., 112, 33, 8), 9, 14.6, 15.4, plain(0, srgb('#8c9a92')), WHITE, .5)
 for V, z in ((HA, DECK_A), (HB, DECK_B)):                         # low wall round the openings
     r = list(shapely.geometry.polygon.orient(V.buffer(.3, join_style='mitre'), 1.).exterior.coords)[:-1]; ro.sweep(WHITE, r, [(0, z-.05), (0, z+1.5), (-.25, z+1.5), (-.25, z-.6)], True, False); V_ = Front(r+[r[0]]); V_.solid(m, 0, V_.L, lambda x, y, z=z: z, z+1.5)
-c0 = shapely.geometry.polygon.orient(CIN, 1.); r0 = list(c0.exterior.coords)[:-1]; r1 = list(shapely.affinity.scale(c0, .62, .62).exterior.coords)[:-1]; MET = world(20, srgb('#c9cbcb')); ro.strip(CLAD if False else STONE, r0, DECK_A, 16.6, True)
-for i in range(4): a, b, c, d = r0[i], r0[(i+1) % 4], r1[(i+1) % 4], r1[i]; ro.quad(MET, (*a, 16.6), (*b, 16.6), (*c, 18.9), (*d, 18.9))
-ro.poly(world(20, srgb('#d5d7d7')), [(*p, 18.9) for p in r1], (0, 0, 1)); m.cprism(CIN, DECK_A, 18.)
+c0 = shapely.geometry.polygon.orient(CIN, 1.); r0 = list(c0.exterior.coords)[:-1]; r1 = list(shapely.affinity.scale(c0, .62, .62).exterior.coords)[:-1]; MET = world(20, srgb('#c9cbcb')); ro.strip(CLAD if False else STONE, r0, DECK_A, 17.2, True)
+for i in range(4): a, b, c, d = r0[i], r0[(i+1) % 4], r1[(i+1) % 4], r1[i]; ro.quad(MET, (*a, 17.2), (*b, 17.2), (*c, 21.2), (*d, 21.2))
+ro.poly(world(20, srgb('#d5d7d7')), [(*p, 21.2) for p in r1], (0, 0, 1)); m.cprism(CIN, DECK_A, 20.)
 for x, y, w, d, h in ((-1019., 226.5, 9., 5.4, 2.6), (-1018.5, 219.5, 9., 6., 2.9), (-1030., 218., 8.4, 8., 2.4), (-1032., 228., 6., 5., 2.)):
     ro.box(plain(1, srgb('#6e7072')), x, y, DECK_A, w, d, h, rad(-4), 'nsewt', True); [rd.box(BLACK, x-w/2+w*(i+.5)/5, y, DECK_A+h+.01, w/5-.25, d-.6, .02, rad(-4), 't') for i in range(5)]; rd.box(STEEL, x, y, DECK_A+h+.03, w+.3, .16, .16, rad(-4), 'nsewt')
 ro.cyl(WHITE, -1042., 249.6, DECK_A, 4.9, 3.1, 28, solid=True); rd.cyl(plain(1, srgb('#d8d6cf')), -1042., 249.6, DECK_A+3.1, 4.5, .12, 28)
@@ -147,3 +148,36 @@ for i in range(NR):
     (o0, n0, z0), (o1, n1, z1) = XS[i], XS[i+1]; ro.quad(ASPHALT, (*o0, z0), (*o1, z1), (*n1, z1), (*n0, z0)) if (o1[0]-o0[0])*(n0[1]-o0[1])-(o1[1]-o0[1])*(n0[0]-o0[0]) > 0 else ro.quad(ASPHALT, (*n0, z0), (*n1, z1), (*o1, z1), (*o0, z0)); m.cquad((*o0, z0), (*o1, z1), (*n1, z1), (*n0, z0))
     a, b = OU.at(OU.L*i/NR), OU.at(OU.L*(i+1)/NR); ga, gb = st(*a)-.3, st(*b)-.3; V = [(*b, gb), (*a, ga), (*a, z0+.95), (*b, z1+.95)]; ro.quad(STONE, *V); ro.quad(STONE, (*o0, z0), (*o1, z1), (*o1, z1+.95), (*o0, z0+.95)); ro.quad(COPE, (*a, z0+.95), (*o0, z0+.95), (*o1, z1+.95), (*b, z1+.95), two=True); w = hypot(b[0]-a[0], b[1]-a[1]); m.cwall((a[0]+o1[0])/2, (a[1]+o1[1])/2, min(ga, gb), w, .36, (z0+z1)/2+.9-min(ga, gb), math.atan2(b[1]-a[1], b[0]-a[0]))
     if i % 2 == 0: c0, c1 = lerp(o0, n0, .5), lerp(o1, n1, .5); rd.beam(plain(0, (235, 235, 230)), (*c0, z0+.012), (*lerp(c0, c1, .7), z0+(z1-z0)*.7+.012), .12, .01)
+
+# ------------------------------------------------------------------ parked cars on the roof, where the aerial picture shows them; yellow lines of the places
+pk = m.group('parked', far=420); rng_ = random.Random(77); COL = ['#e9e9e6', '#e9e9e6', '#c3c6c8', '#8d9195', '#3a3d41', '#1d1f22', '#1d1f22', '#2d4a78', '#8c1f1f', '#d9d2c2', '#6e7a70']; PANE = plain(4, srgb('#14181c')); TYRE = plain(0, srgb('#131313'))
+def car(x, y, z, ang, col):
+    c = plain(4, srgb(col)); W = .88; S = [(-2.12, .24), (2.08, .24), (2.16, .62), (1.98, .80), (1.02, .98), (.38, 1.44), (-1.05, 1.47), (-1.72, 1.02), (-2.14, .95)]; I = [(-1.60, 1.02), (.94, 1.00), (.32, 1.38), (-1.02, 1.41)]
+    with m.at(x, y, z, ang):
+        for s_ in (-1, 1): pk.poly(c, [(p[0], s_*W, p[1]) for p in (S if s_ < 0 else S[::-1])], (0, s_, 0)); pk.poly(PANE, [(p[0], s_*(W+.006), p[1]) for p in (I if s_ < 0 else I[::-1])], (0, s_, 0)); [pk.poly(TYRE, [(e+.32*cos(2*pi*i/8*-s_), s_*(W+.012), .32+.32*sin(2*pi*i/8*-s_)) for i in range(8)], (0, s_, 0)) for e in (-1.32, 1.34)]
+        for a, b in zip(S[2:], S[3:]+S[:0]): k = PANE if (a, b) in ((S[4], S[5]), (S[6], S[7])) else c; pk.quad(k, (a[0], -W, a[1]), (a[0], W, a[1]), (b[0], W, b[1]), (b[0], -W, b[1]))
+        for a, b, r in ((S[1], S[2], 1), (S[8], S[0], 0)): pk.quad(c, (a[0], -W, a[1]), (a[0], W, a[1]), (b[0], W, b[1]), (b[0], -W, b[1]))
+        pk.quad(plain(4, srgb('#a01818')), (-2.15, W-.05, .70), (-2.15, .50, .70), (-2.15, .50, .84), (-2.15, W-.05, .84)); pk.quad(plain(4, srgb('#a01818')), (-2.15, -.50, .70), (-2.15, -W+.05, .70), (-2.15, -W+.05, .84), (-2.15, -.50, .84)); m.cbox(0, 0, 0, 4.3, 1.76, 1.4)
+YEL = plain(0, srgb('#d8b23c'))
+def row(x0, y0, x1, y1, z, turn=90., fill=.82, step=2.55, dep=4.7):
+    L = hypot(x1-x0, y1-y0); a = math.atan2(y1-y0, x1-x0); n = int(L/step); d = a+rad(turn)
+    for i in range(n+1):
+        p = lerp((x0, y0), (x1, y1), i*step/L); pk.beam(YEL, (p[0]-cos(d)*dep/2, p[1]-sin(d)*dep/2, z+.012), (p[0]+cos(d)*dep/2, p[1]+sin(d)*dep/2, z+.012), .10, .01)
+        if i < n and rng_.random() < fill: q = lerp((x0, y0), (x1, y1), (i+.5)*step/L); car(q[0]+rng_.uniform(-.12, .12), q[1], z, d+(pi if rng_.random() < .4 else 0)+rng_.uniform(-.03, .03), rng_.choice(COL))
+da = DECK_A+.01
+for r in ((-1066.5, 296., -1028., 246.5, da), (-1059., 283., -1052.5, 274., da, 90., .7), (-1051., 256.5, -1042., 251.5, da, 90., .7), (-1155., 289.5, -1144., 295.5, da, 70.), (-1137., 281., -1114., 294.5, da, 80.), (-1140.5, 292.5, -1121., 306., da, 80.), (-1158., 277.5, -1141., 274.5, da, 80., .9), (-1126., 277.5, -1113., 287., da, 80., .5), (-1113., 268.5, -1105.5, 276.5, da, 80., .8), (-1101., 272., -1091., 281., da, 80., .5), (-1088., 338.5, -1082., 325., da, 90., .45, 2.6), (-1036.5, 325., -1031.5, 311.5, DECK_B+.01, 90., .5), (-1018.5, 327.5, -1008., 324., DECK_B+.01, 90., .4)): row(*r)
+# ------------------------------------------------------------------ awnings of the music shop
+AW = world(23, srgb('#7a2430'))
+for i in range(4):
+    u = u9+1.2+i*3.7; a, b, c, d = F9.at(u, .02), F9.at(u+3.3, .02), F9.at(u+3.3, 1.35), F9.at(u, 1.35); de.quad(AW, (*d, 3.05), (*c, 3.05), (*b, 3.95), (*a, 3.95), two=True); de.quad(AW, (*d, 2.8), (*c, 2.8), (*c, 3.05), (*d, 3.05), two=True)
+# ------------------------------------------------------------------ from far: the same shapes with few triangles
+for p, z1, a in ((OUTA, 15.2, 0), (OUTB, 15.4, 1)): q = p.simplify(.6); fa.strip(CLAD if False else STONE, ring(q), -.4, z1, True); fa.flat(world(10, srgb('#cbbfa6') if a == 0 else srgb('#a9a6a0')), q, z1)
+for a, b, z0, z1 in ((A[22], B[0], 4.75, 15.4), (A[16], B[3], 5.25, 15.4)): fa.beam(STONE, (*a, (z0+z1)/2+(z1-z0)/2), (*b, (z0+z1)/2+(z1-z0)/2), 9., z1-z0)
+for i in range(24):
+    a, b = 15*i-180, 15*i-165; mid = (a+b)/2; gl = glassy(mid); t = 27 if gl else 33; bay = 3.4 if gl else 4.45; w = 2*pi*RA/24; k = i*w/bay
+    fa.mesh(facade(t, (215, 232, 246) if gl else BEI), [P(a, RA, DECK_A), P(b, RA, DECK_A), P(b, RA, TA+1.5), P(a, RA, TA+1.5)], [Nn(a), Nn(b), Nn(b), Nn(a)], ((0, 1, 2), (0, 2, 3)), [(k, 0), (k+w/bay, 0), (k+w/bay, (TA-AZ)/(FT if gl else FT*2)+.9), (k, (TA-AZ)/(FT if gl else FT*2)+.9)])
+    fl_ = isflat(mid); fa.quad(WHD if fl_ else WH.k(.86), Q(a, 17.6 if fl_ else 16.6, DECK_B), Q(b, 17.6 if fl_ else 16.6, DECK_B), Q(b, 17.6 if fl_ else 16.6, TB+.5), Q(a, 17.6 if fl_ else 16.6, TB+.5))
+    if not fl_:
+        for j in range(NB_): z = BZ+j*FB; r0, r1 = (19.2, 18.) if (i+j) % 2 else (18., 19.2); fa.quad(BRN, Q(a, r0, z+.1), Q(b, r1, z+.1), Q(b, r1, z+1.24), Q(a, r0, z+1.24)); fa.quad(WH, Q(a, r0+.02, z-.1), Q(b, r1+.02, z-.1), Q(b, r1+.02, z+.34), Q(a, r0+.02, z+.34))
+    fa.quad(WHD, Q(a, 19.4, TB+.2), Q(b, 19.4, TB+.2), Q(b, 18.2, TB+5.2), Q(a, 18.2, TB+5.2), two=True)
+fa.cyl(world(10, (205, 205, 200)), *C.CA, TA+1.4, RA, .1, 24); fa.cyl(plain(1, srgb('#8d9297')), *C.CA, TA+1.4, 7.4, 3., 12); fa.cyl(world(10, (208, 206, 198)), *CB, TB+.4, 18., 2., 24)

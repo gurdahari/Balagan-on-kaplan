@@ -5,7 +5,7 @@ UN, BLANK = C.place(); G = {'1': C.G1, '2': C.G2, '3': C.G3, '4': C.G4, '5': C.G
 DECK_A, DECK_B = 12.9, 13.2                                       # heights of the roof decks
 ground = lambda x, y: st(x, y)-.25                                # walls start a little under the pavement
 m = Model('center', C.OX, C.OY, C.H0, replaces=[31607, 36122, 36119, 30957], seed=50)
-sh = m.group('shell', far=1500); de = m.group('detail', far=330); lo = m.group('gate', far=230); ro = m.group('roof', far=1500); rd = m.group('roofs', far=420); tw = m.group('tower', far=1500); td = m.group('towers', far=650); ni = m.group('night', far=900)
+sh = m.group('shell', far=560); de = m.group('detail', far=330); lo = m.group('gate', far=230); ro = m.group('roof', far=560); rd = m.group('roofs', far=420); tw = m.group('tower', far=560); td = m.group('towers', far=560); ni = m.group('night', far=560); jo = m.group('joints', far=48, cast=False); fa = m.group('from_far', near=560)
 BO = []                                                           # boards for the game: dict(key | he en, p, a, w, h, bg, fg, st)
 def board(F, u, z, w, h, out=.06, **k): p = F.at(u, out); BO.append(dict(p=[round(p[0]-m.ox, 2), round(z, 2), round(m.oy-p[1], 2)], a=m.yaw(math.atan2(*F.n(u)[1::-1])), w=w, h=h, **k))
 # ------------------------------------------------------------------ recess with shops along the street
@@ -51,12 +51,26 @@ def gate(F, a, b, k, soff):
     g.box(LAMP, *o(W/2, -.1), z+h-.02, W-1.2, .12, .02, ang, 'b'); m.link(m.node(*o(W/2, 1.2), z), m.node(*o(W/2, -1.4), z)); m.spot('gate', *o(W/2, 0), z, math.atan2(n[1], n[0]), n=int(k)); m.spot('guard', *o(1.05, -1.0), z, math.atan2(n[1], n[0]))
     BO.append(dict(gate=int(k), p=[round(o(W/2, .16)[0]-m.ox, 2), round(z+h+.1, 2), round(m.oy-o(W/2, .16)[1], 2)], a=m.yaw(math.atan2(n[1], n[0])), w=round(W-.3, 2), h=round(min(.8, soff-z-h-.16), 2)))
 # ------------------------------------------------------------------ outer walls. All heights above floor 1 of the north end of A (street there = 0)
-def front(F, z0, top, deck, holes=(), wins=(), u0=0., u1=None, t=.35):
+def seams(F, u0, u1, z0, z1, holes, dz=1.2, du=2.4):
+    """thin joints of the stone panels"""
+    n = int((z1-z0)/dz); Z = [z0+dz*(i+1) for i in range(n) if z0+dz*(i+1) < z1-.3]
+    for z in Z:
+        x = u0
+        for a, b in sorted((h[0], h[1]) for h in holes if not callable(h[2]) and h[2]-.05 < z < h[3]+.05)+[(u1, u1)]:
+            if a-x > .05: F.quad(jo, JOINT, x, a, z-.007, z+.007, .008)
+            x = max(x, b)
+    for i in range(1, int((u1-u0)/du)):
+        u = u0+i*du; lo_ = z0
+        for a, b in sorted((h[2], h[3]) for h in holes if not callable(h[2]) and h[0]-.05 < u < h[1]+.05)+[(z1, z1)]:
+            if a-lo_ > .05: F.quad(jo, JOINT, u-.007, u+.007, lo_, a, .008)
+            lo_ = max(lo_, b)
+def front(F, z0, top, deck, holes=(), wins=(), u0=0., u1=None, t=.35, joints=True):
     """clad wall with ribbon windows and slits, coping, inner side of the parapet"""
     u1 = F.L if u1 is None else u1; F.wall(sh, CLAD, z0, top, holes, t, u0, u1, solid=False)
     for u, v, a, b, kw in wins: F.ribbon(sh, de, u, v, a, b, t-.03, **kw)
     for h in holes:                                               # panes of the slits
         if h[1]-h[0] < 2.9 and not any(w[0] == h[0] for w in wins): F.quad(sh, Tile(29, (255, 255, 255), 2.*(h[1]-h[0]), h[3]-h[2]+.001), h[0], h[1], h[2], h[3], -t+.05)
+    if joints: seams(F, u0, u1, z0(*F.at(u0)) if callable(z0) else z0, top, holes)
     F.ledge(sh, COPE, u0, u1, -.42, .05, top+.10); F.quad(de, COPE, u0, u1, top, top+.10, .05); F.ledge(de, COPE, u0, u1, 0, .05, top, False); F.quad(sh, STONE, u0, u1, deck-.05, top+.10, -.42, True); F.solid(m, u0, u1, (lambda x, y: deck-1.), top)
 def slits(u0, u1, z0, z1, w, gap): n = int((u1-u0)/(w+gap)); s = (u1-u0-n*(w+gap)+gap)/2+u0; return [(s+i*(w+gap), s+i*(w+gap)+w, z0, z1) for i in range(n)]
 def rib(*q, **k): return (*q, k)
@@ -80,7 +94,7 @@ def castro():
     for i, u in enumerate(U):
         a, b = (*F.at(u, o0+.03), z1+.02), (*F.at(u, o1+.03), z2-.24); d.beam(DARKSTEEL, a, b, .07, .05)
         if i % 2 == 0: q, r = F.at(u, o1), F.at(u, o1+.85); d.beam(DARKSTEEL, (*q, z2-.1), (*r, z2+.15), .04, .04); ni.ball(LAMP, r[0], r[1], z2+.10, .09, 6)
-    mid = F1.S[1]+4.3; board(F1, mid, 7.35, 9.6, 1.25, .95, he='', en='CASTRO', fg='#ffffff', bg=None, font='assistant', st=4, tilt=.33); board(F1, mid+1.2, 9.95, 15.5, 1.75, .12, lev=1)
+    mid = F1.S[1]+4.3; board(F1, mid, 7.05, 11.5, 1.75, .92, he='', en='C A S T R O', fg='#ffffff', bg=None, font='assistant', st=4, tilt=.33); board(F1, mid+1.2, 9.95, 15.5, 1.75, .12, lev=1)
 castro()
 # A: Dizengoff Street between the bridges
 F2 = Front(A[16:22]); s2 = 4.25
@@ -99,16 +113,16 @@ for F, a, b in ((F4, 0, F4.L), (F5, 0, F5.L), (F6, 0, F6.L)): F.solid(m, a, b, g
 F7 = Front([B[4]]+fillet(B[4], (-975.6, 243.9), B[7], 5.2, 9)+[B[7]]); ub = F7.S[-2]; e7 = F7.u((-958.4, 276.3)); s7 = 5.6; k0 = F7.S[-2]+5.
 front(F7, 6.8, 17.0, 14.6, [(2., k0-1.4, 6.95, 9.4), (4., k0-3., 12.4, 14.4)]+[(a, b, 9.2, 10.7) for a, b in ((k0+1.6, k0+11.), (k0+12.6, k0+22.), (k0+24., k0+36.))]+slits(k0+2., F7.L-3., 14.1, 14.9, .7, 1.3),
       [rib(2., k0-1.4, 6.95, 9.4, bay=2.1, tile=29, frame=DARKSTEEL), rib(4., k0-3., 12.4, 14.4, bay=1.7)]+[rib(a, b, 9.2, 10.7, bay=1.55, tile=25) for a, b in ((k0+1.6, k0+11.), (k0+12.6, k0+22.), (k0+24., k0+36.))])
-F7.quad(sh, plain(4, srgb('#131316')), 0, k0+.2, s7, 6.82, .10); F7.ledge(sh, DARK, 0, k0+.2, -.4, .10, s7, False); F7.ledge(de, DARK, 0, k0+.2, 0, .10, 6.82); recess(F7, 0, k0+.2, s7, ['be'], (), [])
+F7.quad(sh, plain(4, srgb('#131316')), 0, k0+.2, s7, 6.82, .10); F7.ledge(sh, DARK, 0, k0+.2, -.4, .10, s7, False); F7.ledge(de, DARK, 0, k0+.2, 0, .10, 6.82); recess(F7, 0, k0+.2, s7, ['be'], (), [], blind=GLS)
 F7.quad(sh, CLAD, k0+.2, F7.L, 6.1, 6.81); recess(F7, k0+.2, F7.L, 6.1, ['happyhour', 'luzz', 'pingpong', 'tabac', 'triangle', 'aminach'], ['6'], [k0+.9, e7-3.6, e7+3.4, F7.L-.6], blind=BRONZE)
 board(F7, F7.S[2]+3.2, 9.75, 7.6, 1.5, .10, be=1)
 # B: back side (north-east)
-F8 = Front(B[7:12]); front(F8, ground, 14.8, DECK_B, slits(4., F8.L-4., 6.2, 7.1, 1.4, 3.0)+slits(4., F8.L-4., 10.4, 11.3, 1.4, 3.0)); F8.solid(m, 0, F8.L, ground, 12.)
+F8 = Front(B[7:11]+fillet(B[10], B[11], B[13], 6., 4)[:1]); front(F8, ground, 14.8, DECK_B, slits(4., F8.L-4., 6.2, 7.1, 1.4, 3.0)+slits(4., F8.L-4., 10.4, 11.3, 1.4, 3.0)); F8.solid(m, 0, F8.L, ground, 12.)
 # B: north corner with Kley Zemer, gate 2 under the bridge
 F9 = Front(fillet(B[10], B[11], B[13], 6., 4)+B[13:14]+fillet(B[13], (-1061.6, 351.8), B[20], 5.2, 9)+[B[20], B[21], B[0]]); u9 = F9.u(B[20]); s9 = 4.3
 front(F9, s9, 18.2, DECK_B, [(16.2, 20.2, 9.6, 13.4)], [rib(16.2, 20.2, 9.6, 13.4, bay=1., tile=29, frame=DARKSTEEL)], 0, u9); front(F9, s9, 14.2, DECK_B, [(u9+3., F9.L-5., 6.6, 8.2)]+slits(u9+1., F9.L-1., 12.3, 13.1, .75, 1.), [rib(u9+3., F9.L-5., 6.6, 8.2)], u9, F9.L)
 F9.end(sh, CLAD if False else STONE, u9, -.42, 0, 14.2, 18.3, True)
-recess(F9, F9.u((-1057.6, 340.6))-14., F9.L, s9, ['kleyzemer'], (), [u9+.4, F9.L-.6]); F9.quad(sh, STONE, 0, F9.u((-1057.6, 340.6))-14., ground, s9); F9.solid(m, 0, F9.u((-1057.6, 340.6))-14., ground, s9)
+recess(F9, F9.u((-1057.6, 340.6))-14., F9.L, s9, ['kleyzemer'], (), [u9+.4, F9.L-.6], blind=GLS); F9.quad(sh, STONE, 0, F9.u((-1057.6, 340.6))-14., ground, s9); F9.solid(m, 0, F9.u((-1057.6, 340.6))-14., ground, s9)
 board(F9, u9-3.2, 14.6, 7., 2.3, .10, key='kleyzemer', he='כלי זמר', en='', fg='#ff5a1f', bg=None, font='karantina', st=4); board(F9, u9+7.5, 4.5, 4.6, 1.5, .10, key='kleyzemer', he='כלי זמר', en='', fg='#ff5a1f', bg=None, font='karantina', st=4)
 # B: Dizengoff Street between the bridges
 F10 = Front(B[1:4]); s10 = 4.35

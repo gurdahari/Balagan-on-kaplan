@@ -2,7 +2,7 @@
 from kit import *
 import center_plan as C
 st = C.st
-STONE_T = (250, 236, 212); STONE = world(9, srgb('#efe0c6')); JOINT = world(9, srgb('#b9a98d')); COPE = world(8, srgb('#efe6d4')); DARK = plain(1, srgb('#17181a')); BRONZE = plain(2, srgb('#4a3a2c')); SMOKE = glass((40, 40, 42)); PIER = world(8, srgb('#e6d9c0'))
+STONE_T = (247, 232, 205); STONE = world(9, srgb('#efe0c4')); JOINT = plain(0, srgb('#b9ab92')); COPE = world(8, srgb('#efe6d4')); DARK = plain(1, srgb('#17181a')); BRONZE = plain(2, srgb('#4a3a2c')); SMOKE = glass((40, 40, 42)); PIER = world(8, srgb('#e6d9c0'))
 RED = plain(1, srgb('#6d1a1d')); PURPLE = plain(1, srgb('#6a1b4a')); INNER = plain(0, srgb('#ece7dc')); GRANITE = world(27, (150, 146, 142)); SOFFIT = plain(0, srgb('#cfc4b0')); LAMP = glow((255, 226, 178))
 def fillet(p, c, q, r, n=8):
     """points of a round corner at c between the lines from p and to q"""
@@ -78,7 +78,8 @@ class Front:
 class Tile(Mat):
     """facade tile laid along a wall in running metres"""
     def __init__(s, tile, tint, bay, fl): Mat.__init__(s, 'facade', tile, tint); s.bay, s.fl = bay, fl
-CLAD = Tile(24, STONE_T, 4.8, 4.8)
+CLAD = Tile(63, STONE_T, 4.8, 4.8)                                # smooth cream stone; the thin joints are lines of their own, seen only from near
+GLS = Tile(29, (255, 255, 255), 3.2, 3.4)                        # dark shop glass
 def disc(g, x, y, z, ang, r, mat, rim=None, d=.08, seg=20):
     """round board on a wall, ang = direction it looks"""
     c, s_ = cos(ang), sin(ang); P = lambda a, q, o: (x+c*o-s_*cos(a)*q, y+s_*o+c*cos(a)*q, z+sin(a)*q); g.poly(mat, [P(2*pi*i/seg, r, d) for i in range(seg)], (c, s_, 0))
