@@ -173,6 +173,6 @@ export class Combat {
     const g = this.g, T = g.time, M = this.said ||= {}; if (M[kind] > T || g.missions?.quiet) return null; let b = null, bd = r*r; for (const p of g.people.near) { if (!p.alive || p.gone || p.rag || p.frozen || p.foe || p.duty || p.mission || p.inCar || p.crowd !== undefined || /flee|down|up/.test(p.state) || p.say > g.people.time) continue; const d = dist2(p.x, p.z, x, z); if (d < bd && d > .6) { bd = d; b = p; } } if (!b || !this.line(b, kind, to || { x, y:g.city.T(x, z), z })) return null; M[kind] = T+gap; return b;
   }
   /** a fight is over: out of breath, and still something to say */
-  after(p, F) { this.g.after(1+Math.random(), () => { if (p.gone || !p.alive || p.rag || p.frozen || p.foe || /flee|down|fight/.test(p.state) || F && !F.alive) return; this.line(p, 'fight_after', F ? F.me ? 'player' : F.o : 'player'); }); }
+  cooled(p, F) { this.g.after(1+Math.random(), () => { if (p.gone || !p.alive || p.rag || p.frozen || p.foe || /flee|down|fight/.test(p.state) || F && !F.alive) return; this.line(p, 'fight_after', F ? F.me ? 'player' : F.o : 'player'); }); }
   update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); this.injury.update(dt); this.help.update(dt); this.crash.update(dt); this.crew.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
 }

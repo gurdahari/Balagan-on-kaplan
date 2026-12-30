@@ -9,12 +9,12 @@ export class Drivers {
   /** the curve from lane i of l to lane m of n for a car or a long vehicle: { P [x, z ...] every half metre, len, a = metres on l, b = metres on n }. Several curves are driven in thought, the one that touches least is kept */
   turn(l, i, n, m, big) {
     const k = ((l.id*4096+n.id)*8+i)*16+m*2+(big ? 1 : 0); let T = this.turns.get(k); if (T !== undefined) return T; const G = this.g.graph, a = min(big ? 13 : 9, l.len*.5), b = min(big ? 13 : 9, n.len*.5), A = G.at(l, l.len-a, l.off[i], {}), B = G.at(n, b, n.off[m], {}), D = A.dx*B.dz-A.dz*B.dx, t = wrap(B.yaw-A.yaw); let u = abs(D) > .2 ? ((B.x-A.x)*B.dz-(B.z-A.z)*B.dx)/D : -1, w = abs(D) > .2 ? ((B.x-A.x)*A.dz-(B.z-A.z)*A.dx)/D : 1; const ch = hypot(B.x-A.x, B.z-A.z); if (u < 1 || w > -1 || u > ch*1.6 || -w > ch*1.6) { u = ch*.55; w = -u; } // corner where the two lanes would meet
-    const cx = (A.x+A.dx*u+B.x+B.dx*w)/2, cz = (A.z+A.dz*u+B.z+B.dz*w)/2, mx = (A.x+B.x)/2, mz = (A.z+B.z)/2, q = hypot(cx-mx, cz-mz), ox = q > .3 ? (cx-mx)/q : -A.dz*Math.sign(t), oz = q > .3 ? (cz-mz)/q : A.dx*Math.sign(t), posts = this.posts(cx, cz, ch/2+9, A.y ?? 0); T = null;
+    const cx = (A.x+A.dx*u+B.x+B.dx*w)/2, cz = (A.z+A.dz*u+B.z+B.dz*w)/2, mx = (A.x+B.x)/2, mz = (A.z+B.z)/2, q = hypot(cx-mx, cz-mz), ox = q > .3 ? (cx-mx)/q : -A.dz*Math.sign(t), oz = q > .3 ? (cz-mz)/q : A.dx*Math.sign(t), here = this.g.ground.surface(cx, cz) !== 255, posts = here ? this.posts(cx, cz, ch/2+9, A.y ?? 0) : []; T = null; // a quarter that is not there yet: the plain curve, asked again later
     for (const cut of big ? [0, 1.2, 2.4, 3.6, -1] : [0, .7, -.7, 1.4, -1.4, 2.1, 2.8]) {
       const P = []; let px = A.x, pz = A.z, L = 0, over = 0; P.push(px, pz); for (let j = 1; j <= 60; j++) { const e = j/60, f = 1-e, c0 = f*f*f, c1 = 3*f*f*e, c2 = 3*f*e*e, c3 = e*e*e, s = sin(e*Math.PI)**2*cut, x = c0*A.x+c1*(A.x+A.dx*u*.66)+c2*(B.x+B.dx*w*.66)+c3*B.x+ox*s, z = c0*A.z+c1*(A.z+A.dz*u*.66)+c2*(B.z+B.dz*w*.66)+c3*B.z+oz*s, d = hypot(x-px, z-pz); let at = .5-over; while (at <= d) { P.push(px+(x-px)*at/d, pz+(z-pz)*at/d); at += .5; } over = (over+d)%.5; L += d; px = x; pz = z; }
-      const W = { l, n, i, m, a, b, P:new Float32Array(P), len:P.length/4-.5, cut, big, v:(abs(t) > 1 ? 5.2 : abs(t) > .5 ? 6.4 : abs(t) > .3 ? 8.5 : 11)*(big ? .8 : 1), c:0 }; W.c = this.drive(W, A, posts); if (!T || W.c < T.c-.05) T = W; if (T.c === 0) break;
+      const W = { l, n, i, m, a, b, P:new Float32Array(P), len:P.length/4-.5, cut, big, v:(abs(t) > 1 ? 5.2 : abs(t) > .5 ? 6.4 : abs(t) > .3 ? 8.5 : 11)*(big ? .8 : 1), c:0 }; W.c = here ? this.drive(W, A, posts) : 0; if (!T || W.c < T.c-.05) T = W; if (T.c === 0) break;
     }
-    this.turns.set(k, T); return T;
+    if (here) this.turns.set(k, T); return T;
   }
   /** can he take this turn without touching anything? */
 fits(c, l, n, t) { const i = min(c.lane, l.off.length-1), k = l.off.length, q = n.off.length, m = t < -.6 ? q-1 : t > .6 ? 0 : min(q-1, Math.round(i/max(1, k-1)*(q-1))); if (abs(t) < .3) { const G = this.g.graph, A = G.at(l, l.len, l.off[i], this.a), B = G.at(n, 0, n.off[m], this.b); if (abs((B.x-A.x)*-A.dz+(B.z-A.z)*A.dx) < .8) return true; } return this.turn(l, i, n, m, this.K.extra(c) > 1.2).c < 3; }
@@ -42,8 +42,8 @@ fits(c, l, n, t) { const i = min(c.lane, l.off.length-1), k = l.off.length, q = 
     s = min(s, l.len); return G.at(l, s, l.off[k]+(c.dodge || 0)+this.swerve(l, k, s), out);
   }
   /** a post or a trunk stands in the lane: a little to the side while passing it */
-  swerve(l, k, s) { const L = l.posts ||= this.inLane(l); let o = 0; for (let i = 0; i < L.length; i += 3) if (L[i] === k) { const d = abs(s-L[i+1]); if (d < 16) o += L[i+2]*(1-smooth(5, 16, d)); } return o; }
-  inLane(l) { const L = [], G = this.g.graph, m = G.at(l, l.len/2, 0, this.a), P = this.posts(m.x, m.z, l.len/2+3, m.y); for (let j = 0; j < P.length; j += 3) { const q = G.project(l, P[j], P[j+1]); if (q.d > 14 || q.s < 4 || q.s > l.len-4) continue; l.off.forEach((o, k) => { const e = q.o-o, n = 1.12+P[j+2]-abs(e); if (n > .1) L.push(k, q.s, (e > 0 ? -1 : 1)*n); }); } return L; }
+  swerve(l, k, s) { const L = l.posts ||= this.inLane(l); if (!L) return 0; let o = 0; for (let i = 0; i < L.length; i += 3) if (L[i] === k) { const d = abs(s-L[i+1]); if (d < 16) o += L[i+2]*(1-smooth(5, 16, d)); } return o; }
+  inLane(l) { const L = [], G = this.g.graph, S = this.g.ground, e = l.P[l.P.length-1], m = G.at(l, l.len/2, 0, this.a); if (S.surface(m.x, m.z) === 255 || S.surface(l.P[0][0], l.P[0][2]) === 255 || S.surface(e[0], e[2]) === 255) return null; const P = this.posts(m.x, m.z, l.len/2+3, m.y); for (let j = 0; j < P.length; j += 3) { const q = G.project(l, P[j], P[j+1]); if (q.d > 14 || q.s < 4 || q.s > l.len-4) continue; l.off.forEach((o, k) => { const e = q.o-o, n = 1.12+P[j+2]-abs(e); if (n > .1) L.push(k, q.s, (e > 0 ? -1 : 1)*n); }); } return L; }
   half(c) { return c.hl_ ??= this.K.L.model(c.type).len/2; }
   wide(c) { return c.hw_ ??= this.K.L.model(c.type).wid/2; }
   /** the line as points every STEP metres, as far as he has to look */

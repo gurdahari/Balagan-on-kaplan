@@ -28,7 +28,7 @@ export class Person {
   /** own animator, needed for blends; far away people use the baked frames */
   anim() { if (this.an) return this.an; const a = this.an = new Puppet(this.P.lib, this.sex, { walk:this.walk.name, idle:this.idle.name, run:this.run?.name }); a.me = this.me ||= manner(this.sk, this.id, this.old); a.p = (this.ph-0+1)%1; a.t = this.t; a.v = this.v/this.s; if (this.pose) { a.play(this.pose, { fade:0, at:this.t }); } a.update(0); a.fade = 1; if (this.arms) a.layer('arms', this.arms, { mask:this.armMask || 'upper', fade:.35 }); a.ail = this.ail || null; return a; }
   /** change the full-body motion; null = walk or stand by speed */
-  act(clip, o = {}) { if (clip && !o.mute) this.P.g.scape?.gest(this, clip); this.pose = clip; this.t = o.at || 0; if (this.an) { if (clip) this.an.play(clip, o); else this.an.loco(o.fade ?? .25); } else if (o.once) this.anim().play(clip, o); return clip ? this.P.lib.get(clip, this.sex)?.dur/(o.rate || 1) || 0 : 0; }
+  act(clip, o = {}) { if (clip && !this.P.lib.get(clip, this.sex)) clip = null; if (clip && !o.mute) this.P.g.scape?.gest(this, clip); this.pose = clip; this.t = o.at || 0; if (this.an) { if (clip) this.an.play(clip, o); else this.an.loco(o.fade ?? .25); } else if (o.once) this.anim().play(clip, o); return clip ? this.P.lib.get(clip, this.sex)?.dur/(o.rate || 1) || 0 : 0; }
   hold(clip, mask) { if (clip && clip !== this.arms) this.P.g.scape?.gest(this, clip); const h = clip === 'drink' && this.cup || HELD[clip], W = this.wear, i = W.findIndex(q => q.held); if (i >= 0) W.splice(i, 1); if (h && !W.some(q => q[1] === 'handR')) { const e = [h, 'handR', null, null]; e.held = 1; W.push(e); } this.arms = clip; this.armMask = mask; if (this.an) this.an.layer('arms', clip, { mask:mask || 'upper' }); }
   /** short gesture on top of whatever the legs do */
   gesture(clip, o = {}) { return this.anim().layer('gest', clip, { once:true, ...o }); }
@@ -39,9 +39,11 @@ export class Person {
 const vis = new THREE.Frustum(), MV = new THREE.Matrix4(), SP = new THREE.Sphere();
 export class People {
   constructor(g, B0) {
-    this.g = g; this.B = B0; this.lib = B0.lib; this.list = []; this.r = rng(4711); this.time = 0; this.density = 1; this.cap = { low:40, medium:84, high:140, ultra:210 }[g.R.preset] || 64; this.E = new Map(); this.onX = []; this.rags = []; this.grid = new Map(); this.near = []; this.benches = (g.props.k.bench || []).flatMap(F => F.items); this.stops = (g.props.k.busstop || []).flatMap(F => F.items); this.st = 0; this.guestCap = { low:16, medium:38, high:72, ultra:110 }[g.R.preset] || 30; this.guests = 0; this.gt = 0; g.crossing = (l, s) => this.crossing(l, s);
+    this.g = g; this.B = B0; this.lib = B0.lib; this.list = []; this.r = rng(4711); this.time = 0; this.density = 1; this.cap = { low:40, medium:84, high:140, ultra:210 }[g.R.preset] || 64; this.E = new Map(); this.onX = []; this.rags = []; this.grid = new Map(); this.near = []; this.st = 0; this.guestCap = { low:16, medium:38, high:72, ultra:110 }[g.R.preset] || 30; this.guests = 0; this.gt = 0; g.crossing = (l, s) => this.crossing(l, s);
     g.on('horn', c => this.stim('horn', c.v?.x ?? c.x, c.v?.z ?? c.z, 26, c)); g.on('crash', (c, e) => { if (e.dv > 1.6) this.stim('crash', e.x, e.z, 34, c, e.dv); }); g.on('carjack', c => this.pullOut(c));
   }
+  get benches() { return this.g.props.all('bench'); }
+  get stops() { return this.g.props.all('busstop'); }
   /** first avatars, enough for a lively street; the rest follows quietly */
   async load() { const w = this.B.idx.map(a => [a.id, MIX.street[a.id] ?? 1]).filter(q => q[1] > 0).sort((a, b) => hash(a[0].length, a[0].charCodeAt(a[0].length-1))-hash(b[0].length, b[0].charCodeAt(b[0].length-1))).map(q => q[0]); await this.B.need(w.slice(0, 8)); this.ok = true; for (let i = 8; i < w.length; i += 4) await this.B.need(w.slice(i, i+4)); await this.B.need(this.B.idx.map(a => a.id)); }
   // ------------------------------------------------------------------ pavement graph
@@ -169,7 +171,7 @@ export class People {
   // ------------------------------------------------------------------ physics and frame
   pre(h) { for (const p of this.rags) p.rag?.step(h); }
   /** obstacles for car drivers */
-  block(c, t) { for (const p of this.road) { if (Math.abs(p.x-c.x)+Math.abs(p.z-c.z) < 55) t(p.x, p.z, 0, p.state === 'down' ? .8 : .45); } }
+  block(c, t) { for (const p of this.road) { if (Math.abs(p.x-c.x)+Math.abs(p.z-c.z) < 55) t(p.x, p.z, 0, p.state === 'down' ? .8 : .45); } this.g.rally?.small.block(c, t); }
   road = [];
   update(dt, force) {
     const g = this.g, P = g.player.pos, cam = g.R.cam; if (!this.ok) return; this.time += dt; MV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); vis.setFromProjectionMatrix(MV); const h = g.sky.hours, day = h < 6 ? .22 : h < 8 ? .6 : h < 22 ? 1 : .55, own = (g.inside?.n || 0)+(g.rooms?.folk.n || 0)+(g.life?.n || 0)+(g.scenes?.n || 0), want = Math.round(this.cap*this.density*day*(g.sky.rain > .4 ? .6 : 1)*(1-.6*(g.inside?.k || 0)));
@@ -181,7 +183,7 @@ export class People {
   draw(p, dt, cx, cz) {
     const B0 = this.B, av = p.av; if (!av.slots || p.inside || p.y === undefined && !p.G) return; const d2 = dist2(p.x, p.z, cx, cz), d = Math.sqrt(d2); if (d > 150) return; SP.center.set(p.x, (p.y ?? p.y0)+.9, p.z); SP.radius = d < 14 ? 3.4 : 1.6; const inView = vis.intersectsSphere(SP); if (!inView && d > 16) { p.shown = false; if (p.an && d > 20) this.drop(p); return; } p.shown = true;
     const z = B0.R.zk || 1, lod = d < (p.crowd === undefined ? 7 : p.mob.fine)*z ? 0 : d < 24*z ? 1 : 2, S = av.slots[lod], k = p.k; if (p.rag || p.frozen) { const f = B0.poseRaw(p.sk, p.G); if (f === null) return; const y = p.rag ? p.rag.y : p.y0; B0.push(S, p.x, y, p.z, p.s, I0, f, f, 0, av.i, av.lum, k); this.things(p, d, y, I0, f, f, 0); return; }
-    Q1.setFromAxisAngle(UP, p.yaw); let fa, fb, m = 0; if (d < 13 || p.an && d < 17 || p.busy > this.time && d < 40) { const a = p.anim(), F = p.foe?.at; a.v = p.v/p.s; const G = F ? p.gf ||= { x:0, y:0, z:0, t:1e9 } : p.gz; if (F) { G.x = F.x; G.y = (F.y ?? p.y)+1.6; G.z = F.z; } if (G && G.t > this.time) { const dx = G.x-p.x, dz = G.z-p.z, D = Math.hypot(dx, dz) || 1; a.gaze(wrap(Math.atan2(dx, dz)-p.yaw), -Math.atan2(G.y-(p.y+p.height*.93), D), dt); } else a.gaze(0, 0, dt); a.update(p.f ? dt*p.f.k : dt); p.ph = a.p; const f = B0.pose(a); if (f !== null) fa = fb = f; } else if (p.an) this.drop(p);
+    Q1.setFromAxisAngle(UP, p.yaw); let fa, fb, m = 0; if (d < 13 || p.an && d < 17 || p.busy > this.time && d < 40) { const a = p.anim(), F = p.foe?.at; a.v = p.v/p.s; const yaw = a.stand(p.x, p.z, p.yaw, p.s, dt); if (yaw !== p.yaw) Q1.setFromAxisAngle(UP, yaw); const G = F ? p.gf ||= { x:0, y:0, z:0, t:1e9 } : p.gz; if (F) { G.x = F.x; G.y = (F.y ?? p.y)+1.6; G.z = F.z; } if (G && G.t > this.time) { const dx = G.x-p.x, dz = G.z-p.z, D = Math.hypot(dx, dz) || 1; a.gaze(wrap(Math.atan2(dx, dz)-yaw), -Math.atan2(G.y-(p.y+p.height*.93), D), dt); } else a.gaze(0, 0, dt); a.update(p.f ? dt*p.f.k : dt); p.ph = a.p; const f = B0.pose(a); if (f !== null) fa = fb = f; } else if (p.an) this.drop(p);
     if (fa === undefined) { const v = p.v; let c, t; if (p.pose) { c = this.lib.get(p.pose, p.sex); t = p.t; } else if (v > .15) { c = v > 2.3 ? p.run || this.lib.get('run_neutral_1', p.sex) : p.ail && Math.abs(p.ail.limp) > .3 ? this.lib.get('walk_injured', p.sex) : p.walk; const n = c.cyc || 1; p.ph = (p.ph+dt*v*n/(c.speed*c.dur*p.s))%12; t = ((p.ph/n+c.ph)%1)*c.dur; } else { c = p.idle; t = p.t; } let f = t*c.fps; const n = c.frames-1; f = c.loop ? f%n : Math.min(f, n-.001); const i = f|0; fa = c.start+i; fb = fa+1; m = lod < 2 ? f-i : 0; }
     B0.push(S, p.x, p.y, p.z, p.s, Q1, fa, fb, m, av.i, av.lum, k); if (p.wear.length) this.things(p, d, p.y, Q1, fa, fb, m);
   }
