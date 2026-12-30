@@ -1,4 +1,4 @@
-"""Solves a few hand-keyed clips again and puts them into the pack; every other clip stays bit for bit the same.
+"""Solves a few hand-keyed clips again and puts them into the pack (new names go to the end); every other clip stays bit for bit the same.
 
 usage: python patch_clips.py <rawclips dir> <rawav dir> <pack in> <pack out> name [name ...]        (the whole pack: build_clips.py)
 """
@@ -23,7 +23,8 @@ def main(raw, rawav, src, dst, names):
         else:
             rot.append(K.pack_rot(o['rot'])); pos.append(np.round(o['pos'] * K.REF_H / K.HEIGHT[o['skel']] * 1000).astype(np.int16)); n = len(o['rot']); keep = dict(name=c['name'], sex=c['sex'], start=s, frames=n, fps=round(o['fps'], 5), loop=bool(o['loop']), speed=round(o['speed'], 3), **BC.num(o['meta'])); c.clear(); c.update(keep)
         c['start'] = s; s += n
-    if new: raise SystemExit(f'not in the pack: {list(new)}')
+    for (n, x), o in new.items():                                                      # names the pack does not have yet go to the end
+        rot.append(K.pack_rot(o['rot'])); pos.append(np.round(o['pos'] * K.REF_H / K.HEIGHT[o['skel']] * 1000).astype(np.int16)); f = len(o['rot']); meta['clips'].append(dict(name=n, sex=x, start=s, frames=f, fps=round(o['fps'], 5), loop=bool(o['loop']), speed=round(o['speed'], 3), **BC.num(o['meta']))); s += f
     write_pack(dst, meta, dict(rot3=np.concatenate(rot).astype(R.dtype), pos=np.concatenate(pos).astype(Q.dtype))); print(len(meta['clips']), 'clips', s, 'frames', os.path.getsize(dst) / 1e6, 'MB')
 
 if __name__ == '__main__': main(*sys.argv[1:5], sys.argv[5:])

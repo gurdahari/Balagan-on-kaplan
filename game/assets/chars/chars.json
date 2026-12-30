@@ -948,5 +948,11 @@
 {"name":"dance_techno","sex":"f","fps":23.0,"loop":true,"speed":0.0,"seconds":2.0},
 {"name":"dance_slow","sex":"f","fps":10.66667,"loop":true,"speed":0.0,"seconds":6.0},
 {"name":"dance_jump","sex":"f","fps":30.0,"loop":true,"speed":0.0,"seconds":1.0},
-{"name":"dance_old","sex":"f","fps":16.0,"loop":true,"speed":0.0,"seconds":4.0}
+{"name":"dance_old","sex":"f","fps":16.0,"loop":true,"speed":0.0,"seconds":4.0},
+{"name":"climb_over","sex":"a","fps":30.0,"loop":false,"speed":0.0,"seconds":1.9},
+{"name":"climb_over_2","sex":"a","fps":30.0,"loop":false,"speed":0.0,"seconds":2.2},
+{"name":"step_up","sex":"a","fps":30.0,"loop":false,"speed":0.0,"seconds":1.0},
+{"name":"climb_over","sex":"f","fps":30.0,"loop":false,"speed":0.0,"seconds":1.9},
+{"name":"climb_over_2","sex":"f","fps":30.0,"loop":false,"speed":0.0,"seconds":2.2},
+{"name":"step_up","sex":"f","fps":30.0,"loop":false,"speed":0.0,"seconds":1.0}
 ]}
