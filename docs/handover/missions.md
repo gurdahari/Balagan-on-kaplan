@@ -2,6 +2,14 @@
 
 Files: `game/js/missions/*` (engine), `game/data/missions/*` (stories, people, places, texts), `game/js/ui/phone.js`, `game/js/ui/map2d.js`, `game/css/missions.css`, `tools/test/play.js` (plays missions by itself).
 
+## State on 30 Dec, 13:35 UTC
+* **Done:** engine, phone, large map, saving; missions one (First Shift) and two (Sound Check) are open. Main 58acad8 is merged in.
+* **Mission three (No Sides, Just Frames)** runs from start to end by the test driver (calm), pictures looked at. It is still in `DRAFT`. Not looked at yet: the brothers carrying the generator between them (Tal walks backwards, `go(..., { back:true })`). The driver jumps the long ways on foot, so walking through the crowd has not been tried.
+* **Fault found, not repaired:** a scooter whose upright body touches a wall sticks to it and does not move at full throttle, seen twice in clumsy runs of mission one: beside a wall at (-544, 136), and at (190, -63), where the cause was not looked at. Repair planned: no friction on body and rider while somebody sits on it (`phys/bike.js`, `setRider`).
+* **Fault found, not repaired:** the offered way back (E) appears, but the place it leads to can be right beside the same wall, and `Run.J` is not reset. Repair planned: `remember` stores the middle of the nearest lane, `restore` clears `J`.
+* **Next step:** these two repairs, a clumsy run of mission one, mission three once more with two pictures, `FRAMES` to `CHAPTER1`. Then missions four to seven, one after the other: four has only been started, five to seven have not been played on this state.
+* Watchdog cases seen to work: car on its roof, dead partner, the offer for a wedged car. Not seen to work: rally in the way, no way, no progress.
+
 ## How it hangs together
 * `engine.js` `Missions` = `game.missions`: what is open, who waits where (`doors`), `start(id)`, win, lose, retry, give up, money, messages, music. `main.js` calls `early` (keys), `pre` (physics step), `update` (last system), `late` (camera), `hint`, `blips`, `done`.
 * `run.js` `Run` = the mission being played (`missions.run`): people and vehicles `A`, flags `F`, meters `X`, checkpoint, `at(name)`, `spawn`, `drop`, `ring`, `way`, `fail(text)`.
