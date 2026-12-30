@@ -238,4 +238,4 @@ for a in PLOTS:
             for p,q in zip(c[:-1],c[1:]):
                 if math.dist(p,q)>.25: fences.append((p[0],p[1],q[0],q[1],round(h,2),kind))
 print('front walls',len(fences),round(sum(math.dist(f[:2],f[2:4]) for f in fences)),'m',round(time.time()-t0,1),'s')
-pickle.dump(dict(surfaces=surfaces,T=T,decks=decks,Ucut=Ucut,Ucov=Ucov,Uall=Uall,surf=surf,paths=paths,ramps=ramps,hw=hw,under=under,rails=rails,G0=G0,mil=mil,hab=hab,buildings=bl,shelters=shelters,park=pj(unary_union([park,OPENU])),constr=constr,PLAY=PLAY,DATA=DATA,BLV=BLV,ROW=ROW,fences=fences,trace=TR,yards=yards,drift=(drift.X,drift.Y,drift.F)),open(W+'ground.pkl','wb'))
+pickle.dump(dict(surfaces=surfaces,T=T,decks=decks,Ucut=Ucut,Ucov=Ucov,Uall=Uall,surf=surf,paths=paths,ramps=ramps,hw=hw,under=under,rails=rails,G0=G0,mil=mil,hab=hab,buildings=bl,shelters=shelters,park=pj(unary_union([park,OPENU])),constr=constr,PLAY=PLAY,DATA=DATA,BLV=BLV,ROW=ROW,fences=fences,trace=TR,yards=yards,drift=(drift.X,drift.Y,drift.F),**({} if CITY else dict(shore=SHORE,flights=[(-1642.6,1338.2,-1629.9,1373.4,4.2),(-1586.6,1505.6,-1599.6,1466.0,4.2)]))),open(W+'ground.pkl','wb'))

@@ -10,7 +10,7 @@ from geo import cut
 CELL, N, F, X0, Y0 = coast.CELL, coast.N, coast.F, coast.X0, coast.Y0; polys, lines = coast.polys, coast.lines; T = terrain.T; H0 = coast.H0; TS = 128.
 LIFT = .14                                                   # everything but asphalt lies so much over T
 class Mesh:
-    def __init__(s, add, tri, walls, under): s.add, s.tri, s.walls, s.SH, s.memo, s.tk = add, tri, walls, coast.Shore(), {}, {}; s.under = [(r, coast.low_level(r, T)) for r in under]; s.G = terrain.grid()
+    def __init__(s, add, tri, walls, under): s.add, s.tri, s.walls, s.SH, s.memo, s.tk = add, tri, walls, coast.Shore(), {}, {}; s.under = [(r, coast.low_level(r, T)) for r in under]; s.G = terrain.grid(); s.gaps = []
     def T(s, x, y):
         k = (round(x, 3), round(y, 3)); v = s.tk.get(k)
         if v is None: v = s.tk[k] = T(x, y)
@@ -119,8 +119,8 @@ class Mesh:
             q = tree.query(Point(x, y), predicate='intersects'); return min((own[i] for i in q), key=rank.get) if len(q) else 'land'
         for k in order:
             for p in polys(Z[k], .05):
-                for ring in [p.exterior, *p.interiors]:
-                    c = list(ring.simplify(.03).coords); sg = 1 if shapely.is_ccw(shapely.LinearRing(c)) == (ring is p.exterior) else -1
+                for nr, ring in enumerate([p.exterior, *p.interiors]):
+                    c = list(ring.simplify(.03).coords); sg = 1 if shapely.is_ccw(shapely.LinearRing(c)) == (nr == 0) else -1
                     for (x0, y0), (x1, y1) in zip(c[:-1], c[1:]):
                         L = math.hypot(x1-x0, y1-y0)
                         if L < .05: continue
@@ -140,6 +140,17 @@ class Mesh:
                             if h: e = -.13 if up else .13; r = [(x+nx*e, y+ny*e) for x, y in q]; s.wall(*r[0], *r[1], lambda x, y: hi(x, y)-.06, lambda x, y: hi(x, y)+h, 2, 0.)
         print('edges between zones, metres', {'%s over %s' % k: round(v) for k, v in sorted(tot.items(), key=lambda t: -t[1]) if v > 8}); return tot
     def inside(s, x, y): return True
+    def open(s, a, b, x, y): return 'deck' in (a, b) and any(math.hypot(x-q[0], y-q[1]) < 2.6 for q in s.gaps)
+    def flights(s, L, slab):
+        """stairs from the promenade up to the deck beside its western edge: [x, y below, x, y above, width]"""
+        for x0, y0, x1, y1, w in L:
+            u = math.hypot(x1-x0, y1-y0); a, b = (x0, y0, s.at('land', x0, y0)+LIFT), (x1, y1, coast.ATARIM-H0+LIFT); n = s.flight(a, b, w, slab); e = ((x1-x0)/u, (y1-y0)/u); m = e[1], -e[0]; q = [(x1+e[0]*p+m[0]*o, y1+e[1]*p+m[1]*o) for p, o in ((0, -w/2), (3.2, -w/2), (3.2, w/2+1.2), (0, w/2+1.2))]
+            for key, X, Y, c in s.cells(Polygon(q).difference(s.SH.Z['deck'])):           # landing between the stairs and the deck
+                for t in polys(c, .001):
+                    v, ix = s.tri(t)
+                    if len(ix): s.add(key, v, [b[2]-s.T(*k) for k in v], ix, slab)
+            for i, j in ((0, 1), (1, 2)): s.wall(*q[i], *q[j], lambda x, y: s.at('land', x, y), lambda x, y: b[2], 0); s.wall(*q[i], *q[j], lambda x, y: b[2]-.06, lambda x, y: b[2]+1.05, 2, 0.)
+            s.gaps.append((x1+e[0]*1.6+m[0]*w/2, y1+e[1]*1.6+m[1]*w/2)); print('stairs to the deck', n, 'steps from', round(a[2]+H0, 1), 'to', round(b[2]+H0, 1), 'm')
     # -------------------------------------------------------------- the street under the deck of Kikar Atarim
     def lowz(s, x, y):
         p = Point(x, y); r, z = min(s.under, key=lambda q: q[0]['g'].distance(p)); return z(r['g'].project(p))
