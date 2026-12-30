@@ -115,7 +115,11 @@ SIDES = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'sou
 def slug(t): return re.sub(r'[^a-z0-9]+', '-', t.lower().replace("'", '')).strip('-')
 def title(t): return re.sub(r"(^|[\s\-(])([a-z])", lambda m: m.group(1)+m.group(2).upper(), txt(t).lower())
 def main():
-    en, drop, add, fix = table(); R, cut = rows(en, drop); A = raw(527); AT = STRtree([a['g'] for a in A]); ST = raw(507); SW = [words(a.get('t_rechov')) for a in ST]; log = collections.Counter()
+    en, drop, add, fix = table(); R, cut = rows(en, drop); from pack import read_pack; m0, bf = read_pack(dna.GAME+'city/city.pack.json'); A = raw(527); AT = STRtree([a['g'] for a in A]); ST = raw(507); SW = [words(a.get('t_rechov')) for a in ST]; log = collections.Counter()
+    NM = [(words(h), e) for h, e in m0['names'] if e and words(h)]; ENS = {}
+    def street(he, eng):                                                                   # English street name as the game writes it, else the city's own spelling
+        if he not in ENS: W = words(he); c = max(NM, key=lambda t: (t[0] <= W, len(t[0] & W), -len(t[0]))); ENS[he] = c[1] if c[0] <= W and (len(c[0]) > 1 or len(W) < 3) else title(eng) or next((title(a.get('shem_angli')) for a, w in zip(ST, SW) if w == W and txt(a.get('shem_angli'))), '')
+        return ENS[he]
     def fit(W, w): return len(W & w)/max(1, min(len(W), len(w)))
     def addr(st, no, p=None, far=160):
         W = words(st); best = None
@@ -131,8 +135,7 @@ def main():
     for b in G: gid[b['id']].append(b)
     fr = json.load(open(FRONTS)) if os.path.exists(FRONTS) else {}
     import numpy as np
-    from pack import read_pack
-    fn = np.array(read_pack(dna.GAME+'city/city.pack.json')[1]['fn']).reshape(-1, 6); FT = STRtree([Point(p) for p in (fn[:, :2]+fn[:, 2:4])/2]); REG = box(-1440, -960, 1260, 1310)
+    fn = np.array(bf['fn']).reshape(-1, 6); FT = STRtree([Point(p) for p in (fn[:, :2]+fn[:, 2:4])/2]); REG = box(-1440, -960, 1260, 1310)
     for a in add:
         q = addr(a['st'], a['no']); g = [h['g'] for i in a['ids'] for h in hid.get(i, [])]
         if not q and not g: print('! no such address', a['he'], a['st'], a['no']); continue
@@ -155,7 +158,7 @@ def main():
     out = keep; names = collections.Counter(); res = []; share = collections.defaultdict(list)
     for r in out:                                                                          # address, lot
         P = Point(r['x'], r['y']); q = addr(r['st'], r['no'], P) if r['no'] and r['st'] else None; p = r['p'] = q['g'] if q and q['g'].distance(P) < 60 else P; k = r['k']; r['ae'] = ''; r['gate'] = r['yard'] = None; r['in'] = ''
-        if q: r['ae'] = title(q.get('t_rechov_eng'))+' '+r['no']; r['a'] = txt(q.get('t_rechov'))+' '+r['no']
+        if q: t = street(txt(q.get('t_rechov')), q.get('t_rechov_eng')); r['ae'] = f"{t} {r['no']}" if t else ''; r['a'] = txt(q.get('t_rechov'))+' '+r['no']
         else: r['a'] = (r['st']+' '+r['no']).strip()
         L = sorted(((LOT[int(i)]['g'].distance(p), LOT[int(i)]['g'].area, int(i)) for i in LT.query(p.buffer(14))), key=lambda t: (t[0] > 6, t[1] if t[0] <= 6 else t[0])); L = [t for t in L if t[0] <= 14 and t[1] > 60]
         r['lot'] = L[0][2] if L and k in LOTK else None
@@ -206,10 +209,10 @@ def main():
             if hs and not gs: f.append('house missing')
             elif big and k in WHOLE: f.append(f'{len(big)} of {len(ids)} houses missing')
             un = [u for i in ids for e in fr.get(str(i), []) for u in e['u']]; r['fronts'] = un
-            whole = k in WHOLE and not r['in']
-            if whole and un and not lm: f.append('shop fronts on it: '+', '.join(dict.fromkeys((u[2] or u[1] or u[0])+('' if u[3] else ' (invented)') for u in un)))
+            whole = k in WHOLE and not r['in']; r['full'] = whole and bool(hs) and (r['lot'] is not None or any('ציבור' in txt(h.get('t_sug_mivne')) for h in hs) or k in ('hospital', 'cityhall', 'library'))
+            if whole and un and not lm: f.append(('shop fronts on it: ' if r['full'] else 'other fronts on the house: ')+', '.join(dict.fromkeys((u[2] or u[1] or u[0])+('' if u[3] else ' (invented)') for u in un)))
             st = collections.Counter(b['st'] for b in gs); r['style'] = dict(st)
-            if whole and gs and not lm and 'public' not in st: f.append('looks like a '+st.most_common(1)[0][0]+' house')
+            if r['full'] and gs and not lm and 'public' not in st: f.append('looks like a '+st.most_common(1)[0][0]+' house')
             if yard is not None and REG.contains(yard):
                 e = yard.exterior; n = 0
                 for i in FT.query(e.buffer(2.5), predicate='intersects'): n += math.hypot(*(fn[int(i)][2:4]-fn[int(i)][:2]))
@@ -244,6 +247,7 @@ def write(res, log):
         T.append([r['id'], k, r['he'], r['en'], r['a'], r['ae'], ' '.join(map(str, r['ids'])), r1(r['x']), r1(r['y']), side(r['gate']), area, FENCE.get(k, '') if y is not None else '', PROPS.get(k, '') if y is not None else '', hs, who(5), who(6), who(7), r['in'], r['state'], r['note'], r['src'], DATE, '; '.join(m) if r['z'] == 'play' else 'sea strip, not on our map yet', need])
         o = dict(id=r['id'], k=k, he=r['he'], en=r['en'], a=r['a'], ae=r['ae'], x=r1(r['x']), y=r1(r['y']))
         if r['ids']: o['b'] = r['ids']
+        if r.get('full'): o['full'] = 1
         if r['gate']: o['g'] = [r1(r['gate'][0]), r1(r['gate'][1]), round(r['gate'][2], 2), round(r['gate'][3], 2)]
         if y is not None: o['yard'] = [r1(v) for c in list(y.exterior.coords)[:-1] for v in c]
         for a in ('in', 'n', 'hall', 'court', 'num'):
@@ -261,7 +265,7 @@ def write(res, log):
     open(os.path.join(HERE, '../../game/data/institutions.js'), 'w', encoding='utf-8').write(f"""// Institutions of the real city, {DATE}. Generated by tools/map/institutions.py build, do not edit by hand (corrections: tools/map/inputs/institutions_fix.txt).
 // Source: public lists and building map of the Tel Aviv-Yafo municipality; Overture Maps (ODbL) for the few with st:'unknown'.
 // x east, y north in metres (in the game z = -y); b = building numbers of the city (bid in city.pack); g = gate [x, y, outward x, outward y]; yard = outline; in = lies inside that one;
-// n = kindergarten groups, hall / court = the school has one, h = real hours, sea = in the sea strip. Hours d (Sunday-Thursday), f (Friday), s (Shabbat): [from, to], 0 = shut.
+// full = the houses b belong to it alone (no shop fronts there), without it: one front among others; n = kindergarten groups, hall / court = the school has one, h = real hours, sea = in the sea strip. Hours d (Sunday-Thursday), f (Friday), s (Shabbat): [from, to], 0 = shut.
 // who: [weekday, evening, Shabbat], grown-ups only: pupils and children are never shown. WHO: [Hebrew male|female, English].
 export const WHO = {{
 {chr(10).join(' '+k+':'+js(v)+',' for k, v in W.items())}
