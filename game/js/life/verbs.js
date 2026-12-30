@@ -4,7 +4,7 @@ import { THREE } from '../render/shared.js';
 import { clamp, dist2, hash } from '../core/util.js';
 import { BRK } from '../fx/breakables.js';
 import { READ, LOOT, INTERCOM } from '../../data/lifetexts.js';
-import { SHOUTS } from '../../data/life.js';
+import { SHOUTS, ITEMS, GOODS } from '../../data/life.js';
 import { say2 } from './engine.js';
 const R = Math.random, any = L => L[Math.floor(R()*L.length)];
 /** a voice without a body: behind a door, in a car, in a shelter */
@@ -19,10 +19,10 @@ const inside = (L, t, kind, s = 1.2) => later(L, s, () => { const q = voice(t); 
 export function alarm(L, t, s = 9) { const c = t.o; if ((t.alarmT || 0) > L.time) return; t.alarmT = L.time+s; L.mark(t, 'alarm', s); const S = L.g.sound, on = q => S.event?.('car.alarm', { x:t.x, y:t.y+.8, z:t.z, key:c.id, on:q }); let n = 0; const f = () => { if (c.gone || L.time > t.alarmT || c.v?.speed > 3) { on(false); c.blink = 0; return; } on(true); c.blink = n++%2 ? 3 : 0; later(L, .45, f); }; f(); L.event('alarm', t.x, t.z, { y:t.y, k:.45, r:22, to:null, what:c.type }); }
 /** a push by hand for things that give way to cars: they fall over instead of flying */
 export function tip(L, a, t, sp = 1.7) {
-  const q = t.o, e = q.e, k = BRK[e?.o.brk]; if (!e || !k || e.off || k[1] > 70) return false; const dx = t.x-a.x, dz = t.z-a.z, l = Math.hypot(dx, dz) || 1, B = L.g.breakables, ux = dx/l, uz = dz/l; const n = B.live.length; B.smash(e, { x:a.x, y:a.y, z:a.z, vx:ux*sp, vy:0, vz:uz*sp, speed:sp, mass:80, fx:ux, fz:uz, rx:uz, rz:-ux, vlong:sp, model:{ wid:.5, len:.4 }, body:{ applyImpulse() {} }, car:null }, k); q.live = B.live.length > n || B.live.length === B.max ? B.live.at(-1) : null; L.mark(t, 'fallen'); return true;
+  const q = t.o, e = q.e, k = BRK[e?.o.brk]; if (!e || !k || e.off || k[1] > 70) return false; const dx = t.x-a.x, dz = t.z-a.z, l = Math.hypot(dx, dz) || 1, B = L.g.breakables, ux = dx/l, uz = dz/l; B.smash(e, { x:a.x, y:a.y, z:a.z, vx:ux*sp, vy:0, vz:uz*sp, speed:sp, mass:80, fx:ux, fz:uz, rx:uz, rz:-ux, vlong:sp, model:{ wid:.5, len:.4 }, body:{ applyImpulse() {} }, car:null }, k); L.mark(t, 'fallen'); return true;
 }
 /** stands it up again where it was */
-export function restore(L, t) { const q = t.o, e = q.e, B = L.g.breakables; if (!e?.off) return false; const i = B.live.indexOf(q.live); if (i >= 0) { B.kill(q.live); B.live.splice(i, 1); } q.live = null; e.off = false; e.col = null; L.g.fields.hide(q.K, q.i, 0); const c = L.g.phys.scells.get(Math.floor(e.a[0]/64)*4096+Math.floor(e.a[2]/64)); if (c?.on) L.g.phys.make(e); L.unmark(t, 'fallen'); return true; }
+export function restore(L, t) { const q = t.o, e = q.e, B = L.g.breakables; if (!e?.off) return false; const i = B.live.findIndex(d => d.e === e); if (i >= 0) { B.kill(B.live[i]); B.live.splice(i, 1); } t.x = e.a[0]; t.z = e.a[2]; t.y = q.it.y; e.off = false; e.col = null; L.g.fields.hide(q.K, q.i, 0); const c = L.g.phys.scells.get(Math.floor(e.a[0]/64)*4096+Math.floor(e.a[2]/64)); if (c?.on) L.g.phys.make(e); L.unmark(t, 'fallen'); return true; }
 /** a free place on a bench, a chair, the edge of a planter; null when it is taken */
 export function seat(L, t, a) {
   const o = t.o, it = o.it, yaw = t.yaw, s = Math.sin(yaw), c = Math.cos(yaw), P = L.g.people, taken = (x, z) => P.near.some(p => p !== a.o && p.state === 'sit' && dist2(p.x, p.z, x, z) < .2) || a !== L.me && L.g.player.sit && dist2(L.me.x, L.me.z, x, z) < .2, at = (lx, lz, y, w = yaw) => ({ x:it.x+lx*c+lz*s, z:it.z-lx*s+lz*c, yaw:w, top:it.y+y });
@@ -36,7 +36,18 @@ const inHand = (L, a) => L.held.get(a.o) || null;
 /** what happens to a thing somebody was given */
 function use(L, t, h) { const p = t.o; if (p === L.g.player) return; if (h.has('edible')) { const c = h.has('drink') ? 'drink' : 'eat'; later(L, .8, () => { if (p.gone || h.held !== t) return; if (p.state === 'walk' || p.state === 'watch' || p.state === 'stand') { p.hold(c, 'upper'); p.armsEnd = p.P.time+8; } later(L, 8, () => { if (h.held === t) L.hands.lose(h); }); }); } else later(L, h.has('gift') ? 40 : 2.4, () => { if (h.held === t) L.hands.lose(h); }); }
 
+/** whoever holds the leash has a word to say */
+function owner(L, a, t, kinds, p = .75) { const o = t.o.owner; if (o && !o.gone && o !== a.o && R() < p) later(L, 1.5, () => { if (o.gone || t.o.gone) return; L.stay(o, 4, a); L.say(o, kinds, a.o); }); }
+const SEEN = ['bikes','bin','seat','bus_stop','art','table','pole','electric','metal'];
+/** kinds of lines for a closer look, best first */
+function seen(L, t) {
+  const T = L.tags(t); if (t.k === 'person') { const p = t.o, m = L.g.minds?.of?.(p); return (T.has('angry') || m?.anger > .5 || !m && p.mood > .72 ? 'l_look_angry' : m?.fear > .5 ? 'l_look_afraid' : m?.sad > .5 ? 'l_look_sad' : m?.joy > .6 || !m && p.mood < .15 ? 'l_look_happy' : T.has('phone') ? 'l_look_phone' : 'l_look_person')+' l_look_person'; }
+  if (t.k === 'tree') return T.has('palm') ? 'l_look_palm' : T.has('flower') ? 'l_look_flower' : 'l_look_tree'; if (t.k === 'vehicle') return T.has('bike') ? 'l_look_bikes' : 'l_look_vehicle'; if (t.k !== 'prop') return `l_look_${t.k} l_look`; return (T.has('plant') ? 'l_look_flower' : 'l_look_'+(SEEN.find(k => T.has(k)) || 'thing'))+' l_look';
+}
 export const DO = {
+  /** a closer look: what one sees at this moment, by mood, state and kind */
+  look(L, a, t) { if (a === L.me) L.say('player', seen(L, t)); },
+  photo(L, a, t) { if (a === L.me && t.k !== 'person' && R() < .6) later(L, .7, () => L.say('player', t.k === 'animal' ? 'l_talkto' : 'l_photo_thing')); }, lean(L, a) { if (a === L.me && R() < .5) later(L, 1, () => L.say('player', 'l_lean')); },
   // ---- people
   give(L, a, t, e) { const h = inHand(L, a); if (!h) return false; e.what = h.id; if (h.owner && h.owner === t.o) { e.kind = 'return'; e.k = .6; e.ok = true; h.owner = null; L.like(t.o, a === L.me ? .5 : 0); t.o.helped = (t.o.P?.time || 0)+30; e.taken = !!L.say(t, 'l_return', 0, a); if (a === L.me && h.nis > 60 && R() < .5) later(L, 2.4, () => { L.earn(20); L.say(t, 'l_finder', 0, a); }); } if (!e.ok) return; h.gift = t; L.take(t, h); use(L, t, h); },
   coin(L, a, t, e) { e.what = 'coin'; if (e.ok && a === L.me && !L.pay(5)) return false; },
@@ -52,7 +63,7 @@ export const DO = {
   follow(L, a, t, e) { e.taken = true; e.none = true; L.tail = { p:t.o, t:0, e }; },
   selfie(L, a, t) { L.photo?.(t); },
   // ---- animals
-  pet(L, a, t) { t.o.on?.('pet', a); }, feed(L, a, t, e) { const h = inHand(L, a); if (!h) return false; e.what = h.id; L.hands.lose(h); t.o.on?.('feed', a); }, come(L, a, t) { t.o.on?.('come', a); }, play(L, a, t) { t.o.on?.('play', a); }, talkto(L, a, t) { t.o.on?.('talk', a); }, shoo(L, a, t) { t.o.on?.('shoo', a); },
+  pet(L, a, t) { t.o.on?.('pet', a); owner(L, a, t, 'l_owner_pet'); }, feed(L, a, t, e) { const h = inHand(L, a); if (!h) return false; e.what = h.id; L.hands.lose(h); t.o.on?.('feed', a); owner(L, a, t, 'l_owner_feed', 1); }, come(L, a, t) { t.o.on?.('come', a); }, play(L, a, t) { t.o.on?.('play', a); owner(L, a, t, 'l_owner_pet'); }, talkto(L, a, t) { t.o.on?.('talk', a); owner(L, a, t, 'l_owner_talk'); }, shoo(L, a, t) { t.o.on?.('shoo', a); owner(L, a, t, 'l_owner_shoo', 1); },
   // ---- vehicles
   knock(L, a, t, e) { if (t.k === 'vehicle') { inside(L, t, 'l_window_down', .7); } else if (t.o.kind === 'wc') inside(L, t, 'l_wc'); else if (t.o.kind === 'shelter') { inside(L, t, 'l_shelter', 1.4); } else if (t.k === 'door') { if (R() < .6) inside(L, t, 'l_door'); } else if (t.k === 'shop') later(L, 1.4, () => L.say(a.o, 'l_shut')); },
   rock(L, a, t) { if (t.k === 'vehicle') { if (R() < .45) later(L, .4, () => alarm(L, t)); return; } const p = L.g.particles, S = t.o.it?.s || 1; p?.emit('leaf', t.x, t.y+2.6*S, t.z, 16, [0, -.4, 0], 1.6, { w:1.2, fall:2 }); if (t.k === 'tree' && R() < .4) L.g.sound.event?.('pigeons', { x:t.x, y:t.y+4, z:t.z }); if (t.k === 'tree' && R() < .16) later(L, .6, () => L.drop(any(['paper', 'cup', 'keys']), t.x+(R()-.5), t.y+3, t.z+(R()-.5), {})); },
@@ -75,6 +86,12 @@ export const DO = {
   ring(L, a, t, e) { const D = INTERCOM[Math.floor(R()*INTERCOM.length)], n = t.did?.get('ring') || 1; if (R() < .2 && n < 3) { later(L, 2, () => a === L.me && L.say('player', 'l_nobody')); return 2.4; } if (a !== L.me) return 2; const q = voice(t, n); t.voice = null; e.taken = true; L.talk(D.map(([w, he, en], i) => [w ? 'me' : q, he, en, { wait:i ? .3 : .1 }])); return 2.6; },
   names(L, a, t) { if (a === L.me) card(L, any(READ.names)); },
   listen(L, a, t) { const T = L.g.scape?.talk.L.talks.filter(q => /home|window/.test(q.where || '') && !q.era) || [], q = T.length && t.k !== 'tree' && R() < .7 ? any(T) : null; if (a !== L.me) return; if (!q) { L.say('player', t.k === 'tree' ? 'l_listen_tree' : 'l_listen'); return; } const A = [voice(t, 1)]; t.voice = null; A.push(voice(t, 2)); t.voice = null; if (A[0].sex === A[1].sex) A[1].sex = A[0].sex === 'm' ? 'f' : 'm'; L.talk(q.lines.slice(0, 5).map(l => [A[l[0]%2], l[1], l[2], {}])); return 5; },
+  /** something small from the front of a shop: the player chooses, everybody else just takes something */
+  buy(L, a, t, e) {
+    const G = GOODS[t.o.u.kind].split(' '), got = id => { e.what = id; L.take(a, id); L.sound('coins', t); const q = voice(t, 4); q.y = t.y; later(L, .8, () => L.say(q, 'l_sold', 0, a)); const h = inHand(L, a); if (h) use(L, a, h); }; if (a !== L.me) { got(any(G)); return; }
+    e.none = true; L.ask([t.o.u.he, t.o.u.en || t.o.u.he], [...G.map(id => ({ he:`${ITEMS[id].he}, ${ITEMS[id].nis} ₪`, en:`${ITEMS[id].en}, ₪${ITEMS[id].nis}`, run:() => { if (!L.pay(ITEMS[id].nis)) return; got(id); e.none = false; L.g.emit('event', e); } })), { he:'לא, תודה', en:'No, thank you', run:() => {} }], { s:9 });
+  },
+  steal(L, a, t, e) { const id = any(GOODS[t.o.u.kind].split(' ')), seen = R() < .55+(a === L.me && L.g.player.speed > 1.5 ? .2 : 0); e.what = id; L.take(a, L.thing(id, { from:t })); if (!seen) { e.k = .12; e.r = 3; e.ok = true; return; } e.caught = true; const q = voice(t, 4); q.y = t.y; later(L, .7, () => L.say(q, 'l_shop_thief', 0, a)); L.g.emit('crime', { kind:'theft', x:t.x, z:t.z, caught:true }); },
   price(L, a, t) { const q = voice(t, 4); q.y = t.y; L.g.after(1.6, () => L.say(q, 'l_keeper', 0, a)); },
   climb(L, a, t) { if (a !== L.me) return; if (R() < .4) { const P = L.g.player; P.fall([-Math.sin(a.yaw)*1.2, .6, -Math.cos(a.yaw)*1.2], 1); later(L, 2.2, () => L.say('player', 'l_climb_no')); } else later(L, .3, () => L.say('player', 'l_climb')); },
   pick(L, a, t, e) { if (L.tags(t).has('fruit')) { L.take(a, 'orange'); e.what = 'orange'; } else { L.take(a, L.thing('flower', { tint:t.k === 'tree' ? t.name[1] === 'Bougainvillea' ? [.86,.16,.52] : [.92,.34,.44] : any([[.95,.75,.2], [.9,.3,.4], [.95,.95,.92], [.62,.35,.75]]) })); e.what = 'flower'; } L.mark(t, 'picked', 500); },

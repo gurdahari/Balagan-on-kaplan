@@ -1,6 +1,6 @@
 # The team (since 30 Dec 2026)
 
-The work is done by helpers who each own a part of the game, work in an own copy (`git worktree`) on an own branch `work/<name>` and push after every step; one coordinator (`main`) joins the branches, tests the whole, pushes `main` and publishes. If all of them were stopped (usage limit, new machine), a new session can go on like this: read `docs/PLAN.md` and the handover file of a part, make the worktree from `origin/work/<name>` (or from `main` if the branch is merged), give a new helper the shared brief below and its row of this table.
+At most ten helpers work at the same time (owner, 30 Dec): one step each, then the next one in the queue. The work is done by helpers who each own a part of the game, work in an own copy (`git worktree`) on an own branch `work/<name>` and push after every step; one coordinator (`main`) joins the branches, tests the whole, pushes `main` and publishes. If all of them were stopped (usage limit, new machine), a new session can go on like this: read `docs/PLAN.md` and the handover file of a part, make the worktree from `origin/work/<name>` (or from `main` if the branch is merged), give a new helper the shared brief below and its row of this table.
 
 | name | port | owns | goal |
 |---|---|---|---|
@@ -28,6 +28,13 @@ The work is done by helpers who each own a part of the game, work in an own copy
 
 ## Shared brief (every helper reads it first)
 
+**New since 30 Dec 11:00 (this replaces older orders where they differ).** The usage limit stopped everybody at 07:25. The owner wants at most TEN helpers at work at the same time, so we take turns:
+- You get one step at a time. Finish it, merge `origin/main`, start the game once, push, send your report, stop. The coordinator wakes you again for the next step; whoever waits gets your place. Do not begin the next step by yourself.
+- Whoever is not named as "at work" in `$S/agents/WHO.md` sleeps: do not wait for them and do not write to them (a message would wake them). What you want them to know goes into your document in `docs/handover/` or into your report.
+- Save every 20 minutes: commit and push on your own branch, also half-done work ("Unfinished: ..."), as long as the game starts.
+- Spend usage carefully: no output longer than about 80 lines, no second look at files you know, pictures only when something changed that must be seen, at most three or four at once.
+- The computer was started again: nothing of yours is running any more, all files are there. There are 5 places for browsers and 2 for builds now.
+
 **The game.** "GTA TEL AVIV", a GTA-style open world on the real Kaplan / Habima area of Tel Aviv: three.js r180, plain ES modules, no build step, WebGL2, Rapier physics, made for browsers on weak computers and phones. Its heart are the Saturday-evening protests on Kaplan with tens of thousands of people, in two eras (2023 and December 2026). Read `docs/PLAN.md` first (what the owner asked for, fixed limits, where things are), then only the documents your task names. The owner's most repeated wishes: everything that is seen must look real, the protest evenings, smooth play on a weak computer.
 
 `S=/tmp/claude-0/s/565722510795/scratchpad` in everything below. `<name>` is your name from the task.
@@ -48,7 +55,7 @@ Commit after every finished step, at the latest after half an hour, and push wit
 Never push to `main`, never force-push, no pull requests, no publishing anywhere. Before you report: `git fetch -q origin main && git merge origin/main`, solve conflicts, start the game once more.
 Order the work so that the most valuable part is finished first. Finished and polished beats broad and half-done; no placeholders, no "TODO".
 
-### The computer: 4 cores, 16 GB, shared by twenty-one helpers
+### The computer: 4 cores, 16 GB, shared by up to ten helpers
 - Every browser runs through `$S/bin/slot web <command>`, every build or render that takes more than about 10 seconds through `$S/bin/slot cpu <command>`. It waits for a free place and runs with low priority; `slot list` shows who holds one. One browser per helper; close it (`/quit`) whenever you do not need it for a few minutes. When somebody waits, a browser older than 10 minutes is closed by the queue (your log says so): prepare the work first, then queue, look at everything in one go, and queue again later.
 - A command should be done in about a minute. Split longer ones, run independent ones side by side, no long sleep loops. Do not make results less reliable to save time.
 - Stop only processes you started yourself, by pid or by the tool's own `/quit`. No `pkill`, no `killall`.

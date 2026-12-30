@@ -1,15 +1,28 @@
 """ElevenLabs. The key is put into the requests by the network of this computer: it is not here, not in the environment, and is never asked for.
 voices_eleven.json: { limit: credits, hard; people: { person: { voice: id, name, tag: stage direction before every line, stability, similarity } } }
 Two models: 'v4' (0.4 credits a character, tags included) and 'turbo' (half of it). What was really charged stands in the header Character-Cost."""
-import base64, json, math, os, re, subprocess, tempfile, time, numpy as np
+import base64, contextlib, fcntl, json, os, subprocess, tempfile, time, numpy as np
 API, MODEL, PRICE = 'https://api.elevenlabs.io/', dict(v4='eleven_v4', turbo='eleven_v4_turbo'), dict(v4=.4, turbo=.2)
 class Refused(Exception): """this text or voice is not accepted: no second try with it"""
 class Stop(Exception): """no access or no credit: end the whole run"""
-def call(path, body=None, tries=4, **q):
+@contextlib.contextmanager
+def lane(n=3):
+    """at most n requests at the same moment, whatever number of programs is running"""
+    d = os.environ.get('SPEECH_WORK', tempfile.gettempdir())+'/lanes'; os.makedirs(d, exist_ok=True)
+    while True:
+        for i in range(n):
+            f = open(f'{d}/{i}', 'w')
+            try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError: f.close(); continue
+            try: yield
+            finally: f.close()
+            return
+        time.sleep(.1)
+def call(path, body=None, tries=5, **q):
     """-> (answer, headers). curl, because it knows the way out of this computer"""
     from urllib.parse import urlencode; url = API+path+('?'+urlencode(q, doseq=True) if q else '')
     for n in range(tries):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory() as d, lane():
             r = subprocess.run(['curl', '-sS', '-m', '170', '-D', d+'/h', '-o', d+'/b', '-w', '%{http_code}', '-H', 'content-type: application/json']+(['-X', 'POST', '--data-binary', '@-'] if body is not None else [])+[url], input=json.dumps(body, ensure_ascii=False).encode() if body is not None else None, capture_output=True)
             code = r.stdout.decode()[-3:]; b = open(d+'/b', 'rb').read() if os.path.exists(d+'/b') else b''; H = {}
             for l in (open(d+'/h', encoding='latin1') if os.path.exists(d+'/h') else []): k, _, v = l.partition(':'); H[k.strip().lower()] = v.strip()

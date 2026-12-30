@@ -74,7 +74,7 @@ export class Sound {
   // ------------------------------------------------------------------ files
   get(name) {
     if (this.buf[name]) return this.buf[name]; const e = this.idx[name]; if (!e || !this.ctx) return Promise.resolve(null); const keep = b => { if (b && b.length*b.numberOfChannels*4 > SMALL) this.big.set(name, performance.now()); return b; };
-    if (this.pack?.[name]) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
+    if (this.pack?.[name] && !/voice\//.test(this.idx[name]?.file)) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
     return this.buf[name] = fetch(new URL('assets/audio/' + e.file, base)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(keep).catch(() => { this.buf[name] = null; return null; });
   }
   preload(list) { if (!this.ready) { this.when(() => this.preload(list)); return; } let i = 0; const f = () => { for (let k = 0; k < 3 && i < list.length; k++) this.get(list[i++]); if (i < list.length) setTimeout(f, 60); }; f(); }
