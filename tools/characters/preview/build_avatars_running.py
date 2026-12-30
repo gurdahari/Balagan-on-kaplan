@@ -156,7 +156,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]; opt = {}
     for k in ('--hero', '--meshopt'):
         if k in a: i = a.index(k); opt[k] = a[i + 1]; del a[i:i + 2]
-    rawav, cl, out = a[:3]; ids = a[3:]; clips = pack.read_pack(cl); mo = opt.get('--meshopt') or os.environ.get('MESHOPT', '.'); os.makedirs(out, exist_ok=True)
+    rawav, cl, out = a[:3]; ids = a[3:]; clips = K.read_clips(cl); mo = opt.get('--meshopt') or os.environ.get('MESHOPT', '.'); os.makedirs(out, exist_ok=True)
     if '--hero' in opt: build(opt['--hero'], rawav, clips, out, mo, True)
     elif not ids: ids = sorted(f[:-4] for f in os.listdir(rawav) if f.endswith('.npz'))
     for i in ids: build(i, rawav, clips, out, mo)
