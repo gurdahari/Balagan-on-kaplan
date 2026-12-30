@@ -367,3 +367,39 @@ def _(c): c.fill('1f7a4c'); c.box(.39, .10, .61, .60, None); c.box(.455, .10, .5
 @pic('aed', 220, 170)
 def _(c):
     c.fill('f2c318'); c.disc(.42, .30, .13, 'c4271c'); c.disc(.58, .30, .13, 'c4271c'); c.poly([(.335, .36), (.665, .36), (.5, .62)], 'c4271c'); c.poly([(.53, .20), (.44, .38), (.50, .38), (.46, .54), (.57, .33), (.505, .33)], 'ffffff'); c.text(.5, .78, 'דפיברילטור', .15, '1c1c1c', 'heebo-900', maxw=.88); c.text(.5, .925, 'AED', .08, '1c1c1c', 'heebo-800')
+
+
+# ---------------------------------------------------------------- protest and press (outlets: game/data/press.js)
+@pic('press', 320, 130)
+def _(c): c.fill('1e2c4e'); c.text(.5, .36, 'עיתונות', .42, 'f4f6f8', 'heebo-900', maxw=.88); c.text(.5, .78, 'PRESS', .26, 'f4f6f8', 'heebo-900', track=4)
+
+
+def outlet(name, he, a, b, f):
+    @pic('mic_' + name, 96, 96)
+    def _(c, he=he, a=a, b=b, f=f): c.fill(a); c.box(0, .80, 1, 1, b); c.text(.5, .42, he, .36, b, f, maxw=.88)
+outlet('dekel', 'דקל', '0f5c4a', 'f0d9a2', 'secular-one-400'); outlet('sdera', 'השדרה', '3c1450', 'c8f04a', 'heebo-900'); outlet('mazgan', 'מזגן', 'bfe6f2', '1d3b4f', 'heebo-900'); outlet('doda', 'הדודה', 'b8285a', 'ffe9a8', 'karantina-700')
+
+
+@pic('airhorn', 300, 110)
+def _(c):
+    c.fill('d9261f'); c.box(0, .06, 1, .16, 'f7f3e8'); c.box(0, .84, 1, .94, 'f7f3e8')
+    for x in (.25, .75): c.text(x, .40, 'צופר', .30, 'f7f3e8', 'secular-one-400', maxw=.4); c.text(x, .68, 'לא ליד האוזן', .11, 'ffd84a', 'heebo-700', maxw=.42)
+
+
+@pic('flare', 220, 90)
+def _(c):
+    c.fill('f1ede2'); c.box(0, 0, 1, .12, '22252a')
+    for x in (.25, .75): c.text(x, .42, 'עשן צבעוני', .26, '22252a', 'heebo-900', maxw=.42); c.text(x, .74, '60 שניות · בחוץ בלבד', .12, '22252a', 'heebo-500', maxw=.44)
+
+
+@pic('cam', 128, 40)
+def _(c): c.fill('141518'); c.text(.5, .52, 'ZOOMIT', .50, 'e8e8e8', 'heebo-800', maxw=.9)
+
+
+# ---------------------------------------------------------------- locks and tools
+@pic('manul', 110, 34)
+def _(c): c.fill('17181b'); c.text(.5, .54, 'MANUL מנול', .46, 'f0b428', 'heebo-900', maxw=.92)
+
+
+@pic('boreg', 120, 42)
+def _(c): c.fill('16171a'); c.text(.5, .52, 'בורג 18V', .52, 'f4f4f0', 'heebo-900', maxw=.9)
