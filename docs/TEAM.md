@@ -48,7 +48,7 @@ Never push to `main`, never force-push, no pull requests, no publishing anywhere
 Order the work so that the most valuable part is finished first. Finished and polished beats broad and half-done; no placeholders, no "TODO".
 
 ### The computer: 4 cores, 16 GB, shared by twenty-one helpers
-- Every browser runs through `$S/bin/slot web <command>`, every build or render that takes more than about 10 seconds through `$S/bin/slot cpu <command>`. It waits for a free place and runs with low priority; `slot list` shows who holds one. One browser per helper; close it (`/quit`) whenever you do not need it for a few minutes, others are waiting.
+- Every browser runs through `$S/bin/slot web <command>`, every build or render that takes more than about 10 seconds through `$S/bin/slot cpu <command>`. It waits for a free place and runs with low priority; `slot list` shows who holds one. One browser per helper; close it (`/quit`) whenever you do not need it for a few minutes. When somebody waits, a browser older than 10 minutes is closed by the queue (your log says so): prepare the work first, then queue, look at everything in one go, and queue again later.
 - A command should be done in about a minute. Split longer ones, run independent ones side by side, no long sleep loops. Do not make results less reliable to save time.
 - Stop only processes you started yourself, by pid or by the tool's own `/quit`. No `pkill`, no `killall`.
 - Usage is limited: read selectively (`grep`, `sed -n`), print no big files or long JSON, take few but well-chosen pictures (at most 1100 px wide).
