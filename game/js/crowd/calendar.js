@@ -23,7 +23,7 @@ export class Calendar {
     if (special('camp')) { const q = SPECIAL.camp.last, d = q[0]+Math.floor(r()*(q[1]-q[0]+1)); news('camp', 9); add('tenants', 'rothschild', 9, d*24+8, { n:22 }); }
     if (special('block')) { const q = SPECIAL.block.at, h = q[0]+r()*(q[1]-q[0]); news('block', h+.05); L.push({ k:'block', a0:A+h, a1:A+h+4, s:0 }); }
     if (special('party')) { const q = SPECIAL.party.at, h = q[0]+r()*(q[1]-q[0]); news('party', h-1.5); add('party', 'rabin', h, 3.4, { n:58 }); }
-    if (special('march')) { const [a, b] = any(MARCHES.ways, r), L = MARCHES.types.filter(t => { const c = GROUPS[t].camp; return !c || (c === 'for' ? S.side < 1 : S.side > -1); }), h = SPECIAL.march.at[0]+r()*(SPECIAL.march.at[1]-SPECIAL.march.at[0]), n = MARCHES.n; if (add(any(L, r), a, h, 20, { to:b, n:Math.round(n[0]+r()*(n[1]-n[0])) })) { used.add(b); used.add('habima'); news('march', h-.9); } }
+    if (!L.some(q => q.k === 'block') && special('march')) { const [a, b] = any(MARCHES.ways, r), L = MARCHES.types.filter(t => { const c = GROUPS[t].camp; return !c || (c === 'for' ? S.side < 1 : S.side > -1); }), h = SPECIAL.march.at[0]+r()*(SPECIAL.march.at[1]-SPECIAL.march.at[0]), n = MARCHES.n; if (add(any(L, r), a, h, 20, { to:b, n:Math.round(n[0]+r()*(n[1]-n[0])) })) { used.add(b); used.add('habima'); news('march', h-.9); } }
     if (wd === 6) this.saturday(r, A, news, add);
     if (wd === 5 && r() < .85) { add('friday_l', 'corner_l', 10.6+r()*.3, 3.4); add('friday_r', 'corner_r', 10.6+r()*.3, 3.4); }
     for (let i = 0, k = 0; i < COUNT[wd] && k < 20; k++) {

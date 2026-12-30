@@ -87,7 +87,7 @@ export class Cars {
     const l = c.link, G = this.g.graph; let v = l.v*c.mood, gap = 1e9, ov = v, oo = null; const left = l.len-c.s, A = l.cars[c.lane]; for (const o of A) if (o !== c && o.s > c.s && o.s-c.s < gap) { gap = o.s-c.s; ov = o.speed || 0; oo = o; }
     if (gap > 60 && c.nextLink) for (const o of c.nextLink.cars[c.nextLane] || []) if (o.s+left < gap) { gap = o.s+left; ov = o.speed || 0; oo = o; } gap -= 5.4+this.extra(c)+(oo ? this.extra(oo) : 0);
     if (c.nextLink && Math.abs(c.turn) > .5 && left < 34) v = Math.min(v, lerp(5.2, v, clamp((left-5)/29)));
-    const lt = G.light(l); if (l.sig >= 0 && lt > 0 && !c.nolight) { const d = (l.stop || l.len-3)-c.s-2.2-this.extra(c); if (d > -1.5 && (lt === 2 || d > c.speed*c.speed/6.5)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
+    const lt = G.light(l); if (l.sig >= 0 && lt > 0 && !c.nolight && !c.escort) { const d = (l.stop || l.len-3)-c.s-2.2-this.extra(c); if (d > -1.5 && (lt === 2 || d > c.speed*c.speed/6.5)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
     if (l.halt?.[c.lane]) { const d = left-1.6-this.extra(c); if (d < gap) { gap = Math.max(.1, d); ov = 0; } } // the road ahead is blocked by people
     for (const cw of l.cw || []) { const d = cw-c.s-3.4-this.extra(c); if (d > -.5 && d < 30 && this.g.crossing?.(l, cw)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
     const o = this.ahead(c); if (o && o.d < gap) { gap = o.d; ov = o.v; } c.blocked = gap < 3 && c.speed < 1 ? (c.blocked || 0)+dt : 0;
