@@ -158,7 +158,7 @@ def takes(units, roles={}, done=(), rates={}, scenes=None):
             c = C[r]; s = c['sex']; o = P[V[s[1:]]]['sex'] if s[0] in '!=' and s[1:] in V else None; sex = s if s in ('m', 'f') else o if o and s[0] == '=' else {'m':'f', 'f':'m'}.get(o); own = [i for i in mine if part[i][1] == r]
             was = next((v for i in own for v in old.get(i, [])), None); parts[was] += 1; V[r] = was or choose(f'{sc}/{r}', [c['who']] if c.get('who') else ['neutral'], sex, c.get('age') if c.get('age') != 'adult' else None, any(hot(ways[i][0]) for i in own), V.values(), words[r], True)
         for n, i in enumerate(mine):
-            r, t = part[i][1:]; v = V.get(r) or V.setdefault('*', None) or choose(f'{sc}/*', ['neutral'], None, None, False, [x for x in V.values() if x], 40); V[r] = v; to = P[V[t]]['sex'] if V.get(t) else 'm'; u = way(i, P[v]['sex'], to) or ways[i][0]
+            r, t = part[i][1:]; v = V.get(r) or V.setdefault('*', None) or next((q for j in mine if part[j][1] not in C for q in old.get(j, []) if q not in V.values()), None) or choose(f'{sc}/*', ['neutral'], None, None, False, [x for x in V.values() if x], 40); V[r] = v; to = P[V[t]]['sex'] if V.get(t) else 'm'; u = way(i, P[v]['sex'], to) or ways[i][0]
             two = u['to'] != 'any' and len({q['to'] for q in ways[i] if q['sex'] in (P[v]['sex'], 'any')}) > 1; out.append(dict(id=i, voice=v, to=u['to'] if two else None, level=1, u=u, heard=.45, scene=None if v == 'hero' else sc, n=n, model='v4' if v == 'hero' else md))
     for kind, ids in talks.items():
         cast = {}
