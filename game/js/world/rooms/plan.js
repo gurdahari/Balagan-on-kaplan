@@ -30,12 +30,12 @@ export class Plan {
   of(e) { if (!e.house.done) this.house(e.house); return e.plan; }
   // ------------------------------------------------------------------ one house: all rooms grow at the same time until they touch something
   house(H) {
-    H.done = true; const { B, l } = H, P = []; l.sort((a, b) => a.id-b.id);
+    H.done = true; const { B, l } = H, P = []; l.sort((a, b) => (b.u.real ? 1 : 0)-(a.u.real ? 1 : 0) || a.id-b.id);
     for (const e of l) {
-      e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, C = (q.a+q.b)/2, own = e.gates.filter(G => FRONT[G.o.name]), one = f.bent ? own.reduce((a, b) => Math.abs(a.o.t-C) < Math.abs(b.o.t-C) ? a : b) : null, mid = one ? one.o.t : C, o = on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = (one ? 2*Math.min(mid-q.a, q.b-mid) : q.b-q.a)-.14;
+      e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, C = (q.a+q.b)/2, own = e.gates.filter(G => FRONT[G.o.name]), one = f.bent ? own.reduce((a, b) => Math.abs(a.o.t-C) < Math.abs(b.o.t-C) ? a : b) : null, mid = one ? one.o.t : C, o = one ? [one.x, one.z, one.nx, one.nz] : on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = (one ? 2*Math.min(mid-q.a, q.b-mid) : q.b-q.a)-.14;
       const holes = (one ? [one] : own).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
-      const z = SIZE[e.kind] || SIZE.shop, u = hash(e.id, 401), want = z[0]+(z[1]-z[0])*u, L = this.edges(B, o[0], o[1], nx, nz), lo = Math.min(...must.map(m => m[0])), hi = Math.max(...must.map(m => m[1])); let best = null;
-      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x0 = -W/2+i*.35, x1 = W/2-j*.35; if (x0 > lo || x1 < hi || x1-x0 < 2) continue; const d = Math.min(want, this.reach(L, x0, x1)-.30), k = Math.min(d, want)*(x1-x0-.4); if (d > 1.9 && (!best || k > best.k+.6)) best = { k, x0, x1, d }; } if (!best) continue;
+      const z = SIZE[e.kind] || SIZE.shop, u = hash(e.id, 401), want = z[0]+(z[1]-z[0])*u, L = this.edges(B, o[0], o[1], nx, nz), skin = one ? .36 : .12, lo = Math.min(...must.map(m => m[0])), hi = Math.max(...must.map(m => m[1])); let best = null;
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x0 = -W/2+i*.35, x1 = W/2-j*.35; if (x0 > lo || x1 < hi || x1-x0 < 2) continue; const d = Math.min(want, this.reach(L, x0, x1, skin)-.30), k = Math.min(d, want)*(x1-x0-.4); if (d > 1.9 && (!best || k > best.k+.6)) best = { k, x0, x1, d }; } if (!best) continue;
       const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-.22, z[2] || 3.3), top+.08, 4.4), c = Math.cos(yaw), s = Math.sin(yaw), cx = (best.x0+best.x1)/2;
       P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y:B.y0+.02, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
     }
@@ -45,7 +45,7 @@ export class Plan {
   /** edges of the house seen from the middle of a front: [u0, v0, u1, v1], u along the wall, v into the house */
   edges(B, x, z, nx, nz) { const out = []; for (const R of B.rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i+1)%R.length], U = p => (p[0]-x)*nz-(p[1]-z)*nx, V = p => -(p[0]-x)*nx-(p[1]-z)*nz; out.push([U(a), V(a), U(b), V(b)]); } return out; }
   /** how deep a room between x0 and x1 can be */
-  reach(L, x0, x1) { let m = 40; const e = .03; for (const [a, b, c, d] of L) { let t0 = 0, t1 = 1; const du = c-a; if (Math.abs(du) < 1e-6) { if (a < x0+e || a > x1-e) continue; } else { const p = (x0+e-a)/du, q = (x1-e-a)/du; t0 = Math.max(0, Math.min(p, q)); t1 = Math.min(1, Math.max(p, q)); if (t0 >= t1) continue; } const v0 = b+(d-b)*t0, v1 = b+(d-b)*t1, lo = Math.min(v0, v1), up = Math.max(v0, v1); if (up < .12) continue; m = Math.min(m, Math.max(0, lo)); } return m; }
+  reach(L, x0, x1, skin = .12) { let m = 40; const e = .03; for (const [a, b, c, d] of L) { let t0 = 0, t1 = 1; const du = c-a; if (Math.abs(du) < 1e-6) { if (a < x0+e || a > x1-e) continue; } else { const p = (x0+e-a)/du, q = (x1-e-a)/du; t0 = Math.max(0, Math.min(p, q)); t1 = Math.min(1, Math.max(p, q)); if (t0 >= t1) continue; } const v0 = b+(d-b)*t0, v1 = b+(d-b)*t1, lo = Math.min(v0, v1), up = Math.max(v0, v1); if (up < skin) continue; m = Math.min(m, Math.max(0, lo)); } return m; }
 }
 /** do two rooms overlap (walls of .14 m between them)? */
 function touch(a, b) {
