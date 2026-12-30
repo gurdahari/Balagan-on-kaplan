@@ -6,7 +6,7 @@
 import { THREE, U, Q, GLSL_PARS, GLSL_BASE, GLSL_CSM } from '../render/shared.js';
 import { rng, clamp, hash, loadBitmap, loadJSON, loadPack } from '../core/util.js';
 const LV = ['W0','S','M','K','W1','W2','L'], W2 = 2048, D3 = 4.6, DS = 1.6;   // distances where a level ends, as multiples of the first (DS: shadows)
-const LOD = { low:13, medium:20, high:27, ultra:34 }, TILE = { low:88, medium:128, high:128, ultra:160 };
+const LOD = { low:17, medium:22, high:27, ultra:34 }, TILE = { low:88, medium:128, high:128, ultra:160 };
 // what the map calls a tree: [plants with their crown radius on the map, share]; R0 = crown radius the map means at scale 1
 const R0 = [5.2, 4.6, 5.4, 3.4, 3.2, 1.7, 2.4, 1.0, 1.2, 1.3, 4.2, 3.6], BIG = { ficus:'ficus_y', sissoo:'sissoo_y', poinciana:'poin_y', brachy:'brachy_y' };
 const MIX = [[['ficus',1]], [['sissoo',1]], [['tipuana',1]], [['pine',1]], [['date',1]], [['washi',1]], [['olive',.42],['citrus',.24],['bauhinia',.34]], [['bush',.68],['hibiscus',.32]], [['bougain',.55],['oleander',.30],['hibiscus',.15]], [['cypress',1]], [['jacaranda',.58],['poinciana',.42]], [['brachy',.70],['eucalypt',.18],['bauhinia',.12]]];
@@ -29,7 +29,7 @@ vec3 pt(uvec3 u){ return vec3(u)*(20./65535.)-vec3(10.,1.5,10.); }
 float rise(float a,float b,float x){ return clamp((x-a)/(b-a),0.,1.); }
 float skyVis(vec3 w,out vec3 lamp){ // how much sky the houses leave open here, and the light of the lamps: they hang as high as the crowns, only the tops stay dark
   vec2 m=(w.xz-uMapR.xy)*uMapR.zw; float v0=textureLod(uAO,m,0.).r,gH=w.y-terH(w.xz),hk=clamp(gH/34.,0.,1.),vis=mix(v0,1.,hk*(2.-hk)*.9); lamp=vec3(0.);
-  if(uLampK>.001){ vec3 L=textureLod(uLight,m,0.).rgb; lamp=L*L*uLampK*mix(.52,.13,smoothstep(5.,12.,gH)); } return mix(vis*.85+.02,1.,vis*vis); }`;
+  if(uLampK>.001){ vec3 L=textureLod(uLight,m,0.).rgb; lamp=L*L*uLampK*mix(.52,.22,smoothstep(5.,13.,gH)); } return mix(vis*.85+.02,1.,vis*vis); }`;
 // ------------------------------------------------ near and middle: every corner comes from the data texture
 const VS = /* glsl */`
 void main(){
@@ -89,7 +89,7 @@ void main(){
 const LEAFLIGHT = /* glsl */`
 #define RECIPROCAL_PI .31830989
 /* light on leaves, the same near and far. a colour; m mean normal, shorter where a pixel holds many leaves; lit share of them in the sun; tau how many lie between here and the sun; k how far a leaf lies on top of its neighbours (mean 1) */
-vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*(.25+.75*vis)*gnd*(.10-.06*n.y)+lamp*(.35+.65*open); return s*mix(vec3(1.),vec3(.78,1.10,.90),uNight); }
+vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*(.25+.75*vis)*gnd*(.10-.06*n.y)+lamp*(.35+.65*open); return s*mix(vec3(1.),vec3(1.05,1.65,1.25),uNight); } // at night the glow of the city from all sides keeps crowns dark green instead of black
 vec3 leafLight(vec3 a,vec3 m,float lit,float tau,float sh,vec3 amb,float k){
   float d=dot(m,uSun),e=sqrt(d*d+.25*max(1.-dot(m,m),0.)); vec3 tr=a*vec3(1.30,1.32,.55)*smoothstep(.97,1.08,a.g/max(a.r,1e-4)); // bark lets nothing through
   return uSunCol*(sh*RECIPROCAL_PI)*(lit*(a*(e+d)*.5+tr*(e-d)*${TRANS})+tr*exp(-tau*.55)*${SCAT})+a*amb*k;
