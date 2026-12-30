@@ -79,7 +79,7 @@ export class Pilot {
   /** follow somebody: a new line every now and then */
   chase(t) { this.goal = t; }
   step(h) {
-    const c = this.r.c, v = c.v, g = this.g; if (!v) return; if (v.fallen) { if ((this.down = (this.down || 0)+h) > 1.5) { this.down = 0; this.r.upright(v); this.i = 0; } return; } v.body.wakeUp(); if (v.dirn < 0 && !this.back) { v.dirn = 1; v.gear = 1; } if ((this.t -= h) <= 0) { this.t = .05; this.plan(v); } v.input.throttle = this.gas || 0; v.input.brake = this.brk || 0; v.input.steer = damp(v.input.steer, this.st || 0, this.o.wild ? 12 : 9, h); v.input.hand = this.hand || 0; if (this.back) { v.drive(0, 1, -(this.st || 0), 0); }
+    const c = this.r.c, v = c.v, g = this.g; if (!v) return; if (v.fallen) { if ((this.down = (this.down || 0)+h) > 1.5) { this.down = 0; this.r.upright(v); this.i = 0; } return; } v.body.wakeUp(); if (!v.engineOn) { v.engineOn = true; v.health = Math.max(v.health, .3); } /* many bumps from behind must not end a chase for ever */ if (v.dirn < 0 && !this.back) { v.dirn = 1; v.gear = 1; } if ((this.t -= h) <= 0) { this.t = .05; this.plan(v); } v.input.throttle = this.gas || 0; v.input.brake = this.brk || 0; v.input.steer = damp(v.input.steer, this.st || 0, this.o.wild ? 12 : 9, h); v.input.hand = this.hand || 0; if (this.back) { v.drive(0, 1, -(this.st || 0), 0); }
   }
   plan(v) {
     const g = this.g, c = this.r.c, o = this.o, K = this.K, G = this.goal, T = g.time; this.hand = 0; if (this.back && T > this.back) { this.back = 0; v.dirn = 1; v.gear = 1; } if (o.hold?.()) { this.gas = 0; this.brk = 1; c.brake = 1; return; }
