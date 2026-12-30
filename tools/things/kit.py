@@ -14,7 +14,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 import mapbox_earcut
 
-MATTE, TINT, SHEET, METAL, DARK, LABEL, FABRIC, RUBBER, GLASS, GLOW, PLASTIC, WOOD, FOOD, LEATHER = range(14)
+MATTE, TINT, SHEET, METAL, DARK, LABEL, FABRIC, RUBBER, GLASS, GLOW, PLASTIC, WOOD, FOOD, LEATHER, SCREEN = range(15)
 
 
 class Q: lo = False
