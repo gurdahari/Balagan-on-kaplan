@@ -87,11 +87,11 @@ def pack(names=None):
 def add(names):
     fn = os.path.join(OUT, 'things.pack.json'); m, b = read_pack(fn); B = {k: [v] for k, v in b.items()}; nv, ni = len(b['p']), len(b['ix'])
     for name in names:
-        print(make(name)); r = pickle.load(open(f'{CACHE}/{name}.pkl', 'rb')); L = []; assert name not in m['items'] and not r['lod'][0]['parts'], name
+        print(make(name)); r = pickle.load(open(f'{CACHE}/{name}.pkl', 'rb')); L = []; assert not r['lod'][0]['parts'], name; name in m['items'] and print(name, 'replaced (its old vertices stay in the file until the next full pack)')
         for a in r['lod']:
-            assert not np.isin(a['m'], (2, 5, 14)).any(), name; L.append(dict(v0=nv, nv=len(a['p']), i0=ni, ni=len(a['ix']), g0=a['g0'])); nv += len(a['p']); ni += len(a['ix'])
+            L.append(dict(v0=nv, nv=len(a['p']), i0=ni, ni=len(a['ix']), g0=a['g0'])); nv += len(a['p']); ni += len(a['ix'])
             for k in B:
-                if k != 'uv': B[k].append(a[k].astype(b[k].dtype))
+                B[k].append((a['uv'][np.isin(a['m'], (2, 5, 14))] if k == 'uv' else a[k]).astype(b[k].dtype))     # only printed vertices carry uv in the file
         m['items'][name] = rnd(dict(lod=L, **r['meta']))
     write_pack(fn, m, {k: np.concatenate(v) for k, v in B.items()}); print(len(m['items']), 'items', round(os.path.getsize(fn) / 1e6, 3), 'MB')
 
@@ -131,7 +131,7 @@ trash_bag bin_lid brick stone tyre flowerpot fire_extinguisher jerrycan gas_bott
 camera_photo camera_video microphone mic_cube_dekel mic_cube_sdera mic_cube_mazgan mic_cube_doda mic_cluster mic_boom tripod light_panel press_vest live_backpack step_ladder phone tablet laptop headphones book newspaper backpack_hand shopping_bag tote suitcase handbag wallet cash coins keys cigarette
 lighter sunglasses_hand football basketball yoga_mat guitar_case leash first_aid_kit stretcher defibrillator screwdriver spray_can paint_bucket mop tray pita_falafel sabich challah baguette
 watermelon watermelon_slice tomato egg orange banana popsicle ice_cream pizza_slice hummus_plate cake fish candle bouquet milk_carton rope_piece hoist_beam kippah_knit kippah_black hat_black hat_straw cap bucket_hat beanie headscarf
-sunglasses glasses headphones_on helmet_bike helmet_moto helmet_open helmet_riot helmet_riot_down police_cap face_mask hard_hat press_helmet backpack delivery_bag handbag_worn sling_bag
+sunglasses glasses headphones_on helmet_bike helmet_moto helmet_open helmet_riot helmet_riot_down police_cap face_mask hard_hat press_helmet backpack delivery_bag delivery_bag_10bis handbag_worn sling_bag
 mattress market_trolley sofa_two door_old picture_big pram_goods guitar_case_worn tallit_fringes lock_u lock_chain lock_cable lock_u_cut lock_chain_cut lock_cable_cut bolt_cutter angle_grinder pick_wire fork wine_glass shot_glass beer_glass menu_card bill_folder card_terminal remote_control kettle toothbrush watering_can phone_film phone_selfie phone_light envelope letter bill_glass table_knife tablespoon plate iced_coffee pilates_mat pilates_ring leash_six bucket rose ring_box cake_slice balloon_heart wedding_dress towel piano piano_sling piano_wreck folding_chair backgammon milk_jug cup_stack espresso_machine coffee_grinder cookie_jar plant_pot wall_chunk_1 wall_chunk_2 wall_chunk_3 glass_shard_1 glass_shard_2 glass_shard_3 glass_crumbs'''.split()
 
 if __name__ == '__main__':

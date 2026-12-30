@@ -170,7 +170,7 @@ export const EVENTS = {
   'voice.pain':        { m:['pain_m_1','pain_m_2','pain_m_3','pain_m_4','pain_m_5'], f:['pain_f_1','pain_f_2','pain_f_3','pain_f_4','pain_f_5'], v:.9, p:.03, d:5, pri:7, gap:.2, max:3, bus:'voice', echo:.15 },
   'voice.scream':      { m:['scream_m_1','scream_m_2'], f:['scream_f_1','scream_f_2'], v:.9, p:.05, d:11, pri:7, gap:.35, max:3, bus:'voice', echo:.35 },
   'voice.gasp':        { s:['gasp_crowd_1','gasp_crowd_2'], v:.9, p:.05, d:8, pri:5, gap:1.5, max:2, bus:'crowd', echo:.2 },
-  'police.radio':      { s:['police_radio_1','police_radio_2','police_radio_3'], v:.8, p:.04, d:3, pri:3, gap:3, max:2, bus:'voice' },
+  'police.radio':      { s:['radio_static'], v:.3, p:.04, d:3, pri:3, gap:3, max:2, bus:'voice' },
   'police.whistle':    { s:['whistle_1','whistle_2'], v:.8, p:.05, d:12, pri:6, gap:.4, max:3, echo:.4 },
   'megaphone.squeal':  { s:['megaphone_squeal'], v:.6, p:.05, d:10, pri:5, gap:2, max:1, echo:.4 },
   'crowd.whistle':     { s:['whistle_1','whistle_2'], v:.6, p:.10, d:12, pri:3, gap:.2, max:3, bus:'crowd', echo:.4 },

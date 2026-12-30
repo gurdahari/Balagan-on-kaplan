@@ -34,7 +34,8 @@ export class AtHome {
   // ------------------------------------------------------------------ words
   line(kind, f) { let L = LINES[kind] || []; const n = this.night || this.hour > 20 ? 'night' : 'day', M = L.filter(q => (!q[3]?.hour || q[3].hour === n) && (!f || f(q))); L = M.length ? M : f ? [] : L; if (!L.length) return null; let i = R()*L.length|0; if (L.length > 1 && L[i][0] === this.last[kind]) i = (i+1)%L.length; this.last[kind] = L[i][0]; return L[i]; }
   say(p, kind, f) { const l = Array.isArray(kind) ? kind : this.line(kind, f); return l ? this.g.eat.say(p, l) : 0; }
-  me(kind, f) { return this.say('me', kind, f); }
+  /** the hero answers whoever is at the door; to himself he says nothing (the owner, 30 Dec 2026) */
+  me(kind, f) { return Array.isArray(kind) || /^(hm_who|v[a-z]_me)$/.test(kind) ? this.say('me', kind, f) : 0; }
   /** a voice without a body: behind a door, from below, out of the intercom */
   voice(kind, name, at, sex, fx) { const g = this.g, l = this.line(kind); if (!l) return 0; const sx = l[3]?.sex || sex || 'f', s = gender(lang() === 'en' ? l[2] : l[1], sx, 'm'), ms = 1300+s.length*62, P = g.player, d = at ? Math.hypot(at[0]-P.x, at[2]-P.z) : 0; g.hud.subtitle(name ? tr(name) : '', s, ms); const o = at ? { x:at[0], y:at[1]-1, z:at[2], d2:d*d } : { d2:0 }; g.scape?.say({ ...o, sex:sx, id:sx === 'f' ? 6 : 9, temper:.6, r:.4 }, s, { id:l[0], ...(fx ? { fx:'mega', flat:true, vol:.6 } : null) }); g.eat.hush = g.time+ms/1000+1.2; return ms/1000; }
   toast(k, o) { this.g.hud.toast(typeof k === 'string' ? tr(TX[k], o) : tr(k, o)); }
