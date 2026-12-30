@@ -43,16 +43,17 @@ def parasol(M, x, z, y=0., r=1.6, h=2.5, col=CANVAS, n=8, square=False):
     for k in range(n):
         a, b = q[k], q[(k+1) % n]; c = sh(col, 1-.05*(k % 2)); M.poly3('world', [a, b, t], c, 23); M.poly3('world', [b, a, t], sh(c, .55), 23) if False else None; M.quad('world', (a[0], a[1]-.16, a[2]), (b[0], b[1]-.16, b[2]), b, a, sh(c, .96), 23); M.tube('plain', (x, y+h-.25, z), tuple((np.array(a)+np.array(t))/2), .010, PWOOD, 0, 3)
     M.lathe('plain', x, y+h+.30, z, [(.03, 0), (.035, .05), (.0, .09)], 6, PWOOD, 0)
+GROWN = dict(bush='pot_bush', ball='pot_ball', flowers='pot_flow', tree='pot_tree')
+def grown(M, x, y, z, name, s=1.):
+    """a real plant: plants.js of the game draws the species `name` of tools/textures/trees.mjs here; entry = [x, y, z, name, size, turn, indoors]"""
+    p = M.pt((x, y, z)); M.meta.setdefault('trees', []).append([round(p[0], 2), round(p[1], 2), round(p[2], 2), name, round(s, 2), 0, 1 if M.opt.get(M.g, {}).get('indoor') else 0])
 def pot(M, x, z, y=0., s=1., kind='bush', col=TERRA, square=False):
     if square: M.box('world', x-.24*s, y, z-.24*s, x+.24*s, y+.42*s, z+.24*s, col, PL, 'xXYzZ')
     else: M.lathe('world', x, y, z, [(.15*s, 0), (.21*s, .34*s), (.235*s, .35*s), (.235*s, .40*s)], 9, col, PL)
     top = y+.40*s; r = random.Random(int(x*31+z*17))
-    if kind == 'bush': blob(M, x, top+.24*s, z, .33*s, .30*s, 21, lin('#e8f0d8'), r)
-    elif kind == 'ball': M.tube('world', (x, top, z), (x, top+.55*s, z), .022*s, WOOD2, 22, 4); blob(M, x, top+.80*s, z, .30*s, .30*s, 21, lin('#dfe9cc'), r)
+    if kind in GROWN: grown(M, x, top, z, GROWN[kind], s)
     elif kind == 'spiky':
         for k in range(12): a = k*2.4; e = r.uniform(.5, .8)*s; q = .30*s+r.random()*.2*s; M.poly3('plain', [(x+.05*math.sin(a+1.2), top-.02, z+.05*math.cos(a+1.2)), (x+.05*math.sin(a-1.2), top-.02, z+.05*math.cos(a-1.2)), (x+q*math.sin(a), top+e, z+q*math.cos(a))], sh(LEAF, r.uniform(.8, 1.2)), 0)
-    elif kind == 'flowers':
-        blob(M, x, top+.10*s, z, .28*s, .16*s, 21, lin('#e8f0d8'), r); c = r.choice([lin('#c8506a'), lin('#e8c04a'), lin('#e9e4ea'), lin('#d2602f')]); [M.lathe('plain', x+.24*s*math.sin(k*2.4)*(.4+.6*(k % 3)/2), top+.20*s, z+.24*s*math.cos(k*2.4)*(.4+.6*(k % 3)/2), [(.028*s, 0), (.0, .03*s)], 4, c, 0) for k in range(9)]
 def blob(M, x, y, z, rx, ry, l, col, r=None, seg=7, rows=4):
     """uneven round shape (shrubs, dough, heaps)"""
     r = r or random.Random(1); pts = []; idx = []
