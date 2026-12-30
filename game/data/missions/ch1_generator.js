@@ -41,6 +41,9 @@ export const GENERATOR = {
       { two:['shira', 'yair'], do:m => { m.A.shira.pose('idle_neutral_1'); m.A.yair.pose('idle_neutral_2'); }, say:[['shira', 'אז... אתם קודם?', 'So... you first?'], ['yair', 'לא, לא. בבקשה. אנחנו מקשיבים.', 'No, no. Please. We are listening.']] },
       { cam:[-46,3.2,-62], to:[-40,7,-66], look:[-62,1,-49], lh:1, fov:46, t:4.4, hard:1, say:[['moti', 'היסטוריה. שבעים ושמונה שנים חיכינו לזה, וכל מה שהיה צריך זה נתיך חלש.', 'History. Seventy-eight years we have waited for this, and all it took was a weak fuse.']] }] },
   ],
+  // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
+  tale:[['טנדר פיזר אבטיחים לאורך כל החשמונאים, ו{מישהו|מישהי} {נסע|נסעה} מאחוריו כאילו זה משחק מחשב', 'a pickup spread watermelons all along HaHashmonaim, and somebody drove behind it as if it were a video game'], ['בקפלן יש גנרטור כל כך חלש, שרק צד אחד יכול לדבר והשני חייב להקשיב', 'on Kaplan there is a generator so weak that only one side can talk and the other has to listen']],
+  fame:[['זאת הנסיעה עם האבטיחים? מצאתי אחד שלם ליד הסופר. היה מתוק.', 'Was that the drive with the watermelons? I found a whole one beside the supermarket. It was sweet.'], ['כל הבניין שלנו מחפש את הכיסא של אמא של האחים טנדר. יש פרס: אבטיח.', 'Our whole building is looking for the chair of the Tender Brothers\' mum. There is a reward: a watermelon.'], ['אני בעד להעביר גם את ארוחת שישי אצלנו לגנרטור הזה. אחד מדבר, כולם מקשיבים.', 'I say we move our Friday dinner to that generator too. One talks, everybody listens.']],
   end:[{ who:'tal', after:9, t:{ he:'מישהו מצא כיסא של אמא ברחוב? פרס למוצא הישר: אבטיח.', en:'Has anybody found our mum\'s chair in the street? Reward for the honest finder: a watermelon.' } }],
 };
 /** the free place at the side of the road nearest to where the chase ended */

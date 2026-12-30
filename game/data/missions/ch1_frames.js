@@ -41,6 +41,9 @@ export const FRAMES = {
         ['dubi', 'פעם ראשונה בארבעים שנה שזה גם נכון טכנית.', 'For the first time in forty years it is also technically correct.']] },
       { cam:[316,4.5,-43], to:[300,11,-47], look:[230,1,-64], lh:1, fov:54, t:4.5 }], after:m => { power(m.g, true); m.rows.push(['m_score', String(m.points)]); } },
   ],
+  // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
+  tale:[['באמצע ההפגנה נגמר החשמל, ואף אחד לא הלך הביתה', 'the power went out in the middle of the protest, and nobody went home'], ['צילמו את האחים טנדר סוחבים גנרטור שלם, והם עוד חייכו למצלמה', 'somebody photographed the Tender Brothers carrying a whole generator, and they even smiled for the camera']],
+  fame:[['ראיתי את העמוד הראשון! אני שם! זה הגב שלי, מימין.', 'I saw the front page! I am in it! That is my back, on the right.'], ['זה מהעיתון? יצאתי שם עם עיניים עצומות. אפשר עוד אחת?', 'From the newspaper? My eyes were closed in that one. Could we do another?'], ['״הכוח בידי העם״, איזו כותרת! תליתי על המקרר, ליד חשבון החשמל.', '"Power to the people", what a headline! I hung it on the fridge, next to the electricity bill.']],
   end:[{ who:'moti', after:10, t:{ he:'הגנרטור שלי!!! ארבע מאות קילו של שקט גרמני!!! ראיתי את התמונה. אצלי ברחבה, עכשיו!!!', en:'My generator!!! Four hundred kilos of German silence!!! I saw the picture. My plaza, now!!!' } }],
 };
 const ROW = [['hana', 'ארבעים ואחת שנה אתה מפצח על השטיח שלי, ועכשיו גם על ההפגנה שלי?', 'Forty-one years you have been spitting shells on my carpet, and now on my protest?'], ['shimon', 'ההפגנה שלך? זה הרחוב שלי. אני חניתי פה ב־1985!', 'Your protest? This is my street. I parked here in 1985!'], ['hana', 'חנית כפול!', 'You double-parked!'], ['shimon', 'ומי ישבה לידי?', 'And who sat next to me?']];

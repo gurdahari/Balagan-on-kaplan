@@ -55,5 +55,8 @@ export const FIRST = {
         ['rafi', 'אז מה המתכון?', 'So what is the recipe?'],
         ['mazal', 'לטגן טרי, ולהגיש לכולם. בוא, חמוד, לשבת. גם מרגלים צריכים לאכול.', 'Fry it fresh and serve everybody. Come, sweetie, sit down. Even spies have to eat.']] }] },
   ],
+  // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
+  tale:[['סבתא מזל עצרה גנב של מתכונים עם טחינה גולמית, ו{מישהו|מישהי} על קטנוע {הביא|הביאה} לה אותו עד הדוכן', 'Savta Mazal stopped a recipe thief with raw tahini, and somebody on a scooter drove him right up to her kiosk'], ['המתכון הסודי של סבתא מזל הוא דף ריק. שלושים שנה גונבים לה דף ריק', 'Savta Mazal\'s secret recipe is an empty sheet. For thirty years people have been stealing an empty sheet from her']],
+  fame:[['זה מהפלאפל של סבתא מזל! ראיתי את המרדף מהמרפסת. עשר.', 'From Savta Mazal\'s falafel! I saw the chase from my balcony. Ten out of ten.'], ['סליחה, רק שאלה אחת: שלושה עשר גרם של מה?', 'Excuse me, only one question: thirteen grams of what?'], ['סבתא מזל סיפרה לכל התור. לכל התור! חיכיתי שעה, והיה שווה.', 'Savta Mazal told the whole queue. The whole queue! I waited an hour, and it was worth it.']],
   end:[{ who:'gadi', after:9, t:{ he:'שאלה תאורטית לחלוטין: מה זה ״לטגן טרי״? באיזו טמפרטורה??', en:'A purely theoretical question: what does "fry it fresh" mean? At what temperature??' } }],
 };
