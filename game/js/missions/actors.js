@@ -4,6 +4,7 @@ import { clamp, damp, dampAngle, wrap, dist2 } from '../core/util.js';
 import { Car } from '../actors/cars.js';
 import { CAST } from '../../data/missions/cast.js';
 import { walk, drive, track, along, ahead } from './nav.js';
+import { setRider } from '../phys/bike.js';
 import { make } from './props.js';
 const Q = new THREE.Quaternion(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), M4 = new THREE.Matrix4(), ONE = new THREE.Vector3(1,1,1), UP = new THREE.Vector3(0,1,0);
 const TALK = ['talk_neutral_1','talk_neutral_2','talk_excited'];
@@ -49,11 +50,17 @@ export class Ride {
   /** cargo that rides on the vehicle: kind of props.js or a finished object */
   put(what, x, y, z, yaw = 0, s = 1) { const o = typeof what === 'string' ? make(this.ms.g, what) : what; this.ms.g.R.scene.add(o); o.matrixAutoUpdate = false; const q = { o, m:new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, yaw), new THREE.Vector3(s, s, s)), what }; this.load.push(q); return q; }
   drop(q) { const i = this.load.indexOf(q); if (i >= 0) this.load.splice(i, 1); q.o.removeFromParent(); }
-  wake() { if (!this.c.v) this.ms.g.cars.wake(this.c, false); const v = this.c.v; if (v) { v.parked = false; v.engineOn = true; v.body.wakeUp(); } const L = this.ms.g.cars.loose, i = L.indexOf(this.c); if (i >= 0) L.splice(i, 1); return v; }
+  wake() { if (!this.c.v) this.ms.g.cars.wake(this.c, false); const v = this.c.v; if (v) { this.upright(v); v.parked = false; v.engineOn = true; v.body.wakeUp(); } const L = this.ms.g.cars.loose, i = L.indexOf(this.c); if (i >= 0) L.splice(i, 1); return v; }
+  /** a two-wheeler that lies there gets up, with somebody in the saddle who holds it */
+  upright(v = this.c.v) { if (!v?.bike) return; if (v.fallen) this.ms.g.bikes.stand(this.c); setRider(v, true); v.parked = false; }
   /** hands the wheel to the computer; o: { v, wild, end, keep:{near,far}, then } */
   drive(pts, o = {}) { const v = this.wake(); if (!v) return null; v.help = o.wild ? v.assist.help : 0; const c = this.c; const P = Array.isArray(pts[0]) ? pts : [pts]; this.pilot = new Pilot(this, [[c.x, c.z], ...P], o); return this.pilot; }
   stop() { this.pilot = null; const c = this.c, v = c.v; if (v) { Object.assign(v.input, { throttle:0, brake:1, steer:0, hand:1 }); v.parked = true; } const L = this.ms.g.cars.loose; if (!L.includes(c)) L.push(c); }
   place(x, z, yaw, speed = 0) { const c = this.c, C = this.ms.g.cars; c.x = x; c.z = z; c.yaw = yaw; C.ground(c); if (c.v) { c.v.setPose(x, c.y+.25, z, yaw); c.v.setSpeed(speed); c.v.read(); C.snap(c, true); } this.room(); }
+  /** runs again after a breakdown */
+  mend(h) { const v = this.c.v; this.hp = this.last = h; if (v) { v.health = h; v.power = h < .3 ? .6 : 1; } }
+  /** back on its wheels, at the kerb next to a point */
+  stand(x, z, yaw = 0) { const g = this.ms.g, c = this.c, n = g.graph.nearest(x, z, undefined, 26); if (c.v?.fallen) g.bikes.stand(c); let X = x+Math.sin(yaw)*1.6, Z = z+Math.cos(yaw)*1.6; if (n) { const q = g.graph.at(n.l, n.s, Math.max(...n.l.off)+(c.v?.bike ? 1.1 : 0)); if (dist2(q.x, q.z, x, z) < 121) { X = q.x; Z = q.z; yaw = Math.atan2(q.dx, q.dz); } } this.place(X, Z, yaw); }
   gone() { const g = this.ms.g, c = this.c; for (const q of [...this.load]) this.drop(q); if (g.player.car === c) g.player.leaveNow(); const L = g.cars.loose, i = L.indexOf(c); if (i >= 0) L.splice(i, 1); g.cars.remove(c); c.view?.dispose(); c.view = null; g.cars.redo = true; }
   pre(h) { if (this.pilot && this.c.v && !this.mine) this.pilot.step(h); }
   /** after the vehicles have been drawn: people and things on board follow the same picture */
@@ -72,14 +79,14 @@ export class Pilot {
   /** follow somebody: a new line every now and then */
   chase(t) { this.goal = t; }
   step(h) {
-    const c = this.r.c, v = c.v, g = this.g; if (!v) return; v.body.wakeUp(); if (v.dirn < 0 && !this.back) { v.dirn = 1; v.gear = 1; } if ((this.t -= h) <= 0) { this.t = .05; this.plan(v); } v.input.throttle = this.gas || 0; v.input.brake = this.brk || 0; v.input.steer = damp(v.input.steer, this.st || 0, this.o.wild ? 12 : 9, h); v.input.hand = this.hand || 0; if (this.back) { v.drive(0, 1, -(this.st || 0), 0); }
+    const c = this.r.c, v = c.v, g = this.g; if (!v) return; if (v.fallen) { if ((this.down = (this.down || 0)+h) > 1.5) { this.down = 0; this.r.upright(v); this.i = 0; } return; } v.body.wakeUp(); if (v.dirn < 0 && !this.back) { v.dirn = 1; v.gear = 1; } if ((this.t -= h) <= 0) { this.t = .05; this.plan(v); } v.input.throttle = this.gas || 0; v.input.brake = this.brk || 0; v.input.steer = damp(v.input.steer, this.st || 0, this.o.wild ? 12 : 9, h); v.input.hand = this.hand || 0; if (this.back) { v.drive(0, 1, -(this.st || 0), 0); }
   }
   plan(v) {
     const g = this.g, c = this.r.c, o = this.o, K = this.K, G = this.goal, T = g.time; this.hand = 0; if (this.back && T > this.back) { this.back = 0; v.dirn = 1; v.gear = 1; } if (o.hold?.()) { this.gas = 0; this.brk = 1; c.brake = 1; return; }
     if (G && (T > (this.re || 0)) ) { this.re = T+1.1; const d = Math.hypot(G.x-v.x, G.z-v.z); if (d > 26) { const P = drive(g, [[v.x, v.z], [G.x, G.z]], v.y, { x:v.fx, z:v.fz }); const k = P && track([[v.x, v.y, v.z], ...P], { top:this.v*1.25, lat:7.5, brake:6.5, end:6 }); if (k) { this.K = k; this.i = 0; } this.near = false; } else this.near = true; }
     let tx, tz, lim, L = 4.5+v.speed*(o.wild ? .46 : .55); if (G && this.near) { const d = Math.hypot(G.x-v.x, G.z-v.z); tx = G.x; tz = G.z; lim = d < 9 ? Math.max(0, (G.speed || 0)+(d-6)*.8) : this.v; } else { if (!this.K) return; const [i, d] = along(this.K, v.x, v.z, this.i); this.i = i; this.lost = d; const j = ahead(this.K, i, L), p = this.K.P[j], q = this.K.P[Math.min(j+1, this.K.n-1)]; lim = 1e9; for (let k = i, e = ahead(this.K, i, 5+v.speed*.7); k <= e; k++) lim = Math.min(lim, this.K.V[k]); if (this.K.S[this.K.n-1]-this.K.S[i] < 2.5 && !G) { if (!this.done) { this.done = true; o.then?.(this.r); } if (!o.end) { this.gas = 0; this.brk = 1; c.brake = 1; return; } } const dx = q[0]-p[0], dz = q[2]-p[2], m = Math.hypot(dx, dz) || 1; this.avoid(v, dx/m, dz/m); tx = p[0]-dz/m*this.off; tz = p[2]+dx/m*this.off; }
     // keeps an interesting distance to the player
-    let top = this.v; const B = o.keep; if (B) { const p = g.player.pos, d = Math.hypot(p.x-v.x, p.z-v.z); top *= d < B.near ? 1.12 : d > B.far ? .58 : 1.12-.42*(d-B.near)/(B.far-B.near); } lim = Math.min(lim, top); if (this.slow !== undefined) lim = Math.min(lim, this.slow); if (!(G && this.near)) lim = Math.min(lim, this.cap ?? 1e9);
+    let top = this.v; const B = o.keep; if (B) { const p = g.player.pos, d = Math.hypot(p.x-v.x, p.z-v.z); top *= d < B.near ? 1.12 : d > B.far ? Math.max(.09, .62-1.1*(d-B.far)/B.far) : 1.12-.42*(d-B.near)/(B.far-B.near); if (B.off?.()) top = Math.min(top, this.v*.3); this.idle = d > B.far*1.3; } lim = Math.min(lim, top); if (this.slow !== undefined) lim = Math.min(lim, this.slow); if (!(G && this.near)) lim = Math.min(lim, this.cap ?? 1e9);
     const D = Math.hypot(tx-v.x, tz-v.z) || 1, a = wrap(Math.atan2(tx-v.x, tz-v.z)-Math.atan2(v.fx, v.fz)); this.st = clamp(Math.atan2(2*v.wb*Math.sin(a), D)/(v.lim || .5), -1, 1); if (Math.abs(a) > 1.9 && v.speed < 6) this.st = Math.sign(a); const e = lim-v.vlong; this.gas = e > 0 ? clamp(e*.32+.10+v.speed*.012, 0, 1) : 0; this.brk = e < -.8 ? clamp(-e*.16, 0, 1) : 0; c.brake = this.brk > .05 ? 1 : 0;
     // free itself: back up, and when nobody looks, jump ahead on the line
     if (v.speed < .8 && lim > 2 && !this.back) this.stuck += .05; else this.stuck = Math.max(0, this.stuck-.1); if (this.stuck > 1.6) { this.stuck = 0; const p = g.player.pos, far = Math.hypot(p.x-v.x, p.z-v.z) > 60; if (far || (this.tries = (this.tries || 0)+1) > 3) { this.tries = 0; this.jump(far ? 14 : 9); } else this.back = T+1.7; } if ((this.lost > 16 || v.up < .3) && !G) this.jump(6);
