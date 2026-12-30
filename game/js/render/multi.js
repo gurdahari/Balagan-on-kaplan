@@ -143,7 +143,8 @@ export class Pool {
 }
 /** lets the renderer draw objects that carry a `multi` */
 export function multi(R) {
-  const r = R.r, gl = r.getContext(), ext = gl.getExtension('WEBGL_multi_draw'), draw = r.renderBufferDirect, info = r.info; R.pieces = 0;
+  const r = R.r, gl = r.getContext(); if (/[?&]multi=0/.test(location.search)) { const get = gl.getExtension.bind(gl); gl.getExtension = n => n === 'WEBGL_multi_draw' ? null : get(n); }     // test: a graphics card without it
+  const ext = gl.getExtension('WEBGL_multi_draw'), draw = r.renderBufferDirect, info = r.info; R.pieces = 0;
   r.renderBufferDirect = (cam, scene, geo, mat, o, group) => {
     const M = o.multi; if (!M) { draw(cam, scene, geo, mat, o, group); return; } let k = -1; if (cam === R.cam) k = 0; else for (let i = 0; i < R.sun.length; i++) if (R.sun[i].shadow.camera === cam) k = i+1;
     if (M.S) { const S = M.S, p = S.pass(k, cam, R), n = M.n[p]; if (!n) return; geo.drawRange.count = 0; draw(cam, scene, geo, mat, o, group); geo.drawRange.count = Infinity; info.render.calls--; const u = r.properties.get(mat).currentProgram.getUniforms(), a = M.CN[p], b = M.ST[p], c = M.IN[p]; M.at[0] = p*LR; M.at[1] = M.h0[p]; u.setValue(gl, 'uSw', M.at); let t = 0; for (let i = 0; i < n; i++) t += a[i]*c[i]; R.pieces += n;
