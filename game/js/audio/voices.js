@@ -1,7 +1,8 @@
 // Spoken lines. Three ways, the first that works: the recorded line (assets/voice), the computer's own Hebrew or English voice, or mumbling at the place where the person stands. The text is always in the bubble above the head.
-import { base, clamp, hash, loadJSON } from '../core/util.js';
+import { base, clamp, hash } from '../core/util.js';
 import { lang, store } from '../core/i18n.js';
 import { gender } from './lines.js';
+import { maybe } from './audio.js';
 const FEMALE = /female|woman|carmit|hila|zira|samantha|jenny|aria|karen|moira|tessa|victoria|susan|hazel|google uk english female/i, MALE = /\bmale|asaf|avri|david|mark|guy|daniel|alex|fred|george|james|ryan/i;
 
 const HORN = Float32Array.from({ length:257 }, (_, i) => Math.tanh((i/128-1)*5)*.6);
@@ -19,7 +20,7 @@ class Reel {
   }
 }
 export class Voices {
-  constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.who = {}; loadJSON('assets/voice/voice.json').then(j => this.index(j)).catch(() => {}); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
+  constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.who = {}; maybe('assets/voice/voice.json').then(j => { if (j) this.index(j); }); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
   index(j) { this.who = j.voices || {}; this.rec = j; }
   /** 0 = another sex, 1 = could be, 2 = the right age too */
   fit(v, p) { const w = this.who[v]; if (!w || w.sex === 'f' !== (p.sex === 'f')) return 0; return /old|senior|elder|^[6-9]\d/.test(String(w.age)) === !!(p.av?.tags?.includes?.('older') || p.old) ? 2 : 1; }
@@ -31,7 +32,7 @@ export class Voices {
   length(text, id, p, you) { const t = this.take(id, p, true, you); return t ? t[2] : .75+text.length*(lang() === 'en' ? .056 : .072); }
   /** p: x,y,z, d2 = squared distance to the player, sex, id; o: id of the line, shout, flat = not in space, vol */
   say(p, text, o = {}) {
-    const A = this.A; if (!A.ready || A.asleep || !text) return; const d = Math.sqrt(p.d2 ?? 0), far = o.shout ? 34 : 17; if (d > far) return; const v = o.vol ?? 1, t = this.take(o.id, p, true); if (t) { this.play(p, t, o, d); return; }
+    const A = this.A; if (!A.ready || A.asleep || !text) return; const d = Math.sqrt(p.d2 ?? 0), far = o.shout ? 34 : 17; if (d > far) return; const v = o.vol ?? 1, t = this.take(o.id, p, true, o.you); if (t) { if (p.vid === undefined) p.vid = t[3]; this.play(p, t, o, d); return; }
     const secs = o.secs || this.length(text); if (d < (o.shout ? 20 : 10.5) && this.computer(p, text, o, d, secs)) return; this.mumble(p, secs, v*(d < 7 ? 1 : .8), o);
   }
   room(d) { const max = this.g.R.preset === 'low' ? 2 : 3; for (let i = this.on.length-1; i >= 0; i--) if (this.on[i].dead) this.on.splice(i, 1); if (this.on.length < max) return true; let w = null; for (const q of this.on) if (!w || q.d > w.d) w = q; if (w.d <= d) return false; this.drop(w); return true; }
