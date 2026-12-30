@@ -104,21 +104,21 @@ export class Home {
   door(k, open = !this.doors[k].open) { const d = this.doors[k]; if (!!d.open === !!open) return false; d.open = open ? 1 : 0; if (d.snd) { const q = this.doorAt(k); this.g.sound.play(d.snd[open ? 0 : 1], { x:q[0], y:q[1], z:q[2], vol:.5, rate:k === 'flat' ? .8 : .7 }); } if (open) d.col?.setEnabled(false); this.at.moved?.(k, open); return true; }
   doorAt(k) { const d = this.doors[k]; if (k === 'gate') return this.pt(.25, 1.1, -.93); const C = this.C[d.c], q = C?.m.doors[d.i]; return q ? out(C.p, q.lz ? q.x : q.x+q.dir*q.w/2, 1.1, q.lz ? q.z+q.dir*q.w/2 : q.z) : this.pt(0, 1, 0); }
   swing(dt) {
-    for (const k in this.doors) { const d = this.doors[k]; if (d.a === d.open) continue; d.a = clamp(d.a+Math.sign(d.open-d.a)*dt*d.t, Math.min(d.a, d.open), Math.max(d.a, d.open)); const s = d.a*d.a*(3-2*d.a)*d.max; if (k === 'gate') { this.leaf.rotation.y = this.p.yaw+s; this.leaf.updateMatrix(); this.leaf.updateMatrixWorld(true); } else { const u = this.C[d.c]?.T.u.uDoor.value[d.i]; if (u) d.slide ? u.w = s : u.z = s; } if (d.a === 0) d.col?.setEnabled(true); }
+    for (const k in this.doors) { const d = this.doors[k]; if (d.a === d.open) continue; d.a = clamp(d.a+Math.sign(d.open-d.a)*dt*d.t, Math.min(d.a, d.open), Math.max(d.a, d.open)); const s = d.a*d.a*(3-2*d.a)*d.max; if (k === 'gate') { if (this.leaf) this.leaf.rotation.y = this.p.yaw+s; this.leaf?.updateMatrix(); this.leaf?.updateMatrixWorld(true); } else { const u = this.C[d.c]?.T.u.uDoor.value[d.i]; if (u) d.slide ? u.w = s : u.z = s; } if (d.a === 0) d.col?.setEnabled(true); }
   }
   light(n, on = !this.lamp[n]) { this.lamp[n] = on ? 1 : 0; }
   // ------------------------------------------------------------------ every frame
   update(dt) {
     const g = this.g; if (!this.B || !g.facades?.K || !g.player) return; const P = g.player, c = g.R.cam.position, A = this.a ||= [0, 0, 0], was = this.spot; this.spot = P.car ? (into(this.p, P.pos.x, P.pos.y, P.pos.z).forEach((v, i) => { A[i] = v; }), null) : this.where(P.x, P.y+.5, P.z, A); if (was !== this.spot) this.at.cross(was, this.spot);
-    if (this.at.back) this.at.wake(); if ((this.t -= dt || .016) <= 0) {
-      this.t = .2; this.at.hello(); const on = g.buildings.dressed[this.B.id] === 255; if (on && !this.out) this.front(); if (on && !this.veiled) this.veiled = this.veil(); this.group.visible = on || this.in; const d = Math.hypot(A[0], A[2]), out = !this.in;
+    this.tv.desk.update(dt); /* the news desk works also when the house is far away */ if (this.at.back) this.at.wake(); if ((this.t -= dt || .016) <= 0) {
+      this.t = .2; this.at.hello(); const on = g.buildings.dressed[this.B.id] === 255; if ((on || this.in) && !this.out) this.front(); if (on && !this.veiled) this.veiled = this.veil(); this.group.visible = on || this.in; const d = Math.hypot(A[0], A[2]), out = !this.in;
       if (!this.job && this.ready && (on || this.want)) { if (!this.C.stairs && (d < 13 && !P.car || this.want)) this.job = this.build(false); else if (this.C.stairs && !this.C.bath && (this.in && A[1] > this.Y[1]+1.2 || this.want)) this.job = this.build(true); } if (out && !this.job && !this.want) { if (this.C.living && d > 26) this.down(true); if (this.C.stairs && d > 34) this.down(false); }
     }
     if (this.job) { const t0 = performance.now(), lim = this.fast ? 1e9 : this.in ? 5 : 2.2; let r; do r = this.job.next(); while (!r.done && performance.now()-t0 < lim); this.stats.ms = performance.now()-t0; if (r.done) { this.job = null; F.drop(); } }
     if (!this.group.visible) { U.uRoomK.value = 1; return; } this.swing(dt); const C = this.C, e = this.where(c.x, c.y, c.z), hi = A[1] > this.Y[2]+.8 && this.in, flat = hi && !!C.living, st = !!C.stairs && (this.spot === 'stairs' || !this.in && Math.hypot(A[0], A[2]) < 11 || this.doors.flat.a > 0 || e === 'stairs'); for (const n of F.CELLS) { const q = C[n]; if (!q) continue; const v = n === 'stairs' ? st : n === 'living' ? flat : flat && this.spot !== 'stairs'; if (q.vis !== v) { q.vis = v; for (const o of q.L) o.visible = v; } if (v) this.live(q, n, dt); }
     // people in the flat are as bright as the room they stand in
     const w = this.spot === 'flat' ? A[2] > -5.36 ? 'living' : A[0] < 3.92 ? 'bath' : 'bed' : this.spot === 'stairs' ? 'stairs' : null; U.uRoomK.value = !w ? 1 : damp(U.uRoomK.value, .10+.90*Math.max(this.lit[w], (1-U.uNight.value)*DAY[w])+(w === 'living' && this.tv.on ? .16*this.tv.lum : 0), 9, dt);
-    this.shut.visible = !flat && !(st && this.in); this.at.update(dt); this.tv.update(dt, flat);
+    if (this.shut) this.shut.visible = !flat && !(st && this.in); /* a loaded game can begin inside, before the front stands */ this.at.update(dt); this.tv.update(dt, flat);
   }
   /** light and shadows under the feet in one room */
   live(q, n, dt) {

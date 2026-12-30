@@ -36,8 +36,8 @@ export class Desk {
   running() { const r = this.g.rally; return !!r?.on && !/^(home|after|end|clear)$/.test(r.phase || ''); }
   worth(s) { return STORY[s.k].w*(s.me ? 1.5 : 1)/(1+s.used*.9)-Math.max(0, this.now-s.at)*.22+(s.pic >= 0 ? 1 : 0); }
   top(n) { for (const s of this.L) if (s.k === 'rally' && s.over !== !this.running()) this.head(s); const L = this.L.filter(s => this.now-s.at < 26).sort((a, b) => this.worth(b)-this.worth(a)).slice(0, n), d = L.findIndex(s => s.k === 'death'); if (d > 0) L.unshift(L.splice(d, 1)[0]); return L; }
-  /** asks for a photograph of the next pictures; never while the machine is busy */
-  shoot(s) { if (s.k === 'death') return; this.want = { s, at:this.g.time+(s.k === 'chase' ? .9 : .3), late:this.g.time+2.5 }; }
+  /** asks for a photograph of the next pictures; never while the machine is busy, and of others only when the camera looks that way */
+  shoot(s) { if (s.k === 'death') return; const e = this.g.R.cam?.matrixWorld.elements; if (!s.me && e) { const x = s.x-e[12], z = s.z-e[14], d = Math.hypot(x, z) || 1; if (d > 45 || -(x*e[8]+z*e[10])/d < .62) return; } this.want = { s, at:this.g.time+(s.k === 'chase' ? .9 : .3), late:this.g.time+2.5 }; }
   update(dt) {
     const w = this.want, g = this.g; if (w && g.time >= w.at && (dt < .045 || g.time > w.late)) { this.want = null; if (this.tv.H.spot !== 'flat' && !g.menu?.on && g.state === 'play') { w.s.pic = this.tv.stage.snap(); w.s.pt = this.now; } }
     if ((this.t -= dt) > 0) return; this.t = 2; const P = g.player.pos, r = g.rally; if (this.tv.H.spot === 'flat') return; if ((g.heat?.level || 0) >= 1.6 && !this.run) { this.run = 1; this.story('chase', P.x, P.z, 1); } else if ((g.heat?.level || 0) < .3) this.run = 0;
@@ -85,7 +85,7 @@ export class TV {
   // ------------------------------------------------------------------ remote control
   power(on, quiet) { if (this.on === on) return; this.on = on; this.fx = on ? 1 : 0; if (on) { this.prepare(); const c = this.c; c.run(this.g.time); this.b = null; this.lum = .4; if (!quiet) { this.click(); if (R() < .4) this.remark('on', 1.6); } } else { this.lum = 0; this.b = null; this.hush(); if (!quiet) { this.click(); if (R() < .3) this.remark('off', .8); } } }
   step(d) { this.go((this.n+d+CHANS.length)%CHANS.length); }
-  go(i) { if (i < 0 || i >= CHANS.length) return; if (!this.on) { this.n = i; this.power(true); return; } this.zaps = (this.zaps || 0)+1; this.hush(); this.n = i; this.fx = 1; this.b = null; this.key = this.bkey = ''; this.click(); this.T = 0; const c = this.c; c.run(this.g.time); if (c.b && c.t > 1) { if (c.t < c.b.d*.55) c.t = 0; else c.next(); } this.note = Math.min(this.note, 14); if (this.zaps%14 === 0) this.remark('zap', .8); }
+  go(i) { if (i < 0 || i >= CHANS.length) return; if (!this.on) { this.n = i; this.power(true); return; } this.zaps = (this.zaps || 0)+1; this.hush(); this.n = i; this.fx = 1; this.b = null; this.key = this.bkey = ''; this.click(); this.T = 0; this.lt = 0; const c = this.c; c.run(this.g.time); if (c.b && c.t > 1) { if (c.t < c.b.d*.55) c.t = 0; else c.next(); } this.note = Math.min(this.note, 14); if (this.zaps%14 === 0) this.remark('zap', .8); }
   names() { return CHANS.map((c, i) => ({ t:`${i+1}. ${tr(c)}`, s:tr(c.now) })); }
   louder(d) { this.vol = clamp(this.vol+d*.5, 0, 2); this.g.hud.toast('▮'.repeat(Math.round(this.vol*4)) || '—'); this.click(); if (!this.vol) this.hush(); }
   click() { const p = this.place(); if (p) this.g.sound.play('ui_click', { vol:.25, rate:1.4, x:p[0], y:p[1], z:p[2] }); }
@@ -160,7 +160,7 @@ export class TV {
   }
   /** each frame; flat = the room with the set is drawn */
   update(dt, flat) {
-    this.desk.update(dt); if (!this.on) { if (this.st?.now && !flat && !this.H.in) { this.st.close(); this.castK = null; } return; } const g = this.g, c = this.c, u = this.H.tvMat?.uniforms; if (!flat || !u || !this.cv) return; this.T += dt; this.hold = Math.max(0, this.hold-dt); this.fx = Math.max(0, this.fx-dt*2.6);
+    if (!this.on) { if (this.st?.now && !flat && !this.H.in) { this.st.close(); this.castK = null; } return; } const g = this.g, c = this.c, u = this.H.tvMat?.uniforms; if (!flat || !u || !this.cv) return; this.T += dt; this.hold = Math.max(0, this.hold-dt); this.fx = Math.max(0, this.fx-dt*2.6);
     const sit = g.player.sit?.s?.home === 'sofa'; c.run(g.time, this.hold > 0 && c.b && c.t+dt >= c.b.d); if (c.b !== this.b) { if (sit && this.note < 0 && !this.hold && !g.eat.card.on && this.b && !(c.b.story && STORY[c.b.story.k].sober)) { this.note = 40; const s = this.b.story; this.remark(s?.me && R() < .7 ? 'self' : c.c.id); } if (!this.hold) this.begin(c, c.b); } else this.note -= sit ? dt : 0;
     if ((this.k -= dt) <= 0) { const q = Math.min(.25, Math.max(1/12, 1/12-this.k)); this.k = Math.max(0, this.k+1/12); this.picturise(c, q); }
     u.uFx.value = this.fx*this.fx; u.uTv.value = this.T%64; u.uBw.value = c.c.bw ? 1 : 0; u.tLu.value = g.R.lum[0].texture; u.uExp.value = g.R.exposure; u.uEye.value = g.R.eye; const he = lang() !== 'en', len = this.tlen || 0, X = len ? (this.T*(c.c.id === 'sd' ? 82 : 52))%(len+W) : 0; u.uTk.value.set(he ? 4*W-X : X-W, 0, c.c.kind === 'news' ? 62/W : 0, this.tickOn && len ? 1 : 0);
