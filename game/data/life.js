@@ -86,6 +86,8 @@ export const VERBS = {
   names:v('לקרוא את השמות', 'Read the names', 'door', { d:1.7, rank:28, s:2, say:'l_names' }),
   listen:v('להקשיב', 'Listen', 'door wall shut shelter tree cabinet', { kind:'weird', k:.12, r:7, d:1.2, rank:24, s:2.6, clip:'lean_wall' }),
   window:v('להסתכל בחלון הראווה', 'Look in the window', 'shop', { d:2.2, rank:46, s:2, say:'l_window' }),
+  buy:v('לקנות משהו', 'Buy something', 'sells', { not:'shut', kind:'buy', k:.12, r:4, d:2.4, rank:52, s:.6, arms:1 }),
+  steal:v('לסחוב משהו', 'Swipe something', 'sells', { not:'shut', kind:'theft', k:.5, r:14, d:2.1, rank:9, s:1.1, at:.5, clip:'use' }),
   price:v('לשאול כמה זה עולה', 'Ask what it costs', 'shop', { not:'shut', d:2.4, rank:38, s:2.4, clip:'talk_neutral_1', arms:1, say:'l_price' }),
   climb:v('לטפס', 'Climb', 'climb', { not:'fallen', kind:'climb', k:.35, r:14, d:1.1, rank:21, s:2.2, at:1, clip:'climb_up' }),
   hugit:v('לחבק', 'Hug it', 'tree lean wall car', { not:'moving fallen', kind:'weird', k:.3, r:11, d:1, rank:17, hot:{ tree:42 }, s:2.8, clip:'hug', say:'l_hugit' }),
@@ -119,12 +121,14 @@ export const VERBS = {
 };
 for (const id in VERBS) VERBS[id].id = id;
 /** what the player most likely wants to do after somebody did this to them: kind of event -> verb */
+/** after an answer: what one would say next */
+export const NEXT = { greet:'chat', talk:'chat', joke:'chat', hug:'chat', five:'chat', gift:'chat', compliment:'chat', way:'thank', insult:'apologise', tease:'apologise', mimic:'apologise', threat:'apologise', shove:'apologise', complain:'thank', film:'thank' };
 export const REPLIES = { greet:'greet', talk:'chat', beg:'coin', five:'five', hug:'hug', dance:'dance', compliment:'thank', gift:'thank', help:'thank', insult:'insult', tease:'joke', threat:'calm', shove:'shove', complain:'apologise', joke:'chat', film:'photo', flirt:'chat', warn:'thank', apology:'thank', cheer:'thank', return:'thank' };
 /** groups of the wheel when more than eight things are possible: Hebrew, English, verbs */
 export const CATS = {
   talk:['לדבר', 'Talk', 'greet chat way politics compliment joke flirt gossip apologise thank calm complain warn beg talkto greetit call lift price ambulance police'],
-  hands:['ידיים', 'Hands', 'hug five shake dance coin give applaud help wake pet feed play come shoo sit lie lean climb hugit rock siton knock ring tidy clean pickup pick rummage'],
-  nasty:['להציק', 'Be a pain', 'tease insult threaten mimic follow pocket shove trip hit throwat kick topple splash'],
+  hands:['ידיים', 'Hands', 'hug five shake dance coin give applaud help wake pet feed play come shoo sit lie lean climb hugit rock siton knock ring buy tidy clean pickup pick rummage'],
+  nasty:['להציק', 'Be a pain', 'tease insult threaten mimic follow pocket steal shove trip hit throwat kick topple splash'],
   see:['להסתכל', 'Look', 'look photo selfie film wave peek read tear scribble names listen window smell note write'],
 };
 /** what one can shout: Hebrew, English, what it does */
@@ -157,3 +161,11 @@ export const WHO = { me:['אני', 'Me'], police:['שוטר|שוטרת', 'Police
 export const CARS = { sedan:['מכונית', 'Car'], hatch:['מכונית קטנה', 'Small car'], suv:['ג׳יפון', 'SUV'], ev:['מכונית חשמלית', 'Electric car'], sport:['מכונית ספורט', 'Sports car'], taxi:['מונית', 'Taxi'], police:['ניידת', 'Police car'], van:['מסחרית', 'Van'], sherut:['מונית שירות', 'Shared taxi'], bus:['אוטובוס', 'Bus'], truck:['משאית', 'Lorry'], pickup:['טנדר', 'Pickup'], ambulance:['אמבולנס', 'Ambulance'], watercannon:['מכת״זית', 'Water cannon'], scooter:['קטנוע', 'Moped'], motorbike:['אופנוע', 'Motorbike'], policebike:['אופנוע משטרתי', 'Police motorbike'], escooter:['קורקינט', 'E-scooter'], bicycle:['אופניים', 'Bicycle'], ebike:['אופניים חשמליים', 'E-bike'] };
 /** texts of the interface */
 export const UI = { alone:['לבד ברחוב', 'On your own'], more:['עוד (להחזיק)', 'More (hold)'], next:['עוד...', 'More ...'], poor:['אין מספיק כסף', 'Not enough money'], busy:['רגע', 'One moment'] };
+// ------------------------------------------------------------------ cats and dogs: p = pattern (0 plain 1 stripes 2 patches 3 dark back), a b = colours, w = how much white, e = eyes, s = size, ear and tail = how they hang
+const c = (he, en, sex, p, a, b, w, e, s = 1) => ({ he, en, sex, p, a, b, w, e, s }), d = (he, en, sex, p, a, b, w, s, ear = 0, tail = 0, e) => ({ he, en, sex, p, a, b, w, s, ear, tail, e });
+// what one can take along from the front of a shop, by kind of shop (names in ITEMS)
+export const GOODS = { cafe:'coffee icecoffee pastry', bakery:'pastry sandwich coffee', kiosk:'water beer umbrella', market:'water orange beer sandwich', greens:'orange', street:'pita water beer', falafel:'pita water', hummus:'pita water', shawarma:'pita water', deli:'sandwich beer', juice:'orange icecoffee', gelato:'icecoffee', sweet:'pastry coffee', flowers:'flower bouquet', books:'book', print:'book', bags:'bag', clothes:'bag umbrella', home:'umbrella', toys:'matkot', sport:'matkot water', health:'water orange', wineshop:'beer', pharm:'water', nuts:'orange' };
+export const PETS = {
+  cat:[c('ג׳ינג׳י', 'Ginger', 'm', 1, 'd98a45', 'a8561f', .5, 'c9a53a', 1.08), c('שוקו', 'Shoko', 'f', 0, '4a3a30', '4a3a30', 0, '9fb03c'), c('מוישל׳ה', 'Moishele', 'm', 1, '9a8c78', '3e362c', .55, '9db24a', 1.12), c('פיצי', 'Pitzi', 'f', 2, 'efe8dc', '2b2725', 0, 'c7b448', .9), c('לילה', 'Laila', 'f', 0, '1c1a1b', '1c1a1b', 0, 'd6c23e'), c('פינגווין', 'Penguin', 'm', 0, '201e1f', '201e1f', 1, '86a84a', 1.05), c('חומוס', 'Hummus', 'm', 0, 'd8bf95', 'd8bf95', .8, '7fa0b8'), c('ארנונה', 'Council Tax', 'f', 2, 'ece4d6', 'c77a37', 0, 'a9b24a'), c('הבוס', 'The Boss', 'm', 1, '7e776e', '2c2926', .2, 'd0a93a', 1.16), c('שמנת', 'Cream', 'f', 0, 'efe9df', 'efe9df', 0, '6fa2c4', .95), c('בורקס', 'Boureka', 'm', 1, 'c9a878', '7a5a35', .9, 'b8b048'), c('גברת לוי', 'Mrs Levy', 'f', 2, '35302d', 'b8733a', .7, 'c4b03c')],
+  dog:[d('שוקי', 'Shuki', 'm', 0, 'd9b483', 'd9b483', .8, .86), d('רוקי', 'Rocky', 'm', 3, 'b98247', '241f1c', .25, 1.05, 0, -1.7), d('אבוקדו', 'Avocado', 'm', 0, 'e9dfcf', 'e9dfcf', 0, .52, -.9), d('פלפל', 'Pepper', 'm', 2, 'eae4da', '262322', 0, .8, -1.5, -.9), d('אספרסו', 'Espresso', 'm', 0, '5a3a24', '5a3a24', .3, .98, -1.6, -1.6), d('שניצל', 'Schnitzel', 'm', 0, 'b5712f', 'b5712f', .2, .5, -1.4, -.9), d('קפטן', 'Captain', 'm', 3, 'c9a06a', '2a2422', .6, 1.1, 0, -1.2), d('צ׳ילי', 'Chili', 'm', 0, '1f1c1c', '1f1c1c', .9, .9, -1.2), d('טופי', 'Toffee', 'm', 0, 'c58f4e', 'c58f4e', .6, .7, -1.1), d('קוסקוס', 'Couscous', 'm', 2, 'e6ddd0', 'a8683a', 0, .62, -1.5)],
+};

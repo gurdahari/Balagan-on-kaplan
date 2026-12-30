@@ -2,7 +2,7 @@
 import { el } from '../ui/hud.js';
 import { t as word, store } from '../core/i18n.js';
 import { say2 } from './engine.js';
-import { UI, CATS, REPLIES } from '../../data/life.js';
+import { UI, CATS, REPLIES, NEXT } from '../../data/life.js';
 const HOLD = .28, OF = {}; for (const c in CATS) for (const id of CATS[c][2].split(' ')) OF[id] = c;
 /** targets that announce themselves while one walks past; the rest shows up when one stands still */
 const LOUD = /person|animal|spot|thing/;
@@ -58,8 +58,8 @@ export class Reach {
   choose(i) { const w = this.w, q = w?.A[i]; if (!q) return; if (q.sub) { const keep = this.g.input.is('use'); this.show(say2(q), w.t, this.sort(q.sub), w.sits); this.w.held = keep; return; } this.close(); if (q.who) { q.run(); return; } if (w.sits) this.g.player.standUp?.(); this.L.act('player', q, q.alone ? 'player' : w.t, { force:true }); this.due = .3; }
   close() { this.w = null; this.root.classList.remove('on'); this.due = 0; }
   // ------------------------------------------------------------------ answers
-  /** somebody did something to the player, or answered: the fitting reply is offered for some seconds */
-  offer(p, verb, s = 0) { const r = verb && REPLIES[verb]; if (r) this.said = { p, v:r, t:this.L.time+s+5 }; }
+  /** somebody did something to the player (kind of event), or answered the player: what fits next is offered for some seconds */
+  offer(p, kind, s = 0, answered) { const r = (answered ? NEXT : REPLIES)[kind]; if (r) this.said = { p, v:r, t:this.L.time+s+5 }; }
   reply(t) { return this.said && t.o === this.said.p ? this.said.v : null; }
   /** the player decides: q = [he, en] title, A = [{ he, en, run }, ...]; o.s seconds to think, o.no when nothing was chosen, o.at = who is asking */
   ask(q, A, o = {}) {
