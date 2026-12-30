@@ -17,14 +17,14 @@ const NORTH = [[-380,-79,1],[330,-79,1]], SOUTH = [[-380,-62,1],[-190,-62,1],[-1
   S:[[-664,-136,4],[-640,-132,4],[-600,-124,4],[-560,-117,4],[-500,-108,4],[-480,-102,4],[-440,-93,4],[-424,-86,4],[-404,-70,3],...SOUTH],
   N:[[-434,-260,3.5],[-428,-220,3.5],[-425,-180,3.5],[-424,-140,3.5],[-421,-110,4],[-408,-88,3],...NORTH],
   I:[[-414,80,3],[-413,0,3],[-411,-44,3],[-396,-64,3],...SOUTH],
-  B:[[462,-300,5],[444,-260,5],[428,-220,5],[412,-180,5],[397,-140,5],[389,-118,5],[380,-98,5],[362,-80,3.5],[348,-79,2.5],...[...NORTH].reverse()],
+  B:[[462,-300,5],[444,-260,5],[428,-220,5],[412,-180,5],[397,-140,5],[389,-118,5],[385,-98,5],[378,-84,4],[362,-79,3],[348,-79,2.5],...[...NORTH].reverse()],
   G:[[365,80,5],[373,58,5],[383,20,4],[397,-10,4],[402,-40,5],[380,-59,5],[362,-53,3],[348,-43,2.5],...[...SOUTH].reverse()] };
 /** those lanes as boxes for Crowd.raster: x, z, half length, half width, yaw */
 export const LANES = [[-25, -79, 357, 1.1, 0], [-285, -62, 97, 1.1, 0], [-145, -54.75, 46, 1.1, -Math.atan2(14.5, 90)], [115, -47.2, 217, 1.1, 0]];
 /** from the stage to the head of the ramp, both sides of the stage */
 const EAST = [[410,-58,7],[440,-54,7],[500,-47,7],[560,-41,6],[598,-40,5],[611,-58,4],[612,-76,2.6]], HEADS = [[[100,-79,4.5],[330,-79,3.5],[348,-79,2.5],[366,-76,3.5],[384,-66,6],...EAST], [[100,-48,4],[330,-46.5,3.5],[348,-43,2.5],[355,-49,3],[364,-58,4],[384,-61,6],...EAST]];
 /** is x, z within 9 m of the way of the march east of the stage? */
-const onWay = (x, z) => { for (const H of HEADS) for (let i = 1; i < H.length; i++) { const a = H[i-1], b = H[i], X = b[0]-a[0], Z = b[1]-a[1]; if (Math.abs(X) > 200) continue; const k = clamp(((x-a[0])*X+(z-a[1])*Z)/(X*X+Z*Z || 1)); if (dist2(x, z, a[0]+X*k, a[1]+Z*k) < 81) return true; } return false; };
+const onWay = (x, z, r2 = 81) => { for (const H of HEADS) for (let i = 1; i < H.length; i++) { const a = H[i-1], b = H[i], X = b[0]-a[0], Z = b[1]-a[1]; if (Math.abs(X) > 200) continue; const k = clamp(((x-a[0])*X+(z-a[1])*Z)/(X*X+Z*Z || 1)); if (dist2(x, z, a[0]+X*k, a[1]+Z*k) < r2) return true; } return false; };
 export class Course {
   constructor(r) { this.r = r; this.g = r.g; this.phase = null; this.t = 0; this.tk = 0; this.cannon = new Cannon(r); this.fire = null; this.cars = []; this.staff = []; }
   /** where and when somebody joins who comes at the beginning of a part */
@@ -32,9 +32,9 @@ export class Course {
   get len() { return COURSE[this.phase]?.s || 1e9; }
   // ------------------------------------------------------------------ building up
   begin(phase = 'stage') {
-    const C = this.r.crowd, W = C.flow; this.n = C.n0; this.t = this.tk = this.k = 0; this.in = {}; this.out = {}; for (const k in WAYS) { this.in[k] = W.route(WAYS[k], a => W.home(a)); this.out[k] = W.route(WAYS[k].map(([x, z, w]) => [x, z, w === 1 ? 4 : w]).reverse(), a => this.gone(a)); }
+    const C = this.r.crowd, W = C.flow; this.n = C.n0; this.t = this.tk = this.k = 0; this.in = {}; this.out = {}; for (const k in WAYS) { this.in[k] = W.route(WAYS[k], a => W.home(a)); this.out[k] = W.route(WAYS[k].map(([x, z, w]) => [x, z, w === 1 ? 4 : w]).reverse(), a => this.gone(a)); } C.folk.ways = [NORTH, SOUTH].flatMap(L => [L, [...L].reverse()]).map(L => W.route(L, a => W.home(a)));
     // everybody by distance from the stage, a little mixed: the front fills first and marches first
-    const K = new Float32Array(this.n); this.ord = new Int32Array(this.n); for (let a = 0; a < this.n; a++) { this.ord[a] = a; K[a] = C.ds[a]+C.F[a*FS+10]*110; } this.ord.sort((a, b) => K[a]-K[b]); this.lo = 0; this.hi = this.n; this.mark = new Uint8Array(C.N); this.M = []; this.row = []; this.mi = this.gi = 0; this.blocked = this.done = false; this.dt = this.ht = this.gn = this.gh = this.sm = 0; this.phase = null; this.O2 = null; this.gtime = 0; this.bangs = 0; C.own2 = new Map(); this.ayalon();
+    const K = new Float32Array(this.n); this.ord = new Int32Array(this.n); for (let a = 0; a < this.n; a++) { this.ord[a] = a; K[a] = C.ds[a]+C.F[a*FS+10]*110-(C.hx[a] > 356 && onWay(C.hx[a], C.hz[a], 49) ? 500 : 0); } this.ord.sort((a, b) => K[a]-K[b]); this.lo = 0; this.hi = this.n; this.mark = new Uint8Array(C.N); this.M = []; this.row = []; this.mi = this.gi = 0; this.blocked = this.done = false; this.dt = this.ht = this.gn = this.gh = this.sm = 0; this.phase = null; this.O2 = null; this.gtime = 0; this.bangs = 0; C.own2 = new Map(); this.ayalon();
     if (/sit|clear/.test(phase)) { this.blockade(); this.march(); this.M.forEach((a, i) => { this.depart(a, i); this.arrived(a); C.sit(a); }); this.mi = this.M.length; } if (/march|sit|clear/.test(phase)) this.shuffle(); if (/sit|clear|home|after/.test(phase)) { this.blockade(); for (let i = 0; i < this.n; i++) { const a = this.O2 ? this.O2[i] : i; if (!this.mark[a] && rnd() < { sit:.3, clear:.5, home:.7, after:.985 }[phase]) C.off(a); } }
   }
   /** the road and the ramp from the street map: middle of the road by metres, places to sit and stand, the way down and up again */
@@ -48,7 +48,7 @@ export class Course {
   /** middle of the closed road at metre s, counted from the bridge towards the south: x, z, y and the direction of growing s */
   at(s) { const p = this.g.graph.at(this.road, s, this.road.mid); return [p.x, p.z, p.y, p.dx, p.dz]; }
   /** metre of a way at which it passes x inside the closed street */
-  where(R, x) { for (let i = 1; i < R.n; i++) { const a = R.x[i-1], b = R.x[i]; if (R.z[i] > -90 && R.z[i-1] > -90 && R.z[i] < -40 && R.z[i-1] < -40 && Math.abs(b-a) > 30 && (x-a)*(x-b) <= 0) return R.s[i-1]+Math.abs(x-a); } return Math.abs(x-R.x[0]) < Math.abs(x-R.x[R.n-1]) ? 0 : R.len-1; }
+  where(R, x, z) { if (x > 356 && z !== undefined) { const s = this.r.crowd.flow.metre(R, x, z), W = this.r.crowd.flow; W.point(R, s, 0); if (dist2(W.tx, W.tz, x, z) < 45*45) return s; } for (let i = 1; i < R.n; i++) { const a = R.x[i-1], b = R.x[i]; if (R.z[i] > -90 && R.z[i-1] > -90 && R.z[i] < -40 && R.z[i-1] < -40 && Math.abs(b-a) > 30 && (x-a)*(x-b) <= 0) return R.s[i-1]+Math.abs(x-a); } return Math.abs(x-R.x[0]) < Math.abs(x-R.x[R.n-1]) ? 0 : R.len-1; }
   /** 1 on the blocked road, 0 far away from it */
   get presence() { if (!this.blocked) return 0; const c = this.g.started ? this.g.player.pos : this.g.R.cam.position, dx = Math.max(612-c.x, 0, c.x-700), dz = Math.max(-335-c.z, 0, c.z+100); return clamp(1-Math.hypot(dx, dz)/90); }
   // ------------------------------------------------------------------ the next part
@@ -70,10 +70,10 @@ export class Course {
   fill(want, first) {
     const C = this.r.crowd, W = C.flow; let b = first ? 1e9 : 220; while (this.lo+this.n-this.hi < want && this.lo < this.hi && b-- > 0) { const a = this.ord[this.lo++], x = C.hx[a], z = C.hz[a]; if (first) { C.back(a, x, z); C.sit(a); continue; }
       if (!this.seen(x, z)) { const w = rnd()*6.283, d = 2+rnd()*10, X = x+Math.sin(w)*d, Z = z+Math.cos(w)*d, k = C.open(X, Z); C.back(a, k ? X : x, k ? Z : z); W.home(a); continue; }
-      const id = this.in[x > 120 && rnd() < .45 ? rnd() < .5 ? 'B' : 'G' : z < -64 ? rnd() < .8 ? 'W' : 'N' : rnd() < .8 ? 'S' : 'I'], R = W.routes[id], s1 = this.where(R, x), lat = rnd()*2-1; let s0 = Math.max(0, s1-14); for (let i = 0; i < 9 && s0 > 0; i++) { W.point(R, s0, lat); if (!this.seen(W.tx, W.tz)) break; s0 = Math.max(0, s0-12); } W.point(R, s0, lat); C.back(a, W.tx, W.tz); W.path(a, id, s0, lat, .95+rnd()*.25, s1); }
+      const id = this.in[x > 356 ? z < -60 ? 'B' : 'G' : x > 120 && rnd() < .45 ? rnd() < .5 ? 'B' : 'G' : z < -64 ? rnd() < .8 ? 'W' : 'N' : rnd() < .8 ? 'S' : 'I'], R = W.routes[id], s1 = this.where(R, x, z), lat = rnd()*2-1; let s0 = Math.max(0, s1-14); for (let i = 0; i < 9 && s0 > 0; i++) { W.point(R, s0, lat); if (!this.seen(W.tx, W.tz)) break; s0 = Math.max(0, s0-12); } W.point(R, s0, lat); C.back(a, W.tx, W.tz); W.path(a, id, s0, lat, .95+rnd()*.25, s1); }
   }
   /** one of the latecomers starts at metre s of a way */
-  enter(k, s) { if (this.hi <= this.lo) return; const C = this.r.crowd, W = C.flow, a = this.ord[--this.hi], id = this.in[k], R = W.routes[id], lat = rnd()*2-1; W.point(R, s, lat); C.back(a, W.tx, W.tz); W.path(a, id, s, lat, .92+rnd()*.3, this.where(R, C.hx[a])); }
+  enter(k, s) { if (this.hi <= this.lo) return; const C = this.r.crowd, W = C.flow, a = this.ord[--this.hi], sq = C.hx[a] > 356; if (sq) { k = C.hz[a] < -60 ? 'B' : 'G'; s = Math.min(s, 150); } const id = this.in[k], R = W.routes[id], lat = rnd()*2-1; W.point(R, s, lat); C.back(a, W.tx, W.tz); W.path(a, id, s, lat, .92+rnd()*.3, this.where(R, C.hx[a], C.hz[a])); }
   /** people who come on foot from outside: a steady stream; first = the ways are full of people already */
   streams(first) { if (first) { for (const [k, n, l] of [['W',150,420],['S',140,420],['N',80,200],['I',50,150],['B',70,260],['G',50,170]]) for (let i = 0; i < n; i++) this.enter(k, rnd()*l); return; } const u = rnd(); this.enter(u < .3 ? 'W' : u < .58 ? 'S' : u < .74 ? 'N' : u < .84 ? 'I' : u < .93 ? 'B' : 'G', rnd()*3); }
   // ------------------------------------------------------------------ the march
@@ -96,7 +96,7 @@ export class Course {
   depart(a, i) { const C = this.r.crowd, q = this.Q0[i]; C.hx[a] = q.x; C.hz[a] = q.z; C.hy[a] = C.level(q.x, q.z); C.hw[a] = q.yaw; this.mark[a] = 1; (this.qi ||= new Int32Array(C.N))[a] = i; }
   /** on the road: flags are put away by those who sit down, some link their arms */
   arrived(a) { const C = this.r.crowd, q = this.Q0[this.qi[a]]; if (this.mark[a] !== 1 || !q || q.band) return; if (q.sit) { C.drop(a); C.role[a] = MV.sit+1; } else if (q.d > 38 && q.d < 52 && C.role[a] < .5 && rnd() < .3) C.role[a] = MV.link+1; }
-  go(n) { const C = this.r.crowd, W = C.flow; while (n-- > 0 && this.mi < this.M.length) { const i = this.mi++, a = this.M[i]; if (C.st[a] === OFF) continue; const id = this.downR[C.hz[a] < -62 ? 0 : 1], R = W.routes[id], x = C.px(a), z = C.pz(a), lat = rnd()*2-1; let s = Math.max(0, this.where(R, x)); this.depart(a, i); // out of sight the first ones have already covered a part of the way
+  go(n) { const C = this.r.crowd, W = C.flow; while (n-- > 0 && this.mi < this.M.length) { const i = this.mi++, a = this.M[i]; if (C.st[a] === OFF) continue; const id = this.downR[C.hz[a] < -62 ? 0 : 1], R = W.routes[id], x = C.px(a), z = C.pz(a), lat = rnd()*2-1; let s = Math.max(0, this.where(R, x, z)); this.depart(a, i); // out of sight the first ones have already covered a part of the way
       if (!this.seen(x, z, 110)) { const e = s+rnd()*Math.min(260, 40+this.t*2.4+(this.M.length-i)*.12); W.point(R, e, lat); if (!this.seen(W.tx, W.tz, 110)) { s = e; C.F[a*FS+1] = R.y ? W.ty : C.level(W.tx, W.tz); C.steer(a, W.tx, W.tz, 0, 0, 0); } } W.path(a, id, s, lat, 1.08+rnd()*.26); } }
   // ------------------------------------------------------------------ on the road
   /** a small fire of planks and signs inside a ring of stones, and three old tyres that smoulder at the edge of the road */
@@ -156,7 +156,7 @@ export class Course {
   // ------------------------------------------------------------------ home, and what stays behind
   /** in which order people go home */
   shuffle() { if (this.O2) return; const L = this.O2 = Int32Array.from({ length:this.n }, (_, i) => i); this.gi = 0; for (let i = this.n-1; i > 0; i--) { const j = Math.floor(rnd()*(i+1)), q = L[i]; L[i] = L[j]; L[j] = q; } }
-  homeward(n) { const C = this.r.crowd, W = C.flow; if (this.O2) while (n-- > 0 && this.gi < this.n) { const a = this.O2[this.gi++]; if (C.st[a] === OFF || this.mark[a] || rnd() < .012) continue; const x = C.px(a), z = C.pz(a); if (!this.seen(x, z, 95) && rnd() < .8) { C.off(a); continue; } const id = this.out[x > 60 ? rnd() < .5 ? 'B' : 'G' : rnd() < .5 ? z < -64 ? 'W' : 'S' : z < -64 ? 'N' : 'I'], R = W.routes[id]; C.hx[a] = R.x[R.n-1]; C.hz[a] = R.z[R.n-1]; W.path(a, id, this.where(R, x), rnd()*2-1, .85+rnd()*.35); } }
+  homeward(n) { const C = this.r.crowd, W = C.flow; if (this.O2) while (n-- > 0 && this.gi < this.n) { const a = this.O2[this.gi++]; if (C.st[a] === OFF || this.mark[a] || rnd() < .012) continue; const x = C.px(a), z = C.pz(a); if (!this.seen(x, z, 95) && rnd() < .8) { C.off(a); continue; } const id = this.out[x > 356 ? z < -60 ? 'B' : 'G' : x > 60 ? rnd() < .5 ? 'B' : 'G' : rnd() < .5 ? z < -64 ? 'W' : 'S' : z < -64 ? 'N' : 'I'], R = W.routes[id]; C.hx[a] = R.x[R.n-1]; C.hz[a] = R.z[R.n-1]; W.path(a, id, this.where(R, x, z), rnd()*2-1, .85+rnd()*.35); } }
   /** paper, cups and signs on the road, one draw call */
   litter() {
     if (this.lit) return; const C = this.r.crowd, N = 900, q = new THREE.BoxGeometry(.2, .015, .15), m = this.lit = new THREE.InstancedMesh(q, this.g.landmarks.mat('plain'), N), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), E = new THREE.Euler(), K = [[.86,.85,.80],[.80,.14,.10],[.10,.28,.62],[.72,.60,.42],[.90,.90,.92],[.16,.40,.20]], c = new THREE.Color(), P = this.LP = new Float32Array(N*2); q.setAttribute('aL', new THREE.BufferAttribute(new Float32Array(24), 1)); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(1), 3));
