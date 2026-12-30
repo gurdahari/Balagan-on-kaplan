@@ -245,7 +245,7 @@ export class Smalls {
   /** full persons of all of them, for the count of the street */
   get full() { let n = 0; for (const s of this.pool) n += s.crowd.full.length; return n; }
   /** o: { type (a ready-made group of data/groups.js, everything else overrides it), at:[x, z, yaw = where the front looks], n, secs, shape:'row' | 'arc' | 'circle' | 'cluster' | 'rail', now = everybody is there already, seed }; null when it would stand in the way of another one or of the rally */
-  put(o) { const q = { ...GROUPS[o.type], id:o.type, ...o }, [x, z] = q.at; if (this.L.some(s => s.phase !== 'over' && dist2(s.x, s.z, x, z) < 26*26) || this.r.on && this.r.crowd.inside(x, z, 40)) return null; const s = new Stand(this, q); this.L.push(s); this.g.emit('gathering', { id:q.id, phase:s.phase, x, z, n:s.n, stand:s }); return s; }
+  put(o) { const q = { ...GROUPS[o.type], id:o.type, ...o }, [x, z] = q.at; if (!q.signs || this.L.some(s => s.phase !== 'over' && dist2(s.x, s.z, x, z) < 26*26) || this.r.on && this.r.crowd.inside(x, z, 40)) return null; const s = new Stand(this, q); this.L.push(s); this.g.emit('gathering', { id:q.id, phase:s.phase, x, z, n:s.n, stand:s }); return s; }
   near(x, z, m = 30) { let b = null, bd = 1e9; for (const s of this.L) { const d = Math.sqrt(dist2(s.x, s.z, x, z)); if (d < bd && d < m) { bd = d; b = s; } } return b; }
   /** cars.js asks through people.js: who walks in the lane of the cars? */
   block(c, t) { for (const s of this.pool) if (s.on) s.march.block(c, t); }
