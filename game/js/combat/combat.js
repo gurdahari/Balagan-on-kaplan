@@ -57,7 +57,7 @@ export class Combat {
   /** on foot, once per frame before the physics; true = the fight decides about the way of the player this time */
   control(dt, l, run, dir) {
     const g = this.g, P = g.player, f = this.me; if (f.foe && l > .05 && (f.guard || f.tense > 0) && !run) { const e = wrap(Math.atan2(f.foe.at.x-P.x, f.foe.at.z-P.z)-g.rig.yaw); if (Math.abs(e) < 1) dir += e; } // forward means towards the other one
-    this.arms.control(dt); if (P.aiming) return this.stroll(dt, l, dir); if (g.missions?.busy) { f.guard = false; f.wish = null; } else this.read(dt, l, run, dir);
+    this.arms.control(dt); if (P.aiming) return this.stroll(dt, l, dir); if (g.missions?.busy || this.arms.wheel.open) { f.guard = false; f.wish = null; } else this.read(dt, l, run, dir);
     if (f.foe && (!f.foe.alive || f.foe.lying && f.rest > .6 || Math.hypot(f.foe.at.x-P.x, f.foe.at.z-P.z) > 7)) f.foe = null; { const T = !run && this.threat(3.4); if (T) { f.tense = Math.max(f.tense, .8); if (!f.foe || !f.foe.up || f.foe.o.foe !== f) f.foe = this.of(T); } } if (f.guard && !f.foe && !f.mv) f.foe = this.choose(0, 0, { r:3 });
     if (f.wish && f.free(f.wish.k === 'dodge' || f.wish.k === 'counter')) this.begin(f.wish, l, dir); const own = f.step(dt); if (own) { P.vx = f.vx; P.vz = f.vz; f.legs(0, 0, !f.rush); return true; }
     // after a blow the fists stay up for a while: steps around the other one, always facing him
@@ -101,7 +101,7 @@ export class Combat {
   }
   /** the striking part into out: fist, foot, elbow, or the thing in the hand */
   tool(a, part, G, w, out) {
-    const s = w && this.arms.seg(w); if (!s) return striker(part, G, out); const B = this.g.bodies, U = B.pu, i = B.att['handR'+a.sex], b = U.uBn.value[i]*7, q = U.uAq.value[i], t = U.uAt.value[i]; for (let e = 0; e < 6; e += 3) { const p = e ? s.b : s.a; V1.set(p[0], p[1], p[2]).applyQuaternion(q); V1.add(t); V1.applyQuaternion(Q1.set(G[b], G[b+1], G[b+2], G[b+3])); out[e] = V1.x+G[b+4]; out[e+1] = V1.y+G[b+5]; out[e+2] = V1.z+G[b+6]; } out[6] = s.r; return out;
+    const s = w && this.arms.seg(w); if (!s) return striker(part, G, out); const M = this.arms.mount(a.sk, a.sex), b = M.b; for (let e = 0; e < 6; e += 3) { const p = e ? s.b : s.a; V1.set(p[0], p[1], p[2]).applyQuaternion(M.q); V1.add(M.t); V1.applyQuaternion(Q1.set(G[b], G[b+1], G[b+2], G[b+3])); out[e] = V1.x+G[b+4]; out[e+1] = V1.y+G[b+5]; out[e+2] = V1.z+G[b+6]; } out[6] = s.r; return out;
   }
   /** nobody was in the way: a wall, a car or a chair may be */
   solid(f, M, c) {
@@ -153,5 +153,5 @@ export class Combat {
   /** what the hands do beside the legs: throwing, putting on handcuffs */
   handle(dt) { for (const f of this.hands) { const h = f.hand; if (!h || !f.alive || f.lying) { f.hand = null; this.hands.delete(f); continue; } h.t += dt; if (h.fn && h.t >= h.at) { const q = h.fn; h.fn = null; q(); } if (h.t >= h.end) { if (f.hand === h) f.hand = null; if (!f.hand) this.hands.delete(f); } } }
   /** once per frame with the other systems */
-  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); if (dt > 0) this.pads = f.tense > 0 || f.guard || this.threat(5) ? ' fight' : ''; this.rescue.update(dt); this.status.update(dt); }
+  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.status.update(dt); }
 }
