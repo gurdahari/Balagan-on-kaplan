@@ -1,7 +1,7 @@
 // The story system: what can be played now, who waits where, starting, winning, losing, trying again, saving, messages, money.
 // main.js calls: early (keys, before the player), pre (physics step), update (last system), late (camera), hint, blips, done (after drawing).
 import { t } from '../core/i18n.js';
-import { clamp, dist2 } from '../core/util.js';
+import { clamp, dist2, dampAngle } from '../core/util.js';
 import { TEXT } from '../../data/text.js';
 import { MT } from '../../data/missions/text.js';
 import { PLACES, SETS } from '../../data/missions/places.js';
@@ -155,12 +155,12 @@ export class Missions {
     if (!this.door && P.car && !busy) for (const M of this.jobs) if (M.car && M.car.includes(P.car.type) && (P.car.v.speed < 3)) this.door = { M, car:true };
     // an invitation for the next mission, the way to the first one is shown without asking
     const S = this.story; if (this.quiet > 0) this.quiet -= dt; else if (S && !d.seen[S.id] && !g.rally?.on) { d.seen[S.id] = 1; const v = S.invite; if (v) this.sms(S.who, v, { m:S.id }); if (!this.nav) this.lead(this.place(S.at), S.id); }
-    this.first(S); this.fame(dt);
+    this.first(S, dt); this.fame(dt);
     const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? show(g, v, n.x, n.z) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:v ? pts : [...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } }
     if ((this.saveT = (this.saveT ?? 40)-dt) < 0) { this.saveT = 40; if (P.alive && !P.hero.rag) this.save.write(); }
   }
   /** the very first way, in one sentence: where to, how, and which key when he is there */
-  first(S) { const P = this.g.player, p = P.pos; let k = null, n = this.nav; if (S && this.fresh && !this.g.rally?.on && !(this.quiet > 0)) { const at = this.place(S.at), R = P.car && S.road ? this.place(S.road) : at; if (!n || n.key === S.id && (n.x !== R.x || n.z !== R.z)) { this.lead(R, S.id); n = this.nav; } if (n.key === S.id) { const D = Math.hypot(n.x-p.x, n.z-p.z); if (D < 420) k = P.car ? D < 7.5 || Math.hypot(at.x-p.x, at.z-p.z) < 17 ? 'm_first_stop' : 'm_first_go' : this.door ? 'm_first_talk' : 'm_first_walk'; if (R !== at) this.marks.set('road', { shape:'ring', x:R.x, z:R.z, r:3.2, h:2.6, col:COL.goal }); } } if (!P.car || !k) this.marks.clear('road'); if (k !== this.firstK) { this.firstK = k; const c = S && t(CAST[S.who]); this.g.hud.objective(k ? t(k, { who:c }) : ''); } }
+  first(S, dt) { const P = this.g.player, p = P.pos; let k = null, n = this.nav; if (S && this.fresh && !this.g.rally?.on && !(this.quiet > 0)) { const at = this.place(S.at), R = P.car && S.road ? this.place(S.road) : at; if (!n || n.key === S.id && (n.x !== R.x || n.z !== R.z)) { this.lead(R, S.id); n = this.nav; } if (n.key === S.id) { const D = Math.hypot(n.x-p.x, n.z-p.z); if (D < 420) k = P.car ? D < 8+P.car.v.speed*1.7 || Math.hypot(at.x-p.x, at.z-p.z) < 17 ? 'm_first_stop' : 'm_first_go' : this.door ? 'm_first_talk' : 'm_first_walk'; if (R !== at) this.marks.set('road', { shape:'ring', x:R.x, z:R.z, r:3.2, h:2.6, col:COL.goal }); } } if (!P.car || !k) this.marks.clear('road'); if (k === 'm_first_walk' && this.firstK !== k && this.firstK) this.lookT = 1.6; if (this.lookT > 0 && !P.car && !P.seq) { this.lookT -= dt; const r = this.g.rig, w = this.place(S.at); r.yaw = dampAngle(r.yaw, Math.atan2(w.x-p.x, w.z-p.z), 3.2, dt); } /* out of the car: there she is */ if (k !== this.firstK) { this.firstK = k; const c = S && t(CAST[S.who]); this.g.hud.objective(k ? t(k, { who:c }) : ''); } }
   /** the last word about the picture of this frame */
   late(dt) { const c = this.g.R.cam; if (this.scene) this.scene.cam(c, dt); else if (this.camera.on) this.camera.cam(c, dt); }
   hint() { if (this.scene || this.dark) return []; if (this.wait4) return this.wait4.t > .8 ? [['E', t('m_retry')], ['N', t('m_giveup')]] : []; if (this.panel.P || this.camera.on) return []; const m = this.run; if (m) return m.offer && !m.tip?.length ? [['E', t('m_offer')]] : m.tip; const d = this.door; if (!d && this.firstK === 'm_first_stop' && this.g.player.car?.v.speed < 6) return [['F', t('m_first_out')]]; return d ? [['E', d.car || !d.who ? t('m_begin', { job:t(d.M.title) }) : t('m_talk', { who:t(CAST[d.who]) })]] : null; }
