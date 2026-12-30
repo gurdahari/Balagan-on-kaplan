@@ -21,9 +21,12 @@ def alias(name, of, turn=((1, 0, 0), 0), shift=(0, 0, 0), mass=None, tags=None, 
 
 
 CLIP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clipfit.json')))   # how the motion clips hold their thing, seen from the fixed frame of the hand: turn q, shift d
-def as_in(name, of, clip, **k):
-    """the same model the way a motion clip holds it (upright, front to +Z in the space of the clip)"""
-    c = CLIP[clip]; ALIAS[name] = dict(of=of, turn=np.array(c['q']), shift=np.array(c['d']), meta=dict(clip=clip, **k))
+def as_in(name, of, clip, pre=None, **k):
+    """the same model the way a motion clip holds it (upright, front to +Z in the space of the clip). pre = (axis, degrees, middle): first turned about its middle, which comes to lie in the hand"""
+    c = CLIP[clip]; q, d = np.array(c['q'], float), np.array(c['d'], float)
+    if pre is not None:
+        a, w, m = pre; a = unit(a); p = np.r_[a * sin(radians(w) / 2), cos(radians(w) / 2)]; d = d - qrot(q, qrot(p, np.array(m, float))); q = np.r_[q[3] * p[:3] + p[3] * q[:3] + np.cross(q[:3], p[:3]), q[3] * p[3] - q[:3] @ p[:3]]
+    ALIAS[name] = dict(of=of, turn=q, shift=d, meta=dict(clip=clip, **k))
 
 
 def qrot(q, v): v = np.asarray(v, float); t = 2 * np.cross(q[:3], v); return v + q[3] * t + np.cross(q[:3], t)
@@ -109,7 +112,7 @@ def occlusion(g, N, k=56, dmax=None, occ=None):
 def block(g, N, ao, strength):
     """one contiguous range of vertices and triangles"""
     a = np.where((g.M == GLOW)[:, None] | (g.M == GLASS)[:, None], 1 - (1 - ao) * .25, ao); C = np.clip(g.C * (1 - strength * np.abs(g.A)[:, None] * (1 - a))[..., None], 0, 1); p = np.round(g.P[g.T] / UNIT).astype(np.int64); n = np.round(N * 127).astype(np.int64)
-    u = np.clip(np.round(g.U * 65535), 0, 65535).astype(np.int64); u[~np.isin(g.M, (SHEET, LABEL))] = 0; K = np.concatenate([p, n, np.round(C * 255).astype(np.int64), np.repeat(g.M[:, None, None].astype(np.int64), 3, 1), u], 2).reshape(-1, 12)
+    u = np.clip(np.round(g.U * 65535), 0, 65535).astype(np.int64); u[~np.isin(g.M, (SHEET, LABEL, SCREEN))] = 0; K = np.concatenate([p, n, np.round(C * 255).astype(np.int64), np.repeat(g.M[:, None, None].astype(np.int64), 3, 1), u], 2).reshape(-1, 12)
     d = p.astype(float); ok = np.linalg.norm(np.cross(d[:, 1] - d[:, 0], d[:, 2] - d[:, 0]), axis=1) > .9; K = K.reshape(-1, 3, 12)[ok].reshape(-1, 12)
     if not len(K): return np.zeros((0, 12), np.int64), np.zeros(0, np.int64)
     V, inv = np.unique(K, axis=0, return_inverse=True); inv = inv.ravel(); first = np.full(len(V), len(inv)); np.minimum.at(first, inv, np.arange(len(inv))); o = np.argsort(first); r = np.empty(len(V), int); r[o] = np.arange(len(V)); return V[o], r[inv]
