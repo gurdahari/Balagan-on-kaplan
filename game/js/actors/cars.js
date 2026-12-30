@@ -24,7 +24,7 @@ export class Cars {
   }
   /** links that only lead to closed lanes are closed as well */
   flow() {
-    const G = this.g.graph; for (const l of G.links) l.go = l.open.some(Boolean); for (let k = 0, ch = true; ch && k < 60; k++) { ch = false; for (const l of G.links) if (l.go && !l.next.some(n => n.go) && Math.abs(G.nodes[l.b].x) < 1100 && G.nodes[l.b].z > -1000 && G.nodes[l.b].z < 540) { l.go = false; ch = true; } }
+    const G = this.g.graph; for (const l of G.links) l.go = l.open.some(Boolean); for (let k = 0, ch = true; ch && k < 60; k++) { ch = false; for (const l of G.links) if (l.go && l.next.length && !l.next.some(n => n.go) && Math.abs(G.nodes[l.b].x) < 1100 && G.nodes[l.b].z > -1000 && G.nodes[l.b].z < 540) { l.go = false; ch = true; } }
   }
   buildParked() {
     const b = this.g.city.buf.park, C = this.g.city, n = [0,0,0]; for (let i = 0; i < b.length; i += 4) { const k = b[i+3]; if (!k) continue; const r = hash(i, 1), type = pick(k === 2 ? this.F.yard : this.F.park, r) || this.any; const x = b[i], z = -b[i+1], c = new Car(type, { x, z, yaw:b[i+2]+Math.PI/2 + (hash(i, 6) < .10 ? Math.PI : 0) + (hash(i, 8)-.5)*.05, c1:pickPaint(hash(i, 3)), c2:[.05,.05,.055], dirt:.12+hash(i, 4)**2*.85, slot:i }); this.ground(c); const key = Math.floor(x/64)*4096+Math.floor(z/64); (this.cell.get(key) || this.cell.set(key, []).get(key)).push(c); this.parked.push(c); }
@@ -75,7 +75,7 @@ export class Cars {
   wish(c, dt) {
     const l = c.link, G = this.g.graph; let v = l.v*c.mood, gap = 1e9, ov = v, oo = null; const left = l.len-c.s, A = l.cars[c.lane]; for (const o of A) if (o !== c && o.s > c.s && o.s-c.s < gap) { gap = o.s-c.s; ov = o.speed || 0; oo = o; }
     if (gap > 60 && c.nextLink) for (const o of c.nextLink.cars[c.nextLane] || []) if (o.s+left < gap) { gap = o.s+left; ov = o.speed || 0; oo = o; } gap -= 5.4+this.extra(c)+(oo ? this.extra(oo) : 0);
-    if (c.nextLink && Math.abs(c.turn) > .5 && left < 34) v = Math.min(v, lerp(5.2, v, clamp((left-5)/29))); if (!c.nextLink) { gap = Math.min(gap, left-2); ov = 0; }
+    if (c.nextLink && Math.abs(c.turn) > .5 && left < 34) v = Math.min(v, lerp(5.2, v, clamp((left-5)/29)));
     const lt = G.light(l); if (l.sig >= 0 && lt > 0) { const d = (l.stop || l.len-3)-c.s-2.2-this.extra(c); if (d > -1.5 && (lt === 2 || d > c.speed*c.speed/6.5)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
     for (const cw of l.cw || []) { const d = cw-c.s-3.4-this.extra(c); if (d > -.5 && d < 30 && this.g.crossing?.(l, cw)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
     const o = this.ahead(c); if (o && o.d < gap) { gap = o.d; ov = o.v; } c.blocked = gap < 3 && c.speed < 1 ? (c.blocked || 0)+dt : 0;

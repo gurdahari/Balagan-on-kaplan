@@ -7,18 +7,24 @@ from shapely.geometry import Point, LineString
 from clear import SIZE, flat
 GOOD, FAIR = ('sidewalk', 'plaza', 'boulevard', 'path', 'wood', 'slab'), ('cycle', 'yard_paved', 'playground', 'median', 'grass', 'yard_green', 'yard_asphalt', 'soil')
 OFF = np.arange(-1.3, 2.61, .3)                              # sideways shifts that are tried
+PX = .25                                                     # raster of the ground: 1 pavement, 2 paved yard, 3 green or car park, 4 asphalt, 5 house, 6 hole
+RING = [(math.cos(i*math.pi/4), math.sin(i*math.pi/4)) for i in range(8)]
 class Net:
     def __init__(s, S, B, props, holes, deep, play):
-        s.play = play; g = [(p, 0.) for k in GOOD if k in S for p in flat(S[k])]+[(p, 3. if k in ('cycle', 'yard_paved', 'playground') else 7.) for k in FAIR if k in S for p in flat(S[k])]; s.gt = STRtree([p for p, _ in g]); s.gc = np.array([c for _, c in g]); s.road = flat(S['road']); s.rt = STRtree(s.road)
-        s.H = [b['p'] for b in B if not b.get('gone')]; s.ht = STRtree(s.H); O = [(p[0], p[1], SIZE.get(k, .3)) for k, v in props.items() if k not in ('atm', 'playground') for p in v]; s.O = np.array(O); s.ot = STRtree(shapely.points(s.O[:, :2])); s.holes, s.deep = holes, deep; s.K = [LineString(r.coords) for p in s.road for r in [p.exterior]+list(p.interiors)]; s.kt = STRtree(s.K); s.P = []; s.E = []; s.deg = collections.Counter()
+        from PIL import Image, ImageDraw
+        x0, y0, x1, y1 = play.bounds; s.x0, s.y0 = x0-4, y0-4; im = Image.new('L', (int((x1-x0+8)/PX), int((y1-y0+8)/PX)), 0); d = ImageDraw.Draw(im); put = lambda p, c: d.polygon([((x-s.x0)/PX-.5, (y-s.y0)/PX-.5) for x, y in p.exterior.coords], fill=c)
+        g = [(p, 1) for k in GOOD if k in S for p in flat(S[k])]+[(p, 2 if k in ('cycle', 'yard_paved', 'playground') else 3) for k in FAIR if k in S for p in flat(S[k])]+[(p, 4) for p in flat(S['road'])]; g.sort(key=lambda t: -shapely.area(shapely.Polygon(t[0].exterior)))
+        for p, c in g: put(p, c)                             # what lies in a gap of a larger surface comes later
+        for b in B: b.get('gone') or put(b['p'], 5)
+        for q in (holes, deep): [put(p, 6) for p in flat(q)]
+        s.R = np.asarray(im); O = [(p[0], p[1], SIZE.get(k, .3)) for k, v in props.items() if k not in ('atm', 'playground') for p in v]; s.O = np.array(O); s.ot = STRtree(shapely.points(s.O[:, :2])); s.P = []; s.E = []; s.deg = collections.Counter()
+    def kind(s, Q): i = ((Q[:, 0]-s.x0)/PX).astype(int); j = ((Q[:, 1]-s.y0)/PX).astype(int); ok = (i >= 0) & (j >= 0) & (i < s.R.shape[1]) & (j < s.R.shape[0]); return np.where(ok, s.R[np.clip(j, 0, s.R.shape[0]-1), np.clip(i, 0, s.R.shape[1]-1)], 0)
     def cost(s, Q):
         """how badly people would walk at these points: 0 good .. 60 impossible"""
-        pt = shapely.points(Q); n = len(Q); c = np.full(n, 60.); i, j = s.gt.query(pt, predicate='within'); np.minimum.at(c, i, s.gc[j]); i, _ = s.rt.query(pt, predicate='within'); c[i] = 60.
-        i, d = s.ht.query_nearest(pt, max_distance=.55, return_distance=True, all_matches=False); c[i[0]] += np.where(d < .3, 60., 12*(.55-d)/.25)
-        i, d = s.kt.query_nearest(pt, max_distance=.5, return_distance=True, all_matches=False); c[i[0]] += (d < .5)*6.
-        i, j = s.ot.query(pt, predicate='dwithin', distance=1.9); d = np.hypot(*(Q[i]-s.O[j, :2]).T)-s.O[j, 2]; e = np.where(d < .32, 30., np.where(d < .75, 8*(.75-d)/.43, 0.)); m = np.zeros(n); np.maximum.at(m, i, e); c += m
-        for g in (s.holes, s.deep): c[shapely.contains_xy(g, Q)] = 60.
-        return np.minimum(c, 60.)
+        k = s.kind(Q); c = np.array([60., 0., 3., 7., 60., 60., 60.])[k]; wall = np.zeros(len(Q)); kerb = np.zeros(len(Q))
+        for a, b in RING:
+            n = s.kind(Q+[a*.33, b*.33]); wall = np.maximum(wall, np.where(n == 5, 40., np.where(n == 6, 20., 0.))); m = s.kind(Q+[a*.55, b*.55]); wall = np.maximum(wall, np.where(m == 5, 8., 0.)); kerb = np.maximum(kerb, np.where(m == 4, 6., 0.))
+        i, j = s.ot.query(shapely.points(Q), predicate='dwithin', distance=1.9); d = np.hypot(*(Q[i]-s.O[j, :2]).T)-s.O[j, 2]; e = np.where(d < .32, 30., np.where(d < .75, 8*(.75-d)/.43, 0.)); m = np.zeros(len(Q)); np.maximum.at(m, i, e); return np.minimum(c+wall+kerb+m, 60.)
     def line(s, g, closed, want=0., step=2.4):
         """one walking line near g: the sideways shift with the least trouble (dynamic programming), cut where nobody can walk"""
         n = max(3, int(g.length/step)); t = np.linspace(0, g.length, n+1); t = t[:-1] if closed else t; at = lambda u: shapely.get_coordinates(shapely.line_interpolate_point(g, u % g.length if closed else np.clip(u, 0, g.length))); p = at(t); d = at(t+1.2)-at(t-1.2); d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; N = np.stack([-d[:, 1], d[:, 0]], 1); m = len(t); k = len(OFF)
@@ -32,16 +38,14 @@ class Net:
             elif runs[-1]: runs.append([])
         runs = [r for r in runs if len(r) > 1]; ring = closed and len(runs) == 1 and len(runs[0]) == m; return [(r+r[:1] if ring else r, ring) for r in runs]
     def chain(s, pts, ring):
-        """adds a polyline; a node at every bend and at least every 8 m"""
-        g = shapely.simplify(LineString(pts), .16); c = list(g.coords); q = [c[0]]
-        for a, b in zip(c[:-1], c[1:]):
-            L = math.dist(a, b); k = max(1, int(math.ceil(L/8.2))); q += [(a[0]+(b[0]-a[0])*i/k, a[1]+(b[1]-a[1])*i/k) for i in range(1, k+1)]
-        o = [q[0]]
-        for p in q[1:-1]:
-            if math.dist(p, o[-1]) > 2.2: o.append(p)
-        if math.dist(q[-1], o[-1]) < 1.6 and len(o) > 1: o.pop()
-        if not ring or len(o) < 3: o.append(q[-1]); ring = False
-        b = len(s.P); s.P += o
+        """adds a polyline with as few nodes as possible: at most 14 m apart, every piece free of posts and walls and close to the line"""
+        P = np.array(pts); n = len(P); H = 6; I = np.repeat(np.arange(n), H); J = I+np.tile(np.arange(1, H+1), n); u = (np.arange(16)+.5)/16; ok = J < n; I_, J_ = I[ok], J[ok]; Q = P[I_][:, None]+(P[J_]-P[I_])[:, None]*u[None, :, None]; c = s.cost(Q.reshape(-1, 2)).reshape(-1, 16).max(1); D = P[J_]-P[I_]; L = np.maximum(np.hypot(*D.T), 1e-6); dev = np.zeros(len(I_))
+        for h in range(1, H): m = np.minimum(I_+h, n-1); inside = I_+h < J_; V = P[m]-P[I_]; dev = np.maximum(dev, np.where(inside, abs(V[:, 0]*D[:, 1]-V[:, 1]*D[:, 0])/L, 0))
+        good = np.zeros((n, H+1), bool); good[I_, J_-I_] = (c < 9) & (dev < .45) & (L < 14); o = [0]
+        while o[-1] < n-1: i = o[-1]; o.append(i+next((h for h in range(H, 1, -1) if i+h < n and good[i, h]), 1))
+        if ring and len(o) > 3: o.pop()
+        else: ring = False
+        b = len(s.P); s.P += [tuple(P[i]) for i in o]
         for i in range(len(o)-1): s.join(b+i, b+i+1)
         if ring: s.join(b+len(o)-1, b)
     def join(s, a, b, t=0, sig=-1):
@@ -70,14 +74,14 @@ class Net:
         """for many pairs at once: can one walk straight from A to B? road: may the way lead over the asphalt"""
         A, B, road = np.array(A, float).reshape(-1, 2), np.array(B, float).reshape(-1, 2), np.array(road, bool); n = len(A)
         if not n: return np.zeros(0, bool)
-        L = np.hypot(*(B-A).T); k = np.maximum(3, (L/.6).astype(int)); own = np.repeat(np.arange(n), k); u = np.concatenate([np.arange(1, m+1)/(m+1) for m in k]); Q = A[own]+(B-A)[own]*u[:, None]; c = s.cost(Q); r = np.zeros(len(Q), bool); r[s.rt.query(shapely.points(Q), predicate='within')[0]] = True
-        no = np.zeros(n, bool); no[own[(c >= 24) & ~r]] = True; no[own[r & ~road[own]]] = True; no[own[r & (shapely.contains_xy(s.deep, Q) | shapely.contains_xy(s.holes, Q))]] = True; no[s.ht.query(shapely.linestrings(np.stack([A, B], 1)), predicate='intersects')[0]] = True; return ~no
+        L = np.hypot(*(B-A).T); k = np.maximum(3, (L/.45).astype(int)); own = np.repeat(np.arange(n), k); u = np.concatenate([np.arange(1, m+1)/(m+1) for m in k]); Q = A[own]+(B-A)[own]*u[:, None]; c = s.cost(Q); r = s.kind(Q) == 4
+        no = np.zeros(n, bool); no[own[(c >= 24) & ~r]] = True; no[own[r & ~road[own]]] = True; return ~no
 def build(S, B, props, curbs, paths, XW, links, NX, holes, deep, play):
     s = Net(S, B, props, holes, deep, play); s.late = []; walk = STRtree([p for k in ('sidewalk', 'plaza', 'boulevard') for p in flat(S[k])]); bx = play.buffer(-.5); near = STRtree([LineString(c) for c, _ in curbs])
     L = []
     for c, _ in curbs:                                       # along the kerbs
         g = LineString(c)
-        if g.length < 14 or not g.intersects(bx): continue
+        if g.length < 34 or not g.intersects(bx): continue
         for sg in (1, -1):
             for q in ([g.offset_curve(1.7*sg)] if g.offset_curve(1.7*sg).geom_type == 'LineString' else list(getattr(g.offset_curve(1.7*sg), 'geoms', []))):
                 if q.is_empty or q.length < 10: continue
@@ -116,7 +120,7 @@ def build(S, B, props, curbs, paths, XW, links, NX, holes, deep, play):
         for sg in (1, -1):
             v = (c['w']/2+.8)*sg; p = (c['x']-math.sin(c['th'])*v, c['y']+math.cos(c['th'])*v)
             for k in range(8):                               # up to 2.4 m further if the kerb is not reached yet
-                if not len(s.rt.query(Point(p), predicate='within')): break
+                if s.kind(np.array([p]))[0] != 4: break
                 v += .35*sg; p = (c['x']-math.sin(c['th'])*v, c['y']+math.cos(c['th'])*v)
             e.append(tie(p, 7.5))
         if None in e or e[0] == e[1]: continue
@@ -132,13 +136,13 @@ def build(S, B, props, curbs, paths, XW, links, NX, holes, deep, play):
         i, j = s.et.query(shapely.points(P[ends]), predicate='dwithin', distance=24.); a = ends[i]; ok = walkable[j] & (EA[j, 0] != a) & (EA[j, 1] != a); a, j = a[ok], j[ok]; g = s.et.geometries[j]; q = shapely.get_coordinates(shapely.line_interpolate_point(g, shapely.line_locate_point(g, shapely.points(P[a])))); d = np.hypot(*(q-P[a]).T); same = lab[EA[j, 0]] == lab[a]
         for road, m in ((False, np.where(same, (d < 4) & (dg[a] == 1) & (d > .05), d < 13.)), (True, ~same & (d < 24.))):
             k = np.flatnonzero(m); k = k[np.lexsort((d[k], a[k]))]; first = np.concatenate([[0], np.flatnonzero(np.diff(a[k]))+1]) if len(k) else np.zeros(0, int); rank = np.arange(len(k))-np.repeat(first, np.diff(np.concatenate([first, [len(k)]]))) if len(k) else first; k = k[rank < 5]; fine = s.dry(P[a[k]], q[k], np.full(len(k), road)); had = {c[1] for c in cand}
-            for z in k[fine]:
-                if a[z] not in had: had.add(a[z]); cand.append((float(d[z])+(18 if road else 0), int(a[z]), int(j[z]), tuple(q[z]), road))
-        cand.sort(key=lambda c: c[0]); done = set(); m = 0; used = set()
+            for u in k[fine]:
+                if a[u] not in had: had.add(a[u]); cand.append((float(d[u])+(18 if road else 0), int(a[u]), int(j[u]), tuple(q[u]), road))
+        cand.sort(key=lambda c: c[0]); done = set(); m = 0; used = collections.defaultdict(list)
         for d, a, j, q, road in cand:
-            la, lb = lab[a], lab[s.E[j][0]]; key = (min(la, lb), max(la, lb)); near_ = any(math.dist(s.P[a], u) < (45 if road else 8) for u in used)
-            if j in done or la != lb and key in used and near_: continue
-            c = s.split(j, q); done.add(j); s.join(a, c, 1 if road else 0, -1); used.add(s.P[a]); used.add(key) if False else None; m += 1; quiet += road; tied += not road
+            la, lb = lab[a], lab[s.E[j][0]]; at = used[min(la, lb), max(la, lb), road]
+            if j in done or la != lb and any(math.dist(s.P[a], u) < (110 if road else 14) for u in at): continue
+            c = s.split(j, q); done.add(j); road = road and (s.kind(np.linspace(s.P[a], q, 40)) == 4).any(); s.join(a, c, 1 if road else 0, -1); at.append(s.P[a]); m += 1; quiet += road; tied += not road
         s.tree()
         if not m: break
     lab = s.parts(); size = collections.Counter()

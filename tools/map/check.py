@@ -101,7 +101,7 @@ def main():
     for k, r, x, y in allp:
         if k in ('tree', 'lamp', 'lamp2', 'lampH', 'pole', 'sign', 'bin', 'cabinet', 'board', 'busflag', 'hydrant', 'planter', 'news', 'cage', 'greenbin', 'recycling') and x0 < x < x1 and y0 < y < y1:
             i, j = int(x-s.gx), int(-y-s.gz)
-            if walk[j, i] and 1.4 < free[j, i] < 3.: mid.append((k, '%.1f,%.1f' % (x, y), round(float(free[j, i]), 1)))
+            if s.grid[j, i] == 2 and 1.4 < free[j, i] < 3.: mid.append((k, '%.1f,%.1f' % (x, y), round(float(free[j, i]), 1)))
     say('things in the middle of a pavement 3 to 6 m wide', len(mid), None, [(dict(collections.Counter(b[0] for b in mid).most_common(10)),)]+mid)
     # ---- closed ground
     cover = s.grid != 255; from PIL import Image, ImageDraw; im = Image.new('1', (cover.shape[1]*2, cover.shape[0]*2), 0); dr = ImageDraw.Draw(im)
