@@ -2,6 +2,7 @@
 // p.co = the company of a person. people.js asks it where to go, how fast and on which side; js/life/converse.js lets them talk. Rows: data/company.js. The rule: docs/SENSE.md, explained in docs/MINDS.md
 import { TIES, WAYS, SHARE, DUETS, PLANNED } from '../../data/company.js';
 import { find, plan, Visit } from './visit.js';
+import { Lost } from './lost.js';
 import { clamp, damp, dampAngle, dist2 } from '../core/util.js';
 const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.length|0], old = av => !!av.tags?.includes?.('older'), PLAIN = /^(police|medical|construction|delivery)/, half = (s, f) => { const [a, b = a] = s.split('|'); return f ? b : a; };
 /** what a thread may ask for: the tie itself and what it counts as */
@@ -46,7 +47,7 @@ export class Company {
   check() {
     const T = this.T, m = this.m, K = this.K; for (let i = m.length-1; i >= 0; i--) { const p = m[i]; if (p.gone || p.co !== this) { m.splice(i, 1); if (p.gone && !this.going) K.stats.lost++; if (p.co === this) p.co = null; } } if (m.length < 2) { this.end(); return; }
     if (this.visit) { if (this.care) this.visit.abort(); else if (this.visit.check(T)) { this.out = null; return; } }
-    let out = null, stop = 0, back = null; for (const p of m) { if (!p.alive && p.state === 'down' && !p.rag) p.over = (p.over || T); if (this.busy(p)) out = p; else if (p.state === 'watch' && !p.held_) stop = Math.max(stop, p.until || 0); if (p.join && p.state === 'walk') back = p; }
+    if (this.lost) this.lost.check(T); let out = null, stop = 0, back = null; for (const p of m) { if (!p.alive && p.state === 'down' && !p.rag) p.over = (p.over || T); if (this.busy(p)) out = p; else if (p.state === 'watch' && !p.held_) stop = Math.max(stop, p.until || 0); if (p.join && p.state === 'walk') back = p; }
     if (this.care) this.nurse(T); this.out = out; if (this.state === 'sit') { if (!m.every(p => p.state === 'sit')) { if (!out) this.walkOn(); } else if (T > this.rest && !out) { const V = this.K.talk; if (V?.loud === this && this.conv?.on) this.rest = T+6; else this.rise(); } return; }
     if (out || back || this.halt > T || stop > T+.2) { // the others wait and look
       const at = out || back; for (const p of m) { if (p === at || this.busy(p) || p.join && p !== at && !out) continue; if (this.state === 'stand' && p.state === 'chat') { if (at && at !== p) p.lookAt(at.x, (at.y ?? 0)+1.55, at.z, .8); continue; } if (p.state === 'walk') { if (!p.lag) { p.lag = T+.1+R()*(this.halt > T ? .15 : .75); continue; } if (p.lag > T) continue; p.state = 'watch'; p.held_ = true; } if (p.held_) { p.until = T+.6; const f = this.eye?.t > T ? this.eye : this.halt > T && this.talks ? this.other(p) : at; if (f && !K.g.present?.holds(p)) p.face = [f.x, f.z]; } }
@@ -87,7 +88,7 @@ export class Company {
   /** something was forgotten: they turn round */
   back() { if (this.state !== 'walk') return; const p = this.m[0], s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.visit?.drop(); this.go(); p.from = { x:p.x+s*30, z:p.z+c*30 }; this.walkOn({ x:p.x-s*260, z:p.z-c*260 }); p.from = null; }
   /** those who sit get up and go on */
-  rise() { if (this.state === 'sit' && !this.visit) Visit.rise(this); }
+  rise() { if (this.state !== 'sit' || this.visit) return; Visit.rise(this); if (R() < .3) { const p = this.m[R()*this.m.length|0], x = p.x, y = p.y, z = p.z; this.K.g.after(2.6, () => { if (!this.over && !p.gone) Lost.drop(this, p, x, y, z); }); } }
   /** they stop here for s seconds and stand in a circle */
   round(x, z, s) { this.state = 'stand'; this.at = [x, z]; this.a0 = R()*6.283; this.tb = null; this.next = this.T+s; for (const p of this.m) if (!this.busy(p)) { p.state = 'walk'; p.join = true; p.joinT = 0; p.held_ = false; } }
   /** they flee as one */
@@ -116,7 +117,7 @@ export class Company {
 }
 
 export class Companies {
-  constructor(g) { this.g = g; this.L = []; this.ms = 0; this.stats = { made:0, on:0, parted:0, lost:0 }; g.companies = this; }
+  constructor(g) { this.g = g; this.L = []; this.ms = 0; this.slip = 30; this.stats = { made:0, on:0, parted:0, lost:0 }; g.companies = this; }
   get T() { return this.g.people.time; }
   say(p, kind, to) { return this.g.life?.say(p, kind, 0, to) || 0; }
   /** half of those who walk want to go somewhere */
@@ -144,6 +145,8 @@ export class Companies {
   /** how good a next stretch is for whoever has somewhere to go; called by people.next */
   bias(p, E, F, N, to) { const o = p.co || p, G = o.goal ||= this.goal(p, Math.atan2(E.dx, E.dz)), d = Math.hypot(N.x-G.x, N.z-G.z); if (d < 28 && !o.visit && !G.on) { o.goal = null; return 0; } const V = o.seen ||= []; if (V[V.length-1] !== E.b) { V.push(E.b); if (V.length > 9) V.shift(); } return (d-Math.hypot(to.x-G.x, to.z-G.z))/Math.max(9, F.len)*1.6-(V.includes(F.b) ? 1.4 : 0); }
   update(dt) {
-    if (!(dt > 0)) return; const t0 = performance.now(), L = this.L; for (let i = L.length-1; i >= 0; i--) { const C = L[i]; if (C.over) { L.splice(i, 1); continue; } if ((C.tc -= dt) <= 0) { C.tc = .18+R()*.05; C.check(); if (C.over) { L.splice(i, 1); continue; } } C.move(dt); } this.ms = this.ms*.97+(performance.now()-t0)*.03;
+    if (!(dt > 0)) return; const t0 = performance.now(), L = this.L; for (let i = L.length-1; i >= 0; i--) { const C = L[i]; if (C.over) { L.splice(i, 1); continue; } if ((C.tc -= dt) <= 0) { C.tc = .18+R()*.05; C.check(); if (C.over) { L.splice(i, 1); continue; } } C.move(dt); } if ((this.slip -= dt) < 0) this.slips(); this.ms = this.ms*.97+(performance.now()-t0)*.03;
   }
+  /** now and then something falls out of a pocket, where the player can see it */
+  slips() { this.slip = 40+R()*50; const L = this.L.filter(C => C.state === 'walk' && !C.over && !C.out && !C.visit && !C.lost && C.near > 6 && C.near < 150 && C.m.every(p => p.state === 'walk' && !p.join && !p.edge?.t)); if (!L.length || this.g.player.car) return; const C = L[R()*L.length|0], p = C.m[R()*C.m.length|0]; Lost.drop(C, p, p.x-Math.sin(p.yaw)*.35, p.y, p.z-Math.cos(p.yaw)*.35); }
 }
