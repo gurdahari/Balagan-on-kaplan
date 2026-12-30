@@ -9,7 +9,7 @@ import { Mind, KIND, tie } from './minds.js';
 import { clamp, damp, dist2, hash } from '../core/util.js';
 const R = Math.random, BS = 16, OTHER = { for:'against', against:'for' }, buf = n => ({ i:new Int32Array(n), d:new Float32Array(n) });
 export class Square {
-  constructor(L) { this.L = L; this.g = L.g; this.Q = buf(2400); this.N = buf(700); this.minds = new Map(); this.groups = new Map(); this.x = this.spot = this.t = this.ringT = this.lookT = 0; this.k = null; this.way = []; this.crowd = []; L.g.on('temperature', e => { this.k = e.k; }); }
+  constructor(L) { this.L = L; this.g = L.g; this.Q = buf(2400); this.N = buf(700); this.minds = new Map(); this.groups = new Map(); this.x = this.spot = this.t = this.ringT = this.lookT = 0; this.k = null; this.way = []; this.crowd = []; this.guests = []; L.g.on('temperature', e => { this.k = e.k; }); }
   /** the crowd while a rally is on, otherwise null */
   get C() { const r = this.g.rally; return r?.on && r.crowd?.on ? r.crowd : null; }
   /** does the player stand among the people? */
@@ -67,7 +67,7 @@ export class Square {
     const C = this.C, Q = this.Q, P = this.g.player.pos, e = this.g.R.cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8]/l, fz = -e[10]/l, n = C.find(P.x, P.z, 18, Q), T = this.texts(), A = C.ban.A; let b = -1, bd = 1e9; if (this.way.some(w => w.s) || T.length <= this.own) return false;
     for (let i = 0; i < n; i++) { const a = Q.i[i], d = Math.sqrt(Q.d[i]); if (C.bi[a] < 0 || A[C.bi[a]*BS+7] !== 1 || !this.calm(a) || C.fig[a] || this.minds.has(a)) continue; const f = ((C.px(a)-P.x)*fx+(C.pz(a)-P.z)*fz)/d; if (f > -.1 && d < 9) continue; const w = d+(f > .6 ? 6 : 0)+R()*3; if (w < bd) { bd = w; b = a; } } if (b < 0) return false;
     let x, z, k = 0; do { const w = (R()-.5)*1.1, r = 3+R()*1.2; x = P.x+(fx*Math.cos(w)-fz*Math.sin(w))*r; z = P.z+(fx*Math.sin(w)+fz*Math.cos(w))*r; } while (!C.open(x, z) && ++k < 9); if (k > 8) return false;
-    const o = C.bi[b]*BS, c = this.own+(R()*(T.length-this.own)|0), [w, h] = C.signs.size[c]; A[o+6] = 8+c; A[o+8] = w; A[o+9] = h; C.ban.dirt(C.bi[b]); C.flow.send(b, x, z, Math.atan2(P.x-x, P.z-z), MV.sign+1, 45);
+    const o = C.bi[b]*BS, c = this.own+(R()*(T.length-this.own)|0), [w, h] = C.signs.size[c]; this.guests.push([b, A[o+6], A[o+8], A[o+9], C.t]); A[o+6] = 8+c; A[o+8] = w; A[o+9] = h; C.ban.dirt(C.bi[b]); C.flow.send(b, x, z, Math.atan2(P.x-x, P.z-z), MV.sign+1, 45);
     this.way.push({ a:b, x, z, t:0, s, ok:() => { this.crew(6, x, z); const p = this.raise(b, 20), m = p && this.L.of(p); if (!m || m.act) return; const own = C.ours; m.tags.delete(own); m.tags.add(OTHER[own]); p.camp = OTHER[own]; if (this.L.M.chains.length < this.L.max+1) this.L.start(s, m, null, null); }, no() {} }); return true;
   }
   /** back to the others, with company */
@@ -76,18 +76,19 @@ export class Square {
   /** how much of a show it is: heads turn, a ring opens, telephones go up; quarrels heat the evening, songs and hugs cool it */
   spread(e) {
     const C = this.C; if (!C || !C.inside(e.x, e.z)) return; const v = e.v || KIND[e.kind].v, bad = v[0]*.7+v[2]*.5+v[4]*.5+v[5]*.6, good = v[3]*.4+v[6]*.35+v[9]*.4, s = e.k*(v[7]+v[8]*.4+v[0]*.4+v[5]*.4), T = C.t; this.x = clamp(this.x+e.k*(bad*.05-good*.02), -.12, .3); const H = this.g.rally.heat; if (H && bad*e.k > .3) H.x = Math.min(.4, H.x+.02); if (s < .12) return;
+    if (s > .3 && T > this.ringT) { this.ringT = T+9; const n = C.find(e.x, e.z, 2, this.Q); for (let i = 0; i < n; i++) { const a = this.Q.i[i]; if (!this.calm(a) || C.fig[a] || this.minds.get(a)?.act) continue; const x = C.px(a), z = C.pz(a), dx = x-e.x, dz = z-e.z, d = Math.hypot(dx, dz) || 1, r = 2+R()*.5, X = e.x+dx/d*r, Z = e.z+dz/d*r; if (C.open(X, Z)) C.flow.send(a, X, Z, Math.atan2(-dx, -dz), R() < .35 ? MV.film+1 : 0, 8+R()*7); } }
     if (T > this.lookT) { this.lookT = T+2.5; const n = C.find(e.x, e.z, 2+s*7, this.Q), role = good > bad ? [MV.clap+1, 0, MV.film+1] : [MV.film+1, 0, MV.arms+1]; for (let i = 0; i < n; i++) { const a = this.Q.i[i]; if (!this.plain(a) || R() > .3+s) continue; const u = R(); C.flow.hold(a, 3+R()*4+s*5, e.x, e.z, u < s*.45 ? role[0] : u < s*.8 ? role[2] : 0); } }
-    if (s > .3 && T > this.ringT) { this.ringT = T+9; const n = C.find(e.x, e.z, 1.9, this.Q); for (let i = 0; i < n; i++) { const a = this.Q.i[i]; if (!this.plain(a)) continue; const x = C.px(a), z = C.pz(a), dx = x-e.x, dz = z-e.z, d = Math.hypot(dx, dz) || 1, r = 2+R()*.5, X = e.x+dx/d*r, Z = e.z+dz/d*r; if (C.open(X, Z)) C.flow.send(a, X, Z, Math.atan2(-dx, -dz), R() < .35 ? MV.film+1 : 0, 8+R()*7); } }
     if (bad*e.k > .42 && e.v[4] > .1 && R() < .2+this.heatAt(e.x, e.z)*.5) { const c = this.g.rally.cops; c.order('fight', e.x, e.z); if (R() < .5) c.rush(e.x, e.z, { R:3, secs:16 }); }
   }
   /** nobody who holds something or belongs to a chain */
   plain(a) { const C = this.C; return this.calm(a) && !C.fig[a] && C.role[a] < .5 && C.bi[a] < 0; }
   // ------------------------------------------------------------------ every frame
   update(dt) {
-    const C = this.C; if (!C) { if (this.minds.size) { this.minds.clear(); this.groups.clear(); this.way.length = 0; this.x = this.spot = 0; this.k = null; } return; } const T = this.g.people.time, M = this.L.M; this.x *= Math.exp(-dt/80);
+    const C = this.C; if (!C) { if (this.minds.size || this.way.length) { this.minds.clear(); this.groups.clear(); this.way.length = this.guests.length = 0; this.x = this.spot = 0; this.k = null; } return; } const T = this.g.people.time, M = this.L.M; this.x *= Math.exp(-dt/80);
     for (const c of M.chains) for (const m of c.who.keys()) { const p = m.p; if (p?.crowd !== undefined && !p.gone && dist2(p.x, p.z, c.x, c.z) < 900) { p.kept = T+2.5; C.busy[p.crowd] = Math.max(C.busy[p.crowd], C.t+2.5); } }
     for (let i = this.way.length-1; i >= 0; i--) { const w = this.way[i]; w.t += dt; const d = dist2(C.px(w.a), C.pz(w.a), w.x, w.z); if (C.st[w.a] === OFF || w.t > 20) { this.way.splice(i, 1); d < 9 && C.st[w.a] !== OFF ? w.ok() : w.no(); } else if (d < .5 || C.st[w.a] === HOLD && d < 2) { this.way.splice(i, 1); w.ok(); } }
-    if ((this.t -= dt) > 0) return; this.t = 1.5; const P = this.g.player.pos, n = C.find(P.x, P.z, 11, this.Q); let gang = 0, own = 0, foe = 0; for (let i = 0; i < n; i++) { const a = this.Q.i[i], c = C.camp[a]; if (c === 0) own++; else if (c === 1) foe++; if (C.fig[a] && /gang|flare/.test(C.hab.get(a)?.F.d.trouble || '')) gang++; } this.spot = (gang ? .14 : 0)+(own > 4 && foe > 4 ? .16 : 0);
+    if ((this.t -= dt) > 0) return; this.t = 1.5; const P = this.g.player.pos; for (let i = this.guests.length-1; i >= 0; i--) { const [a, c, w, h, t] = this.guests[i], o = C.bi[a]*BS, A = C.ban.A; if (C.t-t < 60 || C.up[a] || o < 0 || dist2(C.px(a), C.pz(a), P.x, P.z) < 200) continue; A[o+6] = c; A[o+8] = w; A[o+9] = h; C.ban.dirt(C.bi[a]); C.flow.home(a); this.minds.delete(a); this.guests.splice(i, 1); } // unseen the visitor becomes who he was
+    const n = C.find(P.x, P.z, 11, this.Q); let gang = 0, own = 0, foe = 0; for (let i = 0; i < n; i++) { const a = this.Q.i[i], c = C.camp[a]; if (c === 0) own++; else if (c === 1) foe++; if (C.fig[a] && /gang|flare/.test(C.hab.get(a)?.F.d.trouble || '')) gang++; } this.spot = (gang ? .14 : 0)+(own > 4 && foe > 4 ? .16 : 0);
     // the squad has come between two who fought: for the rules that is an officer who does something
     const K = this.g.rally.cops; for (const c of M.chains) { if (c.police) continue; const s = K.sq?.find(b => b.state === 'ring' && dist2(b.tx, b.tz, c.x, c.z) < 16), l = K.trio?.find(q => c.who.has(this.L.minds.get(q.p) || this.minds.get(q.p.crowd))); if (!s && !l) continue; c.police = true; const x = l ? l.p.x : s.tx, z = l ? l.p.z : s.tz, cop = this.cop ||= new Mind('police', 'm'); cop.px = x; cop.pz = z; const e = c.log[c.log.length-1], to = l ? this.L.minds.get(l.p) : c.peak?.e.who; if (to?.mind) M.event({ kind:l ? 'arrest' : 'settle', x, z, k:.5, who:cop, to, by:e }); }
   }
