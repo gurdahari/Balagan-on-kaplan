@@ -275,17 +275,17 @@ def main(only):
         tg = e
     un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], trench=[r for R in RS for r in R.m.get('trench') or []], constr=[r for R in RS for r in R.m.get('constr') or []], quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
     B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-    if any('tx' in R.b for R in RS):                               # finer heights near the sea: per cell the number of its block of 9 x 9 corrections in cm
-        TX, TF = np.zeros((ny, nx), np.uint16), []
-        for R, t in zip(RS, t0):
-            if 'tx' not in R.b: continue
-            for j, i in zip(*np.nonzero(R.b['tx'].reshape(t['ny'], t['nx']))): TF.append(R.b['tf'].reshape(-1, 81)[R.b['tx'].reshape(t['ny'], t['nx'])[j, i]-1]); TX[j+(t['y0']-y0)//c, i+(t['x0']-x0)//c] = len(TF)
-        B['tx'], B['tf'] = TX.reshape(-1), np.array(TF, np.int16).reshape(-1)
     big.save(OUT+'map.webp', quality=72, method=6); Image.fromarray((np.clip(far, 0, 1)**(1/2.2)*255).round().astype(np.uint8)).save(OUT+'far.webp', quality=66, method=6)
     if not only:
         want = {OUT+'q/%d_%d.' % k+e for k in keys for e in ('pack.json', 'webp')}
         for f in glob.glob(OUT+'q/*'):
             if f not in want: os.remove(f)
+    TX, TF = np.zeros((ny, nx), np.uint16), []                     # finer heights near the sea: per cell the number of its block of 9 x 9 corrections in cm
+    for R, t in zip(RS, t0):
+        if 'tx' not in R.b: continue
+        have = R.b['tx'].reshape(t['ny'], t['nx'])
+        for j, i in zip(*np.nonzero(have)): TF.append(R.b['tf'].reshape(-1, 81)[have[j, i]-1]); TX[j+(t['y0']-y0)//c, i+(t['x0']-x0)//c] = len(TF)
+    if TF: jobs[-1][2].update(tx=TX.reshape(-1), tf=np.array(TF, np.int16).reshape(-1))
     with ProcessPoolExecutor(3) as X: size = list(X.map(one, jobs))
     q = sorted(size[:-1]); kb = lambda p: sum(os.path.getsize(f) for f in glob.glob(OUT+p))/1e3; print('%d quarters: %.0f kB in the middle, %.0f at most, %.2f MB together; base %.0f kB, map %.0f + %.0f kB, far view %.0f kB, %d boxes' % (len(keys), (q or [0])[len(q)//2]/1e3, (q or [0])[-1]/1e3, sum(q)/1e6, size[-1]/1e3, kb('map.webp'), kb('q/*.webp'), kb('far.webp'), len(SB))); print(dict(N), 'left out, no ground there:', lost)
 if __name__ == '__main__': main(set(sys.argv[1:]))

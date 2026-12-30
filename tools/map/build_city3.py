@@ -59,7 +59,7 @@ print('names',len(names),'without english',miss,names[:12])
 # ---------------------------------------------------------------- ground pack (uint16 cm inside 128 m tiles)
 TS=128.; V=np.concatenate(A['gv']); Hh=np.concatenate(A['gh']); L=np.concatenate(A['gl']); pv=[];ph=[];pl=[];ix=[];tl=[]; nv=ni=0
 for (i,j),t in sorted(A['tiles'].items()):
-    q=np.concatenate(t).reshape(-1); u,inv=np.unique(q,return_inverse=True); xy=V[u]-np.array([i*TS,j*TS]); R_=np.column_stack([np.round(xy*200),np.round(Hh[u]*1000),L[u]]); _,one,back=np.unique(R_,axis=0,return_index=True,return_inverse=True); u,xy,inv=u[one],xy[one],back.reshape(-1)[inv]; assert len(u)<65536
+    q=np.concatenate(t).reshape(-1); u,inv=np.unique(q,return_inverse=True); xy=V[u]-np.array([i*TS,j*TS]); R_=np.column_stack([np.round(xy*200),np.round(Hh[u]*1000),L[u]]); _,one,back=np.unique(R_,axis=0,return_index=True,return_inverse=True); inv=back.reshape(-1)[inv]; _,at=np.unique(inv,return_index=True); order=np.argsort(at); rank=np.argsort(order); u,xy,inv=u[one][order],xy[one][order],rank[inv]; assert len(u)<65536      # equal points once, in the order of their first use (packs best)
     pv.append(np.clip(np.round(xy*200+400),0,65535).astype(np.uint16)); ph.append(np.round(Hh[u]*1000).astype(np.int16)); pl.append(L[u]); ix.append(inv.astype(np.uint16)); tl.append([i,j,nv,len(u),ni,len(q)]); nv+=len(u); ni+=len(q)
 bufs=dict(gv=np.concatenate(pv),gh=np.concatenate(ph),gl=np.concatenate(pl),gi=np.concatenate(ix),gt=np.array(tl,np.int32).astype(np.float32))
 bufs['walls']=np.array([w_[:8] for w_ in A['walls']],np.float32); bufs['wallk']=np.array([w_[8] for w_ in A['walls']],np.uint8)
