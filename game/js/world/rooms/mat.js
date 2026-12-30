@@ -26,6 +26,8 @@ vec3 around(vec3 p,vec3 r,float b){
  else if(t==t3.z&&r.z>0.){ float s=.02+b*.5,k=smoothstep(uWin.x-s,uWin.x+s,q.x)*smoothstep(uWin.y+s,uWin.y-s,q.x)*smoothstep(uWin.z-s,uWin.z+s,q.y)*smoothstep(uWin.w+s,uWin.w-s,q.y); e=mix(uRW*uLc*lv*.4,uFogCol*mix(.45,1.05,smoothstep(.6,2.2,q.y)),k); }
  else e=uRW*(uLc*lv*(.36+.24*smoothstep(0.,1.6,q.y))+uFogCol*uSkyK*.22*exp(q.z*.4)); return e; }
 vec3 dayl(){ return uFogCol*vec3(1.22,1.13,1.)*uSkyK; }
+// what lies right under a lamp or at the window stays below white: above the light of the room it rises ever slower, to 1.25 times at most
+vec3 soft(vec3 l){ float a=dot(l,vec3(.3,.6,.1)),m=dot(uLc,vec3(.3,.6,.1))*.9; return a>m?l*(m+(a-m)/(1.+(a-m)/(m*.38)))/a:l; }
 `;
 const FS = ROOM + /* glsl */`
 uniform sampler2DArray mC; uniform sampler2D tG; uniform float mS[32];
@@ -39,7 +41,7 @@ void main(){
  // soft corners: how near are the other sides of the room
  vec3 a=vec3(uR.x-abs(vP.x),min(vP.y,uR.y-vP.y),min(-vP.z,uR.z+vP.z)); a=mix(max(a,0.),vec3(9.),step(.5,A)); vec3 k=1.-vec3(.34,.40,.34)*exp(-a*4.6); float ao=k.x*k.y*k.z;
  if(N.y>.9&&vP.y<.09) for(int i=0;i<${FEET};i++){ vec2 d=vP.xz-uFt[i].xy; float l=dot(d,d); ao*=1.-uFt[i].z*(.62*exp(-l*26.)+.30*exp(-l*4.6)); }
- vec3 li=uLc*vI.x*uR.w+dayl()*vI.y+vec3(.010,.011,.013),o=c*li*ao*(1.-.85*me);
+ vec3 li=soft(uLc*vI.x*uR.w+dayl()*vI.y+vec3(.010,.011,.013)),o=c*li*ao*(1.-.85*me);
  if(gl+me>.01){ vec3 r=reflect(-V,N); float nv=clamp(dot(N,V),0.,1.),f=pow(1.-nv,5.),oc=vA*(.35+.65*ao); vec3 e=around(vP,r,bl); o+=e*oc*(gl*(.035+.62*f*(1.-bl))+me*mix(c,vec3(1.),f*.5)*1.25); }
  gl_FragColor=vec4(o,1.); }`;
 const GLASS = ROOM + /* glsl */`

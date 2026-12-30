@@ -17,6 +17,7 @@ import { HOURS, SHABBAT } from '../../../data/rooms.js';
 /** r = distance of the first and last room, n = at once, q = how fine the goods are, ms = time to build per frame */
 const LEVEL = { low:{ r:17, n:4, q:.6, ms:1.6 }, medium:{ r:22, n:6, q:.8, ms:1.8 }, high:{ r:28, n:8, q:1, ms:2 }, ultra:{ r:36, n:12, q:1, ms:2.5 } };
 const SP = new THREE.Sphere(), V = new THREE.Vector3();
+export const EYE = [.21, .40, 1.7];
 export class Rooms {
   constructor(g) {
     this.g = g; this.lv = LEVEL[g.R.preset] || LEVEL.medium; this.plan = new Plan(g.buildings); this.list = []; this.pool = []; this.group = new THREE.Group(); this.group.name = 'rooms'; g.R.scene.add(this.group); this.t = 0; this.job = null; this.at = null; this.folk = new Folk(this); this.acts = new Acts(this); this.lifts = new Lifts(this); this.ready = false; goodsReady.then(() => { this.ready = true; }); this.stats = { up:0, built:0, ms:0, max:0 };
@@ -73,10 +74,12 @@ export class Rooms {
   /** room that contains a point */
   of(x, y, z) { for (const R of this.list) if (R.in(x, y, z)) return R; return null; }
   // ------------------------------------------------------------------ every frame
+  /** the eye inside a room: the same at noon and at night, a white table top stays below white (sky.js sets the values for the street every frame, just before) */
+  sight(dt) { const E = this.g.R.eye, k = this.glow = damp(this.glow || 0, this.at ? 1 : 0, 2.4, dt || 0), x = 1/(this.g.R.exposure || 1); if (!E || k < .004) return; E.x += (EYE[0]*x-E.x)*k; E.y += (EYE[1]*x-E.y)*k; E.z += (EYE[2]*x-E.z)*k; E.w += (1-E.w)*k; }
   update(dt) {
     const g = this.g; if (!g.player || !g.facades?.K) return; if (!this.joined && g.life?.first) { this.joined = true; g.life.first.push({ acts:() => this.acts.acts() }); } if ((this.t -= dt || .016) <= 0) { this.t = .25; this.scan(); for (const R of this.list) this.hour(R); }
     if (this.job) try { const t0 = performance.now(), lim = this.fast ? 1e9 : this.lifts.ride ? 7 : this.lv.ms; let r; do { const a = performance.now(); r = this.job.it.next(); const b = performance.now()-a; if (b > this.stats.max) this.stats.max = b; } while (!r.done && r.value !== 'wait' && performance.now()-t0 < lim); this.stats.ms = performance.now()-t0; if (r.done) { this.stats.built++; this.job = null; } } catch (x) { this.fail(this.job.R, x); }
-    const P = g.player.pos, c = g.R.cam.position, was = this.at; this.at = null; for (const R of this.list) { const a = into(R.p, c.x, c.y, c.z); R.o.visible = a[2] > -.3 || R.by.length > 0 || Math.abs(a[0]) < R.w/2+.1 && a[2] > -R.d-.1; if (R.letters) for (const q of R.letters) q.visible = R.o.visible && dist2(c.x, c.z, R.x, R.z) < 26*26; if (R.in(P.x, P.y+.5, P.z)) this.at = R; this.life(R, dt, P); } if (was !== this.at) { if (was) { was.met = false; g.emit('room', was, 'out'); } if (this.at) { this.at.since = g.people.time; g.sound?.play('shop_bell', { vol:.25 }); g.emit('room', this.at, 'in'); } } if (dt > 0) try { this.lifts.update(dt); this.folk.update(dt); this.acts.update(dt); } catch (x) { if (this.told !== x.message) console.error('rooms:', x); this.told = x.message; }
+    const P = g.player.pos, c = g.R.cam.position, was = this.at; this.at = null; for (const R of this.list) { const a = into(R.p, c.x, c.y, c.z); R.o.visible = a[2] > -.3 || R.by.length > 0 || Math.abs(a[0]) < R.w/2+.1 && a[2] > -R.d-.1; if (R.letters) for (const q of R.letters) q.visible = R.o.visible && dist2(c.x, c.z, R.x, R.z) < 26*26; if (R.in(P.x, P.y+.5, P.z)) this.at = R; this.life(R, dt, P); } if (was !== this.at) { if (was) { was.met = false; g.emit('room', was, 'out'); } if (this.at) { this.at.since = g.people.time; g.sound?.play('shop_bell', { vol:.25 }); g.emit('room', this.at, 'in'); } } this.sight(dt); if (dt > 0) try { this.lifts.update(dt); this.folk.update(dt); this.acts.update(dt); } catch (x) { if (this.told !== x.message) console.error('rooms:', x); this.told = x.message; }
   }
   /** an error in one shop closes that shop and nothing else */
   fail(R, x) { console.error(`rooms: ${R.kind} ${R.id}`, x); this.job = null; R.e.bad = true; R.cols ||= []; R.by ||= []; this.down(R); }

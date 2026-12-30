@@ -5,6 +5,7 @@ import { GOODS } from './mat.js';
 import { clamp } from '../../core/util.js';
 const cell = n => GOODS.cells[n] || [0,0,1,1], set = n => GOODS.sets[n] || [];
 const mul = (c, k) => { const q = typeof c === 'string' ? hex(c) : c; return [Math.min(255, q[0]*k), Math.min(255, q[1]*k), Math.min(255, q[2]*k)]; }, mix = (a, b, k) => { a = typeof a === 'string' ? hex(a) : a; b = typeof b === 'string' ? hex(b) : b; return [a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k]; };
+export const shade = mul;
 export { cell, set, mul, mix };
 const WHITE = '#ffffff';
 /** picture on an upright sheet, x y = middle */
