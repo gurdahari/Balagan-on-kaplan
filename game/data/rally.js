@@ -5,6 +5,8 @@ export const PLACE = {
   x0:-404, x1:334, z0:-88, z1:-41, stage:{ x:349, z:-62, yaw:-Math.PI/2 },
   towers:[270, 190, 104, 20, -64, -160, -236, -322],               // screens and loudspeakers along the street
   density:[[0, 3.2], [40, 3.0], [90, 2.3], [150, 2.1], [300, 1.6], [500, 1.0], [740, .6]],   // people per square metre by distance from the stage
+  // the junction with Begin behind the stage: full in the middle, thinning out into Begin and onto the bridge; share of everybody, two more masts with screens that look east
+  square:{ x0:364, x1:474, z0:-150, z1:34, x:404, z:-60, share:.18, density:[[0, 1.8], [28, 1.5], [52, .9], [78, .38], [104, .10], [130, 0]], towers:[[371,-88],[371,-36]] },
 };
 /** the chants. One voice calls, the street answers (answer '' = it repeats the call); beat = the syllables of one bar of four beats, 125 beats a minute, "|" between the beats, first the call, then the answer. bars = length of call and answer,
     [0, 1] = everybody shouts all the time. A round has four bars (7.68 s), shorter ones are repeated in it. All but `kaplan` and `oh` were documented by the press (slogans.js, CHANTS); none names a person */
@@ -30,7 +32,7 @@ export const SHOUTS = {
 /** the words of a chant as they are written on the screens, or in English */
 export const word = (id, en) => { const q = SHOUTS[id]; return !q ? '' : en ? q.en : q.answer ? q.call+' '+q.answer : q.call; };
 /** people in the picture at once, by quality preset */
-export const SIZE = { low:16000, medium:26000, high:38000, ultra:50000 };
+export const SIZE = { low:25000, medium:33000, high:44000, ultra:56000 };
 export const HOURS = { from:19, full:19.75, end:23 };
 const IL = 0, PRIDE = 1, PINK = 2, BLACK = 3, BLUE = 4, WHITE = 5;
 export const FLAGS = { IL, PRIDE, PINK, BLACK, BLUE, WHITE };
@@ -89,7 +91,7 @@ export const COPS = ['ערב טוב. עוברים פה ברגל, בלי רכב.'
 
 /** the player in the crowd: names of the keys 1-6, and what people say about it */
 export const JOIN = {
-  keys:[['לצעוק','Chant'],['למחוא כפיים','Clap'],['לקפוץ','Jump'],['פנס','Light'],['דגל','Flag'],['להתגרות','Heckle']],
+  keys:[['לצעוק','Chant'],['למחוא כפיים','Clap'],['לקפוץ','Jump'],['פנס','Light'],['דגל','Flag'],['להתגרות','Heckle']], more:['עוד…','More…'], back:['חזרה','Back'],
   all:['כל הרחוב איתך! {n} איש צועקים אותו דבר','זה התחיל ממך. {n} איש, רחוב אחד','קפלן עונה לך. {n} קולות!'],
   lights:['ים של אורות, והראשון היה שלך','{n} איש הרימו טלפון אחריך'],
   some:'{n} הצטרפו. אחד מהם בטעות.',

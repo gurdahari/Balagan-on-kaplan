@@ -1,0 +1,21 @@
+# The Saturday evening rally on Kaplan (game/js/crowd, game/data/rally.js, slogans.js, press.js)
+
+`game.rally.start(2023 | 2026, { phase, size })`, `game.rally.stop()`. Phases: arrive, stage, march, sit, clear, home, after, end (`rally.to(phase)`, hours in `COURSE`). 2023: against the government, 2026: against the other government; both camps have the same means.
+
+| file | what it does |
+|---|---|
+| rally.js | builds and clears everything, programme (`act`: gap, line, answer, react, stop, mine), LED walls (`show`), light (`light`, `shine`, `glow`), event `rally` |
+| crowd.js | tables of all people, places (`raster`, `place`), who wears and does what (`MODES`, `how`, `when`, `wears`), the figures near the camera (`skinned`), real `Person`s within reach (`promote`, `mind`) |
+| far.js, atlas.js, moves.js | everybody further away as a picture; one instanced draw call; motions in `M` (rally `'r'`, street `'s'`), near variations in `VAR` |
+| flow.js | walking: AT, RUN, GO, PATH, OFF, ASIDE, HOLD; routes, fright |
+| folk.js | circles of friends, queues at the stands, people on benches and blocks, walkers on the two free lanes, somebody who squeezes past the player |
+| light.js | `SHOW`: light of stage, nearest screen and telephones; `SIDE_FS`: lamp light from the side (slope of the light map) for people, pictures and flags |
+| feed.js | the live picture of whoever speaks on the LED walls (256 x 336, 12 times a second, only while a name is shown) |
+| banners.js | flags and signs, one sheet of 64 cells (0-7 flags, 8.. signs) |
+| edge.js, cops.js, aid.js, car.js, jet.js, join.js, course.js | barriers, stands, press; police; medics; cars in the crowd; water cannon; taking part; course of the evening and the Ayalon |
+
+- Numbers: `SIZE` (people per preset), `PLACE.density`, `PLACE.square` (junction with Begin behind the stage; its links are closed too, `onSquare`). Figures instead of pictures up to `crowd.near`, all triangles up to `crowd.fine`.
+- `person.camp` is 'for' or 'against' (like in the written lines), `person.side` the number in `CAMP`. `rally.topic(p, m)` picks the kind of line for `p.bark`.
+- A second crowd elsewhere: `CrowdAtlas.of(g, 'street')`, `new FarCrowd(R, atlas, F, T, hands, crowdSet())`, `stepOf(F, o, t, moves)`; own motion rows at the end of `M` with the last field `'s'`, and raise `NMV`.
+- bodies.js: `uHr` is a vec4 (w = how bright the hair may get), `bodies.dim` = people cast no shadow (set by the rally at night), `K.tint[3]`: +1 clothes take the tint, +2 stands in a crowd, +4 looks at a telephone, +8 films. A new instance attribute for the wardrobe has to be added in feed.js too.
+- Test page: `r.sound = () => {}` and `crowd.audio = false`, otherwise the beat waits for a sound that never starts.

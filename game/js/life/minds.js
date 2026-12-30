@@ -79,7 +79,7 @@ export class Minds {
   /** W: all(x, z, r, f(mind, metres)) · things(x, z, r, f(thing, metres)) · go(act) -> seconds until it is done, or -1 = the body calls done(act) · come(role, for whom) -> a mind that arrives · room(x, z) -> may a chain live here · told(what, act) */
   constructor(W, r = Math.random) { this.W = W; this.r = r; this.t = 0; this.q = []; this.chains = []; this.n = 0; this.night = 0; this.X = new Float32Array(NAMES.length); this.L = []; this.S = []; this.near = []; this.load(DEEDS, WORLD); this.stats = { events:0, acts:0, chains:0 }; }
   /** the rows can be changed for a test */
-  load(deeds, world) { this.deeds = Object.entries(deeds).map(([id, q]) => deed(id, q)); this.by = Object.fromEntries(this.deeds.map(d => [d.id, d])); this.rules = world.map(rule); this.duty = {}; for (const d of this.deeds) for (const f of words(deeds[d.id].if)) if (/^i:(police|medic|inspector|shop|trader|cleaner|driver|dog|animal)$/.test(f)) (this.duty[f.slice(2)] ||= []).push(d); }
+  load(deeds, world) { const C = Minds.read; if (C && C.a === deeds && C.b === world) { this.deeds = C.deeds; this.by = C.by; this.rules = C.rules; this.duty = C.duty; return; } this.deeds = Object.entries(deeds).map(([id, q]) => deed(id, q)); this.by = Object.fromEntries(this.deeds.map(d => [d.id, d])); this.rules = world.map(rule); this.duty = {}; for (const d of this.deeds) for (const f of words(deeds[d.id].if)) if (/^i:(police|medic|inspector|shop|trader|cleaner|driver|dog|animal)$/.test(f)) (this.duty[f.slice(2)] ||= []).push(d); Minds.read = { a:deeds, b:world, deeds:this.deeds, by:this.by, rules:this.rules, duty:this.duty }; }
   // ---------------------------------------------------------------- something happens
   /** e: { kind, x, z, k, r, who, to, what, tags, by, acc }. who and to are minds here */
   event(e) {
@@ -114,7 +114,7 @@ export class Minds {
     });
     this.crowd = n; if (c.n >= LIMIT.acts || this.t-c.t0 > LIMIT.secs || e.step >= LIMIT.step) { c.stop = 'limit'; return; }
     // the one it was done to first, then those who are moved most; never the whole street
-    let left = LIMIT.wide+(e.k > .6 ? 1 : 0)-(c.open > 3 ? 1 : 0)-(e.step > 8 ? 1 : 0), t = this.t+(e.wait || 0)+.4+this.r()*.8; while (left > 0 && S.length) { let b = 0; for (let i = 2; i < S.length; i += 2) if (S[i+1] > S[b+1]) b = i; const m = S[b], s = S[b+1]; S[b] = S[S.length-2]; S[b+1] = S[S.length-1]; S.length -= 2; if (!c.who.has(m) && c.who.size >= LIMIT.actors) continue; if (m !== e.to && m !== e.who && this.r() > .4+s*.6) { this.W.look?.(m, e, s); continue; } this.later(t, { m, e, c }); t += .9+this.r()*1.5; left--; }
+    let left = LIMIT.wide+(e.k > .6 ? 1 : 0)-(c.open > 3 ? 1 : 0)-(e.step > 8 ? 1 : 0), t = this.t+(e.wait || 0)+.4+this.r()*.8; while (left > 0 && S.length) { let b = 0; for (let i = 2; i < S.length; i += 2) if (S[i+1] > S[b+1]) b = i; const m = S[b], s = S[b+1]; S[b] = S[S.length-2]; S[b+1] = S[S.length-1]; S.length -= 2; if (!c.who.has(m) && c.who.size >= LIMIT.actors) continue; if (m !== e.to && m !== e.who && this.r() > .4+s*.6+((this.W.wide || 1)-1)*.7) { this.W.look?.(m, e, s); continue; } this.later(t, { m, e, c }); t += .9+this.r()*1.5; left--; }
     for (let i = 0; i < S.length; i += 2) this.W.look?.(S[i], e, S[i+1]);
   }
   later(t, q) { q.t = t; q.c.open++; const Q = this.q; let i = Q.length; while (i > 0 && Q[i-1].t > t) i--; Q.splice(i, 0, q); }
@@ -188,7 +188,7 @@ export class Minds {
   exit(m, c) { m.left = c.id; this.W.exit?.(m); }
   /** the cousin, the mother or the police turn up and hear what it was about */
   arrive(q) { const { m, c, come } = q; if (c.stop || m.out && come !== 'police') return; const n = this.W.come(come, m, p => { c.open--; if (p && !c.stop) this.here(q, p); }); if (n) this.here(q, n); else c.open++; }
-  here(q, n) { const { m, c, come, e } = q; if (come !== 'police') { n.of = m; n.like(m, .8, 'family'); m.like(n, .8, 'family'); } this.enter(c, n); const a = this.event({ kind:'arrive', x:m.x, z:m.z, k:.4, who:n, to:null, by:e }), w = c.peak?.e || e; if (a) { this.touch(n, 0, w, 1.1); this.later(this.t+1.5+this.r()*2, { m:n, e:this.told(w, a.step, n, c), c }); } }
+  here(q, n) { const { m, c, come, e } = q; if (come !== 'police') { n.of = m; n.tags.add('called'); n.like(m, .8, 'family'); m.like(n, .8, 'family'); } this.enter(c, n); const a = this.event({ kind:'arrive', x:m.x, z:m.z, k:.4, who:n, to:null, by:e }), w = c.peak?.e || e; if (a) { this.touch(n, 0, w, 1.1); this.later(this.t+1.5+this.r()*2, { m:n, e:this.told(w, a.step, n, c), c }); } }
   // ---------------------------------------------------------------- what nobody wanted
   nature(e, c) {
     if (c.stop) return; for (const R of this.rules) { if (!R.after.has(e.kind) || this.r() > R.p*clamp(e.k/.45, .5, 1.3)) continue; if (R.road && !this.W.road?.(e.x, e.z)) continue; const key = 'n'+R.gives; if ((c.count[key] || 0) >= 2) continue; c.count[key] = (c.count[key] || 0)+1; this.later(this.t+R.s[0]+this.r()*(R.s[1]-R.s[0]), { rule:R, e, c }); }

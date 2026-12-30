@@ -2,7 +2,7 @@
 import { clamp, hash, dist2 } from '../core/util.js';
 import { PropGeo } from '../actors/bodies.js';
 import { FS } from './far.js';
-import { AT, GO } from './flow.js';
+import { AT, GO, OFF } from './flow.js';
 import { MV } from './moves.js';
 const rnd = Math.random, CIRCLE = [.05, .10, .17, .30];   // share of the people who stand in circles: front, middle, back, pavement
 const HOLDS = { corn:[['corn','handR']], drinks:[['water_bottle','handR']] };
@@ -12,7 +12,7 @@ export class Folk {
   put(a, x, z, yaw) { const c = this.c, k = a*FS, F = c.F; c.hx[a] = F[k] = x; c.hz[a] = F[k+2] = z; if (yaw !== undefined) c.hw[a] = F[k+3] = yaw; c.link(a, x, z); const i = c.bi[a]; if (i >= 0) { const b = c.bans[i]; b.x = x; b.z = z; if (yaw !== undefined) b.yaw = yaw; } }
   role(a, m) { const c = this.c; c.role[a] = c.F[a*FS+7] = m+1; }
   /** before begin(): some of those who have a place do something of their own. S = stands and blocks (edge.js) */
-  settle(S, r) { this.hold.clear(); this.used = new Uint8Array(this.c.N); this.gear(); for (const q of S) if (q.kind === 'corn' || q.kind === 'drinks' || q.kind === 'flags') this.queue(q, r); this.circles(r); this.perch(S, r); this.t = 3; }
+  settle(S, r) { this.hold.clear(); this.used = new Uint8Array(this.c.N); this.gear(); for (const q of S) if (q.kind === 'corn' || q.kind === 'drinks' || q.kind === 'flags') this.queue(q, r); this.circles(r); this.perch(S, r); this.t = 3; this.wl = []; }
   gear() { const B = this.g.bodies; if (B.props.corn) return; const p = new PropGeo(); p.tube([0,-.05,0], [0,.06,0], .019, .026, [.93,.92,.88], 0, 9); p.tube([0,.05,0], [0,.13,0], .024, .023, [.95,.70,.16], 0, 9, false); p.tube([0,.13,0], [0,.17,0], .023, .009, [.95,.70,.16], 0, 9); B.prop('corn', p, false); }
   /** two to five people who came together face each other */
   circles(r) {
@@ -36,7 +36,7 @@ export class Folk {
   /** benches, planters, electric cabinets and concrete blocks: up there one sees more */
   perch(S, r) {
     const c = this.c, K = this.g.props.k, T = PL => { const L = []; for (const k in PL) for (const F of K[k] || []) for (const t of F.items) if (c.inside(t.x, t.z, 8)) L.push([t, ...PL[k]]); return L; }, st = c.stage;
-    const up = (x, z, y, yaw, sit) => { const av = c.pick(r()), t = c.cloth(av, true); c.add(av, x, z, yaw, { zone:3, camp:0, y, seed:r(), role:sit ? MV.seat+1 : r() < .3 ? MV.film+1 : 0, tint:t, tone:.8+r()*.34, girth:0 }); };
+    const up = (x, z, y, yaw, sit) => { const av = c.pick(r()), t = c.cloth(av, true), a = c.add(av, x, z, yaw, { zone:3, camp:0, y, seed:r(), role:sit ? MV.seat+1 : r() < .3 ? MV.film+1 : 0, tint:t, tone:.8+r()*.34, girth:0 }); if (a >= 0) this.used[a] = 1; };
     // [height of the seat, places next to each other, distance, share that sits]
     for (const [t, h, n, d, sit] of T({ bench:[.44, 3, .52, .3], planter:[.72, 2, .7, .7] })) { const y = (t.y0 ?? this.g.city.T(t.x, t.z))+.13+h, face = Math.atan2(st.x-t.x, st.z-t.z), k0 = r() < .8 ? 0 : 1; for (let i = k0; i < n; i++) { const o = (i-(n-1)/2)*d, s = r() < sit; up(t.x+Math.cos(t.yaw)*o, t.z-Math.sin(t.yaw)*o, s ? y-.45 : y, s ? t.yaw : face+(r()-.5)*.5, s); } }
     for (const q of S) if (q.kind === 'block') { const y = q.y+.80, n = 1+Math.floor(r()*2.6), face = Math.atan2(st.x-q.x, st.z-q.z); let o = -(n-1)*.36; for (let i = 0; i < n; i++, o += .72) { const s = r() < .6; up(q.x+Math.cos(q.yaw)*o, q.z-Math.sin(q.yaw)*o, s ? y-.45 : y, s ? q.yaw+(Math.abs(Math.sin(q.yaw-face)) > .9 || Math.cos(q.yaw-face) > 0 ? 0 : Math.PI) : face, s); } }
@@ -44,9 +44,15 @@ export class Folk {
   /** two people change places, both walk through the crowd; the feet slow down where it is dense */
   swap(a, b, k = .72) { const c = this.c, x = c.hx[a], z = c.hz[a], w = c.hw[a], y = c.hy[a]; c.seat(a, c.hx[b], c.hz[b], c.hw[b]); c.seat(b, x, z, w); c.hy[b] = y; c.flow.slow[a] = c.flow.slow[b] = k; c.flow.home(a); c.flow.home(b); }
   still(a) { const c = this.c; return c.st[a] === AT && c.role[a] < .5 && !this.used[a] && c.camp[a] === 0 && !(c.busy[a] > c.t); }
+  /** along the two lanes that the crowd leaves free people walk up and down all evening: two who stand near the same lane change places */
+  stroll(dt) {
+    const c = this.c, g = this.g, W = this.ways, L = this.wl ||= []; if (!W || (this.ts = (this.ts || 0)-dt) > 0) return; this.ts = .22; for (let i = L.length-1; i >= 0; i--) if (c.st[L[i]] === AT || c.st[L[i]] === OFF) { L[i] = L[L.length-1]; L.pop(); } if (L.length > 44 || c.fear > .3 || g.rally.phase !== 'stage') return;
+    const e = g.R.cam.position, Q = c.QA, X = e.x+(rnd()-.5)*190, F = c.flow, k = rnd() < .5 ? 0 : 2, R = F.routes[W[k]], get = x => { F.point(R, F.metre(R, x, k ? -47 : -79), 0); const n = c.find(F.tx, F.tz, 6, Q); for (let i = 0; i < 6 && n; i++) { const q = Q.i[Math.floor(rnd()*n)]; if (this.still(q) && c.hx[q] < 330) return q; } return -1; };
+    const a = get(X), b = get(X+(rnd() < .5 ? 1 : -1)*(26+rnd()*70)); if (a < 0 || b < 0 || Math.abs(c.hx[a]-c.hx[b]) < 12) return; const go = (p, x0, z0, x1, z1) => { const i = W[k+(x1 > x0 ? 0 : 1)], r = F.routes[i]; F.path(p, i, F.metre(r, x0, z0), -.15-rnd()*.8, .94+rnd()*.3, F.metre(r, x1, z1)); L.push(p); }, xa = c.hx[a], za = c.hz[a], ya = c.hy[a], wa = c.hw[a], xb = c.hx[b], zb = c.hz[b]; c.seat(a, xb, zb, c.hw[b]); c.seat(b, xa, za, wa); c.hy[b] = ya; go(a, xa, za, xb, zb); go(b, xb, zb, xa, za);
+  }
   /** near the player somebody always squeezes past: one from the left and one from the right change places, now and then a friend holds on to them */
   update(dt) {
-    const c = this.c, g = this.g; if (!c.on || !this.used || (this.t -= dt) > 0) return; this.t = 2.2+rnd()*3.4; if (c.fear > .3 || !g.started || g.player.car) return; const cam = g.R.cam, e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8]/l, fz = -e[10]/l, P = g.player.pos; if (!c.inside(P.x, P.z)) return; const Q = c.QA, side = rnd() < .5 ? 1 : -1, ahead = 2.6+rnd()*5, X = P.x+fx*ahead, Z = P.z+fz*ahead, get = s => { const x = X-fz*s*(8+rnd()*4)+fx*(rnd()-.5)*4, z = Z+fx*s*(8+rnd()*4)+fz*(rnd()-.5)*4, n = c.find(x, z, 1.6, Q); let b = -1, bd = 9; for (let i = 0; i < n; i++) if (Q.d[i] < bd && this.still(Q.i[i])) { bd = Q.d[i]; b = Q.i[i]; } return b; };
+    const c = this.c, g = this.g; if (!c.on || !this.used) return; this.stroll(dt); if ((this.t -= dt) > 0) return; this.t = 2.2+rnd()*3.4; if (c.fear > .3 || !g.started || g.player.car) return; const cam = g.R.cam, e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8]/l, fz = -e[10]/l, P = g.player.pos; if (!c.inside(P.x, P.z)) return; const Q = c.QA, side = rnd() < .5 ? 1 : -1, ahead = 2.6+rnd()*5, X = P.x+fx*ahead, Z = P.z+fz*ahead, get = s => { const x = X-fz*s*(8+rnd()*4)+fx*(rnd()-.5)*4, z = Z+fx*s*(8+rnd()*4)+fz*(rnd()-.5)*4, n = c.find(x, z, 1.6, Q); let b = -1, bd = 9; for (let i = 0; i < n; i++) if (Q.d[i] < bd && this.still(Q.i[i])) { bd = Q.d[i]; b = Q.i[i]; } return b; };
     const a = get(side), b = get(-side); if (a < 0 || b < 0 || a === b) return; this.swap(a, b); if (rnd() < .4) { const mate = p => { const n = c.find(c.px(p), c.pz(p), 1.3, Q); for (let i = 0; i < n; i++) if (Q.i[i] !== p && this.still(Q.i[i])) return Q.i[i]; return -1; }, a2 = mate(a), b2 = mate(b); if (a2 >= 0 && b2 >= 0 && a2 !== b2) this.swap(a2, b2, .70); }
   }
 }
