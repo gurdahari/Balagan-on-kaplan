@@ -121,11 +121,12 @@ def direct(u, v):
     tag = ', '.join(w for w in (v.get('tag'), how) if w); return (f'[{tag}] ' if tag else '')+(u.get('say') or u['he'])
 
 WAIT = {p['id'] for p in P.values() if p['base'] != p['id'] and p['id'] not in ('m15', 'm16')}      # get no lines yet: the owner has to hear them first (listen5.mp3). Empty = everybody works
+ACCENT = set('ye_m iq_m es_m bb_f fr_y us_f fi_f'.split())     # come from somewhere else: only for figures who do so too, never for anybody in the street
 def fit(p, who, sex, age, hot_, roles):
     """how well a person suits a line, 0 = not at all. roles = cast.js, for roles that nobody in P has"""
     if sex and p['sex'] != sex or hot_ and p['clean'] or p['id'] in WAIT: return 0
     who = [w for w in who if w != 'neutral']
-    if not who: return 0 if p['extra'] or age and p['age'] != age or not age and p['age'] == 'old' and p['w'] < .5 else p['w']
+    if not who: return 0 if p['extra'] or p['id'] in ACCENT or age and p['age'] != age or not age and p['age'] == 'old' and p['w'] < .5 else p['w']
     if p['roles'] & set(who): return (3 if p['extra'] else 1)*(1 if not age or p['age'] == age else .3)
     return 0 if p['extra'] or any(set(who) & q['roles'] for q in P.values()) else .5 if any(roles.get(w, {}).get('age', p['age']) == p['age'] for w in who) else .05
 def rank(key, who, sex=None, age=None, hot_=False, roles={}, taken=()):
@@ -198,6 +199,6 @@ def takes(units, roles={}, done=(), rates={}, scenes=None):
         for id in ids:
             k = ways[id][0].get('person', 0); others = [v for q, v in cast.items() if q != k]; to = P[others[0]]['sex'] if len(others) == 1 else 'm'; v = cast[k]; u = way(id, P[v]['sex'], to) or way(id, P[v]['sex'], 'm') or way(id, P[v]['sex'], 'f') or ways[id][0]
             out.append(dict(id=id, voice=v, to=None, level=1, u=u, heard=.1+rates.get(kind, .5)**3*.4))
-    out[:0] = [dict(id=u['id'], voice=v, to=None, level=1, u=u, heard=20., model='turbo') for u in noise for v in u['voices']]
+    out[:0] = [dict(id=u['id'], voice=v, to=None, level=1, u=u, heard=20., model='turbo' if u['file'] == 'sounds' else 'v4') for u in noise for v in u['voices']]
     for t in out: t['model'] = t.get('model') or model(t['u'], [ways[i][0] for i in talks.get(t['u']['kind'], ()) if i != t['id']] if t['u']['type'] == 'talk' else ())
     return out
