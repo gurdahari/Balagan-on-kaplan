@@ -4,7 +4,7 @@ import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
 import { Brain, IDLE } from '../life/brain.js';
 /** the owner, 30 Dec 2026: "not everybody has to talk when I walk past him, it has to be random, as in GTA 6". Share of people and of companies whose words are heard at all (drawn anew every minute or two), share of remarks when something happens */
-const TELL = { one:.22, company:.45, react:.5 }, FULL = .3 /* share of the last minute with words close by, above it nothing new begins by itself */, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
+const TELL = { one:.22, company:.45, react:.5 }, FULL = .17 /* share of the last minute with words close by, above it nothing new begins by itself */, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/, any = s => { const L = s.split(' '); return L[R()*L.length|0]; };
 /** what one hears together with a gesture, and how often */
 const WITH = { laugh:['laugh', .8], laugh_hard:['laugh', 1], laugh_low:['laugh', .45], yawn:['yawn', 1], stretch:['yawn', .4], whistle:['whistle', .8], hands_mouth:['gasp oy', .8], scared:['gasp scream', .5], facepalm:['oy sigh tss', .7], cover_nose:['tss', .4] };
@@ -35,7 +35,7 @@ export class Talk {
   /** after somebody was heard near the player nobody begins for a while: from a to a+2b seconds, mostly short */
   calm(a = 12, b = 42) { this.rest = Math.max(this.rest, this.T+a+R()*R()*b*2); }
   /** a street is mostly quiet: how much of the last minute somebody was heard within about ten metres (0 to 1); street scenes ask for it too (life/director.js) */
-  listen(dt) { let on = 0; for (const b of this.g.bubbles?.l || []) if ((b.d ?? 99) < 14 && !b.p.mission) { on = 1; break; } this.air = (this.air || 0)+(on-(this.air || 0))*Math.min(1, dt/45); if (this.air > FULL) this.rest = Math.max(this.rest, this.T+2+R()*4); }
+  listen(dt) { let on = 0; for (const b of this.g.bubbles?.l || []) if ((b.d ?? 99) < 14 && !b.p.mission) { on = 1; break; } this.air = (this.air || 0)+(on-(this.air || 0))*Math.min(1, dt/60); if (this.air > FULL) this.rest = Math.max(this.rest, this.T+2+R()*4); }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options], to = who is meant (null = nobody), o = see present.word; returns its length in seconds, 0 = there was nobody to say it to */
   line(p, q, you, to, o) {

@@ -160,7 +160,7 @@ export class House {
     p.v = damp(p.v, 0, 10, dt); if (s.face) { const q = s.face === 'me' ? me.pos : s.face; p.yaw = dampAngle(p.yaw, Math.atan2(q.x-p.x, q.z-p.z), 8, dt); } if (s.f && s.t >= (s.at || 0)) { const f = s.f; s.f = null; if (this.cur) this.cur.ran = true; f(); } if (this.step === s && s.t >= (s.s || 0)) { this.step = null; if (s.act && p.pose === s.act) p.act(null); }
   }
   // -------------------------------------------------- words that are not meant for the player: only one at a time, and never into a conversation of the player
-  quiet() { return this.g.time > this.E.hush && !(this.g.inside.quiet > this.time) && !this.E.card.on && !(this.g.scape?.talk?.air > .4); }
+  quiet() { return this.g.time > this.E.hush && !(this.g.inside.quiet > this.time) && !this.E.card.on && !(this.g.scape?.talk?.air > .3); }
   murmur(p, kind, go) { if (!p || p.gone || p.d2 > 100 || !go && !this.quiet()) return 0; const s = this.E.say(p, kind, null, true); this.g.inside.quiet = this.time+s+1; return s; }
   // -------------------------------------------------- coming and going
   /** walks along points and then f(); lets go when somebody frightens or hurts p */
