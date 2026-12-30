@@ -177,6 +177,7 @@ if CITY: take('grass',unary_union([park,OPENU]))
 else:                                                     # parks, promenade and car parks as the photo shows them
     import photo; C_=photo.Photo().ground(unary_union([park,OPENU]).intersection(G0).buffer(0)); beach=SHORE['sand'].buffer(46); walkway=unary_union([a['g'] for a in LU if a['t_yeud_karka'] in('טיילת','חוף ים','חוף רחצה')]).union(beach)
     take('grass',C_['green']); take('path',C_['path'].difference(beach)); take('yard_asphalt',C_['dark'].difference(walkway).intersection(unary_union([r['g'].buffer(26) for r in surf if r['k']=='service'] or [Polygon()])))
+    take('grass',park.difference(walkway))                 # what lies in the shade of the trees
 take('sidewalk',ROW.union(PROP.intersection(R0.buffer(9))) if CITY else unary_union([ROW,PROP.intersection(R0.buffer(9)),OPENU,park])); inrow=DATA.difference(unary_union([a['g'] for a in LU]).buffer(.5)); take('sidewalk',R0.buffer(3.4,quad_segs=3).intersection(inrow))
 # yards plot by plot, so that each one has its own ground (read from the photo: green, paved, parking, bare)
 import photo; PH=photo.Photo(); yards=[]; cnt=collections.Counter()
