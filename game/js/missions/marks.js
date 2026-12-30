@@ -1,7 +1,7 @@
 // Signs in the world that lead the player: glowing rings on the ground, bouncing arrows above people and cars, gates of a race, chevrons on the road along the way (Trail).
 import { THREE } from '../render/shared.js';
 import { clamp } from '../core/util.js';
-export const COL = { goal:[1,.66,.10], friend:[.22,.60,1], foe:[1,.16,.10], job:[.30,.88,.42], next:[1,.92,.62], mark:[.78,.40,1] };
+export const COL = { goal:[1,.66,.10], friend:[.22,.60,1], foe:[1,.16,.10], job:[.30,.88,.42], next:[1,.92,.62], mark:[.78,.40,1], home:[.35,.82,.71] };
 const VS = 'varying vec2 q; varying float d; varying vec3 n; void main(){ q=uv; n=normalize(normalMatrix*normal); vec4 p=modelViewMatrix*vec4(position,1.); d=-p.z; gl_Position=projectionMatrix*p; }';
 const ring = 'uniform vec3 c; uniform float t,a; varying vec2 q; varying float d; void main(){ float h=1.-q.y,w=.6+.4*sin(q.x*37.7+t*2.4),k=h*h*(.30+.20*w)+smoothstep(.055,.0,q.y)*.85; gl_FragColor=vec4(c*(1.1+1.6*k),k*a*smoothstep(.6,2.2,d)); }';
 const solid = 'uniform vec3 c; uniform float a; varying float d; varying vec3 n; void main(){ float k=.62+.5*n.y+.25*n.z; gl_FragColor=vec4(c*k*1.5,a*smoothstep(.5,1.6,d)); }';
