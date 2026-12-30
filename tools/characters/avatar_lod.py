@@ -195,3 +195,5 @@ def reduce(work, rig, meshopt):
         g = np.maximum(a[:, 8:8 + K.NB], 0); g[g < .02] = 0; g /= g.sum(1, keepdims=True) + 1e-9; nn = a[:, :3] / (np.linalg.norm(a[:, :3], axis=1, keepdims=True) + 1e-9)
         out.append(dict(v=a[:, 5:8].astype(float), n=nn.astype(float), uv=np.clip(a[:, 3:5] / (1 + (j.get('face', 1) - 1) * mesh['face'][o][:, None]), 0, 1).astype(float), G=g.astype(float), ix=re[ix].reshape(-1, 3), src=o, err=r['err']))
     return out
+
+def areas(v, tri): return np.linalg.norm(np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]]), axis=1) / 2

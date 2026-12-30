@@ -34,6 +34,25 @@ class Photo:
         if len(v) < 6: return None
         r, g, b = v.T; lum = v.mean(1); red = np.mean((r > g*1.22) & (r > b*1.28) & (lum > 45)); dark = np.mean(lum < 60); lit = v[lum > np.percentile(lum, 35)]; m = np.median(lit, 0)
         return dict(red=float(red), dark=float(dark), rgb=[float(x) for x in m])
+    def world(s, i, j):
+        """map metres of a pixel"""
+        la = np.degrees(np.arctan(np.sinh(s.m0+(s.m1-s.m0)*(1-np.asarray(j)/s.h)))); return ((np.asarray(i)/s.w*(LO1-LO0)+LO0)-LON0)*KX, (la-LAT0)*KY
+    def ground(s, area, mina=14.):
+        """open ground as it looks from above: {'green', 'path' (sand and gravel), 'dark' (asphalt, dark paving), 'paved'} -> polygons with soft edges; shadows take what lies around them"""
+        import cv2; from scipy import ndimage as nd; from shapely import make_valid; from shapely.geometry import Polygon; from shapely.ops import unary_union
+        x0, y0, x1, y1 = area.bounds; (a, d), (c, b) = s.px(x0-8, y0-8), s.px(x1+8, y1+8); a, b, c, d = max(0, int(a)), max(0, int(b)), min(s.w, int(c)), min(s.h, int(d)); A = cv2.GaussianBlur(s.a[b:d, a:c], (5, 5), 0); r, g, bl = A[..., 0], A[..., 1], A[..., 2]; lum = A.mean(2)
+        K = np.where((g > r*1.015) & (g > bl*1.09), 0, np.where((r > bl*1.2) & (lum > 78), 1, np.where(lum < 100, 2, 3))); K[(lum < 46) & (K != 0)] = 9; j = nd.distance_transform_edt(K == 9, return_distances=False, return_indices=True); K = K[tuple(j)]
+        V = np.stack([cv2.GaussianBlur((K == k).astype(np.float32), (0, 0), 2.6) for k in range(4)], 2); K = V.argmax(2); out = {}
+        for k, n in enumerate(('green', 'path', 'dark', 'paved')):
+            C, H = cv2.findContours((K == k).astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE); P = []
+            for q, h in zip(C, H[0] if H is not None else []):
+                if h[3] >= 0 or len(q) < 8: continue
+                R = [q]; m = h[2]
+                while m >= 0: R += [C[m]] if len(C[m]) > 12 else []; m = H[0][m][0]
+                w = [np.stack(s.world(t[:, 0, 0]+a+.5, t[:, 0, 1]+b+.5), 1) for t in R]; g_ = make_valid(Polygon(w[0], [t for t in w[1:] if len(t) > 3]))
+                if g_.area > mina: P.append(g_.buffer(.3).simplify(.35))
+            out[n] = unary_union(P).intersection(area) if P else Polygon()
+        return out
     def green(s, poly):
         v = s.sample(poly)
         if len(v) < 6: return 0., 0.
