@@ -8,7 +8,7 @@ It writes nothing. It chooses from the written lines, and it keeps quiet when no
 | `game/data/brain/truth.js` | what a line needs: `KIND` (whole kinds), `SEEN` (what a kind is about), `LINE` (by hand), `RULES` (words of the English text). `"a|b !c"` = (a or b) and not c |
 | `game/js/life/brain.js` | `Brain.pick(kinds, p, C, V)`, the choice. `Lines.pick` in `js/audio/lines.js` hands everything to it; `Lines.plain` is the old choice, kept for the comparison |
 | `game/assets/brain/lines.bin` | 64 small numbers per line and per fact (below 700 KB), loaded when somebody speaks for the first time |
-| `game/data/dialogue/place.js` | lines that belong to a place, an hour, a happening |
+| `game/data/dialogue/place.js` | about 550 lines that belong to a place, an hour, a happening: remarks (`mutter`), greetings, bumps, horns, accidents, tables, and since the people act on each other all the time, the words of their deeds (`pld_*`). A deed asks for `do_<deed>` and `dm_<deed>`; one of the two names is always free, that is where the new ones stand |
 | `tools/brain/` | `atoms.mjs` the facts in words, `texts.mjs` + `embed.py` + `pack.py` = `build.sh`, `judge.mjs` the test, `scenes.mjs` 200 built moments, `live.js` + `live.mjs` moments of the running game |
 
 **How a line wins.** Not true here and now = out. Then: tied to something that is here (`tie`), near in meaning to everything that is true (`near`), fits the mood, the role, the humour of the person (`odd`: the crooked lines of a kind, only when they hang on something real), not heard in the last ten minutes, not the same thought as one of the last ten lines, recorded, in his own voice. The weights are `K` at the top of `brain.js`. `IDLE` = kinds that are talk for its own sake: there a line must be tied to something or the person says nothing. When something bad has just happened (`hot`) small talk speaks of that or not at all.
@@ -17,4 +17,6 @@ It writes nothing. It chooses from the written lines, and it keeps quiet when no
 
 **New facts.** One row in `atoms.mjs`, one `S.set('id', weight)` in `situation.js`.
 
-**Test.** `node tools/brain/judge.mjs` (table), `--read 0 50 --more` (read them yourself: the rules only find what somebody thought of), `--list 250` (lines worth recording, most used first → `tools/brain/record.txt`).
+**Test.** `node tools/brain/judge.mjs` (table), `--read 0 50 --more` (read them yourself: the rules only find what somebody thought of), `--list 250` (lines worth recording, most used first → `tools/brain/record.txt`; half of what the street says are deeds, how often each: `node tools/test/chains.mjs 3000 2026 --use`). `node tools/test/live.mjs 8824 'manual&q=low'` and then `node tools/brain/live.mjs 8824` record a hundred fresh moments of the running game (4 minutes).
+
+**Whose words.** `data/mindmoves.js` names further kinds for a deed. They must be words of the person who does it: somebody who says sorry must not get the lines of the one who forgives.
