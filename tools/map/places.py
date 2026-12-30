@@ -107,7 +107,7 @@ for r in load('place'):
     en = en if en and len(re.findall('[A-Za-z]', en)) > 1 else (en if he is None and en and len(en) < 6 else None)
     if o: he, en, kind = o[0], o[1], o[2] or kind
     ph = set(r.get('phones') or []); web = {re.sub(r'^https?://(www\.)?|/.*$', '', w) for w in (r.get('websites') or [])} - {'facebook.com', 'instagram.com', 'wolt.com', 'linktr.ee', ''}
-    out.append(dict(k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no, adr=a, soc=r.get('socials') or [], upd=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] != 'Overture'] or ['']), st=r.get('operating_status'))); stat[src] += 1
+    out.append(dict(k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no, adr=a, chain=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] in ('AllThePlaces', 'PinMeTo', 'Uberall')] or ['']), soc=r.get('socials') or [], upd=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] != 'Overture'] or ['']), st=r.get('operating_status'))); stat[src] += 1
 # the same business listed twice: same name, phone or site close by
 out.sort(key=lambda p: -p['c']-(.3 if p['src'] == 'addr' else 0)); keep = []
 for p in out:
@@ -117,7 +117,7 @@ for p in out:
         if d > 90: continue
         same = {key(p['he']), key(p['en'])} & {key(q['he']), key(q['en'])} - {''}; a, b = key(p['en'] or p['he']), key(q['en'] or q['he'])
         if same or p['ph'] & q['ph'] or (p['web'] & q['web'] and p['food'] == q['food']) or d < 60 and len(a) > 3 and len(b) > 3 and (a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() > .78): dup = q; break
-    if dup: dup['he'] = dup['he'] or p['he']; dup['en'] = dup['en'] or p['en']; stat['double'] += 1; continue
+    if dup: dup['he'] = dup['he'] or p['he']; dup['en'] = dup['en'] or p['en']; dup['chain'] = max(dup['chain'], p['chain']); stat['double'] += 1; continue
     keep.append(p)
 # --- checked by hand: closed, moved, rename, new, open, upper, unknown of places_fix.json, one row per line (columns: "tables" in that file)
 WEAK = {k for k, v in fix.get('sources', {}).items() if 'no date' in v[2]}; how = lambda src: dict(c=.95, state='listed') if set(src.split('+')) <= WEAK else dict(c=1, state='open')      # only pages without a date: listed, not surely open
@@ -166,6 +166,8 @@ for s, no, n, floor, src, day in fix.get('upper', []):      # upstairs in a towe
 for s, no, n, why, day in fix.get('unknown', []):
     p = who('unknown', s, no, n)
     if p: p.update(state='unknown', chk=day, by=why); stat['unknown'] += 1
+for p in keep:      # the branch list of the chain itself inside the map data: as good as a check by hand, on the day of that list
+    if p.get('chain') and not p.get('state'): p.update(state='open', chk=p['chain'], by='chain'); stat['open by list of the chain'] += 1
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
 KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor')]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
 # --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unknown, empty = never checked), day of the check; fresh.py and the next audit work from it

@@ -1,13 +1,13 @@
 street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 	0	clothes		American Eagle Store	American Eagle Store	0.97					540	143	Derech Menachem Begin 132
-	0	clothes		Bershka	Bershka	0.8					540	143	MENACHEM BEGIN ROAD, 132
+	0	clothes		Bershka	Bershka	0.8	open		2026-12-02	chain	540	143	MENACHEM BEGIN ROAD, 132
 	0	electro	באג	Bug	Bug - באג	1	open		2026-12-30	azr	540	143	עזריאלי
 	0	clothes		Oysho	Oysho	1	open		2026-12-30	azr+chain	540	143	MENACHEM BEGIN ROAD, 132
 	0	rest		Pastel restaurant	Pastel restaurant	1	open		2026-12-30	to2911+ontopo	-10	475	Sderot Sha'ul HaMelech St 27
-	0	clothes		Pull & Bear	Pull & Bear	0.8					540	143	MENACHEM BEGIN ROAD, 132
+	0	clothes		Pull & Bear	Pull & Bear	0.8	open		2026-12-02	chain	540	143	MENACHEM BEGIN ROAD, 132
 	0	clothes		Stradivarius	Stradivarius	1	open		2026-12-30	azr+chain	540	143	MENACHEM BEGIN ROAD, 132
 	0	sweet		Sweetime	Sweetime	1	open		2026-12-30	azr	594	127	Azrieli Center, Menakhem Begin Rd
-	0	clothes		Zara	Zara	0.93					540	143	132, MENACHEM BEGIN ROAD
+	0	clothes		Zara	Zara	0.93	open		2026-12-02	chain	540	143	132, MENACHEM BEGIN ROAD
 	0	cafe	קפהקפה		קפהקפה עזריאלי	1	open		2026-12-30	azr	540	143	
 אבן גבירול	1	rest		Mr. Marak	Mr. Marak	0.92	listed		2026-12-30	wolt	-423	-172	Marmorek St 21
 אבן גבירול	1	electro		Player1	Player1	0.87					-422	-164	Shlomo Ibn Gabirol St 1
@@ -32,7 +32,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	19	gelato		Golden delights	Golden delights	0.9	listed		2026-12-30	wolt	-428	43	Shlomo Ibn Gabirol St 19
 אבן גבירול	19	pizza		Mucha	Mucha	0.51	unknown		2026-12-30	only undated listings without an address check	-428	50	אבן גבירול 19
 אבן גבירול	20	italian	קיוסק דל פסטה	Kiosk del Pasta	קיוסק דל פסטה	0.95	listed		2026-12-30	atly	-395	96	
-אבן גבירול	20	shawarma	שווארמה סטריט פתח תקווה		שווארמה סטריט פתח תקווה	0.9					-396	89	
+אבן גבירול	20	shawarma	שווארמה סטריט פתח תקווה		שווארמה סטריט פתח תקווה	0.9	unknown		2026-12-30	nothing found	-396	89	
 אבן גבירול	21	burger	עד העצם אקספרס	Ad Ha'etzem Express	Ad Ha'etzem Express (עד העצם אקספרס)	0.77	unknown		2026-12-30	nothing found at this address	-429	66	21 Ibn Gabirol St.
 אבן גבירול	21	burger		Holstein Burger	Holstein Burger	0.97	listed		2026-12-30	tabit	-429	75	Shlomo Ibn Gabirol St 21
 אבן גבירול	21	bakery	בורקס עמיקם		בורקס עמיקם	0.94	listed		2026-12-30	wolt+atly	-429	72	אבן גבירול 21
@@ -55,7 +55,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	28	optic		Optical Center	Optical Center TEL AVIV IBN GVIROL - LONDON MINISTORE/ תל אביב אבן גבירול – לונדון מיניסטור	1	open		2026-12-30	chain	-399	225	שלמה אבן גבירול 28
 אבן גבירול	28	rest	ריבר	River	ריבר - River	0.6	unknown		2026-12-30	the chain lists other branches only	-399	228	אבן גבירול 30
 אבן גבירול	30	bar		BABU	BABU - Bar. People. Shows	0.98	listed		2026-12-30	atly	-401	252	אבן גבירול 30 לונדון מיניסטור קומה מינוס 1
-אבן גבירול	30	market	מגה בעיר	Mega	Mega (מגה בעיר)	0.72					-401	253	אבן גבירול 30
+אבן גבירול	30	market	מגה בעיר	Mega	Mega (מגה בעיר)	0.72	unknown		2026-12-30	searched for as Mega and as Carrefour City, nothing found at this address	-401	253	אבן גבירול 30
 אבן גבירול	30	cafe	ארומה	Aroma	ארומה תל אביב	0.81					-401	252	אבן גבירול 30 פינת שאול המלך- לונדון מיניסטו
 אבן גבירול	30	shawarma	הגלגל של שרדר	Shreder's Wheel	הגלגל של שרדר	1	open		2026-12-30	shreder+wolt	-402	274	
 אבן גבירול	30	flowers	ירוקים		ירוקים חנות פרחים וצמחים	0.91					-401	249	Shlomo Ibn Gabirol St 30
@@ -73,7 +73,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	38	street	ויטרינה		ויטרינה	1	open		2026-12-30	vitrina+wolt	-430	404	אבן גבירול 54
 אבן גבירול	38	bar	סילביה באמפר		סילביה באמפר	0.99	listed		2026-12-30	easy	-430	406	אבן גבירול 38
 אבן גבירול	39	bar	השופטים	HaShoftim	HaShoftim	0.97	listed		2026-12-30	tol	-453	364	Shlomo Ibn Gabirol St 39
-אבן גבירול	40	sweet	דסקלידס	Daskalides	דסקלידס - Daskalides Israel	0.83					-433	428	אבן גבירול 40
+אבן גבירול	40	sweet	דסקלידס	Daskalides	דסקלידס - Daskalides Israel	0.83	unknown		2026-12-30	nothing found	-433	428	אבן גבירול 40
 אבן גבירול	40	pets	ספייקי		ספייקי	0.95					-431	411	Shlomo Ibn Gabirol St 40
 אבן גבירול	43	bikes		Shikko	Shikko	0.9					-461	417	Shlomo Ibn Gabirol St 43
 אבן גבירול	44	cafe	קפה נונה	Cafe Nona	Cafe Nona	1.0	listed		2026-12-30	ontopo+atly	-438	458	Shlomo Ibn Gabirol St 44
@@ -84,7 +84,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	50	cafe		Amigo Coffee	Amigo Coffee	0.52					-447	516	Shlomo Ibn Gabirol St 50
 אבן גבירול	50	shoes		Ossi Shoes	Ossi Shoes	0.97					-448	532	Shlomo Ibn Gabirol St 50
 אבן גבירול	52	sweet		Bretonne	Bretonne	1.0	listed		2026-12-30	wolt+easy	-448	546	Shlomo Ibn Gabirol St 52
-אבן גבירול	52	bakery	לחם ארז		לחם ארז	0.64					-448	543	אבן גבירול 52
+אבן גבירול	52	bakery	לחם ארז		לחם ארז	0.64	unknown		2026-12-30	nothing found	-448	543	אבן גבירול 52
 אבן גבירול	52	rest	סולטנה	Sultana	סולטנה | Sultana	0.49	unknown		2026-12-30	nothing found	-448	547	אבן גבירול 52
 אבן גבירול	53	butcher	האטליז		האטליז של רפי	0.58					-475	501	אבן גבירול 53
 אבן גבירול	54	bakery		Amapola Alfajores	Amapola Alfajores	0.84					-448	602	Shlomo Ibn Gabirol St 54
@@ -95,23 +95,23 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	54	flowers	פרח הגפן		פרח הגפן	0.59					-448	604	Shlomo Ibn Gabirol St 54
 אבן גבירול	54	greens	שוקא	Fruit & veg	שוקא פירות וירקות - אבן גבירול	0.8					-448	571	אבן גבירול 54
 אבן גבירול	58	health	ניצת הדובדבן		ניצת הדובדבן	0.93					-448	680	אבן גבירול 58
-אבן גבירול	60	sweet	קרדינל שוקולטרי	Cardinal Chocolaterie	Cardinal Chocolaterie קרדינל שוקולטרי	0.99					-447	708	Shlomo Ibn Gabirol St 60
+אבן גבירול	60	sweet	קרדינל שוקולטרי	Cardinal Chocolaterie	Cardinal Chocolaterie קרדינל שוקולטרי	0.99	listed		2026-12-30	easy+atly	-447	708	Shlomo Ibn Gabirol St 60
 אבן גבירול	61	sweet		Waffle Bar	Waffle Bar	0.3					-476	646	אבן גבירול 61
-אבן גבירול	61	sweet	בית הפנקייק	Pancake House	בית הפנקייק Tlv כיכר רבין	0.92					-476	658	אבן גבירול 61
+אבן גבירול	61	sweet	בית הפנקייק	Pancake House	בית הפנקייק Tlv כיכר רבין	0.92	unknown		2026-12-30	nothing found	-476	658	אבן גבירול 61
 אבן גבירול	61	juice	בריאבאלי		בריאבאלי - אומנות הסלט	0.5					-476	666	Shlomo Ibn Gabirol St 61
 אבן גבירול	62	gym	ספייס		ספייס תל אביב - אבן גבירול	0.97					-447	720	Shlomo Ibn Gabirol St 62
 אבן גבירול	63	gelato	גלידריה סיציליאנית	Gelateria Siciliana	גלידריה סיציליאנית Gelateria Siciliana	1.0	listed		2026-12-30	wolt	-476	674	Shlomo Ibn Gabirol St 63
 אבן גבירול	64	shawarma	דבוש שווארמה	Dabush	Dabush	0.98	listed		2026-12-30	wolt+tabit	-447	770	Shlomo Ibn Gabirol St 64
-אבן גבירול	64	asian		Wok a way	Wok a way	0.91					-447	758	Zeitlin St 1
+אבן גבירול	64	asian		Wok a way	Wok a way	0.91	listed		2026-12-30	easy+rest	-447	758	Zeitlin St 1
 אבן גבירול	64	market	טיב טעם		טיב טעם	0.96	listed		2026-12-30	wolt	-447	760	אבן גבירול 64
-אבן גבירול	64	burger	מג'יק בורגר		מג'יק בורגר	0.92					-447	761	אבן גבירול 64
+אבן גבירול	64	burger	מג'יק בורגר		מג'יק בורגר	0.92	listed		2026-12-30	easy+rest	-447	761	אבן גבירול 64
 אבן גבירול	64	street	סביח פרישמן	Sabich Frishman	סביח פרישמן	0.95	listed		2026-12-30	wolt	-447	761	
 אבן גבירול	64	street	רינגו	עוף בגריל	רינגו עוף בגריל - תל אביב	0.31					-447	760	אבן גבירול 64
-אבן גבירול	65	sweet	סו בינג	So Bing	סו בינג - אבן גבירול	0.82					-477	698	אבן גבירול 65
+אבן גבירול	65	sweet	סו בינג	So Bing	סו בינג - אבן גבירול	0.82	unknown		2026-12-30	nothing found	-477	698	אבן גבירול 65
 אבן גבירול	65	street	סנדוויצ'ים 65		סנדוויצ'ים 65	0.26					-477	698	אבן גבירול 65
-אבן גבירול	67	street	המוסד		המוסד	1.0					-477	715	אבן גבירול 67
+אבן גבירול	67	street	המוסד		המוסד	1	open		2026-12-30	burgers	-477	715	אבן גבירול 67
 אבן גבירול	67	burger	מיטבר בורגר	Meatbar Burger	מיטבר בורגר	0.95	listed		2026-12-30	wolt	-477	715	
-אבן גבירול	67	burger	קפטן בורגר		קפטן בורגר	0.66					-477	718	אבן גבירול 67
+אבן גבירול	67	burger	קפטן בורגר		קפטן בורגר	0.66	unknown		2026-12-30	nothing found at this address	-477	718	אבן גבירול 67
 אבן גבירול	68	bank	בנק דיסקונט		בנק דיסקונט	1	open		2026-12-30	chain	-447	801	אבן גבירול 66/68
 אבן גבירול	68	kiosk	טבק עבודי		טבק עבודי	0.91					-442	803	אבן גבירול 68
 אבן גבירול	70	bakery		BreadClub	BreadClub - גבירול	0.61					-447	865	אבן גבירול 70
@@ -147,13 +147,13 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אלון יגאל	94	italian		Goomba	Goomba	1.0					702	-445	Yigal Alon St 94
 אלון יגאל	94	rest	מגרב	Magreb	Magreb - מגרב	0.7					707	-429	יגאל אלון 94
 אלון יגאל	94	cafe	ארקפה מגדלי אלון		ארקפה מגדלי אלון	0.91					707	-429	יגאל אלון 94
-אלון יגאל	94	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8					702	-445	יגאל אלון 94 א'
+אלון יגאל	94	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8	open		2026-12-02	chain	702	-445	יגאל אלון 94 א'
 אלון יגאל	94	health	גרעיני עפולה	Well-Green	גרעיני עפולה Well-Green	0.61					707	-429	Yigal Alon St 94
 אלון יגאל	94	street	מסעדת פפר		מסעדת פפר	0.68					707	-429	יגאל אלון 94
 אלון יגאל	94	juice	פרי 101		פרי 101	0.8					688	-456	Игаль Алон 94
 אלון יגאל	96	bakery		Boulangerie 96	Boulangerie 96	0.7					721	-360	Yigal Alon St 96
 אלון יגאל	96	burger	שניצל קומפני	Burgus Burger Bar	Burgus Burger Bar	0.77					719	-370	Yigal Alon 96
-אלון יגאל	96	bank	בנק דיסקונט		בנק דיסקונט	0.8					717	-374	יגאל אלון 96
+אלון יגאל	96	bank	בנק דיסקונט		בנק דיסקונט	0.8	open		2026-12-02	chain	717	-374	יגאל אלון 96
 אלון יגאל	98	rest		Yaffo	Yaffo Tel Aviv	0.97					730	-309	בניין אלקטרה, Yigal Alon St 98
 אלון יגאל	120	bar		Diksi Gril Bar	Diksi Gril Bar - 120	0.79					864	118	יגאל אלון 120
 אלון יגאל	120	print	גלאקסי אופיר		גלאקסי אופיר	0.88					862	111	Yigal Alon St 120
@@ -167,8 +167,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אלון יגאל	129	asian	ווק סושי ניין	wok sushi 9	ווק סושי ניין - wok sushi 9	0.94					923	357	יגאל אלון 129
 אלון יגאל	129	home	רהיטי אלון		רהיטי אלון	0.52					919	351	Yigal Alon St 129
 אלון יגאל	133	toys	כפר השעשועים יגאל אלון		כפר השעשועים יגאל אלון ת"א	0.83					929	386	יגאל אלון 133
-אליאב אריה לובה	4	rest	סמרקנד		סמרקנד	0.98					323	0	דרך מנחם בגין 125
-אליאב אריה לובה	5	deli	דלי פליישמן		דלי פליישמן	0.73					155	-183	Rav Aluf David Elazar St 28-34
+אליאב אריה לובה	5	deli	דלי פליישמן		דלי פליישמן	0.73	unknown		2026-12-30	nothing found	155	-183	Rav Aluf David Elazar St 28-34
 אליאב אריה לובה	5	street	רוטיסרי צ'יקן קלאב		רוטיסרי צ'יקן קלאב	1	open		2026-12-30	sar	155	-188	Aluf Kalman Magen St 3
 אליאב אריה לובה	6	gym	יאללה רזים		יאללה רזים - חיטוב הגוף וירידה במשקל	0.55					232	-66	יאללה רזים | משרדי קבוצת יאללה
 אליאב אריה לובה	7	bank	בנק יהב		בנק יהב	0.77					75	-199	הארבעה
@@ -246,18 +245,18 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 בגין מנחם	144	asian	באי פאן מידטאון		באי פאן מידטאון	0.52					738	519	דרך מנחם בגין 144
 בגין מנחם	144	bar	בר-בריא	bar bari	בר-בריא bar bari	0.78					660	564	דרך מנחם בגין 144
 בגין מנחם	144	flowers	עמק הפרחים	Emek Haprahim	עמק הפרחים - Emek Haprahim	0.63					660	564	דרך מנחם בגין 144
-בגין מנחם	144	cafe	קפה מידטאון		קפה מידטאון	0.93					660	564	דרך מנחם בגין 144
-בגין מנחם	146	rest		Malka	Malka by Eyal Shani	0.99					802	606	Menakhem Begin Rd 146
+בגין מנחם	144	cafe	קפה מידטאון		קפה מידטאון	0.93	unknown		2026-12-30	nothing found	660	564	דרך מנחם בגין 144
+בגין מנחם	146	rest		Malka	Malka by Eyal Shani	0.99	listed		2026-12-30	tol+rest	802	606	Menakhem Begin Rd 146
 בגין מנחם	146	home	באצ'י מילאנו	Baci Milano	באצ'י מילאנו תל אביב - Baci Milano Tel Aviv	0.81					765	619	Menakhem Begin Rd 146
-בגין מנחם	146	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8					729	582	דרך מנחם בגין 146
+בגין מנחם	146	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8	open		2026-12-02	chain	729	582	דרך מנחם בגין 146
 בגין מנחם	146	wineshop	יין בעיר		יין בעיר	0.72					765	619	Menakhem Begin Rd 146
-בגין מנחם	148	rest	פוד טרמינל		פוד טרמינל	0.94					782	685	Menakhem Begin Rd 150
+בגין מנחם	148	rest	פוד טרמינל		פוד טרמינל	0.94	listed		2026-12-30	tol	782	685	Menakhem Begin Rd 150
 בוגרשוב	69	pizza	פיצה ב-10	Pizza in 10	Pizza in 10₪ (פיצה ב-10₪)	0.77					-1178	278	Dizengoff Center, 50 Dizengoff St.
 בוגרשוב	87	italian		Matteo	Matteo	0.99					-1063	171	Bograshov St 87
 בוגרשוב	88	electro		Apple Store	Apple Store Israel (iDigital)	0.67					-1166	211	Dizengoff Center
 בוגרשוב	106	italian		olio	olio	0.78					-1044	136	Bograshov St 106
 בוגרשוב	106	sweet	סו בינג	So Bing	סו בינג - So Bing	0.64					-1046	138	בוגרשוב 106
-בוקי בן יגלי	17	shoes		Vans	Vans	0.94					-1072	233	Dizengoff Center, 50 Dizengoff St.
+בוקי בן יגלי	17	shoes		Vans	Vans	0.94	open		2026-12-02	chain	-1072	233	Dizengoff Center, 50 Dizengoff St.
 בורוכוב	1	cafe	קפה מאיר		קפה מאיר	0.77					-1110	-47	המלך ג'ורג' 32
 בורוכוב	2	gelato	גאלה גלידה	Gala Gelateria	גאלה גלידה Gala Gelateria	0.46					-1138	-52	המלך ג'ורג' 30
 בורוכוב	4	flowers		Tomi Flower Shop	Tomi Flower Shop	0.98					-1125	-61	King George St 30
@@ -304,12 +303,14 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 ברדיצ'בסקי	14	bar	בל בוי		בל בוי	0.49					-549	-205	ברדיצ'בסקי 14
 ברוריה	6	bakery	הטאבון בעיר		הטאבון בעיר	0.65					1038	610	Yigal Alon St 155
 ברקוביץ	2	rest		Toto	Toto	0.99					111	626	Berkovitch St 4
-גבעון	5	asian	ג'פניקה	Japanika	Japanika (ג'פניקה)	0.72					-236	-295	הארבעה 10
+גבעון	5	asian	ג'פניקה	Japanika	Japanika (ג'פניקה)	0.9	listed		2026-12-30	rest	-236	-295	הארבעה 10
+גבעון	5	bar	שניט	Schnitt	שניט	0.95	listed		2026-12-30	tol+ontopo	-234	-295	
 גבעון	6	cafe	בוזה		בוזה	0.77					-271	-327	חשמונאים 91
 גבעון	7	rest	השפכטל		השפכטל של רחל	0.71					-195	-298	
 גבעון	8	juice	תפוח		תפוח	0.87					-261	-327	HaHashmonaim St 91
-גבעון	10	wine		Brix	Brix	0.98					-228	-329	Giv'on St 10
+גבעון	10	wine		Brix	Brix	0.98	listed		2026-12-30	ontopo+easy+tol	-228	-329	Giv'on St 10
 גבעון	11	bar		Four One Six	Four One Six	0.9					-130	-300	המכבי 2
+גבעון	12	asian	טאיזו טאון	Taizu Town	CAFE TAIZU	0.95	listed		2026-12-30	easy+tol	-204	-330	החשמונאים 99
 גבעון	15	street	קינג ג'ורג' הארבעה		קינג ג'ורג' הארבעה	0.63					-87	-301	הארבעה 18
 גבעון	16	rest		Resto	Resto	0.77					-144	-353	Rehov HaHashmonaim 105
 גבעון	21	bar		Bed Room	Bed Room	0.7					-40	-302	גבעון 21
@@ -328,8 +329,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דה וינצ'י לאונרדו	11	cafe	קפה הסוכנות		קפה הסוכנות	0.53					-166	94	
 דה וינצ'י לאונרדו	13	gallery		Leonardo Gallery	Leonardo Gallery Tel Aviv	0.76					-152	146	בית הקיבוץ הארצי-השומר הצעיר, לאונרדו דה וינ
 דובנוב	2	rest	המזנון בקפלן		המזנון בקפלן	0.91	unknown		2026-12-30	nothing found	-230	98	Eliezer Kaplan St 17
-דובנוב	8	cafe		Cafe Duvnov	Cafe Duvnov	0.77					-200	190	Dubnov 8
-דובנוב	8	cafe	קפה דובנוב		קפה דובנוב	0.8					-224	185	
+דובנוב	8	cafe	קפה דובנוב		קפה דובנוב	0.9	listed		2026-12-30	wolt+easy+rest	-224	185	
 דוד המלך	1	pizza		Papi Pizza	Papi Pizza	0.92					-428	847	Sderot David HaMelech 1
 דוד המלך	1	gym	הסטודיו		הסטודיו של יעל	0.75					-428	847	Sderot David HaMelech 1
 דיזנגוף	1	cafe		Bonsai	Bonsai	0.94	unknown		2026-12-30	a directory has a sushi place of this name at Dizengoff Square 1	-434	81	מאיר דיזנגוף 1
@@ -343,7 +343,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	45	juice		Freshop	Freshop	0.61					-1014	239	Dizengoff Center
 דיזנגוף	45	asian		Ning	Ning	0.77					-997	223	המלך ג׳ורג׳
 דיזנגוף	45	bakery	רולדין	Roladin	Roladin	0.99					-1011	241	Dizengoff St 49
-דיזנגוף	45	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8					-1003	229	דיזנגוף 45, קומה ב'
+דיזנגוף	45	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8	open		2026-12-02	chain	-1003	229	דיזנגוף 45, קומה ב'
 דיזנגוף	48	pharm	בית מרקחת שור טבצ'ניק		בית מרקחת שור טבצ'ניק	0.97					-954	233	King George St 54
 דיזנגוף	50	pizza		Agvania	Agvania	0.77					-1010	272	Dizengoff 50
 דיזנגוף	50	shoes		Aldo Shoes	Aldo Shoes	0.61					-1010	272	Dizengoff St 50
@@ -373,7 +373,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	50	jewels		Joya Jewelleries	Joya Jewelleries	0.86					-1010	272	Dizengoff St 50
 דיזנגוף	50	music		Kley Zemer	Kley Zemer	0.92					-1027	292	דיזנגוף 50 דיזנגוף סנטר
 דיזנגוף	50	toys		Kuma Toys	Kuma Toys	0.55					-1010	272	כיכר דיזנגוף 50
-דיזנגוף	50	toys		Lego	Lego	0.8					-1010	272	Dizengof Center, Dizengoff St 50
+דיזנגוף	50	toys		Lego	Lego	0.8	open		2026-12-02	chain	-1010	272	Dizengof Center, Dizengoff St 50
 דיזנגוף	50	jewels		Lyra	Lyra - Jewelry & Magical Stuff	0.86					-1010	272	דיזנגוף סנטר, מאיר דיזנגוף 50
 דיזנגוף	50	sport		Mega Sport	Mega Sport	0.88					-1009	268	דיזינגוף סנטר, Dizengoff St 50
 דיזנגוף	50	market	מגה בעיר	Mega in the City	Mega in the City (מגה בעיר)	0.77					-1010	272	50 Dizengoff St.
@@ -392,7 +392,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	50	optic		WERUBEL	WERUBEL	0.96					-1010	272	Dizingof senter, Dizengoff St 50
 דיזנגוף	50	jewels		Welder	Welder	0.62					-1027	292	Dizengoff Center Mall, Dizengoff Street, Tel
 דיזנגוף	50	sport		Z Sport	Z Sport	0.51					-1010	272	Dizengoff St 50
-דיזנגוף	50	clothes		Zara	Zara	0.8					-1024	290	50, DIZENGOFF STREET
+דיזנגוף	50	clothes		Zara	Zara	0.8	open		2026-12-02	chain	-1024	290	50, DIZENGOFF STREET
 דיזנגוף	50	sport		adidas	adidas	0.99					-1010	272	דיזנגוף 50 מתחם דיזנגוף סנטר
 דיזנגוף	50	electro	שותף הפרמיום	iDigital	iDigital - שותף הפרמיום של אפל בישראל	0.86					-1024	283	Dizengoff St 50
 דיזנגוף	50	print	קרביץ	kravitz	kravitz קרביץ	0.67					-1010	272	מאיר דיזנגוף 50
@@ -401,7 +401,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	50	electro	גומובייל דיזינגוף סנטר	GoMobile	גומובייל GoMobile סניף דיזינגוף סנטר ת"א	0.94					-1010	272	דיזנגוף 50, דיזנגוף סנטר, בנין B, שער 4
 דיזנגוף	50	hummus	חומוס אליהו		חומוס אליהו דיזנגוף סנטר	0.63					-1010	272	Dizengoff St 50
 דיזנגוף	50	gym	טאקוונדו ב ובשרון		טאקוונדו בתל אביב ובשרון - מגוון מועדונים של מסטר ג'סיקה מנדל	0.72					-1010	272	דיזנגוף סנטר, מאיר דיזנגוף 50
-דיזנגוף	50	street	מקדונלד'ס		מקדונלד'ס	0.99					-1027	292	דיזנגוף 50, תל אביב-יפו
+דיזנגוף	50	street	מקדונלד'ס		מקדונלד'ס	0.99	open		2026-12-02	chain	-1027	292	דיזנגוף 50, תל אביב-יפו
 דיזנגוף	50	pharm	סופר פארם		סופר פארם	0.77					-1007	269	50 Dizengoff St.
 דיזנגוף	50	cafe	פריק	Freak	פריק תל אביב Freak TLV	0.89					-1026	291	EV Edge, כיכר דיזנגוף 50
 דיזנגוף	50	shoes	פרנקו דיזינגוף סנטר		פרנקו דיזינגוף סנטר	0.76					-1010	272	דיזנגוף סנטר, מאיר דיזנגוף 50
@@ -411,7 +411,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	64	burger		Boston Deli	Boston Deli	0.54					-1051	328	Dizengoff St 64
 דיזנגוף	64	asian	קיטו קאטו	Kitto Katto	Kitto Katto קיטו קאטו	0.98					-1056	350	מאיר דיזנגוף 64
 דיזנגוף	64	clothes		Mango	Mango	0.77					-1081	334	Dizengoff Center
-דיזנגוף	64	bank	בנק הפועלים		בנק הפועלים	0.8					-1055	334	דיזנגוף 64
+דיזנגוף	64	bank	בנק הפועלים		בנק הפועלים	0.8	open		2026-11-29	chain	-1055	334	דיזנגוף 64
 דיזנגוף	68	cafe	פיס אוף קייק	Piece of Cake	פיס אוף קייק - Piece of Cake	0.77					-1074	383	מאיר דיזנגוף 68
 דיזנגוף	69	cafe	קפה סנטרו		קפה סנטרו	0.63					-1104	378	מאיר דיזנגוף 69
 דיזנגוף	70	bags		Molecule Perfume	Molecule Perfume	0.74					-1073	392	Dizengoff St 70
@@ -514,7 +514,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	140	sweet		oOmpa	oOmpa	0.49					-1148	1069	מאיר דיזנגוף 140
 דיזנגוף	140	deli	דלישר		דלישר - גבינות ועוד	0.85					-1148	1069	מאיר דיזנגוף 140
 דפנה	2	wineshop	יין בעיר טאון		יין בעיר עזריאלי טאון	0.71					268	614	דרך מנחם בגין 146
-דפנה	2	rest	מלכה	malka	מלכה -אייל שני	0.93					261	614	דפנה 2
 האומנים	9	rest	פונדקי איילון		פונדקי איילון	0.98					779	-144	יגאל אלון 108
 האלקושי	7	pizza	פיצה עגבניה	Pizza Agvania	Pizza Agvania (פיצה עגבניה)	0.94					-448	243	אבן גבירול 31
 האלקושי	7	bar		Travitz	Travitz	0.98					-444	243	Shlomo Ibn Gabirol St 31
@@ -546,21 +545,18 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 הארבעה	18	asian		Onami	Onami	1.0	listed		2026-12-30	ontopo	-97	-277	HaArba'a St 18
 הארבעה	18	rest	המסעדה		המסעדה	0.77					-80	-281	הארבעה 18
 הארבעה	18	cafe	כרמי ורנר קפה		כרמי ורנר קפה	0.89					-91	-277	קינג גורג', המלך ג'ורג' 26
-הארבעה	20	grill	אנגוס	Angus	אנגוס	0.95	listed		2026-12-30	wolt+atly	-67	-278	
 הארבעה	21	wine	יין בשוק	Winewise	Winewise יין בשוק שרונה	1	open		2026-12-30	sar	125	-257	Aluf Kalmen Magen St 7
 הארבעה	23	rest	מסעדת קלארו במתחם	claro	claro	1	open		2026-12-30	to1811+claro	149	-264	Ha'arbaa st 23
 הארבעה	24	bar		Boy	Boy.Tlv	0.73					-37	-279	.
 הארבעה	24	cafe	ארומה אספרסו בר		ארומה אספרסו בר	0.9	listed		2026-12-30	easy	-37	-279	הארבעה 24
-הארבעה	24	bakery	רביבה וסיליה		רביבה וסיליה	0.7					-37	-279	הארבעה 24
 הארבעה	28	shawarma	בוטרה	Butra	בוטרה	0.95	listed		2026-12-30	wolt	36	-286	
 הבימה	2	clothes		ATA	ATA	0.92	listed		2026-12-30	tol	-718	-71	Kikar HaBima 2
 ההשכלה	17	rest		ALALI	ALALI	0.65					879	-469	Walter Moses St 10
 ההשכלה	17	bar		L'Art Caf'E	L'Art Caf'E	0.49					896	-467	שדרות ההשכלה 17
 ההשכלה	17	greens	אסף מהשדה		אסף מהשדה	0.81					879	-469	Walter Moses St 10
 הוברמן	24	gym		FishFit	FishFit	0.54					-515	100	הוברמן 24, Dizengoff St 9, כניסה
-החשמונאים	2	cafe		Annabella Coffee Shop	Annabella Coffee Shop	0.77					-1178	-88	Hahashmonaim St
-החשמונאים	2	cafe	קפה אנאבל	Café Annabelle	Café Annabelle	0.98					-1178	-88	King George St 26
-החשמונאים	2	rest		Oh Mama	Oh Mama	0.86					-1178	-88	King George St 26
+החשמונאים	2	cafe	קפה אנאבל	Café Annabelle	Café Annabelle	0.98	listed		2026-12-30	easy+tol	-1178	-88	King George St 26
+החשמונאים	2	rest		Oh Mama	Oh Mama	0.9	listed		2026-12-30	wolt+easy	-1178	-88	King George St 26
 החשמונאים	84	cafe		Nespresso	Nespresso	0.68					-357	-368	Э-Хашмонаим 96
 החשמונאים	84	bank	אוצר החייל		אוצר החייל	0.5					-353	-371	HaHashmonaim St 84
 החשמונאים	85	clothes	חשמונאים 96	CHANEL Boutique Fashion	CHANEL Boutique Tel-Aviv Fashion Mall ( חשמונאים 96 - קרליבך 4 - מנחם בגין 97 , ת"א , TLV קניון )	0.62					-344	-343	החשמונאים 96
@@ -569,7 +565,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 החשמונאים	88	bikes	וויל-אי	Wheel-E	Wheel-E - וויל-אי- אופניים וקורקינטים חשמליים	0.62					-244	-380	החשמונאים 88
 החשמונאים	88	gallery	המקרר		המקרר	0.99					-237	-381	HaHashmonaim St 90
 החשמונאים	88	juice	עלה		עלה	0.56					-244	-380	החשמונאים 88
-החשמונאים	88	rest	צנובר		צנובר	0.68					-244	-380	החשמונאים 88
+החשמונאים	88	rest	צנובר		צנובר	0.68	unknown		2026-12-30	nothing found	-244	-380	החשמונאים 88
 החשמונאים	88	greens	שוק העליה		שוק העליה	0.91					-247	-380	HaHashmonaim St 88
 החשמונאים	90	bar		Katamon Bar	Katamon Bar	0.78	unknown		2026-12-30	only a review of 2019	-222	-382	החשמונאים 90
 החשמונאים	90	bar		Soul	Soul:r 90	0.97					-230	-381	HaHashmonaim St 90
@@ -596,9 +592,8 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 החשמונאים	96	street	נורמן		נורמן	0.91	listed		2026-12-30	wolt	-63	-396	HaHashmonaim St 96
 החשמונאים	96	books	צומת ספרים		צומת ספרים	0.9	listed		2026-12-30	wolt	-94	-394	HaHashmonaim Street 96
 החשמונאים	97	optic		Optical Center	Optical Center TLV	1	open		2026-12-30	chain	-209	-349	Hashmonahim 105
-החשמונאים	97	cafe	בראשית		בראשית	0.77					-209	-343	
+החשמונאים	97	cafe	בראשית		בראשית	0.77	unknown		2026-12-30	nothing found	-209	-343	
 החשמונאים	97	fish	מסעדת שקד		מסעדת שקד	0.77					-207	-352	חשמונים 90
-החשמונאים	99	cafe		CAFE TAIZU	CAFE TAIZU	0.77	unknown		2026-12-30	a listing gives Giv'on Street 12	-193	-353	החשמונאים 99
 החשמונאים	100	sport	נעלי אוריג'ינלס	Adidas Originals	Adidas Originals	1	open		2026-12-30	chain	58	-403	Heshmonaim 100, 1
 החשמונאים	100	clothes		American Vintage	American Vintage	0.9	listed		2026-12-30	tlvx	63	-405	TLV Fashion Mall, 94 HaHashmonaim st
 החשמונאים	100	clothes		BOSS Store	BOSS Store	0.97	listed		2026-12-30	tlvx	52	-401	100 Hachashmonaim
@@ -611,8 +606,8 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 החשמונאים	100	street	מקדונלד'ס		מקדונלד'ס	1	open		2026-12-30	mcd	55	-402	החשמונאים 94, תל אביב-יפו
 החשמונאים	100	market	רמי לוי בשכונה		רמי לוי בשכונה	0.5	unknown		2026-12-30	not in the extracts of the mall's list	51	-401	HaHashmonaim St 100
 החשמונאים	101	bakery		Lehamim	Lehamim	1.0	listed		2026-12-30	wolt	-163	-355	HaHashmonaim St 103
-החשמונאים	103	cafe		Wissotzky Tea House	Wissotzky Tea House	0.92					-151	-356	HaHashmonaim St 103
-החשמונאים	103	juice	החשמונאים	T Lab	החשמונאים T Lab	0.86					-150	-356	HaHashmonaim St 103
+החשמונאים	103	cafe		Wissotzky Tea House	Wissotzky Tea House	0.92	listed		2026-12-30	easy	-151	-356	HaHashmonaim St 103
+החשמונאים	103	juice	החשמונאים	T Lab	החשמונאים T Lab	0.9	listed		2026-12-30	wolt+easy	-150	-356	HaHashmonaim St 103
 החשמונאים	107	print	דיסידי מקסימום	DCD Maximum	DCD Maximum Ltd דיסידי מקסימום בע"מ	0.52					-141	-358	החשמונאים 105
 החשמונאים	107	asian	מא פאו	Ma pau	Ma pau מא פאו	0.93	listed		2026-12-30	tol	-125	-359	שירות איסוף עצמי ומשלוחים בלבד
 החשמונאים	107	cafe		Sapore	Sapore	0.62					-139	-358	
@@ -800,8 +795,8 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 לוין שמריהו	20	bikes	פנצ'ר	Puncher	פנצ'ר - חנות אופניים - Puncher TLV	0.58					-651	321	שמריהו לוין 20
 לונץ	13	gallery	Gallery-גלריית פרזיה	Frezia Gallery-גלריית	Frezia Gallery-גלריית פרזיה	0.73					-546	-334	Lunz St 13
 לינקולן	3	rest	פסטה מיאה		פסטה מיאה	0.7					-453	-590	וילסון 10
-לסקוב חיים	2	pizza	פיליפ	Philippe	Philippe (פיליפ)	0.77					-378	-194	20 Carlebach St.
-לסקוב חיים	4	pizza	דומינו פיצה		דומינו פיצה תל אביב	0.94					-361	-176	לסקוב חיים 4
+לסקוב חיים	2	pizza	פיליפ	Philippe	Philippe (פיליפ)	0.77	unknown		2026-12-30	nothing found	-378	-194	20 Carlebach St.
+לסקוב חיים	4	pizza	דומינו פיצה		דומינו פיצה תל אביב	0.94	unknown		2026-12-30	nothing found	-361	-176	לסקוב חיים 4
 לסקוב חיים	20	bakery	מאפיה עיראקית נעמה		מאפיה עיראקית נעמה	0.77					-267	-60	מחנה יוסף 20
 לסר אורי	12	bakery	בריסטה בייקרי		בריסטה בייקרי	0.97					-73	961	Lesser Uri St 12
 מאנה	1	cafe		Cafe Masaryk	Cafe Masaryk	0.99					-678	669	Sderot Masaryk 12
@@ -848,8 +843,8 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 מלצ'ט	30	shoes	שופרא	Shoofra	Shoofra | שופרא	0.73					-968	-435	מלצ'ט 30
 מנדלר אלברט אברהם אלוף	6	bar	מולי בלומס	Molly Bloom's	Molly Bloom's (מולי בלומס)	0.77	unknown		2026-12-30	only older reviews	71	3	6th Abraham Mendler st.
 מנדלר אלברט אברהם אלוף	18	sport		ASSOS	ASSOS Israel	0.7					74	-119	Aluf Albert Mendler 18
-מנדלר אלברט אברהם אלוף	38	clothes		Pull & Bear	Pull & Bear	0.8					63	-371	HAHASHMONAIM ST., 100
-מנדלר אלברט אברהם אלוף	38	clothes		Stradivarius	Stradivarius	0.8					63	-371	HAHASHMONAIM ST., 100
+מנדלר אלברט אברהם אלוף	38	clothes		Pull & Bear	Pull & Bear	0.8	open		2026-12-02	chain	63	-371	HAHASHMONAIM ST., 100
+מנדלר אלברט אברהם אלוף	38	clothes		Stradivarius	Stradivarius	0.8	open		2026-12-02	chain	63	-371	HAHASHMONAIM ST., 100
 מנורת המאור	4	rest		Madi's	Madi's	0.91					952	209	Menorat HaMa'or St 4
 מסריק	1	gelato		Gelalucci	Gelalucci	0.49					-783	585	Sderot Masaryk 1
 מסריק	12	books		Librairie Du Foyer	Librairie Du Foyer	0.98					-671	686	Sderot Masaryk 14
@@ -881,7 +876,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 פינסקר	68	wineshop		Alcohome	Alcohome	0.93					-1186	506	Pinsker St 68
 פינסקר	72	cafe		Jekyll and Hyde	Jekyll and Hyde	1.0					-1162	531	Pinsker St 72
 פריש דניאל	1	bar	בל בוי		בל בוי	0.49					-330	185	ברדיצ'בסקי 14
-פריש דניאל	3	bank	בנק הפועלים		בנק הפועלים	0.8					-293	191	דניאל פריש 3
+פריש דניאל	3	bank	בנק הפועלים		בנק הפועלים	0.8	open		2026-11-29	chain	-293	191	דניאל פריש 3
 פרישמן	45	home	כלי וחומר		כלי וחומר	0.7					-1087	777	פרישמן 45
 פרישמן	49	clothes	סלון לילי		סלון לילי	0.86					-1025	775	Harav Reines St 20
 פרישמן	54	rest	אנסטסיה		אנסטסיה	0.97					-1060	751	פרישמן 54
@@ -959,11 +954,11 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 קרליבך	4	print	קרביץ קניון העיר		קרביץ קניון העיר תל אביב	0.85					-259	-548	Carlebach St 6
 קרליבך	10	clothes		Mia My	Mia My	0.72					-289	-420	Carlebach St 10
 קרליבך	10	street	השניצליה קרליבך		השניצליה קרליבך	0.97	listed		2026-12-30	easy+rest	-290	-407	קרליבך 10
-קרליבך	12	cafe	ארומה	Aroma	Aroma (ארומה)	0.77					-311	-324	12 Karlibach St.
+קרליבך	12	cafe	ארומה	Aroma	Aroma (ארומה)	0.77	unknown		2026-12-30	nothing found at this address	-311	-324	12 Karlibach St.
 קרליבך	12	butcher		B-Side	B-Side	0.84					-313	-319	Carlebach St 12
 קרליבך	12	grill		B12 Karlibach Station	B12 Karlibach Station	0.99	listed		2026-12-30	wolt+tol	-313	-318	Carlebach St 12
 קרליבך	12	bar		Halo & Pine Cocktail Bar	Halo & Pine Cocktail Bar	0.59	unknown		2026-12-30	nothing found	-318	-310	קרליבך 14
-קרליבך	12	grill	קרניבור		קרניבור	0.77					-313	-318	Carlebach St 12
+קרליבך	12	grill	קרניבור		קרניבור	0.77	unknown		2026-12-30	nothing found	-313	-318	Carlebach St 12
 קרליבך	13	rest	אולימפוס	Olympus	אולימפוס	0.95	listed		2026-12-30	wolt+ontopo	-280	-611	
 קרליבך	13	bar	ג'לסומינו	Jelsomino	ג'לסומינו	0.95	listed		2026-12-30	atly	-280	-611	
 קרליבך	13	hummus	חומוס אבו אדהם	Hummus Abu Adham	חומוס אבו אדהם	0.95	listed		2026-12-30	wolt+atly	-281	-607	
@@ -980,7 +975,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 קרליבך	20	street	סודוך המסגר		סודוך המסגר	0.94	listed		2026-12-30	atly	-369	-206	קרליבך 20
 קרליבך	23	bar		Axe and Co	Axe and Co	0.99	listed		2026-12-30	atly	-305	-486	Carlebach St 23
 קרליבך	23	bakery		Night Cookie	Night Cookie	0.9	listed		2026-12-30	wolt+easy	-304	-490	Carlebach St 23
-קרליבך	23	burger	בורגרים קרליבך	Burgerim Carlebach	בורגרים ת"א קרליבך- כשר	1.0					-306	-483	קרליבך 23
+קרליבך	23	burger	בורגרים קרליבך	Burgerim Carlebach	בורגרים ת"א קרליבך- כשר	1.0	listed		2026-12-30	wolt+rest	-306	-483	קרליבך 23
 קרליבך	23	rest	בישולים		בישולים	0.95	listed		2026-12-30	wolt	-304	-491	Carlebach St
 קרליבך	23	grill	המנגל		המנגל של חינאוי	0.68					-328	-489	קרליבך 23
 קרליבך	23	home	מודול רהיטים בעמ		מודול רהיטים בעמ	0.56					-303	-496	Carlebach St 23
@@ -1027,11 +1022,11 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 שאול המלך	2	asian	סואי סושי	Sui Sushi	סואי סושי תל אביב Sui Sushi Tlv	0.64					-403	277	שדרות שאול המלך 4
 שאול המלך	2	sport	ריקושט		ריקושט	0.77					-403	277	שאול המלך 4
 שאול המלך	21	italian		Olivery	Olivery	1.0	listed		2026-12-30	wolt+tabit	-47	389	Sderot Sha'ul HaMelech St 23
-שאול המלך	23	rest	חדר האוכל		חדר האוכל	0.66					-54	412	שדרות שאול המלך 23
+שאול המלך	23	rest	חדר האוכל		חדר האוכל	0.66	unknown		2026-12-30	nothing found	-54	412	שדרות שאול המלך 23
 שאול המלך	23	cafe	קפה תיאטרון		קפה תיאטרון	0.56					-80	447	שדרות שאול המלך 19
-שאול המלך	27	cafe		Studio Cafe	Studio Cafe	0.93					35	494	Sderot Sha'ul HaMelech St 27
+שאול המלך	27	cafe		Studio Cafe	Studio Cafe	0.93	unknown		2026-12-30	nothing found	35	494	Sderot Sha'ul HaMelech St 27
 שאול המלך	27	bar	קוקון	Cocoon Lounge Bar	קוקון - Cocoon Lounge Bar	0.58					53	502	שדרות שאול המלך 27
-שאול המלך	31	grill		Meatos	Meatos	0.99					264	515	מגדל אמות השקעות, Weizmann St 2
+שאול המלך	31	grill		Meatos	Meatos	0.99	listed		2026-12-30	ontopo+easy+wolt	264	515	מגדל אמות השקעות, Weizmann St 2
 שילה	3	rest	המטבח		המטבח של שירה	0.6					-395	889	המטבח של שירה
 שינקין מנחם	21	wineshop		Wine Room Shenken 32	Wine Room Shenken 32 Tel Aviv	0.52					-1173	-398	שיינקין 32
 שינקין מנחם	21	clothes	סקורצ'ר	Scorcher	סקורצ׳ר Scorcher	0.97					-1181	-396	Sheinkin St 21

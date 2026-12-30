@@ -3,7 +3,7 @@
 usage: fresh.py [days] [--street NAME] [--n 40] [--today 2027-03-01] [--all]
   days    default 60          --street  only streets whose name contains NAME (Hebrew, as in places_list.tsv)
   --n     lines to print      --today   counts from another day      --all   also the ones that are fresh
-Reads places_list.tsv (written by places.py) and places_fix.json next to it. Nearest to Habima Square first, old checks before "never".
+Reads places_list.tsv (written by places.py), places_fix.json and malls.tsv (what the malls and the market list themselves, with floors) next to it. Nearest to Habima Square first, old checks before "never".
 What you find goes into the tables of places_fix.json (one row per line, with source and day), then places.py and quarters.py."""
 import csv, datetime, json, math, os, sys
 D = os.path.dirname(os.path.abspath(__file__)); A = sys.argv[1:]
@@ -22,6 +22,9 @@ row = lambda p: print('  %-22s %-4s %-28s %-9s %-8s %s' % (p['street'][:22], p['
 W = sorted(old, key=lambda p: p['d'])+sorted(never, key=lambda p: (p['d']//150, -float(p['trust'])))+(sorted([p for p in L if p not in old and p not in never], key=lambda p: p['d']) if '--all' in A else [])
 for p in W[:n]: row(p)
 if len(W) > n: print('  ... and %d more (--n %d)' % (len(W)-n, len(W)))
+M = {}
+for p in csv.DictReader(open(os.path.join(D, 'malls.tsv'), encoding='utf8'), delimiter='\t'): M.setdefault(p['mall'], []).append(age(p['checked']))
+if not st: print('malls (malls.tsv): '+', '.join('%s %d shops, %d days ago%s' % (k, len(v), max(v), ' !' if max(v) > days else '') for k, v in M.items()))
 F = json.load(open(os.path.join(D, 'places_fix.json'), encoding='utf8'))      # places that were taken off or moved can come back: the same rule for the tables
 T = [(k, r) for k in ('closed', 'moved', 'rename') for r in F.get(k, []) if st in r[0] and age(r[-1]) > days]
 if T: print('rows of places_fix.json older than %d days:' % days)
