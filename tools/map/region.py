@@ -8,8 +8,8 @@ from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__)); CITY = os.path.join(HERE, '../../game/assets/city/'); S = '/tmp/claude-0/s/565722510795/scratchpad/'
 SEAM = -1184.                                                # line between the regions 0 and 1, on the 32 m grid of the terrain: the ground is cut there anyway
 ALL = {0: dict(name='centre', fetch=(34.7709, 32.0641, 34.7996, 32.0846), data=[(-1440, -960, 1260, 1310)], play=(-1190, -610, 1040, 1070), own=(SEAM, -610, 1040, 1070), pack=(-1440, -960, 1260, 1310), roads=(-1260, -680, 1110, 1140),
-               grid=(-1440., -960., 86, 73), relief=(-1440, -960, 1260, 1310), photo=(34.7709, 32.0641, 34.7996, 32.0846), centre=(-120, 20), gis=S+'gis/', map=S+'mapdata/', work=S+'work/', out=CITY, city=True, next=None),
-       1: dict(name='beach', fetch=(34.7575, 32.0573, 34.7736, 32.0915), data=[(-2700, -1716, -1190, 2068), (-1200, -960, -940, 1310)], play=(-2700, -1690, -1130, 2040), own=(-2700, -1716, SEAM, 2068), pack=(-2700, -1716, SEAM, 2068), roads=(-2700, -1716, -940, 2068),
+               grid=(-1440., -960., 86, 73), relief=(-1440, -960, 1260, 1310), photo=(34.7709, 32.0641, 34.7996, 32.0846), centre=(-120, 20), gis=S+'gis/', map=S+'mapdata/', work=S+'agents/city/work/', out=CITY, city=True, next=None),
+       1: dict(name='beach', fetch=(34.7575, 32.0573, 34.7736, 32.0915), data=[(-2700, -1716, -1184, 2068), (-1200, -960, -1080, 1310)], play=(-2700, -1690, -1130, 2040), own=(-2700, -1716, SEAM, 2068), pack=(-2700, -1716, SEAM, 2068), roads=(-2700, -1716, -1080, 2068),
                grid=(-2816., -1792., 60, 123), relief=(-2708, -2053, -1188, 2405), photo=(34.7575, 32.0573, 34.7764, 32.0915), centre=(-1500, 500), gis=S+'agents/city/r1/gis/', map=S+'agents/city/r1/map/', work=S+'agents/city/r1/work/', out=os.path.join(HERE, 'regions/beach/'), city=False, next=0)}
 ID = int(os.environ.get('REGION', '0')); R = ALL[ID]; NEXT = ALL[R['next']] if R['next'] is not None else None
 DATA = unary_union([box(*b) for b in R['data']]); PLAY = R['play']; OWN = R['own']; BOX = DATA.bounds; CENTRE = R['city']
