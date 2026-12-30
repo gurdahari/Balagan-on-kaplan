@@ -22,6 +22,8 @@ export class Scape {
   /** loudspeakers: the stage of a rally, or the voice of a mall */
   announce(text, sex, near) { if (this.g.event) { Promise.resolve().then(() => { const q = this.g.event?.speech; this.mass.say(q?.text === text ? q : { text, sex, length:1.5+text.length*.072 }); }); return; } this.voices.say({ d2:(1-near)**2*160, sex, id:sex === 'f' ? 4 : 7, temper:.3 }, text, { id:this.lines.id(text), flat:true, vol:.55+.45*near, rate:.96 }); }
   /** seconds of the recording of a text, 0 = none */
+  /** the sound that belongs to a gesture */
+  gest(p, clip) { this.talk?.gest(p, clip); }
   secs(text) { return this.voices.lasts(this.lines.id(text)); }
   hush() { this.voices.hush(); this.talk.clear(); }
   /** the game stands still or goes on */
