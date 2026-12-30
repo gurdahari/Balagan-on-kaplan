@@ -2,12 +2,12 @@
 
 Files: `game/js/missions/*` (engine), `game/data/missions/*` (stories, people, places, texts), `game/js/ui/phone.js`, `game/js/ui/map2d.js`, `game/css/missions.css`, `tools/test/play.js` (plays missions by itself).
 
-## State on 30 Dec, 13:35 UTC
-* **Done:** engine, phone, large map, saving; missions one (First Shift) and two (Sound Check) are open. Main 58acad8 is merged in.
-* **Mission three (No Sides, Just Frames)** runs from start to end by the test driver (calm), pictures looked at. It is still in `DRAFT`. Not looked at yet: the brothers carrying the generator between them (Tal walks backwards, `go(..., { back:true })`). The driver jumps the long ways on foot, so walking through the crowd has not been tried.
-* **Two faults repaired after that:** a scooter whose upright body touched a wall stuck to it at full throttle (no friction on body and rider while somebody sits on it, `setRider` in `phys/bike.js`; at the wall it now covers 11 m in 3 s, before it stood still). The offered way back (E) did nothing, because `Missions` had two functions called `back`; the function is now `again`, tested with the real key. The place to begin again is the middle of the nearest lane (`Run.lane`).
-* **Next step:** clumsy runs of mission one, mission three once more with two pictures, `FRAMES` to `CHAPTER1`. Then missions four to seven, one after the other: four has only been started, five to seven have not been played on this state.
-* Watchdog cases seen to work: car on its roof, dead partner, the offer for a wedged car. Not seen to work: rally in the way, no way, no progress.
+## State on 30 Dec, 13:41 UTC
+* **Open:** missions one (First Shift), two (Sound Check), three (No Sides, Just Frames). Main 58acad8 is merged in. Four to seven are in `DRAFT`: four has only been started, five to seven have not been played on this state.
+* Mission three was played from start to end by the test driver, calm, pictures of its key moments looked at. The driver jumps the long ways on foot, so walking through the crowd by hand has not been tried.
+* Repaired on the way: a scooter whose upright body touched a wall stuck to it at full throttle (no friction on body and rider while somebody sits on it, `setRider` in `phys/bike.js`; at that wall it now covers 11 m in 3 s). The offered way back (E) did nothing, because `Missions` had two functions called `back`; it is now `again`, tested with the real key. The place to begin again is the middle of the nearest lane (`Run.lane`).
+* Watchdog cases seen to work: car on its roof, dead partner, wedged vehicle with E. Not seen to work: rally in the way, no way, no progress.
+* **Next step:** clumsy runs of mission one with the repairs, then missions four to seven, one after the other (`docs/SENSE.md`: companies stay together, conversations lead somewhere, a reason one can see for everything).
 
 ## How it hangs together
 * `engine.js` `Missions` = `game.missions`: what is open, who waits where (`doors`), `start(id)`, win, lose, retry, give up, money, messages, music. `main.js` calls `early` (keys), `pre` (physics step), `update` (last system), `late` (camera), `hint`, `blips`, `done`.
