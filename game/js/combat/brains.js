@@ -8,7 +8,7 @@ export const start = (p, T) => ({ until:T+22, next:T+.7+Math.random()*.8, side:M
 /** one step of somebody who fights; returns the speed he wants to move with, or null */
 export function think(C, p, f, dt, own) {
   const S = p.P, T = S.time, F = p.foe, q = p.fi, A = F.at, o = F.o, dx = A.x-p.x, dz = A.z-p.z, d = Math.hypot(dx, dz) || 1, ux = dx/d, uz = dz/d;
-  if (T > q.until || p.hp <= KO.hp+2 || !F.alive || F.me && o.car || d > 16 || Math.abs((A.y ?? p.y)-p.y) > 2.2) { const tired = p.hp < 50 || p.courage < .45; S.calm(p); if (tired) { S.flee(p, A, 9); if (d < 6) p.bark('beg', .8); } return null; }
+  if (T > q.until || p.hp <= KO.hp+2 || !F.alive || F.me && o.car || d > 16 || Math.abs((A.y ?? p.y)-p.y) > 2.2) { const tired = p.hp < 50 || p.courage < .45; S.calm(p); if (tired) { S.flee(p, A, 9); if (d < 6) p.bark('beg', .8); } else if (d < 7) C.cooled(p, F); return null; }
   if (f.stun > 0) return null; const M = F.mv;
   // a blow is coming: cover, step back or not see it
   if (M?.m && M.foe === f && q.seen !== F.no && F.t < M.h0) { q.seen = F.no; const r = Math.random(); if (r < q.skill*.6) q.block = T+.5+Math.random()*.3; else if (r < q.skill*.6+.09 && f.free(true)) { f.dodge(-ux+uz*q.side*.8, -uz-ux*q.side*.8); C.yield(p); return null; } }

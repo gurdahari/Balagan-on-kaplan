@@ -1,7 +1,7 @@
 // Skeletons, motion clips and poses. 23 bones; everybody of one sex shares one skeleton, so a single table of baked frames animates a whole crowd,
 // while people close to the camera get their own blended pose (locomotion mix, arm layers, head turning, ragdolls).
 import { THREE } from '../render/shared.js';
-import { loadPack, clamp, smooth } from '../core/util.js';
+import { loadPack, clamp, smooth, wrap } from '../core/util.js';
 import { plan, make, middle } from './gait.js';
 export const B = { root:0, pelvis:1, spine:2, spine1:3, spine2:4, neck:5, head:6, clavL:7, armL:8, foreL:9, handL:10, clavR:11, armR:12, foreR:13, handR:14, thighL:15, calfL:16, footL:17, toeL:18, thighR:19, calfR:20, footR:21, toeR:22 };
 export const NB = 23, NQ = NB*4, PN = NQ+3;                      // a pose = 23 local quaternions + pelvis offset in metres
@@ -80,9 +80,21 @@ const nlerp = (a, b, t) => { const s = a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3] <
 const LOCO = { idle:'idle_neutral_1', walk:'walk_neutral_1', run:'run_neutral_1', sprint:'run_fast' };
 /** which hand of a clip has something to do and must stay where the clip has it */
 const hands = c => { const o = c.row, p = [].concat(c.prop || [], c.props || []).map(q => q.bone), h = o ? hands(c.base) : [0,0]; return [0,1].map(j => h[j] || o?.arms || o?.hands?.[j] || p.includes(j ? 'handR' : 'handL') ? 1 : 0); };
+/** a motion in which both feet stay where they are (talks, listens, waits; no dance, no step): found out once per clip */
+const stands = (L, c) => c.stands ??= !(c.speed > .05) && !c.move && !c.path && !c.turn && !c.side && (() => { const P = [], n = 12, k = c.sk.bind; for (let i = 0; i < n; i++) { L.sample(c, c.dur*(i+.5)/n, T3); const G = c.sk.fk(T3, [T3[NQ], T3[NQ+1], T3[NQ+2]]); if (G[B.pelvis*7+5] < k[B.pelvis*7+5]*.86) return false; for (const [, , f] of FEET) { const o = f*7; if (G[o+5] > k[o+5]+.035) return false; (P[f] ||= []).push([G[o+4], G[o+6]]); } } return FEET.every(([, , f]) => P[f].every(q => Math.hypot(q[0]-P[f][0][0], q[1]-P[f][0][1]) < .035)); })();
+const FEET = [[B.thighL, B.calfL, B.footL, B.toeL], [B.thighR, B.calfR, B.footR, B.toeR]], V = [0,0,0], W = [0,0,0], spinY = (G, o, s, c) => { const x = G[o], y = G[o+1], z = G[o+2], w = G[o+3]; G[o] = c*x+s*z; G[o+1] = c*y+s*w; G[o+2] = c*z-s*x; G[o+3] = c*w-s*y; };
+/** turns a bone (world rotation at G[o]) by the shortest way from direction a to direction b */
+const lead = (G, o, a, b) => { let x = a[1]*b[2]-a[2]*b[1], y = a[2]*b[0]-a[0]*b[2], z = a[0]*b[1]-a[1]*b[0], w = Math.hypot(a[0], a[1], a[2])*Math.hypot(b[0], b[1], b[2])+a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const l = 1/(Math.hypot(x, y, z, w) || 1); x *= l; y *= l; z *= l; w *= l; const X = G[o], Y = G[o+1], Z = G[o+2], U = G[o+3]; G[o] = w*X+x*U+y*Z-z*Y; G[o+1] = w*Y-x*Z+y*U+z*X; G[o+2] = w*Z+x*Y-y*X+z*U; G[o+3] = w*U-x*X-y*Y-z*Z; };
+/** brings a foot of the finished pose to (x, y, z), turned by f round the vertical, the toes down by d; the knee goes along */
+function leg(G, [th, kn, an, to], x, y, z, f, d) {
+  const h = th*7, k = kn*7, a = an*7, t = to*7, hx = G[h+4], hy = G[h+5], hz = G[h+6], ax = G[k+4]-hx, ay = G[k+5]-hy, az = G[k+6]-hz, bx = G[a+4]-G[k+4], by = G[a+5]-G[k+5], bz = G[a+6]-G[k+6], l1 = Math.hypot(ax, ay, az), l2 = Math.hypot(bx, by, bz); let ux = x-hx, uy = y-hy, uz = z-hz; const D = Math.hypot(ux, uy, uz) || 1, e = Math.min(D, l1+l2-.0015); ux /= D; uy /= D; uz /= D;
+  const g = f*.6, cg = Math.cos(g), sg = Math.sin(g); let px = ax*cg+az*sg, py = ay, pz = -ax*sg+az*cg; const w = px*ux+py*uy+pz*uz; px -= ux*w; py -= uy*w; pz -= uz*w; let l = Math.hypot(px, py, pz); if (l < .004) { px = Math.sin(g); py = 0; pz = cg; l = 1; } const q = (l1*l1-l2*l2+e*e)/(2*e), n = Math.sqrt(Math.max(0, l1*l1-q*q))/l;
+  const X = hx+ux*q+px*n, Y = hy+uy*q+py*n, Z = hz+uz*q+pz*n, s2 = Math.sin(g/2), c2 = Math.cos(g/2); spinY(G, h, s2, c2); V[0] = ax*cg+az*sg; V[1] = ay; V[2] = -ax*sg+az*cg; W[0] = X-hx; W[1] = Y-hy; W[2] = Z-hz; lead(G, h, V, W); spinY(G, k, s2, c2); V[0] = bx*cg+bz*sg; V[1] = by; V[2] = -bx*sg+bz*cg; const tx = hx+ux*e, ty = hy+uy*e, tz = hz+uz*e; W[0] = tx-X; W[1] = ty-Y; W[2] = tz-Z; lead(G, k, V, W); G[k+4] = X; G[k+5] = Y; G[k+6] = Z;
+  const cf = Math.cos(f), sf = Math.sin(f); let ox = G[t+4]-G[a+4], oy = G[t+5]-G[a+5], oz = G[t+6]-G[a+6]; const vx = ox*cf+oz*sf, vz = -ox*sf+oz*cf; spinY(G, a, Math.sin(f/2), Math.cos(f/2)); spinY(G, t, Math.sin(f/2), Math.cos(f/2)); if (d) { V[0] = vx; V[1] = oy; V[2] = vz; const r = Math.hypot(vx, vz) || 1, cd = Math.cos(d), sd = Math.sin(d); W[0] = vx*cd; W[1] = oy-r*sd; W[2] = vz*cd; lead(G, a, V, W); ox = W[0]; oy = W[1]; oz = W[2]; } else { ox = vx; oz = vz; } G[a+4] = tx; G[a+5] = ty; G[a+6] = tz; G[t+4] = tx+ox; G[t+5] = ty+oy; G[t+6] = tz+oz;
+}
 /** one individually animated person */
 export class Animator {
-  constructor(lib, sex, loco) { this.lib = lib; this.sex = sex; this.sk = lib.skel[sex]; this.pose = new Float32Array(PN); this.from = new Float32Array(PN); this.fade = 1; this.ft = .22; this.mode = 'loco'; this.clip = null; this.t = Math.random()*4; this.rate = 1; this.p = Math.random(); this.v = 0; this.layers = []; this.ex = new Array(NB).fill(null); this.sight = [0,0,0]; this.lq = new Float32Array(4); this.lw = 0; this.yawL = 0; this.pitchL = 0; this.lean = [0,0]; this.setLoco(loco); this.G = new Float32Array(NB*7); this.done = false; }
+  constructor(lib, sex, loco) { this.lib = lib; this.sex = sex; this.sk = lib.skel[sex]; this.pose = new Float32Array(PN); this.from = new Float32Array(PN); this.fade = 1; this.ft = .22; this.mode = 'loco'; this.clip = null; this.t = Math.random()*4; this.rate = 1; this.p = Math.random(); this.v = 0; this.layers = []; this.ex = new Array(NB).fill(null); this.sight = [0,0,0]; this.lq = new Float32Array(4); this.lw = 0; this.yawL = 0; this.pitchL = 0; this.lean = [0,0]; this.setLoco(loco); this.G = new Float32Array(NB*7); this.done = false; this.yd = null; this.w = 0; this.X = this.Z = 0; this.S = 1; this.dt = 0; this.still = false; this.feet = null; this.pw = 0; }
   setLoco(o) { this.L = {}; for (const k in LOCO) this.L[k] = this.lib.get(o?.[k] || LOCO[k], this.sex) || this.lib.get(LOCO[k], this.sex); }
   cut(t = .22) { this.from.set(this.pose); this.fade = this.fresh === undefined ? 1 : 0; this.ft = t; }
   /** full-body clip; returns its length in seconds */
@@ -94,6 +106,21 @@ export class Animator {
   layer(slot, name, o = {}) {
     const A = this.layers, i = A.findIndex(x => x.slot === slot), l = A[i]; if (!name) { if (l) l.to = 0; return 0; } const c = this.lib.get(name, this.sex); if (!c) return 0; if (l && l.c === c && !o.restart) { l.to = o.w ?? 1; return c.dur; }
     const n = { slot, c, t:o.at || 0, w:0, to:o.w ?? 1, m:MASK[o.mask || 'upper'], in:o.fade || .16, rate:o.rate || 1, once:o.once ?? !c.loop, level:!!o.level, nx:null }; if (l) { l.slot = ''; l.nx = n; l.to = l.w; A.splice(i+1, 0, n); } else A.push(n); return c.dur/n.rate;
+  }
+  /** place, direction and size of the body, once a frame before update. Returns the direction to draw: who stands turns no faster than his feet can follow, everybody else at once */
+  stand(x, z, yaw, s, dt) {
+    const y = this.yd ?? yaw, e = wrap(yaw-y), far = Math.hypot(x-this.X, z-this.Z) > .4*dt+.002; this.still = dt > 0 && dt < .2 && !far && (this.mode === 'loco' ? this.v < .16 : this.mode === 'clip' && stands(this.lib, this.clip)); const m = Math.min(2.7, 1.2+1.6*Math.abs(e))*dt;
+    this.yd = this.still && Math.abs(e) > m ? y+Math.sign(e)*m : yaw; this.w = dt > 0 ? wrap(this.yd-y)/dt : 0; this.X = x; this.Z = z; this.S = s; this.dt = dt; return this.yd;
+  }
+  /** who stands keeps both feet on their spot. If the body turns, is pushed or takes another stance, the feet follow with a step, one after the other */
+  plant(G) {
+    const dt = this.dt, on = this.still; this.dt = 0; this.pw = clamp(this.pw+(on ? 8 : -7)*dt, 0, 1); if (!this.pw) { this.feet = null; return; } const F = this.feet ||= [{ t:-1 }, { t:-1 }], c = Math.cos(this.yd), s = Math.sin(this.yd), S = this.S; let step = 0, worst = 1, who = null;
+    for (let j = 0; j < 2; j++) { const f = F[j], o = FEET[j][2]*7, lx = f.lx = G[o+4], lz = f.lz = G[o+6], x = G[o], y = G[o+1], z = G[o+2], w = G[o+3], h = f.a = this.yd+Math.atan2(2*(x*y-w*z), 2*(y*z+w*x)), X = this.X+(lx*c+lz*s)*S, Z = this.Z+(lz*c-lx*s)*S; if (f.t < 0) { f.x = X; f.z = Z; f.h = h; f.t = 1; } if (f.t < 1) step = 1; else { const k = Math.hypot(X-f.x, Z-f.z)/.05+Math.abs(wrap(h-f.h))/.27; if (k > worst) { worst = k; who = f; } } }
+    if (!step && who && on) { who.t = 0; who.x0 = who.x; who.z0 = who.z; who.h0 = who.h; who.up = clamp(worst*.022, .022, .055); }
+    for (let j = 0; j < 2; j++) {
+      const f = F[j]; let up = 0, d = 0; if (f.t < 1) { f.t = Math.min(1, f.t+dt/.27); const k = clamp(this.w*.24, -.55, .55), a = this.yd+k, u = f.t*f.t*(3-2*f.t), ca = Math.cos(a), sa = Math.sin(a); f.x = f.x0+(this.X+(f.lx*ca+f.lz*sa)*S-f.x0)*u; f.z = f.z0+(this.Z+(f.lz*ca-f.lx*sa)*S-f.z0)*u; f.h = f.h0+wrap(f.a+k-f.h0)*u; up = Math.sin(Math.PI*f.t)*f.up; d = Math.sin(Math.PI*Math.min(1, f.t*1.5))*f.up*5; }
+      const X = (f.x-this.X)/S, Z = (f.z-this.Z)/S, x = X*c-Z*s-f.lx, z = X*s+Z*c-f.lz, h = wrap(f.h-f.a); if (Math.abs(x)+Math.abs(z)+Math.abs(h)*.1+up > 5e-4) leg(G, FEET[j], f.lx+x*this.pw, G[FEET[j][2]*7+5]+up*this.pw, f.lz+z*this.pw, h*this.pw, d*this.pw);
+    }
   }
   update(dt) {
     const L = this.lib, P = this.pose; this.t += dt*this.rate;
@@ -126,6 +153,6 @@ export class Animator {
       mul(Q1, Q1[0], Q1[1], Q1[2], Q1[3], -G[o], -G[o+1], -G[o+2], G[o+3]); const g = Q1[3] < 0 ? -1 : 1, h = Math.acos(Math.min(1, Q1[3]*g)), n = Math.sin(h), k = n < 1e-5 ? 0 : Math.sin(h*lw/3)/n*g, w = Math.cos(h*lw/3);
       for (const b of BACK) { const e = X[b], f = E[b]; if (f) mul(e, Q1[0]*k, Q1[1]*k, Q1[2]*k, w, f[0], f[1], f[2], f[3]); else { e[0] = Q1[0]*k; e[1] = Q1[1]*k; e[2] = Q1[2]*k; e[3] = w; E[b] = e; } }
     }
-    return this.sk.fk(q, OFF, E, this.G);
+    const G = this.sk.fk(q, OFF, E, this.G); if (this.dt && (this.still || this.pw)) this.plant(G); return G;
   }
 }
