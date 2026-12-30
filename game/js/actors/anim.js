@@ -109,7 +109,7 @@ export class Animator {
   }
   /** place, direction and size of the body, once a frame before update. Returns the direction to draw: who stands turns no faster than his feet can follow, everybody else at once */
   stand(x, z, yaw, s, dt) {
-    const y = this.yd ?? yaw, e = wrap(yaw-y), far = Math.hypot(x-this.X, z-this.Z) > .4*dt+.002; this.still = dt > 0 && dt < .2 && !far && (this.mode === 'loco' ? this.v < .16 : this.mode === 'clip' && stands(this.lib, this.clip)); const m = Math.min(2.7, 1.2+1.6*Math.abs(e))*dt;
+    const y = this.yd ?? yaw, e = wrap(yaw-y), far = Math.hypot(x-this.X, z-this.Z) > .4*dt+.002; this.still = dt > 0 && dt < .2 && !far && !this.bal?.on && (this.mode === 'loco' ? this.v < .16 : this.mode === 'clip' && stands(this.lib, this.clip)); const m = Math.min(2.7, 1.2+1.6*Math.abs(e))*dt;
     this.yd = this.still && Math.abs(e) > m ? y+Math.sign(e)*m : yaw; this.w = dt > 0 ? wrap(this.yd-y)/dt : 0; this.X = x; this.Z = z; this.S = s; this.dt = dt; return this.yd;
   }
   /** who stands keeps both feet on their spot. If the body turns, is pushed or takes another stance, the feet follow with a step, one after the other */

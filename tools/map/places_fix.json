@@ -154,7 +154,9 @@
   "new": "street, number, Hebrew name, English name, kind, since, source, checked",
   "open": "street, number, name as in the map data, a = dated source or the own list of the chain or centre / b = listed at this address for orders or bookings, page without a date, source, checked",
   "upper": "street, number, name as in the map data, floor (no sign at street level, for the rooms), source, checked",
-  "unknown": "street, number, name as in the map data, why, checked"
+  "unknown": "street, number, name as in the map data, why, checked",
+  "pos": "street, number, name, x and y of the shop front in map metres (the house number alone puts everybody of a long house on one spot), source, checked",
+  "front": "house (id_binyan), x, y, why: the wall nearest to this point carries shop fronts although it stands back from the street line"
  },
  "sources": {
   "azr": ["https://www.azrielimalls.co.il/malls/tel-aviv/stores", "2026-12-30", "shop list of the Azrieli mall itself"],
@@ -199,7 +201,7 @@
   "tol": ["https://timeout.co.il", "2026-12-30", "Time Out Tel Aviv on this place with this address, seen in web search, no date on the page"],
   "tlvx": ["https://www.tlvmall.com/stores/", "2026-12-30", "shop list of the TLV mall itself, only seen in extracts of web search, no date on the page"],
   "arcaffe": ["https://arcaffe.co.il/branches/", "2026-12-30", "branch list of the Arcaffe chain itself, seen in web search"],
-  "mcd": ["https://www.mcdonalds.co.il", "2026-12-30", "branch finder of the chain itself, seen in web search"],
+  "mcd": ["https://www.mcdonalds.co.il", "2026-12", "McDonald's Israel, own list of branches inside the map data (AllThePlaces, 11 Dec 2026): Ibn Gabirol 30"],
   "burgers": ["https://timeout.co.il/%D7%94%D7%94%D7%9E%D7%91%D7%95%D7%A8%D7%92%D7%A8%D7%99%D7%9D-%D7%94%D7%98%D7%95%D7%91%D7%99%D7%9D-%D7%91%D7%AA%D7%9C-%D7%90%D7%91%D7%99%D7%91/", "2026-05", "Time Out Tel Aviv, the 24 best burgers of the city"],
   "shibuya": ["https://timeout.co.il/%D7%A9%D7%99%D7%91%D7%95%D7%99%D7%94/", "2022", "Time Out Tel Aviv, a Japanese cocktail bar in the rooms of the former Japanika on HaArbaa Street (year from the age the search gives)"],
   "segaf": ["https://www.ynet.co.il/food/foodnews/article/rj1kwfgmwl", "2025-12", "ynet, the café Segafredo on Dizengoff closes on 2 January 2026 after 30 years"],
@@ -218,7 +220,15 @@
   "applex": ["https://www.cultofmac.com/616214/apple-drops-plans-for-its-first-israeli-retail-store", "2019", "Apple drops the plan for a first shop of its own in Israel, no later one found"],
   "kayser": ["https://www.gillespudlowski.com/426676/produits/tel-aviv-maison-kayser-sur-dizengoff", "2026-06-04", "report of a visit, bakery cafe at Reines 1 on Dizengoff Square, open daily"],
   "karl": ["https://finance.walla.co.il/item/3841533", "2026-05-28", "flagship shop of about 200 square metres opened in Midtown"],
-  "ov": ["https://overturemaps.org", "2026-12-16", "what the open map data itself says about this name"]
+  "ov": ["https://overturemaps.org", "2026-12-16", "what the open map data itself says about this name"],
+  "raw": ["https://overturemaps.org", "2026-12-11", "position the business gives itself, inside the open map data"],
+  "comedy": ["https://live.tickchak.co.il/standup/event/eBnldMgAn", "2026-12", "Tickchak, shows of the Comedy Bar on 25 and 26 December 2026, Ibn Gabirol 26"],
+  "spice": ["https://timeout.co.il/ספייסהאוס-2/", "2025-11-18", "Time Out Tel Aviv, Spicehaus is back at Dizengoff 117; in its lists of February and August 2026"],
+  "dizzy": ["https://timeout.co.il/דיזי-פרישדון/", "no date", "Time Out Tel Aviv, page of the bar Dizzy Frishdon, Dizengoff 121"],
+  "gray": ["https://timeout.co.il/topic/לונדון-מיניסטור/", "no date", "Time Out Tel Aviv on the basement of the London Ministore: the clubs Gray and Bar Giora, Tzavta"],
+  "melvin": ["https://timeout.co.il/העיר-שלי-מלווין-מוריס/", "2025-08", "Time Out Tel Aviv, the owner of Indira in the London Ministore also runs the Indian street food Gandhi"],
+  "jenia": ["https://timeout.co.il/גניה/", "no date", "Time Out Tel Aviv, page of the bar Jenia, Ben Ami 11 near Dizengoff Square, by the people of Louis and Rubina"],
+  "butler": ["https://www.theworlds50best.com/discovery/Establishments/Israel/Tel-Aviv/Butler.html", "no date", "50 Best Discovery, the small bar behind Bellboy in the hotel at Berdichevsky 14"]
  },
  "closed": [
   ["", 0, "DNA TLV", "not on the mall's list", "azr", "2026-12-30"],
@@ -294,8 +304,8 @@
  "rename": [
   ["אבן גבירול", 3, "חומוס חלבּ", "חלב", "Halab", "sweet", "easy", "2026-12-30"],
   ["אבן גבירול", 8, "The Poet's Hummus", "חומוס המשורר", "The Poet's Hummus", "hummus", "tol", "2026-12-30"],
-  ["אבן גבירול", 14, "Madame Bella TLV", "מאדאם בלה", "Madame Bella", "grill", "bella+bella2", "2026-12-30"],
-  ["אבן גבירול", 25, "רוזנבאום Rosenbaum", "רוזנבאום", "Rosenbaum", "cafe", "tol", "2026-12-30"],
+  ["אבן גבירול", 14, "Madame Bella", "מאדאם בלה", "Madame Bella", "grill", "bella+bella2", "2026-12-30"],
+  ["אבן גבירול", 25, "Rosenbaum", "רוזנבאום", "Rosenbaum", "cafe", "tol", "2026-12-30"],
   ["בגין מנחם", 132, "פסטה בר", "פסטה בסטה", "Pasta Basta", "italian", "azr", "2026-12-30"],
   ["בן ציון", 31, "We like you, too", "קפה הבימה", "We Like You Too", "cafe", "to2512", "2026-12-30"],
   ["דיזנגוף", 48, "בית מרקחת שור טבצ'ניק", "בית מרקחת", "Pharmacy", "pharm", "pharm", "2026-12-30"],
@@ -313,6 +323,8 @@
  "new": [
   ["אבן גבירול", 19, "בית מרקחת הקריה", "HaKirya Pharmacy", "pharm", "", "pharm", "2026-12-30"],
   ["אבן גבירול", 20, "קיוסק דל פסטה", "Kiosk del Pasta", "italian", "2024-07", "atly", "2026-12-30"],
+  ["אבן גבירול", 26, "קומדי בר", "Comedy Bar", "bar", "", "comedy", "2026-12-30"],
+  ["אבן גבירול", 30, "גריי", "Gray", "bar", "", "gray", "2026-12-30"],
   ["אבן גבירול", 30, "פלאפל מיניסטור", "Ministore Falafel", "falafel", "", "wolt", "2026-12-30"],
   ["אבן גבירול", 31, "הכנופיה", "HaKnufia", "sweet", "", "easy", "2026-12-30"],
   ["אבן גבירול", 33, "שישי", "ShiShi", "asian", "", "wolt+tabit", "2026-12-30"],
@@ -322,7 +334,11 @@
   ["אלעזר דוד", 27, "בר ומוזיאון הוויסקי", "Whiskey Bar & Museum", "bar", "", "ontopo+easy", "2026-12-30"],
   ["בגין מנחם", 144, "בי פארם", "Be Pharm", "pharm", "", "pharm", "2026-12-30"],
   ["בגין מנחם", 144, "קרל סטודיו", "Karl Studio", "clothes", "2026-05", "karl", "2026-12-30"],
+  ["בן עמי", 11, "ג'ניה", "Jenia", "bar", "", "jenia", "2026-12-30"],
+  ["ברדיצ'בסקי", 14, "באטלר", "Butler", "bar", "", "butler", "2026-12-30"],
   ["גבעון", 5, "שניט", "Schnitt", "bar", "", "tol+ontopo", "2026-12-30"],
+  ["דיזנגוף", 117, "ספייסהאוס", "Spicehaus", "bar", "2025-11", "spice", "2026-12-30"],
+  ["דיזנגוף", 121, "דיזי פרישדון", "Dizzy Frishdon", "bar", "", "dizzy", "2026-12-30"],
   ["הארבעה", 4, "דלי קרים", "Deli Cream", "gelato", "", "wolt", "2026-12-30"],
   ["הארבעה", 16, "סורסטו", "Sorsetto", "wine", "2025-01", "sorsetto", "2026-12-30"],
   ["הארבעה", 28, "בוטרה", "Butra", "shawarma", "", "wolt", "2026-12-30"],
@@ -363,7 +379,7 @@
   ["", 0, "קפהקפה עזריאלי", "a", "azr", "2026-12-30"],
   ["אבן גבירול", 1, "Mr. Marak", "b", "wolt", "2026-12-30"],
   ["אבן גבירול", 3, "ערוסה ישראלית", "b", "wolt+tol+rest", "2026-12-30"],
-  ["אבן גבירול", 14, "Madame Bella TLV", "a", "bella+bella2", "2026-12-30"],
+  ["אבן גבירול", 14, "Madame Bella", "a", "bella+bella2", "2026-12-30"],
   ["אבן גבירול", 19, "Golden delights", "b", "wolt", "2026-12-30"],
   ["אבן גבירול", 21, "Holstein Burger", "b", "tabit", "2026-12-30"],
   ["אבן גבירול", 21, "בורקס עמיקם", "b", "wolt+atly", "2026-12-30"],
@@ -542,6 +558,7 @@
   ["קרליבך", 39, "שווארמה קרליבך", "b", "tabit+atly", "2026-12-30"],
   ["רביקוביץ' דליה", 1, "סופר-פארם", "a", "pharm+duty", "2026-12-30"],
   ["רוטשילד", 140, "Tony Vespa", "a", "tony+wolt", "2026-12-30"],
+  ["שאול המלך", 2, "Gandhi - גנדי", "b", "melvin", "2026-12-30"],
   ["שאול המלך", 2, "Indira", "b", "tol", "2026-12-30"],
   ["שאול המלך", 2, "Super-Pharm", "b", "tol", "2026-12-30"],
   ["שאול המלך", 21, "Olivery", "b", "wolt+tabit", "2026-12-30"],
@@ -607,7 +624,7 @@
   ["החשמונאים", 93, "Susu Gindi - סוסו גינדי", "nothing found", "2026-12-30"],
   ["החשמונאים", 96, "Biga", "only an undated breakfast offer", "2026-12-30"],
   ["החשמונאים", 96, "Nine West", "not in the extracts of the mall's list", "2026-12-30"],
-  ["החשמונאים", 96, "Pasta Basta - Tlv", "not in the extracts of the mall's list", "2026-12-30"],
+  ["החשמונאים", 96, "Pasta Basta", "not in the extracts of the mall's list", "2026-12-30"],
   ["החשמונאים", 96, "לה גופרה", "not in the extracts of the mall's list", "2026-12-30"],
   ["החשמונאים", 97, "בראשית", "nothing found", "2026-12-30"],
   ["החשמונאים", 100, "רמי לוי בשכונה", "not in the extracts of the mall's list", "2026-12-30"],
@@ -633,5 +650,28 @@
   ["שינקין מנחם", 57, "Weekends at", "the old house was pulled down in 2021, not known whether the shop is in the new one", "2026-12-30"],
   ["תרס\"ט", 4, "Aluf", "nothing found", "2026-12-30"],
   ["תרס\"ט", 7, "ארץ לחם", "HaMotzi Lechem is listed at this address", "2026-12-30"]
+ ],
+ "pos": [
+  ["אבן גבירול", 30, "ארומה תל אביב", -407.8, 259.0, "raw", "2026-12-30"],
+  ["אבן גבירול", 30, "הגלגל של שרדר", -408.7, 271.5, "raw", "2026-12-30"],
+  ["אבן גבירול", 30, "ירוקים חנות פרחים וצמחים", -401.0, 248.4, "raw", "2026-12-30"],
+  ["אבן גבירול", 30, "מקדונלד'ס", -398.5, 279.0, "mcd", "2026-12-30"],
+  ["אבן גבירול", 30, "תחנת לחם", -401.0, 245.2, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "Bar Gurion Express", -374.5, 280.3, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "Friday reality", -359.4, 281.0, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "Gandhi - גנדי", -339.5, 281.9, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "Indira", -343.2, 281.7, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "Super-Pharm", -350.0, 281.4, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "ivory - אייבורי מחשבים", -381.4, 280.0, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "היבואן", -391.0, 279.5, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "סואי סושי תל אביב Sui Sushi Tlv", -335.0, 282.1, "raw", "2026-12-30"],
+  ["שאול המלך", 2, "ריקושט", -367.2, 280.6, "raw", "2026-12-30"]
+ ],
+ "front": [
+  [25095, -236.0, 709.5, "Zeitlin 16, two real shops on this side"],
+  [31104, -397.0, 189.0, "Ibn Gabirol 26, front beside the passage"],
+  [31182, -360.0, 281.0, "north side of the London Ministore on Shaul HaMelech, 85 m of shops behind the trees"],
+  [31182, -317.5, 270.0, "east end of the same row"],
+  [9536, 784.0, 271.0, "Ben Shemen 4, four real shops on this side"]
  ]
 }

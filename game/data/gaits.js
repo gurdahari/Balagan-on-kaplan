@@ -114,12 +114,12 @@ const HEELS = 'female_adult_04 female_adult_05 female_adult_08 female_adult_13 f
 export const FIGURES = { heels:HEELS.split(' ') };
 export const WAYS = {
   plain:    { w:13, walk:'walk_neutral_1 walk_neutral_3 walk_neutral_4 walk_neutral_2 walk_neutral_5', idle:'idle_neutral_1 idle_neutral_2 idle_neutral_3 idle_neutral_5 stand_hip stand_hip_r idle_look_around', run:'run_neutral_1 run_neutral_2', sit:S0, x:{ age2:.12, heels:.4 } },
-  brisk:    { w:5, walk:'walk_fast walk_fast_2 walk_fast_3', idle:'idle_look_around stand_hip stand_akimbo_1', run:'run_neutral_1', sit:'sit_chair sit_forward sit_cross', x:{ rush:1.6, age2:.05, heels:.5 } },
+  brisk:    { w:5, walk:'walk_fast walk_fast_2 walk_fast_3', idle:'idle_look_around stand_hip stand_akimbo_1', run:'run_neutral_1', sit:'sit_chair sit_forward sit_cross', x:{ rush:1.6, age2:.05, heels:.5, courier:3, courier10:3 } },
   hurry:    { w:2.4, walk:'walk_hurry', idle:'stand_tap stand_akimbo idle_look_around', run:'run_neutral_1 run_bus', sit:'sit_jitter sit_forward', x:{ rush:2.4, business:1.8, age2:.05, night:.5 } },
   amble:    { w:3, walk:'walk_amble walk_stroll_2', idle:'stand_hip_r idle_look_around stand_proud', run:'run_jogger', sit:'sit_relaxed sit_turned sit_cross', x:{ age1:1.3, eve:1.6, rush:.5 } },
   cool:     { w:2.2, walk:'walk_cool walk_cool_2', idle:'stand_hip stand_akimbo_1', run:'run_neutral_2', sit:'sit_figure4 sit_slump', x:{ age0:1.5, age2:0, business:.4 } },
   tourist:  { w:1.7, walk:'walk_tourist', idle:'idle_look_around stand_hip', run:'run_neutral_2', sit:'sit_look sit_turned', has:'backpack:back', x:{ age2:.6, rush:.5, night:.3, business:.1, worker:0, uniform:0 } },
-  texting:  { w:4.5, walk:'walk_texting', idle:'phone_text', run:'run_neutral_1', sit:'sit_phone', has:'phone:handR', x:{ age2:.12, age1:.8 } },
+  texting:  { w:4.5, walk:'walk_texting', idle:'phone_text', run:'run_neutral_1', sit:'sit_phone', has:'phone:handR', x:{ age2:.12, age1:.8, courier:3, courier10:3 } },
   caller:   { w:2.4, walk:'walk_call', idle:'phone_talk', run:'run_neutral_1', sit:'sit_phone', has:'phone:handR', x:{ business:1.6, age2:.7 } },
   coffee:   { w:2.2, walk:'walk_coffee', idle:'drink_idle', run:'run_neutral_1', sit:'sit_coffee', has:'coffee_cup:handR', x:{ early:2.6, rush:1.3, night:.1 } },
   load_r:   { w:1.3, walk:'walk_load_r', idle:'idle_bags', run:'run_bag', sit:'sit_chair', has:'shopping_bag:handR', x:{ age1:1.5, rush:1.3, night:.3, uniform:0 } },

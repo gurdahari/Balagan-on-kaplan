@@ -4,9 +4,13 @@ import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
 import { Brain, IDLE } from '../life/brain.js';
 /** the owner, 30 Dec 2026: "not everybody has to talk when I walk past him, it has to be random, as in GTA 6". Share of people and of companies whose words are heard at all (drawn anew every minute or two), share of remarks when something happens */
+<<<<<<< HEAD
 /** what a type of the street says first (life/types.js, data/dialogue/types.js) */
 export const TYPED = { greet:['ty_hi'], near:['ty_you'], bump:['ty_bump'], film:['ty_film'], praise:['ty_nice'], flirt:['ty_nice'] };
 const TELL = { one:.22, company:.34, react:.5 }, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
+=======
+const TELL = { one:.22, company:.45, react:.5 }, FULL = .3 /* share of the last minute with words close by, above it nothing new begins by itself */, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
+>>>>>>> origin/work/join
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/, any = s => { const L = s.split(' '); return L[R()*L.length|0]; };
 /** what one hears together with a gesture, and how often */
 const WITH = { laugh:['laugh', .8], laugh_hard:['laugh', 1], laugh_low:['laugh', .45], yawn:['yawn', 1], stretch:['yawn', .4], whistle:['whistle', .8], hands_mouth:['gasp oy', .8], scared:['gasp scream', .5], facepalm:['oy sigh tss', .7], cover_nose:['tss', .4] };
@@ -36,16 +40,24 @@ export class Talk {
   company(C) { return this.tells(C, TELL.company); }
   /** after somebody was heard near the player nobody begins for a while: from a to a+2b seconds, mostly short */
   calm(a = 12, b = 42) { this.rest = Math.max(this.rest, this.T+a+R()*R()*b*2); }
+  /** a street is mostly quiet: how much of the last minute somebody was heard within about ten metres (0 to 1); street scenes ask for it too (life/director.js) */
+  listen(dt) { let on = 0; for (const b of this.g.bubbles?.l || []) if ((b.d ?? 99) < 14 && !b.p.mission) { on = 1; break; } this.air = (this.air || 0)+(on-(this.air || 0))*Math.min(1, dt/45); if (this.air > FULL) this.rest = Math.max(this.rest, this.T+2+R()*4); }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options], to = who is meant (null = nobody), o = see present.word; returns its length in seconds, 0 = there was nobody to say it to */
   line(p, q, you, to, o) {
-    const text = this.L.words(q, p, you), s = o?.s || this.V.length(text, q[0], p, you), ms = Math.max(1300, s*1000+500), shout = q[3]?.shout || p.mood > .85, G = this.g.present, M = p.scene?.m, say = () => { if (p.speak) p.speak(text, ms, { id:q[0], shout, secs:s, you, me:!!to && G?.who(to) === this.me }); else { p.say = this.T+s+1; if (p !== this.me) this.g.bubbles?.say(p, text, ms); this.V.say(p, text, { id:q[0], shout, secs:s, you }); } if (p === this.me) this.under(p, text, ms); };
+    const text = this.L.words(q, p, you), s = o?.s || this.V.length(text, q[0], p, you), ms = Math.max(1300, s*1000+500), shout = q[3]?.shout || p.mood > .85, G = this.g.present, M = p.scene?.m, say = () => { if (p === this.me || p.d2 < 81) { this.nowP = p; this.nowE = this.T+s; } if (p.speak) p.speak(text, ms, { id:q[0], shout, secs:s, you, me:!!to && G?.who(to) === this.me }); else { p.say = this.T+s+1; if (p !== this.me) this.g.bubbles?.say(p, text, ms); this.V.say(p, text, { id:q[0], shout, secs:s, you }); } if (p === this.me) this.under(p, text, ms); };
     if (to === undefined && M?.length > 1) to = M[(M.indexOf(p)+1)%M.length]; if (to && G) return G.word(p, to, s, say, shout && !o?.loud ? { ...o, loud:'loud' } : o); say(); return s; // life/present.js: is he near enough, face to face, in time?
   }
+  /** one voice at a time near the player: until when somebody speaks there who is none of L; 0 = nobody. Talks wait for him, idle remarks are left out */
+  other(L) { return this.nowE > this.T && !L.includes(this.nowP) ? this.nowE : 0; }
   /** what the player says: text at the bottom of the screen, unless something more important stands there; everybody else has a bubble */
   under(p, text, ms) { const H = this.g.hud, d = Math.sqrt(p.d2 ?? 0); if (!H || d > 7.5 || H.sub?.classList.contains('on') && !(this.subT > performance.now())) return; this.subT = performance.now()+ms; H.subtitle('', text, ms); }
   /** short remark of a passer-by, asked for by people.js; true if it is settled: a line, a sound, or nothing because nothing fits this moment */
+<<<<<<< HEAD
   bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(p.ty && TYPED[kind] || []), ...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind)) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud' } : null); return true; }
+=======
+  bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind) || p.d2 < 81 && !ATME.test(kind) && this.other([p])) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud', asked:kind !== 'greet' } : null); return true; }
+>>>>>>> origin/work/join
   /** not everybody at once: the same remark only every second and a half; idle talk waits while a conversation runs near the player */
   held(p, kind) { const T = this.T; if (/^(table|bar|greet|wait|rain|weather|mutter)$/.test(kind)) { if (p.scene) return true; for (const S of this.S) if (S.d < HEAR) return true; } return T-(this.cool['b_'+kind] ?? -9) < 1.4 && p.d2 > 9; }
   // ------------------------------------------------------------------ something happens
@@ -73,7 +85,7 @@ export class Talk {
   // ------------------------------------------------------------------ small talk
   update(dt) {
     if (!(dt > 0)) return; const g = this.g, T = this.T; for (let i = 0; i < this.wait.length; i++) { const w = this.wait[i]; if (w.t > T) continue; this.wait.splice(i--, 1); if (w.f) w.f(); else this.witness(w); }
-    for (let i = this.S.length-1; i >= 0; i--) if (!this.step(this.S[i], T)) this.S.splice(i, 1); if ((this.t -= dt) > 0) return; this.t = .3; this.L.mind?.warm(KINDS); this.drivers(); if (T < this.quiet) return; if (T > (this.puffs ??= T+9)) this.body(T); if (T < this.rest) return;
+    this.listen(dt); for (let i = this.S.length-1; i >= 0; i--) if (!this.step(this.S[i], T)) this.S.splice(i, 1); if ((this.t -= dt) > 0) return; this.t = .3; this.L.mind?.warm(KINDS); this.drivers(); if (T < this.quiet) return; if (T > (this.puffs ??= T+9)) this.body(T); if (T < this.rest) return;
     const P = g.player, sp = P.car ? P.car.v?.speed || 0 : 0, loud = g.crowd?.hear && /cheer|chant|boo|sing|panic/.test(g.crowd.hear.mode); if (sp > 3.5 || P.alive === false || loud && R() < .8) return; let n = 0; for (const S of this.S) if (S.d < HEAR) n++; const max = g.R.preset === 'low' ? 1 : 2; if (n >= max || n > 0 && R() < .85) return; this.begin(T);
   }
   begin(T) {
@@ -93,7 +105,7 @@ export class Talk {
   }
   /** plays the next line when it is time; false = the scene is over */
   step(S, T) {
-    let d = 1e9; for (const p of S.m) { if (!this.ok(p) || S.m.length > 1 && dist2(p.x, p.z, S.m[0].x, S.m[0].z) > 30) return this.close(S); d = Math.min(d, p.d2); } S.d = Math.sqrt(d); if (S.d > LOST) return this.close(S); if (S.G) S.G.t = Math.max(S.G.t || 0, T+4); if (T < S.t) return true; if (S.i >= S.L.length) return this.close(S);
+    let d = 1e9; for (const p of S.m) { if (!this.ok(p) || S.m.length > 1 && dist2(p.x, p.z, S.m[0].x, S.m[0].z) > 30) return this.close(S); d = Math.min(d, p.d2); } S.d = Math.sqrt(d); if (S.d > LOST) return this.close(S); if (S.G) S.G.t = Math.max(S.G.t || 0, T+4); if (T < S.t) return true; if (S.i >= S.L.length) return this.close(S); const e = S.d < 9 && this.other(S.m); if (e) { S.t = e+.2; return true; }
     const [w, q] = S.L[S.i++], p = S.m[w] || S.m[0], o = S.m.length > 1 ? S.m[(S.m.indexOf(p)+1)%S.m.length] : null; if (p.say > T+2) { S.i--; S.t = T+.6; return true; } p.say = 0; const s = this.line(p, q, o ? o.sex : 'm'); if (o && s > 2.2 && R() < .3) this.breath(o, R() < .75 ? 'mhm' : 'aha', s*(.4+R()*.35), .6); S.t = T+s+(S.phone ? 1.1+R()*1.9 : S.loose ? .9+R()*1.6 : .25+R()*.45);
     if (p.state === 'chat') for (const m of S.m) { m.act?.(m === p ? ['talk_neutral_1','talk_neutral_2','talk_excited'][R()*3|0] : R() < .16 ? 'laugh' : 'listen', { fade:.35, mute:true }); } else if (p.state === 'sit') p.hold?.(['talk_neutral_1','talk_neutral_2','talk_excited'][R()*3|0], 'arms'); if (o) { p.lookAt?.(o.x, (o.y ?? 0)+(o.state === 'sit' ? 1.28 : 1.6), o.z, s+1); for (const m of S.m) if (m !== p) m.lookAt?.(p.x, (p.y ?? 0)+(p.state === 'sit' ? 1.28 : 1.6), p.z, s+1.2); } return true;
   }

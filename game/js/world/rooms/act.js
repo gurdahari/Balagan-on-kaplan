@@ -1,7 +1,7 @@
 // What the player does in the rooms: take goods from a shelf, pay or walk out without paying, order at a counter, sit down, use whatever stands there. E = the first thing, 1 2 3 = the others.
 // Offers come from the places a kind puts down (kinds.js) and the lists in data/rooms.js. inside.js asks offer(), strip() and use(); acts() is the same for the engine of actions.
 import { lang } from '../../core/i18n.js';
-import { GOODS, DO, TEXTS as X, SAY, HOURS, MUTE } from '../../../data/rooms.js';
+import { GOODS, DO, TEXTS as X, SAY, MUTE } from '../../../data/rooms.js';
 import { hash } from '../../core/util.js';
 import { PURSE } from '../../../data/mall.js';
 import { DESK } from '../../../data/desk.js';
@@ -31,7 +31,7 @@ const FX = {
 const OWN = {
   call:[(A, R) => R.lift && !R.lift.want && !R.lift.due && !A.Q.lifts.ride && !R.lift.at, (A, R) => { A.me.hero.an.play('use', { fade:.12, next:'loco' }); A.Q.lifts.call(R); }],
   floors:[(A, R) => R.lift?.at && !A.Q.lifts.ride && !A.g.life?.reach_?.q, (A, R) => { A.me.hero.an.play('use', { fade:.12, next:'loco' }); A.Q.lifts.choose(R); }],
-  gate:[(A, R) => !A.g.life?.reach_?.q, (A, R) => A.Q.lifts.gate(R)],
+  gate:[(A, R) => !A.g.life?.reach_?.q, (A, R) => A.Q.lifts.gate(R)], reception:[(A, R) => !A.g.life?.reach_?.q, (A, R) => A.Q.lifts.reception(R)],
   hop:[(A, R, s) => { const l = R.m.lanes?.[s.lane], a = l && into(R.p, A.me.x, R.y, A.me.z); return l && !l.want && a[2] > l.z+.3 && !(A.Q.lifts.cards.get(R.B.id) > A.g.time); }, (A, R, s) => A.Q.lifts.hop(R, s)],
 };
 export class Acts {
@@ -50,7 +50,7 @@ export class Acts {
   // ------------------------------------------------------------------ what is offered
   /** see(x, y, z, r, k, o, text) of inside.js chooses the nearest one in front of the player */
   offer(see) {
-    if (this.now) return; const Q = this.Q, R = Q.at; if (!R) { for (const q of Q.list) if (!q.open) { const d = q.at(q.gate(0), .5); see(d[0], this.me.y, d[2], 1.5, 'room', q.shutSpot ||= { shut:q }, `${tr(X.shut)}${clock((HOURS[q.kind] || [9])[0])}`); } this.mute(see); return; }
+    if (this.now) return; const Q = this.Q, R = Q.at; if (!R) { for (const q of Q.list) if (!q.open) { const d = q.at(q.gate(0), .5); see(d[0], this.me.y, d[2], 1.5, 'room', q.shutSpot ||= { shut:q }, this.shut(q)); } this.mute(see); return; }
     for (const s of R.m.spots) { const L = this.list(R, s); if (!L.length) continue; const q = s.w ||= R.at(s.x, -s.z); see(q[0], R.y, q[2], s.r || 1.05, 'room', s, L[0].text); }
     for (const tb of R.tables) for (const s of tb.seats) if (!s.occ) see(s.x, R.y, s.z, .85, 'sit', s, tr(DO.sit)); for (const s of R.bar) if (!s.occ) see(s.x, R.y, s.z, .85, 'sit', s, tr(DO.stool));
   }
@@ -63,13 +63,15 @@ export class Acts {
     const L = [], add = (id, o, f, more = '') => L.push({ id, he:o.he+more, en:o.en+more, text:tr(o)+more, do:f }), G = s.of && GOODS[s.of], n = G && (R.pick[s.of] ??= Math.floor(R.m.w*97%G.length)), k = R.keeper && R.keeper.state === 'post' && R.keeper.alive ? R.keeper : null, next = () => { if (G.length > 1) add('other', X.other, () => { R.pick[s.of] = n+1; this.g.sound.play('ui_click', { vol:.35 }); }); };
     if (s.do && OWN[s.do]) { if (OWN[s.do][0](this, R, s)) add(s.do, DESK[s.do], () => OWN[s.do][1](this, R, s)); if (s.name === 'till' && k) add('hello', DO.hello, () => this.talk(R)); return L; }
     if (s.name === 'till') { if (this.basket.length && this.of === R) { add('pay', X.pay, () => this.pay(R), ` · ${nis(this.sum())}`); if (!R.asked) add('deal', X.deal, () => this.deal(R)); add('back', X.back, () => { this.basket.length = 0; this.g.sound.play('plastic_drop_1', { vol:.4 }); }); } else if (k) { if (G) { const q = G[n%G.length]; add('buy', { he:X.buy.he+q.he, en:X.buy.en+q.en }, () => this.buy(R, q), ` · ${nis(cents(q.nis*(R.deal || 1)))}`); next(); } if (!R.asked && G) add('deal', X.deal, () => this.deal(R)); else add('hello', DO.hello, () => this.talk(R)); } return L; }
-    if (s.do) { const D = DO[s.do] || DESK[s.do]; if (D && !(s.occ && D.sit)) add(s.do, D, () => this.start(R, s, D), D.nis ? ` · ${nis(D.nis)}` : ''); }
+    if (s.do) { const D = s.deed || DO[s.do] || DESK[s.do]; if (D && !(s.occ && D.sit)) add(s.do, D, () => this.start(R, s, D), D.nis ? ` · ${nis(D.nis)}` : ''); }
     if (s.name === 'look' && G) { const q = G[n%G.length]; add('take', { he:X.take.he+q.he, en:X.take.en+q.en }, () => this.take(R, q), ` · ${nis(q.nis)}`); next(); } return L;
   }
   /** the strip on the screen; the same object as long as nothing changes */
   strip(o) { if (o.mute) return o.s ||= [['E', tr(X.knock)]]; const R = this.Q.at; if (!R || o.shut) return null; const L = this.list(R, o), key = L.map(q => q.text).join('|'); if (this.last?.key === key) return this.last.strip; return (this.last = { key, strip:L.slice(0, 4).map((q, i) => [i ? String(i) : 'E', q.text]) }).strip; }
+  /** 'closed, opens tomorrow at 8:00' */
+  shut(R) { const h = Math.floor(this.g.sky.hours); if (R.shutH === h && R.shutL === lang()) return R.shutS; const q = this.Q.again(R.e), d = X.days[q.day]; R.shutH = h; R.shutL = lang(); return R.shutS = (q.d ? q.d === 1 ? tr(X.tomorrow) : tr(X.later).replace('%', d[lang() === 'en' ? 1 : 0]) : tr(X.shut))+clock(q.h); }
   acts() { const A = this.g.inside?.at, R = this.Q.at; return A?.k === 'room' && R && !A.o.shut && !A.o.mute ? this.list(R, A.o) : []; }
-  use(o, i = 0) { const T = this.g.time, R = this.Q.at; if (this.busy > T) return true; this.busy = T+.25; if (o.mute) { this.busy = T+1.2; for (const t of [0, .16, .34]) this.g.after(t, () => this.g.sound.play('hit_glass_1', { vol:.16 })); this.toast(o.mute, 4800); return true; } if (o.shut) { this.g.sound.play('hit_glass_1', { vol:.25 }); this.toast(`${tr(X.shut)}${clock((HOURS[o.shut.kind] || [9])[0])}`); return true; } if (!R) return false; const A = this.list(R, o)[i]; if (!A) return false; A.do(); this.g.inside.t = 0; return true; }
+  use(o, i = 0) { const T = this.g.time, R = this.Q.at; if (this.busy > T) return true; this.busy = T+.25; if (o.mute) { this.busy = T+1.2; for (const t of [0, .16, .34]) this.g.after(t, () => this.g.sound.play('hit_glass_1', { vol:.16 })); this.toast(o.mute, 4800); return true; } if (o.shut) { this.g.sound.play('hit_glass_1', { vol:.25 }); this.toast(this.shut(o.shut)); return true; } if (!R) return false; const A = this.list(R, o)[i]; if (!A) return false; A.do(); this.g.inside.t = 0; return true; }
   // ------------------------------------------------------------------ buying
   event(kind, R, k, what, to = R.keeper, tags = []) { this.g.emit('event', { kind, x:this.me.x, z:this.me.z, k, who:'player', to:to || null, what, tags:['room', R.kind, ...tags], r:7 }); }
   take(R, G) { if (this.of !== R) { this.basket.length = 0; this.of = R; } if (this.basket.length >= 8) { this.toast(X.full); return; } this.basket.push(G); this.me.hero.an.play('use', { fade:.12, next:'loco' }); this.g.sound.play(any(['pickup_1','cardboard_1','plastic_drop_1']), { vol:.4 }); this.toast(`${tr(X.basket)}: ${tr(G)}${this.basket.length > 1 ? ` (${this.basket.length})` : ''} · ${nis(this.sum())}`, 2200); }

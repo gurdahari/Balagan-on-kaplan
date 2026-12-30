@@ -122,10 +122,18 @@ def direct(u, v):
 
 WAIT = {p['id'] for p in P.values() if p['base'] != p['id'] and p['id'] not in ('m15', 'm16')}      # get no lines yet: the owner has to hear them first (listen5.mp3). Empty = everybody works
 ACCENT = set('ye_m iq_m es_m bb_f fr_y us_f fi_f'.split())     # come from somewhere else: only for figures who do so too, never for anybody in the street
+# types of the city (game/data/dialogue/types.js, pulse.js): who may say their lines, chosen by hand. The owner wants no foreign voice where nobody comes from abroad
+SUIT = {k: v.split() for k, v in dict(ty_snob='f3 f12 f6', ty_north='m25 f10 m10 f3', ty_poser='f1', ty_snapper='m2', ty_hipster='m2 m16', ty_tech='m1 m10 f6', ty_mat='f9 f5', ty_gym='m14', ty_walker='f2 f1',
+    ty_slipper='m4', ty_savta='f7', ty_courier='m1 m14', ty_agent='m10', ty_kid='m2 f12 f9', ty_exkid='m6 m16', ty_soldier='m2', ty_french='fr_y m13', ty_taglit='us_f f2', ty_guide='m9', ty_surfer='m2', ty_winer='f4 m16',
+    ty_dj='m16', ty_date='m1 f6', ty_bride='f1', ty_groom='m2', ty_photog='m5', ty_winter='f10', ty_summer='m2', ty_voice='f4', ty_warden='m4 m15', ty_smoker='f4', ty_investor='m5 m10', ty_catlady='f7', ty_blower='m6', ty_vegan='f9', ty_shawarma='m6').items()}
 def fit(p, who, sex, age, hot_, roles):
     """how well a person suits a line, 0 = not at all. roles = cast.js, for roles that nobody in P has"""
-    if sex and p['sex'] != sex or hot_ and p['clean'] or p['id'] in WAIT: return 0
+    if sex and p['sex'] != sex: return 0
+    own = next((SUIT[w] for w in who if w in SUIT), None)
+    if own: return max(0, 1-.25*own.index(p['id'])) if p['id'] in own else 0
+    if hot_ and p['clean'] or p['id'] in WAIT: return 0
     who = [w for w in who if w != 'neutral']
+    if p['id'] in ACCENT and not p['roles'] & set(who): return 0
     if not who: return 0 if p['extra'] or p['id'] in ACCENT or age and p['age'] != age or not age and p['age'] == 'old' and p['w'] < .5 else p['w']
     if p['roles'] & set(who): return (3 if p['extra'] else 1)*(1 if not age or p['age'] == age else .3)
     return 0 if p['extra'] or any(set(who) & q['roles'] for q in P.values()) else .5 if any(roles.get(w, {}).get('age', p['age']) == p['age'] for w in who) else .05
