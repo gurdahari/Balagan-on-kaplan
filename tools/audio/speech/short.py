@@ -10,6 +10,7 @@ ROWS = dict(
   plain=('', -18, dict(pr_hi_back=2, pr_hi=1, ps_yes=1.5, ps_what=1.5, pr_hib_evening=1.3, pr_hi_evening=1, ps_sorry=1.5, ps_no=1.5, ps_thanks=1, ps_ok=1, pr_hib_morning=1.3, pr_hi_morning=1, ps_wait=1, pr_bye_back=1, ps_welcome=1, pr_wait=1)),
   cross=('[annoyed] ', -18, dict(pr_busy=1.5, ps_off=1)),
   loud=('[shouting] ', -15.5, dict(pr_late=1, pr_left=1, ps_warn=1)),
+  aside=('', -20.5, dict(pr_left_low=1)),
   low=('[quietly] ', -20.5, dict(mm_yes=2, mm_no_way=1, mm_go_on=1, mm_laugh=1, mm_sad=1)))
 LONG = {'pr_wait_2', 'pr_wait_3', 'pr_wait_4', 'mm_laugh_3', 'mm_go_5'}     # too long for this list, they are dealt like any other line
 MEN, WOMEN = 'm1 m3 m5 m9 m2 m10 m6 m4 m11 m12 m14 m15 m16 m13 m7 m25 ar_m ru_m'.split(), 'f1 f3 f4 f2 f6 f10 f5 f12 f9 f7 ar_f'.split()
