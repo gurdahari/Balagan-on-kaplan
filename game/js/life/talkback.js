@@ -1,6 +1,7 @@
 // The hero writes to somebody (Enter while the two look at each other), the ear understands it (ear.js), and the person answers with what he knows, thinks and has lived through.
 // What was said becomes facts for the choice of words (t_rent, i_askopinion) and 64 numbers in the middle of the moment; the light AI of brain.js looks the answer up among everything that is true here (data/dialogue/talkback.js).
 // What has a deed in the game (an insult, a joke, a threat ...) goes the way of that deed: the minds decide what follows, the others see it. The answer is never only a sentence: body() and after() say what the person does.
+import { TYPED } from '../audio/talk.js';
 import { hash, dist2, clamp } from '../core/util.js';
 import { lang } from '../core/i18n.js';
 import { Ear, clean } from './ear.js';
@@ -67,7 +68,7 @@ export class TalkBack {
   }
   /** one line of these kinds, not one that he has said to the hero in this talk */
   reply(p, kinds, what, about, put) {
-    const g = this.g, K = g.scape?.talk, M = this.mem(p); if (!K) return 0; const C = K.ctx(p, 'player'); let l = null; for (let i = 0; i < 4; i++) { l = K.L.pick(kinds, p, C, K.V); if (!l || !M.ids.has(l[0])) break; l = null; } if (!l) return 0; M.ids.add(l[0]); if (put?.pre) l = [l[0], put.pre[0]+l[1], put.pre[1]+l[2], l[3]]; if (put?.t && l[1].includes('%')) l = [l[0], l[1].replace(/%/g, () => put.t[0]), l[2].replace(/^%/, cap(put.t[1])).replace(/%/g, () => put.t[1]), l[3]];
+    const g = this.g, K = g.scape?.talk, M = this.mem(p); if (!K) return 0; if (p.ty && TYPED[what] && !put) kinds = [...TYPED[what], ...kinds]; const C = K.ctx(p, 'player'); let l = null; for (let i = 0; i < 4; i++) { l = K.L.pick(kinds, p, C, K.V); if (!l || !M.ids.has(l[0])) break; l = null; } if (!l) return 0; M.ids.add(l[0]); if (put?.pre) l = [l[0], put.pre[0]+l[1], put.pre[1]+l[2], l[3]]; if (put?.t && l[1].includes('%')) l = [l[0], l[1].replace(/%/g, () => put.t[0]), l[2].replace(/^%/, cap(put.t[1])).replace(/%/g, () => put.t[1]), l[3]];
     const b = BODY[what]; if (b && (what !== 'askway' || put?.at)) g.after(.25, () => { if (put?.at) p.lookAt?.(put.at[0], (p.y ?? 0)+1.6, put.at[1], 1.8); g.present.sign(p, b); }); const d = GLAD[what] ?? 0; if (d) { this.L.like(p, d); const m = g.minds?.of(p); if (m) { if (d > .04) m.feel('joy', d); else if (d < -.1) m.feel('anger', -d); } } this.last = { p, what, id:l[0], he:l[1], en:l[2] }; return K.line(p, l, g.player.sex || 'm', 'player', { why:'typed' });
   }
   /** what the game knows and the line has a place for (%): { t:[he, en], k:kinds, at:[x, z] } */
