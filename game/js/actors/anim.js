@@ -8,7 +8,7 @@ export const NB = 23, NQ = NB*4, PN = NQ+3;                      // a pose = 23 
 const mask = f => { const m = new Float32Array(NB); for (const k in B) m[B[k]] = f[k] ?? 0; return m; };
 export const MASK = {
   upper: mask({ spine:.35, spine1:.7, spine2:1, neck:1, head:1, clavL:1, armL:1, foreL:1, handL:1, clavR:1, armR:1, foreR:1, handR:1 }),
-  arms:  mask({ spine2:.25, clavL:1, armL:1, foreL:1, handL:1, clavR:1, armR:1, foreR:1, handR:1 }),
+  head:  mask({ spine2:.12, neck:1, head:1 }), arms:  mask({ spine2:.25, clavL:1, armL:1, foreL:1, handL:1, clavR:1, armR:1, foreR:1, handR:1 }),
   armR:  mask({ clavR:1, armR:1, foreR:1, handR:1 }), armL: mask({ clavL:1, armL:1, foreL:1, handL:1 }), full: mask(Object.fromEntries(Object.keys(B).map(k => [k, 1]))),
 };
 export class Skel {
@@ -82,7 +82,7 @@ const LOCO = { idle:'idle_neutral_1', walk:'walk_neutral_1', run:'run_neutral_1'
 const hands = c => { const o = c.row, p = [].concat(c.prop || [], c.props || []).map(q => q.bone), h = o ? hands(c.base) : [0,0]; return [0,1].map(j => h[j] || o?.arms || o?.hands?.[j] || p.includes(j ? 'handR' : 'handL') ? 1 : 0); };
 /** a motion in which both feet stay where they are (talks, listens, waits; no dance, no step): found out once per clip */
 const stands = (L, c) => c.stands ??= !(c.speed > .05) && !c.move && !c.path && !c.turn && !c.side && (() => { const P = [], n = 12, k = c.sk.bind; for (let i = 0; i < n; i++) { L.sample(c, c.dur*(i+.5)/n, T3); const G = c.sk.fk(T3, [T3[NQ], T3[NQ+1], T3[NQ+2]]); if (G[B.pelvis*7+5] < k[B.pelvis*7+5]*.86) return false; for (const [, , f] of FEET) { const o = f*7; if (G[o+5] > k[o+5]+.035) return false; (P[f] ||= []).push([G[o+4], G[o+6]]); } } return FEET.every(([, , f]) => P[f].every(q => Math.hypot(q[0]-P[f][0][0], q[1]-P[f][0][1]) < .035)); })();
-const FEET = [[B.thighL, B.calfL, B.footL, B.toeL], [B.thighR, B.calfR, B.footR, B.toeR]], V = [0,0,0], W = [0,0,0], spinY = (G, o, s, c) => { const x = G[o], y = G[o+1], z = G[o+2], w = G[o+3]; G[o] = c*x+s*z; G[o+1] = c*y+s*w; G[o+2] = c*z-s*x; G[o+3] = c*w-s*y; };
+export const FEET = [[B.thighL, B.calfL, B.footL, B.toeL], [B.thighR, B.calfR, B.footR, B.toeR]], ARMS = [[B.armL, B.foreL, B.handL, B.handL], [B.armR, B.foreR, B.handR, B.handR]], V = [0,0,0], W = [0,0,0], spinY = (G, o, s, c) => { const x = G[o], y = G[o+1], z = G[o+2], w = G[o+3]; G[o] = c*x+s*z; G[o+1] = c*y+s*w; G[o+2] = c*z-s*x; G[o+3] = c*w-s*y; };
 /** turns a bone (world rotation at G[o]) by the shortest way from direction a to direction b */
 const lead = (G, o, a, b) => { let x = a[1]*b[2]-a[2]*b[1], y = a[2]*b[0]-a[0]*b[2], z = a[0]*b[1]-a[1]*b[0], w = Math.hypot(a[0], a[1], a[2])*Math.hypot(b[0], b[1], b[2])+a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; const l = 1/(Math.hypot(x, y, z, w) || 1); x *= l; y *= l; z *= l; w *= l; const X = G[o], Y = G[o+1], Z = G[o+2], U = G[o+3]; G[o] = w*X+x*U+y*Z-z*Y; G[o+1] = w*Y-x*Z+y*U+z*X; G[o+2] = w*Z+x*Y-y*X+z*U; G[o+3] = w*U-x*X-y*Y-z*Z; };
 /** brings a foot of the finished pose to (x, y, z), turned by f round the vertical, the toes down by d; the knee goes along */
@@ -94,7 +94,7 @@ function leg(G, [th, kn, an, to], x, y, z, f, d) {
 }
 /** one individually animated person */
 export class Animator {
-  constructor(lib, sex, loco) { this.lib = lib; this.sex = sex; this.sk = lib.skel[sex]; this.pose = new Float32Array(PN); this.from = new Float32Array(PN); this.fade = 1; this.ft = .22; this.mode = 'loco'; this.clip = null; this.t = Math.random()*4; this.rate = 1; this.p = Math.random(); this.v = 0; this.layers = []; this.ex = new Array(NB).fill(null); this.sight = [0,0,0]; this.lq = new Float32Array(4); this.lw = 0; this.yawL = 0; this.pitchL = 0; this.lean = [0,0]; this.setLoco(loco); this.G = new Float32Array(NB*7); this.done = false; this.yd = null; this.w = 0; this.X = this.Z = 0; this.S = 1; this.dt = 0; this.still = false; this.feet = null; this.pw = 0; }
+  constructor(lib, sex, loco) { this.lib = lib; this.sex = sex; this.sk = lib.skel[sex]; this.pose = new Float32Array(PN); this.from = new Float32Array(PN); this.fade = 1; this.ft = .22; this.mode = 'loco'; this.clip = null; this.t = Math.random()*4; this.rate = 1; this.p = Math.random(); this.v = 0; this.layers = []; this.ex = new Array(NB).fill(null); this.sight = [0,0,0]; this.lq = new Float32Array(4); this.lw = 0; this.yawL = 0; this.pitchL = 0; this.lean = [0,0]; this.setLoco(loco); this.G = new Float32Array(NB*7); this.done = false; this.yd = null; this.w = 0; this.X = this.Z = 0; this.S = 1; this.dt = 0; this.still = false; this.feet = null; this.pw = 0; this.nudge = null; }
   setLoco(o) { this.L = {}; for (const k in LOCO) this.L[k] = this.lib.get(o?.[k] || LOCO[k], this.sex) || this.lib.get(LOCO[k], this.sex); }
   cut(t = .22) { this.from.set(this.pose); this.fade = this.fresh === undefined ? 1 : 0; this.ft = t; }
   /** full-body clip; returns its length in seconds */
@@ -153,6 +153,6 @@ export class Animator {
       mul(Q1, Q1[0], Q1[1], Q1[2], Q1[3], -G[o], -G[o+1], -G[o+2], G[o+3]); const g = Q1[3] < 0 ? -1 : 1, h = Math.acos(Math.min(1, Q1[3]*g)), n = Math.sin(h), k = n < 1e-5 ? 0 : Math.sin(h*lw/3)/n*g, w = Math.cos(h*lw/3);
       for (const b of BACK) { const e = X[b], f = E[b]; if (f) mul(e, Q1[0]*k, Q1[1]*k, Q1[2]*k, w, f[0], f[1], f[2], f[3]); else { e[0] = Q1[0]*k; e[1] = Q1[1]*k; e[2] = Q1[2]*k; e[3] = w; E[b] = e; } }
     }
-    const G = this.sk.fk(q, OFF, E, this.G); if (this.dt && (this.still || this.pw)) this.plant(G); return G;
+    const G = this.sk.fk(q, OFF, E, this.G); if (this.dt && (this.still || this.pw)) this.plant(G); const n = this.nudge; if (n && n[3] > .01) { const A = ARMS[n[0]], o = A[2]*7, k = n[3]; leg(G, A, G[o+4]+n[1]*k, G[o+5]+n[2]*k, G[o+6], 0, 0); } return G;
   }
 }

@@ -19,7 +19,11 @@ import * as passing from './passing.js';
 import * as company from './company.js';
 import * as present from './present.js';
 import * as place from './place.js';
+import * as fame from './fame.js';
+import * as talkback from './talkback.js';
+import * as whims from './whims.js';
 import * as thMinds from './threads_minds.js';
+import * as thSaw from './threads_saw.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
 const ALL = [
@@ -42,8 +46,9 @@ const ALL = [
   passing,
   company,
   present,
-  place,
+  place, fame, talkback, whims,
   thMinds,
+  thSaw,
   ...T1,
   ...T2,
 ], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);

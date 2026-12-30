@@ -1,5 +1,7 @@
 // What a situation can be made of: id | group | weight | Hebrew | English. The words are only for the sentence model (tools/brain/build.sh); the game knows the ids and the numbers that come out of them.
 // weight: how much it pulls when it is true. 0 = only a fact that a line may need (it draws nothing towards itself). Events come from game/data/minds.js (KINDS) and are added as e:<kind>.
+import { readFileSync } from 'node:fs';
+const EAR = f => readFileSync(new URL('ear/'+f, import.meta.url), 'utf8').trim().split('\n').map(l => l.split('|'));
 const T = `
 dawn|when|.4|חמש בבוקר, זריחה, העיר עוד ישנה|five in the morning, sunrise, the city is still asleep
 morning|when|.3|בוקר, קפה ראשון, בדרך לעבודה|morning, the first coffee, on the way to work
@@ -259,7 +261,76 @@ mytaxi|event|0||
 mybus|event|0||
 myscooter|event|0||
 bystanders|event|0||
-never|event|0||`;
+never|event|0||
+now_dance|you|.8|אתה רוקד פה באמצע|you are dancing here in the middle of everything
+once_dance|you|.8|בפעם הקודמת אתה רוקד פה באמצע|last time you are dancing here in the middle of everything
+now_sing|you|.8|אתה שר פה בקול|you are singing here out loud
+once_sing|you|.8|בפעם הקודמת אתה שר פה בקול|last time you are singing here out loud
+now_shout|you|.7|למה אתה צועק פה|why are you shouting here
+once_shout|you|.7|בפעם הקודמת למה אתה צועק פה|last time why are you shouting here
+now_rude|you|.7|קיללת מישהו פה|you insulted somebody here
+once_rude|you|.7|בפעם הקודמת קיללת מישהו פה|last time you insulted somebody here
+now_fight|you|1|הרבצת פה למישהו|you hit somebody here
+once_fight|you|1|בפעם הקודמת הרבצת פה למישהו|last time you hit somebody here
+now_theft|you|1|גנבת פה|you stole something here
+once_theft|you|1|בפעם הקודמת גנבת פה|last time you stole something here
+now_gift|you|.7|נתת פה מתנה למישהו|you gave somebody a present here
+once_gift|you|.7|בפעם הקודמת נתת פה מתנה למישהו|last time you gave somebody a present here
+now_help|you|.8|עזרת פה למישהו|you helped somebody here
+once_help|you|.8|בפעם הקודמת עזרת פה למישהו|last time you helped somebody here
+now_charm|you|.5|החמאת פה למישהו|you paid somebody a compliment here
+once_charm|you|.5|בפעם הקודמת החמאת פה למישהו|last time you paid somebody a compliment here
+now_joke|you|.6|סיפרת פה בדיחה|you told a joke here
+once_joke|you|.6|בפעם הקודמת סיפרת פה בדיחה|last time you told a joke here
+now_mess|you|.8|עשית פה בלגן, שברת, שפכת|you made a mess here, you broke and spilled things
+once_mess|you|.8|בפעם הקודמת עשית פה בלגן, שברת, שפכת|last time you made a mess here, you broke and spilled things
+now_gun|you|1|שלפת פה נשק|you pulled out a weapon here
+once_gun|you|1|בפעם הקודמת שלפת פה נשק|last time you pulled out a weapon here
+now_crash|you|1|התנגשת פה עם רכב|you crashed a car here
+once_crash|you|1|בפעם הקודמת התנגשת פה עם רכב|last time you crashed a car here
+now_sleep|you|.9|שכבת פה וישנת|you lay down and slept here
+once_sleep|you|.9|בפעם הקודמת שכבת פה וישנת|last time you lay down and slept here
+now_ground|you|.6|ישבת פה על הרצפה|you sat on the floor here
+once_ground|you|.6|בפעם הקודמת ישבת פה על הרצפה|last time you sat on the floor here
+now_film|you|.7|צילמת פה אנשים|you filmed people here
+once_film|you|.7|בפעם הקודמת צילמת פה אנשים|last time you filmed people here
+now_weird|you|.8|דיברת פה עם חפצים|you talked to things here, you behaved strangely
+once_weird|you|.8|בפעם הקודמת דיברת פה עם חפצים|last time you talked to things here, you behaved strangely
+now_horn|you|.8|צפרת פה|you honked here
+once_horn|you|.8|בפעם הקודמת צפרת פה|last time you honked here
+now_climb|you|.8|טיפסת פה על דברים|you climbed on things here
+once_climb|you|.8|בפעם הקודמת טיפסת פה על דברים|last time you climbed on things here
+now_beg|you|.6|ביקשת פה כסף|you asked people for money here
+once_beg|you|.6|בפעם הקודמת ביקשת פה כסף|last time you asked people for money here
+now_buy|you|.3|קנית פה|you bought something here
+once_buy|you|.3|בפעם הקודמת קנית פה|last time you bought something here
+now_clean|you|.7|ניקית פה|you cleaned up here
+once_clean|you|.7|בפעם הקודמת ניקית פה|last time you cleaned up here
+again|you|.3|חזרת אלינו שוב|you are back here again
+longago|you|.2|לא ראינו אותך זמן רב|we have not seen you for a long time
+pro|me|0||
+contra|me|0||
+fedup|me|0||
+regular|you|.4|אתה כבר לקוח קבוע פה|you are a regular here by now
+told|you|.3|סיפרו לי עליך|people told me about you
+floor|where|.5|משרד, קומת משרדים, ישיבות ומקרר משותף|an office, desks, meetings and a shared fridge
+lobby|where|.5|לובי של בניין, שומר, מעלית|the lobby of a tower, a guard, a lift
+techfloor|where|.6|חברת הייטק, מסכים, ספרינט, מתכנתים|a high-tech company, screens, sprints, programmers
+lawfloor|where|.6|משרד עורכי דין, תיקים, חוזים|a law firm, files, contracts
+adfloor|where|.5|סטודיו לעיצוב, רעיונות, דדליין|a creative agency, ideas, deadlines
+cityfloor|where|.6|משרד ממשלתי, תור, טפסים, חותמת|a government office, a queue, forms, a stamp
+callfloor|where|.5|מוקד שירות, אוזניות, שיחה מוקלטת|a call centre, headsets, this call is recorded
+synagogue|where|.7|בית כנסת, תפילה, שקט|a synagogue, prayer, quiet
+post|where|.6|סניף דואר, תור, חבילות|a post office, a queue, parcels
+library|where|.6|ספרייה, שקט, ספרים|a library, silence, books
+theatre|where|.5|תיאטרון, הצגה|a theatre, a play
+museum|where|.6|מוזיאון, מוצגים, לא לגעת|a museum, exhibits, do not touch
+school|where|.4|בית ספר, מסדרון|a school, a corridor
+youth|where|.3|מועדון נוער|a youth club
+community|where|.4|מרכז קהילתי, חוגים|a community centre, evening classes
+bureau|where|.6|לשכה, פקידים, תור|an office of the authorities, clerks, a queue`;
 export const ATOMS = T.trim().split('\n').map(l => { const [id, group, w, he, en] = l.split('|'); return { id, group, w:+w, he, en }; });
+// what the hero writes to somebody (tools/brain/ear): t_<subject> and i_<question> are facts as long as the answer is chosen
+for (const [id, he, , en] of EAR('topics.txt')) ATOMS.push({ id:'t_'+id, group:'you', w:1, he:he.split(',').slice(0, 3).join(', '), en }); for (const [id, he, , en] of EAR('intents.txt')) ATOMS.push({ id:'i_'+id, group:'you', w:.35, he:he.split(';').slice(0, 2).join(', ').replace(/\{.\}/g, ''), en });
 /** everything that can happen, from the table of the minds: the harder it is the more it pulls */
 export const events = KINDS => Object.entries(KINDS).map(([k, v]) => { const t = (s, f) => s.replace(/\[([^|\]]*)(\|[^\]]*)?\]/g, '$1').replace(/\{([^|}]*)\|([^}]*)\}/g, '$1').replace(/%t/g, f[0]).replace(/%w|%W|%o/g, f[1]).replace(/%n/g, f[2]).trim(); return { id:'e:'+k, group:'event', w:1, he:t(v[2], ['מישהו', 'משהו', 'חדשות']), en:'somebody '+t(v[3], ['somebody', 'something', 'had news']) }; });
