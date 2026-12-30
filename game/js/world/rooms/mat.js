@@ -9,9 +9,9 @@ let pic = null;
 /** pictures of goods, posters and screens (tools/rooms/goods.py) */
 export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBitmap('assets/tex/goods.webp')]).then(([j, b]) => { GOODS = j; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close?.(); pic = new THREE.CanvasTexture(c); pic.flipY = false; pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 4; pic.generateMipmaps = true; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.onUpdate = () => { c.width = c.height = 1; pic.onUpdate = null; }; }).catch(e => console.warn('goods', e.message));
 const VS = /* glsl */`
-attribute vec4 color,aK; uniform vec4 uDoor[4]; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
+attribute vec4 color,aK; uniform vec4 uDoor[10]; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
 void main(){ vec3 p=position,n=normal; vL=int(aK.x+.5); vX=aK.w;
- if(vL<50&&vX>.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
+ if(vL<50&&vX>.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
  vP=p; vN=n; vC=pow(color.rgb,vec3(2.2)); vA=color.a; vI=vec2(aK.y/128.,aK.z/255.); vT=uv; vE=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 const ROOM = /* glsl */`
 precision mediump sampler2DArray;
@@ -26,6 +26,8 @@ vec3 around(vec3 p,vec3 r,float b){
  else if(t==t3.z&&r.z>0.){ float s=.02+b*.5,k=smoothstep(uWin.x-s,uWin.x+s,q.x)*smoothstep(uWin.y+s,uWin.y-s,q.x)*smoothstep(uWin.z-s,uWin.z+s,q.y)*smoothstep(uWin.w+s,uWin.w-s,q.y); e=mix(uRW*uLc*lv*.4,uFogCol*mix(.45,1.05,smoothstep(.6,2.2,q.y)),k); }
  else e=uRW*(uLc*lv*(.36+.24*smoothstep(0.,1.6,q.y))+uFogCol*uSkyK*.22*exp(q.z*.4)); return e; }
 vec3 dayl(){ return uFogCol*vec3(1.22,1.13,1.)*uSkyK; }
+// what lies right under a lamp or at the window stays below white: above the light of the room it rises ever slower, to 1.25 times at most
+vec3 soft(vec3 l){ float a=dot(l,vec3(.3,.6,.1)),m=dot(uLc,vec3(.3,.6,.1))*.9; return a>m?l*(m+(a-m)/(1.+(a-m)/(m*.38)))/a:l; }
 `;
 const FS = ROOM + /* glsl */`
 uniform sampler2DArray mC; uniform sampler2D tG; uniform float mS[32];
@@ -39,7 +41,7 @@ void main(){
  // soft corners: how near are the other sides of the room
  vec3 a=vec3(uR.x-abs(vP.x),min(vP.y,uR.y-vP.y),min(-vP.z,uR.z+vP.z)); a=mix(max(a,0.),vec3(9.),step(.5,A)); vec3 k=1.-vec3(.34,.40,.34)*exp(-a*4.6); float ao=k.x*k.y*k.z;
  if(N.y>.9&&vP.y<.09) for(int i=0;i<${FEET};i++){ vec2 d=vP.xz-uFt[i].xy; float l=dot(d,d); ao*=1.-uFt[i].z*(.62*exp(-l*26.)+.30*exp(-l*4.6)); }
- vec3 li=uLc*vI.x*uR.w+dayl()*vI.y+vec3(.010,.011,.013),o=c*li*ao*(1.-.85*me);
+ vec3 li=soft(uLc*vI.x*uR.w+dayl()*vI.y+vec3(.010,.011,.013)),o=c*li*ao*(1.-.85*me);
  if(gl+me>.01){ vec3 r=reflect(-V,N); float nv=clamp(dot(N,V),0.,1.),f=pow(1.-nv,5.),oc=vA*(.35+.65*ao); vec3 e=around(vP,r,bl); o+=e*oc*(gl*(.035+.62*f*(1.-bl))+me*mix(c,vec3(1.),f*.5)*1.25); }
  gl_FragColor=vec4(o,1.); }`;
 const GLASS = ROOM + /* glsl */`
@@ -48,7 +50,7 @@ void main(){ vec3 N=normalize(vN),V=normalize(vE-vP); if(dot(N,V)<0.) N=-N; floa
 /** the two materials of one place in the pool: they share the program, every place has values of its own */
 export function roomMaterials(g) {
   const T = g.ground.tex, m = roomMaterials.m ||= (() => { const m = new Float32Array(32); T.info.forEach(k => m[k.i] = 1/k.metres); return m; })(), v = (n, k) => Array.from({ length:n }, () => k === 4 ? new THREE.Vector4() : new THREE.Vector3(0, 0, 0));
-  const u = { uR:{value:new THREE.Vector4(2,3,8,1)}, uWin:{value:new THREE.Vector4(-1.4,1.4,.3,2.5)}, uRW:{value:new THREE.Color(.6,.58,.54)}, uRF:{value:new THREE.Color(.3,.28,.25)}, uRC:{value:new THREE.Color(.7,.7,.68)}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uSkyK:{value:1}, uLp:{value:v(LAMPS)}, uFt:{value:v(FEET)}, uDoor:{value:v(4, 4)}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, mC:{value:T.c}, mS:{value:m}, tG:{value:pic || white()} };
+  const u = { uR:{value:new THREE.Vector4(2,3,8,1)}, uWin:{value:new THREE.Vector4(-1.4,1.4,.3,2.5)}, uRW:{value:new THREE.Color(.6,.58,.54)}, uRF:{value:new THREE.Color(.3,.28,.25)}, uRC:{value:new THREE.Color(.7,.7,.68)}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uSkyK:{value:1}, uLp:{value:v(LAMPS)}, uFt:{value:v(FEET)}, uDoor:{value:v(10, 4)}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, mC:{value:T.c}, mS:{value:m}, tG:{value:pic || white()} };
   const solid = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:FS, side:THREE.FrontSide }), glass = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:GLASS, transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor }); solid.name = 'room'; glass.name = 'roomglass'; return { u, solid, glass };
 }
 let W1 = null; const white = () => { if (!W1) { W1 = new THREE.DataTexture(new Uint8Array([255,255,255,255]), 1, 1); W1.colorSpace = THREE.SRGBColorSpace; W1.needsUpdate = true; } return W1; };
