@@ -35,7 +35,7 @@ export function line(font, s) {
 }
 const SOLID = [839/2048, 18/1536, .5/2048, .5/1536];                          // a spot of the letter picture that is full
 // panes of the fronts of the kit (metres of the module, tools/facades/kit_door.py): the one beside the door carries the opening hours
-const PANES = { shop_glass_a:{ door:[-.485,.445,.438,2.575], panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575]] }, shop_glass_b:{ door:[.58,.14,1.46,2.68], panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68]] }, shop_wood:{ door:[.53,.65,1.0,2.10], panes:[[-1.01,.65,-.57,2.10],[1.04,.65,1.5,2.10]] } };
+const PANES = { shop_glass_a:{ door:[-.485,.445,.438,2.575], panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575]] }, shop_glass_b:{ door:[.58,.14,1.46,2.68], panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68]] }, shop_wood:{ door:[.53,.65,1.0,2.10], panes:[[-1.01,.65,-.57,2.10],[1.04,.65,1.5,2.10]] } }; PANES.shop_glass_f = PANES.shop_glass_m = PANES.shop_glass_b;
 const hx = s => { const v = parseInt(s.slice(1), 16); return [v>>16&255, v>>8&255, v&255].map(c => Math.pow(c/255, 2.2)); };
 export class Signs {
   constructor() { this.b = []; this.t = []; this.p = []; }   // boards, letters and marks, small print on the windows
