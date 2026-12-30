@@ -82,7 +82,7 @@ class Come {
   sees(p) { const d = this.E.d, dx = d.x+d.nx*.5-p.x, dz = d.z+d.nz*.5-p.z, D = Math.hypot(dx, dz) || 1; return this.E.H.g.phys.cast(p.x, (p.y ?? d.y)+1, p.z, dx/D, 0, dz/D, D-.3, GR.cam) === Infinity; }
   off() { const i = this.E.way.indexOf(this); if (i >= 0) this.E.way.splice(i, 1); }
   abort() { this.drop(); }
-  drop() { this.k = 'off'; this.off(); const C = this.C; if (!C) { if (!this.m[0].gone) this.m[0].goal = null; return; } if (C.visit === this) { C.visit = null; C.goal = C.K.goal(C.m[0]); } }
+  drop() { this.k = 'off'; this.off(); const C = this.C; if (!C) { if (!this.m[0].gone) this.m[0].goal = null; return; } if (C.visit === this) { C.visit = null; if (!C.over && C.m[0]) C.goal = C.K.goal(C.m[0]); } }
 }
 
 // ------------------------------------------------------------------ one happening in one house
