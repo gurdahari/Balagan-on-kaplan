@@ -107,3 +107,27 @@ def backward_shield():
     """gives way to a water jet from the front, 0.9 m/s backwards, one arm before the face, the other out for balance"""
     c = moving('backward_shield', 'walk_slow_01', .9, 180, back=True, drop=.085, lean=14, swing=.7); c.meta.pop('hipYaw', 0); c.frame.update(lh='head', rh='chest'); c.k('headref', .8); c.k('head', (20, -22, 6)); c.k('chest', (12, -14, 4)); c.k('shl', (12, 6))
     c.k('lh', (-.045, .075, .225)); c.k('lhf', (-.70, .68, .05)); c.k('lhp', (.05, -.10, 1)); c.k('lhe', (.80, -.45, .40)); c.osc('lh', (.006, .008, .006), 3, .1); c.k('rh', (-.420, -.300, .130)); c.k('rhf', (-.55, -.35, .75)); c.k('rhp', (.15, -.95, -.10)); c.k('rhe', (-.65, -.45, -.60)); c.osc('rh', (.02, .035, .03), 2, .2); c.osc('chest', (1.5, 1.5, 1), 3, .3); return c
+
+# ================================================================ in a packed street
+@clip
+def flag_up():
+    """the big flag held upright: no room to sweep, so it only leans a little to and fro, two people wide"""
+    c = beat('flag_up', 8); T = c.T; G = .36; s = wave(T, 1, .25); axis = lambda t: tilt_axis(1 + 9 * s(t), 7 + 4 * wave(T, 2, .20)(t)); base = lambda t: np.stack([-.020 + .022 * wave(T, 1, .29)(t), 1.040 + .018 * wave(T, 4, .25)(t), .285 + .012 * wave(T, 2, .1)(t)], -1)
+    held_pole(c, base, axis, {'rh': 0.0, 'lh': G}); c.frame['rhe'] = c.frame['lhe'] = 'chest'; c.k('rhp', (.60, .10, .75)); c.k('lhp', (-.70, 0, .70)); c.k('rhe', (-.80, -.55, -.25)); c.k('lhe', (.80, -.58, .05)); c.k('rhs', 30.0); c.k('lhs', 35.0)
+    drive(c, 'pel', (0, -.020, 0), ((.022, 0, 0), wave(T, 1, .31)), ((0, .010, 0), wave(T, 8, .25))); drive(c, 'pelr', (1, 0, 0), ((0, 4, -1.2), wave(T, 1, .3))); drive(c, 'chest', (-1, 0, 0), ((0, 5, 1.5), wave(T, 1, .27)), ((1.4, 0, 0), wave(T, 8, .1))); drive(c, 'head', (-5, 0, 0), ((0, 11, 2), wave(T, 1, .12)), ((-6, 0, 0), wave(T, 2, .40))); c.k('headref', 1.0)
+    c.k('lf', (.135, 0, .03, 14, 0, 0)); c.k('rf', (-.140, 0, -.03, 24, 0, 0)); c.props = None; del c.props; return prop(c, 'pole', 'handR', length=2.6)
+LIFT = .955                                                  # feet origin of the one above; the hips then sit on the shoulders of a carrier of 1.78 m
+_sway = lambda T: (((.024, 0, 0), wave(T, 2, .25)), ((0, .012, 0), wave(T, 8, .25)))
+@clip
+def on_shoulders():
+    """sits on the shoulders of `carry_shoulders`: calves hang down in front, right fist goes up with the beat, left hand on the carrier's head; `lift` = height of the own feet origin"""
+    c = beat('on_shoulders', 8, lift=LIFT, mate='carry_shoulders', at=[0, .165, 0]); T = c.T; up = bump(T / 4, 0, .22, .10, .42); drive(c, 'pel', (0, -.285, 0), *_sway(T)); drive(c, 'pelr', (-4, 0, 0), ((0, 0, -1.5), wave(T, 2, .25))); drive(c, 'chest', (7, 0, 0), ((-5, 5, -4), up), ((1.5, 0, 0), wave(T, 8, .1))); drive(c, 'head', (6, 0, 0), ((-12, 4, 0), up), ((0, 14, 0), wave(T, 1, .1)))
+    drive(c, 'rh', (-.265, .120, .200), ((.095, .455, -.110), up)); drive(c, 'rhf', (.14, .97, .22), ((-.06, 0, -.18), up)); drive(c, 'rhp', (.55, -.05, .70), ((-.10, 0, .25), up)); c.k('rhe', (-.85, -.55, .10)); c.k('rhs', 30.0); c.frame['lh'] = 'world'; drive(c, 'lh', (.030, .905, .235), *_sway(T)); c.k('lhf', (-.30, -.15, .94)); c.k('lhp', (-.10, -.98, -.15)); c.k('lhe', (.80, -.30, -.45))
+    for f, sg in (('lf', 1), ('rf', -1)): drive(c, f, (sg * .165, .005, .290, 6, 24, 0), *[(tuple(np.r_[v, 0, 0, 0]), g) for v, g in _sway(T)], ((0, 0, .012, 0, 6, 0), wave(T, 8, .2 if sg > 0 else .7))); c.k(f + 'k', 10.0)
+    return c
+@clip
+def carry_shoulders():
+    """somebody sits on these shoulders: both hands hold the shins in front of the own chest, small sway with the beat"""
+    c = beat('carry_shoulders', 8, frame={'lh': 'world', 'rh': 'world'}, mate='on_shoulders', at=[0, -.165, 0]); T = c.T; drive(c, 'pel', (0, -.030, .015), *_sway(T)); drive(c, 'pelr', (3, 0, 0), ((0, 0, -1.2), wave(T, 2, .25))); drive(c, 'chest', (6, 0, 0), ((1.0, 0, 0), wave(T, 8, .1))); drive(c, 'head', (6, 0, 0), ((2, 8, 0), wave(T, 1, .2))); c.k('headref', 1.0); c.k('shl', (5, 6)); c.k('shr', (5, 6))
+    for h, sg in (('lh', 1), ('rh', -1)): drive(c, h, (sg * .195, 1.270, .270), *_sway(T)); c.k(h + 'f', (sg * -.72, .28, .60)); c.k(h + 'p', (sg * -.55, .05, -.80)); c.k(h + 'e', (sg * .62, -.78, -.05))
+    c.k('lf', (.150, 0, .05, 14, 0, 0)); c.k('rf', (-.155, 0, -.05, 24, 0, 0)); return c
