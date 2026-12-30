@@ -97,4 +97,5 @@ meta=dict(play=region.OWN,data=PACK,styles=STY,kinds=KINDS,names=names,props=off
     rails=[[[round(x,1),round(y,1)] for x,y in g.simplify(.3).coords] for g in G['rails']],terrain=dict(x0=terrain.X0,y0=terrain.Y0,cell=terrain.CELL,nx=terrain.NX,ny=terrain.NY,h0=terrain.H0),attribution='(c) OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo Municipality GIS')
 if terrain.coast(): K=terrain.coast(); bufs['tx']=K['tx'].astype(np.uint16).reshape(-1); bufs['tf']=K['tf'].astype(np.int16).reshape(-1)       # finer heights near the sea
 write_pack(OUT+'city.tmp',meta,bufs); os.replace(OUT+'city.tmp',OUT+'city.pack.json')
+if region.ID: sys.path.append(os.path.join(HERE,'../publish')); import squeeze; squeeze.one(OUT+'city.pack.json')      # the packs of the added regions are stored small
 print({k:(v.dtype.name,v.shape) for k,v in bufs.items()}); print('size',os.path.getsize(OUT+'city.pack.json')/1e6,'MB; meta',len(json.dumps(meta))/1e3,'kB')

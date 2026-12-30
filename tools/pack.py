@@ -1,5 +1,5 @@
 """Pack container used by every Balagan asset: JSON with base64 little-endian buffers."""
-import base64, json, numpy as np
+import base64, json, zlib, numpy as np
 _D = {'f32':'<f4','i16':'<i2','u16':'<u2','i8':'i1','u8':'u1','u32':'<u4'}
 def _name(a):
     for k, v in _D.items():
@@ -13,6 +13,13 @@ def write_pack(path, meta, bufs):
     with open(path, 'w') as f: json.dump(out, f, separators=(',',':'), ensure_ascii=False)
 def read_pack(path):
     d = json.load(open(path)); b = {}
+    if 'z' in d:                                             # squeezed for storing or download (publish/squeeze.py)
+        raw = zlib.decompress(base64.b64decode(d['z']), -15)
+        for k, v in d['bufs'].items():
+            n = np.dtype(_D[v['t']]).itemsize; a = np.frombuffer(raw[v['o']:v['o']+v['n']], 'u1').reshape(n, -1).T.copy().view({1:'u1',2:'<u2',4:'<u4'}[n]).reshape(-1); w = v['d']
+            if w: m = len(a)-len(a) % w; h = np.cumsum(a[:m].reshape(-1, w), axis=0, dtype=a.dtype); t = a[m:]; a = np.concatenate([h.reshape(-1), (t+h[-1][:len(t)]).astype(a.dtype) if len(t) else t])
+            b[k] = np.frombuffer(a.tobytes(), _D[v['t']]).reshape(v['s'])
+        return d['meta'], b
     for k, v in d['buffers'].items():
         b[k] = np.frombuffer(base64.b64decode(v['b64']), _D[v['dtype']]).reshape(v['shape'])
     return d['meta'], b

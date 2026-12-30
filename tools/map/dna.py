@@ -345,7 +345,7 @@ def pack():
     bufs = dict(id=np.array([b['id'] for b in B], np.uint32), at=np.array([[round(b['x'] * 10), round(b['y'] * 10)] for b in B], np.int16), era=u8([EI[b['era']] for b in B]), fl=fl, add=u8([b['add'] for b in B]), wear=u8([b['wear'] * 255 for b in B]), fin=u8([FIN.index(b['fin']) for b in B]), yr=np.array([b['y2'] for b in B], np.uint16), c1=u8([b['c1'] for b in B]), c2=u8([b['c2'] for b in B]), bal=bl,
                 ad=np.array(ad, np.uint16).reshape(-1, 5), ro=ro, ri=np.array(ri, np.int16).reshape(-1, 7))
     meta = dict(n=n, eras=ERA, finishes=FIN, balconies=BAL, flags=['preserved', 'eclectic', 'renovated', 'scaffold', 'arcade', 'army', 'survey', 'hotel', 'pilotis yes', 'pilotis no', 'roof measured'], streets=[[s, names[s]] for s in NL], roof=['type', 'x cm', 'z cm', 'w cm', 'd cm', 'yaw 0.1 deg', 'h cm / count'], attribution='Tel Aviv-Yafo Municipality GIS')
-    write_pack(PACKS + 'dna.pack.json', meta, bufs); print('dna.pack.json', os.path.getsize(PACKS + 'dna.pack.json') // 1024, 'kB', {k: v.shape for k, v in bufs.items()})
+    write_pack(PACKS + 'dna.pack.json', meta, bufs); region.ID and (sys.path.append(os.path.join(HERE, '../publish')), __import__('squeeze').one(PACKS + 'dna.pack.json')); print('dna.pack.json', os.path.getsize(PACKS + 'dna.pack.json') // 1024, 'kB', {k: v.shape for k, v in bufs.items()})
     print(collections.Counter(b['era'] for b in B if b['play']).most_common()); print('renovated', sum(b['ren'] for b in B if b['play']), 'added', collections.Counter(b['add'] for b in B if b['play']), 'scaffold', sum(bool(b.get('scaf')) for b in B if b['play']), 'preserved', sum(bool(b['pres']) for b in B if b['play']), 'with address', sum(bool(b['adr']) for b in B if b['play']))
 
 

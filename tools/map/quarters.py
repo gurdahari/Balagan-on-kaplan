@@ -77,6 +77,13 @@ class Region:
                 if l[a] != 37: D[(h[a]+h[c]+h[e])/3 < -300].polygon([*P[a], *P[c], *P[e]], fill=l[a])
         hi = np.array(hi); self.g = np.where(hi == 255, np.array(lo), hi)
     def inside(self, box, x, y): return box[0] <= x < box[2] and box[1] <= y < box[3]
+def claim(RS):
+    """every region forgets its ground where another one is responsible: the raster answers for the neighbour's streets there"""
+    for R in RS:
+        for O in RS:
+            if O is R: continue
+            a, b, p = R.box, O.m['play'], R.m['play']; at = lambda x0, y0, x1, y1: np.s_[max(0, round((a[3]-y1)*RP)):max(0, round((a[3]-y0)*RP)), max(0, round((x0-a[0])*RP)):max(0, round((x1-a[0])*RP))]
+            own = R.g[at(*p)].copy(); R.g = R.g.copy(); R.g[at(*b)] = 255; R.g[at(*p)] = own
 class World:
     """all regions together. A thing belongs to the first region whose `play` holds it, outside of these to the first whose `data` does"""
     def __init__(self, RS): self.RS = RS
@@ -160,7 +167,7 @@ def paste(D, S, x, y):
 def one(a): p, meta, bufs = a; write_pack(p, meta, bufs); return squeeze.one(p)[2]
 
 def main(only):
-    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
+    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; claim(RS); W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
     names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N = [], [], collections.Counter()
     def put(n, R, x, y, v):
         if W.mine(R, x, y): G[key(x, y)][n].append(v); N[n] += 1

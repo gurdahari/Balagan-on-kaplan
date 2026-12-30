@@ -4,7 +4,7 @@ usage: places.py  ->  game/assets/city/places.json      env: MAPDATA (folder wit
 Only the name and the type are used, as a map does; the game writes them in its own lettering. No logos, no phone numbers, no reviews.
 Left out on purpose: lawyers, doctors, beauty and tattoo studios and other businesses that carry the name of a private person."""
 import base64, collections, difflib, json, math, os, re, sys, unicodedata
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
 import numpy as np
 from shapely.geometry import box, Point, LineString
 from geo import load, name
@@ -36,8 +36,8 @@ def names(n):
     return he, en
 def key(s): return re.sub(r'[^a-z0-9א-ת]', '', (s or '').lower())
 # --- houses and addresses of the game's own map
-def pack(f):
-    J = json.load(open(ROOT+f)); D = {'f32':'<f4','i16':'<i2','u16':'<u2','i8':'i1','u8':'u1','u32':'<u4','i32':'<i4'}; return J['meta'], {k:np.frombuffer(base64.b64decode(b['b64']), D[b['dtype']]) for k, b in J['buffers'].items()}
+from pack import read_pack
+def pack(f): m, b = read_pack(ROOT+f); return m, {k:v.reshape(-1) for k, v in b.items()}
 CM, C = pack('city.pack.json'); DM, D = pack('dna.pack.json'); B = []; ir = iv = ie = 0
 for k in range(len(C['bm'])//6):
     nr = int(C['bn'][ir]); ir += 1; ring = None

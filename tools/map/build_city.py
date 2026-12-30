@@ -191,6 +191,17 @@ xt=STRtree([Point(c['x'],c['y']) for c in xw])
 # lanes lie on the asphalt (lanes.py)
 links=lanes.recut(links,NX,S,TRC); SLOTS=lanes.fit(links,NX,S,TRC); sh=[k for k,_,_ in lanes.shut(links,S,PB) if PB.contains(LineString([p[:2] for p in links[k]['p']]).interpolate(.5,normalized=True))]; print('links',len(links),'nodes',len(NX),'lanes',sum(len(l['o']) for l in links),'closed inside the map',len(sh))
 for k,g in lanes.patch(links,S,REG,[b[0] for b in G['buildings']],T.difference(DK)).items(): S[k]=g
+# zebras reach from kerb to kerb: the real asphalt under them counts, not the usual width of the street
+RP_=polys(S['road']); RPT=STRtree(RP_); wide=0
+for c in xw:
+    if REG.contains(Point(c['x'],c['y'])): continue
+    ux,uy=math.sin(c['th']),-math.cos(c['th']); r=c['w']/2+7; l=LineString([(c['x']-ux*r,c['y']-uy*r),(c['x']+ux*r,c['y']+uy*r)]); m=Point(c['x'],c['y'])
+    q=[t for j in RPT.query(l,predicate='intersects') for t in lines(l.intersection(RP_[j]))]; q=min(q,key=lambda t:t.distance(m),default=None)
+    if q is None or q.distance(m)>.6: continue
+    u0,u1=sorted((x-c['x'])*ux+(y-c['y'])*uy for x,y in(q.coords[0],q.coords[-1])); u0=u0 if u0>-r+.05 else -c['w']/2; u1=u1 if u1<r-.05 else c['w']/2
+    if u1-u0<2.4: continue
+    wide+=abs(u1-u0-c['w'])>.5; c['x']+=ux*(u0+u1)/2; c['y']+=uy*(u0+u1)/2; c['w']=u1-u0
+print('crossings fitted to the asphalt',wide,'of',len(xw))
 # =============================================================== surfaces
 LC=landcut.cuts(); print('cut out for landmarks',round(LC.area,1),'m2')
 if MESH:
