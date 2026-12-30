@@ -11,6 +11,7 @@ import * as deeds from './deeds.js';
 import * as minds from './minds.js';
 import * as citylife from './citylife.js';
 import * as table from './table.js';
+import * as passing from './passing.js';
 import * as company from './company.js';
 import * as present from './present.js';
 import * as thMinds from './threads_minds.js';
@@ -29,6 +30,7 @@ const ALL = [
   minds,
   citylife,
   table,
+  passing,
   company,
   present,
   thMinds,
