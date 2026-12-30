@@ -116,7 +116,12 @@ export class Small {
   }
   /** at the end of the way: whoever is seen goes on as one of the street, the others are gone */
   away(a) {
-    const C = this.crowd, g = this.g; if (!this.course.seen(C.px(a), C.pz(a), 60) || !g.started) { C.off(a); return; } const p = C.up[a] ? C.full.find(p => p.crowd === a) : C.raise(a); if (!p) { C.off(a); return; } p.busy = 0; p.stay = false; C.leave(p); p.life = null; p.mob = undefined; p.state = 'walk'; p.edge = p.nxE = null; p.act(null, { fade:.3 }); p.wear = p.wear.filter(w => !/drum|mega/.test(w[0])); const G = this.group[C.grp[a]]; if (G?.length > 1) { p.v0 = 1.28; p.side = (G.indexOf(a)&1 ? .4 : -.4); }
+    const C = this.crowd, g = this.g; if (!this.course.seen(C.px(a), C.pz(a), 60) || !g.started) { C.off(a); return; } const p = C.up[a] ? C.full.find(p => p.crowd === a) : C.raise(a); if (!p) { C.off(a); return; } p.busy = 0; p.stay = false; C.leave(p); p.life = null; p.mob = undefined; p.state = 'walk'; p.edge = p.nxE = null; p.act(null, { fade:.3 }); p.wear = p.wear.filter(w => !/drum|mega/.test(w[0])); const G = this.group[C.grp[a]]; if (G?.length > 1) { p.v0 = 1.28; p.side = (G.indexOf(a)&1 ? .4 : -.4); this.along(G, p); }
+  }
+  /** those who came together are a company of the street from here on (js/life/company.js): one pace, one way, a goodbye later */
+  along(G, p) {
+    const K = this.g.companies; if (!K) return; const c = G.co; if (c && !c.over && c.m.length < 4 && c.m.some(q => dist2(q.x, q.z, p.x, p.z) < 400)) { c.m.push(p); p.co = c; p.along = 0; p.cs = undefined; p.join = true; p.joinT = 0; K.bind(c); return; }
+    const L = (G.left || []).filter(q => !q.gone && !q.co && q.state === 'walk' && dist2(q.x, q.z, p.x, p.z) < 400); L.push(p); G.left = L; if (L.length > 1) G.co = K.make([...L]);
   }
   // ------------------------------------------------------------------ what they do
   /** the kind of line somebody next to the player says */
@@ -179,7 +184,7 @@ export class Small {
     if (!this.on) return; const g = this.g, C = this.crowd, q = this.q, c = g.started ? g.player.pos : g.R.cam.position; this.d = Math.sqrt(dist2(this.x, this.z, c.x, c.z)); this.course.presence = this.presence;
     if (dt > 0) {
       if (this.due?.length) for (let i = this.due.length-1; i >= 0; i--) if (this.due[i][0] < C.t) { this.enter(this.due[i][1]); this.due.splice(i, 1); }
-      if (q.phase === 'stand') { if (this.m) this.visit(); if ((this.wait -= dt) < 0) this.go(); } this.join.update(dt); this.cars.update(dt); this.cast.update(dt); if ((this.tick -= dt) < 0) { this.tick = .6; this.look(); if (this.o?.honk && q.phase === 'stand' && rnd() < .09) this.honk(); }
+      if (q.phase === 'stand') { if (this.m) this.visit(); if ((this.wait -= dt) < 0) this.go(); } this.join.update(dt); this.cars.update(dt); this.cast.update(dt); if ((this.tick -= dt) < 0) { this.tick = .6; this.look(); if (this.o?.honk && q.phase === 'stand' && rnd() < .22) this.honk(); }
     } C.update(dt); this.cast.draw();
   }
   /** a passing car sounds the horn for them, and they answer; those who are against it do it too, only shorter */
@@ -225,7 +230,7 @@ export class Smalls {
   clear() { for (const s of [...this.L]) s.clear(); this.L.length = 0; }
   update(dt) {
     const g = this.g, L = this.L; this.stands.length = 0; for (const s of this.pool) if (s.on && s.q.phase !== 'go') this.stands.push(s); if (!L.length) { if (this.cur) { this.cur = null; this.ear(); if (!this.r.on) { g.rig.crowd = 0; g.bodies.lens.value = 1.15; } } return; } const c = g.started ? g.player.pos : g.R.cam.position, V = (VIEW[g.R.preset] || 110)+60; let b = null, bd = 1e9;
-    for (let i = L.length-1; i >= 0; i--) { const s = L[i]; if (dt > 0) s.update(dt); if (s.phase === 'over') { L.splice(i, 1); continue; } const d = Math.sqrt(dist2(s.x, s.z, c.x, c.z)); if (!s.live && d < V && /come|stand/.test(s.phase) && g.people.ok) this.wake(s); else if (s.live?.on && d > V+50) this.sleep(s); const l = s.live; if (l?.on) { l.update(dt); if (d-l.r < bd && d-l.r < 60) { bd = d-l.r; b = l; } } }
+    for (let i = L.length-1; i >= 0; i--) { const s = L[i]; if (dt > 0) s.update(dt); if (s.phase === 'over') { L.splice(i, 1); continue; } const d = Math.sqrt(dist2(s.x, s.z, c.x, c.z)); if (!s.live && d < V && /come|stand/.test(s.phase) && g.people.ok) this.wake(s); else if (s.live?.on && d > V+50) this.sleep(s); const l = s.live; if (l?.on) { l.update(dt); const e = d-l.r; if (e < 60 && e-(l === this.cur ? 8 : 0) < bd) { bd = e-(l === this.cur ? 8 : 0); b = l; } } }
     if (b !== this.cur) { this.cur = b; } this.ear(); if (!this.r.on) { const P = g.player.pos, inn = b && g.started && !g.player.car && b.crowd.inside(P.x, P.z); g.rig.crowd = damp(g.rig.crowd || 0, inn ? .7 : 0, 2, dt); g.bodies.lens.value = inn ? .62 : 1.15; }
   }
   /** whose voices the sound system plays: the rally as long as one is in it, otherwise the nearest gathering */

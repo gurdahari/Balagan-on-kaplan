@@ -8,7 +8,7 @@ import { PLACE, COURSE } from '../../data/rally.js';
 const rnd = Math.random, any = (L, r = rnd) => L[Math.floor(r()*L.length)], hm = h => String(Math.floor(h%24)).padStart(2, '0')+':'+String(Math.floor(h%1*60)).padStart(2, '0'), NEAR = 430, FAR = 950;
 const ICON = 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3 M13 14h3 M8 17h3';
 export class Calendar {
-  constructor(r) { this.r = r; this.g = r.g; this.S = store.get('calendar', null) || { n:0, wd:-1, news:.5, side:0, last:{}, plan:[], seed:Math.floor(rnd()*1e6) }; this.run = new Map(); this.t = 0; this.far = 0; this.mine = null; this.after = -99; this.on = !/[?&]manual\b/.test(location.search); }
+  constructor(r) { this.r = r; this.g = r.g; this.S = store.get('calendar', null) || { n:0, wd:-1, news:.5, side:0, last:{}, plan:[], seed:Math.floor(rnd()*1e6) }; for (const q of this.S.plan) if (q.s === 1) q.s = 0; /* the game was closed while they stood there */ this.run = new Map(); this.t = 0; this.far = 0; this.mine = null; this.after = -99; this.on = !/[?&]manual\b/.test(location.search); }
   get wd() { return this.g.life?.day ?? 4; }
   /** hours since the first day of this diary */
   get now() { return this.S.n*24+this.g.sky.hours; }
@@ -43,7 +43,7 @@ export class Calendar {
   }
   /** a small gathering begins where nobody is looking, and goes home when its time is over */
   small(q, A, m) {
-    const g = this.g, R = this.r.small, P = SPOTS[q.spot]; let s = this.run.get(q); if (s?.phase === 'over') { this.run.delete(q); if (q.s < 2) { q.s = A > q.a1-1 || s.live?.panic || s.t < 60 ? 2 : q.s; q.s = 2; this.save(); } return; } if (s) { if (A > q.a1) { s.end(); q.s = 2; } else if (A < q.a0-.6) { s.clear(); this.run.delete(q); q.s = 0; } return; }
+    const g = this.g, R = this.r.small, P = SPOTS[q.spot]; let s = this.run.get(q); if (s?.phase === 'over') { this.run.delete(q); q.s = 2; this.save(); return; } if (s) { if (A > q.a1) { s.end(); q.s = 2; } else if (A < q.a0-.6) { s.clear(); this.run.delete(q); q.s = 0; } return; }
     if (q.s || A < q.a0 || A > q.a1-.4) { if (!q.s && A > q.a1) q.s = 2; return; } const [x, z] = P.at, p = g.player.pos, d = Math.sqrt(dist2(x, z, p.x, p.z)); if (m && d < 260 || this.r.course.seen(x, z, 75)) return; s = R.put({ type:q.type, at:P.at, n:q.n, seed:q.seed, secs:1e9, now:A > q.a0+.8 || d > 260, ...(P.shape ? { shape:P.shape } : null) }); if (s) { q.s = 1; this.run.set(q, s); this.save(); }
   }
   /** the rally on Kaplan, or (block) a few thousand who sit down on the Ayalon at short notice. It is built when the player comes near, in the part of the evening that belongs to the hour, and taken down when he is far away for a while */
