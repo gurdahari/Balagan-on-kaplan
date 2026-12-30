@@ -1,0 +1,6 @@
+#!/bin/bash
+# Both regions, then everything that is made from both together: both.sh [first stage of the centre] [first stage of the strip]     stages: 1 ground, 2 streets and mesh, 3 houses, yards, trees, walking net, 4 packs, 5 nothing
+# env: PY python with shapely, numpy, pyarrow, pillow, scipy; PLACES=1 also makes the lists of businesses anew (needs MAPDATA of the centre). About 6 minutes. Then look at the output of check.py for both.
+set -e; cd "$(dirname "$0")"; PY=${PY:-python3}; A=${1:-3}; B=${2:-3}; run() { echo "$(date +%T) $*"; timeout 1200 "$@" > "$LOG" 2>&1 || { tail -5 "$LOG"; exit 1; }; }; T=(build_ground build_city build_city2 build_city3)
+for R in 0 1; do [ $R = 0 ] && F=$A || F=$B; [ "$F" -le 4 ] || continue; ( export REGION=$R; eval "$($PY region.py)"; export FACWORK=${FACWORK:-$WORK}; for s in 1 2 3 4; do [ $s -ge "$F" ] && { LOG=${WORK}s$s.log; run $PY -u ${T[$((s-1))]}.py; }; done; LOG=${WORK}dna.log; run $PY dna.py pack; [ -z "$PLACES" ] || { LOG=${WORK}places.log; run $PY places.py; } ); done
+LOG=$(mktemp); run $PY join_graph.py; run $PY yards.py; run $PY quarters.py; run node ../rooms/settle.mjs; run $PY quarters.py; tail -3 "$LOG"; run node ../landmarks/far.mjs; rm -f "$LOG"; echo "$(date +%T) done"

@@ -202,6 +202,13 @@ PU=unary_union([a['g'] for a in PLOTS]).buffer(.02)
 for c in cells:
     for p in polys(c.difference(PU) if not PU.contains(c) else None,1): yards.append((p,'paved')); cnt['rest']+=1
 print('yards',dict(cnt))
+if not CITY:                                              # nobody paves a cliff: steep yards are earth, with grass on the gentler parts
+    import coast as co_; HZ=terrain.coast()['z']['land']; gy,gx=np.gradient(HZ.astype(float),co_.F); SL=np.hypot(gx,gy); st_=lambda lim:unary_union([box(co_.X0+i*4-2,co_.Y0+j*4-2,co_.X0+i*4+2,co_.Y0+j*4+2) for j,i in zip(*np.nonzero(SL>lim))]).buffer(4).buffer(-4)
+    A1,A2=st_(.24),st_(.42); n_=[]
+    for p,k in yards:
+        if k!='paved' or not p.intersects(A1): n_.append((p,k)); continue
+        for g,q in((p.difference(A1),'paved'),(p.intersection(A1).difference(A2),'green'),(p.intersection(A2),'soil')): n_+=[(z,q) for z in polys(g,1)]
+    print('steep yards',round(A1.area),round(A2.area),'m2, pieces',len(yards),'->',len(n_)); yards=n_
 for k in('green','soil','asphalt','paved'): surfaces['yard_'+k]=polys(unary_union([p for p,q in yards if q==k]).simplify(.12))+(surfaces.get('yard_'+k) or [])
 for k in list(surfaces):
     if not k.startswith('yard'): surfaces[k]=polys(MultiPolygon([p for p in surfaces[k] if p.area>.05]).simplify(.05))

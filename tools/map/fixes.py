@@ -14,6 +14,8 @@ FIX = {
  15643: dict(h=152, f=42, why='Begin 156: the whole footprint is the tower (floor count is an estimate from the height)', measured=True),
  15670: dict(parts=[([(882.4,695.5),(867.8,716.5),(872.7,724.5),(882.0,731.0),(894.5,735.2),(898.3,729.7),(909.2,714.1),(898.6,700.7),(893.4,699.1)], 92, 25)], rest=(13, 3), why='Begin 154: tower on the southern part, podium terrace in the north-west (floors estimated)', measured=True),
  9650: dict(parts=[([(829,31),(837,21.5),(872.5,9),(890,22),(909,37),(918,45),(923,57),(910,62),(890,64),(868,60)], 298, 77)], rest=None, why='ToHa 2, finished 2026: foot read from the lean of the photo; drawn as a leaning body by tools/landmarks/kaplan_towers.py (toha2)', measured=True),
+ 28887: dict(h=60, f=16, st='grid', why='Hilton: 15 floors; its height in the surface model (88 m) counts from the sea, the hill is 19 m high; slab of light concrete with a grid of balconies'),
+ 25471: dict(h=84, f=22, st='grid', why='Sheraton: 20 floors, mean of the surface model 85 m, the 105 m are masts'),
  23862: dict(h=7, f=1, st='public', why='raised terrace round the city hall, one storey; broad steps from the square in inputs/yards.json', measured=True),
  68460: dict(parts=[([(-188.5,-53.5),(-146.7,-53.2),(-146.75,-89.3),(-176,-89.1),(-176,-71),(-188.4,-71)], 19.5, 5), ([(-188.4,-71),(-176,-71),(-176,-89.1),(-188.3,-88.9)], 15.5, 4),
                     ([(-158.1,-89.3),(-146.75,-89.3),(-146.8,-108.4),(-158.4,-108.5)], 15.5, 4), ([(-184.7,-108.6),(-146.8,-108.4),(-146.8,-124.5),(-184.6,-124.9)], 23, 6)], rest=None, st='public', why='Bikurim school: stepped house with yards on the roofs, not nine floors', measured=True),
@@ -63,6 +65,8 @@ def holes(p, r):
     if void(p, r): return []
     if r['id'] in TRIM_WEST: x0, y0, x1, y1 = p.bounds; return [p.intersection(box(TRIM_WEST[r['id']], y0-1, x1+1, y1+1))]
     F = FIX.get(r['id']); return [q for q, _, _ in split(p, F)] if F and F.get('parts') and not F['rest'] else [p]
+# hotels of the sixties to the eighties by the sea: concrete with balconies, no glass towers; Sea Tower and Orchid are flats
+for i, k in {23911:'grid', 29165:'grid', 25232:'grid', 22844:'grid', 29500:'grid', 29701:'resi', 29686:'modern'}.items(): FIX[i] = dict(st=k, why='hotel')
 def drop(): return replaced() | NOT_SOLID | set(MERGED)
 def apply(B, doors):
     """last step of build_city2: heights, split footprints, houses that are not drawn (`gone`) or not there at all (`void`). The list keeps its order, new pieces are added at the end"""
@@ -77,6 +81,7 @@ def apply(B, doors):
         if F.get('site'): b['site'] = True
         b['st'] = F.get('st', b['st'])
         if 'h' in F: b['h'], b['f'] = float(F['h']), F['f']; n[0] += 1; continue
+        if not F.get('parts'): continue
         if b['id'] in seen: print('second body of', b['id']); continue
         seen.add(b['id']); r = random.Random(b['id']); Q = split(b['p'], F); n[1] += 1; high = b['zone']; home = 'מגורים' in high and 'תעסוקה' not in high
         for k, (q, h, f) in enumerate(Q):
