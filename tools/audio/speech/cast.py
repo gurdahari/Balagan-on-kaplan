@@ -1,7 +1,7 @@
 """The people of the game who are heard, who of them says which line, how it is meant, and how often it is heard. Knows nothing about speech programs:
 which voice of the library speaks for `m3` stands in voices_eleven.json and can be changed there at any time.
 Lines come from tools/dialogue/spoken.mjs (one entry per id and way of saying it)."""
-import hashlib, math
+import collections, hashlib, math, re
 
 P = {}   # id -> sex, age, sound, roles it suits (names of game/data/dialogue/cast.js), w = how often it says what anybody can say, clean = its owner wants no curses, extra = only for its roles
 def _p(id, sex, age, sound, roles='', w=1., clean=False, extra=False): P[id] = dict(id=id, sex=sex, age=age, sound=sound, roles=set(roles.split()), w=w, clean=clean, extra=extra)
@@ -17,7 +17,7 @@ _p('m9', 'm', 'adult', 'middle voice, talks as in the lift', 'driver passenger n
 _p('m10', 'm', 'adult', 'polished, sells', 'driver hitech trader seller corn_seller phone_repair host_shop influencer passer')
 _p('m11', 'm', 'adult', 'crisp, exact', 'inspector pharmacist cashier dispatcher reporter photographer driver passer haredi')
 _p('m12', 'm', 'adult', 'calm, helpful', 'medic ambulance guard cleaner ethiopian_israeli organiser passer water_volunteer')
-_p('m13', 'm', 'adult', 'kind', 'religious_zionist dog_walker baker tourist passer', w=.5, clean=True)
+_p('m13', 'm', 'adult', 'kind', 'religious_zionist dog_walker baker tourist passer', w=.5)
 _p('f1', 'f', 'young', 'warm, fast', 'student influencer waiter barista passenger scooter_rider driver first_timer')
 _p('f2', 'f', 'young', 'natural, talks to everybody', 'delivery cyclist dog_walker drummer clothes water_volunteer soldier_on_leave passer')
 _p('f3', 'f', 'adult', 'charming, cutting', 'driver neighbour resident customer cashier passer wheelchair activist_against pharmacist')
@@ -26,7 +26,7 @@ _p('f5', 'f', 'adult', 'calm, caring', 'medic ambulance dispatcher organiser cle
 _p('f6', 'f', 'young', 'light, exact', 'hitech reporter inspector photographer passenger customer detective passer')
 _p('f7', 'f', 'old', 'warm old lady, every word an order', 'grandma neighbour baker', w=.5, clean=True)
 _p('f8', 'f', 'old', 'old, thin, awake', 'homeless veteran customer pedestrian kiosk', w=.5)
-_p('f9', 'f', 'young', 'soft, everything matters', 'tel_aviv_hipster busker', w=.4, clean=True)
+_p('f9', 'f', 'young', 'soft, everything matters', 'tel_aviv_hipster busker', w=.4)
 _p('f10', 'f', 'adult', 'clear, friendly', 'driver parking_attendant bus_driver garage stage_hand religious_zionist passer yasam rider_police')
 # people who grew up with another language: any job, any opinion
 _p('ar_m', 'm', 'adult', 'from Jaffa', 'shawarma garage barber builder pharmacist', w=.5)
@@ -43,18 +43,26 @@ _p('stage_f', 'f', 'adult', 'carries a street', 'host speaker', extra=True)
 _p('stage_m', 'm', 'adult', 'carries a street, warm', 'host speaker', extra=True)
 _p('dj', 'm', 'adult', 'late-night radio, amused', 'dj radio_host', extra=True)
 
-# how often a line of this kind is heard in an hour of play, roughly; it is shared by all lines of the kind. Not here: 1.5, a conversation 1
-HEARD = dict(near=12, bump=12, horn_foot=9, witness=8, hurt_seen=8, hit_me=8, fight_watch=7, fight_during=7, cutoff=7, horn=7, blocked=6, p_tease=5, p_chat=6, h_crash=6, h_hurt=5, re_greet=5, re_insult=5, green=4, crash_small=5, crash_big=3,
-  retort=4, steal=4, fight_before=4, fight_lose=3, fight_weapon=3, fight_gun=3, parking=3, siren=3, pol_stop=4, pol_chase=5, pol_arrest=3, pol_mega=3, pol_radio=3, h_steal=4, h_drive=4, h_idle=3, h_fall=3, h_police=3, say_greet=3, say_insult=3, say_curse=3, greet=5, scooter=3, taxi=2)
+# how often a line of this kind is heard in an hour of play, roughly; it is shared by all lines of the kind. Not here: 1.5. b_ = short remarks of data/people.js, wt_ eat_ nb_ pol_ fr_ me_ = in restaurants (data/menu.js)
+HEARD = dict(near=12, bump=12, horn_foot=9, witness=8, hurt_seen=8, hit_me=8, b_near=12, b_bump=12, b_horn=9, b_crash=8, b_hurt=8, b_hitme=8, b_fight=6, b_greet=6, b_table=12, b_bar=8, b_wait=6, b_steal=5, b_terrace=3, b_rain=3,
+  fight_watch=7, fight_during=7, cutoff=9, horn=7, blocked=8, green=6, crash_small=6, crash_big=4, retort=5, steal=4, parking=3, siren=3, scooter=3, taxi=2, greet=5, p_tease=5, p_chat=6, h_crash=6, h_hurt=5, re_greet=5, re_insult=5,
+  fight_before=5, fight_lose=3, fight_weapon=3, fight_gun=3, pol_stop=4, pol_chase=5, pol_arrest=3, pol_mega=3, pol_radio=3, h_steal=4, h_drive=4, h_idle=3, h_fall=3, h_police=3, say_greet=3, say_insult=3, say_curse=3,
+  wt_menu=3, wt_order=3, wt_food=3, wt_drink=2, wt_check=2, wt_bill=3, wt_tip_ok=2, wt_tip_none=2, wt_dash=2, wt_wait=2, eat_free=3, eat_full=2, togo=3)
+CIRCLE = 'm1 m3 m5 m9 m10 m2 f1 f3 f4 f2 f6 f10'.split()   # the voices most people in the street get. Whoever has spoken keeps his voice, so each of these needs something to say at every everyday moment
+DAILY = 5                                   # heard this often = everyday: every voice of the circle gets a line of the kind
 RARE = {'pmg_07', 'pmg_13', 'pmg_14'}       # long, once in an evening
 SHY = 40                                    # a line longer than this many letters counts less
 
 def h(*a): return (int.from_bytes(hashlib.sha1('|'.join(map(str, a)).encode()).digest()[:7], 'big')+.5)/2**56
 def anybody(u): return not [w for w in u['who'] if w != 'neutral']
 def hot(u): return bool(u.get('shout')) or (u.get('mood') or 0) >= .6
-def model(u):
-    """v4 for what carries the game: hero, police, stage, radio, curses and shouts; Turbo, half the price, for the talk of passers-by"""
-    return 'v4' if u['file'] in ('hero', 'police', 'fight', 'speeches', 'radio', 'songs') or u['type'] == 'speech' or u['type'] == 'line' and hot(u) else 'turbo'
+CALM = {'road', 'people', 'menu'}          # drivers, passers-by, waiters
+def model(u, crowd=()):
+    """v4 for what carries the game: hero, missions, stage, fights, whatever is shouted or cried; Turbo, half the price, for passers-by, drivers, shops, phones and announcements. crowd = the other lines of a conversation, it gets one model as a whole"""
+    L = [u, *crowd]; mood = sum(q.get('mood') or 0 for q in L)/len(L); loud = sum(bool(q.get('shout')) for q in L)/len(L)
+    if u['type'] in ('phone', 'ad'): return 'turbo'
+    if u['type'] == 'talk': return 'v4' if any('hero' in q['who'] for q in L) or mood >= .6 or loud >= .34 or any(re.search('cry|sob|scream', q.get('act') or '') for q in L) else 'turbo'
+    return 'v4' if u['file'] in ('hero', 'missions', 'fight', 'speeches', 'songs') or 'hero' in u['who'] or u['type'] == 'speech' or u['file'] not in CALM and u['kind'] != 'pol_mega' and loud and mood >= .5 else 'turbo'
 def direct(u, v):
     """the text with its stage directions. The writer's own word (act) wins; else mood and shout. v = entry of the voice table"""
     m, a = u.get('mood') or 0, u.get('act')
@@ -74,32 +82,52 @@ def rank(key, who, sex=None, age=None, hot_=False, roles={}, taken=()):
     if not any(k for k, _ in C): C = [(1 if not p['extra'] and not (hot_ and p['clean']) and (not sex or p['sex'] == sex) else 0, p) for p in P.values() if p['id'] not in taken]
     return [p for _, p in sorted(((math.log(h(key, p['id']))/k, p) for k, p in C if k), key=lambda q: -q[0])]
 
-def takes(units, roles={}):
-    """the list of recordings [{ id, voice, to, level, u, heard }]: level 1 = every line once, as said to a man (the player is one), 2 to 4 = further voices for what is heard often, the other sex first, 9 = as said to a woman"""
-    ways, talks, out, size = {}, {}, [], {}
-    for u in units: ways.setdefault(u['id'], []).append(u); size.setdefault(u['kind'], set()).add(u['id'])
+def takes(units, roles={}, done=(), rates={}):
+    """the list of recordings [{ id, voice, to, level, u, heard }]: level 1 = every line once, as said to a man (the player is one); 2 = everyday lines a second time, until every voice of the circle has one of the kind; 9 = as said to a woman.
+    Lines of a kind are dealt evenly over all who suit them. done = names of recordings that exist, id|voice|to: those keep their voice"""
+    ways, talks, kinds, out, has, weight, old = {}, {}, collections.OrderedDict(), [], collections.Counter(), collections.Counter(), {}
+    for u in units: ways.setdefault(u['id'], []).append(u)
     def way(id, sex, to): return next((u for u in ways[id] if u['sex'] in (sex, 'any') and u['to'] in (to, 'any')), None)
-    def put(id, p, to, level):
-        u = way(id, p['sex'], to)
+    def put(id, v, to, level):
+        u = way(id, P[v]['sex'], to)
         if not u: return False
-        two = u['to'] != 'any' and any(q['to'] not in ('any', to) and q['sex'] in (p['sex'], 'any') for q in ways[id])
-        f = HEARD.get(u['kind'], 1 if u['type'] == 'talk' else 1.5)/(1 if u['type'] == 'talk' else len(size[u['kind']]))*(.15 if id in RARE else 1)*min(1, (SHY/max(1, len(u['he'])))**.5); out.append(dict(id=id, voice=p['id'], to=to if two else None, level=level, u=u, heard=f*(.05 if level == 9 else .3**(level-1)))); return two
-    for id, L in ways.items():
-        u = L[0]
-        if u['type'] in ('talk', 'ad') and u.get('people', 2) > 1: talks.setdefault(u['kind'], []).append(id); continue
-        sexes = {q['sex'] for q in L}; sex = None if len(sexes) > 1 or 'any' in sexes else u['sex']; age = u['age'] if u['age'] != 'adult' else None; n = 1 if u['file'] == 'hero' or u['type'] != 'line' else 4 if HEARD.get(u['kind'], 0) >= 7 else 3 if HEARD.get(u['kind'], 0) >= 4 else 2 if anybody(u) or 'police' in u['who'] else 1
-        R = [P['hero']] if u['file'] == 'hero' else rank(u['kind'] if u['type'] in ('phone', 'speech') else id, u['who'], sex, age, hot(u), roles); j = 0; last = None
-        while R and j < n:
-            p = R.pop(next((i for i, q in enumerate(R) if not last or q['sex'] != last), 0)); j += 1; last = p['sex']; to = 'm' if way(id, p['sex'], 'm') else 'f'
-            if put(id, p, to, j) and j == 1 and to == 'm': put(id, p, 'f', 9)
+        two = u['to'] != 'any' and any(q['to'] not in ('any', to) and q['sex'] in (P[v]['sex'], 'any') for q in ways[id]); talk = u['type'] == 'talk' and u.get('people', 2) > 1
+        f = HEARD.get(u['kind'], 1.5)/len(kinds[u['kind']])*(.15 if id in RARE else 1)*min(1, (SHY/max(1, len(u['he'])))**.5) if not talk else .1+rates.get(u['kind'], .5)**3*.4
+        out.append(dict(id=id, voice=v, to=to if two else None, level=level, u=u, heard=f*{1:1, 2:.6, 9:.03}[level])); return two
+    for id, L in ways.items(): (talks if L[0]['type'] in ('talk', 'ad') and L[0].get('people', 2) > 1 else kinds).setdefault(L[0]['kind'], []).append(id)
+    for n in sorted(done):
+        id, v, to = n.split('|')
+        if id in ways and v in P and not to == 'f' and v not in old.setdefault(id, []): old[id].append(v); k = ways[id][0]['kind']; has[k, v] += 1; weight[v] += len(ways[id][0]['he'])
+    for kind, ids in kinds.items():
+        one = ways[ids[0]][0]['type'] in ('phone', 'speech')                          # one voice for all of it
+        for id in ids:
+            L = ways[id]; u = L[0]; sexes = {q['sex'] for q in L}; sex = None if len(sexes) > 1 or 'any' in sexes else u['sex']; age = u['age'] if u['age'] != 'adult' else None; loud = hot(u) and u['file'] not in CALM
+            if u['file'] == 'hero' or 'hero' in u['who']: V = ['hero']
+            elif one: V = old.get(ids[0]) or [rank(kind, u['who'], sex, age, any(hot(ways[i][0]) for i in ids), roles)[0]['id']]
+            elif id in old: V = old[id]
+            else:
+                C = [(fit(p, u['who'], sex, age, loud, roles), v) for v, p in P.items()]; C = [q for q in C if q[0]] or [(1, p['id']) for p in rank(id, u['who'], sex, age, loud, roles)]; top = max(k for k, _ in C); C = [q for q in C if q[0] > top*.12]
+                V = [min(C, key=lambda q: ((has[kind, q[1]]+1)/q[0], weight[q[1]]/q[0], h(id, q[1])))[1]]
+            for j, v in enumerate(V):
+                if id not in old: has[kind, v] += 1; weight[v] += len(u['he'])
+                to = 'm' if way(id, P[v]['sex'], 'm') else 'f'
+                if put(id, v, to, 1 if j == 0 else 2) and j == 0 and to == 'm': put(id, v, 'f', 9)
+        if one or HEARD.get(kind, 0) < DAILY or not all(anybody(ways[i][0]) for i in ids[:3]) or ways[ids[0]][0]['file'] in ('hero', 'protest'): continue
+        n = collections.Counter(t['id'] for t in out if t['u']['kind'] == kind)
+        for v in CIRCLE:
+            if has[kind, v]: continue
+            C = [i for i in ids if anybody(ways[i][0]) and way(i, P[v]['sex'], 'm') and ways[i][0]['age'] in ('adult', P[v]['age'])]
+            if C: i = min(C, key=lambda i: (n[i], len(ways[i][0]['he']) > 60, h(i, v))); n[i] += 1; has[kind, v] += 1; weight[v] += len(ways[i][0]['he']); put(i, v, 'm', 2)
     for kind, ids in talks.items():
         cast = {}
         for id in ids:
             u = ways[id][0]; k = u.get('person', 0)
             if k in cast: continue
-            mine = [i for i in ids if ways[i][0].get('person', 0) == k]; sexes = {q['sex'] for i in mine for q in ways[i] if q['sex'] != 'any'}; sex = sexes.pop() if len(sexes) == 1 else None
-            cast[k] = P['hero'] if 'hero' in u['who'] else rank(f'{kind}/{k}', u['who'], sex, u['age'] if u['age'] != 'adult' else None, any((ways[i][0].get('mood') or 0) >= .6 for i in mine), roles, [p['id'] for p in cast.values()])[0]
+            mine = [i for i in ids if ways[i][0].get('person', 0) == k]; sexes = {q['sex'] for i in mine for q in ways[i] if q['sex'] != 'any'}; sex = sexes.pop() if len(sexes) == 1 else None; was = next((v for i in mine for v in old.get(i, []) if v not in cast.values()), None)
+            cast[k] = 'hero' if 'hero' in u['who'] else was or min((((weight[p['id']]+400)/fit(p, u['who'], sex, u['age'] if u['age'] != 'adult' else None, False, roles) if j < 9 and fit(p, u['who'], sex, u['age'] if u['age'] != 'adult' else None, False, roles) else 1e9+j, p['id']) for j, p in enumerate(rank(f'{kind}/{k}', u['who'], sex, u['age'] if u['age'] != 'adult' else None, any((ways[i][0].get('mood') or 0) >= .6 for i in mine), roles, cast.values()))))[1]
+            weight[cast[k]] += 0 if was else sum(len(ways[i][0]['he']) for i in mine)
         for id in ids:
-            k = ways[id][0].get('person', 0); others = [p for q, p in cast.items() if q != k]; to = others[0]['sex'] if len(others) == 1 else 'm'
-            u = way(id, cast[k]['sex'], to) or way(id, cast[k]['sex'], 'm') or way(id, cast[k]['sex'], 'f') or ways[id][0]; out.append(dict(id=id, voice=cast[k]['id'], to=None, level=1, u=u, heard=HEARD.get(kind, 1)*.5))
+            k = ways[id][0].get('person', 0); others = [v for q, v in cast.items() if q != k]; to = P[others[0]]['sex'] if len(others) == 1 else 'm'; v = cast[k]; u = way(id, P[v]['sex'], to) or way(id, P[v]['sex'], 'm') or way(id, P[v]['sex'], 'f') or ways[id][0]
+            out.append(dict(id=id, voice=v, to=None, level=1, u=u, heard=.1+rates.get(kind, .5)**3*.4))
+    for t in out: t['model'] = model(t['u'], [ways[i][0] for i in talks.get(t['u']['kind'], ()) if i != t['id']] if t['u']['type'] == 'talk' else ())
     return out

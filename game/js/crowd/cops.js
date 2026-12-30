@@ -44,7 +44,7 @@ export class Cops {
       if (b.state === 'post') continue; let x = 0, z = 0, n = 0, m = 0, here = 0, home = 0, best = 1e9; for (const a of b.ids) { if (C.st[a] === OFF) continue; const X = C.px(a), Z = C.pz(a), d = dist2(X, Z, b.tx, b.tz); n++; if (d < best) { best = d; b.first = a; } if (d < (b.R+1.4)**2) here++; if (C.st[a] === AT) home++; } for (const a of b.ids) if (C.st[a] !== OFF && dist2(C.px(a), C.pz(a), C.px(b.first), C.pz(b.first)) < 100) { x += C.px(a); z += C.pz(a); m++; } if (!n) { b.state = 'post'; b.busy = T+120; if (b.lane) b.lane.gone = true; b.lane = null; continue; } x /= m || 1; z /= m || 1; const v = b.lane?.v;
       if (b.state === 'run') { // people open a lane in front of them; whoever they are after may have moved on
         if (b.who === 'player') { const c = P.car?.v, X = c ? c.x+c.vx*1.6 : P.pos.x, Z = c ? c.z+c.vz*1.6 : P.pos.z; if (dist2(X, Z, b.tx, b.tz) > 3 && T-b.t0 < 45 && T > (b.re || 0)) { b.re = T+.8; this.aim(b, X, Z); } } const dx = b.tx-x, dz = b.tz-z, d = Math.hypot(dx, dz) || 1; if (here >= Math.max(2, n*.55) || T-b.t0 > 50) { b.state = 'ring'; b.t1 = T; this.arrive(b); } if (v) { v.fx = dx/d; v.fz = dz/d; v.vx = v.fx*RUNV; v.vz = v.fz*RUNV; v.vlong = RUNV; v.x = x+v.fx*1.8; v.z = z+v.fz*1.8; }
-        if (T > this.st.go) { this.st.go = T+2.5+rnd()*2; const p = C.full.find(p => p.camp === 3 && p.say < this.g.people.time); if (p) p.speak(say(UNIT)); }
+        if (T > this.st.go) { this.st.go = T+2.5+rnd()*2; const p = C.full.find(p => p.side === 3 && p.say < this.g.people.time); if (p) p.speak(say(UNIT)); }
       } else if (b.state === 'ring') { if (v) { v.x = b.tx; v.z = b.tz; v.vx = v.vz = v.vlong = 0; v.fx = 0; v.fz = 1; v.model.len = v.model.wid = b.R*2-.7; } if (b.who === 'player') this.close(b, dt); if (T-b.t1 > b.secs-6) { b.state = 'back'; if (b.lane) b.lane.gone = true; b.lane = null; }
       } else if (home === n) { b.state = 'post'; b.busy = 0; b.who = null; }
     }
@@ -96,7 +96,7 @@ export class Cops {
     const g = this.g, T = this.r.crowd.t; if (T < this.ot) return false; const L = ORDERS[k], i = Math.min(L.length-1, k === 'road' || k === 'water' ? (this.st['o'+k] = (this.st['o'+k] ?? -1)+1)%L.length : Math.floor(rnd()*L.length)), q = L[i], c = g.R.cam.position, y = this.r.crowd.level(x, z)+1.8, ms = 1500+q[0].length*70; this.ot = T+ms/1000*.8; g.emit('orders', { x, y, z, text:q[0], k }); if (dist2(c.x, c.z, x, z) < 120*120) { g.hud?.subtitle(t({ he:'משטרה', en:'Police' }), q[lang() === 'en' ? 1 : 0], ms); if (!g.sound.crowd) g.scape?.announce(q[0], 'm', clamp(1.1-Math.sqrt(dist2(c.x, c.z, x, z))/130)); } return true;
   }
   /** the answer of those who stand close */
-  answer() { const g = this.g, C = this.r.crowd, L = C.full.filter(p => p.camp < 2 && p.say < g.people.time); if (L.length) L[Math.floor(rnd()*L.length)].speak(say(RETORT)); }
+  answer() { const g = this.g, C = this.r.crowd, L = C.full.filter(p => p.side < 2 && p.say < g.people.time); if (L.length) L[Math.floor(rnd()*L.length)].speak(say(RETORT)); }
   /** a stun grenade flies from an officer to x, z: flash, bang, smoke, and everybody runs */
   stun(a, x, z) {
     const C = this.r.crowd, X = C.px(a), Z = C.pz(a), y = C.F[a*FS+1]+1.75, d = Math.hypot(x-X, z-Z) || 1, T = .7+d*.055, p = C.up[a] ? C.full.find(q => q.crowd === a) : null; if (p) { p.busy = this.g.people.time+1; p.yaw = Math.atan2(x-X, z-Z); p.gesture('throw_grenade', { mask:'upper' }); } this.fly.push({ x:X, y, z:Z, vx:(x-X)/T, vy:(C.level(x, z)-y)/T+4.9*T, vz:(z-Z)/T, t:p ? -.5 : 0, T, b:0 });
