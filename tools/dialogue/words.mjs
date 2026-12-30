@@ -2,8 +2,9 @@
 const w = s => s.trim().split(/\s+/);
 
 // ---------------------------------------------------------------- options a row may carry
-export const OPTIONS = w('mood who sex to camp era hour place shout reply tags');
+export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say');
 export const PLACES = w('kaplan ayalon habima azrieli sarona boulevard mall cafe bus beach stage');
+export const AGES = w('young adult old');
 export const WHERE = w('street car taxi bus shop cafe bench queue rally stage radio');
 /** the 25 people of replies.js: each of them answers the player */
 export const PERSONAS = w('neutral tel_aviv_hipster hitech grandma grandpa taxi trader religious_zionist haredi student soldier_on_leave activist_against activist_for police guard tourist olim_fr olim_ru olim_en arab_israeli ethiopian_israeli thug influencer homeless delivery');
@@ -29,6 +30,8 @@ export const BAD_HE = {
     שטראוס עלית אוסם גולדסטאר מכבי הפועל סלקום פרטנר פלאפון פנגו סלופארק פייבוקס גט יאנגו אובר וולט בירד טסלה טויוטה מאזדה יונדאי קיה סקודה סובארו סוזוקי פיאט פולקסווגן מרצדס אאודי טופי
     אייפון סמסונג אפל מיקרוסופט רב־קו אגד מטרופולין כתר נייקי אדידס זארה קסטרו פוקס גולף לוטו פיס טוטו`).filter(x => !['גט', 'כתר', 'אפל', 'פיס', 'פוקס', 'גולף', 'מכבי', 'הפועל', 'עלית'].includes(x)),
 };
+/** harmless words that only look like one of the above with a prefix */
+export const FINE_HE = w('לחטוף מבזק המבזק');
 /** the same as pieces of text, for things of more than one word */
 export const BAD_HE_TEXT = {
   'hate slogan': ['מוות ל', 'שייצאו מהארץ', 'לכו לעזה', 'שמאלנים בוגדים'], 'war, terror, the fallen': ['שבעה באוקטובר', 'שביעי באוקטובר'], 'death or illness wish': ['לך תמות', 'לכי תמותי', 'שתחטוף מחלה', 'הלוואי עליך סרטן', 'חולה נפש'],
