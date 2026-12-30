@@ -319,10 +319,13 @@ export const LINES = {
   l_warn_yes: [
     ['lwa_1', 'מה? איפה?! ... תודה! ... איפה?!', "What? Where?! ... Thank you! ... Where?!", { mood:.4 }],
     ['lwa_2', 'וואי, הצלת אותי. מה זה היה?', "Phew, you saved me. What was that?", { mood:.3 }],
+    ['lzb_56', 'אוי! ... חשבתי שזה עליי. ... זה היה עליי?', "Oh! ... I thought that was about me. ... Was it about me?"],
+    ['lzb_57', 'תודה! ... ככה זה כשהולכים עם אוזניות.', "Thanks! ... That's what headphones do to you."],
   ],
   l_warn_no: [
     ['lwb_1', 'שלושים שנה אני בעיר הזאת. שהקורקינטים ייזהרו.', "Thirty years I've lived in this city. Let the scooters be careful.", { mood:.3 }],
     ['lwb_2', 'זהירות ממה? מהמחירים?', "Careful of what? The prices?", { mood:.3 }],
+    ['lzb_58', 'אני רואה. ... יש לי עיניים, יש לי ביטוח, הכול יש לי.', "I can see. ... I've got eyes, I've got insurance, I've got everything.", { mood:.4 }],
   ],
   l_wave_yes: [
     ['lvy_1', 'היי! ... מי זה היה?', "Hi! ... Who was that?"],
@@ -359,6 +362,8 @@ export const LINES = {
   l_beg_yes: [
     ['lby_1', 'הנה, <קח|קחי>. ... גם לי הייתה תקופה.', "Here, take it. ... I've had times like that too."],
     ['lby_3', 'חמישה שקל. ... אל <תבזבז|תבזבזי> הכול על חצי קפה.', "Five shekels. ... Don't spend it all on half a coffee."],
+    ['lzb_59', '<קח|קחי> עשרה. ... והארוחה הבאה עליך.', "Take ten. ... And the next meal's on you."],
+    ['lzb_60', 'אין לי מזומן. ... יש לי בננה. ... בננה זה טוב?', "I've got no cash. ... I've got a banana. ... Is a banana any good?"],
   ],
   l_beg_no: [
     ['lbn_1', 'אין מזומן. ... מי הולך היום עם מזומן? יש לי רק נקודות.', "No cash. ... Who carries cash these days? All I have is bonus points.", { mood:.3 }],
@@ -471,6 +476,8 @@ export const LINES = {
   l_finder: [
     ['lfd_1', 'הנה, <קח|קחי> עשרים. ... בלי ויכוחים. זה לפלאפל.', "Here, take twenty. ... No arguing. It's for falafel."],
     ['lfd_2', '<חכה|חכי>, זה בשבילך. ... מי שמחזיר ארנק, אוכל היום חינם.', "Wait, this is for you. ... Whoever returns a wallet eats free today."],
+    ['lzb_61', 'וואי, תודה! ... שמונה מאות דברים היו שם, ואפילו לא אחד מהם כסף.', "Wow, thank you! ... Eight hundred things in there, and not one of them money."],
+    ['lzb_62', 'אתם רואים? ... יש עוד אנשים. ... <בוא|בואי>, מגיע לך משהו.', "You see? ... There are still people. ... Come, you deserve something."],
   ],
   l_photo_yes: [
     ['lph_1', 'רגע! ... הצד הזה. ... עכשיו.', "Wait! ... This side. ... Now."],
@@ -486,6 +493,7 @@ export const LINES = {
   l_selfie: [
     ['lse_1', 'סלפי? ... שנייה. ... תחייכו למנוף.', "A selfie? ... One second. ... Smile at the crane.", { to:'any' }],
     ['lse_2', 'אפשר תמונה ביחד? אספר לכולם שאנחנו חברים מהצבא.', "Could we take one together? I'll tell everybody we know each other from the army.", { to:'any' }],
+    ['lzb_63', 'קרוב יותר. ... רגע, מי זה מאחור? ... גם הוא בפנים, בסדר.', "Closer. ... Wait, who's that behind us? ... All right, he's in it too."],
   ],
   l_selfie_yes: [
     ['lsf_1', 'רק מלמעלה! ... מלמעלה זה חמש שנים פחות.', "Only from above! ... From above it's five years less."],
@@ -517,10 +525,12 @@ export const LINES = {
   l_mimic_no: [
     ['lmn_1', 'מצחיק. בגן עשו את זה יותר טוב.', "Funny. In kindergarten they did that better.", { mood:.5 }],
     ['lmn_2', 'עוד פעם אחת ואני {דורש|דורשת} תמלוגים.', "Once more and I want royalties.", { mood:.4 }],
+    ['lzb_64', '<תעשה|תעשי> גם את החלק שבו אני {הולך|הולכת} מפה.', "Now do the part where I walk away.", { mood:.5 }],
   ],
   l_follow_yes: [
     ['lfo_1', 'הולכים באותו כיוון? ... אז <בוא|בואי>, ככה זה פחות מוזר.', "Going the same way? ... Then walk with me, it's less odd."],
     ['lfo_2', 'אני {יודע|יודעת} שזה לא אחריי. ... זה אחריי? ... אני רק {הולך|הולכת} לסופר.', "I know you're not following me. ... Are you following me? ... I'm only going to the supermarket."],
+    ['lzb_65', 'אני {עוצר|עוצרת}, הצעדים עוצרים. ... נחמד. ... מלחיץ, אבל נחמד.', "I stop, the steps stop. ... Nice. ... Creepy, but nice."],
   ],
   l_follow_no: [
     ['lfp_1', 'סליחה, <אתה הולך|את הולכת> אחריי? ... כי זה מרגיש ככה.', "Excuse me, are you following me? ... Because it feels like it.", { mood:.5 }],
@@ -545,6 +555,8 @@ export const LINES = {
   l_pocket_no: [
     ['lpd_1', 'מישהו נגע לי בתיק! ... היה פה מישהו!', "Somebody touched my bag! ... There was somebody here!", { mood:.7 }],
     ['lpd_2', '<אל תיגע|אל תיגעי> בי! ... משטרה!', "Don't touch me! ... Police!", { mood:.8, shout:1 }],
+    ['lzb_66', 'היי! ... הכיס הזה תפוס!', "Hey! ... That pocket is taken!", { mood:.7 }],
+    ['lzb_67', 'הטלפון! ... רגע, הוא ביד שלי. ... אבל מישהו ניסה!', "My phone! ... Wait, it's in my hand. ... But somebody tried!", { mood:.7 }],
   ],
   l_pocket_late: [
     ['lpe_1', 'רגע... ... הארנק שלי. ... איפה הארנק שלי?!', "Wait... ... My wallet. ... Where is my wallet?!", { mood:.6 }],
@@ -576,10 +588,12 @@ export const LINES = {
   l_ambulance: [
     ['lam_1', 'שלום, צריך אמבולנס. ... כן, נושם. ... איפה? <תגיד|תגידי> לי <אתה|את>, יש פה שלושה שלטים.', "Hello, we need an ambulance. ... Yes, breathing. ... Where? You tell me, there are three street signs here."],
     ['lam_2', 'מד״א? יש פה מישהו על הרצפה. ... כן, אני {נשאר|נשארת} עד שתגיעו.', "Ambulance service? Somebody is lying here. ... Yes, I'll stay until you come."],
+    ['lzb_68', 'כן, ברחוב, על המדרכה. ... הראש בסדר. ... אני {לוחץ|לוחצת} על המקום, כן. תבואו.', "Yes, in the street, on the pavement. ... The head's all right. ... I'm pressing on it, yes. Please come.", { mood:.55 }],
   ],
   l_wake: [
     ['lwk_1', 'סליחה... ... בוקר טוב.', "Excuse me... ... Good morning."],
     ['lwk_2', 'היי. ... היי! ... נרדמת כאן, הטלפון שלך כמעט נופל.', "Hey. ... Hey! ... You fell asleep here, your phone is about to fall."],
+    ['lzb_69', 'בוקר. ... כלומר, לא בוקר. ... הכול בסדר?', "Morning. ... Well, not morning. ... Everything all right?"],
   ],
   l_wake_yes: [
     ['lwl_1', 'מה? ... הגענו? ... איפה אנחנו?', "What? ... Are we there? ... Where are we?"],
@@ -589,10 +603,12 @@ export const LINES = {
   l_wake_no: [
     ['lwm_1', 'עוד חמש דקות. ... מי זה?', "Five more minutes. ... Who is that?", { mood:.4 }],
     ['lwm_2', 'חלמתי שמצאתי חניה. ... <תחזיר|תחזירי> אותי לשם.', "I dreamt I had found a parking space. ... Take me back.", { mood:.5 }],
+    ['lzb_70', 'שש עשרה שנים אני {ישן|ישנה} עם מזגן, ודווקא פה היה לי שקט.', "Sixteen years I've slept next to an air conditioner, and here, of all places, I had peace."],
   ],
   l_police: [
     ['lpl_1', 'משטרה? ... כן, אני {ממתין|ממתינה}. ... כן, עדיין {ממתין|ממתינה}. ... איזו מוזיקה יפה.', "Police? ... Yes, I'll hold. ... Yes, still holding. ... What lovely music."],
     ['lpl_2', 'שלום, אני רוצה לדווח. ... לא, לא על עצמי.', "Hello, I'd like to report something. ... No, not myself."],
+    ['lzb_71', 'כן, אותו דבר כמו אתמול. ... אותו רחוב. ... כן, זה שוב אני.', "Yes, the same as yesterday. ... The same street. ... Yes, it's me again."],
   ],
   // ------------------------------------------------------------------ people around, when they notice something
   l_see_weird: [
@@ -682,6 +698,8 @@ export const LINES = {
   l_see_film: [
     ['lsz_1', 'שוב מצלמים. ... אני בצד השמאלי, זה הצד הטוב שלי.', "Filming again. ... I'm on the left, that's my good side."],
     ['lsz_2', 'סדרה? פרסומת? ... סתם? ... חבל, התלבשתי.', "A series? A commercial? ... Nothing? ... Pity, I dressed up."],
+    ['lzb_72', 'אני בפריים, מאחורה? ... רגע, בטן פנימה.', "Am I in the shot, at the back? ... Wait, stomach in."],
+    ['lzb_73', 'שימו לב לאור! ... מאחורה! ... אני לא {מבין|מבינה} בזה, אבל מאחורה!', "Mind the light! ... Behind you! ... I know nothing about it, but behind you!"],
   ],
   l_see_point: [
     ['lsy_a', 'מה יש שם? ... מה?', "What's up there? ... What?"],
