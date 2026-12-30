@@ -4,13 +4,12 @@ triangles, so the game only has to add T(x,y) to each point."""
 import sys, os, pickle, math, random, collections, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 from geo import *
-import gis, terrain
+import gis, terrain, landcut
 from pack import write_pack
 import shapely, mapbox_earcut as earcut
 from shapely.geometry import *
 from shapely.ops import unary_union, substring
 from shapely import STRtree
-W='/tmp/claude-0/s/565722510795/scratchpad/work/'; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/assets/city/')
 G=pickle.load(open(W+'ground.pkl','rb')); surf,paths,ramps,hw,under,rails=[G[k] for k in('surf','paths','ramps','hw','under','rails')]
 S=G['surfaces']; T=G['T']; decks=G['decks']; Ucut,Ucov,Uall=G['Ucut'],G['Ucov'],G['Uall']; G0=G['G0']; PLAY=G['PLAY']; DATA=G['DATA']
 DK=unary_union([g for _,g in decks]); PB=box(*PLAY)
@@ -89,8 +88,16 @@ def tiled(g,layer,hf,flip=False,strips=None):
                                 v,ix=tri(t)
                                 if len(ix): add((i,j),v,[hf(x,y) for x,y in v],ix[:,::-1] if flip else ix,layer)
 import time; t0=time.time()
-for k,g in S.items(): h=0. if k=='road' else .14; tiled(g,LAY[k],lambda x,y,h=h:h)
-UL=cut(DATA,*DATA.bounds).difference(T.buffer(.4)).difference(Ucut.buffer(.4)); tiled(UL,37,lambda x,y:-.22)      # under-layer: closes hairline gaps
+def minus(g,c):
+    out=[]
+    for p in polys(g):
+        if not p.intersects(c): out.append(p); continue
+        try: out+=polys(p.difference(c))
+        except shapely.errors.GEOSException: out+=polys(shapely.make_valid(p).difference(c))
+    return MultiPolygon(out)
+LC=landcut.cuts(); print('cut out for landmarks',round(LC.area,1),'m2')
+for k,g in S.items(): h=0. if k=='road' else .14; tiled(minus(g,LC),LAY[k],lambda x,y,h=h:h)
+UL=cut(DATA,*DATA.bounds).difference(T.buffer(.4)).difference(Ucut.buffer(.4)).difference(LC); tiled(UL,37,lambda x,y:-.22)      # under-layer: closes hairline gaps
 print('surfaces',nv,round(time.time()-t0,1),'s')
 def strip(g,wl,wr):
     off=(wr-wl)/2; c=g if abs(off)<.05 else g.offset_curve(-off); return c.buffer((wl+wr)/2,cap_style='flat',join_style='round',quad_segs=4)

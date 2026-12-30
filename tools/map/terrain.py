@@ -4,7 +4,7 @@ import os, sys, pickle, collections, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gis
 from PIL import Image
-W = '/tmp/claude-0/s/565722510795/scratchpad/work/'; CELL = 32.; H0 = 20.; X0, Y0 = -1440., -960.; NX, NY = 86, 73        # nodes; covers x..1280 y..1344
+W = os.environ.get('WORK', '/tmp/claude-0/s/565722510795/scratchpad/work/'); CELL = 32.; H0 = 20.; X0, Y0 = -1440., -960.; NX, NY = 86, 73        # nodes; covers x..1280 y..1344
 _t = None
 def grid():
     global _t

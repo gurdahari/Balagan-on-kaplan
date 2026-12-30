@@ -189,28 +189,33 @@ def address(B, C, T):
     B[0]['names'] = names; print('addresses', n, 'streets', len(names))
 
 
+def record(b, r, F):
+    b['sv'] = r; ok3 = lambda v: isinstance(v, (list, tuple)) and len(v) == 3
+    if ok3(r.get('wall')): b['c1'] = [int(v) for v in r['wall']]; b['c2'] = [int(v) for v in (r['wall2'] if ok3(r.get('wall2')) else r['wall'])]
+    if isinstance(r.get('year'), int): b['y2'] = r['year']
+    s = str(r.get('style') or '').lower(); e = r.get('era') if r.get('era') in EI else next((v for q, v in F.items() if q in s), None)
+    if e and b['era'] != 'army': b['era'] = e
+    tr = r.get('trim') if ok3(r.get('trim')) else None
+    if tr and not ok3(r.get('wall2')): b['c2'] = [int(v) for v in tr]
+    if r.get('finish') in FIN: b['fin'] = r['finish']
+    if isinstance(r.get('added'), int): b['add'] = r['added']
+    if r.get('renovated') is not None: b['ren'] = int(bool(r['renovated'])); b['wear'] = min(b['wear'], .2) if b['ren'] else max(b['wear'], .5)
+
+
 def survey(B, T):
     """what street photos show wins over every guess"""
     from shapely.geometry import Point
-    by = {b['id']: b for b in B if b['id'] not in (0, 4294967295)}; k = 0
+    by = collections.defaultdict(list); k = 0                 # a split footprint has several bodies with one id: the record counts for all of them
+    for b in B: b['id'] not in (0, 4294967295) and by[b['id']].append(b)
     F = {'bauhaus': 'international', 'international': 'international', 'eclectic': 'eclectic', 'block': 'b50', 'brutalist': 'office', 'modern': 'b90', 'new': 'new', 'office': 'office', 'stone': 'stone', 'public': 'public'}
     for f in sorted(glob.glob(os.path.join(HERE, '../facades/survey/*.json'))):
         try: J = json.load(open(f))
         except Exception as e: print('survey', f, e); continue
         for r in (J if isinstance(J, list) else J.get('buildings', [J])):
-            b = by.get(r.get('id'))
-            if not b and r.get('at'): q = T.query(Point(r['at']), predicate='within'); q = q if len(q) else T.query_nearest(Point(r['at']), max_distance=9); b = B[int(q[0])] if len(q) else None
-            if not b: continue
-            k += 1; b['sv'] = r; ok3 = lambda v: isinstance(v, (list, tuple)) and len(v) == 3
-            if ok3(r.get('wall')): b['c1'] = [int(v) for v in r['wall']]; b['c2'] = [int(v) for v in (r['wall2'] if ok3(r.get('wall2')) else r['wall'])]
-            if isinstance(r.get('year'), int): b['y2'] = r['year']
-            s = str(r.get('style') or '').lower(); e = r.get('era') if r.get('era') in EI else next((v for q, v in F.items() if q in s), None)
-            if e and b['era'] != 'army': b['era'] = e
-            w = b['c1']; tr = r.get('trim') if ok3(r.get('trim')) else None
-            if tr and not ok3(r.get('wall2')): b['c2'] = [int(v) for v in tr]
-            if r.get('finish') in FIN: b['fin'] = r['finish']
-            if isinstance(r.get('added'), int): b['add'] = r['added']
-            if r.get('renovated') is not None: b['ren'] = int(bool(r['renovated'])); b['wear'] = min(b['wear'], .2) if b['ren'] else max(b['wear'], .5)
+            L = by.get(r.get('id')) or []
+            if not L and r.get('at'): q = T.query(Point(r['at']), predicate='within'); q = q if len(q) else T.query_nearest(Point(r['at']), max_distance=9); L = [B[int(q[0])]] if len(q) else []
+            k += bool(L)
+            for b in L: record(b, r, F)
     print('survey records used', k)
 
 
