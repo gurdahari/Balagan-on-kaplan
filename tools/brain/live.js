@@ -17,7 +17,11 @@
   window.LIVE = {
     n:SCENES.length, ms,
     scene(i) { const [name, d, h, w] = SCENES[i]; g.life.day = d; g.sky.set(h, w); on = false; const s = window.SENSE.go(name, h); if (!s) return 'no street '+name; g.sky.set(h, w); g.life.day = d; where = `${name} ${d} ${h} ${w}`; for (let k = 0; k < 6; k++) { g.run(60, 1/20); g.sky.update(1, true); } g.sky.hours = h; g.sky.update(.1, true); on = true; const L = Object.keys(DO), a = out.length; for (let k = 0; k < 13; k++) { g.run(50, 1/25); const N = near(20); if (!N.length) continue; const p = pick(N); p.say = 0; try { DO[k%3 === 0 ? 'mutter' : L[(k*5+i*3)%L.length]](p); } catch (e) { return 'ERR '+e.stack.slice(0, 400); } } on = false; return `${where}: ${out.length-a}, near ${near(20).length}`; },
-    take() { return out; }, time() { const L = [...ms].sort((a, b) => a-b), n = L.length; return { n, mean:+(L.reduce((a, b) => a+b, 0)/n).toFixed(3), half:+L[n>>1]?.toFixed(3), of95:+L[n*.95|0]?.toFixed(3), most:+L[n-1]?.toFixed(2) }; },
+    take() { return out; },
+    /** how long looking around and choosing take: [new spot, known spot, choice alone], middle of n times */
+    cost(n = 150) { const N = near(40), X = B.X, m = f => { const L = []; for (let i = 0; i < n; i++) { const p = N[i%N.length], t = performance.now(); f(p); L.push(performance.now()-t); } L.sort((a, b) => a-b); return [L[n>>1], L[n*.9|0]].map(v => +v.toFixed(3)); }; if (!N.length) return 'nobody here'; const a = m(p => { X.cells.clear(); X.of(p, null, {}); }), b = m(p => X.of(p, null, {})), S = X.of(N[0], null, {}), c = m(p => own.call(B, ['mutter', ...KM], p, { S, mood:.3 }, T.V)); return { people:N.length, newspot:a, knownspot:b, choice:c }; },
+    /** ten minutes of a street by itself, with the old or the new choice: how many lines, how many of them again */
+    async quiet(name, h, sec, old) { const L = T.L, mind = L.mind; if (old) L.mind = null; const s = window.SENSE.go(name, h); if (!s) return 'no street'; window.SENSE.step(sec); const r = window.SENSE.w.report(); L.mind = mind; return { old:!!old, lines:r.lines, again:r.again, echo:r.echo, sec:r.seconds }; }, time() { const L = [...ms].sort((a, b) => a-b), n = L.length; return { n, mean:+(L.reduce((a, b) => a+b, 0)/n).toFixed(3), half:+L[n>>1]?.toFixed(3), of95:+L[n*.95|0]?.toFixed(3), most:+L[n-1]?.toFixed(2) }; },
   };
   return 'ok';
 })()

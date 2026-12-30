@@ -54,6 +54,6 @@ export class Brain {
     if (mind) for (const a of A) for (const b of this.talk) { const c = this.same(a.i, b); if (c > K.same) a.s -= (c-K.same)*6; } A.sort((a, b) => b.s-a.s); const b = A[0]; this.stats.n++; this.stats.ms += performance.now()-at; if (!b) { this.stats.none++; return null; } if ((idle || LOOSE.has(kinds[0])) && T-(this.last.get(b.q[0]) ?? -999) < K.again) { this.stats.none++; return null; }
     this.last.set(b.q[0], T); if (this.last.size > 900) for (const k of this.last.keys()) { this.last.delete(k); if (this.last.size < 700) break; } if (b.i >= 0) { this.talk.push(b.i); if (this.talk.length > 10) this.talk.shift(); } L.kind = b.k; this.log?.(kinds, p, C, S, A); return b.q;
   }
-  /** how well a written conversation belongs to this place and hour: .4 .. 2.6 times as likely */
-  begins(id, S) { const i = this.V ? this.ix.get(id) ?? -1 : -1; return i < 0 ? 1 : clamp(Math.exp(this.near(i)*.45), .4, 2.6); }
+  /** how well a written conversation or a phone call belongs to this place and hour: .4 .. 2.6 times as likely, 0 = something in it is not true now. middle(S) comes first */
+  begins(id, S) { const r = this.row.get(id) || this.of([id, '', '', null], 'talk'); return S && this.tie(r.c, S) < 0 ? 0 : r.i < 0 || this.V === null ? 1 : clamp(Math.exp(this.near(r.i)*.45), .4, 2.6); }
 }

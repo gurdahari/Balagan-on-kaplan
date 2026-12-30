@@ -14,6 +14,7 @@ work|when|.15|שעות העבודה, משרד, ישיבות, בוס|working hour
 sunday|when|.4|יום ראשון בבוקר, תחילת השבוע, חזרה לעבודה|Sunday morning, the week begins, back to work
 weekday|when|0||
 midweek|when|.1|אמצע השבוע, יום רביעי|the middle of the week, Wednesday
+tuesday|when|0||
 wednesday|when|0||
 thursday|when|.45|יום חמישי בערב, סוף השבוע מתחיל|Thursday evening, the weekend begins
 friday|when|.7|יום שישי בצהריים, קניות לשבת, חלה, פרחים, הכול נסגר|Friday noon, shopping before Shabbat, challah, flowers, everything is closing
