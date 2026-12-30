@@ -14,16 +14,16 @@ export class Turns {
   async plan(R, plain) {
     const A = R.fixed ||= R.program.map((s, i) => ({ ...s, id:i })), e = R.era; this.cut(); this.L = []; if (plain) { R.program = A; return; }
     const M = store.get('stage', {})[e] || { who:[], turn:[] }, all = [...A.slice(1, -1), ...GUESTS[e].map((s, i) => ({ ...s, id:'g'+i }))], P = M.who.length ? mix(all.filter(s => !M.who.includes(s.id))).slice(0, 3) : A.slice(1, -1); R.program = [A[0], ...P, A[A.length-1]];
-    const K = mix(Object.keys(TURNS).filter(k => !M.turn.includes(k))).slice(0, 3), at = mix([1, 2, 3]).slice(0, 2+(rnd() < .4)); this.L = at.map((s, i) => ({ at:s, kind:K[i], L:some(TURNS[K[i]]) }));
+    const K = mix(Object.keys(TURNS).filter(k => !M.turn.includes(k))).slice(0, 3), at = mix([1, 2, 3]).slice(0, 2+(rnd() < .4)); this.L = at.map((s, i) => { const T = TURNS[K[i]], v = Math.floor(rnd()*T.length); return { at:s, kind:K[i], v, L:T[v] }; });
     store.set('stage', { ...store.get('stage', {}), [e]:{ who:[...M.who, ...P.map(s => s.id)].slice(-4), turn:this.L.map(q => q.kind) } }); if (this.L.some(q => q.kind === 'dark')) this.kit ||= await import('../missions/kit.js');
   }
   /** the speaker `seg` has finished: does something happen before the next one comes? */
-  next(seg) { const r = this.r, q = this.L.find(q => q.at === seg && !q.done); if (!q || r.bare || r.tag || this.g.missions?.run) return false; q.done = true; this.now = { kind:q.kind, L:q.L, i:0, re:null }; r.act = 'turn'; r.wait = .6; if (q.kind !== 'dark') r.bring(r.R.program[0]); return true; }
+  next(seg) { const r = this.r, q = this.L.find(q => q.at === seg && !q.done); if (!q || r.bare || r.tag || this.g.missions?.run) return false; q.done = true; this.now = { kind:q.kind, v:q.v || 0, L:q.L, i:0, re:null }; r.act = 'turn'; r.wait = .6; if (q.kind !== 'dark') r.bring(r.R.program[0]); return true; }
   /** the next line of the host, then what the street says to it */
   step() {
     const r = this.r, C = r.crowd, q = this.now; if (!q) { r.act = 'gap'; return; } if (q.re) { const re = q.re; q.re = null; this.answer(re); return; }
     const L = q.L[q.i++]; if (!L) { this.now = null; r.act = 'gap'; r.wait = 1.2+rnd()*1.5; r.reaction = null; C.set('calm'); r.show('', 'מוצאי שבת בקפלן', true); r.say('gap'); return; }
-    if (L[1] === 'dark') { this.dark(q); return; } if (q.i > 1) C.set('listen'); if (q.kind === 'squeal' && q.i === 1) this.g.sound?.play?.('megaphone_squeal', { vol:.5*r.street0 }); q.re = L[1]; r.wait = r.pa([L[0], L[2] || L[0]], `turn_${q.kind}_${q.i}`)+.2; r.say('turn', { kind:q.kind, text:L[0] });
+    if (L[1] === 'dark') { this.dark(q); return; } if (q.i > 1) C.set('listen'); if (q.kind === 'squeal' && q.i === 1) this.g.sound?.play?.('megaphone_squeal', { vol:.5*r.street0 }); q.re = L[1]; r.wait = r.pa([L[0], L[2] || L[0]], `turn_${q.kind}${q.v}_${q.i}`)+.2; r.say('turn', { kind:q.kind, text:L[0] });
   }
   answer(re) {
     const r = this.r, C = r.crowd, near = this.g.player.pos.x > 60, half = /left|right/.test(re); if (r.g.event) r.g.event.speech = null; r.reaction = re;

@@ -4,7 +4,7 @@ import { hash, dist2, dampAngle, clamp, wrap } from '../core/util.js';
 import { BRK } from '../fx/breakables.js';
 import { Car } from '../actors/cars.js';
 import { PropGeo } from '../actors/bodies.js';
-import { PLACE, SELL, LIVE, CABINS, COACH } from '../../data/rally.js';
+import { PLACE, SELL, LIVE, CABINS, STALLS, COACH } from '../../data/rally.js';
 import { CHANNELS } from '../../data/press.js';
 import { onSquare } from './crowd.js';
 const PL = 9, ME = 26, STEEL = [.60,.62,.64], DARK = [.05,.05,.055], WHITE = [.93,.93,.91], BLUE = [.05,.14,.42], YEL = [.93,.74,.12], RED = [.72,.08,.07];
@@ -40,7 +40,7 @@ export class Edge {
   spots(crowd) {
     const L = [], S = PLACE.stage, free = (x, z, hx, hz) => { for (let a = -hx; a <= hx; a += .5) for (let b = -hz; b <= hz; b += .5) if (!crowd.free(x+a, z+b)) return false; return true; };
     const put = (kind, x0, hx, hz, zs) => { for (const dx of [0,2,-2,4,-4,6,-6,9,-9,12,-12,16,-16]) for (const z of zs) { const x = x0+dx; if (!free(x, z, hx, hz) || L.some(q => dist2(q.x, q.z, x, z) < 36)) continue; const near = z > (PLACE.z0+PLACE.z1)/2; L.push({ kind, x, z, yaw:near ? Math.PI : 0, n:L.length }); return; } }, N = [-86,-87,-85,-84,-88,-83], So = [-43,-42,-44,-45,-46,-41];
-    put('press', S.x-46, 1.6, 1.6, So); put('corn', S.x-88, 1.2, 1.1, So); put('flags', S.x-104, 1.2, 1, N); put('drinks', S.x-140, 1.2, .8, So); put('corn', S.x-196, 1.2, 1.1, N); put('flags', S.x-236, 1.2, 1, So); put('press', S.x-262, 1.6, 1.6, N); put('drinks', S.x-300, 1.2, .8, N); put('corn', S.x-390, 1.2, 1.1, So); for (const d of [62, 78, 118, 156, 172, 214, 250, 276, 330, 420, 500]) put('block', S.x-d, 1.1, .6, d%4 ? So : N); put('flags', S.x-520, 1.2, 1, So); put('drinks', S.x-600, 1.2, .8, So); for (const [x, z] of CABINS.at) if (free(x, z, .5, .5)) L.push({ kind:'toilet', x, z, yaw:CABINS.yaw, n:L.length }); return L;
+    put('press', S.x-46, 1.6, 1.6, So); put('corn', S.x-88, 1.2, 1.1, So); put('flags', S.x-104, 1.2, 1, N); put('drinks', S.x-140, 1.2, .8, So); put('corn', S.x-196, 1.2, 1.1, N); put('flags', S.x-236, 1.2, 1, So); put('press', S.x-262, 1.6, 1.6, N); put('drinks', S.x-300, 1.2, .8, N); put('corn', S.x-390, 1.2, 1.1, So); for (const d of [62, 78, 118, 156, 172, 214, 250, 276, 330, 420, 500]) put('block', S.x-d, 1.1, .6, d%4 ? So : N); put('flags', S.x-520, 1.2, 1, So); put('drinks', S.x-600, 1.2, .8, So); for (const [x, z] of CABINS.at) if (free(x, z, .5, .5)) L.push({ kind:'toilet', x, z, yaw:CABINS.yaw, n:L.length }); for (const [kind, x, z, yaw] of STALLS) L.push({ kind, x, z, yaw, n:L.length }); return L;
   }
   // ------------------------------------------------------------------ building up
   field(kind, items) { const g = this.g, [make, sign, h, brk] = MAKE[kind], lv = [[46, 1], [230, 0]].map(([far, q]) => { const a = new Geo(), b = new Geo(); make(a, q); sign(b, q); return { far, parts:[{ geo:a.build(), mat:g.props.mat, cast:q > 0 }, { geo:b.build(), mat:this.sm ||= std({ map:boards(), roughness:.6 }, { key:'evboard' }), cast:false }] }; }), K = g.fields.add('ev_'+kind, items, lv, { rad:2, top:1.4 }), E = items.map((t, i) => g.phys.prop('box', [t.x, t.y+h[1], t.z, ...h], t.yaw, { K, i, brk })); this.K[kind] = { K, E, n:items.length }; }

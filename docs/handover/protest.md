@@ -9,6 +9,8 @@
 | far.js, atlas.js, moves.js | everybody further away as a picture; one instanced draw call; motions in `M` (rally `'r'`, street `'s'`), near variations in `VAR`; `GAIT`: how people near the camera walk while they have a way before them (state PATH), by age and belly, each clip with its own stride; `PAIR`: couples hand in hand, old couples and friends arm in arm (`C.bond(a, b)` decides, `C.pair(a, b, k)` before `flow.path`, a on the left) |
 | flow.js | walking: AT, RUN, GO, PATH, OFF, ASIDE, HOLD; routes, fright |
 | folk.js | circles of friends, queues at the stands, people on benches and blocks, walkers on the two free lanes, somebody who squeezes past the player |
+| turns.js, data/stage.js | the programme of one evening: the host, three of nine speakers a year (`GUESTS` and the three in rally.js), the host with the song; between them `TURNS` (lost and found, front against back, other towns, thanks, a question, microphone, power cut). The last evenings are remembered in `store.get('stage')`. Speakers come up the stairs, the host stays (`turns.host`, `turns.guest`). During a mission (`tag`, `missions.run`) the five of rally.js and no turns |
+| after.js | from 'home' on: volunteers with heaps of signs (whoever passes puts his sign down), from 'after' on technicians and a lorry behind the stage |
 | cast.js, data/figures.js | the 24 named figures and groups of docs/PROTEST_PEOPLE.md: place on the street, things (`set`), habits (`HABIT`: base motion, clips, things in the hands), lines `t_<id>`, what the player can do with them (`act`, answers `r_<id>`); `stay` = does not march, `roam` = walks about, `spin` = ring of dancers |
 | heat.js | the temperature: quarrel, push at the barriers, flare, rockets, bottle, stones, one burning patrol car (`HEAT`, `WARMTH` in rally.js of data), plain clothes, the wrong arrest; event `temperature` { k, T } |
 | light.js | `SHOW`: light of stage, nearest screen and telephones; `SIDE_FS`: lamp light from the side (slope of the light map) for people, pictures and flags |
@@ -45,5 +47,12 @@ One plan a day (`S.plan`, kept in the browser's storage): small gatherings by we
 ## Companies
 `C.grp[a]` = the company, `C.sets[g]` = { n, big }. `flow.bolt` lets a company run in one direction at one pace, sometimes somebody is torn off (`flow.lost`), stops (`seek`: phones or looks round), walks back and is welcomed (`found`); events `lostmate`, `foundmate` { c, a, b, x, z }; close to the player mates.js gives them words and a hug. Kinds of lines: p_lostmate, p_found, p_found_yes.
 
+## The edges and the end of the evening
+- Side streets: `WAYS` L, M (Leonardo da Vinci south, north), Q, P (the street at x -245); `course.mill` lets companies come late, go for air and come back there while the player is within 130 m. `CORNERS` = circles of friends outside the barriers, `CABINS` = toilets with a queue, `COACH` = the coach in Leonardo da Vinci street that a part of the people board on the way home (`course.bus`).
+- `rally.topic`: every fifth sentence has nothing to do with the rally (`LIFE`); `folk.about` = who has a subject of his own (p_corner, p_toilet); p_bus next to the coach, p_signs at the heaps, p_dark while `rally.dead` (power cut, `power()` of missions/kit.js).
+- Where few people are left, `crowd.top` lets `promote` make people up to 11 m away to persons, so that somebody can still be heard; members of a company talk to each other there (`talk.chat`).
+- `rally.over()` waits (`course.wait`) as long as the player is in the street, at the latest until half past three.
+
 ## For `voices`
 Called without a recording, only as bubbles over claps and drums: small_neighbours small_amchai small_class small_sleep small_road small_rent small_shade small_paws small_train small_dig small_league (words and beats in `CHANTS` of data/groups.js). All lines of data/dialogue/groups.js (kinds s_*, p_lostmate, p_found, p_found_yes) are new. The news flashes on the car radio are the texts of `NEWS` (data/calendar.js) with the sender `city` or `road`: a newsreader's voice would fit there.
+New on 30 Dec: 198 lines in data/dialogue/protest.js (p_*, new kinds p_bus, p_signs, p_corner, p_toilet, p_dark) and all of data/stage.js; the speech of the stage is asked for by `<year>_<id of the speaker>_<number>` (ids 0-4 in rally.js, g0-g5 in stage.js) and `turn_<kind><variant>_<number>`.
