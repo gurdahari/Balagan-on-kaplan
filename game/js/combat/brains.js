@@ -18,7 +18,7 @@ export function think(C, p, f, dt, own) {
   const down = F.lying || !F.up; if (down && !q.won && F.alive && d < 4) { q.won = 1; p.bark('won', .7); } const mine = !down && T > q.next-.6 && C.turn(p, T), want = down ? 1.9 : mine ? 1.12 : q.ring; let v = d > want+.2 ? (d > 4.5 ? 4.2 : d > 2.9 ? 2.7 : 1.7) : d < want-.35 ? -1.3 : 0, s = !mine && d < 3.4 ? q.side*.75 : 0; if (v > 0 && d-want < .5) v *= .75; p.running = v > 2;
   // not all in one place: away from others who fight the same one
   for (const n of S.near) if (n !== p && n.foe === F && !n.rag) { const nx = n.x-p.x, nz = n.z-p.z, e = Math.hypot(nx, nz); if (e < 1.3 && e > .01) { const k = (nx*uz-nz*ux > 0 ? -1 : 1)*(1.3-e)*1.6; s += k; } }
-  if (mine && T > q.next && d < 1.95 && !f.guard) { q.L = pick(p, d < .85); q.i = 0; f.go(q.L[0], F, { wind:F.me ? C.lv.slow : .42, power:.8+p.temper*.3 }); q.until = Math.max(q.until, T+10); p.bark('swing', .16); return null; }
+  if (mine && T > q.next && d < 1.95 && !f.guard) { q.L = pick(p, d < .85); q.i = 0; const n = q.L[0]; if (n === 'grab' || n === 'tackle') { q.L = null; q.next = T+2+Math.random()*2; if (F.grip) return null; f.rush = { foe:F, n, t:.8, u:.2 }; p.bark('swing', .3); return null; } f.go(n, F, { wind:F.me ? C.lv.slow : .42, power:.8+p.temper*.3 }); q.until = Math.max(q.until, T+10); p.bark('swing', .16); return null; }
   W[0] = ux*v+uz*s; W[1] = uz*v-ux*s; return W;
 }
 /** somebody has been attacked: strikes back or runs away */

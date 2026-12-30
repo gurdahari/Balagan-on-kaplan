@@ -17,6 +17,7 @@ export const MOVES = {
   stomp:     { d:12, k:1, at:'lying', rate:1.05, push:.4, heavy:1 },
   shove:     { d:1,  k:2, at:'chest', rate:1.15, push:4.6, heavy:2, soft:1 },
   counter_r: { d:16, k:2, at:'head',  rate:1.15, push:2.6, heavy:2, up:18 },
+  trip:      { clip:'trip_kick', d:5, k:1, at:'leg', rate:1.1, push:.4 },
   // blows with the button held down: the same motions with the whole weight behind them
   heavy_1:   { clip:'hook_r',     d:20, k:2, at:'head', rate:.92, push:3.0, heavy:1, up:16 },
   heavy_2:   { clip:'cross_r',    d:19, k:2, at:'head', rate:.86, push:3.6, heavy:1, up:12 },
@@ -64,7 +65,7 @@ export const LEVEL = {
 /** how the people of the street fight; one of the lists is one attack. w = how often, brave = only from this courage on */
 export const STREET = [
   { w:4, L:['jab_l','cross_r'] }, { w:3, L:['cross_r'] }, { w:2, L:['jab_l','jab_l','cross_r'] }, { w:3, L:['hook_l','hook_r'] }, { w:2, L:['shove'] }, { w:1.6, L:['kick_front'], brave:.5 }, { w:1.2, L:['kick_low','cross_r'], brave:.5 },
-  { w:1, L:['shove','hook_r'], brave:.6 }, { w:.7, L:['headbutt'], brave:.75, near:1 }, { w:.8, L:['jab_l','hook_r','uppercut_r'], brave:.8 },
+  { w:1, L:['shove','hook_r'], brave:.6 }, { w:1.3, L:['grab'], brave:.45 }, { w:.35, L:['tackle'], brave:.8 }, { w:.7, L:['headbutt'], brave:.75, near:1 }, { w:.8, L:['jab_l','hook_r','uppercut_r'], brave:.8 },
 ];
 /** sounds as long as the sound system has no events of its own: event -> names in the pack */
 export const SND = { 'hit.fist.body':['punch_1','punch_2','punch_3'], 'hit.heavy.body':['punch_2','punch_3'], 'hit.kick.body':['punch_3'], 'hit.block':['punch_1'], 'hit.slam':['body_fall'], 'swing.light':['whoosh_1','whoosh_2'], 'swing.heavy':['whoosh_1','whoosh_2'] };
@@ -138,6 +139,12 @@ export const LIFT = { chairP:'chair_plastic', chairA:'chair_cafe', chairW:'chair
 /** what lies about: place -> [thing, how often] */
 export const LITTER = { bin:[['beer_bottle',3], ['beer_green',2], ['can',3], ['water_bottle',2], ['wine_bottle',.6]], greenbin:[['wine_bottle',2], ['beer_bottle',2], ['crate',1.4], ['box_card',2], ['trash_bag',2], ['plank',.6], ['chair_plastic',.5], ['broom',.4]], bench:[['can',2], ['beer_green',2], ['water_bottle',1.5], ['coffee_cup',2]], site:[['brick',4], ['plank',2.4], ['pipe',1.6], ['stone',2], ['cone',2], ['hammer',.4], ['crowbar',.35], ['wrench',.3]] };
 /** words on the glass */
+/** what the keys do in a fight, and which ones: letters beside W A S D, the left hand for those who walk with the arrows, a gamepad */
+export const KEYS = {
+  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'E' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X' },
+  hit:{ he:'מכה, החזקה = חזקה', en:'hit, hold = heavy' }, kick:{ he:'בעיטה', en:'kick' }, guard:{ he:'הגנה', en:'guard' }, dodge:{ he:'התחמקות', en:'dodge' }, grab:{ he:'תפיסה', en:'grab' },
+  free:{ he:'להשתחרר, שוב ושוב', en:'break free, again and again' }, knee:{ he:'ברך או מרפק', en:'knee or elbow' }, fling:{ he:'הטלה, עם כיוון', en:'throw, with a direction' }, lock:{ he:'יד מאחורי הגב', en:'arm lock' }, let:{ he:'לעזוב', en:'let go' }, floor:{ he:'לרצפה', en:'to the ground' },
+};
 export const TXT = { grab:{ he:'להרים: {n}', en:'Pick up: {n}' }, fists:{ he:'ידיים', en:'Bare hands' }, slots:{ fists:{ he:'ידיים', en:'Hands' }, melee:{ he:'להכות', en:'To hit' }, throw:{ he:'לזרוק', en:'To throw' }, pistol:{ he:'אקדח', en:'Pistol' }, smg:{ he:'תת מקלע', en:'Submachine gun' }, shotgun:{ he:'רובה ציד', en:'Shotgun' }, rifle:{ he:'רובה', en:'Rifle' }, special:{ he:'מיוחד', en:'Special' } }, empty:{ he:'ריק', en:'Empty' } };
 /** what a bullet does by the part of the body */
 export const BULLET = { head:3.3, chest:1, belly:.9, arm:.45, leg:.5 };
