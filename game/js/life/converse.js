@@ -28,7 +28,7 @@ export class Converse {
   }
   // ------------------------------------------------------------------ murmur: hands, heads, laughter, no words
   mime(C, T) {
-    C.t_ = T+2.2+R()*3.4; if (C.out || C.care || C.near > 900) return; const m = C.m, p = m[C.sp = (C.sp ?? -1)+1+(R()*(m.length-1)|0)&3] || m[C.sp = 0], hot = C.tie === 'couple_cross' && R() < .4, fun = R() < .13; this.act(C, p, fun ? HANDS.warm : hot ? HANDS.hot : HANDS.calm, C.t_-T); for (const q of m) if (q !== p) this.act(C, q, fun ? ['laugh'] : hot ? HANDS.hearhot : HANDS.hear, C.t_-T, true); this.look(C, p, C.t_-T);
+    C.t_ = T+2.2+R()*3.4; if (C.out || C.care || C.near > 900 || this.g.present?.talking(C)) return; const m = C.m, p = m[C.sp = (C.sp ?? -1)+1+(R()*(m.length-1)|0)&3] || m[C.sp = 0], hot = C.tie === 'couple_cross' && R() < .4, fun = R() < .13; this.act(C, p, fun ? HANDS.warm : hot ? HANDS.hot : HANDS.calm, C.t_-T); for (const q of m) if (q !== p) this.act(C, q, fun ? ['laugh'] : hot ? HANDS.hearhot : HANDS.hear, C.t_-T, true); this.look(C, p, C.t_-T);
   }
   /** a motion for somebody who stands, sits or walks */
   act(C, p, L, s, hear) {
@@ -42,7 +42,7 @@ export class Converse {
   // ------------------------------------------------------------------ the loud one
   turn(C, T) {
     const V = C.conv ||= { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0 }; if (V.bye) { if (V.i >= V.G.length) { V.bye(); return; } }
-    if (C.out || C.care || C.m.some(p => p.join || /flee|fight|down/.test(p.state))) { if (V.on && !V.cut) { V.cut = T; this.stats.cut++; if (this.log.length < 400) this.log.push([T|0, C.id, '#', '', 'cut: '+(C.care ? 'care ' : '')+C.m.map(p => p.state+(p.join ? ' join' : '')+(p.brain ? ' brain '+(p.mindOf?.act?.id || p.mindOf?.act?.k || p.own) : '')+(p.busy > T ? ' busy' : '')).join(', ')]); if (V.end > T-.6 && V.i > 0) V.i--; } C.t_ = T+.4; return; }
+    if (C.out || C.care || this.g.present?.talking(C) || C.m.some(p => p.join || /flee|fight|down/.test(p.state))) { if (V.on && !V.cut) { V.cut = T; this.stats.cut++; if (this.log.length < 400) this.log.push([T|0, C.id, '#', '', 'cut: '+(C.care ? 'care ' : '')+C.m.map(p => p.state+(p.join ? ' join' : '')+(p.brain ? ' brain '+(p.mindOf?.act?.id || p.mindOf?.act?.k || p.own) : '')+(p.busy > T ? ' busy' : '')).join(', ')]); if (V.end > T-.6 && V.i > 0) V.i--; } C.t_ = T+.4; return; }
     if (V.cut) { const s = T-V.cut; V.cut = 0; if (V.on && V.i < V.G.length) { this.stats.resumed++; if (s > 2.6) { const p = V.last || C.m[0]; const q = this.to(C, p) || p, w = V.cast[V.G[V.i][0][1]]; C.t_ = T+this.kind(C, q, w === q ? 'back_to' : 'back_go')+.35; return; } } }
     if (V.i >= V.G.length) { this.onward(C, V, T); return; }
     const g = V.G[V.i++]; let r = null, n = 0; for (const q of g) { const o = q[4]; if (o?.if && !this.is(C, V, o.if, q[1])) continue; const w = o?.if ? 3 : 1; n += w; if (R()*n < w) r = q; } if (!r) { C.t_ = T; return; }

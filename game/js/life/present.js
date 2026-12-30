@@ -31,6 +31,8 @@ export class Present {
     if (p === me || !p.lookAt) { this.W.push(w); this.start(w); return s; } if (!this.hears(to, p, loud) && !o.must) { this.stats.far++; return this.late(p, to, o); }
     if (to === me && !o.walk && !o.must && !o.loose) this.bind(p, s+6); this.turn(p, to, s+1.2, o.walk || o.side); this.W.push(w); const f = o.side ? 0 : this.face(p, to); if (f <= FACE) { this.start(w); return s; } this.stats.turned++; return s+.25+(f-FACE)/3.4;
   }
+  /** plain text that is no row of the dialogue data: g.present.text(p, 'טקסט') instead of p.speak('טקסט'). to = the player or a person; seconds, 0 = nobody was there. o.loud = 'loud' for a call, o.must = a line of a mission that has to be said */
+  text(p, text, to = 'player', o) { const w = this.who(to), s = Math.max(.8, .5+text.length*.064); return this.word(p, w, s, () => p.speak(text, s*1000+500, { secs:s, you:w?.sex || 'm', me:w === this.me }), { loose:true, ...o }); }
   start(w) { w.on = true; w.t0 = this.T; w.end = this.T+w.s; w.D = this.gap(w.p, w.to); this.stats.said++; if (this.log && w.p !== this.me) this.log.push({ t:this.T, p:w.p, hero:w.to === this.me, D:w.D, f:Math.round((w.o.side ? 0 : this.face(w.p, w.to))*57.3), loud:w.loud, s:w.s, k:w.o.why || '' }); w.speak(); w.o.on?.(); }
   /** stops in the middle of a line because the other one goes away */
   cut(w) { const p = w.p; this.stats.cut++; if (this.log) this.log.push({ t:this.T, p, cut:true, D:this.gap(p, w.to), hero:w.to === this.me }); this.g.scape?.hush(p, .35); this.g.bubbles?.clear(p); p.say = this.T; p.an?.layer?.('gest', null); if (p === this.me) this.g.hud?.subtitle?.('', '', 1); else this.left(p, w.to); }
@@ -53,6 +55,10 @@ export class Present {
   /** stands, looks, waits for the next word of the player: s seconds. both = the player has turned to him himself: then g.focus tells the camera (player/camera.js) */
   bind(p, s = 6, both) { if (!p?.lookAt || p === this.me) return; const T = this.T; let b = this.b; if (b?.p !== p) { if (b) this.free(); b = this.b = { p, t0:T, until:0, n:0, asked:false, k:0, seat:!FOOT.test(p.state) }; } b.n++; b.until = Math.max(b.until, T+s); if (both && !b.both) { b.both = true; this.g.focus = { p, t:this.g.time }; } }
   bound(p) { return this.b?.p === p; }
+  /** somebody of a company speaks with one who does not belong to it: the others wait with their own talk */
+  talking(C) { if (this.b && C.m.includes(this.b.p)) return true; for (const w of this.W) if (w.to === this.me && C.m.includes(w.p)) return true; return false; }
+  /** he is turned to somebody by the gate: his company does not turn him away */
+  holds(p) { if (this.b?.p === p) return true; for (const w of this.W) if (w.p === p && !w.o.side) return true; return false; }
   free() { const b = this.b; this.b = null; this.g.focus = null; if (!b) return; const p = b.p; if (!p.gone && p.state === 'watch' && !p.brain && !p.held_) p.until = Math.min(p.until, this.T+.4); }
   held(dt) {
     const b = this.b, p = b.p, P = this.g.player, T = this.T, me = this.me; if ((b.k -= dt) > 0) return; b.k = .2; if (p.gone || !p.alive || p.rag || LOOSE.test(p.state) || P.car || !P.alive || p.brain && p.own !== 'mind' && p.state !== 'crowd') { this.free(); return; }
