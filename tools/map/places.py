@@ -121,7 +121,8 @@ for p in out:
     keep.append(p)
 # --- checked by hand: closed, moved, rename, new, open, upper, unknown of places_fix.json, one row per line (columns: "tables" in that file)
 WEAK = {k for k, v in fix.get('sources', {}).items() if 'no date' in v[2]}; how = lambda src: dict(c=.95, state='listed') if set(src.split('+')) <= WEAK else dict(c=1, state='open')      # only pages without a date: listed, not surely open
-SN = {a: i for i, (a, _) in enumerate(ST)}; same = lambda p, n: n in (p['raw'].strip(), p['he'], p['en'])
+SN = {a: i for i, (a, _) in enumerate(ST)}; bare = lambda s: re.sub(r'\s*[-,|]?\s*\+?\d[\d\- ]{6,}\d', '', s).strip()      # no phone numbers in the table
+same = lambda p, n: n in (p['raw'].strip(), bare(p['raw']), p['he'], p['en'])
 def spot(s, no, front=False): L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]] or not front]; return L[0] if L else None
 def who(t, s, no, n, far=130):
     q = spot(s, no); c = [p for p in keep if same(p, n) and (not q or math.dist((p['x'], p['y']), q[1:]) < far)]; c.sort(key=lambda p: math.dist((p['x'], p['y']), q[1:]) if q else 0)
@@ -168,8 +169,8 @@ KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps 
 PT = [(s, no, q) for (s, no), L in AD.items() for q in L]; TA = STRtree([Point(q[1:]) for _, _, q in PT]); L = []
 for p in keep:
     c = [PT[int(i)] for i in TA.query(Point(p['x'], p['y']).buffer(45))]; c.sort(key=lambda t: math.dist(t[2][1:], (p['x'], p['y']))+(0 if t[2][0] == p['k'] else 14)); s, no = (c[0][0], c[0][1]) if c else (None, 0)
-    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=p['raw'].strip(), trust=round(p['c'], 2), state=p.get('state', ''), floor=p.get('floor', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y']), address=re.sub(r'[\s\u200e\u200f\u202a-\u202e]+', ' ', p.get('adr') or '').strip()[:44]))
+    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=bare(p['raw']), trust=round(p['c'], 2), state=p.get('state', ''), floor=p.get('floor', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y']), address=bare(re.sub(r'[\s\u200e\u200f\u202a-\u202e]+', ' ', (p.get('adr') or '').replace('\\n', ' ')))[:44]))
 L.sort(key=lambda q: (q['street'], q['no'], q['name'])); open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_list.tsv'), 'w').write('\n'.join(['\t'.join(L[0])]+['\t'.join(re.sub(r'\s+', ' ', str(v)) for v in q.values()) for q in L])+'\n')
-if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if p['raw'].strip() == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
+if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if bare(p['raw']) == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
 if '-v' in sys.argv:
     for p in sorted([p for p in keep if p['ig']], key=lambda p: p['y']): print('%5d %6.0f %6.0f %-8s %.2f no %-3d %-26s| %-26s <- %s' % (p['mid'], p['x'], p['y'], p['kind'], p['c'], p['no'], p['he'], p['en'], p['raw']))

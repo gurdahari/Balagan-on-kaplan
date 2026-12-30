@@ -663,7 +663,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 המלך ג'ורג'	60	market	שפע טעמים		שפע טעמים	0.81					-924	286	המלך ג'ורג' 60
 המלך ג'ורג'	61	bank		Bank Hapoalim	Bank Hapoalim	0.97					-996	252	כיכר דיזנגוף 64
 המלך ג'ורג'	61	pharm		Be Pharm	Be Pharm	0.77					-976	245	Dizengoff St.
-המלך ג'ורג'	61	clothes		Creative Corner	Creative Corner	0.87					-988	258	Dizengoff Centre, 2nd floor.\n\nAcross the b
+המלך ג'ורג'	61	clothes		Creative Corner	Creative Corner	0.87					-988	258	Dizengoff Centre, 2nd floor. Across the brid
 המלך ג'ורג'	61	kiosk		Tabac center	Tabac center	0.54					-963	267	המלך ג'ורג' 65
 המלך ג'ורג'	61	greens	דור האיכרים		דור האיכרים	0.52					-962	269	המלך ג'ורג', 64337 תל אביב-יפו, ישראל
 המלך ג'ורג'	61	market	המעדנייה		המעדנייה של דני - לשעבר מעדני מזרע דיזנגוף סנטר	0.75					-975	245	כיכר דיזנגוף 4
@@ -976,7 +976,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 קרליבך	20	street	סודוך המסגר		סודוך המסגר	0.94	listed		2026-12-30	atly	-369	-206	קרליבך 20
 קרליבך	23	bar		Axe and Co	Axe and Co	0.99	listed		2026-12-30	atly	-305	-486	Carlebach St 23
 קרליבך	23	bakery		Night Cookie	Night Cookie	0.9	listed		2026-12-30	wolt+easy	-304	-490	Carlebach St 23
-קרליבך	23	burger	בורגרים קרליבך	Burgerim Carlebach	בורגרים ת"א קרליבך- כשר 077-3433035	1.0					-306	-483	קרליבך 23
+קרליבך	23	burger	בורגרים קרליבך	Burgerim Carlebach	בורגרים ת"א קרליבך- כשר	1.0					-306	-483	קרליבך 23
 קרליבך	23	grill	המנגל		המנגל של חינאוי	0.68					-328	-489	קרליבך 23
 קרליבך	23	home	מודול רהיטים בעמ		מודול רהיטים בעמ	0.56					-303	-496	Carlebach St 23
 קרליבך	23	sweet	מלביהו	Malabiyahu	מלביהו	0.95	listed		2026-12-30	wolt	-304	-491	
