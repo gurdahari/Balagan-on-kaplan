@@ -2,9 +2,9 @@
 Every ground triangle is later cut along this grid, so T(x,y) is exactly the height of the ground mesh. Game level 0 = 20 m above sea level."""
 import os, sys, pickle, collections, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gis
+import gis, region
 from PIL import Image
-W = os.environ.get('WORK', '/tmp/claude-0/s/565722510795/scratchpad/work/'); CELL = 32.; H0 = 20.; X0, Y0 = -1440., -960.; NX, NY = 86, 73        # nodes; covers x..1280 y..1344
+W = os.environ.get('WORK', region.R['work']); CELL = 32.; H0 = 20.; X0, Y0, NX, NY = region.R['grid']        # nodes
 _t = None
 def grid():
     global _t

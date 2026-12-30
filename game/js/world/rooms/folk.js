@@ -1,5 +1,6 @@
 // People in the rooms: somebody behind the counter, passers-by who come in, look around, pay and go again, guests who sit. Every room has a Home; index.js calls update.
-import { clamp, damp, dampAngle, dist2, wrap } from '../../core/util.js';
+import { clamp, damp, dampAngle, dist2, wrap, hash } from '../../core/util.js';
+import { PropGeo } from '../../actors/bodies.js';
 import { GR } from '../../phys/world.js';
 import { Dining } from '../dining.js';
 import { SAY, TALK, DO } from '../../../data/rooms.js';
@@ -15,6 +16,9 @@ const CAP = { low:[4, 1, 8, 3, 1], medium:[5, 2, 12, 4, 1], high:[7, 2, 18, 6, 2
 const SIT = ['sit_chair','sit_chair','sit_relaxed','sit_look'], IDLE = ['idle_waiting','phone_text','arms_crossed','idle_neutral_4'];
 /** how high somebody at this place is above the floor: a seat (the clips sit .55 high), a belt, a step */
 export const lift = s => s ? (s.seat || s.sit ? (s.h || .46)-.55 : s.up || 0) : 0;
+/** trades that wear an apron, and its colours */
+const APRON = /^(cafe|bakery|sweet|gelato|juice|street|falafel|shawarma|hummus|pizza|burger|rest|italian|asian|grill|bar|wine|greens|deli|butcher|fish|nuts|flowers|hair|print|bikes|locks)$/, CLOTH = [[.10,.10,.11],[.84,.82,.77],[.13,.20,.30],[.34,.10,.11],[.16,.25,.17],[.45,.33,.20]];
+const apron = (R, cook) => { const c = cook ? [.88,.87,.83] : R.apron ||= CLOTH[Math.floor(hash(R.id, 77)*CLOTH.length)]; return [['apron','hip',null,c], ['bib','chest',null,c]]; };
 class Home {
   constructor(F, R) { this.F = F; this.R = R; this.g = F.g; this.list = []; this.keep = []; this.t = Math.random()*2; this.brain = (p, dt, near) => this.mind(p, dt, near); }
   // ------------------------------------------------------------------ who is here
@@ -26,7 +30,7 @@ class Home {
   clear() { for (const p of [...this.list]) { const a = into(this.R.p, p.x, this.R.y, p.z); if (a[2] > .4 && !p.job && p.alive && !p.rag) this.free(p); else if (p.rag || !p.alive || p.state === 'down') { this.drop(p); p.home = null; p.brain = null; p.keep = false; } else this.drop(p, true); } }
   /** staff at their places */
   staff() {
-    const { R, g } = this, A = g.bodies.ready; if (!A?.length) return; let n = 0; for (const p of this.list) if (p.job) n++; const max = this.F.cap[R === this.F.next ? 3 : 4]; for (const s of R.m.spots) { if (s.name !== 'keep' && s.name !== 'staff' || s.p || s.off > g.people.time) continue; if (s.name === 'staff' && n >= max) continue; n++; const L = A.filter(a => a.tintable && !/police|medical|construction|sports|adult_18/.test(a.id)), av = L[Math.floor((s.u ??= Math.random())*L.length)]; if (!av) return; const p = this.add(av, { state:'post', job:'keeper', post:s, next:0, swap:0 }), q = R.at(s.x, -s.z); p.x = q[0]; p.y = R.y+lift(s); p.z = q[2]; p.yaw = R.yaw+s.yaw; s.p = p; if (s.tint) p.k.tint = s.tint; if (Array.isArray(s.wear)) p.wear = s.wear.map(w => [...w]); this.idle(p); if (s.name === 'keep' && !R.keeper) R.keeper = p; }
+    const { R, g } = this, A = g.bodies.ready; if (!A?.length) return; let n = 0; for (const p of this.list) if (p.job) n++; const max = this.F.cap[R === this.F.next ? 3 : 4]; for (const s of R.m.spots) { if (s.name !== 'keep' && s.name !== 'staff' || s.p || s.off > g.people.time) continue; if (s.name === 'staff' && n >= max) continue; n++; const L = A.filter(a => a.tintable && !/police|medical|construction|sports|adult_18/.test(a.id)), av = L[Math.floor((s.u ??= Math.random())*L.length)]; if (!av) return; const p = this.add(av, { state:'post', job:'keeper', post:s, next:0, swap:0 }), q = R.at(s.x, -s.z); p.x = q[0]; p.y = R.y+lift(s); p.z = q[2]; p.yaw = R.yaw+s.yaw; s.p = p; if (s.tint) p.k.tint = s.tint; if (Array.isArray(s.wear)) p.wear = s.wear.map(w => [...w]); else if (!s.seat && (s.wear === 'cook' || APRON.test(R.kind))) p.wear = apron(R, s.wear === 'cook'); this.idle(p); if (s.name === 'keep' && !R.keeper) R.keeper = p; }
   }
   idle(p) { const s = p.post, c = s.serve && (s.of2 ??= this.R.m.spots.find(q => q.id === s.serve) || 0), busy = !c || c.occ || this.F.Q.acts.now?.s === c; p.act(s.seat ? any(s.clips || ['sit_table']) : any(busy ? s.clips || ['work_counter','work_counter','idle_waiting','phone_text','arms_crossed'] : IDLE), { fade:.4 }); }
   /** hands something over, sitting or standing */
@@ -93,7 +97,12 @@ class Home {
 }
 const DOES = /^(art|mirror|page|flats|sniff|fishes|wait|look)$/;
 export class Folk {
-  constructor(Q) { this.Q = Q; this.g = Q.g; this.list = []; this.cap = CAP[Q.g.R.preset] || CAP.medium; this.quiet = 0; }
+  constructor(Q) { this.Q = Q; this.g = Q.g; this.list = []; this.cap = CAP[Q.g.R.preset] || CAP.medium; this.quiet = 0; this.gear(); }
+  /** an apron in two pieces: skirt on the hips, bib on the chest */
+  gear() {
+    const B = this.g.bodies, P = (n, f) => { if (B.props[n]) return; const p = new PropGeo(); f(p); B.prop(n, p, false); }, bow = (p, w, z, y0, y1, a, W) => { for (const s of [1, -1]) p.grid(8, 3, (u, v) => { const q = (u-.5)*a*s, k = w+(W-w)*v; return [Math.sin(q)*k, y0+(y1-y0)*v, Math.cos(q)*(z+.018*v)-(s < 0 ? .004 : 0)]; }, [1,1,1], 1); };
+    P('apron', p => { bow(p, .178, .165, .09, -.40, 2.3, .205); p.tube([-.17,.075,.03], [.17,.075,.03], .008,.008, [1,1,1], 1, 5, false); }); P('bib', p => bow(p, .125, .150, .10, -.22, 1.7, .165));
+  }
   get n() { return this.list.length; }
   /** nobody talks at the same time as somebody else in here */
   chat(p, L, chance, gap = 7) { const T = this.g.people.time, I = this.g.inside; if (this.quiet > T || I?.quiet > T || p.say > T || Math.random() > chance) return false; this.say(p, L, gap); return true; }

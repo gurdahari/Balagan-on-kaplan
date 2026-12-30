@@ -1,0 +1,16 @@
+# voices, next step: as many different, truly Israeli voices as possible (owner, 30 Dec 12:39)
+
+The owner heard listen4.mp3 (scenes, oat milk, post office, Avner and Ruti, greetings) and wrote: "Try to make as many varied and Israeli voices like these as possible". They pay for the credits themselves and find the voices "huge". So: more of what they liked, and above all more DIFFERENT people.
+
+Purse: 19,336 credits left on the account, 4,000 stay untouched. So at most 15,300 in this step; the ledger limit is raised to that and not above. No other purchase, no change of the plan.
+
+## Order
+1. **Cast, at most 700 credits.** At least 30 new voices beside today's 30, chosen from the library by listening programs and by description, each with one typical line of 40 to 70 characters written for that person. Wanted: Moroccan and Yemenite and Polish and Iraqi and Persian grandmothers and grandfathers, stall holder of the Carmel market with a rough throat, taxi driver, old kibbutz man, professor of Ramat Aviv, two young men from Bat Yam and Holon, sharp hairdresser, hi-tech team leader with English words, soldier on leave, reservist, law student, tired waitress, DJ at five in the morning, soft yoga teacher, merciless Pilates teacher, estate agent, house committee chairman, religious man with a Yiddish melody, Ethiopian-Israeli student, Arab pharmacist and Arab cook from Jaffa, Russian engineer on pension, Argentine, French new immigrant, American of three years, Filipino carer, Indian carer, Eritrean dishwasher, tipsy bachelor, hoarse fan. Every accent plays every kind of role, with dignity: the accent is never the joke. No cloning, nobody recognisable, no children.
+   Make `cast5.mp3` (2 to 3 minutes, one line each, with a list who speaks when) and tell me at once, I send it to the owner while you go on. Voices the owner does not like are taken out afterwards.
+2. **Sounds of people without words, about 400 credits:** laughs, sighs, "נו", "אוף", "וואלה", "אההה", "טסס", "יו", "אוי", "שששש", cough, yawn, sneeze, whistle, gasp, short scream, for at least 20 voices. They are heard more often than any sentence: people around react with them.
+3. **Fights and police** (Turbo except shouting), complete.
+4. **The lines that are heard most and have none yet:** `dm_` lines of minds, 330 new answers of life (`say_greet`, asking the way, what one sees), the four moments of Kaplan (`game/data/scenes/kaplan.js`), types of the rally (`t_*`, `r_*` in protest.js), restaurants. Spread them over the new voices: the same line in two or three voices when it is heard often.
+5. **Street scenes** by weight until the purse is at its limit. Mission one if anything is missing. NOT yet: missions 2 to 7 (their texts still change), television (`indoor` is writing it), workshops (`pulse` is writing them): they get the credits of the next month.
+
+Merge origin/main first (texts have changed). Per finished file: pack, `voice.json`, push. Total download of voices stays under 45 MB; fetched in the order of use as now, 10 MB in memory on weak devices.
+Report: number of lines and minutes, voices, credits spent and left (from the account), what no ear has judged, `listen5.mp3` of two minutes with the best of the new.
