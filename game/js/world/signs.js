@@ -4,7 +4,7 @@ import { THREE, U, std } from '../render/shared.js';
 import { hash, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { KINDS, PAL, NEON } from '../../data/shops.js';
 import { BRANDS } from '../../data/brands.js';
-import { PAPER, BIG, WORD, GLOW } from '../../data/windows.js';
+import { PAPER, BIG, WORD, GLOW, CHALK } from '../../data/windows.js';
 import { HOURS, SHABBAT } from '../../data/rooms.js';
 let A = null, tex = null, L = null, texL = null; const M = {};                // L = marks of the real brands: one picture, colour and distance to the edge (tools/signs/mark.py)
 const page = typeof document !== 'undefined';                                 // the maker of quarters works without a page: it needs only the measures of the letters
@@ -38,24 +38,29 @@ const SOLID = [839/2048, 18/1536, .5/2048, .5/1536];                          //
 const PANES = { shop_glass_a:{ door:[-.485,.445,.438,2.575], panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575]] }, shop_glass_b:{ door:[.58,.14,1.46,2.68], panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68]] }, shop_wood:{ door:[.53,.65,1.0,2.10], panes:[[-1.01,.65,-.57,2.10],[1.04,.65,1.5,2.10]] } }; PANES.shop_glass_f = PANES.shop_glass_m = PANES.shop_glass_b;
 const FIELD = new Set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm pelephone golda bug'.split(' '));   // marks with a ground of their own: they keep their colours on the glass
 const FILM = /^(market|pharm|electro|bank|home|print)$/;                       // large shops with a band of coloured film on the glass
+const LIT = { box:0, letters:4, halo:5, panel:1, neon:3, awning:1 };          // kind of sign -> style of its letters
 const lum = c => c[0]*.3+c[1]*.6+c[2]*.1;
 const hx = s => { const v = parseInt(s.slice(1), 16); return [v>>16&255, v>>8&255, v&255].map(c => Math.pow(c/255, 2.2)); };
 export class Signs {
   constructor() { this.b = []; this.t = []; this.p = []; }   // boards, letters and marks, small print on the windows
   static get ok() { return !!A; }
   /** board: x y z = middle of its lower edge on the wall; st 0 light box, 1 panel with lamps above, 2 dark metal, 8 = hangs across the pavement; glow = colour of the letters */
-  board(x, y, z, yaw, w, h, d, col, st, glow = [0,0,0]) { this.b.push(x, y, z, yaw, w, h, d, st, ...col, 0, ...glow, 0); }
+  board(x, y, z, yaw, w, h, d, col, st, glow = [0,0,0], tilt = 0) { this.b.push(x, y, z, yaw, w, h, d, st, ...col, tilt, ...glow, 0); }
   /** one line of text in the plane of a board: u v = middle and base line in metres from the middle of the lower edge, H = height of the letters */
   text(P, font, s, u, v, H, max, col, st) {
-    const L = line(font, s), m = M[font] || M.heebo, he = HE.test(s); let em = font === 'icon' ? H : H/(he ? m.he : m.up); if (L.w*em > max) em = max/L.w; const [x, y, z, yaw, o] = P, c = Math.cos(yaw), k = Math.sin(yaw), q = L.q, X0 = u-L.w*em/2, sc = em/A.em;
-    for (let i = 0; i < q.length; i += 8) { const w = q[i+2]*em, h = q[i+3]*em, X = X0+q[i]*em+w/2, Y = v+q[i+1]*em-h/2; this.t.push(x+X*c+o*k, y+Y, z-X*k+o*c, yaw, w, h, st, FAT[font] || 0, q[i+4]/A.w, q[i+5]/A.h, q[i+6]/A.w, q[i+7]/A.h, ...col, sc); } return L.w*em;
+    const L = line(font, s), m = M[font] || M.heebo, he = HE.test(s); let em = font === 'icon' ? H : H/(he ? m.he : m.up); if (L.w*em > max) em = max/L.w; const [x, y, z, yaw, o, tilt = 0] = P, c = Math.cos(yaw), k = Math.sin(yaw), q = L.q, X0 = u-L.w*em/2, ct = Math.cos(tilt), kt = Math.sin(tilt);
+    for (let i = 0; i < q.length; i += 8) { const w = q[i+2]*em, h = q[i+3]*em, X = X0+q[i]*em+w/2, Y0 = v+q[i+1]*em-h/2, Y = Y0*ct+o*kt, O = o*ct-Y0*kt; this.t.push(x+X*c+O*k, y+Y, z-X*k+O*c, yaw, w, h, st, FAT[font] || 0, q[i+4]/A.w, q[i+5]/A.h, q[i+6]/A.w, q[i+7]/A.h, ...col, tilt); } return L.w*em;
   }
   /** plain rectangle in the plane of the letters (paper, sticker): u v = middle and lower edge */
-  rect(P, u, v, w, h, col, st = 1) { const [x, y, z, yaw, o] = P, C = Math.cos(yaw), S = Math.sin(yaw); this.t.push(x+u*C+o*S, y+v+h/2, z-u*S+o*C, yaw, w, h, st, 0, ...SOLID, ...col, 1); }
+  rect(P, u, v, w, h, col, st = 1) { const [x, y, z, yaw, o] = P, C = Math.cos(yaw), S = Math.sin(yaw); this.t.push(x+u*C+o*S, y+v+h/2, z-u*S+o*C, yaw, w, h, st, 0, ...SOLID, ...col, 0); }
+  /** folding board on the pavement, two sides with chalk letters: L = lines, the first one large */
+  chalk(x, y, z, yaw, L, frame = [.16,.09,.05]) {
+    const t = .20; for (const a of [yaw, yaw+Math.PI]) { const c = Math.cos(a), k = Math.sin(a), X = x+k*.21, Z = z+c*.21; this.board(X-k*.02, y+.02, Z-c*.02, a, .58, .98, .02, frame, 2, undefined, t); this.board(X, y+.10, Z, a, .50, .82, .006, [.022,.026,.024], 2, undefined, t); const P = [X, y+.10, Z, a, .010, t]; let v = .60; L.forEach((s, i) => { this.text(P, i ? 'gveret' : 'amatic', s, 0, v, i ? .062 : .105, .44, i ? [.80,.78,.70] : [.95,.86,.55], 1); v -= i ? .125 : .16; }); }
+  }
   /** the mark of a brand in the plane of a board: u v = middle and lower edge, H = height, max = widest; returns its width (0 = there is none). flat = only its shape, in the colour col */
   logo(P, id, u, v, H, max, st, col = [1,1,1], flat = false) {
     const c = L?.cells[id]; if (!c) return 0; const p = L.pad, [X, Y, w, h] = c, [x, y, z, yaw, o] = P, k = Math.min(H/h, max/w), C = Math.cos(yaw), S = Math.sin(yaw);
-    this.t.push(x+u*C+o*S, y+v+H/2, z-u*S+o*C, yaw, (w+2*p)*k, (h+2*p)*k, st+(flat ? 48 : 16), 0, (X-p)/L.w, (Y-p)/L.h, (w+2*p)/L.w, (h+2*p)/L.h, ...col, k); return w*k;
+    this.t.push(x+u*C+o*S, y+v+H/2, z-u*S+o*C, yaw, (w+2*p)*k, (h+2*p)*k, st+(flat ? 48 : 16), 0, (X-p)/L.w, (Y-p)/L.h, (w+2*p)/L.w, (h+2*p)/L.h, ...col, 0); return w*k;
   }
   static hex(s) { return hx(s); }
   static has(id) { return !!L?.cells[id]; }
@@ -63,10 +68,18 @@ export class Signs {
   static ratio(id) { const c = L?.cells[id]; return c ? c[2]/c[3] : 0; }
   /** the sign of a real shop as it stands in the street (data/brands.js); s as in shop() */
   brand(s, b) {
-    const g = hx(b.board), ink = hx(b.ink), k = b.sign, P = [s.x, s.y, s.z, s.yaw, s.z1+.012], dim = k === 'letters' && lum(ink) < .14 && lum(g) > .3, lt = dim ? 5 : { box:0, letters:4, halo:5, panel:1, neon:3, awning:1 }[k] ?? 2, W = s.w-.24;   // dark letters on a light ground do not shine themselves: light behind them and lamps over the board
+    const g = hx(b.board), ink = hx(b.ink), k = b.sign, P = [s.x, s.y, s.z, s.yaw, s.z1+.012], dim = k === 'letters' && lum(ink) < .14 && lum(g) > .3, lt = dim ? 5 : LIT[k] ?? 2, W = s.w-.24;   // dark letters on a light ground do not shine themselves: light behind them and lamps over the board
     if (k === 'box') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 0); else if (k === 'panel' || dim) this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 1); else if (k !== 'glass' && k !== 'awning') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 2, k === 'neon' ? ink : k === 'halo' ? [1,.78,.48] : [0,0,0]);
     if (k !== 'glass' && k !== 'awning') this.mark(P, b, s.h, W, lt, ink);
     if (s.blade) { const [x, y, z, yaw] = s.blade, Y = yaw+Math.PI/2, m = b.sym || b.logo, r = Signs.ratio(m) || 2.2, w = r > 1.6 ? .86 : .62, h = r > 1.6 ? .44 : .62; this.board(x, y, z, Y, w, h, .10, g, 8); for (const [a, o] of [[Y, .102], [Y+Math.PI, .002]]) { const Q = [x, y, z, a, o]; if (!m || !this.logo(Q, m, 0, h*.14, h*.72, w*.84, 0, b.mono ? ink : [1,1,1])) this.text(Q, b.font || 'heebo', b.word, 0, h*.36, h*.34, w*.84, ink, 0); } }
+  }
+  /** folding board for a shop without tables outside, at the edge of its front */
+  easel(x, y, z, yaw, u) { const T = CHALK[u.kind] || CHALK.any, i = Math.floor(hash(u.id*3+1, 77)*T.length); if (A) this.chalk(x, y, z, yaw, T[i], hash(u.id, 78) < .5 ? undefined : [.03,.03,.035]); }
+  /** letters or a mark on a wall without a shop (data/wallsigns.js); x y z = middle of the lower edge */
+  wall(x, y, z, yaw, b) {
+    if (!A) return; const ink = hx(b.ink || '#ffffff'), lt = LIT[b.sign] ?? 4, H = b.H, max = b.w || 20, W = b.logo ? Math.min(max, H*(Signs.ratio(b.logo) || 1)) : Math.min(max, line(b.font || 'heebo', b.word).w*H/(HE.test(b.word) ? M[b.font || 'heebo'].he : M[b.font || 'heebo'].up)), d = b.board ? .14 : .05, P = [x, y, z, yaw, d+.012];
+    if (b.board) this.board(x, y-H*(b.word2 ? .95 : .4), z, yaw, W+H*1.1, H*(b.word2 ? 2.2 : 1.7), d, hx(b.board), b.sign === 'box' ? 0 : b.sign === 'panel' ? 1 : 2, b.sign === 'neon' ? ink : [0,0,0]);
+    if (b.logo) this.logo(P, b.logo, 0, 0, H, max, lt, b.mono ? ink : [1,1,1]); else this.text(P, b.font || 'heebo', b.word, 0, 0, H, max, ink, lt); if (b.word2) this.text(P, b.font2 || 'assistant', b.word2, 0, -H*.62, H*.40, W, ink, lt);
   }
   /** what stands on the board: the mark, the mark with the word beside it (sub), or only the word */
   mark(P, b, h, W, lt, ink) {
@@ -104,10 +117,10 @@ export class Signs {
   /** room = 1: letters under the lamps of a building, day and night the same */
   static mats(room) {
     if (this.m && !room) return this.m; if (this.r && room) return this.r; const vP = 'attribute vec4 iP,iS,iC;', rot = 'float s=sin(iP.w),c=cos(iP.w);';
-    const board = std({ roughness:.5 }, { key:'sboard', vs:vP+'attribute vec4 iG; varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ; flat varying vec2 vW;', vnormal:`{ ${rot} objectNormal=vec3(normal.x*c+normal.z*s,normal.y,normal.z*c-normal.x*s); }`, vmain:`{ ${rot} vec3 p=position*iS.xyz; if(iS.w>7.5) p.z-=0.; transformed=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+iP.xyz; vC=vec4(iC.rgb,mod(iS.w,8.)); vG=iG.rgb; vF=abs(normal.z); vQ=vec2(uv.x*iS.x,uv.y); vW=iS.xy; }`,
+    const board = std({ roughness:.5 }, { key:'sboard', vs:vP+'attribute vec4 iG; varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ; flat varying vec2 vW;', vnormal:`{ ${rot} float ct=cos(iC.w),kt=sin(iC.w); vec3 m=vec3(normal.x,normal.y*ct+normal.z*kt,normal.z*ct-normal.y*kt); objectNormal=vec3(m.x*c+m.z*s,m.y,m.z*c-m.x*s); }`, vmain:`{ ${rot} vec3 p=position*iS.xyz; float ct=cos(iC.w),kt=sin(iC.w); p=vec3(p.x,p.y*ct+p.z*kt,p.z*ct-p.y*kt); transformed=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+iP.xyz; vC=vec4(iC.rgb,mod(iS.w,8.)); vG=iG.rgb; vF=abs(normal.z); vQ=vec2(uv.x*iS.x,uv.y); vW=iS.xy; }`,
       fs:'varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ; flat varying vec2 vW; float edge(){ return vC.a<.5&&vF>.5?1.-smoothstep(.016,.022,min(min(vQ.x,vW.x-vQ.x),min(vQ.y,1.-vQ.y)*vW.y)):0.; }', map:`{ float n=vnoise(vec2(vQ.x*9.,vQ.y*5.)); diffuseColor.rgb*=vF>.5?vC.rgb*(.94+.10*n)*(vC.a>1.5?.92+.12*vQ.y:1.):vC.rgb*.55; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.31,.32),edge()); }`, rough:'roughnessFactor=vC.a<.5?.32:vC.a<1.5?.7:.42;',
       emissive:`if(vF>.5&&uNight>.01){ if(vC.a<.5) totalEmissiveRadiance+=vC.rgb*uNight*(.50+.14*smoothstep(0.,.35,vQ.y)*smoothstep(1.,.65,vQ.y))*(1.-edge()); else { float l=.35+.65*vnoise(vec2(vQ.x*1.3+3.,1.)); if(vC.a<1.5) totalEmissiveRadiance+=vC.rgb*vec3(1.,.82,.6)*uNight*.42*l*(.25+.75*vQ.y*vQ.y); totalEmissiveRadiance+=vG*(.10+.9*vC.rgb)*uNight*.30*exp(-4.*(vQ.y-.5)*(vQ.y-.5)); } }` });
-    const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext'+(room ? 'R' : ''), indoor:room ? 1.7 : 0, uniforms:{ tL:{value:tex}, tB:{value:texL || tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} objectNormal=vec3(s,0.,c); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; transformed=vec3(p.x*c,p.y,-p.x*s)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
+    const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext'+(room ? 'R' : ''), indoor:room ? 1.7 : 0, uniforms:{ tL:{value:tex}, tB:{value:texL || tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} float ct=cos(iC.w),kt=sin(iC.w); objectNormal=vec3(s*ct,kt,c*ct); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; float kt=-p.y*sin(iC.w); transformed=vec3(p.x*c+kt*s,p.y*cos(iC.w),-p.x*s+kt*c)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
       fs:'uniform sampler2D tL,tB; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR; float gA,gH; vec3 gC;\n#define mk (vS2.x>15.5)\n#define vS mod(vS2.x,16.)\n vec4 lg(vec2 q){ vec2 h=.6/vec2(textureSize(tB,0)); return texture2D(tB,clamp(q,vR.xy+h,vR.zw-h)); } float sd(vec2 q){ if(mk) return lg(q).a; vec2 h=.6/vec2(2048.,1536.); return texture2D(tL,clamp(q,vR.xy+h,vR.zw-h)).r+vS2.y; }',
       map:`{ float d=sd(vU),w=clamp(fwidth(d)*.8,.012,.45); gA=smoothstep(.5-w,.5+w,mk?d:d+.16*smoothstep(.08,.40,w)); gH=0.; gC=vC.rgb; if(mk&&vS2.x<31.5) gC*=lg(vU).rgb; vec3 col=gC; float al=gA; 
        if(vS>1.5&&vS<2.5||vS>3.5){ vec2 o=mk?vec2(1.6,2.4)/vec2(textureSize(tB,0)):vec2(2.2,3.4)/vec2(2048.,1536.); float s=smoothstep(.36,.62,sd(vU-o))*.5*(1.-uNight*.6); col*=mix(.70,1.,smoothstep(.5,.66,d)); al=max(gA,s); col*=gA/max(al,.001); } if(vS>4.5){ gH=smoothstep(.02,.5,d)*(1.-gA)*uNight; al=max(al,gH*.75); }
