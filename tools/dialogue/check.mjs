@@ -20,6 +20,7 @@ const bare = s => heard(s).replace(/״[^״]*״/g, ' ');
 
 // ---------------------------------------------------------------- read every file into one list of units {file, kind, id, he, en, o, type}
 const units = [], kinds = new Map(), talks = [], files = [], links = [];
+const tagged = (u, l) => { if (!Array.isArray(l) || l.length < 1 || l.length > 5) err(u, 'one to five tags'); else for (const x of l) if (!TAGS[x]) err(u, `unknown tag "${x}"`); };
 const push = (file, type, kind, id, he, en, o = {}) => units.push({ file, type, kind, id, he, en, o });
 const { CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js')), { CAST, TAGS } = await load(path.join(DIR, 'cast.js'));
 const index = readFileSync(path.join(DIR, 'index.js'), 'utf8');
@@ -36,8 +37,9 @@ for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'inde
   for (const [list, type] of [['TALKS', 'talk'], ['PHONE', 'phone'], ['ADS', 'ad']]) for (const t of m[list] || []) {
     talks.push({ file, type, ...t }); const T = { file, id:t.id };
     if (!t.id || !Array.isArray(t.who) || !Array.isArray(t.lines)) { err(T, `${type} needs id, who and lines`); continue; }
+    for (const k of Object.keys(t)) if (!W.TALK.includes(k)) err(T, `unknown field "${k}"`); if (t.hour && !/^(day|night)$/.test(t.hour)) err(T, 'hour is day or night'); if (t.tags) tagged(T, t.tags); if (t.era && ![2023, 2026].includes(t.era)) err(T, 'era is 2023 or 2026');
     if (type === 'talk') { if (t.who.length < 2 || t.who.length > 4) err(T, 'a talk has 2 to 4 people'); for (const k of ['sex', 'age', 'camp']) if (t[k] && t[k].length !== t.who.length) err(T, `${k} needs one entry per person`); if (t.camp && !t.era) err(T, 'camp without era'); if (t.where && !W.WHERE.includes(t.where)) err(T, `where "${t.where}"`); if (t.lines.length < 3) err(T, 'too short for a talk'); if (t.rate !== undefined && !(t.rate >= 0 && t.rate <= 1)) err(T, 'rate is 0..1'); }
-    t.lines.forEach((l, i) => { const solo = type === 'phone'; const [k, he, en, x = {}] = solo ? [0, ...l] : l; for (const y of Object.keys(x)) if (!['mood', 'shout', 'say'].includes(y)) err(T, `line ${i+1}: unknown option "${y}"`); if (!solo && !(k >= 0 && k < t.who.length)) err(T, `line ${i+1}: there is no person ${k}`); const other = solo ? 1 : t.who.length === 2 ? 1-k : -1; push(file, type, t.id, `${t.id}/${i+1}`, he, en, { who:[t.who[k]], sex:t.sex?.[k] || undefined, to:solo ? 'any' : other >= 0 ? t.sex?.[other] || undefined : 'any', age:t.age?.[k] || undefined, camp:t.camp?.[k] || undefined, era:t.era, ...x }); });
+    t.lines.forEach((l, i) => { const solo = type === 'phone'; const [k, he, en, x = {}] = solo ? [0, ...l] : l; for (const y of Object.keys(x)) if (!W.TURN.includes(y)) err(T, `line ${i+1}: unknown option "${y}"`); if (!solo && !(k >= 0 && k < t.who.length)) err(T, `line ${i+1}: there is no person ${k}`); const other = solo ? 1 : t.who.length === 2 ? 1-k : -1; push(file, type, t.id, `${t.id}/${i+1}`, he, en, { who:[t.who[k]], sex:t.sex?.[k] || undefined, to:solo ? 'any' : other >= 0 ? t.sex?.[other] || undefined : 'any', age:t.age?.[k] || undefined, camp:t.camp?.[k] || undefined, era:t.era, ...x }); });
   }
   for (const s of m.SPEECHES || []) {
     const S = { file, id:s.id }; if (!s.id || !s.who?.he || !s.who?.en || !s.sex) err(S, 'a speech needs id, who {he,en} and sex'); if (!s.camp || !s.era) err(S, 'a speech needs camp and era');
@@ -78,7 +80,7 @@ for (const u of units) {
     for (const x of new Set([...t, ...t2])) { const k = !fine.has(x) && strip(x, bad); if (k) err(u, `"${x}": ${bad.get(k)}`); if (W.ADULT_FILES.includes(u.file)) { const y = strip(x, youngHe); if (y) err(u, `"${x}": nobody young in ${u.file}`); } }
     for (const [why, l] of Object.entries(W.BAD_HE_TEXT)) for (const x of l) if (new RegExp(`(^|[^\\u05D0-\\u05EA])[והבלמשכ]{0,2}${x}`).test(plain)) err(u, `"${x}": ${why}`);
   }
-  if (o.age && !W.AGES.includes(o.age)) err(u, `age is one of ${W.AGES}`);
+  if (o.age && !W.AGES.includes(o.age)) err(u, `age is one of ${W.AGES}`); if (o.act !== undefined && (!/^[a-z][a-z ,'-]*$/i.test(o.act) || o.act.split(' ').length > 4)) err(u, 'act is one to four English words, how it is said: laughing, whispering');
   if (o.say !== undefined) { const a = o.say.replace(NIKUD, ''); if (!NIKUD.test(o.say) && a === he) err(u, 'say is the same as the Hebrew'); NIKUD.lastIndex = 0; if (apart(a, he) > .3) err(u, `say is another text: ${a}`); if ((he.match(/[{<]/g) || []).length > (o.say.match(/[{<]/g) || []).length) err(u, 'say has lost the brackets'); }
   for (const x of heard(he).split(/(?<=[.!?…])\s+/)) if (x.length > 105 && u.type !== 'song') { note(u, `a long sentence to say in one breath (${x.length} letters)`); break; }
   if (HEB.test(en)) err(u, 'Hebrew letters in the English'); if (/[{}<>|]/.test(en)) err(u, 'brackets in the English'); if (/ {2}|^ | $/.test(en)) err(u, 'stray space in the English'); if (/[“”’‘״׳]/.test(en)) err(u, 'curly quote in the English'); if (!/[.!?…:'"]$/.test(en) && !o.song) err(u, 'no full stop at the end of the English');
@@ -89,7 +91,7 @@ for (const u of units) {
   if (o.mood !== undefined && !(o.mood >= 0 && o.mood <= 1)) err(u, 'mood is 0..1'); if (o.sex && !/^[mf]$/.test(o.sex)) err(u, 'sex is m or f'); if (o.to && !/^(m|f|any)$/.test(o.to)) err(u, 'to is m, f or any');
   if (o.camp && !/^(for|against)$/.test(o.camp)) err(u, 'camp is for or against'); if (o.camp && !o.era) err(u, 'camp without era'); if (o.era && ![2023, 2026].includes(o.era)) err(u, 'era is 2023 or 2026'); if (o.hour && !/^(day|night)$/.test(o.hour)) err(u, 'hour is day or night'); if (o.place && !W.PLACES.includes(o.place)) err(u, `place "${o.place}"`);
   if (o.who) { if (!Array.isArray(o.who)) err(u, 'who is a list'); else for (const x of o.who) if (!known.has(x)) err(u, `nobody is called "${x}"`); }
-  if (o.tags) { if (!Array.isArray(o.tags) || o.tags.length < 1 || o.tags.length > 5) err(u, 'one to five tags'); else for (const x of o.tags) if (!TAGS[x]) err(u, `unknown tag "${x}"`); }
+  if (o.tags) tagged(u, o.tags);
   if (o.reply && !u.replyOk) u.replyWant = o.reply;
 }
 for (const u of units) if (u.replyWant && !kinds.has(u.replyWant)) err(u, `reply "${u.replyWant}": there is no such kind`);
