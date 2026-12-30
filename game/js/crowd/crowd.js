@@ -18,7 +18,7 @@ const looks2 = (L, B) => [...L].sort((a, b) => b[1]-a[1]).map(([i, w]) => [B.av[
 const VF = new THREE.Frustum(), VM = new THREE.Matrix4(), QY = { x:0, y:0, z:0, w:1 }, K = { girth:0, tone:1, tint:[1,1,1,0], seed:0, hair:0, look:[0,0,0,1] }, pool = n => ({ i:new Int32Array(n), d:new Float32Array(n) });
 const DRUM = [['drum','hip',[0,.10,.30],[.03,.14,.55]]], MEGA = [['mega','head',[-.02,-.075,.17],[.80,.80,.78]]], TORCH = [['smoke_flare','handR']];
 /** share of the flags and signs that move instead of being held still, per mood */
-const LIVE = { calm:.04, listen:.08, clap:.35, cheer:.92, chant:.86, jump:.95, light:.10, sing:.45, boo:.7 };
+const LIVE = { calm:.04, listen:.08, clap:.35, laugh:.3, hands:.4, cheer:.92, chant:.86, jump:.95, light:.10, sing:.45, boo:.7 };
 /** whose side somebody is on: the rally, the counter rally, officers, the special patrol unit, medics and cleaners */
 export const CAMP = { OURS:0, THEIRS:1, POLICE:2, UNIT:3, HELP:4 };
 /** what a crowd does: shares of people per motion for front, middle, back and edge. Whoever is left over stands, looks around or folds the arms */
@@ -29,12 +29,14 @@ const MODES = {
   cheer: [['cheer',.40,'clap2',.20,'chant',.12,'jump',.08,'film',.08], ['cheer',.34,'clap2',.20,'clap',.14,'film',.08], ['cheer',.26,'clap',.26,'film',.07,'clap2',.08], ['clap',.24,'cheer',.12,'film',.10,'talk',.10]],
   chant: [['chant',.56,'jump',.12,'clap2',.12,'film',.07,'clap',.05], ['chant',.48,'clap2',.12,'clap',.12,'film',.07,'jump',.04], ['chant',.36,'clap',.18,'film',.06,'arms',.08], ['chant',.18,'clap',.16,'film',.10,'arms',.12,'talk',.10]],
   jump:  [['jump',.62,'chant',.18,'clap2',.08,'film',.06], ['jump',.42,'chant',.22,'clap2',.12,'film',.06], ['jump',.20,'chant',.24,'clap',.18,'film',.06], ['clap',.22,'chant',.12,'film',.12,'talk',.08]],
+  laugh: [['laugh',.42,'clap',.20,'film',.08,'clap2',.06], ['laugh',.38,'clap',.18,'talk',.14,'film',.06], ['laugh',.28,'talk',.22,'clap',.14,'arms',.08,'film',.05], ['laugh',.16,'talk',.24,'arms',.12,'text',.07]],
+  hands: [['hands',.20,'clap',.30,'cheer',.08,'film',.08], ['hands',.24,'clap',.26,'film',.06,'talk',.08], ['hands',.26,'clap',.18,'talk',.16,'arms',.06], ['hands',.16,'clap',.12,'talk',.20,'arms',.12]],
   light: [['light',.86], ['light',.80], ['light',.66,'arms',.06], ['light',.42,'film',.10,'talk',.12]],
   sing:  [['sway',.60,'light',.14,'clap',.10], ['sway',.54,'light',.12,'clap',.08], ['sway',.40,'light',.08,'listen',.10,'arms',.08], ['sway',.18,'listen',.14,'arms',.14,'film',.08,'talk',.10]],
   boo:   [['chant',.40,'cheer',.14,'hands',.06,'film',.08], ['chant',.34,'cheer',.10,'film',.07,'arms',.08], ['chant',.22,'arms',.16,'film',.06], ['chant',.10,'arms',.20,'film',.09,'talk',.12]],
 };
 /** what the moods are called for the sound system */
-const HEAR = { calm:'talk', listen:'listen', clap:'clap', cheer:'cheer', chant:'chant', jump:'chant', light:'silence', sing:'sing', boo:'boo' };
+const HEAR = { calm:'talk', listen:'listen', clap:'clap', laugh:'laugh', hands:'cheer', cheer:'cheer', chant:'chant', jump:'chant', light:'silence', sing:'sing', boo:'boo' };
 /** while one voice calls, the others clap along and wait for their turn */
 MODES.call = [['clap',.40,'chant',.10,'listen',.18], ['clap',.34,'chant',.08,'listen',.16,'film',.06], ['clap',.22,'chant',.05,'listen',.18,'arms',.12,'film',.06], ['clap',.08,'listen',.18,'arms',.16,'talk',.12,'film',.07]];
 /** the junction behind the stage belongs to the rally too */
@@ -179,9 +181,11 @@ export class Crowd {
   clear() { this.on = this.g.bodies.dim = false; this.g.bodies.lens.value = 1.15; for (const p of [...this.full]) this.g.people.remove(p); this.full.length = 0; this.far?.clear(); this.far = null; this.ban?.clear(); this.n = 0; }
   // ------------------------------------------------------------------ what everybody does
   /** a new mood; it travels through the street from the stage like the sound does. other = the counter rally */
-  set(mode, other) {
-    const N = this.cu.uMd.value, M = MODES[mode], q = this.cu.uCr2.value; if (mode !== 'call') this.lively[other ? 1 : 0] = LIVE[mode]; if (other) { this.mode2 = mode; q.y = this.tc2 = this.t; } else { if (mode !== 'call') { this.mode = mode; if (mode !== 'chant') this.bars = null; } q.x = this.tc = this.t; } for (let z = other ? 4 : 0, e = other ? 5 : 4; z < e; z++) { const m = M[other ? 0 : z]; let s = 0; for (let i = 0; i < 8; i++) { const v = N[z*8+i], name = m[i*2]; v.z = v.x; v.w = v.y; if (name) { s += m[i*2+1]; v.x = s; v.y = MV[name]; } else { v.x = -1; v.y = 0; } } }
+  set(mode, other, back) {
+    const N = this.cu.uMd.value, M = MODES[mode], q = this.cu.uCr2.value; if (mode !== 'call') this.lively[other ? 1 : 0] = LIVE[mode]; if (other) { this.mode2 = mode; q.y = this.tc2 = this.t; } else { if (mode !== 'call') { this.mode = mode; if (mode !== 'chant') this.bars = null; } q.x = this.tc = this.t; } for (let z = other ? 4 : 0, e = other ? 5 : 4; z < e; z++) { const m = (z > 1 && z < 4 && back || M)[other ? 0 : z]; let s = 0; for (let i = 0; i < 8; i++) { const v = N[z*8+i], name = m[i*2]; v.z = v.x; v.w = v.y; if (name) { s += m[i*2+1]; v.x = s; v.y = MV[name]; } else { v.x = -1; v.y = 0; } } }
   }
+  /** the front rows do one thing, everybody further back another; here = the listener stands in the front */
+  halves(front, back, here) { this.set(front, false, MODES[back]); this.mode = here ? front : back; }
   /** a chant from beat b0 on (a bar line): bars = [length of the call, length of the answer], lead = who calls */
   sing(id, b0, bars, lead) { this.song = id; this.b0 = b0; this.lead = lead; this.bc = 1; this.bars = null; this.set('chant'); this.set('call'); this.bars = bars; }
   /** call and answer: the street follows the caller bar by bar */
@@ -215,7 +219,7 @@ export class Crowd {
   // ------------------------------------------------------------------ the people within reach
   promote(dt) {
     const g = this.g, P = g.player, pos = P.pos, v = P.car?.v, L = this.full, F = this.F; if ((this.pt = (this.pt || 0)-dt) > 0) return; this.pt = .08; let x = pos.x, z = pos.z, R = this.reach; if (v && v.speed > 1) { x += v.vx*.5; z += v.vz*.5; R += 1.6; } const Q = this.QA, I = Q.i, D = Q.d, n = this.find(x, z, R, Q); let want = 0; for (let i = 0; i < n; i++) if (F[I[i]*FS+7] > -.5) want++; else D[i] = 1e9; const room = this.cap-L.length;
-    for (let k = Math.min(room, want); k > 0; k--) { let b = -1, bd = 1e8; for (let i = 0; i < n; i++) if (D[i] < bd) { bd = D[i]; b = i; } if (b < 0) break; D[b] = 1e9; this.raise(I[b]); } this.reach = clamp(this.reach+(want > room ? -.35 : .06), 1.6, 4.4); const out = (this.reach+(v ? 4 : 1.3))**2;
+    for (let k = Math.min(room, want); k > 0; k--) { let b = -1, bd = 1e8; for (let i = 0; i < n; i++) if (D[i] < bd) { bd = D[i]; b = i; } if (b < 0) break; D[b] = 1e9; this.raise(I[b]); } this.reach = clamp(this.reach+(want > room || this.reach > 4.4 && L.length > this.cap*.6 ? -.35 : .06), 1.6, L.length < this.cap*.5 ? this.top || 4.4 : Math.max(4.4, this.reach)); /* where hardly anybody is left, people further away can be heard too */ const out = (this.reach+(v ? 4 : 1.3))**2;
     for (let i = L.length-1; i >= 0; i--) { const p = L[i]; if (p.gone || p.state !== 'crowd') { this.leave(p); continue; } if (dist2(p.x, p.z, x, z) > out && !(p.busy > g.people.time) && !(p.kept > g.people.time) && p.say < g.people.time) this.lower(p); }
   }
   /** this person becomes a full Person of people.js and is returned */
@@ -235,7 +239,7 @@ export class Crowd {
     p.lx = p.x; p.lz = p.z; if (this.bi[a] >= 0) this.ban.move(this.bi[a], p.x, p.y, p.z, p.yaw, vx, vz, this.t); const v = Math.hypot(vx, vz), G = p.gz && p.gz.t > T && p.mood > .5; p.mood = damp(p.mood, 0, .05, dt);
     if (v > .28 && !(H?.spin && s === AT)) { p.v = damp(p.v, v, 8, dt); if (v > .6 || s === AT) p.yaw = dampAngle(p.yaw, Math.atan2(vx, vz), 7, dt); if (p.mv !== -2) { p.mv = -2; p.act(null, { fade:.25 }); if (this.role[a] === MV.bar+1) p.hold('carry_walk', 'arms'); else if (this.hand[a] && this.together(a)) { p.two = true; p.hold(PAIR[this.hand[a]-1], 'arms'); } } return; }
     p.v = 0; p.yaw = dampAngle(p.yaw, G ? Math.atan2(p.gz.x-p.x, p.gz.z-p.z) : F[o+3], G ? 5 : s === AT ? 2.5 : 6, dt); const m = role > .5 ? role-1 : p.join?.t > T ? p.join.m : this.move(0, p.sd, p.czone, p.cds), own = this.now(H, m), q = own || this.how(m, p.sex, p.sd), mk = own ? 64+H.i : m; if (mk !== p.mv) { if (p.two) { p.two = false; p.hold(null); } p.mv = mk; p.act(q.c.name, { fade:.3 }); p.wear = [...(own ? own.wear : H ? H.on : this.wears(a) || q.wear || [])]; p.k.tint[3] = p.k.tint[3]%2+2+(m === MV.text ? q.p ? 0 : 4 : m === MV.film ? 8 : 0); } const f = (own ? fr((this.t-q.t0)/q.c.dur) : this.when(q, m, p.sd, p.cds))*q.span*q.c.dur; p.t = f; if (p.an) p.an.t = f-dt;
-    if (p.d2 < 14 && p.say < T && (this.chat || 0) < T && Math.random() < dt*.35) { const own = this.own2?.get(a), kind = H ? H.say : own || p.side > 1 ? null : this.topic?.(p, m); if (kind && p.bark(kind)) { this.chat = T+4+Math.random()*5; return; } const L = H ? null : own || (p.side === 3 && s !== AT ? this.unit : p.cop ? COPS : p.side === 1 ? this.lines2 : p.side ? null : this.lines); if (L?.length) { this.chat = T+3.5+Math.random()*5; let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
+    if (p.d2 < (this.reach > 5 ? 100 : 14) && p.say < T && (this.chat || 0) < T && Math.random() < dt*.35) { if (this.reach > 5 && this.grp[a] >= 0 && Math.random() < .45) { const M = this.full.filter(q => q === p || this.grp[q.crowd] === this.grp[a] && q.say < T && !(q.busy > T) && dist2(q.x, q.z, p.x, p.z) < 7).slice(0, 4); if (M.length > 1 && this.g.scape?.talk?.chat(M, p, T)) { this.chat = T+12+Math.random()*8; return; } } const own = this.own2?.get(a), kind = H ? H.say : own || p.side > 1 ? null : this.topic?.(p, m); if (kind && p.bark(kind)) { this.chat = T+4+Math.random()*5; return; } const L = H ? null : own || (p.side === 3 && s !== AT ? this.unit : p.cop ? COPS : p.side === 1 ? this.lines2 : p.side ? null : this.lines); if (L?.length) { this.chat = T+3.5+Math.random()*5; let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
   }
   // ------------------------------------------------------------------ interfaces for the other systems
   /** who stands first in the line of a blow or a shot: from x, z towards dx, dz, at most `reach` metres away. This person becomes a full Person (or is one already) and is returned, null when nobody is hit; `crowd.hitD` = how far away.
