@@ -17,9 +17,9 @@ const FX = {
   cash(A, R) { A.g.after(2, () => { A.me.money = cents(A.cash+200-6.9); A.toast({ he:'200 ₪, ועמלה של 6.90 על ההתרגשות.', en:'₪200, and a fee of 6.90 for the excitement.' }); }); if (R.keeper) A.hand(R); },
   loan(A) { const ok = !A.owed && Math.random() < .5; A.g.after(3.6, () => { if (ok) { A.owed = true; A.me.money = A.cash+1000; A.g.sound.play('cash_register', { vol:.6 }); } A.toast(ok ? { he:'אושר: 1,000 ₪. ההחזר: 1,480. ה״תודה״ חינם.', en:'Approved: ₪1,000. To pay back: 1,480. The "thank you" is free.' } : { he:'המחשב חשב. המחשב צחק.', en:'The computer thought about it. The computer laughed.' }); }); },
   yoghurt(A, R, s, D) { A.g.after(1.2, () => A.g.inside.take({ how:'eat', hold:'cup', hp:6 })); A.crime(R, D); const p = A.near(R, 9); if (p) A.g.after(4.5, () => A.answer(p, R, SAY.floor.yoghurt, 12)); },
-  outage(A, R, s, D) { A.g.after(1, () => { if (!R.up) return; R.dark = A.g.time+9; A.g.sound.play('gasp_crowd_1', { vol:.35 }); for (const p of R.home?.list || []) if (p.alive && !p.rag && p.state === 'post' && Math.random() < .7) { p.swap = A.g.people.time+8; p.act(p.post.seat ? 'sit_look' : 'g_what', { fade:.3 }); } const p = A.near(R, 14); if (p) A.say(p, SAY.floor.outage); A.crime(R, D); }); },
+  outage(A, R, s, D) { A.g.after(1, () => { if (!R.up) return; R.dark = A.g.time+9; A.g.sound.play('gasp_crowd_1', { vol:.35 }); for (const p of R.home?.list || []) if (p.alive && !p.rag && p.state === 'post' && Math.random() < .7) { p.swap = A.g.people.time+8; p.act(p.post.seat ? 'sit_look' : 'g_what', { fade:.3 }); } const p = A.near(R, 14); if (p) A.say(p, SAY.floor.outage, 'self'); A.crime(R, D); }); },
   meeting(A, R) { const p = A.near(R, 3.2); if (p) A.g.after(2.6, () => A.answer(p, R, SAY.floor.meeting, 4)); },
-  alarm(A, R, s, D) { A.g.sound.play('hit_glass_1', { vol:.5 }); for (let i = 0; i < 9; i++) A.g.after(.4+i*.9, () => { if (R.up) A.g.sound.play('car_alarm_loop_1', { vol:.22, dur:.45 }); }); A.g.after(.9, () => { if (!R.up) return; const P = A.me; for (const p of R.home?.list || []) if (p.alive && !p.rag && !p.foe) A.g.people.flee(p, { x:P.x, z:P.z }, 9); const p = A.near(R, 14); if (p) A.say(p, SAY.floor.alarm); A.crime(R, D, 'fire_alarm'); }); },
+  alarm(A, R, s, D) { A.g.sound.play('hit_glass_1', { vol:.5 }); for (let i = 0; i < 9; i++) A.g.after(.4+i*.9, () => { if (R.up) A.g.sound.play('car_alarm_loop_1', { vol:.22, dur:.45 }); }); A.g.after(.9, () => { if (!R.up) return; const P = A.me; for (const p of R.home?.list || []) if (p.alive && !p.rag && !p.foe) A.g.people.flee(p, { x:P.x, z:P.z }, 9); const p = A.near(R, 14); if (p) A.say(p, SAY.floor.alarm, 'self'); A.crime(R, D, 'fire_alarm'); }); },
   boss(A, R) { const p = A.near(R, 8); if (p) A.g.after(2.4, () => A.answer(p, R, SAY.floor.boss, 9)); },
   strum(A) { [[196,247,294,392],[262,330,392,523],[294,370,440,587],[196,247,294,392]].forEach((N, b) => { for (const k of [0, 1]) N.forEach((f, i) => A.g.after(.5+(b*2+k)*.95+i*.035, () => A.now && A.pluck(f, .5))); }); },
   keys(A) { [330,294,330,294,330,247,294,262,220,262,330,220].forEach((f, i) => A.g.after(.5+i*.42, () => A.now && A.pluck(f, .5))); },
@@ -35,7 +35,7 @@ export class Acts {
   constructor(Q) { this.Q = Q; this.g = Q.g; this.basket = []; this.of = null; this.now = null; this.last = null; this.busy = 0; }
   get me() { return this.g.player; }
   get cash() { return this.me.money ?? PURSE; }
-  say(p, L) { if (p && !p.gone && p.alive && !p.rag) this.Q.folk.say(p, L, 3); }
+  say(p, L, how) { if (p && !p.gone && p.alive && !p.rag) this.Q.folk.say(p, L, 3, how); }
   /** an answer that comes a moment later is only said when the player still stands there, and with the face turned to them */
   answer(p, R, L, far = 4.5) { const P = this.me; if (!p || p.gone || !p.alive || p.rag || this.Q.at !== R || (p.x-P.x)**2+(p.z-P.z)**2 > far*far) return false; p.lookAt?.(P.x, P.y+1.6, P.z, 1); this.say(p, L); return true; }
   /** somebody of the house near the player */
@@ -94,10 +94,10 @@ export class Acts {
   end(done) { const N = this.now, P = this.me; this.now = null; N.s.occ = Math.max(0, (N.s.occ || 1)-1); if (done) { if (!N.said) this.tell(N); if (N.D.hp) P.health = Math.min(100, Math.max(5, P.health+N.D.hp)); if (P.sit?.s === N.seat) P.standUp(); } this.g.inside.t = 0; }
   // ------------------------------------------------------------------ without paying
   steal(R) {
-    const g = this.g, L = this.basket.splice(0), v = L.reduce((s, G) => s+G.nis, 0), P = this.me, p = R.keeper; let hp = 0; for (const G of L) hp += G.hp || 0; this.toast(X.stolen); g.inside.take({ how:'bag' }); P.health = Math.min(100, P.health+Math.min(40, hp)); this.event('theft', R, Math.min(.6, .25+v/800), tr(L[0]), p, ['law']); if (!p || !p.alive || p.rag) return; g.after(.4, () => { this.say(p, SAY.any.thief); if (p.home && p.state === 'post' && p.courage > .35 && R.up) p.home.chase(p, v); });
+    const g = this.g, L = this.basket.splice(0), v = L.reduce((s, G) => s+G.nis, 0), P = this.me, p = R.keeper; let hp = 0; for (const G of L) hp += G.hp || 0; this.toast(X.stolen); g.inside.take({ how:'bag' }); P.health = Math.min(100, P.health+Math.min(40, hp)); this.event('theft', R, Math.min(.6, .25+v/800), tr(L[0]), p, ['law']); if (!p || !p.alive || p.rag) return; g.after(.4, () => { this.say(p, SAY.any.thief, 'loud'); if (p.home && p.state === 'post' && p.courage > .35 && R.up) p.home.chase(p, v); });
   }
   /** caught by the shop keeper: pay or quarrel */
-  caught(p, v) { if (p.out) { this.Q.lifts.thrown(p, p.home.R); return; } const P = this.me; p.act('stop_hand', { once:true, fade:.15 }); if (this.cash >= v) { P.money = cents(this.cash-v); this.g.sound.play('coins', { vol:.6 }); this.say(p, SAY.any.caught); this.toast(`-${nis(v)}`); } else { this.say(p, SAY.any.thief); this.g.people.fight(p); } }
+  caught(p, v) { if (p.out) { this.Q.lifts.thrown(p, p.home.R); return; } const P = this.me; p.act('stop_hand', { once:true, fade:.15 }); if (this.cash >= v) { P.money = cents(this.cash-v); this.g.sound.play('coins', { vol:.6 }); this.say(p, SAY.any.caught); this.toast(`-${nis(v)}`); } else { this.say(p, SAY.any.thief, 'loud'); this.g.people.fight(p); } }
   /** a plucked string, made on the spot */
   pluck(f, soft) { const S = this.g.sound, C = S.ctx; if (!S.ready || !C) return; const n = Math.floor(C.sampleRate*1.4), b = C.createBuffer(1, n, C.sampleRate), d = b.getChannelData(0), p = Math.round(C.sampleRate/f); for (let i = 0; i < p; i++) d[i] = Math.random()*2-1; for (let i = p+1; i < n; i++) d[i] = (d[i-p]*soft+d[i-p-1]*(1-soft))*.997; const s = C.createBufferSource(), v = C.createGain(); s.buffer = b; v.gain.value = .16; s.connect(v).connect(S.bus?.sfx || S.master || C.destination); s.start(); }
 }
