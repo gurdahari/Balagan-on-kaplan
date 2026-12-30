@@ -21,6 +21,7 @@ export class Calendar {
     const special = k => { const q = SPECIAL[k]; if (!q.days.includes(wd) || D-(S.last[k] ?? -99) < q.gap || r() > q.p*(.6+.8*S.news)) return false; S.last[k] = D; return true; };
     if (special('strike')) { news('strike', 8); add('teachers', 'cityhall', 10, 6, { n:50 }); add('doctors', 'hospital', 10.5, 6, { n:34 }); add('taxi', 'sarona', 10, 5, { n:28 }); }
     if (special('camp')) { const q = SPECIAL.camp.last, d = q[0]+Math.floor(r()*(q[1]-q[0]+1)); news('camp', 9); add('tenants', 'rothschild', 9, d*24+8, { n:22 }); }
+    if (special('block')) { const q = SPECIAL.block.at, h = q[0]+r()*(q[1]-q[0]); news('block', h+.05); L.push({ k:'block', a0:A+h, a1:A+h+4, s:0 }); }
     if (special('party')) { const q = SPECIAL.party.at, h = q[0]+r()*(q[1]-q[0]); news('party', h-1.5); add('party', 'rabin', h, 3.4, { n:58 }); }
     if (wd === 6) this.saturday(r, A, news, add);
     if (wd === 5 && r() < .85) { add('friday_l', 'corner_l', 10.6+r()*.3, 3.4); add('friday_r', 'corner_r', 10.6+r()*.3, 3.4); }
@@ -38,18 +39,18 @@ export class Calendar {
   // ------------------------------------------------------------------ day by day
   update(dt) {
     if (!this.on || !(dt > 0) || (this.t -= dt) > 0) return; this.t = .7; const g = this.g, S = this.S; if (!g.started || !g.life || g.state !== 'play') return; if (!this.app) { this.app = true; g.missions?.phone?.add({ k:'on', color:'#7a4fa3', icon:ICON, t:PAGE.t, f:p => this.page(p) }); } if (S.wd !== this.wd) this.draw(this.wd);
-    const A = this.now, m = g.missions?.run; for (const q of S.plan) { if (q.k === 'news') { if (!q.s && A >= q.a0) { q.s = 2; if (A < q.a1) this.tell(q.id, q.i); this.save(); } } else if (q.k === 'small') this.small(q, A, m); else if (q.k === 'rally') this.rally(q, A, m); }
+    const A = this.now, m = g.missions?.run; for (const q of S.plan) { if (q.k === 'news') { if (!q.s && A >= q.a0) { q.s = 2; if (A < q.a1) this.tell(q.id, q.i); this.save(); } } else if (q.k === 'small') this.small(q, A, m); else this.rally(q, A, m); }
   }
   /** a small gathering begins where nobody is looking, and goes home when its time is over */
   small(q, A, m) {
     const g = this.g, R = this.r.small, P = SPOTS[q.spot]; let s = this.run.get(q); if (s?.phase === 'over') { this.run.delete(q); if (q.s < 2) { q.s = A > q.a1-1 || s.live?.panic || s.t < 60 ? 2 : q.s; q.s = 2; this.save(); } return; } if (s) { if (A > q.a1) { s.end(); q.s = 2; } else if (A < q.a0-.6) { s.clear(); this.run.delete(q); q.s = 0; } return; }
     if (q.s || A < q.a0 || A > q.a1-.4) { if (!q.s && A > q.a1) q.s = 2; return; } const [x, z] = P.at, p = g.player.pos, d = Math.sqrt(dist2(x, z, p.x, p.z)); if (m && d < 260 || this.r.course.seen(x, z, 75)) return; s = R.put({ type:q.type, at:P.at, n:q.n, seed:q.seed, secs:1e9, now:A > q.a0+.8 || d > 260, ...(P.shape ? { shape:P.shape } : null) }); if (s) { q.s = 1; this.run.set(q, s); this.save(); }
   }
-  /** the rally on Kaplan. It is built when the player comes near, in the part of the evening that belongs to the hour, and taken down when he is far away for a while */
+  /** the rally on Kaplan, or (block) a few thousand who sit down on the Ayalon at short notice. It is built when the player comes near, in the part of the evening that belongs to the hour, and taken down when he is far away for a while */
   rally(q, A, m) {
     const g = this.g, r = this.r, h = g.sky.hours, p = g.player.pos, dx = Math.max(PLACE.x0-p.x, 0, p.x-PLACE.x1), dz = Math.max(PLACE.z0-p.z, 0, p.z-PLACE.z1), d = Math.min(Math.hypot(dx, dz), Math.hypot(p.x-667, p.z+256)); if (q.rain && !this.wet && A > q.a0-.6 && A < q.a1) { this.wet = true; g.sky.set(undefined, 'rain'); }
-    if (this.mine === q) { if (!r.on && !r.busy) { this.mine = null; this.after = A; q.s = 2; this.dry(); if (d < 700) this.tell('open'); this.save(); return; } if (m && !m.M?.rally && r.on) { r.stop(); this.mine = null; return; } this.far = d > FAR ? this.far+.7 : 0; if (this.far > 40 && r.on) { r.stop(); this.mine = null; } return; }
-    if (q.s === 2) return; if (A > q.a1-.6) { q.s = 2; this.after = q.a1; this.dry(); return; } if (A < q.a0 || m || r.on || r.busy || d > NEAR || g.player.seq || !g.player.alive) return; const F = Object.keys(COURSE).find(k => h >= COURSE[k].from-.06 && h < COURSE[k].to) || 'arrive'; this.mine = q; this.far = 0;
+    if (this.mine === q) { if (!r.on && !r.busy) { this.mine = null; q.s = 2; if (q.k === 'rally') { this.after = A; this.dry(); if (d < 700) this.tell('open'); } this.save(); return; } if (m && !m.M?.rally && r.on) { r.stop(); this.mine = null; return; } this.far = d > FAR ? this.far+.7 : 0; if (this.far > 40 && r.on) { r.stop(); this.mine = null; } return; }
+    if (q.s === 2) return; if (q.k === 'block') { const e = A-q.a0; if (e > 3) { q.s = 2; return; } if (e < 0 || m || r.on || r.busy || d > NEAR || r.street0 > 0 || dist2(p.x, p.z, 667, -256) < 150*150) return; this.mine = q; this.far = 0; r.start(2026, { phase:e < .8 ? 'march' : e < 1.9 ? 'sit' : 'clear', size:.2+.12*this.S.news, bare:true }); return; } if (A > q.a1-.6) { q.s = 2; this.after = q.a1; this.dry(); return; } if (A < q.a0 || m || r.on || r.busy || d > NEAR || g.player.seq || !g.player.alive) return; const F = Object.keys(COURSE).find(k => h >= COURSE[k].from-.06 && h < COURSE[k].to) || 'arrive'; this.mine = q; this.far = 0;
     if (r.street0 > 0) { if (g.player.car && h < 19.6) { this.mine = null; return; } g.evening(2026, { phase:F, hours:h, size:q.size, at:[p.x, p.z, g.player.yaw], weather:q.rain ? 'rain' : undefined }); } else r.start(2026, { phase:F, size:q.size });
   }
   dry() { if (this.wet) { this.wet = false; if (this.g.sky.weather === 'rain') this.g.sky.set(undefined, 'clear'); } }
@@ -60,6 +61,6 @@ export class Calendar {
   hungry(x, z) { const d = this.now-this.after; return d > 0 && d < 2.4 || this.r.on && this.r.phase === 'home' ? Math.hypot(Math.max(PLACE.x0-x, 0, x-PLACE.x1), Math.max(PLACE.z0-z, 0, z-PLACE.z1)) < 420 ? 2.1 : 1 : 1; }
   /** the page on the phone: what is on today, where, and the way there */
   page(ph) {
-    const g = this.g, A = this.now, S = this.S, a = S.n*24, L = S.plan.filter(q => q.k !== 'news' && q.a0 < a+24 && q.a1 > a).map(q => { const P = SPOTS[q.spot], x = q.k === 'rally' ? -120 : P.at[0], z = q.k === 'rally' ? -46 : P.at[1], on = A >= q.a0 && A < q.a1 && q.s < 2, G = GROUPS[q.type]; return { t:q.k === 'rally' ? t(PAGE.rally) : t({ he:G.name[0], en:G.name[1] }), s:P ? t(P) : '', r:q.s === 2 || A > q.a1 ? t(PAGE.done) : on ? t(PAGE.now) : hm(q.a0), col:q.k === 'rally' ? '#e0a33a' : G.camp === 'for' ? '#7a4fa3' : G.camp ? '#3f6fb5' : '#5f9e6e', f:() => { g.missions.lead({ x, z, y:g.city.T(x, z) }, 'cal'); ph.close(); g.hud.toast(t(PAGE.led), 2600); } }; }); ph.push({ title:t(PAGE.t), none:t(PAGE.none), list:L });
+    const g = this.g, A = this.now, S = this.S, a = S.n*24, L = S.plan.filter(q => q.k !== 'news' && q.a0 < a+24 && q.a1 > a).map(q => { const P = SPOTS[q.spot], [x, z] = q.k === 'rally' ? [-120, -46] : q.k === 'block' ? [360, -84] : P.at, on = A >= q.a0 && A < q.a1 && q.s < 2, G = GROUPS[q.type]; return { t:PAGE[q.k] ? t(PAGE[q.k]) : t({ he:G.name[0], en:G.name[1] }), s:P ? t(P) : '', r:q.s === 2 || A > q.a1 ? t(PAGE.done) : on ? t(PAGE.now) : hm(q.a0), col:!G ? '#e0a33a' : G.camp === 'for' ? '#7a4fa3' : G.camp ? '#3f6fb5' : '#5f9e6e', f:() => { g.missions.lead({ x, z, y:g.city.T(x, z) }, 'cal'); ph.close(); g.hud.toast(t(PAGE.led), 2600); } }; }); ph.push({ title:t(PAGE.t), none:t(PAGE.none), list:L });
   }
 }

@@ -53,7 +53,7 @@ export class Course {
   get presence() { if (!this.blocked) return 0; const c = this.g.started ? this.g.player.pos : this.g.R.cam.position, dx = Math.max(612-c.x, 0, c.x-700), dz = Math.max(-335-c.z, 0, c.z+100); return clamp(1-Math.hypot(dx, dz)/90); }
   // ------------------------------------------------------------------ the next part
   to(phase) {
-    const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); } const say = L => { C.lines = L.map(tr); };
+    const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (this.free) g.sky.speed = SPEED/4; else if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); } const say = L => { C.lines = L.map(tr); };
     if (phase === 'arrive') { for (let a = 0; a < this.n; a++) C.off(a); this.fill(this.n*.09, true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
     else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = r.pa(MARCH.host, 'march')+1; }
     else if (phase === 'sit') { say(SIT.say); this.litter(); this.bonfire(); this.drivers(); this.title(SIT); r.bring(null); r.wait = 2; }

@@ -476,6 +476,31 @@ export const LINES = {
     ['s_party_mega_2', 'הקפטן ביקש להודות לאמא שלו, לברך שלו, ולשופט שלא ראה!', "The captain wishes to thank his mother, his knee, and the referee who didn't see!", { shout:true, mood:.9 }],
     ['s_party_mega_3', 'מחר אימון בשש בבוקר! ... סתם! סתם! איזה פרצופים!', 'Tomorrow, training at six in the morning! ... Just kidding! Just kidding! What faces!', { shout:true, mood:.9 }],
   ],
+  // ---------------------------------------------------------------- friends who lost each other in a fright, at the rally too
+  p_lostmate:[
+    ['p_lostmate_1', 'רגע, איפה כולם? ... הם היו פה לפני שנייה!', 'Wait, where is everybody? ... They were here a second ago!', { mood:.1 }],
+    ['p_lostmate_2', 'עדי?! ... עדי! ... לא לזוז מאיפה שאתם!', 'Adi?! ... Adi! ... Stay where you are!', { shout:true, mood:.1 }],
+    ['p_lostmate_3', 'אני ליד העמוד. ... איזה עמוד? יש פה מאה עמודים!', "I'm by the lamp post. ... Which one? There are a hundred of them here!", { mood:.1 }],
+    ['p_lostmate_4', 'הלו? ... לא שומעים כלום! ... איפה אתם?', "Hello? ... I can't hear a thing! ... Where are you all?", { mood:.1 }],
+    ['p_lostmate_5', 'החזקנו ידיים, ופתאום החזקתי יד של מישהו אחר.', "We were holding hands, and all of a sudden I was holding somebody else's.", { mood:.2 }],
+    ['p_lostmate_6', 'גל! ... גל?! ... סליחה, חשבתי שזה גל.', 'Gal! ... Gal?! ... Sorry, I thought that was Gal.', { shout:true, mood:.1 }],
+  ],
+  p_found:[
+    ['p_found_1', 'הנה <אתה|את>! חיפשתי אותך בכל הרחוב!', "There you are! I've looked for you all over the street!", { mood:.7 }],
+    ['p_found_2', '<בוא|בואי> הנה! ... <אתה|את> בסדר?', 'Come here! ... Are you all right?', { mood:.6 }],
+    ['p_found_3', 'בפעם הבאה קושרים שרוכים אחד לשני.', 'Next time we tie our laces together.', { mood:.6 }],
+    ['p_found_4', 'התקשרתי אליך שבע פעמים! ... שבע!', 'I phoned you seven times! ... Seven!', { mood:.5 }],
+    ['p_found_5', 'אל <תעשה|תעשי> לי את זה יותר. ... אף פעם.', "Don't you do that to me again. ... Ever.", { mood:.5 }],
+    ['p_found_6', 'ספרתי אותנו, ויצא לי אחד פחות. ... עכשיו זה מסתדר.', 'I counted us and got one less. ... Now it adds up.', { mood:.7 }],
+  ],
+  p_found_yes:[
+    ['p_found_yes_1', 'לא זזתי. ... טוב, זזתי. כולם זזו!', "I didn't move. ... All right, I moved. Everybody moved!", { mood:.6 }],
+    ['p_found_yes_2', 'אני בסדר. ... הרגליים רועדות, אבל אני בסדר.', "I'm fine. ... My legs are shaking, but I'm fine.", { mood:.4 }],
+    ['p_found_yes_3', 'הטלפון היה ביד, והיד רעדה. לא הצלחתי לענות.', "The phone was in my hand, and my hand was shaking. I couldn't answer.", { mood:.4 }],
+    ['p_found_yes_4', 'איבדתי את השלט. ... לפחות מצאתי אותך.', "I lost the sign. ... At least I've found you.", { mood:.7 }],
+    ['p_found_yes_5', 'בואו נעמוד רגע בצד. ... ביחד.', "Let's stand aside for a moment. ... Together.", { mood:.5 }],
+    ['p_found_yes_6', 'צעקתי את השם שלך, וענו לי שלושה אנשים אחרים.', 'I shouted your name, and three other people answered.', { mood:.6 }],
+  ],
   // ---------------------------------------------------------------- the silent row
   s_candles:[
     ['s_candles_1', 'אנחנו לא צועקים. מי שצריך לשמוע, שומע גם ככה.', "We don't shout. Whoever needs to hear, hears it anyway.", { mood:0 }],
