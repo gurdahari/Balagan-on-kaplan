@@ -87,7 +87,7 @@ export const KINDS = {
   // fear, sorrow, running
   flee:['show .3 risk .12', 15, '{ברח|ברחה}', 'ran off'], scream:['noise .5 show .5 risk .12', 28, '{צרח|צרחה}', 'screamed'], chase:['show .5 risk .12 noise .15', 18, '{רץ|רצה} אחרי %t', 'ran after %t'],
   hide:['show .12 fun .15', 7, '{הסתתר|הסתתרה} מאחורי %t', 'hid behind %t'], cry:['need .5 show .3', 11, '{פרץ|פרצה} בבכי', 'burst into tears'],
-  fall:['pain .35 need .6 show .45 fun .18', 14, '{החליק|החליקה} {ונפל|ונפלה}', 'slipped and fell'], faint:['need .9 show .7 risk .15', 16, '{התעלף|התעלפה}', 'fainted'],
+  injury:['pain .5 need .8 show .45', 16, '{נפצע|נפצעה}', 'got hurt'], fall:['pain .35 need .6 show .45 fun .18', 14, '{החליק|החליקה} {ונפל|ונפלה}', 'slipped and fell'], faint:['need .9 show .7 risk .15', 16, '{התעלף|התעלפה}', 'fainted'],
   leave:['show .12', 7, '{הסתלק|הסתלקה} בכעס', 'stormed off'],
   // animals
   loose:['show .4 fun .35 need .35 risk .06', 16, '{ברח|ברחה} מהרצועה', 'slipped the leash'], bark:['noise .4', 18, '{נבח|נבחה} על [%t|כל העולם]', 'barked at [%t|the whole world]'], lick:['good .3 fun .35 warm .3', 8, '{ליקק|ליקקה} את %t', 'licked %t'],

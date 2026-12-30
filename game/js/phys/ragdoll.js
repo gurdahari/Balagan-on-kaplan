@@ -9,19 +9,19 @@ const PARTS = [
   ['thighL', [B.thighL], B.thighL, .072, 9, B.calfL], ['calfL', [B.calfL, B.footL, B.toeL], B.calfL, .05, 5, B.footL], ['thighR', [B.thighR], B.thighR, .072, 9, B.calfR], ['calfR', [B.calfR, B.footR, B.toeR], B.calfR, .05, 5, B.footR],
 ];
 const JOINTS = [['pelvis','chest',B.spine1,.55], ['chest','head',B.neck,.7], ['chest','armL',B.armL,1.5], ['armL','foreL',B.foreL,1.9], ['chest','armR',B.armR,1.5], ['armR','foreR',B.foreR,1.9], ['pelvis','thighL',B.thighL,1.35], ['thighL','calfL',B.calfL,'knee'], ['pelvis','thighR',B.thighR,1.35], ['thighR','calfR',B.calfR,'knee']];
-const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), AX = new THREE.Vector3(1,0,0);
+const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), AX = new THREE.Vector3(1,0,0);
 export class Ragdoll {
   /** G = globals of the pose in model space, (x,y,z) + Q + s = where the person stands, vel = starting speed, sk = skeleton */
   constructor(phys, sk, G, x, y, z, Q, s, vel, spin = [0,0,0]) {
-    const R = phys.R, w = this.w = phys.w; this.phys = phys; this.sk = sk; this.s = s; this.t = 0; this.still = 0; this.p = {}; const W = this.W = new Float32Array(NB*7); // world transforms of all bones at the start
+    const R = phys.R, w = this.w = phys.w; this.phys = phys; this.sk = sk; this.s = s; this.t = 0; this.still = 0; this.v0x = vel[0]; this.v0z = vel[2]; this.p = {}; const W = this.W = new Float32Array(NB*7); // world transforms of all bones at the start
     for (let b = 0; b < NB; b++) { const o = b*7; v1.set(G[o+4]*s, G[o+5]*s, G[o+6]*s).applyQuaternion(Q); q1.set(G[o], G[o+1], G[o+2], G[o+3]).premultiply(Q); W[o] = q1.x; W[o+1] = q1.y; W[o+2] = q1.z; W[o+3] = q1.w; W[o+4] = v1.x+x; W[o+5] = v1.y+y; W[o+6] = v1.z+z; }
     const P = b => new THREE.Vector3(W[b*7+4], W[b*7+5], W[b*7+6]), up = new THREE.Vector3(0,1,0); this.pieces = [];
     for (const [name, bones, b0, r, m, end] of PARTS) {
       const a = P(b0), e = end !== undefined ? P(end) : name === 'pelvis' ? P(B.spine) : name === 'chest' ? P(B.neck) : null; let c, hh = 0, dir = up.clone();
       if (name === 'head') { dir.copy(P(B.head)).sub(P(B.neck)).normalize(); c = a.clone().addScaledVector(dir, .085*s); } else { dir.copy(e).sub(a); const L = dir.length(); dir.normalize(); c = a.clone().addScaledVector(dir, L/2); hh = Math.max(.01, L/2-(name === 'pelvis' || name === 'chest' ? .02 : r*.5)); if (/^calf/.test(name)) { c.addScaledVector(dir, .035); hh += .03; } }
       const bd = R.RigidBodyDesc.dynamic().setTranslation(c.x, c.y, c.z).setLinvel(vel[0], vel[1], vel[2]).setAngvel({ x:spin[0], y:spin[1], z:spin[2] }).setLinearDamping(.08).setAngularDamping(name === 'head' ? 3 : 1.6).setCcdEnabled(true), body = w.createRigidBody(bd); q1.setFromUnitVectors(up, dir);
-      const cd = (name === 'head' ? R.ColliderDesc.ball(r*s) : R.ColliderDesc.capsule(hh, r*s)).setRotation({ x:q1.x, y:q1.y, z:q1.z, w:q1.w }).setMass(m).setFriction(.85).setRestitution(.05).setCollisionGroups(GR.rag); if (/pelvis|chest|head/.test(name)) cd.setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(m*110); w.createCollider(cd, body); body.userData = { rag:this };
-      this.p[name] = body; this.pieces.push({ name, body, bones, c, b0 });
+      const cd = (name === 'head' ? R.ColliderDesc.ball(r*s) : R.ColliderDesc.capsule(hh, r*s)).setRotation({ x:q1.x, y:q1.y, z:q1.z, w:q1.w }).setMass(m).setFriction(.85).setRestitution(.05).setCollisionGroups(GR.rag); cd.setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(m*110); w.createCollider(cd, body); body.userData = { rag:this, part:name };
+      this.p[name] = body; this.pieces.push({ name, body, bones, c, b0, dir:dir.clone() });
     }
     this.j = []; for (const [a, b, at, lim] of JOINTS) { const A = this.pieces.find(p => p.name === a), C = this.pieces.find(p => p.name === b), p = P(at), l1 = p.clone().sub(A.c), l2 = p.clone().sub(C.c); let d;
       if (lim === 'knee') { const o = A.b0*7, I = sk.bind; q1.set(W[o], W[o+1], W[o+2], W[o+3]); q2.set(-I[o], -I[o+1], -I[o+2], I[o+3]); const ax = v1.copy(AX).applyQuaternion(q2).applyQuaternion(q1).normalize(); d = R.JointData.revolute(l1, l2, { x:ax.x, y:ax.y, z:ax.z }); const u = P(at).sub(P(A.b0)).normalize(), e = P(at === B.calfL ? B.footL : B.footR).sub(P(at)).normalize(), f = Math.acos(Math.min(1, Math.max(-1, u.dot(e)))); d.limitsEnabled = true; d.limits = [-Math.max(.02, f)-.02, Math.max(.1, 2.35-f)]; } else d = R.JointData.spherical(l1, l2);
@@ -37,6 +37,10 @@ export class Ragdoll {
     const s = this.s, W = this.W, o0 = this.p.pelvis.translation(); this.x = o0.x; this.y = o0.y; this.z = o0.z; let mv = 0;
     for (const p of this.pieces) { const t = p.body.translation(), r = p.body.rotation(), v = p.body.linvel(); mv = Math.max(mv, Math.hypot(v.x, v.y, v.z)); q1.set(r.x, r.y, r.z, r.w); for (const b of p.bones) { const o = b*7; v1.set(W[o+4]-p.c.x, W[o+5]-p.c.y, W[o+6]-p.c.z).applyQuaternion(q1); q2.set(W[o], W[o+1], W[o+2], W[o+3]).premultiply(q1); G[o] = q2.x; G[o+1] = q2.y; G[o+2] = q2.z; G[o+3] = q2.w; G[o+4] = (v1.x+t.x-o0.x)/s; G[o+5] = (v1.y+t.y-o0.y)/s; G[o+6] = (v1.z+t.z-o0.z)/s; } } this.speed = mv; return G;
   }
+  /** a direction of the world as this piece feels it in its rest pose: x to their left, y up along the body, z to the front */
+  local(n, x, y, z, out) { const p = this.pieces.find(q => q.name === n), o = p.b0*7, W = this.W, I = this.sk.bind, r = p.body.rotation(); q1.set(r.x, r.y, r.z, r.w).multiply(q2.set(W[o], W[o+1], W[o+2], W[o+3])).multiply(q3.set(-I[o], -I[o+1], -I[o+2], I[o+3])).invert(); v1.set(x, y, z).applyQuaternion(q1); out[0] = v1.x; out[1] = v1.y; out[2] = v1.z; return out; }
+  /** which end of a limb is lower: 'start' (shoulder, hip), 'end' (hand, foot) or '' when it lies flat */
+  lower(n) { const p = this.pieces.find(q => q.name === n), r = p.body.rotation(); const y = v1.copy(p.dir).applyQuaternion(q1.set(r.x, r.y, r.z, r.w)).y; return y < -.32 ? 'end' : y > .32 ? 'start' : ''; }
   /** seconds without movement */
   rest(dt) { this.still = this.speed < .22 ? this.still+dt : 0; return this.still; }
   dispose() { for (const p of this.pieces) this.w.removeRigidBody(p.body); this.pieces = []; this.j = []; }
