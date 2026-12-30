@@ -8,7 +8,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import * as W from './words.mjs';
 import { threads } from './threads.mjs';
+import { ATOMS, events } from '../brain/atoms.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'game/data/dialogue');
+const FACTS = new Set([...ATOMS, ...events((await import('../../game/data/minds.js')).KINDS)].map(a => a.id));
 const arg = process.argv.slice(2), load = f => import(pathToFileURL(f).href), errors = [], notes = [];
 const err = (u, t) => errors.push(`${u.file} ${u.id}: ${t}`), note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
 
@@ -93,6 +95,7 @@ for (const u of units) {
   if (o.mood !== undefined && !(o.mood >= 0 && o.mood <= 1)) err(u, 'mood is 0..1'); if (o.sex && !/^[mf]$/.test(o.sex)) err(u, 'sex is m or f'); if (o.to && !/^(m|f|any)$/.test(o.to)) err(u, 'to is m, f or any');
   if (o.camp && !/^(for|against)$/.test(o.camp)) err(u, 'camp is for or against'); if (o.camp && !o.era) err(u, 'camp without era'); if (o.era && ![2023, 2026].includes(o.era)) err(u, 'era is 2023 or 2026'); if (o.hour && !/^(day|night)$/.test(o.hour)) err(u, 'hour is day or night'); if (o.place && !W.PLACES.includes(o.place)) err(u, `place "${o.place}"`);
   if (o.who) { if (!Array.isArray(o.who)) err(u, 'who is a list'); else for (const x of o.who) if (!known.has(x)) err(u, `nobody is called "${x}"`); }
+  if (o.need !== undefined) for (const x of o.need.split(/[ |]/)) if (!FACTS.has(x.replace(/^!/, ''))) err(u, `need "${x}": there is no such fact in tools/brain/atoms.mjs`);
   if (o.tags) tagged(u, o.tags);
   if (o.reply && !u.replyOk) u.replyWant = o.reply;
 }
