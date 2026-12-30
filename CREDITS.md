@@ -23,7 +23,6 @@ The game's own code, vehicles, buildings, sounds, music, texts and characters' n
 | Rapier physics | Dimforge | Apache 2.0 |
 
 Names and marks of shops, restaurants, companies and products belong to their owners. They only show the real street of December 2026: there is no connection to any of them and no endorsement by any of them. `BRANDS.real` in game/data/brands.js switches every one of them off. The files in tools/map/logos: drawn for this game after the real mark (marks.py), or taken from Simple Icons (CC0 1.0), theSVG (thesvg.org, MIT), Wikimedia Commons and Hebrew Wikipedia; the source of each is in tools/map/brands.tsv and logos/src.json.
-All names, signs and trademarks of companies, shops, restaurants and products belong to their owners. They are shown only because they are part of the real street; there is no connection and no endorsement, and nobody of them takes part in the game. The game earns nothing; one switch (`BRANDS.real` in game/data/brands.js) puts invented names back.
 Aerial and street photos were only looked at while building; none is stored in the repo or in the game.
 
 ## Licence texts
