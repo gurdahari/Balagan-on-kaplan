@@ -1,5 +1,5 @@
 // The hero at home, the neighbours behind their doors, whoever rings at the intercom. Format: docs/DIALOGUE.md; {a|b} = said by a man | a woman, <a|b> = said to a man | a woman.
-const N = { who:'nb' }, F = { who:'friend', sex:'f' }, V = { who:'visitor' };
+const N = { who:['neighbour'] }, J = { who:['grandma'], sex:'f' }, F = { who:['customer'], sex:'f' }, V = { who:['passer'] }, D = { who:['delivery'] }, C = { who:['neighbour'], sex:'m' };
 export const LINES = {
   // ------------------------------------------------------------------ coming home
   hm_in: [
@@ -16,7 +16,7 @@ export const LINES = {
   ],
   hm_rally: [
     ['hmr_1', 'גם בקומה שלוש עוד שומעים את התופים.', "Even on the third floor you still hear the drums."],
-    ['hmr_2', 'חצי מהרחוב צעק ימינה, חצי שמאלה. אני צריך מים.', "Half the street shouted right, half left. I need water."],
+    ['hmr_2', 'חצי מהרחוב צעק ימינה, חצי שמאלה. עכשיו מים.', "Half the street shouted right, half left. Now water."],
     ['hmr_3', 'סגרו את הרחוב, פתחו לי את הראש.', "They closed the street and opened my headache."],
   ],
   hm_stairs: [
@@ -140,25 +140,25 @@ export const LINES = {
   ],
   // ------------------------------------------------------------------ the neighbour below and the others behind their doors
   nb_noise: [
-    ['nbn_1', 'אחת־עשרה בלילה! פה לא היכל התרבות!', "Eleven at night! This is not a concert hall!", { ...N, sex:'f', mood:.8 }],
-    ['nbn_2', 'אני שומעת הכול! גם את המחשבות!', "I hear everything! Your thoughts too!", { ...N, sex:'f', mood:.7 }],
-    ['nbn_3', 'או שתנמיך, או שתלמד עוד אקורד!', "Either turn it down or learn another chord!", { ...N, sex:'f', mood:.7 }],
-    ['nbn_4', 'מותק, החדשות אותן חדשות גם בשקט!', "Sweetie, the news is the same news when it's quiet!", { ...N, sex:'f', mood:.6 }],
+    ['nbn_1', 'אחת־עשרה בלילה! פה לא היכל התרבות!', "Eleven at night! This is not a concert hall!", { ...J, mood:.8 }],
+    ['nbn_2', 'אני שומעת הכול! גם את המחשבות!', "I hear everything! Your thoughts too!", { ...J, mood:.7 }],
+    ['nbn_3', 'או שתנמיך, או שתלמד עוד אקורד!', "Either turn it down or learn another chord!", { ...J, mood:.7 }],
+    ['nbn_4', 'מותק, החדשות אותן חדשות גם בשקט!', "Sweetie, the news is the same news when it's quiet!", { ...J, mood:.6 }],
   ],
   nb_door: [
-    ['nbd_1', 'רגע, רגע! יש לי שניצל על האש!', "Wait, wait! I have a schnitzel on the fire!", { ...N, sex:'f' }],
-    ['nbd_2', 'זה אתה? אכלת? אתה לא אכלת. אני שומעת לפי הצעדים.', "Is that you? Have you eaten? You haven't eaten. I can hear it in your steps.", { ...N, sex:'f' }],
-    ['nbd_3', 'אם זה בשביל הוועד, שילמתי! אם זה בשביל עוגה, יש!', "If it's for the committee, I've paid! If it's for cake, there is some!", { ...N, sex:'f' }],
+    ['nbd_1', 'רגע, רגע! יש לי שניצל על האש!', "Wait, wait! I have a schnitzel on the fire!", { ...J }],
+    ['nbd_2', 'זה מקומה שלוש? אכלת? לא אכלת. אני שומעת לפי הצעדים.', "Is that the third floor? Have you eaten? You haven't eaten. I can hear it in your steps.", { ...J }],
+    ['nbd_3', 'אם זה בשביל הוועד, שילמתי! אם זה בשביל עוגה, יש!', "If it's for the committee, I've paid! If it's for cake, there is some!", { ...J }],
   ],
   nb_soup: [
-    ['nbs_1', 'הבאתי מרק. לא בשבילך, בשביל המצפון שלי.', "I brought soup. Not for you, for my conscience.", { ...N, sex:'f' }],
-    ['nbs_2', 'סיר. להחזיר נקי. הקודם עוד אצלך משנה שעברה.', "A pot. Return it clean. You still have the last one from a year ago.", { ...N, sex:'f' }],
+    ['nbs_1', 'הבאתי מרק. לא בשבילך, בשביל המצפון שלי.', "I brought soup. Not for you, for my conscience.", { ...J }],
+    ['nbs_2', 'סיר. להחזיר נקי. הקודם עוד אצלך משנה שעברה.', "A pot. Return it clean. You still have the last one from a year ago.", { ...J }],
   ],
   nb_quiet: [
-    ['nbq_1', 'תודה על אתמול. שקט כזה לא שמעתי מאז שהמציאו שכנים.', "Thanks for yesterday. I haven't heard such quiet since neighbours were invented.", { ...N, sex:'f' }],
+    ['nbq_1', 'תודה על אתמול. שקט כזה לא שמעתי מאז שהמציאו שכנים.', "Thanks for yesterday. I haven't heard such quiet since neighbours were invented.", { ...J }],
   ],
   nb_smell: [
-    ['nbs_3', 'מי שורף פה בצל?! ככה לא קוברים בצל!', "Who is burning onions here?! That's no way to treat an onion!", { ...N, sex:'f', mood:.7 }],
+    ['nbs_3', 'מי שורף פה בצל?! ככה לא קוברים בצל!', "Who is burning onions here?! That's no way to treat an onion!", { ...J, mood:.7 }],
   ],
   nb_peled: [
     ['nbp_1', 'לא קונים כלום.', "We're not buying anything.", { ...N, sex:'m', mood:.5 }],
@@ -180,12 +180,12 @@ export const LINES = {
   ],
   // ------------------------------------------------------------------ the intercom
   ic_delivery: [
-    ['icd_1', 'משלוח! סושי, שתי רביעיות. ... לא הזמנת? אז קומה כמה זה?', "Delivery! Sushi, two sets. ... You didn't order? So which floor is it?", { ...V, sex:'m' }],
-    ['icd_2', 'אחי, תפתח, אני עם שלוש פיצות ובלי בלמים.', "Brother, open up, I've got three pizzas and no brakes.", { ...V, sex:'m' }],
+    ['icd_1', 'משלוח! סושי, שתי רביעיות. ... לא הזמנת? אז קומה כמה זה?', "Delivery! Sushi, two sets. ... You didn't order? So which floor is it?", { ...D, sex:'m' }],
+    ['icd_2', 'אחי, תפתח, אני עם שלוש פיצות ובלי בלמים.', "Brother, open up, I've got three pizzas and no brakes.", { ...D, sex:'m' }],
   ],
   ic_committee: [
-    ['icc_1', 'זה שמוליק מהוועד. לא באתי לבקש כסף. באתי להזכיר.', "It's Shmulik from the committee. I didn't come to ask for money. I came to remind you.", { ...V, sex:'m' }],
-    ['icc_2', 'שמוליק. חדר המדרגות לא מנקה את עצמו. ניסינו.', "Shmulik. The stairs don't clean themselves. We tried.", { ...V, sex:'m' }],
+    ['icc_1', 'זה שמוליק מהוועד. לא באתי לבקש כסף. באתי להזכיר.', "It's Shmulik from the committee. I didn't come to ask for money. I came to remind you.", { ...C }],
+    ['icc_2', 'שמוליק. חדר המדרגות לא מנקה את עצמו. ניסינו.', "Shmulik. The stairs don't clean themselves. We tried.", { ...C }],
   ],
   ic_friend: [
     ['icf_1', 'תפתח, זאת אני. הבאתי בירה ושאלה.', "Open up, it's me. I brought beer and a question.", { ...F }],
@@ -238,19 +238,19 @@ export const LINES = {
   ],
   vs_me: [
     ['vsm_1', 'בחייך, זה כלום. כל אחד היה עושה את זה.', "Come on, it's nothing. Anybody would have done it."],
-    ['vsm_2', 'קומה שלישית ברגל בשביל תודה? עכשיו אני חייב לך.', "Three floors on foot for a thank you? Now I owe you."],
+    ['vsm_2', 'קומה שלישית ברגל בשביל תודה? עכשיו מגיעה לך תודה ממני.', "Three floors on foot for a thank you? Now you deserve one from me."],
   ],
   vc_hi: [
-    ['vch_1', 'מאה עשרים לחודש. בשביל זה יש אור ארבעים שניות. בלי הוועד היו עשרים.', "One hundred and twenty a month. For that there's light for forty seconds. Without the committee it would be twenty.", { ...V, sex:'m' }],
+    ['vch_1', 'מאה עשרים לחודש. בשביל זה יש אור ארבעים שניות. בלי הוועד היו עשרים.', "One hundred and twenty a month. For that there's light for forty seconds. Without the committee it would be twenty.", { ...C }],
   ],
   vc_paid: [
-    ['vcp_1', 'יפה מאוד. אני רושם. בעט. זה מחייב.', "Very nice. I'm writing it down. In pen. That's binding.", { ...V, sex:'m' }],
+    ['vcp_1', 'יפה מאוד. אני רושם. בעט. זה מחייב.', "Very nice. I'm writing it down. In pen. That's binding.", { ...C }],
   ],
   vc_no: [
-    ['vcn_1', 'אין בעיה. אני אעבור שוב. אני תמיד עובר שוב.', "No problem. I'll come by again. I always come by again.", { ...V, sex:'m', mood:.5 }],
+    ['vcn_1', 'אין בעיה. אני אעבור שוב. אני תמיד עובר שוב.', "No problem. I'll come by again. I always come by again.", { ...C, mood:.5 }],
   ],
   vn_hi: [
-    ['vnh_1', 'פתחת? יופי. תטעם. אם זה מלוח, זה מהדמעות של העדשים.', "You opened? Good. Taste. If it's salty, it's from the tears of the lentils.", { ...N, sex:'f' }],
+    ['vnh_1', 'פתחת? יופי. תטעם. אם זה מלוח, זה מהדמעות של העדשים.', "You opened? Good. Taste. If it's salty, it's from the tears of the lentils.", { ...J }],
   ],
   vn_me: [
     ['vnm_1', 'ז׳קלין, אם היית מסעדה, היה תור עד הבימה.', "Jacqueline, if you were a restaurant there'd be a queue to Habima."],
