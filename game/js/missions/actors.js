@@ -52,7 +52,7 @@ export class Ride {
   drop(q) { const i = this.load.indexOf(q); if (i >= 0) this.load.splice(i, 1); q.o.removeFromParent(); }
   wake() { if (!this.c.v) this.ms.g.cars.wake(this.c, false); const v = this.c.v; if (v) { this.upright(v); v.parked = false; v.engineOn = true; v.body.wakeUp(); } const L = this.ms.g.cars.loose, i = L.indexOf(this.c); if (i >= 0) L.splice(i, 1); return v; }
   /** a two-wheeler that lies there gets up, with somebody in the saddle who holds it */
-  upright(v = this.c.v) { if (!v?.bike) return; if (v.fallen) this.ms.g.bikes.stand(this.c); setRider(v, true); v.parked = false; }
+  upright(v = this.c.v) { if (!v?.bike) return; if (v.fallen) this.ms.g.bikes.stand(this.c); setRider(v, true); v.parked = false; v.engineOn = true; }
   /** hands the wheel to the computer; o: { v, wild, end, keep:{near,far}, then } */
   drive(pts, o = {}) { const v = this.wake(); if (!v) return null; v.help = o.wild ? v.assist.help : 0; const c = this.c; const P = Array.isArray(pts[0]) ? pts : [pts]; this.pilot = new Pilot(this, [[c.x, c.z], ...P], o); return this.pilot; }
   stop() { this.pilot = null; const c = this.c, v = c.v; if (v) { Object.assign(v.input, { throttle:0, brake:1, steer:0, hand:1 }); v.parked = true; } const L = this.ms.g.cars.loose; if (!L.includes(c)) L.push(c); }
@@ -79,7 +79,7 @@ export class Pilot {
   /** follow somebody: a new line every now and then */
   chase(t) { this.goal = t; }
   step(h) {
-    const c = this.r.c, v = c.v, g = this.g; if (!v) return; if (v.fallen) { if ((this.down = (this.down || 0)+h) > 1.5) { this.down = 0; this.r.upright(v); this.i = 0; } return; } v.body.wakeUp(); if (v.dirn < 0 && !this.back) { v.dirn = 1; v.gear = 1; } if ((this.t -= h) <= 0) { this.t = .05; this.plan(v); } v.input.throttle = this.gas || 0; v.input.brake = this.brk || 0; v.input.steer = damp(v.input.steer, this.st || 0, this.o.wild ? 12 : 9, h); v.input.hand = this.hand || 0; if (this.back) { v.drive(0, 1, -(this.st || 0), 0); }
+    const c = this.r.c, v = c.v, g = this.g; if (!v) return; if (v.fallen) { if ((this.down = (this.down || 0)+h) > 1.5) { this.down = 0; this.r.upright(v); this.i = 0; } return; } v.engineOn = true; v.parked = false; if (v.health < .4) { v.health = .4; v.power = 1; } v.body.wakeUp(); if (v.dirn < 0 && !this.back) { v.dirn = 1; v.gear = 1; } if ((this.t -= h) <= 0) { this.t = .05; this.plan(v); } v.input.throttle = this.gas || 0; v.input.brake = this.brk || 0; v.input.steer = damp(v.input.steer, this.st || 0, this.o.wild ? 12 : 9, h); v.input.hand = this.hand || 0; if (this.back) { v.drive(0, 1, -(this.st || 0), 0); }
   }
   plan(v) {
     const g = this.g, c = this.r.c, o = this.o, K = this.K, G = this.goal, T = g.time; this.hand = 0; if (this.back && T > this.back) { this.back = 0; v.dirn = 1; v.gear = 1; } if (o.hold?.()) { this.gas = 0; this.brk = 1; c.brake = 1; return; }
