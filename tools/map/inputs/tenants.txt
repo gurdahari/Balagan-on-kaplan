@@ -112,6 +112,7 @@ T 0 | בית וויז | Wiz House | ארניה אוסוולדו 30 | Arania 30 |
 # hotels
 T 0 | מלון לינק | Link Hotel & Hub | שאול המלך 39 | Shaul HaMelech 39 | hotel | ok | pizzeria Zutt one level below the lobby
 - hotel | מלון לינק | Link Hotel & Hub | מלון | hotel | | ok | 24 |
+- kitchen | צוט | Zutt | פיצרייה מתחת ללובי | pizzeria below the lobby | -1 | ok | 24 | since December 2025
 T 0 | דיזנגוף 99 | Dizengoff 99 | דיזנגוף 99 | Dizengoff 99 | hotel | ok | open since July 2026, 122 rooms on seven floors, restaurant on the ground floor
 - hotel | דיזנגוף 99 | Dizengoff 99 | מלון | hotel | | ok | 25 |
 T 0 | מלון סינמה | Cinema Hotel | זמנהוף 1 | Zamenhof 1 | hotel | listed | 

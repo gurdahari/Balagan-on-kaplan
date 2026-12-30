@@ -112,7 +112,8 @@ export const TOWERS = [
  {"b":[69483],"he":"בית וויז","en":"Wiz House","a":"ארניה אוסוולדו 30","ae":"Arania 30","use":"site","st":"soon","note":"five storeys, being fitted out for one tenant; which house of the street is not certain","x":-22.7,"y":-290.5,"floors":6, t:[
   {"k":"office_tech","he":"וויז","en":"Wiz","w":["סייבר","cyber security"],"fl":"0-5","st":"soon","src":[19]}] },
  {"b":[24260],"he":"מלון לינק","en":"Link Hotel & Hub","a":"שאול המלך 39","ae":"Shaul HaMelech 39","use":"hotel","st":"ok","note":"pizzeria Zutt one level below the lobby","x":421.8,"y":567.2,"floors":12, t:[
-  {"k":"hotel","he":"מלון לינק","en":"Link Hotel & Hub","w":["מלון","hotel"],"st":"ok","src":[24]}] },
+  {"k":"hotel","he":"מלון לינק","en":"Link Hotel & Hub","w":["מלון","hotel"],"st":"ok","src":[24]},
+  {"k":"kitchen","he":"צוט","en":"Zutt","w":["פיצרייה מתחת ללובי","pizzeria below the lobby"],"fl":"-1","st":"ok","src":[24],"note":"since December 2025"}] },
  {"b":[24920],"he":"דיזנגוף 99","en":"Dizengoff 99","a":"דיזנגוף 99","ae":"Dizengoff 99","use":"hotel","st":"ok","note":"open since July 2026, 122 rooms on seven floors, restaurant on the ground floor","x":-1184.3,"y":712.3,"floors":8, t:[
   {"k":"hotel","he":"דיזנגוף 99","en":"Dizengoff 99","w":["מלון","hotel"],"st":"ok","src":[25]}] },
  {"b":[31676],"he":"מלון סינמה","en":"Cinema Hotel","a":"זמנהוף 1","ae":"Zamenhof 1","use":"hotel","st":"listed","x":-1074.3,"y":594.2,"floors":5, t:[
