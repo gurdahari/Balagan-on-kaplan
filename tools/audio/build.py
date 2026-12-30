@@ -2,7 +2,7 @@
 
     pip install -r requirements.txt        (plus the programs ffmpeg with libmp3lame, and espeak-ng 1.51)
     python build.py                        everything (about 25 minutes of cpu time)
-    python build.py radio dj               only these modules
+    python build.py radio crowd               only these modules
     python build.py engine_ horn_          only sounds whose name starts with ...
     python build.py --check                no rendering: measure what is there, list problems
 
@@ -14,7 +14,6 @@ go to $BALAGAN_AUDIO_WORK, default <tmp>/balagan-audio. $BALAGAN_AUDIO_OUT write
     crowd.py        murmur, cheers, chants                      protest_drums.py   three drum loops at 125 bpm
     sfx_world.py    impacts, steps, shops, phone, interface, animals, interiors
     band.py radio.py score.py                                   songs, menu / tension / chase music, stings
-    dj.py           Golem, the robot host
     sfx_guns.py     guns, bullet hits, explosions, fire      sfx_melee.py   fists, bottles, tools, alarms, police radio
     sfx_voice.py    grunts, pain, screams, panic (no words)
     tests/          classifier checks and recipe tuning      speech/        Hebrew speech recogniser check, downloader
@@ -28,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'dj', 'sfx_guns', 'sfx_melee', 'sfx_voice', 'sfx_town']
+MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'sfx_guns', 'sfx_melee', 'sfx_voice', 'sfx_town']
 LIMIT = 25_000_000
 JOBS = int(os.environ.get('JOBS', '2'))
 

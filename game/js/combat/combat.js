@@ -18,7 +18,7 @@ import { Crash } from './crash.js';
 import { Crew } from './crew.js';
 import { BRK } from '../fx/breakables.js';
 import { MOVES, COMBO, ARMED, ZONE, HOLD, KO, PLAYER, SND, LEVEL } from '../../data/weapons.js';
-import { store } from '../core/i18n.js';
+import { t as text, store } from '../core/i18n.js';
 const GT = new Float32Array(NB*7), S7 = new Float32Array(7), W0 = new Float32Array(6), W1 = new Float32Array(6), V1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), H1 = new Float32Array(6), H2 = new Float32Array(6), any = L => L[Math.random()*L.length|0], SOLID = groups(0xffff, G.STATIC|G.THIN|G.CAR|G.PROP), STUFF = { metal_clang:'metal', bin_hit:'metal', crash_light:'wood', crash_medium:'metal' };
 /** pieces of the ragdoll by the capsule that was hit */
 const hash2 = o => ((o.id || 7)*0.6180339887)%1, PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
@@ -44,7 +44,7 @@ export class Combat {
     const g = this.g, I = g.input, f = this.me, hot = this.threat(4.2), gd = I.is('guard') && !run; f.guard = gd && !f.mv && f.stun <= 0; const want = (k, o) => { f.wish = { k, ...o }; f.wt = .34; };
     if (I.press('hit')) { this.hold = 1e-4; if (gd) { const T = this.coming(.36); want(T ? 'counter' : 'shove', { F:T }); } else want('light'); } else if (this.hold && I.is('hit')) { this.hold += dt; if (this.hold > .23) { this.hold = 0; want('heavy'); f.wt = .8; } } else this.hold = 0;
     if (I.press('kick')) { this.kickT = 1e-4; want('kick'); } else if (this.kickT && I.is('kick')) { this.kickT += dt; if (this.kickT > .26) { this.kickT = 0; want('round'); f.wt = .8; } } else this.kickT = 0;
-    if (I.press('jump') && (gd || f.tense > 0 && hot && !run)) { const y = l > .05 ? dir : f.foe ? Math.atan2(g.player.x-f.foe.at.x, g.player.z-f.foe.at.z) : g.player.yaw+Math.PI; want('dodge', { x:Math.sin(y), z:Math.cos(y) }); this.jumped = g.time; }
+    if (I.press('dodge') || I.press('jump') && (gd || f.tense > 0 && hot && !run)) { const y = l > .05 ? dir : f.foe ? Math.atan2(g.player.x-f.foe.at.x, g.player.z-f.foe.at.z) : g.player.yaw+Math.PI; want('dodge', { x:Math.sin(y), z:Math.cos(y) }); this.jumped = g.time; }
   }
   /** somebody on the feet who means harm, within r metres */
   threat(r) { const P = this.g.player; for (const p of this.g.people.near) if (p.foe === this.me && !p.rag && !p.frozen && p.alive && (p.x-P.x)**2+(p.z-P.z)**2 < r*r) return p; return null; }
@@ -74,7 +74,7 @@ export class Combat {
   control(dt, l, run, dir) {
     const g = this.g, P = g.player, f = this.me; if (f.foe && l > .05 && (f.guard || f.tense > 0) && !run) { const e = wrap(Math.atan2(f.foe.at.x-P.x, f.foe.at.z-P.z)-g.rig.yaw); if (Math.abs(e) < 1) dir += e; } // forward means towards the other one
     this.arms.control(dt); if (P.aiming) return this.stroll(dt, l, dir); if (g.missions?.busy || this.arms.wheel.open) { f.guard = false; f.wish = null; } else this.read(dt, l, run, dir);
-    if (f.foe && (!f.foe.alive || f.foe.lying && f.rest > .6 || Math.hypot(f.foe.at.x-P.x, f.foe.at.z-P.z) > 7)) f.foe = null; { const T = !run && this.threat(3.4); if (T) { f.tense = Math.max(f.tense, .8); if (!f.foe || !f.foe.up || f.foe.o.foe !== f) f.foe = this.of(T); } } if (f.guard && !f.foe && !f.mv) f.foe = this.choose(0, 0, { r:3 });
+    if (f.foe && (!f.foe.alive || f.foe.lying && f.rest > .6 || Math.hypot(f.foe.at.x-P.x, f.foe.at.z-P.z) > 7)) f.foe = null; { const T = !run && this.threat(3.4); if (T) { if (!this.told) { this.told = 1; const n = store.get('fk', 0); if (n < 3 && g.input.device === 'kb') { store.set('fk', n+1); g.hud?.toast?.(text('fight_keys'), 8000); } } f.tense = Math.max(f.tense, .8); if (!f.foe || !f.foe.up || f.foe.o.foe !== f) f.foe = this.of(T); } } if (f.guard && !f.foe && !f.mv) f.foe = this.choose(0, 0, { r:3 });
     if (f.wish && f.free(f.wish.k === 'dodge' || f.wish.k === 'counter')) this.begin(f.wish, l, dir); const own = f.step(dt); if (own) { P.vx = f.vx; P.vz = f.vz; f.legs(0, 0, !f.rush); return true; }
     // after a blow the fists stay up for a while: steps around the other one, always facing him
     if (run && l > .05 && !f.guard) { f.tense = 0; f.legs(0, 0, false); return false; } if (!f.guard && f.tense <= 0) { f.legs(0, 0, false); return false; }

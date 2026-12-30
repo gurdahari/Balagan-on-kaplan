@@ -442,36 +442,6 @@ def car_alarm(i):
     return cconv(y, ground('alarm', t=.006, g=.45, tail=.25, n=6, spread=.12, fc=3200))
 
 
-@sound('police_radio', 'voice', -23, 3, br=64)
-def police_radio(i):
-    """a shoulder radio: squelch opens, someone says nothing understandable, squelch closes. The words do not exist"""
-    r = R('police_radio', i)
-    v = vc.say(crowd.gibberish(r, (4, 6, 3)[i - 1]), 'he', ('m3', 'f2', 'm7')[i - 1], (175, 185, 165)[i - 1], (38, 55, 30)[i - 1])
-    v = vc.up2(vc.trim(vc.natural(v, r, 1.05, 1.0, 1.1)))
-    lim = secs((1.35, 1.75, 1.0)[i - 1])
-    v = fade(v[:lim], .01, .04)
-    n = len(v)
-    h = dsp.sg.hilbert(norm(v))
-    v = np.real(h * np.exp(2j * np.pi * (74, -58, 92)[i - 1] * np.arange(n) / SR))        # a carrier that is slightly off
-    v = sat(norm(bp(v, 480, 2500, 3)) * 2.2, 5.0)
-    drop = np.clip(1.25 + .8 * rlfo(n, r, 6), 0, 1) ** 1.5                                 # reception comes and goes
-    v = v * drop
-    hiss = lambda m: shaped(m, r, [(300, -20), (700, -5), (1800, 0), (3000, -4), (4200, -22), (9000, -46)])
-    pre, post = secs(.17), secs(.20)
-    y = np.zeros(pre + n + post)
-    y[:pre] += .42 * hiss(pre) * np.interp(np.arange(pre) / pre, [0, .05, .8, 1], [0, 1, .75, .3])
-    y[pre:pre + n] += .80 * unit(v) + .16 * hiss(n) * (1.5 - drop)
-    y[pre + n:] += .55 * hiss(post) * np.interp(np.arange(post) / post, [0, .06, .7, .8, 1], [0, 1, .85, 0, 0])
-    f1, f2 = ((1180, 1560), (1640, 1320), (1410, 1410))[i - 1]                              # two short tones of our own
-    a, b = secs(.055), secs(.05)
-    beep = np.concatenate([np.sin(TAU * f1 * tt(a)), np.zeros(secs(.012)), np.sin(TAU * f2 * tt(b))])
-    place(y, fade(beep, .003, .004), secs(.045), .55)
-    place(y, clack(.04, r, 1900, .008, 600, .3, 1, 1), 0, .5)
-    place(y, clack(.04, r, 1700, .008, 600, .3, 1, 1), pre + n + secs(.158), .4)
-    y = dsp.crush(hp(lp(sat(y * .55, 2.0), 3300, 4), 380, 2), 9, 14700)
-    return fade(lp(y, 4300, 3), .001, .03)
-
-
 if __name__ == '__main__':
     for nm_ in (sys.argv[1:] or SOUNDS):
         SOUNDS[nm_]()

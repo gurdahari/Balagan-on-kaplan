@@ -53,7 +53,7 @@ export const REACT = {
 /** health of somebody on the street below which he or she stays down for a while; seconds on the ground; what comes back while lying there */
 export const KO = { hp:30, s:[9, 16], back:38, wake:{ fist:1, throw:.9, bat:.55, fall:.8 } }; // below hp out cold for s seconds; share of those who come round by themselves, the others need the ambulance
 /** the person with the controls: share of the damage that arrives, seconds without a hit before health comes back, points per second, up to this share by itself */
-export const PLAYER = { armour:.72, wait:8, back:3.2, top:50 };
+export const PLAYER = { armour:.5, wait:3, back:16, top:100 }; // the hero: share of a blow he feels, seconds without a blow until he heals, points a second, up to where (the owner, 30 Dec 2026: he has to be himself again quickly)
 /** how hard the fights are (settings). pause = longer wait between two attacks, slow = share of the speed with which the others wind up, skill = how often they cover and dodge, turns = how many attack at the same time,
  *  power = what a blow of the player counts, stun = how long the player is shaken, grip = how quickly he gets out of a hold, me = PLAYER of this level */
 export const LEVEL = {
