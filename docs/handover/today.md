@@ -106,6 +106,7 @@ the other 45 are businesses that are gone.
 
 ## Tenants of the office towers, state 30 Dec 2026
 `game/data/tenants.js` (`TOWERS`, `TOWER[building number]`, `SRC`) is made by `tools/map/tenants.py` from `tools/map/inputs/tenants.txt`: 36 buildings (22 towers and houses with offices, flats or ministries, 14 hotels), 74 entries with the kind of work place from `citylogic.js`, floors where a source names them, state (`ok` 39, `old` 9, `soon` 9, `leaving` 3, `listed` 14 = only in the open map data) and sources. Names are for the board in the lobby and for talk, the inside is invented.
+- `k` is the nearest kind of work place (a holding company or head office stands as `accountants` or `insurance`). The names of the law firms are company names made of surnames; leave them off the board if the rule "no names of private persons" is read strictly.
 - Nvidia sits in the Rubinstein Twin Towers, Yitzhak Sadeh / Begin (18 of 34 floors, end of 2025), just south of the play area: for talk, not for a door.
 - Google still sits in the Electra Tower and moves to ToHa 2 during 2027; Wiz takes 13 floors of Landmark B in 2027; Meta left Azrieli Sarona in April 2025 and is in Landmark A.
 - No list found: Azrieli Square Tower, HaArbaa Towers, Platinum House, Alon Towers, Weizmann 2 and 14, Dubnov tower, Begin 154-158. Embassies, organisations and clinics in towers stand in `institutions.js`.
