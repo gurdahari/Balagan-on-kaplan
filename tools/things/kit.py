@@ -305,6 +305,14 @@ def tube(path, r, col, m=MATTE, n=10, lo=None, caps=True, closed=False, up=None,
     return loft(rows, col, m, cp, crease, True, uv, soft if any(soft) else None)
 
 
+def sweep(path, a, b, col, m=MATTE, n=8, lo=None, up=(1, 0, 0), p=2., caps=True, crease=45, uv=None, a0=0.):
+    """bar along a path whose oval section changes: half width a along `up`, half thickness b across it, each a number, a list per point or a function of the length 0..1 (p: 2 oval .. 6 boxy)"""
+    P = np.asarray(path, float); k = len(P); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); d /= max(d[-1], 1e-9); a, b = (np.broadcast_to(np.asarray(q(d) if callable(q) else q, float), (k,)) for q in (a, b))
+    if Q.lo and k > 2: q = thin(np.c_[P, a, b], .4 * max(a.max(), b.max())); P, a, b = q[:, :3], q[:, 3], q[:, 4]
+    T, X, Y = frames(P, False, up); w = np.arange(k := seg(n, lo)) / k * 2 * pi + radians(a0) + (pi / 4 if k == 4 else 0); c, s_ = np.cos(w), np.sin(w); c, s_ = np.sign(c) * np.abs(c) ** (2 / p), np.sign(s_) * np.abs(s_) ** (2 / p)
+    return loft([P[i] + a[i] * c[:, None] * X[i] + b[i] * s_[:, None] * Y[i] for i in range(len(P))], col, m, (caps, caps) if not isinstance(caps, (tuple, list)) else caps, crease, True, uv)
+
+
 def _rows(h, b, k):
     """offsets (inset, w) of the rings of a plate of thickness h with bevel b"""
     if b <= 0: return [(0, -h / 2), (0, h / 2)], [False]
@@ -437,7 +445,7 @@ def panel(poly, h, col, m=PLASTIC, dx=None, dy=None, b=0., crease=50, back=None)
 def quad(c, ex, ey, uv=None, col=(1, 1, 1), m=LABEL, off=0., back=False):
     """flat picture: centre c, ex = half width to the viewer's right, ey = half height"""
     c, ex, ey = (np.array(a, float) for a in (c, ex, ey)); n = unit(np.cross(ex, ey)); P = np.array([c - ex - ey, c + ex - ey, c + ex + ey, c - ex + ey]) + n * off; r = uv or (0, 0, 1, 1); U = rect_uv(r, [0, 1, 1, 0], [0, 0, 1, 1]); g = G(P, [[0, 1, 2], [0, 2, 3]], col, m, uv=U)
-    return g if not back else join(g, G(P, [[0, 2, 1], [0, 3, 2]], col, m, uv=rect_uv(r, [1, 0, 0, 1], [0, 0, 1, 1])))
+    return (g if not back else join(g, G(P, [[0, 2, 1], [0, 3, 2]], col, m, uv=rect_uv(r, [1, 0, 0, 1], [0, 0, 1, 1])))).ao(1, False)
 
 
 def band(prof, a0, a1, uv, n=10, lo=None, col=(1, 1, 1), m=LABEL):
@@ -463,7 +471,7 @@ def decal(g, uv, c, ex, ey, off=.0004, nmin=.3, col=(1, 1, 1), m=LABEL, depth=No
         if len(V) < 3: continue
         n_ = unit(V[:, 5:8]); P.append(V[:, 2:5] + n_ * off); NN.append(n_); U.append(rect_uv(uv, (V[:, 0] + 1) / 2, (V[:, 1] + 1) / 2)); T += [[no, no + i, no + i + 1] for i in range(1, len(V) - 1)]; no += len(V)
     if not T: return None
-    P, U = np.concatenate(P), np.concatenate(U); K = np.round(P * 1e5).astype(np.int64); _, i, inv = np.unique(K, axis=0, return_index=True, return_inverse=True); return G(P[i], inv.ravel()[np.array(T)], col, m, 60, uv=U[i])
+    P, U = np.concatenate(P), np.concatenate(U); K = np.round(P * 1e5).astype(np.int64); _, i, inv = np.unique(K, axis=0, return_index=True, return_inverse=True); return G(P[i], inv.ravel()[np.array(T)], col, m, 60, uv=U[i]).ao(1, False)
 
 
 def clip(g, n, d, cap=None, m=MATTE):
@@ -506,6 +514,19 @@ def chain(sg, tol=1e-6):
             if k == k0: break
         if len(l) > 2: out.append(np.array(l))
     return out
+
+
+def skin(g, rect, how='y', u=(0., 1.), v=(0., 1.), rng=None, along=None, m=LABEL):
+    """lays a picture of the sheet on a whole piece (its colours tint the picture).
+    how 'x' 'y' 'z': round that axis, the long side of the picture along it, mirrored at the back so that no seam shows; 'box': on every face from the side it looks to"""
+    A = g.P[g.T]; lo, hi = g.bb if rng is None else (np.array(rng[0], float), np.array(rng[1], float)); d = np.maximum(hi - lo, 1e-6)
+    if how in 'xyz' and len(how) == 1:
+        a = 'xyz'.index(how); b, c = (a + 1) % 3, (a + 2) % 3; q = A - (lo + hi) / 2; s_ = (A[..., a] - lo[a]) / d[a]; t = np.abs(np.arctan2(q[..., c], q[..., b])) / pi if a != 1 else np.abs(np.arctan2(q[..., 0], q[..., 2])) / pi
+    else:
+        L_ = 'xyz'.index(along) if along else int(np.argmax(d)); n = np.abs(g.fn).argmax(1); s_ = np.zeros(A.shape[:2]); t = np.zeros(A.shape[:2]); w = max(d[i] for i in range(3) if i != L_)
+        for a in range(3):
+            k = n == a; o = [i for i in range(3) if i != a]; p = L_ if L_ in o else o[0]; r = o[0] if o[1] == p else o[1]; s_[k] = (A[k][..., p] - lo[p]) / (d[L_] if p == L_ else w * 1.6); t[k] = (A[k][..., r] - lo[r]) / w
+    s_ = np.clip(u[0] + (u[1] - u[0]) * s_, 0, 1); t = np.clip(v[0] + (v[1] - v[0]) * t, 0, 1); return g.new(U=rect_uv(rect, s_, t), M=np.full(len(g.T), m, np.uint8))
 
 
 # ---------------------------------------------------------------- bending helpers for .map()

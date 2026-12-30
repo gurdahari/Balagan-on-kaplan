@@ -5,6 +5,8 @@ import { GR } from '../phys/world.js';
 export class CameraRig {
   constructor(R, phys) { this.R = R; this.cam = R.cam; this.phys = phys; this.yaw = 0; this.pitch = .16; this.dist = 4; this.pos = new THREE.Vector3(); this.look = new THREE.Vector3(); this.tgt = new THREE.Vector3(); this.shake = 0; this.fov = 60; this.mode = 0; this.free = 0; this.t = 0; this.arm = 4; this.side = .42; this.roll = 0; this.vy = 0; this.baseFov = 60; }
   kick(k) { this.shake = Math.min(1.2, this.shake + k); }
+  /** a blow: the view gives way in its direction and swings back */
+  hit(x, z, k) { const h = this.jolt ||= [0,0,0,0]; h[2] += x*k*1.5; h[3] += z*k*1.5; this.shake = Math.min(1.2, this.shake+k*.16); }
   // behind a vehicle
   vehicle(v, dt, input) {
     // the camera hangs on the direction of the car; the mouse adds an angle that fades away again, so a bend never leaves the view behind
@@ -22,11 +24,16 @@ export class CameraRig {
     this.apply(dt, rough);
   }
   clear(o, d, D, body) { let m = D; const r = this.phys.cast(o.x, o.y, o.z, d.x, d.y, d.z, D+.35, GR.cam, body); if (r < m+.35) m = Math.max(.6, r-.35); return m; }
+  /** in a fight the view goes over the right shoulder, turned a little so that both can be seen; the mouse always comes first */
+  duel(p, dt, f, moved) {
+    const F = f?.foe, on = !!F && F.alive && (f.guard || f.tense > 0), k = this.fk = damp(this.fk || 0, on ? 1 : 0, on ? 5 : 3, dt); this.still = moved ? 0 : (this.still ?? 9)+dt; if (!on) return k; const dx = F.at.x-p.x, dz = F.at.z-p.z, d = Math.hypot(dx, dz) || 1; this.fd = damp(this.fd || d, d, 4, dt); this.fx = dx/d; this.fz = dz/d;
+    if (this.still > .45) { const to = Math.atan2(dx, dz)+clamp(.98-d*.17, .34, .80); this.yaw = dampAngle(this.yaw, to, (f.guard ? 4.2 : 2.6)*Math.min(1, (this.still-.45)*3), dt); this.pitch = damp(this.pitch, .15, 1.6, dt); } return k;
+  }
   foot(p, dt, input, aim, o = {}) {
-    const [lx, ly] = input.look(dt); this.t += dt; this.base = undefined; this.yaw -= lx*(aim ? .6 : 1); this.pitch = clamp(this.pitch + ly*(aim ? .6 : 1), -1.0, 1.25); const c = this.cam; c.up.set(0,1,0); this.fov = damp(this.fov, aim ? 42 : this.baseFov + (o.run ? 4 : 0), 8, dt); const cr = this.crowd || 0, h = (o.h ?? 1.62)+cr*.42; const want = aim ? 1.75 : (o.dist ?? (this.mode === 3 ? 5.4 : 3.35))-cr*.35; this.side = damp(this.side, aim ? .52 : .34, 8, dt);
-    this.vy = damp(this.vy || p.y, p.y, 14, dt); if (Math.abs(this.vy-p.y) > 2) this.vy = p.y; const cp = Math.cos(this.pitch), sx = -Math.cos(this.yaw), sz = Math.sin(this.yaw); this.tgt.set(p.x, this.vy + h, p.z); const sd = this.clear(this.tgt, new THREE.Vector3(sx,0,sz), this.side+.2, p.body); this.tgt.x += sx*Math.min(this.side, sd); this.tgt.z += sz*Math.min(this.side, sd);
+    const [lx, ly] = input.look(dt); this.t += dt; const fk = aim ? 0 : this.duel(p, dt, o.f, Math.abs(lx)+Math.abs(ly) > .0015); this.base = undefined; this.yaw -= lx*(aim ? .6 : 1); this.pitch = clamp(this.pitch + ly*(aim ? .6 : 1), -1.0, 1.25); const c = this.cam; c.up.set(0,1,0); this.fov = damp(this.fov, aim ? 42 : this.baseFov + (o.run ? 4 : 0) - fk*4, 8, dt); const cr = this.crowd || 0, h = (o.h ?? 1.62)+cr*.42; const want = aim ? 1.75 : (o.dist ?? (this.mode === 3 ? 5.4 : 3.35))-cr*.35-fk*(.25-Math.min(.6, (this.fd || 0)*.12)); this.side = damp(this.side, aim ? .52 : .34+fk*.26, 8, dt);
+    this.vy = damp(this.vy || p.y, p.y, 14, dt); if (Math.abs(this.vy-p.y) > 2) this.vy = p.y; const cp = Math.cos(this.pitch), sx = -Math.cos(this.yaw), sz = Math.sin(this.yaw); this.tgt.set(p.x, this.vy + h - fk*.14, p.z); if (fk > .01) { const q = Math.min(.5, (this.fd || 0)*.22)*fk; this.tgt.x += (this.fx || 0)*q; this.tgt.z += (this.fz || 0)*q; } const sd = this.clear(this.tgt, new THREE.Vector3(sx,0,sz), this.side+.2, p.body); this.tgt.x += sx*Math.min(this.side, sd); this.tgt.z += sz*Math.min(this.side, sd);
     const d = new THREE.Vector3(-Math.sin(this.yaw)*cp, Math.sin(this.pitch), -Math.cos(this.yaw)*cp), hit = this.clear(this.tgt, d, want, p.body); this.arm = hit < this.arm ? hit : damp(this.arm, hit, 6, dt); this.pos.copy(this.tgt).addScaledVector(d, this.arm); this.look.copy(this.tgt).addScaledVector(d, -4); this.apply(dt, this.shake*.05);
   }
-  apply(dt, rough) { const c = this.cam; this.shake = Math.max(0, this.shake - dt*2.2); const t = this.t*31; c.position.copy(this.pos); if (rough > 0) { c.position.x += Math.sin(t*1.3)*rough; c.position.y += Math.sin(t*1.7+1)*rough; c.position.z += Math.cos(t*1.1)*rough; } c.lookAt(this.look); if (Math.abs(c.fov-this.fov) > .01) { c.fov = this.fov; c.updateProjectionMatrix(); } this.R.blurK = 1; }
+  apply(dt, rough) { const c = this.cam; this.shake = Math.max(0, this.shake - dt*2.2); const t = this.t*31; c.position.copy(this.pos); if (rough > 0) { c.position.x += Math.sin(t*1.3)*rough; c.position.y += Math.sin(t*1.7+1)*rough; c.position.z += Math.cos(t*1.1)*rough; } const h = this.jolt; if (h && Math.abs(h[0])+Math.abs(h[1])+Math.abs(h[2])+Math.abs(h[3]) > 1e-3) { const n = Math.max(1, Math.ceil(dt/.01)), e = dt/n; for (let i = 0; i < n; i++) for (const q of [0, 1]) { h[q+2] += (-260*h[q]-22*h[q+2])*e; h[q] += h[q+2]*e; } c.position.x += h[0]; c.position.z += h[1]; this.look.x += h[0]*2.2; this.look.z += h[1]*2.2; } c.lookAt(this.look); if (Math.abs(c.fov-this.fov) > .01) { c.fov = this.fov; c.updateProjectionMatrix(); } this.R.blurK = 1; }
   cut() { this.R.first = true; this.cutNow = true; }
 }

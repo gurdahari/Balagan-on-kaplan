@@ -1,6 +1,6 @@
 # tag.py [-w "word,word"] name ... : what an AudioSet classifier (Google YAMNet, QA only) hears in finished sounds or wav files
 import sys, csv, os, numpy as np
-sys.path.insert(0,'/home/user/balagan/tools/audio')
+sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from ai_edge_litert.interpreter import Interpreter
 from scipy.signal import resample_poly
 import os; M=os.environ.get('YAMNET_DIR','.')+'/'   # folder with the YAMNet tflite model

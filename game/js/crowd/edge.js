@@ -4,7 +4,7 @@ import { hash, dist2, dampAngle } from '../core/util.js';
 import { BRK } from '../fx/breakables.js';
 import { Car } from '../actors/cars.js';
 import { PropGeo } from '../actors/bodies.js';
-import { PLACE, SELL, LIVE, COPS } from '../../data/rally.js';
+import { PLACE, SELL, LIVE } from '../../data/rally.js';
 import { CHANNELS } from '../../data/press.js';
 const PL = 9, ME = 26, STEEL = [.60,.62,.64], DARK = [.05,.05,.055], WHITE = [.93,.93,.91], BLUE = [.05,.14,.42], YEL = [.93,.74,.12], RED = [.72,.08,.07];
 BRK.barrier = [2.4, 42, 'barrier_hit']; BRK.stand = [3.2, 70, 'crash_light', 'splinter'];
@@ -56,7 +56,7 @@ export class Edge {
   }
   // ------------------------------------------------------------------ people
   posts() {
-    const G = this.G, P = this.P = []; G.forEach((q, i) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), r = q.w/2+.2; for (const k of q.big ? [-1, 1] : [1]) P.push({ kind:'cop', x:q.x+c*r*k*.62-s*1.2, z:q.z-s*r*k*.62-c*1.2, yaw:q.yaw+k*.18, i:P.length }); });
+    const P = this.P = [];
     for (const q of this.S) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), W = (a, b) => [q.x+a*c+b*s, q.z-a*s+b*c]; if (q.kind === 'press') { const ch = CHANNELS[P.length&1], [rx, rz] = W(-.2, .9), [cx, cz] = W(.1, -1.15), yw = Math.atan2(cx-rx, cz-rz); P.push({ kind:'reporter', ch, x:rx, z:rz, yaw:yw, i:P.length }, { kind:'camera', ch, x:cx, z:cz, yaw:yw+Math.PI, i:P.length+1 }); } else { const [x, z] = W(0, q.kind === 'corn' ? -.78 : -.72); P.push({ kind:q.kind, x, z, yaw:q.yaw, i:P.length }); } }
   }
   /** microphone cube and shoulder camera */
@@ -65,14 +65,13 @@ export class Edge {
     p = new PropGeo(); p.box(0, 0, .02, .13, .19, .44, DARK, 0); p.tube([0,.02,.24], [0,.02,.42], .058, .066, [.03,.03,.034], 0, 12); p.tube([0,.02,.42], [0,.02,.425], .060, .060, [.10,.12,.18], 3, 12); p.box(0, .15, -.02, .05, .05, .24, [.08,.08,.085], 0); p.box(0, .205, .15, .16, .085, .03, [.95,.95,.90], 0); p.tube([.07,.10,.10], [.13,.11,.10], .012, .02, [.06,.06,.065], 0, 6); B.prop('tvcam', p, false);
   }
   spawn(q) {
-    const g = this.g, P = g.people, B = g.bodies, A = B.ready, by = f => { const L = A.filter(f); return L.length ? L[q.i%L.length] : null; }; let av, clip = 'idle_neutral_1', wear = [], tint = null; if (q.kind === 'cop') { av = ['police_male_01','police_female_01','police_male_07'].map(i => B.av[i]).filter(a => a?.slots)[q.i%3] || by(a => /police/.test(a.id)); clip = ['idle_neutral_1','arms_crossed','idle_neutral_2','idle_look_around'][q.i%4]; }
-    else if (q.kind === 'reporter') { av = by(a => /^business/.test(a.id)); clip = 'megaphone'; wear = [['mic','handR',null,this.rgb(q.ch.colors[0])]]; } else if (q.kind === 'camera') { av = by(a => a.sex === 'm' && a.tintable && !/police|medical|business/.test(a.id)); clip = 'film'; wear = [['tvcam','head',[.17,-.02,.06]]]; tint = [.03,.03,.035,1]; } else { av = by(a => a.tintable && !/police|medical|business/.test(a.id)); clip = 'idle_neutral_1'; }
+    const g = this.g, P = g.people, B = g.bodies, A = B.ready, by = f => { const L = A.filter(f); return L.length ? L[q.i%L.length] : null; }; let av, clip = 'idle_neutral_1', wear = [], tint = null; if (q.kind === 'reporter') { av = by(a => /^business/.test(a.id)); clip = 'megaphone'; wear = [['mic','handR',null,this.rgb(q.ch.colors[0])]]; } else if (q.kind === 'camera') { av = by(a => a.sex === 'm' && a.tintable && !/police|medical|business/.test(a.id)); clip = 'film'; wear = [['tvcam','head',[.17,-.02,.06]]]; tint = [.03,.03,.035,1]; } else { av = by(a => a.tintable && !/police|medical|business/.test(a.id)); clip = 'idle_neutral_1'; }
     if (!av) return false; const p = P.add(av, { state:'sit' }); p.x = q.x; p.z = q.z; p.y = g.phys.floor(q.x, q.z, g.city.T(q.x, q.z)+1.2, 2) ?? g.city.T(q.x, q.z); p.yaw = q.yaw; p.keep = true; p.wear = wear; if (tint) p.k = { ...p.k, tint }; p.act(P.lib.get(clip, av.sex) ? clip : 'idle_neutral_1'); p.job = q.kind; p.next = P.time+1+hash(q.i, 4)*5; p.brain = (p, dt) => this.mind(p, q, dt); q.on = [p]; return true;
   }
   rgb(h) { return [1,3,5].map(i => (parseInt(h.slice(i, i+2), 16)/255)**2.2); }
   mind(p, q, dt) {
     const P = this.g.people, me = this.g.player.pos; p.v = 0; if (p.state !== 'sit') { p.brain = null; p.keep = false; p.wear = p.wear.filter(w => w[1] !== 'handR'); return; } const near = p.d2 < 20 && !this.g.player.car; if (q.kind !== 'camera' && q.kind !== 'reporter') { p.yaw = dampAngle(p.yaw, near ? Math.atan2(me.x-p.x, me.z-p.z) : q.yaw, 2.2, dt); if (near) p.lookAt(me.x, me.y+1.6, me.z, 1); }
-    if (P.time > p.next && p.say < P.time) { const L = q.kind === 'cop' ? (near ? COPS : null) : q.kind === 'reporter' ? (p.d2 < 160 ? LIVE : null) : p.d2 < 150 ? SELL[q.kind] : null; p.next = P.time+(q.kind === 'cop' ? 9 : 4.5)+Math.random()*6; if (L) { let i; do i = Math.floor(Math.random()*L.length); while (i === q.li && L.length > 1); q.li = i; p.speak(L[i]); } }
+    if (P.time > p.next && p.say < P.time) { const L = q.kind === 'reporter' ? (p.d2 < 160 ? LIVE : null) : p.d2 < 150 ? SELL[q.kind] : null; p.next = P.time+4.5+Math.random()*6; if (L) { let i; do i = Math.floor(Math.random()*L.length); while (i === q.li && L.length > 1); q.li = i; p.speak(L[i]); } }
   }
   update(dt) {
     if (!this.on || !(dt > 0)) return; const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }

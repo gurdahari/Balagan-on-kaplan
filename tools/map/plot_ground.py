@@ -1,6 +1,6 @@
-import sys,pickle; sys.path.insert(0,'/home/user/balagan/tools/map')
+import sys,os,pickle; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
-W='/tmp/claude-0/s/565722510795/scratchpad/work/'
+W=os.environ.get('WORK','/tmp/claude-0/s/565722510795/scratchpad/work/')
 G=pickle.load(open(W+'ground.pkl','rb'))
 x0,y0,x1,y1=map(float,sys.argv[1:5]); out=sys.argv[5]; px=float(sys.argv[6]) if len(sys.argv)>6 else 1400/(x1-x0)
 S=2; Wd=int((x1-x0)*px*S); H=int((y1-y0)*px*S); im=Image.new('RGB',(Wd,H),'#39424e'); d=ImageDraw.Draw(im)
