@@ -8,7 +8,7 @@ A thing belongs to the quarter in which its **middle** lies; lines (kerbs, walls
 
 | file | content |
 |---|---|
-| `base.pack.json` (0.5 MB) | everything that stays whole: terrain, street graph, trees, tables, list of quarters, a box for every house (far view) |
+| `base.pack.json` (0.5 MB) | everything that stays whole: terrain, street graph, trees, tables, list of quarters, a box for every house (far view), who lives and works where |
 | `q/<i>_<j>.pack.json` (42 kB on average, 84 at most) | one quarter |
 | `q/<i>_<j>.webp` | its piece of the large map, 2 px/m, north up |
 | `map.webp`, `far.webp` | the whole map at 2 m/px; the ground from far above at 2 m/px: colours of the materials with trees and dark yards, alpha = lamp light by night. Frame of both: `box` in `base.pack.json` |
@@ -54,7 +54,7 @@ One more line in `regions.json`: `{"id":1, "name":"beach", "city":…, "dna":…
 | `sg` f32 ·6 | traffic lights: x, y, level, yaw, 1 = mast over the street, link of the graph |
 | `ao` u8 128 × 128 | light from the sky, 2 m, first row north |
 
-`base.pack.json`, `meta`: `q` 256, `play` (rectangle round all regions), `areas` (`play` of each region), `data`, `box` (frame of the pictures), `terrain`, `styles eras kinds streets names classes nsig trench constr mil attribution`, `quarters [[i, j, houses, boxes]…]`. Buffers: `tg`; the graph; `lk` u8, one per link: bit n = lane n is wide enough for traffic; the trees of the whole city (seen from everywhere, 6 bytes each): `tn` u16 trees per quarter, `tp` i16 ·2 local, `tk` u8 kind, `ts` u16 size in 1/1000; `sb` i16 ·8 and `sc` u8 ·4, the boxes of the far view in the order of `quarters`: middle (local), width, depth in 1/20 m, yaw in 1/10000, bottom and top over the terrain in 1/20 m, style; colour, floors.
+`base.pack.json`, `meta`: `q` 256, `play` (rectangle round all regions), `areas` (`play` of each region), `data`, `box` (frame of the pictures), `terrain`, `styles eras kinds streets names classes nsig trench constr mil attribution`, `quarters [[i, j, houses, boxes]…]`. Buffers: `tg`; the graph; `lk` u8, one per link: bit n = lane n is wide enough for traffic; the trees of the whole city (seen from everywhere, 6 bytes each): `tn` u16 trees per quarter, `tp` i16 ·2 local, `tk` u8 kind, `ts` u16 size in 1/1000; `sb` i16 ·8 and `sc` u8 ·4, the boxes of the far view in the order of `quarters`: middle (local), width, depth in 1/20 m, yaw in 1/10000, bottom and top over the terrain in 1/20 m, style; colour, floors. Every house with somebody in it: `wn` u16 houses per quarter, `wp` local ·2 middle, `wk` u8 0 flats, 1 offices, 2 tower, 3 hotel, `wi` u32 number.
 
 ## In the game: `g.quarters` (`game/js/world/quarters.js`)
 ```js
@@ -85,11 +85,11 @@ g.quarters.place({ id, x, z, r, size, load(made, q), free(own, q) });   // a lar
 Beyond `g.far` stands the **far view** (`world/afar.js`): one box per house and one ground plate for the whole city, 88,000 triangles, one draw call, always in memory; a quarter hides its part while it is there itself.
 
 ### Things of the whole city that other modules ask for
-`g.city.meta.quarters` all quarters; `biz.json` all businesses (`life/find.js`); `g.props.all(name)` places of all props of a kind that are loaded; `g.buildings.list` the loaded houses, `g.buildings.rev` counts up whenever houses come or go (keep an index and make it anew when the number differs); `g.plants.kinds`; `g.dining.at` tables by shop; `g.nights.few(list, 1 | -1)` a few more lamps; `g.phys.quarter / free / patch / unpatch / forget` colliders that come and go.
+`g.city.meta.quarters` all quarters; `g.biz` all businesses (`biz.json`); `g.city.buf.wn wp wk wi` all houses for the lives of the people (`cityOf` in `life/citylogic.js`; never make them from `buildings.list`, or a life changes with the way somebody came); `g.props.all(name)` places of all props of a kind that are loaded; `g.buildings.list` the loaded houses, `g.buildings.rev` counts up whenever houses come or go (keep an index and make it anew when the number differs); `g.plants.kinds`; `g.dining.at` tables by shop; `g.nights.few(list, 1 | -1)` a few more lamps; `g.phys.quarter / free / patch / unpatch / forget` colliders that come and go.
 
 ### How it is made
 - `world/qworker.js` (one worker) fetches a pack and runs `world/maker.js`: triangles of ground and houses, sorted for the pools of `render/multi.js`, and the colliders. The page only copies finished blocks to the graphics card, at most 512 kB per step. So `maker.js` and the `make()` of `ground.js` and `buildings.js` with all they call may use neither the page nor three.js objects that live on the graphics card.
 - Fixed colliders have no body: a common one makes Rapier go through all of its colliders after each change.
 - Large hand-made places: `node tools/landmarks/far.mjs` (stage.sh runs it) makes `far.pack.json`, the far parts and the list of all parts of every place; the full pack is loaded by distance. Run it and `quarters.py` again after a change of a landmark pack.
-- Pages opened with `?manual` (all test scripts) fetch every pack at the start and do everything at once on the page: `game.shot()` and `game.run()` load what is missing before they go on. To test the real way open the page without it. `?far=2000` sets the radius, `?multi=0` plays a graphics card without `WEBGL_multi_draw`.
+- Pages opened with `?manual` (all test scripts) fetch every pack at the start and do everything at once on the page: `game.shot()` and `game.run()` load what is missing before they go on. To test the real way open the page without it. `?far=2000` sets the radius, `?multi=0` plays a graphics card without `WEBGL_multi_draw`. `?worker=0` makes the quarters on the page, as in a browser that cannot start the worker.
 - Published are 111 packs and 111 pieces of the map: more than 256 files, so publishing takes several calls (first `index.html` with the first files, then the rest).

@@ -1,6 +1,6 @@
 // The city as a flat map, drawn by tools/map/quarters.py: the whole at 2 m per pixel, and a finer piece for every quarter (assets/city/q/*.webp) that is fetched when it is looked at. Used by the small and the large map.
 import { t, lang } from '../core/i18n.js';
-import { loadBitmap, loadJSON, clamp } from '../core/util.js';
+import { loadBitmap, clamp } from '../core/util.js';
 import { el } from './hud.js';
 import { SPOTS, GROUPS, KINDS } from '../../data/missions/spots.js';
 export const MAPCOL = { bg:'#d8d3c6' };
@@ -24,7 +24,7 @@ export class CityMap {
 
 /** the large map: drag, zoom, look for shops, choose a mission, set one's own mark */
 class MapView {
-  constructor(map) { this.m = map; this.g = map.g; this.on = false; this.off = new Set(); this.shops = []; this.labels = null; loadJSON('assets/city/biz.json').then(d => { const G = {}; for (const g in GROUPS) for (const k of GROUPS[g].kinds) G[k] = g; this.shops = d.list.map(p => ({ x:p[0], z:-p[1], k:d.kinds[p[2]], g:G[d.kinds[p[2]]] || 'shop', he:p[3] || p[4], en:p[4] || p[3], s:p[5] })).sort((a, b) => b.s-a.s); this.dirty = true; }).catch(() => {}); }
+  constructor(map) { this.m = map; this.g = map.g; this.on = false; this.off = new Set(); this.shops = []; this.labels = null; { const d = map.g.biz, G = {}; for (const g in GROUPS) for (const k of GROUPS[g].kinds) G[k] = g; this.shops = d.list.map(p => ({ x:p[0], z:-p[1], k:d.kinds[p[2]], g:G[d.kinds[p[2]]] || 'shop', he:p[3] || p[4], en:p[4] || p[3], s:p[5] })).sort((a, b) => b.s-a.s); this.dirty = true; } }
   open() {
     const g = this.g, I = g.input, p = g.player.pos; g.state = 'pause'; I.wantLock = false; I.unlock(); g.sound.ctx?.suspend?.(); g.scape.hush(); g.menu.clear(); const r = this.root = el('bm', document.getElementById('screen')); this.on = true; this.c = el('', r, 'canvas'); this.x = this.c.getContext('2d'); this.x0 = p.x; this.z0 = p.z; this.z = clamp(innerWidth/900, .55, 1.6); this.P = new Map(); this.key = false;
     const s = el('side', r); s.dir = 'auto'; el('', s, 'h2').textContent = t('mp_title'); this.list = el('ls', s); this.fill(); const f = el('fl', s); for (const k in GROUPS) { const b = el(this.off.has(k) ? '' : 'on', f, 'button'); b.type = 'button'; const i = el('', b, 'i'); i.style.background = GROUPS[k].col; el('', b, 'span').textContent = t(GROUPS[k]); b.onclick = () => { this.off.has(k) ? this.off.delete(k) : this.off.add(k); b.classList.toggle('on', !this.off.has(k)); this.dirty = true; }; } this.tip = el('tip', r); this.tip.dir = 'auto'; const h = el('hp', r); h.dir = 'auto'; h.textContent = t(g.touch.on ? 'mp_touch' : 'mp_help'); const X = el('cl', r, 'button'); X.type = 'button'; X.textContent = '✕'; X.onclick = () => this.close();

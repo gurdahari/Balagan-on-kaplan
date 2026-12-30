@@ -92,7 +92,7 @@ export const KIND = {
   /** wait for a moment of the rally: on = 'speech' | 'react' | 'chant' | 'light' | 'sing' | 'gap' */
   rally:{ start(m) { m.seen = m.ms.moment.n; }, tick(m, s) { const M = m.ms.moment; if (s.to) { m.ring(s.to, s); m.way(s.to, s); if (m.dist(s.to) > (s.r || 1.6)+1) return false; } return M.kind === s.on && (M.n > m.seen || M.t < 3) || m.t > (s.max || 45); } },
   /** changes to a rally evening: loads the crowd behind the title picture */
-  evening:{ start(m, s) { m.film = null; const q = s.at && m.at(s.at); m.ms.evening(s.year, { at:q && [q.x, q.z, q.yaw || 0], phase:s.phase, hours:s.at0, quiet:true }).then(() => { m.film = 'done'; }); }, stop(m) { m.film = null; }, tick(m) { return m.film === 'done'; } },
+  evening:{ start(m, s) { m.film = null; const q = s.at && m.at(s.at); m.ms.evening(s.year, { at:q && [q.x, q.z, q.yaw || 0], phase:s.phase, hours:s.at0, quiet:true, keep:s.keep, tag:s.keep && m.M.id }).then(() => { m.film = 'done'; }); }, stop(m) { m.film = null; }, tick(m) { return m.film === 'done'; } },
   /** rhythm: press 1-4 when the mark is in the ring; good hits fill the bar */
   beat:{
     start(m, s) { const n = s.n || 28, d = 60/(s.bpm || 100), k = s.keys || 2, P = s.pattern; m.N = Array.from({ length:n }, (_, i) => ({ t:2.6+(P ? (Math.floor(i/P.length)*4+P[i%P.length][0])*d : i*d), k:P ? P[i%P.length][1] : 1+(i*7+(i>>2))%k })); m.good = 0; m.bt = 0; if (s.loop) m.drum = m.g.sound.loop(s.loop, { vol:.7 }); },

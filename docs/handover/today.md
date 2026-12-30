@@ -1,0 +1,112 @@
+# Handover: today (which businesses really stand where)
+
+State of 2026-12-30, about 16:45 UTC. Step 1 is done: businesses of the core area (451 signs, 304 of them looked at), the
+institutions and the tenants of the office towers. The look of the streets and "what is hot this month" have not been started.
+
+## Files
+
+- `tools/map/places_fix.json`: **the table to edit by hand.** One row per line; the columns are described in `tables`, the
+  pages in `sources` (key -> address, date of the page, what it is). Tables: `closed moved rename new open upper unknown`.
+- `tools/map/places.py`: puts the Overture businesses on their houses, then applies the table. A row that fits nothing is
+  printed with `!`, so read its output. Two such notes are normal (the municipality has no HaHashmonaim 94 and Carlebach 6).
+- `tools/map/places_list.tsv`: the result as a table to read (state, floor, by whom, when). Generated, do not edit.
+- `tools/map/malls.tsv`: shops of Azrieli mall, Azrieli Sarona, Sarona Market and TLV Mall with floor, for the rooms.
+  The first three come from the malls' own pages, TLV Mall only from search extracts. Kind `food` = exact kind not known.
+- `tools/map/fresh.py [days] [--street NAME] [--n 40] [--all]`: what was never checked or not for 60 days, nearest to
+  Habima first. Start the next round with it.
+
+## Changing a sign
+
+    ["אבן גבירול", 27, "Il Pastaio", "closed on 15 May 2015", "pastaio", "2026-12-30"]          a row in "closed"
+    ["הארבעה", 16, "סורסטו", "Sorsetto", "italian", "2025-01", "sorsetto", "2026-12-30"]         a row in "new"
+
+Street, number and name must be written as in `places_list.tsv` (part of the name is enough). Then, in this order:
+
+    MAPDATA=<folder with place.parquet>/ python tools/map/places.py        # needs pyarrow, shapely, numpy; keep the last slash
+    python tools/map/quarters.py                                            # 25 s, same MAPDATA
+    node tools/rooms/settle.mjs                                             # once fronts.json is in main: keys carry names and numbers
+
+## What the states mean
+
+- `open` (evidence a): a page with a date, or the own list of the mall, market or chain.
+- `listed` (evidence b): a directory, order or booking page without a date shows it at this address. **Weak:** Japanika on
+  HaArbaa is still listed although another restaurant took over its rooms in 2022. Prefer a dated page where there is one.
+- `unknown`: searched for, nothing usable found. The sign stays. No state at all: nobody has looked yet.
+- `upper`: exists, but on a higher floor, so no sign on the street; for the rooms.
+
+Compare every row with the text of its source once more before it is saved. That check found nine wrong or unproved rows.
+
+| Area | open | listed | unknown | not looked at | closed or double | moved, renamed | new |
+|---|---|---|---|---|---|---|---|
+| Habima, 330 m | 5 | 15 | 8 | 21 | 7 | 5 | 1 |
+| Ibn Gabirol 1-80 | 12 | 36 | 25 | 44 | 7 | 5 | 8 |
+| Kaplan | 1 | 3 | 1 | 4 | 0 | 0 | 0 |
+| Sarona | 24 | 5 | 7 | 9 | 15 | 2 | 2 |
+| Azrieli | 37 | 1 | 0 | 5 | 15 | 1 | 0 |
+| HaArbaa, HaHashmonaim, Carlebach, Givon | 20 | 58 | 25 | 49 | 7 | 5 | 16 |
+| Begin 137-150, Shaul HaMelech | 8 | 7 | 3 | 15 | 1 | 0 | 5 |
+| core area together (451 signs, 3 of them `upper`) | 107 | 125 | 69 | 147 | 52 | 18 | 32 |
+| everything else on the map (641 signs) | 20 | 17 | 8 | 596 | 9 | 5 | 6 |
+
+14 of the 61 rows in `closed` are double entries, 2 were never a shop (Apple Store on Bograshov, the hotel Play Midtown),
+the other 45 are businesses that are gone.
+
+## Things to know
+
+- A corner house has two addresses and the municipality keeps one: Dizengoff 2 = Ibn Gabirol 23, Lova Eliav 9 = HaArbaa 17,
+  Arnia 27 = HaArbaa 28 and 30, King George 26 = HaHashmonaim 2. The column `address` has the one the business uses.
+- No sign possible from this table: Babka (Tarsat 2, a hand-made house), Cafe Nimrod (David Elazar 12) and HaKnufia
+  (Ibn Gabirol 31, no free bay). They are in the table and need a front in the game.
+- Culture Hall: Landwer has left, both signs are gone. The new operator announced a café there "in the coming weeks" (Time Out,
+  15 December 2026) and a restaurant for 2027. Look again in January.
+- Higher floors for the rooms: Cappella (HaArbaa 28, floor 14), Pop & Pope (HaArbaa 30, floor 14), Qumran (HaArbaa 21,
+  floor 2). Azrieli floor 49: 2C closed early in 2026, a steakhouse is announced, its opening is not confirmed.
+- Announced, not done yet: the Converse shop in Azrieli Sarona closes (ice.co.il, article 1142854).
+- Rooms with an unknown tenant: HaArbaa 10 (Japanika and its successor are gone) and HaArbaa 20 (Angus is gone, the booking
+  page of the brasserie that followed says it closed for good).
+
+## Sources
+
+- Read by machine without trouble: `www.azrielimalls.co.il`, `saronamarket.co.il` (one request per page).
+- Refuse automatic reading, so only extracts of the web search were used: Time Out (403, bot check). Leave it at that.
+- `overpass-api.de` dropped every connection; nothing in this step comes from OpenStreetMap.
+- Never use layer 925 of the municipal map service, nor a saved copy of it (personal data). Layer 964 (registry of businesses
+  with a licence) was not touched either: it may hold names of licence holders. Ask the owner first.
+- No phone numbers, no names of private persons, no adult venues: `places.py` strips numbers, `dropWords` and `drop` do the rest.
+
+## Next round
+
+1. `fresh.py --n 40`: 155 signs in the core area have not been looked at, 67 were searched for without a result.
+2. Dizengoff Center: 66 of 73 signs unchecked; the mall's own shop list would settle most of them.
+3. Read the lists of Azrieli and Sarona Market again after 60 days and compare them with `malls.tsv`.
+
+## Institutions (schools, scouts, synagogues, embassies ...), state 30 Dec 2026
+**Files.** `game/data/institutions.js` (for the game: `LIST`, `KINDS`, `WHO`) and `tools/map/institutions.tsv` (the same for people, with "our map shows" and "for") are made by `tools/map/institutions.py build` from `inputs/institutions.json.xz` (29 public lists of the city, fetched 30 Dec 2026) and `inputs/institutions_fix.txt` (by hand: names on the sign in both languages, what the lists lack, corrections). Never edit the two results.
+
+    cd tools/map; $S/work/venv/bin/python institutions.py build        # 15 s; needs the raw city files; FRONTS=<file> compares with the shop fronts of the game
+
+**A record:** `b` building numbers (= `bid` of the pack), `full` = the houses belong to it alone, `g` gate [x, y, outward x, y], `yard` outline, `in` = lies inside that other one, `n` kindergarten groups, `hall` / `court`, `h` real hours (prayer times), `st:'unknown'` = only an undated entry. `KINDS[k]`: usual hours `d f s` (Sunday-Thursday, Friday, Shabbat), `who` [weekday, evening, Shabbat], `fence`, `things` for the yard. y is north: in the game z = -y.
+
+**Numbers:** 272 places in the play area (16 schools, 18 kindergartens, 4 youth, 35 synagogues, 23 embassies, 22 organisations, 6 health funds, 18 pharmacies, 7 hospital houses and clinics of the hospital, 8 theatres, 6 museums, 4 community centres, 7 memorials, 50 shelters ...), 274 in the sea strip.
+
+**For `city`:** (1) none of the 33 yards has a fence or a gate: `yard`, `g`, `KINDS.fence`; (2) houses with `full:1` must not carry invented shop fronts: Tel Aviv Museum (45 now), Performing Arts Center with Opera and Cameri (63), Givon School (6), Zeitlin High School (6), Dubnov 8 kindergarten (4, one is a bar), National Insurance (5), Sanitas (8), Jabotinsky house (3), Ichilov (2), Kehilat Sinai (2); (3) 27 `full` houses are drawn as ordinary houses (city hall, scouts, 11 synagogues, yeshivot, kindergartens); the pack style `public` fits all of them; (4) heights: building 23862 in front of the city hall is its raised terrace with the broad steps (6,041 m2, one storey, about 7 m), our map makes a five-storey Bauhaus house of it that hides the city hall from Rabin Square (its record carries the height of the tower); 68460, Bikurim School (Heftman 6), has six stepped storeys with yards on the roofs, not nine (Dezeen 3 Apr 2020, edutour.tel-aviv.gov.il); **9650 (x 874, y 44) is ToHa 2: 77 floors, 298 m, finished in 2026, the third tallest tower of the country (Skyscraper Center; the city's map says 77 too), ours stands there with ten floors and 37 m**; 65515 (Graziani 1, x 23, y -422) has 40 floors in the city's map and six in ours: look at the aerial photo.
+**For `rooms`:** 185 places have an inside worth entering ("rooms" in the column `for`); places without `full` take one front of the ground floor or stand on an upper floor (embassies, organisations). Kindergartens: house and fence only. No pupils, no children anywhere: at a school guard, teachers, caretaker, evening classes, ball players after hours, polling station on election day; at the scouts leaders and alumni, log structures, ropes, flag, shed.
+
+**The scouts near Melchett** = Kehilat HaTzofim, HaHashmonaim 25. The public lot (box -956..-916 / -182..-135) has two houses: 32352 in the south is the scouts' house (2 floors, 1967), 36836 in the north (2 floors, 1969) the synagogue Nahalat Avot, Borochov 24. The yard is the 284 m2 round the southern one, gate to HaHashmonaim. No picture or page about the yard was found: what stands in it is typical, not measured.
+
+**Not certain** (`unknown`): post offices, Goethe and Cervantes institutes, Romanian and Czech centres, BPM college, absorption ministry, Kehilat Sinai, Beit Tefilah Israeli, Da Vinci 14 (list point and address disagree). `old` = name from the city's building map without a date. Party houses other than Metzudat Ze'ev, police and MDA stations: none found in the area.
+**Left out on purpose:** two drug-treatment centres, telephone numbers, names of persons on memorials and of pharmacists.
+
+## Third round of the shops (evening of 30 Dec)
+- **Pharmacies:** the city's own list (layer 564 of its open map, already in `inputs/institutions.json.xz`) settled 16 signs, 9 of them new; `Be Pharm` = what the list still calls New-Pharm. The one on King George 61 is not on that list.
+- **Shenkin 57 (Cafe Tamar, Cafe Rega)** was pulled down in 2021. The chain name Mega is gone since 2023. Four One Six closed in October 2023, Quattro by 2021.
+- **New:** Shushu on Rabin Square (Malkhei Israel 8, February 2026), Maison Kayser on Dizengoff Square (Reines 1), Karl Studio in Midtown (May 2026), hotel Dizengoff 99 (July 2026, in `tenants.js`).
+- **Will change soon:** the record shop Ozen HaShlishit (King George 48) moves a few dozen metres to the Street Center on Ben Zion Boulevard "at the end of the year"; whether it has moved is unknown, the old sign stays. Laila Bistro (corner Shenkin and Nafcha, autumn 2026) has no confirmed house number and no sign yet.
+- **For the step "what is hot":** a Japanese food festival runs in Dizengoff Center on Thursdays and Fridays from 24 December for eight weekends (ice.co.il 1142402).
+
+## Tenants of the office towers, state 30 Dec 2026
+`game/data/tenants.js` (`TOWERS`, `TOWER[building number]`, `SRC`) is made by `tools/map/tenants.py` from `tools/map/inputs/tenants.txt`: 36 buildings (22 towers and houses with offices, flats or ministries, 14 hotels), 74 entries with the kind of work place from `citylogic.js`, floors where a source names them, state (`ok` 39, `old` 9, `soon` 9, `leaving` 3, `listed` 14 = only in the open map data) and sources. Names are for the board in the lobby and for talk, the inside is invented.
+- `k` is the nearest kind of work place (a holding company or head office stands as `accountants` or `insurance`). The names of the law firms are company names made of surnames; leave them off the board if the rule "no names of private persons" is read strictly.
+- Nvidia sits in the Rubinstein Twin Towers, Yitzhak Sadeh / Begin (18 of 34 floors, end of 2025), just south of the play area: for talk, not for a door.
+- Google still sits in the Electra Tower and moves to ToHa 2 during 2027; Wiz takes 13 floors of Landmark B in 2027; Meta left Azrieli Sarona in April 2025 and is in Landmark A.
+- No list found: Azrieli Square Tower, HaArbaa Towers, Platinum House, Alon Towers, Weizmann 2 and 14, Dubnov tower, Begin 154-158. Embassies, organisations and clinics in towers stand in `institutions.js`.

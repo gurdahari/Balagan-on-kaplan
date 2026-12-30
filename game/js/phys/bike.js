@@ -22,7 +22,7 @@ function weigh(v) {
   const s = v.s, m = v.model, M = v.mass, L = m.len, W = m.wid, H = m.hei; v.J = [M/12*(H*H+L*L)*.92, M/12*(W*W+L*L)*.98, M/12*(W*W+H*H)*.8]; v.body.setAdditionalMassProperties(M, { x:0, y:v.cg, z:v.zcg }, { x:v.J[0], y:v.J[1], z:v.J[2] }, ID, true);
   for (const w of v.wheels) { const f = w.front ? s.fF : s.fR; w.Fz0 = M*G*(w.front ? s.front : 1-s.front); w.k = w.Fz0/G*(2*Math.PI*f)**2; const c = 2*Math.sqrt(w.k*w.Fz0/G); w.cB = c*.42; w.cR = c*.62; w.sd = Math.min(w.Fz0/w.k*.98, .1); }
 }
-export function setRider(v, on) { on = !!on; if (v.manned === on) return; v.manned = on; v.mass = v.s.mass+(on ? v.s.rider || 0 : 0); v.cg = on ? v.s.cg : Math.min(v.s.cg, v.model.hei*.42); if (v.man) v.man.setEnabled(on); weigh(v); }
+export function setRider(v, on) { on = !!on; if (v.manned === on) return; v.manned = on; v.mass = v.s.mass+(on ? v.s.rider || 0 : 0); v.cg = on ? v.s.cg : Math.min(v.s.cg, v.model.hei*.42); if (v.man) v.man.setEnabled(on); const M = v.R.CoefficientCombineRule; for (const c of [v.colliders?.[0], v.man]) if (c) { c.setFriction(on ? 0 : .32); c.setFrictionCombineRule(on ? M.Min : M.Average); } /* with somebody on it, it glides along walls: friction there held it for ever */ weigh(v); }
 function start(v, on = v.mass > v.s.mass) {
   const W = v.wheels, q = v.two = { F:W.find(w => w.front), R:W.find(w => !w.front), nx:0, ny:1, nz:0, mu:1, hb:0, side:0, hit:0, on:0, ex:0, ey:0, ez:0, px:0, py:0, pz:0, cs:0, alat:0, burn:0, air:0, vy:0, pop:0, t:0 };
   for (const w of W) { w.raise = 0; w.rho = clamp((w.w || .1)*.45, .012, .07); w.vf = w.vl = w.e = w.ex = 0; } v.lead = 0; v.nose = 0; v.foot = 1; v.crank ??= 0; v.wet ??= 0; v.scrape = 0; v.wob = 0; v.manned = null; setRider(v, on); return q;
