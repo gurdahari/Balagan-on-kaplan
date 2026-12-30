@@ -16,6 +16,11 @@ const FX = {
   coffee(A) { A.g.after(1.5, () => A.g.inside.take({ how:'drink', hold:'cup', hp:10 })); }, can(A) { A.g.after(1.5, () => A.g.inside.take({ how:'drink', hold:'can', hp:8 })); },
   cash(A, R) { A.g.after(2, () => { A.me.money = cents(A.cash+200-6.9); A.toast({ he:'200 ₪, ועמלה של 6.90 על ההתרגשות.', en:'₪200, and a fee of 6.90 for the excitement.' }); }); if (R.keeper) A.hand(R); },
   loan(A) { const ok = !A.owed && Math.random() < .5; A.g.after(3.6, () => { if (ok) { A.owed = true; A.me.money = A.cash+1000; A.g.sound.play('cash_register', { vol:.6 }); } A.toast(ok ? { he:'אושר: 1,000 ₪. ההחזר: 1,480. ה״תודה״ חינם.', en:'Approved: ₪1,000. To pay back: 1,480. The "thank you" is free.' } : { he:'המחשב חשב. המחשב צחק.', en:'The computer thought about it. The computer laughed.' }); }); },
+  yoghurt(A, R, s, D) { A.g.after(1.2, () => A.g.inside.take({ how:'eat', hold:'cup', hp:6 })); A.crime(R, D); const p = A.near(R, 9); if (p) A.g.after(4.5, () => A.answer(p, R, SAY.floor.yoghurt, 12)); },
+  outage(A, R, s, D) { A.g.after(1, () => { if (!R.up) return; R.dark = A.g.time+9; A.g.sound.play('gasp_crowd_1', { vol:.35 }); for (const p of R.home?.list || []) if (p.alive && !p.rag && p.state === 'post' && Math.random() < .7) { p.swap = A.g.people.time+8; p.act(p.post.seat ? 'sit_look' : 'g_what', { fade:.3 }); } const p = A.near(R, 14); if (p) A.say(p, SAY.floor.outage); A.crime(R, D); }); },
+  meeting(A, R) { const p = A.near(R, 3.2); if (p) A.g.after(2.6, () => A.answer(p, R, SAY.floor.meeting, 4)); },
+  alarm(A, R, s, D) { A.g.sound.play('hit_glass_1', { vol:.5 }); for (let i = 0; i < 9; i++) A.g.after(.4+i*.9, () => { if (R.up) A.g.sound.play('car_alarm_loop_1', { vol:.22, dur:.45 }); }); A.g.after(.9, () => { if (!R.up) return; const P = A.me; for (const p of R.home?.list || []) if (p.alive && !p.rag && !p.foe) A.g.people.flee(p, { x:P.x, z:P.z }, 9); const p = A.near(R, 14); if (p) A.say(p, SAY.floor.alarm); A.crime(R, D, 'fire_alarm'); }); },
+  boss(A, R) { const p = A.near(R, 8); if (p) A.g.after(2.4, () => A.answer(p, R, SAY.floor.boss, 9)); },
   strum(A) { [[196,247,294,392],[262,330,392,523],[294,370,440,587],[196,247,294,392]].forEach((N, b) => { for (const k of [0, 1]) N.forEach((f, i) => A.g.after(.5+(b*2+k)*.95+i*.035, () => A.now && A.pluck(f, .5))); }); },
   keys(A) { [330,294,330,294,330,247,294,262,220,262,330,220].forEach((f, i) => A.g.after(.5+i*.42, () => A.now && A.pluck(f, .5))); },
 };
@@ -31,6 +36,12 @@ export class Acts {
   get me() { return this.g.player; }
   get cash() { return this.me.money ?? PURSE; }
   say(p, L) { if (p && !p.gone && p.alive && !p.rag) this.Q.folk.say(p, L, 3); }
+  /** an answer that comes a moment later is only said when the player still stands there, and with the face turned to them */
+  answer(p, R, L, far = 4.5) { const P = this.me; if (!p || p.gone || !p.alive || p.rag || this.Q.at !== R || (p.x-P.x)**2+(p.z-P.z)**2 > far*far) return false; p.lookAt?.(P.x, P.y+1.6, P.z, 1); this.say(p, L); return true; }
+  /** somebody of the house near the player */
+  near(R, far = 6) { let b = null, d = far*far; for (const p of R.home?.list || []) if (p.alive && !p.rag && p.job) { const e = (p.x-this.me.x)**2+(p.z-this.me.z)**2; if (e < d) { d = e; b = p; } } return b; }
+  /** a deed that somebody in the room would call a crime */
+  crime(R, D, kind = 'theft') { if (D.crime) this.event(kind, R, D.crime, tr(D), this.near(R, 12), ['law']); }
   toast(o, ms) { this.g.hud.toast(typeof o === 'string' ? o : tr(o), ms); }
   sum() { let s = 0; for (const G of this.basket) s += G.nis; return cents(s*(this.of?.deal || 1)); }
   // ------------------------------------------------------------------ what is offered
@@ -42,7 +53,7 @@ export class Acts {
   }
   /** a front without a room behind it is never silent: a note, a shutter, a sentence */
   mute(see) {
-    const P = this.me, G = P.car ? null : this.g.buildings.gateAt(P.x, P.z, 1.9); if (!G || G.room || !/^shop_/.test(G.o.name)) return; const q = G.mute ||= (() => { const u = G.f.units?.[G.f.unit[G.o.c]], L = MUTE[u?.kind === 'rent' ? 'rent' : G.o.name === 'shop_shutter' ? 'shutter' : 'full']; return { mute:L[Math.floor(hash(G.n, 71)*L.length)] }; })(); if (this.Q.plan.list.length && this.Q.job?.R.p.holes.some(h => h.G === G)) return; see(G.x+G.nx*.4, P.y, G.z+G.nz*.4, 1.3, 'room', q, tr(X.knock));
+    const P = this.me, G = P.car ? null : this.g.buildings.gateAt(P.x, P.z, 1.9); if (!G || G.room || !/^shop_|^door_office/.test(G.o.name)) return; const q = G.mute ||= (() => { const u = G.f.units?.[G.f.unit[G.o.c]], L = MUTE[G.o.name === 'door_office' ? 'office' : u?.kind === 'rent' ? 'rent' : G.o.name === 'shop_shutter' ? 'shutter' : 'full']; return { mute:L[Math.floor(hash(G.n, 71)*L.length)] }; })(); if (this.Q.plan.list.length && this.Q.job?.R.p.holes.some(h => h.G === G)) return; see(G.x+G.nx*.4, P.y, G.z+G.nz*.4, 1.3, 'room', q, tr(X.knock));
   }
   /** everything that can be done at a place: [{ id, he, en, text, do }] */
   list(R, s) {
@@ -67,7 +78,7 @@ export class Acts {
   }
   buy(R, G) { const v = cents(G.nis*(R.deal || 1)), P = this.me; if (this.poor(R, v)) return; this.busy = this.g.time+1; P.money = cents(this.cash-v); if (R.keeper) this.face(R.keeper); P.hero.an.play('use', { fade:.15, next:'loco' }); this.g.sound.play(G.snd || (v ? 'cash_register' : 'pickup_1'), { vol:.6 }); this.hand(R); this.g.after(.7, () => { this.g.inside.take(G); if (G.how === 'bag' && G.hp) P.health = Math.min(100, P.health+G.hp); if (G.drunk) this.g.eat?.drink?.(G.drunk); }); this.event('buy', R, .1, tr(G)); this.dress([G]); }
   deal(R) { R.asked = true; const ok = Math.random() < .4, p = R.keeper; this.me.hero.an.play('talk_neutral_1', { fade:.2, next:'loco' }); if (p) { p.with = this.g.people.time+6; this.g.after(.8, () => { if (ok) R.deal = .9; this.say(p, ok ? SAY.any.deal : SAY.any.nodeal); }); } this.event('ask', R, .1, tr(X.deal)); }
-  talk(R) { const p = R.keeper; if (!p) return; this.face(p); p.with = this.g.people.time+6; this.busy = this.g.time+1.5; this.me.hero.an.play('talk_neutral_1', { fade:.2, next:'loco' }); this.g.after(.9, () => this.say(p, lines(R.kind, Math.random() < .5 ? 'hi' : 'idle'))); this.event('talk', R, .05, ''); }
+  talk(R) { const p = R.keeper; if (!p) return; this.face(p); p.with = this.g.people.time+6; this.busy = this.g.time+1.5; this.me.hero.an.play('talk_neutral_1', { fade:.2, next:'loco' }); this.g.after(.9, () => this.answer(p, R, lines(R.kind, Math.random() < .5 ? 'hi' : 'idle'))); this.event('talk', R, .05, ''); }
   /** what was tried on stays on once it is paid */
   dress(L) { if (this.tried && L.some(G => GOODS.clothes.includes(G) || GOODS.sport.includes(G))) this.tried = null; }
   // ------------------------------------------------------------------ things that take a while

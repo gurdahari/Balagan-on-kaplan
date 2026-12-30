@@ -6,7 +6,7 @@ import { into, out } from './plan.js';
 import { work } from './firms.js';
 import { CAB } from './kit_desk.js';
 import { GATE, RIDE } from '../../../data/desk.js';
-import { gendered } from '../../actors/people.js';
+import { dampAngle } from '../../core/util.js';
 const any = L => L[Math.random()*L.length|0], tr = o => o[lang() === 'en' ? 'en' : 'he'], T4 = new THREE.Matrix4();
 export class Lifts {
   constructor(Q) { this.Q = Q; this.g = Q.g; this.ride = null; this.cards = new Map(); this.floors = new Map(); this.shown = null; }
@@ -25,7 +25,14 @@ export class Lifts {
   /** is this point inside the cabin? 2 = and clear of the doors */
   inside(R, x, y, z) { const l = R.m.lift, a = into(R.p, x, y, z), u = Math.abs(a[0]-l.x), v = a[2]-l.z; return u < CAB.w && v > CAB.z0-CAB.at && v < CAB.F-CAB.at+.05 && Math.abs(a[1]) < 1.2 ? v < CAB.z1-CAB.at-.22 ? 2 : 1 : 0; }
   // ------------------------------------------------------------------ what the player can do
-  call(R) { const L = R.lift, T = this.g.time; this.g.sound.play('ui_click', { vol:.4 }); if (L.want) { this.open(R); return; } if (!L.due) L.due = T+.9+Math.random()*2.2; }
+  call(R, quiet) { const L = R.lift, T = this.g.time; if (!L) return; if (!quiet) this.g.sound.play('ui_click', { vol:.4 }); if (this.ride?.R === R) return; if (L.want) { this.open(R); return; } if (!L.due) L.due = T+.9+Math.random()*2.2; }
+  /** somebody who waits for the lift (inn = 1) or stands in it (inn = 2) */
+  queue(H, p, dt) {
+    const R = H.R, L = R.lift, l = R.m.lift, g = this.g, T = g.people.time, d = L && R.doors[l.door]; if (!L) { H.drop(p, true); return; } const a = into(R.p, p.x, R.y, p.z); if (p.inn === 1) { p.yaw = dampAngle(p.yaw, R.yaw+Math.atan2(l.x-a[0], l.z-a[2]), 5, dt); if (L.want && d.ang > .85 && !this.ride) { const n = H.list.filter(q => q.inn === 2 || q.goal === 'cabin').length; if (n < 2 && H.route(p, l.x+(n ? -.42 : .42), l.z-.12)) { p.inn = 0; p.state = 'walk'; p.goal = 'cabin'; L.until = Math.max(L.until, g.time+3); return; } } if (T > p.until) { p.until = T+20; this.call(R, true); } return; }
+    p.yaw = dampAngle(p.yaw, R.yaw, 5, dt); if (d.ang < .05 && this.ride?.R !== R) { if (L.at) { if (!this.ride && !this.g.life.reach_.q) this.go(R, any([...work(R.B).floors.map(f => f.n), 0].filter(n => n !== (R.n || 0)))); } else H.drop(p, true); }
+  }
+  /** people of the house use it too */
+  traffic(dt) { for (const R of this.Q.list) { const L = R.lift; if (!L || !R.home || !R.open || (L.next = (L.next ?? 5+Math.random()*9)-dt) > 0) continue; L.next = 13+Math.random()*24; if (this.ride || L.want || L.due || L.at || !this.g.bodies.ready?.length || R.home.list.length > 24) continue; if (R !== this.Q.at && R.e.dist > 14) continue; R.home.come(); L.due = this.g.time+.4; } }
   choose(R) {
     if (this.ride) return; const W = work(R.B), L = []; if (R.n) L.push({ ...GATE.street, run:() => this.go(R, 0) }); for (const f of [...W.floors].reverse()) if (f.n !== R.n) L.push({ he:`${tr({ he:'קומה', en:'Floor' })} ${f.n} · ${f.firm[0]}`, en:`Floor ${f.n} · ${f.firm[1]}`, run:() => this.go(R, f.n) }); L.push({ ...GATE.doors, run:() => this.open(R) }); this.g.life.reach_.ask(GATE.which, L, { s:16 });
   }
@@ -34,9 +41,9 @@ export class Lifts {
   update(dt) {
     const g = this.g, T = g.time, P = g.player, Q = this.Q; for (const R of Q.list) {
       const L = R.lift; if (!L) continue; const l = R.m.lift, d = R.doors[l.door]; if (L.due && T > L.due) { this.ding(R); this.open(R); }
-      const at = R === Q.at ? this.inside(R, P.x, P.y, P.z) : 0; if (L.want) { if (at === 1) L.until = Math.max(L.until, T+1.4); if (T > L.until && !(this.ride?.to === R)) { L.want = 0; this.slide(R); } } L.at = at; const shut = d.ang < .72; if (L.shut !== shut) { L.shut = shut; for (let i = 0; i < 2; i++) R.bolts[l.door+i].setEnabled(shut); }
+      const at = R === Q.at ? this.inside(R, P.x, P.y, P.z) : 0; if (L.want) { if (at === 1) L.until = Math.max(L.until, T+1.4); if (R.home) for (const p of R.home.list) if (p.goal === 'cabin') L.until = Math.max(L.until, T+.7); if (T > L.until && !(this.ride?.to === R)) { L.want = 0; this.slide(R); } } L.at = at; const shut = d.ang < .72; if (L.shut !== shut) { L.shut = shut; for (let i = 0; i < 2; i++) R.bolts[l.door+i].setEnabled(shut); }
     }
-    this.gates(dt); if (this.led) this.lead(); const S = this.ride; if (!S) return; const R = S.R, d = R.doors?.[R.m.lift.door]; if (!R.up || !P.alive) { this.end(); return; } if (S.done) { if ((S.done += dt) > 1.2) this.end(); return; }
+    this.gates(dt); this.traffic(dt); if (this.led) this.lead(); const S = this.ride; if (!S) return; const R = S.R, d = R.doors?.[R.m.lift.door]; if (!R.up || !P.alive) { this.end(); return; } if (S.done) { if ((S.done += dt) > 1.2) this.end(); return; }
     if (!S.e) { if (this.inside(R, P.x, P.y, P.z) < 2 && d.ang > .5) { this.end(); this.open(R, 3); return; } if (d.ang < .03) { S.e = S.n ? this.floor(R.B, S.n) : Q.plan.list.find(e => e.lobby && e.B === R.B); if (!S.e) { this.end(); this.open(R); return; } } return; }
     S.t += dt; const k = Math.min(1, S.t/S.need); this.face(Math.round(S.from+(S.n-S.from)*k)); if (S.t > .4 && !S.said && S.need > 3) { S.said = true; if (Math.random() < .12) { S.need += 3; g.hud.toast(tr(RIDE.stuck), 3000); } }
     if (!S.e.room) { if (S.e.bad) { this.end(); this.open(R); return; } if (Q.job) Q.down(Q.job.R); Q.start(S.e); S.e.room.hold = true; } else if (S.e.room.up && S.t > S.need && !g.life.reach_.q) this.swap(R, S.e.room);
@@ -44,7 +51,7 @@ export class Lifts {
   end() { const S = this.ride; if (!S) return; S.R.hold = false; if (S.e?.room) S.e.room.hold = false; this.ride = null; }
   /** same place in the other cabin, for the player and the camera */
   swap(A, B) {
-    const g = this.g, P = g.player, a = into(A.p, P.x, P.y, P.z), q = out(B.p, a[0]-A.m.lift.x+B.m.lift.x, Math.max(0, a[1]), a[2]-A.m.lift.z+B.m.lift.z), dy = B.p.yaw-A.p.yaw, v = [P.vx, P.vz], rig = g.rig; P.place(q[0], q[2], P.yaw+dy, q[1]+.005); P.vx = v[0]*Math.cos(dy)+v[1]*Math.sin(dy); P.vz = v[1]*Math.cos(dy)-v[0]*Math.sin(dy); rig.yaw += dy; rig.vy = P.y; rig.cut(); this.face(B.n || 0); this.Q.at = B; if (A.n && A.B.hollow) A.B.hollow = false; if (B.n) B.B.hollow = true; this.ride.done = .001; this.ding(B, .7); this.open(B, 7); g.emit('floor', B, B.n || 0);
+    const g = this.g, P = g.player, a = into(A.p, P.x, P.y, P.z), q = out(B.p, a[0]-A.m.lift.x+B.m.lift.x, Math.max(0, a[1]), a[2]-A.m.lift.z+B.m.lift.z), dy = B.p.yaw-A.p.yaw, v = [P.vx, P.vz], rig = g.rig; P.place(q[0], q[2], P.yaw+dy, q[1]+.005); P.vx = v[0]*Math.cos(dy)+v[1]*Math.sin(dy); P.vz = v[1]*Math.cos(dy)-v[0]*Math.sin(dy); rig.yaw += dy; rig.vy = P.y; rig.cut(); this.face(B.n || 0); this.Q.at = B; for (const p of [...(A.home?.list || [])]) if (p.inn === 2 && p.alive && !p.rag) { const b = into(A.p, p.x, A.y, p.z), c = out(B.p, b[0]-A.m.lift.x+B.m.lift.x, 0, b[2]-A.m.lift.z+B.m.lift.z), i = A.home.list.indexOf(p); A.home.list.splice(i, 1); B.home.list.push(p); p.home = B.home; p.brain = B.home.brain; p.x = c[0]; p.y = B.y; p.z = c[2]; p.yaw += dy; B.home.step1(p, 1.4); } if (A.n && A.B.hollow) A.B.hollow = false; if (B.n) B.B.hollow = true; this.ride.done = .001; this.ding(B, .7); this.open(B, 7); g.emit('floor', B, B.n || 0);
   }
   /** entry of a floor, like the entries of plan.js; made when somebody goes there */
   floor(B, n) { const k = B.id*100+n; let e = this.floors.get(k); if (e) return e; const f = work(B).floors.find(q => q.n === n), p = this.Q.plan.floor(B, n); if (!f || !p) return null; const u = { id:5e6+B.id*64+n, kind:'floor', he:f.firm[0], en:f.firm[1] }; e = { id:u.id, unit:{ u, B, y:p.y, x:p.x, z:p.z }, u, kind:'floor', B, n, work:f, gates:[], x:p.x, z:p.z, room:null, plan:p, dist:99, house:{ done:true } }; p.e = e; if (this.floors.size > 60) this.floors.clear(); this.floors.set(k, e); return e; }
