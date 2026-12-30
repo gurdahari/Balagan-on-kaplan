@@ -92,6 +92,8 @@ export const ROWS = {
 };
 /** the mirror image of a clip of the pack or of a row above: [new name, from]; with a third number the same one backwards, at this speed */
 export const MIRRORS = [['walk_load_l','walk_load_r'],['walk_limp_l','walk_limp'],['stand_hip_r','stand_hip'],['stand_folded_l','stand_folded'],['stand_akimbo_1r','stand_akimbo_1'],['hang_r','hang_l'],['squeeze_r','squeeze_l'],['roll_side_r','roll_side'],
+  ['share_sound_r','share_sound_l'],['selfie_lean_r','selfie_lean_l'],['hop_leg_r','hop_leg'],['backhand_l','backhand'],['swing_miss_l','swing_miss'],['hurt_rib_r','hurt_rib'],['hurt_knee_l','hurt_knee'],['stretch_leg_l','stretch_leg'],['tie_shoe_l','tie_shoe'],['arm_shoulder_r','arm_shoulder'],
+  ['jacket_off','jacket_on',1],['close_umbrella','open_umbrella',.9],
   ['ladder_down','ladder_up',.9],['climb_down','climb_up',.8],['climb_off','climb_low',.85],['lie_down','get_up',.8],['lie_down_belly','get_up_belly',1.1]];
 /** Ways of being on the street: walk, idle (standing), run, sit = motions to choose from; w = how often; x = what makes it more (>1) or less likely: age0 (up to 25) age1 age2 (from 55), f, belly, heels, the tags of a figure (business, hoodie, sport, worker, uniform, shorts ..),
  *  rush early eve night (hour), rain, cold, hot, wild calm timid (character); has = things: name:place; if = only with this */

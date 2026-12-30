@@ -1,7 +1,7 @@
 // Everybody on the streets: walking the pavement graph, waiting at lights, sitting, chatting, dodging cars, being hit, reacting to what happens.
 import { THREE, U } from '../render/shared.js';
 import { clamp, damp, dampAngle, wrap, dist2, rng, hash, smooth, lerp } from '../core/util.js';
-import { B, NB, NQ } from './anim.js';
+import { B, NB, NQ, upClip } from './anim.js';
 import { Puppet } from '../combat/body.js';
 import { start } from '../combat/brains.js';
 import { KO } from '../../data/weapons.js';
@@ -117,9 +117,9 @@ export class People {
   covered(p) { const C = this.g.cars; return C.active.some(c => Math.abs(c.x-p.x)+Math.abs(c.z-p.z) < 6 && C.inside(c, p.x, p.z, .35)); }
   freeze(p) { if (!p?.rag) return; p.rag.read(p.G); p.x = p.rag.x; p.y0 = p.rag.y; p.z = p.rag.z; p.frozen = p.G; p.rag.dispose(); p.rag = null; const i = this.rags.indexOf(p); if (i >= 0) this.rags.splice(i, 1); }
   /** from the ground back to the feet, or smoothly into another clip that starts lying down */
-  rise(p, clip = 'get_up') {
-    const c = this.lib.get(clip, p.sex), a = p.anim(), g = this.g; if (p.rag) this.freeze(p); const G = p.G, h = B.head*7, w = B.pelvis*7, dx = G[h+4]-G[w+4], dz = G[h+6]-G[w+6]; this.lib.sample(c, 0, a.pose); const S = p.sk.fk(a.pose, [a.pose[NQ], a.pose[NQ+1], a.pose[NQ+2]]), a0 = Math.atan2(S[h+4]-S[w+4], S[h+6]-S[w+6]), yaw = Math.atan2(dx, dz)-a0, hx = S[w+4]*p.s, hz = S[w+6]*p.s; p.yaw = yaw; const q = new THREE.Quaternion().setFromAxisAngle(UP, yaw), px = p.x+G[w+4]*p.s, pz = p.z+G[w+6]*p.s; const pose = toPose(p.sk, G, q, new Float32Array(NQ+3)); p.x = px-(hx*Math.cos(yaw)+hz*Math.sin(yaw)); p.z = pz-(-hx*Math.sin(yaw)+hz*Math.cos(yaw)); p.y = g.phys.floor(px, pz, p.y0+.9, 3) ?? g.city.T(px, pz); const lx = px-p.x, lz = pz-p.z, T = p.sk.T; pose[NQ] = (lx*Math.cos(yaw)-lz*Math.sin(yaw))/p.s-T[3]; pose[NQ+1] = (p.y0-p.y)/p.s-T[4]; pose[NQ+2] = (lx*Math.sin(yaw)+lz*Math.cos(yaw))/p.s-T[5];
-    p.frozen = null; a.pose.set(pose); a.fresh = 1; a.mode = 'x'; const d = a.play(clip, clip === 'get_up' ? { fade:.55, next:'loco' } : { fade:.8 }); p.pose = null; p.busy = this.time+d; p.state = 'up'; p.until = this.time+d; p.v = 0; p.edge = null;
+  rise(p, clip) {
+    if (p.rag) this.freeze(p); const up = !clip; clip ||= upClip(p.sk, p.G, p.hp < 45 || p.wound || p.old > 1); const c = this.lib.get(clip, p.sex), a = p.anim(), g = this.g, G = p.G, h = B.head*7, w = B.pelvis*7, dx = G[h+4]-G[w+4], dz = G[h+6]-G[w+6]; this.lib.sample(c, 0, a.pose); const S = p.sk.fk(a.pose, [a.pose[NQ], a.pose[NQ+1], a.pose[NQ+2]]), a0 = Math.atan2(S[h+4]-S[w+4], S[h+6]-S[w+6]), yaw = Math.atan2(dx, dz)-a0, hx = S[w+4]*p.s, hz = S[w+6]*p.s; p.yaw = yaw; const q = new THREE.Quaternion().setFromAxisAngle(UP, yaw), px = p.x+G[w+4]*p.s, pz = p.z+G[w+6]*p.s; const pose = toPose(p.sk, G, q, new Float32Array(NQ+3)); p.x = px-(hx*Math.cos(yaw)+hz*Math.sin(yaw)); p.z = pz-(-hx*Math.sin(yaw)+hz*Math.cos(yaw)); p.y = g.phys.floor(px, pz, p.y0+.9, 3) ?? g.city.T(px, pz); const lx = px-p.x, lz = pz-p.z, T = p.sk.T; pose[NQ] = (lx*Math.cos(yaw)-lz*Math.sin(yaw))/p.s-T[3]; pose[NQ+1] = (p.y0-p.y)/p.s-T[4]; pose[NQ+2] = (lx*Math.sin(yaw)+lz*Math.cos(yaw))/p.s-T[5];
+    p.frozen = null; a.pose.set(pose); a.fresh = 1; a.mode = 'x'; const d = a.play(clip, up ? { fade:.55, next:'loco' } : { fade:.8 }); p.pose = null; p.busy = this.time+d; p.state = 'up'; p.until = this.time+d; p.v = 0; p.edge = null;
   }
   /** the driver of a stolen car ends up on the street */
   pullOut(c) { if (c.out) { const o = c.out; o.robbed = c; this.g.emit('crime', { kind:'carjack', x:o.x, z:o.z, p:o }); return; } const v = c.v, av = c.drv?.av || this.pick(); if (!av || !v) return; const m = v.model, x = v.x+v.rx*(m.wid/2+1.0)-v.fx*.3, z = v.z+v.rz*(m.wid/2+1.0)-v.fz*.3, p = this.add(av, { state:'watch' }); if (c.drv) p.k = c.drv.k; p.x = x; p.z = z; p.yaw = Math.atan2(-v.rx, -v.rz); p.y = this.g.phys.floor(x, z, v.y+1.5, 4) ?? v.y; p.until = this.time+9; p.face = [v.x, v.z]; p.mood = 1; c.drv = null; p.robbed = c; this.g.after((700)/1000, () => { if (!p.gone) { p.bark('steal'); p.gesture('talk_angry'); } }); this.g.emit('crime', { kind:'carjack', x, z, p }); }
