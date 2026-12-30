@@ -3,9 +3,9 @@
 import { dist2 } from '../core/util.js';
 import { KINDS, DIMS } from '../../data/minds.js';
 
-const IX = new Map(); export const MAX = 700;
+const IX = new Map(); export const MAX = 700, DONE = new Uint8Array(MAX); // DONE: facts that have just happened
 /** the number of a fact; a new word gets the next one */
-export const fact = s => { let i = IX.get(s); if (i === undefined) IX.set(s, i = IX.size); return i; };
+export const fact = s => { let i = IX.get(s); if (i === undefined) { IX.set(s, i = IX.size); if (s.startsWith('e:')) DONE[i] = 1; } return i; };
 export class Situation {
   constructor() { this.on = new Uint8Array(MAX); this.w = new Float32Array(MAX); this.L = []; }
   clear() { for (const i of this.L) { this.on[i] = 0; this.w[i] = 0; } this.L.length = 0; return this; }
@@ -33,7 +33,7 @@ const JOB = map(`techie: coder product designer; officejob: sales hr boss intern
   cleaner: cleaner sweeper chambermaid; doctor: doctor dentist; teacher: teacher lecturer instructor; lawyer: lawyer judge; taxidriver: taxi; busdriver: busman; truckdriver: trucker`);
 /** what somebody carries or wears (js/actors/things.js) */
 const WEAR = [[/coffee|cup$/, 'coffee'], [/beer|wine|juice|bottle|tumbler/, 'drink'], [/^bag|shop|sack|crate|parcel/, 'bag'], [/umbrella/, 'umbrella'], [/^sign|placard|^banner/, 'sign'], [/flag/, 'flag'], [/guitar|drum|sax|trumpet|violin|darbuka/, 'instrument'], [/pita|sandwich|bun|burekas|cone|corn|pizza/, 'eating'], [/^phone/, 'phone']];
-const TWO = /scooter|motor|bike|bicycle/, SAD = [0, 'pain', 'loss', 'rude', 'risk', 'mess'], num = s => { const o = {}, w = s.split(' '); for (let i = 0; i+1 < w.length; i += 2) o[w[i]] = +w[i+1]; return o; };
+const TWO = /scooter|motor|bike|bicycle/, num = s => { const o = {}, w = s.split(' '); for (let i = 0; i+1 < w.length; i += 2) o[w[i]] = +w[i+1]; return o; };
 /** how much a happening stays in the air, and whether it was a good or a bad deed */
 const DEED = {}; for (const k in KINDS) { const v = num(KINDS[k][0]), g = n => v[n] || 0; DEED[k] = { i:fact('e:'+k), w:Math.min(1, .18+Math.max(g('show'), g('pain'), g('loss'), g('risk')*.9, g('noise')*.6, g('fun')*.8, g('warm')*.7, g('mess')*.8)), bad:g('pain')+g('loss')+g('rude')*.7+g('mess')*.4+g('law')*.3, good:g('good')+g('warm')*.5 }; }
 /** so ordinary that nobody would talk about it a minute later */
@@ -62,7 +62,7 @@ export class Senses {
     const put = (n, w, u, wide) => { const o = best[n]; if (o && !(u && o.u && g.life.open(u) && !g.life.open(o.u))) { if (o.w < w) { o.w = w; if (u) o.u = u; } return; } if (o) { o.w = w; o.u = u; return; } L.push(best[n] = { i:fact(n), n, w, u, wide }); };
     if (F) {
       F.units(x, z, 8, t => { const q = t.o, dx = x-q.x, dz = z-q.z, across = dx*q.nx+dz*q.nz, along = Math.max(0, Math.abs(dx*q.nz-dz*q.nx)-Math.abs((q.b ?? 2)-(q.a ?? -2))/2), d = Math.hypot(along, Math.max(0, across)), n = SHOP[q.u.kind]; if (n && across > -1.5 && d < 7.5) put(n, d < 3 ? 1 : 1-(d-3)*.15, q.u); });
-      F.props(x, z, 12, t => { const d = Math.hypot(t.x-x, t.z-z); if (t.k === 'tree') { if (t.base?.includes('bush')) { if (d < 3.5) put('flowerbed', .7); return; } if (d < 6) { put('tree', 1-d*.08); if (/palm|date|washi/.test(t.name?.[1]?.toLowerCase() || '')) put('palm', 1-d*.08); } return; } const kind = t.o.kind, n = PROP[kind]; if (!n || d > (REACH[n] || 4)) return; if (t.mk?.has('fallen') && /scooter|bike|moto/.test(kind)) { put('scooterlying', 1); return; } put(n, 1-d/(REACH[n] || 4)*.5); });
+      F.props(x, z, 12, t => { const d = Math.hypot(t.x-x, t.z-z); if (t.k === 'tree') { if (t.base.includes('bush')) { if (d < 3.5 && t.base.includes('flower')) put('flowerbed', .7); return; } if (d < 6) { put('tree', 1-d*.08); if (t.base.includes('palm')) put('palm', 1-d*.08); } return; } const kind = t.o.kind, n = PROP[kind]; if (!n || d > (REACH[n] || 4)) return; if (t.mk?.has('fallen') && /scooter|bike|moto/.test(kind)) { put('scooterlying', 1); return; } put(n, 1-d/(REACH[n] || 4)*.5); });
       let door = 9; F.entrances?.(x, z, 3.2, t => { door = Math.min(door, Math.hypot(t.x-x, t.z-z)); }); if (door < 3.4) put('door', .8);
     }
     const G = g.graph, n = G?.nearest?.(x, z, undefined, 40, l => G.names[l.name][0]); if (n && n.d < 45) { const name = G.names[n.l.name][0]; for (const [re, s] of STREET) if (re.test(name)) put(s, 1, null, true); if (/^שדרות/.test(name)) put('boulevard', .8); if (BIG.test(n.l.cls)) put('bigroad', .8); else if (SMALL.test(n.l.cls)) put('sidestreet', .8); }
@@ -79,7 +79,7 @@ export class Senses {
     const cars = this.cn || 0, jam = this.cj || 0; this.cn = this.cj = 0; if (jam >= 4) S.set('jam', .8); else S.set('nojam', 0); const hot = p.state === 'crowd'; if (n8 > 8 || hot) S.set('crowd', hot ? .7 : .8); if (n15 >= 3 || hot) S.set('people', 0); if (!n15 && !inside && !hot && cars < 3) S.set('empty', .8);
     for (const a of g.life?.animals || []) { const d = dist2(a.x, a.z, x, z); if (d > 80 || a.gone) continue; if (a.owner === p) S.set('mydog'); else S.set(a.animal === 'cat' ? 'cat' : a.animal === 'dog' ? 'dog' : 'birds', 1-Math.sqrt(d)*.06); } if (!inside && !S.has('dark') && !S.has('rain')) S.set('birds', .3);
     const R = g.rally; if (R?.on && !R.bare) { const C = R.crowd, on = C?.inside?.(x, z, 12); if (on) { S.set('rally'); S.set('drums', .4); S.set('crowd', .5); if (R.course?.fire?.on && dist2(x, z, R.course.fx, R.course.fz) < 900) S.set('smoke'); } else if (C?.inside?.(x, z, 330)) S.set('rallynear', .9); }
-    for (const s of R?.small?.stands || []) { const d = dist2(s.x, s.z, x, z), k = s.type || s.o?.type || ''; if (/candles|party/.test(k)) continue; if (d < (s.r+10)**2) { S.set('rally', .8); break; } else if (d < 110*110) S.set('rallynear', .6); }
+    for (const s of R?.small?.stands || []) { const d = dist2(s.x, s.z, x, z), k = s.q?.o?.type || ''; if (k === 'party') { if (d < 3600) S.set('party', .8); continue; } if (k === 'candles') { if (d < 1600) S.set('vigil', .9); continue; } if (d < (s.r+10)**2) { S.set('rally', .8); break; } else if (d < 110*110) S.set('rallynear', .6); }
   }
   // ------------------------------------------------------------------ who I am
   self(S, p, C) {
@@ -88,7 +88,7 @@ export class Senses {
     const old = p.av?.tags?.includes('older'); S.set(old ? 'old' : 'young', old ? 1 : .5); if (!m) return; const L = m.life || (p.d2 < 600 && g.minds.live ? g.minds.live(p) : null), E = m.E, N = m.N, M = g.minds.M; if (m.wet > (M?.t ?? t)) S.set('wet'); if (m.role === 'busker') S.set('instrument'); if (m.role === 'tourist') S.set('tourist');
     if (E) { m.settle?.(M?.t ?? 0); if (E[0] > .42 || (C?.mood ?? p.mood) > .8) S.set('angry', .7); if (E[1] > .4) S.set('afraid', E[1]); if (E[2] > .4) S.set('happy', E[2]); if (E[3] > .4) S.set('sad', E[3]); if (E[4] > .4) S.set('ashamed', E[4]); if (E[5] > .5) S.set('inlove', E[5]); if (E[6] > .4) S.set('curious', E[6]); }
     if (N) { if (N[0] > .55) S.set('hurry', N[0]); if (N[1] > .6) S.set('hungry', N[1]); if (N[2] > .62) S.set('tired', N[2]); if (N[3] > .7) S.set('lonely', N[3]); if (N[4] > .6) S.set('broke', N[4]); }
-    const tie = p.co?.tie || ''; if (/^couple/.test(tie)) S.set('partner'); else if (p.co || p.group) S.set('friends', .5); if (p.co?.m.length > 1) S.off('alone'); if (/tourist/.test(tie)) S.set('tourist'); if (/flatmates/.test(tie)) S.set('flatmates'); if (m.tags.has('single')) S.set('single', 0);
+    const tie = p.co?.tie || ''; if (/^couple|^date/.test(tie)) S.set('partner'); else if (p.co || p.group) S.set('friends', .5); if (p.co?.m.length > 1 || p.group?.m?.length > 1) S.off('alone'); if (/tourist/.test(tie)) S.set('tourist'); if (/flatmates/.test(tie)) S.set('flatmates'); if (m.tags.has('single')) S.set('single', 0);
     if (L) { const j = JOB[L.job]; if (j && !(j === 'cop')) S.set(j, .8); if (/flat|shared/.test(L.home?.live || '')) S.set('renter', .5); if (L.home?.live === 'shared') S.set('flatmates', .4); if (L.tags?.has?.('parent')) S.set('kids', .5); const w = L.now; if (w?.id === 'towork' || w?.to === 'work') S.set('towork', .7); else if (w?.from === 'work') S.set('fromwork', .7); }
     if (/^police/.test(p.av?.id || '')) { S.set('cop'); S.off('police'); }
   }

@@ -4,7 +4,7 @@ export const LINES = {
   // ------------------------------------------------------------------ nearly run over, on foot
   near: [
     ['plc_n1', 'מעבר חצייה! ... הפסים הלבנים! ... זה לא קישוט!', "A zebra crossing! ... The white stripes! ... They're not decoration!", { need:'oncrossing', mood:.85, shout:true, to:'any' }],
-    ['plc_n2', 'הקפה! ... כמעט שפכת לי את הקפה! ... וגם את החיים!', "My coffee! ... You nearly spilt my coffee! ... And my life!", { need:'coffee|drink', mood:.8, shout:true, to:'any' }],
+    ['plc_n2', 'הקפה! ... כמעט שפכת לי את הקפה! ... וגם את החיים!', "My coffee! ... You nearly spilt my coffee! ... And my life!", { need:'coffee', mood:.8, shout:true, to:'any' }],
     ['plc_n3', '<תיזהר|תיזהרי>, כלב! ... הוא יותר חשוב ממני!', "Careful, dog! ... He matters more than I do!", { need:'mydog', mood:.8, shout:true }],
     ['plc_n4', 'שמונים שנה אני {הולך|הולכת} פה ברגל! ... לא היום נפסיק!', "Eighty years I've been walking here! ... We're not stopping today!", { need:'old', mood:.8, shout:true, to:'any' }],
     ['plc_n5', 'הביצים! ... יש לי פה ביצים!', "The eggs! ... I've got eggs in here!", { need:'bag', mood:.8, shout:true }],
@@ -36,7 +36,7 @@ export const LINES = {
   ],
   // ------------------------------------------------------------------ somebody walked into me
   bump: [
-    ['plc_b1', 'הקפה שרד. ... אני פחות.', "The coffee survived. ... I'm less sure about me.", { need:'coffee|drink', mood:.45, to:'any' }],
+    ['plc_b1', 'הקפה שרד. ... אני פחות.', "The coffee survived. ... I'm less sure about me.", { need:'coffee', mood:.45, to:'any' }],
     ['plc_b2', 'צפוף פה, אבל לא עד כדי כך.', "It's crowded here, but not that crowded.", { need:'crowd|rally', mood:.45, to:'any' }],
     ['plc_b3', 'כל הרחוב ריק, ובחרת דווקא בי?', "The whole street's empty, and you picked me?", { need:'empty', mood:.5, to:'any' }],
     ['plc_b4', 'רגע, ... לא, לא <אתה|את>. ... מישהו נכנס בי. ... כן, עם הגוף.', "Hold on, ... no, not you. ... Somebody's just walked into me. ... Yes, bodily.", { need:'phone', mood:.4 }],
@@ -128,6 +128,18 @@ export const LINES = {
     ['plc_e10', 'שלום! ... אם השאלה היא מתי האוטובוס, גם אני {שואל|שואלת}.', "Hello! ... If the question is when the bus comes, I'm asking it too.", { need:'stop !shabbat', mood:.35, to:'any' }],
     ['plc_e11', 'שלום! ... אני {אחרון|אחרונה} בתור. ... עכשיו <אתה אחרון|את אחרונה>.', "Hello! ... I'm last in the queue. ... Now you are.", { need:'queue', mood:.3 }],
     ['plc_e12', 'צהריים טובים! ... אכלת כבר משהו?', "Good afternoon! ... Have you eaten anything yet?", { need:'noon', mood:.2, to:'any' }],
+    ['plc_e13', 'שלום! ... יורד לך דם. ... חוץ מזה, מה נשמע?', "Hello! ... You're bleeding. ... Apart from that, how are things?", { need:'youhurt', mood:.35, to:'any' }],
+    ['plc_e14', 'שלום! ... נרטבת, או שזה סגנון?', "Hello! ... Did you get wet, or is that a style?", { need:'youwet !rain', mood:.2, to:'any' }],
+    ['plc_e15', 'שלום! ... על השלט אפשר להתווכח, על הכתב לא.', "Hello! ... The sign is open to debate, the handwriting isn't.", { need:'yousign', mood:.25, to:'any' }],
+    ['plc_e16', 'שלום לכלב! ... וגם לך, אם כבר.', "Hello to the dog! ... And to you, while I'm at it.", { need:'youdog', mood:.15, to:'any' }],
+    ['plc_e17', 'שלום... ... אפשר לשים את זה בצד? ... תודה. ... אז שלום.', "Hello... ... Could that go somewhere else? ... Thank you. ... So, hello.", { need:'youarmed', mood:.5, to:'any' }],
+    ['plc_e18', 'שלום. ... ראיתי מה היה פה קודם. ... אני {עומד|עומדת} רחוק, אם זה בסדר.', "Hello. ... I saw what happened here before. ... I'll stand over here, if that's all right.", { need:'youbad', mood:.4, to:'any' }],
+    ['plc_e19', 'שלום! ... ראיתי מה עשית קודם. ... יש עוד אנשים כאלה? ... יופי.', "Hello! ... I saw what you did before. ... There are still people like that? ... Good.", { need:'youkind', mood:.15, to:'any' }],
+    ['plc_e20', 'שבת שלום! ... נכנסה, יצאה, אני כבר לא {עוקב|עוקבת}. ... אבל שלום.', "Shabbat shalom! ... It's come in, it's gone out, I've lost track. ... But shalom.", { need:'fridayeve|shabbat', mood:.2, to:'any' }],
+    ['plc_e21', 'שלום! ... לאט, לאט, מה בוער?', "Hello! ... Slowly, slowly, where's the fire?", { need:'yourunning', mood:.3, to:'any' }],
+    ['plc_e22', 'שלום! ... אם זה בשביל החניה, אני רק {עומד|עומדת} פה.', "Hello! ... If it's about the parking space, I'm only standing here.", { need:'parked standing', mood:.3, to:'any' }],
+    ['plc_e23', 'שלום! ... הצד בשמש תפוס, אבל אפשר לעמוד לידי.', "Hello! ... The sunny side's taken, but there's room next to me.", { need:'sunny winter standing|sitting', mood:.2, to:'any' }],
+    ['plc_e24', 'שלום! ... מה ידוע לך על השלט הזה? ... הוא אומר כן, לא, ורק לתושבים.', "Hello! ... What do you know about this sign? ... It says yes, no, and residents only.", { need:'pole parked', mood:.3, to:'any' }],
   ],
   // ------------------------------------------------------------------ rain and what else falls from the sky
   rain: [
@@ -200,14 +212,14 @@ export const LINES = {
     ['plc_f10', 'אמא שואלת מתי אני קונה דירה. ... גם אני {אוהב|אוהבת} בדיחות.', "Mum asks when I'm buying a flat. ... I like jokes, too.", { need:'renter|flatmates young', mood:.35, to:'any' }],
   ],
   date: [
-    ['plc_d1', 'ערב רומנטי. ... שנינו בטלפון, אבל באותו שולחן.', "A romantic evening. ... We're both on the phone, but at the same table.", { need:'sitting evening|night', mood:.3, to:'any' }],
+    ['plc_d1', 'ערב רומנטי. ... שנינו בטלפון, אבל באותו שולחן.', "A romantic evening. ... We're both on the phone, but at the same table.", { need:'sitting evening|night partner', mood:.3, to:'any' }],
     ['plc_d2', 'את הפרחים קנו עכשיו, בחנות פה ליד. ... ראיתי. ... זה עדיין נחשב.', "Those flowers were bought just now, in the shop next door. ... I saw. ... It still counts.", { need:'flowers sitting', mood:.2, to:'any' }],
-    ['plc_d3', 'מנגנים פה את השיר שלנו. ... בערך.', "They're playing our song. ... More or less.", { need:'busker partner|sitting', mood:.2, to:'any' }],
+    ['plc_d3', 'מנגנים פה את השיר שלנו. ... בערך.', "They're playing our song. ... More or less.", { need:'busker partner', mood:.2, to:'any' }],
     ['plc_d4', 'בסרטים מתנשקים בגשם. ... בחיים מחפשים מונית.', "In films people kiss in the rain. ... In life they look for a taxi.", { need:'rain', mood:.35, to:'any' }],
-    ['plc_d5', 'כוכבים. ... שניים, אבל שלנו.', "Stars. ... Two, but they're ours.", { need:'clearnight partner|inlove|sitting', mood:.1, to:'any' }],
-    ['plc_d6', 'שעתיים מדברים, ועוד לא הזכירו פה אקס אחד. ... זה חשוד.', "Two hours of talk, and nobody's mentioned a single ex. ... That's suspicious.", { need:'sitting evening|night', mood:.3, to:'any' }],
-    ['plc_d7', 'חמישים שנה ביחד. ... עוד מעט נחליט אם זה רציני.', "Fifty years together. ... Soon we'll decide whether it's serious.", { need:'old partner|sitting', mood:.15, to:'any' }],
-    ['plc_d8', 'כל העיר בדייט. ... אנחנו פה בגלל הצ׳יפס.', "The whole city's on a date. ... We're here for the chips.", { need:'thursday|satnight sitting', mood:.25, to:'any' }],
+    ['plc_d5', 'כוכבים. ... שניים, אבל שלנו.', "Stars. ... Two, but they're ours.", { need:'clearnight partner|inlove', mood:.1, to:'any' }],
+    ['plc_d6', 'שעתיים מדברים, ועוד לא הזכירו פה אקס אחד. ... זה חשוד.', "Two hours of talk, and nobody's mentioned a single ex. ... That's suspicious.", { need:'sitting evening|night partner', mood:.3, to:'any' }],
+    ['plc_d7', 'חמישים שנה ביחד. ... עוד מעט נחליט אם זה רציני.', "Fifty years together. ... Soon we'll decide whether it's serious.", { need:'old partner', mood:.15, to:'any' }],
+    ['plc_d8', 'כל העיר בדייט. ... אנחנו פה בגלל הצ׳יפס.', "The whole city's on a date. ... We're here for the chips.", { need:'thursday|satnight sitting !alone', mood:.25, to:'any' }],
   ],
   // ------------------------------------------------------------------ at the bar, at night
   bar: [
@@ -239,7 +251,7 @@ export const LINES = {
     ['plc_k3', 'סליחה, אדוני. ... אה. ... עמוד.', "Excuse me, sir. ... Oh. ... A lamp post.", { need:'pole night|late', mood:.3, to:'any' }],
     ['plc_k4', 'החתול הזה הקשיב לי רבע שעה. ... ולא ביקש צ׳ייסר.', "That cat has listened to me for a quarter of an hour. ... And never asked for a shot.", { need:'cat night|late', mood:.2, to:'any' }],
     ['plc_k5', 'לא לכתוב לאקס. ... לא לכתוב לאקס. ... כתבתי לבוס.', "Don't text the ex. ... Don't text the ex. ... I've texted the boss.", { need:'phone night|late', mood:.4, to:'any' }],
-    ['plc_k6', 'הספסל הזה מסתובב. ... לאט, אבל בנעימים.', "This bench is going round. ... Slowly, but pleasantly.", { need:'bench night|late', mood:.2, to:'any' }],
+    ['plc_k6', 'הספסל הזה מסתובב. ... לאט, אבל בנעימים.', "This bench is going round. ... Slowly, but pleasantly.", { need:'bench sitting night|late', mood:.2, to:'any' }],
     ['plc_k7', 'פלאפל בשלוש בלילה זה לא אוכל. ... זאת החלטה.', "Falafel at three in the morning isn't food. ... It's a decision.", { need:'falafel late !shopshut', mood:.25, to:'any' }],
     ['plc_k8', 'אה, יורד גשם. ... חשבתי שאני בוכה.', "Oh, it's raining. ... I thought I was crying.", { need:'rain evening|night|late', mood:.3, to:'any' }],
   ],
@@ -420,7 +432,7 @@ export const LINES = {
     ['plc_124', 'כולם ראו, ואף אחד לא מרים. ... טוב, גם אני רק {מסתכל|מסתכלת}.', "Everybody saw it, and nobody's picking it up. ... All right, I'm only looking, too.", { need:'e:topple|e:broken|e:litter', mood:.3, to:'any' }],
     ['plc_125', 'יד על הארנק. ... הוא שם. ... ריק, אבל שם.', "Hand on the wallet. ... It's there. ... Empty, but there.", { need:'e:theft|e:snatch', mood:.4, to:'any' }],
     ['plc_126', 'לקחו מישהו בניידת. ... ואני {מרגיש אשם|מרגישה אשמה}.', "They've taken somebody away in a patrol car. ... And I'm the one who feels guilty.", { need:'e:arrest', mood:.35, to:'any' }],
-    ['plc_127', 'תמיד כשאני {ממהר|ממהרת} מישהו מנגן משהו יפה.', "Whenever I'm in a hurry somebody plays something beautiful.", { need:'busker|e:music', mood:.2, to:'any' }],
+    ['plc_127', 'תמיד כשאני {ממהר|ממהרת} מישהו מנגן משהו יפה.', "Whenever I'm in a hurry somebody plays something beautiful.", { need:'busker|e:music walking', mood:.2, to:'any' }],
     ['plc_128', 'הרכב הזה מיילל לבד, ואף אחד לא בא. ... ההרגשה מוכרת.', "That car's howling all by itself, and nobody comes. ... I know the feeling.", { need:'e:alarm', mood:.35, to:'any' }],
     ['plc_129', 'הפסקת חשמל. ... סוף סוף לכולם אותו אור.', "A power cut. ... At last everybody's got the same light.", { need:'e:power dark', mood:.25, to:'any' }],
     ['plc_130', 'צעקו פה עכשיו. ... והיום עוד צעיר.', "There's just been some shouting here. ... And the day is young.", { need:'e:shout|e:insult|e:threat morning', mood:.35, to:'any' }],

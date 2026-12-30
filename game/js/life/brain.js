@@ -4,13 +4,13 @@
 // Whoever has nothing to say to the place, the hour or what has just happened keeps his mouth shut: null. Until the numbers are loaded the old choice of audio/lines.js works.
 import { base } from '../core/util.js';
 import { needs, cut, SEEN } from '../../data/brain/truth.js';
-import { Senses, fact, MAX } from './situation.js';
+import { Senses, fact, MAX, DONE } from './situation.js';
 /** talk for its own sake: here silence is better than a sentence that could be said anywhere */
 export const IDLE = new Set('mutter wait table bar rain weather night drunk prices rent date hitech renovation phone_zombie to_you b_table b_bar b_rain b_wait'.split(' '));
 /** weights of the score */
-export const K = { tie:1.7, near:.55, mood:1.2, kind:.4, who:.3, wild:1.5, tame:.5, noise:.8, own:1.1, voice:.5, here:.25, other:-.55, floor:.22, clear:1.7, same:.74 };
+export const K = { tie:1.7, near:.55, mood:1.2, kind:.4, who:.3, wild:1.5, tame:.5, noise:.8, own:1.1, voice:.5, here:.25, other:-.55, floor:.22, clear:1.7, same:.74, hot:.6 }; // hot: when something like this has just happened nobody talks of parking spaces
 const code = c => c.map(c => c.map(s => s[0] === '!' ? -fact(s.slice(1))-1 : fact(s)+1)), SIGHT = {}; for (const k in SEEN) SIGHT[k] = code(cut(SEEN[k])); // as numbers: 5 = fact 4 is true, -5 = it is not
-const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const VIGIL = fact('vigil'), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export class Brain {
   constructor(g, L) { this.g = g; this.L = L; this.X = g ? new Senses(g) : null; this.row = new Map(); this.ix = new Map(); this.last = new Map(); this.talk = []; this.V = null; this.D = 64; this.U = new Float32Array(64); this.R = Math.random; this.top = []; this.stats = { n:0, none:0, ms:0 }; this.idle = IDLE; }
   get T() { return this.g?.people?.time ?? 0; }
@@ -25,6 +25,8 @@ export class Brain {
   of(q, kind) { let r = this.row.get(q[0]); if (!r) { r = { c:code(needs(q[0], kind, q[2], q[3])), i:this.ix.get(q[0]) ?? -1 }; r.odd = r.i < 0 ? .5 : this.odd[r.i]/255; this.row.set(q[0], r); } return r; }
   /** is it true here and now? < 0 = no, else how much it hangs on what is here */
   tie(c, S) { let t = 0; for (const o of c) { let b = -1; for (const a of o) { if (a > 0 ? S.on[a-1] : !S.on[-a-1]) { const w = a > 0 ? Math.max(.12, S.w[a-1]*(this.fw ? Math.max(this.fw[a-1], .15) : .6)) : 0; if (w > b) b = w; } } if (b < 0) return -1; t += b; } return t; }
+  /** does it speak of something that has just happened */
+  after(c, S) { for (const o of c) for (const a of o) if (a > 0 && DONE[a-1] && S.on[a-1]) return true; return false; }
   /** the middle of everything that is true here */
   middle(S) { const U = this.U, D = this.D, F = this.facts; U.fill(0); for (const i of S.L) { const f = this.fv[i], w = f < 0 ? 0 : S.w[i]*this.fw[i]; if (w > 0) for (let k = 0, o = f*D; k < D; k++) U[k] += F[o+k]*w; } let l = 0; for (let k = 0; k < D; k++) l += U[k]*U[k]; l = 1/(Math.sqrt(l) || 1); for (let k = 0; k < D; k++) U[k] *= l; }
   /** nearness of a line to the middle, in steps of chance: 0 = like any line, 2 = clearly about this */
@@ -33,11 +35,12 @@ export class Brain {
   same(a, b) { if (a < 0 || b < 0) return 0; const V = this.V, D = this.D; let s = 0; for (let k = 0, x = a*D, y = b*D; k < D; k++) s += V[x+k]*V[y+k]; return s/16129; }
   /** a line of these kinds for this person at this moment, or null. C.S = the situation if somebody has worked it out already, C.to = who is meant, C.short = seconds it may take */
   pick(kinds, p, C = {}, V) {
-    const at = performance.now(), L = this.L, S = C.S || this.X.of(p, C.to, C), idle = this.idle.has(kinds[0]), T = this.T, mind = this.V !== null, m = C.mood ?? p.mood ?? 0, A = this.top; A.length = 0; if (!idle) for (const k of kinds) if (SIGHT[k]) for (const c of SIGHT[k]) if (c[0] > 0) S.set(c[0]-1); if (!mind) this.load(); else this.middle(S);
-    const I = p.av && this.g?.minds ? this.g.minds.of(p) : null, fun = clamp((I?.funny ?? .5)*.7+(p.temper ?? .5)*.3, 0, 1), rec = !!V?.rec && V.sexOf !== undefined, own = rec && p.vid !== undefined; let n = 0;
+    const at = performance.now(), L = this.L, S = C.S || this.X.of(p, C.to, C), idle = this.idle.has(kinds[0]), T = this.T, mind = this.V !== null, m = C.mood ?? p.mood ?? 0, A = this.top; A.length = 0; if (!idle) for (const k of kinds) if (SIGHT[k]) for (const c of SIGHT[k]) if (c[0] > 0) S.set(c[0]-1); if (!mind) this.load(); else this.middle(S); if (idle && S.on[VIGIL]) return null; // nobody chats beside a silent row with candles
+   
+    const I = p.av && this.g?.minds ? this.g.minds.of(p) : null, fun = clamp((I?.funny ?? .5)*.7+(p.temper ?? .5)*.3, 0, 1), rec = !!V?.rec && V.sexOf !== undefined, own = rec && p.vid !== undefined; let hot = 0; if (idle) for (const i of S.L) if (DONE[i] && S.w[i] > hot) hot = S.w[i]; let n = 0;
     for (let k = 0; k < kinds.length; k++) {
       const Q = L.L[kinds[k]], G = SIGHT[kinds[k]]; if (!Q) continue; let t0 = 0; if (G && idle && (t0 = this.tie(G, S)) < 0) continue; for (let j = 0; j < Q.length; j++) {
-        const q = Q[j], o = q[3]; if (!L.fits(o, p, C)) continue; const r = this.of(q, kinds[k]); let t = this.tie(r.c, S); if (t < 0) continue; t = Math.max(t, t0); const z = mind ? clamp(this.near(r.i), -2, 3.5) : 0; if (idle && t < K.floor && z < K.clear) continue; n++;
+        const q = Q[j], o = q[3]; if (!L.fits(o, p, C)) continue; const r = this.of(q, kinds[k]); let t = this.tie(r.c, S); if (t < 0) continue; t = Math.max(t, t0); const z = mind ? clamp(this.near(r.i), -2, 3.5) : 0; if (idle && (t < K.floor && z < K.clear || hot > K.hot && z < 1 && !this.after(r.c, S))) continue; n++;
         let s = K.tie*Math.min(t, 1.5)+K.near*z-(idle ? 0 : k*K.kind)-(o?.mood !== undefined ? Math.abs(o.mood-m)*K.mood : .3)+(o?.who ? K.who : 0)+this.R()*K.noise; s += t > .45 || z > 1.4 ? r.odd*(fun-.3)*K.wild : -r.odd*K.tame;
         const u = this.last.get(q[0]); if (u !== undefined) { const d = Math.max(0, T-u); s -= 3.2*Math.exp(-d/200)+(d < 600 ? 1.1 : 0); } if (rec) { const w = V.worth(q[0], p); s += own ? w >= 8 ? K.own : w >= 4 ? K.own*.6 : K.other : w > 0 ? K.voice+(w > 1.2 ? K.here : 0) : 0; } if (C.short) s -= Math.max(0, (V?.lasts(q[0]) || .25+q[1].length*.06)-C.short)*2;
         if (A.length < 6) A.push({ q, k:kinds[k], s, i:r.i, t, z, odd:r.odd }); else { let w = 0; for (let a = 1; a < 6; a++) if (A[a].s < A[w].s) w = a; if (s > A[w].s) { const e = A[w]; e.q = q; e.k = kinds[k]; e.s = s; e.i = r.i; e.t = t; e.z = z; e.odd = r.odd; } }

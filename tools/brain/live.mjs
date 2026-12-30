@@ -1,0 +1,8 @@
+// Fetches 100 moments from the running game for judge.mjs: node tools/test/live.mjs 8824 'manual&q=low' &   node tools/brain/live.mjs 8824   -> tools/brain/live.json
+import { readFileSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), port = process.argv[2] || 8824, js = async s => { const r = await fetch(`http://127.0.0.1:${port}/js`, { method:'POST', body:s }), t = await r.text(), i = t.indexOf('\n'); if (i > 0 && t.slice(i+1).trim()) console.log(t.slice(i+1, i+500).trim()); return t.slice(0, i < 0 ? undefined : i); };
+console.log(await js(readFileSync(path.join(HERE, '../test/sense.js'), 'utf8')), await js(readFileSync(path.join(HERE, 'live.js'), 'utf8'))); const n = +(process.argv[3] || await js('LIVE.n')); for (let i = 0; i < n; i++) console.log(await js(`LIVE.scene(${i})`));
+const all = JSON.parse(await js('LIVE.take()')), C = {}, W = {}, keep = []; console.log(all.length, 'questions; milliseconds with looking around', await js('LIVE.time()'));
+// a hundred of them: not more than nine of one kind, not more than nine from one street
+for (const q of all.map((q, i) => [q, (i*7919)%all.length]).sort((a, b) => a[1]-b[1]).map(q => q[0])) { const k = q.call.split(',')[0]; if ((C[k] || 0) >= (k === 'mutter' ? 26 : 9) || (W[q.where] || 0) >= 9 || keep.length >= 100) continue; C[k] = (C[k] || 0)+1; W[q.where] = (W[q.where] || 0)+1; keep.push(q); }
+writeFileSync(path.join(HERE, 'live.json'), '[\n'+keep.map(q => JSON.stringify(q)).join(',\n')+'\n]\n'); console.log(keep.length, 'kept', JSON.stringify(C));
