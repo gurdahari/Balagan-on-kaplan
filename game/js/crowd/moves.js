@@ -46,12 +46,25 @@ const M = [
   ['hold',   ['flag_up','hold_sign'],                     1,1, 0, 0, {}, 'r'],
   ['ride',   ['on_shoulders','sit_chair'],                2,1, .125, 1, {}, 'r'],
   ['bear',   ['carry_shoulders','arms_crossed'],          1,1, 0, 0, {}, 'r'],
+  // on a bench or a wall; with something to eat or to drink in the hand
+  ['seat',   ['sit_look','sit_chair'],                    1,1, 0, 0, {}, 'r'],
+  ['eat',    ['eat'],                                     1,1, 0, 0, {}, 'r'],
 ];
 /** people flee faster than the calm run of the clip */
 const RATE = { run:1.32 };
-export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 44, AZ = 5;
+export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 46, AZ = 5;
+/** what people nearby do instead of the plain motion: [clip, share, things in the hands, pictures per beat (missing = the clip runs in its own time), part of the clip]. The small pictures far away keep the plain one */
+const VAR = {
+  idle:[['idle_pockets',.22],['idle_look_around',.16],['drink_idle',.07,[['water_bottle','handR']]],['idle_neutral_4',.12],['fid_look_1',.10],['fid_neck',.05]],
+  idle2:[['idle_neutral_3',.25],['idle_backhands',.15],['idle_breathe',.10],['drink',.06,[['coffee_cup','handR']]],['fid_stretch',.04]],
+  listen:[['listen_2',.35],['think',.10],['look_up',.06]], arms:[['think',.15],['idle_neutral_5',.20]],
+  talk:[['talk_neutral_1',.22],['talk_relaxed',.22],['laugh',.14],['talk_neutral_2',.14],['point',.06]],
+  film:[['take_picture',.30],['selfie',.14]], text:[['phone_talk',.36]],
+  chant:[['chant_both',.18,null,.25],['shout',.12],['horn_blow',.06,[['vuvuzela','handR']]],['whistle',.06],['bang_pot',.05,[['pot','handL'],['spoon','handR']]]],
+  cheer:[['cheer_1',.16],['cheer_3',.14],['cheer_4',.12],['whistle',.12],['wave_1',.10]], clap:[['clap_1',.30,null,.5,.42]], seat:[['sit_relaxed',.40],['sit_phone',.22],['sit_chair',.16]],
+};
 /** looks up the clips: list of { name, n0, n1, b0, b1, top, rate, beat, v, cpm, m:{c,span}, f:{c,span} }; b0/b1 = number of the first picture, v = speed at which the feet do not slide, cpm = cycles per metre for everything that walks. kind = whose pictures: 'r' rally, 's' street */
 export function moves(lib, kind = 'r') {
-  let k = 0; const L = M.map(([name, clips, n0, n1, rate, beat, span = {}, only]) => { const get = s => { for (const c of clips) { const n = typeof c === 'string' ? c : c[s], q = lib.get(n, s); if (q) return { c:q, span:span[n] || 1 }; } return { c:lib.get('idle_neutral_1', s), span:1 }; }, m = get('m'), f = get('f'), v = beat ? 0 : m.c.speed || 0; return { name, n0, n1, beat, none:only && only !== kind, rate:rate || (RATE[name] || 1)/(m.c.dur*m.span), m, f, v:v*(RATE[name] || 1), cpm:v ? 1/(v*m.c.dur*m.span) : 0 }; });
+  let k = 0; const L = M.map(([name, clips, n0, n1, rate, beat, span = {}, only]) => { const get = s => { for (const c of clips) { const n = typeof c === 'string' ? c : c[s], q = lib.get(n, s); if (q) return { c:q, span:span[n] || 1 }; } return { c:lib.get('idle_neutral_1', s), span:1 }; }, m = get('m'), f = get('f'), v = beat ? 0 : m.c.speed || 0; const near = s => (VAR[name] || []).map(([n, p, wear, beats, part]) => ({ c:lib.get(n, s), p, wear, beat:beats || 0, span:part || 1 })).filter(q => q.c); return { name, n0, n1, beat, near:kind === 'r' ? { m:near('m'), f:near('f') } : null, none:only && only !== kind, rate:rate || (RATE[name] || 1)/(m.c.dur*m.span), m, f, v:v*(RATE[name] || 1), cpm:v ? 1/(v*m.c.dur*m.span) : 0 }; });
   for (const q of L) if (!q.none) { q.b0 = k; k += q.n0*AZ; } for (const q of L) if (!q.none) { q.b1 = q.n1 ? k : q.b0; k += q.n1*AZ; q.top = q.n1 || q.n0; } for (const q of L) if (q.none) { const o = L[q.v ? MV.walk : MV.idle]; q.b0 = o.b0; q.b1 = o.b1; q.n0 = o.n0; q.n1 = o.n1; q.top = o.top; } L.cells = k; return L;
 }

@@ -3,6 +3,7 @@ import { THREE, U, std } from '../render/shared.js';
 import { FOOT, TALL } from './atlas.js';
 import { AZ, MV, NMV } from './moves.js';
 import { clamp } from '../core/util.js';
+import { SHOW, SIDE_FS, side } from './light.js';
 export const FS = 12;                                                                          // floats per person: x y z yaw | vx vz since role | layer+.99*step size seed lum
 export const NZ = 6, ZT = 40;                                                                   // groups with a mood of their own: 0 front, 1 middle, 2 back, 3 edge, 4 the other camp, 5 officers; their code in the byte buffer
 const fr = v => v-Math.floor(v), V4 = n => Array.from({ length:n }, () => new THREE.Vector4());
@@ -16,7 +17,7 @@ float crCyc(int m,float sd,float ds){ vec4 M=uMv[m]; return M.w>.5?uCr.y*M.z+sd*
 float crStep(int m,float sd,float ds,vec3 w,float ph,float s){ float v=length(w.xy),c=uMv[m].w; return c<0.&&v>.05?ph*1.0101-clamp(uCr.x-w.z,0.,2.)*v*c/s:crCyc(m,sd,ds); }   // whoever walks: the step follows the speed; w = speed and since, ph = step at that moment, s = size
 `;
 const VS = PICK + /* glsl */`
-attribute vec4 iA,iB,iC,iT,iU; uniform vec4 uCell; uniform vec2 uHalf; flat varying vec4 fT; flat varying vec4 fI; flat varying vec3 fR,fU,fF,fH; flat varying vec4 fK; varying vec3 vCu; uniform vec4 uKp[10]; uniform vec3 uHr[16];
+attribute vec4 iA,iB,iC,iT,iU; uniform vec4 uCell; uniform vec2 uHalf; flat varying vec4 fT,fI,fH,fK; flat varying vec3 fR,fU,fF; varying vec3 vCu; uniform vec4 uKp[10]; uniform vec4 uHr[16];
 vec3 crowdQuad(){
   vec3 P=iA.xyz; float role=iB.w; float ds=distance(P.xz,uSt.xz); P.xz+=iB.xy*clamp(uCr.x-iB.z,0.,2.); vec3 V=cameraPosition-(P+vec3(0.,.95,0.)); float D=length(V),dh=max(length(V.xz),.001),sd=iC.z;
   if(role<-.5||D<uCr.z*(.94+.12*fract(sd*91.7))) return vec3(0.,-9999.,0.);
@@ -29,15 +30,15 @@ vec3 crowdQuad(){
 `;
 /** the step (0..1) in which somebody is at time t: F = table, o = place in it, mv = atlas.mv; to be kept in the fraction of F[o+8] when a new direction is written */
 export const stepOf = (F, o, t, mv) => { const r = F[o+7], q = mv[(r < -.5 ? -1-r : r)-1], v = Math.hypot(F[o+4], F[o+5]); let c = fr(F[o+8])*1.0101; if (q?.cpm && v > .05) c += clamp(t-F[o+6], 0, 2)*v*q.cpm/F[o+9]; else if (q && !q.beat) c = t*q.rate*(.92+F[o+10]*.16)+F[o+10]*7; return fr(c); };
-const FR = `precision highp sampler2DArray; uniform sampler2DArray uCa,uCn; flat varying vec4 fT; flat varying vec4 fI; flat varying vec3 fR,fU,fF,fH; flat varying vec4 fK; varying vec3 vCu; vec4 gN;`;
+const FR = `precision highp sampler2DArray; uniform sampler2DArray uCa,uCn; flat varying vec4 fT,fI,fH,fK; flat varying vec3 fR,fU,fF; varying vec3 vCu; vec4 gN;`;
 export class FarCrowd {
   /** atlas = CrowdAtlas.of(g), buf and tint = tables of the people, hands = where telephones are held, CU = crowdSet() */
   constructor(R, atlas, buf, tint, hands, CU) {
     this.scene = R.scene; this.R = R; this.F = new THREE.InstancedInterleavedBuffer(buf, FS); this.F.setUsage(THREE.DynamicDrawUsage); this.T = new THREE.InstancedInterleavedBuffer(tint, 8); this.T.setUsage(THREE.DynamicDrawUsage); this.at = atlas;
-    this.n = buf.length/FS; const un = { ...CU, uKp:atlas.B.un.uKp, uHr:atlas.B.un.uHr, uCa:{ value:atlas.col.texture }, uCn:{ value:atlas.nor.texture }, uCell:{ value:new THREE.Vector4(1/atlas.cols, 1/atlas.rows, atlas.cols, 0) }, uHalf:this.half = { value:new THREE.Vector2(atlas.half, .01) } };
+    this.n = buf.length/FS; const un = { ...CU, uKp:atlas.B.un.uKp, uHr:atlas.B.un.uHr, uCa:{ value:atlas.col.texture }, uCn:{ value:atlas.nor.texture }, uCell:{ value:new THREE.Vector4(1/atlas.cols, 1/atlas.rows, atlas.cols, 0) }, uHalf:this.half = { value:new THREE.Vector2(atlas.half, .01) }, ...SHOW };
     atlas.mv.forEach((m, i) => { CU.uMv.value[i].set(m.b0*16+m.n0, m.b1*16+m.top, m.rate, m.beat || -m.cpm); });
-    this.mat = std({ roughness:.86, envMapIntensity:1 }, { key:'crowdfar', uniforms:un, vs:VS, vnormal:'vec3 bp=crowdQuad(); objectNormal=vec3(0.,1.,0.);', vmain:'transformed=bp;', fs:FR,
-      map:`{ vec4 c=textureLod(uCa,vec3(vCu.xy,fI.x),fI.w); if(c.a<mix(.34,.16,fI.w*.3)) discard; vec3 k=c.rgb; float L=dot(k,vec3(.2126,.7152,.0722)); gN=textureLod(uCn,vec3(vCu.xy,fI.x),max(0.,fI.w-1.)); float m=clamp((1.-c.a)*2.,0.,1.)*step(.5,c.a+.18)*fT.a; vec3 t=pow(fT.rgb,vec3(2.2)); k=mix(k,t*clamp(pow(L/max(fI.y,.004),.72),0.,2.2),m); float hb=gN.b/max(gN.a,.3); if(vCu.z>.62) k*=mix(vec3(1.),fH,smoothstep(.45,.62,hb)*(1.-smoothstep(.80,.95,hb))*(1.-smoothstep(.10,.30,L)*step(1.01,fH.r))); k*=mix(1.,fI.z*2.,hb*.8); if(fK.x>=0.&&vCu.z>.7&&gN.b>.42*gN.a&&gN.y>(.5+fK.w*.32)*gN.a) k=fK.rgb; diffuseColor.rgb=k*mix(.24,1.,smoothstep(.10,.78,vCu.z)); }`,
+    this.mat = std({ roughness:.86, envMapIntensity:1 }, { key:'crowdfar', uniforms:un, vs:VS, vnormal:'vec3 bp=crowdQuad(); objectNormal=vec3(0.,1.,0.);', vmain:'transformed=bp;', fs:FR+SIDE_FS, emissive:side(),
+      map:`{ vec4 c=textureLod(uCa,vec3(vCu.xy,fI.x),fI.w); if(c.a<mix(.34,.16,fI.w*.3)) discard; vec3 k=c.rgb; float L=dot(k,vec3(.2126,.7152,.0722)); gN=textureLod(uCn,vec3(vCu.xy,fI.x),max(0.,fI.w-1.)); float m=clamp((1.-c.a)*2.,0.,1.)*step(.5,c.a+.18)*fT.a; vec3 t=pow(fT.rgb,vec3(2.2)); k=mix(k,t*clamp(pow(L/max(fI.y,.004),.72),0.,2.2),m); float hb=gN.b/max(gN.a,.3); if(vCu.z>.62&&fH.w<5.) k=mix(k,min(k*fH.rgb,vec3(fH.w*1.9)),smoothstep(.45,.62,hb)*(1.-smoothstep(.80,.95,hb))*(1.-smoothstep(.10,.30,L)*step(1.01,fH.r))); k*=mix(1.,fI.z*2.,hb*.8); if(fK.x>=0.&&vCu.z>.7&&gN.b>.42*gN.a&&gN.y>(.5+fK.w*.32)*gN.a) k=fK.rgb; diffuseColor.rgb=k*mix(.24,1.,smoothstep(.10,.78,vCu.z)); }`,
       normal:`{ vec2 q=(gN.xy/max(gN.a,.2))*2.-1.; q=clamp(q,-1.,1.); vec3 n=fR*q.x+fU*q.y+fF*sqrt(max(.05,1.-dot(q,q))); normal=normalize(mat3(viewMatrix)*n); }` });
     this.shade = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-3, uniforms:{ uCr:CU.uCr }, vertexShader:`attribute vec4 iA,iB; uniform vec4 uCr; varying vec2 p; varying float k; void main(){ vec3 P=iA.xyz; P.xz+=iB.xy*clamp(uCr.x-iB.z,0.,2.); float D=distance(P,cameraPosition); k=(1.-smoothstep(38.,60.,D))*step(-60.,iB.w); p=position.xy; vec3 w=P+vec3(p.x*.52,.022,p.y*.52); gl_Position=k<=0.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(w,1.); }`, fragmentShader:`varying vec2 p; varying float k; void main(){ float r=1.-dot(p,p); if(r<=0.) discard; gl_FragColor=vec4(0.,0.,0.,r*r*.62*k); }` });
     // telephones held up: torches as points of light that stay visible over the whole street, and the blue shine of screens that are filming
