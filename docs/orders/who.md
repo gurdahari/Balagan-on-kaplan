@@ -1,9 +1,9 @@
-# Who is at work (30 Dec, 18:06; the owner's limit: at most fifteen jobs at the same time, helpers and browsers together)
-**At work (11):** speed, protest, minds, rooms, missions, people, city, indoor, combat, brain, talk2 (and `main`). Test browsers: 3 for the helpers (`slot web`), 1 for main.
-**Next, as soon as somebody has finished (in this order):** pulse (new: scan of the whole city), town, voices (250 lines for `brain`, the best long conversations).
-**Asleep:** talk1 (23 threads done 18:01), today (first step done 16:53), life (everyday scenes), ride, things, look (walls in the shade, ground, window frames), scenes (balconies, next sixty), damage, sea (after city), sound (missing `bike.scrape`, `bike.stand`, `moto.fall`), dialogue.
+# Who is at work (30 Dec, 21:12; the owner's limit: at most fifteen jobs at the same time, helpers and browsers together)
+**At work (11):** minds, combat, missions, rooms, people, city, brain, protest, talk2, town, pulse (and `main`). Test browsers: 3 for the helpers (`slot web`), 1 for main.
+**Next, as soon as somebody has finished (in this order):** speed (weak Windows computer), voices (list of `brain`, the best long conversations), indoor (pictures, then the next step), ride (locks, thieves).
+**Asleep:** talk1 (23 threads done), today (first step done 16:53), life (everyday scenes), things, look (walls in the shade, ground, window frames), scenes (balconies, next sixty), damage, sea (after city), sound (missing `bike.scrape`, `bike.stand`, `moto.fall`), dialogue.
 
-# Who is who 
+# Who is who
 | name | area |
 |---|---|
 | protest | protest evening, crowd, police at the rally |
@@ -16,7 +16,7 @@
 | sound | everything heard, sound.js, radio |
 | dialogue | texts in game/data/dialogue |
 | missions | missions, phone, large map, saving |
-| main | coordinator: merges, tests the whole, publishes |
+| main | coordinator: merges, tests the whole, publishes | main |
 | voices | recorded Hebrew voices, chants of the crowd |
 | life | map of Tel Aviv life, engine for all actions (E, wheel), street scenes; game/js/life |
 | ride | motorbikes, bicycles, scooters, locks, thieves |
