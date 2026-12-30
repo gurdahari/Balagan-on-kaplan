@@ -33,7 +33,18 @@ def seam_smooth(rot, pos, fps, w=.2):
 def make_solver(b, raw, sex):
     rot, pos = M.load(raw, sex + '_idle_neutral_01', b.rig); pos = M.center_feet(b.rig, rot[:1], pos[:1]); pos = pos - [0, min_y(b, rot[:1], pos)[0], 0]
     s = pose.Solver(b.rig, rot[0], pos[0], b.grip, 1.0 if sex == 'm' else .493 / .557); s.calibrate(b)
-    s.loco = lambda n: M.loco(raw, f'{sex}_{n}', b.rig); s.take = lambda n: M.load(raw, f'{sex}_{n}', b.rig); return s
+    s.loco = lambda n: M.loco(raw, f'{sex}_{n}', b.rig); s.take = lambda n: M.load(raw, f'{sex}_{n}', b.rig); s.cache = {}
+    def loop(n):
+        if n not in s.cache: s.cache[n] = settle(b, M.build(raw, {sex: b.rig}, lambda *a: None, 20, only={n})[0])
+        return s.cache[n]
+    s.loop = loop; return s
+def settle(b, c):
+    """last touches to a mocap clip: seams, soles exactly on the floor (the takes float or sink by a few millimetres)"""
+    if c['name'] in ('idle_look_around', 'dance_neutral', 'wave_2', 'clap_1'): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'])
+    if (c['sex'], c['name']) == ('f', 'run_neutral_1'): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'], .07)
+    if not c['name'].startswith('sit'):
+        lo = min_y(b, c['rot'][:-1], c['pos'][:-1]); d = np.percentile(lo, 12 if c['speed'] else 50); c['pos'] = c['pos'] - [0, d, 0]; c['ground'] = float(d)
+    return c
 
 def collect(raw, rawav, log=print, mocap=True, author=True):
     body = {x: light_body(rawav, x) for x in 'mf'}; rigs = {x: body[x].rig for x in 'mf'}; out = []
@@ -41,16 +52,11 @@ def collect(raw, rawav, log=print, mocap=True, author=True):
         slow = [c for c in M.build(raw, rigs, log, 20) if c['name'].split('_')[0] not in FAST]
         quick = [c for c in M.build(raw, rigs, lambda *a: None, 24) if c['name'].split('_')[0] in FAST]
         for c in slow + quick:
-            b = body[c['sex']]
-            if c['name'] in ('idle_look_around', 'dance_neutral', 'wave_2', 'clap_1'): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'])
-            if (c['sex'], c['name']) == ('f', 'run_neutral_1'): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'], .07)
-            if not c['name'].startswith('sit'):
-                # soles exactly on the floor (the takes float or sink by a few millimetres)
-                lo = min_y(b, c['rot'][:-1], c['pos'][:-1]); d = np.percentile(lo, 12 if c['speed'] else 50); c['pos'] = c['pos'] - [0, d, 0]; c['ground'] = float(d)
+            settle(body[c['sex']], c)
             c['meta'] = {}; c['src'] = 'mocap'; out.append(c)
-        order = list(M.LOCO) + list(M.STATIC); out.sort(key=lambda c: (order.index(c['name']), 'mf'.index(c['sex'])))
+        order = list(M.LOCO) + list(M.STATIC) + list(M.FIDGET); out.sort(key=lambda c: (order.index(c['name']), 'mf'.index(c['sex'])))
     if author:
-        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street
+        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily
         for x in 'mf':
             s = make_solver(body[x], raw, x)
             for n, f in AU.REG.items():
