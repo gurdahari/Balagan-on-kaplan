@@ -67,7 +67,7 @@ class Scene {
   update(dt) {
     const T = this.T, P = this.g.player.pos, d = this.d = Math.hypot(P.x-this.x, P.z-this.z); if (this.done) return; for (let i = this.by.length-1; i >= 0; i--) { const A = this.by[i]; if (A.over) { this.by.splice(i, 1); continue; } if (T > A.byT) { A.free(); this.by.splice(i, 1); } else if (!A.moving && !A.set) { A.set = true; A.face(this); A.pose(A.show); } }
     if (d > (this.def.stay ? 74 : 66)) { if ((this.away = (this.away || 0)+dt) > 2.5) return this.break('left'); } else this.away = 0;
-    if (this.phase === 'gather') { let all = true; for (const r in this.A) if (this.A[r].moving) all = false; if (all) { this.phase = 'hold'; this.holdT = T+(this.def.stay ? 1 : 70); } else if (T-this.t0 > 55) return this.break('late'); }
+    if (this.phase === 'gather') { let all = true; for (const r in this.A) if (this.A[r].moving) all = false; if (all) { this.phase = 'hold'; this.holdT = T+(this.def.stay ? 1 : 70); } else { if (T-this.t0 > 55) this.break('late'); return; } }
     if (this.phase === 'hold') { if (d < (this.def.near ?? 21) || this.def.stay || T > this.holdT) { this.phase = 'play'; this.jump('start', .1); this.D.on(this); } return; }
     for (const r in this.A) { const A = this.A[r]; if (!A.came && !A.off && dist2(A.x, A.z, this.x, this.z) < 25) { A.came = true; this.nCame = (this.nCame || 0)+1; } }
     if (d < 13) this.seen = true; this.scout(T); let n = 0; while (!this.done && T >= this.next && n++ < 40) { if (this.cond) { if (!this.cond() && T < this.condT) return; this.cond = null; } const s = this.L[this.i++]; if (s) this.exec(s, T); else { const K = Object.keys(this.C.B), nb = K[K.indexOf(this.b)+1]; if (nb) this.jump(nb); else this.finish('done'); } }
