@@ -2,7 +2,7 @@
 make   models the named items (default: all) into the cache, two at a time
 labels draws things.webp
 pack   collects the cache into game/assets/things/things.pack.json
-Items live in guns.py police.py melee.py bottles.py street.py protest.py daily.py food.py head.py body.py; needs numpy, scipy, shapely, numba, mapbox_earcut, pillow."""
+Items live in guns.py police.py melee.py bottles.py street.py protest.py daily.py food.py head.py body.py medic.py; needs numpy, scipy, shapely, numba, mapbox_earcut, pillow."""
 import os, sys, json, pickle, time
 os.environ.setdefault('NUMBA_NUM_THREADS', '1'); os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, '..'))
@@ -11,7 +11,7 @@ import kit, labels
 from bake import ITEMS, ALIAS, UNIT, compile_item, lie, qrot
 from pack import write_pack, read_pack
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); CACHE = os.path.join(WORK, 'cache'); OUT = os.path.join(HERE, '../../game/assets/things')
-MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body']
+MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic']
 for _m in MODULES:
     if os.path.exists(os.path.join(HERE, _m + '.py')): importlib.import_module(_m)
 MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather']
@@ -76,7 +76,8 @@ def pack(names=None):
         if a['of'] not in items: continue
         it = {k: v for k, v in items[a['of']].items() if k not in ('parts', 'neck', 'at', 'rest')}; T = lambda p: qrot(a['turn'], p) + a['shift']; b = np.array(it['box']); P = T(np.array([[b[3 * i], b[3 * j + 1], b[3 * k + 2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)])); c = dict(it['col']); c['c'] = T(c['c']); h = np.abs(qrot(a['turn'], np.eye(3) * c['h'])).sum(0); c['h'] = h
         if c['t'] == 'cyl': c['ax'] = 'xyz'[int(np.argmax(np.abs(qrot(a['turn'], np.eye(3)['xyz'.index(c.get('ax', 'y'))]))))]
-        it.update(box=np.r_[P.min(0), P.max(0)], col=c, tip=T(it['tip']), grip2=None if it['grip2'] is None else T(it['grip2']), of=a['of'], turn=a['turn'], shift=a['shift'], **a['meta']); items[name] = rnd(it)
+        q, r = np.array(items[a['of']]['rest'][:4]), np.array(a['turn']) * [-1, -1, -1, 1]; q = np.r_[q[3] * r[:3] + r[3] * q[:3] + np.cross(q[:3], r[:3]), q[3] * r[3] - q[:3] @ r[:3]]; rest = [*q, items[a['of']]['rest'][4] - qrot(q, a['shift'])[1]]
+        it.update({**dict(box=np.r_[P.min(0), P.max(0)], col=c, tip=T(it['tip']), grip2=None if it['grip2'] is None else T(it['grip2']), rest=rest, of=a['of'], turn=a['turn'], shift=a['shift']), **a['meta']}); items[name] = rnd({k: v for k, v in it.items() if v is not None or k == 'grip2'})
     os.makedirs(OUT, exist_ok=True); fn = os.path.join(OUT, 'things.pack.json')
     write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {k: np.concatenate(v) for k, v in B.items()})
     print(len(items), 'items,', nv, 'vertices,', ni // 3, 'triangles,', round(os.path.getsize(fn) / 1e6, 3), 'MB'); return items
@@ -100,7 +101,7 @@ def check():
             a = p[T]; fn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); nn = n[q['v0']:q['v0'] + q['nv']][T].mean(1); w = (fn * nn).sum(1) < 0
             if w.mean() > .002: say(name, i, f'{w.mean():.1%} of the triangles look against their normals')
             if i == 0:
-                bx = np.r_[p.min(0), p.max(0)]
+                p = p if 'of' not in it else qrot(it['turn'], p) + it['shift']; bx = np.r_[p.min(0), p.max(0)]
                 if np.abs(bx - it['box']).max() > 2e-3: say(name, 'box')
                 hi = int(q['ni'] // 3)
             elif q['ni'] // 3 > 330 or q['ni'] // 3 > hi * .75: say(name, 'lod 1 has', q['ni'] // 3, 'of', hi)
@@ -111,7 +112,7 @@ def check():
 
 
 WANT = '''pistol revolver smg shotgun rifle marksman taser flaregun paintgun gas_launcher mag_pistol mag_rifle shell_box casing baton riot_shield handcuffs stun_grenade smoke_grenade
-police_radio pepper_spray metal_detector bat pipe crowbar wrench hammer broom umbrella_closed umbrella_open cane frying_pan kitchen_knife golf_club plank broken_bottle matkot skateboard guitar
+police_radio flashlight pepper_spray metal_detector bat pipe crowbar wrench hammer broom umbrella_closed umbrella_open cane frying_pan kitchen_knife golf_club plank broken_bottle matkot skateboard guitar
 beer_bottle beer_green wine_bottle arak_bottle water_bottle soda_bottle can coffee_cup juice_cup tumbler mug chair_plastic chair_cafe stool table_round cone barrier sandwich_board crate box_card
 trash_bag bin_lid brick stone tyre flowerpot fire_extinguisher jerrycan gas_bottle parcel sign_stick sign_hand flag_small flag_big megaphone drum drumsticks air_horn whistle smoke_flare
 camera_photo camera_video microphone mic_boom tripod light_panel phone tablet laptop headphones book newspaper backpack_hand shopping_bag tote suitcase handbag wallet cash coins keys cigarette
