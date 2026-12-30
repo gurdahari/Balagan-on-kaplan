@@ -5,8 +5,8 @@ import { clamp } from '../../js/core/util.js';
 const rear = (k, l = 3.4) => m => { const a = m.A[k]; return { x:a.x-Math.sin(a.yaw)*l, z:a.z-Math.cos(a.yaw)*l, yaw:a.yaw }; };
 const van = { car:'van', at:'moti_van', c1:[.86,.86,.82], c2:[.05,.05,.055], need:1, name:{ he:'הוואן של מוטי', en:"Moti's van" } };
 const CRY = [['moti', 'שמעתי את זה! עד לפה שמעתי את זה!', 'I heard that! I heard it all the way from here!'], ['moti', 'לאט! מאחור יושבות שתי גברות!', 'Slowly! There are two ladies in the back!'], ['moti', 'יפה לא אוהבת בלימות. גם אני לא.', 'Yaffa does not like braking. Neither do I.'], ['moti', 'זה היה בור או שזאת הייתה מדרכה?!', 'Was that a pothole or was that a pavement?!']];
-const SHAKE = soft({ label:{ he:'שולה ויפה', en:'Shula and Yaffa' }, k:.032, low:{ he:'יפה נפלה על שולה. אין סטריאו, אין מופע.', en:'Yaffa fell on top of Shula. No stereo, no show.' }, cry:m => { m.F.cry = (m.F.cry || 0)+1; say(m, CRY[m.F.cry%CRY.length]); } });
-const BL = [30, -43.2, Math.PI], WH = [70.5, -82.2, 0], MID = [49, -65.4], KNOBS = [[1,1],[2.5,1],[1,2.3]];
+const SHAKE = soft({ label:{ he:'שולה ויפה', en:'Shula and Yaffa' }, k:.018, lim:5.2, back:.02, low:{ he:'יפה נפלה על שולה. אין סטריאו, אין מופע.', en:'Yaffa fell on top of Shula. No stereo, no show.' }, cry:m => { m.F.cry = (m.F.cry || 0)+1; say(m, CRY[m.F.cry%CRY.length]); } });
+const BL = [30, -43.2, Math.PI], WH = [70.5, -82.2, 0], MID = [49, -65.4], KNOBS = [[1,1],[1.42,1],[1,1.42]];
 const TURN = [[['moti', 'זהו! לא לזוז! ועכשיו אני מוסיף לשולה, היא נעלבת כשלא שומעים אותה.', 'That is it! Do not move! Now I turn Shula up, she takes it badly when nobody hears her.']], [['shira', 'רגע, פה שומעים גם תופים!', 'Wait, over here you can hear drums as well!'], ['moti', 'יפה. עכשיו טיפה ליפה. אל תגידו לה שאמרתי ״יפה״ על שולה.', 'Nice. Now a little more for Yaffa. Do not tell her I said "nice" about Shula.']], [['yair', 'חבר׳ה, מפה זה שיר שלם!', 'Guys, from here it is a whole song!']]];
 const M1 = [[44.8,-62.5,Math.PI], [46.7,-62.3,Math.PI*.9], [50.2,-62.3,-Math.PI*.9], [52,-62.4,Math.PI]], M2 = [[44.6,-66.6,0], [46.8,-66.8,.2], [50.2,-66.7,-.2], [52.8,-66.6,0]];
 export const SOUND = {

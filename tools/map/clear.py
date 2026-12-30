@@ -20,7 +20,7 @@ def lane_points(links, shut, step=1.):
             s = np.arange(.5, g.length, step); q = shapely.get_coordinates(shapely.line_interpolate_point(g, s)); d = shapely.get_coordinates(shapely.line_interpolate_point(g, np.minimum(s+.4, g.length)))-shapely.get_coordinates(shapely.line_interpolate_point(g, np.maximum(s-.4, 0))); d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; C.append(q+np.stack([d[:, 1], -d[:, 0]], 1)*o)
     return np.concatenate(C)
 def entrances(B, doors):
-    """zones in front of all house doors (inputs/doors.json, read from the running game) and of the rooms that are open"""
+    """zones in front of all doors of houses and shops (inputs/doors.json, read from the running game: house, x, y, direction to the street, 1 = shop) and of the rooms that are open"""
     f = os.path.join(HERE, 'inputs/doors.json'); D = [(d[1], d[2], d[3], d[4], .8) for d in json.load(open(f)) if d[0] < len(B) and not B[d[0]].get('gone')] if os.path.exists(f) else []
     D += [(d['x'], d['y'], math.cos(d['a']), math.sin(d['a']), 1.2) for d in doors]; return D, [Polygon([(x+nx*u-ny*v, y+ny*u+nx*v) for u, v in ((.05, -w), (2.1, -w), (2.1, w), (.05, w))]) for x, y, nx, ny, w in D]
 def run(B, doors, props, park, S, links, shut, holes, bad):
@@ -37,7 +37,7 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
         if on_road(q.x+nx*.25, q.y+ny*.25): nx, ny = -nx, -ny
         return float(d[0]), q.x, q.y, nx, ny, ux, uy
     def busy(x, y, r): return any((a-x)**2+(b-y)**2 < (r+c+.08)**2 for i in (-1, 0, 1) for j in (-1, 0, 1) for a, b, c in grid.get((int(x//4)+i, int(y//4)+j), ()))
-    def good(k, x, y, r): return not on_road(x, y) and not lane(x, y, r+.05) and not wall(x, y, r) and door(x, y, r) < 0 and not busy(x, y, r) and not holes.contains(Point(x, y))
+    def good(k, x, y, r): return not on_road(x, y) and not lane(x, y, r+.05) and not wall(x, y, r) and door(x, y, .35 if k == 'atm' else r) < 0 and not busy(x, y, r) and not holes.contains(Point(x, y))
     for k in sorted(props, key=lambda k: FIRST.index(k) if k in FIRST else 99):
         r = SIZE.get(k, .3)
         for t in props[k]:
@@ -49,7 +49,7 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
                 w = ht.query_nearest(Point(x, y), max_distance=2.2, return_distance=True)[1]; w = float(w[0]) if len(w) else 9.
                 if w > r+.35 or k in ('lamp', 'pole', 'busflag', 'sign'): o = STRIP[k]; x, y = q[1]+q[3]*o, q[2]+q[4]*o; moved = 'to the kerb strip'
             elif q and q[0] < r+.2 and k in STRIP and k != 'atm': o = STRIP[k]; x, y = q[1]+q[3]*o, q[2]+q[4]*o; moved = 'to the kerb strip'
-            if k in ('atm', 'artwork', 'playground', 'gym', 'wc', 'shelter') and not lane(x, y, r) and not on_road(x, y): ok = True
+            if k in ('atm', 'artwork', 'playground', 'gym', 'wc', 'shelter') and not lane(x, y, r) and not on_road(x, y): ok = door(x, y, .35 if k == 'atm' else r) < 0
             else: ok = good(k, x, y, r)
             if not ok:                                       # look for a free spot near by: along the kerb or the wall, then a little inwards
                 u = (q[5], q[6]) if q and q[0] < 5 else None; j = door(x, y, r)
