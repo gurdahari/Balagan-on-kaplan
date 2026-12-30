@@ -83,7 +83,7 @@ export class Game extends Emitter {
     this.bodies.begin(); for (const s of this.sys) s.update(sim); if (play) { this.player.late(dt); this.missions.late(dt); } else if (this.state === 'home') this.orbit(dt); this.bodies.end(); this.bubbles.update();
     const c = this.R.cam; c.updateMatrixWorld(); this.sound.listener(c); this.scape.update(sim, dt); this.world(c, dt); if (play) { this.hud.update(dt); this.tips(dt); } this.touch.update(); this.R.render(dt, this.time, this.focus || c.position); this.missions.done(); I.end();
   }
-  world(c, dt, force) { this.buildings.update(c.position); this.ground.update(c.position); this.landmarks.update(c.position, dt); this.fields.update(c, this.R.q.detail, force); this.nights.update(); this.facades?.update(c, dt, force); }
+  world(c, dt, force) { this.buildings.update(c.position); this.ground.update(c.position); this.landmarks.update(c.position, dt); this.fields.update(c, this.R.q.detail, force); this.plants.update(c, this.R.q.detail, force); this.nights.update(); this.facades?.update(c, dt, force); }
   orbit(dt) { const c = this.R.cam, a = this.oa = (this.oa ?? .6)+dt*.018, x = 90+Math.cos(a)*150, z = -70+Math.sin(a)*105; c.up.set(0,1,0); c.fov = 52; c.updateProjectionMatrix(); c.position.set(x, this.city.T(x, z)+34, z); c.lookAt(150, this.city.T(150, -70)+18, -78); }
   tips(dt) { const h = this.missions.hint() || this.player.hint(); if (this.hints > 0 && !this.touch.on) { this.hints -= dt; this.hud.hint(h || [['W A S D', ''], [t('k_hand'), ''], [t('k_cam'), ''], [t('k_enter'), ''], [t('k_reset'), '']].map(([a, b]) => b ? [a, b] : ['', a])); } else this.hud.hint(h?.length ? h : null); }
   /** still picture for tests: camera at x,y,z (y above ground) looking at a point */
