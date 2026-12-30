@@ -2,6 +2,7 @@
 // p.co = the company of a person. people.js asks it where to go, how fast and on which side; js/life/converse.js lets them talk. Rows: data/company.js. The rule: docs/SENSE.md, explained in docs/MINDS.md
 import { TIES, WAYS, SHARE, DUETS, PLANNED } from '../../data/company.js';
 import { find, plan, Visit } from './visit.js';
+import { freeHands } from '../actors/ways.js';
 import { clamp, damp, dampAngle, dist2 } from '../core/util.js';
 const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.length|0], old = av => !!av.tags?.includes?.('older'), PLAIN = /^(police|medical|construction|delivery)/, half = (s, f) => { const [a, b = a] = s.split('|'); return f ? b : a; };
 /** what a thread may ask for: the tie itself and what it counts as */
@@ -13,12 +14,12 @@ const FAR = { home:(C, p) => spot(C.K.g.minds?.of(p)?.life?.home, p), work:(C, p
 export class Company {
   constructor(K, m, tie, o = {}) {
     this.K = K; this.m = m; this.tie = tie; this.D = TIES[tie]; this.id = K.n = (K.n || 0)+1; this.state = o.state || 'walk'; this.way = one(words(this.D.way)); this.side = o.side ?? .08+R()*.2; this.at = o.at || null; this.tb = o.tb || null; this.turn = new Map(); this.path = []; this.goal = o.goal || null; this.plan = o.plan || null; this.v = 0; this.ref = 0; this.row = 0; this.goE = null; this.goT = 0; this.tc = R()*.2; this.out = null; this.t0 = K.T; this.conv = null; this.known = new Set(); this.done = new Set(); this.going = false; this.halt = 0; this.care = null; this.met = this.D.met; this.visit = null; this.want = null; this.eye = null; this.rest = K.T+130+R()*420;
-    const [a, b] = this.D.far; this.until = K.T+60*(a+R()*(b-a)); this.next = K.T+45+R()*110; this.v0 = 9; for (const p of m) { this.v0 = Math.min(this.v0, p.v0); p.co = this; p.along = 0; p.join = false; } this.v0 *= this.D.v; this.gait();
+    const [a, b] = this.D.far; this.until = K.T+60*(a+R()*(b-a)); this.next = K.T+45+R()*110; this.v0 = 9; for (const p of m) { this.v0 = Math.min(this.v0, p.v0); p.co = this; p.along = 0; p.join = false; } this.v0 *= this.D.v; this.flip = tie !== 'carer' && m.length === 2 && (m[0].sex !== m[1].sex ? m[0].sex === 'm' : R() < .5); this.gait();
   }
   get T() { return this.K.T; }
   get near() { let d = 1e9; for (const p of this.m) if (p.d2 < d) d = p.d2; return d; }
-  /** hand in hand has a walk of its own */
-  gait(on = true) { const c = on && this.m.length === 2 && WAYS[this.way].clip; this.m.forEach((p, i) => { const n = c ? c[i] : p.walk0 || null; if (!n || p.walk?.name === n) return; p.walk0 ||= p.walk.name; const w = this.K.g.people.lib.get(n, p.sex); if (!w) return; p.walk = w; const a = p.an; if (a?.base) { a.base = { ...a.base, walk:n }; if (!a.legs) a.setLoco(a.base); } }); }
+  /** hand in hand, arm in arm, arm round the shoulder have walks of their own; flip = the two change roles */
+  gait(on = true) { const W = WAYS[this.way], c = on && this.m.length === 2 && (this.flip && W.alt || W.clip); this.m.forEach((p, i) => { const n = c ? c[i] : p.limp && p.walk0 ? p.limp > .7 ? 'walk_bruised' : 'walk_injured' : p.walk0 || null; if (!n || p.walk?.name === n) return; p.walk0 ||= p.walk.name; const w = this.K.g.people.lib.get(n, p.sex); if (!w) return; p.walk = w; const a = p.an; if (a?.base) { a.base = { ...a.base, walk:n }; if (!a.legs) a.setLoco(a.base); } }); }
   /** the place of somebody in the company: how far ahead and how far to the side */
   slot(i) { const W = WAYS[this.way], n = this.m.length, row = this.row > this.T; OFF[0] = row ? WAYS.row.f[i] ?? -i : W.f?.[i] ?? (n > 3 ? (i > 1 ? -.9 : 0) : 0); OFF[1] = row ? 0 : n > 3 ? ((i%2)-.5)*W.d : (i-(n-1)/2)*W.d; return OFF; }
   // ------------------------------------------------------------------ what people.js asks while they walk
@@ -99,8 +100,9 @@ export class Company {
     if (T < c.t) return; this.kneel_ ||= (q, dt) => this.kneel(q, dt); this.m.forEach((q, i) => { if (q === p || this.busy(q) || q.state === 'sit') return; q.state = 'watch'; q.until = 1e9; q.own = 'co'; q.brain = this.kneel_; q.kn = 0; q.ang = c.n++*2.4+1; });
   }
   kneel(q, dt) { const c = this.care, p = c?.p; if (!p || p.gone) { q.brain = null; q.own = null; q.state = 'walk'; this.again(q); return; } const X = p.x+Math.sin(q.ang)*.8, Z = p.z+Math.cos(q.ang)*.8; if (!q.kn) { if (this.to(q, X, Z, dt, () => {})) { if ((q.joinT || 0) > 9) q.kn = 1; return; } q.kn = 1; q.v = 0; q.joinT = 0; const first = c.n > 0 && !c.by; if (first) c.by = q; q.act(first ? 'kneel_help' : 'phone_talk', { fade:.35 }); this.K.say(q, first ? 'co_hurt' : 'co_call', p); } q.v = 0; q.yaw = dampAngle(q.yaw, Math.atan2(p.x-q.x, p.z-q.z), 7, dt); }
-  /** a hurt knee limps the whole evening, and the others walk as slowly as he does */
-  limp(p) { const w = this.K.g.people.lib.get(p.limp > .7 ? 'walk_bruised' : 'walk_injured', p.sex) || p.walk; p.walk0 ||= p.walk.name; p.walk = w; p.v0 = Math.min(p.v0, p.limp > .7 ? .62 : .85); if (p.an?.base) { p.an.base = { ...p.an.base, walk:w.name }; p.an.setLoco(p.an.base); } this.v0 = Math.min(this.v0, p.v0); this.way = 'side'; }
+  /** a hurt knee limps the whole evening, and the others walk as slowly as he does; of two the other one lends his shoulder */
+  limp(p) { if (this.m.length === 2 && p.limp > .7 && this.m.every(q => q.alive && !q.rag)) { this.way = 'support'; this.flip = this.m[1] === p; for (const q of this.m) freeHands(this.K.g, q); p.v0 = Math.min(p.v0, .62); this.v0 = Math.min(this.v0, p.v0); this.gait(); return; }
+    const w = this.K.g.people.lib.get(p.limp > .7 ? 'walk_bruised' : 'walk_injured', p.sex) || p.walk; p.walk0 ||= p.walk.name; p.walk = w; p.v0 = Math.min(p.v0, p.limp > .7 ? .62 : .85); if (p.an?.base) { p.an.base = { ...p.an.base, walk:w.name }; p.an.setLoco(p.an.base); } this.v0 = Math.min(this.v0, p.v0); this.way = 'side'; }
   /** two motions that fit into each other; seconds */
   duet(p, q, k) { const D = DUETS[k], K = this.K; if (!D || p.state === 'sit' || q.state === 'sit' || this.busy(p) || this.busy(q)) return 0; const dx = q.x-p.x, dz = q.z-p.z, l = Math.hypot(dx, dz) || 1, a = Math.atan2(dx, dz), h = (l-D[2])/2, G = K.g.life; if (l > 2.6) return 0; for (const [o, s, c, y] of [[p, 1, D[0], a], [q, -1, D[1], a+Math.PI]]) { o.state = 'watch'; o.held_ = true; o.until = this.T+D[3]+.6; o.face = null; G.glide = (G.glide || []).filter(g => g.p !== o); G.glide.push({ p:o, x:o.x+dx/l*h*s, z:o.z+dz/l*h*s, yaw:y, t:.4 }); K.g.after(.3, () => { if (!o.gone && !o.rag && o.state === 'watch') { o.act(c, { fade:.25 }); K.g.after(D[3], () => { if (!o.gone && !o.rag && o.pose === c) o.act(null, { fade:.35 }); }); } }); } this.halt = Math.max(this.halt, this.T+D[3]+.7); return D[3]+.4; }
   /** they part: the reason and the goodbye first (converse.js), then everybody goes his way and looks back */
