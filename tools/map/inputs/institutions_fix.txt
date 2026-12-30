@@ -1,6 +1,7 @@
 # Hand table for institutions_build.py. Three kinds of lines, fields between bars:
 #   <layer>:<id> | English name [| Hebrew name on the sign, when the list's own name is no sign text]
 #   - <layer>:<id> | why it is left out
+#   = <layer>:<id> | building numbers | x y | state | note   (corrections; empty = as it is)
 #   + kind | Hebrew | English | street | number | source | state (ok, old = name on the city's building map without a date, unknown) | note [| extra building numbers]
 # --- houses of prayer
 568:26 | Ohel Yosef Koidinov Synagogue | בית כנסת אוהל יוסף - קוידינוב
@@ -42,7 +43,17 @@
 634:27 | Rabbinical Court | בית הדין הרבני
 634:28 | Tel Aviv-Yafo Religious Council | המועצה הדתית תל אביב-יפו
 634:26 | Hassan Bek Mosque | מסגד חסן בק
+# the public lot HaHashmonaim 25 / Borochov 24 has two houses: the northern one is the synagogue, the southern one the scouts
+= 568:326 | 36836
 # --- culture
+= 745:114 | 31439
+= 745:84 | 31105
+= 745:96 | 31185
+= 745:119 | 36665
+= 745:68 | 24834
+= 745:16 | | | unknown | the list's point is Da Vinci 5, its address Da Vinci 14 is a building site
+= 745:95 | 24822 | | ok | same house as the freemasons in the city's building map
+= 576:8 | | | ok | upper floor of a tower
 745:3 | The Israeli Opera | האופרה הישראלית
 745:16 | Da Vinci 14 Culture House | ת"א תרבות דה וינצ'י
 745:29 | Edmond de Rothschild Center | מרכז אדמונד דה רוטשילד
@@ -52,7 +63,7 @@
 745:42 | Beit Lessin Theater | תיאטרון בית ליסין
 745:67 | Inbal Culture Center | מרכז ענב לתרבות
 745:68 | Brodt Center for Jewish Culture | מרכז ברודט לתרבות יהודית
-745:78 | Etzel Museum 1948 | מוזיאון האצ"ל בתש"ח
+- 745:78 | wrong place in the list, list 404 has it on the promenade
 745:84 | Charles Bronfman Auditorium | היכל התרבות
 745:95 | Beit Shalom Aleichem | בית שלום עליכם
 745:96 | Eyal Ofer Pavilion | ביתן אייל עופר לאמנות בת זמננו
@@ -67,13 +78,15 @@
 404:16 | Sarona Visitors Center | מרכז מבקרים שרונה
 # --- community, youth, seniors
 553:31 | HaHashmonaim Country Club | קאנטרי חשמונאים
-553:52 | Monty and Sarona Community Center | מרכז קהילתי מונטי ושרונה
+553:52 | Monty Community Center | מרכז קהילתי מונטי
 - 553:61 | same house as 745:68
 - 553:65 | same house as 745:16
 - 553:69 | same house as 745:67
-553:70 | Monty Community Center | מרכז קהילתי מונטי
+- 553:70 | second entry of 553:52
 553:72 | HaHashmonait Community Center | מרכז קהילתי החשמונאית
 553:74 | Salon Dubnov | סלון דובנוב
+= 596:32 | 32352
+= 593:5 | 1756 5643 1754
 596:32 | Israel Scouts - Kehilat HaTzofim | הצופים - קהילת הצופים
 596:37 | Bnei Akiva | בני עקיבא
 596:46 | HaNoar HaOved VeHaLomed | הנוער העובד והלומד
@@ -90,6 +103,14 @@
 565:3 | Lis Maternity Hospital | בית החולים ליס ליולדות
 565:6 | Sanitas Clinic | סניטס
 565:8 | Neot Montefiore Care Home | נאות מונטיפיורי
++ hospital | מגדל אשפוז - איכילוב | Ichilov Ward Tower | איכילוב | 2 | city building map 513 | ok | 22 floors | 65963
++ hospital | מרכז הלב - איכילוב | Ichilov Heart Center | איכילוב | 4 | city building map 513 | ok | 18 floors | 65964
++ hospital | בניין איכילוב הישן | Old Ichilov Building | איכילוב | 5 | city building map 513 | ok | 10 floors | 65965
+= 565:1 | 23882
+= 565:2 | 24391
+= 565:3 | 23882
+= 563:11 | 31287
+= 563:20 | | | | clinic on the lot Dafna 8
 - 565:23 | same house as 582:3
 - 565:25 | same house as 582:28
 565:30 | Surgical Clinic Rothschild 102 | מרפאה כירורגית
@@ -171,7 +192,6 @@
 + cinema | קולנוע לב דיזנגוף | Lev Cinema Dizengoff | דיזנגוף | 50 | Overture | ok | inside the centre
 + college | הטכניון - קמפוס שרונה | Technion - Sarona Campus | אלעזר דוד | 18 | Overture | ok |
 + college | מכללת BPM | BPM College | בן אביגדור | 3 | Overture | unknown |
-+ music | בית ספר למוזיקה ימהה | Yamaha Music School | השל"ה | 9 | Overture | unknown |
 + culture | מכון גתה | Goethe-Institut | ויצמן | 4 | Overture | unknown | Asia House
 + culture | מכון סרוונטס | Instituto Cervantes | הארבעה | 28 | Overture | unknown | upper floor
 + culture | המכון הרומני לתרבות | Romanian Cultural Institute | שאול המלך | 8 | Overture | unknown | upper floor
@@ -180,4 +200,21 @@
 + post | דואר ישראל - סניף העירייה | Israel Post - City Hall Branch | אבן גבירול | 69 | Overture | unknown |
 + gov | משרד העלייה והקליטה | Ministry of Aliyah and Integration | אסתר המלכה | 6 | Overture | unknown |
 + synagogue | קהילת סיני - הקהילה המסורתית | Kehilat Sinai (Masorti) | בוגרשוב | 88 | Overture | unknown |
-+ synagogue | בית תפילה ישראלי | Beit Tefilah Israeli | ברקוביץ | 2 | Overture | unknown |
++ synagogue | בית תפילה ישראלי | Beit Tefilah Israeli | ברקוביץ | 2 | Overture | unknown | meets in Beit Shalom Aleichem | 24822
+# --- schools (sign text) and kindergartens
+461:571 | Givon School
+461:577 | Bikurim School | בית ספר ביכורים
+461:597 | Gabrieli-HaCarmel School | בית ספר גבריאלי-הכרמל
+461:600 | HaYovel School | בית ספר היובל
+461:615 | Henrietta Szold School | בית ספר הנרייטה סולד
+461:628 | Moriah School | בית ספר מוריה
+461:666 | Pituchei Chotam Boys' School | תלמוד תורה פיתוחי חותם
+461:677 | Belz Yeshiva | ישיבת בעלז
+461:691 | Ironi Alef High School of the Arts | תיכון עירוני א' לאמנויות
+461:694 | Ironi Vav Rogozin High School | תיכון עירוני ו' ע"ש רוגוזין
+461:700 | Bar-Ilan Yeshiva High School | ישיבת בר-אילן
+461:701 | Zeitlin High School | תיכון צייטלין
+461:702 | Religious High School for Technology and Arts | תיכון ממ"ד לטכנולוגיה ואומנויות
+461:735 | HaYishuv HeHadash Yeshiva | ישיבת היישוב החדש
+461:753 | Amal Max Fein High School | תיכון עמל מקס פיין
+461:756 | Rav Amiel Yeshiva | ישיבת הרב עמיאל
