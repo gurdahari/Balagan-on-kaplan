@@ -13,7 +13,8 @@ import { Folk } from './folk.js';
 import { Acts } from './act.js';
 import { Lifts } from './lift.js';
 import { work } from './firms.js';
-import { HOURS, SHABBAT } from '../../../data/rooms.js';
+import { HOURS, SHABBAT, PLACE } from '../../../data/rooms.js';
+import { WORK } from '../../../data/citylogic.js';
 import { isOpen } from '../../../data/town.js';
 /** r = distance of the first and last room, n = at once, q = how fine the goods are, ms = time to build per frame */
 const LEVEL = { low:{ r:17, n:4, q:.6, ms:1.6 }, medium:{ r:22, n:6, q:.8, ms:1.8 }, high:{ r:28, n:8, q:1, ms:2 }, ultra:{ r:36, n:12, q:1, ms:2.5 } };
@@ -28,6 +29,10 @@ export class Rooms {
   door() { const R = this.at, p = R && (R.n ? this.plan.list.find(e => e.lobby && e.B === R.B)?.plan : R.p); if (!p) return null; const q = out(p, R.n ? 0 : R.gate(0), 0, 1.4); return { x:q[0], z:q[2] }; }
   // ------------------------------------------------------------------ which rooms
   /** every quarter of a second: the nearest shops get a room, far ones lose it */
+  /** the crown of a tree beside the house must not hang into the room: plants.js draws no leaf inside this box */
+  shear() { const U = this.g.plants?.u?.uRoom?.value, R = this.at, id = R ? R.id : 0; if (!U || this.cutId === id) return; this.cutId = id; if (!R) { U[1].x = 0; return; } const p = R.p; U[0].set(p.x, p.z, Math.cos(p.yaw), Math.sin(p.yaw)); U[1].set(p.w/2+.1, p.d+.1, 1, 0); }
+  /** where somebody is (a person or the player), for whoever chooses words: null = in the street, else { kind, work, he, en, name, n }. kind = 'cafe', 'synagogue', 'lobby', 'floor' ...; on a floor work = kind of work ('office_tech', 'law' ...), elsewhere the same as kind; he, en = plain name of the place or the work; name = [he, en] on the sign; n = floor. Who works here has p.job */
+  where(p) { const R = !p || p === this.g.player || p === 'player' ? this.at : p.home?.R; if (!R?.kind) return null; if (R.about) return R.about; const k = R.n ? R.firm?.kind : R.kind, w = R.n ? [WORK[k]?.he, WORK[k]?.en] : PLACE[k] || ['חנות', 'shop']; return R.about = { kind:R.kind, work:k, he:w[0], en:w[1], name:R.n ? R.firm?.firm : R.names, n:R.n }; }
   scan() {
     const P = this.g.player.pos, c = this.g.R.cam.position, r = this.lv.r, L = this.near ||= []; L.length = 0; this.plan.near(P.x, P.z, r+8, (e, d) => { if (Math.abs(e.unit.y-P.y) > 6 || !KIND[e.kind] || e.bad || e.later > this.g.time || !this.plan.of(e)) return; const p = e.plan, a = into(p, P.x, P.y, P.z), dx = Math.max(Math.abs(a[0])-p.w/2, 0), dz = a[2] > 0 ? a[2] : a[2] < -p.d ? -p.d-a[2]+6 : 0; e.dist = Math.hypot(dx, dz)+(a[2] > 0 || a[2] < -p.d || dx > 0 ? 0 : -50); L.push(e); });
     L.sort((a, b) => a.dist-b.dist); const n = Math.min(L.length, this.lv.n); for (let i = 0; i < n; i++) L[i].want = L[i].dist < r; let miss = false; for (let i = 0; i < L.length; i++) { if (i >= n) L[i].want = false; else if (L[i].want && !L[i].room) miss = true; }
@@ -81,7 +86,7 @@ export class Rooms {
   update(dt) {
     const g = this.g; if (!g.player || !g.facades?.K) return; if (!this.joined && g.life?.first) { this.joined = true; g.life.first.push({ acts:() => this.acts.acts() }); } if ((this.t -= dt || .016) <= 0) { this.t = .25; this.scan(); for (const R of this.list) this.hour(R); }
     if (this.job) try { const t0 = performance.now(), lim = this.fast ? 1e9 : this.lifts.ride ? 7 : this.lv.ms; let r; do { const a = performance.now(); r = this.job.it.next(); const b = performance.now()-a; if (b > this.stats.max) this.stats.max = b; } while (!r.done && r.value !== 'wait' && performance.now()-t0 < lim); this.stats.ms = performance.now()-t0; if (r.done) { this.stats.built++; this.job = null; } } catch (x) { this.fail(this.job.R, x); }
-    const P = g.player.pos, c = g.R.cam.position, was = this.at; this.at = null; for (const R of this.list) { const a = into(R.p, c.x, c.y, c.z); R.o.visible = a[2] > -.3 || R.by.length > 0 || Math.abs(a[0]) < R.w/2+.1 && a[2] > -R.d-.1; if (R.letters) for (const q of R.letters) q.visible = R.o.visible && dist2(c.x, c.z, R.x, R.z) < 26*26; if (R.in(P.x, P.y+.5, P.z)) this.at = R; this.life(R, dt, P); } if (was !== this.at) { if (was) { was.met = false; g.emit('room', was, 'out'); } if (this.at) { this.at.since = g.people.time; g.sound?.play('shop_bell', { vol:.25 }); g.emit('room', this.at, 'in'); } } this.sight(dt); if (dt > 0) try { this.lifts.update(dt); this.folk.update(dt); this.acts.update(dt); } catch (x) { if (this.told !== x.message) console.error('rooms:', x); this.told = x.message; }
+    const P = g.player.pos, c = g.R.cam.position, was = this.at; this.at = null; for (const R of this.list) { const a = into(R.p, c.x, c.y, c.z); R.o.visible = a[2] > -.3 || R.by.length > 0 || Math.abs(a[0]) < R.w/2+.1 && a[2] > -R.d-.1; if (R.letters) for (const q of R.letters) q.visible = R.o.visible && dist2(c.x, c.z, R.x, R.z) < 26*26; if (R.in(P.x, P.y+.5, P.z)) this.at = R; this.life(R, dt, P); } if (was !== this.at) { if (was) { was.met = false; g.emit('room', was, 'out'); } if (this.at) { this.at.since = g.people.time; g.sound?.play('shop_bell', { vol:.25 }); g.emit('room', this.at, 'in'); } } this.sight(dt); this.shear(); if (dt > 0) try { this.lifts.update(dt); this.folk.update(dt); this.acts.update(dt); } catch (x) { if (this.told !== x.message) console.error('rooms:', x); this.told = x.message; }
   }
   /** an error in one shop closes that shop and nothing else */
   fail(R, x) { console.error(`rooms: ${R.kind} ${R.id}`, x); this.job = null; R.e.bad = true; R.cols ||= []; R.by ||= []; this.down(R); }

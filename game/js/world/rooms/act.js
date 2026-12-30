@@ -12,7 +12,7 @@ const COLOURS = [[.78,.77,.73,1],[.10,.16,.30,1],[.42,.08,.08,1],[.09,.22,.14,1]
 /** what some deeds do beyond motion and words: (A, R, s, D) */
 const FX = {
   /** the tenth man: whoever stands rises and falls with the prayer, the gabbai thanks */
-  minyan(A, R) { A.g.after(1.2, () => { if (!R.up) return; for (const p of R.home?.list || []) if (!p.job && p.alive && !p.rag && p.state === 'stay' && !p.at?.sit) p.act(Math.random() < .5 ? 'sway' : 'book', { fade:.5 }); }); A.g.after(9, () => A.answer(R.keeper, R, SAY.synagogue.tenth)); },
+  minyan(A, R) { A.g.after(1.2, () => { if (!R.up) return; for (const p of R.home?.list || []) if (!p.job && p.alive && !p.rag && p.state === 'stay' && !p.at?.sit) p.act(Math.random() < .7 ? 'pray_sway' : 'pray_bow', { fade:.5 }); }); A.g.after(9, () => A.answer(R.keeper, R, SAY.synagogue.tenth)); },
   parcel(A, R) { if (Math.random() < .3) A.g.after(8, () => { A.me.money = A.cash+100; A.g.sound.play('coins', { vol:.5 }); A.toast({ he:'בתוך החבילה: 100 ₪ מסבתא מזל, ופתק: ״לאכול משהו״.', en:'In the parcel: ₪100 from Savta Mazal and a note: eat something.' }); }); },
   dress(A) { A.i = ((A.i ?? Math.floor(Math.random()*8))+1)%COLOURS.length; const k = A.me.hero.k; if (!A.tried) A.old = k.tint || null; k.tint = A.tried = COLOURS[A.i]; },
   lotto(A) { const u = Math.random(), v = u < .68 ? 0 : u < .9 ? 10 : u < .985 ? 50 : u < .999 ? 500 : 10000; A.g.after(1.9, () => { A.me.money = A.cash+v; A.g.sound.play(v ? 'coins' : 'ui_back', { vol:.6 }); A.toast(v > 400 ? { he:`זכית! ₪${v}. לא לספר לאף אחד.`, en:`You won ₪${v}. Tell nobody.` } : v ? { he:`זכית ב־₪${v}. עוד כרטיס? לא. לא.`, en:`You won ₪${v}. Another one? No. No.` } : { he:'שלושה לימונים כמעט זהים. כמעט.', en:'Three almost identical lemons. Almost.' }); }); },

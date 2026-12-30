@@ -192,7 +192,7 @@ def main(only):
     fr = fr or {'at':{}, 'shut':[]}; aside = {a[0]:a[1:] for a in fr.get('aside', [])}     # lamps and trees that would stand in front of a door
     for no, k, a, w in fr['shut']: NO[no]['shut'].append([k, a, w])
     for no, r in fr.get('full', []): NO[no]['full'] = r             # a house that belongs to one institution, and its walls at the gate
-    for no, e in fr.get('edges', []): NO[no]['E'][0] = NO[no]['E'][0].copy(); NO[no]['E'][0][e] = 2
+    for no, e in fr.get('edges', []): h = NO[no]; h['E'][0] = h['E'][0].copy(); h.setdefault('gate', []).append([e, int(h['E'][0][e])]); h['E'][0][e] = 2     # gate: what they were, for settle.mjs
     kinds += [k for k in dict.fromkeys(i[3] for i in fr.get('inst', [])) if k not in kinds]
     def put(n, R, x, y, v):
         if W.mine(R, x, y): G[key(x, y)][n].append(v); N[n] += 1
@@ -272,6 +272,7 @@ def main(only):
             if lists('biz'): meta['biz'] = lists('biz')
             if lists('shut'): meta['shut'] = lists('shut')
             if any('full' in h for h in H): meta['full'] = [[i, h['full']] for i, h in enumerate(H) if 'full' in h]
+            if any('gate' in h for h in H): meta['gate'] = [[i, e, o] for i, h in enumerate(H) for e, o in h.get('gate', [])]
             if any(h['lm'] for h in H): meta['lm'] = {h['lm']:i for i, h in enumerate(H) if h['lm']}
             nb = {}
             for h in H:

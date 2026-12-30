@@ -112,7 +112,9 @@ vec3 leafLight(vec3 a,vec3 m,float lit,float tau,float sh,vec3 amb,float k){
   float d=dot(m,uSun),e=sqrt(d*d+.25*max(1.-dot(m,m),0.)); vec3 tr=a*vec3(1.30,1.32,.55)*smoothstep(.97,1.08,a.g/max(a.r,1e-4)); // bark lets nothing through
   return uSunCol*(sh*RECIPROCAL_PI)*(lit*(a*(e+d)*.5+tr*(e-d)*${TRANS})+tr*exp(-tau*.55)*${SCAT})+(a+.036-.018*uNight)*amb*k;
 }`;
-const FS = /* glsl */`
+/** no leaves inside the room the camera is in (world/rooms, Rooms.shear): middle of the front and direction, half width, depth, on */
+const INDOORS = 'uniform vec4 uRoom[2]; bool indoors(vec3 w){ vec2 q=w.xz-uRoom[0].xy; float b=q.x*uRoom[0].w+q.y*uRoom[0].z; return abs(q.x*uRoom[0].z-q.y*uRoom[0].w)<uRoom[1].x&&b<-.05&&b>-uRoom[1].y; }\n';
+const FS = INDOORS+/* glsl */`
 uniform sampler2D tC,tN; uniform highp sampler2DArray tB; uniform float uDep[9]; uniform vec2 uTs;
 flat varying vec2 vK; varying vec4 vU,vA,vB,vC,vD,vE,vF; varying vec3 vW;
 ${LEAFLIGHT}
@@ -120,6 +122,9 @@ float level(){ vec2 d=max(abs(dFdx(vU.xy)),abs(dFdy(vU.xy)))*uTs; return max(0.,
 vec3 leafN(vec3 m,vec3 V){ vec2 q=m.rb*2.-1.; vec3 N=normalize(vA.xyz),n=normalize(vB.xyz)*q.x+normalize(vC.xyz)*q.y+N*sqrt(max(1.-dot(q,q),.06)); n*=dot(N,V)<0.?-1.:1.; return normalize(mix(normalize(n),-vE.xyz/max(length(vE.xyz),.01),${BEND})); }
 vec3 leafC(vec3 a){ return vD.w<0.?dot(a,vec3(.35,.5,.15))*vec3(1.55,1.12,.70):a*vD.w; }
 void main(){
+ #if !defined(SHADOW) && !defined(BAKE)
+  if(uRoom[1].x>0.&&indoors(vW)) discard;
+ #endif
   if(vK.x<.5){ // leaf
     vec4 t=texture2D(tC,vU.xy,-.6); float al=t.a;
    #ifdef SHADOW
@@ -178,7 +183,7 @@ void main(){
   vG.y=rise(${(D3*.80).toFixed(2)},${(D3*.95).toFixed(2)},rho); vec3 o=O+vec3(0.,max(q.y*M1.z-.15,M0.z*.8)*s,0.); vA=vec4(csmV(o+uSun*(M0.y*1.3*s+1.)),skyVis(w,vD.xyz),0.,0.); if(aQ.w>.5){ vA.x=vA.y=0.; vD.xyz=uIndoorCol*1.05; } vD.w=mix(.86,1.12,tone); vec3 f0=fogApply(vec3(0.),w); vF=vec4(f0,fogApply(vec3(1.),w).g-f0.g);
  #endif
 }`;
-const FFAR = /* glsl */`
+const FFAR = INDOORS+/* glsl */`
 uniform sampler2D tC,tN,tG; flat varying vec2 vK; varying vec4 vT,vA,vD,vF; varying vec2 vG; varying vec3 vX,vZ,vW;
 ${LEAFLIGHT}
 void main(){
@@ -186,6 +191,7 @@ void main(){
  #ifdef SHADOW
   if(al<.38) discard; gl_FragColor=vec4(1.);
  #else
+  if(uRoom[1].x>0.&&indoors(vW)) discard;
   float ia=1./max(al,.04); al=smoothstep(.12,.72,al)*vG.y; if(al<.06) discard; vec3 c=mix(a.rgb,b.rgb,vG.x)*ia; c*=c*vD.w;
   // both pictures hold sums over the leaves of a pixel; the side that is shown mirrored turns its x around
   vec4 p=texture2D(tN,vT.xy),q=texture2D(tN,vT.zw),g=texture2D(tG,vT.xy),h=texture2D(tG,vT.zw); if(vK.x<0.){ p.x=a.a-p.x; g.x=a.a-g.x; } if(vK.y<0.){ q.x=b.a-q.x; h.x=b.a-h.x; }
@@ -203,7 +209,7 @@ export class Plants {
     const T = (bmp, o) => { const t = new THREE.Texture(bmp); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = Math.min(4, q.aniso); Object.assign(t, o); t.needsUpdate = true; return t; };
     const half = (b, k) => { const c = document.createElement('canvas'); c.width = b.width*k; c.height = b.height*k; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height); return c; };
     const lv = foliage(this.bmp, this.cards); this.tx = T(low ? lv[1] : this.bmp, { colorSpace:THREE.SRGBColorSpace, generateMipmaps:false, mipmaps:low ? lv.slice(1) : lv }); const ts = low ? 1024 : 2048; this.tn = T(low ? half(this.nrm, .5) : this.nrm, { colorSpace:THREE.NoColorSpace }); this.tb = barkArray(this.bark, low ? 256 : 512, q.aniso);
-    this.expand(); const NM = this.models.length, cov = q.msaa > 0, u = this.u = { tV:{value:this.tv}, uMod:{value:this.mod}, uEye:{value:new THREE.Vector3()}, uLod:{value:new THREE.Vector2(this.lod, .002)}, uGust:this.gust, tC:{value:this.tx}, tN:{value:this.tn}, tB:{value:this.tb}, uTs:{value:new THREE.Vector2(ts, ts)}, uDep:{value:[.035,.032,.026,.045,.040,.020,.016,.055,.020]}, ...U };
+    this.expand(); const NM = this.models.length, cov = q.msaa > 0, u = this.u = { tV:{value:this.tv}, uMod:{value:this.mod}, uEye:{value:new THREE.Vector3()}, uLod:{value:new THREE.Vector2(this.lod, .002)}, uGust:this.gust, tC:{value:this.tx}, tN:{value:this.tn}, tB:{value:this.tb}, uTs:{value:new THREE.Vector2(ts, ts)}, uRoom:{value:[new THREE.Vector4(), new THREE.Vector4()]}, uDep:{value:[.035,.032,.026,.045,.040,.020,.016,.055,.020]}, ...U };
     this.TS = TILE[R.preset] || 128; this.rows = Math.ceil(NM*4/16); const def = { NM, CASCADES:Q.cascades, TS:this.TS.toFixed(1), uLodF:`vec2(1./16.,1./${this.rows.toFixed(1)})` }, mk = (vs, fs, o = {}, d = {}) => new THREE.ShaderMaterial({ uniforms:o.uniforms || u, defines:{ ...def, ...d }, side:THREE.DoubleSide, vertexShader:VPARS+'\n#ifdef USE_INSTANCING\nattribute vec4 aI;\n#endif\n#ifdef BAKE\nattribute float aM;\n#endif\n'+HEAD+vs, fragmentShader:GLSL_PARS+(d.BAKE ? 'layout(location = 1) out highp vec4 gB;\nlayout(location = 2) out highp vec4 gC;\n' : '')+fs, ...o });
     this.mat = mk(VS, FS, { alphaToCoverage:cov }, cov ? { A2C:1 } : {}); this.depth = mk(VS, FS, {}, { SHADOW:1 }); this.shoot(R, mk(VS, FS, {}, { BAKE:1 }));
     const [t0, t1, t2] = this.rt.textures, fu = { ...u, tC:{value:t0}, tN:{value:t1}, tG:{value:t2} }; this.far = mk(VFAR, FFAR, { uniforms:fu, transparent:true }); this.farDepth = mk(VFAR, FFAR, { uniforms:fu }, { SHADOW:1 });
