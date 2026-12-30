@@ -213,14 +213,14 @@ def longfoyer(m):
     wide(gd, WPS, Frame((44.95, (c0+c1)/2, 2.72), 0.), 'קפה הבימה', .30, 2.4, 0, .01, .03, .2, .12, BRONZE); g.box(WAL, 44.6, (c0+c1)/2, 2.6, .66, c1-c0, .5, cell=1.2)
     for i in range(6): v = c0+.9+1.42*i; gd.tube(BLACK, (45.2, v, 2.05), (45.2, v, zc), .006, 4); gd.cyl(plain(1, srgb('#e9e2d2')), 45.2, v, 1.86, .15, .20, 14, r2=.06); gl.poly(WARM, [(45.2+.12*cos(-t), v+.12*sin(-t), 1.858) for t in [2*pi*q/10 for q in range(10)]], (0, 0, -1))
     m.spot('keeper', 43.7, 55.0, 0, 0., shop='cafe'); m.spot('keeper', 43.7, 52.4, 0, 0., shop='cafe'); m.spot('customer', 45.6, 54.6, 0, pi, shop='cafe'); m.spot('customer', 45.6, 56.4, 0, pi, shop='cafe')
-    for i in range(6): tableset(gd, m, 47.3, 45.6+3.2*i, .001, r, 3 if i % 2 else 4)
+    for i, v in enumerate((45.4, 48.5, 52.3, 55.3, 58.4, 61.5)): tableset(gd, m, 47.3, v, .001, r, 3 if i % 2 else 4)       # the door at v 50.4 keeps a lane of 1.6 m on both sides
     for i in range(3): tableset(gd, m, 44.6, 61.0+1.75*i, .001, r, 2)
     for v in (15.6, 34.6, 43.0): gd.box(OAK, 47.4, v, .05, .6, 2.6, .37); gd.box(VELV[1], 47.4, v, .42, .58, 2.58, .06); m.cbox(47.4, v, 0, .6, 2.6, .46); [m.spot('seat', 47.4, v+k, 0, 0., h=.46) for k in (-.8, .1, .9)]
     m.spot('guard', 47.4, 11.0, 0, 0.); m.spot('guard', 47.6, 32.0, 0, -.4); m.spot('door', 49.2, 12.9, 0, pi, what='foyer'); m.spot('door', 49.2, 50.4, 0, pi, what='cafe'); m.spot('view', 45.6, 40., 0, -pi/2)
     # outdoors under the canopy: high white tables, chairs, menu stands
     go = m.group('canopy', far=120); WH = plain(1, srgb('#e6e4dd'))
-    for i in range(5):
-        v = 47.3+3.4*i; go.cyl(WH, 51.0, v, .73, .36, .025, 20); go.tube(WH, (51.0, v, 0), (51.0, v, .73), .03, 6); go.cyl(WH, 51.0, v, 0, .24, .015, 16); m.cbox(51.0, v, 0, .5, .5, .75)
+    for v in (47.4, 53.1, 55.7, 58.3, 60.9):
+        go.cyl(WH, 51.0, v, .73, .36, .025, 20); go.tube(WH, (51.0, v, 0), (51.0, v, .73), .03, 6); go.cyl(WH, 51.0, v, 0, .24, .015, 16); m.cbox(51.0, v, 0, .5, .5, .75)
         for t in (pi/2, -pi/2, pi): x, y = 51.0+.75*cos(t), v+.75*sin(t); chair_o(go, x, y, t+pi, WH); m.spot('seat', x, y, 0, t+pi, h=.45)
     for v in (21.0, 24.6): go.cyl(WH, 51.1, v, 1.05, .34, .03, 20); go.tube(WH, (51.1, v, 0), (51.1, v, 1.05), .03, 6); go.cyl(WH, 51.1, v, 0, .26, .015, 16); m.cbox(51.1, v, 0, .4, .4, 1.08); m.spot('stand', 51.1, v+.6, 0, -pi/2); m.spot('stand', 51.1, v-.6, 0, pi/2)
 def chair_o(g, x, y, a, mat):

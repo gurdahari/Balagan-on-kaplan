@@ -7,7 +7,7 @@ function head(g, x, y, z, s = 1) { g.box(x, y, z, .30*s, .94*s, .20*s, DK, PL); 
 export class Signals {
   /** the pavement beside the stop line: outwards from the lanes (side 1 = right) until the ground is no roadway, a step further back when there is none. Returns [s, offset] */
   kerb(l, side, from, to) {
-    const G = this.g.graph, free = (s, d) => { const q = G.at(l, s, l.mid+side*d), k = this.g.ground.surface(q.x, q.z); return k !== 0 && k !== 1 && k !== 32 && k !== 255; }, s0 = l.stop || l.len-3; for (const ds of [.6, -1.4, 2.6, -3.4, -5.4]) { const s = s0+ds; if (s < 3 || s > l.len) continue; for (let d = from; d < to; d += .3) if (free(s, d) && free(s, d+.45)) return [s, l.mid+side*(d+.4)]; } return null;
+    const G = this.g.graph, free = (s, d) => { const q = G.at(l, s, l.mid+side*d), k = this.g.ground.surface(q.x, q.z); return k !== 0 && k !== 1 && k !== 32 && k !== 255; }, s0 = l.stop || l.len-3; for (const ds of [.6, -1.4, 2.6, -3.4, -5.4]) { const s = s0+ds; if (s < 3 || s > l.len) continue; for (let d = from; d < to; d += .3) if (free(s, d) && free(s, d+.45)) { const q = G.at(l, s, l.mid+side*(d+.4)); if (!this.g.dining || this.g.dining.open(q.x, q.z, .1)) return [s, l.mid+side*(d+.4)]; } } return null;
   }
   constructor(g) {
     this.g = g; const G = g.graph, small = [], mast = []; this.lamps = [];
