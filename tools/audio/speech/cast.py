@@ -83,7 +83,7 @@ def rank(key, who, sex=None, age=None, hot_=False, roles={}, taken=()):
     return [p for _, p in sorted(((math.log(h(key, p['id']))/k, p) for k, p in C if k), key=lambda q: -q[0])]
 
 # the people of the missions: one voice for each, the same in every chapter (names of game/data/missions/cast.js; me = hero). radio = the woman who reads the news, blue and white = calls from the crowd
-PART = dict(me='hero', mazal='f7', dubi='m7', rita='f4', gabi='m5', moti='m6', tal='m4', tomer='m9', nati='m1', shira='f1', yair='m2', gadi='m8', rafi='m3', hana='f3', shimon='m13', roni='f5', ofer='ru_m', sigal='f6', dor='m12', noa='f2', boaz='m10', zvika='m11', radio='f10', stage='stage_m', blue='f9', white='ar_m', cop='cop_m', extra='m3')
+PART = dict(me='hero', mazal='f7', dubi='m7', rita='f4', gabi='m5', moti='m6', tal='m4', tomer='m9', nati='m1', shira='f1', yair='m2', gadi='m8', rafi='m3', hana='f3', shimon='m13', roni='f5', ofer='ru_m', sigal='f6', dor='m12', noa='f2', boaz='m10', zvika='m11', radio='f10', stage='stage_m', blue='f9', white='ar_m', cop='cop_m', extra='m3', samira='ar_f', doc='dj', cop2='cop_f')
 def takes(units, roles={}, done=(), rates={}, scenes=None):
     """the list of recordings [{ id, voice, to, level, u, heard }]: level 1 = every line once, as said to a man (the player is one); 2 = everyday lines a second time, until every voice of the circle has one of the kind; 9 = as said to a woman.
     Lines of a kind are dealt evenly over all who suit them. done = names of recordings that exist, id|voice|to: those keep their voice"""

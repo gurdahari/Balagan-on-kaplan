@@ -790,7 +790,6 @@
 "sc_stood_up_21gj8|f9|":{"group":"scenes_1","start":44.19,"secs":2.33,"text":"באמת? תודה! איזה הקלה.","key":"58982686cd90de87","cut":[43.765,46.485],"model":"turbo"},
 "sc_stood_up_s55la|f9|":{"group":"scenes_1","start":46.66,"secs":2.01,"text":"רגע. איך אתה יודע איך הוא נִרְאָה?","key":"58982686cd90de87","cut":[46.485,48.925],"model":"turbo"},
 "sc_stood_up_pwpmm|f9|":{"group":"scenes_1","start":48.81,"secs":2.63,"text":"לפי כל הסימנים. קח גם את השולחן.","key":"58982686cd90de87","cut":[48.925,51.625],"model":"turbo"},
-"sc_stood_up_jp2ct|hero|":{"group":"scenes_1","start":51.58,"secs":1.61,"text":"היי. הכול בסדר?","key":"b3f3e5709227887b","cut":null,"model":"v4"},
 "sc_stood_up_8u1ym|hero|f":{"group":"scenes_1","start":53.33,"secs":2.59,"text":"ראיתי אותו בפינה, הוא מחפש חניה.","key":"525a2fcf1ae86323","cut":null,"model":"v4"},
 "sc_stood_up_lyjtj|hero|":{"group":"scenes_1","start":56.06,"secs":1.47,"text":"הכיסא הזה פנוי?","key":"f8cde0e4832dab37","cut":null,"model":"v4"},
 "sc_stood_up_gr4jo|f9|":{"group":"scenes_1","start":57.67,"secs":4.95,"text":"היי, זה אתה מהפרחים! יצאתי מאז עם המלצר. תודה, באמת.","key":"58982686cd90de87","cut":[51.625,56.88],"model":"turbo"},

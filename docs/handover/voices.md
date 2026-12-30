@@ -59,5 +59,25 @@ Syllables were put on other beats than in `SHOUTS` (`game/data/rally.js`) here, 
 busha `- bu|SHA|- bu|SHA`; dor street `- ha|LO na|CHON|-`; eifo street `- be|KAP lan|-|-`; reforma street `re FOR|- ma|mish pa|TIT`;
 pshara `LO|ro TSIM|- psha|RA`; ayalon street `- ba|a ya|LON|-`; nilachem street `al ha|de mo|KRAT|ya`.
 
-## Recorded, missing
+## Recorded, missing (30 December 2026, texts of `main` 0ba0459)
 
+1,620 lines, 77 minutes, 37 files with 24 MB, and 4 MB chants and crowd: all remarks of passers-by, drivers and restaurants, the hero's everyday lines,
+51 conversations and phone calls (the ones the writers rate .9 and better), 17 street scenes, the answers to greetings and small talk, crowd at the rally.
+
+| Subject | recorded | missing | characters v4 | characters Turbo | credits |
+|---|---|---|---|---|---|
+| street scenes | 343 | 1,110 | 15,524 | 14,787 | 9,167 |
+| protest | 216 | 445 | 3,356 | 21,689 | 5,680 |
+| fights | 0 | 232 | 12,168 | 588 | 4,985 |
+| missions 1 to 7, calls | 0 | 227 | 10,179 | 0 | 4,072 |
+| talk2_love, talk2_family | 255 | 822 | 1,315 | 30,692 | 6,665 |
+| life, life_things | 34 | 571 | 669 | 22,330 | 4,734 |
+| police | 0 | 208 | 1,329 | 9,958 | 2,523 |
+| hero | 107 | 135 | 5,240 | 0 | 2,096 |
+| minds | 0 | 237 | 1,215 | 6,196 | 1,725 |
+| deeds | 0 | 92 | 498 | 3,992 | 998 |
+| all | 1,619 | 4,079 | 51,493 | 110,232 | 42,644 |
+
+Paid so far 18,985 credits (346 of them second takes); 19,336 are left on the account, 4,000 of them are the reserve. So about a third of what is
+missing can still be recorded. Cheapest gain: greetings of `life`, `pol_stop`, `fight_during`, the first mission.
+The table comes from `make.py todo`, every line with its price stands in the file that it writes (not in git).
