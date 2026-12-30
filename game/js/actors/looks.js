@@ -1,32 +1,49 @@
 // What turns one figure into many people: another head, hair, beard, age, build, colour of the trousers. Everybody carries four whole numbers for it (K.look, made by pack());
 // the shaders of the bodies (bodies.js) and of the pictures of the far crowd (crowd/atlas.js) read them. Nothing here costs a draw call.
 import { clamp } from '../core/util.js';
+import { KINDS, TOPS, CUTS, SKINS as SHARE } from '../../data/street.js';
 const lin = v => (v /= 255) <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4, lum = c => c[0]*.2126+c[1]*.7152+c[2]*.0722;
 /** hair, by number (K.hair): 0 = as in the picture */
 export const HAIR = { own:0, black:1, dark:2, brown:3, chestnut:4, light:5, fair:6, blond:7, ginger:8, pepper:9, grey:10, white:11, platinum:12, wine:13, pink:14, blue:15 };
 const HAIRS = [[0,0,0], [21,18,17], [42,30,23], [70,49,35], [90,54,36], [120,91,65], [147,115,79], [188,154,106], [148,76,40], [66,63,61], [120,117,113], [192,189,183], [205,187,150], [92,30,34], [152,108,116], [86,101,118]].map((c, i) => { const l = c.map(lin); return [...l, i ? .90-.55*Math.sqrt(lum(l)) : 0]; }); // fourth number: contrast between the strands, light hair has less
 /** colours of trousers, by number: 0 = as in the picture */
 export const CLOTH = { own:0, denim:1, light:2, black:3, coal:4, grey:5, beige:6, sand:7, olive:8, navy:9, brown:10, white:11, wine:12, slate:13, green:14, rust:15 };
-const CLOTHS = [[0,0,0], [50,65,94], [104,126,152], [20,20,23], [54,56,61], [118,120,122], [168,146,112], [140,122,90], [74,78,52], [30,38,62], [84,60,42], [214,212,204], [104,28,40], [96,112,130], [38,60,46], [150,78,48]].map(c => [...c.map(lin), 0]);
+const CLOTHS = [[0,0,0], [54,65,86], [108,126,146], [20,20,23], [50,52,57], [112,114,117], [168,148,118], [136,121,94], [72,75,54], [27,33,48], [84,60,42], [214,212,204], [104,28,40], [96,112,130], [38,60,46], [150,78,48]].map(c => [...c.map(lin), 0]);
+/** skins, by number (K.look): 0 = as in the picture. The middle of this city is olive */
+export const SKIN = { own:0, fair:1, light:2, olive:3, tan:4, brown:5, dark:6, deep:7 };
+const SKINS = [[0,0,0], [226,184,160], [208,165,134], [187,145,113], [160,117,87], [130,91,68], [97,65,49], [70,47,38]].map(c => [...c.map(lin), 0]);
+/** how the legs are dressed; whatever is cut off shows the skin. pads: warm-up trousers with a cuff */
+export const LEGS = { own:0, slim:1, leggings:2, pads:3, wide:4, shorts:5, short:6, crop:7 };
+/** shoes: sock = a white one that shows, slides and flops are bare feet */
+export const SHOES = { own:0, white:1, black:2, grey:3, boots:4, sandals:5, flops:6, sock:7, beige:8, navy:9, red:10, slides:11 };
+/** pattern of the upper garment, in a second colour (CLOTH) */
+export const PATTERN = { none:0, stripes:1, wide:2, block:3, raglan:4, side:5, batik:6 };
 export const BEARD = { own:0, stubble:1, moustache:2, goatee:3, short:4, full:5, long:6 };
 /** the number of the colour that comes closest; T = HAIR or CLOTH, c = sRGB 0-255 */
 export const nearest = (T, c) => { const L = T === HAIR ? HAIRS : CLOTHS, q = (c || [60,50,40]).map(lin); let b = 1, e = 1e9; for (let i = 1; i < (T === HAIR ? 12 : L.length); i++) { const d = L[i].slice(0, 3).reduce((s, v, k) => s+(Math.cbrt(v)-Math.cbrt(q[k]))**2, 0); if (d < e) { e = d; b = i; } } return b; };
-/** look of a person -> the four numbers. head: number of another head (Bodies.heads), hide: 1 no loose hair, 2 pressed flat under a hat; bald 0-3, sides 0-3 (short, shaved, all short), vol 0-3 (flat .. big), beard, grey 0-2 (beard only: grey, white); age, belly, muscle, stoop, heavy (face) 0..1; pants; scarf, blouse: only for the woman with a covered head, three cloths by number (CLOTH) */
-export const pack = (o, L = [0,0,0,1]) => { const q = (v, n = 15) => Math.round(clamp(v || 0)*n); L[0] = (o.head || 0)+64*(o.hide || 0)+256*(o.bald || 0)+1024*(o.sides || 0)+4096*(o.beard || 0)+32768*(o.grey || 0)+131072*(o.vol || 0); L[1] = q(o.age)+16*q(o.belly)+256*q(o.muscle)+4096*q(o.stoop)+262144*q(o.heavy, 3); L[2] = (o.pants || 0)+16*(o.scarf || 0)+256*(o.blouse || 0); L[3] = 1; return L; };
-export const uniforms = V4 => ({ uHr:{ value:HAIRS.map(c => new V4(...c)) }, uPal:{ value:CLOTHS.map(c => new V4(...c)) } });
+/** look of a person -> the four numbers. head: number of another head (Bodies.heads), hide: 1 no loose hair, 2 pressed flat under a hat; bald 0-3, sides 0-3 (short, shaved, all short), vol 0-3 (flat .. big), beard, grey 0-2 (beard only: grey, white); age, belly, muscle, stoop, heavy (face) 0..1; pants; scarf, blouse: only for the woman with a covered head, three cloths by number (CLOTH); skin, legs, shoes, curl 0-3; print 0-31 (assets/chars/prints_*.webp), pattern and its colour col2 */
+export const pack = (o, L = [0,0,0,0]) => { const q = (v, n = 15) => Math.round(clamp(v || 0)*n); L[0] = (o.head || 0)+64*(o.hide || 0)+256*(o.bald || 0)+1024*(o.sides || 0)+4096*(o.beard || 0)+32768*(o.grey || 0)+131072*(o.vol || 0)+524288*(o.curl || 0); L[1] = q(o.age)+16*q(o.belly)+256*q(o.muscle)+4096*q(o.stoop)+262144*q(o.heavy, 3); L[2] = (o.pants || 0)+16*(o.scarf || 0)+256*(o.blouse || 0)+4096*(o.skin || 0)+32768*(o.legs || 0)+262144*(o.shoes || 0); L[3] = (o.print || 0)+32*(o.pattern || 0)+256*(o.col2 || 0); return L; };
+export const uniforms = V4 => ({ uHr:{ value:HAIRS.map(c => new V4(...c)) }, uPal:{ value:CLOTHS.map(c => new V4(...c)) }, uSk:{ value:SKINS.map(c => new V4(...c)) } });
 // uLy, a table: x = figure (0..63) or 63 + number of a head; row 0 colour of the skin, brightness of the hair on the head; row 1 for a figure brightness of loose hair, trousers, shoes, 1 = woman; for a head its layer, shift of the picture, 0, 1 = woman
 // uMo, pictures in the layout of a head: 0 old man, 1 old woman, 2 long beard, 3 heavy face (metres), 4 regions: r = lost first when hair gets thin, g beard, b moustache and chin, a scalp
+const HEM = `float hemY(int lg,float fem){ return lg==5?mix(.485,.53,fem):lg==6?mix(.62,.735,fem):lg==7?.165:0.; }
+`;
 /** changes a vertex in the resting pose */
 export const LOOK_VS = /* glsl */`
-attribute vec4 aU; uniform highp sampler2D uLy; uniform highp sampler2DArray uMo; flat varying vec4 vU,vS; varying float vBy;
+attribute vec4 aU; uniform highp sampler2D uLy; uniform highp sampler2DArray uMo; uniform vec4 uSk[8]; flat varying vec4 vU,vS; varying vec3 vBp;
+// a bare leg: half width and depth, and where its middle is, every ten centimetres from the ground (man; a woman is a little slimmer and stands with the ankle further back)
+const float LX[10]=float[10](.036,.034,.037,.050,.058,.055,.064,.074,.086,.100),LZ[10]=float[10](.060,.046,.043,.057,.066,.063,.075,.089,.106,.130),CX[10]=float[10](.124,.120,.113,.108,.105,.101,.096,.092,.089,.088),CM[10]=float[10](-.004,-.006,-.018,-.013,-.005,.009,.014,.018,.016,.012),CF[10]=float[10](-.045,-.050,-.060,-.059,-.053,-.033,-.022,-.015,-.014,-.024);
+${HEM}void legShape(inout vec3 p,int lg,float fem){ float t=clamp(p.y*10.,0.,8.99),f=fract(t); int i=int(t); vec2 r=vec2(mix(LX[i],LX[i+1],f),mix(LZ[i],LZ[i+1],f))*mix(1.,.93,fem),c=vec2(sign(p.x)*mix(CX[i],CX[i+1],f),mix(mix(CM[i],CM[i+1],f),mix(CF[i],CF[i+1],f),fem)),d=p.xz-c;
+  if(lg==4) d*=1.+.26*smoothstep(.82,.40,p.y); else { float y0=hemY(lg,fem),m=lg==1?.013:lg==2?.004:lg==3?mix(.004,.030,smoothstep(.115,.20,p.y)):p.y<y0-.012?.0015:lg==7?.015:9.,e=length(d/(r+m)); if(e>1.) d/=e; else if(lg==5||lg==6) d*=1.+.10*smoothstep(y0+.12,y0,p.y); }
+  p.xz=c+d; }
 vec3 moOff(vec2 h,float l){ return (textureLod(uMo,vec3(h,l),0.).rgb-.50196)*.1275; }
 void lookShape(inout vec3 p,inout vec3 n,float part){
-  vU=aU; vBy=p.y; int a=int(aU.x+.5),b=int(aU.y+.5); float fem=texelFetch(uLy,ivec2(int(mod(aK.z,64.)+.5),1),0).w; vS=vec4(vec3(mod(aK.y,10.)),floor(aK.z*.015625+.001)+16.*fem+32.*mod(aK.z,64.)); if(a==0&&b==0) return;
+  vU=aU; vBp=p; int a=int(aU.x+.5),b=int(aU.y+.5),z=int(aU.z+.5),lg=(z>>15)&7,fo=(z>>18)&15; float fem=texelFetch(uLy,ivec2(int(mod(aK.z,64.)+.5),1),0).w; vS=vec4(vec3(mod(aK.y,10.)),floor(aK.z*.015625+.001)+16.*fem+32.*mod(aK.z,64.)); if(part==2.&&lg>0&&p.y<.86&&abs(p.x)<.30) legShape(p,lg,fem); if(part==5.&&(fo==5||fo==6||fo==11)) p.y=min(p.y,mix(.088,.030,smoothstep(-.01,.10,p.z+.03*fem))); if(a==0&&b==0) return;
   float hy=mix(1.587,1.522,fem),hz=mix(.022,-.046,fem),ax=abs(p.x); vec3 C=vec3(0.,hy+.10,hz),E=mix(vec3(.086,.116,.106),vec3(.088,.120,.110),fem);
   if(part==7.){
     vec2 h=vec2(clamp(aUv.x*2.-1.,0.,1.),aUv.y*1.28); vec4 rg=textureLod(uMo,vec3(h,4.),0.); float ag=float(b&15)/15.,hv=float((b>>18)&3)/3.; int bd=(a>>12)&7,vo=(a>>17)&3,ba=(a>>8)&3,si=(a>>10)&3;
     if(ag>0.) p+=moOff(h,fem)*ag*1.25; if(hv>0.) p+=moOff(h,3.)*hv; if(bd==6) p+=moOff(h,2.); else if(bd>=4) p+=n*rg.g*(bd==5?.010:.005);
-    float up=smoothstep(hy+.03,hy+.10,p.y); if(vo>0) p+=n*rg.a*(vo==1?-.004:vo==2?.013:.030)*(.35+.65*up); if(ba>0||si>1){ float k=ba==3||si==3?1.:ba==0?0.:smoothstep(ba==1?.72:.34,ba==1?.88:.50,rg.r); vec3 d=(p-C)/E; float r=length(d); if(r>1.) p=mix(p,C+d/r*E,k*rg.a*up*.85); }
+    int cu=(a>>19)&3; float up=smoothstep(hy+.03,hy+.10,p.y); if(cu>0){ vec3 k=p*vec3(62.,58.,66.); p+=n*rg.a*(.35+.65*up)*float(cu)*(.0055+.0050*sin(k.x+sin(k.y*1.3)*1.6)*sin(k.z+k.y*.7)); } if(vo>0) p+=n*rg.a*(vo==1?-.004:vo==2?.013:.030)*(.35+.65*up); if(ba>0||si>1){ float k=ba==3||si==3?1.:ba==0?0.:smoothstep(ba==1?.72:.34,ba==1?.88:.50,rg.r); vec3 d=(p-C)/E; float r=length(d); if(r>1.) p=mix(p,C+d/r*E,k*rg.a*up*.85); }
   } else if(part==4.){ int hi=(a>>6)&3; vec3 d=p-C; float r=length(d/E);
 #if INF==2
     if(hi>0&&r>1.) p=C+d/r*1.03;
@@ -40,14 +57,15 @@ void lookShape(inout vec3 p,inout vec3 n,float part){
   if(st>0.){ float k=smoothstep(hy-.58,hy-.15,p.y); p+=st*vec3(0.,-.034,.078)*k*k*(3.-2.*k); p.z-=st*.030*exp(-pow((p.y-hy+.17)/.09,2.))*smoothstep(hz-.04,hz-.14,p.z)*(1.-smoothstep(.12,.22,ax)); }
 }
 /* after vK, vPt and vBu are set: the brightness that belongs to this part, and the picture of another head */
-void lookPart(){ int ly=int(vK.z+.5),hd=int(aU.x+.5)&63; vec4 me=texelFetch(uLy,ivec2(ly,1),0),sk=texelFetch(uLy,ivec2(ly,0),0); if(vPt==2.) vK.w=me.y; else if(vPt==3.&&aU.z>15.5) vK.w=me.z; else if(vPt==4.) vK.w=me.x; else if(vPt==5.) vK.w=me.z; else if(vPt==7.){ vK.w=sk.w; if(hd>0){ vec4 h0=texelFetch(uLy,ivec2(63+hd,0),0),h1=texelFetch(uLy,ivec2(63+hd,1),0); vK.z=h1.x; vBu.x+=h1.y; vK.w=h0.w; vS.rgb*=sk.rgb/h0.rgb; } } }
+void lookPart(){ int ly=int(vK.z+.5),hd=int(aU.x+.5)&63,ti=(int(aU.z+.5)>>12)&7; vec4 me=texelFetch(uLy,ivec2(ly,1),0),sk=texelFetch(uLy,ivec2(ly,0),0); if(ti>0) vS.rgb=uSk[ti].rgb*mix(1.,vS.x,.45)/max(sk.rgb,vec3(.008)); if(vPt==2.) vK.w=me.y; else if(vPt==3.&&aU.z>15.5) vK.w=me.z; else if(vPt==4.) vK.w=me.x; else if(vPt==5.) vK.w=me.z; else if(vPt==7.){ vK.w=sk.w; if(hd>0){ vec4 h0=texelFetch(uLy,ivec2(63+hd,0),0),h1=texelFetch(uLy,ivec2(63+hd,1),0); vK.z=h1.x; vBu.x+=h1.y; vK.w=h0.w; vS.rgb*=sk.rgb/h0.rgb; } } }
 `;
 /** where a head hangs further forward than the skeleton says (bent back), for things worn on it */
 export const stoopOff = L => ((L[1] >> 12) & 15)/15;
 /** the colour of a point. c = picture, linear; out: skin 0..1, hair 0..1, m = share of the tint. With BAKE hair and trousers come out grey, their colour is chosen later */
 export const LOOK_FS = /* glsl */`
-uniform sampler2DArray uAv; uniform highp sampler2D uLy; uniform highp sampler2DArray uMo; uniform vec4 uHr[16],uPal[16]; uniform vec3 uHl; flat varying vec4 vU,vS; varying float vBy;
-const vec3 LU=vec3(.2126,.7152,.0722); float h21(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=p-i; return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
+uniform sampler2DArray uAv; uniform highp sampler2D uLy; uniform highp sampler2DArray uMo; uniform vec4 uHr[16],uPal[16]; uniform vec3 uHl; flat varying vec4 vU,vS; varying vec3 vBp;
+#define vBy vBp.y
+${HEM}const vec3 LU=vec3(.2126,.7152,.0722); float h21(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p),f=p-i; return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
 vec3 hairCol(int k,float q){
 #ifdef BAKE
   return vec3(.18)*min(pow(q,.6),1.7);
@@ -57,20 +75,27 @@ vec3 hairCol(int k,float q){
 }
 // dyed hair (from pink on): the roots, single strands and everything at the nape (low) keep the natural colour, so it never is one flat colour
 vec3 dyed(int k,float q,vec2 u,float low){ vec3 c=hairCol(k,q); if(k<14) return c; float w=(.30+.70*smoothstep(.22,.80,q*(.62+.76*vn(vec2(u.x*260.,u.y*14.)))))*(.80+.20*vn(vec2(u.x*19.+7.,u.y*11.)))*(1.-.92*low); return mix(hairCol(2,q)*1.15,c,w); }
+vec3 bare(){ float n=vn(vBp.xy*vec2(70.,24.)+vBp.z*40.); return vS.rgb*texelFetch(uLy,ivec2(int(vK.z+.5),0),0).rgb*(.90+.16*n); }
+// feet: 1-4, 8-10 shoes of a colour with a light sole, 5, 6, 11 the skin with straps
+vec3 shoe(int k,float q,inout float skin){ float g=min(pow(q,.55),1.7),x=abs(vBp.x)-.118,z=vBp.z+.03*step(15.5,mod(vS.w,32.)); if(k==5||k==6||k==11){ float s=k==11?step(abs(z-.055),.040):k==5?max(step(abs(z-.095),.013),max(step(abs(z-.030),.011),step(.060,vBp.y)*step(vBp.y,.078))):step(abs(abs(x)-(.115-z)*.46),.0065)*step(z,.118)*step(.0,z); if(vBp.y<.016||s>.5) return k==6?vec3(.02,.024,.03):k==11?vec3(.03):vec3(.075,.040,.020); skin=1.; return bare()*(z>.115?.80+.35*step(.22,abs(fract(x*62.)-.5)):1.); }
+  vec3 c=k==1||k==7?vec3(.62,.61,.58):k==2?vec3(.017):k==3?vec3(.16,.165,.17):k==4?vec3(.075,.040,.022):k==8?vec3(.42,.34,.24):k==9?vec3(.022,.035,.08):vec3(.30,.03,.03); if(k!=4&&vBp.y<.024) return vec3(.55,.54,.50)*(k==2?.10:1.); if(k==4&&abs(vBp.z+.02)<.022&&vBp.y>.05) return vec3(.02)*g; return c*g; }
 vec3 figure(vec4 tx,out float skin,out float hair,out float m){
-  vec3 c=tx.rgb; float L=dot(c,LU),q=L/max(vK.w,.003); skin=0.; hair=0.; m=0.; int hk=int(mod(vS.w,16.)+.5);
+  vec3 c=tx.rgb; float L=dot(c,LU),q=L/max(vK.w,.003); skin=0.; hair=0.; m=0.; int hk=int(mod(vS.w,16.)+.5),zz=int(vU.z+.5),lg=(zz>>15)&7,fo=(zz>>18)&15;
 #ifdef BAKE
   hk=2;
 #endif
   if(vK.w<.0001) hk=0;
-  if(vPt==1.||vPt==3.){ m=clamp((1.-tx.a)*2.,0.,1.); int k=int(vU.z+.5); if(k>15){ float hem=.885+.012*sin(vBu.x*90.); k=vPt==3.?(k>>4)&15:vBy>hem?k>>8:k&15; c=mix(c,uPal[k].rgb*min(pow(q,.85),1.8)*(vPt==1.?vBy<.36?.45:1.-.35*smoothstep(hem-.05,hem-.004,vBy)*step(vBy,hem):1.),m); m=0.; } } // scarf, blouse, long skirt
-  else if(vPt==2.){ m=clamp((1.-tx.a)*2.,0.,1.); int k=int(vU.z+.5)&15;
+  if(vPt==1.||vPt==3.){ m=clamp((1.-tx.a)*2.,0.,1.); int k=zz&4095; if(k>15){ float hem=.885+.012*sin(vBu.x*90.); k=vPt==3.?(k>>4)&15:vBy>hem?k>>8:k&15; c=mix(c,uPal[k].rgb*min(pow(q,.85),1.8)*(vPt==1.?vBy<.36?.45:1.-.35*smoothstep(hem-.05,hem-.004,vBy)*step(vBy,hem):1.),m); m=0.; } } // scarf, blouse, long skirt
+  else if(vPt==2.){ m=clamp((1.-tx.a)*2.,0.,1.); int k=zz&15;
 #ifdef BAKE
     if(vK.w>.0001){ c=vec3(.18)*min(pow(q,.6),1.9); hair=1.; m=0.; }
 #else
-    if(k>0&&vK.w>.0001){ c=uPal[k].rgb*min(pow(q,.6),1.9); m=0.; }
+    if(k>0&&vK.w>.0001){ c=uPal[k].rgb*min(pow(q,lg==2?.22:lg==3?.42:.6),1.9); m=0.; }
 #endif
+    if(lg>4){ float e=hemY(lg,step(15.5,mod(vS.w,32.)))-vBy; if(e>0.){ float so=fo==7?.245:fo>0&&(fo<4||fo>7)&&fo!=11?.150:0.; skin=1.; hair=0.; m=0.; c=vBy<so?vec3(fo==2?.02:.66)*(.86+.14*sin(vBy*900.)):bare(); c*=mix(.42,1.,smoothstep(0.,.045,e)); if(vBy<so) skin=0.; } else c*=mix(.72,1.,smoothstep(.0,.007,abs(e+.016))); }
+    if(lg==3&&vBy<.135) c*=.80+.20*sin(atan(vBp.z+.02,abs(vBp.x)-.118)*46.);
   }
+  else if(vPt==5.&&fo>0){ c=shoe(fo,q,skin); }
   else if(vPt==0.){ skin=1.; c*=vS.rgb; }
   else if(vPt==4.){ hair=1.; c=hk>0?dyed(hk,q,vBu*vec2(2.,1.28),step(15.5,mod(vS.w,32.))*.8*smoothstep(1.605,1.665,vBy)):c*(.7+.5*vS.x); }
   else if(vPt==7.){
@@ -80,31 +105,39 @@ vec3 figure(vec4 tx,out float skin,out float hair,out float m){
     float gone=ba>0?smoothstep(-.08,.08,rg.r+(nz-.5)*.12-(ba==1?.80:ba==2?.42:-1.)):0.; if(si>0) gone=max(gone,si==3?.62:(1.-smoothstep(.12,.50,rg.r))*(si==1?.45:.82)*(.8+.4*nz)); gone*=rg.a;
     { float bk=smoothstep(.28,.31,abs(u.x-.5)),t=u.y+.05*(nz-.5); if(si>1) gone=max(gone,bk*.96*(si==2?smoothstep(.34,.54,t):smoothstep(.42,.60,t))); else if(si+ba>0) gone=max(gone,bk*(1.-rg.a)*smoothstep(.56,.68,t)); else if(hk>13) gone=max(gone,bk*(1.-rg.a)*smoothstep(.62,.72,t)); } // behind the ear and down the neck: shaved sides fade out, colour stops at the hair line
     if(gone>0.) sk=mix(sk,vS.rgb*texelFetch(uLy,ivec2(hd>0?63+hd:int(vK.z+.5),0),0).rgb*(.88+.14*nz)*(1.-.10*ag),h*gone);
-    bool brow=u.y<.392&&u.y>.262&&abs(u.x-.5)<.20&&rg.a<.6; int bk=brow&&hk>11?(hk==12?6:2):hk; h*=1.-gone; c=mix(sk,hk>0?dyed(bk,brow?min(q,1.):q,u,smoothstep(.33,.47,u.y)):c,h); hair=h; if(h>.02) c*=mix(1.,.80+.40*vn(u*vec2(330.,34.)),h*step(.02,rg.a));
+    bool brow=u.y<.392&&u.y>.262&&abs(u.x-.5)<.20&&rg.a<.6; int bk=brow&&hk>11?(hk==12?6:2):hk; h*=1.-gone; c=mix(sk,hk>0?dyed(bk,brow?min(q,1.):q,u,smoothstep(.33,.47,u.y)):c,h); hair=h; int cu=(a>>19)&3; if(cu>0&&h>.02){ float w=vn(u*vec2(118.,96.)+vn(u*vec2(60.,52.))*2.2); w=abs(w*2.-1.); c*=mix(1.,.42+1.10*w,h*min(rg.a*1.5,1.)*(.5+.17*float(cu))); } else if(h>.02) c*=mix(1.,.80+.40*vn(u*vec2(330.,34.)),h*step(.02,rg.a));
     if(bd>0){ vec4 bt=texture(uAv,vec3(u.x*.5,vBu.y,uHl.y)); float v=clamp((bt.a-.4)*1.667,0.,1.),st=bt.r*4.67; v*=bd==1?.30+.34*step(.45,nz):bd==2?rg.b*(1.-smoothstep(.60,.64,u.y)):bd==3?rg.b:1.; int k=bc==1?10:bc==2?11:hk>0?(hk>11?2:hk):2; c=mix(c,hairCol(k,st),v); hair=max(hair,v); }
     skin=1.-hair;
   }
   return c;
 }
+// what is printed on the upper garment: g = light and shade of the cloth. Prints 1-16 on the chest, 17-31 large on the back and small above the heart
+vec3 printed(vec3 c,float g,float m){ int w=int(vU.w+.5); if(w==0||m<.05||vPt!=1.) return c; int pr=w&31,pa=(w>>5)&7; float fem=step(15.5,mod(vS.w,32.)),ax=abs(vBp.x); vec2 sh=vec2(ax,vBy)-mix(vec2(.21,1.428),vec2(.172,1.38),fem),dr=mix(vec2(.703,-.711),vec2(.743,-.669),fem); float s=dot(sh,dr); bool arm=s>0.&&dot(sh,vec2(-dr.y,dr.x))>-.11;
+  if(pa>0){ vec3 k=uPal[(w>>8)&15].rgb*g; float t=arm?s:vBy,e=pa==1?step(.62,fract(t*31.)):pa==2?step(.5,fract(t*9.5+.2)):pa==3?(arm?step(s,.10):step(mix(1.27,1.22,fem),vBy)):pa==4?(arm||ax>.150?1.:0.):pa==5?(arm?step(abs(dot(sh,vec2(-dr.y,dr.x))-.020),.013):0.):smoothstep(.35,.65,vn(vec2(atan(vBp.x,vBy-1.22)*2.6+length(vBp.xy-vec2(0.,1.22))*26.,length(vBp.xy-vec2(0.,1.22))*7.))); c=mix(c,k,e*m); }
+  if(pr>0&&!arm&&ax<.17){ bool back=vBp.z<-.02; int t=pr-1; vec2 u=(vec2(back?-vBp.x:vBp.x,vBy)-vec2(0.,mix(back?1.285:1.265,back?1.235:1.205,fem)))/mix(back?.30:.25,back?.265:.215,fem); if(pr>16){ t=pr-17; if(!back) u=(vec2(vBp.x,vBy)-vec2(.075,mix(1.335,1.262,fem)))/.085; } else if(back) return c; u+=.5; if(u.x>.01&&u.x<.99&&u.y>.01&&u.y<.99){ vec4 q=textureLod(uAv,vec3((float(t&3)+u.x)*.25,(float((t>>2)&1)+1.-u.y)*.5,uHl.z+float(t>>3)),max(0.,log2(max(fwidth(u.x),fwidth(u.y))*256.))); c=mix(c,q.rgb*min(g,1.3),clamp((q.a-.04)*1.05,0.,1.)*m); } }
+  return c; }
 `;
 // ------------------------------------------------------------------ who looks how
-const COVER = /beanie|hood_up|cap|helmet|hijab/, MEN = [[1,.30],[2,.38],[3,.16],[4,.04],[5,.06],[6,.03],[7,.02],[8,.01]], WOMEN = [[1,.20],[2,.27],[3,.20],[4,.08],[5,.08],[6,.06],[7,.07],[8,.01],[12,.01],[13,.02]], from = (L, v) => { v *= L.reduce((s, e) => s+e[1], 0); for (const e of L) if ((v -= e[1]) <= 0) return e[0]; return L[0][0]; };
+const COVER = /beanie|hood_up|cap|helmet|hijab/, MEN = [[1,.34],[2,.41],[3,.14],[4,.03],[5,.03],[6,.02],[7,.01],[8,.02]], WOMEN = [[1,.24],[2,.31],[3,.19],[4,.08],[5,.06],[6,.04],[7,.05],[8,.01],[12,.005],[13,.015]], from = (L, v) => { v *= L.reduce((s, e) => s+e[1], 0); for (const e of L) if ((v -= e[1]) <= 0) return e[0]; return L[0][0]; };
 export const covered = av => COVER.test(av.tags.join());
 /** a colour of hair that suits this figure; u, v = random numbers 0..1, old = grey is common */
-export const hairOf = (av, u, v, old = av.tags.includes('older')) => { if (!av.hair) return 0; if (u < (old ? .42 : .06)) return v < .45 ? HAIR.white : v < .82 ? HAIR.grey : HAIR.pepper; const s = av.cols.skin; return s[0]+s[1]+s[2] < 270 ? v < .7 ? 1 : 2 : from(av.sex === 'f' ? WOMEN : MEN, v); };
+export const hairOf = (av, u, v, old = av.tags.includes('older'), skin = 0) => { if (!av.hair) return 0; if (u < (old ? .42 : .06)) return v < .24 ? HAIR.white : v < .60 ? HAIR.grey : HAIR.pepper; if (skin > 4 || !skin && av.cols.skin[0]+av.cols.skin[1]+av.cols.skin[2] < 270) return v < .7 ? 1 : 2; return skin === 4 ? v < .45 ? 1 : v < .9 ? 2 : 3 : from(av.sex === 'f' ? WOMEN : MEN, v); };
 const SAME = /female_adult_0[68]|^male_adult_(04|18)|police/, LONG = /^male_adult_(01|06|09)$/, POOR = /^delivery_male/, SKULL = /female_adult_(01|04|06|08|13)|business_female|^male_adult_(04|17|18)|police/; // who keeps the own head, who never shows it (a picture with dark blotches), who keeps the loose hair because the scalp below has holes, and whose loose hair reaches the neck (no shaved sides)
+const luma = SKINS.map(c => c[0]*.2126+c[1]*.7152+c[2]*.0722), any = (L, u) => L[Math.min(L.length-1, Math.floor(u*L.length))], words = s => (s || '').split(' ').filter(Boolean), by = (W, u) => { u *= W.reduce((a, b) => a+b, 0); let i = 0; while (i < W.length-1 && (u -= W[i]) > 0) i++; return i; };
+/** number of a skin: figures with a dark face of their own stay dark */
+export const skinOf = (av, u, W = SHARE) => { const c = av.cols.skin, y = c.map(lin).reduce((s, v, i) => s+v*[.2126,.7152,.0722][i], 0); if (y < .13) return u < .5 ? 0 : u < .8 ? 6 : u < .92 ? 7 : 5; if (y < .2) return u < .35 ? 0 : u < .55 ? 3 : u < .85 ? 4 : 5; return 1+by(W, u); };
 /** the look of one more person. age 0 up to 25, 1, 2 from 55 on; r = random numbers; o = what is certain (fields of pack(); hair = number of a colour; hat = wears something on the head) -> { hair, look } */
 export const lookFor = (B, av, age, r, o = {}) => {
-  const f = av.sex === 'f', q = {}, cov = covered(av), H = B.heads[av.sex], own = av.tags.includes('older'), L = age === 2 ? H.filter(h => h.old || h.id !== av.id) : H.filter(h => !h.old); let me = null;
-  if (L.length > 3 && !SAME.test(av.id) && (r() < (age === 2 ? own ? .55 : .85 : .72) || POOR.test(av.id))) { let b = 1e9; for (let k = 0; k < 3; k++) { const h = L[Math.floor((age === 2 ? r()**1.5 : r())*L.length)], d = Math.abs(h.y-(B.lyA[av.i*4+1] || .3))+(age === 2 && !h.old ? .05 : 0)+r()*.12; if (d < b) { b = d; me = h; } } if (me.id !== av.id) { q.head = me.n; q.hide = f ? 0 : 1; } else me = null; }
+  const f = av.sex === 'f', q = {}, cov = covered(av), H = B.heads[av.sex], own = av.tags.includes('older'), L = age === 2 ? H.filter(h => h.old || h.id !== av.id) : H.filter(h => !h.old), sk = q.skin = o.skin ?? skinOf(av, r()), yk = sk ? luma[sk] : B.lyA[av.i*4+1] || .3; let me = null;
+  if (L.length > 3 && !SAME.test(av.id) && (r() < (age === 2 ? own ? .55 : .85 : .72) || POOR.test(av.id))) { let b = 1e9; for (let k = 0; k < 3; k++) { const h = L[Math.floor((age === 2 ? r()**1.5 : r())*L.length)], d = Math.abs(h.y-yk)+(age === 2 && !h.old ? .05 : 0)+r()*.12; if (d < b) { b = d; me = h; } } if (me.id !== av.id) { q.head = me.n; q.hide = f ? 0 : 1; } else me = null; }
   const bald = me ? me.bald : /bald|_14|_03/.test(av.tags.join()+av.id), hairy = me ? me.beard : /^male_adult_(04|05|17|20)|police_male|delivery/.test(av.id);
   if (age === 2) { q.age = .62+r()*.38; q.stoop = r()*r()*.9; q.belly = f ? r()*r()*.6 : r()*.75; q.heavy = r()*r(); } else if (age) { q.age = r()*r()*.45; q.belly = r()*r()*(f ? .35 : .6); q.heavy = r()*r()*.8; q.muscle = f ? 0 : r()*r()*.6; } else q.muscle = f ? 0 : r()*r()*.8;
   if (f) { if (!SKULL.test(av.id) && r() < [.08,.12,.36][age]) { q.hide = 1; q.vol = age === 2 ? 2 : 1+Math.floor(r()*2); } else if (r() < .15) q.vol = 2; }
-  else { if (!cov && !SKULL.test(av.id)) { const u = r(); if (!bald) { if (age === 2) q.bald = u < .24 ? 1 : u < .56 ? 2 : u < .66 ? 3 : 0; else if (age) q.bald = u < .16 ? 1 : u < .25 ? 2 : u < .36 ? 3 : 0; else q.bald = u < .04 ? 3 : 0; } if (q.bald) q.hide = 1; else { const w = r(); q.sides = age === 2 ? w < .2 ? 1 : 0 : w < .26 ? 1 : w < (age ? .34 : .50) ? 2 : w < (age ? .44 : .58) ? 3 : 0; q.vol = q.sides === 3 ? 1 : r() < (age ? .05 : .12) ? 3 : r() < .2 ? 2 : 0; if (!me && LONG.test(av.id) && q.sides > 1) { q.sides = 1; q.vol = 0; } if (q.sides === 3) q.hide = 1; } }
-    if (!hairy) { const u = r(), T = [[.30,.04,.07,.14,.04],[.34,.03,.05,.17,.08],[.26,.10,.02,.12,.10]][age]; let s = 0; q.beard = 0; for (let k = 0; k < 5; k++) if (u < (s += T[k])) { q.beard = k+1; break; } }
+  else { if (!cov && !SKULL.test(av.id)) { const u = r(); if (!bald) { if (age === 2) q.bald = u < .24 ? 1 : u < .56 ? 2 : u < .68 ? 3 : 0; else if (age) q.bald = u < .14 ? 1 : u < .24 ? 2 : u < .39 ? 3 : 0; else q.bald = u < .06 ? 3 : 0; } if (q.bald) q.hide = 1; else { const w = r(); q.sides = age === 2 ? w < .2 ? 1 : 0 : w < .26 ? 1 : w < (age ? .34 : .50) ? 2 : w < (age ? .44 : .58) ? 3 : 0; q.vol = q.sides === 3 ? 1 : r() < (age ? .05 : .12) ? 3 : r() < .2 ? 2 : 0; if (!me && LONG.test(av.id) && q.sides > 1) { q.sides = 1; q.vol = 0; } if (q.sides === 3) q.hide = 1; if (r() < (age === 2 ? .16 : .24)) { q.curl = 1+Math.floor(r()*3); q.vol = q.sides > 1 ? q.vol || 1 : Math.max(q.vol || 0, 2); } } if (o.cut && !bald && (age < 2 || r() < .4)) { const c = CUTS[o.cut] || {}; q.bald = q.sides = q.vol = q.curl = q.hide = 0; Object.assign(q, c); if (LONG.test(av.id) && !me && q.sides > 1) q.sides = 1; if (q.bald || q.sides === 3 || me) q.hide = 1; } }
+    if (!hairy) { const u = r(), T = o.beards || [[.34,.04,.05,.15,.05],[.34,.04,.06,.20,.11],[.24,.12,.04,.12,.10]][age]; let s = 0; q.beard = 0; for (let k = 0; k < 5; k++) if (u < (s += T[k])) { q.beard = k+1; break; } }
     if (age === 2) q.grey = r() < .6 ? 2 : 1; else if (age && r() < .15) q.grey = 1; }
   if (av.tags.includes('hijab')) { const KIN = [0,1,2,3,3,5,6,6,8,1,10,5,12,2,14,15], t = (L, ...no) => { L = L.filter(k => !no.some(n => KIN[n] === KIN[k])); return L[Math.floor(r()*L.length)]; }; q.pants = t([3,3,4,4,9,9,10,8,13,12]); q.scarf = t([6,5,11,9,12,10,13,3,8,7], q.pants); q.blouse = t([11,6,5,13,7,2,14,9,4], q.pants, q.scarf); } else if (r() < .45) q.pants = f ? [3,1,9,4,3,10][Math.floor(r()*6)] : [1,1,3,4,8,7,9,6][Math.floor(r()*8)];
-  const u = r(), v = r(), hair = o.hair ?? (age === 2 && f && u > .55 ? [HAIR.wine,HAIR.wine,HAIR.chestnut,HAIR.blond,HAIR.blond,HAIR.platinum,HAIR.dark,HAIR.black][Math.floor(v*8)] : !age && u < .035 && !hairy && !q.beard ? v < .5 ? HAIR.pink : HAIR.blue : hairOf(av, age === 2 ? u*(f ? .7 : .48) : age && u < .13 ? .1 : 1, v, true)); Object.assign(q, o); if (o.hat) { q.vol = 1; if (!SKULL.test(av.id)) q.hide ||= 2; } return { hair, look:pack(q), age:q.age || 0 };
+  const u = r(), v = r(), hair = o.hair ?? (age === 2 && f && u > .55 ? [HAIR.wine,HAIR.wine,HAIR.chestnut,HAIR.blond,HAIR.blond,HAIR.platinum,HAIR.dark,HAIR.black][Math.floor(v*8)] : !age && u < .035 && !hairy && !q.beard ? v < .5 ? HAIR.pink : HAIR.blue : hairOf(av, age === 2 ? u*(f ? .7 : .48) : age && u < .13 ? .1 : 1, v, true, q.skin)); Object.assign(q, o); if (o.hat) { q.vol = 1; if (!SKULL.test(av.id)) q.hide ||= 2; } return { hair, look:pack(q), age:q.age || 0 };
 };
 const ownHead = (B, av) => B.heads[av.sex].find(h => h.id === av.id)?.n || 64+av.i;
 /** a face as two numbers: [whose head, head with colour and cut of the hair and the beard] */
@@ -124,5 +157,25 @@ export class Faces {
 }
 /** a look in words for somebody who stays the same person (television, neighbours): hair and beard by name, head = id of another figure, the rest as in pack() -> { hair, look } */
 export const lookOf = (B, av, o) => { const h = o.head && B.heads[av.sex].find(e => e.id === o.head); return { hair:av.hair && o.hair ? HAIR[o.hair] : 0, look:pack({ ...o, head:h ? h.n : 0, beard:BEARD[o.beard] || 0, hide:av.sex === 'm' && (h || o.bald || o.sides === 3) && !SKULL.test(av.id) ? 1 : 0 }) }; };
+const SUM = KINDS.map(k => Object.values(k.on).reduce((a, b) => a+b, 0)), open = (k, h) => !k.h || (k.h[0] < k.h[1] ? h >= k.h[0] && h < k.h[1] : h >= k.h[0] || h < k.h[1]);
+/** how often a kind is seen with this figure now; office = among offices, age = already certain */
+const often = (k, i, id, h, office, age) => { const e = k.on[id]; return !e || !open(k, h) || age !== undefined && !k.age[age] ? 0 : (k.w[office ? 1 : 0])*e/SUM[i]*(age === undefined ? 1 : k.age[age]/(k.age[0]+k.age[1]+k.age[2])); };
+/** weights of the figures from the kinds of people (data/people.js, MIX): O keeps what no kind knows */
+export const mixOf = (h, office, O) => { for (const id in O) if (KINDS.some(k => k.on[id])) O[id] = 0; KINDS.forEach((k, i) => { for (const id in k.on) O[id] = (O[id] || 0)+often(k, i, id, h, office); }); return O; };
+/** a kind of person for this figure: null if it wears a uniform */
+export const kindOf = (av, h, office, r, age) => { let s = 0; const W = KINDS.map((k, i) => { const w = often(k, i, av.id, h, office, age); s += w; return w; }); if (!s) return null; return KINDS[by(W, r())]; };
+const paint = (L, r) => { const c = L[by(L.map(e => e[0]), r())]; return [c[1]/255, c[2]/255, c[3]/255, 1]; }, bright = t => (t[0]*.3+t[1]*.59+t[2]*.11), DARKPRINT = new Set([2,4,7,10,13,15,18,20,23,26,29,31]), COLOURS = { tote:[[.78,.75,.68],[.12,.12,.13],[.40,.42,.32],[.62,.36,.26]], backpack:[[.07,.07,.08],[.12,.14,.20],[.24,.26,.20],[.30,.31,.33],[.36,.22,.16]], sling_bag:[[.05,.05,.06],[.05,.05,.06],[.22,.23,.17],[.35,.30,.24]], cap:[[.07,.07,.08],[.10,.13,.22],[.60,.57,.50],[.26,.28,.20]], beanie:[[.07,.07,.08],[.24,.25,.27],[.42,.20,.14],[.20,.24,.20]], bucket_hat:[[.62,.58,.46],[.10,.13,.22],[.74,.72,.66]], towel:[[.20,.42,.50],[.74,.50,.26],[.76,.74,.68]], yoga_mat:[[.38,.26,.44],[.16,.34,.36],[.12,.12,.14]], headscarf:[[.16,.18,.30],[.42,.18,.24],[.50,.44,.36],[.20,.34,.34]], handbag_worn:[[.07,.07,.08],[.34,.20,.12],[.54,.46,.36]] };
+/** dresses p as this kind of person: cloth, look, hair, things */
+export const dressAs = (g, p, K, F, r = g.people.r) => {
+  const B = g.bodies, av = p.av, f = av.sex === 'f', A = K.age, age = p.age ?? by(A, r()), o = {}, sun = g.sky.hours > 7.5 && g.sky.hours < 17.3 && g.sky.rain < .1, T = [].concat(K.top || 'city'), k = p.k; if (K.skin) o.skin = skinOf(av, r(), K.skin);
+  if (K.pants) o.pants = CLOTH[any(words(K.pants), r())] || 0; if (K.legs && av.cols.lum?.bottom) o.legs = LEGS[any(words(K.legs), r())] || 0; if (K.shoes) o.shoes = SHOES[any(words(K.shoes), r())] || 0; if (/_04$|_15$|delivery/.test(av.id) && f || /delivery/.test(av.id)) { o.shoes = 0; if (o.legs > 4) o.legs = 1; } if (o.legs > 4 && !o.shoes) o.shoes = 1; if (/female_adult_12|male_adult_01|sports|female_adult_15/.test(av.id)) { o.legs = o.legs === 2 ? 2 : 0; if (/_12|_01|sports/.test(av.id) && o.shoes > 4 && o.shoes !== 7) o.shoes = 1; } if (o.legs < 5 && (o.shoes === 6 || o.shoes === 11) && r() < .6) o.shoes = 1;
+  if (K.cut) o.cut = any(words(K.cut), r()); if (K.beard) o.beards = K.beard.slice(1); if (K.black) o.hair = r() < .7 ? 1 : 2; if (K.dyed && r() < K.dyed) o.hair = any([14,15,13,12,14], r());
+  if (K.id !== 'site') { if (av.tintable && r() < (K.dye ?? .94)) k.tint = paint(TOPS[any(T, r())] || TOPS.city, r); if (K.top === 'olive' || K.top === 'white') { k.tint = paint(TOPS[K.top], r); if (K.id.startsWith('soldier')) o.pants = CLOTH.olive; } } const dark = !k.tint || bright(k.tint) < .42;
+  if (K.pat && r() < K.pat[0] && !/_04|_12|_05/.test(av.id)) { o.pattern = PATTERN[any(words(K.pat[1]), r())]; o.col2 = CLOTH[any(words(K.pat[2]), r())] || 11; if (o.col2 === 11 && !dark) o.col2 = 9; } if (K.print && k.tint && r() < K.print[0] && /_(16|09|06|20|18|08|17)$|sports/.test(av.id) && !/male_adult_08$/.test(av.id.replace('female_adult_08', ''))) { const L = K.print[1].filter(n => DARKPRINT.has(n) !== dark || n === 5 || n === 11 || n === 15); if (L.length) { o.print = any(L, r()); if (o.pattern && o.pattern !== 5) o.pattern = 0; } }
+  const W = []; for (const [n, at, c, when, col, off] of K.wear || []) { if (when === 'sun' && !sun || when === 'cold' && sun && r() < .6 || r() > c || W.some(w => w[1] === at) || at === 'head' && covered(av)) continue; W.push([n, at, off || null, any(col || COLOURS[n] || [null], r())]); if (at === 'head' && /cap|hat|beanie|scarf/.test(n)) o.hat = 1; } if (o.hat && o.cut && /big|wild|curls|full/.test(o.cut)) o.cut = 'short';
+  if (!av.hair) return null; const q = F.look(B, av, age, r, o); p.wear.push(...W); p.unsee = () => F.drop(q.seen); p.old = age; p.kind = K.id; k.hair = q.hair; k.look = q.look; if (age === 2) p.s *= .975; return q;
+};
 /** everybody who joins the street gets a look; g.dress in people.js */
-export const dresser = (g, F = new Faces()) => p => { const B = g.bodies, av = p.av; if (!av.hair || p.state === 'crowd' || p.k.look) return; const r = g.people.r, u = r(), age = p.age ?? (av.tags.includes('older') ? u < .6 ? 2 : 1 : u < .10 ? 2 : u < .66 ? 1 : 0), q = F.look(B, av, age, r); p.unsee = () => F.drop(q.seen); p.old = age; p.k.hair = q.hair; p.k.look = q.look; if (age === 2) p.s *= .975; };
+export const dresser = (g, F = new Faces()) => { let at = -9; const D = p => { const av = p.av, r = g.people.r; if (p.state === 'crowd' || p.k.look) return; const K = kindOf(av, g.sky.hours, D.office, r, p.age); if (K && dressAs(g, p, K, F, r)) return; if (!av.hair) return; const u = r(), age = p.age ?? (av.tags.includes('older') ? u < .6 ? 2 : 1 : u < .10 ? 2 : u < .66 ? 1 : 0), q = F.look(g.bodies, av, age, r); p.unsee = () => F.drop(q.seen); p.old = age; p.k.hair = q.hair; p.k.look = q.look; if (age === 2) p.s *= .975; };
+  /** the shares of the figures follow the hour; called now and then by people.js */
+  D.hour = M => { if (Math.abs(g.sky.hours-at) > .4) { at = g.sky.hours; mixOf(at, false, M.street); mixOf(at, true, M.office); } }; return D; };
