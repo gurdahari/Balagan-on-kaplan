@@ -2,21 +2,19 @@
 `g.life` (game/js/life/engine.js, class `Life`, short `L`) knows every person, animal, vehicle, street object, tree, door, shop, wall and loose thing as a **target** with tags, and every action as a **verb** that is plain data. The player and all passers-by use the same verbs on the same targets, and every deed sends exactly **one event**. Chains of events arise by themselves: a deed changes the world (tags, things that lie around, who is angry), the change makes other verbs possible, somebody takes one.
 
 ## The core: verbs for any actor on any target
-`actor` = `g.player` or a Person. `target` = a Target, or simply the Person, Car, animal or `g.player` itself.
+`who` = `'player'` or a Person (`g.player` works too). `target` = a Target, or simply the Person, Car, animal or `'player'` itself.
 ```js
-L.can(actor, 'kick', target)            // tags, state, distance: true | false
-L.do(actor, 'kick', target, { cause })  // does it: motion, words, result, event; returns seconds the actor is busy, 0 = not possible
-L.options(actor, target)                // [verb, ...] that are possible now; verb = { id, he, en, kind, k, rank, s, ... } of data/life.js
-L.near(actor, r, f)                     // f(target, distance) for everything within r metres
+L.can(who, 'kick', target)              // tags, state, distance: true | false
+L.act(who, 'kick', target, { by })      // does it: motion, words, result, event; returns the seconds it takes, 0 = not possible. by = the event that led to it
+L.options(who, target)                  // [verb, ...] that are possible now; verb = { id, he, en, kind, k, rank, s, ... } of data/life.js
+L.near(who, r, f)                       // f(target, distance) for everything within r metres
 L.target(obj)   L.tags(target)          // the target of an object; its tags now (a Set)
 ```
-Every deed emits once: `g.on('deed', e)` with
-`e = { verb, kind, k, r, x, y, z, by, to, what, t, ok, n, cause, depth, time }` - `kind` see below, `k` strength 0..1, `r` how far it is noticed, `by` actor, `to` the person, animal or player it is done to (or null), `what` the thing used or taken, `t` the target, `ok` did it work, `cause` the event that led to it (pass it on: `do(..., { cause:e })`), `depth` length of the chain so far.
+Every deed emits exactly once on the common bus (format agreed with `minds`, words and their meaning in game/data/minds.js):
+`g.emit('event', { kind, x, y, z, k, r, who, to, what, tags, by,  verb, t, ok, n })` - `k` strength 0..1, `r` metres it is noticed, `who` did it, `to` the person, animal or player it is done to (or null), `what` the thing used or taken, `by` the event that led to it, so that chains stay connected; the engine adds `verb`, `t` = the target, `ok` = did it work, `n` = how often the player has done this to this target.
 A listener may set `e.taken = true` (I answer for the person `to`) and `e.seen = true` (I let the witnesses react); otherwise the engine gives a simple answer and a simple reaction.
-
-**Kinds**: `talk kindness rude love play trade weird loud music food camera report theft violence gun fire look` (`look` = nobody notices).
 **State of the world**: `L.mark(target, 'fallen', seconds)`, `L.unmark(target, 'fallen')` add and remove tags (`fallen mess painted open alarm wet broken dirty ...`); verbs ask for them (`tidy` needs `fallen` or `mess`, `clean` needs `painted`).
-**Loose things**: `L.drop('wallet', x, y, z, { owner })`, `L.take(actor, thing)`, `L.hand(actor)` = what somebody holds. A lost wallet is a target for everybody: pick up, bring back, keep.
+**Loose things**: `L.drop('wallet', x, y, z, { owner })`, `L.take(who, thing)`, `L.hand(who)` = what somebody holds. A lost wallet is a target for everybody: pick up, bring back, keep.
 
 ## How a scene (or any other system) offers its own actions
 ```js
@@ -29,7 +27,7 @@ p.life = { name:['פסנתרן','Pianist'],        // optional, shown in the mid
 const s = L.spot({ x, y, z, r:1.6, name:['כיסוי של גיטרה','Guitar case'], tags:'bag money', acts:[...], on, o:anything });   // s.x s.y s.z may change; s.end() removes it
 ```
 - `best` 0..100: the highest is what E does for the player; general verbs lie between 10 and 60 (75 and more for what is urgent: help somebody who is down).
-- `any:true`: passers-by may do it as well. `a` = who does it. `kind`, `k`, `r` fill the event; without them it is `look`.
+- `any:true`: passers-by may do it as well. `a` = who does it. `kind`, `k`, `r` fill the event; without `kind` nothing is sent.
 - An `id` equal to a general verb replaces it (`greet pet photo kick give hug sit steal ...`).
 - Whole systems (tables, home, missions) register a provider instead: `L.first.push({ hint() -> [[key,text],...]|null, input(I) -> true when it used the key, acts?() -> [...], at?() -> {x,y,z} })`; asked in order before the engine's own targets.
 
@@ -39,12 +37,12 @@ const s = L.spot({ x, y, z, r:1.6, name:['כיסוי של גיטרה','Guitar ca
 ## Tools for run()
 | call | does |
 |---|---|
-| `L.say(who, line, ms?)` | who = actor; line = `[he, en]`, `{he,en}` or the name of a list in data/lifelines.js or data/dialogue; resolves `{a\|b}` and `<a\|b>`, never the same line twice in a row |
+| `L.say(who, line, ms?)` | who = `'player'` or a Person; line = `[he, en]`, `{he,en}` or the name of a list in data/lifelines.js or data/dialogue; resolves `{a\|b}` and `<a\|b>`, never the same line twice in a row |
 | `L.talk([[who, he, en, {clip, wait}], ...], { then, stop })` | a conversation with the right pauses; ends by itself when somebody leaves, falls or flees |
 | `L.ask([he, en], [{ he, en, run }, ...], { s:9, no })` | the player chooses an answer (mouse, 1-8, stick, finger); `no` when the time is over |
-| `L.event(kind, x, z, { k, r, by, to, what, cause })` | a deed without a verb, for things scenes do themselves |
+| `L.event(kind, x, z, { k, r, who, to, what, by })` | an event without a verb, for things scenes do themselves |
 | `L.stay(p, s)` | keeps somebody there, facing the player; `L.like(p, +.2)` changes what they think of the player (-1..1), `L.like(p)` reads it |
-| `L.act(actor, clip, { s, next, arms })` | motion; `L.meet(a, b, .7)` brings both face to face |
+| `L.move(who, clip, { s, next, arms })` | motion; `L.meet(a, b, .7)` brings both face to face |
 | `L.pay(n)` / `L.earn(n)` | money of the player; false when there is not enough |
 | `L.day` `L.hour` | 0 Sunday .. 5 Friday 6 Saturday; same as `g.sky.hours` |
 
