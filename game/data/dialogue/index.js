@@ -23,6 +23,7 @@ import * as fame from './fame.js';
 import * as talkback from './talkback.js';
 import * as whims from './whims.js';
 import * as thMinds from './threads_minds.js';
+import * as thPlaces from './threads_places.js';
 import * as thSaw from './threads_saw.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
@@ -48,6 +49,7 @@ const ALL = [
   present,
   place, fame, talkback, whims,
   thMinds,
+  thPlaces,
   thSaw,
   ...T1,
   ...T2,

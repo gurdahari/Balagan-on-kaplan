@@ -5,7 +5,7 @@ import { lang } from '../../core/i18n.js';
 import { into, out } from './plan.js';
 import { work } from './firms.js';
 import { CAB } from './kit_desk.js';
-import { GATE, RIDE } from '../../../data/desk.js';
+import { GATE, RECEPTION, RIDE } from '../../../data/desk.js';
 import { dampAngle } from '../../core/util.js';
 const any = L => L[Math.random()*L.length|0], tr = o => o[lang() === 'en' ? 'en' : 'he'], T4 = new THREE.Matrix4();
 export class Lifts {
@@ -67,6 +67,13 @@ export class Lifts {
     const g = this.g, A = this.Q.acts, p = R.keeper, P = g.player, W = work(R.B); if (!p || !p.alive || p.rag) { g.hud.toast(tr(GATE.noone)); return; } p.with = g.people.time+14; A.face(p); if (this.cards.get(R.B.id) > g.time) { A.say(p, GATE.again); return; } A.say(p, GATE.hello); const w = GATE.ways, F = W.floors, n = F.length ? any(F).n : 1, bag = A.basket.length > 0 || (P.hero.wear?.length || 0) > 1; const L = Object.entries(w).map(([k, q]) => ({ he:q.he, en:q.en, run:() => {
       if (q.nis) { if (A.poor(R, q.nis)) return; P.money = Math.round((A.cash-q.nis)*100)/100; g.sound.play('coins', { vol:.5 }); } P.hero.an.play('talk_neutral_1', { fade:.2, next:'loco' }); const tried = R.tried = (R.tried || 0)+1, ok = Math.random() < q.p*(q.food && !bag ? .35 : 1)/(tried > 2 ? 2 : 1); p.with = g.people.time+9; g.after(1.3, () => { if (p.gone || !p.alive) return; p.act(ok ? 'g_there' : 'g_what', { once:true, fade:.2 }); A.say(p, (ok ? q.yes : q.no).map(t => t.replace('{n}', n)), 'must'); if (ok) { this.cards.set(R.B.id, g.time+600); g.hud.toast(tr(GATE.pass)+n, 4200); g.sound.play('ui_confirm', { vol:.5 }); } A.event(ok ? 'visit' : 'refuse', R, .12, k); }); } })); g.life.reach_.ask(GATE.ask, L, { s:18, at:p });
   }
+  /** at the desk of a firm upstairs: an appointment, a CV, a glass of water */
+  reception(R) {
+    const g = this.g, A = this.Q.acts, p = R.keeper, X = RECEPTION; if (!p?.alive || p.rag) { g.hud.toast(tr(X.noone)); return; } p.with = g.people.time+14; A.face(p);
+    g.life.reach_.ask(X.ask, Object.entries(X.ways).map(([k, q]) => ({ he:q.he, en:q.en, run:() => { g.player.hero.an.play('talk_neutral_1', { fade:.2, next:'loco' }); p.with = g.people.time+9; const ok = Math.random() < q.p; g.after(1.2, () => { if (p.gone || !p.alive || !R.up) return; A.say(p, ok ? q.yes : q.no, 'must'); if (ok && q.hp) g.after(1.6, () => g.inside.take({ how:'drink', hold:'cup', hp:q.hp })); if (ok && q.come) g.after(3, () => this.host(R)); A.event('visit', R, .08, k); }); } })), { s:18, at:p });
+  }
+  /** somebody gets up from his desk and comes to the visitor */
+  host(R) { const L = R.up && R.home ? R.home.list.filter(p => p.job && p !== R.keeper && p.state === 'post' && p.alive && !p.rag) : [], p = L.length && any(L), P = this.g.player; if (!p || this.Q.at !== R) return; const a = into(R.p, P.x, R.y, P.z), b = into(R.p, p.x, R.y, p.z), d = Math.hypot(b[0]-a[0], b[2]-a[2]) || 1; p.act(null); if (p.home.route(p, a[0]+(b[0]-a[0])/d*1.2, a[2]+(b[2]-a[2])/d*1.2)) { p.state = 'walk'; p.goal = 'visit'; } else p.home.idle(p); }
   /** over the gate without a card: the guard is not amused */
   hop(R, s) { const g = this.g, P = g.player, l = R.m.lanes[s.lane], d = R.at(l.x, -(l.z-1.0)), p = R.keeper; l.free = g.time+1.5; P.hero.an.play('vault', { fade:.1, next:'loco' }); g.sound.play('hit_metal_1', { vol:.4 }); P.vx = (d[0]-P.x)*1.6; P.vz = (d[2]-P.z)*1.6; this.Q.acts.event('trespass', R, .25, 'gate', p, ['law']); if (p?.alive && p.home && !p.rag) g.after(.5, () => { if (p.gone) return; this.Q.acts.say(p, GATE.stop, 'loud'); p.home.chase(p, 0); p.out = true; }); }
   /** the guard has got the player: out through the door, not shot */
