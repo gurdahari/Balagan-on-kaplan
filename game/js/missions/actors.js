@@ -58,15 +58,15 @@ export class Ride {
   stop() { this.pilot = null; const c = this.c, v = c.v; if (v) { Object.assign(v.input, { throttle:0, brake:1, steer:0, hand:1 }); v.parked = true; } const L = this.ms.g.cars.loose; if (!L.includes(c)) L.push(c); }
   place(x, z, yaw, speed = 0) { const c = this.c, C = this.ms.g.cars; c.x = x; c.z = z; c.yaw = yaw; C.ground(c); if (c.v) { c.v.setPose(x, c.y+.25, z, yaw); c.v.setSpeed(speed); c.v.read(); C.snap(c, true); } this.room(); }
   /** runs again after a breakdown */
-  mend(h) { const v = this.c.v; this.hp = this.last = h; if (v) { v.health = h; v.power = h < .3 ? .6 : 1; } }
+  mend(h) { const v = this.c.v; this.hp = this.last = h; this.safe = this.ms.g.time+5; if (v) { v.health = h; v.power = h < .3 ? .6 : 1; } }
   /** back on its wheels, at the kerb next to a point */
   stand(x, z, yaw = 0) { const g = this.ms.g, c = this.c, n = g.graph.nearest(x, z, undefined, 26); if (c.v?.fallen) g.bikes.stand(c); let X = x+Math.sin(yaw)*1.6, Z = z+Math.cos(yaw)*1.6; if (n) { const q = g.graph.at(n.l, n.s, Math.max(...n.l.off)+(c.v?.bike ? 1.1 : 0)); if (dist2(q.x, q.z, x, z) < 121) { X = q.x; Z = q.z; yaw = Math.atan2(q.dx, q.dz); } } this.place(X, Z, yaw); }
   gone() { const g = this.ms.g, c = this.c; for (const q of [...this.load]) this.drop(q); if (g.player.car === c) g.player.leaveNow(); const L = g.cars.loose, i = L.indexOf(c); if (i >= 0) L.splice(i, 1); g.cars.remove(c); c.view?.dispose(); c.view = null; g.cars.redo = true; }
   pre(h) { if (this.pilot && this.c.v && !this.mine) this.pilot.step(h); }
   /** after the vehicles have been drawn: people and things on board follow the same picture */
   update(dt) {
-    // vehicles of a mission forgive ordinary bumps: they lose only 40 % of the damage
-    if (this.c.v && this.o.need) { const v = this.c.v, h = v.health; if (this.last > h) { v.health = h+(this.last-h)*.6; v.power = v.health < .3 ? .6 : 1; } this.last = v.health; }
+    // vehicles of a mission forgive ordinary bumps: a third of the damage, none while nobody sits in them or just after a breakdown
+    if (this.c.v && this.o.need) { const v = this.c.v, h = v.health; if (this.last > h) { v.health = h+(this.last-h)*(this.mine && this.ms.g.time > (this.safe || 0) ? .67 : 1); v.power = v.health < .3 ? .6 : 1; } this.last = v.health; }
     const g = this.ms.g, c = this.c; let x = c.ix ?? c.x, y = c.iy ?? c.y, z = c.iz ?? c.z; if (c.v) Q.copy(c.q); else if (c.q) Q.set(c.q.x, c.q.y, c.q.z, c.q.w); else { Q.setFromAxisAngle(UP, c.yaw); x = c.x; y = c.y; z = c.z; } if (!c.v) { x = c.x; y = c.y; z = c.z; }
     if (this.load.length) { M4.compose(V.set(x, y, z), Q, ONE); for (const q of this.load) { q.o.matrix.multiplyMatrices(M4, q.m); q.o.matrixWorldNeedsUpdate = true; } }
     const cam = g.R.cam.position, D = dist2(x, z, cam.x, cam.z); if (D > 60*60 || !this.seats.length) return; const P = g.people, S = g.look.model(c.type).seats || [], d = this.d ||= {}; d.x = x; d.y = y; d.z = z; d.q = Q; this.seats.forEach((w, i) => { if (!w || !w.av.slots) return; if (!i) { if (!this.mine) { c.drv = w; P.driver(c, d); } return; } const s = w.at || S[i]; if (!s) return; const cl = P.lib.get(w.clip || 'sit_chair', w.av.sex), t = (P.time+w.t)%cl.dur, f = t*cl.fps, n = Math.min(f|0, cl.frames-2); P.seat(w, d, s, cl, cl.start+n, cl.start+n+1, f-n, D < 100 ? 1 : 2, .93); });
