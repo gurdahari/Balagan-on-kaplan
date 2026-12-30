@@ -113,13 +113,7 @@ SHY = 40                                    # a line longer than this many lette
 def h(*a): return (int.from_bytes(hashlib.sha1('|'.join(map(str, a)).encode()).digest()[:7], 'big')+.5)/2**56
 def anybody(u): return not [w for w in u['who'] if w != 'neutral']
 def hot(u): return bool(u.get('shout')) or (u.get('mood') or 0) >= .6
-CALM = {'road', 'people', 'menu'}          # drivers, passers-by, waiters
-def model(u, crowd=()):
-    """v4 for what carries the game: hero, missions, stage, whatever is shouted or cried; Turbo, half the price, for passers-by, drivers, shops, phones and announcements. crowd = the other lines of a conversation, it gets one model as a whole"""
-    L = [u, *crowd]; mood = sum(q.get('mood') or 0 for q in L)/len(L); loud = sum(bool(q.get('shout')) for q in L)/len(L)
-    if u['type'] in ('phone', 'ad'): return 'turbo'
-    if u['type'] == 'talk': return 'v4' if any('hero' in q['who'] for q in L) or mood >= .6 or loud >= .34 or any(re.search('cry|sob|scream', q.get('act') or '') for q in L) else 'turbo'
-    return 'v4' if u['file'] in ('hero', 'missions', 'speeches', 'songs') or u['file'] == 'fight' and loud or 'hero' in u['who'] or u['type'] == 'speech' or u['file'] not in CALM and u['kind'] != 'pol_mega' and loud and mood >= .5 else 'turbo'
+def model(u=None, crowd=()): return 'v4'    # the owner, 30 December: every new line in v4. Lines recorded in Turbo before that stay until somebody hears a reason to replace them
 def direct(u, v):
     """the text with its stage directions. The writer's own word (act) wins; else mood and shout. v = entry of the voice table"""
     m, a = u.get('mood') or 0, u.get('act')
@@ -164,7 +158,7 @@ def takes(units, roles={}, done=(), rates={}, scenes=None):
     for kind, ids in kinds.items():
         one = ways[ids[0]][0]['type'] in ('phone', 'speech')                          # one voice for all of it
         for id in ids:
-            L = ways[id]; u = L[0]; sexes = {q['sex'] for q in L}; sex = None if len(sexes) > 1 or 'any' in sexes else u['sex']; age = u['age'] if u['age'] != 'adult' else None; loud = hot(u) and u['file'] not in CALM
+            L = ways[id]; u = L[0]; sexes = {q['sex'] for q in L}; sex = None if len(sexes) > 1 or 'any' in sexes else u['sex']; age = u['age'] if u['age'] != 'adult' else None; loud = hot(u) and u['file'] not in ('road', 'people', 'menu')
             if u.get('part') in PART: V = [PART[u['part']]]
             elif u['file'] == 'hero' or 'hero' in u['who']: V = ['hero']
             elif one: V = old.get(ids[0]) or [rank(kind, u['who'], sex, age, any(hot(ways[i][0]) for i in ids), roles)[0]['id']]
@@ -187,13 +181,13 @@ def takes(units, roles={}, done=(), rates={}, scenes=None):
         """of the nine who suit best the one with the least to say so far; part = in a street scene: whoever has had one steps back"""
         L = rank(key, who, sex, age, loud, roles, taken)[:9]; v = min(L, key=lambda p: ((weight[p['id']]+(3000 if part else 400))*(1+parts[p['id']]*part)/((fit(p, who, sex, age, loud, roles) or .02)**(.5 if part else 1)), p['id']))['id']; weight[v] += letters; parts[v] += part; return v
     for sc, C in scenes['cast'].items():                                                # street scenes: every part has one voice of its own
-        mine = [i for i, q in part.items() if q[0] == sc]; V = {'me':'hero'}; words = {r:sum(len(ways[i][0]['he']) for i in mine if part[i][1] == r) for r in C}; heat = sum(ways[i][0].get('mood') or 0 for i in mine)/max(1, len(mine)); loud = sum(bool(ways[i][0].get('shout')) for i in mine)/max(1, len(mine)); md = 'v4' if heat >= .42 or loud >= .2 else 'turbo'
+        mine = [i for i, q in part.items() if q[0] == sc]; V = {'me':'hero'}; words = {r:sum(len(ways[i][0]['he']) for i in mine if part[i][1] == r) for r in C}
         for r in sorted(C, key=lambda r: C[r]['sex'][0] in '!='):
             c = C[r]; s = c['sex']; o = P[V[s[1:]]]['sex'] if s[0] in '!=' and s[1:] in V else None; sex = s if s in ('m', 'f') else o if o and s[0] == '=' else {'m':'f', 'f':'m'}.get(o); own = [i for i in mine if part[i][1] == r]
             was = next((v for i in own for v in old.get(i, [])), None); parts[was] += 1; V[r] = was or choose(f'{sc}/{r}', [c['who']] if c.get('who') else ['neutral'], sex, c.get('age') if c.get('age') != 'adult' else None, any(hot(ways[i][0]) for i in own), V.values(), words[r], True)
         for n, i in enumerate(mine):
             r, t = part[i][1:]; v = V.get(r) or V.setdefault('*', None) or next((q for j in mine if part[j][1] not in C for q in old.get(j, []) if q not in V.values()), None) or choose(f'{sc}/*', ['neutral'], None, None, False, [x for x in V.values() if x], 40); V[r] = v; to = P[V[t]]['sex'] if V.get(t) else 'm'; u = way(i, P[v]['sex'], to) or ways[i][0]
-            two = u['to'] != 'any' and len({q['to'] for q in ways[i] if q['sex'] in (P[v]['sex'], 'any')}) > 1; out.append(dict(id=i, voice=v, to=u['to'] if two else None, level=1, u=u, heard=.45, scene=None if v == 'hero' else sc, n=n, model='v4' if v == 'hero' else md))
+            two = u['to'] != 'any' and len({q['to'] for q in ways[i] if q['sex'] in (P[v]['sex'], 'any')}) > 1; out.append(dict(id=i, voice=v, to=u['to'] if two else None, level=1, u=u, heard=.45, scene=None if v == 'hero' else sc, n=n, model='v4'))
     for kind, ids in talks.items():
         cast = {}
         for id in ids:
