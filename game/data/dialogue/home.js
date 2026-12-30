@@ -25,9 +25,12 @@ export const LINES = {
     ['hms_3', 'שלישית. פה הבנתי למה הוא חיכה למטה.', "Third. Here I understood why he waited downstairs."],
   ],
   hm_dark: [
-    ['hmd_1', 'שוב האור. מי קבע ארבעים שניות? אצן?', "The light again. Who chose forty seconds? A sprinter?"],
-    ['hmd_2', 'חושך מצרים. איפה הכפתור האדום הקטן.', "Pitch dark. Where is that little red button."],
+    ['hmd_1', 'שוב האור. מי קבע דקה אחת? אצן?', "The light again. Who chose one minute? A sprinter?"],
+    ['hmd_2', 'חושך מצרים. איפה הכפתור הכתום הקטן.', "Pitch dark. Where is that little orange button."],
     ['hmd_3', 'ועד הבית חוסך בחשמל, אני חוסך בשיניים.', "The house committee saves on power, I save on teeth."],
+    ['hmd_4', 'דקה. בדיוק כמה שלקח לי לחתום על החוזה.', "One minute. Exactly as long as it took me to sign the lease."],
+    ['hmd_5', 'כפתור כתום, תשמור על עצמך. אתה היחיד שעובד פה.', "Orange button, take care. You're the only thing here that works."],
+    ['hmd_6', 'קליק. גם הבניין אומר לי לילה טוב.', "Click. Even the building says good night to me."],
   ],
   // ------------------------------------------------------------------ things
   hm_mirror: [
@@ -241,10 +244,15 @@ export const LINES = {
     ['vsm_2', 'קומה שלישית ברגל בשביל תודה? עכשיו מגיעה לך תודה ממני.', "Three floors on foot for a thank you? Now you deserve one from me."],
   ],
   vc_hi: [
-    ['vch_1', 'מאה עשרים לחודש. בשביל זה יש אור ארבעים שניות. בלי הוועד היו עשרים.', "One hundred and twenty a month. For that there's light for forty seconds. Without the committee it would be twenty.", { ...C }],
+    ['vch_1', 'מאה עשרים לחודש. בשביל זה יש אור דקה שלמה. בלי הוועד היו עשרים שניות.', "One hundred and twenty a month. For that there's light for a whole minute. Without the committee it would be twenty seconds.", { ...C }],
   ],
   vc_paid: [
     ['vcp_1', 'יפה מאוד. אני רושם. בעט. זה מחייב.', "Very nice. I'm writing it down. In pen. That's binding.", { ...C }],
+  ],
+  vs_dark: [
+    ['vsd_1', 'האור! ... תודה. למי אמרתי תודה?', "The light! ... Thanks. Who did I just thank?", { mood:.4 }],
+    ['vsd_2', 'דקה אחת. המיקרוגל שלי נותן יותר.', "One minute. My microwave gives me more.", { mood:.4 }],
+    ['vsd_3', 'אני {סופר|סופרת} מדרגות. ... שמונה. ... איפה הייתי?', "I'm counting stairs. ... Eight. ... Where was I?", { mood:.5 }],
   ],
   vc_no: [
     ['vcn_1', 'אין בעיה. אני אעבור שוב. אני תמיד עובר שוב.', "No problem. I'll come by again. I always come by again.", { ...C, mood:.5 }],
