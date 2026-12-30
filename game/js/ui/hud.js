@@ -6,7 +6,7 @@ export { el };
 export class Hud {
   constructor(g) {
     this.g = g; const h = this.root = document.getElementById('hud'); h.innerHTML = ''; h.hidden = false; h.dir = 'ltr';
-    const mb = this.mb = el('mm', h); this.mc = el('', mb, 'canvas'); this.mc.width = 420; this.mc.height = 300; this.cx = this.mc.getContext('2d'); this.plate = el('plate', h); this.pHe = el('he', this.plate); this.pEn = el('en', this.plate); this.pHe.dir = 'rtl';
+    const mb = this.mb = el('mm', h); mb.dataset.k = 'M'; this.mc = el('', mb, 'canvas'); this.mc.width = 420; this.mc.height = 300; this.cx = this.mc.getContext('2d'); this.plate = el('plate', h); this.pHe = el('he', this.plate); this.pEn = el('en', this.plate); this.pHe.dir = 'rtl';
     const sp = this.sp = el('speed', h); this.sc = el('', sp, 'canvas'); this.sc.width = 300; this.sc.height = 300; this.sx = this.sc.getContext('2d'); this.sv = el('v', sp); this.su = el('u', sp); this.gr = el('g', sp);
     const tr = this.tr = el('top', h); this.clock = el('clock', tr); this.money = el('money', tr); this.heat = el('heat', tr); for (let i = 0; i < 5; i++) el('', this.heat, 'i');
     this.prompt = el('prompt', h); this.prompt.dir = 'auto'; this.toastBox = el('toasts', h); this.goal = el('goal', h); this.goal.dir = 'auto'; this.sub = el('sub', h); this.sub.dir = 'auto'; this.big = el('big', h); this.big.dir = 'auto'; this.cross = el('cross', h); this.last = 0; this.blips = []; this.zoom = 1; this.shown = {};

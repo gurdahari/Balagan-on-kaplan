@@ -19,7 +19,7 @@ export class Space {
   /** two convolvers, so that one place can fade into the next */
   start(c) {
     this.c = c; this.in = c.createGain(); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.ret = c.createGain(); this.ret.gain.value = 1; this.lp.connect(this.ret); this.ret.connect(this.A.master); this.IR = {};
-    this.V = [0, 1].map(() => { const i = c.createGain(), k = c.createConvolver(), o = c.createGain(); k.normalize = false; i.gain.value = 1; o.gain.value = 0; i.connect(k); k.connect(o); o.connect(this.lp); return { i, k, o, name:null, on:false }; }); this.enter('street');
+    this.V = [0, 1].map(() => { const i = c.createGain(), k = c.createConvolver(), o = c.createGain(); k.normalize = false; i.gain.value = 1; o.gain.value = 0; i.connect(k); k.connect(o); o.connect(this.lp); return { i, k, o, name:null, on:false }; }); this.enter('street'); if (c.state !== undefined && typeof setTimeout === 'function') Object.keys(ROOMS).forEach((n, i) => setTimeout(() => { this.IR[n] ||= impulse(c, ROOMS[n], this.low ? 1.1 : 3); }, 60+i*70));
   }
   /** changes the echo to that of another place */
   enter(name) {

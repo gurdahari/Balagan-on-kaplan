@@ -29,5 +29,5 @@ def take(G, B, doors, props, park):
         a = [t for t in O['props'].get(k, []) if not Z.contains(Point(t[0], t[1]))]; g = {(int(t[0]//2), int(t[1]//2)) for t in a}; r = 1.6 if k == 'tree' else 1.
         near = lambda t: any((int(t[0]//2)+i, int(t[1]//2)+j) in g for i in (-1, 0, 1) for j in (-1, 0, 1)) and min(math.dist(t[:2], q[:2]) for q in a) < r
         b = [t for t in props.get(k, []) if Z.contains(Point(t[0], t[1])) and not near(t)]; out[k] = a+b; n[0] += len(a); n[1] += len(b)
-    a = [t for t in O['park'] if not Z.contains(Point(t[0], t[1]))]; b = [t for t in park if Z.contains(Point(t[0], t[1]))]
+    a = [t for t in O['park'] if t[3] == 2 and not Z.contains(Point(t[0], t[1]))]; b = [t for t in park if t[3] != 2 or Z.contains(Point(t[0], t[1]))]   # cars along the kerb follow the lanes, those in yards stay
     b = [t for t in b if all(math.dist(t[:2], q[:2]) > 4.6 for q in a if abs(q[0]-t[0]) < 5 and abs(q[1]-t[1]) < 5)]; print('changed zone', round(Z.area), 'm2; street furniture and trees kept', n[0], 'new', n[1], '; parking kept', len(a), 'new', len(b), '; rooms', len(doors)); return doors, out, a+b

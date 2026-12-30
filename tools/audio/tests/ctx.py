@@ -7,7 +7,7 @@ def irs():
     b=np.ravel(dsp.reverb_ir({125:.35,250:.35,500:.32,1000:.3,2000:.28,4000:.24,8000:.18},r,pre=.004,build=.004,er=8,er_len=.02,er_gain=.7,ch=1)); return a,b
 A,B=irs()
 def views(x,loop=False):
-    x=np.asarray(x,float); x=x-x.mean(); x=x/np.abs(x).max()
+    x=np.asarray(x,float); x=x if x.ndim==1 else x.mean(0); x=x-x.mean(); x=x/np.abs(x).max()
     if loop: x=np.tile(x,int(np.ceil(2.2*SR/len(x)))) 
     n=len(x)+int(.5*SR); e=np.sqrt((x**2).sum()); r=dsp.rng('town'); out=[]
     for ir,g in ((None,0),(A,.35),(B,.5)):
