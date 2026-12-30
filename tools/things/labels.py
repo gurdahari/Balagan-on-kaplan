@@ -12,7 +12,13 @@ _R = None
 
 
 FIX = {}                                                                          # name -> (x, y): pictures with a fixed place below the others; so new ones never move the old ones (the pack holds their coordinates)
-LOGOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brands')  # white words and signs of real brands with alpha, see tools/brands/README.md
+LOGOS = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', d) for d in ('brands', 'map/logos/png')]  # signs of real brands with alpha, see tools/brands/README.md
+
+
+def logo_file(name, white):
+    """tools/brands/<name>.png (white) or tools/map/logos/png/<name>.w.png (white) / <name>.png (own colours)"""
+    L = [f'{LOGOS[0]}/{name}.png', f'{LOGOS[1]}/{name}.w.png'] if white else [f'{LOGOS[1]}/{name}.png', f'{LOGOS[0]}/{name}.png']
+    return next((f for f in L if os.path.exists(f)), None)
 
 
 def pic(name, w, h, at=None):
@@ -108,13 +114,13 @@ class Cv:
     def put(s, A): s.im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)); s.d = ImageDraw.Draw(s.im)
     def logo(s, file, x, y, w, c='ffffff', rot=0):
         """a sign of a real brand (tools/brands/<file>.png, alpha) with its middle at x, y; w = width as part of the label"""
-        m = Image.open(os.path.join(LOGOS, file + '.png')).convert('RGBA'); W = int(w * s.w * s.S); m = m.resize((W, max(1, int(W * m.height / m.width))), Image.LANCZOS)
+        m = Image.open(logo_file(file, bool(c))).convert('RGBA'); W = int(w * s.w * s.S); m = m.resize((W, max(1, int(W * m.height / m.width))), Image.LANCZOS)
         if c: m = Image.merge('RGBA', [Image.new('L', m.size, int(c[i:i + 2], 16)) for i in (0, 2, 4)] + [m.getchannel('A')])
         if rot: m = m.rotate(rot, Image.BICUBIC, expand=True)
         s.im.paste(m, (int(x * s.w * s.S - m.width / 2), int(y * s.h * s.S - m.height / 2)), m)
     def sign(s, file, x, y, w, c, t, h, f):
         """the sign of a brand; as long as its file is missing the word in a font that is near to it"""
-        if os.path.exists(os.path.join(LOGOS, file + '.png')): s.logo(file, x, y, w, c)
+        if logo_file(file, bool(c)): s.logo(file, x, y, w, c)
         else: s.text(x, y, t, h, c or '111111', f, maxw=w)
     def star(s, x, y, r, c, n=5, k=.45, rot=-90):
         W = s.w * s.S; H = s.h * s.S; s.d.polygon([(x * W + H * (r if i % 2 == 0 else r * k) * cos(radians(rot + 180 * i / n)), y * H + H * (r if i % 2 == 0 else r * k) * sin(radians(rot + 180 * i / n))) for i in range(2 * n)], fill='#' + c)
@@ -198,9 +204,9 @@ def _(c): cola(c, 'טעם מקורי · 1.5 ליטר', .82)
 
 @pic('coffee', 520, 210)
 def _(c):
-    """Aroma: white cup, black and red words"""
-    c.fill('f7f5f0'); c.box(0, .90, 1, 1, 'c4161c')
-    for x in (.25, .75): c.sign('aroma', x, .45, .40, None, 'ארומה', .26, 'karantina-700')
+    """Aroma: black, white and red words"""
+    c.fill('17150f'); c.box(0, .88, 1, 1, 'c4161c')
+    for x in (.25, .75): c.logo('aroma', x, .44, .41, None)
 
 
 @pic('juice', 256, 170)
@@ -271,7 +277,7 @@ def _(w, h):
 def _(c):
     """Louisville Slugger: bare wood with the burnt oval"""
     A = np.zeros((c.h * c.S, c.w * c.S, 3)) + np.array([216, 173, 120]); g = vn(A.shape[1], A.shape[0], 5, 70, 91); A = A * (.90 + .14 * g[..., None]); c.put(A)
-    for x in (.25, .75): c.disc(x, .47, .30, None, '2b1408', .022, ry=.30); c.text(x, .40, 'Louisville Slugger', .15, '2b1408', 'lobster-400', maxw=.37); c.text(x, .60, '125', .13, '2b1408', 'rokkitt-700'); c.text(x, .86, 'POWERIZED', .07, '2b1408', 'rokkitt-700', maxw=.3)
+    for x in (.25, .75): c.disc(x, .45, .46, None, '2b1408', .022, ry=.30); c.text(x, .39, 'Louisville Slugger', .15, '2b1408', 'lobster-400', maxw=.36); c.text(x, .60, '125', .13, '2b1408', 'rokkitt-700'); c.text(x, .86, 'POWERIZED', .07, '2b1408', 'rokkitt-700', maxw=.3)
 
 
 # ---------------------------------------------------------------- police
