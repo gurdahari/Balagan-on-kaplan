@@ -190,7 +190,7 @@ export const THREADS = [
         ['x4','a','ואם הוא יענה ״קודם תשטפו ידיים״?',"And if he answers, 'Wash your hands first'?",{ do:'mimic', mood:.4 }],
         ['x5','b','אז נשטוף. ... והפעם מגיע לי תשע על הריקוד.',"Then we'll wash them. ... And this time I deserve a nine for the dancing.",{ do:'laugh', mood:.5 }] ],
         do:[['a','give','b'],['both','go','home']], fact:'reply' },
-      { id:'cook', if:'b.guilt>.1', say:[
+      { id:'cook', if:'b.kind>.5', say:[
         ['y1','b','מחר אני {מבשל|מבשלת}. לשלושה.',"Tomorrow I'm cooking. For three.",{ do:'chop', mood:.35 }],
         ['y2','a','... הוא ראה אותך <מבשל|מבשלת>.',"... He's seen you cook.",{ mood:.4 }],
         ['y3','b','אז הוא יבוא עם מים.',"Then he'll bring water.",{ do:'laugh', mood:.4 }],
@@ -852,7 +852,7 @@ export const THREADS = [
       ['a14','a','מה העיניים?! שיכתוב משהו אמיתי. ״<שאתה צועק|שאת צועקת> עליי לא לגעת בנעליים של זרים, וכבר שמת אותן בתיק כדי להציל אותו.״',"What do you mean, eyes?! Something real. 'That you shout at me not to touch a stranger's shoes, and you've already packed them up to go and save him.'",{ gives:'line', mood:.3 }],
       ['b14','b','... זה עליי?',"... Is that about me?",{ do:'stop', sad:1, mood:.15, wait:1.3 }] ],
     ends:[
-      { id:'race', if:'b.hurry>.35', say:[
+      { id:'race', if:'b.hot>.45', say:[
         ['x1','a','... אין זמן לזה! תשע תחנות עד יפו!',"... There's no time for that! It's nine stops to Jaffa!",{ mood:.45 }],
         ['x2','b','ואיפה הטבעת?',"And where's the ring?",{ mood:.45 }],
         ['x3','a','בנעל!',"In the shoe!",{ mood:.45 }],
