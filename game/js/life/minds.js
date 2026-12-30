@@ -41,6 +41,8 @@ const effect = s => { const q = /^(my:)?(\w+)([+-][\d.]+)$/.exec(s); return q ? 
 const rule = q => ({ ...q, after:new Set(words(q.after)), to:q.to ? words(q.to) : null });
 
 // ------------------------------------------------------------------ one mind
+/** whoever has done this to somebody does not say no to him afterwards */
+const GAVE = ['pay','apology','accept','forgive','truce','hug','kiss'];
 export class Mind {
   static n = 0;
   /** o: x, z, or p = the Person of the game */
@@ -137,7 +139,7 @@ export class Minds {
     const X = this.see(m, e, c), tired = e.step*.03+c.n*.012; let best = null, bs = 0;
     const beast = m.tags.has('animal'); for (const d of this.deeds) {
       if (d.beast !== beast || d.on && !d.on.has(e.kind) || (c.count[d.id] || 0) >= d.max) continue; let u = d.b; for (const i of d.I) u += d.W[i]*X[i]; if (u+d.W[AT.tie]+.3 < d.min+tired+bs) continue; // even a friend would not change it
-      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
+      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id) || d.id === 'refuse' && GAVE.some(k => c.done.has(m.id+k+t.id)))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
         const s = u+d.W[AT.tie]*X[AT.tie]-d.min-tired-(c.count[d.id] || 0)*.1+(this.r()+this.r()-1)*.26; if (s > bs) { bs = s; best = { d, t, s, key }; } break; }
     }
     return best;
