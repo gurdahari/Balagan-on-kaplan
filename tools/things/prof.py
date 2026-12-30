@@ -4,7 +4,7 @@ import build, numpy as np
 from bake import *
 lo = '--lo' in sys.argv
 for name in [a for a in sys.argv[1:] if a[0] != '-']:
-    Q.lo = lo; o = Item(name, lo); ITEMS[name]['f'](o); Q.lo = False; L_ = [('', g) for g in o.g if g is not None] + [(k, g) for k, (g, _) in o.parts.items()]
+    Q.lo = lo; o = Item(name, lo); ITEMS[name]['f'](o); o.finish(); Q.lo = False; L_ = [('', g) for g in o.g if g is not None] + [(k, g) for k, (g, _) in o.parts.items()]
     flat = []
     for k, g in L_:
         if isinstance(g, (list, tuple)): flat += [(k, x) for x in g if x is not None]

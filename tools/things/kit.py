@@ -508,6 +508,19 @@ def chain(sg, tol=1e-6):
     return out
 
 
+def skin(g, rect, how='y', u=(0., 1.), v=(0., 1.), rng=None, along=None, m=LABEL):
+    """lays a picture of the sheet on a whole piece (its colours tint the picture).
+    how 'x' 'y' 'z': round that axis, the long side of the picture along it, mirrored at the back so that no seam shows; 'box': on every face from the side it looks to"""
+    A = g.P[g.T]; lo, hi = g.bb if rng is None else (np.array(rng[0], float), np.array(rng[1], float)); d = np.maximum(hi - lo, 1e-6)
+    if how in 'xyz' and len(how) == 1:
+        a = 'xyz'.index(how); b, c = (a + 1) % 3, (a + 2) % 3; q = A - (lo + hi) / 2; s_ = (A[..., a] - lo[a]) / d[a]; t = np.abs(np.arctan2(q[..., c], q[..., b])) / pi if a != 1 else np.abs(np.arctan2(q[..., 0], q[..., 2])) / pi
+    else:
+        L_ = 'xyz'.index(along) if along else int(np.argmax(d)); n = np.abs(g.fn).argmax(1); s_ = np.zeros(A.shape[:2]); t = np.zeros(A.shape[:2]); w = max(d[i] for i in range(3) if i != L_)
+        for a in range(3):
+            k = n == a; o = [i for i in range(3) if i != a]; p = L_ if L_ in o else o[0]; r = o[0] if o[1] == p else o[1]; s_[k] = (A[k][..., p] - lo[p]) / (d[L_] if p == L_ else w * 1.6); t[k] = (A[k][..., r] - lo[r]) / w
+    s_ = np.clip(u[0] + (u[1] - u[0]) * s_, 0, 1); t = np.clip(v[0] + (v[1] - v[0]) * t, 0, 1); return g.new(U=rect_uv(rect, s_, t), M=np.full(len(g.T), m, np.uint8))
+
+
 # ---------------------------------------------------------------- bending helpers for .map()
 def bend_x(k):
     """bend a flat piece in the x-y plane about the y axis with curvature k (1/radius): the sides move to -z"""
