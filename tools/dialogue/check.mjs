@@ -7,6 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import * as W from './words.mjs';
+import { threads } from './threads.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'game/data/dialogue');
 const arg = process.argv.slice(2), load = f => import(pathToFileURL(f).href), errors = [], notes = [];
 const err = (u, t) => errors.push(`${u.file} ${u.id}: ${t}`), note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
@@ -41,6 +42,7 @@ for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && !LISTS.incl
     if (type === 'talk') { if (t.who.length < 2 || t.who.length > 4) err(T, 'a talk has 2 to 4 people'); for (const k of ['sex', 'age', 'camp']) if (t[k] && t[k].length !== t.who.length) err(T, `${k} needs one entry per person`); if (t.camp && !t.era) err(T, 'camp without era'); if (t.where && !W.WHERE.includes(t.where)) err(T, `where "${t.where}"`); if (t.lines.length < 3) err(T, 'too short for a talk'); if (t.rate !== undefined && !(t.rate >= 0 && t.rate <= 1)) err(T, 'rate is 0..1'); }
     t.lines.forEach((l, i) => { const solo = type === 'phone'; const [k, he, en, x = {}] = solo ? [0, ...l] : l; for (const y of Object.keys(x)) if (!W.TURN.includes(y)) err(T, `line ${i+1}: unknown option "${y}"`); if (!solo && !(k >= 0 && k < t.who.length)) err(T, `line ${i+1}: there is no person ${k}`); const other = solo ? 1 : t.who.length === 2 ? 1-k : -1; push(file, type, t.id, `${t.id}/${i+1}`, he, en, { who:[t.who[k]], sex:t.sex?.[k] || undefined, to:solo ? 'any' : other >= 0 ? t.sex?.[other] || undefined : 'any', age:t.age?.[k] || undefined, camp:t.camp?.[k] || undefined, era:t.era, ...x }); });
   }
+  threads(file, m.THREADS, err, push, note);
   for (const s of m.SPEECHES || []) {
     const S = { file, id:s.id }; if (!s.id || !s.who?.he || !s.who?.en || !s.sex) err(S, 'a speech needs id, who {he,en} and sex'); if (!s.camp || !s.era) err(S, 'a speech needs camp and era');
     const L = s.lines.filter(Array.isArray); if (L.length < 14 || L.length > 22) err(S, `${L.length} sentences, wanted are 14 to 22`); if (s.lines.length-L.length < 3) err(S, 'too few reactions of the crowd');
@@ -63,7 +65,7 @@ const strip = (x, set) => { if (set.has(x)) return x; for (let i = 1; i < 4 && i
 for (const u of units) {
   const { he, en, o, id } = u;
   if (ids.has(id)) err(u, `id is also used in ${ids.get(id)}`); ids.set(id, u.file);
-  if (typeof id !== 'string' || !/^[a-z0-9_]+(\/\d+)?$/.test(id)) err(u, 'id: small letters, digits and _');
+  if (typeof id !== 'string' || !/^[a-z0-9_]+([./]\w+)?$/.test(id)) err(u, 'id: small letters, digits and _');
   if (!o.song && !he) err(u, 'no Hebrew'); if (!en) err(u, 'no English'); if (!en || (!he && !o.song)) continue;
   if (he) {
     if (/["']/.test(he)) err(u, 'straight quote in the Hebrew, use ״ and ׳'); if (/\d/.test(he)) err(u, 'digits in the Hebrew, write the number as a word'); if (/[a-z]/i.test(he)) err(u, 'Latin letters in the Hebrew'); if (/ {2}|^ | $| [,!?]| \.(?!\.\.)/.test(heard(he)) || / {2}/.test(he)) err(u, 'stray space in the Hebrew');

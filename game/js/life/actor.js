@@ -40,7 +40,7 @@ export class Actor {
   /** one line [id, he, en, options]; returns its length */
   say(q, o = {}, you) {
     const p = this.p, to = you || this.S.who(heardBy(this.S.def, this.id, o)), m = o.mood ?? this.q.mood ?? .3; p.mood = o.shout ? .9 : m; p.say = 0; if (to) { this.look(to, 6); if (!this.moving && !this.seat && to !== this && Math.abs(wrap(Math.atan2(to.x-p.x, to.z-p.z)-p.yaw)) > .5 && !o.stay) this.face(to); }
-    const s = this.g.scape.talk.line(p, o.shout ? [q[0], q[1], q[2], { ...q[3], shout:true }] : q, to ? to.sex || to.p?.sex || 'm' : 'm'); this.S.hush(s); if (o.do) this.act(o.do, s); else if (!this.till || this.T > this.till-.3) { const L = TALK[m > .72 || o.shout ? 2 : m > .45 ? 1 : 0].filter(n => this.clip(n)), n = any(L), h = !this.seat && !this.moving && R() < .55 && !this.held() && HANDS_OF.find(w => w[0].test(q[1]))?.[1]; if (n) this.act(n, s+.2); if (h && this.clip(h)) this.g.after(.12, () => { if (this.ok && !this.seat) this.sign(h); }); } return s;
+    const s = this.g.scape.talk.line(p, o.shout ? [q[0], q[1], q[2], { ...q[3], shout:true }] : q, to ? to.sex || to.p?.sex || 'm' : 'm', to && !to.off ? to.p || to : null, { must:true }); this.S.hush(s); if (o.do) this.act(o.do, s); else if (!this.till || this.T > this.till-.3) { const L = TALK[m > .72 || o.shout ? 2 : m > .45 ? 1 : 0].filter(n => this.clip(n)), n = any(L), h = !this.seat && !this.moving && R() < .55 && !this.held() && HANDS_OF.find(w => w[0].test(q[1]))?.[1]; if (n) this.act(n, s+.2); if (h && this.clip(h)) this.g.after(.12, () => { if (this.ok && !this.seat) this.sign(h); }); } return s;
   }
   get sex() { return this.p.sex; }
   /** somebody else speaks: a listening body, now and then */

@@ -1,0 +1,141 @@
+# Who sits in the office buildings (hand table for tenants.py -> ../../game/data/tenants.js). Names of companies only, no persons.
+#   S number | source | day of the report
+#   T building numbers | Hebrew | English | address he | address en | use | state | note        use: office, homes, state, hotel, site (not open yet)
+#   - kind (word of WORK in game/data/citylogic.js) | Hebrew | English | what it is, Hebrew | what it is, English | floors | state | sources | note
+#   state: ok = reported there in 2025 or 2026 or on the firm's own page, old = older report, may have moved, soon = contract signed, moves in later, leaving = still there, leaves later, listed = only in the open map data of December 2026
+S 1 | Globes, Wiz leases 13 floors in Tel Aviv tower (names the tenants of tower A) | 2026-03
+S 2 | Calcalist CTech, new tenants of Landmark tower A with floors | 2025
+S 3 | ice.co.il 1111644 and Calcalist, 15 floors of tower B to a venture fund (Cyberstarts) and its companies | 2026-04
+S 4 | Calcalist CTech, five new leases in the space Meta left in Azrieli Sarona | 2026
+S 5 | Globes 1001566422, Oak moves from Landmark to floor 18 of Azrieli Sarona | 2026-12
+S 6 | Calcalist and nadlancenter, anchor tenants of the Electra Tower | 2025
+S 7 | Chambers, addresses of law firms | 2026
+S 8 | WeWork, its own list of locations | 2026-12
+S 9 | Calcalist, EY buys 21 floors of Midtown; nadlancenter, EY moved in | 2018
+S 10 | Globes, Samsung, WeWork and PwC in Azrieli Town | 2019
+S 11 | Globes, FBC leaves Azrieli Town for Givatayim | 2023
+S 12 | ynet and Globes, Rapyd leases 15 floors in the triangular and the spiral tower | 2021-04
+S 13 | Globes 1001514845, Naschitz Brandes Amir takes 5 floors of the spiral tower | 2025
+S 14 | Deloitte, its own list of offices: 1 Azrieli Center | 2026-12
+S 15 | KPMG Israel, its own page: 17 HaArbaa | 2026-12
+S 16 | Wikipedia, tenants of ToHa tower 1 | 2025
+S 17 | Calcalist CTech and Globes, tenants of ToHa tower 2, first ones move in from January 2027 | 2026
+S 18 | Jerusalem Post, Check Point plans a new campus, head office stays until then | 2025-05
+S 19 | Globes 1001503536, Wiz takes a whole five-storey house in Arania street | 2025-02
+S 20 | Calcalist, ironSource moves to Azrieli Sarona | 2017
+S 21 | city building map and Overture | 2026
+S 22 | office-hub, Regus and Spaces locations | 2025
+S 23 | Overture Maps places, release of December 2026, address compared with the city's address list | 2026-12
+S 24 | Dan Hotels, Link hotel and hub, Shaul HaMelech 39; israstar and wolt on the pizzeria Zutt | 2025-12
+S 25 | Time Out Tel Aviv and ias.co.il, Isrotel opens the hotel Dizengoff 99 with 122 rooms | 2026-07
+T 68715 | מגדל לנדמרק A | Landmark Tower A | אליאב אריה לובה 22 | Lova Eliav 22 | office | ok | 41 floors, fully let, about 40 per cent cyber companies
+- office_tech | מטא | Meta | רשת חברתית | social networks | | ok | 1 |
+- office_tech | קייטו נטוורקס | Cato Networks | סייבר | cyber security | | ok | 1 | six floors; gave up the plan to take the Farmers' House on Kaplan
+- office_tech | אקס אם סייבר | XM Cyber | סייבר | cyber security | | ok | 1 |
+- office_tech | סיירה | Cyera | סייבר | cyber security | 8-11 | ok | 1 2 |
+- office_tech | וורקדיי | Workday | תוכנה | software | 11-12 | ok | 2 |
+- office_tech | טנאבל | Tenable | סייבר | cyber security | 13-14 | ok | 1 2 |
+- accountants | החברה לישראל | Israel Corporation | חברת אחזקות | holding company | 26 | ok | 1 2 |
+- startup | פיקסלוט | Pixellot | צילום ספורט אוטומטי | automatic sports filming | 27 | ok | 2 |
+- startup | סנטרה | Sentra | סייבר | cyber security | 31 | ok | 2 |
+- startup | ויולה | Viola | קרן הון סיכון | venture fund | 32 | ok | 1 2 |
+- startup | פיטנגו | Pitango | קרן הון סיכון | venture fund | | ok | 1 |
+- office_tech | וולמארט ישראל | Walmart Israel | טכנולוגיה למסחר | retail technology | | ok | 1 |
+- insurance | ג'יי.פי מורגן | J.P. Morgan | בנק השקעות | investment bank | | ok | 1 |
+- insurance | איי.סי.אל | ICL | מטה חברת כימיקלים | head office, chemicals | | ok | 1 |
+- startup | אוק | Oak | סייבר | cyber security | | leaving | 5 | moves to Azrieli Sarona, floor 18
+T 68714 | מגדל לנדמרק B | Landmark Tower B | אליאב אריה לובה 20 | Lova Eliav 20 | site | soon | finished about now, offices move in during 2027
+- office_tech | וויז | Wiz | סייבר | cyber security | | soon | 1 | 13 floors from 2027
+- startup | סייברסטארטס | Cyberstarts | קרן הון סיכון וחברות שלה | venture fund and its companies | | soon | 3 | 15 floors from 2027
+T 65447 | מגדל עזריאלי שרונה | Azrieli Sarona Tower | בגין מנחם 121 | Menachem Begin 121 | office | ok | Meta moved out in April 2025, its floors are let again
+- startup | וונדרפול | Wonderful | בינה מלאכותית לשירות לקוחות | artificial intelligence for customer service | | ok | 4 | one floor
+- startup | איאון | Eon | גיבוי בענן | cloud backup | | ok | 4 |
+- startup | סקיילאופס | ScaleOps | תוכנת ענן | cloud software | | ok | 4 |
+- office_tech | אוקטה | Okta | ניהול זהויות | identity software | | ok | 4 |
+- startup | ג'ין | Jeen.ai | בינה מלאכותית | artificial intelligence | | ok | 4 |
+- startup | אוק | Oak | סייבר | cyber security | 18 | soon | 5 |
+- office_tech | איירון סורס | ironSource | פרסום באפליקציות | advertising in apps | | old | 20 |
+T 43834 | מגדל אלקטרה | Electra Tower | אלון יגאל 98 | Yigal Alon 98 | office | ok | fully let
+- office_tech | גוגל | Google | חיפוש ותוכנה | search and software | | leaving | 6 17 | moves to ToHa 2 during 2027
+- office_tech | פייפאל | PayPal | תשלומים | payments | | ok | 6 |
+- law | גולדפרב גרוס זליגמן | Goldfarb Gross Seligman | משרד עורכי דין | law firm | | ok | 6 7 | contract until 2037
+- law | אגמון עם טולצ'ינסקי | Agmon with Tulchinsky | משרד עורכי דין | law firm | 46-47 | ok | 7 |
+- cowork | ריג'ס | Regus | חללי עבודה | co-working | | old | 22 |
+T 69090 | עזריאלי טאון | Azrieli Town | בגין מנחם 146 | Menachem Begin 146 | office | ok | 36 office floors, let since 2021
+- cowork | וויוורק | WeWork | חללי עבודה | co-working | | ok | 8 10 | nine floors in 2019
+- accountants | פי.דבליו.סי ישראל | PwC Israel | רואי חשבון | accountants | | old | 10 |
+- office_tech | סמסונג | Samsung | מרכז פיתוח | development centre | | old | 10 | six floors in 2019
+- law | פישר FBC | FBC Fischer | משרד עורכי דין | law firm | | leaving | 11 | signed for Givatayim, whether it has moved is unknown
+T 63118 | מגדל מידטאון | Midtown Tower | בגין מנחם 144 | Menachem Begin 144 | office | ok | 50 floors
+- accountants | אי.ווי ישראל | EY Israel | רואי חשבון | accountants | | ok | 9 | 21 floors of its own, own entrance and six lifts
+- cowork | וויוורק | WeWork | חללי עבודה | co-working | | ok | 8 | top floors
+- hotel | פליי מידטאון | Play Midtown | מלון | hotel | | listed | 23 | address Begin 144a, tower not certain
+T 68235 15640 | מגדלי המגורים מידטאון | Midtown Residences | בגין מנחם 144 | Menachem Begin 144 | homes | ok |
+T 19141 | המגדל המשולש | Azrieli Triangular Tower | בגין מנחם 132 | Menachem Begin 132 | office | ok |
+- office_tech | ראפיד | Rapyd | תשלומים | payments | | old | 12 | eight floors by the contract of 2021
+- law | גולדפרב גרוס זליגמן | Goldfarb Gross Seligman | משרד עורכי דין | law firm | 43 | ok | 7 | second office
+T 19166 | המגדל העגול | Azrieli Round Tower | בגין מנחם 132 | Menachem Begin 132 | office | ok | floor 49: a steakhouse is announced, see handover
+- accountants | דלויט ישראל | Deloitte Israel | רואי חשבון | accountants | | ok | 14 |
+- law | ארנון, תדמור-לוי | Arnon, Tadmor-Levy | משרד עורכי דין | law firm | | ok | 7 | tower not named in the source
+T 19165 | המגדל המרובע | Azrieli Square Tower | בגין מנחם 132 | Menachem Begin 132 | office | ok | no list of tenants of the offices found
+- hotel | קראון פלזה | Crowne Plaza | מלון | hotel | | listed | 23 |
+T 15625 | מגדל הספירלה | Azrieli Spiral Tower | בגין מנחם 138 | Menachem Begin 138 | site | soon | 91 floors planned: shops, offices, flats, hotel; still a building site
+- office_tech | ראפיד | Rapyd | תשלומים | payments | | soon | 12 | seven floors by the contract of 2021
+- law | נשיץ ברנדס אמיר | Naschitz Brandes Amir | משרד עורכי דין | law firm | | soon | 13 | five floors
+T 5599 | מגדל המילניום | Millennium Tower | הארבעה 17 | HaArbaa 17 | office | ok |
+- accountants | קיי.פי.אם.ג'י סומך חייקין | KPMG Somekh Chaikin | רואי חשבון | accountants | | ok | 15 |
+T 5571 | בית פלטינום | Platinum House | הארבעה 21 | HaArbaa 21 | office | ok | no list of tenants found
+T 44261 64718 | מגדלי הארבעה | HaArbaa Towers | הארבעה 28 | HaArbaa 28 | office | ok | no list of tenants found; restaurants on floor 14 of both
+T 65475 | מגדל המוזיאון | Museum Tower | ברקוביץ 4 | Berkovich 4 | office | ok |
+- law | שבולת | Shibolet | משרד עורכי דין | law firm | | ok | 7 |
+T 24256 | בית אמריקה | America House | שאול המלך 35 | Shaul HaMelech 35 | office | ok | 13 floors
+- cowork | וויוורק | WeWork | חללי עבודה | co-working | | ok | 8 |
+T 9596 | תוהא 1 | ToHa 1 | תוצרת הארץ | Totzeret HaAretz | office | ok | about 30 floors
+- cowork | וויוורק | WeWork | חללי עבודה | co-working | | ok | 8 |
+- office_tech | נטורל אינטליג'נס | Natural Intelligence | השוואת מוצרים ברשת | product comparison sites | | old | 16 |
+- office_tech | טופין | Tufin | סייבר | cyber security | | old | 16 |
+- office_tech | דיינמיק ילד | Dynamic Yield | התאמה אישית לאתרים | website software | | old | 16 |
+- accountants | דיסקונט השקעות | Discount Investment | חברת אחזקות | holding company | | old | 16 |
+T 9650 | תוהא 2 | ToHa 2 | אלון יגאל 114 | Yigal Alon 114 | site | soon | 77 floors, structure finished, first tenants from January 2027; our map shows ten floors
+- office_tech | גוגל | Google | חיפוש ותוכנה | search and software | | soon | 17 | 20 floors
+- office_tech | סיילספורס | Salesforce | תוכנה | software | | soon | 17 | five floors
+- cowork | וויוורק | WeWork | חללי עבודה, בהם טרנסמיט סקיוריטי, דרייבנטס ונאבאן | co-working, among others for Transmit Security, DriveNets and Navan | | soon | 17 |
+T 65097 65072 | מגדלי סנטרל פארק | Central Park Towers | ההשכלה 17 | HaHaskala 17 | homes | ok | flats; kindergartens and shops on the ground floor
+T 63992 | קריית הממשלה | Government Tower | בגין מנחם 125 | Menachem Begin 125 | state | ok |
+- ministry | רשות האוכלוסין וההגירה | Population and Immigration Authority | דרכונים ותעודות זהות | passports and identity cards | | ok | 21 |
+- ministry | רשות המסים | Tax Authority | מס הכנסה ומע"מ | income tax and VAT | | ok | 21 |
+- ministry | שירות התעסוקה | Employment Service | לשכת עבודה | employment office | | ok | 21 |
+T 0 | בית צ'ק פוינט | Check Point House | הסוללים 5 | HaSolelim 5 | office | ok |
+- office_tech | צ'ק פוינט | Check Point | סייבר, מטה עולמי | cyber security, head office | | ok | 18 |
+T 0 | בית וויז | Wiz House | ארניה אוסוולדו 30 | Arania 30 | site | soon | five storeys, being fitted out for one tenant; which house of the street is not certain
+- office_tech | וויז | Wiz | סייבר | cyber security | 0-5 | soon | 19 |
+# hotels
+T 0 | מלון לינק | Link Hotel & Hub | שאול המלך 39 | Shaul HaMelech 39 | hotel | ok | pizzeria Zutt one level below the lobby
+- hotel | מלון לינק | Link Hotel & Hub | מלון | hotel | | ok | 24 |
+- kitchen | צוט | Zutt | פיצרייה מתחת ללובי | pizzeria below the lobby | -1 | ok | 24 | since December 2025
+T 0 | דיזנגוף 99 | Dizengoff 99 | דיזנגוף 99 | Dizengoff 99 | hotel | ok | open since July 2026, 122 rooms on seven floors, restaurant on the ground floor
+- hotel | דיזנגוף 99 | Dizengoff 99 | מלון | hotel | | ok | 25 |
+T 0 | מלון סינמה | Cinema Hotel | זמנהוף 1 | Zamenhof 1 | hotel | listed | 
+- hotel | מלון סינמה | Cinema Hotel | מלון | hotel | | listed | 23 |
+T 0 | סנטר שיק | Center Chic Hotel | זמנהוף 2 | Zamenhof 2 | hotel | listed | 
+- hotel | סנטר שיק | Center Chic Hotel | מלון | hotel | | listed | 23 |
+T 0 | קוקו | CUCU Hotel | דיזנגוף 83 | Dizengoff 83 | hotel | listed | 
+- hotel | קוקו | CUCU Hotel | מלון | hotel | | listed | 23 |
+T 0 | הבית הלבן | The White House Hotel | דיזנגוף 89 | Dizengoff 89 | hotel | listed | 
+- hotel | הבית הלבן | The White House Hotel | מלון | hotel | | listed | 23 |
+T 0 | מאייר האוס | Mayer House | דיזנגוף 98 | Dizengoff 98 | hotel | listed | 
+- hotel | מאייר האוס | Mayer House | מלון | hotel | | listed | 23 |
+T 0 | דיזנגוף אווניו | Dizengoff Avenue Hotel | דיזנגוף 133 | Dizengoff 133 | hotel | listed | 
+- hotel | דיזנגוף אווניו | Dizengoff Avenue Hotel | מלון | hotel | | listed | 23 |
+T 0 | פיקסל | Pixel Hotel | ריינס 6 | Reines 6 | hotel | listed | works without a reception desk
+- hotel | פיקסל | Pixel Hotel | מלון | hotel | | listed | 23 |
+T 0 | וילה לבנה | White Villa | בן ציון 25 | Ben Zion 25 | hotel | listed | 
+- hotel | וילה לבנה | White Villa | מלון | hotel | | listed | 23 |
+T 0 | מלון בי ברדיצ'בסקי | Hotel B Berdichevsky | ברדיצ'בסקי 14 | Berdyczewski 14 | hotel | listed | 
+- hotel | מלון בי ברדיצ'בסקי | Hotel B Berdichevsky | מלון | hotel | | listed | 23 |
+T 0 | הרמס ספא | HermeSpa Hotel | בגין מנחם 94 | Menachem Begin 94 | hotel | listed | 
+- hotel | הרמס ספא | HermeSpa Hotel | מלון | hotel | | listed | 23 |
+T 0 | מלון ויטל | Vital Hotel | ויצמן 14 | Weizmann 14 | hotel | listed | 
+- hotel | מלון ויטל | Vital Hotel | מלון | hotel | | listed | 23 |
+T 0 | מלון אופיר | Ophir Hotel | דיזנגוף 43 | Dizengoff 43 | hotel | listed | 
+- hotel | מלון אופיר | Ophir Hotel | מלון | hotel | | listed | 23 |

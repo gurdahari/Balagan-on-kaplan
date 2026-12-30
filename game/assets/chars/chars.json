@@ -351,7 +351,7 @@
 {"name":"clap_high","sex":"a","fps":25.0,"loop":true,"speed":0.0,"seconds":0.96},
 {"name":"clap_chest","sex":"a","fps":25.0,"loop":true,"speed":0.0,"seconds":0.96},
 {"name":"jump_chant","sex":"a","fps":25.0,"loop":true,"speed":0.0,"seconds":0.96},
-{"name":"sway","sex":"a","fps":9.89583,"loop":true,"speed":0.0,"seconds":1.92},
+{"name":"sway","sex":"a","fps":11.45833,"loop":true,"speed":0.0,"seconds":1.92},
 {"name":"phone_light","sex":"a","fps":7.8125,"loop":true,"speed":0.0,"seconds":1.92},
 {"name":"flag_big","sex":"a","fps":17.70833,"loop":true,"speed":0.0,"seconds":1.92},
 {"name":"flag_small","sex":"a","fps":25.0,"loop":true,"speed":0.0,"seconds":0.96},

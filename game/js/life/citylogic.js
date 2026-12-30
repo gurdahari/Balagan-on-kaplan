@@ -67,7 +67,7 @@ export class City {
     return this.placeOf(k, { key:k+(r()*9|0) });
   }
   /** what a place is called: a real business only by its kind and street, an office by its invented company */
-  placeOf(kind, q) { const W = WORK[kind], S = q.x !== undefined ? this.street(q.x, q.z) : null, C = CALLED[q.shop] || [W.he, W.en], firm = q.firm || (FIRMS[kind] && !q.shop ? FIRMS[kind][code(q.key)%FIRMS[kind].length] : null); return { kind, key:q.key, x:q.x, z:q.z, firm, floor:q.floor || 0, tower:!!q.tower, he:C[0]+(S ? ' ב'+street(S[0]) : ''), en:C[1]+(S ? ' on '+S[1] : ''), what:C }; }
+  placeOf(kind, q) { const W = WORK[kind], S = q.x !== undefined ? this.street(q.x, q.z) : null, C = CALLED[q.shop] || [W.he, W.en], firm = q.firm || (FIRMS[kind] && !q.shop ? FIRMS[kind][code(q.key)%FIRMS[kind].length] : null); return { kind, key:q.key, x:q.x, z:q.z, shop:q.shop, firm, floor:q.floor || 0, tower:!!q.tower, he:C[0]+(S ? ' ב'+street(S[0]) : ''), en:C[1]+(S ? ' on '+S[1] : ''), what:C }; }
   /** what happened: at work the same for everybody who was there, at home everybody has his own. Strong things stay for days */
   fate(L) {
     const W = L.work, D = L.day, s = L.seed, add = (id, h, ago, work) => { if (L.lots.some(q => q.id === id)) return; const q = LOTS[id], o = q[4]; L.lots.push({ id, h, ago, work, q, o, ...taste[id] }); if (o.tag && !(o.tag === 'free' && ago > 1)) L.tags.add(o.tag); };

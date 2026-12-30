@@ -102,8 +102,8 @@ export class Renderer {
   /** keep the frame rate: draw at a slightly lower resolution when the graphics card cannot follow, go back up when there is room.
    *  A step up that turned out too heavy is not tried again for a while. */
   adapt(ms, target) {
-    if (ms > 95) return; this.avg = (this.avg || ms)*.94+ms*.06; this.hold = (this.hold || 60)-1; if (this.hold > 0) return; const min = .5;
-    if (this.avg > target*1.12 && this.dyn > min) { if (this.rose) { this.cap = Math.max(min, this.dyn-.04); this.capT = 2400; } this.rose = false; this.dyn = Math.max(min, this.dyn*clamp(target/this.avg, .78, .95)); this.hold = 40; this.resize(); }
+    if (ms > 95) return; this.avg = (this.avg || ms)*.94+ms*.06; this.hold = (this.hold || 60)-1; if (this.hold > 0) return; const min = .5; if (!this.swift) target = this.dyn > .77 ? target : this.dyn > .62 ? Math.max(target, 27) : Math.max(target, 34);
+    if (this.avg > target*1.12 && this.dyn > min) { if (this.rose) { this.cap = Math.max(min, this.dyn-.04); this.capT = 2400; } this.rose = false; { const n = this.dyn*clamp(target/this.avg, .78, .95); this.dyn = Math.max(min, !this.swift && this.dyn > .77 && n < .76 ? .76 : n); } this.hold = 40; this.resize(); }
     else if (this.avg < target*.93 && this.dyn < Math.min(1, this.capT > 0 ? this.cap : 1)) { this.dyn = Math.min(1, this.dyn+.05); this.rose = true; this.hold = 150; this.resize(); } if (this.capT > 0) this.capT -= 1;
   }
   get gpu() { if (this._gpu) return this._gpu; let n = ''; try { const c = this.r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); n = String(e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); } catch {} return this._gpu = n.replace(/^ANGLE \((.*)\)$/, '$1').split(',').slice(0, 2).pop().replace(/\s*(Direct3D|OpenGL|\(0x).*$/, '').trim().slice(0, 44); }
