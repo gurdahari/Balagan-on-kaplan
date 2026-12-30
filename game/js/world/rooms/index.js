@@ -14,10 +14,11 @@ import { Acts } from './act.js';
 import { Lifts } from './lift.js';
 import { work } from './firms.js';
 import { HOURS, SHABBAT } from '../../../data/rooms.js';
+import { isOpen } from '../../../data/town.js';
 /** r = distance of the first and last room, n = at once, q = how fine the goods are, ms = time to build per frame */
 const LEVEL = { low:{ r:17, n:4, q:.6, ms:1.6 }, medium:{ r:22, n:6, q:.8, ms:1.8 }, high:{ r:28, n:8, q:1, ms:2 }, ultra:{ r:36, n:12, q:1, ms:2.5 } };
 const SP = new THREE.Sphere(), V = new THREE.Vector3();
-export const EYE = [.21, .40, 1.7];
+export const EYE = [.178, .25, 1.7];
 export class Rooms {
   constructor(g) {
     this.g = g; this.lv = LEVEL[g.R.preset] || LEVEL.medium; this.plan = new Plan(g.buildings); this.list = []; this.pool = []; this.group = new THREE.Group(); this.group.name = 'rooms'; g.R.scene.add(this.group); this.t = 0; this.job = null; this.at = null; this.folk = new Folk(this); this.acts = new Acts(this); this.lifts = new Lifts(this); this.ready = false; goodsReady.then(() => { this.ready = true; }); this.stats = { up:0, built:0, ms:0, max:0 };
@@ -61,7 +62,7 @@ export class Rooms {
   beside(R, t, w) { let b = [w[0], w[2]], d = 1e9; const r = Math.max(t.rx, t.rz)+.45; for (let i = 0; i < 12; i++) { const a = i*Math.PI/6, x = w[0]+Math.sin(a)*r, z = w[2]+Math.cos(a)*r; if (!R.ways.open(x, z)) continue; let e = Math.abs(z); for (const s of t.seats) { const q = into(R.p, s.x, R.y, s.z); e += 2/(.2+Math.hypot(q[0]-x, q[2]-z)); } if (e < d) { d = e; b = [x, z]; } } return b; }
   // ------------------------------------------------------------------ opening hours
   /** open now? Friday until 15 as every day, then only the kinds of SHABBAT until Saturday evening */
-  opens(kind) { const L = this.g.life, day = L?.day ?? 4, h = this.g.sky.hours, H = HOURS[kind] || [9, 20], on = h >= H[0] && h < H[1] || H[1] > 24 && h < H[1]-24; return this.always || on && (SHABBAT.includes(kind) || !(day === 5 && h > 15 || day === 6 && h < 19.5)); }
+  opens(kind) { const L = this.g.life, day = L?.day ?? 4, h = this.g.sky.hours, town = isOpen(kind, day, h); if (town !== undefined) return this.always || town; const H = HOURS[kind] || [9, 20], on = h >= H[0] && h < H[1] || H[1] > 24 && h < H[1]-24; return this.always || on && (SHABBAT.includes(kind) || !(day === 5 && h > 15 || day === 6 && h < 19.5)); }
   hour(R, now) { const o = R.kind === 'floor' || R.e.lobby && work(R.B).guard || this.opens(R.kind); if (o !== R.open || now) { R.open = o; R.locked = !o; (R.bolts || []).forEach((b, i) => { if (!R.doors[i].lift && !R.doors[i].flap) b.setEnabled(!o); }); if (now) R.lit = o ? 1 : 0; } }
   /** colliders: walls, floor and ceiling stop the camera, furniture only bodies */
   solid(R) { const { phys } = this.g, p = R.p; R.cols = []; for (const q of R.m.hits) { const c = out(p, q.x, q.y, q.z), b = phys.box(c[0], c[1], c[2], q.hx, q.hy, q.hz, p.yaw+q.yaw, { groups:q.shell || q.cam ? GR.static : GR.thin, tag:'room' }); b.room = R; b.mat = q.mat; if (q.shell) b.shell = true; R.cols.push(b); } R.bolts = R.m.doors.map(d => { const c = out(p, (d.a+d.b)/2, d.h/2, d.z), b = phys.box(c[0], c[1], c[2], (d.b-d.a)/2, d.h/2, .03, p.yaw, { groups:GR.thin, tag:'room' }); b.room = R; b.mat = 'glass'; b.setEnabled(false); R.cols.push(b); return b; }); }

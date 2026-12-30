@@ -2,7 +2,7 @@
 
 Whoever sees a door goes through it: every shop front of the built area leads into a room of its own, without a black screen. A room is made from data and a seed when the player comes near and thrown away behind him. In the street nothing of it is loaded.
 
-**Numbers (30 Dec 2026)**: 1,080 real businesses; 76 stand inside landmarks (mall, Sarona market ...), 976 have a room, 28 have none (25 of them in and around Dizengoff Center, whose shops are entered from inside). With the invented shops there are about 3,470 rooms of 54 kinds. Fronts without a room are shutters or answer with a sentence (`MUTE`).
+**Numbers (30 Dec 2026)**: 1,089 real businesses; 79 stand inside landmarks (mall, Sarona market ...), 969 have a room, the others have no free front (most of them in and around Dizengoff Center, whose shops are entered from inside). With the invented shops there are about 3,450 rooms of 54 kinds, and 500 lobbies of office houses. Fronts without a room are shutters or answer with a sentence (`MUTE`).
 
 ## How it works
 | file | does |
@@ -26,6 +26,15 @@ Room space: x to the right seen from the street, y up from the floor, wall of th
 **A layout is tried, not hoped for.** `Make.flaws()` walks through the finished room: is every place in reach, does the way of the customers cross the keeper's, does anything stand in a door or in a wall, can the player (0.6 m wide, 1.8 m tall) get to the till? If not, the same shop gets another seed, after three attempts `tiny`.
 
 **Which bay belongs to which business** is decided once by `node tools/rooms/settle.mjs` and stored in `game/assets/city/fronts.json`: real businesses get a bay with a usable room as near as possible to their real position (788 stay, 191 move, on average 28 m), no door leads against a garden wall, a fence or the next house. Run it again after a change of `places.json`, of the houses or of the rules in `plan.js` (30 s).
+
+## Houses where people work (lobby, lift, floors)
+- **Lobby** (`kinds_desk.js`): every office house whose glass door is a `door_office` front (about 520). Sliding doors, guard at a desk, turnstiles, board with the firms, letter boxes, lift; small houses have the lift without a guard. A tower that stands behind the fence of a building site in the city data has none (`Plan.fenced`).
+- **Who sits where**: `firms.js`, `work(B)` = `{ type, guard, top, floors:[{ n, kind, firm, board }] }`. Invented firms come from `data/citylogic.js`; the real tenants of 36 towers (`data/tenants.js`) stand with their real name only on the board and in the list of the lift (`board`), on the floor itself one reads what they do (`firm`), all people and everything that happens is invented. Law firms carry surnames of real people: they always get an invented name.
+- **The way in** (`lift.js`, texts in `data/desk.js`, `GATE`): talk to the guard (appointment, delivery, "I work here", toilet, a coffee for ₪17), with his card the wing opens for ten minutes; slip in behind somebody; jump over the turnstile. Whoever is caught is led out by the arm, nobody gets hurt.
+- **Lift**: the cabin in the lobby and the cabin on the floor are the same piece. The doors close, meanwhile the floor is built (2-3 plans per tower, 60 ms of work spread over the ride), player, camera and the people in the cabin are moved into the same place of the other cabin, the doors open. No black screen. `Lifts.go(R, n)`, `g.emit('floor', R, n)`. Upstairs the house around the floor is not drawn (`buildings.hollow`), so one sees the town through the windows.
+- **Floors** (`kinds_floor.js`): plans `open`, `cubes`, `rooms`, `studio` with six looks; what a kind of work gets is one row in `FLOOR` of `data/desk.js`. People sit at their desks by the hours of `WORK` (lunch, late shift, Friday, Shabbat), go for coffee, to the printer, to the board, meet, take the lift. Things to do: coffee, wash a mug, steal the yoghurt, pull a cable in the server room, sit in the boss's chair, fire alarm, join a meeting, ping-pong ...
+- **Light**: `Rooms.sight` sets the eye for all rooms (`EYE` in `index.js`): the same at noon and at night, a white table top is about 215 to 225, and `soft()` in `mat.js` keeps the place right under a lamp below white.
+- **Speaking**: `Folk.say(p, lines, gap, how)` goes through `life/present.js`: to the player only when he is near, faced and still there; `how` = `'self'` to the room, `'loud'` across the shop, `'must'` for a price or an answer.
 
 ## For the other parts
 - `g.rooms.list` rooms that exist now, `g.rooms.at` the one the player is in, `room.unit`, `.kind`, `.keeper`, `.tables`, `.bar`, `.door`, `.till`, `.kitchen`, `.panes`; `room.walk(from, to)` = way in world points, from / to = `[x, z]`, a table, `'door' 'till' 'bar' 'kitchen' 'wc'`.

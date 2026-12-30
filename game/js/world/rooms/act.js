@@ -11,6 +11,9 @@ const any = L => L[Math.random()*L.length|0], tr = o => o[lang() === 'en' ? 'en'
 const COLOURS = [[.78,.77,.73,1],[.10,.16,.30,1],[.42,.08,.08,1],[.09,.22,.14,1],[.62,.42,.10,1],[.07,.07,.08,1],[.30,.44,.50,1],[.52,.20,.34,1]];
 /** what some deeds do beyond motion and words: (A, R, s, D) */
 const FX = {
+  /** the tenth man: whoever stands rises and falls with the prayer, the gabbai thanks */
+  minyan(A, R) { A.g.after(1.2, () => { if (!R.up) return; for (const p of R.home?.list || []) if (!p.job && p.alive && !p.rag && p.state === 'stay' && !p.at?.sit) p.act(Math.random() < .5 ? 'sway' : 'book', { fade:.5 }); }); A.g.after(9, () => A.answer(R.keeper, R, SAY.synagogue.tenth)); },
+  parcel(A, R) { if (Math.random() < .3) A.g.after(8, () => { A.me.money = A.cash+100; A.g.sound.play('coins', { vol:.5 }); A.toast({ he:'בתוך החבילה: 100 ₪ מסבתא מזל, ופתק: ״לאכול משהו״.', en:'In the parcel: ₪100 from Savta Mazal and a note: eat something.' }); }); },
   dress(A) { A.i = ((A.i ?? Math.floor(Math.random()*8))+1)%COLOURS.length; const k = A.me.hero.k; if (!A.tried) A.old = k.tint || null; k.tint = A.tried = COLOURS[A.i]; },
   lotto(A) { const u = Math.random(), v = u < .68 ? 0 : u < .9 ? 10 : u < .985 ? 50 : u < .999 ? 500 : 10000; A.g.after(1.9, () => { A.me.money = A.cash+v; A.g.sound.play(v ? 'coins' : 'ui_back', { vol:.6 }); A.toast(v > 400 ? { he:`זכית! ₪${v}. לא לספר לאף אחד.`, en:`You won ₪${v}. Tell nobody.` } : v ? { he:`זכית ב־₪${v}. עוד כרטיס? לא. לא.`, en:`You won ₪${v}. Another one? No. No.` } : { he:'שלושה לימונים כמעט זהים. כמעט.', en:'Three almost identical lemons. Almost.' }); }); },
   coffee(A) { A.g.after(1.5, () => A.g.inside.take({ how:'drink', hold:'cup', hp:10 })); }, can(A) { A.g.after(1.5, () => A.g.inside.take({ how:'drink', hold:'can', hp:8 })); },
@@ -72,7 +75,7 @@ export class Acts {
   take(R, G) { if (this.of !== R) { this.basket.length = 0; this.of = R; } if (this.basket.length >= 8) { this.toast(X.full); return; } this.basket.push(G); this.me.hero.an.play('use', { fade:.12, next:'loco' }); this.g.sound.play(any(['pickup_1','cardboard_1','plastic_drop_1']), { vol:.4 }); this.toast(`${tr(X.basket)}: ${tr(G)}${this.basket.length > 1 ? ` (${this.basket.length})` : ''} · ${nis(this.sum())}`, 2200); }
   face(p) { this.me.yaw = Math.atan2(p.x-this.me.x, p.z-this.me.z); }
   hand(R, text = 'sell') { const p = R.keeper; if (!p || p.gone) return; const T = this.g.people.time; p.with = T+5; p.swap = T+3; p.home?.hand(p); this.g.after(.6, () => this.say(p, lines(R.kind, text))); }
-  poor(R, v) { if (this.cash >= v) return false; if (R.keeper) this.say(R.keeper, SAY.any.poor); else this.toast(X.poor); return true; }
+  poor(R, v) { if (this.cash >= v) return false; if (R.keeper) this.say(R.keeper, SAY.any.poor, 'must'); else this.toast(X.poor); return true; }
   pay(R) {
     const v = this.sum(), P = this.me; if (this.poor(R, v)) return; P.money = cents(this.cash-v); let hp = 0; for (const G of this.basket) hp += G.hp || 0; const names = this.basket.map(tr); if (R.keeper) this.face(R.keeper); P.hero.an.play('use', { fade:.15, next:'loco' }); this.g.sound.play('cash_register', { vol:.6 }); this.hand(R); this.g.after(.6, () => { this.g.inside.take({ how:'bag' }); P.health = Math.min(100, P.health+Math.min(40, hp)); }); this.event('buy', R, .1, names[0]); this.toast(`${tr(X.bag)}: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '...' : ''}`); this.dress(this.basket); this.basket.length = 0;
   }

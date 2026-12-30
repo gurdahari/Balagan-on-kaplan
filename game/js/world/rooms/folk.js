@@ -9,6 +9,7 @@ import { gendered } from '../../actors/people.js';
 import { DESK } from '../../../data/desk.js';
 import { into, out } from './plan.js';
 import { share, typeOf } from './firms.js';
+import { fullness } from '../../../data/town.js';
 const any = L => L[Math.random()*L.length|0], BAGS = [[.86,.84,.79],[.93,.93,.92],[.12,.12,.13],[.70,.16,.15],[.20,.42,.34],[.94,.72,.24]];
 /** kinds of data/mall.js that speak for a kind of room */
 const LIKE = { market:'market', clothes:'fashion', shoes:'shoes', sport:'sport', cosmetics:'cosmetics', electro:'tech', optic:'optic', jewels:'jewel', flowers:'flowers', books:'books', toys:'toys', home:'home', hair:'salon', bank:'bank', pharm:'pharmacy', gym:'gym', greens:'greens', deli:'deli', fish:'fish', butcher:'meat', nuts:'nuts', wineshop:'wine', wine:'wine', bar:'any', cafe:'cafe', bakery:'bakery', juice:'juice', gelato:'icecream', falafel:'falafel', shawarma:'shawarma', hummus:'hummus', pizza:'pizza', burger:'burger', rest:'restaurant', italian:'restaurant', grill:'restaurant', asian:'wok', street:'schnitzel', sweet:'sweets', kiosk:'kiosk' };
@@ -117,14 +118,17 @@ export class Folk {
   get n() { return this.list.length; }
   /** nobody talks at the same time as somebody else in here */
   chat(p, L, chance, gap = 7) { const T = this.g.people.time, I = this.g.inside; if (this.quiet > T || I?.quiet > T || p.say > T || Math.random() > chance) return false; this.say(p, L, gap, 'self'); return true; }
-  /** p says one of the lines L. how = 'self': to himself or to the whole room; 'loud': called after the player; otherwise said to the player, who has to be near, faced and still there (life/present.js turns p first or lets him keep silent) */
-  say(p, L, gap = 4, how) { const g = this.g, t = gendered(any(L), p.sex), go = () => { const T = g.people.time; this.quiet = T+gap; if (g.inside) g.inside.quiet = T+Math.min(gap, 4); p.speak(t); }; if (how === 'self' || !g.present?.word) { go(); return; } this.quiet = g.people.time+1; g.present.word(p, 'player', 1.1+t.length*.055, go, { loud:how || 'normal', why:'room' }); }
+  /** p says one of the lines L. how = 'self': to himself or to the whole room; 'loud': called across the shop; 'must': has to be said (price, order); otherwise said to the player, who has to be near, faced and still there (life/present.js turns p first or lets him keep silent). Returns seconds, 0 = not said */
+  say(p, L, gap = 4, how) {
+    const g = this.g, N = g.present, t = gendered(any(L), p.sex), wait = () => { const T = g.people.time; this.quiet = T+gap; if (g.inside) g.inside.quiet = T+Math.min(gap, 4); }; if (how === 'self' || !N?.word) { wait(); p.speak(t); return gap; }
+    const o = { loud:how === 'loud' ? 'loud' : 'normal', must:how === 'must', why:'room' }, s = N.text ? N.text(p, t, o) : N.word(p, 'player', 1.1+t.length*.055, () => p.speak(t), o); if (s) wait(); return s;
+  }
   /** is somebody turned by a conversation just now? then his place does not turn him back */
   turned(p) { const L = this.g.present?.T0; return !!L?.length && L.some(q => q.p === p); }
   up(R) { R.home = new Home(this, R); if (R.n) R.home.t = 0; }
   down(R) { R.home?.clear(); R.home = null; R.keeper = null; for (const s of R.m.spots) { s.p = null; s.occ = 0; } }
   update(dt) {
     const g = this.g, P = g.people, Q = this.Q; if (!P.ok || !(dt > 0)) return; this.next = Q.at || null; if (!this.next) { let d = 11; for (const R of Q.list) if (R.e.dist < d) { d = R.e.dist; this.next = R; } } for (const R of Q.list) { const H = R.home; if (!H) continue; if ((H.t -= dt) > 0) continue; H.t = .5+Math.random()*.4; for (const p of [...H.list]) if (p.gone) H.drop(p); else if (!p.job && p.state === 'down' && p.d2 > 900) H.drop(p, true); for (const s of R.m.spots) if (s.p && (s.p.gone || !s.p.alive)) { s.p = null; s.off = P.time+90; if (R.keeper?.gone || !R.keeper?.alive) R.keeper = null; }
-      if (!R.open) { if (H.list.length) for (const p of [...H.list]) if (p.job && p.d2 > 9 || !p.job && p.state === 'sit') H.drop(p, true); continue; } H.staff(); if (R.tables.length || R.bar.length) (g.eat?.guests || Q.guests)?.(R) || H.tables(); const at = R === Q.at, cap = Math.round(this.cap[R === this.next ? 0 : 1]*(R.m.crowd ?? 1)); let n = 0; for (const p of H.list) if (!p.job && p.state !== 'sit') n++; if (!at && (H.filled || 0) < cap) { const k = H.filled || 0; H.filled = cap; if (!R.n) for (let i = k; i < cap; i++) if (Math.random() < .65) H.guest(true); } else if (!R.n && n < cap && Math.random() < (at ? .10 : .05)) H.guest(false); }
+      if (!R.open) { if (H.list.length) for (const p of [...H.list]) if (p.job && p.d2 > 9 || !p.job && p.state === 'sit') H.drop(p, true); continue; } H.staff(); if (R.tables.length || R.bar.length) (g.eat?.guests || Q.guests)?.(R) || H.tables(); const at = R === Q.at, cap = Math.round(this.cap[R === this.next ? 0 : 1]*(R.m.crowd ?? 1)*fullness(R.kind, g.life?.day ?? 4, g.sky.hours)); let n = 0; for (const p of H.list) if (!p.job && p.state !== 'sit') n++; if (!at && (H.filled || 0) < cap) { const k = H.filled || 0; H.filled = cap; if (!R.n) for (let i = k; i < cap; i++) if (Math.random() < .65) H.guest(true); } else if (!R.n && n < cap && Math.random() < (at ? .10 : .05)) H.guest(false); }
   }
 }

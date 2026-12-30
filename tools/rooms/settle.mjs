@@ -1,10 +1,10 @@
 // Decides behind which bay every real business stands, so that each of them gets a room one can enter: node tools/rooms/settle.mjs   (10 s; run it again after a change of
-// places.json, of the houses or of the rules in plan.js). Writes game/assets/city/fronts.json: { n: number of houses, at: { "house x y nr": [house, face, bay, width] }, shut: [[house, face, bay, 1 shutter down | 2 plain wall]] }
+// places.json, of the houses or of the rules in plan.js; --out=FILE writes elsewhere, --kinds=synagogue,school tries kinds of institutions that are not in READY of inst.js yet). Writes game/assets/city/fronts.json: { n: number of houses, at: { "house x y nr": [house, face, bay, width] }, shut: [[house, face, bay, 1 shutter down | 2 plain wall]] }
 import fs from 'node:fs'; import { houses, GAME } from './houses.mjs';
 const say = process.argv.includes('-v');
-const OUT = GAME+'assets/city/fronts.json', { make, Plan, Buildings, ground, out, into, ...H0 } = await houses(), DB = JSON.parse(fs.readFileSync(GAME+'assets/city/places.json')), { lanes } = await import(GAME+'js/world/rooms/lanes.js');
+const arg = k => process.argv.find(a => a.startsWith(`--${k}=`))?.slice(k.length+3), OUT = arg('out') || GAME+'assets/city/fronts.json', { make, Plan, Buildings, ground, out, into, ...H0 } = await houses(), DB = JSON.parse(fs.readFileSync(GAME+'assets/city/places.json')), { lanes } = await import(GAME+'js/world/rooms/lanes.js');
 // first with invented shops in every house, also in those that belong to one institution: a real shop in there takes the place of one of them; trial = false takes the others away again
-Buildings.trial = true; const b = make(); H0.b = null; const { institutions } = await import(GAME+'js/world/rooms/inst.js'); for (const B of b.list) B.inst = B.full = null;
+const { institutions, READY } = await import(GAME+'js/world/rooms/inst.js'); if (arg('kinds')) READY.splice(0, 99, ...arg('kinds').split(',')); Buildings.trial = true; const b = make(); H0.b = null; for (const B of b.list) B.inst = B.full = null;
 const times = {}, all = DB.list.concat(institutions(b.list, DB.list, DB.kinds)).map(([m, x, y, k, he, en, , inst]) => { const q = `${m} ${x} ${y}`; return { key:q+(times[q] = (times[q] || 0)+1), m, x, z:-y, kind:inst ? k : DB.kinds[k], he, en, inst }; });
 // a front whose door leads against a garden wall, a fence or the next house is no place for a shop
 const hyp = Math.hypot, W = new Map(), G0 = ground(), seg = (x0, z0, x1, z1, top, B) => { const n = Math.ceil(hyp(x1-x0, z1-z0)/4)+1, q = [x0, z0, x1, z1, top, B], s = new Set(); for (let i = 0; i <= n; i++) s.add(Math.floor((x0+(x1-x0)*i/n)/8)*8192+Math.floor((z0+(z1-z0)*i/n)/8)); for (const k of s) (W.get(k) || W.set(k, []).get(k)).push(q); };
