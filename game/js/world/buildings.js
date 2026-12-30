@@ -240,9 +240,9 @@ export class Buildings {
     this.share(); this.lut = this.uLay.value;
     this.mat = this.facadeMat({ side:THREE.DoubleSide, vertexColors:true }, {}); this.trim = this.trimMat(false); this.trimT = this.trimMat(true);
     const dep = (key, vs, vm, end = '') => { const m = new THREE.MeshDepthMaterial(); m.side = THREE.DoubleSide; m.onBeforeCompile = sh => { sh.uniforms.uDr = this.uDr; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform highp sampler2D uDr;\n' + vs).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + vm).replace('#include <project_vertex>', '#include <project_vertex>\n' + end); }; m.customProgramCacheKey = () => key; return m; };
-    this.dTrim = dep('dtrim', 'attribute vec2 aLI;', 'if(aLI.x>127.5){ int k=int(aLI.y+.5)-1; if(texelFetch(uDr,ivec2(k&127,k>>7),0).r>.5) transformed=vec3(0.,-900.,0.); }');
+    this.dTrim = dep('dtrim', 'attribute vec2 aLI; uniform int uPass;', 'if(uPass<2&&aLI.x>127.5){ int k=int(aLI.y+.5)-1; if(texelFetch(uDr,ivec2(k&127,k>>7),0).r>.5) transformed=vec3(0.,-900.,0.); }');
     // the wide sun maps take only the walls that face away from the sun, moved 1 m towards it: the shadow starts right at the foot of the house and the sunny side stays clean
-    this.dWall = dep('dwall', 'attribute vec4 aB; attribute vec2 aO; uniform int uPass;', 'if((int(aB.w+.5)&16)!=0){ int k=int(aO.y+.5); if(texelFetch(uDr,ivec2(k&127,k>>7),0).r>.5) transformed=vec3(0.,-900.,0.); }', 'if(uPass>1) gl_Position.z+=projectionMatrix[2][2];');
+    this.dWall = dep('dwall', 'attribute vec4 aB; attribute vec2 aO; uniform int uPass;', 'if(uPass<2&&(int(aB.w+.5)&16)!=0){ int k=int(aO.y+.5); if(texelFetch(uDr,ivec2(k&127,k>>7),0).r>.5) transformed=vec3(0.,-900.,0.); }', 'if(uPass>1) gl_Position.z+=projectionMatrix[2][2];');
   }
   /** facade material: one atlas tile per bay, chosen by the layout texture; relief near the camera, movable shutters, rooms behind glass, weathering.
    *  aB = bays per row | tile, -, seed, flags (1 fixed tile aB.y with aF in bays, 8 belongs to building aO.y and aF.y is metres above its door, 16 hidden while the 3D parts are up), aO = first bay in the layout texture, building */

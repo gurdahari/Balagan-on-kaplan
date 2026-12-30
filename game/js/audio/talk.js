@@ -18,7 +18,7 @@ export class Talk {
     on('crime', e => { if (/gun|shot|shoot/.test(e?.kind || '')) this.react('gun', e.x, e.z, 26, .6); }); on('carjack', c => { this.remark('h_steal', 3, .5); }); on('hurt', d => { if (d > 12) this.remark('h_hurt', .9, .35); });
   }
   get T() { return this.g.people.time; }
-  ctx(p) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z); return { night:g.sky.isNight, era:g.rally?.on ? g.rally.R?.year : undefined, camp:p.camp ?? (g.rally?.on ? g.rally.R?.camp : undefined), place:g.rally?.on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood }; }
+  ctx(p) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z); return { night:g.sky.isNight, era:g.rally?.on ? g.rally.R?.era : undefined, camp:p.camp ?? (g.rally?.on ? g.rally.R?.camp : undefined), place:g.rally?.on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood }; }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options]; returns its length in seconds */
   line(p, q, you) {
@@ -28,8 +28,8 @@ export class Talk {
   under(p, text, ms) { const H = this.g.hud, d = Math.sqrt(p.d2 ?? 0); if (!H || d > 7.5 || H.sub?.classList.contains('on') && !(this.subT > performance.now())) return; this.subT = performance.now()+ms; H.subtitle('', text, ms); }
   /** short remark of a passer-by, asked for by people.js; true if a line was found */
   bark(p, kind) { const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind)) return true; const q = this.L.pick(K, p, this.ctx(p), this.V); if (!q) return false; this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm'); return true; }
-  /** not everybody at once: the same remark kind only every second and a half, three voices at most */
-  held(p, kind) { const T = this.T; if (T-(this.cool['b_'+kind] ?? -9) < 1.4 && p.d2 > 9) return true; return false; }
+  /** not everybody at once: the same remark only every second and a half; idle talk waits while a conversation runs near the player */
+  held(p, kind) { const T = this.T; if (/^(table|bar|greet|wait|rain|weather|mutter)$/.test(kind)) { if (p.scene) return true; for (const S of this.S) if (S.d < HEAR) return true; } return T-(this.cool['b_'+kind] ?? -9) < 1.4 && p.d2 > 9; }
   // ------------------------------------------------------------------ something happens
   /** the nearest witness has an opinion */
   react(kind, x, z, r, delay = .6, not, one) { const T = this.T; if (T < (this.cool[kind] ?? -9)) return; this.cool[kind] = T+2.2; this.wait.push({ t:T+delay, kind, x, z, r, not, one, s:T }); }
@@ -69,6 +69,7 @@ export class Talk {
     const [w, q] = S.L[S.i++], p = S.m[w] || S.m[0], o = S.m.length > 1 ? S.m[(S.m.indexOf(p)+1)%S.m.length] : null; if (p.say > T+2) { S.i--; S.t = T+.6; return true; } p.say = 0; const s = this.line(p, q, o ? o.sex : 'm'); S.t = T+s+(S.phone ? 1.1+R()*1.9 : S.loose ? .9+R()*1.6 : .25+R()*.45);
     if (p.state === 'chat') for (const m of S.m) { m.act?.(m === p ? ['talk_neutral_1','talk_neutral_2','talk_excited'][R()*3|0] : R() < .16 ? 'laugh' : 'listen', { fade:.35 }); } else if (p.state === 'sit') p.hold?.(['talk_neutral_1','talk_neutral_2','talk_excited'][R()*3|0], 'arms'); if (o) { p.lookAt?.(o.x, (o.y ?? 0)+(o.state === 'sit' ? 1.28 : 1.6), o.z, s+1); for (const m of S.m) if (m !== p) m.lookAt?.(p.x, (p.y ?? 0)+(p.state === 'sit' ? 1.28 : 1.6), p.z, s+1.2); } return true;
   }
-  close(S) { for (const p of S.m) if (p.scene === S) { p.scene = null; if (S.phone && !p.gone && p.arms === 'phone_talk' && S.was !== 'phone_talk') { p.hold?.(null); p.arms = null; } } if (S.G) S.G.t = this.T+1; return false; }
+  /** friends go on with the next thing after a moment; whoever has talked on the phone is quiet for a while */
+  close(S) { const w = this.T+(S.phone ? 45 : S.loose ? 9+R()*9 : 2.5+R()*5); for (const p of S.m) if (p.scene === S) { p.scene = null; p.talked = w; if (S.phone && !p.gone && p.arms === 'phone_talk' && S.was !== 'phone_talk') { p.hold?.(null); p.arms = null; } } if (S.G) S.G.t = this.T+1; return false; }
   clear() { for (const S of this.S) this.close(S); this.S.length = 0; this.wait.length = 0; }
 }
