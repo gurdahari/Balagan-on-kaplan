@@ -211,7 +211,7 @@ export class LiveMinds {
     const ev = { kind:k, x:e.x, z:e.z, k:e.k, r:e.r, who, to, what:typeof e.what === 'string' ? Object.keys(REAL).find(q => REAL[q] === e.what) || e.what : e.what?.L ? e.what : null, tags:null, by:e.by?.mine || (e.by?.chain ? e.by : null), acc:!!e.acc, raw:e }; e.mine = ev; if (e.what === 'wallet' && e.kind === 'lost') ev.what = e.what;
     if (!ev.by && !/^(rain|panic|death|weapon)$/.test(k)) for (const c of this.M.chains) if (to && c.who.has(to) || who && who !== this.me && c.who.has(who)) { for (let i = c.log.length-1; i >= 0; i--) { const l = c.log[i]; if (l.who === to || l.to === to || l.who === who || l.to === who) { ev.by = l; break; } } if (ev.by) break; }
     const M = this.M, t = this.last ||= {}, soft = (e.k ?? .4) < .3, far = dist2(ev.x, ev.z, this.g.player.pos.x, this.g.player.pos.z) > 45*45; if (far && !ev.by || e.seen && e.taken || (t[k] || -99)+(soft ? 9 : 2.5) > M.t && e.who !== 'player' && !ev.by || M.chains.length >= this.max+(soft ? 0 : 1) && !ev.by) { ev.v = KIND[k].v; ev.r ??= KIND[k].r; this.all(ev.x, ev.z, ev.r, (m, d) => M.touch(m, d, ev)); return; }
-    t[k] = M.t; if (e.who === 'player') ev.wait = Math.max(0, this.L.me.busy-this.L.time)*.85; if (to && to !== this.me && this.able(to)) e.taken = true; e.seen = true; M.event(ev);
+    t[k] = M.t; if (e.who === 'player') ev.wait = Math.max(0, this.L.me.busy-this.L.time)*.85-(e.verb === 'greet' ? .35 : 0); if (to && to !== this.me && this.able(to)) e.taken = true; e.seen = true; M.event(ev);
   }
   // ------------------------------------------------------------------ beginnings by chance
   /** the street is alive: now and then something happens to somebody near the player */
