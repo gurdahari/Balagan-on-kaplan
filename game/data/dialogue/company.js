@@ -141,6 +141,36 @@ export const LINES = {
   co_fine: [
     ['co_fine_1','אני בסדר. בערך. לאט.','I am fine. More or less. Slowly.',{ mood:.2 }], ['co_fine_2','הברך. רק הברך. ממשיכים.','The knee. Only the knee. Let us go on.',{ mood:.25 }], ['co_fine_3','מה שכואב לי זה הכבוד.','What hurts is my pride.',{ mood:.35 }], ['co_fine_4','תודה שנשארת.','Thank you for staying.',{ mood:.15 }],
   ],
+  // ---- a call, of which one hears one half
+  call_open:[
+    ['call_open_0', 'הלו? היי, זה אני. ... כן. יש לך דקה?', "Hello? Hi, it's me. ... Yes. Do you have a minute?"],
+    ['call_open_1', 'אהלן. לא, הכול בסדר. ... למה תמיד חייב לקרות משהו?', "Hey. No, everything's fine. ... Why does something always have to have happened?"],
+    ['call_open_2', 'הלו? ... הלו? ... עכשיו שומעים אותי?', "Hello? ... Hello? ... Can you hear me now?"],
+    ['call_open_3', 'היי. אני ברחוב, אז אני {צועק|צועקת} קצת.', "Hi. I'm in the street, so I'm shouting a bit."] ],
+  call_mid:[
+    ['call_mid_0', 'כן. ... כן. ... לא, ברצינות.', "Yes. ... Yes. ... No, seriously."],
+    ['call_mid_1', 'רגע, מה הוא אמר? ... ומה אמרת לו?', "Wait, what did he say? ... And what did you tell him?"],
+    ['call_mid_2', 'לא, תקשיבו לי שנייה. ... שנייה. ... תודה.', "No, listen to me for a second. ... One second. ... Thank you."],
+    ['call_mid_3', 'אז ככה: החלטנו. ... כן, הרגע. ברחוב.', "So: we decided. ... Yes, just now. In the street."],
+    ['call_mid_4', 'אהה. ... אהה. ... את זה אני {רושם|רושמת}.', "Uh-huh. ... Uh-huh. ... I'm writing that down."],
+    ['call_mid_5', 'בסדר, אבל לא היום. ... גם לא מחר. ... בסדר, מחר.', "Fine, but not today. ... Not tomorrow either. ... Fine, tomorrow."] ],
+  call_end:[
+    ['call_end_0', 'סגור. תודה. ביי. ביי ביי. ... ביי.', "Deal. Thanks. Bye. Bye bye. ... Bye."],
+    ['call_end_1', 'אני {חייב|חייבת} לסיים, מסתכלים עליי. ביי.', "I have to go, people are looking at me. Bye."],
+    ['call_end_2', 'טוב, נשיקות. ... גם לכלב.', "Okay, kisses. ... The dog too."],
+    ['call_end_3', 'יאללה, נדבר בערב. ... כן, אני {אוכל|אוכלת} משהו.', "Okay, we'll talk tonight. ... Yes, I'm eating something."] ],
+  call_help:[
+    ['call_help_0', 'הלו, מד״א? צריך אמבולנס. ... כן, ברחוב. ... כן, אנחנו לידו.', "Hello, ambulance? We need one. ... Yes, in the street. ... Yes, we're with him."],
+    ['call_help_1', 'שלום, יש פה פצוע. ... בהכרה. ... כמה זמן?', "Hello, someone's hurt here. ... Conscious. ... How long?"] ],
+  call_police:[
+    ['call_police_0', 'מאה? שלום. ... לא, אני לא {מוכן|מוכנה} להמתין על הקו.', "Police? Hello. ... No, I don't want to hold the line."],
+    ['call_police_1', 'שלום, אני {צריך|צריכה} לדווח על משהו. ... כן, אני עדיין פה.', "Hello, I want to report something. ... Yes, I'm still here."] ],
+  // ---- they ask somebody who walks by: the player
+  ask_hero:[
+    ['ask_hero_0', 'סליחה, אפשר חוות דעת מבחוץ? ... לא חשוב, רואים לפי הפנים.', "Excuse me, can we get an outside opinion? ... Never mind, it's written on your face."],
+    ['ask_hero_1', 'שאלה קטנה ואנחנו משחררים: מי צודק, מי שמאחר בעשר דקות, או מי שסופר אותן?', "One small question and you're free: who's right, the one who's ten minutes late or the one who counts them?"],
+    ['ask_hero_2', 'רגע, אולי דעה שלישית תעזור. ... אנחנו שניים, וכבר יש לנו שלוש.', "Wait, maybe a third opinion helps. ... There are two of us and we already have three."] ],
 };
 /** what a line gets for an answer */
-export const REPLY = { see_ex:'see_ex_ask', wait_up:'come_on' };
+export const REPLY = { see_ex:'see_ex_ask', wait_up:'come_on'
+};

@@ -6,7 +6,7 @@ export class Save {
   /** place: true = where the player stands now (only while no mission runs, so a loaded game always starts from a sensible place), false = keep the old place, an object = the same with notes such as { home:true }.
    *  Other systems keep their own plain data under a key of their own in `d` (d.indoor); unknown keys survive loading. After a start main.js emits 'spawn' with d.at */
   write(place = true) {
-    const g = this.g, d = this.d, p = g.player; if (!g.started) return; if (place) { const q = p.pos, v = p.car?.v; d.at = { x:+q.x.toFixed(1), z:+q.z.toFixed(1), yaw:+(v ? Math.atan2(v.fx, v.fz) : p.yaw).toFixed(2), car:p.car?.mission ? null : p.car?.type || null, c1:p.car?.c1?.map(v => +v.toFixed(3)), ...(g.home?.in ? { home:true } : null), ...(typeof place === 'object' ? place : null) }; }
+    const g = this.g, d = this.d, p = g.player; if (!g.started) return; if (place) { const q = !p.car && g.rooms?.door() || p.pos, v = p.car?.v; d.at = { x:+q.x.toFixed(1), z:+q.z.toFixed(1), yaw:+(v ? Math.atan2(v.fx, v.fz) : p.yaw).toFixed(2), car:p.car?.mission ? null : p.car?.type || null, c1:p.car?.c1?.map(v => +v.toFixed(3)), ...(g.home?.in ? { home:true } : null), ...(typeof place === 'object' ? place : null) }; }
     d.hours = +g.sky.hours.toFixed(2); d.weather = g.sky.weather || 'clear'; d.money = Math.round(p.money); d.health = Math.max(35, Math.round(p.health)); store.set('save', d);
   }
   photo(url, cap) { this.pics.unshift({ url, cap }); this.pics.length = Math.min(this.pics.length, 9); store.set('pics', this.pics); }

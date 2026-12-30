@@ -4,6 +4,7 @@ import * as fight from './fight.js';
 import * as police from './police.js';
 import * as hero from './hero.js';
 import * as protest from './protest.js';
+import * as groups from './groups.js';
 import * as life from './life.js';
 import * as life2 from './life_things.js';
 import * as scenes from './scenes.js';
@@ -13,6 +14,7 @@ import * as citylife from './citylife.js';
 import * as table from './table.js';
 import * as home from './home.js';
 import * as tv from './tv.js';
+import * as passing from './passing.js';
 import * as company from './company.js';
 import * as present from './present.js';
 import * as thMinds from './threads_minds.js';
@@ -24,6 +26,7 @@ const ALL = [
   police,
   hero,
   protest,
+  groups,
   life,
   life2,
   scenes,
@@ -33,6 +36,7 @@ const ALL = [
   table,
   home,
   tv,
+  passing,
   company,
   present,
   thMinds,

@@ -42,11 +42,16 @@ export const DEEDS = {
   confront:'goes to somebody who stands there and has a word with him', apologise:'says sorry with the hand on the heart', hide:'turns away and hides the face', follow:'they follow somebody', ring:'rings a bell', ask:'asks a passer-by', askhero:'asks the player', scooter:'looks for a scooter', taxi:'waves for a taxi', bus:'goes to the bus stop',
   bet:'they shake hands on a bet', mimic:'imitates somebody', help:'helps whoever needs it', ambulance:'calls an ambulance', police:'calls the police', join:'they go and join the rally', leave:'they leave the rally', argue:'goes to a stand and argues',
 };
-/** where a conclusion can lead: kinds of units of the city (regular expression) or a rule of js/life/company.js, seconds inside, he, en */
+/** where a conclusion or a plan can lead: [kinds of units (KINDS in data/shops.js), English, what somebody carries when he comes out]; without kinds: a rule of js/life/company.js (head) */
 export const PLACES = {
-  cafe:['cafe|bakery|coffee', 'a café'], kiosk:['kiosk|juice', 'a kiosk'], bar:['bar|pub|wine', 'a bar'], food:['restaurant|falafel|shawarma|pizza|burger|sushi|hummus|food', 'something to eat'], shop:['shop|fashion|shoes|gifts|books|toys|jewel|design', 'the shop'], market:['super|grocer|market|fruit', 'the supermarket'], pharmacy:['pharm', 'the pharmacy'], bank:['bank', 'the bank'],
+  cafe:['cafe bakery sweet gelato', 'a café', 'coffee_cup coffee_cup bag'], kiosk:['kiosk juice', 'a kiosk', 'water_bottle juice_cup beer_bottle'], bar:['bar wine', 'a bar'], food:['rest italian pizza burger grill fish asian street falafel hummus shawarma deli', 'something to eat', 'pita bag'], shop:['clothes shoes sport jewels flowers electro bikes home books pets optic toys wineshop health bags music gallery cosmetics', 'the shop', 'shopping_bag shopping_bag bag'], market:['market greens butcher nuts', 'the supermarket', 'shopping_bag bag'], pharmacy:['pharm', 'the pharmacy', 'bag'], bank:['bank', 'the bank'],
   bench:['', 'a bench'], beach:['', 'the sea'], rally:['', 'the rally'], home:['', 'home'], work:['', 'work'], bus:['', 'the bus stop'], corner:['', 'the next corner'],
 };
+/** what people on foot have in mind by themselves: [place, who (ties or groups of ties, null = all), from hour to hour, weight]; PLANNED = share of the companies with a plan */
+export const PLANNED = .5, PLANS = [
+  ['cafe', ['friends','family','couple','date','met','neighbours'], [8, 20.5], 3], ['bar', ['friends','couple','date','work'], [18.5, 2], 3], ['food', ['friends','work','family','tourists'], [12, 15.5], 4], ['food', null, [18.5, 23.5], 2.5], ['bench', ['couple','carer','friends','family','neighbours'], [7, 24], 2.2],
+  ['shop', ['friends','family','couple','tourists'], [10, 20], 2], ['market', ['flatmates','couple','family','neighbours'], [8, 22], 1], ['kiosk', null, [7, 1], .8], ['bus', ['work','study','neighbours','flatmates'], [7, 23], .9], ['pharmacy', ['carer','couple_old','parent'], [8, 20], .8],
+];
 /** words of a condition (`if`, `cast`, `like`): numbers 0..1 to compare with > and <, and words that are true or not */
 export const WORDS = { num:'brave kind hot curious greedy lawful proud funny shy anger fear joy sad guilt love hurry hunger tired lonely', tag:'man woman young adult old night rain walk sit student soldier renter owner broke single parent dog new knows lucky medic honest left right badnews goodnews funnynews' };
 /** pairs of motions done by two: [the one, the other, distance, seconds] */
