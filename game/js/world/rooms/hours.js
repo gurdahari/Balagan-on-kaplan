@@ -89,7 +89,7 @@ class Come {
 class Event {
   constructor(H, e, q) {
     this.H = H; this.e = e; this.q = q; this.D = EVENTS[q.key]; this.m = []; this.way = []; this.go = []; this.L = []; this.next = this.word = this.beat = 0; this.over = false; this.a = 0; this.dir = 1; this.day = H.day; const p = e.plan, h = H.h, g = p.holes[Math.floor((p.holes.length-1)/2)], d = out(p, g.x, 0, 0); this.d = { x:d[0], y:p.y, z:d[2], nx:p.nx, nz:p.nz }; this.r2 = (H.gap(this.d)+2.5)**2;
-    this.n = Math.max(2, Math.round(q.n*H.size)); this.inn = Math.round(this.n*(h > q.from+.12 ? 1 : clamp((h-q.from+BEFORE)/BEFORE*.75, 0, 1)));
+    this.n = Math.max(2, Math.round(q.n*H.size)); this.inn = Math.round(this.n*(h > q.from+.12 ? 1 : H.sees(this) ? 0 : clamp(.2+(h-q.from+BEFORE)/BEFORE*.65, 0, 1)));
   }
   get R() { const R = this.e.room; return R?.up && R.home ? R : null; }
   /** how many are still to come */
@@ -127,7 +127,7 @@ class Event {
   call() {
     const H = this.H, g = H.g, P = g.people, K = g.companies, d = this.d, left = this.left, own = !!WHO[this.e.kind] || this.D.old !== undefined; if (g.rally?.on && dist2(g.player.x, g.player.z, d.x, d.z) > 60*60) return; const W = this.flow ??= K?.flow(d.x, d.z, 170, 14) || false;
     if (!own && K && Math.random() < .55) for (const C of K.L) { const p = C.m[0]; if (C.over || C.visit || C.state !== 'walk' || C.conv?.on || C.m.length > left+1 || !p) continue; const e = dist2(p.x, p.z, d.x, d.z); if (e > 48*48 || e < 64 || C.m.some(p => C.busy(p) || p.state !== 'walk') || Math.random() < .5 || !C.lead(d, 14)) continue; return new Come(this, C.m, C); }
-    const n = K && left > 1 ? Math.random() < .35 && left > 2 ? 3 : Math.random() < .7 ? 2 : 1 : 1, S = W && H.corner(W, (this.q.from-H.h)*60-Math.random()*20+5, n > 1 ? .82 : 1.25), m = []; if (!S) return; for (let i = 0; i < n; i++) { const av = H.pick(this.e.kind, this.D.old); if (!av) break; const p = P.add(av, { edge:S.E }); g.way?.(p); m.push(p); } if (!m.length) return; const E = S.E, yaw = Math.atan2(E.dx, E.dz), C = m.length > 1 ? K.make(m, H.tie(m, this.D.tie), { goal:{ x:d.x, z:d.z } }) : null;
+    const n = K && left > 1 ? Math.random() < .35 && left > 2 ? 3 : Math.random() < .7 ? 2 : 1 : 1, S = W && H.corner(W, (this.q.from-H.h)*60-4-Math.random()*24, n > 1 ? .7 : 1.15), m = []; if (!S) return; for (let i = 0; i < n; i++) { const av = H.pick(this.e.kind, this.D.old); if (!av) break; const p = P.add(av, { edge:S.E }); g.way?.(p); m.push(p); } if (!m.length) return; const E = S.E, yaw = Math.atan2(E.dx, E.dz), C = m.length > 1 ? K.make(m, H.tie(m, this.D.tie), { goal:{ x:d.x, z:d.z } }) : null;
     m.forEach((p, i) => { const [f, o] = C ? C.slot(i) : [0, .3], q = clamp(S.s+f, .05, E.len-.05), w = (C ? C.side : 0)+o; p.x = E.x+E.dx*q+E.nx*w; p.z = E.z+E.dz*q+E.nz*w; p.yaw = yaw; p.cs = q; p.v = C ? C.v0 : 1.2; if (i) p.arms = null; }); if (C) { C.v = C.v0; C.ref = S.s; } new Come(this, m, C);
   }
   /** p stands at the door and goes in: to his place when the room is there, otherwise he is simply gone */
@@ -181,11 +181,13 @@ export class Hours {
     if (t*v > 92) return null; const g = this.g, P = g.graph.pn, L = [], want = Math.max(20, t*v); for (const [n, r] of W.D) { const m = W.N.get(n), e = r > 18 && r < 104 && P[n].e.find(e => e.to === m); if (e && !e.t) L.push([Math.abs(r-want)+Math.random()*9, n, e]); } L.sort((a, b) => a[0]-b[0]);
     for (let k = 0; k < 9 && k < L.length; k++) { const [, n, e] = L[k], E = g.people.edge(n, e.to, e), s = Math.min(E.len-.2, 1+Math.random()*3); if (E.len > 1.5 && this.unseen(E.x+E.dx*s, E.z+E.dz*s)) return { E, s }; } return null;
   }
+  /** does the player look into the room of this happening just now? */
+  sees(E) { const g = this.g; return !!E.R && (this.Q.at === E.R || dist2(g.player.x, g.player.z, E.d.x, E.d.z) < 400 && !this.unseen(E.d.x+E.d.nx, E.d.z+E.d.nz)); }
   /** does the player see somebody who stands there? */
   unseen(x, z) { const g = this.g, c = g.R.cam, o = c.position, dx = x-o.x, dz = z-o.z, d = Math.hypot(dx, dz); if (d < 13) return false; if (d > 120) return true; const m = c.matrixWorld.elements; if ((-dx*m[8]-dz*m[10])/d < .3*Math.hypot(m[8], m[10])) return true; const dy = g.city.T(x, z)+1.5-o.y, D = Math.hypot(d, dy); return g.phys.cast(o.x, o.y, o.z, dx/D, dy/D, dz/D, D-1, GR.cam) < D-1.5; }
   /** they stand beside the door and talk about it, then they walk on together */
   gather(L, { d, tie, talk, q, a0 }) {
-    const K = this.g.companies; L = L.filter(p => !p.gone && p.alive && !p.co && !p.own && !p.brain); if (!K || L.length < 2) return; const C = K.make(L, this.tie(L, tie), { state:'stand', at:[L[0].x, L[0].z] }), T = this.T, th = talk && any(talk.filter(k => !(this.told?.[k] > T))); if (th) (this.told ||= {})[th] = T+260; /* one of the groups tells it, the others have their own subjects */ if (q ||= this.aside(d, 16)) { C.round(q[0], q[1], 16+Math.random()*16); if (a0 !== undefined) C.a0 = a0; } else C.walkOn(); if (th) { C.conv = { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0, next:th }; C.t_ = this.T+1.5; }
+    const K = this.g.companies; L = L.filter(p => !p.gone && p.alive && !p.co && !p.own && !p.brain); if (!K || L.length < 2) return; const C = K.make(L, this.tie(L, tie), { state:'stand', at:[L[0].x, L[0].z] }), T = this.T, th = talk && any(talk.filter(k => !(this.told?.[k] > T))); if (th) (this.told ||= {})[th] = T+260; /* one of the groups tells it, the others have their own subjects */ if (q ||= this.aside(d, 16)) { C.round(q[0], q[1], 16+Math.random()*16); if (a0 !== undefined) C.a0 = a0; } else C.walkOn(); if (th) { C.conv = { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0, next:th }; C.t_ = this.T+1.5; C.tell = true; C.tellT = this.T+60; }
   }
   /** a free place beside a door where nobody is in the way, kept for t seconds */
   aside(d, t) { this.stood = (this.stood || []).filter(s => s[2] > this.T); const S = this.g.scenes?.stage; for (const f of [1.8, 2.6, 1.3, 3.4]) for (const s of Math.random() < .5 ? [2.3, -2.3, 3.6, -3.6, 5, -5] : [-2.3, 2.3, -3.6, 3.6, -5, 5]) { const x = d.x+d.nx*f+d.nz*s, z = d.z+d.nz*f-d.nx*s; if (this.stood?.some(q => q[2] > this.T && dist2(q[0], q[1], x, z) < 4.4) || S && !S.free(x, z, .9)) continue; this.stood.push([x, z, this.T+t]); return [x, z]; } return null; }
