@@ -45,6 +45,7 @@ const MAKE = {
   tyre(g) { g.bar([-.09,.3,0], [.09,.3,0], .30, DARK, 0, 18); g.bar([-.095,.3,0], [.095,.3,0], .17, STEEL, 0, 14); },
   table(g) { g.box(0, .72, 0, 1.5, .04, .7, WOOD); for (const x of [-.65, .65]) for (const z of [-.28, .28]) g.bar([x,0,z], [x,.72,z], .02, STEEL, 0, 6); },
   tray(g) { g.box(0, 0, 0, .62, .03, .42, STEEL); for (let i = 0; i < 12; i++) g.cyl(-.24+(i%4)*.16, .03, -.12+(i/4|0)*.12, .034, .028, .05, 8, [.42,.22,.05]); },
+  wolt(g) { cube({ box:(x, y, z, w, h, d, c) => g.box(x, y-h/2, z, w, h, d, c), tube:(a, b, r, q, c, p, n) => g.bar(a, b, r, c, 0, n) }, .235); },
   car_seat(g) { g.box(0, 0, 0, .5, .1, .5, DARK); },
 };
 const CAT = { ginger:[.80,.42,.14], grey:[.42,.42,.44], black:[.05,.05,.055], white:[.90,.88,.84] };
@@ -56,9 +57,15 @@ const made = {};
 export function make(g, kind) {
   let q = made[kind]; if (!q) { const a = new Geo(), b = new Geo(), l = new Geo(); MAKE[kind](a, b, l); q = made[kind] = { a:a.build(), b:b.count ? b.build() : null, l:l.count ? l.build() : null }; } const o = new THREE.Group(), add = (G, m, c) => { const e = new THREE.Mesh(G, m); e.castShadow = c; e.receiveShadow = true; o.add(e); }; add(q.a, mat(), true); if (q.b) add(q.b, MB ||= std({ map:signs(), roughness:.55 }, { key:'mib' }), false); if (q.l) add(q.l, g.props.glow, false); o.name = 'mi:'+kind; return o;
 }
+/** the word on the courier's bag as round strokes: u to the right, v up, about 2.1 wide and 1 high */
+const WORD = [[0,.72,.10,.02],[.10,.02,.30,.66],[.30,.66,.44,.02],[.44,.02,.66,.80], [.98,.01,.82,.10],[.82,.10,.80,.32],[.80,.32,.96,.46],[.96,.46,1.12,.36],[1.12,.36,1.14,.14],[1.14,.14,.98,.01], [1.40,1.0,1.36,.10],[1.36,.10,1.46,.02], [1.78,.92,1.72,.10],[1.72,.10,1.86,.02],[1.62,.56,1.98,.60]];
+export const WOLT = [.0,.335,.745];
+/** f(u, v) -> point on a side of the bag */
+const word = (g, f, r, c = [.97,.97,.97]) => { for (const [a, b, d, e] of WORD) g.tube(f(a, b), f(d, e), r, r, c, 0, 6); };
+function cube(g, y0 = 0) { const W = .21, H = .215, D = .18, k = .15; g.box(0, y0, 0, W*2, H*2, D*2, WOLT); g.box(0, y0+H+.006, 0, W*2+.012, .016, D*2+.012, [.0,.26,.60]); g.box(0, y0-H+.02, 0, W*2+.008, .05, D*2+.008, [.03,.05,.09]); word(g, (u, v) => [(1.0-u)*k, y0-.06+v*k, -D-.001], .0105); word(g, (u, v) => [-(1.0-u)*k, y0-.06+v*k, D+.001], .0105); word(g, (u, v) => [W+.001, y0-.06+v*k*.9, (1.0-u)*k*.9], .0095); word(g, (u, v) => [-W-.001, y0-.06+v*k*.9, -(1.0-u)*k*.9], .0095); for (const x of [-.13,.13]) { g.tube([x,y0+.16,D], [x,y0+.12,D+.045], .014, .014, DARK, 0, 5); g.tube([x,y0+.12,D+.045], [x,y0-.13,D+.045], .014, .014, DARK, 0, 5); g.tube([x,y0-.13,D+.045], [x,y0-.17,D], .014, .014, DARK, 0, 5); } }
 /** things people carry */
 export function gear(B) {
-  if (B.props.mi_box) return; const box = new PropGeo(); box.box(0, 0, 0, .46, .32, .34, CARD); box.box(0, .161, 0, .09, .004, .34, [.80,.70,.50]); B.prop('mi_box', box);
+  if (B.props.mi_box) return; { const w = new PropGeo(); cube(w); B.prop('mi_wolt', w); } const box = new PropGeo(); box.box(0, 0, 0, .46, .32, .34, CARD); box.box(0, .161, 0, .09, .004, .34, [.80,.70,.50]); B.prop('mi_box', box);
   const sp = new PropGeo(); sp.box(0, .12, 0, .46, .74, .36, DARK); sp.tube([0,.02,.17], [0,.02,.20], .17, .17, [.30,.31,.33], 0, 14); sp.tube([0,.34,.17], [0,.34,.20], .09, .09, [.30,.31,.33], 0, 12); B.prop('mi_speaker', sp);
   const sg = new PropGeo(); for (let i = 0; i < 5; i++) sg.box(0, i*.03-.06, 0, .74, .022, .52, i%2 ? WHITE : [.86,.89,.93]); sg.box(-.2, 0, 0, .05, .17, .54, [.12,.30,.62]); sg.box(.2, 0, 0, .05, .17, .54, [.12,.30,.62]); B.prop('mi_signs', sg);
   const cam = new PropGeo(); cam.box(0, 0, 0, .15, .10, .07, DARK); cam.tube([0,0,.03], [0,0,.13], .042, .046, [.12,.12,.13], 0, 12); cam.box(0, .065, 0, .06, .035, .05, DARK); B.prop('mi_camera', cam);
