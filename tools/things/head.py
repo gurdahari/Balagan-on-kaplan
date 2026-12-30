@@ -45,7 +45,7 @@ def _riot(o, down):
     for s_ in (1, -1): o.add(lathe([(.0190, 0), (.0180, .0070, .002), (.0100, .0090), (0, .0090)] if not Q.lo else [(.019, 0), (0, .009)], '101113', PLASTIC, 12, 5).rz(-90 * s_).mv((R[0] + .008) * s_, c[1] + .020, c[2] + .006))
     if not Q.lo: o.add(chin('16171a', .100, .040, .020, -.034, .090))
     else: o.add(chin('16171a', .100, .040, .020, -.034, .090))
-    o.meta['at'] = 'head'; o.ao = .7
+    o.meta['at'] = 'head'; o.ao = .7; o.meta['stand'] = True
 
 
 @item('helmet_riot', 1.5, 'helmet police worn head', 'ball')
@@ -93,7 +93,7 @@ def helmet_moto(o):
         o.add(q(-.012, .012, -17, 17, .0042, '15171b', RUBBER, 6), *[q(.158, .178, 27 * s_ - 8, 27 * s_ + 8, .0052, '15171b', PLASTIC) for s_ in (1, -1)], *[lathe([(.0150, 0), (.0135, .0060, .002), (0, .0070)], '1c1e22', PLASTIC, 10).rz(-90 * s_).mv(_full(.092, 82. * s_, -.001)) for s_ in (1, -1)])
         for s_ in (1, -1):                                                         # two stripes from the brow over the crown to the neck
             M = [_full(y, 9. * s_ if y < .20 else 9. * s_ * (1 + (y - .20) * 24), .0010) for y in (.142, .165, .185, .205, .222)] + [_full(y, 180 - (9. * s_ if y < .20 else 9. * s_ * (1 + (y - .20) * 24)), .0010) for y in (.222, .205, .185, .140, .090, .040)]; M = np.array(M); M[:, 0] = .024 * s_; M += unit(M - [0, .10, 0]) * .0018; W = np.array([.0085, 0, 0]); g = loft([M - W * s_, M + W * s_], '3a3a3c', TINT, (False, False), 80, closed=False); g = g if (g.fn[:, 1].sum() > 0) else g.inv(); o.add(g.ao(1, False))
-    o.meta['at'] = 'head'; o.ao = .6; o.tip = (0, .1, .16)
+    o.meta['at'] = 'head'; o.ao = .6; o.tip = (0, .1, .16); o.meta['stand'] = True
 
 
 @item('helmet_open', 1.1, 'helmet worn head bike', 'ball', tint=[.90, .89, .84])
@@ -107,7 +107,7 @@ def helmet_open(o):
         w = []
         for a in (0, 180): w += [np.array(c) + np.array([0, (R[1] + .0028) * sin(radians(l)), (R[2] + .0028) * cos(radians(l)) * (1 if a == 0 else -1)]) for l in ((34, 48, 62, 76) if a == 0 else (90, 74, 58, 42, 26, 8, -10, -26))]
         M = np.array(w); g = loft([M - [.013, 0, 0], M + [.013, 0, 0]], 'b8301e', PLASTIC, (False, False), 80, closed=False); g = g if g.fn[:, 1].sum() > 0 else g.inv(); o.add(g.ao(1, False))
-    o.add(chin('16171a', .104, .030, .020, -.034, .090)); o.meta['at'] = 'head'; o.ao = .7
+    o.add(chin('16171a', .104, .030, .020, -.034, .090)); o.meta['at'] = 'head'; o.ao = .7; o.meta['stand'] = True
 
 
 @item('helmet_bike', .28, 'helmet worn head bike', 'ball', tint=[.12, .42, .72])
@@ -117,4 +117,4 @@ def helmet_bike(o):
     for q in (-62, -31, 0, 31, 62) if not Q.lo else (-52, 0, 52):
         t = radians(q); f = np.radians(np.linspace(-84, 78, 9)) if not Q.lo else np.radians(np.linspace(-80, 76, 5)); O = R + .009; P = np.stack([O[0] * np.cos(f) * sin(t), O[1] * np.cos(f) * cos(t), O[2] * np.sin(f)], 1) + c; w = (.0155 if not Q.lo else .026) * np.interp(np.cos(f), [.3, .7, 1], [.62, .90, 1.]); o.add(sweep(P, w, .0095, lambda V, q=q: mix('ffffff', 'c4c4c4', smooth(np.linalg.norm((V - c) / (O + .004), axis=1), 1.03, .97)), TINT, 6, 4, up=np.array([cos(t), -sin(t), 0]), p=3.2, crease=50))
     k = 18 if not Q.lo else 9; az = np.arange(k) / k * 360.; E_ = np.radians([e((a + 180) % 360 - 180) + 3. for a in az]); a = np.radians(az); O = R + .0065; rim = np.stack([O[0] * np.cos(E_) * np.sin(a), O[1] * np.sin(E_), O[2] * np.cos(E_) * np.cos(a)], 1) + c; o.add(tube(rim, 1., 'ffffff', TINT, sect=np.array([(-.0125, -.0060), (.0125, -.0070), (.0125, .0050), (-.0125, .0075)]), closed=True, up=(0, 1, 0), crease=50))
-    o.add(chin('16171a', .102, .090, .020, -.034, .090)); o.meta['at'] = 'head'; o.ao = .8
+    o.add(chin('16171a', .102, .090, .020, -.034, .090)); o.meta['at'] = 'head'; o.ao = .8; o.meta['stand'] = True

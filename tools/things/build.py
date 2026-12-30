@@ -53,7 +53,7 @@ NOTES = {
     'lod': 'v0, nv: range in p n c m uv; i0, ni: range in ix (values relative to v0); g0: number of indices before the first glass triangle',
     'parts': 'moving parts are contiguous sub-ranges of lod[0] at rest (v0, i0 absolute; index values relative to lod[0].v0). slide: move along axis by travel; turn: rotate about axis through pivot by angle (radians)',
     'rest': 'x y z w height: turned by this quaternion and with its origin this high above the floor the thing lies or stands by itself', 'of': 'same model as another item (same lod ranges), points have to be turned by `turn` (quaternion) and then shifted by `shift`',
-    'uv': 'v = 0 at the bottom of the picture. material 5: rectangle in things.webp, colour = texture * c. material 2: 0..1 over the printed sheet, front and back both upright', 'c': 'sRGB, ambient occlusion multiplied in'}
+    'uv': 'only for the vertices of material 2 and 5, in their order. v = 0 at the bottom of the picture. material 5: rectangle in things.webp, colour = texture * c. material 2: 0..1 over the printed sheet, front and back both upright', 'c': 'sRGB, ambient occlusion multiplied in'}
 
 
 def pack(names=None):
@@ -78,8 +78,8 @@ def pack(names=None):
         if c['t'] == 'cyl': c['ax'] = 'xyz'[int(np.argmax(np.abs(qrot(a['turn'], np.eye(3)['xyz'.index(c.get('ax', 'y'))]))))]
         q, r = np.array(items[a['of']]['rest'][:4]), np.array(a['turn']) * [-1, -1, -1, 1]; q = np.r_[q[3] * r[:3] + r[3] * q[:3] + np.cross(q[:3], r[:3]), q[3] * r[3] - q[:3] @ r[:3]]; rest = [*q, items[a['of']]['rest'][4] - qrot(q, a['shift'])[1]]
         it.update({**dict(box=np.r_[P.min(0), P.max(0)], col=c, tip=T(it['tip']), grip2=None if it['grip2'] is None else T(it['grip2']), rest=rest, of=a['of'], turn=a['turn'], shift=a['shift']), **a['meta']}); items[name] = rnd({k: v for k, v in it.items() if v is not None or k == 'grip2'})
-    os.makedirs(OUT, exist_ok=True); fn = os.path.join(OUT, 'things.pack.json')
-    write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {k: np.concatenate(v) for k, v in B.items()})
+    os.makedirs(OUT, exist_ok=True); fn = os.path.join(OUT, 'things.pack.json'); B = {k: np.concatenate(v) for k, v in B.items()}
+    write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {**B, 'uv': B['uv'][np.isin(B['m'], (2, 5))]})
     print(len(items), 'items,', nv, 'vertices,', ni // 3, 'triangles,', round(os.path.getsize(fn) / 1e6, 3), 'MB'); return items
 
 

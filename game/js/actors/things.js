@@ -28,7 +28,8 @@ export class Things {
     this.mat = k('thing', {}); // glass darkens and tints what is behind it, reflections stay at full strength
     this.glass = k('thingg', { transparent:true, depthWrite:false, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor }, { map:' diffuseColor.a=clamp(1.02-.96*max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),.06,.94);', final:'outgoingLight=totalDiffuse*diffuseColor.a+totalSpecular; diffuseColor.a=min(1.,diffuseColor.a+dot(totalSpecular,vec3(.3)));' });
     const d = this.depth = new THREE.MeshDepthMaterial(); d.onBeforeCompile = s => { Object.assign(s.uniforms, un, { uTime:U.uTime }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SK + BODY).replace('#include <begin_vertex>', `vec3 transformed=position*${unit}; vec3 dn=normal; body(transformed,dn);`); }; d.customProgramCacheKey = () => 'thingd';
-    this.buf = p.buf; this.unit = p.meta.unit; this.items = p.meta.items; return this;
+    const b = p.buf, u = new Uint16Array(b.m.length*2); for (let i = 0, k = 0; i < b.m.length; i++) if (b.m[i] === 2 || b.m[i] === 5) { u[i*2] = b.uv[k++]; u[i*2+1] = b.uv[k++]; } b.uv = u; // only printed vertices carry uv in the file
+    this.buf = b; this.unit = p.meta.unit; this.items = p.meta.items; return this;
   }
   has(name) { return name in this.items; }
   /** { box, mass, col:{t,c,h}, grip2, tip, tags, parts, ... } of docs/THINGS.md */
