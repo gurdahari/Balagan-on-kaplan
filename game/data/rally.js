@@ -38,9 +38,9 @@ export const RALLIES = {
   2023:{
     era:2023, camp:'against', year:'2023', he:'מוצ״ש בקפלן, 2023', en:'Saturday night on Kaplan, 2023', sub:{ he:'ההפגנה נגד המהפכה המשפטית', en:'The protest against the judicial overhaul' },
     stage:{ bg:'#12357e', fg:'#ffffff', header:{ he:'שומרים על הדמוקרטיה', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'ביחד' },
-    flags:.17, signs:.085, film:.055, mix:{ [IL]:.86, [PRIDE]:.05, [PINK]:.04, [BLACK]:.03, [WHITE]:.02 }, kippa:.05, hat:.0,
+    flags:.17, signs:.085, film:.055, mix:{ [IL]:.86, [PRIDE]:.05, [PINK]:.04, [BLACK]:.03, [WHITE]:.02 }, kippa:.05, hat:0, warm:true,
     shirts:[[5,236,236,234],[2,34,60,120],[2,24,24,28],[1,196,70,120]],
-    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:.1, delivery_male_01:.5, female_adult_06:.22, male_adult_18:.5, business_male_04:.9, business_male_06:.8, business_female_02:1.2, male_adult_03:1.2, male_adult_05:1.3, male_adult_14:1.4, female_adult_13:1.4 },
+    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:0, female_adult_01:1.5, female_adult_08:1.5, female_adult_17:1.5, female_adult_13:1.2, female_adult_05:1.2, female_adult_12:.9, female_adult_15:.4, female_adult_06:.12, female_adult_04:.1, business_female_02:.1, male_adult_01:1.3, male_adult_09:1.4, male_adult_11:1.4, male_adult_16:1.3, male_adult_08:1.1, male_adult_06:.6, male_adult_14:.5, business_male_06:.5, sports_male_04:.4, male_adult_12:.3, male_adult_20:.12, male_adult_03:.1, male_adult_17:.1, male_adult_05:.08, male_adult_04:.08, delivery_male_01:.08, business_male_04:.08, male_adult_18:.05 },
     chants:['chant_demokratya','chant_busha','chant_kaplan','chant_tshuva','chant_dor','chant_mefachadim','chant_oh'], road:['chant_dor','chant_mefachadim','chant_demokratya'], other:['chant_reforma','chant_pshara','chant_ayalon'],
     say:['אני פה כל מוצ״ש. הילדים כבר חושבים שזה חוג.','הבאתי תוף, הבאתי סנדוויץ׳, הבאתי את אמא שלי.','קפלן בשבת בערב, אין חניה עד חדרה.','תרימו את הדגל, לא רואים כלום מאחור!','דמוקרטיה! ומי לקח לי את הבקבוק מים?','יש לכם במקרה טוש? השלט שלי דהה.','אני לא צועק, זה הקול שלי.','מי שם לב שכבר חצי שנה אנחנו עומדים באותו מקום?','תשמרו לי מקום, אני קופץ לשירותים בעזריאלי.','סליחה! סליחה! עוברת עם אופניים! באמצע ההפגנה, כן!'],
     program:[
@@ -54,9 +54,9 @@ export const RALLIES = {
   2026:{
     era:2026, camp:'against', year:'2026', he:'מוצ״ש בקפלן, דצמבר 2026', en:'Saturday night on Kaplan, December 2026', sub:{ he:'ההפגנה נגד ממשלת איזנקוט', en:'The protest against the Eisenkot government' },
     stage:{ bg:'#0c1f57', fg:'#ffffff', header:{ he:'נלחמים על הבית', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'עם ישראל חי' },
-    flags:.18, signs:.075, film:.06, mix:{ [IL]:.88, [BLUE]:.07, [WHITE]:.05 }, kippa:.46, hat:.05,
+    flags:.18, signs:.075, film:.06, mix:{ [IL]:.88, [BLUE]:.07, [WHITE]:.05 }, kippa:.46, hat:.11,
     shirts:[[6,238,238,236],[2,40,78,150],[2,26,26,30],[1,214,120,50],[1,196,168,60]],
-    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:.25, delivery_male_01:1.1, female_adult_06:.14, male_adult_18:.8, business_male_04:.8, business_male_06:.7, business_female_02:.8, male_adult_03:.9, male_adult_04:1.4, male_adult_05:1.2, male_adult_14:1.3, male_adult_17:1.7, male_adult_20:1.4, sports_male_04:1.3 },
+    figures:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:0, sports_male_04:0, female_adult_04:1.7, female_adult_15:1.7, female_adult_05:1.4, business_female_02:1.2, female_adult_12:.5, female_adult_08:.4, female_adult_13:.35, female_adult_01:.2, female_adult_17:.1, female_adult_06:.1, male_adult_20:1.5, male_adult_04:1.4, male_adult_12:1.4, male_adult_17:1.3, male_adult_06:1.3, male_adult_08:1.1, delivery_male_01:1.0, male_adult_18:.7, male_adult_03:.6, business_male_06:.6, male_adult_14:.3, business_male_04:.3, male_adult_05:.25, male_adult_16:.15, male_adult_11:.1, male_adult_09:.1, male_adult_01:.05 },
     chants:['chant_yehudit','chant_busha','chant_kaplan','chant_bchirot','chant_rov','chant_eifo','chant_oh'], road:['chant_rov','chant_bchirot','chant_yehudit'], other:['chant_nilachem','chant_lonevater','chant_shutafut'],
     say:['נהוראי! נהוראי! תרים את הדגל שיראו אותנו בטלוויזיה!','באנו מבית שמש, שלוש שעות בפקק, היה שווה.','אחי, זה קפלן של השמאלנים או שלנו עכשיו?','סבא שלי הפגין, אבא שלי הפגין, ועכשיו גם לי כואבות הרגליים.','יש פה מניין לערבית ליד הדוכן של התירס!','תן שוופה, תן! שישמעו אותך בירושלים!','מי מביא דגל של שלושה מטר ועומד בשורה הראשונה?','הבאתי בורקס לכולם, גם לשוטרים.','פעם ראשונה שלי בתל אביב שלא חיפשתי חניה. באתי ברכבת.','אמא, אני בסדר! אני בקפלן! לא, לא מפגין נגדך!'],
     program:[
@@ -70,6 +70,8 @@ export const RALLIES = {
 };
 /** wool caps: knitted, black, white, blue */
 export const KIPPOT = [[.23,.27,.42],[.03,.03,.035],[.86,.85,.80],[.10,.22,.52],[.42,.30,.20],[.20,.36,.28]];
+/** knitted hats for cold evenings: black, grey, wine red */
+export const BEANIES = [[.09,.09,.10],[.40,.41,.43],[.36,.11,.14]];
 
 /** when somebody squeezes past */
 export const SHOVES = ['לאט לאט, אחי, אין לאן לברוח.','סליחה? יש פה תור!','תעבור, תעבור. רק לא על הרגל.','מה אתה דוחף, יא אח?!','אל תדחוף, אני מחזיק פה דגל!','איי! זאת הייתה הבוהן שלי!','רוצה לקדימה? היית צריך לבוא בארבע.','בזהירות, יש פה קפה רותח!','לאן אתה ממהר? הנאומים עד אחת־עשרה.','אח שלי, תבקש יפה ותעבור.'];
