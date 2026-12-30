@@ -446,7 +446,7 @@ export const THREADS = [
         ['z2','b','זה הדבר הכי פוליטי ששמעתי היום.','That is the most political thing I have heard today.',{ mood:.35 }],
         ['z3','a','אל תגידו לאבא. ... הוא ישטוף כלים שבוע.','Nobody tell father. ... He will wash dishes for a week.',{ mood:.4, do:'laugh' }] ],
         do:[['a','message'],['both','laugh']] } ] },
-  { id:'th_sign', he:'השלט נסע לבת ים', en:'The sign went to Bat Yam', tie:['friends','couple','work','siblings'], n:2, sex:null, age:null, where:['rally'], hour:null, w:1.3,
+  { id:'th_sign', he:'השלט נסע לבת ים', en:'The sign went to Bat Yam', tie:['friends','couple','work','neighbours'], n:2, sex:null, age:null, where:['rally'], hour:null, w:1.3,
     cast:{}, like:{ b:'funny>.4' }, want:{ a:'that the four nights were not for nothing', b:'not to laugh, at first' },
     facts:{
       sign:{ he:'השלט של {a} נשאר באוטובוס ונסע לבת ים, במקום ישיבה', en:'{a}\'s sign stayed on the bus and went to Bat Yam, on a seat' },
