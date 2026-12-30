@@ -4,7 +4,7 @@ It writes nothing. It chooses from the written lines, and it keeps quiet when no
 
 | File | What |
 |---|---|
-| `game/js/life/situation.js` | `Senses.of(p, to, C)` works out what is true for a person at the moment he opens his mouth: about 340 facts with weights (street, shops within 7 m, benches, trees, crossing, works, hour, weekday, weather, who he is and how he feels, who stands opposite, what has happened within 40 m and two minutes). Fixed things are kept per 2 m cell for 25 s |
+| `game/js/life/situation.js` | `Senses.of(p, to, C)` works out what is true for a person at the moment he opens his mouth: some 250 facts and 290 kinds of happenings, each with a weight (street, shops within 7 m, benches, trees, crossing, works, hour, weekday, weather, who he is and how he feels, who stands opposite, what has happened within 40 m and two minutes). Fixed things are kept per 2 m cell for 25 s |
 | `game/data/brain/truth.js` | what a line needs: `KIND` (whole kinds), `SEEN` (what a kind is about), `LINE` (by hand), `RULES` (words of the English text). `"a|b !c"` = (a or b) and not c |
 | `game/js/life/brain.js` | `Brain.pick(kinds, p, C, V)`, the choice. `Lines.pick` in `js/audio/lines.js` hands everything to it; `Lines.plain` is the old choice, kept for the comparison |
 | `game/assets/brain/lines.bin` | 64 small numbers per line and per fact (below 700 KB), loaded when somebody speaks for the first time |
