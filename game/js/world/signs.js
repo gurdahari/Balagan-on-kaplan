@@ -3,13 +3,22 @@
 import { THREE, U, std } from '../render/shared.js';
 import { hash, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { KINDS, PAL, NEON } from '../../data/shops.js';
-let A = null, tex = null; const M = {};
+import { BRANDS } from '../../data/brands.js';
+let A = null, tex = null, L = null, texL = null; const M = {};                // L = marks of the real brands: one picture, colour and distance to the edge (tools/signs/mark.py)
 const page = typeof document !== 'undefined';                                 // the maker of quarters works without a page: it needs only the measures of the letters
 export const signsReady = Promise.all([loadJSON('assets/tex/letters.json'), page && loadBitmap('assets/tex/letters.webp')]).then(([j, b]) => {
   for (const f in j.fonts) { const g = j.fonts[f], h = c => g[c] ? (g[c][4]-2*j.pad-1)/j.em : .7; M[f] = { g, he:h('ה'), up:h('E') }; } A = j; if (!b) return;
   const cv = document.createElement('canvas'); cv.width = j.w; cv.height = j.h; const x = cv.getContext('2d', { willReadFrequently:true }), d = new Uint8Array(j.w*j.h), S = 512; x.drawImage(b, 0, 0); for (let y = 0; y < j.h; y += S) { const p = x.getImageData(0, y, j.w, Math.min(S, j.h-y)).data, o = y*j.w; for (let i = 0, n = p.length/4; i < n; i++) d[o+i] = p[i*4]; }
   tex = new THREE.DataTexture(d, j.w, j.h, THREE.RedFormat, THREE.UnsignedByteType); tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8; tex.needsUpdate = true;
 }).catch(e => console.warn('letters', e));
+export const marksReady = Promise.all([loadJSON('assets/tex/brands.json'), page && loadBitmap('assets/tex/brands.webp')]).then(([j, b]) => {
+  if (b) { texL = new THREE.Texture(b); texL.colorSpace = THREE.SRGBColorSpace; texL.flipY = false; texL.generateMipmaps = true; texL.minFilter = THREE.LinearMipmapLinearFilter; texL.anisotropy = 8; texL.needsUpdate = true; } L = j;
+}).catch(e => console.warn('brands', e));
+/** the look of a real shop, or null: u = { he, en, real } */
+const looks = new Map();
+export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : null; looks.set(k, r); } return BRANDS.real ? r : null; }
+/** names on the signs: with BRANDS.real = false a real brand gets its invented name */
+export const names = u => { if (BRANDS.real || !u.real) return u; const p = BRANDS.list[BRANDS.of(u.he, u.en)]?.plain; return p ? { ...u, he:p[0], en:p[1] } : u; };
 const FAT = { bellefair:.10, amatic:.10, gveret:.11, solitreo:.09, assistant:.08, miriam:.05, frank:.03, karantina:.02 };   // thin fonts get thicker letters
 const HE = /[\u0590-\u05FF]/, LA = /[A-Za-z0-9\u00C0-\u024F]/, MIR = { '(':')', ')':'(', '/':'\\' };
 /** characters in the order they stand from left to right */
@@ -33,9 +42,31 @@ export class Signs {
     const L = line(font, s), m = M[font] || M.heebo, he = HE.test(s); let em = font === 'icon' ? H : H/(he ? m.he : m.up); if (L.w*em > max) em = max/L.w; const [x, y, z, yaw, o] = P, c = Math.cos(yaw), k = Math.sin(yaw), q = L.q, X0 = u-L.w*em/2, sc = em/A.em;
     for (let i = 0; i < q.length; i += 8) { const w = q[i+2]*em, h = q[i+3]*em, X = X0+q[i]*em+w/2, Y = v+q[i+1]*em-h/2; this.t.push(x+X*c+o*k, y+Y, z-X*k+o*c, yaw, w, h, st, FAT[font] || 0, q[i+4]/A.w, q[i+5]/A.h, q[i+6]/A.w, q[i+7]/A.h, ...col, sc); } return L.w*em;
   }
+  /** the mark of a brand in the plane of a board: u v = middle and lower edge, H = height, max = widest; returns its width (0 = there is none). col tints the white version (id.w) */
+  logo(P, id, u, v, H, max, st, col = [1,1,1]) {
+    const c = L?.cells[id]; if (!c) return 0; const p = L.pad, [X, Y, w, h] = c, [x, y, z, yaw, o] = P, k = Math.min(H/h, max/w), C = Math.cos(yaw), S = Math.sin(yaw);
+    this.t.push(x+u*C+o*S, y+v+H/2, z-u*S+o*C, yaw, (w+2*p)*k, (h+2*p)*k, st+16, 0, (X-p)/L.w, (Y-p)/L.h, (w+2*p)/L.w, (h+2*p)/L.h, ...col, k); return w*k;
+  }
+  static hex(s) { return hx(s); }
+  static has(id) { return !!L?.cells[id]; }
+  /** height to width of a mark */
+  static ratio(id) { const c = L?.cells[id]; return c ? c[2]/c[3] : 0; }
+  /** the sign of a real shop as it stands in the street (data/brands.js); s as in shop() */
+  brand(s, b) {
+    const g = hx(b.board), ink = hx(b.ink), k = b.sign, P = [s.x, s.y, s.z, s.yaw, s.z1+.012], lt = { box:0, letters:4, halo:5, panel:1, neon:3, awning:1 }[k] ?? 2, W = s.w-.24;
+    if (k === 'box') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 0); else if (k === 'panel') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 1); else if (k !== 'glass' && k !== 'awning') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 2, k === 'neon' ? ink : k === 'halo' ? [1,.78,.48] : [0,0,0]);
+    if (k !== 'glass' && k !== 'awning') this.mark(P, b, s.h, W, lt, ink);
+    if (s.blade) { const [x, y, z, yaw] = s.blade, Y = yaw+Math.PI/2, m = [b.logo+'.s', b.logo, ''].find(q => !q || Signs.ratio(q) > 0) || b.logo, r = Signs.ratio(m) || 2.2, w = r > 1.6 ? .86 : .62, h = r > 1.6 ? .44 : .62; this.board(x, y, z, Y, w, h, .10, g, 8); for (const [a, o] of [[Y, .102], [Y+Math.PI, .002]]) { const Q = [x, y, z, a, o]; if (!this.logo(Q, m, 0, h*.14, h*.72, w*.84, 0)) this.text(Q, b.font || 'heebo', b.word, 0, h*.36, h*.34, w*.84, ink, 0); } }
+  }
+  /** what stands on the board: the mark, the mark with the word beside it (sub), or only the word */
+  mark(P, b, h, W, lt, ink) {
+    const f = b.font || 'heebo', he = HE.test(b.word || ''); if (Signs.has(b.logo) && !b.sub) return this.logo(P, b.logo, 0, h*.18, h*.64, W, lt);
+    if (!Signs.has(b.logo)) return this.text(P, f, b.word, 0, h*.29, h*.42, W, ink, lt); const H = h*.42, a = h*.70*Signs.ratio(b.logo), w = Math.min(line(f, b.word).w*H/(he ? M[f].he : M[f].up), W-a-h*.3), T = a+h*.22+w, side = he ? 1 : -1;
+    this.logo(P, b.logo, side*(T-a)/2, h*.15, h*.70, W, lt); return this.text(P, f, b.word, -side*(T-w)/2, h*.29, H, w, ink, lt);
+  }
   /** a shop sign above a front. s = { x y z (middle, lower edge, wall) yaw w h z1, u:{ kind, he, en, real, id }, kit, off, blade } */
   shop(s) {
-    if (!A) return; const u = s.u, K = KINDS[u.kind] || KINDS.home, r = i => hash(u.id*31+7, i), pick = (a, i) => a[Math.floor(r(i)*a.length)], main = u.he && (!u.en || r(1) < .72) ? u.he : u.en || u.he, sub = main === u.he ? u.en : u.he, font = pick(K.f, 2), night = K.late > .6, late = K.dine || u.kind === 'bar';
+    if (!A) return; if (s.br) return this.brand(s, s.br); const u = names(s.u), K = KINDS[u.kind] || KINDS.home, r = i => hash(u.id*31+7, i), pick = (a, i) => a[Math.floor(r(i)*a.length)], main = u.he && (!u.en || r(1) < .72) ? u.he : u.en || u.he, sub = main === u.he ? u.en : u.he, font = pick(K.f, 2), night = K.late > .6, late = K.dine || u.kind === 'bar';
     let [bg, fg] = pick(PAL, 3).map(hx), st = r(4); const mode = u.kind === 'rent' ? 'plain' : late && st < .20 ? 'neon' : st < .46 ? 'box' : st < .66 ? 'panel' : st < .84 ? 'raised' : 'halo';
     const P = [s.x, s.y, s.z, s.yaw, s.z1+.012], W = mode === 'plain' ? s.w*.62-.12 : s.w-.16; let lt = 0; if (mode === 'plain') { this.board(s.x, s.y, s.z, s.yaw, s.w*.62, s.h*.9, s.z1, hx('#f6f4ee'), 1); fg = hx('#c0201b'); lt = 1; }
     else if (mode === 'neon') { bg = hx(pick(['#141416','#1d1a18','#10201c','#241318'], 5)); fg = hx(pick(NEON, 6)); this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, bg, 2, fg); lt = 3; }
@@ -53,13 +84,13 @@ export class Signs {
     const board = std({ roughness:.5 }, { key:'sboard', vs:vP+'attribute vec4 iG; varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ;', vnormal:`{ ${rot} objectNormal=vec3(normal.x*c+normal.z*s,normal.y,normal.z*c-normal.x*s); }`, vmain:`{ ${rot} vec3 p=position*iS.xyz; if(iS.w>7.5) p.z-=0.; transformed=vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s)+iP.xyz; vC=vec4(iC.rgb,mod(iS.w,8.)); vG=iG.rgb; vF=abs(normal.z); vQ=vec2(uv.x*iS.x,uv.y); }`,
       fs:'varying vec4 vC; varying vec3 vG; varying float vF; varying vec2 vQ;', map:`{ float n=vnoise(vec2(vQ.x*9.,vQ.y*5.)); diffuseColor.rgb*=vF>.5?vC.rgb*(.94+.10*n)*(vC.a>1.5?.92+.12*vQ.y:1.):vC.rgb*.55; }`, rough:'roughnessFactor=vC.a<.5?.32:vC.a<1.5?.7:.42;',
       emissive:`if(vF>.5&&uNight>.01){ if(vC.a<.5) totalEmissiveRadiance+=vC.rgb*uNight*.60; else { float l=.35+.65*vnoise(vec2(vQ.x*1.3+3.,1.)); if(vC.a<1.5) totalEmissiveRadiance+=vC.rgb*vec3(1.,.82,.6)*uNight*.42*l*(.25+.75*vQ.y*vQ.y); totalEmissiveRadiance+=vG*(.10+.9*vC.rgb)*uNight*.30*exp(-4.*(vQ.y-.5)*(vQ.y-.5)); } }` });
-    const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext'+(room ? 'R' : ''), indoor:room ? 1.7 : 0, uniforms:{ tL:{value:tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} objectNormal=vec3(s,0.,c); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; transformed=vec3(p.x*c,p.y,-p.x*s)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
-      fs:'uniform sampler2D tL; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR; float gA,gH;\n#define vS vS2.x\n float sd(vec2 q){ vec2 h=.6/vec2(2048.,1536.); return texture2D(tL,clamp(q,vR.xy+h,vR.zw-h)).r+vS2.y; }',
-      map:`{ float d=sd(vU),w=clamp(fwidth(d)*.8,.012,.45); gA=smoothstep(.5-w,.5+w,d+.16*smoothstep(.08,.40,w)); gH=0.; vec3 col=vC.rgb; float al=gA; 
-       if(vS>1.5&&vS<2.5||vS>3.5){ vec2 o=vec2(2.2,3.4)/vec2(2048.,1536.); float s=smoothstep(.36,.62,sd(vU-o))*.5*(1.-uNight*.6); col*=mix(.70,1.,smoothstep(.5,.66,d)); al=max(gA,s); col*=gA/max(al,.001); } if(vS>4.5){ gH=smoothstep(.02,.5,d)*(1.-gA)*uNight; al=max(al,gH*.75); }
+    const text = std({ roughness:.45, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }, { key:'stext'+(room ? 'R' : ''), indoor:room ? 1.7 : 0, uniforms:{ tL:{value:tex}, tB:{value:texL || tex} }, vs:vP+'attribute vec4 iU; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR;', vnormal:`{ ${rot} objectNormal=vec3(s,0.,c); }`, vmain:`{ ${rot} vec2 p=position.xy*iS.xy; transformed=vec3(p.x*c,p.y,-p.x*s)+iP.xyz; vU=iU.xy+vec2(uv.x,1.-uv.y)*iU.zw; vC=iC; vS2=iS.zw; vR=vec4(iU.xy,iU.xy+iU.zw); }`,
+      fs:'uniform sampler2D tL,tB; varying vec2 vU; flat varying vec4 vC; flat varying vec2 vS2; flat varying vec4 vR; float gA,gH; vec3 gC;\n#define mk (vS2.x>15.5)\n#define vS (mk?vS2.x-16.:vS2.x)\n vec4 lg(vec2 q){ vec2 h=.6/vec2(textureSize(tB,0)); return texture2D(tB,clamp(q,vR.xy+h,vR.zw-h)); } float sd(vec2 q){ if(mk) return lg(q).a; vec2 h=.6/vec2(2048.,1536.); return texture2D(tL,clamp(q,vR.xy+h,vR.zw-h)).r+vS2.y; }',
+      map:`{ float d=sd(vU),w=clamp(fwidth(d)*.8,.012,.45); gA=smoothstep(.5-w,.5+w,mk?d:d+.16*smoothstep(.08,.40,w)); gH=0.; gC=vC.rgb; if(mk) gC*=lg(vU).rgb; vec3 col=gC; float al=gA; 
+       if(vS>1.5&&vS<2.5||vS>3.5){ vec2 o=mk?vec2(1.6,2.4)/vec2(textureSize(tB,0)):vec2(2.2,3.4)/vec2(2048.,1536.); float s=smoothstep(.36,.62,sd(vU-o))*.5*(1.-uNight*.6); col*=mix(.70,1.,smoothstep(.5,.66,d)); al=max(gA,s); col*=gA/max(al,.001); } if(vS>4.5){ gH=smoothstep(.02,.5,d)*(1.-gA)*uNight; al=max(al,gH*.75); }
        if(vS>2.5&&vS<3.5){ float t=smoothstep(.34,.5,d)*(1.-smoothstep(.60,.80,d)*.55); gH=smoothstep(.0,.46,d); gH*=gH*.55*uNight; al=clamp(max(t,gH),0.,1.); gA=t; col=mix(vec3(.85),col,.55); }
        if(al<.012) discard; diffuseColor=vec4(col,al); }`,
-      emissive:room ? 'totalEmissiveRadiance+=vC.rgb*(vS>3.5?1.5:.42);' : `{ vec3 c=vC.rgb; if(vS<.5) totalEmissiveRadiance+=c*uNight*.62; else if(vS<1.5) totalEmissiveRadiance+=c*vec3(1.,.86,.66)*uNight*.30; else if(vS<2.5) totalEmissiveRadiance+=c*uNight*.10*gA; else if(vS<3.5) totalEmissiveRadiance+=(mix(c,vec3(1.),.35*gA)*(uNight*2.1+.22)*gA+c*gH*1.3); else if(vS<4.5) totalEmissiveRadiance+=c*uNight*1.35*gA; else totalEmissiveRadiance+=vec3(1.,.74,.42)*gH*1.7+c*uNight*.12*gA; }` });
+      emissive:room ? 'totalEmissiveRadiance+=gC*(vS>3.5?1.5:.42);' : `{ vec3 c=gC; if(vS<.5) totalEmissiveRadiance+=c*uNight*.62; else if(vS<1.5) totalEmissiveRadiance+=c*vec3(1.,.86,.66)*uNight*.30; else if(vS<2.5) totalEmissiveRadiance+=c*uNight*.10*gA; else if(vS<3.5) totalEmissiveRadiance+=(mix(c,vec3(1.),.35*gA)*(uNight*2.1+.22)*gA+c*gH*1.3); else if(vS<4.5) totalEmissiveRadiance+=c*uNight*1.35*gA; else totalEmissiveRadiance+=vec3(1.,.74,.42)*gH*1.7+c*uNight*.12*gA; }` });
     return room ? this.r = { board, text } : this.m = { board, text };
   }
   /** the two meshes of this collection */
