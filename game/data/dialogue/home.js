@@ -97,7 +97,7 @@ export const LINES = {
   ],
   hm_sleep: [
     ['hmz_1', 'עוד פרק אחד. ... לא. לישון.', "One more episode. ... No. Sleep."],
-    ['hmz_2', 'לילה טוב, תל אביב. תנסי בשקט.', "Good night, Tel Aviv. Try to be quiet."],
+    ['hmz_2', 'לילה טוב, תל אביב. תנסי בשקט.', "Good night, Tel Aviv. Try to be quiet.", { to:'f' }],
   ],
   hm_wake: [
     ['hmu_1', 'בוקר. משאית זבל, שיפוצים, ציפור. בסדר הזה.', "Morning. Rubbish truck, renovation, bird. In that order."],
@@ -128,7 +128,7 @@ export const LINES = {
     ['hmj_4', 'מישהו כתב תודה. ביד. עם עט. ... תולה את זה על המקרר.', "Somebody wrote thank you. By hand. With a pen. ... This goes on the fridge."],
   ],
   hm_cat: [
-    ['hmj_5', 'אתה לא גר פה. ... טוב, אתה גר פה.', "You don't live here. ... Fine, you live here."],
+    ['hmj_5', 'אתה לא גר פה. ... טוב, אתה גר פה.', "You don't live here. ... Fine, you live here.", { to:'m' }],
     ['hmj_6', 'שכר דירה: אפס. ציפיות: גבוהות. חתול.', "Rent: zero. Expectations: high. A cat."],
   ],
   hm_who: [
@@ -168,7 +168,7 @@ export const LINES = {
     ['nba_1', 'אני רופאת שיניים. אם זה לא שיניים, זה לא דחוף.', "I'm a dentist. If it isn't teeth, it isn't urgent.", { ...N, sex:'f' }],
   ],
   nb_mates: [
-    ['nbm_1', 'אם זה הבחור מהמשלוח, תשאיר! אם זה בעל הבית, אנחנו לא פה!', "If it's the delivery, leave it! If it's the landlord, we're not here!", { ...N, sex:'m' }],
+    ['nbm_1', 'אם זה המשלוח, להשאיר ליד הדלת! אם זה בעל הבית, אנחנו לא פה!', "If it's the delivery, leave it by the door! If it's the landlord, we're not here!", { ...N, sex:'m' }],
     ['nbm_2', 'יש לך במקרה תמציות? ... קפה? ... כיסא?', "Do you have a tea bag by any chance? ... Coffee? ... A chair?", { ...N, sex:'f' }],
   ],
   nb_opposite: [
@@ -181,18 +181,18 @@ export const LINES = {
   // ------------------------------------------------------------------ the intercom
   ic_delivery: [
     ['icd_1', 'משלוח! סושי, שתי רביעיות. ... לא הזמנת? אז קומה כמה זה?', "Delivery! Sushi, two sets. ... You didn't order? So which floor is it?", { ...D, sex:'m' }],
-    ['icd_2', 'אחי, תפתח, אני עם שלוש פיצות ובלי בלמים.', "Brother, open up, I've got three pizzas and no brakes.", { ...D, sex:'m' }],
+    ['icd_2', '<אחי, תפתח|אחותי, תפתחי>, אני עם שלוש פיצות ובלי בלמים.', "Hey, open up, I've got three pizzas and no brakes.", { ...D, sex:'m' }],
   ],
   ic_committee: [
     ['icc_1', 'זה שמוליק מהוועד. לא באתי לבקש כסף. באתי להזכיר.', "It's Shmulik from the committee. I didn't come to ask for money. I came to remind you.", { ...C }],
     ['icc_2', 'שמוליק. חדר המדרגות לא מנקה את עצמו. ניסינו.', "Shmulik. The stairs don't clean themselves. We tried.", { ...C }],
   ],
   ic_friend: [
-    ['icf_1', 'תפתח, זאת אני. הבאתי בירה ושאלה.', "Open up, it's me. I brought beer and a question.", { ...F }],
+    ['icf_1', '<תפתח|תפתחי>, זאת אני. הבאתי בירה ושאלה.', "Open up, it's me. I brought beer and a question.", { ...F }],
     ['icf_2', 'אני למטה. אין חניה, אז אני כבר פה.', "I'm downstairs. There's no parking, so I'm here already.", { ...F }],
   ],
   ic_wrong: [
-    ['icw_1', 'מיכל? ... לא מיכל? ... טוב, אם תראה את מיכל, תגיד לה שסלחתי.', "Michal? ... Not Michal? ... Well, if you see Michal, tell her I forgive her.", { ...V, sex:'m' }],
+    ['icw_1', 'מיכל? ... לא מיכל? ... טוב, אם <תראה|תראי> את מיכל, <תגיד|תגידי> לה שסלחתי.', "Michal? ... Not Michal? ... Well, if you see Michal, tell her I forgive her.", { ...V, sex:'m' }],
     ['icw_2', 'סליחה, צלצלתי לא נכון. אבל קול יפה.', "Sorry, wrong bell. Nice voice though.", { ...V, sex:'f' }],
   ],
   ic_survey: [
@@ -225,7 +225,7 @@ export const LINES = {
     ['vfc_5', 'יש לך משהו לאכול? ... למה פתחתי את המקרר. אני בסדר, אני בסדר.', "Got anything to eat? ... Why did I open that fridge. I'm fine, I'm fine.", { ...F }],
   ],
   vf_me: [
-    ['vfm_1', 'שבי, שבי. הספה כבר מכירה אותך.', "Sit, sit. The sofa knows you by now."],
+    ['vfm_1', 'שבי, שבי. הספה כבר מכירה אותך.', "Sit, sit. The sofa knows you by now.", { to:'f' }],
     ['vfm_2', 'רוצה קפה? יש שני סוגים: יש ואין.', "Want coffee? There are two kinds: there is and there isn't."],
     ['vfm_3', 'ככה זה. העיר יקרה, השיחה חינם.', "That's how it is. The city is expensive, talk is free."],
   ],
@@ -233,7 +233,7 @@ export const LINES = {
     ['vfb_1', 'טוב, אני זזה. החניה שלי פגה לפני שעה.', "Right, I'm off. My parking ran out an hour ago.", { ...F }],
   ],
   vs_hi: [
-    ['vsh_1', 'לא נעים לבוא בידיים ריקות. קח, עוגיות. אמא שלי אפתה, אני רק הלכתי.', "One doesn't come empty-handed. Here, biscuits. My mother baked, I only walked.", { ...V }],
+    ['vsh_1', 'לא נעים לבוא בידיים ריקות, אז יש עוגיות. אמא שלי אפתה, אני רק הלכתי.', "One doesn't come empty-handed, so there are biscuits. My mother baked, I only walked.", { ...V }],
     ['vsh_2', 'אז... באתי לפה עם נאום. שכחתי אותו בקומה השנייה.', "So... I came with a speech. I lost it on the second floor.", { ...V }],
   ],
   vs_me: [

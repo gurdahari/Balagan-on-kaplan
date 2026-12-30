@@ -62,7 +62,13 @@ export const ARCHIVE = {
 };
 /** story of the news = lines (dk_<k>_…, sd_<k>_…) and headline of data/press.js; w = weight, from the event kinds of data/minds.js */
 export const STORY = {
-  rally:{ h:'protest_big', w:9 }, block:{ h:'traffic_jam', w:8 }, death:{ h:'death', w:10, sober:1 }, chase:{ h:'chase', w:7 }, crash:{ h:'crash', w:5 }, fire:{ h:'fire', w:6 }, theft:{ h:'theft', w:4 }, good:{ h:'kindness', w:6 }, jam:{ h:'traffic_jam', w:2 }, power:{ h:'power_cut', w:4 }, arrest:{ h:'arrest', w:5 }, dance:{ h:'dance', w:4 }, shots:{ h:'crowd_panic', w:8, sober:1 },
+  rally:{ h:'protest_big', w:9 }, block:{ h:'traffic_jam', w:8 }, death:{ h:'death', w:10, sober:1 }, chase:{ h:'chase', w:7 }, crash:{ h:'crash', w:5 }, fire:{ h:'fire', w:6 }, theft:{ h:'theft', w:4 }, good:{ h:'kindness', w:6 }, jam:{ h:'traffic_jam', w:2 }, power:{ h:'power_cut', w:4 }, arrest:{ h:'arrest', w:5 }, dance:{ h:'dance', w:4 }, shots:{ h:'shots', w:8, sober:1 }, row:{ h:'row', w:3 }, love:{ h:'love', w:5 },
+};
+/** headlines that data/press.js does not have; same slots */
+export const HEADS = {
+  shots:[L('דיווח על ירי ב{street}. האזור סגור', 'Report of shots near {street}. The area is closed'), L('ירי ב{street}. המשטרה במקום', 'Shots near {street}. Police at the scene')],
+  row:[L('ויכוח ב{street} נמשך {count} דקות. הנושא: מי התחיל', 'Argument near {street} lasts {count} minutes. Subject: who started it'), L('צעקות ב{street}. הסיבה נשכחה, העיקרון נשאר', 'Shouting near {street}. The reason is forgotten, the principle remains'), L('ריב ב{street}: {count} צדדים, כולם צודקים', 'Quarrel near {street}: {count} sides, all of them right')],
+  love:[L('נשיקה ב{street} עצרה מדרכה שלמה. אף אחד לא התלונן', 'A kiss near {street} stops a whole pavement. Nobody complained'), L('רומנטיקה ב{street}: {count} אנשים צילמו, אחד בכה', 'Romance near {street}: {count} people filmed, one cried')],
 };
 /** things to put into {thing} of a headline */
 export const THINGS = [L('עמוד תאורה', 'a lamp post'), L('ספסל', 'a bench'), L('פח ירוק', 'a green bin'), L('קורקינט', 'a scooter')];

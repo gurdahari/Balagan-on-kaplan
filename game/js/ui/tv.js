@@ -4,7 +4,7 @@ import { THREE } from '../render/shared.js';
 import { lang, t as tr } from '../core/i18n.js';
 import { gendered } from '../actors/people.js';
 import { LINES } from '../../data/dialogue/tv.js';
-import { CHANS, WHO, EXTRA, SLIDES, GOODS, ADS, ARCHIVE, STORY, THINGS, TICKER, TT } from '../../data/tv.js';
+import { CHANS, WHO, EXTRA, SLIDES, GOODS, ADS, ARCHIVE, STORY, HEADS, THINGS, TICKER, TT } from '../../data/tv.js';
 import { HEADLINES } from '../../data/press.js';
 import { Stage, W, H } from './tvstage.js';
 import { SETS } from './tvsets.js';
@@ -18,7 +18,7 @@ const TALK = { calm:['talk_neutral_1','talk_neutral_3','talk_neutral_5','talk_re
 const TUNES = { dk:[[[55,0,3],[62,1,3],[67,2,3],[71,3,4],[74,5,5]], { type:'bell', beat:.17 }], sd:[[[64,0,1],[64,1,1],[67,2,1],[71,3,1],[76,4,1],[79,5,1],[83,6,3]], { type:'sawtooth', beat:.09, cut:1800 }], pn:[[[50,0,2],[57,2,1],[58,3,1],[57,4,2],[62,6,4]], { type:'triangle', beat:.13 }], ck:[[[72,0,1],[76,1,1],[79,2,1],[76,3,1],[84,4,2]], { beat:.12 }], rl:[[[69,0,1],[73,1,1],[76,2,1],[81,3,1],[80,4,1],[81,5,3]], { type:'square', beat:.10, cut:1500 }], fb:[[[60,0,1],[60,1,1],[67,2,2],[65,4,1],[67,5,1],[72,6,4]], { type:'sawtooth', beat:.13, cut:1500 }], nt:[[[57,0,6],[64,2,6],[69,5,6],[71,8,8]], { type:'sine', beat:.24 }], sh:[[[76,0,1],[79,1,1],[83,2,1],[88,3,1],[83,4,1],[88,5,3]], { type:'bell', beat:.08 }], mu:[[[67,0,2],[71,2,2],[74,4,4]], { type:'sine', beat:.17 }], dr:[[[57,0,4],[60,2,4],[64,4,4],[63,7,6],[57,11,7]], { type:'bell', beat:.22 }], sq:[[[60,0,1],[67,1,3]], { beat:.14 }], ad:[[[72,0,1],[74,1,1],[76,2,1],[79,3,2]], { type:'bell', beat:.09 }] };
 // ---------------------------------------------------------------- the news desk
 /** kinds of events (data/minds.js) that make a story, with the least strength */
-const FROM = { crash:['crash', .3], theft:['theft', 0], rob:['theft', 0], fire:['fire', .1], arrest:['arrest', 0], death:['death', 0], dance:['dance', .2], jam:['jam', .3], power:['power', 0], help:['good', 0], heal:['good', 0], gift:['good', 0], returnit:['good', 0], return:['good', 0], comfort:['good', 0], shot:['shots', 0] }, PLACE = { he:'מרכז העיר', en:'the city centre' };
+const FROM = { crash:['crash', .3], theft:['theft', 0], rob:['theft', 0], fire:['fire', .1], arrest:['arrest', 0], death:['death', 0], dance:['dance', .2], jam:['jam', .3], power:['power', 0], help:['good', 0], heal:['good', 0], gift:['good', 0], returnit:['good', 0], return:['good', 0], comfort:['good', 0], shot:['shots', 0], blow:['row', .4], shove:['row', .5], accuse:['row', .5], insult:['row', .6], shout:['row', .6], breakup:['row', .3], propose:['love', 0], kiss:['love', .2] }, PLACE = { he:'מרכז העיר', en:'the city centre' };
 export class Desk {
   constructor(tv) { this.tv = tv; this.g = tv.g; this.want = null; this.L = []; this.t = 5; const g = this.g; g.on('event', e => this.heard(e)); g.on('shot', e => this.heard({ kind:'shot', x:e?.x, z:e?.z, who:'player' })); g.on('busted', () => this.heard({ kind:'arrest', who:'player' })); g.on('wasted', () => { this.want = null; }); }
   get now() { return this.g.eat?.now ?? this.g.time/60; }
@@ -29,7 +29,7 @@ export class Desk {
   story(k, x, z, me, what) {
     const g = this.g, now = this.now; let s = this.L.find(q => q.k === k && now-q.at < (k === 'rally' ? 9 : 2.5)); if (s) { s.n++; s.at = now; if (me) s.me = 1; this.keep(); if (now-s.pt > .7 || k === 'rally') this.shoot(s); return s; } const n = g.graph?.streetAt(x, z), st = n?.[0] ? { he:n[0], en:n[1] || n[0] } : PLACE; s = { k, x, z, at:now, pt:-9, me:me ? 1 : 0, n:1, used:0, pic:-1, st, h:g.sky.hours }; this.head(s, what); this.L.push(s); while (this.L.length > 10) this.L.splice(this.L.reduce((b, q, i, L) => i < L.length-1 && this.worth(q) < this.worth(L[b]) ? i : b, 0), 1); this.keep(); this.shoot(s); return s;
   }
-  head(s, what) { const k = STORY[s.k].h, over = s.over = s.k === 'rally' && !this.running(), L = HEADLINES[k].filter(q => s.k !== 'rally' || /הסתיימ/.test(q.he) === over), thing = Array.isArray(what) ? { he:what[0], en:what[1] } : what?.he ? what : null, ok = L.filter(q => (!/\{thing\}/.test(q.he) || thing || s.k !== 'theft') && !(s.k === 'death' && /\{count\}/.test(q.he)) && !(s.k === 'good' && /\{count\}/.test(q.he))), q = pick(ok.length ? ok : L), c = s.k === 'rally' ? this.crowd() : s.k === 'crash' ? 2 : 2+Math.floor(R()*4), t = thing || pick(THINGS), f = l => q[l].replace('{street}', s.st[l]).replace('{count}', c).replace('{thing}', t[l]); s.he = f('he'); s.en = f('en'); }
+  head(s, what) { const k = STORY[s.k].h, over = s.over = s.k === 'rally' && !this.running(), L = (HEADLINES[k] || HEADS[k]).filter(q => s.k !== 'rally' || /הסתיימ/.test(q.he) === over), thing = Array.isArray(what) ? { he:what[0], en:what[1] } : what?.he ? what : null, ok = L.filter(q => (!/\{thing\}/.test(q.he) || thing || s.k !== 'theft') && !(s.k === 'death' && /\{count\}/.test(q.he)) && !(s.k === 'good' && /\{count\}/.test(q.he))), q = pick(ok.length ? ok : L), c = s.k === 'rally' ? this.crowd() : s.k === 'crash' ? 2 : 2+Math.floor(R()*4), t = thing || pick(THINGS), f = l => q[l].replace('{street}', s.st[l]).replace('{count}', c).replace('{thing}', t[l]); s.he = f('he'); s.en = f('en'); }
   /** people at the rally, rounded up the way organisers do */
   crowd() { const r = this.g.rally, n = r?.on ? this.peak = Math.max(this.peak || 0, r.crowd?.n || 0, 1000) : this.peak || 20000, q = n > 8000 ? 5000 : 1000; return (Math.ceil(n/q)*q).toLocaleString('en-US'); }
   /** is the rally still on? */
@@ -103,7 +103,7 @@ export class TV {
   /** picture of a story: photograph, live camera, archive or the map */
   picture(s) { const S = this.stage, p = S.photo(s.pic); if (p) return p; if (s.live && this.g.rally?.on) return this.lens(); const M = this.g.map; if (!M?.cv) return null; const [x, y] = M.px(s.x, s.z); return this.board('map', s.at+s.k, { m:M.cv, x, y, s:s.st }); }
   /** second camera above the stage on Kaplan, four pictures a second; hdr picture */
-  lens() { const t = this.T; if (!this.lt || t-this.lt > .24) { this.lt = t; const a = t*.035; this.ltex = this.stage.outside([338, 17+2*Math.sin(a), -62+16*Math.sin(a*.7), 150, 3, -64+22*Math.sin(a), 46]); } return this.ltex; }
+  lens() { const t = this.T; if (!this.lt || t-this.lt > (this.g.R.preset === 'low' ? .5 : .25)) { this.lt = t; const a = t*.035; this.ltex = this.stage.outside([338, 17+2*Math.sin(a), -62+16*Math.sin(a*.7), 150, 3, -64+22*Math.sin(a), 46]); } return this.ltex; }
   /** a new thing begins on the channel that is seen */
   begin(c, b) {
     this.b = b; this.cut = null; this.cutT = 0; this.shot = R(); this.lum = .36+.16*R(); const col = c.c.c[0], v = parseInt(col.slice(1), 16); this.tint.setRGB(.25+.5*(v >> 16)/255, .30+.45*(v >> 8 & 255)/255, .38+.5*(v & 255)/255); if (c.c.bw) this.tint.setRGB(.42, .43, .46);

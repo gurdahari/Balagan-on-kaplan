@@ -15,6 +15,8 @@ import { TV } from '../ui/tv.js';
 import { BAND } from '../ui/tvboard.js';
 const PI = Math.PI, M = F.M, FN = { stairs:F.stairs, living:F.living, bed:F.bedroom, bath:F.bathroom }, V = new THREE.Vector3();
 /** doors: cell, number in the shader, angle when open (metres for the one that slides), sounds */
+/** share of the daylight that gets into a room */
+const DAY = { stairs:.6, living:.95, bed:.7, bath:.35 };
 const DOORS = { flat:{ c:'living', i:0, max:1.72, t:2.4, snd:['car_door_open','car_door_close'] }, fridge:{ c:'living', i:1, max:-1.75, t:3 }, slide:{ c:'living', i:2, max:1.0, t:2.2, slide:true }, room:{ c:'bed', i:0, max:1.55, t:2.6 }, robeL:{ c:'bed', i:1, max:-1.65, t:3 }, robeR:{ c:'bed', i:2, max:1.65, t:3 }, bath:{ c:'bath', i:0, max:-1.5, t:2.6 } };
 /** the light of the television, and the sun through the panes with the shadow of the balcony above */
 const EXTRA = /* glsl */`uniform vec4 uTv,uOa,uOb; uniform vec3 uTvC,uSL,uSC; uniform vec2 uSh;
@@ -113,7 +115,9 @@ export class Home {
       if (!this.job && this.ready && (on || this.want)) { if (!this.C.stairs && (d < 13 && !P.car || this.want)) this.job = this.build(false); else if (this.C.stairs && !this.C.bath && (this.in && A[1] > this.Y[1]+1.2 || this.want)) this.job = this.build(true); } if (out && !this.job && !this.want) { if (this.C.living && d > 26) this.down(true); if (this.C.stairs && d > 34) this.down(false); }
     }
     if (this.job) { const t0 = performance.now(), lim = this.fast ? 1e9 : this.in ? 5 : 2.2; let r; do r = this.job.next(); while (!r.done && performance.now()-t0 < lim); this.stats.ms = performance.now()-t0; if (r.done) { this.job = null; F.drop(); } }
-    if (!this.group.visible) return; this.swing(dt); const C = this.C, e = this.where(c.x, c.y, c.z), hi = A[1] > this.Y[2]+.8 && this.in, flat = hi && !!C.living, st = !!C.stairs && (this.spot === 'stairs' || !this.in && Math.hypot(A[0], A[2]) < 11 || this.doors.flat.a > 0 || e === 'stairs'); for (const n of F.CELLS) { const q = C[n]; if (!q) continue; const v = n === 'stairs' ? st : n === 'living' ? flat : flat && this.spot !== 'stairs'; if (q.vis !== v) { q.vis = v; for (const o of q.L) o.visible = v; } if (v) this.live(q, n, dt); }
+    if (!this.group.visible) { U.uRoomK.value = 1; return; } this.swing(dt); const C = this.C, e = this.where(c.x, c.y, c.z), hi = A[1] > this.Y[2]+.8 && this.in, flat = hi && !!C.living, st = !!C.stairs && (this.spot === 'stairs' || !this.in && Math.hypot(A[0], A[2]) < 11 || this.doors.flat.a > 0 || e === 'stairs'); for (const n of F.CELLS) { const q = C[n]; if (!q) continue; const v = n === 'stairs' ? st : n === 'living' ? flat : flat && this.spot !== 'stairs'; if (q.vis !== v) { q.vis = v; for (const o of q.L) o.visible = v; } if (v) this.live(q, n, dt); }
+    // people in the flat are as bright as the room they stand in
+    const w = this.spot === 'flat' ? A[2] > -5.36 ? 'living' : A[0] < 3.92 ? 'bath' : 'bed' : this.spot === 'stairs' ? 'stairs' : null; U.uRoomK.value = !w ? 1 : damp(U.uRoomK.value, .10+.90*Math.max(this.lit[w], (1-U.uNight.value)*DAY[w])+(w === 'living' && this.tv.on ? .16*this.tv.lum : 0), 9, dt);
     this.shut.visible = !flat && !(st && this.in); this.at.update(dt); this.tv.update(dt, flat);
   }
   /** light and shadows under the feet in one room */

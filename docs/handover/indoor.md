@@ -1,6 +1,6 @@
 # Eating out (and later the hero's home with the television)
 
-State: every place with tables outside (`g.dining.at`: building unit -> tables) is a working house as soon as the player is within 34 m; nothing is written by hand per restaurant. Home and television do not exist yet.
+State: every place with tables outside (`g.dining.at`: building unit -> tables) is a working house as soon as the player is within 34 m; nothing is written by hand per restaurant. The hero's home with the television: second half of this page.
 
 | File | What |
 |---|---|
@@ -23,9 +23,20 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 
 **Open.** New guests are passers-by within 17 m (`House.invite`) or appear at tables out of view (`people.dine`): a terrace that empties while the player looks at it can stay empty for a while. The queue at the waiter gets long in places with five full tables (food for guests up to a minute). Rooms: `House` knows only the terrace; an inside with tables needs `tables`, `door` and free ground in the same form. Some places that are open show a closed roller shutter (`shop_shutter` in `buildings.js`, when a glass front has no space), for example place 0 of Ibn Gabirol.
 
-## The hero's home (30 Dec, work in progress on `work/indoor`)
-- **Done:** the house near Habima (`world/home.js`, geometry `world/flat.js`, texts `data/home.js`): entrance, stairwell with letter boxes, board, bicycles, neighbours' doors, flat on the third floor, balcony over the real street; built only when somebody comes near, about 22,000 triangles for everything. What one does there: `life/athome.js` (bed, fridge, cooking, coffee, shower, wardrobe, letters, intercom with eight kinds of visitors, guitar, washing, plants, stray cat, landlord, neighbour below), 127 lines in `data/dialogue/home.js`, saved under `save.d.home`. Small sounds made on the spot: `audio/tune.js`. Pin "הבית" on the large map (`ui/map2d.js`).
-- **Television, lines done:** `data/dialogue/tv.js`, 298 lines for eleven channels (id = show _ round _ number + letter of the speaker), roles in `cast.js`, check 0 errors. **The set is still dark:** `ui/tv.js` is only a stub with the interface `athome.js` uses (`on vol n power step go names argue louder`, `lum tint update`).
-- **Next step, plan for the picture:** target 512 x 288 at 12 pictures a second, only while on and in the flat. Small stage sets (one mesh each, furniture from `rooms/kits.js` on an own `Shape`, never the shared one of `Make`, because `rooms` builds in slices) with up to five figures drawn like `crowd/feed.js`; a second canvas for logo, lower third and ticker, mixed in the screen shader (`SCREEN` in `world/home.js`); snapshots 384 x 216 copied from `R.ldr` shortly after an event for the news; second camera over Kaplan at 4 pictures a second while the rally runs; canvas boards for weather, shopping, municipal channel. Durations from `scape.voices.length(text, id)`, subtitles through `hud.subtitle` while sitting. Files to write: `data/tv.js`, `ui/tv.js`, `ui/tvstage.js`, `ui/tvsets.js`.
-- **Not looked at yet:** lying in bed, guitar, shower, wardrobe, washing, cat, cooking, waking at home after hospital or arrest, the pin, touch; numbers of draw calls inside.
-- **Tests:** helper scripts in the scratchpad `agents/indoor/t` (`boot.sh flat`, `hs.sh`, `flows.js`, `flows2.js`).
+## The hero's home
+
+| File | What |
+|---|---|
+| `js/world/flat.js` | geometry in "house space" (x right seen from the street, y up from the pavement, z towards the street, 0 = middle of the entrance): stairwell, living room, bedroom, bathroom, balcony; uses furniture and shapes of `rooms/` |
+| `js/world/home.js` | `Home` (`g.home`): builds stairs and flat in slices when somebody comes near, doors, lamps, light, sound zones, the screen; `spot` = 'stairs', 'flat', 'balcony' or null; `of(cell, x, y, z)` and `pt(x, y, z)` give world points |
+| `js/life/athome.js` | `AtHome` (`g.home.at`): everything one does there; saved as `save.d.home` (`d`) |
+| `js/ui/tv.js` | the programme: `Desk` (stories from the event bus, with photograph), `Chan` (queue of beats per channel, runs on although nobody looks), `TV` (director: which figure, camera, board) |
+| `js/ui/tvstage.js`, `tvsets.js`, `tvboard.js` | small stage with up to five figures (512 x 288, 12 pictures a second), eleven sets, lettering and boards |
+| `js/audio/tune.js` | small sounds and jingles made on the spot |
+| `data/home.js`, `data/tv.js`, `data/dialogue/home.js`, `data/dialogue/tv.js` | texts, channels, figures; 127 and 308 lines for the voices |
+
+**A new line for the television:** id = show _ round _ number + letter of the speaker (`dk_crash_2r`); all lines of a round are said in order, `open` and `close` are alternatives, `era` in the options limits a line. A new round `dk_<kind>` needs an entry in `STORY` (weight, headline), an event kind in `FROM` (`tv.js`) and, when `data/press.js` has no headline of that kind, one in `HEADS` (`data/tv.js`). `sober:1` = no joke before or after it. Real events only from `docs/PLAN.md`, in `ARCHIVE`.
+
+**Pictures of the news:** 0.3 s after a deed the last picture of the game is copied (384 x 216, ring of eight, not saved); a story without one shows the map. While a rally runs, `TV.lens` draws the town with a second camera from the bridge over Kaplan (4 a second, 2 at `low`).
+
+**For others:** `g.home.tv.desk.story(kind, x, z, mine)` puts something on the evening news; `g.home.at.bell(kind)` sends a visitor to the intercom; a new letter is an entry in `LETTERS` (`data/home.js`), `g.home.at.d.q.push({ k:kind })` lets it come next morning.
