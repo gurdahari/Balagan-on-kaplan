@@ -1,9 +1,8 @@
 // Yards of schools, kindergartens, scouts, homes and hospitals: fences, gates, guard's booths, courts, shade roofs, benches. And the names on the houses of institutions, in plain letters, no logos.
 // Data: data/yards.js (tools/map/yards.py, from the map and the aerial view) and data/institutions.js. Comes and goes with the quarters; without them everything is built at the start.
-import * as THREE from 'three';
 import { YARDS } from '../../data/yards.js';
 import { LIST, KINDS } from '../../data/institutions.js';
-import { std, Geo } from '../render/shared.js';
+import { THREE, std, Geo } from '../render/shared.js';
 import { Signs } from './signs.js';
 import { hash } from '../core/util.js';
 const PL = 9, CO = 8, ME = 26, WO = 30, BA = 22, CV = 23, CR = 20, HE = 21, DG = Math.PI/180, R = 330;
