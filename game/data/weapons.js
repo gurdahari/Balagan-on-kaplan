@@ -7,7 +7,7 @@ export const MOVES = {
   cross_r:   { d:9,  k:1, at:'head',  rate:1.08, push:1.5 },
   hook_l:    { d:9,  k:1, at:'head',  rate:1.05, push:1.2 },
   hook_r:    { d:11, k:1, at:'head',  rate:1.05, push:1.5 },
-  uppercut_r:{ d:14, k:2, at:'head',  rate:1.05, push:1.6, up:26 },
+  uppercut_r:{ d:14, k:2, at:'head',  rate:1.05, push:1.6, up:26, only:1 },
   elbow_r:   { d:12, k:1, at:'head',  rate:1.08, push:1.2 },
   headbutt:  { d:12, k:2, at:'head',  rate:1.08, push:1.8 },
   knee_r:    { d:13, k:2, at:'belly', rate:1.05, push:1.4, heavy:1 },
@@ -20,8 +20,10 @@ export const MOVES = {
   // blows with the button held down: the same motions with the whole weight behind them
   heavy_1:   { clip:'hook_r',     d:20, k:2, at:'head', rate:.92, push:3.0, heavy:1, up:16 },
   heavy_2:   { clip:'cross_r',    d:19, k:2, at:'head', rate:.86, push:3.6, heavy:1, up:12 },
-  heavy_3:   { clip:'uppercut_r', d:24, k:3, at:'head', rate:.90, push:2.4, heavy:1, up:40 },
+  heavy_3:   { clip:'uppercut_r', d:24, k:3, at:'head', rate:.90, push:2.4, heavy:1, up:40, only:1 },
 };
+/** share of the hit window after which the blow should land, where it is not the middle */
+export const LAND = { uppercut_r:.7 };
 /** what one press after the other gives; near = somebody stands chest to chest */
 export const COMBO = { light:['jab_l','cross_r','hook_l','uppercut_r'], quick:['jab_l','cross_r','hook_l','kick_round'], near:['elbow_r','knee_r','headbutt'], heavy:['heavy_1','heavy_2','heavy_3'], kick:['kick_front','kick_low','kick_round'] };
 /** how much a hit counts by the place where it lands */

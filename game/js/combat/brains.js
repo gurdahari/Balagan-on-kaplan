@@ -22,6 +22,6 @@ export function think(C, p, f, dt, own) {
 }
 /** somebody has been attacked: strikes back or runs away */
 export function provoke(C, p, A, how) {
-  const S = p.P, T = S.time; p.mood = 1; if (!p.alive || p.rag) return; if (p.foe) { if (p.foe !== A && Math.random() < .5) p.foe = A; p.fi.until = T+18; return; } const f = C.of(p); if (f.then) return; const x = A.at.x, z = A.at.z;
+  const S = p.P, T = S.time; p.mood = 1; if (!p.alive || p.rag) return; if (p.foe) { if (p.foe !== A && Math.random() < .5) p.foe = A; p.fi.until = T+18; p.fi.row = T-(p.fi.hitT || 0) < 1.1 ? (p.fi.row || 0)+1 : 0; p.fi.hitT = T; if (Math.random() < p.fi.skill*.5+p.fi.row*.16) p.fi.block = T+p.f.stun+.55; return; } const f = C.of(p); if (f.then) return; const x = A.at.x, z = A.at.z;
   f.then = () => { if (p.gone || !p.alive || p.rag || p.foe) return; if (p.courage > .5 && p.hp > KO.hp+8) S.fight(p, A.o); else { S.flee(p, { x, z }, 12); if (Math.random() < .8) p.bark('hitme', 1); } };
 }

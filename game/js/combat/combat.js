@@ -51,8 +51,9 @@ export class Combat {
   }
   /** on foot, once per frame before the physics; true = the fight decides about the way of the player this time */
   control(dt, l, run, dir) {
-    const g = this.g, P = g.player, f = this.me; if (g.missions?.busy) { f.guard = false; f.wish = null; } else this.read(dt, l, run, dir);
-    if (f.foe && (!f.foe.alive || f.foe.lying && f.rest > .6 || Math.hypot(f.foe.at.x-P.x, f.foe.at.z-P.z) > 7)) f.foe = null; if ((f.guard || f.tense > 0) && !f.foe && !f.mv) { const F = this.choose(0, 0, { r:5 }); if (F && F.foe === f) f.foe = F; }
+    const g = this.g, P = g.player, f = this.me; if (f.foe && l > .05 && (f.guard || f.tense > 0) && !run) { const e = wrap(Math.atan2(f.foe.at.x-P.x, f.foe.at.z-P.z)-g.rig.yaw); if (Math.abs(e) < 1) dir += e; } // forward means towards the other one
+    if (g.missions?.busy) { f.guard = false; f.wish = null; } else this.read(dt, l, run, dir);
+    if (f.foe && (!f.foe.alive || f.foe.lying && f.rest > .6 || Math.hypot(f.foe.at.x-P.x, f.foe.at.z-P.z) > 7)) f.foe = null; { const T = !run && this.threat(3.4); if (T) { f.tense = Math.max(f.tense, .8); if (!f.foe || !f.foe.up || f.foe.o.foe !== f) f.foe = this.of(T); } } if (f.guard && !f.foe && !f.mv) f.foe = this.choose(0, 0, { r:3 });
     if (f.wish && f.free(f.wish.k === 'dodge' || f.wish.k === 'counter')) this.begin(f.wish, l, dir); const own = f.step(dt); if (own) { P.vx = f.vx; P.vz = f.vz; f.legs(0, 0, !f.rush); return true; }
     // after a blow the fists stay up for a while: steps around the other one, always facing him
     if (run && l > .05 && !f.guard) { f.tense = 0; f.legs(0, 0, false); return false; } if (!f.guard && f.tense <= 0) { f.legs(0, 0, false); return false; }
@@ -83,7 +84,7 @@ export class Combat {
     const a = f.an, A = f.at, s = f.s, c = M.c, t0 = Math.max(f.t0, M.h0-.01), t1 = Math.min(f.t, M.h1+.01); if (t1 <= t0) return; const L = this.around(f, M); if (!L.length) return; const n = Math.max(1, Math.ceil((t1-t0)*150)), cy = Math.cos(A.yaw), sy = Math.sin(A.yaw); for (const V of L) V.caps();
     for (let i = 0; i <= n; i++) {
       a.at(c, t0+(t1-t0)*i/n, GT); this.tool(f, c, GT); for (let e = 0; e < 6; e += 3) { const x = S7[e], z = S7[e+2]; W1[e] = A.x+(x*cy+z*sy)*s; W1[e+1] = A.y+S7[e+1]*s; W1[e+2] = A.z+(-x*sy+z*cy)*s; }
-      const r = S7[6]*s; if (i) for (const V of L) { if (f.hits.has(V)) continue; const C = V.C7; let best = -1, bd = 0; for (let k = 0; k < CAPS.length; k++) { if (CAPS[k][0] === 'arm' || k > 6 && M.m.at === 'head' && c.part !== 'footR') continue; const R = r+C[k*7+6], d2 = Math.min(gap(W1[0], W1[1], W1[2], W1[3], W1[4], W1[5], C, k*7, H1), gap(W0[3], W0[4], W0[5], W1[3], W1[4], W1[5], C, k*7, null)); if (d2 < R*R) { const p = (R-Math.sqrt(d2))*(k === 0 ? 1.5 : 1); if (p > bd) { bd = p; best = k; H2.set(H1); } } }
+      const r = S7[6]*s; if (i) for (const V of L) { if (f.hits.has(V)) continue; const C = V.C7; let best = -1, bd = 0; for (let k = 0; k < CAPS.length; k++) { if (CAPS[k][0] === 'arm' || M.m.only && k || k > 6 && M.m.at === 'head') continue; const R = r+C[k*7+6], d2 = Math.min(gap(W1[0], W1[1], W1[2], W1[3], W1[4], W1[5], C, k*7, H1), gap(W0[3], W0[4], W0[5], W1[3], W1[4], W1[5], C, k*7, null)); if (d2 < R*R) { const p = (R-Math.sqrt(d2))*(k === 0 ? 1.5 : 1); if (p > bd) { bd = p; best = k; H2.set(H1); } } }
         if (best >= 0) { this.land(f, V, best, H2, W1[3]-W0[3], W1[5]-W0[5]); if (M.landed >= (M.m.wide || 1) || f.mv !== M) return; } } W0.set(W1);
     }
   }
@@ -95,13 +96,13 @@ export class Combat {
     // the same push seen by the one who gets it: x to the left, z to the front
     const y = low ? 0 : v.yaw, c = Math.cos(y), s = Math.sin(y), lx = dx*c-dz*s, lz = dx*s+dz*c, side = Math.abs(lx) > Math.abs(lz)*(z === 'head' ? .62 : 1.2) ? (lx < 0 ? 'l' : 'r') : lz < 0 ? 'f' : 'b', X = (H[0]+H[3])/2, Y = (H[1]+H[4])/2, Z = (H[2]+H[5])/2; A.tense = 4; if (A.me) A.foe = V;
     if (V.guarding && Math.abs(wrap(Math.atan2(-dx, -dz)-v.yaw)) < 1.35) { // caught with the forearms
-      V.stam -= .15+.17*(m.heavy || 0)+.05*M.k; const broke = m.heavy >= 2 || V.stam <= 0; A.slow = V.slow = .035; this.play('hit.block', V, .5+.25*(m.heavy || 0)); if (V.me || A.me) g.rig.hit?.(dx, dz, .25); if (!broke) { V.an.parry(); V.px = dx*1.1; V.pz = dz*1.1; V.blocked = g.time; if (m.d > 2) this.hurt(V, M.d*.12, A, z, 'fist'); return; } V.stam = .4; V.guard = false; V.react('chest', 'f', 2, dx*m.push*.7, dz*m.push*.7, lx, lz, 0); this.hurt(V, M.d*.3, A, z, 'fist'); if (!V.me) provoke(this, o, A, 'fist'); return; }
+      V.stam -= .15+.17*(m.heavy || 0)+.05*M.k; const broke = m.heavy >= 2 || V.stam <= 0; A.slow = V.slow = .035; this.play('hit.block', V, .5+.25*(m.heavy || 0)); if (V.me || A.me) g.rig.hit(dx, dz, .25); if (!broke) { V.an.parry(); V.px = dx*1.1; V.pz = dz*1.1; V.blocked = g.time; if (m.d > 2) this.hurt(V, M.d*.12, A, z, 'fist'); return; } V.stam = .4; V.guard = false; V.react('chest', 'f', 2, dx*m.push*.7, dz*m.push*.7, lx, lz, 0); this.hurt(V, M.d*.3, A, z, 'fist'); if (!V.me) provoke(this, o, A, 'fist'); return; }
     const w = side === 'b' && z !== 'leg' && z !== 'head' ? ZONE.back : ZONE[z], dmg = M.d*w*(.92+Math.random()*.16)*(V.open > 0 ? 1.25 : 1), hp = V.me ? o.health : o.hp, left = hp-dmg*(V.me ? PLAYER.armour : 1);
     const seat = !V.me && o.state === 'sit', fall = !low && (M.k >= 3 || (V.me ? M.k === 2 && V.stam < .12 : left <= KO.hp && (M.k > 0 || left < 14) || seat && Math.random() < .5)), hard = fall ? 3 : M.k; A.slow = HOLD[hard]; V.slow = HOLD[hard]; V.stam = Math.max(0, V.stam-.12*(1+hard));
-    this.play(m.soft ? 'grab' : /^(foot|knee)/.test(M.c.part) ? 'hit.kick.body' : hard > 1 ? 'hit.heavy.body' : 'hit.fist.body', { x:X, y:Y, z:Z }, .55+.15*hard); if (hard > 0 && Math.random() < .35+.2*hard) this.voice('pain', V, .4+.2*hard); if (V.me || A.me) g.rig.hit?.(dx, dz, V.me ? .5+hard*.25 : .28+hard*.2);
+    this.play(m.soft ? 'grab' : /^(foot|knee)/.test(M.c.part) ? 'hit.kick.body' : hard > 1 ? 'hit.heavy.body' : 'hit.fist.body', { x:X, y:Y, z:Z }, .55+.15*hard); if (hard > 0 && Math.random() < .35+.2*hard) this.voice('pain', V, .4+.2*hard); if (V.me || A.me) g.rig.hit(dx, dz, V.me ? .5+hard*.25 : .28+hard*.2);
     if (z === 'head' && hard > 1 && !m.soft) g.particles.emit('blood', X, Y, Z, 3+hard, [dx*1.6, .5, dz*1.6], .9, { size:.55, w:.04 }); else if (hard > 0) g.particles.emit('dust', X, Y, Z, 1, [dx*.3, .1, dz*.3], .2, { size:.35, life:.4, o:.4 });
     if (low) { const r = V.me ? o.hero.rag : o.rag; r?.push(dx*14, 6, dz*14, PIECE[k]); this.hurt(V, dmg, A, z, 'fist'); if (!V.me) provoke(this, o, A, 'fist'); return; }
-    if (fall) this.fell(V, dx, dz, m, k); else { const u = m.push*(1+.1*M.k), tw = z === 'head' || z === 'chest' ? lx*(side === 'l' || side === 'r' ? 1.1 : .4) : 0; if (seat) this.unseat(o); V.react(z, side, M.k, dx*u, dz*u, lx, lz, tw); }
+    if (fall) this.fell(V, dx, dz, m, k); else { const u = m.push*(1+.1*M.k), tw = z === 'head' || z === 'chest' ? lx*(side === 'l' || side === 'r' ? 1.1 : .4) : 0; if (seat) this.unseat(o); if (V.me && !M.k && V.mv && !V.mv.dodge) V.an.jolt(z, lx, lz, 3, tw); else V.react(z, side, M.k, dx*u, dz*u, lx, lz, tw); }
     this.hurt(V, dmg, A, z, 'fist', fall && left > 0); if (!V.me) provoke(this, o, A, 'fist');
   }
   /** off the feet: the body becomes a ragdoll that carries the push of the blow, most of it where it was hit */

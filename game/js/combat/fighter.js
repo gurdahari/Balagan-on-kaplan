@@ -2,10 +2,15 @@
 import { NB, B } from '../actors/anim.js';
 import { clamp, damp, dampAngle } from '../core/util.js';
 import { CAPS, HINGE, capsules, striker } from './body.js';
-import { MOVES, STUN, REACT } from '../../data/weapons.js';
+import { MOVES, STUN, REACT, LAND } from '../../data/weapons.js';
 const GT = new Float32Array(NB*7), SP = new Float32Array(7), P3 = [0,0,0], LIMB = { head:0, chest:1, belly:2 };
 /** facts about a blow at the moment it lands: where the striking part is, how far out, how high, and the joint it swings from */
-function facts(c, an) { if (c.geo) return c.geo; an.at(c, (c.hit[0]+c.hit[1])/2, GT); striker(c.part, GT, SP); const h = HINGE[c.part]*7+4, x = SP[3], y = SP[4], z = SP[5]; return c.geo = { r:Math.hypot(x, z), a:Math.atan2(x, z), y, hy:GT[h+1], hr:Math.hypot(x-GT[h], z-GT[h+2]) }; }
+function facts(c, an) {
+  if (c.geo) return c.geo; const was = an.aim, t = c.hit[0]+(c.hit[1]-c.hit[0])*(LAND[c.name] ?? .5); an.aim = null; an.at(c, t, GT); an.aim = was; striker(c.part, GT, SP); const h = HINGE[c.part]*7+4, x = SP[3], y = SP[4], z = SP[5], hr = Math.hypot(x-GT[h], z-GT[h+2]);
+  return c.geo = { t, r:Math.hypot(x, z), a:Math.atan2(x, z), y, hy:GT[h+1], hr, l:Math.hypot(hr, y-GT[h+1]), up:Math.atan2(y-GT[h+1], hr) };
+}
+/** how far a blow is turned up or down from the shoulder or hip to reach a height, and how far it then reaches */
+const PITCH = { footR:.24, kneeR:.24, head:.22 };
 export class Fighter {
   constructor(C, o) {
     this.C = C; this.o = o; this.me = o === C.g.player; this.mv = null; this.M = { m:null, c:null, rate:1, wind:1, foe:null, d:0, k:0, geo:null, dodge:false, path:null, end:0, cancel:0, h0:0, h1:0, landed:0 }; this.t = this.t0 = 0; this.stun = 0; this.inv = 0; this.slow = 0; this.k = 1; this.tense = 0; this.guard = false; this.stam = 1; this.chain = 0; this.rest = 9; this.hits = new Set();
@@ -29,10 +34,12 @@ export class Fighter {
   /** a point of the body to aim at, in the world */
   spot(at, out) {
     const C = this.caps(); let i = LIMB[at] ?? (at === 'lying' ? 1 : 1); if (at === 'leg') { const a = this.C.g.player, A = this.foe?.at || a, d = k => (C[k]-A.x)**2+(C[k+2]-A.z)**2; i = d(7*7+3) < d(9*7+3) ? 8 : 10; }
-    const k = i*7, u = at === 'head' ? .62 : .5; out[0] = C[k]+(C[k+3]-C[k])*u; out[1] = C[k+1]+(C[k+4]-C[k+1])*u; out[2] = C[k+2]+(C[k+5]-C[k+2])*u; return out;
+    const k = i*7, u = at === 'head' ? .74 : .5; out[0] = C[k]+(C[k+3]-C[k])*u; out[1] = C[k+1]+(C[k+4]-C[k+1])*u; out[2] = C[k+2]+(C[k+5]-C[k+2])*u; return out;
   }
   /** how far the body still has to go so that a blow arrives */
-  need(name, F) { const a = this.an, m = MOVES[name], c = a.lib.get(m.clip || name, a.sex); if (!c?.hit) return 9; F.spot(m.at, P3); const o = this.o; return Math.hypot(P3[0]-o.x, P3[2]-o.z)-facts(c, a).r*this.s-.05; }
+  need(name, F) { const a = this.an, m = MOVES[name], c = a.lib.get(m.clip || name, a.sex); if (!c?.hit) return 9; F.spot(m.at, P3); const o = this.o, g = facts(c, a); return Math.hypot(P3[0]-o.x, P3[2]-o.z)-(g.r-g.hr+g.l*Math.cos(this.pitch(g, c, m, P3[1])))*this.s-.03; }
+  /** angle of the arm or leg above the level for a point at height y */
+  pitch(g, c, m, y) { const top = PITCH[c.part] ?? .72; return m.at === 'lying' ? g.up : clamp(Math.atan2((y-this.o.y)/this.s-g.hy, g.hr), g.up-top, g.up+top); }
   // ------------------------------------------------------------------ doing something
   /** starts a blow. o: rate, wind = slower start that gives the other one a warning, power = share of the damage */
   go(name, foe, o = {}) {
@@ -46,19 +53,19 @@ export class Fighter {
   }
   /** turn to the target and close the last bit of distance */
   steer(dt) {
-    const M = this.mv, F = M.foe, o = this.o, g = M.geo; if (!F || !F.alive) { if (this.yawT !== undefined) o.yaw = dampAngle(o.yaw, this.yawT, 18, dt); this.vx = Math.sin(o.yaw)*.55; this.vz = Math.cos(o.yaw)*.55; return; } F.spot(M.m.at, P3); const dx = P3[0]-o.x, dz = P3[2]-o.z, d = Math.hypot(dx, dz) || 1e-3, s = this.s, mid = (M.h0+M.h1)/2, left = (mid-this.t)/M.rate+Math.max(0, M.h0*.6-this.t)*(1/M.wind-1)/M.rate;
-    o.yaw = dampAngle(o.yaw, Math.atan2(dx, dz)-g.a, 24, dt); const n = d-g.r*s-.05, v = left > .012 ? clamp(n/left, -1.4, this.me ? 6 : 4.4) : 0; this.vx = dx/d*v; this.vz = dz/d*v;
-    if (M.m.at !== 'lying') { const A = this.an.aim, leg = M.c.part === 'footR' || M.c.part === 'kneeR', top = leg ? .24 : M.c.part === 'head' ? .22 : .62, up = Math.atan2((P3[1]-o.y)/s-g.hy, g.hr)-Math.atan2(g.y-g.hy, g.hr); if (A) A.p = clamp(-up, -top, top); }
+    const M = this.mv, F = M.foe, o = this.o, g = M.geo; if (!F || !F.alive) { if (this.yawT !== undefined) o.yaw = dampAngle(o.yaw, this.yawT, 18, dt); this.vx = Math.sin(o.yaw)*.55; this.vz = Math.cos(o.yaw)*.55; return; } F.spot(M.m.at, P3); const dx = P3[0]-o.x, dz = P3[2]-o.z, d = Math.hypot(dx, dz) || 1e-3, s = this.s, up = this.pitch(g, M.c, M.m, P3[1]), left = (g.t-this.t)/M.rate+Math.max(0, M.h0*.6-this.t)*(1/M.wind-1)/M.rate;
+    o.yaw = dampAngle(o.yaw, Math.atan2(dx, dz)-g.a, 24, dt); const n = Math.min(d-(g.r-g.hr+g.l*Math.cos(up))*s-.03, M.m.at === 'lying' ? 9 : Math.hypot(F.at.x-o.x, F.at.z-o.z)-.56), v = left > .012 ? clamp(n/left, -1.4, this.me ? 6 : 4.4) : 0; this.vx = dx/d*v; this.vz = dz/d*v;
+    const A = this.an.aim; if (A) A.p = g.up-up;
   }
   /** blow, dodge, stagger or run-up go on by one step; true = they decide how the body moves (vx, vz) */
   step(dt) {
-    this.k = 1; if (this.slow > 0) { this.slow -= dt; this.k = .04; dt *= .04; } if (dt <= 0) return this.busy; const o = this.o; this.t0 = this.t; this.inv = Math.max(0, this.inv-dt); this.tense = Math.max(0, this.tense-dt); this.rest += dt; this.open = Math.max(0, this.open-dt); if (this.wt > 0 && (this.wt -= dt) <= 0) this.wish = null; if (!this.guard) this.stam = Math.min(1, this.stam+dt*.3); else this.stam = Math.min(1, this.stam+dt*.07);
+    this.k = 1; if (this.slow > 0) { this.slow -= dt; this.k = .04; dt *= .04; } if (dt <= 0) return this.busy; const o = this.o; this.t0 = this.t; this.inv = Math.max(0, this.inv-dt); this.tense = Math.max(0, this.tense-dt); this.rest += dt; this.open = Math.max(0, this.open-dt); if (this.wt > 0 && !(this.mv && this.t < this.mv.cancel) && (this.wt -= dt) <= 0) this.wish = null; if (!this.guard) this.stam = Math.min(1, this.stam+dt*.3); else this.stam = Math.min(1, this.stam+dt*.07);
     const e = Math.exp(-7*dt); this.px *= e; this.pz *= e; if (Math.abs(this.px)+Math.abs(this.pz) < .05) this.px = this.pz = 0;
     if (this.stun > 0) { this.mv = null; this.rush = null; this.vx = this.px; this.vz = this.pz; if ((this.stun -= dt) <= 0) this.rest = 0; return true; }
     const M = this.mv; if (M) {
       const slow = !M.dodge && this.t < M.h0*.6; if (M.wind !== 1) this.an.rate = M.rate*(slow ? M.wind : 1); this.t += dt*M.rate*(slow ? M.wind : 1);
       if (M.path) { const p = M.path, q = t => { let i = 0; while (i < p.length-2 && p[i+1][0] < t) i++; const a = p[i], b = p[i+1], k = clamp((t-a[0])/(b[0]-a[0] || 1)); P3[0] = a[1]+(b[1]-a[1])*k; P3[1] = a[2]+(b[2]-a[2])*k; }; q(this.t); const x = P3[0], z = P3[1]; q(this.t0); const X = (x-P3[0])/dt*this.s, Z = (z-P3[1])/dt*this.s, c = Math.cos(o.yaw), s = Math.sin(o.yaw); this.vx = X*c+Z*s; this.vz = -X*s+Z*c; }
-      else { if (!M.said && this.t > M.h0*.62) { M.said = true; const big = M.k > 1 || M.m.heavy; this.C.play(big ? 'swing.heavy' : 'swing.light', this, big ? .7 : .5); if (big && Math.random() < .55) this.C.voice('effort', this, .5); } if (this.t < M.h1 && !M.landed) this.steer(dt); else { this.vx = damp(this.vx, 0, 16, dt); this.vz = damp(this.vz, 0, 16, dt); } }
+      else { if (!M.said && this.t > M.h0*.62) { M.said = true; const big = M.k > 1 || M.m.heavy; this.C.play(big ? 'swing.heavy' : 'swing.light', this, big ? .7 : .5); if (big && Math.random() < .55) this.C.voice('effort', this, .5); } if (this.t < M.h1 && !M.landed) this.steer(dt); else { const q = M.landed ? 60 : 16; this.vx = damp(this.vx, 0, q, dt); this.vz = damp(this.vz, 0, q, dt); } }
       this.vx += this.px*.4; this.vz += this.pz*.4; if (this.t >= M.end-.02) { this.mv = null; this.rest = 0; } return true;
     }
     const R = this.rush; if (R) { const F = R.foe, dx = F.at.x-o.x, dz = F.at.z-o.z, d = Math.hypot(dx, dz) || 1; if ((R.t -= dt) <= 0 || !F.alive || this.need(R.n, F) < .62) { this.rush = null; this.go(R.n, F, R.o); return true; } o.yaw = dampAngle(o.yaw, Math.atan2(dx, dz), 14, dt); R.u = Math.min(1, R.u+dt/.16); const v = 2.4+3*R.u; this.vx = dx/d*v; this.vz = dz/d*v; return true; }
@@ -74,7 +81,7 @@ export class Fighter {
   // ------------------------------------------------------------------ being hit
   /** gives way: zone, side (f b l r), force, push in the world; x z = push in model space */
   react(zone, side, k, wx, wz, x, z, twist) {
-    const a = this.an, big = k > 1, L = big && zone !== 'belly' ? REACT.stagger[side] : (REACT[zone === 'arm' || zone === 'back' ? 'chest' : zone] || REACT.chest)[side], n = L.find(q => a.lib.has(q)) || 'hit_react', slow = big ? .95 : 1.25-.12*k; this.mv = null; this.rush = null; this.wish = null; this.guard = false; a.strike(n, { rate:slow, fade:.05 }); a.jolt(zone, x, z, [3.4, 5.2, 7.2, 8.5][k], twist);
+    const a = this.an, big = k > 1, L = big && zone !== 'belly' ? REACT.stagger[side] : (REACT[zone === 'arm' || zone === 'back' ? 'chest' : zone] || REACT.chest)[side], n = L.find(q => a.lib.has(q)) || 'hit_react', slow = big ? .95 : 1.25-.12*k; this.mv = null; this.rush = null; if (!this.me) this.wish = null; this.guard = false; a.strike(n, { rate:slow, fade:.05 }); a.jolt(zone, x, z, [3.4, 5.2, 7.2, 8.5][k], twist);
     this.stun = STUN[k]*(this.me ? .8 : 1); this.tense = 4; this.px = wx; this.pz = wz; if (!this.me) this.o.busy = this.o.P.time+this.stun;
   }
   end() { this.mv = null; this.rush = null; this.wish = null; this.guard = false; this.tense = 0; this.foe = null; this.legs(0, 0, false); }

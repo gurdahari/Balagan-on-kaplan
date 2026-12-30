@@ -11,7 +11,7 @@ export function turn(G, b, x, y, z, w) {
   }
 }
 /** legs in the stance: the same step for slow and fast, only the direction changes */
-const S = n => ({ idle:'guard_idle', walk:n, run:n, sprint:n }), LEGS = { f:{ idle:'guard_idle', walk:'walk_neutral_1', run:'run_neutral_1', sprint:'run_neutral_1' }, b:S('walk_back'), l:S('strafe_l'), r:S('strafe_r') };
+const S = (n, m) => ({ idle:'guard_idle', walk:n, run:m, sprint:m }), LEGS = { f:S('walk_neutral_1', 'run_neutral_1'), b:S('walk_back', 'jog_back'), l:S('strafe_l', 'jog_strafe_l'), r:S('strafe_r', 'jog_strafe_r') };
 // springs: bone, stiffness, damping, how much of a blow to head, chest, belly, leg gets there
 const SPR = [[B.spine1, 150, 15, .10, .45, .80, .15], [B.spine2, 170, 15, .22, .80, .35, .05], [B.neck, 190, 13, .75, .35, .20, 0], [B.head, 210, 12, 1.05, .30, .20, 0], [B.armL, 90, 9, .30, .55, .40, .1], [B.armR, 90, 9, .30, .55, .40, .1], [B.pelvis, 160, 16, .05, .20, .45, .35]], AT = { head:3, chest:4, back:4, arm:4, belly:5, leg:6 };
 const T1 = new Float32Array(PN), OFF = [0,0,0];
@@ -22,7 +22,7 @@ export class Puppet extends Animator {
   stance(d) { if (this.legs === d) return; this.legs = d; this.setLoco(d ? LEGS[d] : this.base); if (this.mode === 'loco') this.cut(.18); }
   /** fists stay up while the feet move; the block lies on top */
   arms(moving, block) {
-    const g = this.layer2('guard', this.legs && moving && this.mode === 'loco' && !this.busyArms ? 'guard_idle' : null, .12), b = this.layer2('block', block ? 'block_hit' : null, .07); if (b && b.rate > .9 && b.t >= b.c.dur-.02) { b.t = .05; b.rate = 1e-4; } return g || b;
+    const g = this.layer2('guard', this.legs && moving && !block && this.mode === 'loco' ? 'guard_idle' : null, .12), b = this.layer2('block', block ? 'block_hit' : null, .07); if (b && b.rate > .9 && b.t >= b.c.dur-.02) { b.t = .05; b.rate = 1e-4; } return g || b;
   }
   layer2(slot, name, fade) { let l = this.layers.find(q => q.slot === slot); if (!name) { if (l) l.to = 0; return null; } if (!l) { this.layer(slot, name, { mask:'upper', fade, once:false }); l = this.layers.find(q => q.slot === slot); if (l && slot === 'block') { l.t = .05; l.rate = 1e-4; } } if (l) l.to = 1; return l; }
   /** the forearms take a blow */
@@ -48,7 +48,7 @@ export class Puppet extends Animator {
 }
 // ---------------------------------------------------------------------- capsules
 /** what can be hit: zone, from bone, to bone, radius, stretch beyond the end */
-export const CAPS = [['head',B.neck,B.head,.105,.11], ['chest',B.spine1,B.neck,.155,-.03], ['belly',B.pelvis,B.spine1,.15,0], ['arm',B.armL,B.foreL,.05,0], ['arm',B.foreL,B.handL,.045,.06], ['arm',B.armR,B.foreR,.05,0], ['arm',B.foreR,B.handR,.045,.06], ['leg',B.thighL,B.calfL,.08,0], ['leg',B.calfL,B.footL,.055,.03], ['leg',B.thighR,B.calfR,.08,0], ['leg',B.calfR,B.footR,.055,.03]];
+export const CAPS = [['head',B.neck,B.head,.105,.11], ['chest',B.spine1,B.neck,.15,-.09], ['belly',B.pelvis,B.spine1,.15,0], ['arm',B.armL,B.foreL,.05,0], ['arm',B.foreL,B.handL,.045,.06], ['arm',B.armR,B.foreR,.05,0], ['arm',B.foreR,B.handR,.045,.06], ['leg',B.thighL,B.calfL,.08,0], ['leg',B.calfL,B.footL,.055,.03], ['leg',B.thighR,B.calfR,.08,0], ['leg',B.calfR,B.footR,.055,.03]];
 /** writes the capsules of a pose into out: 7 numbers each (two ends and the radius) */
 export function capsules(G, x, y, z, yaw, s, out) {
   const c = Math.cos(yaw), n = Math.sin(yaw); for (let i = 0, k = 0; i < CAPS.length; i++, k += 7) { const [, a, b, r, e] = CAPS[i], A = a*7+4, C = b*7+4, ax = G[A], ay = G[A+1], az = G[A+2]; let bx = G[C], by = G[C+1], bz = G[C+2]; if (e) { const l = Math.hypot(bx-ax, by-ay, bz-az) || 1; bx += (bx-ax)/l*e; by += (by-ay)/l*e; bz += (bz-az)/l*e; }
