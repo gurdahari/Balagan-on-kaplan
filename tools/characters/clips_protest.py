@@ -34,7 +34,7 @@ def hanging(c, h, a=1.0, n=1, ph=.3):
 def chant_fist():
     """right fist punched high above the head once per loop, knees and head give on both beats"""
     c = beat('chant_fist'); T = c.T; up = bump(T, 0, .20, .10, .40); late = bump(T, .05, .22, .08, .40); load = bump(T, .72, .22, .02, .14); d = wave(T, 2, .25)
-    drive(c, 'rh', (-.285, .125, .215), ((.110, .485, -.125), up), ((-.02, -.075, -.045), load), ((.0, .010, .0), wave(T, 6))); drive(c, 'rhf', (.16, .97, .22), ((-.08, 0, -.20), up)); drive(c, 'rhp', (.55, -.05, .70), ((-.10, 0, .25), up)); c.k('rhe', (-.85, -.55, .10)); c.k('rhs', 30.0); drive(c, 'shr', (0, 0), ((9, 4), up))
+    drive(c, 'rh', (-.215, -.100, .285), ((.015, .665, .055), up), ((-.02, -.055, -.060), load), ((.0, .010, .0), wave(T, 6))); drive(c, 'rhf', (.06, .90, .42), ((.02, -.02, .06), up)); drive(c, 'rhp', (.80, -.20, .50), ((-.35, -.05, .25), up)); drive(c, 'rhe', (-.42, -.90, -.18), ((-.20, .25, .05), up)); c.k('rhs', 30.0); drive(c, 'shr', (0, 0), ((9, 4), up))
     drive(c, 'lh', (.255, -.375, .170), ((.015, .045, .035), late), ((0, .02, -.01), load)); c.k('lhf', (-.12, -.30, .95)); c.k('lhp', (-.93, -.10, -.10)); c.k('lhe', (.55, -.75, -.40))
     drive(c, 'pel', (0, -.028, 0), ((0, .020, 0), d), ((.030, .012, .012), up), ((-.022, -.012, -.010), load)); drive(c, 'pelr', (1, 0, 0), ((-2, 7, -2.5), up), ((3, -5, 1.5), load)); drive(c, 'chest', (3, 0, 0), ((-9, 8, -7), late), ((5, -6, 3), load), ((1.2, 0, 0), wave(T, 2, .1)))
     drive(c, 'head', (0, 0, 0), ((-11, 3, 3), late), ((7, 0, 0), load), ((2.0, 0, 0), wave(T, 2, .05))); c.k('lf', (.105, 0, .02, 10, 0, 0)); drive(c, 'rf', (-.150, 0, -.02, 24, 0, 0), ((0, 0, 0, 0, 20, 0), late)); return c
@@ -43,7 +43,7 @@ def chant_both():
     """both fists up, down, up; the second time a little higher and with a longer hold"""
     c = beat('chant_both', 4); T = c.T; a = lambda o: (lambda t: np.maximum(.90 * bump(T, o, .19, .08, .36)(t), bump(T, .96 + o, .20, .30, .38)(t))); L, R = a(.035), a(0.); m = a(.06); lo = lambda t: 1 - m(t); sh = lambda t: bump(T, 1.06, .08, .12, .12)(t) * np.sin(TAU * 5 * t)
     for h, sg, f in (('lh', 1, L), ('rh', -1, R)):
-        drive(c, h, (sg * .285, .065, .215), ((-sg * .075, .530, -.115), f), ((sg * .012, .012, 0), sh)); drive(c, h + 'f', (-sg * .14, .96, .28), ((0, 0, -.25), f)); drive(c, h + 'p', (-sg * .62, -.05, .55), ((sg * .18, 0, .30), f)); c.k(h + 'e', (sg * .85, -.55, .10)); c.k(h + 's', 30.0); drive(c, 'sh' + h[0], (0, 0), ((8, 3), f))
+        drive(c, h, (sg * .215, -.110, .285), ((sg * .015, .685, .045), f), ((sg * .012, .012, 0), sh)); drive(c, h + 'f', (-sg * .06, .90, .42), ((0, .02, .02), f)); drive(c, h + 'p', (-sg * .80, -.20, .50), ((sg * .30, -.05, .25), f)); drive(c, h + 'e', (sg * .42, -.90, -.18), ((sg * .20, .25, .05), f)); c.k(h + 's', 30.0); drive(c, 'sh' + h[0], (0, 0), ((8, 3), f))
     drive(c, 'pel', (0, -.052, -.004), ((0, .052, .010), m), ((.022, 0, 0), wave(T, 1, .05))); drive(c, 'pelr', (4, 0, 0), ((-7, 0, 0), m), ((0, 5, -1.5), wave(T, 1, .0))); drive(c, 'chest', (7, 0, 0), ((-15, 0, 0), m), ((0, 4, 2.5), wave(T, 1, .1))); drive(c, 'head', (4, 0, 0), ((-16, 0, 0), m), ((0, 7, 1), wave(T, 1, .15)))
     c.k('lf', (.120, 0, .03, 14, 0, 0)); c.k('rf', (-.155, 0, -.01, 24, 0, 0)); c.add('lf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (13 * L(t))[:, None]); c.add('rf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (13 * m(t))[:, None]); return c
 @clip
@@ -51,7 +51,7 @@ def clap_high():
     """hands meet above the head at t = 0 and open wide"""
     c = beat('clap_high'); T = c.T; cl = bump(T, 0, .22, .05, .34); cl2 = bump(T, .02, .24, .05, .34); d = wave(T, 2, .25)
     for h, sg, f in (('lh', 1, cl2), ('rh', -1, cl)):
-        drive(c, h, (sg * .430, .300, .115), ((-sg * .388, .190, .040), f)); drive(c, h + 'f', (sg * .62, .78, .12), ((-sg * .66, .20, -.02), f)); drive(c, h + 'p', (-sg * .75, .10, .60), ((-sg * .25, -.10, -.56), f)); c.k(h + 'e', (sg * .85, -.45, -.15)); c.k(h + 's', 25.0); drive(c, 'sh' + h[0], (4, 0), ((9, 5), f))
+        drive(c, h, (sg * .390, .310, .260), ((-sg * .348, .180, .030), f)); drive(c, h + 'f', (sg * .50, .80, .34), ((-sg * .54, .14, -.02), f)); drive(c, h + 'p', (-sg * .75, .10, .60), ((-sg * .25, -.10, -.56), f)); c.k(h + 'e', (sg * .72, -.68, -.05)); c.k(h + 's', 25.0); drive(c, 'sh' + h[0], (4, 0), ((9, 5), f))
     drive(c, 'pel', (0, -.030, 0), ((0, .018, 0), d), ((0, .010, .012), cl), ((.022, 0, 0), wave(T, 1, .1))); drive(c, 'pelr', (1, 0, 0), ((-3, 0, 0), cl), ((0, 4, -1.5), wave(T, 1, .05))); drive(c, 'chest', (2, 0, 0), ((-7, 0, 0), cl2), ((0, 5, 3), wave(T, 1, .15))); drive(c, 'head', (0, 0, 0), ((-8, 0, 0), cl2), ((3, 0, 0), wave(T, 2, .1)), ((0, 5, 2), wave(T, 1, .2)))
     c.k('lf', (.115, 0, .02, 12, 0, 0)); c.k('rf', (-.150, 0, .0, 24, 0, 0)); c.add('rf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (6 + 6 * d(t))[:, None]); return c
 @clip
@@ -70,7 +70,7 @@ def jump_chant():
         d = np.mod(np.asarray(t, float) + .05, BEAT); return np.where(d < G, -k * np.sin(np.pi * d / G), v * (d - G) - .5 * g * (d - G) ** 2)
     air = lambda t: np.maximum(y(t), 0) / (v * v / 2 / g); dip = lambda t: np.maximum(-y(t), 0) / k; e = lambda t: air(np.asarray(t) - .035); s = wave(T, 1, .05)
     c.k('pel', (0., 0, 0)); c.add('pel', lambda t: np.stack([.012 * s(t), y(t) - .035, .006 * dip(t)], -1)); drive(c, 'pelr', (3, 0, 0), ((6, 0, 0), dip), ((0, 5, 1), s)); drive(c, 'chest', (3, 0, 0), ((7, 0, 0), lambda t: dip(np.asarray(t) - .03)), ((-5, 0, 0), e), ((0, 6, -4), s)); drive(c, 'head', (-3, 0, 0), ((9, 0, 0), lambda t: dip(np.asarray(t) - .05)), ((-6, 0, 0), e), ((0, 5, 2), wave(T, 1, .2)))
-    drive(c, 'rh', (-.215, .400, .110), ((.02, .105, -.03), e), ((0, -.06, .03), lambda t: dip(np.asarray(t) - .04))); c.k('rhf', (.10, 1, .08)); c.k('rhp', (.45, .0, .85)); c.k('rhe', (-.88, -.50, .10)); c.k('rhs', 25.0); c.k('shr', (9, 3))
+    drive(c, 'rh', (-.215, .480, .300), ((.01, .080, .02), e), ((0, -.07, -.02), lambda t: dip(np.asarray(t) - .04))); c.k('rhf', (.06, .90, .42)); c.k('rhp', (.45, -.20, .80)); c.k('rhe', (-.70, -.70, .0)); c.k('rhs', 25.0); c.k('shr', (9, 3))
     c.frame['lh'] = 'chest'; drive(c, 'lh', (.300, -.330, .165), ((.05, .115, .02), lambda t: e(np.asarray(t) - .03)), ((0, -.03, 0), dip)); c.k('lhf', (.15, -.35, .93)); c.k('lhp', (-.85, -.45, -.10)); c.k('lhe', (.65, -.60, -.45))
     for f, sg, o in (('lf', 1, .0), ('rf', -1, .012)):
         c.k(f, (0., 0, 0, 0, 0, 0)); c.add(f, lambda t, sg=sg, o=o: np.stack([sg * .108 + 0 * t, np.maximum(y(np.asarray(t) - o), 0) * .92, -.015 + .015 * sg + 0 * t, 13 + 4 * (sg < 0) + 0 * t, 4 + 32 * air(np.asarray(t) - o) ** .6 + 16 * np.maximum(0, np.sin(TAU * (np.mod(t + .05 - o, BEAT) / G - .5) / 2)) * (np.mod(t + .05 - o, BEAT) < G), 0 * t], -1)); c.k(f + 'k', 6.0)
@@ -81,7 +81,7 @@ def sway():
     c = beat('sway', 4); T = c.T; s = wave(T, 1, .25); q = wave(T, 1, .17); r = wave(T, 1, .11); b = wave(T, 2, .25)
     drive(c, 'pel', (0, -.030, 0), ((.070, 0, 0), s), ((0, .010, 0), b)); drive(c, 'pelr', (0, 0, 0), ((0, 4, -4.5), s)); drive(c, 'chest', (-3, 0, 0), ((0, 5, 9.0), q), ((1.5, 0, 0), b)); drive(c, 'head', (-6, 0, 0), ((0, 4, 6), r), ((2, 0, 0), wave(T, 2, .1)))
     for h, sg, ph in (('lh', 1, .15), ('rh', -1, .09)):
-        w = wave(T, 1, ph); drive(c, h, (sg * .225, .455, .115), ((.120, -.016 * sg, .0), w), ((0, .022, 0), wave(T, 2, ph))); drive(c, h + 'f', (sg * .02, .98, .20), ((.42, 0, 0), w)); drive(c, h + 'p', (-sg * .55, -.02, .83)); c.k(h + 'e', (sg * .92, -.38, -.05)); c.k(h + 's', 25.0)
+        w = wave(T, 1, ph); drive(c, h, (sg * .215, .545, .245), ((.120, -.016 * sg, .0), w), ((0, .022, 0), wave(T, 2, ph))); drive(c, h + 'f', (sg * .02, .94, .34), ((.42, 0, 0), w)); drive(c, h + 'p', (-sg * .55, -.10, .80)); c.k(h + 'e', (sg * .72, -.62, .0)); c.k(h + 's', 25.0)
     c.k('lf', (.125, 0, .01, 14, 0, 0)); c.k('rf', (-.155, 0, .01, 22, 0, 0)); c.add('lf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (9 * np.maximum(0, -s(t)))[:, None]); c.add('rf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (11 * np.maximum(0, s(t)))[:, None]); return c
 @clip
 def phone_light():
@@ -161,14 +161,14 @@ def boo():
     """thumb down in the outstretched right hand, left hand cupped at the mouth"""
     c = beat('boo', 4, frame={'lh': 'head', 'lhe': 'chest'}); T = c.T; d = lambda t: np.maximum(bump(T, .10, .16, .06, .30)(t), .85 * bump(T, 1.00, .16, .06, .30)(t)); s = wave(T, 1, .1); v = lambda t: .5 - .5 * np.cos(TAU * 2 * (np.asarray(t) - .02) / T); sh = lambda t: np.sin(TAU * 8 * t)
     drive(c, 'rh', (-.300, .165, .480), ((.020, -.190, .025), d), ((.02, 0, .01), s)); drive(c, 'rhf', (.0, .22, .98), ((0, -.30, 0), d)); c.k('rhp', (-.98, .0, .05)); c.k('rhe', (-.80, -.55, -.25)); c.k('rhs', 30.0); drive(c, 'shr', (5, 5), ((-5, 2), d))
-    c.k('lh', (.105, -.050, .080)); c.k('lhf', (-.16, .52, .84)); c.k('lhp', (-1, .05, .10)); c.k('lhe', (.80, -.60, .05)); c.k('lhs', 20.0)
+    c.k('lh', (.105, -.050, .080)); c.k('lhf', (-.16, .52, .84)); c.k('lhp', (-1, .05, .10)); c.k('lhe', (.50, -.86, .05)); c.k('lhs', 20.0)
     drive(c, 'pel', (0, -.026, .015), ((0, -.014, .012), d), ((.018, 0, 0), s)); drive(c, 'pelr', (2, 6, 0), ((0, 5, -1.5), s)); drive(c, 'chest', (6, 6, -2), ((5, 4, 0), d), ((0, 4, 2), s)); drive(c, 'head', (-3, -4, 4), ((-4, 0, 0), v), ((.6, 0, 0), sh), ((0, 5, 1.5), s)); c.k('lf', (.120, 0, .0, 14, 0, 0)); c.k('rf', (-.150, 0, .10, 18, 0, 0)); return c
 @clip
 def mega_chant():
     """leading a chant: megaphone in the right hand, the left fist beats 1, 2, 3 and opens towards the crowd on 4"""
     c = beat('mega_chant', 4, frame={'rh': 'head', 'rhe': 'chest'}); T = c.T; f = lambda t: np.maximum(np.maximum(bump(T, 0, .17, .05, .24)(t), .72 * bump(T, .48, .17, .04, .24)(t)), .86 * bump(T, .96, .17, .06, .22)(t)); o = bump(T, 1.46, .20, .10, .22); s = wave(T, 1, .1); b = wave(T, 4, .25)
     c.grip.add('rh'); c.k('rh', (-.008, -.075, .245)); c.k('rha', (0, 1, .10)); c.k('rhp', (.9, 0, -.35)); c.k('rhauto', .8); c.k('rhe', (-.85, -.5, -.15))
-    drive(c, 'lh', (.255, .055, .245), ((-.040, .425, -.110), f), ((.175, .060, .125), o)); drive(c, 'lhf', (-.06, .92, .38), ((0, .06, -.30), f), ((.36, -.55, .55), o)); drive(c, 'lhp', (-.60, -.05, .60), ((-.1, 0, .2), f), ((.45, 1.05, -.45), o)); c.k('lhe', (.82, -.58, .05)); c.k('lhs', 30.0); drive(c, 'shl', (0, 0), ((9, 3), f), ((3, 4), o))
+    drive(c, 'lh', (.225, -.070, .295), ((-.010, .610, .035), f), ((.205, .185, .075), o)); drive(c, 'lhf', (-.06, .90, .42), ((0, .06, -.06), f), ((.36, -.55, .55), o)); drive(c, 'lhp', (-.60, -.05, .60), ((-.1, 0, .2), f), ((.45, 1.05, -.45), o)); drive(c, 'lhe', (.46, -.88, -.10), ((.20, .25, .05), f), ((.30, .30, .10), o)); c.k('lhs', 30.0); drive(c, 'shl', (0, 0), ((9, 3), f), ((3, 4), o))
     drive(c, 'pel', (0, -.032, .01), ((0, .016, 0), b), ((.024, 0, 0), s), ((.020, 0, .020), o)); drive(c, 'pelr', (2, 0, 0), ((0, 4, -2), s), ((0, 8, 0), o)); drive(c, 'chest', (6, -5, 0), ((-7, 5, -2), f), ((0, 9, 3), o), ((1.2, 0, 0), wave(T, 4, .1))); drive(c, 'head', (-3, 4, 0), ((2.5, 0, 0), wave(T, 4, .1)), ((0, 9, 1.5), wave(T, 1, .72)))
     c.k('lf', (.130, 0, .06, 14, 0, 0)); c.k('rf', (-.155, 0, -.03, 24, 0, 0)); c.add('rf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (12 * f(t))[:, None]); return prop(c, 'megaphone', 'handR')
 @clip
