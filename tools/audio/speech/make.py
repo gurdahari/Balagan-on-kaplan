@@ -73,15 +73,16 @@ def ask(E, P, o, what):
 def units(a):
     """all texts; the exporter of the dialogue folder resolves brackets and adds vowel signs; cast.js describes the roles"""
     root = os.path.abspath(a.texts or ROOT); run = lambda *c: json.loads(subprocess.run(['node', *c], capture_output=True, text=True, check=True).stdout)
-    return run(root+'/tools/dialogue/spoken.mjs'), run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
+    X = run(HERE+'/more.mjs') if root == ROOT else dict(units=[], rates={})
+    return run(root+'/tools/dialogue/spoken.mjs')+X['units'], X['rates'], run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
 name = lambda t: '|'.join([t['id'], t['voice'], t['to'] or ''])
 text = lambda t: t['u'].get('say') or t['u']['he']
 def chosen(a, all=False):
-    U, C = units(a); T = cast.takes(U, C)
+    U, R, C = units(a); T = cast.takes(U, C, {*load(SHIPPED, {}), *(n for n, r in load(f'{WORK}/state.json', {}).items() if r.get('ok'))}, R)
     if all: return T
     f = set(a.files or []); return [t for t in T if (not f or f & {t['u']['file'], t['u']['kind'], t['id']}) and t['level'] in a.levels and (not a.voices or t['voice'] in a.voices)]
 def engine(a): m = importlib.import_module('engine_'+a.engine); conf = load(f'{HERE}/voices_{a.engine}.json', {}); return m, m.Engine(conf), conf
-def model(t, a=None): return a.model if a and a.model else cast.model(t['u'])
+def model(t, a=None): return a.model if a and a.model else t['model']
 def spoken(t, conf): return cast.direct(t['u'], conf['people'][t['voice']])
 def scenes(T):
     """whole conversations (everything one after the other in one request: the answers fit the question) and single lines"""
@@ -143,8 +144,18 @@ def speak(a):
     store(); print(f"{n['good']} good, {n['bad']} bad, {n['refused']} refused; {n['secs']:.0f} s of speech in {time.time()-t0:.0f} s; {P.used:.0f} credits in this run, {P.spent():.0f} in all of {conf.get('limit', 0)}, {P.spent(True):.0f} on second takes")
     if halt: print('stopped:', halt[0])
 
+def judge(a):
+    """hears the rejected takes once more, after a change of the rules in ear.py; costs nothing"""
+    import ear; sp = f'{WORK}/state.json'; S, T, N = load(sp, {}), {name(t):t for t in chosen(a, True)}, {}
+    for n, r in S.items():
+        t = T.get(n)
+        if r['ok'] and not a.again or not t or r['text'] != text(t): continue
+        x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); j = ear.judge(x if not c else x[int(c[0]*sr):int(c[1]*sr)], sr, t['u']['he'], cast.P[t['voice']]['sex'], bool(t['u'].get('shout')))
+        if j['ok'] != r['ok']: N[n] = {**r, **{k:j[k] for k in ('ok', 'why', 'wrong', 'heard', 'secs', 'pace', 'floor', 'hz')}}; print('good now' if j['ok'] else f"bad now {j['why']}", n, t['u']['he'][:60])
+    with alone(sp): save(sp, {**load(sp, {}), **N})
+    print(len(N), 'changed')
 def clip(r):
-    x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); return tape.trim(tape.rate(x if not c else x[int(c[0]*sr):int(c[1]*sr)], sr), tape.RATE)
+    x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); return tape.trim(tape.rate(tape.declip(x if not c else x[int(c[0]*sr):int(c[1]*sr)]), sr), tape.RATE)
 def pack(a):
     """finished files are not touched again, so that the repository does not grow with every run: new lines go into new files, only the last small file of a kind is filled up"""
     S = load(f'{WORK}/state.json', {}); old = {} if a.all else load(SHIPPED, {}); T = {name(t):t for t in chosen(a, True)}; good = lambda n: S.get(n, {}).get('ok') and S[n]['text'] == text(T[n]) and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")
@@ -166,7 +177,7 @@ def pack(a):
             print(nm, len(g), 'lines', f"{len(d)/tape.RATE:.0f} s, {os.path.getsize(f'{OUT}/{nm}.mp3')/1e6:.2f} MB, peak {tape.db(abs(d).max()):.1f} dBFS", flush=True)
     J = collections.OrderedDict(voices={v:dict(sex=p['sex'], age=p['age']) for v, p in cast.P.items() if any(n.split('|')[1] == v for n in new)})
     for n in T:
-        if n in new: id, v, to = n.split('|'); q = new[n]; J.setdefault(id, []).append([q['group'], q['start'], q['secs'], v]+([to] if to else []))
+        if n in new: id, v, to = n.split('|'); q = new[n]; [J.setdefault(k, []).append([q['group'], q['start'], q['secs'], v]+([to] if to else [])) for k in (id, *(T[n]['u'].get('keys', ()) if T[n]['u']['file'] == 'menu' else ()))]
     used = {q['group'] for q in new.values()}
     for g in {q['group'] for q in load(SHIPPED, {}).values()}-used: os.path.exists(f'{OUT}/{g}.mp3') and os.remove(f'{OUT}/{g}.mp3')
     with open(OUT+'/voice.json', 'w') as f: f.write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v, separators=(',', ':')) for k, v in J.items())+'\n}\n')
@@ -213,6 +224,6 @@ def budget(a):
 def say(a):
     import ear; M, E, conf = engine(a); P = Purse(conf.get('limit', 0), a.max); o = E.order(a.rest[0], a.rest[1], a.model or 'v4', 1+a.seed); x, sr, k, info = ask(E, P, o, 'say '+a.rest[0]); f = f'{WORK}/say_{a.rest[0]}_{k}.mp3'; tape.mp3(tape.level(tape.trim(tape.rate(x, sr)), tape.RATE), tape.RATE, f, 96); print(f, info.get('cost'), 'credits', ear.judge(x, sr, a.rest[1], cast.P.get(a.rest[0], {}).get('sex'), True))
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('do', choices='plan speak list pack check todo budget say'.split()); p.add_argument('rest', nargs='*'); p.add_argument('--engine', default='eleven'); p.add_argument('--model'); p.add_argument('--texts'); p.add_argument('--files', nargs='*'); p.add_argument('--voices', nargs='*'); p.add_argument('--levels', nargs='*', type=int, default=[1, 2, 3, 4])
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('do', choices='plan speak list judge pack check todo budget say'.split()); p.add_argument('rest', nargs='*'); p.add_argument('--engine', default='eleven'); p.add_argument('--model'); p.add_argument('--texts'); p.add_argument('--files', nargs='*'); p.add_argument('--voices', nargs='*'); p.add_argument('--levels', nargs='*', type=int, default=[1, 2, 3, 4])
     p.add_argument('--n', type=int, default=200); p.add_argument('--tries', type=int, default=2); p.add_argument('--seed', type=int, default=0); p.add_argument('--max', type=float); p.add_argument('--again', action='store_true', help='also what failed before'); p.add_argument('--single', action='store_true', help='conversations line by line'); p.add_argument('--all', action='store_true'); p.add_argument('--kbit', type=int, default=48)
-    a = p.parse_args(); dict(plan=plan, speak=speak, list=fails, pack=pack, check=check, todo=todo, budget=budget, say=say)[a.do](a)
+    a = p.parse_args(); dict(plan=plan, speak=speak, list=fails, judge=judge, pack=pack, check=check, todo=todo, budget=budget, say=say)[a.do](a)

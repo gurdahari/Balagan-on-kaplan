@@ -46,10 +46,10 @@ def judge(x, sr, text, sex=None, shout=False, strict=1., second=True):
         v = wrong(text, two); heard, w = (two, v) if v < w else (heard, w)
     hz, voiced = pitch(a16)
     if w > limit: why.append('words')
-    if pace > (.21 if letters < 12 else .165) and letters > 3: why.append('slow')
+    if talk > .45+.165*letters+.28*len(re.findall(r'[.,!?;:]+(?=\s*\S)', text)) and letters > 3: why.append('slow')
     if pace < .036: why.append('rushed')
     if hole > 1.6: why.append('hole')
-    if clip > .0008: why.append('clipped')
+    if clip > .009: why.append('clipped')                                              # single peaks are drawn anew by tape.declip
     if floor < 16: why.append('noise')
     if sex == 'm' and hz > (400 if shout or '!' in text else 300) or sex == 'f' and 0 < hz < 120: why.append('sex')
     return dict(ok=not why, why=why, wrong=round(w, 3), heard=heard, secs=round(len(x)/sr, 2), pace=round(pace, 3), pause=round(hole, 2), clip=round(clip, 5), floor=round(floor), hz=round(hz))
