@@ -9,6 +9,7 @@ import * as life2 from './life_things.js';
 import * as scenes from './scenes.js';
 import * as deeds from './deeds.js';
 import * as minds from './minds.js';
+import * as citylife from './citylife.js';
 import * as table from './table.js';
 import * as home from './home.js';
 import * as tv from './tv.js';
@@ -25,6 +26,7 @@ const ALL = [
   scenes,
   deeds,
   minds,
+  citylife,
   table,
   home,
   tv,
