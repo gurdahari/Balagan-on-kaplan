@@ -37,10 +37,10 @@ def build(s, src, turn=0.0, speed=None, cycle=None, cycles=1, back=False, hips=N
     c, sn = np.cos(np.radians(th)), np.sin(np.radians(th)); turnv = lambda X: np.stack([X[..., 0] * c + X[..., 2] * sn, X[..., 1], -X[..., 0] * sn + X[..., 2] * c], -1)
     ctr = P[:-1].mean(0); body = (P - ctr); hip = turnv(body * [1, 0, k]) * [bob, 0, bob] + ctr * [0, 1, 0] + body * [0, bob, 0] - [0, drop, 0]
     Wn = W.copy(); Wn[:, 1] = rig.wp[1] + hip; Wn[:, 0] = 0
-    # the ball of the foot follows the turned path
+    # the ball of the foot follows the turned path (a sole that points straight down has no yaw or roll of its own: faded out there)
     legs = {}; fl = {S: rig.T[B['toe'+S]] for S in 'LR'}
     for S, sd in (('L', 1), ('R', -1)):
-        jf, jt = B['foot'+S], B['toe'+S]; e = angles(K.qmul(Q[:, jf], K.qconj(np.broadcast_to(s.foot_flat, (F, 4))))); toe = W[:, jt].copy(); y0 = np.percentile(toe[:, 1], 5)
+        jf, jt = B['foot'+S], B['toe'+S]; e = angles(K.qmul(Q[:, jf], K.qconj(np.broadcast_to(s.foot_flat, (F, 4))))); w9 = np.clip((80 - np.abs(e[:, 0:1])) / 18, 0, 1); e[:, 1:] = np.clip((e[:, 1:] + 180) % 360 - 180, -40, 40) * w9 * w9 * (3 - 2 * w9); toe = W[:, jt].copy(); y0 = np.percentile(toe[:, 1], 5)
         pit = e[:, 0]; ball = float(fl[S] @ np.array([0, 1., 0])); p2 = np.where(pit < 0, pit * heel, pit * (1 - (1 - heel) * .35)); toe[:, 1] = np.maximum(toe[:, 1] - np.where(pit < 0, .13 * (np.sin(np.radians(-pit)) - np.sin(np.radians(-p2))), 0), y0); toe[:, 1] = y0 + (toe[:, 1] - y0) * lift
         mid = (W[:-1, B['toeL'], 0].mean() + W[:-1, B['toeR'], 0].mean()) / 2; off = toe[:, 0] - mid; own = off[:-1].mean(); off = off - own + (own if cross is None else sd * cross / 2) + sd * wide; tz = toe[:, 2] - p0[:-1, 2].mean()
         T = turnv(np.stack([off, toe[:, 1], tz * k], -1)); yaw = feet + e[:, 1] * (1 if abs(th) < 60 else .6); Rf = K.euler(p2, yaw, e[:, 2] * .6); Qf = K.qmul(Rf, np.broadcast_to(s.foot_flat, (F, 4)))
@@ -53,6 +53,6 @@ def build(s, src, turn=0.0, speed=None, cycle=None, cycles=1, back=False, hips=N
         n = F - 1; g = np.exp(-.5 * (np.arange(-n, n + 1) / (.09 * n / cycles)) ** 2); y = need[:-1]; w = np.array([(g * np.roll(np.tile(y, 3), n - i)[:2 * n + 1]).max() for i in range(n)]); sm = np.real(np.fft.ifft(np.fft.fft(w) * np.exp(-.5 * (np.fft.fftfreq(n) * n / cycles / 2.2) ** 2))); sm = np.maximum(sm, 0) * max(1.0, 1.0); Wn[:, 1, 1] -= np.r_[sm, sm[:1]]
     for S in 'LR':
         P2, Qf, Qt, yaw, _, sd = legs[S]; jt, jk, jf, jo = [B[n + S] for n in ('thigh', 'calf', 'foot', 'toe')]; A = Wn[:, 1] + K.qrot(Qn[:, 1], np.broadcast_to(rig.T[jt], (F, 3)))
-        y = np.radians(yaw * .55 + hips * .45 + sd * knee); pole = np.stack([np.sin(y), 0 * y + .05, np.cos(y)], -1); M, C2, _ = s.two_bone(A, P2, *s.leg[S], pole); q1, q2 = s.limb(A, M, C2, pole); Qn[:, jt] = q1; Qn[:, jk] = q2; Qn[:, jf] = Qf; Qn[:, jo] = Qt
+        y = np.radians(yaw * .55 + hips * .45 + sd * knee); pole = unit(np.cross(np.stack([np.cos(y), 0 * y, -np.sin(y)], -1), A - P2)); M, C2, _ = s.two_bone(A, P2, *s.leg[S], pole); q1, q2 = s.limb(A, M, C2, pole); Qn[:, jt] = q1; Qn[:, jk] = q2; Qn[:, jf] = Qf; Qn[:, jo] = Qt
     Qn[:, 0] = [0, 0, 0, 1]; rot = K.qcontinuous(K.world_to_local(Qn)); pos = Wn[:, 1] - rig.wp[1]; rot[-1] = rot[0] * np.where((rot[-1] * rot[0]).sum(-1, keepdims=True) < 0, -1, 1); pos[-1] = pos[0]
     return rot, pos, (F - 1) / (Tc * cycles), v

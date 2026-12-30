@@ -1,31 +1,119 @@
-// Sound: lazy loading, 3D one-shots and loops, engine model made of crossfaded loops, buses for effects / music / voice.
-import { base, loadJSON, clamp, damp } from '../core/util.js';
+// Sound: loading, the mixer, one-shots and loops. What an event sounds like is written in data/sound.js, how sound behaves in space in space.js.
+//
+//   source -> gain -> (low-pass) -> panner -> bus [ in -> low-pass -> duck -> level ] -> master -> ears -> glue -> limiter
+//                 \-> echo of the place (space.js) ----------------------------------/
+import { base, loadJSON, clamp } from '../core/util.js';
+import { MIX, VOICES } from '../../data/sound.js';
+import { Space } from './space.js';
+import { Events } from './events.js';
+import { EngineSound, KIND } from './engine.js';
+export { KIND };
+/** outside things are dulled in a closed car and indoors; the rest belongs to the player */
+export const OUTSIDE = ['world', 'cars', 'crowd', 'voice', 'amb'], INSIDE = ['body', 'ui', 'music', 'radio'];
+const GROUP = { world:'sfx', cars:'sfx', body:'sfx', ui:'sfx', crowd:'town', amb:'town', voice:'voice', music:'music', radio:'music' }, ALIAS = { out:'world', sfx:'body' }, WORLD = [...OUTSIDE, 'body', 'radio'];
+const SMALL = 3e6;                                                  // decoded sounds above this many bytes may be thrown away again
+
+/** a running sound that can be moved and changed; while it is silent it costs nothing */
+class Loop {
+  constructor(A, name, o) { this.A = A; this.name = name; this.o = o; this.v = o.vol ?? 1; this.r = o.rate ?? 1; this.x = o.x; this.y = o.y; this.z = o.z; this.s = null; this.dead = false; this.still = 0; this.wait = false; A.loops.add(this); if (this.v > .0015) this.wake(); }
+  wake() {
+    if (this.wait || this.s || this.dead) return; this.wait = true;
+    this.A.get(this.name).then(b => {
+      this.wait = false; if (!b || this.dead || this.s || this.v <= .0015) return; const A = this.A, c = A.ctx, o = this.o, e = A.idx[this.name] || {}, s = A.node(this.name, b, { ...o, x:this.x, y:this.y, z:this.z, vol:0, rate:this.r, loop:true, move:o.x !== undefined }), a = e.loopStart || 0, L = (e.loopEnd || b.duration)-a;
+      s.start(0, o.sync !== undefined && e.loopEnd ? a+(((c.currentTime-o.sync)*this.r)%L+L)%L : o.offset ?? a+Math.random()*L*.98); this.s = s; s.g.gain.setTargetAtTime(this.v*s.base, c.currentTime, o.fade ?? .03);
+    });
+  }
+  vol(v, t = .06) { this.v = v; if (v > .0015) { this.still = 0; if (!this.s) { this.wake(); return; } } if (this.s) this.s.g.gain.setTargetAtTime(v*this.s.base, this.A.ctx.currentTime, t); }
+  rate(r, t = .035) { this.r = r; if (this.s) this.s.playbackRate.setTargetAtTime(clamp(r, .2, 3.6), this.A.ctx.currentTime, t); }
+  at(x, y, z) { this.x = x; this.y = y; this.z = z; const p = this.s?.pan; if (p) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } }
+  /** dulled by distance and by houses in between; called a few times a second for things that move */
+  veil() { const s = this.s; if (!s?.pan) return; const q = this.A.space.look(this.x, this.y, this.z, this.o.clear), t = this.A.ctx.currentTime; if (s.lp) s.lp.frequency.setTargetAtTime(this.cap ? Math.min(q.cut, this.cap) : q.cut, t, .12); if (s.w) s.w.gain.setTargetAtTime(this.A.space.send(this.o.echo, q, this.o), t, .2); this.dim = q.dim; }
+  sleep() { const s = this.s; if (!s) return; this.s = null; try { s.stop(); } catch {} this.A.cut(s); }
+  stop(t = .12) { if (this.dead) return; this.dead = true; this.A.loops.delete(this); const s = this.s; if (!s) return; const n = this.A.ctx.currentTime; s.g.gain.setTargetAtTime(0, n, t/3); s.onended = () => this.A.cut(s); s.stop(n+t*2); }
+}
+const NONE = { vol(){}, rate(){}, at(){}, stop(){}, veil(){}, v:0, r:1, s:null, dead:true };
+
 export class Sound {
-  constructor() { this.buf = {}; this.idx = {}; this.ready = false; this.vol = { master:.9, sfx:1, music:.6, amb:.8 }; this.loops = new Set(); }
+  constructor() { this.buf = {}; this.idx = {}; this.ready = false; this.vol = { master:.9, sfx:1, music:.6, voice:1, town:.9 }; this.loops = new Set(); this.live = []; this.big = new Map(); this.bus = {}; this.ch = {}; this.max = VOICES.high; this.held = false; this.space = new Space(this); this.ev = new Events(this); this.t = 0; }
+  /** the game hands itself over once it exists */
+  attach(g) { this.g = g; this.max = VOICES[g.R.preset] || VOICES.medium; this.space.attach(g); this.ev.attach(g); }
   /** must be called from a click or key press */
   async start() {
-    if (this.ctx) { this.ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C({ latencyHint:'interactive' }); const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; this.master = c.createGain(); this.master.gain.value = this.vol.master; this.master.connect(comp); const cut = c.createDynamicsCompressor(); cut.threshold.value = -7; cut.knee.value = 3; cut.ratio.value = 20; cut.attack.value = .001; cut.release.value = .09; const end = c.createGain(); end.gain.value = .74; comp.connect(cut); cut.connect(end); end.connect(c.destination); this.bus = {}; for (const b of ['sfx','music','amb']) { const g = this.bus[b] = c.createGain(); g.gain.value = this.vol[b]; g.connect(this.master); } this.muffle = c.createBiquadFilter(); this.muffle.type = 'lowpass'; this.muffle.frequency.value = 20000; this.bus.out = c.createGain(); this.bus.out.connect(this.muffle); this.muffle.connect(this.bus.sfx);
-    try { this.idx = await loadJSON('assets/audio/audio.json'); this.pack = await loadJSON('assets/audio/sfx.pack.json').catch(() => null); this.ready = true; this.onready?.(); } catch (e) { console.warn('audio', e); }
+    if (this.ctx) { if (!this.asleep) this.ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.build(new C({ latencyHint:'interactive' }));
+    try { this.idx = await loadJSON('assets/audio/audio.json'); this.pack = await loadJSON('assets/audio/sfx.pack.json').catch(() => null); this.ready = true; this.onready?.(); for (const f of this.wait || []) f(); this.wait = null; } catch (e) { console.warn('audio', e); }
   }
-  set(b, v) { this.vol[b] = v; if (!this.ctx) return; const g = b === 'master' ? this.master : this.bus[b]; g?.gain.setTargetAtTime(v, this.ctx.currentTime, .05); }
-  get(name) { if (this.buf[name]) return this.buf[name]; const e = this.idx[name]; if (!e) return Promise.resolve(null); if (this.pack?.[name]) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); this.pack[name] = null; return this.buf[name] = this.ctx.decodeAudioData(u.buffer).catch(() => null); } return this.buf[name] = fetch(new URL('assets/audio/' + e.file, base)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).catch(() => null); }
-  preload(list) { if (this.ready) for (const n of list) this.get(n); }
-  node(name, buf, o) { const c = this.ctx, e = this.idx[name], s = c.createBufferSource(); s.buffer = buf; s.playbackRate.value = o.rate || 1; if (o.loop ?? e.loop) { s.loop = true; if (e.loopEnd) { s.loopStart = e.loopStart; s.loopEnd = e.loopEnd; } } const g = c.createGain(); g.gain.value = (e.gain ?? 1) * (o.vol ?? 1); s.connect(g); let out = g; if (o.x !== undefined) { const p = c.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 5; p.rolloffFactor = o.roll || 1.1; p.maxDistance = 600; p.positionX.value = o.x; p.positionY.value = o.y; p.positionZ.value = o.z; g.connect(p); out = p; s.pan = p; } out.connect(this.bus[o.bus || 'out']); s.g = g; s.base = e.gain ?? 1; return s; }
-  play(name, o = {}) { if (!this.ready) return; if (Array.isArray(name)) name = name[Math.floor(Math.random()*name.length)]; const f = b => { if (!b) return; const s = this.node(name, b, { ...o, loop:false }); s.start(this.ctx.currentTime + (o.delay || 0)); s.onended = () => { s.disconnect(); s.g.disconnect(); o.end?.(); }; return s; }; const b = this.get(name); b.then(f); }
-  /** loop handle: vol(), rate(), at(), stop(); starts silent when vol is 0 */
-  loop(name, o = {}) { const h = { v:o.vol ?? 1, r:o.rate ?? 1, s:null, dead:false }, c = this.ctx; if (!this.ready) return { vol(){}, rate(){}, at(){}, stop(){}, dead:true }; this.get(name).then(b => { if (!b || h.dead) return; h.s = this.node(name, b, { ...o, vol:h.v, rate:h.r, loop:true }); const e = this.idx[name]; h.s.start(0, o.sync !== undefined && e.loopEnd ? e.loopStart+(c.currentTime-o.sync)%(e.loopEnd-e.loopStart) : o.offset ?? Math.random()*Math.min(2, b.duration*.5)); }); h.vol = (v, t = .06) => { h.v = v; if (h.s) h.s.g.gain.setTargetAtTime(v*h.s.base, c.currentTime, t); }; h.rate = r => { h.r = r; if (h.s) h.s.playbackRate.setTargetAtTime(clamp(r, .25, 3.5), c.currentTime, .035); }; h.at = (x, y, z) => { const p = h.s?.pan; if (p) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } }; h.stop = (t = .12) => { if (h.dead) return; h.dead = true; this.loops.delete(h); if (h.s) { h.s.g.gain.setTargetAtTime(0, c.currentTime, t/3); h.s.stop(c.currentTime+t*2); } }; this.loops.add(h); return h; }
-  listener(cam) { if (!this.ctx) return; const l = this.ctx.listener, e = cam.matrixWorld.elements; if (l.positionX) { l.positionX.value = e[12]; l.positionY.value = e[13]; l.positionZ.value = e[14]; l.forwardX.value = -e[8]; l.forwardY.value = -e[9]; l.forwardZ.value = -e[10]; l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0; } else { l.setPosition(e[12], e[13], e[14]); l.setOrientation(-e[8], -e[9], -e[10], 0, 1, 0); } }
+  /** calls f now or as soon as the sounds can be played */
+  when(f) { if (this.ready) f(); else (this.wait ||= []).push(f); }
+  /** the mixer; the tests build it on an OfflineAudioContext too */
+  build(c) {
+    this.ctx = c; const G = v => { const g = c.createGain(); g.gain.value = v; return g; }; this.master = G(this.vol.master); const pre = this.pre = G(1);
+    this.dull = c.createBiquadFilter(); this.dull.type = 'lowpass'; this.dull.frequency.value = 20000; this.dull.Q.value = .4; const glue = this.glue = c.createDynamicsCompressor(); glue.threshold.value = -16; glue.knee.value = 14; glue.ratio.value = 3; glue.attack.value = .006; glue.release.value = .2; const lim = this.lim = c.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .09;
+    const half = G(.36), clip = c.createWaveShaper(), n = 1025, k = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i/(n-1)*2-1)*2, a = Math.abs(x); k[i] = a < .72 ? x : Math.sign(x)*(.72+.25*Math.tanh((a-.72)/.25)); } clip.curve = k; this.end = G(1);
+    this.master.connect(pre); pre.connect(this.dull); this.dull.connect(glue); glue.connect(lim); lim.connect(half); half.connect(clip); clip.connect(this.end); this.end.connect(c.destination);
+    for (const b of [...OUTSIDE, ...INSIDE]) { const q = this.ch[b] = { in:G(1), lp:null, dk:G(1), out:G(0), lean:1 }; let a = q.in; if (OUTSIDE.includes(b) || b === 'radio') { q.lp = c.createBiquadFilter(); q.lp.type = 'lowpass'; q.lp.frequency.value = 20000; q.lp.Q.value = .3; a.connect(q.lp); a = q.lp; } a.connect(q.dk); q.dk.connect(q.out); q.out.connect(this.master); this.bus[b] = q.in; q.out.gain.value = this.level(b); }
+    this.bus.out = this.bus.world; this.bus.sfx = this.bus.body; this.space.start(c);
+  }
+  level(b) { return (MIX[b] ?? 1)*(this.vol[GROUP[b]] ?? 1)*this.ch[b].lean*(this.held && WORLD.includes(b) ? 0 : 1); }
+  trim(b, t = .08) { const q = this.ch[b]; if (q) q.out.gain.setTargetAtTime(this.level(b), this.ctx.currentTime, t); }
+  /** sliders of the settings: master, music, voice, town (street and crowd), sfx; also a single bus */
+  set(b, v) { this.vol[b] = v; if (!this.ctx) return; if (b === 'master') this.master.gain.setTargetAtTime(v, this.ctx.currentTime, .05); else for (const k in this.ch) if (GROUP[k] === b) this.trim(k, .05); }
+  /** lasting change of one bus on top of the slider, e.g. music steps back while somebody speaks */
+  lean(b, f, t = .3) { const q = this.ch[b]; if (!q || Math.abs(q.lean-f) < .01) return; q.lean = f; this.trim(b, t); }
+  /** low-pass of a bus: the town behind closed windows */
+  veil(b, hz, t = .15) { const q = this.ch[b]; if (!q?.lp || Math.abs((q.hz || 20000)-hz) < hz*.03) return; q.hz = hz; q.lp.frequency.setTargetAtTime(hz, this.ctx.currentTime, t); }
+  /** a blast: everything but `keep` steps back by `depth` (0..1) for `hold` seconds */
+  duck(depth, hold, keep = 'world', rel = .35) { const t = this.ctx.currentTime; if (t < (this.dkT || 0) && depth < this.dkD) return; this.dkT = t+hold; this.dkD = depth; for (const b in this.ch) { if (b === keep || b === 'ui') continue; const p = this.ch[b].dk.gain; p.cancelScheduledValues(t); p.setTargetAtTime(1-depth, t, .012); p.setTargetAtTime(1, t+hold, rel); } }
+  /** ringing ears: k 0..1, the world comes back over a few seconds */
+  ears(k) { if (k < .08) return; const t = this.ctx.currentTime, p = this.dull.frequency, q = this.pre.gain; p.cancelScheduledValues(t); q.cancelScheduledValues(t); p.setTargetAtTime(20000-19500*Math.min(1, k*1.3), t, .01); p.setTargetAtTime(20000, t+.5+1.6*k, 1.1+k); q.setTargetAtTime(1-.6*k, t, .02); q.setTargetAtTime(1, t+.5+1.6*k, 1); this.event('ears', { k, vol:k }); }
+  /** the game stands still: the world falls silent, the menu can still be heard; after a while the whole engine sleeps */
+  pause(on) { this.held = on; if (!this.ctx) return; for (const b of WORLD) this.trim(b, on ? .06 : .12); clearTimeout(this.pt); if (on) this.pt = setTimeout(() => this.sleep(true), document.hidden ? 300 : 90000); else this.sleep(false); }
+  sleep(on) { this.asleep = on; try { on ? this.ctx?.suspend?.() : this.ctx?.resume?.(); } catch {} }
+
+  // ------------------------------------------------------------------ files
+  get(name) {
+    if (this.buf[name]) return this.buf[name]; const e = this.idx[name]; if (!e || !this.ctx) return Promise.resolve(null); const keep = b => { if (b && b.length*b.numberOfChannels*4 > SMALL) this.big.set(name, performance.now()); return b; };
+    if (this.pack?.[name]) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
+    return this.buf[name] = fetch(new URL('assets/audio/' + e.file, base)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(keep).catch(() => { this.buf[name] = null; return null; });
+  }
+  preload(list) { if (!this.ready) { this.when(() => this.preload(list)); return; } let i = 0; const f = () => { for (let k = 0; k < 3 && i < list.length; k++) this.get(list[i++]); if (i < list.length) setTimeout(f, 60); }; f(); }
+
+  // ------------------------------------------------------------------ playing
+  /** one source with everything behind it; s.g = its volume, s.base = level of the file, s.pan = its place */
+  node(name, buf, o) {
+    const c = this.ctx, e = this.idx[name] || {}, s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = o.rate || 1; if (o.loop ?? e.loop) { s.loop = true; if (e.loopEnd) { s.loopStart = e.loopStart; s.loopEnd = e.loopEnd; } } s.base = e.gain ?? 1; g.gain.value = s.base*(o.vol ?? 1); s.connect(g); s.g = g; return this.chain(s, g, o);
+  }
+  /** gain -> low-pass -> panner -> bus, and the share that goes into the echo */
+  chain(s, g, o) {
+    const c = this.ctx, bus = this.bus[ALIAS[o.bus] || o.bus || 'world'] || this.bus.world; let out = g; if (o.x === undefined) { out.connect(bus); if (o.echo > 0) { const w = s.w = c.createGain(); w.gain.value = o.echo*.5; g.connect(w); w.connect(this.space.in); } return s; }
+    const q = this.space.look(o.x, o.y, o.z, o.clear); if (o.move || q.cut < 14000) { const f = s.lp = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = q.cut; g.connect(f); out = f; } if (o.echo > 0) { const w = s.w = c.createGain(); w.gain.value = this.space.send(o.echo, q, o); out.connect(w); w.connect(this.space.in); }
+    const p = s.pan = c.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 5; p.rolloffFactor = o.roll || 1.1; p.maxDistance = 1500; p.positionX.value = o.x; p.positionY.value = o.y; p.positionZ.value = o.z; out.connect(p); p.connect(bus); return s;
+  }
+  /** takes a finished source out of the graph */
+  cut(s) { s.onended = null; try { s.disconnect(); s.g.disconnect(); s.lp?.disconnect(); s.pan?.disconnect(); s.w?.disconnect(); s.hp?.disconnect(); s.fx?.forEach(q => q.disconnect()); } catch {} }
+  running() { let n = 0; for (const l of this.loops) if (l.s) n++; return n; }
+  /** room for one more? if not, the least important sound makes way, or the new one is not played */
+  room(pri, loud) { if (this.live.length+(this.lc ?? this.running()) < this.max) return true; let w = null; for (const v of this.live) if (!w || v.pri < w.pri || v.pri === w.pri && v.loud < w.loud) w = v; if (!w || w.pri > pri || w.pri === pri && w.loud >= loud) return false; this.end1(w); return true; }
+  end1(v) { const i = this.live.indexOf(v); if (i >= 0) this.live.splice(i, 1); const t = this.ctx.currentTime, s = v.s; s.g.gain.setTargetAtTime(0, t, .012); s.onended = () => { this.cut(s); v.end?.(); }; try { s.stop(t+.06); } catch {} }
+  /** one-shot; o: vol, rate, x,y,z, ref, roll, delay, bus, echo, pri 1..9, end() */
+  play(name, o = {}) {
+    if (!this.ready || this.asleep) return; if (Array.isArray(name)) name = name[Math.floor(Math.random()*name.length)]; const T = this.ctx.currentTime+(o.delay || 0), f = b => {
+      if (!b) { o.end?.(); return; } const now = this.ctx.currentTime; if (now > T+.6) { o.end?.(); return; } const pri = o.pri ?? 4, loud = (o.vol ?? 1)*(this.idx[name]?.gain ?? 1)*(o.x === undefined ? 1 : this.space.fall(o.x, o.y, o.z, o.ref || 5, o.roll || 1.1)); if (loud < .0025 || !this.room(pri, loud)) { o.end?.(); return; }
+      const s = this.node(name, b, o.echo === undefined && o.x !== undefined && !o.bus ? { ...o, loop:false, echo:.16 } : { ...o, loop:false }), v = { s, pri, loud, n:o.ev || name, end:o.end }; this.live.push(v); s.start(Math.max(T, now)); s.onended = () => { this.cut(s); const i = this.live.indexOf(v); if (i >= 0) this.live.splice(i, 1); v.end?.(); }; };
+    const b = this.get(name); b.then(f);
+  }
+  /** loop handle: vol(), rate(), at(), stop(); starts silent when vol is 0. o.sync = audio time of beat 0 */
+  loop(name, o = {}) { return this.ready ? new Loop(this, name, o) : NONE; }
+  event(name, o) { this.ev.fire(name, o); }
   /** sound of the vehicle the player drives */
   engine(type, s) { return new EngineSound(this, type, s); }
-}
-export const KIND = t => /bus|truck|van|sherut|ambulance|watercannon|kiosk/.test(t) ? 'diesel' : t === 'ev' ? 'electric' : /^scooter/.test(t) ? 'scooter' : /motorbike|policebike/.test(t) ? 'moto' : /escooter|bicycle|cart/.test(t) ? 'none' : 'car';
-class EngineSound {
-  constructor(A, type, s) { this.A = A; const k = this.k = KIND(type), names = k === 'car' ? ['engine_car_low','engine_car_mid','engine_car_high'] : k === 'none' ? [] : ['engine_'+k]; this.L = names.map(n => ({ n, h:A.loop(n, { vol:0 }), rpm:A.idx[n]?.rpm || 3000 })); this.road = A.loop('road_loop', { vol:0 }); this.sq = A.loop('tyre_screech_loop', { vol:0 }); this.gr = A.loop('skid_gravel_loop', { vol:0 }); this.wind = A.loop('amb_wind_high', { vol:0 }); this.s = s; this.load = 0; this.red = s.red || 6000; }
-  update(v, dt) {
-    const rpm = Math.max(v.rpm || 0, v.engineOn ? (v.s.idle || 0) : 0), thr = v.input.throttle, on = v.engineOn ? 1 : 0; this.load = damp(this.load, thr, 9, dt); const g = (.55 + 1.25*this.load) * on * (this.A.inside ? .8 : 1);
-    if (this.k === 'car') { const r = rpm, R = this.red/6400, a = clamp((r/R-1500)/1500), b = clamp((r/R-3600)/1700); const w = [1-a, a*(1-b), b]; this.L.forEach((q, i) => { q.h.vol(Math.sqrt(w[i])*g*(i === 0 ? 1.25 : 1)); q.h.rate(r/R/q.rpm); }); }
-    else if (this.L[0]) { const q = this.L[0], e = this.k === 'electric'; q.h.vol(e ? (.10+.8*this.load)*clamp(v.speed/9) : g); q.h.rate(e ? .35+v.speed/26 : rpm/q.rpm*(this.k === 'diesel' ? 1 : 1)); }
-    let slip = 0, soft = 0; for (const w of v.wheels) if (w.hit) { const e = clamp(((w.slip || 0)-.26)/.5)*Math.min(1, w.Fz/w.Fz0); if (w.surf === 6 || w.surf === 5 || w.surf === 7) soft = Math.max(soft, Math.min(1, v.speed*.03+e)); else slip = Math.max(slip, e); } const sp = clamp(v.speed/4); this.sq.vol(slip*sp*.6, .03); this.sq.rate(.82+clamp(v.speed/60)*.35+slip*.06); this.gr.vol(soft*.5, .05); const air = v.grounded ? 1 : .15; this.road.vol(clamp(v.speed/38)*1.05*air); this.road.rate(.6+v.speed/45); this.wind.vol(clamp((v.speed-14)/50)*1.3); this.wind.rate(.8+v.speed/80);
+  listener(cam) {
+    if (!this.ctx) return; const l = this.ctx.listener, e = cam.matrixWorld.elements; this.space.move(e[12], e[13], e[14], -e[8], -e[10]);
+    if (l.positionX) { l.positionX.value = e[12]; l.positionY.value = e[13]; l.positionZ.value = e[14]; l.forwardX.value = -e[8]; l.forwardY.value = -e[9]; l.forwardZ.value = -e[10]; l.upX.value = e[4]; l.upY.value = e[5]; l.upZ.value = e[6]; } else { l.setPosition(e[12], e[13], e[14]); l.setOrientation(-e[8], -e[9], -e[10], e[4], e[5], e[6]); }
   }
-  stop() { for (const q of this.L) q.h.stop(); this.road.stop(); this.sq.stop(); this.gr.stop(); this.wind.stop(); }
+  /** housekeeping, once a frame */
+  update(dt) {
+    if (!this.ready) return; this.space.update(dt); if ((this.t -= dt) > 0) return; this.t = .2; let n = 0; const now = performance.now();
+    for (const l of this.loops) { if (l.s) { n++; if (l.v <= .0015) { if ((l.still += .2) > 1.2) l.sleep(); } else if (l.s.pan) l.veil(); } } this.lc = n;
+    if (this.big.size > 14 && !(this.sweepT > now)) { this.sweepT = now+5000; const used = new Set(); for (const l of this.loops) if (l.s || l.wait) used.add(l.name); for (const v of this.live) used.add(v.n); for (const [k, t] of this.big) { if (used.has(k)) this.big.set(k, now); else if (now-t > 60000 && this.idx[k]?.kind !== 'gun') { this.buf[k] = null; this.big.delete(k); } } }
+  }
 }
