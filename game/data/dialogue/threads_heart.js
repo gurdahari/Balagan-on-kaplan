@@ -1303,7 +1303,7 @@ export const THREADS = [
       ['a12','a','ואתה קמת.',"And you got up.",{ mood:.3 }],
       ['b12','b','רצתי! הם כבר עמדו! זאת הפעם היחידה שבאמת רצתי.',"I ran! They were all standing there! It's the only time I ever really ran.",{ gives:'tenth', do:'laugh', mood:.45 }],
       ['a13','a','... והדג?',"... And the fish?",{ mood:.35 }],
-      ['b13','b','אחרי התפילה. דג, קרקר, נס קפה, וזבולון שואל מה שלומך.',"After prayers. Fish, a cracker, instant coffee, and Zevulun asks how you are.",{ mood:.35 }],
+      ['b13','b','אחרי התפילה. דג, קרקר, קפה נמס, וזבולון שואל מה שלומך.',"After prayers. Fish, a cracker, instant coffee, and Zevulun asks how you are.",{ mood:.35 }],
       ['a14','a','הוא לא מכיר אותי!',"He doesn't know me!",{ mood:.4 }],
       ['b14','b','תשעה אנשים שם יודעים שיש לך בדיקה ביום שלישי. ביקשתי שיגידו משהו.',"Nine men there know that you've got a test on Tuesday. I asked them to put in a word.",{ gives:'asks', sad:1, mood:.15, wait:1.3 }] ],
     ends:[
@@ -1322,7 +1322,7 @@ export const THREADS = [
         ['y5','a','את השכן שבאמת רץ.',"The neighbour who really does run.",{ do:'laugh', mood:.45 }] ],
         do:[['a','call'],['b','hug','a']], fact:'sleep' },
       { id:'coffee', say:[
-        ['z1','a','נס קפה.',"Instant coffee.",{ mood:.3 }],
+        ['z1','a','קפה נמס.',"Instant coffee.",{ mood:.3 }],
         ['z2','b','עם מים מהברז החם.',"With water from the hot tap.",{ mood:.35 }],
         ['z3','a','מחר אני {בא|באה} איתך. עם קפה אמיתי.',"Tomorrow I'm coming with you. With real coffee.",{ do:'chop', mood:.35 }],
         ['z4','b','בשש?',"At six?",{ mood:.35 }],
