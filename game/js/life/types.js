@@ -5,12 +5,12 @@ import { MV } from '../crowd/moves.js';
 import { AREAS, PLAIN } from '../../data/rhythm.js';
 import { TIES } from '../../data/company.js';
 import { ROLES, TYPES, TOPS, PART } from '../../data/types.js';
-import { lookFor, HAIR, CLOTH, BEARD } from '../actors/looks.js';
+import { dressAs, Faces, HAIR, BEARD } from '../actors/looks.js';
 import { gear } from './gear.js';
 const R = Math.random, PI = Math.PI, words = s => s ? s.split(' ').filter(Boolean) : [], one = L => L[Math.floor(R()*L.length)], pick = L => { let s = 0; for (const q of L) s += q[1]; s *= R(); for (const q of L) if ((s -= q[1]) <= 0) return q[0]; return L[0]?.[0]; };
 const list = s => words(s).map(q => { const [a, b] = q.split(':'); return [a, b === undefined ? 1 : +b]; }), FIG = { f:'female_adult_', m:'male_adult_', bf:'business_female_', bm:'business_male_', sp:'sports_male_', dl:'delivery_male_', cw:'construction_male_' };
 /** the tables in a form that is quick to use */
-export const ROLE = Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, { ...r, k, id:'ty_'+k, who:words(r.who).map(s => s.replace(/^([a-z]+)(\d+)$/, (_, a, n) => FIG[a]+n)), hair:words(r.hair), top:words(r.top), pants:words(r.pants), look:r.look || {}, way:list(r.way), wear:words(r.wear).map(s => s.split(':')), pose:words(r.pose), cycle:words(r.cycle), sit:words(r.sit), pass:list(r.pass), does:words(r.does).map(s => { const [a, w] = s.split(':'), m = a.match(/^(\w+)\*(\d+)-(\d+)$/); return [m ? [m[1], +m[2], +m[3]] : [a], +w || 1]; }) }]));
+export const ROLE = Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, { ...r, k, id:k === 'driver' ? 'neutral' : 'ty_'+k.replace(/_[fmg]$/, ''), who:words(r.who).map(s => s.replace(/^([a-z]+)(\d+)$/, (_, a, n) => FIG[a]+n)), hair:words(r.hair), top:words(r.top), pants:words(r.pants), look:r.look || {}, way:list(r.way), wear:words(r.wear).map(s => s.split(':')), pose:words(r.pose), cycle:words(r.cycle), sit:words(r.sit), pass:list(r.pass), K:{ id:'ty_'+k, age:[1,0,0], dye:0, pants:r.pants, legs:r.legs, shoes:r.shoes, cut:r.cut, print:r.print, pat:r.pat, beard:r.look?.beard ? Array.from({ length:7 }, (_, i) => i === BEARD[r.look.beard] ? 1 : 0) : r.age === 0 ? [.5,.3,0,.02,.14,.04,0] : null }, does:words(r.does).map(s => { const [a, w] = s.split(':'), m = a.match(/^(\w+)\*(\d+)-(\d+)$/); return [m ? [m[1], +m[2], +m[3]] : [a], +w || 1]; }) }]));
 export const TYPE = Object.fromEntries(Object.entries(TYPES).map(([k, y]) => [k, { ...y, k, is:new Map(list(y.is)), at:new Map(list(y.at)), h:words(y.h).map(s => { const [a, w] = s.split(':'), [x, z] = a.split('-').map(Number); return [x, z, +w || 1]; }), d:y.d ? words(y.d).map(Number) : null, co:y.co.map(c => [c.slice(1), c[0]]) }]));
 /** what is in the right hand in these motions; a cup only shows when the arm holds it, everything else stays in the hand */
 const PHONE = /^(phone_text|phone_talk|phone_listen|walk_texting|walk_call|sit_phone)$/, SIP = /^(drink|drink_idle|walk_coffee|sit_coffee)$/, CUP = /^(iced_coffee|coffee_cup|mug)$/, FARPOSE = { phone_text:'text', phone_talk:'text', film:'text', smoke:'smoke', talk_neutral_1:'talk', listen:'arms', arms_crossed:'arms' };
@@ -40,7 +40,7 @@ export class Types {
   /** a type that belongs here and now, with those who come along; null = ordinary people. How many there are of each kind already decides which one is next */
   draw(T, i, mode, max) {
     if (!this.on || !T.rhythm) return null; const a = AREAS[i], k = a ? a.is : PLAIN[i-AREAS.length]?.[0], part = (PART[k] || PART.home)[mode]*this.k; if (R() > part) return null; const g = this.g, h = g.sky.hours, d = T.rhythm.day, wet = g.sky.rain > .3, W = this.W ||= [], C = this.C ||= {}; if (this.ct !== T.t || T.first) { this.ct = T.t; for (const id in TYPE) C[id] = 0; for (const c of T.list) if (c.ty && c.d2 < 9e9) C[c.ty]++; }
-    let s = 0, n = 0; for (const id in TYPE) { const y = TYPE[id], w = this.w(y, i, mode, h, d, wet)/(1+2.2*C[id])**1.4; W[n++] = w; s += w; } if (s < .05) return null; let r = R()*s; n = 0; for (const id in TYPE) if ((r -= W[n++]) <= 0) { const y = TYPE[id], L = y.co.filter(c => c[0].length <= Math.max(1, max)); if (!L.length) return null; C[id]++; return { T:y, who:pick(L) }; } return null;
+    let s = 0, n = 0; for (const id in TYPE) { const y = TYPE[id], w = this.w(y, i, mode, h, d, wet)/(1+2.2*C[id])**1.4; W[n++] = w; s += w; } if (s < .05) return null; let r = R()*s; n = 0; for (const id in TYPE) if ((r -= W[n++]) <= 0) { const y = TYPE[id]; let L = y.co.filter(c => c[0].length <= Math.max(1, max)); if (mode === 2 && L.some(c => c[0].length === max)) L = L.filter(c => c[0].length === max); if (!L.length) return null; C[id]++; return { T:y, who:pick(L) }; } return null;
   }
   /** the company c of one becomes the type: persons, looks, things */
   dress(T, c, { T:y, who }) {
@@ -49,9 +49,13 @@ export class Types {
     c.m.forEach((q, i) => { q.p.tw = c; q.lat = c.n > 3 ? ((i%2)-.5)*d : (i-(c.n-1)/2)*d; q.lon = c.n > 3 ? -Math.floor(i/2)*.95 : 0; T.row(q); }); this.n++; return c;
   }
   person(T, y, r, av) {
-    const g = this.g, wet = g.sky.rain > .3, p = T.person({ k:r.age === 2 ? 'old' : r.age ? 'ty' : 'night', way:r.way, v:1, run:0 }, av); p.life = null; p.ty = y.k; p.role = r.id; p.tr = r; if (r.age < 2) { p.age = p.old = r.age; }
-    const L = r.look, hat = r.wear.some(w => /cap|beanie|hat|helmet/.test(w[0])), o = { hair:HAIR[one(r.hair)] ?? 0, pants:CLOTH[one(r.pants)] ?? 0, hat }; for (const k of ['sides','vol','belly','muscle','stoop']) if (L[k] !== undefined) o[k] = L[k]; if (av.sex === 'm' && L.beard) o.beard = BEARD[L.beard]; if (av.hair && !av.tags.includes('hijab')) { const q = lookFor(g.bodies, av, r.age, R, o); p.k.hair = q.hair; p.k.look = q.look; } if (av.tintable) { const c = TOPS[one(r.top)], k = .92+R()*.14; p.k.tint = [c[0]*k, c[1]*k, c[2]*k, 1]; }
-    if (r.bare) p.wear = p.wear.filter(w => !w.way); for (const [n, at, col] of r.wear) { p.wear = p.wear.filter(w => w[1] !== at); const off = OFF[n], e = [n, at, off || null, col ? TOPS[col] : null]; e.ty = 1; p.wear.push(e); } this.hands(p, p.walk?.name); return p;
+    const g = this.g, D = g.dress; g.dress = p => { p.age = r.age === 1 && R() < .12 ? 2 : r.age; this.clothes(p, r); }; let p; try { p = T.person({ k:'ty', way:r.way, v:1, run:0 }, av); } finally { g.dress = D; } p.life = null; p.ty = y.k; p.role = r.id; p.tr = r;
+    if (r.bare) p.wear = p.wear.filter(w => !w.way); for (const [n, at, col] of r.wear) { p.wear = p.wear.filter(w => w[1] !== at); const e = [n, at, OFF[n] || null, col ? TOPS[col] : null]; e.ty = 1; p.wear.push(e); } this.hands(p, p.walk?.name); return p;
+  }
+  /** clothes, hair and body with the wardrobe of the street (js/actors/looks.js); the colours are those of the type */
+  clothes(p, r) {
+    const g = this.g, av = p.av, k = p.k, c = TOPS[one(r.top)] || TOPS.grey, q = .9+R()*.16; if (av.tintable) k.tint = [c[0]*q, c[1]*q, c[2]*q, 1]; dressAs(g, p, r.K, this.F ||= new Faces()); p.wear.length = 0; if (!k.look) return; if (av.hair && r.hair.length && !(p.old === 2 && r.age < 2)) k.hair = HAIR[one(r.hair)] ?? k.hair;
+    const L = k.look, o = r.look, set = (at, v) => { L[1] = L[1]-(Math.floor(L[1]/at)%16)*at+Math.round(Math.min(1, v)*15)*at; }; if (o.belly !== undefined) set(16, o.belly); if (o.muscle !== undefined) set(256, o.muscle); if (o.stoop !== undefined) set(4096, o.stoop);
   }
   /** what is in the hands while this motion plays */
   hands(p, clip) {
@@ -95,10 +99,10 @@ export class Types {
     const y = P.y+1.62, later = (s, f) => this.g.after?.(s, f); if (how === 'through') p.lookAt(P.x+dx/d*9, y+.25, P.z+dz/d*9, 2.2); else if (how === 'scan') { p.lookAt(P.x, P.y+.08, P.z, 1.5); p.scan = this.g.people.time+.85; later(.85, () => { if (!p.gone) p.lookAt(P.x, P.y+1.62, P.z, 1.6); }); } else if (how === 'finger') p.gesture('rega', { w:.95, fade:.2 }); else if (how === 'nod') { p.lookAt(P.x, y, P.z, 1.5); p.gesture('g_nod', { w:.9, fade:.2 }); } else if (how === 'smile') p.lookAt(P.x, y, P.z, 2.6); else if (how === 'turn') p.lookAt(P.x, y, P.z, 4.2);
   }
   // ------------------------------------------------------------------ the dog walker
-  pets(T, c) { const p = c.m[0].p, n = p.tr.dogs, L = this.g.life.pets, q = c.m[0], s = q.yaw; p.pets = []; for (let i = 0; i < n; i++) { const a = L.put('dog', q.x0, q.z0, { owner:p, yaw:s, y:q.y0, keep:true, who:Math.floor(R()*997) }); a.trust = .5; a.side = n > 1 ? [.55,-.35,1.0,.1,-.8][i%5] : .6; a.lead = n > 1 ? [.9,1.25,.55,1.7,.7][i%5] : undefined; p.pets.push(a); } p.dog = p.pets[0]; }
+  pets(T, c) { const p = c.m[0].p, n = p.tr.dogs, L = this.g.life.pets, q = c.m[0], s = q.yaw; p.pets = c.pets = []; for (let i = 0; i < n; i++) { const a = L.put('dog', q.x0, q.z0, { owner:p, yaw:s, y:q.y0, keep:true, who:Math.floor(R()*997) }); a.trust = .5; a.side = n > 1 ? [.55,-.35,1.0,.1,-.8][i%5] : .6; a.lead = n > 1 ? [.9,1.25,.55,1.7,.7][i%5] : undefined; p.pets.push(a); } p.dog = p.pets[0]; }
   /** those far away are light and only know where they set out from; their dogs want to know where they are */
   lead(T, c) { if (c.st === 'whole') return; const q = c.m[0], p = q.p, d = T.t-q.t0; p.x = q.x0+q.vx*d; p.z = q.z0+q.vz*d; p.y = q.y0+q.vy*d; p.yaw = q.dyaw; p.v = Math.hypot(q.vx, q.vz); }
-  drop(c) { const L = this.g.life?.pets; for (const q of c.m) if (q.p.pets) { for (const a of q.p.pets) if (!a.gone) L.drop(a); q.p.pets = null; q.p.dog = null; } }
+  drop(c) { const L = this.g.life?.pets; for (const a of c.pets || []) { if (a.owner) a.owner.pets = a.owner.dog = null; if (!a.gone) L.drop(a); } c.pets = null; }
   /** for tests: the scenes of types, and how many of each there are within r metres */
   tell(r = 60) { const o = {}; for (const c of this.g.town?.list || []) if (c.ty && c.d2 < r*r) o[c.ty] = (o[c.ty] || 0)+1; return o; }
 }

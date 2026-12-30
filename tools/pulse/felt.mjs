@@ -7,7 +7,8 @@ const TIMES = [[8.5,1],[13,2],[18.5,2],[23.5,4],[12,5],[11,6]], QUICK = ['dizeng
 const plan = arg.includes('all') ? Object.keys(WAYS).flatMap(w => TIMES.map(([h, d]) => [w, h, d])) : (arg.filter(a => a.includes(':')).length ? arg.filter(a => a.includes(':')) : QUICK).map(s => { const [w, h, d] = s.split(':'); return [w, +h, +(d ?? 2)]; });
 /** what was typical before there were types: kinds of passers-by that one recognises at a glance */
 const KIND = { dog:'dog_walker', run:'runner', sold:'soldier', tour:'tourists', pray:'on the way to prayer', culture:'theatre people' }, BIG = 45, SMALL = 14;
-const g = await boot('manual&worker=0&q='+Q); await g.begin(); const errs = [], e0 = console.error; console.error = (...a) => { errs.push(a.map(x => x?.stack?.split('\n').slice(0, 2).join(' ') || String(x)).join(' ').slice(0, 260)); };
+process.on('unhandledRejection', e => { const s = String(e?.stack || e).slice(0, 200); if (!/decodeAudioData/.test(s)) errs.push(s); }); // there is no sound here
+const errs = [], e0 = console.error, g = await boot('manual&worker=0&q='+Q); await g.begin(); console.error = (...a) => { errs.push(a.map(x => x?.stack?.split('\n').slice(0, 2).join(' ') || String(x)).join(' ').slice(0, 260)); };
 const STATIC = (await import('../../game/js/phys/world.js')); const mask = STATIC.groups(0xffff, STATIC.G.STATIC);
 /** everything there is now that somebody from here would know again: [id, which one, x, y, z, far] */
 const sights = () => {
