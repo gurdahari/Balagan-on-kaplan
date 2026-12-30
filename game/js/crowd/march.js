@@ -19,13 +19,15 @@ export function streets(G, a, b) {
   for (const [l, s, d] of A) go(l, s, d*1.6, null);
   while (Q.length) { let i = 0; for (let k = 1; k < Q.length; k++) if (D.get(Q[k]) < D.get(Q[i])) i = k; const l = Q.splice(i, 1)[0], d = D.get(l); if (d > best) break; for (const n of l.next) if (ok(n)) go(n, 0, d, l); }
   if (!end) return null; const L = [end], W = []; for (let f = end.from; f;) { const p = P.get(f); L.unshift({ l:f, a:p.a, b:f.len }); f = p.from; }
-  for (const { l, a:s0, b:s1 } of L) { const n = Math.max(1, Math.round((s1-s0)/7)); for (let i = 0; i <= n; i++) { G.at(l, s0+(s1-s0)*i/n, l.mid, q); const e = W[W.length-1]; if (!e || dist2(e[0], e[1], q.x, q.z) > 12) W.push([q.x, q.z, HALF]); } } return W;
+  for (const e of L) { const { l, a:s0, b:s1 } = e, n = Math.max(1, Math.round((s1-s0)/7)); for (let i = 0; i <= n; i++) { G.at(l, s0+(s1-s0)*i/n, l.mid, q); const w = W[W.length-1]; if (!w || dist2(w[0], w[1], q.x, q.z) > 12) W.push([q.x, q.z, HALF]); } e.m1 = long(W); } L.forEach((e, i) => e.m0 = i ? L[i-1].m1 : 0); W.links = L; return W;
 }
 /** where a march is at metre s of its streets, for the clock and the page on the phone */
 export function spotAt(W, s) { for (let i = 1; i < W.length; i++) { const d = Math.hypot(W[i][0]-W[i-1][0], W[i][1]-W[i-1][1]); if (s < d || i === W.length-1) { const k = clamp(s/d); return [W[i-1][0]+(W[i][0]-W[i-1][0])*k, W[i-1][1]+(W[i][1]-W[i-1][1])*k]; } s -= d; } return W[0]; }
 export const long = W => { let s = 0; for (let i = 1; i < W.length; i++) s += Math.hypot(W[i][0]-W[i-1][0], W[i][1]-W[i-1][1]); return s; };
+/** the open lane next to an offset */
+const near = (l, o) => { let k = 0, d = 1e9; l.off.forEach((q, i) => { const e = Math.abs(q-o)+(l.open[i] ? 0 : 50); if (e < d) { d = e; k = i; } }); return k; };
 export class March {
-  constructor(S) { this.S = S; this.on = false; this.pt = Array.from({ length:15 }, () => [0, 0]); this.np = 0; }
+  constructor(S) { this.S = S; this.on = false; this.pt = Array.from({ length:14 }, () => [0, 0]); this.np = 0; }
   /** they set off; s > 0 = they are already that many metres on their way (the player comes near while they walk) */
   begin(M, s = 0) {
     const S = this.S, C = S.crowd, W = C.flow, me = S.id, G = S.group, tr = s > 0 ? { L:[], i:0 } : S.trace(M.way), L = [...tr.L, ...M.way.slice(tr.i)]; this.M = M; this.on = true; this.home = false; this.t = 0; this.k = 0; this.sing = 9; this.was = new Map(); this.hi = this.lo = s; this.me = null; if (L.length < 2) { this.on = false; return; }
@@ -37,7 +39,7 @@ export class March {
     const T = [0, 0], put = (a, off, lat) => { this.off[a] = off; C.busy[a] = 0; W.lost[a] = 0; let m = Math.max(.1, W.metre(R, C.px(a), C.pz(a))); if (s > 0) { m = Math.max(.1, s-off); W.point(R, m, lat); C.back(a, W.tx, W.tz); } W.path(a, this.r, m, lat, s > 0 ? PACE/W.own(a) : 0, R.len); };
     const bare = a => C.bi[a] < 0 && !C.fig[a], pairs = order.filter(g => all(g).length > 1), two = [...pairs.filter(g => all(g).filter(bare).length > 1), ...pairs.filter(g => all(g).filter(bare).length < 2)].slice(0, 2), first = S.first >= 0 && C.st[S.first] !== OFF ? S.first : -1; if (first >= 0) put(first, 0, 0);
     for (const g of [...two, ...(lead >= 0 ? [lead] : []), ...order.filter(g => !two.includes(g))]) { const K = all(g).filter(a => a !== first).sort((a, b) => bare(b)-bare(a)), bar = two.includes(g), side = T[0] <= T[1] ? 0 : 1, o = T[side]; if (!K.length) continue; T[side] += Math.ceil(K.length/2)*ROW+.2; K.forEach((a, i) => { const f = bar && i < 2; if (f) { this.front.push(a); C.role[a] = MV.bar+1; } put(a, o+(i>>1)*ROW, (side ? 1 : -1)*(f ? .47+.52*i : .25+.5*(i&1))); if (f) W.ar[a] = MV.bar+1; }); }
-    this.road = long(tr.L)+4; this.car = null; this.ct = S.q.n > 24 ? .5 : 1e9; this.board(s); S.g.after(s > 0 ? .5 : 5, () => { if (S.id === me && this.on && !S.o.quiet) S.voice(S.first, 's_off', true); });
+    this.car = null; this.gap = 99; this.ct = S.q.n > 24 ? .5 : 1e9; this.board(s); S.g.after(s > 0 ? .5 : 5, () => { if (S.id === me && this.on && !S.o.quiet) S.voice(S.first, 's_off', true); });
   }
   /** the long banner in front, carried by the first row */
   board(s) {
@@ -56,11 +58,11 @@ export class March {
   land(a) { const C = this.S.crowd; this.free(a); if (!this.home) { C.flow.hold(a, 3); return; } C.flow.home(a); }
   update(dt) {
     if (!this.on || !(dt > 0)) return; const S = this.S, C = S.crowd, W = C.flow, R = W.routes[this.r], M = this.M; this.t += dt; if ((this.sing -= dt) < 0) { if (S.act === 'chant' || S.act === 'sing') { C.song = null; C.set('calm'); S.act = 'chat'; this.sing = 7+rnd()*9; } else { const H = S.o.quiet ? [] : S.heard(); if (!H.length) { this.sing = 30; } else if (rnd() < .72) S.chant(any(H), 2); else { S.act = 'sing'; C.song = 'chant_oh'; C.set('sing'); } this.sing = 14+rnd()*6; } }
-    this.wave(R); this.drive(R, dt); if ((this.k -= dt) > 0) return; const h = .3-this.k; this.k = .3; let hi = -1e9, lo = 1e9, n = 0, sum = 0, lag = 0, late = 0;
-    for (let a = 0; a < C.n0; a++) if (C.st[a] === PATH && W.rt[a] === this.r) { const m = Math.max(.1, W.metre(R, C.px(a), C.pz(a))), e = this.ref-this.off[a]-m; W.rs[a] = m; W.rv[a] = e < -.45 ? 0 : clamp(1+e*.32, .3, 1.7)*PACE/W.own(a); n++; sum += m; lag += Math.max(0, e); if (e > 1.2 && this.front.includes(a)) late++; if (m > hi) hi = m; if (m < lo) lo = m; }
-    const go = n ? MPS*h*clamp(1.5-lag/n*.5, .2, 1)*(late ? .5 : 1) : 0, me = this.me, p = S.g.player; this.ref += go; if (me && !p.car && dist2(p.pos.x, p.pos.z, S.x, S.z) < (S.r+4)**2) me.d += go;
-    if (n) { const m = sum/n; this.hi = hi; this.lo = Math.max(lo, m-30); W.point(R, (this.hi+this.lo)/2, 0); S.x = W.tx; S.z = W.tz; S.r = (this.hi-this.lo)/2+3; S.y = S.g.city.T(S.x, S.z); M.s = Math.max(0, hi-this.pre); S.q.x = S.x; S.q.z = S.z; const len = this.hi-this.lo; this.np = Math.min(this.pt.length-1, Math.ceil(len/3)+2); for (let i = 0; i < this.np; i++) { W.point(R, this.lo-1+(len+2)*i/Math.max(1, this.np-1), 0); this.pt[i][0] = W.tx; this.pt[i][1] = W.tz; } if (this.car) { const p = this.pt[this.np++]; p[0] = this.car.x; p[1] = this.car.z; } }
-    if (!this.home) { if (hi > R.len-36) this.base(M.to); else if (n && dist2(S.x, S.z, this.cx ?? S.bx, this.cz ?? S.bz) > 24*24) this.move(S.x, S.z); } if (this.t > 6 && !n || this.t > R.len/MPS*1.4+90) { if (!this.home) this.base(M.to); for (let a = 0; a < C.n0; a++) if (C.st[a] === PATH && W.rt[a] === this.r) this.land(a); this.part(); this.stop(); [S.x, S.z] = [S.bx, S.bz]; S.size(); S.q.arrive(); if (me?.d > 25) { S.g.hud?.toast(say2(any(DEEDS.walked.say)).replace('{n}', Math.round(me.d)), 4200); if (!me.p.gone) S.g.life?.like(me.p, .3); S.g.after(2, () => S.on && S.voice(S.first, 's_thanks')); } }
+    this.wave(R); if ((this.k -= dt) > 0) return; const h = .3-this.k; this.k = .3; this.drive(R, h); let hi = -1e9, lo = 1e9, n = 0, sum = 0, lag = 0, late = 0;
+    for (let a = 0; a < C.n0; a++) if (C.st[a] === PATH && W.rt[a] === this.r) { const m = Math.max(.1, W.metre(R, C.px(a), C.pz(a))), e = this.ref-this.off[a]-m; W.rs[a] = m-Math.hypot(C.F[a*FS+4], C.F[a*FS+5])*clamp(C.t-C.F[a*FS+6], 0, 2); W.rv[a] = e < -.45 ? 0 : clamp(1+e*.32, .3, 1.7)*PACE/W.own(a); n++; sum += m; lag += Math.max(0, e); if (e > 1.2 && this.front.includes(a)) late++; if (m > hi) hi = m; if (m < lo) lo = m; }
+    const go = n && this.gap > 6 ? MPS*h*clamp(1.5-lag/n*.5, .2, 1)*(late ? .5 : 1) : 0, me = this.me, p = S.g.player; this.ref += go; if (me && !p.car && dist2(p.pos.x, p.pos.z, S.x, S.z) < (S.r+4)**2) me.d += go;
+    if (n) { const m = sum/n; this.hi = hi; this.lo = Math.max(lo, m-30); W.point(R, (this.hi+this.lo)/2, 0); S.x = W.tx; S.z = W.tz; S.r = (this.hi-this.lo)/2+3; S.y = S.g.city.T(S.x, S.z); M.s = Math.max(0, hi-this.pre); S.q.x = S.x; S.q.z = S.z; const len = this.hi-this.lo; this.np = Math.min(this.pt.length, Math.ceil(len/3)+2); for (let i = 0; i < this.np; i++) { W.point(R, this.lo-1+(len+2)*i/Math.max(1, this.np-1), 0); this.pt[i][0] = W.tx; this.pt[i][1] = W.tz; } }
+    if (!this.home) { if (hi > R.len-36) this.base(M.to); else if (n && dist2(S.x, S.z, this.cx ?? S.bx, this.cz ?? S.bz) > 24*24) this.move(S.x, S.z); } if (this.t > 6 && !n || this.t > R.len/MPS*1.4+90) { if (!this.home) this.base(M.to); for (let a = 0; a < C.n0; a++) if (C.st[a] === PATH && W.rt[a] === this.r) this.land(a); this.stop(); [S.x, S.z] = [S.bx, S.bz]; S.size(); S.q.arrive(); if (me?.d > 25) { S.g.hud?.toast(say2(any(DEEDS.walked.say)).replace('{n}', Math.round(me.d)), 4200); if (!me.p.gone) S.g.life?.like(me.p, .3); S.g.after(2, () => S.on && S.voice(S.first, 's_thanks')); } }
     else if (S.o.honk !== false && this.stuck() && rnd() < .05) S.honk(true);
   }
   /** is somebody at the wheel waiting behind them? */
@@ -69,20 +71,19 @@ export class March {
   wave(R) {
     const m = this.mesh, C = this.S.crowd, W = C.flow; if (!m?.parent) return; let s = 0, n = 0; for (const a of this.front) if (C.st[a] === PATH && W.rt[a] === this.r) { const q = W.rs[a]+Math.hypot(C.F[a*FS+4], C.F[a*FS+5])*clamp(C.t-C.F[a*FS+6], 0, 2); if (Math.abs(q-this.ref) < 1.2) { s += q; n++; } } m.visible = n > 0 && n >= this.front.length-1; if (!m.visible) return; s = s/n+.40; W.point(R, s+.6, 0); const x = W.tx, z = W.tz; W.point(R, s, 0); m.position.set(W.tx, C.F[this.front[0]*FS+1]+.70, W.tz); m.rotation.y = Math.atan2(x-W.tx, z-W.tz); const p = m.geometry.attributes.position, t = C.t; for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i); p.setZ(i, .05*Math.sin(u*2.1+t*3.1)+.03*Math.sin(u*4.7-t*4.3+v*3)-.04*Math.abs(u)); } p.needsUpdate = true;
   }
-  /** a patrol car with blue light drives ahead of them; it joins them while nobody looks, and leaves with the other cars at the end */
-  drive(R, dt) {
-    const S = this.S, g = S.g, C = g.cars, W = S.crowd.flow, to = clamp(this.ref+13, this.road, R.len-3); let c = this.car; if (!c) { if ((this.ct -= dt) > 0 || !C || this.ref > R.len-60) return; this.ct = 1; if (!g.look?.has('police')) return; W.point(R, to, 0); if (S.course.seen(W.tx, W.tz, 110)) return; c = this.car = new Car('police', { x:W.tx, z:W.tz, c1:[.94,.94,.94], dirt:.06 }); c.siren = c.lights = 1; c.yaw = 99; this.cs = to; C.loose.push(c); S.edge.cars.push(c); }
-    if (c.gone || c.v || c.moved || c === g.player.car) { this.car = null; return; } const v = clamp((to-this.cs)*.8, 0, 2.6); this.cs += v*dt; W.point(R, this.cs+1.4, 0); const x = W.tx, z = W.tz; W.point(R, this.cs-1.4, 0); const w = Math.atan2(x-W.tx, z-W.tz); c.yaw = c.yaw > 90 ? w : c.yaw+clamp(wrap(w-c.yaw), -dt*.6, dt*.6); c.x = (x+W.tx)/2; c.z = (z+W.tz)/2; c.speed = v; c.nx = undefined; C.ground(c);
+  /** a patrol car with blue light drives ahead of them, one of the cars of the street with its way and its pace given; it joins them while nobody looks, and at the end it drives on */
+  drive(R, h) {
+    const S = this.S, g = S.g, C = g.cars, G = g.graph, K = this.M.way.links, m = Math.max(0, this.ref-this.pre); let c = this.car; this.gap = 99;
+    if (!c) { if ((this.ct -= h) > 0 || !C || !g.look?.has('police') || this.ref > R.len-50) return; this.ct = 1; const q = K.find(q => m+14 < q.m1), l = q?.l, s = q && q.a+(m+14-q.m0)/Math.max(1, q.m1-q.m0)*(q.b-q.a); if (!q || s > l.len-3) return; const k = near(l, l.mid); if (l.cars.some(A => A.some(o => Math.abs(o.s-s) < 13))) return; const p = G.at(l, s, l.off[k]); if (S.course.seen(p.x, p.z, 110)) return; c = this.car = new Car('police', { x:p.x, y:p.y, z:p.z, yaw:p.yaw, c1:[.94,.94,.94], dirt:.05, ai:true, link:l, lane:k, s, speed:1, mood:.1, blink:0 }); c.siren = 1; c.escort = true; C.plan(c); l.cars[k].push(c); C.traffic.push(c); }
+    const i = K.findIndex(q => q.l === c.link); if (c.gone || c.gone2 || !c.ai || c === g.player.car || i < 0) { this.part(); return; } const q = K[i], n = K[i+1]?.l, at = q.m0+(c.s-q.a)/Math.max(1, q.b-q.a)*(q.m1-q.m0); this.gap = at-m;
+    if (n && c.nextLink !== n && c.link.next.includes(n)) { c.nextLink = n; c.nextLane = near(n, n.mid); c.turn = wrap(G.at(n, 0, 0).yaw-G.at(c.link, c.link.len, 0).yaw); } if (this.gap > 17) c.held = g.time+.6; c.mood = clamp(MPS+(13-this.gap)*.3, .4, 3.4)/c.link.v;
   }
-  /** the patrol car becomes one of the cars of the street */
-  part() {
-    const c = this.car, g = this.S.g, C = g.cars; this.car = null; if (!c || c.gone || c.v || c === g.player.car) return; const n = g.graph.nearest(c.x, c.z, undefined, 14, l => !l.low && l.go && Math.abs(wrap(g.graph.at(l, l.len/2, 0).yaw-c.yaw)) < 1.2); if (!n) return; const l = n.l, i = C.loose.indexOf(c), e = this.S.edge.cars.indexOf(c); let k = 0; l.off.forEach((o, j) => { if (l.open[j] && Math.abs(o-n.o) < Math.abs(l.off[k]-n.o)) k = j; }); if (i >= 0) C.loose.splice(i, 1); if (e >= 0) this.S.edge.cars.splice(e, 1); Object.assign(c, { ai:true, link:l, lane:k, s:n.s, speed:.5, mood:.9, blink:0, siren:0 }); C.plan(c); l.cars[k].push(c); C.traffic.push(c);
-  }
+  part() { const c = this.car; this.car = null; if (!c) return; c.siren = 0; c.escort = false; c.mood = .9; }
   /** cars see the column as a row of points in their lane */
   block(c, t) { if (!this.on || !this.np || dist2(c.x, c.z, this.S.x, this.S.z) > (this.S.r+55)**2) return; for (let i = 0; i < this.np; i++) t(this.pt[i][0], this.pt[i][1], 0, 1.5); }
   /** something has gone wrong (fright, rain): from here everybody goes his own way */
-  halt() { const S = this.S, x = S.x, z = S.z, C = S.crowd; if (!this.on) return; this.part(); this.stop(); this.move(x, z); S.settle(x, z, S.yaw); S.ways(); for (let a = 0; a < C.n0; a++) if (C.st[a] !== OFF) { C.hx[a] = C.px(a); C.hz[a] = C.pz(a); C.hy[a] = C.level(C.hx[a], C.hz[a]); C.hw[a] = C.F[a*FS+3]; this.free(a); if (C.st[a] === PATH && C.flow.rt[a] === this.r) C.flow.hold(a, 1+rnd()*2); } }
+  halt() { const S = this.S, x = S.x, z = S.z, C = S.crowd; if (!this.on) return; this.stop(); this.move(x, z); S.settle(x, z, S.yaw); S.ways(); for (let a = 0; a < C.n0; a++) if (C.st[a] !== OFF) { C.hx[a] = C.px(a); C.hz[a] = C.pz(a); C.hy[a] = C.level(C.hx[a], C.hz[a]); C.hw[a] = C.F[a*FS+3]; this.free(a); if (C.st[a] === PATH && C.flow.rt[a] === this.r) C.flow.hold(a, 1+rnd()*2); } }
   /** no longer part of the column: own role, empty hands */
   free(a) { const C = this.S.crowd, r = this.was?.get(a), p = C.up[a] && C.full.find(p => p.crowd === a); if (r !== undefined) C.role[a] = r; C.busy[a] = 0; C.flow.then[a] = C.flow.ar[a] = 0; if (p?.arms === 'carry_walk') p.hold(null); }
-  stop() { this.on = false; this.np = 0; this.car = null; this.mesh?.removeFromParent(); }
+  stop() { this.on = false; this.np = 0; this.part(); this.mesh?.removeFromParent(); }
 }

@@ -10,7 +10,7 @@ import { lookFor, covered } from '../actors/looks.js';
 import { CrowdAtlas } from './atlas.js';
 import { FarCrowd, crowdSet, stepOf, FS, ZT } from './far.js';
 import { Banners, sheet } from './banners.js';
-import { Flow, AT, OFF, HOLD } from './flow.js';
+import { Flow, AT, OFF, HOLD, PATH } from './flow.js';
 import { MV } from './moves.js';
 import { Folk } from './folk.js';
 const fr = v => v-Math.floor(v), CELL = 4, RS = .5, PG = 8, WALK = new Set([0,1,2,3,4,5,6,7,8,12,25,32]), ROAD = new Set([0,1,32]);
@@ -163,6 +163,9 @@ export class Crowd {
   wears(a) { const r = this.role[a]; return r > .5 && (this.carries(r) || r === MV.eat+1 && this.folk.hold.get(a)) || this.camp[a] > 1 && this.kit?.(a) || null; }
   /** how somebody nearby makes this motion: the plain clip or a variation of it that belongs to the person */
   how(m, sex, sd) { const M = this.at.mv[m], L = M.near?.[sex]; if (L) { let h = fr(sd*77.7+m*.37); for (let i = 0; i < L.length; i++) if ((h -= L[i].p) < 0) return L[i]; } return M[sex]; }
+  /** whoever has a way before him walks in his own manner, the whole way long; null = like everybody. along = the moment of it: metres of the way by the length of his stride */
+  manner(a, sex, sd) { const L = this.st[a] === PATH ? this.at.mv[MV.walk].gait?.[sex] : null; if (!L) return null; const w = this.girth[a] > .34 ? 3 : this.old[a] > 1 ? 2 : 1; let h = fr(sd*53.3); for (let i = 0; i < L.length; i++) { const q = L[i]; if (q.who ? q.who !== w : w > 2) continue; if ((h -= q.p) < 0) return q; } return null; }
+  along(a, L, sd) { const F = this.F, o = a*FS; return fr((this.flow.rs[a]+clamp(this.t-F[o+6], 0, 2)*Math.hypot(F[o+4], F[o+5]))/L+sd*7); }
   /** the moment of that motion, 0..1 */
   when(q, m, sd, ds, a) { return q.p === undefined ? fr(this.cyc(m, sd, ds, a)) : q.beat ? fr(this.beat*q.beat+sd*.13-ds*.0011) : fr(this.t/q.c.dur*(.92+sd*.16)+sd*7); }
   clear() { this.on = this.g.bodies.dim = false; this.g.bodies.lens.value = 1.15; for (const p of [...this.full]) this.g.people.remove(p); this.full.length = 0; this.far?.clear(); this.far = null; this.ban?.clear(); this.n = 0; }
@@ -259,7 +262,7 @@ export class Crowd {
     for (let u = 0; u < n; u++) {
       const a = I[u], o = a*FS, role = F[o+7], bi = this.bi[a], vv = F[o+4]*F[o+4]+F[o+5]*F[o+5], go = vv > .06; if (go && wk.n < 12 && Q.d[u] < 121) { const j = wk.n++*4, v = Math.sqrt(vv); W[j] = this.px(a); W[j+1] = this.pz(a); W[j+2] = F[o+4]/v; W[j+3] = F[o+5]/v; } if (bi >= 0 && Q.d[u] < bn.r2) { this.shift(bA[bi*16], bA[bi*16+2], c, go); bn.take(bi, this.sx, this.sz); } if (role < -.5) continue; let x = this.px(a), z = this.pz(a); if (Q.d[u] < 121) { this.shift(x, z, c, go); x += this.sx; z += this.sz; } const y = F[o+1], dx = x-c.x, dy = y+.95-c.y, dz = z-c.z, D = Math.sqrt(dx*dx+dy*dy+dz*dz), sd = F[o+10]; if (D >= near*(.94+.12*fr(sd*91.7))) continue; let out = false; for (let i = 0; i < 4; i++) { const N = pl[i].normal; if (N.x*x+N.y*(y+.95)+N.z*z+pl[i].constant < -1.15) { out = true; break; } } if (out) continue;
       const av = this.who[a], m = this.move(role, sd, this.zone[a], this.ds[a]), H = this.fig[a] ? this.hab.get(a) : null, own = this.now(H, m), mk = own ? 64+H.i : m, seen = t-this.yt[a] < .3, k = a*8, lod = D < this.fine*zk ? 0 : D < this.fine*3.2*zk ? 1 : 2; let yaw = F[o+3]; if (seen) { yaw = this.ya[a]+wrap(yaw-this.ya[a])*Math.min(1, (t-this.yt[a])*7); if (mk !== this.m1[a]) { this.m0[a] = this.m1[a]; this.mt[a] = t; } } this.ya[a] = yaw; this.yt[a] = t; this.m1[a] = mk;
-      const q = own || this.how(m, av.sex, sd), w = own ? fr((t-q.t0)/q.c.dur) : this.when(q, m, sd, this.ds[a], a), f = w*q.span*(q.c.frames-1), i = f|0, mix = (t-this.mt[a])*3.6; let fa = q.c.start+i, fb = fa+1, fm = lod < 2 ? f-i : 0; if (mix < 1) { const m0 = this.m0[a], h0 = m0 > 63 ? H?.L[m0-64] : null, m2 = m0 > 63 ? 0 : m0, q0 = h0 || this.how(m2, av.sex, sd); fb = fa; fa = q0.c.start+((h0 ? fr((t-h0.t0)/h0.c.dur) : this.when(q0, m2, sd, this.ds[a], a))*q0.span*(q0.c.frames-1)|0); fm = mix; } const h = yaw/2; QY.y = Math.sin(h); QY.w = Math.cos(h);
+      const q = own || m === MV.walk && this.manner(a, av.sex, sd) || this.how(m, av.sex, sd), w = own ? fr((t-q.t0)/q.c.dur) : q.L ? this.along(a, q.L, sd) : this.when(q, m, sd, this.ds[a], a), f = w*q.span*(q.c.frames-1), i = f|0, mix = (t-this.mt[a])*3.6; let fa = q.c.start+i, fb = fa+1, fm = lod < 2 ? f-i : 0; if (mix < 1) { const m0 = this.m0[a], h0 = m0 > 63 ? H?.L[m0-64] : null, m2 = m0 > 63 ? 0 : m0, q0 = h0 || this.how(m2, av.sex, sd); fb = fa; fa = q0.c.start+((h0 ? fr((t-h0.t0)/h0.c.dur) : this.when(q0, m2, sd, this.ds[a], a))*q0.span*(q0.c.frames-1)|0); fm = mix; } const h = yaw/2; QY.y = Math.sin(h); QY.w = Math.cos(h);
       K.girth = this.girth[a]; K.tone = T[k+4]/127.5+10*this.kip[a]; K.seed = sd; K.hair = this.hair[a]; for (let e = 0; e < 4; e++) K.look[e] = this.look[a*4+e]; K.tint[0] = T[k]/255; K.tint[1] = T[k+1]/255; K.tint[2] = T[k+2]/255; K.tint[3] = (T[k+3] > 127 ? 3 : 2)+(m === MV.text ? q.p ? 0 : 4 : m === MV.film ? 8 : 0); B.push(av.slots[lod], x, y+(m === MV.jump ? Math.abs(Math.sin(w*Math.PI))*.16 : 0), z, F[o+9], QY, fa, fb, fm, av.i, av.lum, K); const wear = own ? own.wear : H ? H.on : this.wears(a) || q.wear; if (wear) for (let e = 0; e < wear.length; e++) { const W = wear[e]; B.attach(W[0], av.sex, W[1], x, y, z, F[o+9], QY, fa, fb, fm, W[2], W[3], 0, sd); } cnt++;
     } this.drawn = cnt;
   }
