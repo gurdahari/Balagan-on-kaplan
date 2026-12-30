@@ -28,8 +28,8 @@ def main():
             if any(i not in S for i in r['src']): bad.append(r['en']+': source')
     js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')); clean = lambda d: {k: v for k, v in d.items() if v not in ('', [], None)}
     out = ["// Who sits in the office buildings of the area, 30 Dec 2026. Made by tools/map/tenants.py from tools/map/inputs/tenants.txt (sources there), do not edit by hand.",
-           "// b = building numbers of the city (bid in city.pack), x east, y north (z = -y in the game), use: office | homes | state | site (not open yet).",
-           "// t: k = kind of work place (WORK in citylogic.js), w = what it is [he, en], fl = floors, st: ok | old (older report, may have moved) | soon (contract signed, comes later) | leaving; src = numbers of SRC.",
+           "// b = building numbers of the city (bid in city.pack), x east, y north (z = -y in the game), use: office | homes | state | hotel | site (not open yet).",
+           "// t: k = kind of work place (WORK in citylogic.js), w = what it is [he, en], fl = floors, st: ok | old (older report, may have moved) | soon (contract signed, comes later) | leaving | listed (only in the open map data); src = numbers of SRC.",
            "// Names in plain letters are for the board in the lobby and for talk; what happens inside is invented (docs/CITY_LOGIC.md).", "export const SRC = {"]
     out += [f' {k}:{js(v)},' for k, v in S.items()]+['};', 'export const TOWERS = [']
     for t in T:

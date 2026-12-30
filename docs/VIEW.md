@@ -37,6 +37,7 @@ Settings: size of the picture (far .84, normal 1, close 1.18, very close 1.4), c
 `$W/view.js` (`VP.at`, `VP.old`, `VP.now`): the same place with the old and the new camera. `$W/follow.js` (`FO.go`): walking left turns the view by up to 45 degrees a second and the pitch comes back to .07; running into a bend 47; walking towards the camera 0.
 
 ## Open
-* closer view over the shoulder while bound to somebody (`g.focus`, helper minds sets it)
+* done 16:41: closer view over the shoulder while bound to somebody (`chat()` in camera.js reads `g.focus.p`): both in the picture, lens 4 degrees narrower, arm a fifth shorter; mouse and legs end it
+* done 16:57: on a phone the street sign stands beside the small map (it lay under the health bar)
 * a better enlarging filter for pictures below full resolution
 * the houses' second level of detail (world/facades.js R0, R1) does not know the lens yet
