@@ -2,7 +2,7 @@
 import { THREE } from '../render/shared.js';
 import { clamp, damp } from '../core/util.js';
 import { lang } from '../core/i18n.js';
-import { JOIN } from '../../data/rally.js';
+import { JOIN, word } from '../../data/rally.js';
 import { MV } from './moves.js';
 const fr = v => v-Math.floor(v), any = L => L[Math.floor(Math.random()*L.length)], ACTS = ['chant','clap','jump','light','flag','heckle'], CLIP = { chant:'chant_fist', clap:'clap_1', jump:'jump_chant', light:'phone_light', flag:'flag_big' }, SEED = .37, DS = -1;
 export class Join {
@@ -16,7 +16,7 @@ export class Join {
   do(k) {
     const g = this.g, C = this.r.crowd, hero = g.player.hero; this.tip = Math.max(this.tip, 6); if (this.k === k && (k === 'light' || k === 'flag')) { this.stop(); return; } if (g.time < (this.busy || 0)) return; this.stop(); this.busy = g.time+.5;
     if (k === 'heckle') { this.heckle(); return; } if (k === 'jump' && g.player.speed < .5) hero.an.play(CLIP.jump, { fade:.12, restart:true }); else hero.an.layer('join', CLIP[k], { mask:'upper', once:false, restart:true, fade:.18 }); this.k = k; this.t = 0; this.end = k === 'light' || k === 'flag' ? 1e9 : k === 'chant' ? 5.2 : 3.4; this.name = null; if (k === 'flag') { C.mine(true); g.sound.play('whoosh_1', { vol:.3 }); }
-    if (k === 'chant') { const L = this.r.R.chants.filter(n => n !== 'chant_oh' && n !== this.last); this.name = this.last = any(L); this.shout(this.r.R.words[this.name], 2600); }
+    if (k === 'chant') { const L = this.r.heard().filter(n => n !== this.last); this.name = this.last = any(L); this.shout(word(this.name), 2600); }
     // who joins: more people when nobody is speaking, and more for somebody who has started something before
     const busy = this.r.act === 'answer' || this.r.act === 'line'; if (k === 'chant' && busy && this.r.presence > .5) { this.shush(); return; } const p0 = { chant:.42, clap:.55, jump:.40, light:.30, flag:0 }[k]+this.fame*.35; this.wave = { k, got:0, need:7, p:p0, at:g.time+.55, n:0 };
   }
@@ -40,7 +40,7 @@ export class Join {
   }
   /** one after the other the people around do the same; from a certain number on the street takes it over */
   spread() {
-    const w = this.wave, g = this.g, T = g.people.time, R = this.r; if (g.time < w.at) return; w.at = g.time+.16+Math.random()*.2; w.n++; const L = this.near().filter(q => !q.join || q.join.t < T); if (w.n < 16 && L.length) { const q = L[Math.min(L.length-1, Math.floor(Math.random()*Math.min(L.length, 4+w.n)))]; if (Math.random() < w.p+w.got*.03) { q.join = { m:MV[w.k], t:T+(w.k === 'light' ? 9 : 4.5) }; w.got++; if (w.k === 'chant' && w.got%3 === 1) q.speak(this.r.R.words[this.name], 1900); } } if (w.k === 'flag') { this.wave = null; return; }
+    const w = this.wave, g = this.g, T = g.people.time, R = this.r; if (g.time < w.at) return; w.at = g.time+.16+Math.random()*.2; w.n++; const L = this.near().filter(q => !q.join || q.join.t < T); if (w.n < 16 && L.length) { const q = L[Math.min(L.length-1, Math.floor(Math.random()*Math.min(L.length, 4+w.n)))]; if (Math.random() < w.p+w.got*.03) { q.join = { m:MV[w.k], t:T+(w.k === 'light' ? 9 : 4.5) }; w.got++; if (w.k === 'chant' && w.got%3 === 1) q.speak(word(this.name), 1900); } } if (w.k === 'flag') { this.wave = null; return; }
     if (w.got >= w.need && R.raise(w.k, this.name)) { this.wave = null; this.fame = Math.min(1, this.fame+.18); g.hud.toast(any(w.k === 'light' ? JOIN.lights : JOIN.all).replace('{n}', R.crowd.n.toLocaleString('he-IL')), 4200, 'good'); g.emit('leadcrowd', { k:w.k, n:R.crowd.n }); return; } if (w.n >= 16 || !this.k) { this.wave = null; g.hud.toast(w.got < 2 ? any(JOIN.none) : JOIN.some.replace('{n}', w.got), 3400); }
   }
   /** the lamp of the phone */

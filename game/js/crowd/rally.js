@@ -2,13 +2,14 @@
 import { THREE, U, Geo, std } from '../render/shared.js';
 import { clamp, damp, hash, loadPack, dist2 } from '../core/util.js';
 import { lang, t } from '../core/i18n.js';
-import { PLACE, SIZE, HOURS, RALLIES, CALM } from '../../data/rally.js';
+import { PLACE, SIZE, HOURS, RALLIES, CALM, SHOUTS, word } from '../../data/rally.js';
 import { Crowd, DENS } from './crowd.js';
 import { Edge } from './edge.js';
 import { Join } from './join.js';
 import { CarIn } from './car.js';
 import { Aid } from './aid.js';
 import { Cops } from './cops.js';
+import { FS } from './far.js';
 const BPM = 125, LOOP = 7.68, UP = new THREE.Vector3(0, 1, 0);
 /** the stage of the event kit (docs/EVENT_KIT.md): levels of detail, colliders, printed cloth, LED wall */
 class Stage {
@@ -78,14 +79,24 @@ export class Rally {
   get presence() { const p = this.g.player.pos, c = this.g.started ? p : this.g.R.cam.position, dx = Math.max(PLACE.x0-c.x, 0, c.x-PLACE.x1), dz = Math.max(PLACE.z0-c.z, 0, c.z-PLACE.z1); return clamp(1-Math.hypot(dx, dz)/90); }
   /** the player has started something and the street takes it over, but only while nobody is speaking */
   raise(kind, name) {
-    if (this.act !== 'gap' && this.act !== 'react') return false; const C = this.crowd; this.held = { act:this.act, wait:Math.max(1.5, this.wait) }; this.act = 'mine'; if (kind === 'chant') { C.set('chant'); C.song = this.chant = name; this.reaction = name; this.wait = LOOP; this.show('', this.R.words[name], true); } else { C.set(kind); this.reaction = kind; this.wait = kind === 'light' ? 9 : 4.5; if (kind !== 'light') this.once('crowd_cheer_1', .7); } return true;
+    if (this.act !== 'gap' && this.act !== 'react') return false; const C = this.crowd; this.held = { act:this.act, wait:Math.max(1.5, this.wait) }; this.act = 'mine'; if (kind === 'chant') this.shout(name, 1, { hero:true, x:this.g.player.pos.x, y:this.g.player.pos.y+1.6, z:this.g.player.pos.z, sex:'m', id:1 }); else { C.set(kind); this.reaction = kind; this.wait = kind === 'light' ? 9 : 4.5; if (kind !== 'light') this.once('crowd_cheer_1', .7); } return true;
+  }
+  /** the chants of a list (or of this rally) that have been recorded */
+  heard(L = this.R.chants) { const I = this.g.sound?.idx, q = L.filter(n => n !== 'chant_oh' && (!I?.chant_oh || I[n])); return q.length ? q : this.R.chants.filter(n => n !== 'chant_oh' && (!I?.chant_oh || I[n])); }
+  /** a chant starts on the next bar of the common beat: `by` (the speaker, somebody with a megaphone, the player) calls, the street answers. A chant nobody has recorded yet is replaced by one that can be heard */
+  shout(id, rounds = 2, by = this.caller()) {
+    const g = this.g, C = this.crowd, en = lang() === 'en', L = this.heard(); if (!L.includes(id) && g.sound?.idx?.chant_oh && !g.sound.idx[id]) id = L[this.nx = ((this.nx ?? -1)+1)%L.length]; const b0 = Math.ceil(C.beat/4+.15)*4, w = (b0-C.beat)*60/BPM; this.chant = this.reaction = id; C.sing(id, b0, SHOUTS[id].bars, by); this.wait = w+LOOP*rounds; this.show('', word(id), true); if (this.presence > .1) g.hud?.subtitle(en ? 'The crowd' : 'הקהל', word(id, en), 5200); this.say('chant', { text:word(id), chant:id, t1:g.time+w, rounds, lead:by }); return this.wait;
+  }
+  /** who calls: on the stage the speaker, elsewhere the nearest person with a megaphone */
+  caller() {
+    const C = this.crowd, c = this.g.R.cam.position, S = this.stage; if (this.phase === 'stage' && this.speaker) { const q = this.R.program[Math.max(0, this.seg)]; return { pa:true, x:S.x, y:S.y+2.6, z:S.z, sex:q.sex, id:9000+Math.max(0, this.seg), who:q.who }; } let b = -1, bd = 1e9; for (const a of C.megas || []) { if (C.F[a*FS+7] < -50) continue; const d = dist2(C.px(a), C.pz(a), c.x, c.z); if (d < bd) { bd = d; b = a; } } return b < 0 ? null : { x:C.px(b), y:C.F[b*FS+1]+1.6, z:C.pz(b), sex:C.who[b].sex, id:9100+b, a:b };
   }
   program(dt) {
     if ((this.wait -= dt) > 0) return; if (this.act === 'stop') { this.soothe(); return; } if (this.act === 'mine') { this.act = this.held.act; this.wait = this.held.wait; this.reaction = null; this.crowd.set('calm'); return; } const P = this.R.program, C = this.crowd, en = lang() === 'en', H = this.g.hud;
     if (this.act === 'gap') { this.seg = (this.seg+1)%P.length; this.line = 0; this.bring(P[this.seg]); this.act = 'line'; this.wait = 1.6; C.set('clap'); this.once('crowd_cheer_2', .5); this.show('', P[this.seg].who.he, false); return; }
     const s = P[this.seg]; if (this.act === 'react') { this.line++; this.reaction = null; if (this.line >= s.lines.length) { this.act = 'gap'; this.wait = 5+Math.random()*3; C.set('calm'); this.show('', this.seg === P.length-1 ? 'קפלן' : 'מוצאי שבת בקפלן', true); this.say('gap'); return; } this.act = 'line'; C.set('listen'); }
     if (this.act === 'line') { const [text, re] = s.lines[this.line], ms = 1500+text.length*72; if (this.line) C.set('listen'); this.show(s.who.he, text, false); if (this.presence > .1) { H?.subtitle(en ? s.who.en : s.who.he, text, ms+500); this.g.scape?.announce(text, s.sex, this.presence); } this.wait = ms/1000; this.act = 'answer'; this.re = re; const E = this.g.event; if (E) E.speech = { id:`${this.R.era}_${this.seg}_${this.line}`, text, start:this.g.time, sex:s.sex, who:s.who, length:ms/1000 }; this.say('speech', { who:s.who, text }); return; }
-    if (this.act === 'answer') { const re = this.re; this.act = 'react'; if (this.g.event) this.g.event.speech = null; C.song = re.startsWith('chant_') ? re : re === 'sing' ? 'chant_oh' : null; if (re.startsWith('chant_')) { C.set('chant'); this.chant = re; this.wait = LOOP*2; this.show('', this.R.words[re], true); if (this.presence > .1) H?.subtitle(en ? 'The crowd' : 'הקהל', this.R.words[re], 5200); } else if (re === 'cheer') { C.set('cheer'); this.wait = 4.4; this.once('crowd_cheer_1', .9); this.once('crowd_cheer_2', .8, .5); } else if (re === 'clap') { C.set('clap'); this.wait = 3.6; } else if (re === 'light') { C.set('light'); this.wait = 9; } else { C.set('sing'); this.chant = 'chant_oh'; this.wait = LOOP*4; } this.reaction = re; this.say(re.startsWith('chant_') ? 'chant' : re === 'light' || re === 'sing' ? re : 'react', { text:this.R.words[re] || '' }); }
+    if (this.act === 'answer') { const re = this.re; this.act = 'react'; if (this.g.event) this.g.event.speech = null; C.song = re === 'sing' ? 'chant_oh' : null; if (re.startsWith('chant_')) { this.shout(re, 2); return; } if (re === 'cheer') { C.set('cheer'); this.wait = 4.4; this.once('crowd_cheer_1', .9); this.once('crowd_cheer_2', .8, .5); } else if (re === 'clap') { C.set('clap'); this.wait = 3.6; } else if (re === 'light') { C.set('light'); this.wait = 9; } else { C.set('sing'); this.chant = 'chant_oh'; this.wait = LOOP*4; } this.reaction = re; this.say(re === 'light' || re === 'sing' ? re : 'react'); }
   }
   /** a speaker walks up to the lectern */
   bring(s) {
