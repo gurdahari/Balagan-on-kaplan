@@ -10,7 +10,7 @@ Sources: municipal GIS layers 513 buildings, 527 addresses, 682 preservation, 49
 import collections, glob, json, math, os, pickle, re, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-GAME = os.path.join(HERE, '../../game/assets/'); import region; PACKS = os.environ.get('CITYOUT', region.R['out']); WORK = os.environ.get('FACWORK', '/tmp/claude-0/s/565722510795/scratchpad/fac/')
+GAME = os.path.join(HERE, '../../game/assets/'); import region; from yards import FULL; PACKS = os.environ.get('CITYOUT', region.R['out']); WORK = os.environ.get('FACWORK', '/tmp/claude-0/s/565722510795/scratchpad/fac/')
 
 
 # ------------------------------------------------------------------------------------------------ openings of the facade tiles
@@ -99,6 +99,7 @@ def facts():
         if b['st'] == 'stone': e = 'stone'
         elif b['army'] and not b['lm']: e = 'army'
         elif b['st'] == 'shed' or area < 45 and f < 2: e = 'shed'
+        elif b['id'] in FULL: e = 'public' if f < 9 else 'office' if y < 1992 else 'office_new'      # belongs wholly to a school, museum, court ...
         elif f >= 14 or b['h'] > 48: e = 'tower'
         elif b['raw'].get('t_sug_mivne') == 'מבנה ציבור' or b['st'] in ('public',) or b['zone'] == 'מבנים ומוסדות ציבור': e = 'public'
         elif 'אקלקטי' in b['pres'] or 1900 < y < 1929 and f <= 4 and not b['com']: e = 'eclectic'

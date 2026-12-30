@@ -191,6 +191,7 @@ xt=STRtree([Point(c['x'],c['y']) for c in xw])
 # lanes lie on the asphalt (lanes.py)
 links=lanes.recut(links,NX,S,TRC); SLOTS=lanes.fit(links,NX,S,TRC); sh=[k for k,_,_ in lanes.shut(links,S,PB) if PB.contains(LineString([p[:2] for p in links[k]['p']]).interpolate(.5,normalized=True))]; print('links',len(links),'nodes',len(NX),'lanes',sum(len(l['o']) for l in links),'closed inside the map',len(sh))
 for k,g in lanes.patch(links,S,REG,[b[0] for b in G['buildings']],T.difference(DK)).items(): S[k]=g
+print('lanes moved off the kerb',lanes.centre(links,S),'closed now',len(lanes.shut(links,S,PB)))
 # zebras reach from kerb to kerb: the real asphalt under them counts, not the usual width of the street
 RP_=polys(S['road']); RPT=STRtree(RP_); wide=0
 for c in xw:

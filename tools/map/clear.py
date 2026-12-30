@@ -82,4 +82,6 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
         if p[3] and (len(lt.query(c, predicate='dwithin', distance=.93)) or len(ht.query(c.buffer(-.1), predicate='intersects')) or len(zt.query(c, predicate='intersects')) or len(q) or c.intersects(holes)): n['car away'] += 1; continue
         P.append(p)
     P, m = apart(P); n['bay too close', 'gone'] = m
+    for k in out:                                            # whatever is still in a lane goes (a tree of the inventory in a street that was rebuilt)
+        q = [t for t in out[k] if not lane(t[0], t[1], SIZE.get(k, .3))]; n['still in a lane'] += len(out[k])-len(q); out[k] = q
     print('nothing in the way:', {(' '.join(k) if isinstance(k, tuple) else k): v for k, v in n.most_common()}); return dict(out), P

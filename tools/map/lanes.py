@@ -186,6 +186,25 @@ def shut(links, S, play, share=.72):
     c = collections.defaultdict(list)
     for (k, j, _), h in ok.items(): c[k, j].append(h)
     return [(k, j, round(float(np.mean(v)), 2)) for (k, j), v in c.items() if np.mean(v) <= share]
+def centre(links, S):
+    """a lane that runs with one side over the kerb moves up to 60 cm towards the asphalt, never nearer than 2.5 m to its neighbour: returns the number of moved lanes"""
+    tree = STRtree([p for k in ('road', 'yard_asphalt') for p in flat(S[k])]); m = 0
+    for l in links:
+        if max(abs(p[2]) for p in l['p']) > .3 or l['k'] == 'motorway' or l['len'] < 9: continue
+        p = np.array(l['p'])[:, :2]; q = np.hypot(*np.diff(p, axis=0).T); sl = np.concatenate([[0], np.cumsum(q)]); s = np.arange(4, l['len']-3, 3); i = np.clip(np.searchsorted(sl, s, 'right')-1, 0, len(q)-1); d = (p[i+1]-p[i])/np.maximum(q[i], 1e-6)[:, None]; at = p[i]+d*(s-sl[i])[:, None]; N = np.stack([d[:, 1], -d[:, 0]], 1); O = [float(o) for o in l['o']]
+        if not len(s): continue
+        def share(o):
+            hit = np.zeros(3*len(s), bool); hit[np.unique(tree.query(shapely.points(np.concatenate([at+N*(o+e) for e in (-.95, 0, .95)])), predicate='within')[0])] = True; return float(hit.reshape(3, -1).all(0).mean())
+        for j, o in enumerate(O):
+            b = share(o), 0.
+            if b[0] > .9: continue
+            for e in (.15, -.15, .3, -.3, .45, -.45, .6, -.6):
+                if any(abs(o+e-v) < 2.5 for k, v in enumerate(O) if k != j): continue
+                r = share(o+e)
+                if r > b[0]+.04: b = r, e
+            if b[1]: O[j] = o+b[1]; m += 1
+        l['o'] = type(l['o'])(O) if isinstance(l['o'], (list, tuple)) else np.array(O)
+    return m
 def patch(links, S, REG, houses, deep):
     """where a lane crosses the nose of a median or a corner of the pavement, the asphalt goes on: returns the changed surfaces"""
     road = STRtree(flat(S['road'])); deg = collections.Counter(n for l in links for n in (l['a'], l['b'])); add = []; ht = STRtree(houses)

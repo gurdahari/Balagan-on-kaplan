@@ -1,4 +1,5 @@
 """Step 5: ambient light map + names + write packs."""
+import yards
 import sys, os, pickle, math, random, collections, json, re, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.path.insert(0,os.path.join(HERE,'..'))
 from geo import *
@@ -80,7 +81,7 @@ for k,b in enumerate(B):
 bufs['bv']=near(np.array(bv)*20); bufs['bn']=np.array(bn,np.uint16); bufs['be']=np.array(be,np.uint8); bufs['bm']=np.array(bm,np.float32); bufs['bo']=np.array(opens,np.float32); bufs['br']=np.array([b['tint'] for b in B],np.uint8)
 num=lambda v: int(v) if str(v or '').lstrip('-').isdigit() else -1
 bufs['bid']=np.array([num(b.get('id')) for b in B],np.int32).view(np.uint32); bufs['by']=np.array([int(b.get('year') or 0) for b in B],np.uint16)
-bufs['tg']=np.round(terrain.grid()*100).astype(np.int16).reshape(-1); bufs['fn']=np.array(A.get('fences') or G['fences'],np.float32); bufs['ar']=np.array(A['arrows'],np.float32).reshape(-1,4)
+bufs['tg']=np.round(terrain.grid()*100).astype(np.int16).reshape(-1); bufs['fn']=np.array(yards.gardens(A.get('fences') or G['fences']),np.float32); bufs['ar']=np.array(A['arrows'],np.float32).reshape(-1,4)
 # ---------------------------------------------------------------- props, parking, pedestrians
 pk=list(C['props'].keys()); off=[]; pa=[]
 for k in pk: off.append([k,len(pa),len(C['props'][k])]); pa+=C['props'][k]

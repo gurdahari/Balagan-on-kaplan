@@ -358,7 +358,7 @@ for p in polys(unary_union([g for g in polys(S['yard_asphalt']) if g.intersects(
 print('street slots',nst,'yard slots',len(park)-nst,'filled',sum(p[3]>0 for p in park))
 print('parking slots',len(park),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ corrections, after everything random (see fixes.py)
-import fixes, landcut, keep
+import fixes, landcut, keep, yards
 doors,props,park=keep.take(G,B,doors,dict(props),park); doors=fixes.apply(B,doors); solid=STRtree([b['p'] for b in B])
 for b in B:
     if b.get('cut'): b['e']=[edge_info(b,*r[i],*r[(i+1)%len(r)]) if k==0 and b['inplay'] else 0 for k,r in enumerate(b['rings']) for i in range(len(r))]
@@ -366,8 +366,12 @@ LC=landcut.cuts(); LCb=LC.buffer(.35); prepare(LCb); nc=collections.Counter()
 for k in list(props): q=[t for t in props[k] if not LCb.contains(Point(t[0],t[1]))]; nc[k]=len(props[k])-len(q); props[k]=q
 park=[p for p in park if not LCb.contains(Point(p[0],p[1]))]
 print('taken out of the landmark holes',{k:v for k,v in nc.items() if v})
+for b in B:                                              # houses of schools, museums, courts, synagogues: no shops in their walls
+    if b['id'] in yards.FULL: b['shops']=0; b.pop('open',None)
+doors=[d for d in doors if d['b']['id'] not in yards.FULL]
 import clear, walk, lanes
-shut={(k,j) for k,j,_ in lanes.shut(A['links'],S,PB)}; deep=unary_union([T.difference(decks),Ucut]).buffer(.3); deep=unary_union([deep,A['off']]) if 'off' in A else deep; prepare(deep); prepare(LCb)
+shut={(k,j) for k,j,r in lanes.shut(A['links'],S,PB) if r<.35}; deep=unary_union([T.difference(decks),Ucut]).buffer(.3); deep=unary_union([deep,A['off']]) if 'off' in A else deep; prepare(deep); prepare(LCb)
+props,park,fence=yards.run(B,S,props,park); deep=unary_union([deep,fence]); prepare(deep)
 props,park=clear.run(B,doors,props,park,S,A['links'],shut,LCb,deep)
 pn,pe=walk.build(S,B,props,A['curbs'],G['paths'],XW,A['links'],A['NX'],LCb,unary_union([deep,A['steep']]) if 'steep' in A else deep,PB)
 pickle.dump(dict(B=B,doors=doors,props=dict(props),park=park,pn=pn,pe=pe,KINDS=KINDS,STY=STY),open(W+'city_b.pkl','wb'))

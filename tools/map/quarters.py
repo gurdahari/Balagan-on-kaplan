@@ -10,6 +10,7 @@ from shapely.geometry import Point, Polygon
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); OUT = os.path.join(ROOT, 'game/assets/city/'); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools/publish')]
 from pack import read_pack, write_pack
 import squeeze
+from yards import FULL
 Q = 256; RP = 4                                                     # side of a quarter; pixels per metre of the raster that answers "what lies here"
 HOUSES, PROPS, PARK, FENCES = 20000, 1000000, 400000, 100000        # numbers per region: house = region*HOUSES+index and so on; they seed every random look, so they never change
 ROAD, OFF = {0, 1}, {0, 1, 32, 255}
@@ -41,16 +42,17 @@ class Links:
         d = N['q']-N['p']; L = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6); u = d/L[:, None]; v = np.array([x, y])-N['p']; t = np.clip((v*u).sum(1), 0, L); e = v-u*t[:, None]; q = (e*e).sum(1)
         for j, k in enumerate(N['ids']):
             a, b = N['at'][j], N['at'][j+1]
-            if a < b: i = a+int(np.argmin(q[a:b])); yield self.L[k], math.sqrt(q[i]), float(N['s'][i]+t[i]), float(e[i, 0]*u[i, 1]-e[i, 1]*u[i, 0]), float(N['r'][i]+(N['r1'][i]-N['r'][i])*t[i]/L[i])
-    def level(self, x, y):
+            if a < b: i = a+int(np.argmin(q[a:b])); yield self.L[k], math.sqrt(q[i]), float(N['s'][i]+t[i]), float(e[i, 0]*u[i, 1]-e[i, 1]*u[i, 0]), float(N['r'][i]+(N['r1'][i]-N['r'][i])*t[i]/L[i]), u[i]
+    def level(self, x, y, D=None):
+        """height above the ground of the street at a point; D = direction of travel: a line of the motorway under a bridge does not climb on the bridge"""
         best, r = 1e9, 0.
-        for l, d, s, o, rel in self.project(x, y):
-            e = abs(o-l['mid'])-l['w']/2-(.3 if l['low'] else 0)
+        for l, d, s, o, rel, u in self.project(x, y):
+            e = abs(o-l['mid'])-l['w']/2-(.3 if l['low'] else 0)+(12 if D is not None and abs(u[0]*D[0]+u[1]*D[1]) < .8 else 0)
             if e < best: best, r = e, rel
         return r
     def paint(self, x, y):
         k, bd = 0, 1e9
-        for l, d, s, o, rel in self.project(x, y):
+        for l, d, s, o, rel, _ in self.project(x, y):
             if d < bd and d < 22: bd = d; c = l['cls']; k = (2 if hash2(l['id'], 5) < .7 else 0) if c in ('primary', 'secondary') else (2 if hash2(l['id'], 7) < .6 else 0) if s < 18 or s > l['len']-18 else (1 if hash2(l['id'], 9) < .72 else 0) if c in ('residential', 'tertiary', 'unclassified') else 0
         return k
     @staticmethod
@@ -179,8 +181,8 @@ def main(only):
         kerbs(W, R, L, lambda q, c: G[q]['kerbs'].append(c))
         for w in b['marks'].reshape(-1, 7).astype(float).tolist():
             ln = math.hypot(w[2]-w[0], w[3]-w[1])
-            if ln >= .05: la = L.level(w[0], w[1]); put('marks', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, la, la if abs(la) < .05 and ln < 14 else L.level(w[2], w[3])))
-        for w in b['ar'].reshape(-1, 4).astype(float).tolist(): c, s = math.cos(w[2])*2.2, math.sin(w[2])*2.2; put('ar', R, w[0], w[1], (w, L.level(w[0]-c, w[1]-s), L.level(w[0]+c, w[1]+s)))
+            if ln >= .05: t = (w[2]-w[0])/ln, (w[3]-w[1])/ln; t = (-t[1], t[0]) if w[5] in (3, 4) else t; la = L.level(w[0], w[1], t); put('marks', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, la, la if abs(la) < .05 and ln < 14 else L.level(w[2], w[3], t)))
+        for w in b['ar'].reshape(-1, 4).astype(float).tolist(): c, s = math.cos(w[2])*2.2, math.sin(w[2])*2.2; put('ar', R, w[0], w[1], (w, L.level(w[0]-c, w[1]-s, (c/2.2, s/2.2)), L.level(w[0]+c, w[1]+s, (c/2.2, s/2.2))))
         for i, w in enumerate(b['fn'].reshape(-1, 6).tolist()): put('fn', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, F*FENCES+i))
         for ring in R.m.get('constr') or []:
             for p, q in zip(ring, ring[1:]): put('hf', R, (p[0]+q[0])/2, (p[1]+q[1])/2, [*p, *q, len(ring) % 4])
@@ -194,6 +196,7 @@ def main(only):
             put('houses', R, h['x'], h['y'], h)
         for r in b['bo'].reshape(-1, 5).tolist(): R.H[int(r[0])]['rooms'].append(r[1:])
         for m, x, y, k, he, en, c in R.pl['list']:                 # a business belongs to the body whose street front is nearest
+            if m in FULL: N['in a house of an institution'] += 1; continue      # museum, school, court: no shop fronts, their name comes from world/yards.js
             best = None; biz.append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c])
             for h in own.get(m, []):
                 q = 60.; P = h['R'][0]

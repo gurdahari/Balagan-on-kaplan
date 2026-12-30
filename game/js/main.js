@@ -12,6 +12,7 @@ import { Fields } from './world/field.js';
 import { Plants } from './world/plants.js';
 import { Props } from './world/props.js';
 import { Dining } from './world/dining.js';
+import { Yards } from './world/yards.js';
 import { Signals } from './world/signals.js';
 import { NightLights } from './world/nightlights.js';
 import { Landmarks } from './world/landmarks.js';
@@ -63,6 +64,7 @@ export class Game extends Emitter {
     this.input = new Input(this.canvas); this.input.sens = store.get('sens', 1); this.sound = new Sound(); this.sound.vol.master = store.get('vol', .9); this.sound.vol.music = store.get('music', .6); this.sound.vol.voice = store.get('vvoice', 1); this.sound.vol.town = store.get('vtown', .9); this.rig = new CameraRig(this.R, phys); this.rig.zoom = store.get('zoom', 1); this.R.swift = store.get('prefer', 'sharp') === 'swift'; this.rig.follow = store.get('follow', true); this.bodies = new Bodies(this.R, bod); this.things = new Things(this.bodies); this.player = new Player(this); this.particles = new Particles(this); this.skids = new Skids(this); this.breakables = new Breakables(this); this.sys.push(this.breakables, this.particles); if (look.pack) { this.cars = new Cars(this); this.sys.push(this.cars); } this.people = new People(this, this.bodies); this.sys.push(this.people); this.nights = new NightLights(this); this.rally = new Rally(this); this.sys.push(this.rally); this.inside = new Inside(this); this.sys.push(this.inside); this.rooms = new Rooms(this); this.sys.push(this.rooms); this.player.money = PURSE; mark('cars');
     this.combat = new Combat(this); this.sys.push(this.combat); this.bikes = new Bikes(this); this.sys.push(this.bikes);
     this.scape = new Scape(this); this.map = new CityMap(this); mark('map'); this.hud = new Hud(this); this.touch = new Touch(this); this.bubbles = new Bubbles(this); this.missions = new Missions(this); this.sys.push(this.missions); this.life = new Life(this); this.sys.push(this.life); this.minds = new LiveMinds(this); this.sys.push(this.minds); this.hud.show(false); this.ready = true; this.state = 'home'; mark('ready'); addEventListener('resize', () => this.R.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); }); this.input.onLock = on => { if (!on && this.state === 'play' && this.input.device !== 'pad' && !this.input.free) this.pause(); };
+    this.yards = new Yards(this); this.sys.push(this.yards);
     this.scenes = new Director(this); this.sys.push(this.scenes); this.eat = new Eating(this); this.sys.push(this.eat);
     this.dress = dresser(this); this.way = ways(this); this.people.load().catch(e => console.warn('people', e)); if (!manual) { await step(100); this.sky.set(16.1, 'clear'); this.menu.home(); this.loop(); }
   }
