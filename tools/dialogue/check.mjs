@@ -3,7 +3,7 @@
 //   node tools/dialogue/check.mjs --notes      every note in full (possible slips, close to another line)
 //   node tools/dialogue/check.mjs --read road cutoff [f]   the lines as they are heard (from a man, or f = from a woman), to read aloud
 //   node tools/dialogue/check.mjs --words road             the words a file leans on, to hear what is said too often
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import * as W from './words.mjs';
@@ -11,19 +11,23 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const arg = process.argv.slice(2), load = f => import(pathToFileURL(f).href), errors = [], notes = [];
 const err = (u, t) => errors.push(`${u.file} ${u.id}: ${t}`), note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
 
+/** how far two texts are apart, 0 = the same, 1 = nothing in common */
+const apart = (a, b) => { let p = [...Array(b.length+1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j]+1, q[j-1]+1, p[j-1]+(a[i-1] !== b[j-1])); p = q; } return p[b.length]/Math.max(a.length, b.length, 1); };
 /** Hebrew as it is heard. a, b = 'm' | 'f': who speaks and who is spoken to */
 export const heard = (s, a = 'm', b = 'm') => s.replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, x, y) => a === 'f' ? y : x).replace(/<([^|<>]*)\|([^<>]*)>/g, (_, x, y) => b === 'f' ? y : x);
 const NIKUD = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, HEB = /[\u05D0-\u05EA]/, words = s => s.toLowerCase().match(/[\u05D0-\u05EA][\u05D0-\u05EA׳״־]*[\u05D0-\u05EA׳]|[\u05D0-\u05EA]|[a-z][a-z'-]*/g) || [];
 const bare = s => heard(s).replace(/״[^״]*״/g, ' ');
 
 // ---------------------------------------------------------------- read every file into one list of units {file, kind, id, he, en, o, type}
-const units = [], kinds = new Map(), camps = [], talks = [], files = [];
+const units = [], kinds = new Map(), talks = [], files = [], links = [];
+const tagged = (u, l) => { if (!Array.isArray(l) || l.length < 1 || l.length > 5) err(u, 'one to five tags'); else for (const x of l) if (!TAGS[x]) err(u, `unknown tag "${x}"`); };
 const push = (file, type, kind, id, he, en, o = {}) => units.push({ file, type, kind, id, he, en, o });
-const { SLOGANS, CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js'));
-let TAGS = null;
-for (const file of readdirSync(DIR).filter(f => f.endsWith('.js')).sort()) {
+const { CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js')), { CAST, TAGS } = await load(path.join(DIR, 'cast.js'));
+const LISTS = readdirSync(DIR).filter(f => /^(index|talk\d+)\.js$/.test(f)), index = LISTS.map(f => readFileSync(path.join(DIR, f), 'utf8')).join('\n'); // talk1.js, talk2.js ... = lists of the writers
+for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && !LISTS.includes(f)).sort()) {
+  if (!index.includes(`'./${file}'`)) errors.push(`${file} is missing in index.js`);
   let m; try { m = await load(path.join(DIR, file)); } catch (e) { errors.push(`${file}: does not load, ${e.message}`); continue; }
-  files.push(file); if (m.TAGS) TAGS = m.TAGS;
+  files.push(file); for (const [a, b] of Object.entries(m.REPLY || {})) links.push([file, a, b]);
   const F = { file, id:'-' };
   for (const [kind, rows] of Object.entries(m.LINES || {})) {
     if (kinds.has(kind)) err(F, `kind "${kind}" is also in ${kinds.get(kind).file}`); else kinds.set(kind, { file, n:rows.length });
@@ -33,8 +37,9 @@ for (const file of readdirSync(DIR).filter(f => f.endsWith('.js')).sort()) {
   for (const [list, type] of [['TALKS', 'talk'], ['PHONE', 'phone'], ['ADS', 'ad']]) for (const t of m[list] || []) {
     talks.push({ file, type, ...t }); const T = { file, id:t.id };
     if (!t.id || !Array.isArray(t.who) || !Array.isArray(t.lines)) { err(T, `${type} needs id, who and lines`); continue; }
-    if (type === 'talk') { if (t.who.length < 2 || t.who.length > 4) err(T, 'a talk has 2 to 4 people'); for (const k of ['sex', 'camp']) if (t[k] && t[k].length !== t.who.length) err(T, `${k} needs one entry per person`); if (t.camp && !t.era) err(T, 'camp without era'); if (t.where && !W.WHERE.includes(t.where)) err(T, `where "${t.where}"`); if (t.lines.length < 3) err(T, 'too short for a talk'); if (t.rate !== undefined && !(t.rate >= 0 && t.rate <= 1)) err(T, 'rate is 0..1'); }
-    t.lines.forEach((l, i) => { const solo = type === 'phone'; const [k, he, en] = solo ? [0, ...l] : l; if (!solo && !(k >= 0 && k < t.who.length)) err(T, `line ${i+1}: there is no person ${k}`); const other = solo ? 1 : t.who.length === 2 ? 1-k : -1; push(file, type, t.id, `${t.id}/${i+1}`, he, en, { who:[t.who[k]], sex:t.sex?.[k] || undefined, to:solo ? 'any' : other >= 0 ? t.sex?.[other] || undefined : 'any', camp:t.camp?.[k] || undefined, era:t.era }); });
+    for (const k of Object.keys(t)) if (!W.TALK.includes(k)) err(T, `unknown field "${k}"`); if (t.hour && !/^(day|night)$/.test(t.hour)) err(T, 'hour is day or night'); if (t.tags) tagged(T, t.tags); if (t.era && ![2023, 2026].includes(t.era)) err(T, 'era is 2023 or 2026');
+    if (type === 'talk') { if (t.who.length < 2 || t.who.length > 4) err(T, 'a talk has 2 to 4 people'); for (const k of ['sex', 'age', 'camp']) if (t[k] && t[k].length !== t.who.length) err(T, `${k} needs one entry per person`); if (t.camp && !t.era) err(T, 'camp without era'); if (t.where && !W.WHERE.includes(t.where)) err(T, `where "${t.where}"`); if (t.lines.length < 3) err(T, 'too short for a talk'); if (t.rate !== undefined && !(t.rate >= 0 && t.rate <= 1)) err(T, 'rate is 0..1'); }
+    t.lines.forEach((l, i) => { const solo = type === 'phone'; const [k, he, en, x = {}] = solo ? [0, ...l] : l; for (const y of Object.keys(x)) if (!W.TURN.includes(y)) err(T, `line ${i+1}: unknown option "${y}"`); if (!solo && !(k >= 0 && k < t.who.length)) err(T, `line ${i+1}: there is no person ${k}`); const other = solo ? 1 : t.who.length === 2 ? 1-k : -1; push(file, type, t.id, `${t.id}/${i+1}`, he, en, { who:[t.who[k]], sex:t.sex?.[k] || undefined, to:solo ? 'any' : other >= 0 ? t.sex?.[other] || undefined : 'any', age:t.age?.[k] || undefined, camp:t.camp?.[k] || undefined, era:t.era, ...x }); });
   }
   for (const s of m.SPEECHES || []) {
     const S = { file, id:s.id }; if (!s.id || !s.who?.he || !s.who?.en || !s.sex) err(S, 'a speech needs id, who {he,en} and sex'); if (!s.camp || !s.era) err(S, 'a speech needs camp and era');
@@ -53,7 +58,7 @@ for (const file of readdirSync(DIR).filter(f => f.endsWith('.js')).sort()) {
 // ---------------------------------------------------------------- each unit on its own
 const ids = new Map(), self = new Map(W.SELF.flatMap(([a, b]) => [[a, 1], [b, 1]])), toMan = new Set(W.TO_MAN), toWoman = new Set(W.TO_WOMAN), pre = /^(?:ו|ה|ב|ל|מ|ש|כ|וה|של|שה|כש|לה|מה|וב|ול|ומ|וש|שב|של|שמ)/;
 const bad = new Map(), badEn = new Map(); for (const [why, l] of Object.entries(W.BAD_HE)) for (const x of l) bad.set(x, why); for (const [why, l] of Object.entries(W.BAD_EN)) for (const x of l) badEn.set(x, why);
-const youngHe = new Set(W.YOUNG_HE), youngEn = new Set(W.YOUNG_EN), known = new Set([...W.PERSONAS, ...W.ROLES]);
+const fine = new Set(W.FINE_HE), youngHe = new Set(W.YOUNG_HE), youngEn = new Set(W.YOUNG_EN), known = new Set(Object.keys(CAST));
 const strip = (x, set) => { if (set.has(x)) return x; for (let i = 1; i < 4 && i < x.length-1; i++) if (/^[והבלמשכ]+$/.test(x.slice(0, i)) && set.has(x.slice(i))) return x.slice(i); };
 for (const u of units) {
   const { he, en, o, id } = u;
@@ -72,9 +77,12 @@ for (const u of units) {
     if (!o.sex && !o.song) for (const m of free.matchAll(/(?:^|[^\u05D0-\u05EA])ש?אני((?: (?:לא|כבר|עוד|גם|רק|פשוט|ממש|באמת|תמיד|פה|כאן|די|קצת|עדיין|בכלל|אף פעם לא|סתם|הכי|כל כך|לגמרי))*) ([\u05D0-\u05EA]+)/g)) if (self.has(m[2])) err(u, `"אני ${m[2]}" needs {a|b} or sex`);
     if (!o.to && !o.song) for (const x of words(free)) if (toMan.has(x) || toWoman.has(x)) { note(u, `"${x}" fits only one sex: <a|b>, or to:'m'|'f'|'any'`); break; }
     const t = words(heard(he)), t2 = words(heard(he, 'f', 'f')); let plain = heard(he)+' '+heard(he, 'f', 'f'); for (const [x, ok] of W.ONLY_AS) if (HEB.test(x) && new RegExp(`(^|[^\\u05D0-\\u05EA])[והבלמשכ]{0,2}${x}($|[^\\u05D0-\\u05EA])`).test(plain.replace(ok, ' '))) err(u, `"${x}" outside the usual curse`);
-    for (const x of new Set([...t, ...t2])) { const k = strip(x, bad); if (k) err(u, `"${x}": ${bad.get(k)}`); if (W.ADULT_FILES.includes(u.file)) { const y = strip(x, youngHe); if (y) err(u, `"${x}": nobody young in ${u.file}`); } }
+    for (const x of new Set([...t, ...t2])) { const k = !fine.has(x) && strip(x, bad); if (k) err(u, `"${x}": ${bad.get(k)}`); if (W.ADULT_FILES.includes(u.file)) { const y = strip(x, youngHe); if (y) err(u, `"${x}": nobody young in ${u.file}`); } }
     for (const [why, l] of Object.entries(W.BAD_HE_TEXT)) for (const x of l) if (new RegExp(`(^|[^\\u05D0-\\u05EA])[והבלמשכ]{0,2}${x}`).test(plain)) err(u, `"${x}": ${why}`);
   }
+  if (o.age && !W.AGES.includes(o.age)) err(u, `age is one of ${W.AGES}`); if (o.act !== undefined && (!/^[a-z][a-z ,'-]*$/i.test(o.act) || o.act.split(' ').length > 4)) err(u, 'act is one to four English words, how it is said: laughing, whispering');
+  if (o.say !== undefined) { const a = o.say.replace(NIKUD, ''); if (!NIKUD.test(o.say) && a === he) err(u, 'say is the same as the Hebrew'); NIKUD.lastIndex = 0; if (apart(a, he) > .3) err(u, `say is another text: ${a}`); if ((he.match(/[{<]/g) || []).length > (o.say.match(/[{<]/g) || []).length) err(u, 'say has lost the brackets'); }
+  for (const x of heard(he).split(/(?<=[.!?…])\s+/)) if (x.length > 105 && u.type !== 'song') { note(u, `a long sentence to say in one breath (${x.length} letters)`); break; }
   if (HEB.test(en)) err(u, 'Hebrew letters in the English'); if (/[{}<>|]/.test(en)) err(u, 'brackets in the English'); if (/ {2}|^ | $/.test(en)) err(u, 'stray space in the English'); if (/[“”’‘״׳]/.test(en)) err(u, 'curly quote in the English'); if (!/[.!?…:'"]$/.test(en) && !o.song) err(u, 'no full stop at the end of the English');
   const low = en.toLowerCase().replace(W.ONLY_AS.find(x => x[0] === 'bitch')[1], ' '); for (const x of new Set(words(low))) { const y = x.replace(/'s$/, ''); if (badEn.has(y)) err(u, `"${y}": ${badEn.get(y)}`); if (y === 'bitch' || y === 'bitches') err(u, `"${y}" outside the usual curse`); if (W.ADULT_FILES.includes(u.file) && youngEn.has(y)) err(u, `"${y}": nobody young in ${u.file}`); }
   for (const [why, l] of Object.entries(W.BAD_EN_TEXT)) for (const x of l) if (low.includes(x)) err(u, `"${x}": ${why}`);
@@ -83,17 +91,18 @@ for (const u of units) {
   if (o.mood !== undefined && !(o.mood >= 0 && o.mood <= 1)) err(u, 'mood is 0..1'); if (o.sex && !/^[mf]$/.test(o.sex)) err(u, 'sex is m or f'); if (o.to && !/^(m|f|any)$/.test(o.to)) err(u, 'to is m, f or any');
   if (o.camp && !/^(for|against)$/.test(o.camp)) err(u, 'camp is for or against'); if (o.camp && !o.era) err(u, 'camp without era'); if (o.era && ![2023, 2026].includes(o.era)) err(u, 'era is 2023 or 2026'); if (o.hour && !/^(day|night)$/.test(o.hour)) err(u, 'hour is day or night'); if (o.place && !W.PLACES.includes(o.place)) err(u, `place "${o.place}"`);
   if (o.who) { if (!Array.isArray(o.who)) err(u, 'who is a list'); else for (const x of o.who) if (!known.has(x)) err(u, `nobody is called "${x}"`); }
-  if (o.tags) { if (!Array.isArray(o.tags) || o.tags.length < 1 || o.tags.length > 5) err(u, 'one to five tags'); else for (const x of o.tags) if (!TAGS?.[x]) err(u, `unknown tag "${x}"`); }
+  if (o.tags) tagged(u, o.tags);
   if (o.reply && !u.replyOk) u.replyWant = o.reply;
 }
 for (const u of units) if (u.replyWant && !kinds.has(u.replyWant)) err(u, `reply "${u.replyWant}": there is no such kind`);
+for (const [file, a, b] of links) for (const k of [a, b]) if (!kinds.has(k)) (/^re_/.test(k) && !files.includes('replies.js') ? notes : errors).push(`${file} REPLY: there is no kind "${k}"`);
 for (const u of units) if (u.type === 'line' && /^re_/.test(u.kind)) { if (!u.o.who) err(u, 'an answer needs who'); if (!u.o.tags) err(u, 'an answer needs tags'); }
 
 // ---------------------------------------------------------------- close to another line: shared pieces of four letters, by an index so that thousands of lines take a second
 const norm = s => bare(s).replace(NIKUD, '').replace(/[^\u05D0-\u05EA]+/g, ' ').trim(), grams = s => { const g = new Set(), t = ` ${s} `; for (let i = 0; i+4 <= t.length; i++) g.add(t.slice(i, i+4)); return g; };
 const old = []; for (const [f, pick] of [['people.js', m => Object.values(m.BARKS).flat().map(x => x[0])], ['rally.js', m => [m.SHOVES, m.LIVE, m.COPS, m.JOIN.heckle, m.JOIN.answer, m.JOIN.angry, Object.values(m.SELL), Object.values(m.RALLIES).map(r => r.say)].flat(3)], ['mall.js', m => [Object.values(m.HI), Object.values(m.BUY), Object.values(m.GUARD), m.STROLL, m.TABLE, m.BUMPED, m.CALLS].flat(3)]]) pick(await load(path.join(ROOT, 'game/data', f))).forEach((he, i) => typeof he === 'string' && old.push({ file:f, id:String(i+1), he, type:'old', o:{} }));
 { const all = [...units.filter(u => u.he && u.type !== 'song'), ...old], G = all.map(u => grams(norm(u.he))), index = new Map();
-  G.forEach((g, i) => { if (g.size < 9) return; const hit = new Map(); for (const x of g) { const l = index.get(x); if (l) for (const j of l) hit.set(j, (hit.get(j) || 0)+1); } for (const [j, n] of hit) { const k = n/Math.min(g.size, G[j].size), J = n/(g.size+G[j].size-n); if (all[i].type === 'old' && all[j].type === 'old') continue; if (J > .62) err(all[j], `almost the same as ${all[i].file} ${all[i].id}: ${heard(all[i].he)}`); else if (J > .33 || (k > .72 && Math.min(g.size, G[j].size) > 14)) note(all[j], `close to ${all[i].file} ${all[i].id} (${J.toFixed(2)}): ${heard(all[j].he)}  //  ${heard(all[i].he)}`); } for (const x of g) (index.get(x) || index.set(x, []).get(x)).push(i); });
+  G.forEach((g, i) => { if (g.size < 9) return; const hit = new Map(); for (const x of g) { const l = index.get(x); if (l) for (const j of l) hit.set(j, (hit.get(j) || 0)+1); } for (const [j, n] of hit) { const k = n/Math.min(g.size, G[j].size), J = n/(g.size+G[j].size-n); if (all[i].type === 'old' && all[j].type === 'old' || all[i].type !== 'line' && all[i].kind === all[j].kind && all[i].file === all[j].file) continue; if (J > .62) err(all[j], `almost the same as ${all[i].file} ${all[i].id}: ${heard(all[i].he)}`); else if (J > .33 || (k > .72 && Math.min(g.size, G[j].size) > 14)) note(all[j], `close to ${all[i].file} ${all[i].id} (${J.toFixed(2)}): ${heard(all[j].he)}  //  ${heard(all[i].he)}`); } for (const x of g) (index.get(x) || index.set(x, []).get(x)).push(i); });
   const E = new Map(); for (const u of units) { if (!u.en || u.type === 'song') continue; const k = u.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (k.length > 14 && E.has(k)) err(u, `same English as ${E.get(k)}`); E.set(k, u.id); } }
 
 // ---------------------------------------------------------------- the two camps: rows, turns and words, by political side

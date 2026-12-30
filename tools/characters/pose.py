@@ -10,7 +10,7 @@ Channels
   pel   pelvis offset from the idle pose, or from meta `hip` (absolute pelvis position of seated clips)   pelr  pelvis rotation                chest  chest relative to pelvis
   head  head relative to `headref` (0 = chest, 1 = world) neck share is automatic              shl/shr extra shoulder (raise, forward)
   lh/rh hand target position   lhf/rhf finger direction   lhp/rhp palm direction               lhe/rhe elbow pole   lhw/rhw IK weight 0..1
-        frame of lh.. = clip.frame['lh'] : chest | up (chest position, world axes) | pelvis | head | world ; `grip` clips give the grip centre instead of the wrist and
+        frame of lh.. = clip.frame['lh'] : chest | up (chest position, world axes) | pelvis | head | world ; `grip` clips give the grip centre instead of the wrist (hands in `exact`: lhp/rhp = the x axis bodies.js gives to a thing in this hand) and
         lha/rha = axis of the held pole (towards the thumb) instead of the finger direction
         lh2, lh2f, lh2p + lhm: a second track in clip.frame['lh2'], blended in by lhm (0..1); e.g. first track planted in the world, second relative to the chest
         lhs/rhs = elbow freedom in degrees: the elbow is turned around the line shoulder - hand by up to this angle to untwist the forearm
@@ -18,7 +18,10 @@ Channels
   lf/rf foot (x, y, z, toe-out yaw, pitch, roll): x,z = where the ankle would be if the foot stood flat; pitch>0 rolls over the ball, <0 over the heel; roll>0 sole faces outward
   lft/rft toe bend, lfk/rfk knee pole yaw offset, lfw/rfw foot IK weight
         lf2/rf2 + lfm/rfm: a second track in the pelvis frame (ankle x, y, z, toe-out yaw, pitch), blended in by lfm (0..1)
-Meta `move` [x, y, z] (linear over the clip) or `path` [[t, x, z], ...] (piecewise linear): way of the root; all keys are then written in fixed ground coordinates
+`clip.ends` = [('start' or 'end', loop, seconds)]: the clip leaves (until ..) or reaches (from ..) exactly the first picture of that mocap loop
+`clip.on` = name of a mocap loop of the pack (standing, walking or sitting) that moves everything without a channel; then all key times are shares of the loop (0..1)
+Meta `move` [x, y, z] (linear over the clip) or `path` [[t, x, z], ...] (piecewise linear): way of the root; all keys are then written in fixed ground coordinates;
+meta `turn` [[t, degrees], ...]: the same for the direction the person looks in (+ = to the own left)
 """
 import numpy as np, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,7 +57,7 @@ def pchip(ts, vs, t, period=None):
 class Clip:
     def __init__(s, name, T, fps=24, loop=False, frame=None, speed=0.0, **meta):
         s.name, s.T, s.fps, s.loop, s.speed = name, T, fps, loop, speed; s.ch = {}; s.fn = {}; s.meta = meta
-        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}
+        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.ends = []; s.grip = set(); s.exact = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}; s.fem = {}; s.on = None; s.follow = False
     def k(s, ch, *keys):
         """keys: (t, value) pairs or a single constant value"""
         if len(keys) == 1 and not (isinstance(keys[0], tuple) and len(keys[0]) == 2 and np.ndim(keys[0][1]) > 0): keys = [(0.0, keys[0])]
@@ -191,13 +194,18 @@ class Solver:
 
     def solve(s, c, verbose=True):
         rig = s.rig
+        if c.on:
+            # laid over a finished mocap loop of the pack: what has no channel moves as recorded; the keys are shares of the loop (0..1); hand frames follow the recorded chest and head
+            o = s.loop(c.on); r0, p0, f0 = o['rot'], o['pos'], o['fps']; c.T = (len(r0) - 1) / f0; c.fps = f0; c.speed = o['speed']; c.follow = True; c.base = lambda s_, t_: K.sample(r0, p0, np.minimum(t_ * f0, len(r0) - 1)); c.ch = {k: [(q * c.T, v) for q, v in ks] for k, ks in c.ch.items()}
         if c.walk:
             # legs, hips and spine come from a mocap walk cycle of this skeleton
             wr, wpos, wf, wv = s.loco(c.walk); c.T = (len(wr) - 1) / wf; c.fps = wf; c.speed = wv; wpos = wpos - [0, s.sole_level(wr, wpos), 0]; c.base = lambda s_, t_: K.sample(wr, wpos, t_ * wf)
         if c.gait:
             # the same with a redirected stride (clips_gait.py)
             import clips_gait
-            wr, wpos, wf, wv = clips_gait.build(s, **dict(dict(fps=c.fps), **c.gait)); c.T = (len(wr) - 1) / wf; c.fps = wf; c.speed = wv; c.base = lambda s_, t_: K.sample(wr, wpos, np.minimum(t_ * wf, len(wr) - 1))
+            gait = dict(dict(fps=c.fps), **c.gait)
+            if rig.sex == 'f': gait.update({k: gait.get(k, 0) + v for k, v in c.fem.get('gait', {}).items()})
+            wr, wpos, wf, wv = clips_gait.build(s, **gait); c.T = (len(wr) - 1) / wf; c.fps = wf; c.speed = wv; c.base = lambda s_, t_: K.sample(wr, wpos, np.minimum(t_ * wf, len(wr) - 1))
         F = max(2, int(round(c.T * c.fps)) + 1); t = np.linspace(0, c.T, F); fps = (F - 1) / c.T; I4 = np.array([0, 0, 0, 1.])
         # ---- base motion (static idle or a mocap loop)
         if c.base is None: rot0 = np.repeat(s.base_rot[None], F, 0); pos0 = np.repeat(s.base_pos[None], F, 0)
@@ -206,7 +214,8 @@ class Solver:
         # keys of clips with `move` are written in fixed ground coordinates; the game moves the root linearly by `move`
         trav = (t / c.T)[:, None] * np.asarray(c.meta.get('move', (0, 0, 0)), float)
         if 'path' in c.meta: q = np.asarray(c.meta['path'], float); trav = trav + np.stack([np.interp(t, q[:, 0], q[:, 1]), 0 * t, np.interp(t, q[:, 0], q[:, 2])], -1)
-        g = lambda ch, d=None, **k: c.get(ch, t, d, **k)
+        fem = c.fem if rig.sex == 'f' else {}                                                            # corrections for the shorter arms and the longer legs of a woman, {channel: offset or function of time}
+        def g(ch, d=None, **k): v = c.get(ch, t, d, **k); return v if v is None or ch not in fem else v + np.asarray(fem[ch](t) if callable(fem[ch]) else fem[ch], float)
         E = lambda a: K.euler(a[:, 0], a[:, 1], a[:, 2])
         lift = {'lh': 0.0, 'rh': 0.0}; need = c.ground is not None or c.hand_floor
         for it in range(5 if need else 1):
@@ -221,7 +230,7 @@ class Solver:
             H = K.qmul(ref, E(g('head', (0, 0, 0)))); jn, jh = B['neck'], B['head']
             Sm[:, jn] = K.slerp(Sm[:, par], H, np.full(F, .45)); Sm[:, jh] = H
             for j in (jn, jh): Q[:, j] = K.qmul(Sm[:, j], BQ[:, j]); W[:, j] = W[:, K.PARENTS[j]] + K.qrot(Q[:, K.PARENTS[j]], np.broadcast_to(rig.T[j], (F, 3)))
-            fr = s.frames(W, Q, Sm)
+            fr = s.frames(W, Q, K.qmul(Q, K.qconj(np.broadcast_to(s.bq, Q.shape))) if c.follow else Sm)
             for S, sg, h in (('L', 1, 'lh'), ('R', -1, 'rh')):
                 jc, ja, jf, jw = [B[n+S] for n in ('clav', 'arm', 'fore', 'hand')]; sp = B['spine2']; Ssp = Sm[:, sp]
                 # arm that simply follows the chest
@@ -235,7 +244,7 @@ class Solver:
                     ps = g(h, res=lambda v: s.home(S, 'grip' if h in c.grip else 'pos', c.frame[h]) / sc); P = o + K.qrot(q, ps * sc) - (trav if c.frame[h] == 'world' else 0) + np.array([0, 1., 0]) * lift[h]
                     palm = K.qrot(qd, unit(g(h+'p', res=lambda v: s.home(S, 'p', fc)))) if c.has(h+'p') else None
                     if h in c.grip:
-                        ax = K.qrot(qd, unit(g(h+'a', res=lambda v: s.home(S, 'a', fc)))); gp, ga = s.grip[S]['p'], s.grip[S]['axis']; lq = frame_from(ga, np.array([0, 1., 0])); hq = K.qmul(frame_from(ax, palm), K.qconj(lq))
+                        ax = K.qrot(qd, unit(g(h+'a', res=lambda v: s.home(S, 'a', fc)))); gp, ga = s.grip[S]['p'], s.grip[S]['axis']; lq = frame_from(ga, np.cross(ga, [1., 0, 0]) if h in c.exact else np.array([0, 1., 0])); hq = K.qmul(frame_from(ax, palm), K.qconj(lq))
                         P0 = P; P = P0 - K.qrot(hq, np.broadcast_to(gp, (F, 3))); aw = g(h+'auto', 0.0)[:, 0]
                         if aw.max() > 0 and c.has(h+'s'):
                             hq0 = hq
@@ -312,6 +321,11 @@ class Solver:
                     j = B['hand'+S]; v = s.body.v[s.hands[S]] - rig.wp[j]; d = K.qmul(Q[:, j], K.qconj(np.broadcast_to(rig.wq[j], (F, 4)))); y = np.einsum('fi,vi->fv', K.q2m(d)[:, 1], v).min(1) + W[:, j, 1] + trav[:, 1]
                     up = np.maximum(0, .002 - y); kk = np.exp(-.5 * (np.arange(-4, 5) / 1.2) ** 2); kk /= kk.sum(); up = np.maximum(up, np.convolve(np.pad(up, 4, 'edge'), kk, 'valid')); lift[h] = lift[h] + up[:, None]
         rot = K.qcontinuous(K.world_to_local(Q)); rot[:, 0] = I4; pos = W[:, 1] - rig.wp[1]
+        if 'turn' in c.meta:                                                                            # written in ground coordinates, stored in the space of the person, whom the game turns
+            a = -np.interp(t, *np.asarray(c.meta['turn'], float).T); q = E(np.stack([0 * a, a, 0 * a], -1)); rot[:, 1] = K.qmul(q, rot[:, 1]); rot = K.qcontinuous(rot); pos = K.qrot(q, W[:, 1]) - rig.wp[1]
+        for q, src, u in c.ends:                                                                        # the first / last picture is exactly the first picture of a mocap loop
+            o = s.loop(src); k = 1 - smooth(t, 0, u) if q == 'start' else smooth(t, u, c.T); r1 = o['rot'][0]; r1 = r1 * np.where((rot[0 if q == 'start' else -1] * r1).sum(-1, keepdims=True) < 0, -1, 1)
+            rot = K.qcontinuous(K.slerp(rot, np.broadcast_to(r1, rot.shape), np.broadcast_to(k[:, None], rot.shape[:2]))); pos = pos + (o['pos'][0] - pos) * k[:, None]
         if c.loop: rot[-1] = rot[0]; pos[-1] = pos[0]
         # ---- diagnostics
         for S in 'LR':

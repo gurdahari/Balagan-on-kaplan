@@ -28,10 +28,26 @@ const M = [
   ['light',  ['phone_light','film'],                      1,1, .25, 1],
   ['jump',   ['jump_chant','chant_fist','chant'],         3,1, .5, 1, { chant:.5 }],
   ['clap2',  ['clap_high','cheer_2'],                     2,1, .5, 1],
+  // with a flag or a sign on the way; the hands of the crowd on a bonnet; those who help, hold the line, link arms or protest against the police (n1 = 0: seen from above the same pictures are used)
+  ['walkflag',['walk_flag','walk_neutral_1'],             4,2, 0, 0],
+  ['walksign',['walk_sign','walk_neutral_1'],             4,2, 0, 0],
+  ['bang',   ['bang_hood','shout'],                       2,0, 0, 0],
+  ['kneel',  ['kneel_help','crouch_idle'],                1,0, 0, 0],
+  ['line',   ['hold_line','guard_idle','block'],          1,1, 0, 0],
+  ['shield', ['backward_shield','block'],                 1,0, 0, 0],
+  ['shout',  ['shout'],                                   2,0, 0, 0],
+  ['boo',    ['boo'],                                     2,0, .25, 1],
+  ['link',   ['link_arms_stand','arms_crossed'],          1,0, 0, 0],
+  ['pushline',['push_line','walk_neutral_1'],             4,0, 0, 0],
+  ['wet',    ['crouch_wet','cover_nose'],                 1,0, 0, 0],
+  ['ears',   ['ears','cover_nose'],                       1,0, 0, 0],
+  ['torch',  ['torch_up','hold_sign'],                    1,0, 0, 0],
 ];
-export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = M.length, AZ = 5;
-/** looks up the clips: list of { name, n0, n1, b0, b1, rate, beat, m:{c,span}, f:{c,span} }; b0/b1 = number of the first picture */
+/** people flee faster than the calm run of the clip */
+const RATE = { run:1.32 };
+export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 40, AZ = 5;
+/** looks up the clips: list of { name, n0, n1, b0, b1, top, rate, beat, v, m:{c,span}, f:{c,span} }; b0/b1 = number of the first picture, v = speed at which the feet do not slide */
 export function moves(lib) {
-  let k = 0; const L = M.map(([name, clips, n0, n1, rate, beat, span = {}]) => { const get = s => { for (const c of clips) { const n = typeof c === 'string' ? c : c[s], q = lib.get(n, s); if (q) return { c:q, span:span[n] || 1 }; } return { c:lib.get('idle_neutral_1', s), span:1 }; }, m = get('m'), f = get('f'); return { name, n0, n1, beat, rate:rate || 1/(m.c.dur*m.span), m, f }; });
-  for (const q of L) { q.b0 = k; k += q.n0*AZ; } for (const q of L) { q.b1 = k; k += q.n1*AZ; } L.cells = k; return L;
+  let k = 0; const L = M.map(([name, clips, n0, n1, rate, beat, span = {}]) => { const get = s => { for (const c of clips) { const n = typeof c === 'string' ? c : c[s], q = lib.get(n, s); if (q) return { c:q, span:span[n] || 1 }; } return { c:lib.get('idle_neutral_1', s), span:1 }; }, m = get('m'), f = get('f'); return { name, n0, n1, beat, rate:rate || (RATE[name] || 1)/(m.c.dur*m.span), m, f, v:beat ? 0 : (m.c.speed || 0)*(RATE[name] || 1) }; });
+  for (const q of L) { q.b0 = k; k += q.n0*AZ; } for (const q of L) { q.b1 = q.n1 ? k : q.b0; k += q.n1*AZ; q.top = q.n1 || q.n0; } L.cells = k; return L;
 }

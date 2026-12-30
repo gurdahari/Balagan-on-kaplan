@@ -1,6 +1,6 @@
 from pv_common import *
 import pack
-CM,CB=pack.read_pack('/home/user/balagan/game/assets/chars/clips.pack.json')
+CM,CB=K.read_clips('/home/user/balagan/game/assets/chars/clips.pack.json')
 def pose(name,sex,f,scale):
     c=[c for c in CM['clips'] if c['name']==name and c['sex']==sex] or [c for c in CM['clips'] if c['name']==name and c['sex']=='a']; c=c[0]; i=c['start']+int(round(f*(c['frames']-1))); return CB['rot'][i]/32767., CB['pos'][i]/1000.*scale
 def full(b,label,ang,clip,f,w=250,h=520,tint=None,dist=5.2,mode=6,at=.93):
