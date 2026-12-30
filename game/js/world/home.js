@@ -38,10 +38,10 @@ export class Home {
     this.group = new THREE.Group(); this.group.name = 'home'; this.group.visible = false; g.R.scene.add(this.group); this.C = {}; this.doors = {}; this.cols = []; this.job = null; this.up = 0; this.t = 0; this.lit = { stairs:0, living:0, bed:0, bath:0 }; this.lamp = { stairs:0, living:0, bed:0, bath:0 }; this.ready = false; goodsReady.then(() => { this.ready = true; }); this.stats = { ms:0, tris:0 };
     for (const k in DOORS) this.doors[k] = { k, ...DOORS[k], a:0, open:0 }; this.doors.gate = { k:'gate', a:0, open:0, max:-1.5, t:1.7, snd:['car_door_open','car_door_close'] }; this.zones = [{ name:'home', indoor:true, sound:'lobby room', L:{ id:'home', names:['חדר המדרגות','Stairwell'], h:this.p.y, x:q[0], z:q[1] }, home:this, in:(x, y, z) => this.where(x, y, z) === 'stairs' }, { name:'home', indoor:true, sound:'lobby room', L:{ id:'home', names:['הבית','Home'], h:this.p.y+this.fy, x:q[0], z:q[1] }, home:this, in:(x, y, z) => this.where(x, y, z) === 'flat' }];
     const X = [[-1.6,0],[8.6,0],[-1.6,-10.2],[8.6,-10.2]].map(([a, c]) => out(this.p, a, 0, c)), bx = X.map(q => q[0]), bz = X.map(q => q[2]); for (const z of this.zones) z.box = [Math.min(...bx), this.p.y-.2, Math.min(...bz), Math.max(...bx), this.p.y+y[4]+3, Math.max(...bz)]; g.landmarks.zones.unshift(...this.zones);
-    this.at = new AtHome(this); this.tv = new TV(this); g.on('spawn', S => this.at.spawn(S)); this.stand(); g.on('quarter', (q, there, name) => { if (name === 'houses') this.stand(); });
+    this.at = new AtHome(this); this.tv = new TV(this); g.on('spawn', S => this.at.spawn(S)); this.stand(); g.on('quarter', (q, there, name) => { if (name === 'houses') this.stand(there ? null : q); });
   }
   /** the house itself comes and goes with its quarter (B = null while it is far away); each time it wears the painted porch again */
-  stand() { const b = this.g.buildings, B = b.stands(b.hero) ? b.hero : null; if (B === this.B) return; this.B = B; this.veiled = false; }
+  stand(gone) { const b = this.g.buildings, B = b.stands(b.hero) && b.hero.quarter !== gone ? b.hero : null; if (B === this.B) return; this.B = B; this.veiled = false; }
   // ------------------------------------------------------------------ places
   /** a point of the house in the world */
   pt(x, y, z) { return out(this.p, x, y, z); }
