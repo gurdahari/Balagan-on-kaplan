@@ -73,7 +73,7 @@ export class Converse {
   word(C, p, m, n) {
     const L = m?.life, h = L?.J?.home; switch (n) {
       case 'badnews': case 'goodnews': case 'funnynews': return m?.news?.k === n && !C.done.has('news'+m.news.id+p.id); case 'night': return !!this.g.sky.isNight; case 'rain': return this.g.sky.rain > .3; case 'old': case 'young': case 'adult': return AGE(p) === n; case 'man': return p.sex === 'm'; case 'woman': return p.sex === 'f';
-      case 'walk': case 'sit': return C.state === n; case 'renter': return h === 'flat' || h === 'shared'; case 'owner': return h === 'house'; case 'single': return L ? L.love === 'single' : !!m?.tags.has(n); case 'broke': return (m?.purse ?? L?.purse ?? 200) < 60;
+      case 'walk': case 'sit': return C.state === n; case 'renter': return h === 'flat' || h === 'shared'; case 'owner': return h === 'house'; case 'single': return L ? L.love === 'single' : !!m?.tags.has(n); case 'honest': return !!m && (m.tags.has(n) || m.lawful+m.kind > 1.1); case 'broke': return (m?.purse ?? L?.purse ?? 200) < 60;
       default: return counts(C.tie, [n]) || L?.job === n || m?.role === n || !!m?.tags.has(n); }
   }
   /** a fact is known now: to those who are here, and to whoever listens */
