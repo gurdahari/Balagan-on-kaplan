@@ -5,7 +5,7 @@ import { Buildings } from '../world/buildings.js';
 import { Target } from './target.js';
 import { PROPS, TREES, WHO } from '../../data/life.js';
 /** things that are street furniture without a collision body of their own in the list of solids */
-const SOFT = ['atm', 'busstop'];
+const SOFT = ['atm', 'busstop', 'sheet', 'bowl', 'bread', 'bookseat', 'cup'];
 export class Finder {
   constructor(L) { this.L = L; this.g = L.g; this.fine = new Map(); this.doors = new WeakMap(); this.shops = null; this.left = 0; this.W = new Target('wall', {}, WHO.wall, ['wall']); }
   // ------------------------------------------------------------------ street objects and trees
