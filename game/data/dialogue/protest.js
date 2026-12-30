@@ -549,6 +549,67 @@ export const LINES = {
     ['rze_1', 'כן? ... שמעתם? סוף סוף מישהו פה עם טעם!', "Yeah? ... Hear that? Somebody round here with taste at last!", { ...R26, mood:.3, sex:'m' }],
     ['rze_2', 'סבתא עושה גם כובעים. ... ארבעים שקל. לא סיפרתי לך כלום.', "Gran does hats as well. ... Forty shekels. I never told you a thing.", { ...R26, mood:.2, sex:'m' }],
   ],
+  // ================================================================ when it gets hot (js/crowd/heat.js). Nobody's camp, nobody's origin: a flag in a falafel starts more fights than politics
+  k_open: [ // somebody has had enough of the person next to them
+    ['hop_1', 'הדגל שלך בתוך הפלאפל שלי!', "Your flag's in my falafel!", { mood:.7, shout:true }],
+    ['hop_2', 'דחפת אותי! ... כן, <אתה|את>! עם הפרצוף של ״זה לא אני״!', "You pushed me! ... Yes, you! With the it-wasn't-me face!", { mood:.8, shout:true }],
+    ['hop_3', '{אני עומד|אני עומדת} פה משש! משש! ועכשיו פתאום יש לי שלט בעין!', "I've been standing here since six! Six! And now all of a sudden there's a sign in my eye!", { mood:.7, shout:true }],
+    ['hop_4', 'הרגל! הרגל שלי! ... זאת כבר הפעם השלישית!', "My foot! My foot! ... That's the third time!", { mood:.7, shout:true }],
+    ['hop_5', 'כל הערב אני רואה רק את הגב של השלט שלך! גם שם יש שגיאת כתיב!', "All evening I've seen nothing but the back of your sign! There's a spelling mistake on that side too!", { mood:.6, shout:true }],
+    ['hop_6', 'הצופר הזה, צמוד לאוזן! ... באתי להפיל ממשלה, לא ליפול בעצמי!', "That horn, right next to my ear! ... I came to bring down a government, not to fall over myself!", { mood:.7, shout:true }],
+  ],
+  k_back: [ // the answer
+    ['hba_1', 'יש פה עוד חמישים אלף איש! <לך תתלונן|לכי תתלונני> אצלם!', "There are fifty thousand other people here! Go and complain to them!", { mood:.7, shout:true }],
+    ['hba_2', 'מה, אבא שלך קנה את קפלן?!', "What, did your father buy Kaplan?!", { mood:.8, shout:true }],
+    ['hba_3', 'אני דחפתי?! כולם דוחפים! זאת הפגנה, לא חתונה!', "I pushed?! Everybody's pushing! It's a protest, not a wedding!", { mood:.7, shout:true }],
+    ['hba_4', '<אתה צועק|את צועקת> לי באוזן כבר שעה, ועכשיו גם עליי?!', "You've been shouting in my ear for an hour, and now at me as well?!", { mood:.7, shout:true }],
+    ['hba_5', 'לא להתקרב! אני אחרי משמרת לילה!', "Don't come any closer! I'm just off a night shift!", { mood:.8, shout:true }],
+    ['hba_6', 'מי שלח אותך? ... ברצינות. מישהו שלח אותך.', "Who sent you? ... Seriously. Somebody must have sent you.", { mood:.6 }],
+  ],
+  k_last: [ // three seconds before the first shove
+    ['hla_1', 'לא לגעת בי! ... אמרתי לא לגעת!', "Don't touch me! ... I said don't touch me!", { mood:.9, shout:true }],
+    ['hla_2', '<תחזיק|תחזיקי> לי את הדגל. ... <תחזיק|תחזיקי> לי רגע את הדגל!', "Hold my flag. ... Hold my flag a second!", { mood:.9, shout:true }],
+    ['hla_3', '<תגיד|תגידי> את זה שוב! ... לא, באמת. לא שמעתי, יש תופים.', "Say that again! ... No, really. I couldn't hear, there are drums.", { mood:.9, shout:true }],
+    ['hla_4', '{אני סופר|אני סופרת} עד שלוש! ... אחת! ... שתיים! ... שתיים וחצי!', "I'm counting to three! ... One! ... Two! ... Two and a half!", { mood:.9, shout:true }],
+  ],
+  k_part: [ // somebody steps between them
+    ['hpa_1', 'די, די! באנו לצעוק על הממשלה, לא אחד על השני!', "Enough, enough! We came to shout at the government, not at each other!", { mood:.4, shout:true }],
+    ['hpa_2', 'יש לי שלושה ילדים, ואת הקול הזה אני {מכיר|מכירה}. מי התחיל? ... לא מעניין אותי.', "I've got three kids and I know that voice. Who started it? ... I don't care.", { mood:.3 }],
+    ['hpa_3', 'לפני שהולכים מכות: מישהו מכם רופא? ... אז לא כדאי.', "Before you come to blows: is either of you a doctor? ... Then I'd leave it.", { mood:.2 }],
+    ['hpa_4', 'שניכם. מים. עכשיו.', "Both of you. Water. Now.", { mood:.3 }],
+  ],
+  k_after: [ // and then it is over
+    ['haf_1', 'טוב. ... הפלאפל היה טוב לפחות?', "All right. ... Was the falafel good, at least?", { mood:.1 }],
+    ['haf_2', 'סליחה. ... {אני גר|אני גרה} ליד. זה מצטבר.', "Sorry. ... I live nearby. It builds up.", { mood:.1 }],
+    ['haf_3', 'שכחנו מזה. ... מאיפה <אתה|את>? ... חדרה?! גם אני מחדרה!', "Forget it. ... Where are you from? ... Hadera?! I'm from Hadera too!", { mood:.1 }],
+  ],
+  k_wrong: [ // the police take the one who made peace
+    ['hwr_1', 'אותי?! אני הפרדתי ביניהם! ... שאלו אותם! ... למה הם מסתכלים לשמיים?!', "Me?! I was parting them! ... Ask them! ... Why are they looking at the sky?!", { mood:.7, shout:true }],
+    ['hwr_2', 'עושים פה שלום ומקבלים אזיקים! מישהו מצלם את זה?!', "You make peace here and you get handcuffs! Is anybody filming this?!", { mood:.7, shout:true }],
+    ['hwr_3', 'קצין, יש לי עדים. ... חמישים אלף!', "Officer, I've got witnesses. ... Fifty thousand of them!", { mood:.5 }],
+  ],
+  k_sorry: [ // and let them go again
+    ['hso_1', 'טעות בזיהוי. ... יש טופס לתלונות. הוא ורוד.', "Mistaken identity. ... There's a form for complaints. It's pink.", { mood:.1 }],
+    ['hso_2', 'בסדר, אפשר ללכת. ... ערב טוב, ולא לפרק קטטות בלי רישיון.', "All right, off you go. ... Good evening, and no breaking up fights without a licence.", { mood:.1 }],
+  ],
+  k_bottle: [ // officers, something flies
+    ['hbo_1', 'בקבוק! מגנים!', "Bottle! Shields!", { mood:.8, shout:true }],
+    ['hbo_2', 'מי זרק?! ... אה. כולכם מסתכלים בטלפון. יפה מאוד.', "Who threw that?! ... Ah. You're all looking at your phones. Very nice.", { mood:.6, shout:true }],
+  ],
+  k_plain: [ // officers in plain clothes
+    ['hpl_1', 'משטרה. ... כן, עם קפוצ׳ון. גם לנו קר.', "Police. ... Yes, in a hoodie. We get cold too.", { mood:.4 }],
+    ['hpl_2', 'ערב טוב. ... הולכים יפה, בלי הצגות ובלי שידור חי.', "Good evening. ... We're going nicely, no drama and no live stream.", { mood:.3 }],
+  ],
+  k_caught: [ // the one they have come for
+    ['hca_1', 'אני בכלל באתי להציע נישואין! ... תשאלו אותה! ... סליחה, איך קוראים לך?', "I only came to propose! ... Ask her! ... Sorry, what's your name?", { mood:.6, shout:true }],
+    ['hca_2', 'הבקבוק נפל לי! ... קדימה! ... רחוק!', "I dropped that bottle! ... Forwards! ... A long way!", { mood:.6, shout:true }],
+    ['hca_3', 'אמא שלי עורכת דין! ... טוב, ספרית. אבל היא מכירה אחד.', "My mum's a lawyer! ... Fine, a hairdresser. But she knows one.", { mood:.5, shout:true }],
+  ],
+  k_flare: [ // the others about the one with the flare
+    ['hfl_1', 'לכבות את זה! ... יש פה אנשים עם שיער!', "Put that out! ... There are people with hair here!", { mood:.6, shout:true }],
+    ['hfl_2', 'חמוד, זה לא מונדיאל. ... תן. יפה. תודה.', "Sweetie, this isn't the World Cup. ... Give it here. Good. Thank you.", { mood:.2, to:'m' }],
+    ['hfl_3', 'שרפת לי את השלט! ... טוב, ככה הוא באמת יותר חזק.', "You've burnt my sign! ... All right, it does look stronger like this.", { mood:.5 }],
+  ],
   // ================================================================ people without a camp
   p_watervol: [ // water volunteers
     ['pwv_01', 'מים! בחינם! ... למה <אתה מסתכל|את מסתכלת> על זה ככה? בחינם!', "Water! Free! ... Why are you looking at it like that? It's free!", { mood:.3, who:['water_volunteer'], shout:true }],
