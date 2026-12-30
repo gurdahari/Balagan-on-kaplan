@@ -2,7 +2,9 @@
 // Everything that follows from them is found by the people themselves (js/life/minds.js). One new row is one more way for a thousand chains. How to add one: docs/MINDS.md
 // Words in w and if: feelings  anger fear joy sad guilt love wonder (0..1) · traits  brave kind hot curious greedy lawful proud funny shy (-.5..+.5, 0 = like most people)
 //   needs  hurry hunger tired lonely broke (0..1) · what it means  pain loss rude good law risk fun show noise warm need loot mess (0..1 of this happening)
-//   and  tie (what I think of the target, -1..1) tieto (of the one it was done to) mine (it was done to me) did (I did it) close (1 beside it .. 0 far off) crowd old night wet again
+//   bad = something about the happening is unpleasant · rival = the target belongs to the other camp
+//   and  heat (how hot a rally is, 0 everywhere else)  tie (what I think of the target, -1..1) tieto (of the one it was done to) mine (it was done to me) did (I did it) close (1 beside it .. 0 far off) crowd old night wet again
+import * as K from './kaplan.js';
 export const FEEL = ['anger','fear','joy','sad','guilt','love','wonder'], TRAITS = ['brave','kind','hot','curious','greedy','lawful','proud','funny','shy'], NEEDS = ['hurry','hunger','tired','lonely','broke'];
 export const DIMS = ['pain','loss','rude','good','law','risk','fun','show','noise','warm','need','loot','mess'];
 
@@ -110,15 +112,15 @@ export const SAME = { wake:'noise', whistle:'noise', ring:'noise', kick:'topple'
 // does = what changes: tie+.2 anger-.3 (feelings of the target) my:anger-.2 (my own) give take keep spend wet down up free call:cousin leave (I go) out (the other goes) together close clean · run = one runs, so accidents can happen
 export const DEEDS = {
   // ---- anger
-  insult:{ at:'who', if:'!did seen t:person tie<.7', w:'anger 1.25 hot .7 rude .3 mine .15 kind -.6 shy -.7 fear -.6 again -.3', min:.87, k:.5, s:2.4, far:4, does:'my:anger-.15' },
-  shout:{ at:'who', if:'!did seen t:person', w:'anger 1.1 hot .5 noise .6 close -.35 shy -.8 fear -.3 again -.3', min:.51, k:.5, s:2.2, far:16, does:'my:anger-.2' },
-  shove:{ at:'who', if:'!did seen t:person !t:old !t:down !t:police !t:couple anger>.45', w:'anger 1.1 hot 1 brave .7 mine .25 pain .3 kind -1 lawful -.6 fear -.9 tie -.3', min:1.08, k:.5, s:1.2, far:1, max:2, does:'my:anger-.25' },
-  blow:{ at:'who', if:'!did seen t:person !t:old !t:down !t:police !t:couple anger>.6 !i:police', w:'anger 1.1 hot 1.2 brave .8 mine .3 pain .6 kind -1.5 lawful -1.2 fear -1.2 tie -.5', min:1.43, k:.8, s:1.4, far:1, max:1, does:'down my:anger-.5 my:guilt+.4' },
+  insult:{ at:'who', if:'!did seen bad t:person tie<.7', w:'anger 1.25 hot .7 rude .3 mine .15 kind -.6 shy -.7 fear -.6 again -.3', min:.87, k:.5, s:2.4, far:4, does:'my:anger-.15' },
+  shout:{ at:'who', if:'!did seen bad t:person', w:'anger 1.1 hot .5 noise .6 close -.35 shy -.8 fear -.3 again -.3', min:.51, k:.5, s:2.2, far:16, does:'my:anger-.2' },
+  shove:{ at:'who', if:'!did seen bad t:person !t:old !t:down !t:police !t:couple anger>.45', w:'anger 1.1 hot 1 brave .7 mine .25 pain .3 kind -1 lawful -.6 fear -.9 tie -.3', min:1.08, k:.5, s:1.2, far:1, max:2, does:'my:anger-.25' },
+  blow:{ at:'who', if:'!did seen bad t:person !t:old !t:down !t:police !t:couple anger>.6 !i:police', w:'anger 1.1 hot 1.2 brave .8 mine .3 pain .6 kind -1.5 lawful -1.2 fear -1.2 tie -.5', min:1.43, k:.8, s:1.4, far:1, max:1, does:'down my:anger-.5 my:guilt+.4' },
   threat:{ at:'who', on:'insult shout shove blow theft demand accuse splash hurl sendoff trip crash unpaid tease near', if:'!did seen t:person !t:police !t:old !t:couple', w:'anger 1 proud .7 hot .4 mine .2 kind -.6 brave .1 shy -.5 again .2', min:.87, k:.45, s:2.6, far:3, max:2, does:'fear+.2 my:anger-.2' },
   accuse:{ at:'any', on:'theft broken topple lost paint splash hurl pee litter snatch', if:'!did !seen t:person !t:police !t:mate', w:'anger 1 hot .5 loss .5 mine .3 proud .2 kind -.4 shy -.6', min:.31, k:.45, s:2.4, far:3, max:2, he:'{היה בטוח|הייתה בטוחה} שזה %t', en:"was sure it had been %t and said so" },
   blame:{ kind:'accuse', at:'any', on:'accuse demand warn fine', if:'mine t:person !t:police !t:mate', w:'fear .5 proud .4 funny .2 kind -.7 lawful -.8 guilt -.2 brave -.4 anger .2', b:.22, min:.5, k:.4, s:2.4, far:4, max:1, he:'{טען|טענה} שזה בכלל %t', en:"claimed it had been %t all along" },
-  splash:{ at:'who', if:'!did seen has:drink t:person !t:police !t:old', w:'anger 1.15 hot .5 funny .4 mine .4 rude .2 kind -.6 lawful -.5 tie .1', min:1.21, k:.5, s:1.5, far:1.6, max:2, does:'wet spend my:anger-.4' },
-  hurl:{ at:'who', if:'!did seen has:soft t:person !t:police !t:old', w:'anger 1.05 hot .6 funny .5 mine .3 close -.2 kind -.5 lawful -.5', min:.64, k:.45, s:1.4, far:9, max:2, does:'miss spend my:anger-.3' },
+  splash:{ at:'who', if:'!did seen bad has:drink t:person !t:police !t:old', w:'anger 1.15 hot .5 funny .4 mine .4 rude .2 kind -.6 lawful -.5 tie .1', min:1.21, k:.5, s:1.5, far:1.6, max:2, does:'wet spend my:anger-.4' },
+  hurl:{ at:'who', if:'!did seen bad has:soft t:person !t:police !t:old', w:'anger 1.05 hot .6 funny .5 mine .3 close -.2 kind -.5 lawful -.5', min:.64, k:.45, s:1.4, far:9, max:2, does:'miss spend my:anger-.3' },
   vent:{ kind:'topple', at:'thing', on:'insult shout refuse fine stoodup breakup jam arrest sendoff accuse demand laugh', if:'!did mine t:topple', w:'anger 1.05 hot .7 proud .3 lawful -.8 kind -.3 mine .2 shy .3', min:.91, k:.5, s:1.6, far:1.2, max:1, does:'my:anger-.4', he:'{בעט|בעטה} בעצבים ב%W', en:"kicked %W over in a temper" },
   demand:{ at:'who', on:'spill broken topple crash bump roll fall splash', if:'mine seen t:person !t:mate', w:'loss 1.6 greedy 1 broke .5 proud .3 lawful .2 kind -.5 shy -.6 anger .3', min:.76, k:.4, s:3, far:2.5, max:1 },
   mimic:{ at:'who', on:'shout insult threat warn advice horn scream sing demand', if:'seen t:person', w:'funny 1.1 joy .3 shy -.8 fear -.8 anger -.2 kind -.2', b:.12, min:.6, k:.45, s:2.8, far:6, max:1 },
@@ -305,3 +307,6 @@ export const STARTS = [
   { kind:'roll', who:'person', to:'person has:roll', acc:1, w:1.4, does:'spend' }, { kind:'jam', who:'driver', w:1 }, { kind:'fine', who:'inspector', to:'driver', w:1.6 }, { kind:'stoodup', who:'date', to:'couple', w:.6 }, { kind:'shout', who:'person', to:'person', w:1 }, { kind:'litter', who:'person has:food', w:.8, does:'spend' },
   { kind:'gift', who:'person has:gift', to:'person', not:'tissue', w:1, does:'give' }, { kind:'pee', who:'dog', thing:'topple', w:.8 }, { kind:'flirt', who:'single', to:'single', w:.9 }, { kind:'rain', w:.6 }, { kind:'crash', who:'driver', to:'driver', acc:1, w:.35, k:.45 }, { kind:'cry', who:'person', w:.8 }, { kind:'weird', who:'person', w:.7 }, { kind:'unpaid', who:'person', to:'shop', w:.7 }, { kind:'chant', who:'camp', w:.8 },
 ];
+// ------------------------------------------------------------------ rows that belong to one place
+for (const [a, b] of [[KINDS, K.KINDS],[DEEDS, K.DEEDS],[GOODS, K.GOODS],[ROLES, K.ROLES],[PLACES, K.PLACES]]) Object.assign(a, b); STARTS.push(...K.STARTS);
+for (const f in K.FIGS) ROLES['fig_'+f] = K.FIGS[f]; for (const f in K.OLD) ROLES['fig_'+f+'_old'] = K.OLD[f]; for (const f in ROLES) if (f.startsWith('fig_')) ROLES[f][2] += ' fig'; for (const d in K.ALSO) DEEDS[d].on += ' '+K.ALSO[d]; for (const d in K.HOT) if (DEEDS[d]) DEEDS[d].w += ' heat '+K.HOT[d];
