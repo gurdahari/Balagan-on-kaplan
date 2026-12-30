@@ -36,10 +36,12 @@
   }
   /** the busiest pavement of a street */
   const spot = (g, name) => { const G = g.graph, U = g.buildings.units || []; let b = null, bs = -1; for (const l of G.links) { if (!G.names[l.name]?.[0]?.includes(name)) continue; const p = l.P[l.P.length>>1]; let n = 0; for (const u of U) if (Math.hypot(u.x-p[0], u.z-p[2]) < 60) n++; if (n > bs) { bs = n; b = p; } } if (!b) return null; let q = null, bd = 1e9; for (const n of G.pn) { const d = Math.hypot(n.x-b[0], n.z-b[2]); if (n.e.length && d < bd) { bd = d; q = n; } } return q && [q.x, q.z, bs]; };
+  /** the player walks along the pavements at an easy pace, straight on where he can, and turns back when he is 140 m away */
+  const stroll = (g, W, dt) => { const l = () => Math.hypot(W.b.x-W.a.x, W.b.z-W.a.z) || .01; W.s += 1.15*dt; for (let k = 0; k < 4 && W.s > l(); k++) { W.s -= l(); const { a, b } = W, dx = (b.x-a.x)/l(), dz = (b.z-a.z)/l(); let c = null, cs = -9; for (const e of b.e) { const n = g.graph.pn[e.to]; if (n === a || !n.e.length) continue; const ex = n.x-b.x, ez = n.z-b.z, d = Math.hypot(ex, ez) || 1, v = (dx*ex+dz*ez)/d-(Math.hypot(n.x-W.x, n.z-W.z) > 140 ? 3 : 0); if (v > cs) { cs = v; c = n; } } W.a = b; W.b = c && cs > -2 ? c : a; } const L = l(), f = Math.min(1, W.s/L); g.player.place(W.a.x+(W.b.x-W.a.x)*f, W.a.z+(W.b.z-W.a.z)*f, Math.atan2(W.b.x-W.a.x, W.b.z-W.a.z)); };
   window.SENSE = {
     Watch, spot,
-    go(name, hours) { const g = window.game, s = spot(g, name); if (!s) return null; g.begin?.(); g.sky.set(hours, 'clear'); g.player.leaveNow?.(); g.player.place(s[0], s[1], 0); g.rig.yaw = 0; g.rig.cut?.(); for (const p of [...g.people.list]) if (!p.keep) g.people.remove(p); g.people.filled = false; g.run(60, 1/30); this.w?.stop(); this.w = new Watch(g); return s; },
-    step(sec, dt = 1/30) { const g = window.game, n = 8, t = performance.now(); for (let k = 0; k < sec/(n*dt); k++) { g.rig.yaw += .02; g.run(n, dt); if (g.rig.yaw > Math.PI) g.rig.yaw -= Math.PI*2; this.w.look(n*dt); } return ((performance.now()-t)/1000).toFixed(1); },
+    go(name, hours) { const g = window.game, s = spot(g, name); if (!s) return null; g.begin?.(); g.sky.set(hours, 'clear'); g.player.leaveNow?.(); g.player.place(s[0], s[1], 0); g.rig.yaw = 0; g.rig.cut?.(); for (const p of [...g.people.list]) if (!p.keep) g.people.remove(p); g.people.filled = false; g.run(60, 1/30); this.w?.stop(); this.w = new Watch(g); const a = g.graph.pn.reduce((b, n) => n.e.length && Math.hypot(n.x-s[0], n.z-s[1]) < Math.hypot(b.x-s[0], b.z-s[1]) ? n : b); this.way = { a, b:g.graph.pn[a.e[0].to], s:0, x:s[0], z:s[1] }; return s; },
+    step(sec, dt = 1/30) { const g = window.game, n = 8, t = performance.now(); for (let k = 0; k < sec/(n*dt); k++) { g.rig.yaw += .02; if (this.way && !this.stand) stroll(g, this.way, n*dt); g.run(n, dt); if (g.rig.yaw > Math.PI) g.rig.yaw -= Math.PI*2; this.w.look(n*dt); } return ((performance.now()-t)/1000).toFixed(1); },
   };
   return 'ok';
 })()

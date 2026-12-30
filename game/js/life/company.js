@@ -57,8 +57,8 @@ export class Company {
     if (this.lost) this.lost.check(T); let out = null, stop = 0, back = null; for (const p of m) { if (!p.alive && p.state === 'down' && !p.rag) p.over = (p.over || T); if (this.busy(p)) out = p; else if (p.state === 'watch' && !p.held_) stop = Math.max(stop, p.until || 0); if (p.join && p.state === 'walk') back = p; }
     if (this.care) this.nurse(T); this.out = out; if (this.state === 'sit') { if (!m.every(p => p.state === 'sit')) { if (!out) this.walkOn(); } else if (T > this.rest && !out) { const V = this.K.talk; if (V?.loud === this && this.conv?.on) this.rest = T+6; else this.rise(); } return; }
     if (out || back || this.halt > T || stop > T+.2) { // the others wait and look
-      const at = out || back; for (const p of m) { if (p === at || this.busy(p) || p.join && p !== at && !out) continue; if (this.state === 'stand' && p.state === 'chat') { if (at && at !== p) p.lookAt(at.x, (at.y ?? 0)+1.55, at.z, .8); continue; } if (p.state === 'walk') { if (!p.lag) { p.lag = T+.1+R()*(this.halt > T ? .15 : .75); continue; } if (p.lag > T) continue; p.state = 'watch'; p.held_ = true; } if (p.held_) { p.until = T+.6; const f = this.eye?.t > T ? this.eye : this.halt > T && this.talks ? this.other(p) : at; if (f && !K.g.present?.holds(p)) p.face = [f.x, f.z]; } }
-      if (out && (out.d2 < 900) && dist2(out.x, out.z, m[0] === out ? m[1].x : m[0].x, m[0] === out ? m[1].z : m[0].z) > 100) this.after(out);
+      const at = out || back; for (const p of m) { if (p === at || this.busy(p) || p.join && p !== at) continue; if (this.state === 'stand' && p.state === 'chat') { if (at && at !== p) p.lookAt(at.x, (at.y ?? 0)+1.55, at.z, .8); continue; } if (p.state === 'walk') { if (!p.lag) { p.lag = T+.1+R()*(this.halt > T ? .15 : .75); continue; } if (p.lag > T) continue; p.state = 'watch'; p.held_ = true; } if (p.held_) { p.until = T+.6; const f = this.eye?.t > T ? this.eye : this.halt > T && this.talks ? this.other(p) : at; if (f && !K.g.present?.holds(p)) p.face = [f.x, f.z]; } }
+      if (out && (out.d2 < 900) && dist2(out.x, out.z, m[0] === out ? m[1].x : m[0].x, m[0] === out ? m[1].z : m[0].z) > 42) this.after(out);
     } else for (const p of m) { p.lag = 0; if (p.held_) { p.held_ = false; if (p.state === 'watch') p.until = T-1; } }
     if (this.state === 'walk') this.line(); else if (this.state === 'stand' && T > this.next && !out && !(this.conv?.busy) && !K.quiet) { if (T > this.until && this.near > 900) this.part(); else this.walkOn(); return; }
     if (T > this.until && !out && this.state === 'walk') { if (this.near < 25*25 && T < this.until+240) return; this.part(); }
@@ -72,6 +72,7 @@ export class Company {
   /** back to the others in a straight line; true = done for this frame, false = he walks as usual */
   come(p, dt) {
     const T = this.T, m = this.m; if (this.state === 'stand') { const i = m.indexOf(p), a = this.at, w = i/m.length*6.283+(this.a0 || 0); return this.to(p, a[0]+Math.sin(w)*.55, a[1]+Math.cos(w)*.55, dt, () => { p.state = 'chat'; p.join = false; p.act('listen', { fade:.3 }); p.yaw = w+Math.PI; }); }
+    const u = this.out; if (u && u !== p && !u.gone && !u.inCar && u.d2 < 3600) { const dx = p.x-u.x, dz = p.z-u.z, D = Math.hypot(dx, dz) || 1, r = u.foe ? 4.6 : 2.3; if (D > r+1) return this.to(p, u.x+dx/D*r, u.z+dz/D*r, dt, () => {}); p.join = false; p.state = 'watch'; p.held_ = true; p.until = T+.8; p.face = [u.x, u.z]; return true; } /* beside the one who is busy */
     let l = null; for (const q of m) if (q !== p && !q.join && q.edge && q.alive && !q.rag && (q.state === 'walk' || q.state === 'watch' || q.state === 'flee')) { l = q; break; } if (!l) { p.join = false; if (p.edge && !this.keeps(p)) p.edge = null; if (!p.edge) this.K.g.people.attach(p); this.ref = p.along+(p.cs || 0); return !p.edge; }
     const E = l.edge, i = m.indexOf(p), j = m.indexOf(l), f = this.slot(i)[0], o = this.slot(i)[1], g = this.slot(j)[0], h = this.slot(j)[1], X = l.x+E.dx*(f-g)+E.nx*(o-h), Z = l.z+E.dz*(f-g)+E.nz*(o-h); return this.to(p, X, Z, dt, () => { p.join = false; p.edge = E; p.nxE = l.nxE; p.go = l.go; p.along = l.along; p.cs = (p.x-E.x)*E.dx+(p.z-E.z)*E.dz; });
   }
@@ -80,7 +81,7 @@ export class Company {
   keeps(p) { const E = p.edge; if (!E) return false; const s = (p.x-E.x)*E.dx+(p.z-E.z)*E.dz, o = (p.x-E.x)*E.nx+(p.z-E.z)*E.nz; return Math.abs(o) < 2.6 && s > -1.6 && s < E.len+1.6; }
   /** somebody walks again after a stop, a deed or a fright: on his old stretch if he stands beside it, else back to the others */
   again(p) { p.held_ = false; if (p.join) return; const o = this.m.find(q => q !== p && q.edge && !q.join); if (this.state === 'stand' || !this.keeps(p) || o && dist2(o.x, o.z, p.x, p.z) > 9) { p.join = true; p.joinT = 0; p.nxE = null; } }
-  /** the one who runs after a thief is followed at a distance */
+  /** the one who runs after a thief, helps somebody or looks at something further on is followed: see come() */
   after(q) { for (const p of this.m) if (p !== q && !this.busy(p) && !p.join && this.state === 'walk') { p.join = true; p.held_ = false; p.state = 'walk'; } }
   // ------------------------------------------------------------------ together
   /** everybody stands still for s seconds and faces the others; firm = the talk does not set them going before that */
@@ -129,7 +130,7 @@ export class Company {
 }
 
 export class Companies {
-  constructor(g) { this.g = g; this.L = []; this.ms = 0; this.slip = 30; this.stats = { made:0, on:0, parted:0, lost:0 }; g.companies = this; }
+  constructor(g) { this.g = g; this.L = []; this.ms = 0; this.slip = 90; this.stats = { made:0, on:0, parted:0, lost:0 }; g.companies = this; }
   get T() { return this.g.people.time; }
   say(p, kind, to) { return this.g.life?.say(p, kind, 0, to) || 0; }
   /** the strip one can walk on beside the line of a pavement, s metres along E, seen from the offset c: up to a wall, a step, the kerb, the top of a low wall; [from, to].
@@ -155,7 +156,7 @@ export class Companies {
   /** a tie that this first person can have, and the others who fit */
   cast(av) {
     const P = this.g.people, B = P.B.ready, sport = /^sports/.test(av.id); if (PLAIN.test(av.id)) return null; let n = 0; const L = []; for (const k in TIES) { const D = TIES[k], a = D.sex?.[0], b = D.age?.[0]; if (!D.w || sport !== (k === 'running') || a && a !== '=' && a !== 'x' && a !== av.sex || b && (b === 'old') !== old(av)) continue; L.push([k, D.w]); n += D.w; } if (!L.length) return null; n *= R(); let t = L[0][0]; for (const q of L) if ((n -= q[1]) <= 0) { t = q[0]; break; }
-    const D = TIES[t], c = one(D.n), m = [av], alike = D.sex?.[1] === 'x' && R() < SAME; for (let i = 1; i < c; i++) { const s = alike ? '=' : D.sex?.[i], a = D.age?.[i], sx = s === '=' ? av.sex : s === 'x' ? (av.sex === 'f' ? 'm' : 'f') : s, same = D.is === 'work' ? null : old(av); let q = null; for (let k = 0; k < 26 && !q; k++) { const o = P.pick(); if (!o || PLAIN.test(o.id) || sx && o.sex !== sx || (a ? (a === 'old') !== old(o) : same !== null && old(o) !== same) || t === 'running' && !/young/.test(o.tags.join())) continue; if (m.some(x => x.id === o.id) && k < 20) continue; q = o; } if (!q) return null; m.push(q); } return [t, m];
+    const D = TIES[t], c = one(D.n), m = [av], alike = D.sex?.[1] === 'x' && t !== 'sibs' && R() < SAME; for (let i = 1; i < c; i++) { const s = alike ? '=' : D.sex?.[i], a = D.age?.[i], sx = s === '=' ? av.sex : s === 'x' ? (av.sex === 'f' ? 'm' : 'f') : s, same = D.is === 'work' ? null : old(av); let q = null; for (let k = 0; k < 26 && !q; k++) { const o = P.pick(); if (!o || PLAIN.test(o.id) || sx && o.sex !== sx || (a ? (a === 'old') !== old(o) : same !== null && old(o) !== same) || t === 'running' && !/young/.test(o.tags.join())) continue; if (m.some(x => x.id === o.id) && k < 20) continue; q = o; } if (!q) return null; m.push(q); } return [t, m];
   }
   /** people who stand in a circle and talk */
   circle(gr, x, z, a0) { gr.t = 1e9; const C = this.make([...gr.m], null, { state:'stand', at:[x, z] }); C.a0 = a0; C.next = this.T+50+R()*170; return C; }
@@ -176,5 +177,5 @@ export class Companies {
     if (!(dt > 0)) return; const t0 = performance.now(), L = this.L; for (let i = L.length-1; i >= 0; i--) { const C = L[i]; if (C.over) { L.splice(i, 1); continue; } if ((C.tc -= dt) <= 0) { C.tc = .18+R()*.05; C.check(); if (C.over) { L.splice(i, 1); continue; } } C.move(dt); } if ((this.slip -= dt) < 0) this.slips(); if ((this.mt = (this.mt || 0)-dt) < 0) { this.mt = 2.4; this.mob(); } this.ms = this.ms*.97+(performance.now()-t0)*.03;
   }
   /** now and then something falls out of a pocket, where the player can see it */
-  slips() { this.slip = 40+R()*50; const L = this.L.filter(C => C.state === 'walk' && !C.over && !C.out && !C.visit && !C.lost && C.near > 6 && C.near < 150 && C.m.every(p => p.state === 'walk' && !p.join && !p.edge?.t)); if (!L.length || this.g.player.car) return; const C = L[R()*L.length|0], p = C.m[R()*C.m.length|0]; Lost.drop(C, p, p.x-Math.sin(p.yaw)*.35, p.y, p.z-Math.cos(p.yaw)*.35); }
+  slips() { this.slip = 60+R()*90; const L = this.L.filter(C => C.state === 'walk' && !C.over && !C.out && !C.visit && !C.lost && C.near > 6 && C.near < 150 && C.m.every(p => p.state === 'walk' && !p.join && !p.edge?.t)); if (!L.length || this.g.player.car) return; const C = L[R()*L.length|0], p = C.m[R()*C.m.length|0]; Lost.drop(C, p, p.x-Math.sin(p.yaw)*.35, p.y, p.z-Math.cos(p.yaw)*.35); }
 }

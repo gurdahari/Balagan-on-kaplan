@@ -1,0 +1,116 @@
+// What two people say to each other when something has just happened in front of them (`only`: never chosen by chance; SAW in data/company.js says after which happenings). Short, and then the old subject is over: after an accident nobody goes on about the neighbour's cat.
+const ALL = ['friends', 'couple', 'family', 'work', 'neighbours', 'date'], T = (id, he, en, say, ends, o) => ({ id, he, en, tie:ALL, n:2, sex:null, age:null, where:null, hour:null, w:1, only:true, want:{ a:'to say it out loud', b:'to stay close' }, facts:{}, say, ends, ...o });
+export const THREADS = [
+  T('th_saw_hurt', 'מישהו נפצע לידם', 'Somebody was hurt beside them', [
+    ['a1','a','הידיים שלי עדיין רועדות.','My hands are still shaking.',{ mood:.2, sad:1 }],
+    ['a1','a','שנייה אחת. זה כל מה שזה לוקח, שנייה אחת.','One second. That is all it takes, one second.',{ mood:.2, sad:1 }],
+    ['a1','a','אני {עוצם|עוצמת} עיניים, וזה קורה שוב.','I close my eyes and it happens again.',{ mood:.2, sad:1 }],
+    ['b1','b','גם אני. ... <תנשום|תנשמי>. לאט.','Me too. ... Breathe. Slowly.',{ mood:.2 }],
+    ['b1','b','<אתה לבן|את לבנה> כמו קיר.','You are white as a wall.',{ mood:.25 }],
+    ['a2','a','ראית כמה אנשים רצו לעזור? בלי לחשוב.','Did you see how many people ran to help? Without thinking.',{ mood:.25 }],
+    ['a2','a','כולם עמדו. ואז פתאום כולם זזו ביחד.','Everybody stood there. And then suddenly everybody moved together.',{ mood:.25 }],
+    ['b2','b','ביום רגיל אף אחד פה לא זז בשבילך מהמדרכה.','On a normal day nobody here even makes way for you on the pavement.',{ mood:.3 }],
+    ['b2','b','רק שזה ייגמר בטוב.','If only it ends well.',{ mood:.2, do:'heaven' }],
+  ], [
+    { id:'sit', w:1, say:[['x1','b','<בוא|בואי> נשב דקה. אין לנו לאן למהר.','Come, let us sit for a minute. We are in no hurry.',{ mood:.25 }]], do:[['both','go','bench']] },
+    { id:'call', w:1.2, say:[['y1','a','אני {מתקשר|מתקשרת} הביתה. סתם. לשמוע קול.','I am ringing home. No reason. Just to hear a voice.',{ mood:.2 }], ['y2','b','<תתקשר|תתקשרי>. אני פה.','Do. I am here.',{ mood:.25 }]], do:[['a','call']] },
+    { id:'hug', w:1, if:'couple', say:[['z1','a','חיבוק. עכשיו. בלי לשאול.','A hug. Now. No questions.',{ mood:.25 }]], do:[['a','hug','b']] },
+    { id:'slow', w:1, say:[['w1','b','נלך לאט. היום הולכים לאט.','Let us walk slowly. Today we walk slowly.',{ mood:.2 }]], do:[['both','slow']] },
+  ]),
+  T('th_saw_fall', 'מישהו התמוטט ברחוב', 'Somebody collapsed in the street', [
+    ['a1','a','ככה, באמצע הרחוב. רגע אחד עומדים, ורגע אחרי זה לא.','Just like that, in the middle of the street. One moment you stand, and the next you do not.',{ mood:.25 }],
+    ['a1','a','הלב שלי נפל ביחד עם מי שנפל שם.','My heart went down together with whoever went down there.',{ mood:.25, do:'heart' }],
+    ['b1','b','קרה לי פעם, בתור לקופת חולים. התעוררתי, ואיבדתי את התור.','It happened to me once, in the queue at the clinic. I woke up and had lost my place.',{ mood:.3 }],
+    ['a2','a','מתי אכלת משהו בפעם האחרונה?','When did you last eat something?',{ mood:.3 }],
+    ['b2','b','קפה נחשב?','Does coffee count?',{ mood:.35 }],
+    ['a3','a','לא. קפה לא נחשב.','No. Coffee does not count.',{ mood:.35, do:'no' }],
+    ['b3','b','בעיר הזאת הוא נחשב.','In this city it does.',{ mood:.35, do:'shrug' }],
+  ], [
+    { id:'eat', w:2, say:[['x1','a','עכשיו הולכים לאכול. זאת לא הייתה שאלה.','Now we are going to eat. That was not a question.',{ mood:.4 }], ['x2','b','... יש פה מקום עם מרק.','... There is a place with soup here.',{ mood:.35 }]], do:[['both','go','food']] },
+    { id:'water', w:1, say:[['y1','b','טוב. מים. ניקח מים.','All right. Water. We will get some water.',{ mood:.3 }]], do:[['both','go','kiosk']] },
+    { id:'promise', w:1, say:[['z1','a','אם אני {נופל|נופלת} פעם, <תגיד|תגידי> להם שאני רק {נח|נחה}.','If I ever go down, tell them that I am only resting.',{ mood:.35 }], ['z2','b','{אני אומר|אני אומרת} להם שלא אכלת.','I shall tell them that you had not eaten.',{ mood:.4 }]], do:[['both','laugh']] },
+  ]),
+  T('th_saw_gun', 'יריות ברחוב', 'Shots in the street', [
+    ['a1','a','לא לעצור. קודם רחוק, אחר כך מדברים.','Do not stop. First far away, then we talk.',{ mood:.7 }],
+    ['a1','a','זה היה אמיתי. אני {אומר|אומרת} לך, זה היה אמיתי.','That was real. I am telling you, it was real.',{ mood:.65 }],
+    ['a1','a','אני עוד {שומע|שומעת} את זה. באוזניים, בבטן, בכול.','I can still hear it. In my ears, in my stomach, everywhere.',{ mood:.5 }],
+    ['b1','b','<תסתכל|תסתכלי> עליי. <אתה שלם|את שלמה>? הכול במקום?','Look at me. Are you in one piece? Everything where it belongs?',{ mood:.5 }],
+    ['a2','a','הברכיים לא. כל השאר כן.','Not my knees. Everything else is.',{ mood:.4 }],
+    ['b2','b','העיקר שאנחנו פה. ביחד.','What matters is that we are here. Together.',{ mood:.3 }],
+    ['b2','b','לא ידעתי שאנחנו יודעים לרוץ ככה.','I did not know that we could run like that.',{ mood:.35 }],
+  ], [
+    { id:'call', w:1.5, say:[['x1','b','{אני מתקשר|אני מתקשרת} הביתה, לפני שהם רואים את זה בחדשות.','I am ringing home before they see it in the news.',{ mood:.3 }]], do:[['b','call']] },
+    { id:'inside', w:1, say:[['y1','a','ניכנס לאיזה מקום. עם קיר מאחורינו.','Let us go in somewhere. With a wall behind us.',{ mood:.4 }]], do:[['both','go','cafe']] },
+    { id:'home', w:1, say:[['z1','b','זהו. מספיק להיום. הביתה.','That is it. Enough for today. Home.',{ mood:.3 }]], do:[['both','go','home']] },
+  ]),
+  T('th_saw_death', 'מישהו מת ברחוב', 'Somebody died in the street', [
+    ['a1','a','מישהו מחכה עכשיו בבית, ועוד לא יודע.','Somebody is waiting at home now and does not know yet.',{ mood:.1, sad:1 }],
+    ['a1','a','אפילו שם אין לנו. רק את הנעליים אני {זוכר|זוכרת}.','We do not even have a name. I only remember the shoes.',{ mood:.1, sad:1 }],
+    ['b1','b','... כן.','... Yes.',{ mood:.1, sad:1, wait:1.6 }],
+    ['a2','a','מה אומרים עכשיו?','What does one say now?',{ mood:.1, sad:1, wait:1 }],
+    ['b2','b','לא אומרים. הולכים לאט.','One does not say anything. One walks slowly.',{ mood:.1, sad:1 }],
+  ], [
+    { id:'candle', w:1.2, say:[['x1','a','הערב אני {מדליק|מדליקה} נר.','Tonight I am lighting a candle.',{ mood:.1, sad:1 }], ['x2','b','גם אני.','So am I.',{ mood:.1, sad:1 }]], do:[['both','slow']] },
+    { id:'call', w:1, say:[['y1','a','אני {צריך|צריכה} לשמוע רגע את אמא שלי.','I need to hear my mother for a moment.',{ mood:.15, sad:1 }]], do:[['a','call']] },
+    { id:'bench', w:1, say:[['z1','b','<בוא|בואי>. נשב רגע.','Come. Let us sit for a moment.',{ mood:.15, sad:1 }]], do:[['both','go','bench']] },
+  ]),
+  T('th_saw_police', 'מעצר ברחוב', 'An arrest in the street', [
+    ['a1','a','ראית את זה? כמו בסדרה, רק בלי מוזיקה.','Did you see that? Like in a series, only without the music.',{ mood:.4 }],
+    ['a1','a','כל כך הרבה כחול. על מה?','So much blue. What for?',{ mood:.35 }],
+    ['b1','b','כשגנבו לי את האופניים חיכיתי להם שעתיים.','When my bicycle was stolen I waited two hours for them.',{ mood:.4 }],
+    ['a2','a','אולי לא הייתה ניידת פנויה.','Perhaps they had no car free.',{ mood:.3 }],
+    ['b2','b','ופה הייתה. ... {אני הולך|אני הולכת} ישר, כן? ידיים מחוץ לכיסים.','And here they had. ... I am walking straight, yes? Hands out of my pockets.',{ mood:.4 }],
+    ['a3','a','לא עשית כלום.','You have not done anything.',{ mood:.35 }],
+    ['b3','b','תמיד יש משהו. יש לי ספר מהספרייה עוד מהתיכון.','There is always something. I still have a library book from secondary school.',{ mood:.4, do:'whisper' }],
+  ], [
+    { id:'book', w:1.2, say:[['x1','a','מחר מחזירים אותו. ביחד.','Tomorrow we take it back. Together.',{ mood:.4 }], ['x2','b','אחרי שאני {גומר|גומרת}. חסרים לי שני פרקים.','When I have finished it. I have two chapters to go.',{ mood:.45 }]], do:[['both','laugh']] },
+    { id:'smile', w:1, say:[['y1','a','אז <תחייך|תחייכי>. <אתה נראה אשם|את נראית אשמה>.','Then smile. You look guilty.',{ mood:.45 }], ['y2','b','ככה אני {נראה|נראית} כשאני {מחייך|מחייכת}.','This is what I look like when I smile.',{ mood:.4 }]], do:[['a','laugh']] },
+  ]),
+  T('th_saw_fight', 'מכות ברחוב', 'A fight in the street', [
+    ['a1','a','על מה הם רבו בכלל?','What were they fighting about at all?',{ mood:.4 }],
+    ['a1','a','שנייה לפני זה הם עוד דיברו רגיל.','A second before that they were still talking normally.',{ mood:.4 }],
+    ['b1','b','על חניה. תמיד על חניה.','About a parking space. It is always a parking space.',{ mood:.4 }],
+    ['b1','b','על מי צודק. ושניהם צודקים.','About who is right. And both of them are.',{ mood:.4, do:'soso' }],
+    ['a2','a','פעם כמעט רבתי ככה. על מקום בתור לגלידה.','I once nearly fought like that. Over a place in the queue for ice cream.',{ mood:.4 }],
+    ['b2','b','<אתה|את>?! ומה קרה?','You?! And what happened?',{ mood:.45 }],
+    ['a3','a','ויתרו לי. ואז נגמר הפיסטוק.','They let me go first. And then the pistachio was finished.',{ mood:.35 }],
+    ['b3','b','יש צדק בעולם.','There is justice in the world.',{ mood:.5, do:'laugh' }],
+  ], [
+    { id:'sweet', w:1.3, say:[['x1','b','ועכשיו בא לי פיסטוק.','And now I feel like pistachio.',{ mood:.45 }], ['x2','a','<אתה|את> {משלם|משלמת}.','You are paying.',{ mood:.45 }]], do:[['both','go','kiosk']] },
+    { id:'promise', w:1, say:[['y1','a','<תבטיח|תבטיחי> לי: אם אני {מתחיל|מתחילה} לצעוק ככה, <אתה לוקח|את לוקחת> אותי הביתה.','Promise me: if I begin to shout like that, you take me home.',{ mood:.35 }], ['y2','b','{אני מבטיח|אני מבטיחה}. בלי לשאול מי צודק.','I promise. Without asking who is right.',{ mood:.4 }]], do:[['a','shake','b']] },
+  ]),
+  T('th_saw_near', 'לא התערבנו', 'We did not step in', [
+    ['a1','a','הלב שלי דופק כאילו אני הייתי שם באמצע.','My heart is beating as if I had been in the middle of it.',{ mood:.35, do:'heart' }],
+    ['b1','b','כשזה קרוב ככה, זה כבר לא סרט.','When it is that close it is no film any more.',{ mood:.35 }],
+    ['a2','a','היינו צריכים להתערב?','Should we have stepped in?',{ mood:.3 }],
+    ['b2','b','חשבתי על זה. הרגליים שלי חשבו אחרת.','I thought about it. My legs thought otherwise.',{ mood:.3 }],
+    ['a3','a','אפשר להתקשר. להתקשר תמיד אפשר.','One can ring somebody. One can always ring somebody.',{ mood:.3 }],
+  ], [
+    { id:'police', w:1.2, if:'honest', say:[['x1','a','אני {מתקשר|מתקשרת}. שיבואו לבדוק שזה באמת נגמר.','I am ringing them. Let them come and see that it is really over.',{ mood:.35 }]], do:[['a','police']] },
+    { id:'next', w:1, say:[['y1','b','פעם הבאה. ביחד.','Next time. Together.',{ mood:.35 }], ['y2','a','ביחד. ועם קול גבוה.','Together. And in a loud voice.',{ mood:.4 }]], do:[['a','shake','b']] },
+  ]),
+  T('th_saw_crash', 'תאונת פח', 'Two cars, bent metal', [
+    ['a1','a','הבום הזה. הרגשתי אותו בשיניים.','That bang. I felt it in my teeth.',{ mood:.45 }],
+    ['a1','a','ראית איך הם נכנסו אחד בשני? כאילו קבעו.','Did you see how they went into each other? As if they had an appointment.',{ mood:.4 }],
+    ['b1','b','העיקר שזה רק פח.','What matters is that it is only metal.',{ mood:.3 }],
+    ['a2','a','ומה עושים קודם כול? מצלמים.','And what do people do first? They take pictures.',{ mood:.4 }],
+    ['b2','b','בשביל הביטוח. קודם מצלמים, אחר כך שואלים מה שלומך.','For the insurance. First the pictures, then one asks how you are.',{ mood:.4 }],
+    ['a3','a','<תזכיר|תזכירי> לי למה אנחנו הולכים ברגל?','Remind me why we go on foot?',{ mood:.4 }],
+    ['b3','b','כי אין חניה.','Because there is no parking.',{ mood:.4, do:'shrug' }],
+    ['b3','b','בגלל זה. בדיוק בגלל זה.','Because of that. Exactly because of that.',{ mood:.4 }],
+  ], [
+    { id:'healthy', w:1, say:[['x1','a','והנה, פתאום זה גם בריא.','And look, all of a sudden it is healthy too.',{ mood:.45 }]], do:[['both','laugh']] },
+    { id:'mother', w:1, say:[['y1','b','אני {שולח|שולחת} לאמא שלי הודעה שאני בסדר.','I am sending my mother a message that I am all right.',{ mood:.35 }], ['y2','a','היא בכלל יודעת שקרה משהו?','Does she even know that something happened?',{ mood:.4 }], ['y3','b','עכשיו כן.','Now she does.',{ mood:.4 }]], do:[['b','message']] },
+  ]),
+  T('th_saw_love', 'זוג באמצע המדרכה', 'A couple in the middle of the pavement', [
+    ['a1','a','ראית אותם?','Did you see those two?',{ mood:.45 }],
+    ['b1','b','אי אפשר היה שלא. הם עצרו את כל המדרכה.','One could not help it. They stopped the whole pavement.',{ mood:.45 }],
+    ['a2','a','פעם גם אני עצרתי מדרכה.','I once stopped a pavement too.',{ mood:.45 }],
+    ['b2','b','ומי זכה בכבוד?','And who had the honour?',{ mood:.5 }],
+    ['a3','a','חתול. הוא לא רצה לעבור לבד.','A cat. It did not want to cross on its own.',{ mood:.45 }],
+    ['b3','b','... גם זה אהבה.','... That is love too.',{ mood:.4 }],
+  ], [
+    { id:'laugh', w:1, say:[['x1','a','הוא לא התקשר מאז.','It has not called since.',{ mood:.45 }]], do:[['both','laugh']] },
+    { id:'arm', w:1, if:'couple', say:[['y1','a','<בוא|בואי> הנה. שיראו גם אותנו.','Come here. Let them see us too.',{ mood:.5 }]], do:[['a','kiss','b']] },
+  ]),
+];

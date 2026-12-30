@@ -2,7 +2,7 @@
 // knows the owner), and then the street tells that story too (overheard.js). C.lost belongs to a company (company.js), which asks it five times a second. Rows: LOSE in data/company.js, words: lost_* in data/dialogue/company.js
 import { LOSE } from '../../data/company.js';
 import { dist2 } from '../core/util.js';
-const R = Math.random, NEAR = 32, EVERY = 110;
+const R = Math.random, NEAR = 32, EVERY = 420;
 
 export class Lost {
   /** p leaves something at x, y, z; at most one in EVERY seconds in the whole city, and only where the player can see it */
