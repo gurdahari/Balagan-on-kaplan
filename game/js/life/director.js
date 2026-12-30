@@ -214,7 +214,7 @@ export class Director {
   nearRally() { const c = this.g.rally.crowd, p = this.g.player.pos; if (c.inside(p.x, p.z)) return true; for (let i = 0; i < 8; i++) if (c.inside(p.x+Math.sin(i*.785)*45, p.z+Math.cos(i*.785)*45)) return true; return false; }
   /** how much a scene wants to happen now: rare ones less, seen ones not for a long time */
   want(d) { const s = this.mem.seen[d.id]; if (s === undefined) return (d.w ?? 2)*1.6; if (!d.stay && Date.now()-(this.mem.at?.[d.id] || 0) < 36e5) return 0; const ago = this.mem.n-s, all = this.all.length; return ago < Math.min(30, all*.55) ? 0 : (d.w ?? 2)*clamp(ago/(all*1.2)); }
-  may() { const g = this.g, P = g.player; return g.started && P.alive !== false && !g.inside?.zone && !g.missions?.run && !(P.car && (P.car.v?.speed || 0) > 3.2) && !P.hero.rag && this.quiet < g.time && !(P.f?.tense > 0) && !(g.scape?.talk?.air > .25); }
+  may() { const g = this.g, P = g.player; return g.started && P.alive !== false && !g.inside?.zone && !g.missions?.run && !(P.car && (P.car.v?.speed || 0) > 3.2) && !P.hero.rag && this.quiet < g.time && !(P.f?.tense > 0) && !(g.scape?.talk?.air > .2); }
   tick() {
     let a = 0, b = 0; for (const S of this.run) S.def.stay ? b++ : a++; const L = []; let sum = 0; if (a < this.cap[0] && R() < .16 && this.again()) return true;
     for (const d of this.all) { if (d.stay ? b >= this.cap[1] : a >= this.cap[0]) continue; if (this.run.some(S => S.def === d) || !this.fits(d)) continue; const w = this.want(d); if (w > 0) { L.push([w, d]); sum += w; } } for (let k = 0; k < 1 && L.length; k++) { let t = R()*sum, i = 0; while (i < L.length-1 && (t -= L[i][0]) > 0) i++; const [w, d] = L.splice(i, 1)[0]; sum -= w; if (this.start(d)) return true; } return false;
