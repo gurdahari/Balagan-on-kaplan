@@ -6,7 +6,7 @@ Nobody writes the stories. There are people with a character, a few general rule
 
 | File | What it holds |
 |---|---|
-| `game/data/minds.js` | All rules as data: `KINDS` (107 happenings: meaning, metres, sentence), `DEEDS` (89 deeds), `WORLD` (11 accidents nobody wants), `GOODS`, `FURNITURE`, `ROLES`, `STARTS` |
+| `game/data/minds.js` | All rules as data: `KINDS` (107 happenings: meaning, metres, sentence), `DEEDS` (83 deeds), `WORLD` (11 accidents nobody wants), `GOODS`, `FURNITURE`, `ROLES`, `STARTS` |
 | `game/js/life/minds.js` | The engine: `Mind`, `Minds`, `tie`. Pure numbers, no three.js, the same in the test and in the game |
 | `game/js/life/live.js` | `g.minds`: the running game as the street of the engine. Who is near, walking there, motion, words, things, the question to the player |
 | `game/data/mindmoves.js` | How each deed looks and sounds, what strangers are called by their looks, what people carry, what the player is asked |
@@ -39,6 +39,21 @@ Nobody writes the stories. There are people with a character, a few general rule
 * **A role**: `ROLES`: tags, traits, things. The next step (`docs/CITY_LOGIC.md`: work and home) belongs here: a role gives needs, traits and things, what happened at work is a happening the person brings along.
 
 ## What keeps it decent
-Nothing in the rules knows a group, an origin or an opinion. Whoever hurts somebody feels guilt or gets the bill; there is no gain in it. Quarrels end more often with an apology, a laugh or leaving than with a blow. Every step is weaker than the one before, everybody does the same thing to the same person once per chain, at most 26 deeds, 10 people and 170 seconds.
+Nothing in the rules knows a group, an origin or an opinion. Whoever hurts somebody feels guilt or gets the bill; there is no gain in it. Of 866 quarrels in 3000 chains 13 % came to a push or a blow, 1 % ended with one, 38 % ended with something friendly (calming, joke, forgiving, truce, thanks). Every step is weaker than the one before, everybody does the same thing to the same person once per chain, at most 26 deeds, 10 people (plus whoever is called: mother, cousin, police) and 170 seconds.
 
 ## Numbers (`node tools/test/chains.mjs`, 30 Dec 2026)
+| | 10 000 beginnings | evening of 6 h, 150 people (`--evening 6`) |
+|---|---|---|
+| chains, different ones | 8 524 different (5 392 sequences of verbs), 1 841 beginnings nobody cared about | 1 484 chains, 1 177 different; an earlier chain comes again in 20.7 %, among those with an answer 8.9 % |
+| length | 5.1 happenings, longest 26, 3.3 people, 15 s | 4.7 happenings, longest 26, 3.1 people |
+| end by themselves | 99.8 %, 22 stopped by a limit, 0 loops | 99.8 %, never the same person the same thing twice |
+| time | 1.6 ms for a whole chain | 0.006 ms per frame |
+
+`--grow` changes one thing at a time and estimates how many chains are likely: 10 deeds 10^0.8, 20: 10^1.3, 40: 10^2.7, 60: 10^4.4, all 83: 10^6.4. Without the deed "apology" 10^6.0, nobody with a phone 10^6.2, everybody equally kind 10^5.8, everybody of the same character 10^2.9: characters matter more than deeds.
+
+The bridge to the game (`live.js`) with 150 people near the player: 0.08 ms per frame on a busy computer.
+
+## Open
+* The lines `dm_...` (68 kinds, about 230 lines) and `do_...` have no recorded voices yet.
+* Ripples beyond the moment (gossip that travels, a video of it, the news, somebody who comes back another day) are the next steps; `tales` already collects what happened far away. The name of the event for `scenes` comes with them.
+* People in rooms and on chairs join from where they are; they do not get up.
