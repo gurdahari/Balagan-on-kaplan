@@ -24,3 +24,23 @@ Nothing is chosen from a list by chance: an injury **follows from the hit**: whi
 * The motions themselves come from `people` (`docs/MOTIONS.md`, same day): order there what is missing, use a mix of existing clips until it exists. Test the feeling with the physics first.
 
 Steps and pushes: first 1 and 2 together with a script `tools/test/crash.mjs` (30 accidents from different causes in fast motion: who was hurt where, who came, did the street become free again, did anything leave the ground without reason), then 3. Report after each. Texts as `LINES` in `game/data/dialogue/crash.js` (about 250: drivers, medics, police, witnesses, callers on 101).
+
+## 4. Physics of blows, compared with what is known of GTA 6 and Red Dead 2 (30 Dec, 22:15)
+Known of them: hold block and timed parry, grapples and throws that use the surroundings, tackle, stamina, and bodies that balance, stagger, brace a fall and hold on to things. Order = what a player notices first.
+1. Balance lost and won back, steps made where the weight goes: **have** since 30 Dec (`balance.js`; before: a clip of staggering).
+2. Falling with muscles: arms go to the ground, head tucked in, knees bend; on the ground a hand on the sore place: **have** (`ragdoll.js`, `tone`); before: a sack.
+3. A push goes on after the hit: wall, car, bench, bin, table, kerb, somebody behind each answer differently: **have** (`Balance.wall`, `crowd`, `lift`; `Combat.slammed`).
+4. Hands that catch hold of a wall or a car before the body does: **have** (`Balance.pose`).
+5. Weight, speed and tiredness of the one who strikes are in the blow: **have** (`Combat.weight`).
+6. Grab the collar, drag, knee, headbutt, throw over leg or hip, into the wall, arm lock, break free, tackle: **have** (`grip.js`).
+7. The part that was hit gives way while the rest goes on (springs on seven bones, a kicked leg flies away): **have**.
+8. Legs that go weak after a hit to the head, longer for the tired, old, drunk: **have** (`tone`, `able`).
+9. Guard, timed counter, dodge in four directions, hits measured with the real fist: have since 29 Dec.
+10. Injury follows from place and force, hand on it, limp, stains, bruises: have (`injury.js`, `marks.js`).
+11. Slow coming to after a knock-out: turns the head, sits up, holds the head, walks off swaying: *missing*.
+12. Dust and dirt of the street on the clothes after a fall: *missing* (`marks.js` can paint it, nobody asks for it).
+13. Tiredness that shows: slower blows, hands on the knees after the fight: *partly* (`stam` weakens blows and steps).
+14. Shop window gives way to a body: *missing* until `damage` is joined (the call is there).
+15. A friend who catches somebody who falls: *partly* (he takes a part of the push).
+16. Things at hand in a hold (bottle, chair): *missing*. 17. Fight on stairs: *missing*, stairs count as kerbs.
+18. Choke hold and bite: left out on purpose.

@@ -23,12 +23,13 @@ export const TIES = {
   neighbours:{ he:'שכנים|שכנות', en:'neighbours', w:.9, n:[2,2,3], sex:null, age:['old',null,null], is:'', mind:['friend', .35], way:'side', v:.85, far:[5,14], met:.8 },
   running:{ he:'קבוצת ריצה|קבוצת ריצה', en:'a running group', w:.25, n:[3,4], sex:null, age:['young','young','young','young'], is:'friends', mind:['friend', .4], way:'ahead', v:2.2, far:[20,40], met:.4 },
   tourists:{ he:'תיירים|תיירות', en:'tourists', w:.8, n:[2,3,4], sex:null, age:null, is:'', mind:['friend', .6], way:'side ahead', v:.8, far:[30,60], met:.6 },
+  movers:{ he:'מעבירים דירה|מעבירות דירה', en:'moving house', w:.8, n:[2], sex:null, age:['young','young'], is:'', mind:['friend', .6], way:'haul sofa', v:.92, far:[90,120], met:.6, hours:[8,21] },
   carer:{ he:'מטפל וקשיש|מטפלת וקשישה', en:'carer and the old person', w:.6, n:[2], sex:null, age:['old','young'], is:'', mind:['friend', .6], way:'arm', v:.72, far:[20,60], met:.8 },
 };
 /** how they walk: distance between two shoulders, how far one is ahead or behind, clip of the walk for the left and the right one (hand in hand), alt = the same with the roles changed
- *  (arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
+ *  (load = a thing both carry, drawn by js/actors/habits.js; idle = how they stand with it; arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
 export const WAYS = { side:{ d:.72 }, arm:{ d:.43, clip:['walk_arm_r', 'walk_arm_l'], alt:['walk_arm_lm', 'walk_arm_rm'] }, hug:{ d:.40, clip:['walk_hug_r', 'walk_hug_l'], alt:['walk_hug_lm', 'walk_hug_rm'] },
-  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
+  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, haul:{ d:0, f:[0, -1.55], clip:['walk_haul', 'walk_haul'], idle:'stand_haul', load:['mattress','mattress','door_old','picture_big'] }, sofa:{ d:0, f:[0,-1.98], clip:['walk_lift_f', 'walk_lift_b'], idle:['stand_lift_f', 'stand_lift_b'], load:'sofa_two', at:[0, .70] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
 /** share of the people on foot who are not alone, by the hour (day, evening) and on the weekend; share of the places taken by those who stand and talk */
 export const SHARE = { day:.42, evening:.62, morning:.2, weekend:.12, stand:.07 };
 /** what a gesture is made of: by the mood of the line 0 calm .. 1 furious, and by how it is meant */
@@ -38,6 +39,8 @@ export const ACTS = {
   stop:[null,'s'], go:[null,'g'], laugh:['laugh','u',2.6], laughhard:['laugh_hard','b',4], cry:['cry_stand','b',4], facepalm:['facepalm','u',2.4], shrug:['fid_shrug','u',1.6], nod:['g_nod','u',1.5], no:['shake_head','u',1.8], point:['point','u',1.9], there:['g_there','u',2], count:['g_count','u',2.4], me:['g_me','u',1.6], oy:['g_oy','u',2.3], what:['g_what','u',1.6], crazy:['g_crazy','u',1.7], big:['g_big','u',1.7], swear:['g_swear','u',1.8], beg:['g_beg','u',1.9], heaven:['g_heaven','u',1.9], enough:['g_enough','u',1.2], tasty:['g_tasty','u',1.5], chop:['g_chop','u',1.6], come:['g_come','u',1.7], soso:['g_soso','u',1.5], tap:['g_tap','u',1.5],
   think:['fid_think','u',3], hair:['fid_hair','u',3], yawn:['fid_yawn','u',3], look:['look_watch','u',1.7], phone:['phone_text','u',4], show:['give','u',1.6], call:['phone_talk','u',4], whisper:['hands_mouth','u',2.4], clap:['clap_1','u',2.3], hands:['hands_up','u',2], wipe:['wipe_face','u',2.4], bag:['search_pockets','b',3.4], watch:['look_up','u',3], kick:['kick_low','b',.8], mimic:['host_hype','u',3], pic:['take_picture','u',2.4], heart:['clap_chest','u',1], angry:['talk_angry','u',3], sigh:['facepalm','u',2],
 };
+/** the hands of those one does not hear: names of ACTS that need no words, calm and in a quarrel */
+export const SILENT = { calm:['oy','what','big','soso','tasty','me','count','there','shrug','hair','heaven','tap','think'], hot:['enough','chop','swear','crazy','no','what','heaven'] };
 /** what comes of a conversation (`do` of an end: [who, verb, target]; who = a b c, both, all; besides these every name of ACTS and DUETS): what is seen */
 export const DEEDS = {
   go:'they go there: see PLACES', back:'they turn round, something was forgotten', wait:'they wait', part:'they part with a goodbye', slow:'they walk slowly for a while', run:'they run', race:'they race to the corner', dance:'they dance', laugh:'they laugh',

@@ -5,7 +5,7 @@ import { dist2, clamp } from '../core/util.js';
 import { FIGURES, HABIT } from '../../data/figures.js';
 import { LINES } from '../../data/dialogue/protest.js';
 import { PLACE, FLAGS, BANDS } from '../../data/rally.js';
-import { lookFor, covered, HAIR } from '../actors/looks.js';
+import { covered, HAIR } from '../actors/looks.js';
 import { Car } from '../actors/cars.js';
 import { gear } from '../life/gear.js';
 import { FS } from './far.js';
@@ -43,7 +43,7 @@ export class Cast {
       for (const [who, u0, v0, turn, hab, things, o1] of d.who) { const o = o1 || {};
         const u = u0*F.s, v = v0*F.s;
         const [av, age] = this.av(who, r), h = HABIT[hab], base = MV[h.base], x = F.x-u*c+v*s, z = F.z+u*s+v*c, own = o.shirt || o.tint, k = .93+r()*.14, tint = !av.tintable ? null : own ? own.map(q => clamp(q*k, 0, 255)) : own === undefined ? C.cloth(av, true) : null, y = C.level(x, z);
-        const kip = o.kip && !covered(av) ? o.kip === true ? 1+Math.floor(r()*5) : o.kip : 0, a = C.add(av, x, z, F.f-turn, { role:base+1, zone:3, camp:0, seed:r(), y:o.y ? y+o.y : undefined, size:((av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(age === 2 ? .018 : 0))*(o.size || 1), tone:.84+r()*.3, girth:o.girth ?? (age === 2 ? .006+r()*r()*.036 : age ? r()*r()*.026-.004 : r()*r()*.012-.005), tint, ...lookFor(this.g.bodies, av, age, r, { ...o.look, hair:o.hair && HAIR[o.hair], hat:kip > 6 }), age, kip }); if (a < 0) return;
+        const kip = o.kip && !covered(av) ? o.kip === true ? 1+Math.floor(r()*5) : o.kip : 0, a = C.add(av, x, z, F.f-turn, { role:base+1, zone:3, camp:0, seed:r(), y:o.y ? y+o.y : undefined, size:((av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(age === 2 ? .018 : 0))*(o.size || 1), tone:.84+r()*.3, girth:o.girth ?? (age === 2 ? .006+r()*r()*.036 : age ? r()*r()*.026-.004 : r()*r()*.012-.005), tint, ...C.fc.look(this.g.bodies, av, age, r, { ...o.look, hair:o.hair && HAIR[o.hair], hat:kip > 6 }, x, z), age, kip }); if (a < 0) return;
         const on = [...(things || []), ...(C.carries(base+1) || [])], L = (h.L || []).map(([n, t, hold]) => { const q = lib.get(n, av.sex); return q && { c:q, span:1, secs:Math.max(1, Math.round(t/q.dur))*q.dur, t0:0, wear:[...on, ...(hold || [])] }; }).filter(Boolean), H = { a, F, base, L, i:L.length > 1 && !d.spin ? Math.floor(r()*L.length) : 0, till:L.length > 1 && !d.spin ? r()*7 : 1e9, on, u, v, turn, say:o.mute ? null : d.say, o, spin:false };
         if (o.flag !== undefined) { const cell = typeof o.flag === 'string' ? FLAGS[o.flag] : o.flag, w = 1.15+r()*.3, hh = w*(cell === FLAGS.IL ? .727 : .66); C.carry(a, { kind:0, cell, w, h:hh, pole:hh+1.15+r()*.4 }); } else if (o.board) C.carry(a, { sign:true, kind:1, cell:o.board, w:1.02, h:.72, pole:.66 });
         F.ids.push(a); C.fig[a] = 1; C.grp[a] = G; C.folk.used[a] = 1; C.busy[a] = 12; /* a van that settles on its springs is no reason to run */ this.hab.set(a, H); this.all.push(H);
@@ -86,9 +86,9 @@ export class Cast {
   // ------------------------------------------------------------------ one frame
   update(dt) {
     const g = this.g, C = this.r.crowd, t = C.t, T = g.people.time, P = g.player.pos, cam = g.R.cam.position, live = /stage|arrive/.test(this.r.phase);
-    for (let i = 0; i < this.all.length; i++) { const H = this.all[i], n = H.L.length; if (n < 2 || t < H.till || H.spin) continue; let k = Math.floor(rnd()*n); if (k === H.i) k = (k+1)%n; H.i = k; const q = H.L[k]; q.t0 = t; H.till = t+q.secs; }
+    for (let i = 0; i < this.all.length; i++) { const H = this.all[i], n = H.L.length, y = H.F.d.sync; if (n < 2) continue; if (y) { const k = Math.floor((t+(i%7)*.07)/y)%n; if (k !== H.i) { H.i = k; H.L[k].t0 = t; } continue; } /* a class: everybody the same, a moment apart */ if (t < H.till || H.spin) continue; let k = Math.floor(rnd()*n); if (k === H.i) k = (k+1)%n; H.i = k; const q = H.L[k]; q.t0 = t; H.till = t+q.secs; }
     for (const F of this.L) if (F.d.spin && dist2(F.x, F.z, cam.x, cam.z) < 140*140) this.turn(F, dt); else if (F.way.length > 1 && live && (F.t -= dt) <= 0) { F.t = 15+rnd()*18; if (C.fear < .3) { F.k = (F.k+1+Math.floor(rnd()*(F.way.length-1)))%F.way.length; this.stroll(F); } }
-    if ((this.tt = (this.tt || 0)-dt) > 0) return; this.tt = .5; for (const F of this.L) { let n = 0; for (const a of F.ids) if (C.st[a] === AT && Math.abs(C.hx[a]-F.x)+Math.abs(C.hz[a]-F.z) < 14) n++; if (n) F.up = true; else if (F.up && !this.r.course.seen(F.x, F.z)) F.up = false; }
+    if ((this.tt = (this.tt || 0)-dt) > 0) return; this.tt = .5; for (const F of this.L) { let n = 0; for (const a of F.ids) if (C.st[a] === AT && Math.abs(C.hx[a]-F.x)+Math.abs(C.hz[a]-F.z) < 14) n++; if (n || F.d.alone && live) F.up = true; else if (F.up && !this.r.course.seen(F.x, F.z)) F.up = false; }
     // whoever stands next to one of them hears him first
     if (!g.started || C.chat > T || C.fear > .3) return; let b = null, bd = 5.5*5.5; for (const p of C.full) { if (!p.fig || p.gone || p.say > T || !this.hab.get(p.crowd)?.say) continue; const d = dist2(p.x, p.z, P.x, P.z); if (d < bd && rnd() < .6) { bd = d; b = p; } } if (b && b.bark(this.hab.get(b.crowd).say)) C.chat = T+4.5+rnd()*5;
   }

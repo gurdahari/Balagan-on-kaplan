@@ -1,0 +1,368 @@
+# snob
+o לא, זה לא יקר. זה פשוט מסנן אנשים. // It isn't expensive. It just filters people. // f * ~bored, drawn out
+o אני לא {סנוב|סנובית}. אני פשוט {מתאכזב|מתאכזבת} מהר. // I'm not a snob. I just get disappointed quickly. // f * ~patient, explaining
+o הוא אמר שהוא גר בעיר. גבעתיים. חסמתי. // He said he lived in town. Givatayim. Blocked. // + ~flat, final
+o היה מקום מושלם. ואז כתבו עליו. // There was a perfect place. Then somebody wrote about it.
+o אני לא {עומד|עומדת} בתור. אני {עומד|עומדת} ליד תור. // I don't queue. I stand near a queue.
+o הוא הביא לי פרחים מהסופר. עם המדבקה. אהבתי את השקיפות. // He brought me supermarket flowers. With the sticker on. I admired the transparency.
+o ביקשתי שיבולת שועל והביאו לי חלב של פרה. כאילו אני {חי|חיה} בטבע. // I asked for oat and they brought me milk from a cow. As if I lived in the wild. // f + ~offended, dry
+y כן, זה היה מבט. לא, הוא לא היה בשבילך. // Yes, that was a look. No, it wasn't for you. // f * ~cool, not turning round
+n אני {יודע|יודעת}. אבל תודה על האישור. // I know. But thanks for confirming it. // f + ~bored
+b הקפה הזה עלה יותר מהנעליים שלך. // That coffee cost more than your shoes. // .6
+f מהצד השני. זה הצד של הבוקר. // From the other side. This one is my morning side.
+h אנחנו מכירים? לא? יופי, שיישאר ככה. // Do we know each other? No? Lovely, let's keep it that way.
+# north
+o קנינו פה לפני עשרים שנה. לא היינו חכמים, היו לנו הורים חכמים. // We bought here twenty years ago. We weren't clever, our parents were. // m * ~content, confidential
+o הבת שלנו רוצה להיות עצמאית. סידרנו לה. // Our daughter wants to be independent. We arranged it for her. // f + ~proud, serious
+o השכן משפץ. אנחנו לא מתלוננים. עורך הדין מתלונן. // The neighbour is renovating. We don't complain. The lawyer does. // f
+o מכרנו את האוטו. את החניה שמרנו. אני {יורד|יורדת} לבקר אותה. // We sold the car. We kept the parking space. I go down to visit it.
+o אנחנו לא עשירים. אנחנו פשוט גרים פה מזמן. // We aren't rich. We have simply lived here a long time.
+n זה ישן. כלומר, זה היה יקר פעם. // This old thing? That is, it used to be expensive.
+b לאט, לאט. לא כולנו בשכירות. // Slowly, slowly. We're not all renting. // f ~velvet, sharp
+h שלום, שלום. זה מהבניין? // Hello, hello. Somebody from the building?
+# poser
+o עוד אחת. בזאת יצאתי שמחה, וזה לא המותג. // One more. I look happy in this one, and that's not the brand. // f * ~bright, businesslike
+o תצחיקי אותי. לא באמת. כאילו. // Make me laugh. Not really. As if. // f to:f ~bright
+o שייראה במקרה. יש לנו עוד שעה של במקרה. // It has to look spontaneous. We have another hour of spontaneous. // f + ~bright, organising
+o הקפה הזה לא לשתות. הוא לקומפוזיציה. // That coffee isn't for drinking. It's for the composition.
+o אין לי זמן לחיות את זה, אני {מעלה|מעלה} את זה. // I've no time to live it, I'm uploading it.
+y סליחה, יש פה מישהו באמצע הרגע שלי. // Sorry, there's somebody in the middle of my moment. // f ~sweet, impatient
+n וואו, תודה. אפשר את זה גם בתגובות? // Wow, thank you. Could I have that in the comments too? // f ~bright
+b יופי. עכשיו זה סרטון על טראומה. // Great. Now it's a video about trauma. // f * ~already filming
+f רגע, מי מצלם פה את מי? // Hang on, who's filming whom here?
+# snapper
+o זאת התמונה האחת־עשרה. בכולן זה אותו בן אדם. // That's picture number eleven. It's the same person in all of them. // m * ~tired, dry
+o שם יש לך שמש, שם יש לך צל, ושם יש לך חבר שהולך הביתה. // There you've got sun, there you've got shade, and there you've got a friend going home. // m
+o אני כבר {מצלם|מצלמת} בעיניים עצומות. יוצא אותו דבר. // I'm shooting with my eyes shut by now. Comes out the same.
+y אני לא {צלם|צלמת}. אני {חבר|חברה}. זה בלי תשלום. // I'm not a photographer. I'm a friend. That one's unpaid.
+# hipster
+o אני {מצלם|מצלמת} רק בפילם. יוצא פחות טוב, אבל זה לוקח חודש. // I only shoot on film. It comes out worse, but it takes a month. // m + ~slow, soft
+o השפם לא אירוני. כלומר, הוא התחיל אירוני ונשאר. // The moustache isn't ironic. I mean, it started out ironic and stayed. // m + ~slow, earnest
+o אני {עובד|עובדת} על משהו. עוד אין לזה שם. גם אין משהו. // I'm working on something. It hasn't got a name yet. There's no something either. // m ~soft
+o הכרתי את המקום הזה כשהוא עוד היה ריק. גם עכשיו ריק, אבל אז זה היה ריק אחר. // I knew this place when it was still empty. It's empty now too, but that was a different empty.
+o המחמצת שלי בת שבע. היא במצב הרבה יותר טוב ממני. // My sourdough is seven years old. It's doing far better than I am.
+y לא לזוז. ... יש. בעוד חודש נדע אם זה היה יפה. // Don't move. ... Got it. In a month we'll know if it was beautiful.
+n זה של סבא. לא שלי, של מישהו אחר. // It was a grandfather's. Not mine, somebody else's. // m ~soft, proud
+b זה בסדר. גם כאב זה טקסטורה. // It's fine. Pain is a texture too.
+# tech
+o בינה אחת כותבת, בינה שנייה בודקת, ואני {מביא|מביאה} קפה. // One AI writes it, another AI checks it, and I bring the coffee. // m * ~quick, breathless
+o אצלנו בחברה כולנו משפחה. לכן פיטרו אותנו במייל. // At our company we're all family. That's why they fired us by e-mail. // m + ~cheerful, hollow
+o יש לי אופציות. אם ימכרו אותנו טוב, יהיה לי חדר. אם מצוין, עם חלון. // I've got options. If we sell well, I'll have a room. If we sell brilliantly, one with a window. // f + ~quick, hopeful
+o חזרנו למשרד חמישה ימים. עכשיו אני {עובד|עובדת} מהפקק. // We're back in the office five days a week. Now I work from the traffic jam.
+o הייתי על השתקה. עשרים דקות. אף אחד לא שם לב, זה מה שמטריד. // I was on mute. Twenty minutes. Nobody noticed, that's the worrying part.
+y שנייה, אני בשיחה. לא איתך. גם לא איתם, בעצם. // One second, I'm on a call. Not with you. Not really with them either.
+n הקפוצ׳ון? קיבלתי אותו במקום בונוס. // The hoodie? I got it instead of a bonus. // m + ~cheerful
+b אני {פותח|פותחת} על זה קריאה. // I'm opening a ticket about this. // .4
+# mat
+o נשמתי שעה שלמה. זה עלה לי מאה ועשרים שקל. // I breathed for a whole hour. It cost me a hundred and twenty shekels. // f + ~calm, impressed
+o אני לא {גמיש|גמישה}. אני פשוט {מוותר|מוותרת} יפה. // I'm not flexible. I just give up beautifully. // f * ~soft, honest
+o קודם יוגה, אחר כך קפה, ואז {לצעוק|לצעוק} על מישהו בחניה. לפי הסדר. // First yoga, then coffee, then shouting at somebody about parking. In that order.
+o היא אמרה לשחרר. שחררתי הכול, חוץ ממה שכתבתי לו בלילה. // She said let go. I let go of everything except what I wrote to him last night. // f
+y יש לך אנרגיה מעניינת. לא טובה. מעניינת. // You've got an interesting energy. Not good. Interesting. // f + ~soft, examining
+b אני {נושם|נושמת}. אני {נושם|נושמת}. זה לא עוזר. // I'm breathing. I'm breathing. It isn't helping. // f * .6 ~through her teeth
+# gym
+o היום זה רגליים. כלומר, דיברנו על זה. // Today is legs. That is, we've talked about it. // m * ~loud, honest
+o לא קר לי. השריר מחמם. // I'm not cold. The muscle does the heating. // m + ~shivering, proud
+o אכלתי חזה עוף, חזה עוף, ואת הרגשות שלי. // I've had chicken breast, chicken breast, and my feelings. // m
+o החולצה לא קטנה. היא פשוט קרובה אליי. // The shirt isn't small. We're just close. // m
+y מתאמנים? רואים. כלומר, לא רואים. // You work out? It shows. I mean, it doesn't. // m ~friendly, blunt
+n זה כלום. זה רק נובמבר. // That's nothing. That's only November. // m
+b הרגשת? זאת כתף. // Feel that? That's shoulder. // m
+# walker
+o לא, הם לא שלי. אני {עובד|עובדת} אצלם. // No, they aren't mine. I work for them. // f * ~cheerful, breathless
+o שלושה מהם בטיפול. אחד הפסיק, ורואים. // Three of them are in therapy. One stopped, and it shows. // f + ~confidential
+o הגדול פוחד מהקטן, הקטן פוחד משקיות, ואני {פוחד|פוחדת} מהבעלים. // The big one's afraid of the little one, the little one's afraid of bags, and I'm afraid of the owners.
+o פיצה מהרצפה זאת לא ארוחה, לאון! // Pizza off the pavement is not a meal, Leon! // .5 !
+y אפשר ללטף. לא אותי. // You may stroke them. Not me. // f ~cheerful
+b חמישה עדים ראו את זה. אחד מהם אפילו נבח. // Five witnesses saw that. One of them even barked.
+# slipper
+o ירדתי רק לשנייה. זה היה ביום שלישי. // I only came down for a second. That was on Tuesday. // m * ~hoarse, sleepy
+o ארבעים דקות אנחנו פה. היא לא {צריכה|צריכה}. עכשיו אני {צריך|צריכה}. // Forty minutes we've been out here. She doesn't need to. Now I do. // m
+o בעשר בלילה זה אני, הכלב, וכל הגרושים של הרחוב. // At ten at night it's me, the dog and every divorced person on the street. // m + ~hoarse, warm
+y זאת לא פיג׳מה. אלה מכנסיים שהתייאשו. // They're not pyjamas. They're trousers that gave up.
+h בוקר טוב. ערב טוב. מה שיש. // Good morning. Good evening. Whichever it is.
+# savta
+o ארבעים שנה אני קונה ברחוב הזה. עגבנייה כזאת זה עלבון. // Forty years I've been shopping on this street. A tomato like that is an insult. // f .5 ~outraged, enjoying it
+o הם קוראים לזה מחמצת. אנחנו קראנו לזה לחם. // They call it sourdough. We called it bread. // f + ~dry
+o רוצים לבנות לי מרפסת. בגיל שמונים. שיהיה לי מאיפה לצעוק. // They want to build me a balcony. At eighty. So I have somewhere to shout from. // f + ~delighted
+o זה לא רזה, זה רעב. // That's not slim, that's hungry. // f
+o כולם פה רצים. אף אחד לא מגיע. // Everybody runs here. Nobody arrives. // f
+y בלי מעיל? בדצמבר? אמא שלך יודעת? // No coat? In December? Does your mother know? // f * ~worried, giving orders
+n את זה היה צריך להגיד לי בשישים ותשע. // You should have told me that in sixty-nine. // f * ~flattered, dry
+b שמונים שנה אני הולכת ישר. שהעיר תזוז. // Eighty years I've been walking straight. Let the city move. // f
+h שלום, נשמה. אכלת משהו היום? // Hello, sweetheart. Have you eaten anything today? // f
+# courier
+o הכניסה מהחצר. איזו חצר? החצר ליד הכניסה. // The entrance is through the yard. Which yard? The yard by the entrance. // m * ~reading aloud, losing hope
+o כתבו לי: הבניין הלבן. כל הרחוב לבן. // They wrote: the white building. The whole street is white. // m * ~quick, tired
+o קומה חמישית, בלי מעלית. הזמינו קרח. // Fifth floor, no lift. They ordered ice. // m + ~out of breath
+o אני למטה. לא, למטה. זה ההפך מלמעלה. // I'm downstairs. No, down. It's the opposite of up. // m
+y איפה זה שלושים ושתיים אל״ף? שלושים ושתיים ראיתי. שלושים ושלוש ראיתי. // Where is thirty-two A? Thirty-two I've seen. Thirty-three I've seen. // m
+n תודה. אפשר לכתוב את זה בדירוג? // Thanks. Could you put that in the rating? // m
+b רגע, רגע. זה היה מרק. // Easy, easy. That used to be soup. // m .5
+# agent
+o זה לא קטן. זה ממוקד. // It isn't small. It's focused. // m * ~smiling, fast
+o שלוש דקות מהים. ברכב. בשבת. בתשעים ושש. // Three minutes from the sea. By car. On a Saturday. In ninety-six. // m * ~fast, fading
+o בעל הבית אדם נהדר. עדיף לא לפגוש אותו. // The landlord's a wonderful man. Better not to meet him. // m + ~smiling
+o יש חדר בלי חלון. אנחנו קוראים לו ממ״ד. // There's a room without a window. We call it the safe room. // m
+o קומת קרקע מוגבהת. כשיורד גשם, פחות מוגבהת. // Raised ground floor. When it rains, a bit less raised. // m
+y מחפשים דירה? לא? חבל. יש לי בדיוק את מה שלא חיפשתם. // Looking for a flat? No? Pity. I've got exactly what you weren't looking for. // m
+b הופה. רואים? הכול פה במרחק נגיעה. // Whoops. See? Everything here is within reach. // m
+n החליפה? בשביל הקונים. בשביל המוכרים יש לי חולצה קרועה. // The suit? For buyers. For sellers I keep a torn shirt. // m
+# kid
+o יש לנו להקה. עוד אין שירים, אבל כבר התפרקנו פעמיים. // We've got a band. No songs yet, but we've already split up twice. // m * ~quick, deadpan
+o אני לא {עצוב|עצובה}. ככה הפנים שלי. // I'm not sad. That's just the face. // f * ~low, flat
+o אמא שלי ישבה פה בתשעים ותשע. עם אותם מגפיים. אלה המגפיים. // My mum used to sit here in ninety-nine. In the same boots. These are the boots. // f * ~low, quick, proud
+o אנחנו לא עושים כלום. אנחנו עושים את זה כבר ארבע שעות. // We're not doing anything. We've been doing it for four hours. // m
+o צבעתי לכחול לפני ראיון עבודה. שיידעו. // I dyed it blue before a job interview. So they know. // f
+y יש לך שקל? אני {חוסך|חוסכת} לגיטרה. חסרה רק הגיטרה. // Got a shekel? I'm saving for a guitar. All that's missing is the guitar.
+n תודה, זה מהרצפה של החדר. // Thanks, it's from the floor of my room.
+b זהירות, השרשרת מחוברת לעוד שלושה אנשים. // Careful, that chain is attached to three more people.
+f בלי פנים. אמא שלי חושבת שאני בעבודה. // No faces. My mum thinks I'm at work.
+# exkid
+o הייתי {אנרכיסט|אנרכיסטית}. עכשיו אני ועד הבית. // I used to be an anarchist. Now I'm the house committee. // m * ~hoarse, warm
+o קניתי פה את התקליט הראשון שלי. עכשיו עושים פה ציפורניים. // I bought my first record here. Now they do nails. // m + ~hoarse, wistful
+o הילדים האלה בשחור? אנחנו המצאנו את השחור. // Those kids in black? We invented black. // m
+o היינו פה מאתיים. היום אני {בא|באה} לבד, עם הגב. // There were two hundred of us. Today I come alone, with my back.
+y היית פה בתשעים ותשע? היה מגעיל. היה מושלם. // Were you here in ninety-nine? It was disgusting. It was perfect. // f ~hoarse, laughing
+n זה אותו מעיל. רק הגוף התחלף. // Same coat. Only the body's been replaced.
+# soldier
+o אני לא {ישן|ישנה}. אני {בודק|בודקת} את העיניים מבפנים. // I'm not asleep. I'm checking my eyes from the inside. // m * ~half asleep
+o ארבעים ושמונה שעות. מקלחת, אמא, לישון, אמא, לישון. // Forty-eight hours. Shower, mum, sleep, mum, sleep. // f ~sleepy, happy
+y זה לא תיק. אלה החיים שלי, מקופלים רע. // It isn't a bag. It's my life, badly folded.
+b סליחה, זה התיק. הוא {נוהג|נוהג} עצמאית. // Sorry, that's the bag. It drives itself.
+# french
+o באנו לשבוע. זה היה לפני שש שנים. // We came for a week. That was six years ago. // f + ~light, amused
+o זאת לא ארוחת הצהריים. זאת רק ההתחלה שלה. // This isn't lunch. This is only its beginning. // m
+o הקרואסון פה מצוין. לא מספרים את זה לאף אחד בבית. // The croissant here is excellent. We tell nobody back home. // m + ~confidential
+y ככה, על הרגליים, עם הקפה? רגע, לשבת! // Like that, on your feet, with the coffee? Wait, sit down! // f
+n הצעיף? זה רק בשביל המכולת. // The scarf? That's only for the grocer's. // f
+# taglit
+o אמרו לי שכולם פה גסי רוח. מישהי בדיוק נתנה לי חצי כריך! // They told me everybody here is rude. Somebody just gave me half a sandwich! // f + ~thrilled
+o אני {גר|גרה} פה עכשיו. כלומר, עד יום שלישי. // I live here now. I mean, until Tuesday. // m ~thrilled
+o למדתי את המילה הכי חשובה. יאללה. עכשיו אפשר הכול. // I've learned the most important word. Yalla. Now everything's possible.
+# guide
+o עשרים ושלושה. היו עשרים וארבעה. מי שחסר, שירים יד! // Twenty-three. There were twenty-four. Whoever's missing, raise your hand! // m * .4 ~hoarse, counting
+o משמאל באוהאוס. מימין שירותים. שתי דקות לכל אחד. // On the left, Bauhaus. On the right, toilets. Two minutes for each. // m + ~hoarse, routine
+o לא הולכים לאיבוד, לא מתאהבים, ושותים מים! // Nobody gets lost, nobody falls in love, and drink water! // m .4 !
+# surfer
+o בשש יש גלים. בתשע יש עבודה. אני טיפוס של שש. // At six there are waves. At nine there's work. I'm a six person. // m + ~slow, sunny
+o הים היה שטוח. נכנסתי בכל זאת. לא {לעלות|לעלות} עם זה לבית. // The sea was flat. I went in anyway. You don't just take a board for a walk. // m
+y זהירות על הראש. זה שני מטר ואין לזה בלמים. // Mind your head. It's two metres long and has no brakes. // m ~slow, friendly
+n זה לא שיזוף. זה חול. // That's not a tan. That's sand. // m
+# winer
+o הוא עכור בכוונה. כמוני. // It's cloudy on purpose. Like me. // f * ~low, amused
+o יש לו ריח של אורווה. במובן הטוב. אין מובן טוב. // It smells of stables. In the good sense. There is no good sense. // m * ~serious, tasting
+o הפסקתי לעשן. זה מגולגל, זה לא נחשב. // I've stopped smoking. This is rolled, it doesn't count. // f ~low
+o יצאתי לכוס אחת. היא כל הזמן חוזרת. // I went out for one glass. It keeps coming back.
+y לא, זה לא חומץ. גם אנחנו שאלנו. // No, it isn't vinegar. We asked too. // m
+# dj
+o אני {מנגן|מנגנת} בשלוש. עד אז זה סתם בר. // I'm on at three. Until then it's just a bar. // m + ~low, tired
+o שאלו אם יש לי משהו שמכירים. יש לי. אני לא {נוגע|נוגעת} בזה. // They asked if I had anything people know. I have. I don't touch it. // m
+b לא על התקליטים. עליי אפשר. // Not the records. Me, fine. // m
+# date
+o כתבתי לה שממש כיף לי. היא פה, לידי. // I texted her that I'm having a great time. She's right here, next to me. // m + ~whispering, nervous
+o אני לא {מחפש|מחפשת} משהו רציני. אני גם לא {מוצא|מוצאת}. // I'm not looking for anything serious. I'm not finding it either. // f + ~light, tired
+o הבינה כתבה לי מה לשאול. השאלה הבאה היא על הילדות שלך. // The AI wrote me what to ask. The next one is about your childhood. // m
+# bride
+o החתן בוכה. זאת לא התרגשות, זה החניון. // The groom is crying. It isn't emotion, it's the car park. // f * ~radiant, quick
+o נעליים לחמש שעות, רגליים לשעתיים. // Shoes for five hours, feet for two. // f
+# groom
+o הזמנו ארבע מאות איש. אני מכיר שלושים. היא עשרים. // We've invited four hundred people. I know thirty. She knows twenty. // m * ~dazed, happy
+# photog
+o עכשיו תסתכלו אחד על השני כאילו עוד לא שילמתם לי. // Now look at each other as if you hadn't paid me yet. // m * ~cheerful, commanding
+o יפה! עוד אחת ליד הפח. יש לו אור נהדר. // Lovely! One more by the bin. It has wonderful light. // m
+# winter
+o תשע־עשרה מעלות. אני כבר לא {מרגיש|מרגישה} את הצוואר. // Nineteen degrees. I can't feel my neck any more. // f * ~suffering, sincere
+o קניתי מעיל לאיסלנד. לא נסענו. עכשיו הוא הולך לדואר. // I bought a coat for Iceland. We never went. Now it goes to the post office. // f + ~dry
+y איך לא קר לך? קר לי רק מלהסתכל. // How are you not cold? I'm cold just from looking. // f
+# summer
+o חורף זה מצב רוח. אני לא {משתתף|משתתפת}. // Winter is a mood. I'm not taking part. // m * ~sunny, slow
+o מעיל? בשביל מה, יש לי צל. // A coat? What for, I've got shade. // m
+# voice
+o טוב, אני {אקצר|אקצר}. אז ככה. ביום ראשון קמתי. // Right, I'll keep it short. So. On Sunday I got up. // f * ~into the phone, cosy
+o זאת ההודעה החמישית. את הארבע הראשונות לא לשמוע. // This is message number five. Don't listen to the first four. // f * ~into the phone, urgent
+o ואז היא אמרה, ואז אני אמרתי, ואז... רגע, אוטובוס. ... אז ככה. // And then she said, and then I said, and then... wait, a bus. ... So anyway. // f + ~into the phone, breathless
+o לא, אני לא {כועס|כועסת}. פשוט יש לי עוד שש נקודות. // No, I'm not angry. I just have six more points. // m
+o אם הגעת עד לפה בהקלטה, מגיע לך קפה. // If you've listened this far, you've earned a coffee.
+# warden
+o כולם פה רק לשנייה. יש לי כבר פנקס שלם של שניות. // Everybody's only here for a second. I've got a whole book of seconds by now. // m * ~slow, content
+o אני לא {נותן|נותנת} דוחות. אני {מחלק|מחלקת} תזכורות. // I don't give fines. I hand out reminders.
+y זה הרכב שלך? לא? חבל. הכנתי לו משהו. // Is that your car? No? Pity. I've made something for it. // m
+b לזה אין לי טופס. עדיין. // I haven't got a form for that. Yet. // m
+# smoker
+o אני לא {מעשן|מעשנת}. אני {יורד|יורדת} להקשיב. פה מחליטים. // I don't smoke. I come down to listen. This is where things get decided. // f + ~confidential
+o עוד אחת ואני {עולה|עולה}. אמרתי את זה גם בשתיים. // One more and I'm going up. I said that at two as well.
+o זאת ההפסקה היחידה שעוד לא העבירו לענן. // It's the only break they haven't moved to the cloud. // m
+# investor
+o אני לא {מבין|מבינה} מה הם עושים. לכן השקעתי. // I don't understand what they do. That's why I invested. // m * ~smooth, sure
+o הם מפסידים יפה. זאת צמיחה. // They lose beautifully. That's growth. // m
+o אהבתי את הרעיון. עכשיו רק צריך רעיון אחר. // I loved the idea. Now all we need is a different one. // m + ~smooth, kind
+y יש לך רעיון? יש לי שלושים שניות. עברו עשרים. // Got an idea? I've got thirty seconds. Twenty are gone. // m
+# catlady
+o זה שמואל, זאת השכנה של שמואל, וההוא שם חתול סמוי. // That's Shmuel, that's Shmuel's neighbour, and that one over there is undercover. // f * ~tender, introducing
+o אנשים באים והולכים. החתולים פה בקביעות. // People come and go. The cats have tenure. // f
+o הוא אכל אצלי, אצל השכנה ובמסעדה. ועכשיו הוא מסתכל עליי כאילו מה. // He's eaten at mine, at the neighbour's and at the restaurant. And now he looks at me as if to say, well? // f
+y לאט. הוא מתרגל אליך. זה לוקח לו שנתיים. // Slowly. He's getting used to you. It takes him two years. // f
+# blower
+o מה? ... מה? ... לא שומע! אני עושה לכם שקט! // What? ... What? ... Can't hear you! I'm making you some peace and quiet! // m * .6 ! ~shouting over a motor
+# vegan
+o אני לא {שופט|שופטת} אותך. אני רק {מסתכל|מסתכלת} לו בעיניים. // I'm not judging you. I'm only looking it in the eyes. // f * ~gentle, merciless
+o הגבינה הזאת מקשיו. היא מתנצלת על זה בעצמה. // This cheese is cashew. It apologises for that itself. // f
+# shawarma
+o יש גם טבעוני. זה אותו דבר, בלי. // We do vegan too. It's the same thing, without. // m * ~ringing, kind
+o עם הכול? עם הכול. כמו בחיים. // With everything? With everything. Like life. // m
+## snob_courier snob courier | f m | .8
+1 הזמנה לנועה? // Order for Noa? // * ~out of breath
+0 זה עם שיבולת שועל? // Is that with oat milk? // * ~cool
+1 זה עם חמש קומות. // It's with five floors. // * ~out of breath, dry
+0 הוא פושר. // It's lukewarm. // * ~cool
+1 גם אני. // So am I. // * ~dry
+0 ... אוקיי, זה היה טוב. חמישה כוכבים. // ... Okay, that was good. Five stars. // * ~almost smiling
+1 תני אותם למדרגות. // Give them to the stairs. // * ~leaving
+## agent_eleven agent neutral | m f | .9
+1 אני מספר אחת־עשרה. // I'm number eleven. // * ~tired
+0 מצוין. העשרה הקודמים לא הרגישו את הדירה. // Excellent. The ten before you didn't feel the flat. // * ~smiling, fast
+1 איפה המטבח? // Where's the kitchen? // * ~suspicious
+0 עמדת בו. עכשיו זה הסלון. // You were standing in it. Now it's the living room. // * ~smiling
+1 לא זזתי. // I haven't moved. // * ~flat
+0 זה היופי. הכול נגיש. // That's the beauty of it. Everything's accessible. // * ~smiling, proud
+1 אפשר לשבת רגע? // Can I sit down for a second? // * ~tired
+0 מרוהטת זה כבר מחיר אחר. // Furnished is a different price. // * ~smiling, fast
+## center_then exkid kid | m f | .9
+0 ישבתי בדיוק פה. תשעים ותשע. // I sat right here. Ninety-nine.
+1 ומה יצא ממך? // And what became of you?
+0 ביטוח. // Insurance.
+1 וואו. זה הדבר הכי אפל ששמעתי. // Wow. That's the darkest thing I've ever heard.
+0 מקיף. // Comprehensive.
+## vegan_man shawarma vegan | m f | .8
+0 עם הכול? // With everything?
+1 בלי הבשר. // Without the meat.
+0 אז בלי הכול. // So without everything.
+1 יש סלט, יש חומוס, יש צ׳יפס. זאת ארוחה. // There's salad, there's hummus, there's chips. That's a meal.
+0 זה מה ששמים שם כדי שהבשר לא ירגיש לבד. // That's what we put there so the meat doesn't feel lonely.
+1 וזה אותו מחיר? // And it's the same price?
+0 מצפון זאת תוספת. // Conscience is an extra.
+## ramat_gan snob snob | f f | .9
+0 שמעת? היא עברה לרמת גן. // Did you hear? She's moved to Ramat Gan. // * ~low, shocked
+1 אוי. אפשר עדיין לבקר? // Oh no. Can one still visit? // * ~low, worried
+0 היא אומרת שיש לה סלון. // She says she's got a living room. // * ~low
+1 מה זה סלון? // What's a living room? // * ~sincere
+0 זה כמו מטבח, בלי המיטה. // It's like a kitchen, without the bed. // * ~explaining
+## paris snapper poser | f f | .8
+0 יש. יצאת מהמם. // Got it. You look stunning.
+1 באיזו? // In which one?
+0 בכולן. // In all of them.
+1 בכולן זה באף אחת. עוד פעם, ותחשבי על פריז. // All of them means none of them. Again, and think of Paris.
+0 אני זאת שמצלמת. // I'm the one taking the picture.
+1 רואים שלא חשבת על פריז. // You can tell you weren't thinking of Paris.
+## product date date | m f | .9
+0 אז... מה את עושה? // So... what do you do?
+1 מוצר. ואתה? // Product. You?
+0 גם מוצר. // Product too.
+1 איזה מוצר? // Which product?
+0 אסור לי להגיד. // I'm not allowed to say.
+1 גם לי. ... אולי זה אותו אחד. // Neither am I. ... Maybe it's the same one.
+## pitch investor tech | m m | .8
+0 במשפט אחד. // In one sentence.
+1 בינה שמחליטה בשבילך איפה לאכול. // An AI that decides for you where to eat.
+0 יש לי את זה. קוראים לזה רעב. // I've got that already. It's called hunger.
+1 רעב לא לומד מהטעויות שלך. // Hunger doesn't learn from your mistakes.
+0 ... כמה צריך? // ... How much do you need?
+## selling agent savta | m f | .8
+0 גברתי, חשבת פעם למכור? // Madam, have you ever thought of selling?
+1 כל יום. // Every day.
+0 ו? // And?
+1 ואז אני רואה מי קונה. // And then I see who's buying.
+## by_the_dog slipper walker | m f | .8
+0 איך את זוכרת מי זה מי? // How do you remember who is who?
+1 לפי הקקי. // By the poo.
+0 ואת הבעלים? // And the owners?
+1 אותו דבר. // Same method.
+## album hipster hipster | m m | .7
+0 שמעת את האלבום החדש שלהם? // Have you heard their new album?
+1 שמעתי אותו לפני שהקליטו. // I heard it before they recorded it.
+0 ו? // And?
+1 אז הוא היה יותר טוב. // It was better then.
+## protein gym gym | m m | .7
+0 מה היה בצהריים? // What was for lunch?
+1 חלבון. // Protein.
+0 של מה? // From what?
+1 לא שאלתי אותו. // I didn't ask it.
+## pigeon mat mat | f f | .8
+0 איך היה השיעור? // How was the class?
+1 מטורף. בכיתי בתנוחת היונה. // Insane. I cried in pigeon pose.
+0 על מה? // What about?
+1 על המחיר. // The price.
+## one_metre neutral warden | m m | .8
+0 שנייה, אני זז! // One second, I'm moving!
+1 אמרת את זה גם אתמול. // You said that yesterday too.
+0 אתמול באמת זזתי! // Yesterday I really did move!
+1 מטר. // One metre.
+0 בתל אביב זאת כבר שכונה אחרת. // In Tel Aviv that's another neighbourhood.
+## when_not smoker smoker | m f | .8
+0 חזרת לעשן? // Smoking again?
+1 רק כשאני בלחץ. // Only when I'm stressed.
+0 ומתי את לא בלחץ? // And when aren't you stressed?
+1 כשאני מעשנת. // When I'm smoking.
+## orange winer winer | m f | .7
+0 זה כתום. // It's orange wine.
+1 מתפוזים? // Made of oranges?
+0 מענבים. השאירו אותם לבד עם הקליפה ועם המחשבות. // Of grapes. They were left alone with their skins and their thoughts.
+1 אני לגמרי מזדהה. // I completely relate.
+## decorative winter summer | f m | .8
+0 כפכפים? בדצמבר? // Flip-flops? In December?
+1 יש שמש. // The sun's out.
+0 היא רק לקישוט! // It's only decoration!
+1 ומה הצעיף? // And what's the scarf?
+0 מישהו חייב להחליט שיש חורף. // Somebody has to decide that there's a winter.
+## the_bill french french | f m | .7
+0 נבקש חשבון? // Shall we ask for the bill?
+1 כבר? // Already?
+0 אנחנו יושבים פה מהבוקר. // We've been sitting here since the morning.
+1 אז קודם קינוח. // Dessert first, then.
+## the_middle taglit guide | f m | .9
+0 איפה זה המרכז של תל אביב? // Where is the centre of Tel Aviv?
+1 אתם עומדים בו. // You're standing in it.
+0 אבל זה בית קפה. // But this is a coffee house.
+1 בדיוק. // Exactly.
+## bring_a_chair photog bride groom | m f m | .9
+0 להסתכל אחד על השנייה. לא עליי. // Look at each other. Not at me.
+2 כמה זמן? // For how long?
+0 עד שתפסיקו לצחוק. // Until you stop laughing.
+1 אז תביא כיסא. // Then bring a chair.
+## fur savta catlady | f f | .8
+0 שוב את מאכילה אותם? // You're feeding them again?
+1 שוב הם רעבים. // They're hungry again.
+0 הם שמנים! // They're fat!
+1 זאת פרווה. // It's fur.
+0 גם אצלי זאת פרווה. // With me it's fur as well.
+## pension tech surfer | f m | .8
+0 אתה לא עובד היום? // Aren't you working today?
+1 הים עובד. אני רק יושב עליו. // The sea's working. I just sit on it.
+0 ומה עם פנסיה? // And what about a pension?
+1 אני בתוכה. // I'm in it.
+## missed_it soldier soldier | m m | .8
+0 אתה גם הביתה? // You going home too?
+1 כן. נרדמתי, פספסתי את הבית. // Yes. Fell asleep, missed home.
+0 מתי? // When?
+1 אתמול. // Yesterday.
+## wait_for_it neutral dj | f m | .7
+0 יש לך משהו שמכירים? // Have you got something we know?
+1 שקט. // Silence.
+0 לא, שיר. // No, a song.
+1 זה השיר. חכי לבאס. // That is the song. Wait for the bass.
+## not_home kid kid | f m | .9
+0 בא לך לעשות משהו? // Feel like doing something?
+1 אנחנו עושים משהו. // We are doing something.
+0 מה? // What?
+1 לא הולכים הביתה. // Not going home.
+## good_morning neutral blower | f m | .8
+0 שבע בבוקר! // It's seven in the morning! // .8 !
+1 מה? // What? // .5 !
+0 שבע! בבוקר! // Seven! In the morning! // .9 !
+1 בוקר טוב! // Good morning! // .5 !
+## upstairs north north | f m | .7
+0 מה זה הרעש הזה? // What's that noise?
+1 בונים מעלינו. // They're building above us.
+0 מה בונים? // Building what?
+1 נוף. למישהו אחר. // A view. For somebody else.

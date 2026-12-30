@@ -14,6 +14,8 @@ The game's own code, vehicles, buildings, sounds, music, texts and characters' n
 | People | Microsoft Rocketbox avatar library | MIT |
 | Recorded voices, chants | ElevenLabs, models Eleven v4 and Turbo, voices from its library | paid plan, terms of ElevenLabs |
 | Fonts Heebo, Karantina, Secular One, Rubik Dirt, Amatic SC and the lettering of the shop signs | Google Fonts | SIL Open Font License 1.1 |
+| Fonts Archivo Black, Cinzel, Lobster, Rokkitt, Playfair Display, Playball, Pacifico, Titan One, Anton, Montserrat, Yellowtail, Bowlby One (lettering on goods and things) | Google Fonts, packages @fontsource/* | SIL Open Font License 1.1 |
+| Signs of international brands (tools/brands) | simple-icons | drawings CC0, the marks belong to their owners |
 | Font Cairo (Arabic lines on signs of the small gatherings) | The Cairo Project Authors, @fontsource/cairo | SIL Open Font License 1.1 |
 | Icons on the shop signs and on some goods in the shops | Material Icons, Google | Apache 2.0 |
 | three.js | three.js authors | MIT |
