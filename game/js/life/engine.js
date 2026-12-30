@@ -65,7 +65,7 @@ export class Life {
   }
   /** how far somebody can be to do this */
   span(a, v, t) { return (v.d ?? (t.k === 'spot' ? .6 : 2.4))+(a === this.me ? .35 : .5); }
-  can(who, verb, target) { const a = this.target(who), t = target === undefined ? a : this.target(target); if (!a || !t) return false; const v = this.verb(verb, t, a); return !!v && this.fits(a, v, t) && this.gap(a, t) <= this.span(a, v, t); }
+  can(who, verb, target) { const a = this.target(who), t = target === undefined ? a : this.target(target); if (!a || !t) return false; t.due = -1; const v = this.verb(verb, t, a); return !!v && this.fits(a, v, t) && this.gap(a, t) <= this.span(a, v, t); }
   /** everything that is possible now, the most sensible first; every = also what is too far away */
   options(who, target, every) {
     const a = this.target(who), t = target === undefined ? a : this.target(target), out = []; if (!a || !t) return out; const d = this.gap(a, t), O = this.own(t, a); for (const q of O) if (every || d <= this.span(a, q, t)) out.push(q);
@@ -80,7 +80,7 @@ export class Life {
   // ------------------------------------------------------------------ doing it
   /** seconds it takes, 0 = not possible. o.by = the event that led to it */
   act(who, verb, target, o = {}) {
-    const a = this.target(who), t = target === undefined ? a : this.target(target), T = this.time; if (!a || !t || a.busy > T && !o.force) return 0; const v = this.verb(verb, t, a), me = a === this.me; if (!v || !this.fits(a, v, t) || this.gap(a, t) > this.span(a, v, t)+.4) return 0;
+    const a = this.target(who), t = target === undefined ? a : this.target(target), T = this.time; if (!a || !t || a.busy > T && !o.force) return 0; t.due = -1; const v = this.verb(verb, t, a), me = a === this.me; if (!v || !this.fits(a, v, t) || this.gap(a, t) > this.span(a, v, t)+.4) return 0;
     if (me) { const D = t.did ||= new Map(); D.set(v.id, (D.get(v.id) || 0)+1); } const e = { kind:v.kind || null, verb:v.id, t, who:me ? 'player' : a.o, to:t.k === 'person' && t !== a ? t === this.me ? 'player' : t.o : t.k === 'animal' ? t.o : null, what:null, k:v.k ?? .15, r:v.r ?? 8, x:t.x, y:t.y, z:t.z, tags:'', ok:true, n:me ? t.did.get(v.id) : 1, by:o.by || null };
     const p = t.k === 'person' && t !== a ? t : null; if (p && v.ans) e.ok = will(this, t, v, a, e); let s = v.s ?? 1.2; if (t !== a) this.face(a, t); if (p && p !== this.me && v.s) this.stay(t.o, Math.max(2.2, s+1.2), a);
     if (v.run) { const q = v.run(this, t, a, e); if (q === false) return 0; if (q > 0) s = q; a.busy = T+s; this.send(e, v, t, a); return s; }
@@ -97,7 +97,7 @@ export class Life {
   /** says a line: kinds of lines in data/dialogue ("l_pet h_animal", best first), [he, en] or {he, en}; to = who is meant; returns seconds */
   say(who, q, ms, to) {
     const K = this.g.scape?.talk, me = who === 'player' || who === this.g.player || who === this.me, p = me ? K?.me : who instanceof Target ? who.o : who; if (!p || p.gone || !me && p.alive === false) return 0; const o = to instanceof Target ? to === this.me ? 'player' : to.o : to, you = o?.sex || (o === 'player' ? 'm' : 'm');
-    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (p.speak) p.speak(text, d, { you }); else { this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } if (me) this.saidT = this.time+s; return s;
+    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (p.speak) p.speak(text, d, { you }); else { me ? K?.under(p, text, d) : this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } if (me) this.saidT = this.time+s; return s;
   }
   /** a conversation: [[who, he, en, { clip, wait }], ...]; ends by itself when somebody leaves; o.then, o.stop */
   talk(L, o = {}) {
