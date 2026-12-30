@@ -2,10 +2,12 @@
 const w = s => s.trim().split(/\s+/);
 
 // ---------------------------------------------------------------- options a row may carry
-export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say');
+export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say act');
+/** options of a single line inside a conversation, and of the conversation itself */
+export const TURN = w('mood shout say act'), TALK = w('id who sex age camp era where hour place rate tags lines');
 export const PLACES = w('kaplan ayalon habima azrieli sarona boulevard mall cafe bus beach stage');
 export const AGES = w('young adult old');
-export const WHERE = w('street car taxi bus shop cafe bench queue rally stage radio');
+export const WHERE = w('street car taxi bus shop cafe bench queue rally stage radio bar kiosk restaurant theatre window home');
 /** the 25 characters of replies.js: each of them answers the player. Everybody who may speak is in game/data/dialogue/cast.js */
 export const PERSONAS = w('neutral tel_aviv_hipster hitech grandma grandpa taxi trader religious_zionist haredi student soldier_on_leave activist_against activist_for police guard tourist olim_fr olim_ru olim_en arab_israeli ethiopian_israeli thug influencer homeless delivery');
 /** kinds that hold a sensitive scene: nobody young may be named in these files */

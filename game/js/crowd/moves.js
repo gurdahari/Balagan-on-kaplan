@@ -38,6 +38,10 @@ const M = [
   ['shout',  ['shout'],                                   2,0, 0, 0],
   ['boo',    ['boo'],                                     2,0, .25, 1],
   ['link',   ['link_arms_stand','arms_crossed'],          1,0, 0, 0],
+  ['pushline',['push_line','walk_neutral_1'],             4,0, 0, 0],
+  ['wet',    ['crouch_wet','cover_nose'],                 1,0, 0, 0],
+  ['ears',   ['ears','cover_nose'],                       1,0, 0, 0],
+  ['torch',  ['torch_up','hold_sign'],                    1,0, 0, 0],
 ];
 /** people flee faster than the calm run of the clip */
 const RATE = { run:1.32 };

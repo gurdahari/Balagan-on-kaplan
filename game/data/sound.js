@@ -223,9 +223,9 @@ export const GROUND = { 0:'asphalt', 1:'asphalt', 2:'tile', 3:'gravel', 4:'tile'
 /** what a thing of fx/breakables.js or a loose prop is made of, for impacts */
 export const MADE = {
   chairA:'metal', chairW:'wood', chairP:'plastic', stool:'metal', tblR:'metal', tblS:'wood', tblL:'wood', tblH:'metal', para:'metal', heat:'metal', menu:'wood', tubs:'wood', greenbin:'plastic', cabinet:'metal', cooler:'metal', board:'metal', cage:'metal', moto:'metal', motopark:'metal', busflag:'metal', siglight:'metal',
-  barrier:'metal', bin:'metal', hydrant:'metal', bollard:'metal', sign:'metal', signpost:'metal', lamp:'metal', pole:'metal', bike:'metal', scooter:'metal', cart:'metal', fence:'metal', mailbox:'metal', dumpster:'metal', drum:'metal', can:'metal', pan:'metal', pipe:'metal', gun:'metal',
+  barrier:'metal', bin:'metal', hydrant:'metal', bollard:'metal', sign:'metal', signpost:'metal', sigmast:'metal', lamp:'metal', pole:'metal', bike:'metal', scooter:'metal', cart:'metal', fence:'metal', mailbox:'metal', dumpster:'metal', drum:'metal', can:'metal', pan:'metal', pipe:'metal', gun:'metal',
   chair:'plastic', table:'plastic', crate:'plastic', cone:'plastic', bucket:'plastic', bag:'plastic', helmet:'plastic', megaphone:'plastic', phone:'plastic', umbrella:'plastic',
-  bench:'wood', tree:'wood', palm:'wood', bat:'wood', stick:'wood', pallet:'wood', planter:'stone', box:'paper', poster:'paper', placard:'paper', book:'paper', bottle:'glass', glass:'glass', window:'glass', tyre:'rubber', ball:'rubber',
+  bench:'wood', artwork:'metal', fountain:'stone', tree:'wood', palm:'wood', bat:'wood', stick:'wood', pallet:'wood', planter:'stone', box:'paper', poster:'paper', placard:'paper', book:'paper', bottle:'glass', glass:'glass', window:'glass', tyre:'rubber', ball:'rubber',
 };
 
 /** loudness of the groups; `amb` and everything below hangs under the master slider, music and radio under the music slider, voice and crowd have their own */
