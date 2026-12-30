@@ -11,7 +11,7 @@ export function think(C, p, f, dt, own) {
   if (T > q.until || p.hp <= KO.hp+2 || !F.alive || F.me && o.car || d > 16 || Math.abs((A.y ?? p.y)-p.y) > 2.2) { const tired = p.hp < 50 || p.courage < .45; S.calm(p); if (tired) S.flee(p, A, 9); return null; }
   if (f.stun > 0) return null; const M = F.mv;
   // a blow is coming: cover, step back or not see it
-  if (M && !M.dodge && M.foe === f && q.seen !== F.no && F.t < M.h0) { q.seen = F.no; const r = Math.random(); if (r < q.skill*.6) q.block = T+.5+Math.random()*.3; else if (r < q.skill*.6+.09 && f.free(true)) { f.dodge(-ux+uz*q.side*.8, -uz-ux*q.side*.8); C.yield(p); return null; } }
+  if (M?.m && M.foe === f && q.seen !== F.no && F.t < M.h0) { q.seen = F.no; const r = Math.random(); if (r < q.skill*.6) q.block = T+.5+Math.random()*.3; else if (r < q.skill*.6+.09 && f.free(true)) { f.dodge(-ux+uz*q.side*.8, -uz-ux*q.side*.8); C.yield(p); return null; } }
   // one attack goes on
   if (f.mv) { if (q.L && q.i < q.L.length-1 && !f.mv.dodge && f.free() && d < 1.75 && !F.lying) { q.i++; f.go(q.L[q.i], F, { wind:.8, power:.85 }); } else if (q.L && q.i >= q.L.length-1 && f.t > f.mv.cancel) { q.L = null; C.yield(p); q.next = T+.8+Math.random()*1.5-p.courage*.4; } return null; } if (own) return null;
   q.L = null; f.guard = T < q.block && d < 2.4; p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 9, dt); if (T > q.turn) { q.turn = T+1.6+Math.random()*2.4; if (Math.random() < .6) q.side = -q.side; }

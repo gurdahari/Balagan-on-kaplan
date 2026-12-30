@@ -21,11 +21,23 @@ export const MOVES = {
   heavy_1:   { clip:'hook_r',     d:20, k:2, at:'head', rate:.92, push:3.0, heavy:1, up:16 },
   heavy_2:   { clip:'cross_r',    d:19, k:2, at:'head', rate:.86, push:3.6, heavy:1, up:12 },
   heavy_3:   { clip:'uppercut_r', d:24, k:3, at:'head', rate:.90, push:2.4, heavy:1, up:40, only:1 },
+  // with something in the hand (w = the thing strikes, its own strength counts too); wide = how many one swing can hit
+  swing_1:    { w:1, d:9,  k:1, at:'head',  rate:1.08, push:1.6 },
+  swing_2:    { w:1, d:9,  k:1, at:'head',  rate:1.08, push:1.6 },
+  swing_down: { w:1, d:13, k:2, at:'head',  rate:1.05, push:1.4, heavy:1 },
+  swing_heavy:{ w:1, d:19, k:2, at:'head',  rate:1.05, push:3.0, heavy:2, up:14 },
+  stab:       { w:1, d:15, k:1, at:'chest', rate:1.02, push:.8 },
+  swing2_1:   { w:1, d:10, k:2, at:'chest', rate:1.06, push:2.4, heavy:1, wide:2, up:10 },
+  swing2_2:   { w:1, d:10, k:2, at:'chest', rate:1.06, push:2.4, heavy:1, wide:2, up:10 },
+  swing2_down:{ w:1, d:15, k:2, at:'head',  rate:1.05, push:1.6, heavy:2 },
+  swing2_heavy:{ w:1, d:20, k:3, at:'chest', rate:1.05, push:3.8, heavy:3, wide:3, up:22 },
 };
 /** share of the hit window after which the blow should land, where it is not the middle */
 export const LAND = { uppercut_r:.7 };
 /** what one press after the other gives; near = somebody stands chest to chest */
 export const COMBO = { light:['jab_l','cross_r','hook_l','uppercut_r'], quick:['jab_l','cross_r','hook_l','kick_round'], near:['elbow_r','knee_r','headbutt'], heavy:['heavy_1','heavy_2','heavy_3'], kick:['kick_front','kick_low','kick_round'] };
+/** the same for things in the hand: one hand, two hands, a blade */
+export const ARMED = { 1:{ light:['swing_1','swing_2','swing_1','swing_down'], heavy:'swing_heavy' }, 2:{ light:['swing2_1','swing2_2','swing2_down'], heavy:'swing2_heavy' }, blade:{ light:['stab','swing_1','stab','swing_2'], heavy:'stab' } };
 /** how much a hit counts by the place where it lands */
 export const ZONE = { head:1.35, chest:1, belly:1.1, arm:.5, leg:.75, back:1.2 };
 /** seconds somebody cannot answer after a hit of force 0..3, seconds the picture holds its breath */
@@ -36,7 +48,7 @@ export const REACT = {
   chest:{ f:['hit_react'], l:['hit_react'], r:['hit_react'], b:['hit_back','stumble'] },
   belly:{ f:['hit_gut','hit_react'], l:['hit_gut','hit_react'], r:['hit_gut','hit_react'], b:['hit_back','stumble'] },
   leg:{ f:['hit_leg_l','stumble'], l:['hit_leg_l','stumble'], r:['hit_leg_r','stumble'], b:['hit_leg_r','stumble'] },
-  stagger:{ f:['stagger_back','stumble'], l:['stagger_side','stumble'], r:['stagger_side','stumble'], b:['stumble'] },
+  stagger:{ f:['stagger_back','stumble'], l:['stagger_r','stumble'], r:['stagger_l','stumble'], b:['stumble'] },
 };
 /** health of somebody on the street below which he or she stays down for a while; seconds on the ground; what comes back while lying there */
 export const KO = { hp:30, s:[9, 16], back:38 };
@@ -49,3 +61,63 @@ export const STREET = [
 ];
 /** sounds as long as the sound system has no events of its own: event -> names in the pack */
 export const SND = { 'hit.fist.body':['punch_1','punch_2','punch_3'], 'hit.heavy.body':['punch_2','punch_3'], 'hit.kick.body':['punch_3'], 'hit.block':['punch_1'], 'hit.slam':['body_fall'], 'swing.light':['whoosh_1','whoosh_2'], 'swing.heavy':['whoosh_1','whoosh_2'] };
+/** Things for the hand. slot of the weapon wheel; hand 1 = one hand, 2 = both on the grip, b = between both palms, h = hangs from the hand; d = how hard it hits, k = added force, life = hits it stands (into = what is left);
+ *  mat = material (sound of falling), snd = sound of hitting; keep = goes into the bag or on the back when the hand takes something else, all others are put down; fly = metres per second when thrown; blade = cuts */
+export const ITEMS = {
+  bat:{ he:'אלת בייסבול', en:'Baseball bat', slot:'melee', hand:2, d:1.9, k:1, life:80, mat:'wood', snd:'bat', keep:1 },
+  pipe:{ he:'צינור ברזל', en:'Iron pipe', slot:'melee', hand:2, d:2.0, k:1, mat:'metal', snd:'pipe', keep:1 },
+  plank:{ he:'קרש', en:'Plank', slot:'melee', hand:2, d:1.7, k:1, life:7, mat:'wood', snd:'stick' },
+  golf_club:{ he:'מקל גולף', en:'Golf club', slot:'melee', hand:2, d:1.6, k:0, life:16, mat:'metal', snd:'pipe', keep:1 },
+  broom_club:{ he:'מטאטא', en:'Broom', slot:'melee', hand:2, d:1.1, k:0, life:9, mat:'wood', snd:'stick' },
+  guitar_club:{ he:'גיטרה', en:'Guitar', slot:'melee', hand:2, d:1.7, k:1, life:3, mat:'wood', snd:'chair' },
+  skateboard:{ he:'סקייטבורד', en:'Skateboard', slot:'melee', hand:2, d:1.7, k:1, life:30, mat:'wood', snd:'stick' },
+  crowbar:{ he:'לום', en:'Crowbar', slot:'melee', hand:2, d:2.1, k:1, mat:'metal', snd:'pipe', keep:1 },
+  chair_plastic:{ he:'כיסא כתר', en:'Plastic chair', slot:'melee', hand:2, d:1.2, k:1, life:7, mat:'plastic', snd:'chair', fly:9 },
+  chair_cafe:{ he:'כיסא של בית קפה', en:'Café chair', slot:'melee', hand:2, d:1.7, k:1, life:12, mat:'metal', snd:'chair', fly:8.5 },
+  stool:{ he:'שרפרף', en:'Stool', slot:'melee', hand:2, d:1.6, k:1, life:10, mat:'wood', snd:'chair', fly:9 },
+  table_round:{ he:'שולחן בית קפה', en:'Café table', slot:'melee', hand:2, d:2.0, k:1, life:14, mat:'metal', snd:'chair', fly:7 },
+  sandwich_board:{ he:'שלט תפריט', en:'Menu board', slot:'melee', hand:2, d:1.7, k:1, life:7, mat:'wood', snd:'sign', fly:7.5 },
+  barrier:{ he:'מחסום', en:'Barrier', slot:'melee', hand:2, d:1.8, k:1, life:12, mat:'metal', snd:'sign', fly:7 },
+  fire_extinguisher_club:{ he:'מטף', en:'Fire extinguisher', slot:'melee', hand:2, d:2.4, k:1, mat:'metal', snd:'pipe', fly:8 },
+  wrench:{ he:'מפתח שוודי', en:'Wrench', slot:'melee', hand:1, d:1.6, k:0, mat:'metal', snd:'pipe', keep:1, fly:14 },
+  hammer:{ he:'פטיש', en:'Hammer', slot:'melee', hand:1, d:1.9, k:1, mat:'metal', snd:'pipe', keep:1, fly:13 },
+  frying_pan:{ he:'מחבת', en:'Frying pan', slot:'melee', hand:1, d:1.7, k:1, mat:'metal', snd:'pan', keep:1, fly:12 },
+  matkot:{ he:'מטקה', en:'Matkot bat', slot:'melee', hand:1, d:1.1, k:0, life:14, mat:'wood', snd:'stick', keep:1, fly:14 },
+  cane_club:{ he:'מקל הליכה', en:'Walking stick', slot:'melee', hand:1, d:1.2, k:0, life:14, mat:'wood', snd:'stick' },
+  umbrella_closed:{ he:'מטרייה', en:'Umbrella', slot:'melee', hand:1, d:.9, k:0, life:9, mat:'plastic', snd:'stick' },
+  baton:{ he:'אלה', en:'Baton', slot:'melee', hand:1, d:1.5, k:1, mat:'plastic', snd:'stick', keep:1 },
+  flashlight:{ he:'פנס', en:'Torch', slot:'melee', hand:1, d:1.3, k:0, mat:'metal', snd:'pipe', keep:1 },
+  kitchen_knife:{ he:'סכין מטבח', en:'Kitchen knife', slot:'melee', hand:1, blade:1, d:1.9, k:0, mat:'metal', snd:'stick', keep:1, fly:13 },
+  broken_bottle:{ he:'בקבוק שבור', en:'Broken bottle', slot:'melee', hand:1, blade:1, d:1.5, k:0, life:6, mat:'glass', snd:'bottle', fly:13 },
+  beer_bottle_club:{ he:'בקבוק בירה', en:'Beer bottle', slot:'throw', hand:1, d:1.7, k:1, life:1, into:'broken_bottle', mat:'glass', snd:'bottle', fly:15, stack:3 },
+  beer_green_club:{ he:'בקבוק בירה', en:'Beer bottle', slot:'throw', hand:1, d:1.7, k:1, life:1, into:'broken_bottle', mat:'glass', snd:'bottle', fly:15, stack:3 },
+  wine_bottle_club:{ he:'בקבוק יין', en:'Wine bottle', slot:'throw', hand:1, d:2.0, k:1, life:2, into:'broken_bottle', mat:'glass', snd:'bottle', fly:14, stack:2 },
+  arak_bottle_club:{ he:'בקבוק ערק', en:'Bottle of arak', slot:'throw', hand:1, d:2.0, k:1, life:2, into:'broken_bottle', mat:'glass', snd:'bottle', fly:14, stack:2 },
+  stone:{ he:'אבן', en:'Stone', slot:'throw', hand:1, d:1.5, k:0, mat:'stone', snd:'stick', fly:16, stack:5, short:1 },
+  brick:{ he:'לבנה', en:'Brick', slot:'throw', hand:1, d:1.9, k:1, mat:'stone', snd:'stick', fly:12.5, stack:3, short:1 },
+  can:{ he:'פחית', en:'Can', slot:'throw', hand:1, d:.7, k:0, life:3, mat:'metal', snd:'stick', fly:16, stack:4, short:1, wet:1 },
+  water_bottle:{ he:'בקבוק מים', en:'Water bottle', slot:'throw', hand:1, d:.8, k:0, life:6, mat:'plastic', snd:'stick', fly:15, stack:3, short:1, wet:1 },
+  soda_bottle:{ he:'בקבוק קולה גדול', en:'Large bottle of cola', slot:'throw', hand:1, d:1.1, k:1, life:6, mat:'plastic', snd:'stick', fly:12, stack:2, short:1, wet:1 },
+  tumbler:{ he:'כוס זכוכית', en:'Glass', slot:'throw', hand:1, d:1.1, k:0, life:1, mat:'glass', snd:'bottle', fly:15, stack:3, short:1 },
+  mug:{ he:'ספל', en:'Mug', slot:'throw', hand:1, d:1.1, k:0, life:2, mat:'glass', snd:'bottle', fly:15, stack:3, short:1 },
+  coffee_cup:{ he:'הפוך לקחת', en:'Coffee to go', slot:'throw', hand:1, d:.4, k:0, life:1, mat:'plastic', snd:'stick', fly:12, stack:2, short:1, wet:1 },
+  juice_cup:{ he:'מיץ בכוס', en:'Cup of juice', slot:'throw', hand:1, d:.4, k:0, life:1, mat:'plastic', snd:'stick', fly:12, stack:2, short:1, wet:1 },
+  cone:{ he:'קונוס', en:'Traffic cone', slot:'throw', hand:1, d:1, k:1, life:20, mat:'plastic', snd:'chair', fly:10 },
+  bin_lid:{ he:'מכסה של פח', en:'Bin lid', slot:'throw', hand:1, d:1.2, k:1, life:30, mat:'metal', snd:'pan', fly:13 },
+  crate:{ he:'ארגז', en:'Crate', slot:'throw', hand:'b', d:1.2, k:1, life:6, mat:'plastic', snd:'chair', fly:10 },
+  box_card:{ he:'קרטון', en:'Cardboard box', slot:'throw', hand:'b', d:.6, k:1, life:4, mat:'plastic', snd:'chair', fly:9 },
+  parcel:{ he:'חבילה', en:'Parcel', slot:'throw', hand:'b', d:.6, k:0, life:5, mat:'plastic', snd:'chair', fly:11 },
+  tyre:{ he:'צמיג', en:'Tyre', slot:'throw', hand:'b', d:1.4, k:2, mat:'plastic', snd:'chair', fly:8 },
+  flowerpot:{ he:'עציץ', en:'Flower pot', slot:'throw', hand:'b', d:1.8, k:2, life:1, mat:'glass', snd:'bottle', fly:9 },
+  trash_bag:{ he:'שקית זבל', en:'Bin bag', slot:'throw', hand:1, d:.7, k:1, life:4, mat:'plastic', snd:'chair', fly:9 },
+  gas_bottle:{ he:'בלון גז', en:'Gas bottle', slot:'throw', hand:1, d:2.2, k:2, mat:'metal', snd:'pipe', fly:6.5 },
+  jerrycan:{ he:'ג׳ריקן מים', en:'Water canister', slot:'throw', hand:1, d:1.6, k:2, mat:'plastic', snd:'chair', fly:7 },
+};
+/** names under which the same thing stands about or is held by people -> what it is in the hand of somebody who fights */
+export const AS = { beer_bottle:'beer_bottle_club', beer_green:'beer_green_club', wine_bottle:'wine_bottle_club', arak_bottle:'arak_bottle_club', broom:'broom_club', cane:'cane_club', guitar:'guitar_club', fire_extinguisher:'fire_extinguisher_club' };
+/** street furniture that can be lifted: kind of data in breakables.js -> thing, colour that is taken over */
+export const LIFT = { chairP:'chair_plastic', chairA:'chair_cafe', chairW:'chair_cafe', stool:'stool', tblR:'table_round', menu:'sandwich_board' };
+/** what lies about: place -> [thing, how often] */
+export const LITTER = { bin:[['beer_bottle',3], ['beer_green',2], ['can',3], ['water_bottle',2], ['wine_bottle',.6]], greenbin:[['wine_bottle',2], ['beer_bottle',2], ['crate',1.4], ['box_card',2], ['trash_bag',2], ['plank',.6], ['chair_plastic',.5], ['broom',.4]], bench:[['can',2], ['beer_green',2], ['water_bottle',1.5], ['coffee_cup',2]], site:[['brick',4], ['plank',2.4], ['pipe',1.6], ['stone',2], ['cone',2], ['hammer',.4], ['crowbar',.35], ['wrench',.3]] };
+/** words on the glass */
+export const TXT = { grab:{ he:'להרים: {n}', en:'Pick up: {n}' }, fists:{ he:'ידיים', en:'Bare hands' }, slots:{ fists:{ he:'ידיים', en:'Hands' }, melee:{ he:'להכות', en:'To hit' }, throw:{ he:'לזרוק', en:'To throw' }, pistol:{ he:'אקדח', en:'Pistol' }, smg:{ he:'תת מקלע', en:'Submachine gun' }, shotgun:{ he:'רובה ציד', en:'Shotgun' }, rifle:{ he:'רובה', en:'Rifle' }, special:{ he:'מיוחד', en:'Special' } }, empty:{ he:'ריק', en:'Empty' } };
