@@ -1,7 +1,7 @@
 // The hero's home: where it is, what hangs in the stairwell, letters, visitors, what the things say. Everything is made up; no address, no name of the owner.
 // {a|b} = said by a man | by a woman. The player is addressed without gender.
-/** the house, found by its middle; T = metres along its front to the middle of the entrance, BACK = where the rear wall starts seen from there */
-export const HOUSE = { x:-630.65, z:-157.2, T:11.69, BACK:10.37, front:0, rear:10 };
+/** the house, found by its middle; T = metres along its front to the middle of the entrance, BACK = where the rear wall starts seen from there; door = the middle of the entrance [x, height, z, direction x, z], gf, fh = heights of the floors, measured at the house: the home is on the map before its quarter is loaded */
+export const HOUSE = { x:-630.65, z:-157.2, T:11.69, BACK:10.37, front:0, rear:10, door:[-637.0788, 2.0312, -153.7384, -.23196, .97273], gf:3.4, fh:3.0025 };
 /** gap in the hedge of the front garden, so that a straight path leads to the entrance; w = half its width */
 export const WAY = { x:-638.04, z:-149.70, w:1.15 };
 /** heights of the floors from the pavement: entrance hall, first to fourth floor */

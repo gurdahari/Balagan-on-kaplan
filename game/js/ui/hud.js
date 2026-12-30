@@ -31,7 +31,7 @@ export class Hud {
   }
   map(p, v) {
     const m = this.g.map, x = this.cx, W = 420, H = 300; if (!m) return; const yaw = this.g.rig.yaw, spd = v ? Math.abs(v.vlong) : 0; this.zoom = lerp(this.zoom, v ? 1.55-Math.min(.75, spd*.022) : 2.5, .06); const z = this.zoom*2/m.s, [cx, cy] = m.px(p.pos.x, p.pos.z), ox = W/2, oy = H*.64;
-    x.setTransform(1,0,0,1,0,0); x.fillStyle = '#d8d3c6'; x.fillRect(0, 0, W, H); x.translate(ox, oy); x.rotate(yaw+Math.PI); x.scale(z, z); x.translate(-cx, -cy); const R = 300/z; const sx = Math.max(0, cx-R), sy = Math.max(0, cy-R), sw = Math.min(m.W, cx+R)-sx, sh = Math.min(m.H, cy+R)-sy; if (sw > 0 && sh > 0) x.drawImage(m.cv, sx, sy, sw, sh, sx, sy, sw, sh);
+    x.setTransform(1,0,0,1,0,0); x.fillStyle = '#d8d3c6'; x.fillRect(0, 0, W, H); x.translate(ox, oy); x.rotate(yaw+Math.PI); x.scale(z, z); x.translate(-cx, -cy); const R = 300/z; const sx = Math.max(0, cx-R), sy = Math.max(0, cy-R), sw = Math.min(m.W, cx+R)-sx, sh = Math.min(m.H, cy+R)-sy; if (sw > 0 && sh > 0) m.paint(x, sx, sy, sw, sh);
     const rt = this.g.route; if (rt?.pts?.length) { x.lineCap = x.lineJoin = 'round'; x.strokeStyle = rt.col || '#2f86ff'; x.lineWidth = 7/z*1.1; x.beginPath(); rt.pts.forEach((q, i) => { const [a, b] = m.px(q[0], q[2]); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); }
     const S = this.g.heat?.search; if (S) { const [a, b] = m.px(S.x, S.z); x.beginPath(); x.arc(a, b, S.r*m.s, 0, 7); x.fillStyle = 'rgba(47,125,255,.20)'; x.fill(); x.strokeStyle = 'rgba(47,125,255,.75)'; x.lineWidth = 2.4/z; x.stroke(); }
     x.setTransform(1,0,0,1,0,0); const c = Math.cos(yaw+Math.PI), s = Math.sin(yaw+Math.PI), K = this.zoom*2; const at = (X, Z) => { const dx = (X-p.pos.x)*K, dz = (Z-p.pos.z)*K; return [ox+dx*c-dz*s, oy+dx*s+dz*c]; };

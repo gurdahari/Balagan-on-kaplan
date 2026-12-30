@@ -254,7 +254,7 @@ export class AtHome {
   /** the game starts and was saved at home */
   spawn(S) { this.dress(this.d.fit || 0); if (S?.home) this.back = { t:this.g.time, how:'load' }; }
   /** after hospital or police the hero wakes up at home next morning, once the home is known */
-  after(e) { const g = this.g; if (!this.H.B || !this.d.been || g.missions?.run || g.rally?.on || e?.why !== 'wasted' && e?.why !== 'busted') return; g.after(5.5, () => { if (g.missions?.run || g.rally?.on || g.player.car || !g.player.alive || g.heat?.level > 0) return; this.back = { t:g.time, how:'down' }; }); }
+  after(e) { const g = this.g; if (!this.d.been || g.missions?.run || g.rally?.on || e?.why !== 'wasted' && e?.why !== 'busted') return; g.after(5.5, () => { if (g.missions?.run || g.rally?.on || g.player.car || !g.player.alive || g.heat?.level > 0) return; this.back = { t:g.time, how:'down' }; }); }
   /** runs before everything else, also while the house is not near */
   wake() {
     const b = this.back, H = this.H, g = this.g; if (!b) return; if (!H.C.bath) { H.want = H.fast = true; if (!H.ready || !g.people?.ok && g.time-b.t < 6) return; return; } if (b.on) return; b.on = true; g.inside.fade(() => { const P = g.player; if (P.car) P.leaveNow?.(); if (P.sit) P.standUp(); if (b.how === 'down') { g.eat.skip((8-this.hour+24)%24); P.health = 100; } const q = H.C.bed.m.bed, w = H.of('bed', q.x+.1, 0, q.z-.45); P.place(w[0], w[2], H.p.yaw, w[1]); g.rig.yaw = H.p.yaw+.4; g.rig.pitch = .1; g.rig.cut(); g.phys.focus?.([P.pos]); this.back = null; H.want = H.fast = false; this.age(); if (this.dark) H.light('bed', 1); g.after(1, () => this.me(b.how === 'down' ? 'hm_mirror_hurt' : 'hm_wake', b.how === 'down' ? q => q[0] === 'hmh_2' : null)); this.keep(); });
