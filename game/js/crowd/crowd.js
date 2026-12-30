@@ -186,7 +186,7 @@ export class Crowd {
   promote(dt) {
     const g = this.g, P = g.player, pos = P.pos, v = P.car?.v, L = this.full, F = this.F; if ((this.pt = (this.pt || 0)-dt) > 0) return; this.pt = .08; let x = pos.x, z = pos.z, R = this.reach; if (v && v.speed > 1) { x += v.vx*.5; z += v.vz*.5; R += 1.6; } const Q = this.QA, I = Q.i, D = Q.d, n = this.find(x, z, R, Q); let want = 0; for (let i = 0; i < n; i++) if (F[I[i]*FS+7] > -.5) want++; else D[i] = 1e9; const room = this.cap-L.length;
     for (let k = Math.min(room, want); k > 0; k--) { let b = -1, bd = 1e8; for (let i = 0; i < n; i++) if (D[i] < bd) { bd = D[i]; b = i; } if (b < 0) break; D[b] = 1e9; this.raise(I[b]); } this.reach = clamp(this.reach+(want > room ? -.35 : .06), 1.6, 4.4); const out = (this.reach+(v ? 4 : 1.3))**2;
-    for (let i = L.length-1; i >= 0; i--) { const p = L[i]; if (p.gone || p.state !== 'crowd') { this.leave(p); continue; } if (dist2(p.x, p.z, x, z) > out && !(p.busy > g.people.time) && p.say < g.people.time) this.lower(p); }
+    for (let i = L.length-1; i >= 0; i--) { const p = L[i]; if (p.gone || p.state !== 'crowd') { this.leave(p); continue; } if (dist2(p.x, p.z, x, z) > out && !(p.busy > g.people.time) && !(p.kept > g.people.time) && p.say < g.people.time) this.lower(p); }
   }
   /** this person becomes a full Person of people.js and is returned */
   raise(a) {
