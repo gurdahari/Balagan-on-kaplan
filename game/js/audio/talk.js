@@ -3,6 +3,8 @@ import { clamp, dist2, hash } from '../core/util.js';
 import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/;
+/** what people at a rally talk about, by part of the evening */
+const RALLY = { arrive:['p_arrive','p_friends','p_organise'], stage:['p_chat','p_friends','p_film','p_first','p_veteran','p_quarrel','p_lost','p_flags'], march:['p_ayalon','p_chat','p_friends'], sit:['p_ayalon','p_fire','p_chat','p_friends'], clear:['p_police','p_ayalon'], home:['p_home'], after:['p_home','p_cleaner'] };
 /** kinds of lines a driver may use for a moment, by vehicle */
 const DRIVER = c => /taxi/.test(c.type) ? ['taxi'] : /bus/.test(c.type) ? ['bus_driver'] : /sherut/.test(c.type) ? ['sherut'] : /truck/.test(c.type) ? ['truck'] : TWO.test(c.type) ? ['scooter'] : /van/.test(c.type) ? ['delivery'] : [];
 /** somebody behind a wheel: looks like a person to the bubbles and to the voices */
@@ -11,13 +13,18 @@ class Driver { constructor(c, g) { this.c = c; this.g = g; this.id = c.id+5000; 
 class Me { constructor(g) { this.g = g; this.id = 0; this.sex = 'm'; this.temper = .5; this.mood = .4; this.height = 1.8; this.d2 = 0; this.say = 0; this.role = 'hero'; } get x() { const c = this.g.player.car; return c ? c.x : this.g.player.pos.x; } get y() { const c = this.g.player.car; return c ? c.y-.3 : this.g.player.pos.y; } get z() { const c = this.g.player.car; return c ? c.z : this.g.player.pos.z; } }
 export class Talk {
   constructor(g, V, L) {
-    this.g = g; this.V = V; this.L = L; this.S = []; this.t = 0; this.cool = {}; this.wait = []; this.me = new Me(g); this.quiet = 0; const on = (e, f) => g.on(e, f);
+    this.g = g; this.A = g.sound; this.V = V; this.L = L; this.S = []; this.t = 0; this.cool = {}; this.wait = []; this.me = new Me(g); this.quiet = 0; const on = (e, f) => g.on(e, f);
     on('bump', p => this.react('bump', p.x, p.z, 3, .2, null, p)); on('horn', c => { this.react('horn', c.x, c.z, 15, .5); if (c === g.player.car) this.hooted(c); });
     on('crash', (c, e) => { if (e.dv < 1.6) return; const me = g.player.car, o = e.o?.parent?.()?.userData?.car; if (me && (c === me || o === me)) { const q = c === me ? o : c; if (q && q !== me && (q.ai || q.drv)) this.shout(q, e.dv > 4.5 ? ['crash_big','crash_small'] : ['crash_small'], .7); this.remark('h_crash', 1.6, e.dv > 4.5 ? .6 : .2); } this.react('crash', e.x, e.z, 24, .9); });
     on('smash', (k, x, z) => this.react('crash', x, z, 15, .8)); on('harm', e => { if (!e?.p) return; const p = e.p; if (p.sex) g.sound.event(e.dead || e.d > 45 ? 'voice.scream' : 'voice.pain', { x:p.x, y:(p.y ?? 0)+1.5, z:p.z, sex:p.sex, id:p.id, k:clamp((e.d || 10)/50, .4, 1) }); this.react('hurt', p.x, p.z, 20, 1.2, p); if (R() < .35) g.sound.event('voice.gasp', { x:p.x, y:(p.y ?? 0)+1.5, z:p.z, delay:.25 }); });
+    on('orders', e => this.orders(e)); on('jet', e => { if (e.on && R() < .02) this.react('water', e.x, e.z, 22, .5); }); on('fire', e => { if (e.on && R() < .01) this.react('fire', e.x, e.z, 12, .5); });
     on('crime', e => { if (/gun|shot|shoot/.test(e?.kind || '')) this.react('gun', e.x, e.z, 26, .6); }); on('carjack', c => { this.remark('h_steal', 3, .5); }); on('hurt', d => { if (d > 12) this.remark('h_hurt', .9, .35); });
   }
   get T() { return this.g.people.time; }
+  /** the kinds of the moment, in a new order every time */
+  rally() { const g = this.g, K = g.event?.speech && R() < .5 ? ['p_speech'] : RALLY[g.rally.phase] || RALLY.stage, k = R()*K.length|0; return [...K.slice(k), ...K.slice(0, k), 'p_chat']; }
+  /** the police speak through a loudspeaker; the people have an answer */
+  orders(e) { const g = this.g, P = this.A.space, d = P.dist(e.x, e.y, e.z); if (d > 130) return; const p = { x:e.x, y:e.y-1.7, z:e.z, sex:'m', id:6100+(String(e.k).length*7+(e.x/40|0))%5, d2:d*d, temper:.35 }; if (R() < .4) this.A.event('megaphone.squeal', { x:e.x, y:e.y, z:e.z, vol:.6 }); this.V.say(p, e.text, { id:this.L.id(e.text), fx:'mega', secs:1.2+e.text.length*.07 }); this.react('orders', P.x, P.z, 14, 2.2+e.text.length*.05); }
   ctx(p) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z); return { night:g.sky.isNight, era:g.rally?.on ? g.rally.R?.era : undefined, camp:p.camp ?? (g.rally?.on ? g.rally.R?.camp : undefined), place:g.rally?.on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood }; }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options]; returns its length in seconds */
@@ -61,7 +68,7 @@ export class Talk {
   /** a conversation: written ones first, else remarks and answers in turn */
   chat(M, p, T) {
     const C = this.ctx(p), k = this.L.talk(M, C, this.V); if (k) { this.open({ m:k.order, L:k.lines.map((l, i) => [l[0], [`${k.id}.${i}`, l[1], l[2], {}]]), i:0, t:T+.1, d:0, G:p.group, id:k.id }, T); return true; }
-    const kinds = p.state === 'sit' ? [/^(bar|wine)$/.test(p.group?.tb?.kind) ? 'bar' : 'table', 'b_table'] : this.g.sky.rain > .3 ? ['rain', 'b_rain'] : ['b_table', 'b_wait'], n = 2+(R()*3|0), Q = []; let a = R()*M.length|0; for (let i = 0; i < n; i++) { const l = this.L.pick(kinds.flatMap(q => KINDS[q] || [q]).concat(kinds), M[a], C, this.V); if (!l) break; Q.push([a, l]); a = (a+1+(R()*(M.length-1)|0))%M.length; } if (!Q.length) return false; this.open({ m:M, L:Q, i:0, t:T+.1, d:0, G:p.group, loose:true }, T); return true;
+    const kinds = p.state === 'crowd' || this.g.rally?.on && C.camp && p.state !== 'sit' ? this.rally() : p.state === 'sit' ? [/^(bar|wine)$/.test(p.group?.tb?.kind) ? 'bar' : 'table', 'b_table'] : this.g.sky.rain > .3 ? ['rain', 'b_rain'] : ['b_table', 'b_wait'], n = 2+(R()*3|0), Q = []; let a = R()*M.length|0; for (let i = 0; i < n; i++) { const l = this.L.pick(kinds.flatMap(q => KINDS[q] || [q]).concat(kinds), M[a], C, this.V); if (!l) break; Q.push([a, l]); a = (a+1+(R()*(M.length-1)|0))%M.length; } if (!Q.length) return false; this.open({ m:M, L:Q, i:0, t:T+.1, d:0, G:p.group, loose:true }, T); return true;
   }
   /** plays the next line when it is time; false = the scene is over */
   step(S, T) {

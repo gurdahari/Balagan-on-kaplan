@@ -19,13 +19,13 @@ export class Events {
   }
   /** running sounds: one per key */
   run(e, name, o) {
-    const id = name+'|'+(typeof o.key === 'object' && o.key ? (o.key.sid ??= ++this.sid) : o.key ?? ''), q = this.keyed.get(id); if (o.on === false) { if (q) { q.h.stop(.25); this.keyed.delete(id); } return; } const v = (e.v ?? 1)*(o.vol ?? 1)*clamp(o.k ?? 1);
-    if (!q || q.h.dead) { const S = this.state(e); this.keyed.set(id, { t:this.A.ctx.currentTime, h:this.A.loop(this.pick(e, S, e.s), { vol:v, x:o.x, y:o.y ?? this.A.space.y, z:o.z, ref:e.d || 5, roll:e.r || 1.1, bus:e.bus || 'world', echo:e.echo || 0, rate:o.rate || 1, fade:.05, offset:o.x === undefined || /taser|heart|alarm/.test(name) ? this.A.idx[e.s[0]]?.loopStart || 0 : undefined }) }); return; }
-    q.t = this.A.ctx.currentTime; q.h.vol(v); if (o.x !== undefined) q.h.at(o.x, o.y ?? q.h.y, o.z); if (o.rate) q.h.rate(o.rate);
+    const A = this.A, id = name+'|'+(typeof o.key === 'object' && o.key ? (o.key.sid ??= ++this.sid) : o.key ?? ''), q = this.keyed.get(id), k = clamp(o.k ?? 1); if (o.on === false) { if (q) { q.h.stop(.25); q.h2?.stop(.25); this.keyed.delete(id); } return; } const v = (e.v ?? 1)*(o.vol ?? 1), a = e.mix ? v*Math.sqrt(1-k) : v*(e.kv === undefined ? k : e.kv+(1-e.kv)*k), r = (o.rate || 1)*(e.kr ? e.kr[0]+(e.kr[1]-e.kr[0])*k : 1);
+    if (!q || q.h.dead) { const S = this.state(e), at = { x:o.x, y:o.y ?? A.space.y, z:o.z, ref:e.d || 5, roll:e.r || 1.1, bus:e.bus || 'world', echo:e.echo || 0, rate:r, fade:.05, offset:o.x === undefined || /taser|heart|alarm/.test(name) ? A.idx[e.s[0]]?.loopStart || 0 : undefined }; this.keyed.set(id, { t:A.ctx.currentTime, h:A.loop(this.pick(e, S, e.s), { ...at, vol:a }), h2:e.mix ? A.loop(e.mix, { ...at, vol:v*Math.sqrt(k) }) : null }); return; }
+    q.t = A.ctx.currentTime; q.h.vol(a); q.h2?.vol(v*Math.sqrt(k)); if (o.x !== undefined) { q.h.at(o.x, o.y ?? q.h.y, o.z); q.h2?.at(o.x, o.y ?? q.h.y, o.z); } if (o.rate || e.kr) q.h.rate(r);
   }
   sid = 0;
   /** ends every running event (new game, home screen) */
-  hush() { for (const q of this.keyed.values()) q.h.stop(.2); this.keyed.clear(); }
+  hush() { for (const q of this.keyed.values()) { q.h.stop(.2); q.h2?.stop(.2); } this.keyed.clear(); }
 
   // ------------------------------------------------------------------ the game
   attach(g) {

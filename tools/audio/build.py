@@ -28,7 +28,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'dj', 'sfx_guns', 'sfx_melee', 'sfx_voice', 'sfx_town']
+MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'dj', 'sfx_guns', 'sfx_melee', 'sfx_voice', 'sfx_town', 'sfx_tuned', 'sfx_ride']
 LIMIT = 25_000_000
 JOBS = int(os.environ.get('JOBS', '2'))
 

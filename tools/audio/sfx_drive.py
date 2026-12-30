@@ -372,13 +372,19 @@ def spread(r, m, t0, scale, dur):
     return np.sort(t[t < dur])
 
 
-def crash(key, dur, stages, glass, debris, target, wet=.2, squash=-8.0, groan=0.0):
+CRASH = {   # share of every layer and the tone of the whole, found with tests/tune.py and by comparing variants
+    'heavy': dict(z=1.2, tear=.15, hit=.55, slam=.6, glass=.6, deb=.5, low=1.8, sat=2.3, b=3, l=-2, h=3, h2=0, thr=-8, sq=-4),
+    'medium': dict(z=1.03, tear=.3, hit=.29, slam=.6, glass=.55, deb=.43, low=1.5, sat=2.0, b=1, l=0, h=1.2, h2=-6, thr=-10, sq=-6),
+    'light': dict(z=.65, tear=.29, hit=.32, slam=.85, glass=0, deb=.3, low=1.4, sat=2.8, b=1.3, l=-5, h=3, h2=0, thr=-6.5, sq=-8),
+}
+
+
+def crash(key, dur, stages, glass, debris):
     """stages: [(time, strength, crush seconds, low Hz, (f0, f1, t60, gain) thump)]
     each stage = panel hit + micro-impacts following an irregular crush envelope + tearing noise + body thump"""
-    r = rng('crash', key)
+    r, p = rng('crash', key), CRASH[key]
     n = secs(dur)
-    y = np.zeros(n)
-    lows = np.zeros(n)
+    L = {k: np.zeros(n) for k in ('z', 'tear', 'hit', 'slam', 'low', 'glass', 'deb')}
     for t0, g, sc, lo, th in stages:
         k0 = secs(t0)
         m = n - k0
@@ -392,78 +398,46 @@ def crash(key, dur, stages, glass, debris, target, wet=.2, squash=-8.0, groan=0.
         cnt = int(820 * cdf[-1] / SR)
         ts = np.interp(np.sort(r.random(cnt)) * cdf[-1], cdf, t)
         am = fx.pareto(r, cnt, 1.6, 7) * np.interp(ts, t, env) ** .6
-        z = fx.crunch(m, r, ts, am, lo, 7800, 7, (.007, .11), -.25)
-        z = z / (np.percentile(np.abs(z), 99) + 1e-9)
-        tear = shaped(m, r, [(80, -6), (250, -2), (800, 0), (2500, -4), (6000, -11), (14000, -24)])
-        tear *= env * dsp.bumps(m, r, 70, .7)
-        hit = norm(fx.metal(min(m, secs(1.1)), r, lo, 4600, 70, .04, .42, -.45))
-        slam = fx.noise_hit(m, r, [(60, -3), (200, 0), (900, -1), (2500, -4), (7000, -10), (14000, -20)], .075, .0008)
-        place(y, 1.0 * z + .30 * tear, k0, g)
-        place(y, hit * .55 + 0, k0, g)
-        place(y, slam * .55, k0, g)
-        if groan:
-            q = secs(sc * 4)
-            f = 190 * 2 ** (1.1 * dsp.lp(np.interp(np.arange(q), np.linspace(0, q, 9), r.uniform(0, 1.6, 9)), 25, 1))
-            gr = dsp.saw(f * (1 + .03 * dsp.lp(white(q, r), 90, 1) * 5))
-            gr = reson_bank(gr, r.uniform(420, 3100, 9), r.uniform(.02, .08, 9), r.uniform(.4, 1, 9))
-            place(y, unit(gr) * np.sin(np.linspace(0, np.pi, q)) ** .7 * .16 * groan, k0 + secs(sc * .5), g)
+        z = fx.crunch(m, r, ts, am, lo, 7800, 7, (.005, .06), -.25)
+        place(L['z'], z / (np.percentile(np.abs(z), 99) + 1e-9), k0, g)
+        place(L['tear'], shaped(m, r, [(80, -6), (250, -2), (800, 0), (2500, -4), (6000, -11), (14000, -24)]) * env * dsp.bumps(m, r, 70, .7), k0, g)
+        place(L['hit'], norm(fx.metal(min(m, secs(1.1)), r, lo, 4600, 70, .02, .20, -.45)), k0, g)      # short: a long ring sounds like a bell
+        place(L['slam'], fx.noise_hit(m, r, [(60, -3), (200, 0), (900, -1), (2500, -4), (7000, -10), (14000, -20)], .075, .0008), k0, g)
         f0, f1, t60, tg = th
-        place(lows, fx.thump(m, f0, f1, t60, .026, 1.6) * tg, k0, g)
+        place(L['low'], fx.thump(m, f0, f1, t60, .026, 1.6) * tg, k0, g)
     for t0, m, sc, g in glass:
         ts = spread(r, m, t0, sc, dur - .05)
         am = fx.pareto(r, len(ts), 1.7, 5) * np.exp(-(ts - t0) / (sc * 2.5))
-        y += g * norm(fx.shards(n, r, ts, am, 2300, 11000, 4, (.03, .28)))
-        place(y, fx.noise_hit(n - secs(t0), r, [(1500, -20), (3500, -3), (7000, 0), (14000, -8)], .18) * .22 * g, secs(t0))
-    y = dsp.tone_match(sat(y * .8, 2.0, .1) + 2.6 * lows, target, 10)
-    # dense like a recording that hit the tape: loudest 60 ms driven to `squash` dBFS rms, soft clipped
-    y = dsp.compress(norm(y), -22, 2.2, .004, .12, 6)
-    w = secs(.06)
-    e = np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max())
-    y = np.tanh(dsp.sg.resample_poly(y * undb(squash) / e, 4, 1))
-    y = dsp.sg.resample_poly(y, 1, 4)[:n]
-    y = fade(dsp.limiter(dsp.tone_match(y, target, 6), -1.5, .0015, .05), 0, .12)
-    tail = np.zeros(n)
+        L['glass'] += g * norm(fx.shards(n, r, ts, am, 2300, 11000, 4, (.02, .14)))
+        place(L['glass'], fx.noise_hit(n - secs(t0), r, [(1500, -20), (3500, -3), (7000, 0), (14000, -8)], .18) * .5 * g, secs(t0))
     for t0, m, sc, g in debris:
-        for q in spread(r, m, t0, sc, dur - .1):
-            z = fx.metal(secs(.18), r, r.uniform(280, 1300), r.uniform(3500, 8000), 12, .012, .12, -.4)
-            for b_ in range(r.integers(1, 4)):       # it bounces
-                place(tail, norm(z) * g * r.uniform(.25, 1) * .45 ** b_ * np.exp(-(q - t0) / (sc * 2)), secs(q + b_ * r.uniform(.03, .07)))
-    y = y + tail
-    ir = street_ir('crash', .9)
-    z = conv(y, ir)[:n + secs(.35)] * wet
-    z[:n] += y
-    return fade(z, 0, .3)
+        ts = spread(r, m, t0, sc, dur - .05)
+        L['deb'] += g * norm(fx.crunch(n, r, ts, fx.pareto(r, len(ts), 1.6, 5), 500, 6500, 4, (.01, .05), -.2))
+    y = p['z'] * L['z'] + p['tear'] * L['tear'] + p['hit'] * L['hit'] + p['slam'] * L['slam'] + 3 * p['glass'] * L['glass'] + 3 * p['deb'] * L['deb']
+    y = dsp.spec_filter(sat(y * .8, p['sat'], .1), [(60, -6), (150, p['b']), (400, p['l']), (1000, 0), (2500, p['h']), (6000, p['h2']), (14000, p['h2'] - 9)]) + p['low'] * L['low']
+    # dense like a recording that hit the tape: the loudest 60 ms are driven into a soft clip
+    y = dsp.compress(norm(y), p['thr'] - 8, 3, .002, .10, 6)
+    w = secs(.06)
+    y = np.tanh(dsp.sg.resample_poly(y * undb(p['sq']) / np.sqrt(np.convolve(y ** 2, np.ones(w) / w, 'same').max()), 4, 1))
+    return dsp.limiter(dsp.sg.resample_poly(y, 1, 4)[:n], -1.5, .0015, .05)
 
 
 @sound
 def crash_light():
-    y = crash('light', .8, [(0, 1.0, .035, 260, (170, 95, .11, .45))], [], [(.12, 5, .12, .10)],
-              (None, -20, -9.5, -6, -5.5, -7, -9, -13, -19, -28), .12, -8)
-    put('crash_light', y, 'vehicle', -19, br=72)
+    put('crash_light', crash('light', .8, [(0, 1.0, .035, 260, (170, 95, .11, .45))], [], [(.12, 8, .12, .10)]), 'vehicle', -19, br=72)
 
 
 @sound
 def crash_medium():
-    y = crash('medium', 1.5, [(0, 1.0, .085, 170, (130, 60, .22, 1.2)), (.21, .5, .05, 230, (120, 75, .14, .4))], [(.04, 50, .16, .32)],
-              [(.32, 14, .28, .13)], (None, -12, -8, -6.5, -6, -7, -8.5, -11.5, -17, -26), .15, -5, .6)
-    y = fade(y[:secs(1.35)], 0, .35)
-    put('crash_medium', y, 'vehicle', -14.5, br=72)
+    y = crash('medium', 1.5, [(0, 1.0, .085, 170, (130, 60, .22, 1.2)), (.21, .5, .05, 230, (120, 75, .14, .4))], [(.04, 50, .16, .32)], [(.32, 14, .28, .13)])
+    put('crash_medium', fade(y[:secs(1.35)], 0, .35), 'vehicle', -14.5, br=72)
 
 
 @sound
 def crash_heavy():
     y = crash('heavy', 2.7, [(0, 1.0, .15, 105, (115, 42, .45, 1.9)), (.30, .8, .11, 140, (105, 52, .28, 1.2)), (.68, .4, .06, 200, (95, 62, .18, .4))],
-              [(.04, 150, .32, .34), (.33, 60, .22, .2)], [(.55, 30, .5, .15)],
-              (None, -8.5, -7, -6.5, -6.5, -7, -8.5, -11.5, -16.5, -25), .16, -3.0, 1.0)
-    # a hub cap spinning to rest
-    r = rng('hubcap')
-    n = secs(1.35)
-    t = tt(n)
-    wob = np.cumsum(np.interp(t, [0, 1.15, 1.35], [6, 24, 36])) / SR
-    ring = sum(g * np.sin(TAU * f * t + r.uniform(0, TAU)) for f, g in ((610, .4), (1240, 1), (1905, .7), (2980, .5), (4160, .3)))
-    cap = ring * (.12 + .88 * np.abs(np.sin(np.pi * wob)) ** 7) * seg([(0, 0), (.05, 1), (.9, .5), (1.25, 0), (1.35, 0)], n)
-    place(y, cap * .045, secs(1.35))
-    put('crash_heavy', y, 'vehicle', -10.5, br=80)
+              [(.04, 150, .32, .34), (.33, 60, .22, .2)], [(.55, 40, .5, .15)])
+    put('crash_heavy', fade(y, 0, .4), 'vehicle', -10.5, br=80)
 
 
 # ================================================================ doors

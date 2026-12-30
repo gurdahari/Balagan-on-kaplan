@@ -15,7 +15,11 @@ low = [n.lower() for n in tag.NAMES]
 
 def cls(w):
     w = w.strip().lower()
-    return next(k for k, n in enumerate(low) if n == w or n.split(',')[0] == w)
+    for fit in (lambda n: n == w, lambda n: n.split(',')[0] == w, lambda n: n.startswith(w), lambda n: w in n):
+        for k, n in enumerate(low):
+            if fit(n):
+                return k
+    raise SystemExit('no such class: ' + w)
 
 
 def hear(x, loop=False, every=.7):

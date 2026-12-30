@@ -50,7 +50,7 @@ export class Cops {
     }
   }
   /** the ring stands: helpers can work inside, and whoever started it is led away */
-  arrive(b) { this.g.sound.crowd || this.g.sound.play('whistle_1', { x:b.tx, y:this.g.player.pos.y+1.5, z:b.tz, vol:.5, ref:9 }); if (b.lead && !b.lead.gone && b.lead.state !== 'down') this.lead(b.lead); }
+  arrive(b) { this.g.sound.event('police.whistle', { x:b.tx, y:this.g.player.pos.y+1.5, z:b.tz }); if (b.lead && !b.lead.gone && b.lead.state !== 'down') this.lead(b.lead); }
   back() { for (const b of this.sq) if (b.state === 'run' || b.state === 'ring') { b.state = 'back'; if (b.lane) b.lane.gone = true; b.lane = null; for (const a of b.ids) { this.r.crowd.busy[a] = 0; this.r.crowd.flow.home(a); } } }
   // ------------------------------------------------------------------ why they come
   /** the player has done something: l = 1 a brawl, 2 a drawn weapon, 3 somebody is badly hurt */

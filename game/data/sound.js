@@ -14,7 +14,7 @@
 //   and   more events that sound with it: [name, volume, delay in seconds]
 //   duck  everything else steps back: [how much 0..1, seconds]
 //   far   [sounds, metres]: beyond that distance these take over
-//   loop  runs until it is ended: event(name, { key, on:true, x,y,z,k }) ... event(name, { key, on:false })
+//   loop  runs until it is ended: event(name, { key, on:true, x,y,z,k }) ... event(name, { key, on:false }); kr = speed of the loop at k = 0 and k = 1, mix = second loop that comes in with k while the first one goes
 export const EVENTS = {
   // ------------------------------------------------------------------ steps: step.<surface>.<walk|run>
   'step.asphalt':      { s:['step_asphalt_1','step_asphalt_2','step_asphalt_3','step_asphalt_4'], v:.21, p:.07, d:2.5, pri:2, gap:.05, max:6, echo:.10 },
@@ -161,6 +161,26 @@ export const EVENTS = {
   'car.alarm':         { s:['car_alarm_loop_1','car_alarm_loop_2'], loop:true, v:1, d:9, pri:5, echo:.25 },
   'alarm':             { s:['car_alarm_loop_1','car_alarm_loop_2'], loop:true, v:1, d:9, pri:5, echo:.25 },
   'car.gear':          { s:['mag_in'], v:.22, p:.10, kp:-.2, d:2, pri:2, gap:.2, bus:'body' },
+  // two-wheelers and locks
+  'bike.bell':         { s:['bike_bell'], v:.8, p:.03, d:6, pri:5, gap:.3, max:3, echo:.25 },
+  'bike.wheel':        { s:['bike_wheel_loop'], loop:true, v:.8, kv:.25, kr:[.35,1.9], d:2.5, pri:2 },
+  'bike.skid':         { s:['bike_skid_loop'], loop:true, v:.9, kv:.3, kr:[.85,1.12], d:5, pri:4, echo:.12 },
+  'bike.scrape':       { s:['bike_scrape_loop'], loop:true, v:1, kv:.2, kr:[.75,1.15], d:6, pri:5, echo:.15 },
+  'bike.fall':         { s:['bike_fall_1','bike_fall_2'], v:1, kv:.4, p:.08, d:6, pri:5, gap:.2, max:3, echo:.18 },
+  'bike.stand':        { s:['bike_stand'], v:.9, p:.06, d:2.5, pri:4, gap:.1 },
+  'bike.kerb':         { s:['bike_kerb_1','bike_kerb_2'], v:.9, kv:.35, p:.08, d:3.5, pri:4, gap:.09, max:3, echo:.08 },
+  'moto.fall':         { s:['moto_fall_1'], v:1, kv:.45, p:.08, d:9, pri:6, gap:.25, max:2, echo:.25 },
+  'moto.alarm':        { s:['moto_alarm_loop'], loop:true, v:1, d:8, pri:5, echo:.25 },
+  'scoot.unlock':      { s:['scoot_unlock'], v:.8, d:3, pri:5, echo:.08 },
+  'scoot.end':         { s:['scoot_end'], v:.8, d:3, pri:5, echo:.08 },
+  'lock.rattle':       { s:['lock_rattle_1','lock_rattle_2'], v:.9, p:.06, d:3, pri:4, gap:.2, max:2, echo:.12 },
+  'lock.close':        { s:['lock_close'], v:.9, p:.05, d:2.5, pri:4, gap:.1, echo:.1 },
+  'lock.pick':         { s:['lock_pick_1','lock_pick_2','lock_pick_3'], v:1, p:.06, d:2, pri:4, gap:.15, max:2 },
+  'lock.snip':         { s:['lock_snip'], v:1, kv:.5, p:.05, d:5, pri:6, gap:.2, echo:.2 },
+  'lock.cable':        { s:['lock_cable_1','lock_cable_2'], v:.9, kv:.5, p:.06, d:4, pri:5, gap:.15, max:2, echo:.15 },
+  'lock.hit':          { s:['lock_hit_1','lock_hit_2'], v:1, kv:.5, p:.05, d:7, pri:6, gap:.1, max:3, echo:.25 },
+  'lock.grind':        { s:['lock_spin_loop'], mix:'lock_grind_loop', loop:true, v:1, d:9, pri:6, echo:.25 },
+  'lock.open':         { s:['lock_open'], v:1, p:.05, d:4, pri:6, gap:.2, echo:.15 },
   'horn.car':          { s:['horn_1','horn_2'], v:.8, p:.05, d:9, pri:5, max:3, echo:.35 },
   'horn.small':        { s:['horn_3'], v:.75, p:.06, d:8, pri:4, max:3, echo:.3 },
   'horn.big':          { s:['horn_4'], v:.9, p:.03, d:13, pri:5, max:2, echo:.4 },
