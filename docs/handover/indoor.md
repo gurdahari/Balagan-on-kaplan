@@ -43,7 +43,7 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 
 **People on television** wear a look of their own (`look` in `WHO`, words of `actors/looks.js`: hair, beard, age, grey, bald, belly ...), so one figure can be three persons. The stage has its own small shader for figures (`SKIN` in `tvstage.js`): when the layout of an instance in `bodies.js` or the parts of a head change, `N`, `NAMES`, `SKIN` and `mouth()` must follow.
 
-**Sofa.** `P.sit.s.view` replaces the place the camera turns round; `g.home.at.near` = close to the screen or across the room (key of the wheel, `cam` on a phone). The rig looks 0.18 m below the height it is given.
+**Sofa and bed.** `P.sit.s.view` replaces the place the camera turns round (`o`: height, arm, angle); `g.home.at.near` = close to the screen or across the room (C). The rig looks 0.18 m below the height it is given. E changes the channel, moving gets up: `life.input(dt, sits)` tells `reach.js` that the hero sits only where one of `life.first` owns the key (`sits()`: table, sofa, bed, balcony chair); everywhere else a tap on E still gets up.
 
 **Tests** (page with `?manual`): `game.home.want = true; game.run(200)` builds the flat from afar; `game.home.at.sit(0)` sits down, `game.home.tv.power(true, true)`, `game.home.tv.go(3)`. `game.run()` draws nothing: call `game.see()` before something is photographed. The clock stands still in `game.run()`, it runs in the real loop.
 

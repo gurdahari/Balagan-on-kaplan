@@ -94,7 +94,7 @@ export class AtHome {
   sits() { return !!this.g.player.sit?.s.home; }
   title() { return this.g.player.sit?.s.home === 'sofa' ? { he:'טלוויזיה', en:'Television' } : TX.pin; }
   hint() {
-    const g = this.g, P = g.player; if (g.eat.card.on) return null; const s = P.sit?.s; if (s?.home === 'sofa') { const v = this.H.tv, L = v.on ? [['E', tr(TX.next)], ['1-9', ''], ['C', tr(TX.look)]] : [['E', tr(TX.tvOn)]]; if (this.ring?.st === 'ring') L.push(['', tr(TX.rings)]); return L; } if (s?.home) return [['E', tr(TX.stand)]];
+    const g = this.g, P = g.player; if (g.eat.card.on) return null; const s = P.sit?.s; if (s?.home === 'sofa') { const v = this.H.tv, L = v.on ? [['E', tr(TX.next)], ['C', tr(TX.look)]] : [['E', tr(TX.tvOn)]]; if (v.on && !g.touch?.on) L.splice(1, 0, ['1-9', '']); L.push(['W', tr(TX.stand)]); if (this.ring?.st === 'ring') L.push(['', tr(TX.rings)]); return L; } if (s?.home) return [['E', tr(TX.stand)]];
     if (!this.L) return null; const L = [['E', tr(this.L[0][0])]]; if (this.L.length > 1 && (g.life.reach_.known || 0) < 7) L.push(['', g.life.reach_.text('more')]); return L;
   }
   acts() {
@@ -202,7 +202,7 @@ export class AtHome {
   }
   /** lies down, time passes, the game is saved; sofa = a nap in front of the television */
   sleep(h, sofa) {
-    const g = this.g, H = this.H, P = g.player, C = H.C.bed; this.busy = g.time+4; if (sofa) { g.inside.fade(() => { g.eat.skip(h); this.age(); P.health = Math.min(100, P.health+12); }); g.after(1.4, () => this.me('hm_nap')); return; } const q = C.m.bed, w = H.of('bed', -1.14, 0, -1.80); P.sitDown({ x:w[0], z:w[2], y:w[1], yaw:C.p.yaw+PI, top:w[1]+.53+.55, h:.5, occ:0, home:'bed', hold:true }); P.hero.an.play('sleep_side', { fade:.6 }); this.me('hm_sleep'); g.sound.play('cloth_1', { vol:.4 });
+    const g = this.g, H = this.H, P = g.player, C = H.C.bed; this.busy = g.time+4; if (sofa) { g.inside.fade(() => { g.eat.skip(h); this.age(); P.health = Math.min(100, P.health+12); }); g.after(1.4, () => this.me('hm_nap')); return; } const q = C.m.bed, w = H.of('bed', -1.14, 0, -1.80), v = H.of('bed', -1.18, .62, -1.43); P.sitDown({ x:w[0], z:w[2], y:w[1], yaw:C.p.yaw+PI, top:w[1]+.53+.55, h:.5, occ:0, home:'bed', hold:true, view:{ x:v[0], y:v[1], z:v[2], o:{ h:.18, dist:2.1, fov:52 } } }); g.rig.yaw = C.p.yaw-PI/2+.5; g.rig.pitch = .42; g.rig.cut(); P.hero.an.play('sleep_side', { fade:.6 }); this.me('hm_sleep'); g.sound.play('cloth_1', { vol:.4 });
     g.after(2.6, () => g.inside.fade(() => { H.tv.power(false, true); for (const k of ['living','bed','bath']) H.light(k, 0); this.man = false; if (g.rally?.on && h > 4) g.rally.stop(); /* the town goes home while the hero sleeps */ g.eat.skip(h); this.age(); P.health = h > 4 ? 100 : Math.min(100, P.health+20*h); g.eat.sober?.(1); P.standUp(); const o = H.of('bed', q.x+.1, 0, q.z-.45); P.place(o[0], o[2], H.p.yaw, o[1]); g.rig.yaw = H.p.yaw+.4; g.rig.cut(); this.keep(); this.ev('sleep', { k:.1, r:3 }); if (h > 4) { P.hero.an.play('fid_stretch', { fade:.1, next:'loco' }); g.after(1.4, () => this.me('hm_wake')); if (this.d.loud) { this.d.loud = 0; this.d.soup = R() < .5 ? 1 : 0; } } }));
   }
   keep() { this.g.missions?.save.write({ home:true }); } save() { this.g.missions?.save.write(this.H.in ? { home:true } : false); }
