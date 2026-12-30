@@ -19,14 +19,16 @@ class Reel {
   }
 }
 export class Voices {
-  constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.ids = {}; this.busy = 0; this.duck = 1; loadJSON('assets/voice/voice.json').then(j => this.index(j)).catch(() => {}); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
-  index(j) { this.who = j.voices || {}; this.rec = j; this.ids = { m:[], f:[] }; for (const id in this.who) (this.ids[this.who[id].sex === 'f' ? 'f' : 'm']).push(id); }
-  /** the recorded voice of a person: always the same one, close in age */
-  voice(p) { if (p.vid !== undefined) return p.vid; if (!this.rec) return null; const L = this.ids[p.sex === 'f' ? 'f' : 'm']; if (!L.length) return p.vid = null; const old = p.av?.tags?.includes?.('older') || p.old, A = L.filter(v => /old|senior|6|7/.test(String(this.who[v].age)) === !!old), B = A.length ? A : L; return p.vid = B[Math.floor(hash((p.id ?? 1)|0, 91)*B.length)%B.length]; }
-  /** recording of a line for a person, or null; loose = another voice of the same sex may do it */
-  take(id, p, loose) { const T = id && this.rec?.[id]; if (!T || lang() !== 'he') return null; const v = this.voice(p); for (const t of T) if (t[3] === v) return t; if (!loose) return null; for (const t of T) if ((this.who[t[3]]?.sex === 'f') === (p.sex === 'f')) return t; return null; }
+  constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.who = {}; loadJSON('assets/voice/voice.json').then(j => this.index(j)).catch(() => {}); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
+  index(j) { this.who = j.voices || {}; this.rec = j; }
+  /** 0 = another sex, 1 = could be, 2 = the right age too */
+  fit(v, p) { const w = this.who[v]; if (!w || w.sex === 'f' !== (p.sex === 'f')) return 0; return /old|senior|elder|^[6-9]\d/.test(String(w.age)) === !!(p.av?.tags?.includes?.('older') || p.old) ? 2 : 1; }
+  /** recording of a line for a person, or null. Whoever has spoken once keeps that voice; loose = better a similar voice than none */
+  take(id, p, loose, you = 'm') { const T = id && this.rec?.[id]; if (!T || lang() !== 'he') return null; const h = hash((p.id ?? 1)|0, 91)*97; let b = null, bs = 0; for (let i = 0; i < T.length; i++) { const v = T[i][3]; if (T[i][4] && T[i][4] !== you) continue; let s = p.vid === undefined ? this.fit(v, p) : v === p.vid ? 9 : loose ? this.fit(v, p)*.4 : 0; if (!s) continue; s += (h+i*.37)%1*.5; if (s > bs) { bs = s; b = T[i]; } } return b; }
+  /** the voices that have recorded all lines of speaker i of a conversation; null = there are no recordings of it */
+  cover(T, i) { if (!this.rec || lang() !== 'he') return null; const M = T.vs ||= []; if (M[i] !== undefined) return M[i]; let S = null; T.lines.forEach((l, k) => { if (typeof l[0] === 'number' && l[0] !== i) return; const V = new Set((this.rec[`${T.id}.${k}`] || []).map(q => q[3])); S = S ? new Set([...S].filter(v => V.has(v))) : V; }); return M[i] = S?.size ? [...S] : null; }
   /** seconds a line takes */
-  length(text, id, p) { const t = this.take(id, p, true); return t ? t[2] : .75+text.length*(lang() === 'en' ? .056 : .072); }
+  length(text, id, p, you) { const t = this.take(id, p, true, you); return t ? t[2] : .75+text.length*(lang() === 'en' ? .056 : .072); }
   /** p: x,y,z, d2 = squared distance to the player, sex, id; o: id of the line, shout, flat = not in space, vol */
   say(p, text, o = {}) {
     const A = this.A; if (!A.ready || A.asleep || !text) return; const d = Math.sqrt(p.d2 ?? 0), far = o.shout ? 34 : 17; if (d > far) return; const v = o.vol ?? 1, t = this.take(o.id, p, true); if (t) { this.play(p, t, o, d); return; }

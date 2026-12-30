@@ -48,7 +48,7 @@ class Kit(Model):
         d = tuple(v*w/2 for v in norm(side)); s.quad(kind, add(a, d, -1), add(b, d, -1), add(b, d), add(a, d), col, l)
     def bar(s, kind, a, b, r, col, l=0, seg=4, side=None):
         """thin bar: round near, flat band further away"""
-        if s.q == 0: Model.tube(s, kind, a, b, r, col, l, seg)
+        if s.q == 0 and seg: Model.tube(s, kind, a, b, r, col, l, seg)
         else:
             t = norm(add(b, a, -1)); n = side or ((0, 0, 1) if abs(t[2]) < .7 else (1, 0, 0)); s.strip(kind, a, b, r*2.1, cross(t, n), col, l)
     def sheet(s, kind, fn, nx, ny, col, l=0, name=None, aspect=None, back=None):
@@ -133,10 +133,10 @@ class Kit(Model):
         bufs = dict(p=np.concatenate(B[0]), n=np.concatenate(B[1]), c=np.concatenate(B[2]), l=np.concatenate(B[3]), f=np.concatenate(B[4]) if B[4] else np.zeros((1, 2), np.int16), ix=np.concatenate(B[5]))
         os.makedirs(os.path.dirname(path), exist_ok=True); write_pack(path+'.tmp', dict(id='event', unit=UNIT, items=s.items), bufs); os.replace(path+'.tmp', path); print('event kit:', len(s.items), 'items,', i0//3, 'triangles,', v0, 'vertices, %.2f MB' % (os.path.getsize(path)/1e6))
 # ================================================================ structure
-def truss(K, a, b, w=.30, col=BLK, l=1, side=None, r=.025, bay=None, h=None):
-    """box truss from a to b: four chords, zigzag braces on four sides, connectors every two metres"""
-    trusspath(K, [a, b], w, col, l, side, r, bay, h)
-def trusspath(K, P, w=.30, col=BLK, l=1, side=None, r=.025, bay=None, h=None):
+def truss(K, a, b, w=.30, col=BLK, l=1, side=None, r=.025, bay=None, h=None, fine=False):
+    """box truss from a to b: four chords, zigzag braces on four sides (round ones only if fine = within reach), connectors every two metres"""
+    trusspath(K, [a, b], w, col, l, side, r, bay, h, fine)
+def trusspath(K, P, w=.30, col=BLK, l=1, side=None, r=.025, bay=None, h=None, fine=False):
     """box truss along a flat line of points; side = direction across it (constant)"""
     h = h or w; bay = bay or w*1.7; P = [np.array(p, float) for p in P]; Q = [P[0]]
     for p, q in zip(P, P[1:]):
@@ -150,19 +150,19 @@ def trusspath(K, P, w=.30, col=BLK, l=1, side=None, r=.025, bay=None, h=None):
         st = max(1, n//max(1, round(n/5)))
         for i in range(0, n-st, st): K.strip('plain', tuple(c(i, 0)), tuple(c(i+st, 1)), r, tuple(T[i]), col, l); K.strip('plain', tuple(c(i, 0)), tuple(c(i+st, 3)), r, tuple(T[i]), col, l)
         return
-    for k in range(4): K.path('plain', [tuple(c(i, k)) for i in ((0, n-1) if straight else sorted({*range(0, n, K.L(2, 3)), n-1}))], r, col, l, 6)
+    for k in range(4): K.path('plain', [tuple(c(i, k)) for i in ((0, n-1) if straight else sorted({*range(0, n, K.L(2, 3)), n-1}))], r, col, l, 6 if straight else 5)
     br = max(.006, r*.42)
     for i in range(n-1):
         for k in range(4):
-            j = (k+1) % 4; a, b = (k, j) if (i+k) % 2 else (j, k); K.bar('plain', tuple(c(i, a)), tuple(c(i+1, b)), br, col, l, 4, side=tuple(S if k in (0, 2) else V[i]))
+            j = (k+1) % 4; a, b = (k, j) if (i+k) % 2 else (j, k); K.bar('plain', tuple(c(i, a)), tuple(c(i+1, b)), br, col, l, 3 if fine else 0, side=tuple(S if k in (0, 2) else V[i]))
     for i in (0, n-1):
-        for k in range(4): K.bar('plain', tuple(c(i, k)), tuple(c(i, (k+1) % 4)), br, col, l, 4, side=tuple(T[i]))
+        for k in range(4): K.bar('plain', tuple(c(i, k)), tuple(c(i, (k+1) % 4)), br, col, l, 3 if fine else 0, side=tuple(T[i]))
     if K.q == 0:
         for i in range(0, n, max(1, round(2/bay))):
-            for k in range(4): p = c(i, k); K.tube('plain', tuple(p-T[i]*.055), tuple(p+T[i]*.055), r*1.32, MID if col == BLK else GAL2, 2 if col == BLK else l, 6)
+            for k in range(4): p = c(i, k); K.tube('plain', tuple(p-T[i]*.055), tuple(p+T[i]*.055), r*1.32, MID if col == BLK else GAL2, 2 if col == BLK else l, 5)
 def tower(K, x, z, h, w=.40, col=BLK, l=1, base=True, ballast=0):
     """upright truss with base plate, outriggers and a sleeve block"""
-    y = .16 if base else 0; truss(K, (x, y, z), (x, h, z), w, col, l)
+    y = .16 if base else 0; truss(K, (x, y, z), (x, h, z), w, col, l, fine=True)
     if not base: return
     K.box('plain', x-w/2-.12, .09, z-w/2-.12, x+w/2+.12, .115, z+w/2+.12, MID, 2)
     for sx in (1, -1):
@@ -186,7 +186,7 @@ def scaffold(K, X, Z, H, col=GAL, l=1, levels=2., diag=('front', 'back', 'left',
             if K.q == 0:
                 if jacks: K.cyl('plain', x, .012, z, .017, .24, 6, STEEL, 2); K.box('plain', x-.075, 0, z-.075, x+.075, .012, z+.075, STEEL, 2, 'xXYzZ'); K.cyl('plain', x, .15, z, .04, .03, 6, STEEL, 2)
                 y = .5
-                while y < H: K.cyl('plain', x, y, z, .058, .009, 8, col, l, cap=2); y += .5
+                while y < H: K.disc('plain', (x, y, z), (0, 1, 0), .062, col, l, 6); y += .5
     for y in Y+([H-.5] if rail else []):
         for z in zs:
             for a, b in zip(xs, xs[1:]): K.bar('plain', (a, y, z), (b, y, z), r, col, l, 6)
