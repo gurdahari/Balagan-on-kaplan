@@ -23,8 +23,8 @@ const units = [], kinds = new Map(), talks = [], files = [], links = [];
 const tagged = (u, l) => { if (!Array.isArray(l) || l.length < 1 || l.length > 5) err(u, 'one to five tags'); else for (const x of l) if (!TAGS[x]) err(u, `unknown tag "${x}"`); };
 const push = (file, type, kind, id, he, en, o = {}) => units.push({ file, type, kind, id, he, en, o });
 const { CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js')), { CAST, TAGS } = await load(path.join(DIR, 'cast.js'));
-const index = readFileSync(path.join(DIR, 'index.js'), 'utf8');
-for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'index.js').sort()) {
+const LISTS = readdirSync(DIR).filter(f => /^(index|talk\d+)\.js$/.test(f)), index = LISTS.map(f => readFileSync(path.join(DIR, f), 'utf8')).join('\n'); // talk1.js, talk2.js ... = lists of the writers
+for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && !LISTS.includes(f)).sort()) {
   if (!index.includes(`'./${file}'`)) errors.push(`${file} is missing in index.js`);
   let m; try { m = await load(path.join(DIR, file)); } catch (e) { errors.push(`${file}: does not load, ${e.message}`); continue; }
   files.push(file); for (const [a, b] of Object.entries(m.REPLY || {})) links.push([file, a, b]);
