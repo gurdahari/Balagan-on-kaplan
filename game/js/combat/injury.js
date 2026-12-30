@@ -24,8 +24,8 @@ export class Injuries {
   }
   /** one force on one part. side 'l' | 'r' (their own left), o: by, quiet. Returns what came of it */
   hit(w, part, side, how, J, o = {}) { const L = this.judge(w, part, how, J), out = []; if (L) for (const q of L) out.push(this.add(w, q.r, part, side, q.J, o)); return out; }
-  add(w, r, part, side = 'l', J = r.from, o = {}) {
-    if (typeof r === 'string') r = ROW[r]; if (PART[part] === undefined) part = r.part[0]; const L = w.inj ||= [], k = clamp(.62+.38*(J-r.from)/(r.from*1.2), .62, 1); let e = L.find(q => q.r === r && (q.side === side || HEAD.test(part))); if (e) { e.k = Math.min(1, e.k+.2); e.t = Math.max(0, e.t-60); } else {
+  add(w, r, part, side = 'l', J, o = {}) {
+    if (typeof r === 'string') r = ROW[r]; if (!r) return null; J ??= r.from*1.15; if (PART[part] === undefined) part = r.part[0]; const L = w.inj ||= [], k = clamp(.62+.38*(J-r.from)/(r.from*1.2), .62, 1); let e = L.find(q => q.r === r && (q.side === side || HEAD.test(part))); if (e) { e.k = Math.min(1, e.k+.2); e.t = Math.max(0, e.t-60); } else {
       const same = L.findIndex(q => q.r.g === r.g && q.part === part && q.side === side && q.r.from < r.from); if (same >= 0) L.splice(same, 1); L.push(e = { r, part, side, k, t:0, hop:r.hop ? 7 : 0, care:null, by:o.by || null }); if (L.length > 7) L.splice(L.reduce((m, q, i) => q.r.lvl*100+q.r.from < L[m].r.lvl*100+L[m].r.from ? i : m, 0), 1); }
     this.list.add(w); this.sum(w); if (!o.quiet) this.tell(w, e, o); return e;
   }
@@ -72,7 +72,7 @@ export class Injuries {
     L.sort((a, b) => b[0]-a[0]); const at = new Set(), rows = new Set(), max = L[0]?.[0] > 3000 ? 3 : 2; let n = 0; for (const [, c, part, side] of L) { const K = PART[part].f+side; if (at.has(K+c.r.g) || rows.has(c.r.id) || n >= max) continue; at.add(K+c.r.g); rows.add(c.r.id); n++; this.add(w, c.r, part, side, c.J, { by:R.by || null }); } R.hit = null; R.pre = null; return n;
   }
   /** a vehicle runs into somebody on foot: the bumper finds the leg before the body flies */
-  bumped(w, c, R, x, z, yaw) { const v = c.v, sp = v.speed, dx = v.x-x, dz = v.z-z, lx = dx*Math.cos(yaw)-dz*Math.sin(yaw), s = lx > 0 ? 'l' : 'r', big = v.model.hei > 1.62, bike = v.bike; if (!R) return; const u = hash((w.id || 7)*5+(sp*9|0), 2), part = bike ? 'shin' : big ? u < .5 ? 'thigh' : 'hip' : u < .5 ? 'shin' : u < .85 ? 'knee' : 'thigh', m = bike ? Math.min(7, v.mass*.05+1.5) : 12; (R.pre ||= []).push([part, s, 'blunt', m*sp]); if (sp > 6 && !bike) R.pre.push([part === 'hip' ? 'thigh' : part, other(s), 'blunt', m*sp*.55]); R.by = c; }
+  bumped(w, c, R, x, z, yaw) { const v = c.v, sp = v.speed, dx = v.x-x, dz = v.z-z, lx = dx*Math.cos(yaw)-dz*Math.sin(yaw), s = lx > 0 ? 'l' : 'r', big = v.model.hei > 1.62, bike = v.bike; if (!R) return; const u = hash((w.id || 7)*5+(sp*9|0), 2), part = bike ? 'shin' : big ? u < .5 ? 'thigh' : 'hip' : u < .5 ? 'shin' : u < .85 ? 'knee' : 'thigh', m = bike ? Math.min(7, v.mass*.05+1.5) : 12; (R.pre ||= []).push([part, s, 'blunt', m*sp]); if (sp > 6 && !bike) R.pre.push([part === 'hip' ? 'thigh' : part, other(s), 'blunt', m*sp*.55]); R.by = c; this.C.crash.knock(w, c); }
   /** a blow with fist, foot or a thing: k = capsule, H = the point in the body and the point of what struck, lx lz = direction seen by the one who is hit */
   blow(V7, k, H7, lx, lz, d, how, foot, point) {
     const w = V7.me ? this.g.player : V7.o, C = V7.C7, o = k*7, y = V7.at.yaw || 0, c = Math.cos(y), s = Math.sin(y); let ux = H7[3]-H7[0], uy = H7[4]-H7[1], uz = H7[5]-H7[2]; const l = Math.hypot(ux, uy, uz); if (l < .01) { ux = -lx*c-lz*s; uz = lx*s-lz*c; uy = 0; } else { ux /= l; uy /= l; uz /= l; } const X = ux*c-uz*s, Z = ux*s+uz*c, L = Math.hypot(C[o+3]-C[o], C[o+4]-C[o+1], C[o+5]-C[o+2]) || 1, at = clamp(Math.hypot(H7[0]-C[o], H7[1]-C[o+1], H7[2]-C[o+2])/L); let side = X > 0 ? 'l' : 'r', part;

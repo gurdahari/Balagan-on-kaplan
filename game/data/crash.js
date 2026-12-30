@@ -31,10 +31,12 @@ export const ME = {
   ask:['הנהג השני מחכה לתשובה', 'The other driver is waiting for an answer'],
   swap:['להחליף פרטים', 'Swap details'], pay:['לסגור במזומן, {n} ₪', 'Settle in cash, ₪{n}'], sorry:['לבקש סליחה', 'Apologise'], argue:['להתווכח', 'Argue'], poor:['אין מספיק כסף בכיס', 'Not enough cash'],
   swapped:['הפרטים הוחלפו. הביטוח עוד יתקשר.', 'Details swapped. The insurance will be in touch.'], fled:['ברחת ממקום תאונה. מישהו רשם את המספר.', 'You left the scene of an accident. Somebody wrote down the plate.'],
+  owed:['הפרטים אצלך. הביטוח שלהם עוד ישלם.', 'You have their details. Their insurance will pay.'], ride:['החובש רוצה לקחת אותך לבית החולים', 'The medic wants to take you to hospital'], go:['לנסוע', 'Go along'], stay:['להישאר. אני בסדר', "Stay. I'm fine"],
   drunk:['הינשוף מצפצף. לילה בתחנה ורישיון בחוץ.', 'The breath test beeps. A night at the station and no licence.'], clean:['נשיפה נקייה.', 'The breath test is clean.'],
 };
 // messages on the phone afterwards: from whom, text; n = shekels. When: minutes of play
 export const INSURANCE = { wait:[4, 9], who:{ he:'ביטוח "בסדר גמור"', en:'"Quite Fine" insurance' },
   swap:[{ he:'שלום, קיבלנו את הפרטים מהתאונה. השתתפות עצמית: {n} ₪. נגבה עכשיו, תודה על הסבלנות שלא הייתה.', en:'Hello, we have the details of the accident. Your excess: ₪{n}. Charged just now, thank you for the patience you did not have.' }, { he:'התיק נסגר. {n} ₪ ירדו מהחשבון. הפגוש שלהם שולח ד״ש.', en:'Case closed. ₪{n} taken from your account. Their bumper sends its regards.' }],
+  hurt:[{ he:'שלום, כאן הביטוח של מי שפגע בך. {n} ₪ נכנסו לחשבון. החלמה מהירה, בלי קשר לסכום.', en:'Hello, this is the insurance of whoever ran into you. ₪{n} are in your account. Get well soon, regardless of the amount.' }, { he:'קיבלנו את הטופס. {n} ₪ על כאב, סבל ומכנסיים. זה התעריף.', en:'We have your form. ₪{n} for pain, suffering and trousers. That is the rate.' }],
   fled:[{ he:'שלום. שלושה עדים, סרטון אחד ומספר רכב. {n} ₪ ירדו מהחשבון. בפעם הבאה עוצרים.', en:'Hello. Three witnesses, one video and a number plate. ₪{n} taken from your account. Next time, stop.' }, { he:'הבריחה עלתה {n} ₪. לעצור היה עולה פחות.', en:'Driving off cost you ₪{n}. Stopping would have cost less.' }] };
 export const COST = { swap:[180, 420], pay:[150, 900], fled:[600, 1400] };
