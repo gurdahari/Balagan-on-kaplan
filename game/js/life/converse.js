@@ -20,8 +20,8 @@ export class Converse {
   // ------------------------------------------------------------------ which one is heard
   /** the nearest company is loud until another one is clearly nearer; a mission or a scene that speaks comes first */
   choose() {
-    const g = this.g, P = g.player, T = this.T; let b = null, bd = LOUD*LOUD; const sp = P.car ? Math.abs(P.car.v?.speed || 0) : 0, busy = g.missions?.busy || !P.alive || sp > 4 || g.life?.reach_?.q; if (!busy) for (const C of this.K.L) { if (C.over || C.m.length < 2) continue; const d = C.near*(C === this.loud ? .35 : 1); if (d < bd && this.free(C)) { bd = d; b = C; } }
-    const l = this.loud; if (l && !busy && !l.over && l.m.length > 1 && l.near < QUIET*QUIET && (!b || b === l || l.near < 2.2*b.near && l.conv?.on)) b = l; if (b !== l) { if (l?.conv?.on) this.stats.left = (this.stats.left || 0)+1; this.loud = b; } if (b && g.scape?.talk) g.scape.talk.quiet = T+2.5;
+    const K = this.g.scape?.talk, g = this.g, P = g.player, T = this.T; let b = null, bd = LOUD*LOUD; const sp = P.car ? Math.abs(P.car.v?.speed || 0) : 0, busy = g.missions?.busy || !P.alive || sp > 4 || g.life?.reach_?.q; if (!busy) for (const C of this.K.L) { if (C.over || C.m.length < 2) continue; const d = C.near*(C === this.loud ? .35 : 1); if (d < bd && (C === this.loud || C.conv?.must || !K || T > K.rest && K.company(C)) && this.free(C)) { bd = d; b = C; } }
+    const l = this.loud; if (l && !busy && !l.over && l.m.length > 1 && l.near < QUIET*QUIET && (l.conv?.on || l.conv?.must || !K || K.company(l)) && (!b || b === l || l.near < 2.2*b.near && l.conv?.on)) b = l; else if (l && b === l) b = null; if (b !== l) { if (l?.conv?.on) this.stats.left = (this.stats.left || 0)+1; if (l) K?.calm(); this.loud = b; } if (b && g.scape?.talk) g.scape.talk.quiet = T+2.5;
   }
   free(C) { if (C.lowT > this.T) return false; for (const p of C.m) if (p.scene || p.crowd !== undefined && !p.co || !p.alive || p.rag) return false; return true; }
   update(dt) {
