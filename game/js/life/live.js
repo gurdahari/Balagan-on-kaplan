@@ -6,6 +6,7 @@ import { story } from './tell.js';
 import { answer as plain } from './react.js';
 import { Ears } from './ears.js';
 import { cityOf, put } from './citylogic.js';
+import { Companies } from './company.js';
 import { FITS } from '../../data/citylogic.js';
 import { Square } from './kaplan.js';
 import { STARTS, GOODS, FURNITURE, PLACES } from '../../data/minds.js';
@@ -36,7 +37,7 @@ export class LiveMinds {
   constructor(g) {
     this.g = g; this.L = g.life; this.minds = new WeakMap(); this.held = []; this.afoot = []; this.low = []; this.props = new WeakMap(); this.stories = []; this.tales = []; this.t = 0; this.ms = 0; this.coming = []; this.lastKinds = []; this.next = 14; this.farT = 30; this.on = true; this.step = (p, dt) => this.move(p, dt);
     const P = g.player, me = this.me = new Mind('me', 'm'); me.tags = new Set(['me','single']); me.has = ['phone','wallet']; me.into = 'mf'; me.p = { get x() { return P.pos.x; }, get y() { return P.pos.y; }, get z() { return P.pos.z; }, sex:'m', me:true }; me.name = ['השחקן','you'];
-    this.M = new Minds(this); this.K = new Square(this); g.on('event', e => this.hear(e)); this.ears = new Ears(this);
+    this.M = new Minds(this); this.K = new Square(this); this.co = new Companies(g); g.on('event', e => this.hear(e)); this.ears = new Ears(this);
   }
   get max() { return PACE.live[this.g.R.preset] || 3; }
   // ------------------------------------------------------------------ for others
@@ -66,12 +67,12 @@ export class LiveMinds {
   }
   /** a place of work, a home, a purse and a day for this person, always the same ones; o: { at:{ key, kind, x, z }, job } for somebody who works in a room */
   live(p, o = null) {
-    const g = this.g, m = this.of(p), C = this.city ||= cityOf(g); if (!C || !m || m.life && !o) return m?.life || null; const crowd = p.crowd !== undefined, wd = g.rally?.on ? 6 : g.life?.day ?? 4; if (wd < (this.wd ?? wd)) this.week = (this.week || 0)+1; this.wd = wd; const f = FITS[m.role], L = C.life(crowd ? Math.floor(p.sd*1e6)*17+p.crowd : p.id*7919+101, { sex:p.sex, old:m.tags.has('old'), job:f, x:p.x, z:p.z, day:1400+wd+(this.week || 0)*7, h:g.sky.hours, out:!o?.at, rally:crowd, ...o }); put(m, L, g.sky.hours); return L;
+    const g = this.g, m = this.of(p), C = this.city ||= cityOf(g); if (!C || !m || m.life && !o) return m?.life || null; const crowd = p.crowd !== undefined, wd = g.rally?.on ? 6 : g.life?.day ?? 4; if (wd < (this.wd ?? wd)) this.week = (this.week || 0)+1; this.wd = wd; const f = FITS[m.role], G = p.co, L0 = G && G.m.map(q => q !== p && this.minds.get(q)?.life).find(Boolean), W0 = L0 && G.D.is === 'work' && L0.work, L = C.life(crowd ? Math.floor(p.sd*1e6)*17+p.crowd : p.id*7919+101, { sex:p.sex, old:m.tags.has('old'), job:W0 ? null : f, at:W0 ? { key:W0.key, kind:W0.kind, x:W0.x, z:W0.z, firm:W0.firm, floor:W0.floor, tower:W0.tower, shop:W0.shop } : null, x:p.x, z:p.z, day:1400+wd+(this.week || 0)*7, h:g.sky.hours, out:!o?.at, rally:crowd, ...o }); if (L0) { if (/^(couple|flatmates)/.test(G.tie)) L.home = L0.home; if (/^couple/.test(G.tie)) L.love = 'couple'; L.now = L0.now; } put(m, L, g.sky.hours); return L;
   }
   animal(a) { const m = new Mind(a.animal === 'dog' ? 'dog' : 'cat', a.sex || 'm', rng(Math.floor((a.seed ?? a.id ?? 1)*97)+7), { p:a }); if (Array.isArray(a.name)) m.name = a.name; if (!a.owner) m.tags.delete('leash'); return m; }
   driver(c) { const m = new Mind(/taxi/.test(c.type) ? 'taxi' : 'driver', c.drv?.av?.sex || 'm', rng((c.id || hash(c.x|0, c.z|0)*9999|0)*13+5)); m.has = ['phone','wallet']; m.car = c; const q = WHEELS[c.type === 'hatch' ? 'sedan' : c.type]; if (q) { const u = q[2] && colour(c.c1), he = q[0].split('|')[m.sex === 'f' ? 1 : 0]; m.name = u ? [he.replace('%', u[q[2] === 'f' ? 2 : 1]), q[1].replace('%', u[3])] : [he.replace(' %', ''), q[1].replace('% ', '')]; } m.p = { get x() { return c.v?.x ?? c.x; }, get y() { return c.v?.y ?? c.y ?? 0; }, get z() { return c.v?.z ?? c.z; }, sex:m.sex, car:c }; return m; }
   /** those who stand or sit together belong together; the dog to its owner */
-  bind(o, m) { const G = o.group?.m; if (G && G.length < 6) for (const q of G) if (q !== o && q.av) { const n = this.of(q); if (n && !m.ties.has(n.id)) { const pair = G.length === 2 && q.sex !== o.sex && hash(Math.min(o.id, q.id), 5) < .5; tie(m, n, pair ? 'couple' : 'friend'); if (pair) { m.tags.delete('single'); n.tags.delete('single'); } } } if (o.owner?.av) { const n = this.of(o.owner); m.owner = n; if (!m.ties.has(n.id)) tie(n, m, 'pet'); } }
+  bind(o, m) { const C = o.co, G = C ? null : o.group?.m; if (C) for (const q of C.m) if (q !== o && q.av) { const n = this.of(q); if (!n || m.ties.has(n.id)) continue; const [k, v] = C.D.mind; tie(m, n, k, v); if (k === 'couple') { m.tags.delete('single'); n.tags.delete('single'); } } if (G && G.length < 6) for (const q of G) if (q !== o && q.av) { const n = this.of(q); if (n && !m.ties.has(n.id)) { const pair = G.length === 2 && q.sex !== o.sex && hash(Math.min(o.id, q.id), 5) < .5; tie(m, n, pair ? 'couple' : 'friend'); if (pair) { m.tags.delete('single'); n.tags.delete('single'); } } } if (o.owner?.av) { const n = this.of(o.owner); m.owner = n; if (!m.ties.has(n.id)) tie(n, m, 'pet'); } }
   // ------------------------------------------------------------------ what the rules ask of the street
   all(x, z, r, f) {
     const r2 = r*r, y = this.y ?? this.g.player.pos.y; for (const p of this.g.people.near) { if (!p.alive || p.gone || p.inCar || p.asleep) continue; const d = dist2(p.x, p.z, x, z); if (d < r2 && Math.abs((p.y ?? y)-y) < 3.2) f(this.of(p), Math.sqrt(d)); }
@@ -96,8 +97,8 @@ export class LiveMinds {
   }
   /** from a chair, from behind a counter, out of the crowd: without walking */
   seated(A) { this.perform(A); const s = Math.max(.6, A.end-this.M.t); if (A.arms) this.g.after(s, () => { if (!A.m.p.gone) { A.m.p.hold(null); A.m.p.arms = null; } }); return s; }
-  take(m) { const p = m.p; m.wait = 0; if (p.brain === this.step) return; if (p.state === 'crowd') { this.K.take(p); p.own = 'mind'; p.brain = this.step; p.mindOf = m; this.held.push(p); return; } const G = p.group; if (G && p.state === 'chat') { const i = G.m.indexOf(p); if (i >= 0) G.m.splice(i, 1); p.group = null; if (G.m.length < 2) for (const q of G.m) { q.group = null; q.state = 'watch'; q.until = p.P.time+3+R()*3; q.face = [p.x, p.z]; q.act(null); } else G.k %= G.m.length; } p.act(null); p.hold(null); p.arms = null; p.own = 'mind'; p.brain = this.step; p.state = 'watch'; p.onRoad = true; p.mindOf = m; this.held.push(p); }
-  let(m) { const p = m.p; m.follow = null; if (!p || p.brain !== this.step) return; if (p.state === 'crowd') { this.K.back(p); const i = this.held.indexOf(p); if (i >= 0) this.held.splice(i, 1); return; } p.brain = null; p.own = null; p.onRoad = false; if (p.state === 'watch') { p.state = 'walk'; p.edge = null; p.until = 0; p.act(null); p.hold(null); p.arms = null; } const i = this.held.indexOf(p); if (i >= 0) this.held.splice(i, 1); }
+  take(m) { const p = m.p; m.wait = 0; if (p.brain === this.step) return; if (p.state === 'crowd') { this.K.take(p); p.own = 'mind'; p.brain = this.step; p.mindOf = m; this.held.push(p); return; } const G = p.co ? null : p.group; if (G && p.state === 'chat') { const i = G.m.indexOf(p); if (i >= 0) G.m.splice(i, 1); p.group = null; if (G.m.length < 2) for (const q of G.m) { q.group = null; q.state = 'watch'; q.until = p.P.time+3+R()*3; q.face = [p.x, p.z]; q.act(null); } else G.k %= G.m.length; } p.act(null); p.hold(null); p.arms = null; p.own = 'mind'; p.brain = this.step; p.state = 'watch'; p.onRoad = true; p.mindOf = m; this.held.push(p); }
+  let(m) { const p = m.p; m.follow = null; if (!p || p.brain !== this.step) return; if (p.state === 'crowd') { this.K.back(p); const i = this.held.indexOf(p); if (i >= 0) this.held.splice(i, 1); return; } p.brain = null; p.own = null; p.onRoad = false; if (p.state === 'watch') { p.state = 'walk'; p.edge = null; p.until = 0; p.act(null); p.hold(null); p.arms = null; p.co?.again(p); } const i = this.held.indexOf(p); if (i >= 0) this.held.splice(i, 1); }
   /** one step of somebody who does what he has decided; called by people.js */
   move(p, dt) {
     const m = p.mindOf, A = m.act, T = this.M.t; if (p.state !== 'watch' && p.state !== 'crowd') { if (A && !A.over) this.M.finish(A, false); this.let(m); return; } if (!A || A.over) { if (m.follow) { this.beside(p, m, dt); return; } if (m.foot) { this.back(p, m, dt); return; } p.v = damp(p.v, 0, 8, dt); if (m.face) this.turn(p, m.face.x, m.face.z, dt); if (T > m.wait) this.let(m); return; }
@@ -177,9 +178,8 @@ export class LiveMinds {
   gone(s) { s.gone = true; if (s.L && !s.L.held) this.L.hands.lose(s.L); }
   /** two who go on together: they stand and talk for a while, then walk off side by side; neither begins anything new soon */
   pair(a, b) {
-    a.began = b.began = this.t+60; const p = a.p, q = b.p, ok = () => !p.gone && !q.gone && !p.rag && !q.rag && !a.act && !b.act && this.able(a) && this.able(b); if (p?.state === 'crowd' || q?.state === 'crowd') { this.g.after(.1, () => { if (this.K.C && ok()) { this.let(a); this.let(b); this.K.chat(p, q); } }); return; } if (!p?.P || !q?.P || this.fixed(p) || this.fixed(q)) return;
-    this.g.after(.1, () => { if (!ok()) return; for (const m of [a, b]) { this.let(m); m.p.act(null); m.p.hold(null); m.p.arms = null; m.p.state = 'chat'; m.p.edge = null; } const G = { m:[p, q], t:p.P.time+1, k:0 }; p.group = q.group = G; p.yaw = Math.atan2(q.x-p.x, q.z-p.z); q.yaw = p.yaw+Math.PI;
-      this.g.after(7+R()*8, () => { if (p.group !== G || q.group !== G) return; for (const o of [p, q]) { o.group = null; if (o.state === 'chat') { o.state = 'walk'; o.edge = null; o.act(null); } } if (ok()) this.follow(b, a, 50+R()*50); }); });
+    a.began = b.began = this.t+60; const p = a.p, q = b.p, ok = () => !p.gone && !q.gone && !p.rag && !q.rag && !a.act && !b.act && this.able(a) && this.able(b); if (p?.state === 'crowd' || q?.state === 'crowd') { this.g.after(.1, () => { if (this.K.C && ok()) { this.let(a); this.let(b); this.K.chat(p, q); } }); return; } if (!p?.P || !q?.P || this.fixed(p) || this.fixed(q) || p.co || q.co) return;
+    this.g.after(.1, () => { if (!ok() || p.co || q.co) return; for (const m of [a, b]) { this.let(m); m.p.act(null); m.p.hold(null); m.p.arms = null; m.p.state = 'chat'; m.p.edge = null; } p.yaw = Math.atan2(q.x-p.x, q.z-p.z); q.yaw = p.yaw+Math.PI; const C = this.co.make([p, q], 'met', { state:'stand', at:[(p.x+q.x)/2, (p.z+q.z)/2] }); C.a0 = Math.atan2(p.x-q.x, p.z-q.z); C.next = p.P.time+12+R()*14; });
   }
   /** m walks beside o for some seconds */
   follow(m, o, s, side = R() < .5 ? .62 : -.62) { this.take(m); m.follow = { o, until:this.M.t+s, side }; m.wait = this.M.t+s; }
@@ -228,7 +228,7 @@ export class LiveMinds {
   update(dt) {
     if (dt <= 0 || !this.on) return; const t0 = performance.now(), T = this.t += dt, M = this.M; this.y = this.g.player.pos.y; if ((this.cnt = (this.cnt || 0)+1)%40 === 0) { let n = 0; for (const p of this.g.people.near) if (p.d2 < 625) n++; this.wide = clamp(18/(n+1), 1, 1.8); } this.g.sky.night !== undefined && (M.night = this.g.sky.night > .5 ? 1 : 0); this.ears.update(dt);
 for (let i = this.coming.length-1; i >= 0; i--) { const A = this.coming[i]; if (A.over || A.m.p.gone) { this.coming.splice(i, 1); if (!A.over) { A.over = true; A.got(null); } } } M.update(T);
-    this.K.update(dt); for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
+    this.co.update(dt); this.K.update(dt); for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
     if (this.afoot.length) this.waiting(); this.kit(); if ((this.next -= dt) <= 0) { const [a, b] = PACE.every; this.next = a+R()*(b-a); if (M.chains.length < this.max && !this.g.player.car && !this.g.missions?.busy && !this.g.life.reach_.q && !(this.g.combat.me.tense > 0)) { if (!this.begin()) this.next = 5; } }
     this.far(); this.ms = this.ms*.98+(performance.now()-t0)*.02;
   }
