@@ -52,6 +52,18 @@ The crowd is a table of thousands of rows; `Square` raises a row to a full perso
 ## Who walks together (`js/life/company.js`, rows in `data/company.js`)
 `p.co` is the company of a person: tie, way of walking, plan. `people.js` asks it for the next stretch, the pace, the side and the kerb, so they walk one path, wait for each other, stop, flee, kneel, sit and disappear as one. Whoever takes one member away (a deed, a fight, a fall) need not care: the others wait and look, follow, help, call. Two who chat after a chain become a company too (`met`).
 
+## Presence: near enough, face to face, in time (`js/life/present.js` = `g.present`)
+Every word that is meant for somebody goes through `word(p, to, seconds, speak, o)`; `Life.say(who, kinds, 0, to)` and `Talk.line(p, row, sex, to)` do it by themselves, so new code only names the addressee; plain text: `g.present.text(p, 'טקסט')` in place of `p.speak('טקסט')` (`{ loud:'loud' }` for a call, `{ must:true }` for a line that has to be said). 0 comes back when nobody was there to say it to.
+1. **Heard?** quiet 3 m, normal 4.5 m, called 12 m (`FAR`), less at a singing rally or in rain, same floor, no wall between. If not: nothing is said.
+2. **Face first**: the eyes at once, the body from 60 degrees on; who walks stops for it. The voice starts when the face is within 50 degrees (`FACE`). Who cannot turn within 1.3 s makes a sound at most. People side by side in a company need no face, scene actors speak in the end (`must`).
+3. **In time**: an answer starts .2 to .65 s after the last word of the other one. In passing (`passing`): a short word of `present.js` (`pr_hi`, `pr_hi_back`), .4 to .95 s after the key, both walk on; on the phone, or already past: a hand.
+4. **Too late** is nothing: a look, a shrug, a word to the friend, at most one in seven calls one line after him.
+5. **Left standing**: beyond 5 m, or when the other one walks off, the voice stops at the next pause, bubble and hands end, he looks after him.
+6. **Bound**: whoever is spoken to stands, looks, waits about 5 s, asks once ("I am listening"), says goodbye and goes. While the player turned to him himself, `g.focus = { p, t }` for the camera.
+7. **Too close** (.7 m: a look after 1 s, a word after 2), **listening** beside a company (look 4.5 s, "somebody is listening" 6.5 s, a word 10 s, then they walk on and speak low), **followed** (look 7 s, asked 12 s, 20 s runs or gets angry).
+
+`node tools/test/hello.mjs 8777`: 40 hellos standing, 40 in passing, 20 running, 20 from behind, 20 left in the middle; it listens to `Person.speak` only. 30 Dec: 0 of 116 answers begun beyond 4.5 m (before: 7 to 9 m), 0 with the face more than 50 degrees off, .4 s after the last word when both stand (before 2.8 to 4.9 s after the key), .6 s after the key in passing; the voice stops .7 s after the player turned away.
+
 ## Conversations (`js/life/converse.js`, texts in `data/dialogue/threads_*.js`)
 The nearest company within eleven metres is loud, all others murmur with their hands. It plays one thread after the other, joined by bridges, small answers and what is on the way; a break is not an end ("where were we", the row that was cut is said again). Nobody hears a thread twice in an evening. The rows `LINES` for all this: `data/dialogue/company.js`.
 

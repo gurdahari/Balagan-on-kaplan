@@ -162,7 +162,7 @@ export class Minds {
     const s = this.W.go(A); if (s >= 0) { A.s = s; this.later(this.t+s, { act:A, c }); } else c.open++; return A;
   }
   /** the body has finished (or could not reach the target) */
-  finish(A, ok = true) { if (A.over) return; if (A.start) { A.over = true; if (A.m.act === A) A.m.act = null; if (ok) { A.start.go?.(); this.event(A.start); } return; } A.c.open--; this.done(A, ok); }
+  finish(A, ok = true) { if (A.over) return; if (A.start) { A.over = true; if (A.m.act === A) A.m.act = null; if (ok) { A.start.go?.(); this.event(A.start); } return; } if (!A.c) { A.over = true; if (A.m.act === A) A.m.act = null; return; } A.c.open--; this.done(A, ok); }
   /** the thing that plays a part in it */
   tool(d, m, t, e) { for (const f of d.does) { if (f.op === 'take') return t?.holds('food') && m.tags.has('animal') ? t.holds('food') : t?.holds('loot') || t?.holds('food'); if (f.op === 'keep') return t; } switch (d.id) { case 'splash': return m.holds('drink'); case 'hurl': return m.holds('soft'); case 'gift': return m.holds('gift'); case 'lend': return m.holds('lend', e?.kind); case 'share': return m.holds('food'); case 'play': return m.holds('music'); case 'sell': case 'treat': return m.has.find(g => GOODS[g].set.has('gift') || GOODS[g].set.has('food') || GOODS[g].set.has('lend')) || 'water'; case 'returnit': return m.found; } return t?.thing ? t : null; }
   done(A, ok = true) {

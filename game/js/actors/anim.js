@@ -65,6 +65,10 @@ export class Clips {
   phase(c, p, out) { return this.sample(c, ((p/(c.cyc || 1)+c.ph)%1)*c.dur, out); }
 }
 /** a := a*(1-w) + b*w, optionally with a weight per bone */
+/** somebody on the ground (G = world rotations and places of the bones): how far the front of the chest looks up, 1 = on the back, -1 = on the belly */
+export function chestUp(sk, G) { const i = B.spine2*7, b = sk.bind, x = G[i], y = G[i+1], z = G[i+2], w = G[i+3], X = -b[i], Y = -b[i+1], Z = -b[i+2], W = b[i+3]; return 2*((w*Y-x*Z+y*W+z*X)*(w*Z+x*Y-y*X+z*W)-(w*W-x*X-y*Y-z*Z)*(w*X+x*W+y*Z-z*Y)); }
+/** the clip that brings somebody back to the feet from the way he lies */
+export const upClip = (sk, G, weak) => chestUp(sk, G) < -.2 ? 'get_up_belly' : weak ? 'get_up_hurt' : 'get_up';
 export function mix(a, b, w, m) { if (w <= 0) return a; for (let i = 0; i < NB; i++) { const k = i*4, v = m ? w*m[i] : w; if (v <= 0) continue; const s = a[k]*b[k]+a[k+1]*b[k+1]+a[k+2]*b[k+2]+a[k+3]*b[k+3] < 0 ? -v : v, u = 1-v; a[k] = a[k]*u+b[k]*s; a[k+1] = a[k+1]*u+b[k+1]*s; a[k+2] = a[k+2]*u+b[k+2]*s; a[k+3] = a[k+3]*u+b[k+3]*s; } const v = m ? w*m[1] : w; for (let k = NQ; k < PN; k++) a[k] += (b[k]-a[k])*v; return a; }
 export function unit(a) { for (let k = 0; k < NQ; k += 4) { const l = 1/(Math.hypot(a[k], a[k+1], a[k+2], a[k+3]) || 1); a[k] *= l; a[k+1] *= l; a[k+2] *= l; a[k+3] *= l; } return a; }
 const T1 = new Float32Array(PN), T2 = new Float32Array(PN), T3 = new Float32Array(PN), Q1 = new Float32Array(4), OFF = [0,0,0], X = Array.from({ length:NB }, () => [0,0,0,1]), BACK = [B.spine, B.spine1, B.spine2];

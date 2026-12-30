@@ -1,10 +1,12 @@
 // The rooms behind the shop fronts: size, opening hours, goods and prices of December 2026, what one can do there and what people say. Everything is made up, edit freely.
 // {a|b} = said by a man | by a woman. The player is addressed without gender. How a new kind is added: docs/ROOMS.md
 /** depth of the room in metres from, to, height of the ceiling; what is missing here takes "shop" */
-export const SIZE = { shop:[6.5, 10, 3.2], kiosk:[3, 5, 2.9], gym:[9, 14, 3.4], bar:[8, 13, 3.3], rest:[9, 13, 3.3], italian:[9, 13, 3.3], asian:[8, 12, 3.2], grill:[8, 12, 3.2], wine:[7, 11, 3.2], bank:[8, 11, 3.2], gallery:[8, 12, 3.6], home:[8, 12, 3.3], jewels:[5, 7.5, 3], optic:[6, 9, 3.1], locks:[3.5, 6, 2.9], tailor:[4, 7, 3], falafel:[4.5, 8, 3.1], shawarma:[5, 9, 3.1], juice:[4, 7, 3.1], gelato:[4.5, 8, 3.1], nuts:[4.5, 8, 3.1], hair:[5.5, 9, 3.1], laundry:[5.5, 9, 3] };
+import { TOWN_DO, TOWN_SAY } from './town.js';
+/** depth from, to, height; a fourth number: a house that belongs to one institution may give it a room that wide */
+export const SIZE = { shop:[6.5, 10, 3.2], synagogue:[10, 14, 4.2, 12], youth:[8, 12, 3.4, 9], school:[11, 14, 3.4, 13], community:[9, 13, 3.4, 10], healthfund:[9, 13, 3.2, 11], post:[8, 11, 3.2, 9], bureau:[7, 10, 3.2, 8], library:[10, 14, 3.4, 12], theatre:[10, 14, 4.2, 13], museum:[10, 14, 4.2, 13], lobby:[8.6, 10.5, 4.2], kiosk:[3, 5, 2.9], gym:[9, 14, 3.4], bar:[8, 13, 3.3], rest:[9, 13, 3.3], italian:[9, 13, 3.3], asian:[8, 12, 3.2], grill:[8, 12, 3.2], wine:[7, 11, 3.2], bank:[8, 11, 3.2], gallery:[8, 12, 3.6], home:[8, 12, 3.3], jewels:[5, 7.5, 3], optic:[6, 9, 3.1], locks:[3.5, 6, 2.9], tailor:[4, 7, 3], falafel:[4.5, 8, 3.1], shawarma:[5, 9, 3.1], juice:[4, 7, 3.1], gelato:[4.5, 8, 3.1], nuts:[4.5, 8, 3.1], hair:[5.5, 9, 3.1], laundry:[5.5, 9, 3] };
 /** open from, to (25.5 = half past one at night); a second pair = Friday; shabbat = open on Saturday before the evening */
 export const HOURS = {
-  market:[6.5, 25], kiosk:[0, 24], cafe:[7, 23.5], bakery:[6.5, 22], juice:[8, 23], sweet:[9, 24], gelato:[11, 25], street:[10, 26], falafel:[10, 25], shawarma:[10.5, 26], hummus:[8, 21], pizza:[11, 27], burger:[11.5, 26], rest:[12, 24.5], italian:[12, 24.5], asian:[12, 24], grill:[12, 24.5], bar:[16, 28], wine:[16, 27], nuts:[9, 25], wineshop:[10, 23], greens:[7, 21], deli:[8, 21], butcher:[7.5, 20], fish:[8, 19],
+  lobby:[6.5, 22], market:[6.5, 25], kiosk:[0, 24], cafe:[7, 23.5], bakery:[6.5, 22], juice:[8, 23], sweet:[9, 24], gelato:[11, 25], street:[10, 26], falafel:[10, 25], shawarma:[10.5, 26], hummus:[8, 21], pizza:[11, 27], burger:[11.5, 26], rest:[12, 24.5], italian:[12, 24.5], asian:[12, 24], grill:[12, 24.5], bar:[16, 28], wine:[16, 27], nuts:[9, 25], wineshop:[10, 23], greens:[7, 21], deli:[8, 21], butcher:[7.5, 20], fish:[8, 19],
   clothes:[10, 21], shoes:[10, 21], sport:[10, 21], bags:[10, 21], jewels:[10, 20], cosmetics:[9.5, 21], optic:[9.5, 20], electro:[9, 21], home:[10, 21], books:[9.5, 22], toys:[9.5, 21], music:[10, 20], pets:[9, 21], flowers:[8, 21], pharm:[8, 23.5], health:[9, 21], gallery:[10, 21], bikes:[9, 20], print:[8.5, 20], bank:[8.5, 18], gym:[6, 24], hair:[9, 21], laundry:[7, 23], estate:[9, 20], locks:[8, 20], tailor:[9, 19], office:[8, 20], clinic:[8, 20], rent:[8, 20],
 };
 /** open on Friday evening and on Saturday too */
@@ -48,6 +50,7 @@ export const GOODS = {
 };
 /** what one can do at a place. nis = price, s = seconds, clip = motion, top = height one sits or stands at (seats), hp, snd, say = what one gets told or reads, kind = event for the others */
 export const DO = {
+  ...TOWN_DO,
   treadmill:{ he:'לרוץ על ההליכון', en:'Run on the treadmill', clip:'run_neutral_1', s:40, hp:12, up:.17, kind:'train', say:[['עשר דקות בשום מקום. בדיוק כמו באיילון.','Ten minutes going nowhere. Just like the Ayalon.'],['הלוח אומר 5 קילומטר. הבורקס אומר תיקו.','The display says 5 km. The burekas says it is a draw.']] },
   weights:{ he:'להרים משקולות', en:'Lift weights', clip:'crouch_idle', s:18, hp:8, kind:'train', say:[['עוד אחת. לא, באמת אחת.','One more. No, really one.'],['מישהו מצלם. עוד שלוש.','Somebody is filming. Three more.']] },
   mat:{ he:'למתוח על המזרן', en:'Stretch on the mat', clip:'sit_ground', s:20, hp:14, kind:'train', say:[['נשימה. ועוד אחת. הטלפון נשאר בתיק.','Breathe. And again. The phone stays in the bag.']] },
@@ -76,10 +79,42 @@ export const DO = {
 };
 /** texts on the screen */
 export const TEXTS = {
-  take:{ he:'לקחת: ', en:'Take: ' }, buy:{ he:'לקנות: ', en:'Buy: ' }, other:{ he:'משהו אחר', en:'Something else' }, pay:{ he:'לשלם', en:'Pay' }, back:{ he:'להחזיר הכול', en:'Put it all back' }, deal:{ he:'לבקש הנחה', en:'Ask for a discount' }, basket:{ he:'בסל', en:'In the basket' }, shut:{ he:'סגור. פתוח מ־', en:'Closed. Open from ' }, up:{ he:'לקום', en:'Get up' }, poor:{ he:'אין מספיק כסף', en:'Not enough money' }, bag:{ he:'בשקית', en:'In the bag' }, stolen:{ he:'יצאת בלי לשלם', en:'You left without paying' }, full:{ he:'הידיים מלאות', en:'Your hands are full' }, free:{ he:'חינם', en:'free' },
+  take:{ he:'לקחת: ', en:'Take: ' }, buy:{ he:'לקנות: ', en:'Buy: ' }, other:{ he:'משהו אחר', en:'Something else' }, pay:{ he:'לשלם', en:'Pay' }, back:{ he:'להחזיר הכול', en:'Put it all back' }, deal:{ he:'לבקש הנחה', en:'Ask for a discount' }, basket:{ he:'בסל', en:'In the basket' }, shut:{ he:'סגור. פתוח מ־', en:'Closed. Open from ' }, up:{ he:'לקום', en:'Get up' }, poor:{ he:'אין מספיק כסף', en:'Not enough money' }, bag:{ he:'בשקית', en:'In the bag' }, stolen:{ he:'יצאת בלי לשלם', en:'You left without paying' }, full:{ he:'הידיים מלאות', en:'Your hands are full' }, free:{ he:'חינם', en:'free' }, knock:{ he:'לדפוק', en:'Knock' },
+};
+/** no door is mute: what one finds out at a front without a room behind it */
+export const MUTE = {
+  office:[
+    { he:'הדלת נעולה. מתחת לפעמון: ״הפעמון לא עובד. לדפוק.״ מתחת לזה: ״לא לדפוק.״', en:'The door is locked. Under the bell: "The bell is broken. Knock." Under that: "Do not knock."' },
+    { he:'שומר מאחורי הזכוכית מרים אצבע אחת: רגע. זה היה לפני שעה.', en:'A guard behind the glass lifts one finger: one moment. That was an hour ago.' },
+    { he:'הכניסה מהחניון. החניון מהכניסה.', en:'The entrance is through the car park. The car park is through the entrance.' },
+    { he:'קוד? 1948. לא. 1234. לא. מישהו מבפנים צוחק.', en:'The code? 1948. No. 1234. No. Somebody inside is laughing.' },
+  ],
+  shutter:[
+    { he:'התריס למטה. על פתק כתוב ״חוזר בעוד חמש דקות״. הדבק כבר הצהיב.', en:'The shutter is down. A note says "Back in five minutes". The tape has turned yellow.' },
+    { he:'סגור. מבפנים שומעים רדיו, ומישהו שמחליט שהוא לא שם.', en:'Closed. Inside a radio is playing, and somebody has decided not to be there.' },
+    { he:'״עברנו לרמת גן.״ עוד אחד.', en:'"We have moved to Ramat Gan." Another one.' },
+    { he:'סגור לרגל שיפוצים. השיפוצים סגורים לרגל מילואים.', en:'Closed for renovation. The renovation is closed for reserve duty.' },
+    { he:'המפתח אצל הקיוסק. הקיוסק אומר שהמפתח כאן.', en:'The kiosk has the key. The kiosk says the key is here.' },
+    { he:'שלוש מדבקות של מנעולן, אחת על השנייה. כנראה היה כאן לילה ארוך.', en:'Three stickers of a locksmith, one on top of the other. It must have been a long night.' },
+    { he:'מאחורי התריס מישהו מתאמן על קלרינט. לא משתפר, אבל לא מוותר.', en:'Behind the shutter somebody practises the clarinet. No better than yesterday, but not giving up.' },
+  ],
+  rent:[
+    { he:'להשכרה. עונה משיבון: ״אם המחיר מצחיק אותך, נתק. אם לא, השאר הודעה.״', en:'To let. An answering machine says: "If the price makes you laugh, hang up. If not, leave a message."' },
+    { he:'להשכרה, מתאים לבית קפה. היה כאן בית קפה. לפניו היה כאן בית קפה.', en:'To let, suitable for a cafe. It was a cafe. Before that it was a cafe.' },
+    { he:'להשכרה, בלי תיווך. המתווך שענה לטלפון מאוד התעקש על זה.', en:'To let, no agents. The agent who answered the phone insisted on that.' },
+  ],
+  full:[
+    { he:'בפנים ארגזים עד התקרה. גם בעל הבית מחכה בחוץ.', en:'Boxes up to the ceiling. The owner is waiting outside as well.' },
+    { he:'מחכים למנעולן. הוא כבר בדרך, מאשדוד.', en:'They are waiting for the locksmith. He is on his way, from Ashdod.' },
+    { he:'״נכנסים מהצד השני.״ בצד השני כתוב אותו דבר.', en:'"Please use the other side." The other side says the same.' },
+  ],
 };
 /** the people behind the counter. hi = when somebody comes in, sell = handing it over, idle, bye; what is missing comes from "any" and from data/mall.js */
 export const SAY = {
+  ...TOWN_SAY,
+  lobby:{ hi:['בוקר טוב. לאן?','{ברוך הבא|ברוכה הבאה} לבניין. תג?','אפשר לעזור? זה מה שכתוב לי לשאול.'], idle:['עוד משמרת. עוד סודוקו.','ראיתי הכול. בעיקר אנשים ששוכחים תג.','המעלית השמאלית עושה קולות. גם אני.','מי הזמין סושי לקומה 12?','שקט היום. לא להגיד את המילה שקט.'] },
+  floor:{ yoghurt:['מי לקח לי את היוגורט?!','היה כתוב עליו השם שלי! בטוש!'], outage:['נפלה הרשת! מישהו נגע במשהו!','שמרתי? לא שמרתי. שמרתי? לא שמרתי.','יופי, אפשר ללכת הביתה.'], meeting:['סליחה, מי הזמין אותך? ... טוב, גם אותי לא.','אולי נשמע מה חושב מי שעוד לא דיבר?'], alarm:['זה תרגיל? תגידו שזה תרגיל.','כולם למדרגות! לא במעלית! מי לוקח את העוגה?!'], boss:['זה הכיסא של איציק. איציק לא אוהב שיושבים בכיסא של איציק.','וואו, מתאים לך. אפשר העלאה?'],
+    hi:['היי! לפגישה? לישון? לקפה?','אפשר לעזור? באמת, לא סתם.','החדשים? ברוכים הבאים, המקלדת בדרך.'], idle:['אפשר רגע? לא רגע כזה. רגע.','זה באקסל. הכול באקסל.','לא עכשיו, אני בפוקוס.','מישהו נגע במזגן.','זה לא באג, זו החלטה.','יש עוגה במטבח. הייתה.','{אני עובד|אני עובדת} מהבית מחר. גם מחרתיים.','מי קבע ישיבה לשתים עשרה וחצי?','שלחתי לך מייל על המייל.','רק שאלה קטנה. יש לך שעתיים?'] },
   any:{ hi:['אהלן, ברוכים הבאים.','היי, אפשר לעזור?','תרגישו בבית. רק לא יותר מדי.','רק מסתכלים? להסתכל זה חינם.'], sell:['תתחדשו!','שקית? עשר אגורות, החוק.','קבלה בפנים.','תענוג. מי הבא בתור?','הנה, בבריאות.'], bye:['יום טוב, שיהיה שקט.','להתראות!','ביי, תגידו שלום.'], idle:['מה, כבר ארבע?','המזגן שוב מטפטף.','מי שינה לי את התחנה?','עוד רגע אני {סוגר|סוגרת} ו{הולך|הולכת} לים.'], poor:['חסר קצת. אין לי ״תרשום״.','הכרטיס אומר לא. אני רק {השליח|השליחה}.'], thief:['הלו! הלו! לא שילמת!','לחזור! ועם זה! שומעים? עם זה!','גנב! לא, לא אתם, זה עם השקית!'], deal:['עשרה אחוז. ואף אחד לא יודע.','בשבילך? טוב. אבל רק היום.'], nodeal:['הנחה? בתל אביב? חמוד.','המחיר גם לי כואב.','יש מבצע: קונים אחד, משלמים אחד.'], caught:['שילמת. יופי. בפעם הבאה גם בלי לרוץ.','הנה, ככה. עם קבלה. ובלי דופק.','תודה. {אני בן|אני בת} חמישים, לא לעשות לי את זה שוב.'], hurt:['די! די! קחו מה שרוצים!','משטרה! יש פה מישהו משוגע!'] },
   market:{ hi:['אהלן. חלב? האחרון. לחם? היה.','נשמה, הקוטג׳ מאחורה, התשובות אצלי.','כרטיס מועדון? אין מועדון. יש אותי.','סגור ופתוח, כמו תמיד. מה חסר בבית?'], sell:['לשים בשקית, או ביד, כמו גיבורים?','עשרים אגורות עודף? שיהיה לכם למסטיק.','הביצים בנפרד, למעלה, שלא תבכו.','תגידו לשכנים שיש חלב.'], idle:['מי שם את הבמבה ליד האקונומיקה?!','שלוש בלילה, ומישהו רוצה כוסברה.','המקרר הזה עובד יותר ממני.'], bye:['ביי נשמה, סגרו את הדלת, המזגן.'] },
   kiosk:{ hi:['לוטו, מצית, עצה. לפי הסדר הזה.','מה המצב? קר היום. עשרים מעלות.'], idle:['מים, מים קרים. בדצמבר, כן.'] }, cafe:{ hi:['היי! לשבת או לקחת?','הפוך גדול? אתם נראים הפוך גדול.','חלב שיבולת שועל נגמר. כן, גם אני בהלם.','יש מקום בפנים, ליד השקע. מהרו.'], sell:['הפוך של ״יוסי״. כולם יוסי היום.','זהירות, רותח. כמו המדינה.','סוכר שם, מפיות שם, אהבה פה.'], idle:['יוסי? יוסי? הפוך של יוסי!','שולחן שש יושב על אספרסו משבע בבוקר.','מי ביקש ״חזק, אבל עדין״?'] },

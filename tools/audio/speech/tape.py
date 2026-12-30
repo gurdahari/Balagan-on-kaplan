@@ -87,6 +87,10 @@ def mp3(x, sr, path, kbit=48):
 def play(path, sr=RATE):
     """what a browser gets: decoded with the delay of the encoder taken off"""
     p = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True); return np.frombuffer(p.stdout, 'f4')
+def tempo(x, sr, k):
+    """k times faster at the same pitch (overlapping pieces of the wave, as every player does it). For answers in passing, which have to fit into the moment"""
+    if k <= 1.01: return x
+    pad = np.zeros(int(.2*sr), 'f4'); p = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-i', '-', '-af', f'atempo={k:.4f}', '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], input=np.concatenate([pad, x, pad]).astype('f4').tobytes(), capture_output=True, check=True); return trim(np.frombuffer(p.stdout, 'f4'), sr)
 def join(clips, path, sr=RATE, gap=.14, kbit=48):
     """clips [array] -> one mp3 and the place of every clip [(start, length)], measured on the decoded file"""
     parts, at, t = [np.zeros(int(.05*sr), 'f4')], [], int(.05*sr)
