@@ -29,7 +29,11 @@ const s = L.spot({ x, y, z, r:1.6, name:['כיסוי של גיטרה','Guitar ca
 - `best` 0..100: the highest is what E does for the player; general verbs lie between 10 and 60 (75 and more for what is urgent: help somebody who is down).
 - `any:true`: passers-by may do it as well. `a` = who does it. `kind`, `k`, `r` fill the event; without `kind` nothing is sent.
 - An `id` equal to a general verb replaces it (`greet pet photo kick give hug sit steal ...`).
-- Whole systems (tables, home, missions) register a provider instead: `L.first.push({ hint() -> [[key,text],...]|null, input(I) -> true when it used the key, acts?() -> [...], at?() -> {x,y,z} })`; asked in order before the engine's own targets.
+- Whole systems (tables, home, missions) register a provider instead: `L.first.push({ hint() -> [[key,text],...]|null, input(I) -> true when it used the key, acts?() -> [...], at?() -> {x,y,z}, sits?() -> true while the player sits at it, modal?() -> true while its card is open })`; asked in order before the engine's own targets.
+
+## Shops at their front, animals
+- An open shop has the tag `sells`: `buy` and `steal` take a thing from `GOODS[kind of shop]` (data/life.js). The thing comes into the hand, is used like every other (`food drink read ...`) and its owner is known. Stealing is `theft` with the shop as `to`; it is seen about every second time (more often when one runs): then the shopkeeper shouts, and witnesses and police (`crime` of `combat`) do the rest.
+- Cats live at bins, benches and on parked cars, always the same one at the same place; dogs go on the leash of people who walk. `L.pets.put(kind, x, z, { owner, yaw, who })`, `L.pets.drop(a)`, `L.pets.scare(x, z, r)`. An animal is a target like a person: `pet feed come play talk shoo photo`; what it does itself is a deed too: `L.animalDo(a, id, to)` with `barks bolt grabfood licks` or `pees` -> seconds; its mind calls it.
 
 ## The player
 **E tapped** = the most sensible action. **E held** (.3 s; phone: long press on the hint) = a wheel with all actions; with nothing near: what one can do alone. There is always an answer, never "nothing happens".
