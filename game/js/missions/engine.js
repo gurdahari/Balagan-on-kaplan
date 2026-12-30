@@ -6,7 +6,7 @@ import { TEXT } from '../../data/text.js';
 import { MT } from '../../data/missions/text.js';
 import { PLACES, SETS } from '../../data/missions/places.js';
 import { CAST } from '../../data/missions/cast.js';
-import { CHAPTER1 } from '../../data/missions/chapter1.js';
+import { CHAPTER1, DRAFT } from '../../data/missions/chapter1.js';
 import { JOBS } from '../../data/missions/jobs.js';
 import { Save } from './save.js';
 import { Marks, COL } from './marks.js';
@@ -32,7 +32,7 @@ export class Missions {
   get story() { return CHAPTER1.find(M => !this.save.d.done[M.id]) || null; }
   get jobs() { const D = this.save.d.done; return JOBS.filter(J => !J.after || D[J.after]); }
   get all() { return CHAPTER1; }
-  mission(id) { return CHAPTER1.find(M => M.id === id) || JOBS.find(J => J.id === id); }
+  mission(id) { return CHAPTER1.find(M => M.id === id) || DRAFT.find(M => M.id === id) || JOBS.find(J => J.id === id); }
   place(at) { const p = typeof at === 'string' ? PLACES[at] : at; return { x:p[0], z:p[1], yaw:p[2] || 0, y:p[3] }; }
   /** the open world: who waits where. Called after every change */
   refresh() { for (const d of this.doors) this.unhost(d); const S = this.story, L = S ? [S] : []; this.doors = [...L, ...this.jobs].filter(M => M.at).map(M => ({ M, ...this.place(M.at), who:M.who, A:null, job:!!M.job })); }
