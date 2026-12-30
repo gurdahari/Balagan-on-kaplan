@@ -4,14 +4,14 @@ import { clamp } from '../core/util.js';
 const el = (cls, p, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; p?.appendChild(e); return e; };
 export const coarse = () => matchMedia('(hover:none) and (pointer:coarse)').matches;
 // name, key it presses ('hit' = left mouse button, 'gas'/'brake'/'hand' = pedals), when it shows
-const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
+const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['duck','KeyX','sneak'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
 const R = 58; // px from the middle of the stick to full deflection
 export class Touch {
   constructor(g) {
     this.g = g; this.I = g.input; this.I.tb = {}; this.on = false; this.mode = ''; const r = this.root = el(''), hud = document.getElementById('hud'); r.id = 'touch'; hud.before(r); this.base = el('tbase', r); this.knob = el('tknob', this.base); this.turn = el('', document.body); this.turn.id = 'turn'; this.turn.onclick = () => this.turn.classList.add('no'); this.pads = PADS.map(([n, k, when]) => { const b = el('tpad '+n+' for-'+when, r); this.pad(b, k); b.name = n; return b; });
     r.addEventListener('pointerdown', e => this.start(e)); r.addEventListener('pointermove', e => this.move(e)); for (const n of ['pointerup','pointercancel','lostpointercapture']) r.addEventListener(n, e => this.stop(e)); for (const n of ['touchstart','contextmenu']) r.addEventListener(n, e => e.preventDefault(), { passive:false });
     // whoever touches gets these controls, whoever clicks with a mouse gets the mouse back
-    addEventListener('pointerdown', e => this.set(e.pointerType === 'touch'), true); hud.addEventListener('pointerdown', e => { const k = this.on && e.target.closest?.('[data-k]')?.dataset.k; if (k) this.I.tap(/^\d$/.test(k) ? 'Digit'+k : 'Key'+k); });
+    addEventListener('pointerdown', e => this.set(e.pointerType === 'touch'), true); hud.addEventListener('pointerdown', e => { const k = this.on && e.target.closest?.('[data-k]')?.dataset.k; if (k === 'E') { const I = this.I, up = () => { I.down.delete('KeyE'); I.up.add('KeyE'); for (const n of ['pointerup','pointercancel']) removeEventListener(n, up); }; I.hit.add('KeyE'); I.down.add('KeyE'); for (const n of ['pointerup','pointercancel']) addEventListener(n, up); } else if (k) this.I.tap(/^\d$/.test(k) ? 'Digit'+k : 'Key'+k); });
     document.getElementById('screen').addEventListener('click', () => { if (this.on && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI:'hide' })?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }); if (coarse()) this.set(true);
   }
   set(on) { if (on === this.on) return; this.on = on; this.I.glass = on; this.I.drag = on; document.body.classList.toggle('touch', on); this.words(); if (!on) this.free(); }
@@ -27,5 +27,5 @@ export class Touch {
   }
   stop(e) { if (this.stick?.id === e.pointerId) { this.stick = null; this.I.touch.x = this.I.touch.y = 0; this.I.tb.run = 0; this.base.classList.remove('on'); this.knob.style.transform = ''; } else if (this.eye?.id === e.pointerId) this.eye = null; }
   free() { if (this.stick) this.stop({ pointerId:this.stick.id }); this.eye = null; for (const b of this.pads) if (b.classList.contains('on')) b.go(0); }
-  update() { if (!this.on) return; const g = this.g, m = g.state !== 'play' ? '' : g.player.car ? 'car' : 'foot'+(g.combat?.pads || ''); if (m === this.mode) return; this.mode = m; this.free(); this.words(); this.root.className = m; }
+  update() { if (!this.on) return; const g = this.g, m = g.state !== 'play' ? '' : g.player.car ? 'car' : 'foot'+(g.combat?.pads || '')+(g.missions?.m?.guards.length ? ' sneak' : ''); if (m === this.mode) return; this.mode = m; this.free(); this.words(); this.root.className = m; }
 }

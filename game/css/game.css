@@ -1,5 +1,6 @@
 @import url("missions.css");
 @import url("dining.css");
+@import url("life.css");
 @font-face{font-family:Karantina;font-weight:400;src:url(../assets/fonts/karantina-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
 @font-face{font-family:Karantina;font-weight:400;src:url(../assets/fonts/karantina-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 @font-face{font-family:Karantina;font-weight:700;src:url(../assets/fonts/karantina-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}

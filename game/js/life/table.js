@@ -1,5 +1,5 @@
 // Eating out, the player's part, from the phone call to the bill: ask for a table or book one, wait at the bar, order, eat bite by bite, talk to the waiter and to the next table, split the bill,
-// tip, or run and be chased. g.eat: hint(), input(I), acts(), at() for the engine of actions; feed(hp), drink(how strong), togo(kind, p) for others. Houses, waiters and other guests: house.js.
+// tip, or run and be chased. g.eat stands in g.life.first (reach.js): hint(), input(I), acts(), sits(), modal(); feed(hp), drink(how strong), togo(kind, p) for others. Houses, waiters and other guests: house.js.
 // Everything that happens here goes out once as g.emit('event', …).
 import { THREE } from '../render/shared.js';
 import { clamp, damp, wrap, hash, dist2 } from '../core/util.js';
@@ -16,13 +16,15 @@ const ils = n => '₪'+Math.round(n).toLocaleString('en-US'), hm = h => { const 
 const HERO = { d2:0, sex:'m', id:3, r:.3, temper:.4 };
 /** what is in the hand while eating */
 const HAND = { pitaf:'pita', laffa:'pita', burger:'bun', challah:'bun', toast:'slice', pizza:'slice', slice:'slice', hummus:'tear', pitas:'tear', bread:'tear', breakfast:'tear', shakshuka:'tear', meze:'tear', bao:'bun', noodles:'sticks', ramen:'sticks', sushi:'sticks', gyoza:'sticks', malabi:'spoon', gelato:'spoon', acai:'spoon', curry:'spoon' };
+/** how the minds of the street understand what happens at a table (data/minds.js) */
+const MEANS = { chat:'talk', tip:'gift', no_tip:'refuse', paid_debt:'pay', argue:'tease', quarrel:'shout', agree:'cheer', peace:'calm', toast:'cheer', bribe:'gift', join:'greet', photo:'film', drunk:'weird', stumble:'fall', dash:'flee' };
 const V = new THREE.Vector3(), W = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0,1,0);
 const fresh = () => ({ books:[], debts:{}, day:0, pack:0, meals:0, been:{} });
 export class Eating {
   constructor(g) {
     this.g = g; this.card = new Card(g); this.houses = new Map(); this.awake = []; this.T = null; this.at0 = null; this.tk = 0; this.sk = .3; this.last = {}; this.tipsy = 0; this.hush = 0; this.cap = { low:2, medium:3, high:4, ultra:6 }[g.R.preset] || 3; this.own = fresh();
     const h = g.player.hero; this.hp = { get x() { return h.cx ?? h.x; }, get y() { return h.cy ?? h.y; }, get z() { return h.cz ?? h.z; }, get yaw() { return h.yaw; }, s:1, an:h.an };
-    g.missions?.phone?.add?.({ k:'tables', color:'#b0432c', icon:'M5 3v7c0 1 .8 2 2 2v9M9 3v7c0 1-.8 2-2 2M7 3v6M17 3c-2 0-3 3-3 6s1 4 3 4v8', t:TX.phone, f:p => this.pages(p), n:() => this.d.books.length }); g.on('wasted', () => this.drop()); g.on('busted', () => this.drop());
+    g.missions?.phone?.add?.({ k:'tables', color:'#b0432c', icon:'M5 3v7c0 1 .8 2 2 2v9M9 3v7c0 1-.8 2-2 2M7 3v6M17 3c-2 0-3 3-3 6s1 4 3 4v8', t:TX.phone, f:p => this.pages(p), n:() => this.d.books.length }); g.life?.first.push(this); g.on('wasted', () => this.drop()); g.on('busted', () => this.drop());
   }
   get d() { const s = this.g.missions?.save; if (!s) return this.own; const d = s.d.indoor ||= {}; if (!d.books) Object.assign(d, { ...fresh(), ...d }); return d; }
   /** hours since the first day of this game */
@@ -32,7 +34,7 @@ export class Eating {
   line(kind, f) { let L = LINES[kind] || []; if (f) L = L.filter(f); if (!L.length) return null; let i = Math.random()*L.length|0; if (L.length > 1 && L[i][0] === this.last[kind]) i = (i+1)%L.length; this.last[kind] = L[i][0]; return L[i]; }
   /** somebody (or 'me') says a line of that kind; returns the seconds it takes. aside = not meant for the player */
   say(p, kind, f, aside) { const l = Array.isArray(kind) ? kind : this.line(kind, f); if (!l || !p || p.gone) return 0; const g = this.g, s = gendered(lang() === 'en' ? l[2] : l[1], p === 'me' ? 'm' : p.sex), ms = 1300+s.length*62; if (p === 'me') { g.bubbles.say(g.player, s, ms, 'me'); g.scape?.say(HERO, s, { id:l[0] }); } else { p.mood = l[3]?.mood ?? .2; p.speak(s, ms, { id:l[0] }); if (!aside) { const P = g.player.pos; p.lookAt(P.x, P.y+(g.player.sit ? 1.15 : 1.55), P.z, ms/1000); } } if (!aside) this.hush = g.time+ms/1000+1.5; return ms/1000; }
-  ev(kind, o = {}) { const P = this.g.player.pos; this.g.emit('event', { kind, x:P.x, y:P.y, z:P.z, k:.3, r:9, who:'player', to:null, what:null, tags:'table', ...o }); }
+  ev(kind, o = {}) { const P = this.g.player.pos; this.g.emit('event', { kind:MEANS[kind] || kind, how:kind, x:P.x, y:P.y, z:P.z, k:.3, r:9, who:'player', to:null, what:null, tags:'table', ...o }); }
   toast(k, more = '') { this.g.hud.toast(tr(TX[k] || k)+more); }
   money(v, what) { const g = this.g, p = g.player; if (g.missions?.pay) g.missions.pay(v, what, true); else p.money += v; if (v < 0) g.sound.play('cash_register', { vol:.5 }); }
   /** a short question with numbered answers: [[text, f, extra], …]; the last one is also "back" */
@@ -45,6 +47,10 @@ export class Eating {
     for (const H of this.awake) { const at = (t, o) => { const q = H.pt(t, o); return [q[0], H.y, q[1]]; }; if (!H.open) { if (dist2(H.x, H.z, p.x, p.z) < 9) see(...at(0, .4), 1.7, 'shut', H); continue; } for (const t of H.tabs) { if (dist2(t.tb.x, t.tb.z, p.x, p.z) > 6 || (T ? T.tab !== t : t.mine || t.party || t.come)) continue; for (const s of t.tb.seats) if (!s.occ) see(s.x, s.y, s.z, 1.15, 'seat', H, s); } if (T) continue; const q = H.p; if (q) { if (!H.tray) see(q.x, q.y ?? H.y, q.z, 2.1, 'host', H); if (dist2(q.x, q.z, H.x, H.z) < 14*14) see(...at(H.side*.95, .62), 1.9, 'host', H); } if (TOGO[H.kind]) see(...at(0, .3), 1.9, 'togo', H); }
     if (!h) return; const G = GOODS[TOGO[h.H.kind]], L = []; if (h.k === 'seat') L.push(['E', tr(T ? TX.sitdown : TX.seat)]); if (h.k === 'host') L.push(h.H.asked ? ['', tr(TX.w_come)] : ['E', tr(TX.ask)]); if (G && !T && h.k !== 'shut') L.push([L.length || h.H.p ? '1' : 'E', tr(TX.togo)+tr(G)+' · ₪'+G.nis]); if (h.k === 'shut') L.push(['', tr(TX.shut)]); h.L = L; this.at0 = h;
   }
+  /** the player sits at a table: the action key belongs to it */
+  sits() { return !!this.T?.sit; }
+  /** a menu, a bill or a question lies open and takes all keys */
+  modal() { return !!this.card.on; }
   hint() { if (this.card.on) return this.card.on.cls === 'pick' ? null : [['↑↓', ''], ['E', tr(this.card.on.cls === 'bill' ? TX.pay : TX.order)]]; const T = this.T; return T?.sit ? T.L || null : this.at0?.L || null; }
   at() { const h = this.at0; return this.T?.sit ? this.T.tb : h ? { x:h.x, y:h.y+1, z:h.z } : null; }
   /** the same choices for the wheel of actions */
@@ -212,7 +218,7 @@ export class Eating {
   clock() { const h = this.g.sky.hours, d = this.d; if (this.hh !== undefined && h < this.hh-12) d.day++; this.hh = h; if (!d.books.length) return; const now = this.now; for (const b of [...d.books]) { if (!b.rung && now > b.h-.5) { b.rung = 1; this.g.missions?.phone?.note?.(b.name, { he:TX.near.he+hm(b.h), en:TX.near.en+hm(b.h) }); this.lead(b); } if (now > b.h+1.5) { d.books = d.books.filter(q => q !== b); this.g.hud.toast(tr(TX.late)+tr(b.name)); this.ev('no_show', { k:.1, r:0 }); } } }
   // ------------------------------------------------------------------ every frame
   update(dt) {
-    const g = this.g, me = g.player, T = this.T; if (!(dt > 0) || !g.started) return; this.eyes(dt); if ((this.sk -= dt) <= 0) { this.sk = .45; this.clock(); this.crew(); } if ((this.tk -= dt) <= 0) { this.tk = .16; if (T?.sit) { this.strip(); this.friendTick(T); } else this.look(); } for (const H of this.awake) H.update(dt); if (!T || this.T !== T) return;
+    const g = this.g, me = g.player, T = this.T; if (!(dt > 0) || !g.started) return; if (this.card.on && g.missions?.phone?.on) this.card.shut(); this.eyes(dt); if ((this.sk -= dt) <= 0) { this.sk = .45; this.clock(); this.crew(); } if ((this.tk -= dt) <= 0) { this.tk = .16; if (T?.sit) { this.strip(); this.friendTick(T); } else this.look(); } for (const H of this.awake) H.update(dt); if (!T || this.T !== T) return;
     if (T.st === 'out') { this.out(T); return; } if (!T.sit) { if (g.time-T.t > 60 || dist2(me.pos.x, me.pos.z, T.tb.x, T.tb.z) > 26*26) this.release(1); return; } if (!me.sit) { T.sit = false; T.s.hold = false; T.L = null; if (!T.paid && T.O.some(i => i.pay)) T.st = 'out'; else this.release(); return; }
     const f = T.fork; if (f) { if (g.time > f.end) this.fork(); else { const h = this.hp; f.m.visible = true; grip(h.an, 1, h.x, h.y, h.z, h.yaw, 1, f.m, [0,0,.02]); f.m.rotateY(-Math.PI/2); } }
   }

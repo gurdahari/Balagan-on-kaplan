@@ -2,7 +2,7 @@
 //   EVE.go(i) stand in front of place i of Ibn Gabirol (EVE.list) · EVE.phone(n) book there with the phone for n people and go to that hour · EVE.sit() ask and sit down · EVE.order([ids]) · EVE.eat(k) k = part that may be left
 //   EVE.chat() waiter · EVE.next() next table · EVE.bill(tip 0-4 | 'split' | 'wash') · EVE.dash(true = get caught) · EVE.st()   every step returns what happened; EVE.all(i, how) = everything
 (() => {
-  const g = game, E = g.eat, I = g.input, D = 1/30, run = (s, f) => g.run(Math.max(1, Math.round(s/D)), D, f), key = k => g.run(1, D, () => I.hit.add(k)), till = (f, m = 40) => { const t = g.time; while (g.time-t < m && !f()) g.run(3, D); return +(g.time-t).toFixed(1); }, P = g.player, ev = []; g.on('event', e => ev.push(e.kind));
+  const g = game, E = g.eat, I = g.input, D = 1/30, run = (s, f) => g.run(Math.max(1, Math.round(s/D)), D, f), key = k => g.run(2, D, i => { if (!i) I.hit.add(k); }), till = (f, m = 40) => { const t = g.time; while (g.time-t < m && !f()) g.run(3, D); return +(g.time-t).toFixed(1); }, P = g.player, ev = []; g.on('event', e => { if (e.tags?.startsWith?.('table') || e.how) ev.push(e.how || e.kind); });
   const list = [...g.dining.at.entries()].filter(([q]) => /Gabirol/.test((g.graph.streetAt(q.x+q.nx*3, q.z+q.nz*3) || []).join(' '))).map(([q, t]) => [t.reduce((s, x) => s+x.seats.length, 0), q]).sort((a, b) => b[0]-a[0]).map(q => q[1]);
   const pick = f => { const o = E.card.on; if (!o) return false; const i = typeof f === 'number' ? f : o.list.findIndex(q => f.test(q.t)); if (i < 0) return false; o.i = i; key('KeyE'); return true; }, face = (x, z) => { P.yaw = Math.atan2(x-P.x, z-P.z); g.rig.yaw = P.yaw; };
   const EVE = window.EVE = { list, ev, H:null, till, run, key, pick,

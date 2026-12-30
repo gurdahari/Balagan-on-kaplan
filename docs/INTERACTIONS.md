@@ -37,7 +37,7 @@ const s = L.spot({ x, y, z, r:1.6, name:['כיסוי של גיטרה','Guitar ca
 ## Tools for run()
 | call | does |
 |---|---|
-| `L.say(who, line, ms?)` | who = `'player'` or a Person; line = `[he, en]`, `{he,en}` or the name of a list in data/lifelines.js or data/dialogue; resolves `{a\|b}` and `<a\|b>`, never the same line twice in a row |
+| `L.say(who, line, ms?)` | who = `'player'` or a Person; line = `[he, en]`, `{he,en}` or the name of kinds of lines in data/dialogue ("l_pet h_animal", best first; mine are life.js and life_things.js); resolves `{a\|b}` and `<a\|b>`, never the same line twice in a row |
 | `L.talk([[who, he, en, {clip, wait}], ...], { then, stop })` | a conversation with the right pauses; ends by itself when somebody leaves, falls or flees |
 | `L.ask([he, en], [{ he, en, run }, ...], { s:9, no })` | the player chooses an answer (mouse, 1-8, stick, finger); `no` when the time is over |
 | `L.event(kind, x, z, { k, r, who, to, what, by })` | an event without a verb, for things scenes do themselves |

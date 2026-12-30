@@ -35,6 +35,7 @@ export class NightLights {
   }
   update() {
     const g = this.g, R = g.R, cam = R.cam.position, night = U.uNight.value; this.n = 0; const C = g.cars, d2 = c => (c.x-cam.x)**2+(c.z-cam.z)**2; if (C) { for (const c of C.active) if (c.lights || c.brake || c.siren) this.car(c, night > .3 && d2(c) < 90*90); for (const c of C.traffic) if (!c.v && c.lights && d2(c) < 380*380) this.car(c, night > .3 && d2(c) < 90*90); for (const c of C.loose) if (!c.v && !c.gone && c.siren && d2(c) < 460*460) this.car(c, false); }
+    g.rally?.glow?.(this);
     this.q.instanceCount = this.n; if (this.n) for (const a of [this.A, this.B, this.C]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n*4); a.needsUpdate = true; }
     // the player's own beams are a real light
     const pc = g.player?.car, s = R.spot; if (pc?.lights && pc.v) { const v = pc.v, m = g.look.model(pc.type), l = m.len*.5; s.position.set((v.ix ?? v.x)+v.fx*l+v.ux*.75, (v.iy ?? v.y)+v.fy*l+v.uy*.75, (v.iz ?? v.z)+v.fz*l+v.uz*.75); s.target.position.copy(s.position).add(new THREE.Vector3(v.fx*20, v.fy*20-1.7, v.fz*20)); s.target.updateMatrixWorld(); s.intensity = 40+night*120; } else s.intensity = 0;
