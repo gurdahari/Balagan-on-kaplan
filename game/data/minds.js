@@ -61,7 +61,7 @@ export const KINDS = {
   heal:['good .7 show .15', 9, '{חבש|חבשה} את %t', 'bandaged %t'],
   // between two
   greet:['good .1', 6, '{אמר|אמרה} שלום ל%t', 'said hello to %t'], talk:['', 5, '{דיבר|דיברה} עם %t', 'talked to %t'],
-  flirt:['warm .4 fun .12', 6, '{ניסה|ניסתה} להתחיל עם %t', 'tried to chat up %t'],
+  flirt:['warm .4 fun .12', 6, '{ניסה|ניסתה} להתחיל עם %t', 'flirted with %t'],
   invite:['warm .3 good .3', 6, '{הזמין|הזמינה} את %t לקפה', 'invited %t for a coffee'],
   accept:['warm .55 good .35 show .1', 7, '{אמר|אמרה} ל%t כן', 'said yes to %t'],
   kiss:['warm .9 good .3 show .55', 13, '{נישק|נישקה} את %t', 'kissed %t'],
