@@ -29,8 +29,8 @@ export class Person {
   hold(clip, mask) { this.arms = clip; this.armMask = mask; if (this.an) this.an.layer('arms', clip, { mask:mask || 'upper' }); }
   /** short gesture on top of whatever the legs do */
   gesture(clip, o = {}) { return this.anim().layer('gest', clip, { once:true, ...o }); }
-  bark(kind, chance = 1) { const P = this.P; if (this.say > P.time || Math.random() > chance) return false; const L = BARKS[kind]; if (!L) return false; let i = Math.floor(Math.random()*L.length); if (i === P.lastBark) i = (i+1)%L.length; P.lastBark = i; this.speak(gendered(L[i][lang() === 'en' ? 1 : 0], this.sex)); return true; }
-  speak(text, ms) { const d = ms ?? 1500+text.length*58; this.say = this.P.time+d/1000+1.5; this.P.g.bubbles?.say(this, text, d); this.P.g.scape?.say(this, text); if (this.state !== 'down') this.gesture(['talk_neutral_1','talk_excited','talk_angry'][this.mood > .8 ? 2 : this.mood > .5 ? 1 : 0], { w:.8, fade:.25 }); }
+  bark(kind, chance = 1) { const P = this.P; if (this.say > P.time || Math.random() > chance) return false; if (P.g.scape?.bark(this, kind)) return true; const L = BARKS[kind]; if (!L) return false; let i = Math.floor(Math.random()*L.length); if (i === P.lastBark) i = (i+1)%L.length; P.lastBark = i; this.speak(gendered(L[i][lang() === 'en' ? 1 : 0], this.sex)); return true; }
+  speak(text, ms, o) { const d = ms ?? 1500+text.length*58; this.say = this.P.time+d/1000+1.5; this.P.g.bubbles?.say(this, text, d); this.P.g.scape?.say(this, text, o); if (this.state !== 'down') this.gesture(['talk_neutral_1','talk_excited','talk_angry'][this.mood > .8 ? 2 : this.mood > .5 ? 1 : 0], { w:.8, fade:.25 }); }
   lookAt(x, y, z, s = 2.5) { this.gz = { x, y, z, t:this.P.time+s }; }
 }
 const vis = new THREE.Frustum(), MV = new THREE.Matrix4(), SP = new THREE.Sphere();
