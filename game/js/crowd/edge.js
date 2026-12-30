@@ -1,10 +1,10 @@
 // What stands around a rally: police barriers and patrol cars where the streets are closed, officers, an ambulance, people who sell corn, flags and cold drinks, and news crews.
 import { THREE, Geo, std } from '../render/shared.js';
-import { hash, dist2, dampAngle } from '../core/util.js';
+import { hash, dist2, dampAngle, clamp, wrap } from '../core/util.js';
 import { BRK } from '../fx/breakables.js';
 import { Car } from '../actors/cars.js';
 import { PropGeo } from '../actors/bodies.js';
-import { PLACE, SELL, LIVE, COPS } from '../../data/rally.js';
+import { PLACE, SELL, LIVE } from '../../data/rally.js';
 import { CHANNELS } from '../../data/press.js';
 const PL = 9, ME = 26, STEEL = [.60,.62,.64], DARK = [.05,.05,.055], WHITE = [.93,.93,.91], BLUE = [.05,.14,.42], YEL = [.93,.74,.12], RED = [.72,.08,.07];
 BRK.barrier = [2.4, 42, 'barrier_hit']; BRK.stand = [3.2, 70, 'crash_light', 'splinter'];
@@ -54,9 +54,14 @@ export class Edge {
     const g = this.g, C = g.cars, L = this.G.filter(q => q.big).sort((a, b) => b.w-a.w), put = (type, x, z, yaw, o = {}) => { if (!g.look.has(type)) return; const c = new Car(type, { x, z, yaw, c1:[.94,.94,.94], dirt:.06, ...o }); C.ground(c); C.loose.push(c); this.cars.push(c); return c; };
     const at = (q, f, r) => [q.x+Math.sin(q.yaw)*f+Math.cos(q.yaw)*r, q.z+Math.cos(q.yaw)*f-Math.sin(q.yaw)*r]; L.slice(0, 7).forEach((q, i) => { const [x, z] = at(q, 5.2, (i&1 ? .8 : -.8)); put('police', x, z, q.yaw+Math.PI/2+(hash(i, 3)-.5)*.5, { siren:1, siren0:i }); }); if (L[0]) { const [x, z] = at(L[0], 11.5, 2.2); put('ambulance', x, z, L[0].yaw+.12, { siren:1 }); } if (L[1]) for (const k of [0, 1]) { const [x, z] = at(L[1], 9.5, -1.6+k*1.3); put('policebike', x, z, L[1].yaw+.4); } if (L[2]) { const [x, z] = at(L[2], 13.5, -.4); put('watercannon', x, z, L[2].yaw+Math.PI, {}); }
   }
+  /** the way is opened for a march: barriers go, patrol cars roll aside; on(x, z) = this spot has to be free */
+  open(on) {
+    const g = this.g, K = this.K.barrier; if (K) K.E.forEach((e, i) => { if (!e.off && on(e.a[0], e.a[2])) { g.fields.hide(K.K, i); e.off = true; g.phys.drop(e); } });
+    for (const c of this.cars) if (on(c.x, c.z)) { let b = null; for (let r = 4; r < 34 && !b; r += 2) for (let k = 0; k < 16; k++) { const w = k*.3927, x = c.x+Math.sin(w)*r, z = c.z+Math.cos(w)*r; if (!on(x, z) && !on(x+2, z) && !on(x-2, z) && /^(0|1|2|4)$/.test(g.ground.surface(x, z)) && !this.cars.some(q => q !== c && dist2(q.x, q.z, x, z) < 36)) { b = [x, z]; break; } } if (b) c.roll = b; else c.gone = true; }
+  }
   // ------------------------------------------------------------------ people
   posts() {
-    const G = this.G, P = this.P = []; G.forEach((q, i) => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), r = q.w/2+.2; for (const k of q.big ? [-1, 1] : [1]) P.push({ kind:'cop', x:q.x+c*r*k*.62-s*1.2, z:q.z-s*r*k*.62-c*1.2, yaw:q.yaw+k*.18, i:P.length }); });
+    const P = this.P = [];
     for (const q of this.S) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), W = (a, b) => [q.x+a*c+b*s, q.z-a*s+b*c]; if (q.kind === 'press') { const ch = CHANNELS[P.length&1], [rx, rz] = W(-.2, .9), [cx, cz] = W(.1, -1.15), yw = Math.atan2(cx-rx, cz-rz); P.push({ kind:'reporter', ch, x:rx, z:rz, yaw:yw, i:P.length }, { kind:'camera', ch, x:cx, z:cz, yaw:yw+Math.PI, i:P.length+1 }); } else { const [x, z] = W(0, q.kind === 'corn' ? -.78 : -.72); P.push({ kind:q.kind, x, z, yaw:q.yaw, i:P.length }); } }
   }
   /** microphone cube and shoulder camera */
@@ -65,17 +70,16 @@ export class Edge {
     p = new PropGeo(); p.box(0, 0, .02, .13, .19, .44, DARK, 0); p.tube([0,.02,.24], [0,.02,.42], .058, .066, [.03,.03,.034], 0, 12); p.tube([0,.02,.42], [0,.02,.425], .060, .060, [.10,.12,.18], 3, 12); p.box(0, .15, -.02, .05, .05, .24, [.08,.08,.085], 0); p.box(0, .205, .15, .16, .085, .03, [.95,.95,.90], 0); p.tube([.07,.10,.10], [.13,.11,.10], .012, .02, [.06,.06,.065], 0, 6); B.prop('tvcam', p, false);
   }
   spawn(q) {
-    const g = this.g, P = g.people, B = g.bodies, A = B.ready, by = f => { const L = A.filter(f); return L.length ? L[q.i%L.length] : null; }; let av, clip = 'idle_neutral_1', wear = [], tint = null; if (q.kind === 'cop') { av = ['police_male_01','police_female_01','police_male_07'].map(i => B.av[i]).filter(a => a?.slots)[q.i%3] || by(a => /police/.test(a.id)); clip = ['idle_neutral_1','arms_crossed','idle_neutral_2','idle_look_around'][q.i%4]; }
-    else if (q.kind === 'reporter') { av = by(a => /^business/.test(a.id)); clip = 'megaphone'; wear = [['mic','handR',null,this.rgb(q.ch.colors[0])]]; } else if (q.kind === 'camera') { av = by(a => a.sex === 'm' && a.tintable && !/police|medical|business/.test(a.id)); clip = 'film'; wear = [['tvcam','head',[.17,-.02,.06]]]; tint = [.03,.03,.035,1]; } else { av = by(a => a.tintable && !/police|medical|business/.test(a.id)); clip = 'idle_neutral_1'; }
+    const g = this.g, P = g.people, B = g.bodies, A = B.ready, by = f => { const L = A.filter(f); return L.length ? L[q.i%L.length] : null; }; let av, clip = 'idle_neutral_1', wear = [], tint = null; if (q.kind === 'reporter') { av = by(a => /^business/.test(a.id)); clip = 'megaphone'; wear = [['mic','handR',null,this.rgb(q.ch.colors[0])]]; } else if (q.kind === 'camera') { av = by(a => a.sex === 'm' && a.tintable && !/police|medical|business/.test(a.id)); clip = 'film'; wear = [['tvcam','head',[.17,-.02,.06]]]; tint = [.03,.03,.035,1]; } else { av = by(a => a.tintable && !/police|medical|business/.test(a.id)); clip = 'idle_neutral_1'; }
     if (!av) return false; const p = P.add(av, { state:'sit' }); p.x = q.x; p.z = q.z; p.y = g.phys.floor(q.x, q.z, g.city.T(q.x, q.z)+1.2, 2) ?? g.city.T(q.x, q.z); p.yaw = q.yaw; p.keep = true; p.wear = wear; if (tint) p.k = { ...p.k, tint }; p.act(P.lib.get(clip, av.sex) ? clip : 'idle_neutral_1'); p.job = q.kind; p.next = P.time+1+hash(q.i, 4)*5; p.brain = (p, dt) => this.mind(p, q, dt); q.on = [p]; return true;
   }
   rgb(h) { return [1,3,5].map(i => (parseInt(h.slice(i, i+2), 16)/255)**2.2); }
   mind(p, q, dt) {
     const P = this.g.people, me = this.g.player.pos; p.v = 0; if (p.state !== 'sit') { p.brain = null; p.keep = false; p.wear = p.wear.filter(w => w[1] !== 'handR'); return; } const near = p.d2 < 20 && !this.g.player.car; if (q.kind !== 'camera' && q.kind !== 'reporter') { p.yaw = dampAngle(p.yaw, near ? Math.atan2(me.x-p.x, me.z-p.z) : q.yaw, 2.2, dt); if (near) p.lookAt(me.x, me.y+1.6, me.z, 1); }
-    if (P.time > p.next && p.say < P.time) { const L = q.kind === 'cop' ? (near ? COPS : null) : q.kind === 'reporter' ? (p.d2 < 160 ? LIVE : null) : p.d2 < 150 ? SELL[q.kind] : null; p.next = P.time+(q.kind === 'cop' ? 9 : 4.5)+Math.random()*6; if (L) { let i; do i = Math.floor(Math.random()*L.length); while (i === q.li && L.length > 1); q.li = i; p.speak(L[i]); } }
+    if (P.time > p.next && p.say < P.time) { const L = q.kind === 'reporter' ? (p.d2 < 160 ? LIVE : null) : p.d2 < 150 ? SELL[q.kind] : null; p.next = P.time+4.5+Math.random()*6; if (L) { let i; do i = Math.floor(Math.random()*L.length); while (i === q.li && L.length > 1); q.li = i; p.speak(L[i]); } }
   }
   update(dt) {
-    if (!this.on || !(dt > 0)) return; const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }
+    if (!this.on || !(dt > 0)) return; for (const c of this.cars) if (c.roll) { const dx = c.roll[0]-c.x, dz = c.roll[1]-c.z, d = Math.hypot(dx, dz); if (d < .3 || c === this.g.player.car) { c.roll = null; continue; } if (c.v) this.g.cars.sleep(c); const w = Math.atan2(dx, dz); c.yaw += clamp(wrap(w-c.yaw), -dt*.7, dt*.7); const v = Math.min(d, 2.4)*dt; c.x += dx/d*v; c.z += dz/d*v; c.nx = undefined; this.g.cars.ground(c); } const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }
     // steam over the corn
     if (Math.random() < dt*9) for (const q of this.S) if (q.kind === 'corn' && dist2(q.x, q.z, me.x, me.z) < 40*40) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); g.particles?.emit('mist', q.x-.22*c, g.city.T(q.x, q.z)+1.45, q.z+.22*s, 1, [0, .7, 0], .25, { o:.5 }); }
   }

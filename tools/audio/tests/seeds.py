@@ -1,5 +1,5 @@
 # seeds.py module "expr with i" "class,class" n : score many seeds of one maker
-import sys; sys.path[:0]=['/home/user/balagan/tools/audio','tests']
+import os, sys; _d=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.dirname(_d),_d]
 import importlib, numpy as np, dsp, tag, re
 m=importlib.import_module(sys.argv[1]); want=[[k for k,n in enumerate(tag.NAMES) if n.lower().startswith(w.lower())][0] for w in sys.argv[3].split(',')]
 for i in range(1,int(sys.argv[4])+1):

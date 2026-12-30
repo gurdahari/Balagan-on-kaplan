@@ -30,14 +30,14 @@ def layers(d, *parts, end=.35):
 
 
 # ================================================================ bodies
-P['punch_heavy'] = dict(d=.42, click=.5, c_lo=900, c_hi=8000, c_t=.008, th=1.3, f0=230, f1=62, tt=.13, sw=.014, ns=1.0, fc=750, lo=3, hi=3.2, nt=.055, nx=.35,
-                        att=.0005, db=.25, db_n=24, db_s=.012, db_lo=600, db_hi=3800, db_t=.006, e=.3, e_t=.017, drive=3.2)
-P['kick'] = dict(d=.46, click=.3, c_lo=700, c_hi=6000, c_t=.010, th=1.5, f0=180, f1=52, tt=.16, sw=.018, ns=.9, fc=480, lo=3, hi=3.4, nt=.07, nx=.35,
-                 att=.0009, db=.2, db_n=20, db_s=.02, db_lo=500, db_hi=3000, db_t=.006, e=.35, e_t=.024, drive=3.0)
-P['block'] = dict(d=.27, click=.6, c_lo=1000, c_hi=9000, c_t=.007, th=.5, f0=320, f1=150, tt=.045, sw=.008, ns=1.0, fc=1250, lo=4, hi=3, nt=.032, nx=.4,
-                  att=.0004, e=.4, e_t=.010, drive=2.2)
-P['body_slam'] = dict(d=.40, click=.25, c_lo=600, c_hi=6000, c_t=.010, th=1.5, f0=150, f1=48, tt=.17, sw=.022, ns=.9, fc=380, lo=2.5, hi=3.6, nt=.07, nx=.3,
-                      att=.0015, db=.3, db_n=60, db_s=.05, db_lo=700, db_hi=5000, db_t=.004, e=.3, e_t=.030, drive=2.8)
+P['punch_heavy'] = dict(d=.42, click=.41, c_lo=825, c_hi=8670, c_t=.0095, th=1.1, f0=310, f1=62, tt=.09, sw=.0145, ns=.926, fc=933, lo=1.48, hi=2.2, nt=.1, nx=.631,
+                        att=.000599, db=.555, db_n=55, db_s=.0241, db_lo=479, db_hi=5130, db_t=.00795, e=.547, e_t=.0198, drive=2.73)
+P['kick'] = dict(d=.46, click=.479, c_lo=552, c_hi=4440, c_t=.026, th=1.11, f0=192, f1=58, tt=.1, sw=.00692, ns=1.6, fc=648, lo=.975, hi=3.4, nt=.13, nx=.91, att=.000457,
+                 db=.0769, db_n=19, db_s=.00769, db_lo=370, db_hi=2220, db_t=.0032, e=.547, e_t=.0119, drive=2.31)
+P['block'] = dict(d=.27, click=.737, c_lo=1190, c_hi=6670, c_t=.00544, th=.453, f0=283, f1=139, tt=.07, sw=.00329, ns=.712, fc=1690, lo=4.43, hi=2.37, nt=.05, nx=.768,
+                  att=.00102, e=.803, e_t=.0149, drive=1.86)
+P['body_slam'] = dict(d=.4, click=.128, c_lo=546, c_hi=8100, c_t=.00515, th=1.48, f0=111, f1=41.4, tt=.17, sw=.0532, ns=.7, fc=513, lo=2.4, hi=3.33, nt=.155, nx=.755,
+                      att=.000577, db=.378, db_n=75, db_s=.13, db_lo=690, db_hi=6750, db_t=.00755, e=.146, e_t=.0174, drive=2.57)
 
 
 @sound('punch_heavy', 'impact', -17, 2, br=64)
@@ -156,12 +156,12 @@ def bottle_clonk(i):
     return fade(sat(air(y, 'hands', g=.18, tail=.04)[:n] * 1.2, 1.8), 0, .15)
 
 
-P['bat_hit'] = dict(d=.40, click=.8, c_lo=900, c_hi=9000, c_t=.006, th=1.0, f0=240, f1=84, tt=.085, sw=.010, ns=.8, fc=900, lo=3.5, hi=3.6, nt=.038, nx=.4,
-                    att=.0003, md=.9, m_lo=420, m_hi=3400, m_n=9, mt=.085, mx=.7, m_tilt=-.1, e=.2, e_t=.013, drive=2.8)
+P['bat_hit'] = dict(d=.4, click=.654, c_lo=1220, c_hi=12200, c_t=.00506, th=.741, f0=324, f1=74, tt=.06, sw=.00603, ns=.905, fc=1220, lo=6.79, hi=4.9, nt=.0618, nx=.449,
+                    att=.000207, md=1.3, m_lo=567, m_hi=3010, m_n=11, mt=.115, mx=1.37, m_tilt=-0.522, e=.101, e_t=.0169, drive=3.78)
 P['pipe_thud'] = dict(d=.30, click=.8, c_lo=1200, c_hi=11000, c_t=.005, th=.9, f0=220, f1=88, tt=.06, sw=.009, ns=.7, fc=800, lo=3, hi=3.6, nt=.03, nx=.4, att=.0003,
                       e=.2, e_t=.011, drive=2.6)
-P['plastic_hit'] = dict(d=.48, click=.7, c_lo=1000, c_hi=8000, c_t=.006, th=.6, f0=260, f1=120, tt=.06, sw=.009, ns=.6, fc=900, lo=4, hi=4, nt=.035, nx=.4,
-                        att=.0004, md=1.0, m_lo=230, m_hi=3000, m_n=26, mt=.085, mx=.55, m_tilt=-.1, e=.45, e_t=.031, drive=2.2)
+P['plastic_hit'] = dict(d=.48, click=.269, c_lo=1180, c_hi=9660, c_t=.00911, th=.558, f0=193, f1=91.5, tt=.103, sw=.00444, ns=.48, fc=916, lo=2.87, hi=4.87, nt=.069,
+                        nx=.828, att=.000278, md=1.16, m_lo=183, m_hi=2220, m_n=13, mt=.111, mx=.531, m_tilt=.569, e=.268, e_t=.0119, drive=2.97)
 P['cardboard'] = dict(d=.50, click=.35, c_lo=600, c_hi=6000, c_t=.008, th=.7, f0=210, f1=105, tt=.07, sw=.010, ns=.8, fc=600, lo=4, hi=4, nt=.045, nx=.3, att=.001,
                       md=.6, m_lo=120, m_hi=900, m_n=12, mt=.07, mx=.4, m_tilt=-.2, db=.9, db_n=120, db_s=.05, db_lo=600, db_hi=5200, db_t=.003, drive=2.0)
 
@@ -432,7 +432,7 @@ def car_alarm(i):
         m, T = 4, .62
         L = loop_len(m * T)
         y = np.zeros(L)
-        h = sfx_drive.horn(((415, 1), (523, .85)), ((1900, 3, 1.0), (3100, 4, .8), (880, 2, .5)), .36, key='alarm')
+        h = fade(sfx_drive.horn(((415, 1), (523, .85)), ((1900, 3, 1.0), (3100, 4, .8), (880, 2, .5)), .70, key='alarm')[:secs(.39)], 0, .035)      # the relay lets go
         for k in range(m):
             wrap(y, h, secs(.02) + int(L * k / m), 1)
             for q, g in ((.008, .5), (.378, .35)):

@@ -1,9 +1,10 @@
 """Fast contact sheets of the built items: a small software renderer with the usual game shading (sun, sky light, blurred reflections).
 python view.py out.png [--size 600] [--cols 4] [--views 35,20/215,15] [--lod 0] [--back] [--hands 1] [--zoom 2 --at x,y,z] name ...
---back paints back faces red, --hands 1/2 adds the hero's right / both hands. Items come from the build cache: this is what the game gets."""
+--back paints back faces red, --hands 1/2 adds the hero's right / both hands, --wear hero,male_adult_03 [--joint back] puts the thing on people. Items come from the build cache: this is what the game gets."""
 import os, sys, pickle, argparse
 os.environ.setdefault('NUMBA_NUM_THREADS', '2')
 import numpy as np, numba as nb
+from kit import Rx
 from math import radians, sin, cos, pi, sqrt
 from PIL import Image, ImageDraw, ImageFont
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); UNIT = 1e-4; HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,13 +141,25 @@ def hand(left=None):
     n = len(P); return dict(P=P, n=N * 127, c=np.tile([196, 142, 108], (n, 1)), m=np.zeros(n, np.uint8), uv=np.zeros((n, 2)), ix=T.ravel())
 
 
+_P = {}
+WOMAN = (-.040, -.027, 8.)                                                      # y, z, lean of the women's chest seen from the men's
+def person(av, at='head', hero=False):
+    """an avatar in its rest pose in the space of a joint (head, back, chest, hip): for things that are worn"""
+    if (av, at) in _P: return _P[av, at]
+    sys.path[:0] = [HERE + '/..', HERE + '/../characters']; from pack import read_pack; import rig as K
+    d = HERE + '/../../game/assets/chars/'; m, b = read_pack(d + ('hero' if av == 'hero' else 'av_' + av) + '.pack.json'); r = K.Rig(m['restT'], m['restR'], m['sex']); o = r.wp[K.BI[dict(head='head', back='spine2', chest='spine2', hip='pelvis')[at]]]; T = np.asarray(Image.open(d + ('hero_c' if av == 'hero' else 'av_' + av) + '.webp').convert('RGB')); h, w = T.shape[:2]; uv = b['uv0'] / 65535.; v = 1 - uv[:, 1] if m.get('uvFlip') else uv[:, 1]
+    c = T[np.clip((v * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]; n = len(c); P0, N0 = b['p0'] / 1000. - o, b['n0'].astype(float)
+    if m['sex'] == 'f' and at in ('chest', 'back'): M = Rx(WOMAN[2]); P0 = (P0 - [0, *WOMAN[:2]]) @ M.T; N0 = N0 @ M.T      # the women's chest joint sits differently
+    _P[av, at] = dict(P=P0, n=N0, c=c, m=np.zeros(n, np.uint8), uv=np.zeros((n, 2)), ix=b['ix0']); return _P[av, at]
+
+
 def orbit(c, az, el, d): a, e = radians(az), radians(el); return np.array(c) + d * np.array([sin(a) * cos(e), sin(e), cos(a) * cos(e)])
 
 
-def contact(names, out, size=600, cols=4, views=((35, 20), (215, 15)), lod=0, red=False, aspect=1.0, zoom=1., at=None, hands=0, fov=24):
+def contact(names, out, size=600, cols=4, views=((35, 20), (215, 15)), lod=0, red=False, aspect=1.0, zoom=1., at=None, hands=0, fov=24, wear=(), joint=None):
     f = ImageFont.truetype(HERE + '/ttf/heebo-500.ttf', 14); ims = []; h = int(size * aspect)
-    for n in names:
-        d = load(n); a = d['lod'][lod]; ms = [a] + ([hand()] if hands else []) + ([hand(d['meta']['grip2'])] if hands > 1 and d['meta'].get('grip2') else []); P = a['p'] * UNIT; b = d['meta']['box']; mid = (P.min(0) + P.max(0)) / 2 if at is None else np.array(at)
+    for n, who in [(n, w) for n in names for w in (wear or [None])]:
+        d = load(n); a = d['lod'][lod]; ms = [a] + ([hand()] if hands else []) + ([hand(d['meta']['grip2'])] if hands > 1 and d['meta'].get('grip2') else []) + ([person(who, joint or d['meta'].get('at', 'head'))] if who else []); P = a['p'] * UNIT; b = d['meta']['box']; mid = (P.min(0) + P.max(0)) / 2 if at is None else np.array(at)
         for az, el in views:
             v = orbit((0, 0, 0), az, el, 1); r = np.cross(-v, [0, 1., 0]); r /= np.linalg.norm(r); u = np.cross(r, -v); q = P - mid; dist = 0; t = np.tan(radians(fov) / 2)
             if zoom == 1. and at is None:                                         # centre and fit the projected box
@@ -157,5 +170,5 @@ def contact(names, out, size=600, cols=4, views=((35, 20), (215, 15)), lod=0, re
 
 
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('names', nargs='+'); p.add_argument('--size', type=int, default=500); p.add_argument('--cols', type=int, default=4); p.add_argument('--views', default='35,20/215,15'); p.add_argument('--lod', type=int, default=0); p.add_argument('--back', action='store_true'); p.add_argument('--aspect', type=float, default=1.); p.add_argument('--zoom', type=float, default=1.); p.add_argument('--at'); p.add_argument('--hands', type=int, default=0); p.add_argument('--fov', type=float, default=24); a = p.parse_args()
-    contact(a.names, a.out if '/' in a.out else f'{WORK}/{a.out}', a.size, a.cols, [tuple(float(x) for x in v.split(',')) for v in a.views.split('/')], a.lod, a.back, a.aspect, a.zoom, [float(x) for x in a.at.split(',')] if a.at else None, a.hands, a.fov)
+    p = argparse.ArgumentParser(); p.add_argument('out'); p.add_argument('names', nargs='+'); p.add_argument('--size', type=int, default=500); p.add_argument('--cols', type=int, default=4); p.add_argument('--views', default='35,20/215,15'); p.add_argument('--lod', type=int, default=0); p.add_argument('--back', action='store_true'); p.add_argument('--aspect', type=float, default=1.); p.add_argument('--zoom', type=float, default=1.); p.add_argument('--at'); p.add_argument('--hands', type=int, default=0); p.add_argument('--fov', type=float, default=24); p.add_argument('--wear', default=''); p.add_argument('--joint'); a = p.parse_args()
+    contact(a.names, a.out if '/' in a.out else f'{WORK}/{a.out}', a.size, a.cols, [tuple(float(x) for x in v.split(',')) for v in a.views.split('/')], a.lod, a.back, a.aspect, a.zoom, [float(x) for x in a.at.split(',')] if a.at else None, a.hands, a.fov, [w for w in a.wear.split(',') if w], a.joint)

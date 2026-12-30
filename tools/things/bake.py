@@ -1,11 +1,12 @@
 """Turns modelled items into game buffers: baked ambient occlusion, welding, quantising."""
+import os, json
 import numpy as np
 from math import pi, sqrt
 import numba as nb
 from kit import *
 
 UNIT = 1e-4                                                                       # metres per step of the Int16 positions
-ITEMS = {}
+ITEMS, ALIAS = {}, {}
 
 
 def item(name, mass, tags='', col='box', **meta):
@@ -14,10 +15,56 @@ def item(name, mass, tags='', col='box', **meta):
     return deco
 
 
+def alias(name, of, turn=((1, 0, 0), 0), shift=(0, 0, 0), mass=None, tags=None, **meta):
+    """the same model held in another way (costs no space in the pack): turned about an axis by degrees, then shifted. meta overrides fields of the first item"""
+    a, d = turn; a = unit(a); q = np.r_[a * sin(radians(d) / 2), cos(radians(d) / 2)]; ALIAS[name] = dict(of=of, turn=q, shift=np.array(shift, float), meta={**({} if mass is None else dict(mass=mass)), **({} if tags is None else dict(tags=tags.split())), **meta})
+
+
+CLIP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clipfit.json')))   # how the motion clips hold their thing, seen from the fixed frame of the hand: turn q, shift d
+def as_in(name, of, clip, **k):
+    """the same model the way a motion clip holds it (upright, front to +Z in the space of the clip)"""
+    c = CLIP[clip]; ALIAS[name] = dict(of=of, turn=np.array(c['q']), shift=np.array(c['d']), meta=dict(clip=clip, **k))
+
+
+def qrot(q, v): v = np.asarray(v, float); t = 2 * np.cross(q[:3], v); return v + q[3] * t + np.cross(q[:3], t)
+
+
+def lie(P):
+    """how a thing comes to rest on the floor: quaternion that turns it there and the height of its origin above the floor"""
+    from scipy.spatial import ConvexHull
+    h = ConvexHull(P); c = P[h.simplices].mean(1); a = np.linalg.norm(np.cross(P[h.simplices[:, 1]] - P[h.simplices[:, 0]], P[h.simplices[:, 2]] - P[h.simplices[:, 0]]), axis=1); m = (c * a[:, None]).sum(0) / a.sum(); best = None
+    for n, d in {tuple(np.round(e, 2)): (e[:3], e[3]) for e in h.equations}.values():
+        on = P[h.vertices][np.abs(P[h.vertices] @ n + d) < max(.002, .01 * np.ptp(P, 0).max())]; x = unit(np.cross(n, [.31, .87, .39])); y = np.cross(n, x); q = np.stack([on @ x, on @ y], 1); g = np.array([m @ x, m @ y]); hgt = -(m @ n + d)
+        if len(on) < 3: continue
+        try: e = ConvexHull(q).equations
+        except Exception: continue
+        inside = -(e[:, :2] @ g + e[:, 2]).max()                                    # how far the centre is inside the area it stands on
+        if inside > .02 * np.ptp(q, 0).max() and (best is None or hgt < best[0]): best = (hgt, n, d)
+    if best is None: return [0, 0, 0, 1, float(-P[:, 1].min())]
+    _, n, d = best; v = np.cross(n, [0, -1., 0]); w = 1 + n @ [0, -1., 0]; q = unit(np.r_[v, w]) if w > 1e-6 else np.array([1., 0, 0, 0]); return [*q, float(-d)]
+
+
 class Item:
-    def __init__(s, name, lo=False): s.name, s.lo, s.g, s.parts, s.meta, s.tip, s.grip2, s.ao, s.box = name, lo, [], {}, {}, None, None, .85, None
+    def __init__(s, name, lo=False): s.name, s.lo, s.g, s.parts, s.meta, s.tip, s.grip2, s.ao, s.box, s.how = name, lo, [], {}, {}, None, None, .85, None, None
     def add(s, *g): s.g += list(g); return s
     def part(s, name, *g, pivot=(0, 0, 0), axis=(1, 0, 0), **k): s.parts[name] = (join(*g), dict(pivot=list(pivot), axis=list(axis), **k)); return s
+    def hold(s, at, y=(0, 1, 0), z=(0, 0, 1)):
+        """for things modelled as they stand on the floor (y = 0): the hand is at `at`, thumb along y, stretched fingers along z"""
+        Y = unit(y); Z = np.array(z, float); Z = unit(Z - Y * (Z @ Y)); s.how = (np.stack([np.cross(Y, Z), Y, Z]), np.array(at, float)); return s
+    def fit(s, clip):
+        """modelled in the space of a motion clip (hand at the origin, +Y up the grip, +Z = forward of the person): turned so that it is right in the fixed frame of the hand"""
+        c = CLIP[clip]; M = qrot(np.array(c['q']), np.eye(3)).T; s.how = (M, -M.T @ np.array(c['d'])); s.meta['clip'] = clip; s.lies = True; return s
+    def finish(s):
+        if s.how is None: return
+        M, a = s.how; f = lambda p: (M @ (np.array(p, float) - a)).tolist(); s.g = [g.tf(M, -M @ a) for g in s.g if g is not None]
+        for k, (g, m) in s.parts.items(): s.parts[k] = (g.tf(M, -M @ a), {**m, 'pivot': f(m['pivot']), 'axis': (M @ np.array(m['axis'], float)).tolist()})
+        s.tip = f(s.tip) if s.tip is not None else None; s.grip2 = f(s.grip2) if s.grip2 is not None else None
+        if s.box is not None: s.box = (f(s.box[0]), (np.abs(M) @ np.array(s.box[1], float)).tolist())
+        if getattr(s, 'lies', False): return
+        w = sqrt(max(0, 1 + np.trace(M))) / 2; R = M.T                             # rotation back to the standing pose
+        if w > 1e-3: q = np.array([(R[2, 1] - R[1, 2]) / (4 * w), (R[0, 2] - R[2, 0]) / (4 * w), (R[1, 0] - R[0, 1]) / (4 * w), w])
+        else: e, v = np.linalg.eigh((R + R.T) / 2); q = np.r_[v[:, -1], 0]
+        s.meta.setdefault('stand', [*unit(q), float(a[1])])
 
 
 @nb.njit(cache=True, fastmath=True, parallel=False)
@@ -54,7 +101,7 @@ def occlusion(g, N, k=56, dmax=None, occ=None):
     """ambient occlusion per corner of g; occ: other geometry that casts shade as well"""
     A = g.P[g.T]; ns = g.S.max() + 1; ctr = A.mean(1); ar = np.linalg.norm(np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]), axis=1) + 1e-12; w = np.zeros(ns); c = np.zeros((ns, 3)); p = np.zeros((ns, 3)); n = np.zeros((ns, 3))
     for j in range(3): np.add.at(w, g.S[:, j], ar); np.add.at(c, g.S[:, j], ctr * ar[:, None]); p[g.S[:, j]] = A[:, j]; n[g.S[:, j]] = N[:, j]
-    use = w > 0; w[~use] = 1; c /= w[:, None]; d = c - p; l = np.linalg.norm(d, axis=1); d *= np.minimum(.22, .012 / np.maximum(l, 1e-9))[:, None]; lo, hi = g.bb; dg = np.linalg.norm(hi - lo); dmax = dmax or min(max(dg * .5, .03), .4)
+    use = w > 0; w[~use] = 1; c /= w[:, None]; lo, hi = g.bb; dg = np.linalg.norm(hi - lo); d = c - p; l = np.linalg.norm(d, axis=1); d *= np.minimum(.22, max(.012, .035 * dg) / np.maximum(l, 1e-9))[:, None]; d -= n * np.minimum((d * n).sum(1), 0)[:, None]; dmax = dmax or min(max(dg * .5, .03), .4)
     h = g if occ is None else join(g, occ); f = (h.M != GLASS) & (h.M != GLOW) & (h.A >= 0); B = h.P[h.T[f]]; o = p + d + n * max(2e-4, dg * 4e-4); out = np.ones(ns, np.float32); u = np.flatnonzero(use)
     out[u] = _ao(o[u], n[u], B[:, 0].copy(), (B[:, 1] - B[:, 0]).copy(), (B[:, 2] - B[:, 0]).copy(), rays(k), dmax); return out[g.S]
 
@@ -70,14 +117,14 @@ def block(g, N, ao, strength):
 
 def compile_item(name, lo):
     """-> dict(p, n, c, m, uv, ix, g0, parts) of one level of detail"""
-    d = ITEMS[name]; Q.lo = lo; o = Item(name, lo); d['f'](o); Q.lo = False; main = join(o.g); isg = main.M == GLASS; blocks = [(None, main.sel(~isg))] if (~isg).any() else []; gl = [(None, main.sel(isg))] if isg.any() else []
+    d = ITEMS[name]; Q.lo = lo; o = Item(name, lo); d['f'](o); o.finish(); Q.lo = False; main = join(o.g); isg = main.M == GLASS; blocks = [(None, main.sel(~isg))] if (~isg).any() else []; gl = [(None, main.sel(isg))] if isg.any() else []
     pp = [(k, g) for k, (g, _) in o.parts.items()] if not lo else [(None, g) for g, _ in o.parts.values()]
     for k, g in pp:
         q = g.M == GLASS
         if q.all(): gl.insert(0, (k, g))
         elif q.any() and k is not None: raise ValueError(f'{name}.{k}: a part must be all glass or have none')
         else: blocks.append((k, g.sel(~q))); gl += [(None, g.sel(q))] if q.any() else []
-    al = blocks + gl; whole = join([g for _, g in al]); N = whole.normals(); ao = occlusion(whole, N, 40 if lo else 64); V, I, parts = [], [], {}; nv = ni = g0 = i = 0
+    assert blocks or gl, name; al = blocks + gl; whole = join([g for _, g in al]); N = whole.normals(); ao = occlusion(whole, N, 40 if lo else 64); V, I, parts = [], [], {}; nv = ni = g0 = i = 0
     for q, (k, g) in enumerate(al):
         if q == len(blocks): g0 = ni
         t = len(g.T); v, ix = block(g, N[i:i + t], ao[i:i + t], o.ao); i += t; V.append(v); I.append(ix + nv)

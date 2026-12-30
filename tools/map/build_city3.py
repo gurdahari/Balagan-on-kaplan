@@ -9,7 +9,7 @@ from shapely.geometry import *
 from shapely.ops import unary_union
 from shapely import STRtree
 from PIL import Image, ImageDraw, ImageFilter
-W='/tmp/claude-0/s/565722510795/scratchpad/work/'; OUT=os.path.join(HERE,'../../game/assets/city/'); os.makedirs(OUT,exist_ok=True)
+os.makedirs(OUT,exist_ok=True)
 G=pickle.load(open(W+'ground.pkl','rb')); A=pickle.load(open(W+'city_a.pkl','rb')); C=pickle.load(open(W+'city_b.pkl','rb')); PLAY=G['PLAY']; DATA=G['DATA']; B=C['B']; STY=C['STY']; KINDS=C['KINDS']
 rnd=random.Random(5)
 def polys(g,mina=.02):
@@ -21,6 +21,7 @@ if hasattr(DATA,"bounds"): DATA=DATA.bounds
 if hasattr(PLAY,"bounds"): PLAY=PLAY.bounds
 x0,y0,x1,y1=DATA; RES=2.0; w,h=int((x1-x0)/RES),int((y1-y0)/RES); im=Image.new('F',(w,h),0.); d=ImageDraw.Draw(im)
 for b in sorted(B,key=lambda b:b['h']):
+    if b.get('void'): continue
     d.polygon([((x-x0)/RES,(y1-y)/RES) for x,y in b['q'].exterior.coords],fill=float(b['h']))
 H=np.array(im); trees=np.zeros_like(H)
 hor=np.zeros((16,)+H.shape,np.float32)
@@ -70,7 +71,7 @@ bv=[];bn=[];bm=[];be=[];opens=[];lm={}
 for k,b in enumerate(B):
     rs=b['rings']; bn+= [len(rs)]+[len(r) for r in rs]
     for r in rs: bv+=r
-    be+=b['e']; fl=(1 if b['inplay'] else 0)|(2 if b['shops'] else 0)|(4 if b['roof'] else 0)|(8 if b['on'] else 0)|(16 if b['parts'] else 0)|(32 if b['sub'] in('commercial','civic') else 0)|(64 if b['pil'] else 0)|(128 if b['pv'] else 0)|(256 if b['site'] else 0)
+    be+=b['e']; fl=(1 if b['inplay'] else 0)|(2 if b['shops'] else 0)|(4 if b['roof'] else 0)|(8 if b['on'] else 0)|(16 if b['parts'] else 0)|(32 if b['sub'] in('commercial','civic') else 0)|(64 if b['pil'] else 0)|(128 if b['pv'] else 0)|(256 if b['site'] else 0)|(512 if b.get('gone') else 0)
     bm.append([b['h'],b['f'],STY.index(b['st']),fl,b['mh'],B[b['host']]['h'] if b['on'] and 'host' in b else 0])
     b['k']=k
     if b['lm']: lm[b['lm']]=k
@@ -93,5 +94,5 @@ def poly_out(g,s=.3): return [[[round(x,1),round(y,1)] for x,y in p.simplify(s).
 rooms=[dict(t=d['t'],x=round(d['x'],2),y=round(d['y'],2),a=round(d['a'],4),w=d['w'],d=d['d'],b=d['b']['k'],h=round(d['b']['h'],1),f=d['b']['f']) for d in C['doors']]
 meta=dict(play=PLAY,data=DATA,styles=STY,kinds=KINDS,names=names,props=off,classes=KL,nsig=A['ncl'],rooms=rooms,landmarks=lm,trench=poly_out(G['T'],.6),decks=[[k,poly_out(g)] for k,g in G['decks']],undercut=poly_out(G['Ucut']),undercov=poly_out(G['Ucov']),mil=poly_out(G['mil']) if G['mil'] is not None else [],boulevards=poly_out(G['BLV'],.6),plazas=poly_out(unary_union(polys(G['surfaces']['plaza'])),.6),constr=poly_out(unary_union(polys(G['surfaces']['construction'])),.8),
     rails=[[[round(x,1),round(y,1)] for x,y in g.simplify(.3).coords] for g in G['rails']],terrain=dict(x0=terrain.X0,y0=terrain.Y0,cell=terrain.CELL,nx=terrain.NX,ny=terrain.NY,h0=terrain.H0),attribution='(c) OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo Municipality GIS')
-write_pack(OUT+'city.pack.json',meta,bufs)
+write_pack(OUT+'city.tmp',meta,bufs); os.replace(OUT+'city.tmp',OUT+'city.pack.json')
 print({k:(v.dtype.name,v.shape) for k,v in bufs.items()}); print('size',os.path.getsize(OUT+'city.pack.json')/1e6,'MB; meta',len(json.dumps(meta))/1e3,'kB')

@@ -1,7 +1,7 @@
 """Quick coloured plan of the generated city: python3 plan.py x0 y0 x1 y1 out.png [px per metre]"""
 import sys, os, pickle, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
-W = '/tmp/claude-0/s/565722510795/scratchpad/work/'
+W = os.environ.get('WORK', '/tmp/claude-0/s/565722510795/scratchpad/work/')
 x0, y0, x1, y1 = map(float, sys.argv[1:5]); k = float(sys.argv[6]) if len(sys.argv) > 6 else 2.
 G = pickle.load(open(W+'ground.pkl', 'rb')); A = pickle.load(open(W+'city_a.pkl', 'rb')); C = pickle.load(open(W+'city_b.pkl', 'rb'))
 im = Image.new('RGB', (int((x1-x0)*k), int((y1-y0)*k)), (30, 30, 34)); d = ImageDraw.Draw(im); P = lambda c: [((x-x0)*k, (y1-y)*k) for x, y, *_ in c]
