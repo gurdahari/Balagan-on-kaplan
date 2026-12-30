@@ -13,10 +13,10 @@ const groups = (m, f) => ((m << 16) | f) >>> 0, CAR = groups(2, 0xffff), WHEEL =
 class Pad {
   constructor(type, o = {}) {
     this.w = new R.World({ x:0, y:-9.81, z:0 }); this.w.timestep = H; this.w.numSolverIterations = 4; this.acc = 0; this.t = 0; this.eq = new R.EventQueue(true); const box = (x, y, z, a, b, c, q) => this.w.createCollider(R.ColliderDesc.cuboid(a, b, c).setTranslation(x, y, z).setRotation(q || { x:0, y:0, z:0, w:1 }).setFriction(.8).setCollisionGroups(ST)); box(0, -.5, 0, 3000, .5, 3000); if (o.kerb) box(0, o.kerb[1]/2-.5, o.kerb[0]+500, 900, o.kerb[1]/2+.5, 500); if (o.wall) box(0, 1.5, o.wall+.5, 50, 1.5, .5); if (o.ramp) { const a = o.ramp[1]; box(0, -Math.cos(a)*.5, o.ramp[0]+Math.sin(a)*200, 900, .5, 200*1.02, { x:-Math.sin(a/2), y:0, z:0, w:Math.cos(a/2) }); }
-    const v = this.v = new Vehicle(R, this.w, type, types[type], { x:0, y:.05, z:0 }, o.yaw || 0, { groups:CAR, wheelGroups:WHEEL, groundInfo:() => 0, ccd:true }); v.assist = ASSIST[HELP]; v.help = v.assist.help; if (o.setup) o.setup(v); if (WET) v.muScale = 1-.3*WET; if (WET) v.wet = WET; this.fwd = this.back = this.steer = 0; v.read(); this.run(.5, {}); }
+    const v = this.v = new Vehicle(R, this.w, type, types[type], { x:0, y:.05, z:0 }, o.yaw || 0, { groups:CAR, wheelGroups:WHEEL, groundInfo:() => 0, ccd:true }); v.assist = ASSIST[HELP]; v.help = v.assist.help; if (o.setup) o.setup(v); if (WET) v.wet = WET; this.fwd = this.back = this.steer = 0; v.read(); this.run(.5, {}); }
   /** one picture: k = { gas, brake, steer (+1 = left), hand, stick } */
   frame(k) { const dt = 1/FPS, v = this.v, f = k.gas || 0, b = k.brake || 0; this.fwd = f > this.fwd ? Math.min(f, this.fwd+dt*6) : Math.max(f, this.fwd-dt*9); this.back = b > this.back ? Math.min(b, this.back+dt*7) : Math.max(b, this.back-dt*12);
-    const s = k.steer || 0, q = this.steer, sp = Math.abs(v.vlong), up = k.analog ? 18 : Math.abs(q) < .5 ? 15 : 9.5-Math.min(3.5, sp*.08), r = s*q < 0 ? 17 : Math.abs(s) < Math.abs(q) ? 12 : up; this.steer = q+clamp(s-q, -r*dt, r*dt); if (v.rider) v.rider(k, dt); v.drive(this.fwd, this.back, this.steer, k.hand ? 1 : 0); if (k.sprint !== undefined) v.input.sprint = k.sprint; if (k.hop !== undefined) v.input.hop = k.hop;
+    const s = k.steer || 0, q = this.steer, sp = Math.abs(v.vlong), up = k.analog ? 18 : Math.abs(q) < .5 ? 15 : 9.5-Math.min(3.5, sp*.08), r = s*q < 0 ? 17 : Math.abs(s) < Math.abs(q) ? 12 : up; this.steer = q+clamp(s-q, -r*dt, r*dt); v.drive(this.fwd, this.back, this.steer, k.hand ? 1 : 0); if (k.sprint !== undefined) v.input.sprint = v.input.trick = k.sprint;
     this.acc = Math.min(this.acc+dt, .1); while (this.acc >= H-1e-9) { v.step(H); this.w.step(this.eq); this.acc -= H; } v.read(); this.t += dt; }
   /** runs `s` seconds; k may be a function of the time since the start; f is called after every picture and stops the run when it returns true */
   run(s, k, f) { const n = Math.round(s*FPS); for (let i = 0; i < n; i++) { this.frame(typeof k === 'function' ? k(i/FPS) : k); if (f && f((i+1)/FPS)) return (i+1)/FPS; } return s; }
@@ -26,7 +26,7 @@ class Pad {
   hold(v) { const d = v/3.6-this.v.vlong; return { gas:clamp(.18+d*.9), brake:clamp(-d*.25-.1) }; }
   free() { this.w.free(); }
 }
-const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), lean = v => Math.atan2(v.ry, v.uy)*D, n1 = (x, d = 1) => x === null || x === undefined || !Number.isFinite(x) ? '-' : x.toFixed(d), pitch = v => Math.asin(clamp(v.fy, -1, 1))*D;
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), lean = v => Math.atan2(-v.ry, v.uy)*D, n1 = (x, d = 1) => x === null || x === undefined || !Number.isFinite(x) ? '-' : x.toFixed(d), pitch = v => Math.asin(clamp(v.fy, -1, 1))*D;
 
 const T = {
   /** steady turn with the key held: radius, lean, slip angle, time until 90 % of the turning is reached */
@@ -44,7 +44,7 @@ const T = {
   /** hand brake and key for .9 s, then only gas: widest slip angle, turn, seconds until it runs straight again */
   slide(type, kmh, hold = .9) { const p = new Pad(type), v = p.v; p.speed(kmh); p.run(.8, () => p.hold(kmh)); let bm = 0, y0 = p.yaw; p.run(hold, { hand:1, steer:1 }, () => { bm = Math.max(bm, Math.abs(v.beta)); }); const v1 = v.speed*3.6, turned = wrap(p.yaw-y0)*D, b1 = v.beta*D; let low = 1; const t = p.run(4, { gas:1 }, () => { low = Math.min(low, v.up); return Math.abs(v.beta) < .06 && Math.abs(v.yawRate) < .12 && Math.abs(lean(v)) < 8; }); const o = { beta:bm*D, b1, turned, v1, end:t < 4 ? t : null, low }; p.free(); return o; },
   /** over a pavement edge of h metres, at an angle (degrees from straight on) */
-  kerb(type, kmh, h = .14, ang = 0) { const a = ang/D, p = new Pad(type, { kerb:[14, h], yaw:a }), v = p.v; p.speed(kmh); const v0 = kmh; let low = 1, pm = 0, ym = 0, st = 0; p.run(3.2+40/kmh, () => p.hold(kmh), t => { low = Math.min(low, Math.cos(lean(v)/D)); pm = Math.max(pm, Math.abs(pitch(v))); ym = Math.max(ym, v.y); return v.z > 24; }); const o = { on:v.z > 15 && v.y > h*.6, v:v.speed*3.6, low, pitch:pm, ym, yaw:(p.yaw-a)*D, z:v.z }; p.free(); return o; },
+  kerb(type, kmh, h = .14, ang = 0) { const a = ang/D, p = new Pad(type, { kerb:[14, h], yaw:a }), v = p.v; p.speed(kmh); const v0 = kmh; let low = 1, pm = 0, ym = 0, st = 0; p.run(2+60/kmh/Math.max(.2, Math.cos(a)), () => p.hold(kmh), t => { low = Math.min(low, Math.cos(lean(v)/D)); pm = Math.max(pm, Math.abs(pitch(v))); ym = Math.max(ym, v.y); return v.z > 24; }); const o = { on:v.z > 15 && v.y > h*.6, v:v.speed*3.6, low, pitch:pm, ym, yaw:(p.yaw-a)*D, z:v.z }; p.free(); return o; },
   /** smallest circle at walking pace: width between the tracks */
   uturn(type, kmh = 7) { const p = new Pad(type), v = p.v; p.speed(kmh); p.run(.5, () => p.hold(kmh)); let last = p.yaw, a = 0, x0 = v.x, z0 = v.z; const t = p.run(14, () => ({ ...p.hold(kmh), steer:1 }), () => { a += wrap(p.yaw-last); last = p.yaw; return Math.abs(a) > Math.PI; }), o = { t:t < 14 ? t : null, d:Math.hypot(v.x-x0, v.z-z0), lean:lean(v) }; p.free(); return o; },
   /** standing: does it fall, does it creep? */
