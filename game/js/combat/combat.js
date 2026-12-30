@@ -12,13 +12,15 @@ import { Arms } from './arms.js';
 import { Aim } from './aim.js';
 import { Heat } from './heat.js';
 import { Police } from './police.js';
+import { Injuries } from './injury.js';
+import { Help } from './help.js';
 import { BRK } from '../fx/breakables.js';
 import { MOVES, COMBO, ARMED, ZONE, HOLD, KO, PLAYER, SND } from '../../data/weapons.js';
 const GT = new Float32Array(NB*7), S7 = new Float32Array(7), W0 = new Float32Array(6), W1 = new Float32Array(6), V1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), H1 = new Float32Array(6), H2 = new Float32Array(6), any = L => L[Math.random()*L.length|0], SOLID = groups(0xffff, G.STATIC|G.THIN|G.CAR|G.PROP), STUFF = { metal_clang:'metal', bin_hit:'metal', crash_light:'wood', crash_medium:'metal' };
 /** pieces of the ragdoll by the capsule that was hit */
-const PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
+const hash2 = o => ((o.id || 7)*0.6180339887)%1, PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
 export class Combat {
-  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.heat = new Heat(this); this.police = new Police(this); this.B = {}; }
+  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.heat = new Heat(this); this.police = new Police(this); this.injury = new Injuries(this); this.help = new Help(this); this.B = {}; }
   rand() { return Math.random(); }
   /** the fighter that belongs to a person */
   of(o) { return o === 'player' ? this.me : o.f ||= new Fighter(this, o); }
@@ -90,7 +92,7 @@ export class Combat {
   // ------------------------------------------------------------------ does the blow arrive?
   /** after everybody has been drawn: the fist (foot, elbow, bottle) is followed through the clip and tested against the bodies */
   after(dt) {
-    for (const f of this.act) { const M = f.mv; if (!M || !f.up && !f.me) { this.act.delete(f); continue; } if (!M.m || f.t < M.h0-.01 || f.t0 > M.h1+.01 || M.landed >= (M.m.wide || 1)) continue; this.sweep(f, M); } if (this.me.mv) this.act.add(this.me); this.marker(dt);
+    for (const f of this.act) { const M = f.mv; if (!M || !f.up && !f.me) { this.act.delete(f); continue; } if (!M.m || f.t < M.h0-.01 || f.t0 > M.h1+.01 || M.landed >= (M.m.wide || 1)) continue; this.sweep(f, M); } if (this.me.mv) this.act.add(this.me); this.marker(dt); this.injury.fig.swim(this.g.R.cam, dt);
   }
   /** who could be hit by this blow */
   around(f, M) {
@@ -114,7 +116,7 @@ export class Combat {
   solid(f, M, c) {
     const A = f.at, w = M.item, T = M.to, foot = /foot|knee/.test(c.part), y0 = A.y+(foot ? .85 : 1.15), dx = (T ? T[0] : W1[3])-A.x, dy = (T ? T[1] : W1[4])-y0, dz = (T ? T[2] : W1[5])-A.z, l = Math.hypot(dx, dy, dz) || 1, R = l+(T ? .3 : .10), h = this.g.phys.castN(A.x, y0, A.z, dx/l, dy/l, dz/l, R, SOLID); if (!h || h.timeOfImpact < .2) return; const K = h.collider, car = K.parent()?.userData?.car, it = K.item, s = h.timeOfImpact, x = A.x+dx/l*s, y = y0+dy/l*s, z = A.z+dz/l*s, n = h.normal, e = w ? 160*w.D.d*(M.m.heavy ? 1.3 : 1) : foot ? 150 : 90;
     const r = this.g.damage?.hit({ x, y, z, nx:n.x, ny:n.y, nz:n.z, dx:dx/l, dy:dy/l, dz:dz/l, e, kind:w ? 'bat' : 'blow', by:f.me ? 'player' : f.o, thing:w ? w.n : foot ? 'foot' : 'fist', col:K }); let m = r?.mat || (car ? 'car' : it ? STUFF[BRK[it.o.brk]?.[2]] || 'wood' : 'stone'); m = { plaster:'stone', concrete:'stone', shutter:'metal' }[m] || m; M.landed = 9; f.slow = .05;
-    if (w) this.play(`hit.${w.D.snd}.${m}`, { x, y, z }, .7); else this.play(foot ? 'hit.kick.body' : 'hit.fist.body', { x, y, z }, .35); if (f.me) this.g.rig.hit(dx/l, dz/l, w ? .5 : .3); if (!r) this.g.particles.emit(w && w.D.mat === 'metal' && m !== 'wood' ? 'spark' : 'dust', x+n.x*.03, y, z+n.z*.03, w ? 7 : 2, [n.x*1.6, .7, n.z*1.6], 1, { size:.5, life:.6 });
+    if (w) this.play(`hit.${w.D.snd}.${m}`, { x, y, z }, .7); else { this.play(foot ? 'hit.kick.body' : 'hit.fist.body', { x, y, z }, .35); if (m === 'stone' || m === 'metal') this.injury.hit(f.me ? this.g.player : f.o, foot ? 'foot' : 'hand', /L$/.test(c.part) ? 'l' : 'r', 'blunt', foot ? 7 : M.d*1.05); } if (f.me) this.g.rig.hit(dx/l, dz/l, w ? .5 : .3); if (!r) this.g.particles.emit(w && w.D.mat === 'metal' && m !== 'wood' ? 'spark' : 'dust', x+n.x*.03, y, z+n.z*.03, w ? 7 : 2, [n.x*1.6, .7, n.z*1.6], 1, { size:.5, life:.6 });
     if (car) { const v = car.v, dv = Math.min(1.2, e/420); (this.g.cars.ev ||= []).push({ c:car, dv, x, y, z, px:x, py:y, pz:z, l:[clamp((x-v.x)*v.rx+(z-v.z)*v.rz, -v.model.wid/2, v.model.wid/2), y-v.y, clamp((x-v.x)*v.fx+(z-v.z)*v.fz, -v.model.len/2, v.model.len/2)] }); car.hurt = (car.hurt || 0)+dv; this.g.people.stim('crash', x, z, 24, null, 1); this.g.emit('carhit', car, f.me ? 'player' : f.o, e); }
     if (it?.o.brk) this.knock(it, dx/l, dz/l, w ? 3.4 : foot ? 3 : 1.7, w ? 26 : foot ? 30 : 12); if (w) this.arms.wear(f, w, m === 'stone' || m === 'metal' ? 1.4 : 1);
   }
@@ -123,11 +125,11 @@ export class Combat {
   /** a blow has arrived. k = capsule, H = points of contact, tx tz = way of the fist */
   land(A, V, k, H, tx, tz) {
     const M = A.mv, m = M.m, a = A.at, v = V.at, w = M.item; let dx = v.x-a.x, dz = v.z-a.z; const d = Math.hypot(dx, dz) || 1, tl = Math.hypot(tx, tz) || 1; dx = dx/d*.62+tx/tl*.38; dz = dz/d*.62+tz/tl*.38; A.hits.add(V); if (V.inv > 0) { M.landed = 9; A.open = .9; if (!A.me && A.o.fi) A.o.fi.L = null; this.play('swing.light', V, .4); return; } M.landed++; A.tense = 4; if (A.me) A.foe = V;
-    const B = this.B, foot = /^(foot|knee)/.test(M.c.part); B.dx = dx; B.dz = dz; B.d = M.d; B.k = M.k; B.m = m; B.w = w; B.touch = true; B.how = w ? w.D.blade ? 'blade' : 'bat' : 'fist'; B.snd = w ? `hit.${w.D.snd}.body` : m.soft ? 'grab' : foot ? 'hit.kick.body' : M.k > 1 ? 'hit.heavy.body' : 'hit.fist.body'; this.blow(A, V, k, H, B); if (w) this.arms.wear(A, w);
+    const B = this.B, foot = /^(foot|knee)/.test(M.c.part); B.dx = dx; B.dz = dz; B.d = M.d; B.k = M.k; B.m = m; B.w = w; B.touch = true; B.foot = foot; B.point = m === MOVES.stab; B.how = w ? w.D.blade ? 'blade' : 'bat' : 'fist'; B.snd = w ? `hit.${w.D.snd}.body` : m.soft ? 'grab' : foot ? 'hit.kick.body' : M.k > 1 ? 'hit.heavy.body' : 'hit.fist.body'; this.blow(A, V, k, H, B); if (w) this.arms.wear(A, w);
   }
   /** something thrown has met somebody; sp = its speed */
   thrown(e, V, k, H, sp) {
-    const w = e.w, F = e.fly, A = F.by === 'player' ? this.me : this.of(F.by), m = Math.min(12, this.arms.loose.item(w.n)?.mass || .4), D = w.D, E = .5*m*sp*sp, B = this.B; e.fly = null; const d = clamp(4+E*.15*(D.blade ? 1.5 : 1), 2, 34); B.dx = e.vx/sp; B.dz = e.vz/sp; B.d = d; B.k = d > 24 ? 3 : d > 13 ? 2 : d > 6 ? 1 : 0; B.m = this.flung ||= { push:1.4, up:10, heavy:1 }; B.m.push = clamp(E*.018, .5, 3.4); B.w = w; B.touch = false; B.how = D.blade ? 'blade' : 'throw'; B.snd = `hit.${D.snd || 'stick'}.body`; this.blow(A, V, k, H, B);
+    const w = e.w, F = e.fly, A = F.by === 'player' ? this.me : this.of(F.by), m = Math.min(12, this.arms.loose.item(w.n)?.mass || .4), D = w.D, E = .5*m*sp*sp, B = this.B; e.fly = null; const d = clamp(4+E*.15*(D.blade ? 1.5 : 1), 2, 34); B.dx = e.vx/sp; B.dz = e.vz/sp; B.d = d; B.k = d > 24 ? 3 : d > 13 ? 2 : d > 6 ? 1 : 0; B.m = this.flung ||= { push:1.4, up:10, heavy:1 }; B.m.push = clamp(E*.018, .5, 3.4); B.w = w; B.touch = false; B.foot = false; B.point = !!D.blade; B.how = D.blade ? 'blade' : 'throw'; B.snd = `hit.${D.snd || 'stick'}.body`; this.blow(A, V, k, H, B);
     if (D.wet) this.g.particles.emit('water', H[0], H[1], H[2], 9, [B.dx, 1, B.dz], 1.5, { size:.5 }); if (D.mat === 'glass' || D.wet && sp > 8) this.arms.loose.shatter(e); else { e.b?.setLinvel({ x:-e.vx*.18, y:1.1, z:-e.vz*.18 }, true); e.vx *= -.18; e.vy = 1.1; e.vz *= -.18; }
   }
   /** what a hit does. B: dx dz = its direction, d damage, k force, m = push, up, heavy, soft; w = thing, touch = hand to hand, how, snd */
@@ -136,14 +138,14 @@ export class Combat {
     // the same push seen by the one who gets it: x to the left, z to the front
     const y = low ? 0 : v.yaw, c = Math.cos(y), s = Math.sin(y), lx = dx*c-dz*s, lz = dx*s+dz*c, side = Math.abs(lx) > Math.abs(lz)*(z === 'head' ? .62 : 1.2) ? (lx < 0 ? 'l' : 'r') : lz < 0 ? 'f' : 'b', X = (H[0]+H[3])/2, Y = (H[1]+H[4])/2, Z = (H[2]+H[5])/2;
     if (V.guarding && Math.abs(wrap(Math.atan2(-dx, -dz)-v.yaw)) < 1.35) { // caught with the forearms
-      V.stam -= .15+.17*(m.heavy || 0)+.05*B.k; const broke = (m.heavy >= 2 && !V.item) || V.stam <= 0, w = V.item || B.w; if (B.touch) A.slow = V.slow = .035; this.play(w ? `hit.${w.D.snd}.wood` : 'hit.block', V, .5+.25*(m.heavy || 0)); if (V.me || A.me) g.rig.hit(dx, dz, .25); if (!broke) { V.an.parry(); V.px = dx*1.1; V.pz = dz*1.1; V.blocked = g.time; if (B.d > 2) this.hurt(V, B.d*(B.w && !V.item ? .3 : .12), A, z, how); return; } V.stam = .4; V.guard = false; V.react('chest', 'f', 2, dx*m.push*.7, dz*m.push*.7, lx, lz, 0); this.hurt(V, B.d*.35, A, z, how); if (!V.me) provoke(this, o, A, how); return; }
+      V.stam -= .15+.17*(m.heavy || 0)+.05*B.k; const broke = (m.heavy >= 2 && !V.item) || V.stam <= 0, w = V.item || B.w; if (B.touch) A.slow = V.slow = .035; this.play(w ? `hit.${w.D.snd}.wood` : 'hit.block', V, .5+.25*(m.heavy || 0)); if (V.me || A.me) g.rig.hit(dx, dz, .25); if (!broke) { V.an.parry(); V.px = dx*1.1; V.pz = dz*1.1; V.blocked = g.time; if (B.d > 2) this.hurt(V, B.d*(B.w && !V.item ? .3 : .12), A, z, how); if (!V.item && B.d > 9) this.injury.hit(o, B.w && hash2(o) < .3 ? 'hand' : 'fore', lx > 0 ? 'l' : 'r', how === 'blade' ? 'edge' : 'blunt', B.d*(B.w ? 1.5 : .8), { by:A.o }); return; } V.stam = .4; V.guard = false; V.react('chest', 'f', 2, dx*m.push*.7, dz*m.push*.7, lx, lz, 0); this.hurt(V, B.d*.35, A, z, how); if (!V.me) provoke(this, o, A, how); return; }
     const w = side === 'b' && z !== 'leg' && z !== 'head' ? ZONE.back : ZONE[z], dmg = B.d*w*(.92+Math.random()*.16)*(V.open > 0 ? 1.25 : 1), hp = V.me ? o.health : o.hp, left = hp-dmg*(V.me ? PLAYER.armour : 1);
     const seat = !V.me && o.state === 'sit', fall = !low && (B.k >= 3 || (V.me ? B.k === 2 && V.stam < .12 : left <= KO.hp && (B.k > 0 || left < 14) || seat && Math.random() < .5)), hard = fall ? 3 : B.k; if (B.touch) A.slow = HOLD[hard]; V.slow = HOLD[hard]; V.stam = Math.max(0, V.stam-.12*(1+hard));
     this.play(B.snd, { x:X, y:Y, z:Z }, .55+.15*hard); if (hard > 0 && Math.random() < .35+.2*hard) this.voice('pain', V, .4+.2*hard); if (V.me || A.me && B.touch) g.rig.hit(dx, dz, V.me ? .5+hard*.25 : .28+hard*.2);
     if (how === 'blade' || z === 'head' && hard > 1 && !m.soft) g.particles.emit('blood', X, Y, Z, 3+hard+(how === 'blade' ? 4 : 0), [dx*1.6, .5, dz*1.6], .9, { size:.55, w:.04 }); else if (hard > 0) g.particles.emit('dust', X, Y, Z, 1, [dx*.3, .1, dz*.3], .2, { size:.35, life:.4, o:.4 });
-    if (low) { const r = V.me ? o.hero.rag : o.rag; r?.push(dx*14, 6, dz*14, PIECE[k]); this.hurt(V, dmg, A, z, how); if (!V.me) provoke(this, o, A, how); return; }
+    if (low) { const r = V.me ? o.hero.rag : o.rag; r?.push(dx*14, 6, dz*14, PIECE[k]); this.hurt(V, dmg, A, z, how); if (B.d > 4 && !m.soft) { V.by = A.o; this.injury.blow(V, k, H, lx, lz, B.d*.9, how, B.foot, B.point); } if (!V.me) provoke(this, o, A, how); return; }
     if (fall) this.fell(V, dx, dz, m, k, B.d); else { const u = m.push*(1+.1*B.k), tw = z === 'head' || z === 'chest' ? lx*(side === 'l' || side === 'r' ? 1.1 : .4) : 0; if (seat) this.unseat(o); if (V.me && !B.k && V.mv?.m) V.an.jolt(z, lx, lz, 3, tw); else V.react(z, side, B.k, dx*u, dz*u, lx, lz, tw); }
-    this.hurt(V, dmg, A, z, how, fall && left > 0); if (!V.me) provoke(this, o, A, how);
+    this.hurt(V, dmg, A, z, how, fall && left > 0); if (B.d > 4 && !m.soft) { V.by = A.o; this.injury.blow(V, k, H, lx, lz, B.d*(.94+Math.random()*.12), how, B.foot, B.point); } if (!V.me) provoke(this, o, A, how);
   }
   /** off the feet: the body becomes a ragdoll that carries the push of the blow, most of it where it was hit */
   fell(V, dx, dz, m, k, d = 10) { const o = V.o, p = .55+m.push*.30, up = m.up || 8; V.end(); if (V.me) o.fall([dx*p, .5+up*.02, dz*p], 0, [dz*1.2, 0, -dx*1.2]); else this.g.people.down(o, [dx*p, .5+up*.02, dz*p], [dz*1.2, 0, -dx*1.2]); const r = V.me ? o.hero.rag : o.rag; if (r) { const h = k === 0, J = h ? 15+Math.min(30, d)*.5 : 30+Math.min(30, d)*2; r.push(dx*J, h ? up*.35 : up*.6, dz*J, PIECE[k]); if (h) r.push(dx*24, up*.5, dz*24, 'chest'); } this.g.after(.42, () => this.play('hit.slam', V, .6)); this.yield(o); }
@@ -160,5 +162,5 @@ export class Combat {
   /** what the hands do beside the legs: throwing, putting on handcuffs */
   handle(dt) { for (const f of this.hands) { const h = f.hand; if (!h || !f.alive || f.lying) { f.hand = null; this.hands.delete(f); continue; } h.t += dt; if (h.fn && h.t >= h.at) { const q = h.fn; h.fn = null; q(); } if (h.t >= h.end) { if (f.hand === h) f.hand = null; if (!f.hand) this.hands.delete(f); } } }
   /** once per frame with the other systems */
-  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
+  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); this.injury.update(dt); this.help.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
 }
