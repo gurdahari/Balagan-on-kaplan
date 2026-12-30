@@ -68,6 +68,8 @@ def address(a):
     return [], 0
 from shapely import STRtree
 EDG = []; EK = []
+for m, x, y, why in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_fix.json'))).get('front', []):      # a wall that carries shops although it stands back from the street line (tools/rooms/houses.mjs does the same)
+    b, i = min(((b, i) for b in B if b['mid'] == m and b['play'] for i in range(len(b['p']))), key=lambda q: LineString([q[0]['p'][q[1]], q[0]['p'][(q[1]+1) % len(q[0]['p'])]]).distance(Point(x, y))); b['e'][i] = 2
 for b in B:
     if not b['play']: continue
     n = len(b['p'])
@@ -166,6 +168,9 @@ for s, no, n, floor, src, day in fix.get('upper', []):      # upstairs in a towe
 for s, no, n, why, day in fix.get('unknown', []):
     p = who('unknown', s, no, n)
     if p: p.update(state='unknown', chk=day, by=why); stat['unknown'] += 1
+for s, no, n, x, y, src, day in fix.get('pos', []):      # the exact place of a front: a long house has one number for everybody in it
+    p = who('pos', s, no, n, 300)
+    if p: j = int(TR.query_nearest(Point(x, y), all_matches=False)[0]); q = EDG[j].interpolate(EDG[j].project(Point(x, y))); p.update(k=EK[j][0], mid=B[EK[j][0]]['mid'], x=q.x, y=q.y, pos=1); stat['exact place'] += 1
 for p in keep:      # the branch list of the chain itself inside the map data: as good as a check by hand, on the day of that list
     if p.get('chain') and not p.get('state'): p.update(state='open', chk=p['chain'], by='chain'); stat['open by list of the chain'] += 1
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
