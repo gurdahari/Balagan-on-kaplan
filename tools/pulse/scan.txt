@@ -1,0 +1,327 @@
+# Everything the scan found that is NOT a row of game/data/pulse.js. One line = one entry, read by tools/pulse/scan.mjs, which writes docs/PULSE.md.
+# he | en | where | days, hours | who | what one sees and hears | what one can do: what follows | in the game: yes key... / >helper / - (missing) | source
+# keys are checked: scene: group: verb: do: role: thread: room: prop: home: code:file#word
+## move
+אופניים נייחים בחושך | indoor cycling in the dark | basement studios | daily 7-21 | 20 to 30, two thirds women | bass through the pavement, people come out soaked | ring the door: it is full since Tuesday | - | own
+שחייה במסלולים | lane swimming | 13 pools of the map | daily 6-22 | all ages | wet hair on the bus at eight | - | - | own
+ספינינג אקרובטיקה בצ׳ילה | aerial silks | studios in halls | evenings | mostly women, 25-45 | cloth from the ceiling, chalk, one scream | hold the cloth: burnt hands | - | own
+ריקוד על עמוד | pole class | studio on the second floor | evenings | women and some men in sportswear | the window is covered with paper, laughter behind it | - | - | own
+גולשים עם חליפה על הקטנוע | surfers with a wetsuit on the scooter | towards the sea | dawn, after storms | 20 to 60 | board under the arm in Dizengoff | - | - | atm
+קבוצת הליכה נורדית | Nordic walkers | park, boulevard | mornings | from 60 on | sticks click like a clock | walk along: a lecture on knees | - | own
+אימון עם רצועות על עץ | strap training on a tree | park | 6-9, 17-20 | a trainer, one client | the tree does more than the client | hold the other strap | - | own
+מתחם סקייט | skaters at a rail | square | afternoon | 18 to 45 | wheels, a crack, applause for getting up | film it: they want the take again | - | own
+מתיחה ליד הברזייה | somebody stretches at the drinking fountain | park | all day | anyone | a foot on the bench, a moan | stretch along: advice about the hip | yes verb:stretch | own
+מתח ומקבילים בעצמך | pull-ups on the outdoor gym | park | all day | the player, onlookers | the bar shakes, somebody counts wrongly | ten: applause | yes verb:pullups | own
+מועדון שחייה בים | open-water swimmers | beach | Sat 6-8 | 30 to 70 | orange buoys far out | - | - | own
+רולרבליידס בליל שלישי | roller skaters by night | Rothschild, Ibn Gabirol | Tue 21-24 | 30 to 200 people | music on a back, lights on shoes, a red light held for three minutes | - | - | own
+אולטימייט פריזבי | ultimate frisbee | park | Fri, Sat | twelve, half English speakers | "sorry!" after every throw | - | - | own
+## hands
+בישול סבון | soap making | studio | evenings | women, one husband | a smell of lavender in the street | - | - | own
+אריגה ותיבול שטיחים | weaving and tufting | studio | Thu-Sat | 20 to 40 | a machine like a small drill; everybody makes a cat | - | - | own
+תיקון קרמיקה בזהב | mending with gold | studio | Fri | couples | broken plates as therapy | bring a broken cup: it comes back dearer | - | own
+שרשראות בדוכן | beads at a stall | boulevard | Fri 10-16 | one woman, one dog | "these are only the samples" | buy: a compliment on top | - | own
+צילום בפילם | film developing | dark room | Fri 12-14 | eight people in the dark | a smell of vinegar, "do not open the door" | open the door: thirty-six white pictures | - | st
+קליגרפיה | calligraphy | community centre | Mon | from 50 on | the letter lamed as sport | - | >institutions | own
+סריגה בבר | knitting at the bar | bar | Mon 19-22 | 8 to 12, 25 to 80 | needles, wine, a scarf without an end | hold the wool: you are part of the scarf | - | own
+ערבוב תה | blending tea | shop | Wed 18-20 | six, 40 to 70 | jars, spoons, "this one is for Sundays" | mix your own: it tastes of hay, they are polite | - | own
+## cook
+מסיבת ארוחה בבית זר | dinner at a stranger's home | flat, 3rd floor | Wed, Thu 20-23 | ten who do not know each other | a doorbell with ten names | - | - | st
+שף אורח בבית קפה | chef takeover in a café | café | Mon 18-21 | 40 | a list, a queue, nine small plates | - | - | st
+סדנת עישון בשר וויסקי | smoking meat and whisky | yard | Wed 19-22 | men with aprons as gifts | smoke in the laundry of the second floor | - | - | st
+טעימת בירות חורף | winter beer tasting | bar | Tue | 12 | "notes of forest" | - | - | st
+קפה שחור על גזייה | black coffee on a camping stove | bench, building site | all day | builders, reservists | the lid as a windshield | sit down: a glass without a question | yes role:builder | own
+ערב רום | rum evening | bar | Wed 19-21 | 15, mostly friends in pairs | five glasses, a map of islands, a louder and louder table | taste blind: guess the oldest, buy the round | - | st
+הסיר שעובר מדלת לדלת | the pot that goes from door to door | stairwell | Fri 13-16 | the whole house | the smell climbs one floor at a time | taste on every floor: four spoons, four opinions | - | own
+מתכון שעובר מיד ליד | a recipe goes round | bench at the market | Fri 9-13 | two women who never met | "until it feels right" | write it down: no quantities | - | own
+## stage
+הקלטת פודקאסט בחדר ארונות | podcast in a wardrobe | flat | nights | two friends | "wait, a motorbike" | keep quiet for a minute | - | own
+סטנדאפ באנגלית | stand-up in English | bar | Tue 18:30-20 | olim, tourists | a joke about the bank clerk everybody understands | - | - | st
+אליפות גיטרת אוויר | air guitar championship | square | Thu evening | three judges, eight heroes | a solo without a sound | take part: seven points and a string that broke | yes scene:air_guitar | own
+פסנתר על חבל | the piano on a rope | street | noon | movers and the whole street | - | help or watch | yes scene:piano_rope | own
+פסל חי | living statue | boulevard | afternoon | one man in silver | he blinks when the coin falls | make him laugh: the act is over | yes scene:statue | own
+קול שהולך לאיבוד | the voice before the performance | cafe | 17-20 | two friends | tea with honey, whispered panic | - | yes thread:th_voice | own
+מופע סאטירה | satire show | theatre bar | Sat 20-22 | 120, both camps | both sides laugh at the other half of the jokes | clap at the wrong place: silence | - | st
+ג׳אז מאולתר | jazz improvisation | bar | Mon 20-22 | 30, eyes shut | a saxophone looks for the melody and does not find it | nod: you belong | - | st
+סיפורים סביב אש | storytelling round a fire | yard | Tue 18-21 | 20 on crates | sparks, a dog, a story about an uncle and a boat | tell one: seven minutes, no notes | - | st
+שחקן קולות מתרגל בקול | a voice actor practises in the street | boulevard | 9-12 | one man, five voices | a witch, a bear and an advert for yoghurt | answer as a sixth voice: he hires you for nothing | - | own
+## soul
+מדיטציה מודרכת באוזניות | meditating with headphones on a bench | boulevard | 8-10 | one, eyes shut | the pigeon knows no respect | - | - | own
+סדנת כעס | anger workshop | studio, padded | Thu | office people | pillows, screams, thanks | - | - | own
+שיחה עם זר על ספסל | a talk with a stranger on a bench | bench | all day | two | - | sit down: the story of a life in nine minutes | yes verb:chat | own
+חיבוק של עץ | hugging a tree | park, boulevard | all day | the player | bark on the cheek, somebody smiles | hug it | yes verb:hugit | own
+קערות שרות | singing bowls | studio | Fri 10-12 | ten on blankets | one tone for four minutes, one stomach | strike it once: they thank you, then the neighbour rings | - | own
+קבלה למתחילים | kabbalah for beginners | hall | Tue 20-21:30 | 25, very mixed | a table of ten circles, three people argue about the fourth | ask what it means: "that is lesson nine" | - | own
+מעגל חלומות בבוקר | dream circle | cafe | Wed 8-9 | six women, one man | "and then the bus was my mother" | tell a dream: everybody knows what it means | - | own
+מחכים לתור לפסיכולוגית | waiting for a therapist | bench, phone | all year | anybody, 20 to 60 | "in March there is an opening" | listen for ten minutes: it helps until March | - | own
+## learn
+קורס ברמנים | bartending course | bar, mornings | Sun-Thu | 20 to 25 | juggling with full bottles, once | - | - | own
+שיעור נהיגה | driving lesson | street | Sun-Fri 8-18 | a pupil, a teacher with two pedals | eleven kilometres an hour, nine horns | let them pass: thanks by hand sign | yes scene:driving_test | own
+סדנת כתיבה | writers' workshop | bar, library | Sun 20-22 | 8 | "kill your darlings", nobody does | - | - | st
+לומדים בשקט בספרייה | shut up and write | library | mornings | 12 | only keys | - | yes do:read | mu
+משחק מול מצלמה | acting for the camera | studio | evenings | eight, 20 to 35 | the same sentence as a threat, a joke and a farewell | read the other part: they ask for your agent | - | own
+קורס קונדיטוריה | pastry course | school kitchen | 9-14 | ten who left an office | white jackets, a cream that will not stand | whisk: it stands, they cry | - | own
+תאוריה בפעם השלישית | theory test for the third time | bench | 8-12 | one man, one booklet | "what does a triangle want from me" | test him: he knows everything but the triangle | - | own
+דירקטורים, קורס | course for board members | hall | Thu 16-20 | 30 jackets | coffee, cards, "responsibility" forty times | swap a card: you are a director too | - | own
+הרצאה על קומיקס | lecture on comics | shop | Wed 19-21 | 25, some in capes | a man of fifty explains one drawing for an hour | name a hero he does not know: respect | - | st
+כלי עבודה למתחילות | tools for beginners | workshop | Thu 18-21 | ten | a drill for the first time, a cheer | hang a shelf: it is straight, applause | - | to
+## love
+חיכתה שעה | stood up | cafe | 19-22 | one woman, one empty chair | - | sit down, console her | yes scene:stood_up | own
+שני דייטים באותה שעה | two dates at the same hour | cafe | evening | one man, two women | - | warn him or watch | yes scene:two_dates | own
+הודעה קולית של ארבע דקות | a voice message of four minutes | bench | all day | one | - | listen along: advice | yes scene:voice_note | own
+הצעת נישואים | a proposal in the street | square | evening | a couple, a hidden friend | - | hold the light: they cry | yes scene:proposal | own
+משמורת על הכלב | custody of the dog | park | Fri | a former couple | - | judge: the dog decides | yes scene:dog_custody | own
+תמונה ישנה באפליקציה | the picture was twelve years old | bar | evening | two | - | smooth it over | yes scene:wrong_photo | own
+השלמה בגשם | making up in the rain | street | rain | a couple | - | give the umbrella | yes scene:rain_makeup | own
+דייט ראשון ליד הקיוסק | first date | cafe, kiosk | 18-23 | two | what do they do with the hands | - | yes code:data/company.js#date: | own
+רוח רפאים | ghosted | bench | 17-22 | two friends, one phone | "he was online at two" | look at the phone with them: advice, then another advice | yes scene:ghosted thread:th_ghost thread:th_ghost2 | own
+אהבה ישנה | an old flame | boulevard | 16-18 | two of seventy | they know each other by the walk | bring them together or keep still | yes scene:old_flame | own
+פרחים לא לכתובת הזאת | flowers for the wrong door | door | Fri 10-14 | a courier, two neighbours | one bouquet, two hopes | read the card aloud: one laughs, one blushes | yes scene:flowers_wrong | own
+נפרדו, עדיין גרים יחד | split up, still sharing the rent | door | evening | a couple that was | a line of tape through the living room | settle who keeps the kettle | yes scene:breakup_rent | own
+נקודה בסוף הודעה | a full stop at the end of a message | cafe | all day | two friends and a phone | an hour about one dot | explain the dot: relief or panic | yes scene:full_stop | own
+רכילות על אקס | gossip about an ex | bench | evening | two friends | "I do not ask, I only want to know" | listen: it follows them for days | yes thread:th_back | own
+הסכם ממון על מפית | prenuptial on a napkin | cafe | evening | a couple, laughing, then not | a pen, a list, a dog in clause three | sign as a witness: they kiss | - | own
+חתונה אזרחית, המסיבה כאן | the wedding abroad, the party here | hall | Thu 19-1 | 200 | the ring from an island, the hummus from here | dance: you are a cousin until midnight | - | own
+## flat
+פיגומים כבר שנתיים | scaffolding for two years | house | all day | tenants | dust, nets, a radio | - | yes thread:th_scaffold | own
+השכן במרפסת | the neighbour on the balcony | balcony | all day | one who knows it all | - | greet him | yes role:neighbour | atm
+מתווך עם "פוטנציאל" | the agent says "potential" | door | all day | one with a scooter | - | ask what it means | >threads | atm
+עליית שכר דירה | the rent goes up | door | evening | landlord, tenant | "it is only the market" | negotiate: three hundred less and a new tap | yes scene:rent_rise | own
+הספה של סבתא | grandmother's sofa on the stairs | door | 9-13 | a family, one sofa | "left, no, your left" | lift: it stands, it does not fit | yes scene:granny_sofa | own
+טפטוף מהמזגן | the dripping air conditioner | door | all day | two neighbours | a drop every four seconds for three years | find a bucket and a compromise | yes scene:drip | own
+אחים ודירה אחת | brothers and one flat | bench | afternoon | two brothers | their mother's flat, a list, an old quarrel | say the sentence nobody says | yes scene:brothers | own
+שיחה על רמקול | a call on loudspeaker | bench, bus stop | all day | one and the whole stop | everybody knows now that Dudu has a rash | ask to lower it: the other side greets you | yes scene:on_speaker | own
+דייר נעול בחוץ | locked out | door | 7-23 | one in pyjamas | "I only took the rubbish down" | call, climb, wait together | yes scene:locked_out | own
+כיסא "קחו אותי, אני עובד" | furniture on the pavement: take me, I work | street | nights | whoever comes first | a note, a stool, a doubtful mattress | sit, take, add a note | - | atm
+לחם על הגדר וספרים על הספסל | bread on the railing, books on the bench | street | all day | nobody and everybody | a bag of rolls, a novel without an end | take one, leave one | - | atm
+המקלט: חזרות, יוגה, אופניים | the shelter: rehearsal room, yoga, bicycles | shelter | all day | the whole street | a yellow sign, drums, a smell of tyres | peek, knock: they lower the drums | yes verb:peek prop:shelter | atm
+מתחת לבית: מטבח של שכנה | a neighbour cooks for the street | entrance | Thu 16-20 | one woman, forty boxes | "the couscous is gone, the stuffed peppers are not" | buy a box: next week you are on her list | - | own
+הודעת ועד בכניסה | a note of the committee in the entrance | entrance | always | the committee against somebody | "whoever put the pot on the stairs knows it" | read it, write an answer | yes code:data/home.js#committee | own
+הכלים בכיור | the flatmate who does not wash up | flat | evening | three flatmates | a pan that has a birthday soon | settle it: a table with names | yes thread:th_flat | own
+## food
+סופגניות באמצע דצמבר | doughnuts at Hanukkah | bakery | 4-12 Dec | everybody | pistachio, gold leaf, a sigh | - | yes scene:doughnut | own
+לחלק חשבון | splitting the bill | restaurant | evening | eight friends | - | do the sum | yes scene:bill_split | own
+בורגר של אחרי הופעה | the burger after the concert | stand | 23-3 | hoarse people in black | ringing ears, melted cheese | share the chips: a verse is sung | yes room:burger | own
+עם עמבה או בלי | with or without amba | falafel stand | noon | two friends of thirty years | one yellow shirt, one white | take a side: the shirt decides | - | own
+מנה שהגיעה לא נכון | the wrong dish | restaurant | 13-22 | waiter, guest | "I ordered fish" "it is a fish of the field" | swap plates, tip the waiter | yes scene:wrong_food | own
+מסעדה עממית חדשה | the new old-fashioned eatery | street | noon | office people, two real pensioners | formica, pickles, a bill of today | ask the pensioners: "ours was better" | - | to
+טאקו מתחת לבניין | tacos under a house | stand | 18-23 | 25 to 35, one dog | a queue that ends in somebody's garden | order in Spanish: the cook is from Holon | - | cal
+פופ־אפ צרפתי | French pop-up dinner | cafe | Tue 19-22 | 24 at one table | onion soup, "not like that" | cut the cheese wrongly: a silence | - | st
+המטבח נסגר | the kitchen is closing | restaurant | 22:50 | a family of five, grown up | chairs on tables, a waiter who smiles with one half | say "only a soup": the cook looks out | - | own
+גלידה בדצמבר | ice cream in December | shop | 12-23 | tourists in shorts | locals in down coats watch them | buy one: a local says "you will be ill" | yes room:gelato | own
+דוכן מיצים וויכוח על ג׳ינג׳ר | juice stand and ginger | stand | 8-20 | runners, people with a cold | "this will wake your grandmother" | drink it in one: eyes water, applause | yes room:juice | own
+## coffee
+חלב שיבולת שועל | oat milk | cafe | morning | a guest, a barista | - | take a side | yes scene:oat_milk | own
+הברמן שמזהה לפי ההזמנה | the barista knows you by your order | cafe | morning | - | "the usual?" | become a regular | - | own
+מאפה שעוד לא טעמו | a queue for a pastry nobody has tried | bakery | Fri | 30 | - | join the queue for nothing | yes scene:queue_nothing | atm
+רק שאלה | just a question | any queue | 8-13 | one who only asks | the whole queue breathes in | let him pass or not | yes scene:just_a_question | own
+לפטופ ארבע שעות | one coffee, four hours | cafe | 9-18 | one, two sockets | the cup is empty since ten | give up your seat, share the socket | yes role:techie | atm
+הקפה הראשון אחרי הצום | the first coffee after the fast | cafe | once a year, evening | everybody | a street that whispers "a double" | buy it for the next one | - | own
+## market
+מוכר פרחים בשישי | the Friday flower seller | corner | Fri 8-15 | one, forty buckets | "for the wife, for the mother, for the husband" | buy a bouquet, give it away | yes role:florist | atm
+אלטע זאכן | "alte zachen" loudspeaker cart | street | 9-13 | a man, a cart, a tape | the call goes through three streets | sell him a fridge | - | atm
+מכירת חיסול של חנות בת חמישים | closing sale of a shop fifty years old | shop | end of year | the whole street | the owner tells who bought what | - | - | own
+תיקון שעונים בנישה | the watchmaker's niche | shop | 9-17 | one man, a loupe | - | look in | - | own
+"הכול בעשר" | "all for ten" | stall | Fri 8-15 | one voice, two hands | the voice sings, the price falls towards noon | wait until two: all for five | yes role:greengrocer | own
+בגדים לפי משקל | clothes by weight | shop | Fri 10-15 | students, stylists | a pair of scales, a wedding dress for forty | put your coat on the scales by mistake | - | own
+דוכן כובעים | hats at a stall | boulevard | Fri 10-16 | tourists, bald men | a mirror with a crack | try six: the seventh was your own | - | own
+## night
+מונית אחרונה | the last taxi | street | 2-5 | four people, one address | - | share it | - | own
+מסיבה בבית קפה סגור | a party in a closed cafe | cafe | Sat | 60 | paper on the window, a line of light | - | - | own
+מרפסת עם גיטרה | a guitar on a balcony | balcony | 21-23 | one, the whole street | - | applaud: he plays on | - | own
+אנשים רוקדים מול חלון ראווה | dancing before a shop window | street | night | two | - | dance along | yes verb:dancealone | own
+התור לשירותים | the queue for the toilet | bar | 23-3 | eleven women who are now friends | the best talks of the night | hold a bag: you hear everything | - | own
+"אתם ברשימה?" | "are you on the list?" | bar door | Thu-Sat 23-3 | doorman, a cousin of the DJ | a list with one name | be the cousin: it works once | - | atm
+מסיבת נשים | women's party | bar | Wed 20-24 | 150 | a laugh that one hears two streets away | hold the door | - | st
+יום הולדת טכנו, עשר שעות | a ten-hour birthday | club | Thu 22:30-8:30 | 300 in black | bass in the pavement, breakfast at the exit | bring pastries at eight: you are the hero | - | st
+ליל קאנטרי | country night | bar | February | 60 in hats | boots on a wooden floor, a sheriff from Givatayim | dance the line: left, left, oh no | - | st
+ערב קרבות | fight night | hall | 28 January, 17-22 | 400 | a bell, mothers with their eyes covered | cheer for the smaller one | - | st
+חאפלה יוונית בגינה | Greek hafla in a garden | garden | Fri 13-15 | 80 | plates of paper, for the neighbours' sake | dance arm in arm: you know two people more | - | st
+מסיבת חוף בחורף | a winter party on the sand | beach | Fri 13-17 | 200 in coats | a sunset with bass | - | - | own
+השכן מתקשר למוקד | the neighbour rings the hotline | street | 23-1 | one window, one bar | a light goes on, the bass goes down for four minutes | bring him earplugs and a glass | - | own
+## ride
+רוכב על המדרכה | rider on the pavement | pavement | all day | - | he rings at you | step aside or not | yes role:rider | atm
+ריקשות עם מוזיקה | rickshaws with music | promenade, square | evening | tourists | lights, one song of the nineties; the council counts fines | - | - | tl
+קורקינט שוכב באמצע | a scooter lies in the way | pavement | all day | everybody steps over it | a small orange corpse | lift it: a stranger says thanks | yes verb:lift | atm
+מונית שלוקחת את הדרך הארוכה | the taxi takes the long way | taxi | all day | driver, guest | "I know a short cut" | show the map, or enjoy it | yes scene:taxi_route | own
+חניה כפולה "דקה" | double parking "for a minute" | street | all day | four hazard lights, no driver | a horn that learns a melody | wait, ring, push | yes scene:one_minute | own
+שומרת חניה בגוף | a woman keeps a parking space with her body | street | 18-21 | one woman, three cars | "my husband is coming" | stand beside her or drive in | yes scene:parking_guard | own
+פנצ׳ר וחמישה יועצים | a flat tyre and five advisers | street | all day | one jack, five opinions | "in the army we did it in two minutes" | kneel down and do it | yes scene:parking_flat | own
+ויכוח על נקישה בפגוש | a tapped bumper | street | all day | two drivers | photographs of a scratch nobody sees | be the witness | yes scene:fender | own
+נהג אוטובוס וחמישים שקל | the bus driver and a large note | bus stop | morning | an old lady, a driver, a full bus | "I have no change for that" | pay for her | yes scene:bus_fare | own
+שתי חברות קורקינטים חדשות | two more scooter companies | everywhere | 2026 | the pavement | new colours, old corners | ride one | yes code:data/vehicles.js#escooter | to
+הסבר על הלוח בתחנה | the man who explains the board | bus stop | 8-11 | one pensioner, six listeners | "nineteen minutes means now" | believe him: he is right | - | own
+פקק באיילון | jam on the motorway: people get out | Ayalon | 8, 17 | hundreds | doors open, a football, cold drinks between the lanes | sell, talk, share a sunroof | - | atm
+משאית זבל ו־12 צופרים | the bin lorry and twelve horns | street | 6-9 | two men who are not in a hurry | the horns sing in a round | carry one bin: they wave you through | - | atm
+## work
+פיטורים במייל | dismissed by e-mail | bench | noon | one, a box | - | sit down beside her | yes scene:fired_email | own
+יום ראשון בעבודה | first day at work | street | 8:30 | one, a new shirt | - | show the way | yes scene:first_day | own
+עוזרת אישית ועשרים קפה | the assistant with twelve coffees | street | morning | one | - | carry four | yes scene:assistant | own
+דוכן בחירת מילת השנה | survey "word of the year" | street | December | one with a tablet | - | answer: it is "inshallah" again | - | atm
+סטארטאפ נסגר | a start-up closes | street | afternoon | four, one plant | chairs on the pavement, a cake "goodbye" | take the plant | yes scene:startup_closes | own
+ראיון עבודה בקפה | job interview in a cafe | cafe | 10-16 | two, one sweats | "where do you see yourself in five years?" | help from the next table by signs | yes scene:interview | own
+המדפסת מקומה שלוש | the printer of the third floor | bench | noon | two colleagues | a war of paper, a peace of toner | give advice: they go back up | yes thread:th_printer | own
+פיץ׳ ברחוב | the pitch | street | 9-18 | founder, investor | "it is like a taxi for plants" | hold the blender | yes thread:th_pitch scene:blender_deal | own
+מנקה משרדים בלילה | cleaner in an office at night | window | 20-24 | one light in a dark house | a vacuum cleaner dances behind the glass | wave: he waves back | yes role:cleaner | own
+ארוחת צהריים של התגים | lunch of the lanyards | food court | 12-14 | five, five diets, one bill | "without gluten, without milk, without Yossi" | do the sum | - | atm
+בוחרים פועלים בצומת | the contractor picks workers | junction | 5:30-7 | ten men, one van | a finger points twice | ask what he pays: the price goes up | - | own
+מורה פרטי מחפש תלמידים | private teacher looks for pupils | board | always | a note with strips | "mathematics for adults, tears included" | tear off a strip | yes prop:board | own
+"יש לכם דקה?" | "do you have a minute?" | street | 10-19 | one in a vest, a hundred who look at the sky | the whole street suddenly telephones | give the minute: it is eleven | yes role:signer | atm
+## culture
+מוזיאון חינם בשבת | the museum on a free day | museum | Sat | families of grown-ups | - | walk in | yes room:museum | own
+קיר חדש של אמן רחוב | a painter on a hoarding | hoarding | nights | one with a ladder | - | keep watch | - | atm
+מיצג שהמנקה פינה | an installation the cleaner took away | square | once | an artist, a cleaner, a queue of critics | an empty place with a sign | explain it: now it is better | - | own
+גלריה עם תמונה אחת | the gallery with one picture | gallery | Tue-Sat 11-19 | one curator behind glass | white wall, white silence | look for a minute, sign the book | yes room:gallery | own
+קולנוע של פעם | the film archive's queue | cinema | 19-21 | from 60 on, two students | everybody has seen it, nobody agrees how it ends | - | yes room:theatre | own
+מתחילים באיחור | the show starts late | hall | 21:30 | 300 with coats on their knees | "five more minutes" for the third time | begin to clap: it starts | - | own
+חזרה פתוחה | open rehearsal | hall | Thu 10-12 | pensioners with a score | the conductor stops, the front row knows why | - | - | own
+סיור גלריות ביום האחרון | gallery and studio tour on the last day of the year | workshops in the south | 31 Dec 11-13 | 20 in good shoes | goods lifts, paint, a cat with a price list | buy the smallest picture | - | st
+## busk
+סקסופון מול מקדחה | saxophone against the drill | boulevard | 11-17 | one | he plays in the key of the drill | coin: a bow | yes role:busker | atm
+אקורדיון ליד הבנק | accordion beside the bank | street | 9-13 | a man of seventy | waltzes, then the national league | - | yes code:data/figures.js#accordion | own
+דו־קרב נגנים | busker duel | boulevard | 17-22 | two and their crowds | violin against loudspeaker | decide by coin | yes scene:busker_duel | own
+המתופף עייף | the tired drummer | square | Sat 20 | one, the whole march waits | the rhythm limps | take the sticks | yes scene:drum_tired | own
+שני ראפרים ורמקול | two rappers and a loudspeaker | square | 18-22 | 20 in a ring | they rhyme what they see, now they see you | answer in rhyme: the ring shouts | - | own
+כינור בתחנה | violin at the station | station | 8-10, 17-19 | one, five hundred who hurry | one woman stops and misses the train | - | - | own
+## pets
+לא אספו אחרי הכלב | the owner who does not pick up | everywhere | dusk | - | he suddenly gets a call | call after him | - | atm
+אדם אחד, שישה כלבים | one person, six dogs | boulevard | 7-10, 16-19 | one, tangled | everybody knows the dogs' names, nobody hers | ask the names, hold a leash | yes role:dogs | atm
+חתול על מכסה מנוע | cats on warm bonnets | street | winter evenings | cats, a jealous driver | paw prints on a new car | stroke: purr or scratch | yes verb:pet | atm
+עורב גונב פיתה | a crow steals the pita | bench | noon | one crow, one victim | it comes back for the pickles | shoo it, share it | yes role:crow verb:shoo | atm
+נמצא חתול | a found cat | street | evening | a finder, two owners | both say "Mitzi", the cat looks at neither | let the cat decide | yes scene:found_cat | own
+"בלי כלבים" | "no dogs" | cafe | all day | a waiter, a woman, a very small dog | "he is a feeling, not a dog" | find a compromise under the table | yes scene:no_dog | own
+אצל הווטרינר | the waiting room of the vet | clinic | 16-20 | a parrot, two dogs, a tortoise in a towel | everybody asks the animals, nobody the people | - | - | own
+תוכים ירוקים בפיקוס | parakeets in the ficus | boulevard | dawn, dusk | a hundred, loud | a noise like a stock exchange | look up: at your own risk | - | atm
+ברזיית כלבים | the drinking bowl | cooler | all day | dogs of the quarter | a queue that sniffs | fill it: a dog finds you | yes prop:cooler | atm
+## beauty
+תיקון חליפה לחתונה מחר | a suit for tomorrow's wedding | tailor | Thu | groom, mother, tailor | - | hold the pins | yes room:tailor | own
+לייזר, שלושה אזורים במחיר שניים | laser, three areas for the price of two | clinic | 10-20 | women, more and more men | "it hardly hurts", a small scream | hold a hand in the waiting room | - | own
+מספרה עם שעות לילה | the salon that is open late | shop | to 23 | after work, before a date | a hairdryer at eleven, a street that smells of foam | have it cut | yes room:hair | to
+פדיקור לגברים | pedicure for men | shop | 17-20 | two in one row, football on the screen | silence, then "it is for the running" | - | - | own
+הבושם של האקסית | the smell of an ex in a shop | shop | 12-20 | one, sniffing | he sprays, he sits down | take the bottle away gently | - | own
+## faith
+דוכן תפילין | the tefillin stand | corner | Fri 9-14 | two young men | "one minute, you will feel it all week" | stop or smile | - | atm
+שמש בבית הכנסת | sit in a pew | synagogue | open hours | - | silence, old wood | sit, give | yes do:pew do:tzedaka | own
+קידוש אחרי התפילה | kiddush | synagogue | Sat 10-11 | 40 | herring, arguments, cholent | - | yes do:kiddush | own
+אופניים על כביש ריק | Yom Kippur bicycles | motorway | one evening a year | everybody who has wheels | one hears the city breathe | ride in the middle lane | - | own
+אשוח בחלון | a fir tree in the window | window | 20 Dec-7 Jan | families from the north | lights that blink in no rhythm | wave: a clementine flies down | - | own
+קריאת מואזין מרחוק | the call to prayer from the south | street | five times a day | far away, between two buses | a pause in which one hears one's own shoes | - | - | own
+מבקרים את אורות החג ביפו | visiting the Christmas lights in Jaffa | Jaffa | 23-26 Dec | grown-up friends, couples | a tree of lights, chestnuts, three choirs | - | - | own
+שיעור גמרא בהפסקת צהריים | a Talmud lesson at noon | office | Wed 12:30-13 | twelve men and women, sandwiches | an ox gored a cow, again | ask who pays: the lesson is longer | - | own
+## civic
+הפגנת קפלן | the Kaplan rally | Kaplan | Sat 19-22 | thousands | drums, flags, speeches | march, speak, listen, stay out | yes code:data/rally.js#speech | atm
+עצרת הימין | the rally of the right | square | - | hundreds | drums, flags, speeches | march, speak, listen, stay out | yes group:friday_r group:youth | own
+אימהות בלבן | the mothers in white | square | Fri | 20 | silence | stand with them | yes group:mothers | own
+על הגשר | the flags on the bridge | bridge | Thu | 12 each | horns below | - | yes group:bridge_l group:bridge_r | own
+נרות בכיכר | candles in the square | square | evening | 20 | - | light one | yes group:candles | own
+קלפי | polling station | school | election day | the whole quarter | "have you voted? then a doughnut" | vote | yes do:vote | own
+משפחה אחת, שני מחנות | the bench for both camps | street | Sat evening | two brothers, two shirts | they drove here in one car | take the picture of both | yes scene:split_family | own
+מורים | teachers' protest | gate | 14-16 | 25 | a bell, chalk, "sit down, we are talking" | sign, walk along, argue | yes group:teachers | own
+רופאים | doctors' protest | hospital | 12-14 | 25 in white | "we are tired, you are next" | sign, ask, photograph | yes group:doctors | own
+נהגי מוניות | taxi drivers' protest | street | 10-13 | 20 and their horns | the meter runs | ask, argue | yes group:taxi | own
+דיירים נגד פינוי | tenants' protest | house | 18-20 | 20 of all ages | pots from the balconies | sign, stand with them | yes group:tenants | own
+בעלי חיים | animal rights | square | Sat 18-20 | 20 | screens, silence | look or argue | yes group:animals | own
+אקלים | climate group | square | Fri 10-13 | 20, half under thirty | a thermometer of cardboard | sign, ask | yes group:climate | own
+רכבת קלה, בעד ונגד | light rail: for and against | Ibn Gabirol | 16-19 | 15 on each side | the shop against the timetable | hear both | yes group:rail_for group:rail_against | own
+## city
+מוקד עירוני | the city hotline | phone | always | - | "your call is important" | report the hole: a number of eleven digits | - | tl
+שירותים שגם מצילים חיים | the automatic toilet with a defibrillator | boulevard | all day | - | the door speaks | use it | yes prop:wc | to
+הודעת כריתה על עץ | a felling notice on a tree | tree | two weeks | nobody, then the whole street | a sheet in plastic, a number, a date | read it aloud: seven neighbours come down | - | tl
+שובר ארנונה | the council tax letter | letter box | January | the whole stairwell | one sigh per floor | open it | yes home:LETTERS | own
+הודעות העירייה לטלפון | messages of the city to the phone | phone | evenings | all who live here | "tonight the street is washed, please move the car" | move the car: the space is gone | - | tl
+המזרקה חוזרת לפעול | the fountain works again | square | noon | three dogs, one bridegroom | a cheer, a wet newspaper | splash | yes verb:splash prop:fountain | own
+צובעים את אבני השפה | the kerb is painted by night | street | 1-4 | four men, one lamp | blue-white, blue-white, one shoe | step carefully or leave a footprint | - | own
+גוזמים את הפיקוס | the ficus is trimmed | boulevard | 7-14 | a crane, three critics | "that branch is older than you" | hold the critics back | - | tl
+## groups
+המנהלת של הקבוצה, בשר ודם | the "only in Tel Aviv" group in person | boulevard | 10-20 | one woman, thirty thousand members in her bag | she recommends, warns, complains and helps in one breath | ask for a plumber: three names | - | atm
+"תשלחו לי שקל" | "send me one shekel" | phone | since 2025 | strangers | 1,400 people did | send it: a thank-you with a heart | - | walla
+רופא שיניים, המלצה דחופה | who knows a good dentist | bench, phone | evening | one swollen cheek, one friend | forty answers, one of them the dentist's mother | give a name | yes thread:th_dentist | own
+קבוצת הבניין | the group of the house | phone | always | 24 flats | 114 messages about one bulb | change the bulb | - | own
+ארון לפירוק עצמי | wardrobe, take it apart yourself | board, phone | end of the month | the fourth floor | a photograph from an angle that hides something | - | - | own
+"קראת ספר בקו חמש" | "you read a book on the bus" | board | winter | one hopeful | a note with one strip, not torn | tear it off for somebody | - | own
+## people
+קפה בוקר של הצרפתים | the French table | cafe | mornings | five, three dogs | "mais non" | - | - | own
+בנגלה, תאילנד, מולדובה: יום ראשון של הבנאים | the builders' free day | park | Sat | groups by language | volleyball, phone calls home | - | - | atm
+מטפלת וקשיש על ספסל | carer and pensioner on a bench | boulevard | 9-12, 16-18 | two | she knows every remedy, he every government | sit with them | yes role:carer | atm
+אוליבייה, שתי שכנות | two neighbours, one salad | stairs | 31 Dec | Kyiv and Moscow, two bowls | the argument is about the apple | taste both and swear | - | own
+אינג׳רה ביום שישי | injera on Fridays | street of the south | Fri 12-16 | families of grown-ups | one plate, eight hands | tear, dip, stay | - | own
+השולחן של האנגלים | the English speakers' Friday | cafe | Fri 10-13 | seven from four continents | "in this country", twenty times, with love | answer in Hebrew: they applaud | - | own
+רופא, רוקחת, מתכנת | Arab doctor, pharmacist, programmer | hospital, pharmacy, office | all day | in every role | "take it after the meal, not instead" | greet in both languages | yes room:clinic room:pharm | atm
+המקהלה הגאה | the community's choir | hall | Tue 20-22 | 40 | four voices and one quarrel about the tempo | - | - | own
+שנה שלישית בארץ | third year here, still answered in English | cafe | all day | one, very patient | Hebrew goes in, English comes out | answer in Hebrew: a hug | - | atm
+## help
+סבא שהלך לאיבוד | a lost grandfather | street | afternoon | one in slippers | he looks for a cinema that closed long ago | walk him home | yes scene:lost_grandpa | own
+אדם מתעלף | somebody faints | street | noon | one, ten who advise | "give him air" and nobody moves | first aid, ambulance | yes scene:faint verb:help | own
+תיק נשכח | the forgotten purse | bench | all day | nobody | a purse, a list, a photograph | give it back | yes scene:purse_left | own
+שיחה עם מי שישן בחוץ | a talk with somebody who sleeps outside | bench | evening | one with a name | "do you have five minutes instead of five shekels?" | sit, ask what is needed, call the night team | yes verb:coin verb:chat | own
+קו חם, משמרת לילה | the night line | flat, phone | 22-6 | volunteers of every age | long pauses, a kettle | - | - | own
+ניקוי חוף אחרי סערה | beach clean-up after the storm | beach | Fri 9-12 | 40 with gloves | eleven shoes, all left | - | - | own
+הולכים איתך בטלפון הביתה | somebody walks you home on the phone | phone | 22-3 | a volunteer and one who walks | "I hear your keys, good night" | - | - | own
+## trick
+חוטף תיקים על קטנוע | bag snatcher | street | evening | one, fast | a scream, a strap, an engine | run after him | yes scene:bag_snatcher | atm
+גנב אופניים עם משחזת | the bicycle thief with a grinder | rack | broad daylight | one, quite calm | sparks, people walk around them | ask for the key: he is offended | - | atm
+"מדברים מהבנק" | "this is your bank" | phone | 10-16 | a friendly voice, a call centre behind it | "only the code you have just received" | read him a recipe instead | - | own
+כרטיס זוכה בחצי מחיר | the winning ticket for half the price | street | noon | one, very friendly | he has no time to cash it himself | send him to the booth | yes scene:lottery | own
+צמיד במתנה | the bracelet as a gift | square | 11-19 | one, twenty bracelets | "for you, my friend", then the price | give it back slowly | - | own
+חבילה שמחכה לשני שקלים | the parcel that needs two shekels | phone | always | everybody gets it | a link with one letter too many | warn the stairwell | - | own
+## sea
+מטריות שבורות בפח | broken umbrellas in every bin | street | after rain | the wind | black spiders with their legs in the air | - | - | atm
+17 מעלות, מעיל פוך | 17 degrees and down coats | everywhere | December | locals in down, tourists in shorts | two climates at one crossing | - | - | atm
+השלולית והקטנוע | the puddle and the scooter | street | rain | one white pair of trousers | a wave, a silence | warn them or laugh | yes scene:puddle | own
+גלים של ארבעה מטר | four-metre waves at the port | port | storm | 100 with phones | the railing disappears, a cheer | - | - | own
+ים ריק, אדם אחד | one man on an empty beach | beach | winter noon | one in a chair | he comes every day since he retired | - | - | own
+## senior
+ספסל הנשים עם התיקים | the bench of the handbags | boulevard | 16-18 | four | - | sit down: be examined | yes role:grandma | own
+קורס זיכרון | memory course | community centre | Tue 10 | 20 | nobody remembers the room | - | - | own
+הזוג הוותיק | the old couple | boulevard | 16-18 | two, fifty years | they quarrel about a bench | sit between them: peace | yes scene:old_couple | own
+ערב ריקודים במועדון | pensioners' club, dance evening | club | Wed 17-20 | 60 | nine women for every man, he is tired | ask the one by the wall | - | own
+העגלה עוקפת | the shopping trolley overtakes | pavement | 8-11 | one woman, celery | "watch it, dear" | carry it up the kerb | yes role:grandma | own
+שחמט בשעה קבועה | chess at a fixed hour | boulevard | 16-19 | the same two since the eighties | one sentence a day | - | yes role:fig_chess do:chess | own
+## student
+ישנים בספרייה | asleep in the library | library | 14-18 | one on a book of law | a line of print on the cheek | wake gently | yes role:student | own
+סיכומים למכירה | summaries for sale | board | end of term | one who always listened | "with colours, without guarantee" | - | - | own
+משמרת לילה בקיוסק | the night shift at the kiosk | kiosk | 22-6 | one student, two books | chocolate, taxi drivers, philosophy | test him in anatomy | yes role:kiosk | own
+מסיבת סוף סמסטר | end-of-term party | roof | January | 80 | a playlist by committee | - | - | own
+חוזר מהמילואים לשיעור | back from reserve duty to class | campus | winter | one, half in uniform | forty pages behind, everybody sends summaries | - | yes role:soldier | own
+## visit
+תייר עם מפת נייר | tourist with a paper map | street | all day | - | "Dizengoff" in five pronunciations | show the way | yes verb:way role:tourist | atm
+המדריך איבד אחד | the tour that loses one | square | 10-16 | 24 of 25 | a flag, a list, a very calm guide | find him at the falafel | yes scene:tour_guide | own
+כלה באוטובוס | the bride on the bus | stop | afternoon | one in white, a whole bus | she has a card for the bus and no pocket | hold the dress | yes scene:dress_bus | own
+"אפשר לצלם אותנו?" | "could you take a picture of us?" | sights | all day | two, one telephone | "one more, with the sky" | take it: they have no feet | yes verb:photo | own
+מזוודה בארבע בבוקר | a suitcase at four in the morning | street | 3-5 | one who is late or early | the wheels wake the street | - | - | own
+דירת תיירים והוועד | the holiday flat and the house | house | weekends | six guests, one committee | "which floor is the code?" | - | - | own
+## season
+סיכום שנה באפליקציה | the year in numbers | phone | end of December | everybody | 214 coffees, 9 dates | - | - | own
+מבצעי סוף שנה | end-of-year sale | shops | 26-31 Dec | everybody who only looked | "everything must go", it comes back in January | - | - | own
+מסיבת המשרד | the office party | office | 28-31 Dec | 40, one manager with a hat | speeches, crisps, a prize for the kitchen | - | - | own
+חושך בחמש | dark at five | everywhere | December | everybody | "already?" at the same minute | - | - | own
+כולם בחוץ לארץ | everybody is abroad | phone | 25 Dec-3 Jan | those who stayed | a city with parking | - | - | own
+## inst
+קופת חולים, מספר 84 | the health fund: number 84 | clinic | 7-19 | 20 | everybody knows whose turn it is | pull a number | yes do:number | own
+חזרת להקה במקלט | band rehearsal in the shelter | shelter | Tue 20-23 | four | drums underfoot | - | yes thread:th_rehearsal | own
+בית ספר ריק בערב | the empty school | school | 17-21 | a caretaker | chairs on tables, a drawing of a bus | walk in, write on the board | yes do:chalk | own
+לוח המודעות של המרכז הקהילתי | the board of the community centre | centre | 8-21 | the secretary, a queue | belly dancing covers chess | hang a note, sign up | yes do:hang do:signup | own
+"החבילה בסניף אחר" | post office: "the parcel is at another branch" | post | 8-18 | 15 and a number | an envelope that has seen more than you | ask again, politely | yes do:parcel | own
+הטופס שחסר | the office and the missing form | bureau | 8-13 | 12 on chairs | "form seventeen, not seventeen a" | bring it: there is a new one | yes do:form | own
+הספרייה | the library | library | 9-20 | students, a sleeper, a reader of ninety | pages, a cough, a glance | read, take back | yes do:browse do:bookback | own
+התיאטרון בין הצגות | the theatre between shows | theatre | 10-18 | cleaners, one actor | an empty hall that listens | peek, sit | yes do:peek do:ticket2 | own
+מדריכי הצופים על הגג | the scouts' roof and flag | youth centre | evening | grown-up leaders | knots, a rope, a quarrel about the knot | climb, tie | yes do:climb | own
+## screen
+משפיענית וטייק שביעי | take seven of "a normal morning" | boulevard | morning | one | - | walk through | yes role:influencer | atm
+צוות סרט חוסם רחוב | a film crew blocks the street | street | 6-20 | 25 and one who shouts "quiet" | a rain machine in the sun | argue, watch, walk through | yes scene:film_shoot | own
+כתב בשידור חי | reporter on air | Kaplan | 20:00 | one, a light, five who wave | "behind me one can see" and nobody sees | wave, answer | yes scene:on_air | own
+צלם אוכל על כיסא | standing on a chair to photograph food | cafe | noon | one on a chair, four hungry | the soup is cold and famous | hold the light | - | own
+## green
+דבורים על הגג | bees on a roof | roof | mornings | two in white | a hum above the traffic, a jar with a street name | - | - | own
+קיפוד בלילה | a hedgehog at night | garden | 21-3 | one, busy | a rustle, everybody whispers | - | - | own
+חרציות במגרש ריק | crown daisies on an empty lot | lot | January | dogs, a photographer | yellow until the crane comes | - | - | own
+מפוח נגד עלים | leaves against the blower | boulevard | 6-9 | one machine, one street awake | the leaves move to the neighbour | - | - | own
+## shift
+נהג מונית ומשמרת | the taxi driver's night | rank | 22-6 | three | tea from a thermos, all politics solved | - | yes role:taxi | own
+המאבטח בכניסה | the guard at the entrance | office | 7-19 | one who knows a thousand faces | "you had your hair cut" | greet him by name | yes room:office | own
+שוטרים וקפה | police with coffee | kiosk | 2-4 | two | a radio that coughs | sit down: they ask about you | yes role:police | own
+## game
+קובייה בקיוסק | the lottery booth | kiosk | all day | - | "if I win I stay, only on a higher floor" | play | yes scene:lottery | atm
+משחק תפקידים בפארק | live role play | park | Sat | 15 in cloaks | a dragon is a man with a sheet | - | - | own
+ערב קונסולות | console night | bar | Mon 19-23 | 20 to 40 | a scream, a thumb, "again" | - | - | own
+קלפי אספנות | trading cards | shop | Thu 18-22 | men of forty with folders | "this one paid for my car" | - | - | own
+טורניר שח בבר | chess in a bar | bar | every second week, 19-23 | 24 with clocks | beer, silence, one slap on the clock | - | - | mu

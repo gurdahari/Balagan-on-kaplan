@@ -112,7 +112,7 @@ export const LINES = {
     ['s_youth_mega_4', 'תודה למי שבא מהצפון, תודה למי שבא מהדרום, ותודה לאמא של נתי על הסנדוויצ׳ים!', "Thank you to those from the north, thank you to those from the south, and thank you to Nati's mum for the sandwiches!", { shout:true, mood:.6 }],
   ],
   s_list:[
-    ['s_list_1', 'עשרים ושלושה. עשרים וארבעה. לא, אותך כבר ספרתי, אתה עם הכובע.', "Twenty-three. Twenty-four. No, I counted you already, you're the one with the hat.", { mood:.2 }],
+    ['s_list_1', 'עשרים ושלושה. עשרים וארבעה. לא, אותך כבר ספרתי, זה עם הכובע.', "Twenty-three. Twenty-four. No, I counted you already, you're the one with the hat.", { mood:.2 }],
     ['s_list_2', 'מי זה היה אמור להביא את הדבק? כתוב פה ״דבק: נתי״. נתי!', "Who was supposed to bring the glue? It says here \"glue: Nati\". Nati!", { mood:.4 }],
     ['s_list_3', 'האוטובוס יוצא בעשר ורבע. לא בעשר ועשרים. בעשר ורבע.', 'The bus leaves at quarter past ten. Not at twenty past. At quarter past.', { mood:.2 }],
     ['s_list_4', 'מהפכות נופלות על מים ועל שירותים. אצלי יש גם וגם.', "Revolutions fail because of water and toilets. I've got both.", { mood:.3 }],
