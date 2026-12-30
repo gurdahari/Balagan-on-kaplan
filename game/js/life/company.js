@@ -10,6 +10,8 @@ const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.le
 /** what a thread may ask for: the tie itself and what it counts as */
 export const counts = (tie, L) => !L || L.includes(tie) || words(TIES[tie]?.is).some(k => L.includes(k));
 const OFF = [0, 0, 0, 0], WIDE = [-1.35, 1.45];
+/** of the couples and dates so many are two women or two men */
+const SAME = 1/7;
 /** places that are only a direction: home, work, the sea, the rally */
 const FAR = { home:(C, p) => spot(C.K.g.minds?.of(p)?.life?.home, p), work:(C, p) => spot(C.K.g.minds?.of(p)?.life?.work, p), beach:(C, p) => ({ x:p.x-700, z:p.z-60 }), rally:C => C.K.g.rally?.on && C.K.g.rally.stage ? { x:C.K.g.rally.stage.x, z:C.K.g.rally.stage.z } : null, corner:(C, p) => C.K.goal(p) }, spot = (h, p) => h && h.x != null && dist2(h.x, h.z, p.x, p.z) > 900 ? { x:h.x, z:h.z } : null;
 
@@ -149,11 +151,11 @@ export class Companies {
   bind(C) { this.g.minds?.join?.(C); }
   fits(D, m) { if (!m.every((p, i) => { const a = D.sex?.[i], b = D.age?.[i], f = m[0].sex, s = p.sex; return (!a || (a === '=' ? s === f : a === 'x' ? !i || s !== f : a === s)) && (!b || (b === 'old') === old(p.av)); })) return false; return D.n.includes(m.length) && (D.age || m.every(p => old(p.av) === old(m[0].av)) || D.is === 'work'); }
   /** what they could be to each other, by how they look */
-  guess(m) { let n = 0; const L = []; for (const k in TIES) { const D = TIES[k]; if (D.w && this.fits(D, m) && !(k === 'running')) { L.push([k, D.w]); n += D.w; } } n *= R(); for (const q of L) if ((n -= q[1]) <= 0) return q[0]; return 'friends'; }
+  guess(m) { let n = 0; const L = []; for (const k in TIES) { const D = TIES[k]; if (!D.w || k === 'running') continue; const w = this.fits(D, m) ? D.w : D.sex?.[1] === 'x' && this.fits({ ...D, sex:['=', '='] }, m) ? D.w*SAME : 0; if (w) { L.push([k, w]); n += w; } } n *= R(); for (const q of L) if ((n -= q[1]) <= 0) return q[0]; return 'friends'; }
   /** a tie that this first person can have, and the others who fit */
   cast(av) {
     const P = this.g.people, B = P.B.ready, sport = /^sports/.test(av.id); if (PLAIN.test(av.id)) return null; let n = 0; const L = []; for (const k in TIES) { const D = TIES[k], a = D.sex?.[0], b = D.age?.[0]; if (!D.w || sport !== (k === 'running') || a && a !== '=' && a !== 'x' && a !== av.sex || b && (b === 'old') !== old(av)) continue; L.push([k, D.w]); n += D.w; } if (!L.length) return null; n *= R(); let t = L[0][0]; for (const q of L) if ((n -= q[1]) <= 0) { t = q[0]; break; }
-    const D = TIES[t], c = one(D.n), m = [av]; for (let i = 1; i < c; i++) { const s = D.sex?.[i], a = D.age?.[i], sx = s === '=' ? av.sex : s === 'x' ? (av.sex === 'f' ? 'm' : 'f') : s, same = D.is === 'work' ? null : old(av); let q = null; for (let k = 0; k < 26 && !q; k++) { const o = P.pick(); if (!o || PLAIN.test(o.id) || sx && o.sex !== sx || (a ? (a === 'old') !== old(o) : same !== null && old(o) !== same) || t === 'running' && !/young/.test(o.tags.join())) continue; if (m.some(x => x.id === o.id) && k < 20) continue; q = o; } if (!q) return null; m.push(q); } return [t, m];
+    const D = TIES[t], c = one(D.n), m = [av], alike = D.sex?.[1] === 'x' && R() < SAME; for (let i = 1; i < c; i++) { const s = alike ? '=' : D.sex?.[i], a = D.age?.[i], sx = s === '=' ? av.sex : s === 'x' ? (av.sex === 'f' ? 'm' : 'f') : s, same = D.is === 'work' ? null : old(av); let q = null; for (let k = 0; k < 26 && !q; k++) { const o = P.pick(); if (!o || PLAIN.test(o.id) || sx && o.sex !== sx || (a ? (a === 'old') !== old(o) : same !== null && old(o) !== same) || t === 'running' && !/young/.test(o.tags.join())) continue; if (m.some(x => x.id === o.id) && k < 20) continue; q = o; } if (!q) return null; m.push(q); } return [t, m];
   }
   /** people who stand in a circle and talk */
   circle(gr, x, z, a0) { gr.t = 1e9; const C = this.make([...gr.m], null, { state:'stand', at:[x, z] }); C.a0 = a0; C.next = this.T+50+R()*170; return C; }
