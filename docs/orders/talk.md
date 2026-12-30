@@ -1,0 +1,14 @@
+# talk1 and talk2: threads, long conversations that lead somewhere (30 Dec, 13:15)
+
+The owner, today: "If two young women walk and talk, that has to be a sensible and very long conversation ... what they find out must lead to a conclusion and to something they do ... give the characters loads of text and complexity."
+
+Read `docs/SENSE.md` in main (the rule, the format `THREADS`, the list of deeds), then `docs/DIALOGUE.md` and `docs/handover/dialogue.md` (limits). Merge `origin/main`.
+
+**Each of you writes 70 threads**, each 14 to 30 turns, at least two ends with 2 to 6 turns and a deed of their own, facts in both languages. That is about 1,500 turns each. A thread is a small story with a want, an obstacle and a turn, in the way people in Tel Aviv really talk: unfinished sentences, interrupting, half a joke in the middle of something sad, army and school words, slang of the age, brand-free. Nobody explains what both know. The listener is a person too: has an own opinion, remembers what happened last time.
+
+* **talk1** (`game/data/dialogue/threads_street.js`): friends, flatmates, colleagues, study partners, army friends, neighbours, running group, dog people, band, tourists with a guide, taxi driver and passenger, shopkeeper and regular. Rent, work, being laid off, start-up nonsense, exits, reserve duty and coming home from it (with respect), parking, delivery gone wrong, a stolen scooter, the noise of the building site, a flat share meeting, a lost cat, who pays, a bad haircut, moving to the north or to Berlin and staying after all, whose turn for the rally, a cousin's wedding, the marathon, a landlord, a strange noise in the shelter, politics between two friends who vote differently and stay friends.
+* **talk2** (`game/data/dialogue/threads_heart.js`): couples of every kind, first date, just broken up, sisters, brothers, parent and grown-up child, grandmother and grandson of twenty-five, old friends of seventy, carer and the old person, ex who meets ex, best friends about somebody, a secret, a proposal planned, an illness that turns out harmless and one that does not, who looks after father, coming out to a mother who has known for years, being childless and asked about it, faith and leaving it and coming back, homesickness of somebody who works here from far away, forgiveness after ten years.
+
+Also, as `LINES`, half each: bridges, little answers, "where were we", reactions to what is around, goodbyes with a reason, "wait for me" (names in `SENSE.md`, about 250 together).
+
+Check with `node tools/dialogue/check.mjs` (teach it `THREADS` if `minds` has not done so yet: ids unique, facts used are given before, at least two ends, deeds from the list, gender forms). Read every tenth thread aloud in your head from start to end: does each line answer the one before? Would two people really go on talking? If not, rewrite. Push every 20 threads. Report with three complete threads as examples.

@@ -9,6 +9,7 @@ import * as life2 from './life_things.js';
 import * as scenes from './scenes.js';
 import * as deeds from './deeds.js';
 import * as minds from './minds.js';
+import * as citylife from './citylife.js';
 import * as table from './table.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
@@ -23,6 +24,7 @@ const ALL = [
   scenes,
   deeds,
   minds,
+  citylife,
   table,
   ...T1,
   ...T2,
