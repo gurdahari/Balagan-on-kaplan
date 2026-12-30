@@ -4,6 +4,7 @@ import math, collections
 import numpy as np
 from shapely import STRtree
 from shapely.geometry import LineString
+import os, pickle
 import gis, lanes
 def heading(g, s): a = g.interpolate(max(0, s-1.5)); b = g.interpolate(min(g.length, s+1.5)); return math.atan2(b.y-a.y, b.x-a.x)
 def turn(a, b): return abs((math.degrees(a-b)+180) % 360-180)
@@ -44,7 +45,7 @@ def fix(roads, TR, area):
 class Drift:
     """The street and path lines (OpenStreetMap) lie up to three metres beside the municipal plots, differently in every quarter. Narrow streets show it: their line should run in the middle
     between the plots. `Drift(x, y)` is that shift as a smooth field; everything drawn on the same photo (crossings, benches) moves with it."""
-    def __init__(self, surf, ROW, box_, cell=40., rad=110.):
+    def __init__(self, surf, ROW, box_, nb=None, cell=40., rad=110.):
         from scipy.interpolate import RegularGridInterpolator as RG
         tree = STRtree(lanes.flat(ROW)); A = []
         S = [r for r in surf if r['k'] != 'service' and not r['bri'] and r['g'].length > 32]; smp = [lanes.sample(r['g'].coords, max(4, int(r['g'].length/8))) for r in S]; at = np.cumsum([0]+[len(s[0]) for s in smp]); I = lanes.cuts(np.concatenate([s[1] for s in smp]), np.concatenate([s[2] for s in smp]), tree, 20.)
@@ -60,6 +61,9 @@ class Drift:
                 w = np.exp(-((A[:, 0]-x)**2+(A[:, 1]-y)**2)/(2*rad*rad)); d = np.zeros(2)
                 for _ in range(8): e = A[:, 4]-N@d; u = w/(1+(e/1.1)**2); d = np.linalg.solve((N*u[:, None]).T@N+np.eye(2)*2., (N*u[:, None]).T@A[:, 4])
                 F[i, j] = d
+        if nb:                                               # beside another region its shift counts, faded out over 160 m
+            U, V, G = pickle.load(open(os.path.join(nb['work'], 'ground.pkl'), 'rb'))['drift']; s = nb['own'][0]-16; k = int(np.argmin(abs(X-s))); I = lambda x: int(np.argmin(abs(U-x))); q = np.clip([int(round((y-V[0])/cell)) for y in Y], 0, len(V)-1); out = np.array([max(V[0]-y, y-V[-1], 0) for y in Y]); D = (G[I(X[k])][q]-F[k])*np.exp(-out/130.)[:, None]
+            for i, x in enumerate(X): F[i] = F[i]+D*max(0, 1-(X[k]-x)/160) if x <= X[k] else np.where((out == 0)[:, None], G[I(x)][q], F[i])
         self.X, self.Y, self.F = X, Y, F; self.f = RG((X, Y), F, bounds_error=False, fill_value=0.); e = A[:, 4]-(N*self.f(A[:, :2])).sum(1)
         print('street lines shifted by', np.hypot(F[..., 0], F[..., 1]).max().round(1), 'm at most; beside the middle of narrow streets before', np.percentile(abs(A[:, 4]), [50, 80]).round(1), 'after', np.percentile(abs(e), [50, 80]).round(1))
     @staticmethod
