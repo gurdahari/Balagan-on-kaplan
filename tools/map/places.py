@@ -70,6 +70,7 @@ def address(a):
 from shapely import STRtree
 EDG = []; EK = []
 for m, x, y, why in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_fix.json'))).get('front', []):      # a wall that carries shops although it stands back from the street line (tools/rooms/houses.mjs does the same)
+    if not any(b['mid'] == m and b['play'] for b in B): continue          # the house stands in the other region
     b, i = min(((b, i) for b in B if b['mid'] == m and b['play'] for i in range(len(b['p']))), key=lambda q: LineString([q[0]['p'][q[1]], q[0]['p'][(q[1]+1) % len(q[0]['p'])]]).distance(Point(x, y))); b['e'][i] = 2
 for b in B:
     if not b['play']: continue

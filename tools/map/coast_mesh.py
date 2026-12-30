@@ -67,7 +67,7 @@ class Mesh:
         if k not in s.memo: s.memo[k] = {(round((x+a)/F), round((y+b)/F)) for dx, dy in ((0, 0), (CELL, 0), (-CELL, 0), (0, CELL), (0, -CELL)) if s.fine(X+dx, Y+dy) for x, y, z, _ in s.leaves(zone, X+dx, Y+dy, tol) for a in (0, z) for b in (0, z)}
         return s.memo[k]
     def knotted(s, p, x, y, z, K):
-        """the piece p of the square x, y, z with these points on its edges, 2 mm outside so that they survive the triangulation"""
+        """the piece p of the square x, y, z with these points on its edges, 2 mm inside: so they are corners that no triangle can leave out"""
         def ring(c):
             out = []
             for (ax, ay), (bx, by) in zip(c[:-1], c[1:]):
@@ -76,7 +76,7 @@ class Mesh:
                     a, b = ((ax, ay), (bx, by))
                     if abs(a[i]-e) > 1e-6 or abs(b[i]-e) > 1e-6: continue
                     u, w = a[1-i], b[1-i]; L = [q*F for q in range(math.ceil(min(u, w)/F), math.floor(max(u, w)/F)+1) if min(u, w)+.01 < q*F < max(u, w)-.01 and ((round(e/F), q) if i == 0 else (q, round(e/F))) in K]
-                    out += [(e+o*.002, v) if i == 0 else (v, e+o*.002) for v in (L if w > u else L[::-1])]; break
+                    out += [(e-o*.002, v) if i == 0 else (v, e-o*.002) for v in (L if w > u else L[::-1])]; break
             return out
         return Polygon(ring(list(p.exterior.coords)), [ring(list(r.coords)) for r in p.interiors])
     def flat(s, X, Y):
@@ -104,11 +104,7 @@ class Mesh:
                 if q.is_empty: continue
                 for d in [q] if plane else [q.intersection(Polygon([(x, y), (x+z, y), (x, y+z)])), q.intersection(Polygon([(x+z, y+z), (x, y+z), (x+z, y)]))]:
                     for t in polys(d, .002):
-                        k = K and z > F; v, ix = s.tri(s.knotted(t, x, y, z, K) if k else t); h = [hf(a, b) for a, b in v]
-                        if k and len(ix):                      # upright slivers on an edge that close no gap: out
-                            v3 = np.asarray(v)[ix]; on = np.zeros(len(ix), bool)
-                            for a, e in ((0, x), (0, x+z), (1, y), (1, y+z)): on |= (np.abs(v3[:, :, a]-e) < .004).all(1)
-                            if on.any(): P = np.column_stack([v, [q+s.T(a, b) for q, (a, b) in zip(h, v)]])[ix]; c = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); ix = ix[~on | (np.hypot(c[:, 0], c[:, 1]) > .012*np.ptp(v3, axis=1).max(1))]
+                        v, ix = s.tri(s.knotted(t, x, y, z, K) if K and z > F else t); h = [hf(a, b) for a, b in v]
                         if len(ix): s.add(key, v, h, ix, layer)
     def bottom(s, g, layer=37):
         """closes hairline gaps: .22 m under the ground, in cells with fine heights a plate every 16 m below the lowest point"""

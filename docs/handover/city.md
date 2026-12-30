@@ -1,11 +1,8 @@
-# city: state on 30 Dec, evening
+# city: state on 30 Dec, night
 Design, commands and files: `city_build.md`. Cutting and loading by quarters: `quarters.md`.
 
-**Done:** region 1 (Hilton beach to Charles Clore: beaches, promenade with steps, cliff, marina, breakwaters, streets, houses, businesses, trees, walking net), joined with the centre in one street graph; yards, gates, booths, courts, shade roofs and names of the institutions in both regions; ToHa 2 (`tools/landmarks/toha2.py`), city hall terrace, Bikurim school; lanes that hung over a kerb.
+**In the game:** the centre and the sea strip from the Hilton beach to Charles Clore, one map: one street graph, one walking net, one set of quarters (`tools/map/regions.json` lists both regions). Beaches, sea bed, promenade with steps, cliff, marina, breakwaters, water with waves and foam (`game/js/world/sea.js`), hotels with their names on the roof, streets, houses, businesses, trees; yards, gates, booths, courts, shade roofs and names of the institutions; ToHa 2 (`tools/landmarks/toha2.py`), city hall terrace, Bikurim school.
 
-**Region 1 is built but not switched on:** the game without the loading by quarters (`work/speed`) knows neither the fine heights nor the ground kinds 38-40. After that branch is merged:
-1. `cp tools/map/regions.new.json tools/map/regions.json`
-2. in `tools/map`: `python quarters.py`, `node ../rooms/settle.mjs`, `python quarters.py`
-3. `node tools/landmarks/far.mjs` (ToHa 2 is new)
+**Build everything again:** `both.sh` (see `city_build.md`), then `check.py` for each region and `gaps.py` for the strip (jumps in the sand). Whoever changes `places_list.tsv`, `places_fix.json` or a rule in `settle.mjs` only needs `PLACES=1 tools/map/both.sh 4 4`.
 
-**Next, needs an order:** what stands under "Known and left" in `city_build.md`; things for `sea` (water, umbrellas, hotels as landmarks) have their places in `tools/map/regions/beach/sites.json`.
+**Next, needs an order:** what stands under "Known and left" in `city_build.md`; for `sea`: umbrellas, lifeguard huts, boats, swimmers, sounds, Opera Tower and hotels as landmarks (places in `tools/map/regions/beach/sites.json`).

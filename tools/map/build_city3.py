@@ -51,9 +51,9 @@ for r in SEG:
         c=dict(c) if not isinstance(c,dict) else c
         if c.get('en'): en[p]=c['en']
 TR={'א':'a','ב':'b','ג':'g','ד':'d','ה':'h','ו':'o','ז':'z','ח':'h','ט':'t','י':'i','כ':'k','ך':'k','ל':'l','מ':'m','ם':'m','נ':'n','ן':'n','ס':'s','ע':'a','פ':'p','ף':'f','צ':'ts','ץ':'ts','ק':'k','ר':'r','ש':'sh','ת':'t'}
-names=[]; miss=0
+names=[]; miss=0; EN2=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'street_en.json'),encoding='utf8'))['names']
 for n in A['names']:
-    e=en.get(n)
+    n={'بلفور':'בלפור','סםטת תחכמוני':'סמטת תחכמוני'}.get(n,n); e=en.get(n) or EN2.get(n)
     if n and not e: miss+=1; e=''.join(TR.get(c,c) for c in n).title()
     names.append([n,e or ''])
 print('names',len(names),'without english',miss,names[:12])
