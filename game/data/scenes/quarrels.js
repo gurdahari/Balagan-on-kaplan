@@ -23,10 +23,10 @@ export default [
   ends:{ paper:{}, witness:{ like:{ d:-.1 } }, paid:{ like:{ d:.9, a:.3 }, later:{ d:['אתה! הדוח! קח קפה, קח מאפה, קח מה שאתה רוצה!',"You! The ticket! Have a coffee, have a pastry, have whatever you want!"] } }, praise:{ like:{ a:.5, d:-.4 } } } },
 
 { id:'oat_milk', name:['החלב האחרון','The last oat milk'], w:3, at:'shop', unit:'grocery market greens health kiosk', when:{ hours:[8, 21] },
-  cast:{ a:{ who:'tel_aviv_hipster', sex:'any', age:'young', at:[-.45, 1.5], to:'b', hand:'milk', mood:.4 }, b:{ who:'hitech', sex:'any', age:'young', at:[.45, 1.5], to:'a', mood:.4 } },
+  cast:{ a:{ who:'tel_aviv_hipster', sex:'any', age:'young', at:[-.45, 1.5], to:'b', hand:'milk_carton', mood:.4 }, b:{ who:'hitech', sex:'any', age:'young', at:[.45, 1.5], to:'a', mood:.4 } },
   play:{
     start:['wait .8', ['b','סליחה, היד שלי הייתה עליו קודם.',"Excuse me, my hand was on it first."], ['a','היד שלך הייתה על שקדים.',"Your hand was on almond."], ['b','זו הייתה תחנת ביניים.',"That was a stopover."], ['a','זה חלב השיבולת האחרון בשכונה.',"This is the last oat milk in the neighbourhood."], ['b','אני {רגיש|רגישה}.',"I'm intolerant."], ['a','ללקטוז?',"To lactose?"], ['b','לאנשים.',"To people."], ['a','יש לי מכונת קפה חדשה ואורחים בחמש.',"I have a new coffee machine and guests at five."], ['b','לי יש יום רע.',"I have a bad day.",{ mood:.7 }]],
-    tug:['a pair b tug 2.6', 'a drop milk', 'sound drop.plastic a', 'event spill .4 a b milk', ['a','יופי. עכשיו אין לאף אחד.',"Lovely. Now nobody has any.",{ mood:.8 }], ['b','נשאר שקדים.',"There's still almond."], ['a','אף אחד לא רוצה שקדים.',"Nobody wants almond."], 'a+b leave', 'end spilled'],
+    tug:['a pair b tug 2.6', 'a drop milk_carton', 'sound drop.plastic a', 'event spill .4 a b milk', ['a','יופי. עכשיו אין לאף אחד.',"Lovely. Now nobody has any.",{ mood:.8 }], ['b','נשאר שקדים.',"There's still almond."], ['a','אף אחד לא רוצה שקדים.',"Nobody wants almond."], 'a+b leave', 'end spilled'],
     cow:['a+b look me 4', 'wait 1.2', ['a','רגיל?',"Regular?",{ to:'me' }], ['b','של פרה?',"From a cow?",{ to:'me' }], 'wait .8', ['a','<בוא|בואי>, נתחלק.',"Come on, we'll share.",{ to:'b' }], 'a+b leave', 'end united'],
     half:[['b','ומי שומר על הקרטון?',"And who keeps the carton?",{ to:'me' }], ['a','נפגשים אצלי כל בוקר?',"We meet at my place every morning?",{ to:'b' }], 'wait 1.2', ['b','שמעתי הצעות גרועות יותר.',"I've heard worse offers.",{ mood:.2 }], 'a+b do laugh 2', 'a leave', 'b leave', 'end morning'] },
   can:[['a','half','להציע להתחלק','Suggest sharing it',{ say:['אז תחצו. חצי ליטר לכל אחד.',"So split it. Half a litre each."] }], ['b','cow','להזכיר שיש גם חלב רגיל','Mention that there is regular milk',{ say:['יש שם מקרר שלם של חלב רגיל.',"There's a whole fridge of regular milk in there."] }]],
@@ -52,11 +52,11 @@ export default [
   can:[['a','moti','לקרוא לכלב','Call the dog',{ say:['לכאן, חמוד! מי ילד טוב?',"Here, sweetie! Who's a good boy?"] }], ['a','bag','לתת שקית','Hand over a bag',{ say:['יש לי שקית. הנה.',"I've got a bag. Here."], do:'give' }]],
   ends:{ picked:{}, bag:{ like:{ a:.4, b:.3 }, later:{ a:['היי! תראה, שקיות. שני גלילים. בזכותך.',"Hey! Look, bags. Two rolls. Thanks to you."] } } } },
 
-{ id:'zuz', name:['זוז','Move'], w:2, at:'pavement', when:{ hours:[8, 23], era:2026 }, set:{ scooter:[.75, .35, .6] },
-  cast:{ a:{ who:'grandpa', sex:'m', age:'old', at:[-.6, .2], to:'b', mood:.6 }, b:{ who:'scooter_rider', sex:'m', age:'young', at:[1.1, -.35], to:'a', mood:.4 } },
+{ id:'zuz', name:['זוז','Move'], w:3, at:'ebike', when:{ hours:[8, 23], era:2026 },
+  cast:{ a:{ who:'grandpa', sex:'m', age:'old', at:[-.75, 1], to:'b', mood:.6 }, b:{ who:'scooter_rider', sex:'m', age:'young', at:[.7, .95], to:'a', mood:.4 } },
   play:{
     start:['wait .6', ['a','תזוז!',"Move!",{ shout:true, to:'b' }], ['b','זה זוז.',"It's a Move."], ['a','אז תזיז!',"So move it!",{ mood:.8 }], ['b','לא, ככה קוראים לו. זוז.',"No, that's what it's called. Move."], ['a','אני יודע מה זה זוז! אני אומר זוז!',"I know what 'move' means! I'm saying: move!",{ shout:true }], ['b','ואני אומר שהזוז לא זז. נגמרה הסוללה.',"And I'm saying the Move won't move. The battery's dead."], ['a','אז למה קוראים לו זוז?',"Then why is it called Move?"], 'wait 1.2', ['b','זאת דווקא שאלה טובה.',"That's actually a good question.",{ mood:.2 }]],
-    push:['b do push 2', ['b','הנה. זז.',"There. Moved."], ['a','הוא לא זז. הזזת אותו.',"It didn't move. You moved it."], 'a leave', 'end pushed'],
+    push:['b face 0,0', 'b do push 2', ['b','הנה. זז.',"There. Moved."], ['a','הוא לא זז. הזזת אותו.',"It didn't move. You moved it."], 'a leave', 'end pushed'],
     lift:['wait .8', ['a','סוף סוף מישהו שמדבר פחות.',"At last somebody who talks less.",{ to:'me' }], ['b','תודה, אחי. ארבעים קילו, הדבר הזה.',"Thanks, brother. It weighs forty kilos, this thing.",{ to:'me' }], 'event help .3 me a', 'end lifted'],
     ride:[['b','נגמרה לו הסוללה. הוא בן שנתיים, הוא כבר קשיש.',"The battery's dead. It's two years old, that's ancient.",{ to:'a' }], ['a','אני בן שמונים ושתיים. ואני זז.',"I'm eighty-two. And I move.",{ mood:.3 }], 'a+b do laugh 2', '> push'] },
   can:[['b','lift','להזיז את הקורקינט','Move the scooter',{ say:['רגע. הנה.',"One second. There."], do:'pickup' }], ['a','ride','להציע לו לרכוב','Suggest that he rides it',{ say:['אולי פשוט תיסע עליו מפה?',"Why don't you just ride it away?"] }]],
