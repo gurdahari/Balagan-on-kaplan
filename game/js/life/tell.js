@@ -4,20 +4,22 @@ const side = (s, w) => { const i = s.indexOf('|'); return i < 0 ? s : w ? s.slic
 const AN = /^(an?|the) /, NTH = [['השני|השנייה','other'],['השלישי|השלישית','third'],['הרביעי|הרביעית','fourth']], DOG = ['הכלב |הכלבה ','the dog '], REL = { cousin:['הבן דוד של |הבת דודה של ',"cousin"], mum:['אמא של |אמא של ','mother'] };
 /** what somebody is called: his own name = [he, en], otherwise by the role; first = the first time in a story */
 export function called(m, en, first) {
-  if (!m) return en ? 'somebody' : 'מישהו'; const f = m.sex === 'f', q = ROLES[m.role]; if (m.of && REL[m.role]) return en ? own(called(m.of, 1))+' '+REL[m.role][1] : side(REL[m.role][0], f)+called(m.of, 0); if (m.role === 'dog' && m.name) return (first ? side(DOG[en ? 1 : 0], f) : '')+m.name[en ? 1 : 0];
+  if (!m) return en ? 'somebody' : 'מישהו'; if (m.tags?.has('me')) return en ? 'you' : 'הדמות שלכם'; const f = m.sex === 'f', q = ROLES[m.role]; if (m.of && REL[m.role]) return en ? own(called(m.of, 1))+' '+REL[m.role][1] : side(REL[m.role][0], f)+called(m.of, 0); if (m.role === 'dog' && m.name) return (first ? side(DOG[en ? 1 : 0], f) : '')+m.name[en ? 1 : 0];
   let n = side(m.name ? m.name[en ? 1 : 0] : q ? q[en ? 1 : 0] : en ? 'somebody' : 'מישהו', f); if (m.nth > 1) { const o = NTH[Math.min(m.nth, 4)-2]; n = en ? n.replace(/^the /, 'the '+o[1]+' ') : n[0] === 'ה' ? n.replace(/^(\S+)/, '$1 '+side(o[0], f)) : n+' '+side(o[0], f); } return n;
 }
+/** grammar: the word for the player is feminine in Hebrew, whoever plays */
+const fem = (m, en) => m?.sex === 'f' || !en && !!m?.tags?.has('me');
 const own = n => n === 'you' ? 'your' : /s$/.test(n) ? n+"'" : n+"'s";
 /** a thing: 0 = a thing, 1 = the thing, 2 = the bare word */
 export function thingName(w, en, f = 0) { const id = typeof w === 'string' ? w : w?.what || w?.id, q = GOODS[id] || FURNITURE[id]; if (!q) return en ? ['something','it','thing'][f] : ['משהו','הדבר','דבר'][f]; const [a, b] = q[en ? 2 : 1].split('|'); if (!en) return f ? b || 'ה'+a : a; const d = b || 'the '+a.replace(AN, ''); return f === 0 ? a : f === 1 ? d : d.replace(AN, ''); }
 const PRO = [['ל','לו','לה'],['את ','אותו','אותה'],['מאחורי ','מאחוריו','מאחוריה'],['אחרי ','אחריו','אחריה'],['באוזני ','באוזניו','באוזניה'],['על ','עליו','עליה'],['עם ','איתו','איתה'],['מול ','מולו','מולה'],['מ','ממנו','ממנה'],['ב','בו','בה'],['','הוא','היא']];
 /** one happening as a sentence without a full stop. o.free = without the doer's name, o.pro = the target is he or she, o.seen = who was named before */
 export function sentence(e, en, o = {}) {
-  const q = DEEDS[e.deed], K = KINDS[e.kind]; if (!K) return ''; const w = e.who, t = e.to || e.own || null, wf = w?.sex === 'f', tf = t?.sex === 'f', v = e.by?.to, no = q?.he?.includes('%v') && !v; let s = en ? !no && q?.en || K[3] : !no && q?.he || K[2]; const nm = m => called(m, en, o.seen && m && !o.seen.has(m)), it = t && (t.role === 'cat' || t.role === 'crow');
+  const q = DEEDS[e.deed], K = KINDS[e.kind]; if (!K) return ''; const w = e.who, t = e.to || e.own || null, wf = fem(w, en), tf = fem(t, en), v = e.by?.to, no = q?.he?.includes('%v') && !v; let s = en ? !no && q?.en || K[3] : !no && q?.he || K[2]; const nm = m => called(m, en, o.seen && m && !o.seen.has(m)), it = t && (t.role === 'cat' || t.role === 'crow'), me = en && t?.tags?.has('me');
   s = s.replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, a, b) => t ? a : b).replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => wf ? b : a).replace(/<([^|>]*)\|([^>]*)>/g, (_, a, b) => tf ? b : a);
-  if (s.includes('%t')) { if (o.pro) { if (en) s = s.replace("%t's", it ? 'its' : tf ? 'her' : 'his').replace(/%t/g, it ? 'it' : tf ? 'her' : 'him'); else for (const [p, m, f] of PRO) if (s.includes(p+'%t')) { s = s.replace(p+'%t', tf ? f : m); break; } } else { const n = nm(t); s = en ? s.replace("%t's", own(n)).replace(/%t/g, n) : fuse(s, '%t', n); } }
+  if (s.includes('%t')) { if (o.pro) { if (en) s = s.replace("%t's", me ? 'your' : it ? 'its' : tf ? 'her' : 'his').replace(/%t/g, me ? 'you' : it ? 'it' : tf ? 'her' : 'him'); else for (const [p, m, f] of PRO) if (s.includes(p+'%t')) { s = s.replace(p+'%t', tf ? f : m); break; } } else { const n = nm(t); s = en ? s.replace("%t's", own(n)).replace(/%t/g, n) : fuse(s, '%t', n); } }
   if (s.includes('%v')) s = en ? s.replace(/%v/g, nm(v)) : fuse(s, '%v', nm(v)); const g = e.what || e.good; s = en ? s.replace('%W', thingName(g, 1, 1)).replace('%w', thingName(g, 1, 0)).replace('%o', thingName(g, 1, 2)) : fuse(fuse(s, '%W', thingName(g, 0, 1)), '%w', thingName(g, 0, 0));
-  return o.free || !w && NONE.has(e.kind) ? s : nm(w)+' '+s;
+  if (en && w?.tags?.has('me')) s = s.replace(/^was /, 'were ').replace(/^is /, 'are '); return o.free || !w && NONE.has(e.kind) ? s : nm(w)+' '+s;
 }
 const NONE = new Set(['rain','wind','power','alarm','panic','fire']);
 /** ל and ב swallow the ה of the word behind them */

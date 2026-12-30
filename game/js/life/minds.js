@@ -83,8 +83,8 @@ export class Minds {
   // ---------------------------------------------------------------- something happens
   /** e: { kind, x, z, k, r, who, to, what, tags, by, acc }. who and to are minds here */
   event(e) {
-    const kd = kindOf(e.kind); if (!kd) return null; const K = KIND[kd]; e.kind = kd; e.v = K.v; e.k ??= .45; e.r ??= K.r; e.t = this.t; this.stats.events++; let c = e.by?.chain; if (!c || c.end) { if (e.k < .1) return null; c = new Chain(++this.n, this.t, e); this.chains.push(c); this.stats.chains++; e.step = 0; e.by = null; } else e.step = Math.max(e.by.step || 0, e.late || 0)+1; e.chain = c;
-    if (e.tags && !(e.tags instanceof Set)) e.tags = new Set(Array.isArray(e.tags) ? e.tags : words(e.tags)); if (e.who?.mind) { this.enter(c, e.who); c.done.add(e.who.id+kd+(e.to?.id ?? e.what?.id ?? '')); if (kd === 'leave' || kd === 'flee') c.done.add(e.who.id+kd); } if (e.to?.mind) this.enter(c, e.to); c.log.push(e); c.n++; const w = e.v[D.pain]+e.v[D.loss]+e.v[D.rude]+e.v[D.law], boss = e.who?.owner;  if (e.who && w > .3 && (!c.peak || w*e.k > c.peak.w)) { c.peak = { w:w*e.k, e }; } if (e.who?.mind && e.to?.mind && e.who !== e.to && w > .2) c.harm.push({ by:boss?.mind && boss !== e.to ? boss : e.who, to:e.to, e, sorry:false }); this.judge(e, c); this.nature(e, c); this.W.told?.(e); return e;
+    const kd = kindOf(e.kind); if (!kd) return null; const K = KIND[kd]; e.kind = kd; e.v = K.v; e.k ??= .45; e.r ??= K.r*(this.W.wide || 1); e.t = this.t; this.stats.events++; let c = e.by?.chain; if (!c || c.end) { if (e.k < .1) return null; c = new Chain(++this.n, this.t, e); this.chains.push(c); this.stats.chains++; e.step = 0; e.by = null; } else e.step = Math.max(e.by.step || 0, e.late || 0)+1; e.chain = c;
+    if (kd === 'topple' && e.what?.thing) e.what.fallen = true; if (e.tags && !(e.tags instanceof Set)) e.tags = new Set(Array.isArray(e.tags) ? e.tags : words(e.tags)); if (e.who?.mind) { this.enter(c, e.who); c.done.add(e.who.id+kd+(e.to?.id ?? e.what?.id ?? '')); if (kd === 'leave' || kd === 'flee') c.done.add(e.who.id+kd); } if (e.to?.mind) this.enter(c, e.to); c.log.push(e); c.n++; const w = e.v[D.pain]+e.v[D.loss]+e.v[D.rude]+e.v[D.law], boss = e.who?.owner;  if (e.who && w > .3 && (!c.peak || w*e.k > c.peak.w)) { c.peak = { w:w*e.k, e }; } if (e.who?.mind && e.to?.mind && e.who !== e.to && w > .2) c.harm.push({ by:boss?.mind && boss !== e.to ? boss : e.who, to:e.to, e, sorry:false }); this.judge(e, c); this.nature(e, c); this.W.told?.(e); return e;
   }
   enter(c, m) { if (!c.who.has(m)) c.who.set(m, c.who.size); }
   /** did I see who it was? */
@@ -114,7 +114,7 @@ export class Minds {
     });
     this.crowd = n; if (c.n >= LIMIT.acts || this.t-c.t0 > LIMIT.secs || e.step >= LIMIT.step) { c.stop = 'limit'; return; }
     // the one it was done to first, then those who are moved most; never the whole street
-    let left = LIMIT.wide+(e.k > .6 ? 1 : 0)-(c.open > 3 ? 1 : 0)-(e.step > 8 ? 1 : 0), t = this.t+.4+this.r()*.8; while (left > 0 && S.length) { let b = 0; for (let i = 2; i < S.length; i += 2) if (S[i+1] > S[b+1]) b = i; const m = S[b], s = S[b+1]; S[b] = S[S.length-2]; S[b+1] = S[S.length-1]; S.length -= 2; if (!c.who.has(m) && c.who.size >= LIMIT.actors) continue; if (m !== e.to && m !== e.who && this.r() > .4+s*.6) { this.W.look?.(m, e, s); continue; } this.later(t, { m, e, c }); t += .9+this.r()*1.5; left--; }
+    let left = LIMIT.wide+(e.k > .6 ? 1 : 0)-(c.open > 3 ? 1 : 0)-(e.step > 8 ? 1 : 0), t = this.t+(e.wait || 0)+.4+this.r()*.8; while (left > 0 && S.length) { let b = 0; for (let i = 2; i < S.length; i += 2) if (S[i+1] > S[b+1]) b = i; const m = S[b], s = S[b+1]; S[b] = S[S.length-2]; S[b+1] = S[S.length-1]; S.length -= 2; if (!c.who.has(m) && c.who.size >= LIMIT.actors) continue; if (m !== e.to && m !== e.who && this.r() > .4+s*.6) { this.W.look?.(m, e, s); continue; } this.later(t, { m, e, c }); t += .9+this.r()*1.5; left--; }
     for (let i = 0; i < S.length; i += 2) this.W.look?.(S[i], e, S[i+1]);
   }
   later(t, q) { q.t = t; q.c.open++; const Q = this.q; let i = Q.length; while (i > 0 && Q[i-1].t > t) i--; Q.splice(i, 0, q); }
@@ -125,7 +125,7 @@ export class Minds {
   }
   // ---------------------------------------------------------------- somebody decides
   answer(q) {
-    const { m, e, c } = q; if (m.out || c.stop || m.left === c.id && e.to !== m) return; if (m.act || !this.W.free(m, e)) { if (!q.again) { q.again = 1; this.later(this.t+1.5+this.r(), q); } return; } const b = this.choose(m, e, c); if (!b) { this.W.look?.(m, e, .3); return; } this.begin(m, b, e, c);
+    const { m, e, c } = q; if (m.out || c.stop || m.left === c.id && e.to !== m) return; if (m.act || !this.W.free(m, e)) { if (!q.again) { q.again = 1; this.later(this.t+1.5+this.r(), q); } return; } const b = this.choose(m, e, c); if (!b) { this.W.silent?.(m, e); this.W.look?.(m, e, .3); return; } this.begin(m, b, e, c);
   }
   /** all numbers this decision can look at */
   see(m, e, c) {
@@ -137,7 +137,7 @@ export class Minds {
     const X = this.see(m, e, c), tired = e.step*.03+c.n*.012; let best = null, bs = 0;
     const beast = m.tags.has('animal'); for (const d of this.deeds) {
       if (d.beast !== beast || d.on && !d.on.has(e.kind) || (c.count[d.id] || 0) >= d.max) continue; let u = d.b; for (const i of d.I) u += d.W[i]*X[i]; if (u+d.W[AT.tie]+.3 < d.min+tired+bs) continue; // even a friend would not change it
-      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok) continue;
+      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
         const s = u+d.W[AT.tie]*X[AT.tie]-d.min-tired-(c.count[d.id] || 0)*.1+(this.r()+this.r()-1)*.26; if (s > bs) { bs = s; best = { d, t, s, key }; } break; }
     }
     return best;
@@ -148,7 +148,7 @@ export class Minds {
       case 'who': if (e.who) { L.push(e.who); if (e.who.owner?.mind) L.push(e.who.owner); } break; case 'to': if (e.to) L.push(e.to); else if (e.kind === 'rain') { const q = this.find(m, 6, p => !p.holds('lend') && !p.tags.has('animal')); if (q) L.push(q); } else if (e.who && (e.kind === 'fall' || e.kind === 'cry' || e.kind === 'lost' || e.kind === 'faint' || e.kind === 'loose' || e.kind === 'weird' || e.v[D.need] > .3)) L.push(e.who); break;
       case 'self': L.push(m); break; case 'crowd': case 'cousin': case 'mum': L.push(null); break; case 'owner': if (m.found?.owner && !m.found.owner.out) L.push(m.found.owner); break;
       case 'hurt': for (let i = c.harm.length-1; i >= 0; i--) { const h = c.harm[i]; if (h.by === m && !h.sorry && !h.over && !h.to.out) { L.push(h.to); break; } } break;
-      case 'cop': L.push(this.find(m, 30, q => q.tags.has('police'))); break; case 'thing': if (e.what?.thing && !e.what.gone && (!d.want || e.what.tags.has(d.want))) L.push(e.what); else { const q = this.W.thing(m.x, m.z, d.far+4, m, d.want); if (q) L.push(q); } break;
+      case 'cop': L.push(this.find(m, 30, q => q.tags.has('police'))); break; case 'thing': if (e.what?.thing && !e.what.gone && !(e.what.fallen && d.want === 'topple') && (!d.want || e.what.tags.has(d.want))) L.push(e.what); else { const q = this.W.thing(m.x, m.z, d.far+4, m, d.want); if (q) L.push(q); } break;
       case 'mate': { const t = this.find(m, 9, q => q !== e.who && q !== e.to && m.tie(q) > .3 && !q.tags.has('animal')) || (this.r() < .4 ? this.find(m, 5, q => q !== e.who && q !== e.to && !q.tags.has('animal')) : null); if (t) L.push(t); break; }
       case 'any': { const N = this.near; N.length = 0; this.W.all(m.x, m.z, Math.max(d.far, 4), (q, r) => { if (q !== m && q !== e.to && q !== e.who && !q.out) N.push(q, r); }); for (let k = 0; k < 6 && N.length; k++) { let b = 0; for (let i = 2; i < N.length; i += 2) if (N[i+1] < N[b+1]) b = i; L.push(N[b]); N[b] = N[N.length-2]; N[b+1] = N[N.length-1]; N.length -= 2; } if (d.at === 'any' && d.id === 'grabfood' && e.to?.has.length) L.unshift(e.to); break; }
     } return L;
@@ -160,7 +160,7 @@ export class Minds {
     const s = this.W.go(A); if (s >= 0) { A.s = s; this.later(this.t+s, { act:A, c }); } else c.open++; return A;
   }
   /** the body has finished (or could not reach the target) */
-  finish(A, ok = true) { if (A.over) return; A.c.open--; this.done(A, ok); }
+  finish(A, ok = true) { if (A.over) return; if (A.start) { A.over = true; if (A.m.act === A) A.m.act = null; if (ok) this.event(A.start); return; } A.c.open--; this.done(A, ok); }
   /** the thing that plays a part in it */
   tool(d, m, t, e) { for (const f of d.does) { if (f.op === 'take') return t?.holds('food') && m.tags.has('animal') ? t.holds('food') : t?.holds('loot') || t?.holds('food'); if (f.op === 'keep') return t; } switch (d.id) { case 'splash': return m.holds('drink'); case 'hurl': return m.holds('soft'); case 'gift': return m.holds('gift'); case 'lend': return m.holds('lend'); case 'share': return m.holds('food'); case 'play': return m.holds('music'); case 'sell': case 'treat': return m.has.find(g => GOODS[g].set.has('gift') || GOODS[g].set.has('food') || GOODS[g].set.has('lend')) || 'water'; case 'returnit': return m.found; } return t?.thing ? t : null; }
   done(A, ok = true) {
@@ -187,7 +187,8 @@ export class Minds {
   /** goes away and is not part of this any more */
   exit(m, c) { m.left = c.id; this.W.exit?.(m); }
   /** the cousin, the mother or the police turn up and hear what it was about */
-  arrive(q) { const { m, c, come, e } = q; if (c.stop || m.out && come !== 'police') return; const n = this.W.come(come, m); if (!n) return; if (come !== 'police') { n.of = m; n.like(m, .8, 'family'); m.like(n, .8, 'family'); } this.enter(c, n); const a = this.event({ kind:'arrive', x:m.x, z:m.z, k:.4, who:n, to:null, by:e }), w = c.peak?.e || e; if (a) { this.touch(n, 0, w, 1.1); this.later(this.t+1.5+this.r()*2, { m:n, e:this.told(w, a.step, n, c), c }); } }
+  arrive(q) { const { m, c, come } = q; if (c.stop || m.out && come !== 'police') return; const n = this.W.come(come, m, p => { c.open--; if (p && !c.stop) this.here(q, p); }); if (n) this.here(q, n); else c.open++; }
+  here(q, n) { const { m, c, come, e } = q; if (come !== 'police') { n.of = m; n.like(m, .8, 'family'); m.like(n, .8, 'family'); } this.enter(c, n); const a = this.event({ kind:'arrive', x:m.x, z:m.z, k:.4, who:n, to:null, by:e }), w = c.peak?.e || e; if (a) { this.touch(n, 0, w, 1.1); this.later(this.t+1.5+this.r()*2, { m:n, e:this.told(w, a.step, n, c), c }); } }
   // ---------------------------------------------------------------- what nobody wanted
   nature(e, c) {
     if (c.stop) return; for (const R of this.rules) { if (!R.after.has(e.kind) || this.r() > R.p*clamp(e.k/.45, .5, 1.3)) continue; if (R.road && !this.W.road?.(e.x, e.z)) continue; const key = 'n'+R.gives; if ((c.count[key] || 0) >= 2) continue; c.count[key] = (c.count[key] || 0)+1; this.later(this.t+R.s[0]+this.r()*(R.s[1]-R.s[0]), { rule:R, e, c }); }
@@ -195,7 +196,7 @@ export class Minds {
   nature2(q) {
     const { rule:R, e, c } = q; if (c.stop) return; const x = e.who?.mind && !e.who.out ? e.who.x : e.x, z = e.who?.mind && !e.who.out ? e.who.z : e.z; let t = null, thing = null; if (R.thing) { thing = this.W.thing(x, z, R.near, null, R.thing); if (!thing) return; }
     if (R.to) { if (R.of === 'who') { if (e.who?.mind && this.fits(e.who, R.to)) t = e.who; } else { let bd = R.near; this.W.all(x, z, R.near, (m, d) => { if (m !== e.who && d+this.r()*2 < bd && !m.out && this.fits(m, R.to)) { bd = d; t = m; } }); } if (!t) return; }
-    if (R.to && t.act && !R.self) return; const once = (R.self ? t.id : e.who?.id || '')+R.gives; if (c.done.has('~'+once) || c.done.has(once+(R.self || !t ? '' : t.id))) return; c.done.add('~'+once); const g = R.to && R.to.find(s => s.startsWith('has:')), what = thing || (g ? t.holds(g.slice(4)) : null), ev = { kind:R.gives, x:t ? t.x : x, z:t ? t.z : z, k:R.k*(.85+this.r()*.3), who:R.self ? t : R.by === 'none' ? null : e.who, to:R.self ? null : t, what, by:e, acc:true };
+    if (R.to && t.act && !R.self) return; const once = (R.self ? t.id : e.who?.id || '')+R.gives; if (c.done.has('~'+once) || c.done.has(once+(!R.self && t ? t.id : thing ? thing.id : ''))) return; c.done.add('~'+once); const g = R.to && R.to.find(s => s.startsWith('has:')), what = thing || (g ? t.holds(g.slice(4)) : null), ev = { kind:R.gives, x:t ? t.x : x, z:t ? t.z : z, k:R.k*(.85+this.r()*.3), who:R.self ? t : R.by === 'none' ? null : e.who, to:R.self ? null : t, what, by:e, acc:true };
     for (const w of words(R.does)) { if (w === 'spend' && what && !what.thing) { t.lose(what); this.W.spent?.(t, what); } else if (w === 'wet' && t) t.wet = this.t+90; else if (w === 'down') { t.down = this.t+5; this.W.fell?.(t, ev); } else if (w === 'free') t.tags.delete('leash'); else if (w === 'dropit') { ev.what = this.W.drop(t, what); if (!ev.what) return; } } this.event(ev);
   }
   fits(m, L) { for (const s of L) { const no = s[0] === '!', w = no ? s.slice(1) : s, y = w === 'person' ? !m.tags.has('animal') : w === 'down' ? m.down > this.t : w === 'couple' ? !!m.partner : w === 'single' ? m.tags.has('single') && !m.partner : w.startsWith('has:') ? !!m.holds(w.slice(4)) : m.tags.has(w); if (y === no) return false; } return true; }

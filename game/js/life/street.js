@@ -26,7 +26,7 @@ export class Street {
   }
   // ---- what the minds ask of the world
   all(x, z, r, f) { for (let i = 0; i < this.m.length; i++) { const m = this.m[i]; if (m.out) continue; const d = Math.hypot(m.px-x, m.pz-z); if (d <= r) f(m, d); } }
-  thing(x, z, r, m, tag) { let b = null, bd = r; for (const s of this.stuff) { if (s.gone || tag && !s.tags.has(tag) || !tag && s.owner === m) continue; const d = Math.hypot(s.x-x, s.z-z); if (d < bd) { bd = d; b = s; } } return b; }
+  thing(x, z, r, m, tag) { let b = null, bd = r; for (const s of this.stuff) { if (s.gone || s.fallen && tag === 'topple' || tag && !s.tags.has(tag) || !tag && s.owner === m) continue; const d = Math.hypot(s.x-x, s.z-z); if (d < bd) { bd = d; b = s; } } return b; }
   free(m) { return !m.out && !(m.down > this.t); }
   road() { return this.P.road; }
   go(A) { const { m, d, to } = A; let s = d.s; if (to && to !== m && to.x !== undefined) { const dx = to.x-m.x, dz = to.z-m.z, D = Math.hypot(dx, dz); if (D > d.far) { const k = (D-d.far*.8)/D; m.px += dx*k; m.pz += dz*k; s += (D-d.far)/(d.run ? 3.4 : 1.7); } } else if (d.id === 'flee') { m.px += this.r() < .5 ? -7 : 7; } return s; }
