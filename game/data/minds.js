@@ -25,6 +25,9 @@ export const KINDS = {
   demand:['rude .2 show .2', 8, '{דרש|דרשה} מ%t פיצויים', 'demanded damages from %t'],
   warn:['rude .22 show .3', 13, '{העיר|העירה} ל%t', 'told %t off'],
   mimic:['rude .3 fun .6 show .35', 11, '{חיקה|חיקתה} את %t', 'did an impression of %t'],
+  // a hand held out that nobody took
+  tryhug:['warm .1', 4, '{רצה|רצתה} לחבק את %t', 'wanted to hug %t'], tryfive:['fun .1', 4, '{הרים|הרימה} ל%t יד לכיף', 'held up a hand to %t for a high five'], tryshake:['warm .1', 4, '{הושיט|הושיטה} ל%t יד', 'held out a hand to %t'],
+  trydance:['fun .1 show .1', 5, '{הזמין|הזמינה} את %t לרקוד', 'asked %t to dance'], trycalm:['warm .1', 4, '{ניסה|ניסתה} להרגיע את %t', 'tried to calm %t down'],
   refuse:['rude .12', 6, '{סירב|סירבה} ל%t', 'said no to %t'],
   cutin:['rude .7 law .15 show .25', 9, '{עקף|עקפה} את %t בתור', 'jumped the queue in front of %t'],
   breakup:['rude .3 loss .4 show .6 noise .2', 15, '{נפרד|נפרדה} מ%t באמצע הרחוב', 'broke up with %t in the middle of the street'],
@@ -223,7 +226,7 @@ export const GOODS = {
   coffee:['drink hot gift','קפה|הקפה','a coffee'], icecoffee:['drink gift','קפה קר|הקפה הקר','an iced coffee'], beer:['drink','בירה|הבירה','a beer'], juice:['drink gift','מיץ גזר|מיץ הגזר','a carrot juice'], sahlab:['drink hot gift','סחלב|הסחלב','a cup of sahlab'], water:['drink gift','בקבוק מים|בקבוק המים','a bottle of water'], soup:['drink hot gift','מרק כתום|המרק הכתום','a pumpkin soup'],
   pita:['food soft','פיתה עם פלאפל|הפיתה עם הפלאפל','a falafel in pita'], burekas:['food soft gift','בורקס|הבורקס','a burekas'], pizza:['food soft gift','מגש פיצה|מגש הפיצה','a pizza'], sufganiya:['food soft gift','סופגנייה|הסופגנייה','a doughnut'], schnitzel:['food soft','שניצל בחלה|השניצל בחלה','a schnitzel in challah'], cake:['food soft gift','עוגת גבינה|עוגת הגבינה','a cheesecake'], seeds:['food gift','גרעינים|הגרעינים','a bag of sunflower seeds'],
   clementines:['roll','שקית קלמנטינות|הקלמנטינות','a bag of clementines|the clementines'], lemons:['roll','ארגז לימונים|הלימונים','a crate of lemons|the lemons'], books:['roll','ערימת ספרים|הספרים','a pile of books|the books'], papers:['roll wind','ערימת טפסים|הטפסים','a pile of forms|the forms'],
-  flowers:['gift soft love','זר פרחים|זר הפרחים','a bunch of flowers|the flowers'], ring:['loot love','טבעת|הטבעת','a ring'], umbrella:['lend wind','מטרייה|המטרייה','an umbrella','rain splash wind'], coat:['lend','מעיל|המעיל','a coat'], tissue:['gift','טישו|הטישו','a tissue'], book:['gift','ספר מתח|ספר המתח','a thriller'], hat:['wind','כובע|הכובע','a hat'],
+  flowers:['gift soft love','זר פרחים|זר הפרחים','a bunch of flowers|the flowers'], ring:['loot love','טבעת|הטבעת','a ring'], umbrella:['lend wind','מטרייה|המטרייה','an umbrella','rain splash wind'], coat:['lend','מעיל|המעיל','a coat'], tissue:['gift','טישו|הטישו','a tissue'], book:['gift','ספר מתח|ספר המתח','a thriller'], hat:['wind','כובע|הכובע','a hat'], car:['','מכונית|המכונית','a car'],
   phone:['phone loot','טלפון|הטלפון','a phone'], wallet:['loot','ארנק|הארנק','a wallet'], keys:['loot','צרור מפתחות|צרור המפתחות','a bunch of keys|the keys'], bag:['loot','תיק|התיק','a bag'], laptop:['laptop loot','מחשב נייד|המחשב הנייד','a laptop'], parcel:['loot','חבילה|החבילה','a parcel'],
   sax:['music','סקסופון|הסקסופון','the saxophone'], guitar:['music','גיטרה|הגיטרה','the guitar'], speaker:['music','מוזיקה מהרמקול|הרמקול','music from a speaker|the speaker'], accordion:['music','אקורדיון|האקורדיון','the accordion'], drum:['music','תוף|התוף','the drum'],
 };
