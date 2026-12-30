@@ -7,10 +7,10 @@ const { sin, cos, atan2, abs, hypot, min, PI } = Math, NMAX = 26, FAR = 52, M4 =
 const blot = () => { const n = 30, V = [0,0,0], N = [0,1,0], C = [1,1,1,1], I = []; for (const [k, a] of [[.80,1],[1,0]]) for (let i = 0; i < n; i++) { const t = i/n*2*PI, r = k*(1+.13*sin(2*t+1)+.09*sin(3*t+4)+.06*sin(5*t)+.03*sin(9*t)); V.push(sin(t)*r, 0, cos(t)*r); N.push(0,1,0); C.push(1,1,1,a); } for (let i = 0; i < n; i++) { const j = (i+1)%n; I.push(0, 1+i, 1+j, 1+i, 1+n+i, 1+n+j, 1+i, 1+n+j, 1+j); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g; };
 export class Puddles {
   constructor(g) { this.g = g; this.L = []; this.T = 0; this.t = 0; this.a = 0; this.wash = 0; }
-  make() { const m = this.m = new THREE.InstancedMesh(blot(), new THREE.MeshStandardMaterial({ color:0x15191c, roughness:.05, metalness:0, vertexColors:true, transparent:true, opacity:0, depthWrite:false, envMapIntensity:1.5, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }), NMAX); m.count = 0; m.frustumCulled = false; m.renderOrder = 2; m.castShadow = false; m.receiveShadow = true; this.g.R.scene.add(m); }
+  make() { const m = this.m = new THREE.InstancedMesh(blot(), new THREE.MeshStandardMaterial({ color:0x0e1114, roughness:.05, metalness:0, vertexColors:true, transparent:true, opacity:0, depthWrite:false, envMapIntensity:1.5, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }), NMAX); m.count = 0; m.frustumCulled = false; m.renderOrder = 2; m.castShadow = false; m.receiveShadow = true; this.g.R.scene.add(m); }
   update(dt) {
     const g = this.g, w = smooth(.22, .55, g.sky.wet), h = g.sky.hours, on = w > 0 || h > 7 && h < 10.5; this.T += dt; if (!on && !this.L.length) return; if ((this.t -= dt) <= 0) { this.t = 1.7; this.look(w > 0, on); }
-    if (!this.L.length) return; const o = w > 0 ? .30+.36*w : .42; this.a = damp(this.a, o, .8, dt); if (this.m) this.m.material.opacity = this.a; this.cars();
+    if (!this.L.length) return; const o = w > 0 ? .36+.40*w : .46; this.a = damp(this.a, o, .8, dt); if (this.m) this.m.material.opacity = this.a; this.cars();
   }
   /** which ones are near now */
   look(wet, on) {

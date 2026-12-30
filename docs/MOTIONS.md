@@ -4,13 +4,13 @@ Written by `tools/characters/motions_doc.py` from the pack, do not edit by hand.
 
 ## 1. Ways of walking, running, standing, sitting
 
-Chosen per person by `actors/ways.js` from the table `WAYS` in `game/data/gaits.js` (45 ways of being). They grow in the game out of a clip of the pack and a row of numbers, so they weigh nothing in the download; the first one who needs a motion pays about 3 ms.
+Chosen per person by `actors/ways.js` from the table `WAYS` in `game/data/gaits.js` (47 ways of being). They grow in the game out of a clip of the pack and a row of numbers, so they weigh nothing in the download; the first one who needs a motion pays about 3 ms.
 
 | motion | clips | for whom | bodies | seconds | what ends it | state |
 |---|---|---|---|---|---|---|
-| walking | `walk_aged` `walk_amble` `walk_angry` `walk_arm_lm` `walk_arm_rm` `walk_backache` `walk_balance` `walk_belly` `walk_belly_f` `walk_blind` `walk_boots` `walk_cane` `walk_cold` `walk_creep` `walk_dancer` `walk_flipflop` `walk_folded` `walk_gloomy` `walk_haul` `walk_haul_l` `walk_heels` `walk_hiker` `walk_hot` `walk_hug_lm` `walk_hug_rm` `walk_hurry` `walk_in_love` `walk_limp` `walk_limp_l` `walk_load` `walk_load_l` `walk_load_r` `walk_model` `walk_puffed` `walk_rail` `walk_rail_r` `walk_sad` `walk_shy` `walk_support_r` `walk_supported_l` `walk_swagger` `walk_texting` `walk_tipsy` `walk_tired` `walk_tourist` `walk_trolley` `walk_umbrella` `walk_waiter` `walk_wet` | all | 1 |  | loops, until something else begins | grown |
+| walking | `walk_aged` `walk_amble` `walk_angry` `walk_arm_lm` `walk_arm_rm` `walk_backache` `walk_balance` `walk_belly` `walk_belly_f` `walk_blind` `walk_boots` `walk_cane` `walk_cold` `walk_creep` `walk_dancer` `walk_flipflop` `walk_folded` `walk_gloomy` `walk_groove` `walk_haul` `walk_haul_l` `walk_heels` `walk_hiker` `walk_hot` `walk_hug_lm` `walk_hug_rm` `walk_hurry` `walk_in_love` `walk_lift_b` `walk_lift_f` `walk_limp` `walk_limp_l` `walk_load` `walk_load_l` `walk_load_r` `walk_model` `walk_pram` `walk_puffed` `walk_rail` `walk_rail_r` `walk_sad` `walk_shy` `walk_support_r` `walk_supported_l` `walk_swagger` `walk_texting` `walk_tipsy` `walk_tired` `walk_tourist` `walk_trolley` `walk_umbrella` `walk_waiter` `walk_wet` | all | 1 |  | loops, until something else begins | grown |
 | running | `run_aged` `run_bag` `run_bus` `run_dash` `run_heavy` `run_heels` `run_jogger` `run_panic` `run_scared` | all | 1 | 0.6 | loops, until something else begins | grown, pack |
-| standing | `stand_aged` `stand_akimbo` `stand_akimbo_1` `stand_akimbo_1r` `stand_belt` `stand_cane` `stand_cold` `stand_folded` `stand_folded_l` `stand_haul` `stand_haul_l` `stand_hip` `stand_hip_r` `stand_proud` `stand_rail` `stand_rail_r` `stand_ready` `stand_shy` `stand_spent` `stand_tap` `stand_tipsy` `stand_trolley` `stand_umbrella` `stand_wide` | all | 1 |  | loops, until something else begins | grown |
+| standing | `stand_aged` `stand_akimbo` `stand_akimbo_1` `stand_akimbo_1r` `stand_belt` `stand_cane` `stand_cold` `stand_folded` `stand_folded_l` `stand_groove` `stand_haul` `stand_haul_l` `stand_hip` `stand_hip_r` `stand_lift_b` `stand_lift_f` `stand_pram` `stand_proud` `stand_rail` `stand_rail_r` `stand_ready` `stand_shy` `stand_spent` `stand_tap` `stand_tipsy` `stand_trolley` `stand_umbrella` `stand_wide` | all | 1 |  | loops, until something else begins | grown |
 | sitting | `sit_ankles` `sit_cane` `sit_chin` `sit_cross` `sit_figure4` `sit_folded` `sit_forward` `sit_jitter` `sit_nap` `sit_prim` `sit_slump` `sit_turned` `sit_wide` | all | 1 |  | loops, until something else begins | grown |
 | walks of the pack | `walk_neutral_1` `walk_neutral_2` `walk_neutral_3` `walk_neutral_4` `walk_neutral_5` `walk_fast` `walk_fast_2` `walk_fast_3` `walk_slow` `walk_slow_2` `walk_stroll` `walk_stroll_2` `walk_cool` `walk_cool_2` `walk_proud` `walk_drunk` `walk_old` `walk_injured` `walk_bruised` `walk_back` `walk_bags` `walk_strap` `walk_pockets` `walk_backhands` `walk_phone` `walk_call` `walk_coffee` `walk_leash` `walk_hand_l` `walk_hand_r` | all | 1 | 0.9-2.5 | loops, until something else begins | pack |
 
@@ -153,7 +153,15 @@ Who does it, where and how often: `HABITS` in `game/data/habits.js`, played by `
 | pull a trolley up the kerb | `trolley_kerb` | suitcase or market trolley | 1 | 1.9 | its own end | new |
 | a hand on the rail | `walk_rail` `walk_rail_r` | old, limping, tipsy | 1 |  | the end of the rail | grown |
 | sideways through a narrow gap | `squeeze_l` `squeeze_r` | all | 1 | 1.1 | the other side | new, grown |
-| carry a mattress in pairs | `walk_haul` `stand_haul` | the tie `movers` | 2 |  | loops, until something else begins | grown |
+| carry a mattress, a door or a painting in pairs | `walk_haul` `stand_haul` | the tie `movers` | 2 |  | loops, until something else begins | grown |
+| carry a sofa in pairs | `walk_lift_f` `walk_lift_b` `stand_lift_f` `stand_lift_b` | the tie `movers` | 2 |  | loops, until something else begins | grown |
+| push an old pram full of shopping | `walk_pram` `stand_pram` | the way `pram` | 1 |  | loops, until something else begins | grown |
+| walk and stand to the music in the headphones | `walk_groove` `stand_groove` | the way `music` | 1 |  | loops, until something else begins | grown |
+| jump over a puddle | `leap_puddle` | not the old | 1 | 1.6 | its own end | new |
+| wave down a taxi or a bus | `hail` | all | 1 | 3.4 | its own end | new |
+| jog on the spot at the red light | `jog_spot` | runners | 1 | 0.7 | loops, until something else begins | new |
+| check the hair in a car window | `primp` | all | 1 | 5.2 | its own end | new |
+| look into a shop window | `peer_in` | all | 1 | 4.6 | its own end | new |
 | over a fence or a low wall | `step_over` `vault` `vault_both` `climb_over` `climb_over_2` | by `ABLE`: slim, plain, in love, drunk | 1 | 1.0-2.2 | its own end | new, pack |
 
 ## Everything else in the pack
