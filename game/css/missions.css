@@ -47,6 +47,7 @@
 .touch .mm{pointer-events:auto}.touch .bm{font-size:12px}.touch .bm .side{width:16em;top:.6em;right:calc(.6em + env(safe-area-inset-right));max-height:calc(100% - 1.2em)}.touch .bm .hp{bottom:.5em}
 /* choices while driving: at the side, the road stays free */
 .mpick.free{bottom:auto;top:24%;left:auto;right:1.1em;transform:none;width:min(20em,42vw);gap:.32em;font-size:.95em}.mpick.free .h{font-size:1.7em;text-align:start}.mpick.free button{padding:.5em .7em;background:rgba(20,17,13,.78)}.mpick.free .bar{order:9}
+.mpick button.hot{box-shadow:0 0 0 .14em var(--sun);animation:mhot .7s infinite alternate}@keyframes mhot{to{box-shadow:0 0 .9em .1em var(--sun)}}
 .touch .mpick.free{top:3.5em;right:calc(.8em + env(safe-area-inset-right));width:min(19em,38vw);font-size:.88em}
 /* touch: phone and map beside camera and pause, crouching beside jumping */
 .tpad.cam,.tpad.pause,.tpad.phone,.tpad.map{width:66px;padding:0;height:34px;border-radius:17px;top:10px}.tpad.phone{right:calc(50% + 74px)}.tpad.map{left:calc(50% + 74px)}.tpad.duck{right:calc(204px + env(safe-area-inset-right));bottom:26px;width:58px;height:58px}#touch.sneak .for-sneak{display:flex}

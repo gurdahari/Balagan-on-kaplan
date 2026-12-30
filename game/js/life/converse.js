@@ -1,6 +1,6 @@
 // People who are together talk, as long as somebody is there to hear it: threads of data/dialogue/threads_*.js with a beginning, facts, a conclusion and a deed; in between the short talks of data/dialogue and what
 // happened to them today (mind.news). One conversation is loud, the others murmur with their hands. Interrupted is not ended: "where were we". Format: docs/SENSE.md, how it works: docs/MINDS.md
-import { HANDS, ACTS, DUETS, WORDS, PLACES } from '../../data/company.js';
+import { HANDS, ACTS, DUETS, WORDS, PLACES, WAYS } from '../../data/company.js';
 import { counts } from './company.js';
 import { clamp, dist2 } from '../core/util.js';
 import { lang } from '../core/i18n.js';
@@ -8,7 +8,8 @@ import { gender } from '../audio/lines.js';
 const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.length|0], LOUD = 11.5, QUIET = 16, AGE = p => p.av?.tags?.includes('older') ? 'old' : p.av?.tags?.includes('young') ? 'young' : 'adult', TRAIT = new Set(WORDS.num.split(' '));
 /** short talks that suit a tie: one of these tags, none of those */
 const SMALL = { couple:['love family food home coffee money clothes', 'parking politics quarrel'], date:['love food coffee music curious', 'family quarrel'], family:['family food phone home health sad', 'love politics'], friends:['friends secret gossip food phone joke money army tech time clothes sport drink abroad', 'love family politics service traffic rent'], work:['work coffee tech money phone time', 'love family politics'], neighbours:['neighbours home health animals weather parking', 'love politics'] }, PLAIN = new Set(['neutral', 'hitech', 'student', 'tel_aviv_hipster', 'neighbour']);
-for (const k in SMALL) SMALL[k] = SMALL[k].map(words); const DAYS = 'sun mon tue wed thu fri sat'.split(' '), MOB = /^(activist|veteran|first_timer|neutral|drummer)/;
+for (const k in SMALL) SMALL[k] = SMALL[k].map(words); /** seconds of quiet between two subjects */
+const LULL = [20, 40], DAYS = 'sun mon tue wed thu fri sat'.split(' '), MOB = /^(activist|veteran|first_timer|neutral|drummer)/;
 /** 'b.kind>.55 !short student' for a cast, the facts so far and the speaker */
 const RULE = new Map(), rule = s => { let L = RULE.get(s); if (!L) RULE.set(s, L = words(s).map(t => { const [, no, w, n, op, v] = /^(!?)(?:([abcd])\.)?(\w+)(?:([<>])([\d.]+))?$/.exec(t) || [0, '', 'a', '_', '', '']; return { no:!!no, w, n, op, v:+v }; })); return L; };
 
@@ -33,7 +34,7 @@ export class Converse {
   /** a motion for somebody who stands, sits or walks */
   act(C, p, L, s, hear) {
     if (p.rag || p.brain && p.state !== 'crowd' || p.gone) return; const c = one(L); if (p.state === 'chat') { if (this.g.people.lib.get(c, p.sex)) p.act(c, { fade:.35 }); return; } if (p.state === 'sit') { const r = R(); if (C.tb) p.hold(hear ? r < .2 ? 'drink' : r < .38 ? 'eat' : r < .7 ? null : c : c, 'arms'); else if (!hear) p.hold(c, 'arms'); else p.hold(null); if (p.group) p.group.t = this.T+8; return; }
-    if (p.d2 > 15*15 || p.arms) return; if (hear) { if (R() < .4) p.gesture(R() < .7 ? 'g_nod' : one(HANDS.hear), { mask:'upper', w:.6, fade:.3 }); return; } p.gesture(c, { mask:C.way === 'hand' && p.state === 'walk' ? C.m[0] === p ? 'armL' : 'armR' : 'upper', w:.8, fade:.3, once:true });
+    if (p.d2 > 15*15 || p.arms) return; if (hear) { if (R() < .4) p.gesture(R() < .7 ? 'g_nod' : one(HANDS.hear), { mask:'upper', w:.6, fade:.3 }); return; } p.gesture(c, { mask:WAYS[C.way]?.clip && C.m.length === 2 && p.state === 'walk' ? C.m[0] === p ? 'armL' : 'armR' : 'upper', w:.8, fade:.3, once:true });
   }
   /** they look at each other, those who walk only now and then */
   look(C, p, s) { const o = this.to(C, p); for (const q of C.m) { if (q.rag || q.gone) continue; const t = q === p ? o : p; if (!t || q.state === 'walk' && R() < .3) continue; q.lookAt(t.x, (t.y ?? 0)+(t.state === 'sit' ? 1.28 : 1.58), t.z, q.state === 'walk' ? Math.min(s, 1.2+R()*2) : s+.5); } C.talks = p; }
@@ -60,7 +61,7 @@ export class Converse {
   }
   id(V, r, q) { return q[5] || `${V.th?.id || 'x'}.${r[0]}${r.n ? '_'+r.n : ''}`; }
   /** one line of a kind of data/dialogue; seconds */
-  kind(C, p, k) { const K = this.g.scape?.talk, l = K?.L.pick(words(k), p, K.ctx(p), K.V); if (!l) return .4; const to = this.to(C, p); if (this.log.length < 400) this.log.push([this.T|0, C.id, '-', p.sex, gender(l[1], p.sex, to?.sex || 'm'), l[0]]); C.talks = p; return K.line(p, l, to?.sex || 'm', to, { side:C.state !== 'stand', loose:true }) || .3; }
+  kind(C, p, k) { const K = this.g.scape?.talk, to = this.to(C, p), l = K?.L.pick(words(k), p, K.ctx(p, to), K.V); if (!l) return .4; if (this.log.length < 400) this.log.push([this.T|0, C.id, '-', p.sex, gender(l[1], p.sex, to?.sex || 'm'), l[0]]); C.talks = p; return K.line(p, l, to?.sex || 'm', to, { side:C.state !== 'stand', loose:true }) || .3; }
   /** names, work and home of those who talk */
   fill(C, V, s, en) { return s.replace(/\{([abcd]):([^{}|]*)\|([^{}|]*)\}/g, (_, w, m, f) => V.cast?.[w]?.sex === 'f' ? f : m).replace(/\{([abcd])(?:\.(\w+))?\}/g, (_, w, f) => { const p = V.cast?.[w]; if (!p) return ''; const L = this.mind(p)?.life; if (!f) return p.name?.[en] ?? p.name ?? ''; if (!L) return en ? 'work' : 'העבודה'; const W = L.work || L.was?.work; return f === 'work' ? W ? en ? W.en : W.he : en ? 'work' : 'העבודה' : f === 'firm' ? W?.firm?.[en] || (en ? 'work' : 'העבודה') : f === 'home' ? en ? L.home.en : L.home.he : f === 'job' ? (en ? L.J.en : L.J.he).split('|')[L.f && /\|/.test(en ? L.J.en : L.J.he) ? 1 : 0] : ''; }); }
   news(C, V, p) { const m = this.mind(p), n = m?.news; if (!n) return null; const L = this.g.scape?.talk?.L.L['cl_'+n.id]; C.done.add('news'+n.id+p.id); m.tags.delete('news'); if (!L?.length) return null; const l = one(L); return [l[0], '', l[1], l[2]]; }
@@ -84,8 +85,15 @@ export class Converse {
   }
   /** something near them is worth a word: then "where were we" */
   around(C, V, T) {
-    const g = this.g, p = C.m[R()*C.m.length|0]; let k = null, at = null; for (const a of g.life?.animals || []) if (dist2(a.x, a.z, p.x, p.z) < 36 && !C.m.includes(a.owner)) { k = 'see_dog'; at = a; break; } if (!k) for (const c of g.cars?.active || []) if (/scooter|bike|moped/.test(c.type) && dist2(c.x, c.z, p.x, p.z) < 64 && Math.abs(c.v?.speed || 0) > 3) { k = 'see_scooter'; at = c; break; } if (!k && g.rally?.on && g.rally.stage && C.state !== 'crowd' && dist2(g.rally.stage.x, g.rally.stage.z, p.x, p.z) < 420*420 && R() < .5) { k = 'see_rally'; at = { x:g.rally.stage.x, y:p.y, z:g.rally.stage.z }; } if (!k && C.state === 'walk') g.life?.find.units(p.x, p.z, 4.2, t => { if (!k && !/bank|office|health/.test(t.o.u?.kind || '')) { k = 'see_price'; at = t; } }); if (!k || (C.seen_ ||= new Set()).has(k)) return; C.seen_.add(k); this.stats.asides++;
-    const w = n => Object.keys(V.cast).find(c => V.cast[c] === n) || 'a', q = this.to(C, p); V.G.splice(V.i, 0, [['see', w(p), '', '', { kind:k }]], [['mm', w(q), '', '', { kind:'mm_yes mm_laugh' }]], [['mm', w(V.last === p ? q : p), '', '', { kind:'back_to' }]]); if (at) this.g.after(.6, () => { for (const m of C.m) if (!m.gone) m.lookAt(at.x, (at.y ?? 0)+(k === 'see_dog' ? .4 : 1.3), at.z, 2.6); });
+    const p = C.m[R()*C.m.length|0], o = this.sight(C, p); if (!o) return; const w = n => Object.keys(V.cast).find(c => V.cast[c] === n) || 'a', q = this.to(C, p); V.G.splice(V.i, 0, [['see', w(p), '', '', { kind:o.k }]], [['mm', w(q), '', '', { kind:'mm_yes mm_laugh' }]], [['mm', w(V.last === p ? q : p), '', '', { kind:'back_to' }]]); this.point(C, o);
+  }
+  /** what p can see now that is worth a word, everything once: { k, at } or null */
+  sight(C, p) { const g = this.g; let k = null, at = null; for (const a of g.life?.animals || []) if (dist2(a.x, a.z, p.x, p.z) < 36 && !C.m.includes(a.owner)) { k = 'see_dog'; at = a; break; } if (!k) for (const c of g.cars?.active || []) if (/scooter|bike|moped/.test(c.type) && dist2(c.x, c.z, p.x, p.z) < 64 && Math.abs(c.v?.speed || 0) > 3) { k = 'see_scooter'; at = c; break; } if (!k && g.rally?.on && g.rally.stage && C.state !== 'crowd' && dist2(g.rally.stage.x, g.rally.stage.z, p.x, p.z) < 420*420 && R() < .5) { k = 'see_rally'; at = { x:g.rally.stage.x, y:p.y, z:g.rally.stage.z }; } if (!k && C.state === 'walk') g.life?.find.units(p.x, p.z, 4.2, t => { if (!k && !/bank|office|health/.test(t.o.u?.kind || '')) { k = 'see_price'; at = t; } }); if (!k || (C.seen_ ||= new Set()).has(k)) return null; C.seen_.add(k); this.stats.asides++; return { k, at }; }
+  point(C, o) { if (o.at) this.g.after(.6, () => { for (const m of C.m) if (!m.gone) m.lookAt(o.at.x, (o.at.y ?? 0)+(o.k === 'see_dog' ? .4 : 1.3), o.at.z, 2.6); }); }
+  /** between two subjects they are quiet for a while: a look round, a hand in the hair, a word about what is there */
+  lull(C, V, T) {
+    const p = C.m[R()*C.m.length|0], q = this.to(C, p); C.t_ = T+4+R()*4; if (!p || p.gone || p.rag) return; if (V.saw !== V.count && R() < .4) { V.saw = V.count; const o = this.sight(C, p); if (o) { const s = this.kind(C, p, o.k); this.point(C, o); this.g.after(s+.3, () => { if (!C.over && q && !q.gone && !q.rag && this.loud === C) this.kind(C, q, 'mm_yes mm_laugh'); }); C.t_ = T+s+4+R()*3; return; } }
+    if (R() < .35 && q) p.lookAt(q.x, (q.y ?? 0)+1.5, q.z, 1.4); else if (!p.arms && p.d2 < 200) this.stage(C, V, p, one(['hair', 'think', 'look']), 2);
   }
   /** a word between two rows, for instance because somebody listens; then the row that was cut comes again */
   aside_(C, p, kind) { const V = C.conv; if (!V?.on) return; C.t_ = this.T+this.kind(C, p, kind)+.6; }
@@ -96,8 +104,8 @@ export class Converse {
   rows(L) { const G = []; let g = null; for (const r of L) { if (g && g[0][0] === r[0]) { r.n = g.length+1; g.push(r); } else G.push(g = [r]); } return G; }
   onward(C, V, T) {
     if (V.phase === 'say') { const e = this.finish(C, V); if (e) { V.phase = 'end'; V.fin = e; V.G = this.rows(e.say || []); V.i = 0; C.t_ = T; return; } V.phase = 'rest'; }
-    if (V.phase === 'end') { const e = V.fin; V.phase = 'rest'; V.on = false; this.stats.ended++; if (e.fact) this.learn(C, V, e.fact, V.cast.a); if (C === this.loud && V.th?.facts) this.told[V.th.id] = { t:Math.round(Date.now()/1000), d:this.day, f:[...V.facts].map(f => V.th.id+'.'+f) }; V.next = e.next || null; const s = this.deeds(C, V, e.do || []); C.t_ = T+s+1.6+R()*3; return; }
-    V.on = false; if (V.stop) { V.stop = 0; C.go(); } this.begin(C, V, T);
+    if (V.phase === 'end') { const e = V.fin; V.phase = 'rest'; V.on = false; this.stats.ended++; if (e.fact) this.learn(C, V, e.fact, V.cast.a); if (C === this.loud && V.th?.facts) this.told[V.th.id] = { t:Math.round(Date.now()/1000), d:this.day, f:[...V.facts].map(f => V.th.id+'.'+f) }; V.next = e.next || null; const s = this.deeds(C, V, e.do || []); C.t_ = T+s+3+R()*3; V.lull = V.next ? 0 : T+s+LULL[0]+R()*(LULL[1]-LULL[0]); return; }
+    V.on = false; if (V.stop) { V.stop = 0; C.go(); } if (V.lull > T) { this.lull(C, V, T); return; } this.begin(C, V, T);
   }
   /** the conclusion: what fits the facts, the characters and the moment */
   finish(C, V) { const E = V.th?.ends; if (!E) return null; let b = null, n = 0; for (const e of E) { if (e.needs && !e.needs.every(f => V.facts.has(f)) || e.if && !this.is(C, V, e.if, 'a')) continue; const w = (e.w ?? 1)*(e.if ? 2.2 : 1); n += w; if (R()*n < w) b = e; } return b || E.find(e => !e.if && !e.needs) || E[E.length-1]; }
@@ -117,7 +125,8 @@ export class Converse {
   begin(C, V, T) {
     const where = this.place(C), h = this.g.sky.hours, had = V.count = (V.count || 0)+1; let t = null, c = null, bs = -1; if (V.next) { const n = this.T0.find(q => q.id === V.next); V.next = null; const q = n && !C.done.has(n.id) && this.cast(C, n); if (q) { t = n; c = q[0]; } }
     if (!t && C.last_ !== 'rumour' && R() < .3) { const r = this.g.overheard?.rumour(C); if (r) { const m = R() < .5 ? C.m : [...C.m].reverse(), k = (id, w, kind) => [[id, w, '', '', { kind }]]; C.last_ = 'rumour'; this.stats.rumours = (this.stats.rumours || 0)+1; this.open(C, V, { id:'rumour' }, { a:m[0], b:m[1], c:m[2], d:m[3] }, [k('u1', 'a', 'ru_open'), k('u2', 'b', 'mm_go_on'), [['u3', 'a', r.he+'.', r.en+'.', { mood:.4 }]], k('u4', 'b', 'ru_react'), k('u5', 'a', 'ru_end')], 1); return; } }
-    if (!t) for (const q of this.T0) { if (q.only || C.done.has(q.id) || !this.fits(C, q, where, h)) continue; const a = this.heard.get(q.id); if (a !== undefined && T-a < 5400) continue; const k = this.cast(C, q); if (!k) continue; const s = (q.w ?? 1)*(.35+R())*(1+k[1]*.25)*(q.news ? 1.5 : q.after ? 1.8 : 1)*(a !== undefined ? .2 : this.told[q.id] ? .35 : 1); if (s > bs) { bs = s; t = q; c = k[0]; } }
+    const B = this.g.scape?.talk?.L.mind, near = !t && !!B?.V, S = near ? B.X.of(C.m[0], C.m[1] || null, {}) : null; if (near) B.middle(S); /* a subject that belongs to this place and hour comes sooner */
+    if (!t) for (const q of this.T0) { if (q.only || C.done.has(q.id) || !this.fits(C, q, where, h)) continue; const a = this.heard.get(q.id); if (a !== undefined && T-a < 5400) continue; const k = this.cast(C, q); if (!k) continue; const s = (q.w ?? 1)*(.35+R())*(1+k[1]*.25)*(q.news ? 1.5 : q.after ? 1.8 : 1)*(a !== undefined ? .2 : this.told[q.id] ? .35 : 1)*(near ? B.begins(q.id, S) : 1); if (s > bs) { bs = s; t = q; c = k[0]; } }
     const K = this.g.scape?.talk; if (K && (!t || !t.news && R() < .25) && C.last_ !== 'talk') { const k = this.aside(C, K, where); if (k) { const L = 'abcd', cs = {}; k.order.forEach((p, i) => cs[L[i]] = p); C.done.add(k.id); this.heard.set(k.id, T); C.last_ = 'talk'; this.stats.talks++; this.open(C, V, { id:k.id }, cs, k.lines.map((l, i) => [[String(i), L[l[0]], l[1], l[2], l[3] || {}]]), had); return; } }
     C.last_ = 'thread'; if (t?.after) for (const f of this.told[t.after]?.f || []) C.known.add(f); if (!t) { C.t_ = T+4+R()*6; this.mime(C, T); return; } C.done.add(t.id); this.heard.set(t.id, T); t.news ? this.stats.days++ : this.stats.threads++; this.open(C, V, t, c, this.rows(t.say), had);
   }
@@ -127,7 +136,7 @@ export class Converse {
       if (T.who.length > n || T.camp && !(where === 'rally' && T.camp.every(c => !c || c === C.m[0].camp)) || T.era && T.era !== e || T.who.some(w => !PLAIN.has(w) && !(where === 'rally' && MOB.test(w))) || C.done.has(T.id) || this.heard.has(T.id) || T.hour && (T.hour === 'night') !== night || !/^(street|window|queue)$/.test(T.where) && T.where !== where && !(where === 'cafe' && T.where === 'restaurant')) continue; const g = T.tags || []; if (!(where === 'rally' && T.where === where) && (!g.some(x => S[0].includes(x)) || g.some(x => S[1].includes(x)))) continue;
       const left = [...C.m], o = []; for (let i = 0; i < T.who.length; i++) { const s = T.sex?.[i], a = T.age?.[i], j = left.findIndex(p => (!s || s === 'any' || s === p.sex) && (!a || a === 'any' || (a === 'old') === (AGE(p) === 'old'))); if (j < 0) break; o.push(left.splice(j, 1)[0]); } if (o.length < T.who.length) continue; const s = R(); if (s > bs) { bs = s; b = { id:T.id, order:o, lines:T.lines }; } } return b;
   }
-  open(C, V, t, cast, G, had) { V.th = t; V.cast = cast; V.facts = new Set(); V.G = had > 1 && R() < .8 ? [[['br', G[0][0][1], '', '', { kind:t.ends ? 'br_new' : 'br_by_the_way' }]], ...G] : [...G]; V.i = 0; V.on = true; V.phase = 'say'; V.last = null; C.t_ = this.T+(had > 1 ? .8+R()*1.6 : .1); }
+  open(C, V, t, cast, G, had) { V.th = t; V.cast = cast; V.facts = new Set(); V.G = had > 1 ? [[['br', G[0][0][1], '', '', { kind:t.ends ? 'br_new' : 'br_by_the_way' }]], ...G] : [...G]; V.i = 0; V.on = true; V.phase = 'say'; V.last = null; C.t_ = this.T+(had > 1 ? .8+R()*1.6 : .1); }
   // ------------------------------------------------------------------ goodbyes, after a fall
   /** they part with a reason, a plan and a last word; true = it is taken care of */
   bye(C) {
