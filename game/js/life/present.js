@@ -44,7 +44,7 @@ export class Present {
   /** left standing in the middle of his sentence */
   left(p, to) { const T = this.T, m = this.g.minds?.of(p); if (this.b?.p === p) this.free(); if (!p.lookAt || p.rag || LOOSE.test(p.state)) return; this.turn(p, to, 2.2, p.state === 'walk'); if (to !== this.me) return; this.L.like(p, -.04); const r = R(), q = this.friend(p); this.g.after(.45+R()*.4, () => { if (p.gone || p.rag || !p.alive || p.say > this.T) return; if (r < .2+.2*(m?.hot ?? .4) && this.gap(p, to) < 10 && T > this.shoutT) { this.shoutT = T+12; this.stats.called++; this.call(p, to, 'pr_left'); } else if (r < .55) { this.sign(p, 'fid_shrug'); if (q) this.tell(p, q, 'pr_left_low'); else this.K && this.low(p, 'pr_left_low'); } else this.sign(p, r < .8 ? 'shake_head' : 'fid_shrug'); }); }
   /** one short loud line after somebody's back */
-  call(p, to, kind) { if (p.gone || p.rag || !p.alive) return 0; const K = this.K, l = K?.L.pick([kind], p, K.ctx(p), K.V); return l ? K.line(p, [l[0], l[1], l[2], { ...l[3], shout:true }], 'm', to, { loud:'loud', walk:p.state === 'walk', why:kind }) : 0; }
+  call(p, to, kind) { if (p.gone || p.rag || !p.alive) return 0; const K = this.K, l = K?.L.pick([kind], p, K.ctx(p, to), K.V); return l ? K.line(p, [l[0], l[1], l[2], { ...l[3], shout:true }], 'm', to, { loud:'loud', walk:p.state === 'walk', why:kind }) : 0; }
   tell(p, q, kind) { if (p.gone || q.gone || p.rag) return 0; return this.L.say(p, kind, 0, q); }
   /** to himself */
   low(p, kind) { const K = this.K, l = K?.L.pick([kind], p, K.ctx(p), K.V); if (l) K.line(p, l, 'm', null); }
@@ -71,9 +71,9 @@ export class Present {
   passing(p) { const P = this.g.player, m = this.g.input.move?.() || [0, 0]; return P.speed > .6 || Math.hypot(m[0], m[1]) > .3 || p.state === 'walk' && !this.bound(p); }
   hour() { const h = this.g.sky.hours; return h > 4.5 && h < 11 ? 'morning' : h > 17.5 || h < 4 ? 'evening' : ''; }
   /** a short line: under a second, whatever the recording says */
-  short(p, kinds, to, o) { const K = this.K; if (!K) return 0; const C = K.ctx(p), h = this.hour(); let l = null; for (let i = 0; i < 4 && (!l || K.V.lasts(l[0]) > 1.05); i++) l = K.L.pick(R() < .5 && h ? [`${kinds}_${h}`, kinds] : [kinds], p, C, K.V); return l ? K.line(p, l, 'm', to, { ...o, s:K.V.lasts(l[0]) || .25+l[1].length*.06 }) : 0; }
+  short(p, kinds, to, o) { const K = this.K; if (!K) return 0; const C = { ...K.ctx(p, to), short:1 }, h = this.hour(); let l = null; for (let i = 0; i < 4 && (!l || K.V.lasts(l[0]) > 1.05); i++) l = K.L.pick(R() < .5 && h ? [`${kinds}_${h}`, kinds] : [kinds], p, C, K.V); return l ? K.line(p, l, 'm', to, { ...o, s:K.V.lasts(l[0]) || .25+l[1].length*.06 }) : 0; }
   /** the player says hello to somebody who stands: not a speech, rather one of the shorter lines; seconds */
-  brief(a, t, kinds, max = 2.4) { const K = this.K, me = this.me; if (!K) return 0; const C = K.ctx(me); let l = null; for (let i = 0; i < 6; i++) { const q = K.L.pick(R() < .3 ? ['pr_hi', kinds] : [kinds], me, C, K.V); if (!q) break; if (!l || K.V.length(q[1], q[0], me) < K.V.length(l[1], l[0], me)) l = q; if (K.V.length(l[1], l[0], me) <= max) break; } return l ? K.line(me, l, t.o.sex || 'm', t.o) : 0; }
+  brief(a, t, kinds, max = 2.4) { const K = this.K, me = this.me; if (!K) return 0; const C = { ...K.ctx(me, t.o), short:1.6 }; let l = null; for (let i = 0; i < 6; i++) { const q = K.L.pick(R() < .3 ? ['pr_hi', kinds] : [kinds], me, C, K.V); if (!q) break; if (!l || K.V.length(q[1], q[0], me) < K.V.length(l[1], l[0], me)) l = q; if (K.V.length(l[1], l[0], me) <= max) break; } return l ? K.line(me, l, t.o.sex || 'm', t.o) : 0; }
   /** the player says hello in passing: a short word, a look, a short word back while both go on. The one who walks past a player who stands may stop */
   hello(t, e) {
     const p = t.o, g = this.g, P = g.player, s = this.short(this.me, 'pr_hi', p, {}) || .6, T = this.T, still = P.speed < .4 && Math.hypot(...(g.input.move?.() || [0, 0])) < .3, m = g.minds?.of(p); if (P.speed < 2.4) this.L.move('player', 'wave_1', { arms:1 });

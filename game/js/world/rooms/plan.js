@@ -22,12 +22,18 @@ export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c
 export const FRAMES = [[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]];
 export class Plan {
   constructor(b) {
-    this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; this.gates = new Map(); const by = new Map(); for (const G of b.gates || []) { let q = this.gates.get(G.B.id); if (!q) this.gates.set(G.B.id, q = []); q.push(G); const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
-    for (const q of b.units) { if (q.u.kind === 'rent' && !q.u.real) q.rent = true; const gates = (by.get(q.B.id*4096+q.f.k*64) || []).filter(G => G.f === q.f && G.o.c >= q.u.a && G.o.c < q.u.b), e = { id:q.u.id, unit:q, u:q.u, kind:q.u.kind, B:q.B, f:q.f, gates, x:q.x, z:q.z, room:null }; let h = this.houses.get(q.B.id); if (!h) this.houses.set(q.B.id, h = { B:q.B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(q.x, q.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
-    for (const G of b.gates || []) if (G.o.name === 'door_office' && G.B.play && !G.B.army && !G.B.lm) this.lobby(G);
+    this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; this.gates = new Map(); this.put(b.gates || [], b.units);
+  }
+  /** the shop fronts of a quarter come (openings and units as in buildings.js) */
+  put(gates, units) {
+    const by = new Map(); for (const G of gates) { let q = this.gates.get(G.B.id); if (!q) this.gates.set(G.B.id, q = []); q.push(G); const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
+    for (const q of units) { if (q.u.kind === 'rent' && !q.u.real) q.rent = true; const gates = (by.get(q.B.id*4096+q.f.k*64) || []).filter(G => G.f === q.f && G.o.c >= q.u.a && G.o.c < q.u.b), e = { id:q.u.id, unit:q, u:q.u, kind:q.u.kind, B:q.B, f:q.f, gates, x:q.x, z:q.z, room:null }; let h = this.houses.get(q.B.id); if (!h) this.houses.set(q.B.id, h = { B:q.B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(q.x, q.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
+    for (const G of gates) if (G.o.name === 'door_office' && G.B.play && !G.B.army && !G.B.lm) this.lobby(G);
   }
   /** the hall behind the glass doors of an office house: as wide as the shops beside it let it be, up to 5 m on each side of the door */
   lobby(G) { const { B, f, o } = G, W = f.W || 3.2, t = (o.a+o.b)/2; let a = Math.max(0, t-5), z = Math.min(f.L, t+5); for (const u of f.units || []) { if (u.b*W <= t+.3) a = Math.max(a, u.b*W); if (u.a*W >= t-.3) z = Math.min(z, u.a*W); } if (z-a < 2.6) return; const u = { id:4e6+B.id, kind:'lobby', he:B.name?.[0] || '', en:B.name?.[1] || '' }, q = { u, B, f, a, b:z, x:G.x, z:G.z, y:G.y }, e = { id:u.id, unit:q, u, kind:'lobby', B, f, gates:[G], x:G.x, z:G.z, room:null, lobby:true }; let h = this.houses.get(B.id); if (!h) this.houses.set(B.id, h = { B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(G.x, G.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
+  /** and go again; S = Set with the numbers of the houses */
+  drop(S) { const K = new Set(); for (const e of this.list) if (S.has(e.B.id)) K.add(this.key(e.x, e.z)); const stay = e => !S.has(e.B.id); this.list = this.list.filter(stay); for (const k of K) { const c = this.cells.get(k).filter(stay); if (c.length) this.cells.set(k, c); else this.cells.delete(k); } for (const id of S) { this.gates.delete(id); this.houses.delete(id); } }
   key(x, z) { return Math.floor(x/32)*8192+Math.floor(z/32); }
   /** calls f(entry, square of the distance) for everything within r metres */
   near(x, z, r, f) { for (let i = Math.floor((x-r)/32); i <= Math.floor((x+r)/32); i++) for (let j = Math.floor((z-r)/32); j <= Math.floor((z+r)/32); j++) { const L = this.cells.get(i*8192+j); if (L) for (const e of L) { const d = (e.x-x)**2+(e.z-z)**2; if (d < r*r) f(e, d); } } }
@@ -42,15 +48,18 @@ export class Plan {
       e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, C = (q.a+q.b)/2, own = e.gates.filter(G => FRONT[G.o.name]), one = f.bent ? own.reduce((a, b) => Math.abs(a.o.t-C) < Math.abs(b.o.t-C) ? a : b) : null, mid = one ? one.o.t : C, o = one ? [one.x, one.z, one.nx, one.nz] : on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = (one ? 2*Math.min(mid-q.a, q.b-mid) : q.b-q.a)-.14;
       const holes = (one ? [one] : own).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
       const z = SIZE[e.kind] || SIZE.shop, u = hash(e.id, 401), want = z[0]+(z[1]-z[0])*u, L = this.edges(B, o[0], o[1], nx, nz), skin = one ? .36 : .12, lo = Math.min(...must.map(m => m[0])), hi = Math.max(...must.map(m => m[1])); let best = null;
-      const wide = e.u.inst && B.full && z[3] > W && !one, A = wide ? Math.max(-z[3]*.62, dir > 0 ? .25-mid : mid-f.L+.25) : -W/2, Z = wide ? Math.min(z[3]*.62, dir > 0 ? f.L-.25-mid : mid-.25) : W/2, N = wide ? 14 : 6, st = wide ? .5 : .35;
+      const wide = e.u.inst && B.full && z[3] > W && !one; let A = wide ? Math.max(-z[3]*.62, dir > 0 ? .07-mid : mid-f.L+.07) : -W/2, Z = wide ? Math.min(z[3]*.62, dir > 0 ? f.L-.07-mid : mid-.07) : W/2;
+      if (wide) for (const o of l) if (o !== e && o.u.real && o.unit.f === f && o.gates.length) { const t = [dir*(o.unit.a-mid), dir*(o.unit.b-mid)].sort((a, b) => a-b); if (t[1] < .1) A = Math.max(A, t[1]+.07); else if (t[0] > -.1) Z = Math.min(Z, t[0]-.07); }   // the bay of a real shop in the same house stays his
+      const N = wide ? 16 : one ? 12 : 6, st = wide ? .5 : .35;
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x0 = A+i*st, x1 = Z-j*st; if (wide && x1-x0 > z[3]) continue; if (x0 > lo || x1 < hi || x1-x0 < 2) continue; const d = Math.min(want, this.reach(L, x0, x1, skin)-.30), k = Math.min(d, want)*(x1-x0-.4); if (d > 1.95 && (!best || k > best.k+.6)) best = { k, x0, x1, d }; } if (!best) continue;
       // the ground of a slope must not come up through the floor, and the step at the door stays one that can be climbed
       const c = Math.cos(yaw), s = Math.sin(yaw), cx = (best.x0+best.x1)/2, y = own[0].y+.035, T = (u, v) => this.b.city.T(o[0]+u*c-v*s, o[1]-u*s-v*c); if (holes.some((h, i) => { const drop = y-T((must[i][0]+must[i][1])/2, -.3)-.145; return drop > .36 || drop < -.09 || h.F.doors[0][2]*h.sy < 1.86; })) continue; for (let v = .8; v < best.d; v += .8) if (Math.max(T(best.x0, v), T(cx, v), T(best.x1, v)) > y+.19) { best.d = v-.4; break; } if (best.d < 1.95) continue;
       const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-own[0].o.dy-.22, z[2] || 3.3), top+.08, 4.4);
       P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
     }
-    for (const [who, far] of [[p => p.e.u.real, 5], [p => p.e.lobby, 7.6], [() => true, 99]]) for (let go = P.filter(who); go.length;) { const keep = []; for (const p of go) { const w = Math.min(p.want, far); if (p.d >= w-.01) continue; const d = p.d; p.d = Math.min(w, d+.5); if (P.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; }
-    const ok = []; for (const p of P) { if (p.e.lobby && (p.d < 4.4 || this.fenced(p)) || ok.some(q => touch(p, q))) continue; ok.push(p); p.e.plan = p; }
+    // who has no place even for the smallest room leaves first: he must not stop the others. After the lobbies that came out too small once more
+    const grow = () => { for (const [who, far] of [[p => p.e.u.real, 5], [p => p.e.lobby, 7.6], [() => true, 99]]) for (let go = ok.filter(who); go.length;) { const keep = []; for (const p of go) { const w = Math.min(p.want, far); if (p.d >= w-.01) continue; const d = p.d; p.d = Math.min(w, d+.5); if (ok.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; } };
+    let ok = []; for (const p of P) if (!ok.some(q => touch(p, q))) ok.push(p); grow(); const n = ok.length; ok = ok.filter(p => !(p.e.lobby && (p.d < 4.4 || this.fenced(p)))); if (ok.length < n) grow(); for (const p of ok) p.e.plan = p;
   }
   /** an upper floor: along the side of the house where it gets largest, windows at z = 0. null when the house is too narrow */
   floor(B, n) {

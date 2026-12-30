@@ -13,9 +13,10 @@ const OWN = pairs(PRIVATE).map(([k, q]) => [k, q[4].p ?? 1]), half = (a, i) => {
 /** how good or bad something was, from its meaning */
 const taste = {}; for (const k in LOTS) { const v = {}, w = words(LOTS[k][0]), o = LOTS[k][4], f = {}; for (let i = 0; i < w.length; i += 2) v[w[i]] = +w[i+1]; const q = words(o.mood); for (let i = 0; i < q.length; i += 2) f[q[i]] = +q[i+1]; const bad = (f.sad || 0)+(f.anger || 0)+(f.fear || 0)*.6+(f.guilt || 0)*.7, joy = f.joy || 0; taste[k] = { bad, joy, k:joy > bad && joy > .1 ? 'goodnews' : bad > .1 && !(v.fun >= .4) ? 'badnews' : (v.fun || 0) >= .3 ? 'funnynews' : (v.good || 0)+(v.warm || 0) > .6 ? 'goodnews' : 'badnews', w:.12+bad*1.6+joy*1.3+(v.fun || 0)*.45+(v.show || 0)*.2+(v.need || 0)*.15 }; }
 export const tasteOf = id => taste[id];
-/** the city of the running game: its real businesses, its houses and the names of its streets */
+/** the city of the running game: all its real businesses and houses (not only the loaded ones, or a life would change with the way one came) and the names of its streets */
 export function cityOf(g) {
-  const H = g.buildings?.list, G = g.graph; if (!H || !G) return null; const shops = [], houses = [], streets = [], had = new Set(); for (const B of H) { if (B.skip) continue; for (const z of B.biz || []) if (ROW[z.kind]) shops.push([z.x, z.z, z.kind]); if (B.play && !B.lm) houses.push([B.x, B.z, B.id, B.hotel ? 'hotel' : B.f >= 14 && B.style !== 'resi' ? 'tower' : B.com || B.style === 'office' ? 'office' : 'flat']); }
+  const D = g.city, G = g.graph, b = D?.buf, Z = g.biz; if (!b?.wp || !G || !Z) return null; const shops = [], houses = [], streets = [], had = new Set(); for (const [x, y, k] of Z.list) if (ROW[Z.kinds[k]]) shops.push([x, -y, Z.kinds[k]]);
+  { const S = D.meta.q; let i = 0; D.meta.quarters.forEach(([a, c], n) => { for (const e = i+b.wn[n]; i < e; i++) houses.push([a*S+b.wp[i*2]/20, -c*S-b.wp[i*2+1]/20, b.wi[i], ['flat', 'office', 'tower', 'hotel'][b.wk[i]]]); }); }     // all of them, whether their quarter is loaded or not
   for (const l of G.links || []) { const n = G.names[l.name]; if (!n?.[0] || had.has(n[0])) continue; had.add(n[0]); const p = l.P[l.P.length>>1]; streets.push([n[0], n[1], p[0], p[2]]); } const near = (x, z) => { const S = G.streetAt(x, z); if (S?.[0]) return S; const n = G.nearest(x, z, undefined, 140, l => G.names[l.name][0]); return n ? G.names[n.l.name] : null; }; return new City({ shops, houses, streets, street:near });
 }
 

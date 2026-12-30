@@ -1,10 +1,10 @@
 # Handover: facades of all buildings (saved in the middle of the work, 28 Dec 2026, about 20:35 UTC)
 
 Files: `game/js/world/buildings.js`, `game/js/world/facades.js`, `tools/map/dna.py`; made by them: `game/assets/city/dna.pack.json`, `game/assets/tex/facade_open.json`.
-main.js already loads the module (`Facades.load()`, `this.facades = new Facades(this, fk.dna, fk.kit)`, `facades.update(cam, dt, force)`). Nothing here is committed by me.
+Houses come and go with their quarter (docs/handover/quarters.md): `tools/map/quarters.py` cuts `city.pack.json` and `dna.pack.json` into quarters, so run it after `dna.py pack`. `buildings.js` `make(q)` runs in a worker and gives finished blocks, `add(q, m)` copies them to the graphics card, `drop(q)` frees them; `facades.forget(q)` lets the baked kit of a quarter go.
 
 ## How it works
-* `dna.pack.json`: one record per building (era, flags, colours, address, wear, roof contents). `buildings.js` `records()` joins it to the city list by municipal id.
+* `dna.pack.json`: one record per building (era, flags, colours, address, wear, roof contents), found by municipal id; in the quarters it stands beside the house (`dk era fl add wear fin bal c1 c2`).
 * `design(B)` composes every house (columns of windows, balconies, stairs, entrance, shops), always the same for the same building. The result goes into a layout texture, 4 bytes per bay:
   R tile | 64 mirrored | 128 balcony; G shutter drop | tint << 4; B seed of the flat (offices: of the tenant); A paint | 4 slab above | 8 patch | light state << 4.
 * `facades.js` bakes the kit parts of near houses into one mesh per house and level (far level up to 26+84*detail m, near level up to 7+23*detail m, 11 m at low). `setDressed` hides the light version underneath.

@@ -6,7 +6,7 @@ export class Mates {
   near(e, r) { const g = this.g, p = g.player.pos; return g.started && g.time > this.t && dist2(e.x, e.z, p.x, p.z) < r*r; }
   person(C, a) { return C.up[a] ? C.full.find(p => p.crowd === a) : C.full.length < C.cap+2 ? C.raise(a) : null; }
   /** a written line of a kind; to = whom it is said to. Returns the seconds it takes */
-  say(p, kind, to) { const g = this.g, K = g.scape?.talk, l = K?.L.pick([kind], p, K.ctx(p), K.V); if (!l) return 0; const s = K.L.words(l, p, to?.sex || 'm'), d = 1.3+s.length*.066; p.say = g.people.time+d+.8; g.bubbles?.say(p, s, d*1000+500); g.scape.say(p, s, { id:l[0], shout:!!l[3]?.shout }); return d; }
+  say(p, kind, to) { const g = this.g, K = g.scape?.talk, l = K?.L.pick([kind], p, K.ctx(p, to), K.V); if (!l) return 0; const s = K.L.words(l, p, to?.sex || 'm'), d = 1.3+s.length*.066; p.say = g.people.time+d+.8; g.bubbles?.say(p, s, d*1000+500); g.scape.say(p, s, { id:l[0], shout:!!l[3]?.shout }); return d; }
   /** alone in the middle of the street: calls a name or phones */
   lost(e) { if (!this.near(e, 28)) return; const p = this.person(e.c, e.a), T = this.g.people.time; if (!p || p.busy > T || p.say > T) return; this.t = this.g.time+2.6; p.kept = T+30; this.say(p, 'p_lostmate'); if (this.n++%2) p.gesture?.('phone_talk', { mask:'upper', fade:.25 }); }
   /** and back: one says it, the other one answers, and they hold on to each other */
