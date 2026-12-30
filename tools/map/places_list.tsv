@@ -50,6 +50,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	25	cafe	רוזנבאום	Rosenbaum	רוזנבאום Rosenbaum	0.9	listed		2026-12-30	tol	-439	154	Rozenbaum St 10, Tel Aviv-Yafo, 6407910
 אבן גבירול	26	grill		T House Saloon & Garden	T House Saloon & Garden	0.54	unknown		2026-12-30	only an undated mention	-373	179	אבן גבירול 26
 אבן גבירול	26	bar	תומא	Toma	Toma - תומא	0.27	unknown		2026-12-30	only an undated mention	-373	179	אבן גבירול 26
+אבן גבירול	26	rest	האחים	HaAchim	האחים	1	open		2026-12-30	achim	-373	179	אבן גבירול 26
 אבן גבירול	27	rest		Dok	Dok Restaurant	1	open		2026-12-30	to2911+tabit	-436	196	Shlomo Ibn Gabirol St 27
 אבן גבירול	28	optic		Optical Center	Optical Center TEL AVIV IBN GVIROL - LONDON MINISTORE/ תל אביב אבן גבירול – לונדון מיניסטור	1	open		2026-12-30	chain	-399	225	שלמה אבן גבירול 28
 אבן גבירול	28	rest	ריבר	River	ריבר - River	0.6	unknown		2026-12-30	the chain lists other branches only	-399	228	אבן גבירול 30
@@ -69,6 +70,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אבן גבירול	37	cafe		Zoti & julia	Zoti & julia	0.39					-450	342	אבן גבירול 37
 אבן גבירול	37	asian	טנקה		טנקה	0.81	unknown		2026-12-30	only a mention of 2019	-451	347	אבן גבירול 37
 אבן גבירול	37	rest	קונטיינר	Conteiner	קונטיינר Conteiner	0.46	unknown		2026-12-30	nothing found	-451	343	אבן גבירול פינת הנביאים
+אבן גבירול	38	street	ויטרינה		ויטרינה	1	open		2026-12-30	vitrina+wolt	-430	404	אבן גבירול 54
 אבן גבירול	38	bar	סילביה באמפר		סילביה באמפר	0.99	listed		2026-12-30	easy	-430	406	אבן גבירול 38
 אבן גבירול	39	bar	השופטים	HaShoftim	HaShoftim	0.97	listed		2026-12-30	tol	-453	364	Shlomo Ibn Gabirol St 39
 אבן גבירול	40	sweet	דסקלידס	Daskalides	דסקלידס - Daskalides Israel	0.83					-433	428	אבן גבירול 40
@@ -180,6 +182,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אלעזר דוד	6	sport		Brooks	Brooks	0.86	unknown		2026-12-30	nothing found	162	20	101, מתחם שרונה, Rav Aluf David Elazar St 6
 אלעזר דוד	6	sweet	דסקלידס	Daskalides	דסקלידס - Daskalides Israel	0.53					146	17	מתחם שרונה
 אלעזר דוד	12	cafe	קפהנטו	CafeNeto	CafeNeto - קפהנטו	0.79	unknown		2026-12-30	Cafe Nimrod is listed at this address	153	-35	רב אלוף דוד אלעזר 12
+אלעזר דוד	12	cafe	קפה נמרוד		קפה נמרוד	0.95	listed		2026-12-30	ontopo+wolt+easy	156	-29	Rav Aluf David Elazar St 12
 אלעזר דוד	16	gelato	אניטה גלידה		אניטה גלידה	0.95	listed		2026-12-30	wolt	160	-66	רב אלוף דוד אלעזר 16
 אלעזר דוד	17	cafe		Mae Cafe	Mae Cafe	0.95	listed		2026-12-30	atly	199	-93	מתחם שרונה, מול הכניסה לעזריאלי, Rav Aluf Da
 אלעזר דוד	22	cafe	קפה בית הבד		קפה בית הבד	0.59					156	-107	רב אלוף דוד אלעזר 22
@@ -207,6 +210,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 בגין מנחם	121	clothes		AllSaints	AllSaints	1	open		2026-12-30	azs	261	-107	Menakhem Begin Rd 121
 בגין מנחם	121	sport		Nike	Nike	1	open		2026-12-30	azs	283	-105	Derech Menachem Begin 132 Azrieli Center
 בגין מנחם	121	gym		Reshape	Reshape Sarona	1	open		2026-12-30	azs	261	-107	Menakhem Begin Rd 121
+בגין מנחם	121	shoes	שופרא	Shoofra	Shoofra | שופרא	1	open		2026-12-30	azs	230	-98	מנדלר אלברט אברהם 3
 בגין מנחם	121	cafe	ארקפה		ארקפה שרונה עזריאלי	1	open		2026-12-30	azs	230	-98	דרך מנחם בגין 121
 בגין מנחם	126	bikes	איגל	Clover	איגל ישראל	0.82					380	-91	Menakhem Begin Rd 126
 בגין מנחם	126	falafel	פלאפל ג'ינה		פלאפל ג'ינה	0.96					378	-96	דרך מנחם בגין 126
@@ -977,6 +981,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 קרליבך	23	bar		Axe and Co	Axe and Co	0.99	listed		2026-12-30	atly	-305	-486	Carlebach St 23
 קרליבך	23	bakery		Night Cookie	Night Cookie	0.9	listed		2026-12-30	wolt+easy	-304	-490	Carlebach St 23
 קרליבך	23	burger	בורגרים קרליבך	Burgerim Carlebach	בורגרים ת"א קרליבך- כשר	1.0					-306	-483	קרליבך 23
+קרליבך	23	rest	בישולים		בישולים	0.95	listed		2026-12-30	wolt	-304	-491	Carlebach St
 קרליבך	23	grill	המנגל		המנגל של חינאוי	0.68					-328	-489	קרליבך 23
 קרליבך	23	home	מודול רהיטים בעמ		מודול רהיטים בעמ	0.56					-303	-496	Carlebach St 23
 קרליבך	23	sweet	מלביהו	Malabiyahu	מלביהו	0.95	listed		2026-12-30	wolt	-304	-491	
@@ -1090,3 +1095,4 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 תרס"ט	4	bar		CROÛTE	CROÛTE	1	open		2026-12-30	to2512	-675	69	Tarsat Ave 4
 תרס"ט	6	bar		Helena	Helena Tlv	0.98	listed		2026-12-30	ontopo	-667	107	שדרות תרס"ט 6
 תרס"ט	7	bakery	ארץ לחם		ארץ לחם	0.89	unknown		2026-12-30	HaMotzi Lechem is listed at this address	-718	38	Tarsat Ave 7
+תרס"ט	7	bakery	המוציא לחם		המוציא לחם - בוטיק לוינסקי	0.95	listed		2026-12-30	easy	-717	40	מרחביה 14

@@ -124,6 +124,7 @@ WEAK = {k for k, v in fix.get('sources', {}).items() if 'no date' in v[2]}; how 
 SN = {a: i for i, (a, _) in enumerate(ST)}; bare = lambda s: re.sub(r'\s*[-,|]?\s*\+?\d[\d\- ]{6,}\d', '', s).strip()      # no phone numbers in the table
 same = lambda p, n: n in (p['raw'].strip(), bare(p['raw']), p['he'], p['en'])
 def spot(s, no, front=False): L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]] or not front]; return L[0] if L else None
+def near(s, no): return next((n for d in (0, 2, -2, 4, -4) for n in [no+d] if n > 0 and spot(s, n)), None)      # a number that the municipality does not have: the next one on the same side
 def who(t, s, no, n, far=130):
     q = spot(s, no); c = [p for p in keep if same(p, n) and (not q or math.dist((p['x'], p['y']), q[1:]) < far)]; c.sort(key=lambda p: math.dist((p['x'], p['y']), q[1:]) if q else 0)
     if not c: print('  ! %s: nothing called %r at %s %d any more' % (t, n, s, no))
@@ -140,7 +141,8 @@ for s, no, n, why, src, day in fix.get('closed', []):
 for s, no, n, s2, no2, src, day in fix.get('moved', []):
     p = who('moved', s, no, n)
     if not p: continue
-    stat['moved'] += 1
+    stat['moved'] += 1; no2 = int(no2 or 0); want = no2; no2 = near(s2, no2) if no2 else 0
+    if want and no2 != want: print('  ! moved: no such address: %s %d, %r %s' % (s2, want, n, 'stands at %d' % no2 if no2 else 'is left out'))
     if no2 and spot(s2, no2): put(p, s2, no2); p.update(**how(src), chk=day, by=src)
     else: keep.remove(p)
 for s, no, n, he, en, kind, src, day in fix.get('rename', []):
@@ -148,6 +150,7 @@ for s, no, n, he, en, kind, src, day in fix.get('rename', []):
     if p: p.update(he=he or None, en=en or None, kind=kind or p['kind'], food=(kind or p['kind']) in set(FOOD.values()), c=max(p['c'], .9), state='listed', chk=day, by=src); stat['renamed'] += 1
 at_ = collections.Counter()
 for s, no, he, en, kind, since, src, day in fix.get('new', []):
+    if not spot(s, no) and near(s, no): print('  ! new: no such address: %s %d, %r stands at %d' % (s, no, he or en, near(s, no))); no = near(s, no)
     q = spot(s, no); p = next((p for p in keep if q and math.dist((p['x'], p['y']), q[1:]) < 90 and {key(p['he']), key(p['en'])} & {key(he), key(en)} - {''}), None)
     if not p:
         p = dict(raw=he or en, ph=set(), web=set(), ig=False, no=no, food=kind in set(FOOD.values()))
