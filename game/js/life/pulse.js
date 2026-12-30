@@ -4,7 +4,7 @@
 import { clamp, dist2 } from '../core/util.js';
 import { store, t } from '../core/i18n.js';
 import { HABIT } from '../../data/figures.js';
-import { ROWS, ROW, DO, LEADS, FIT, LIVE, PLAY, UI } from '../../data/pulse.js';
+import { ROWS, ROW, DO, LEADS, FIT, LIVE, PLAY, SAY, UI } from '../../data/pulse.js';
 import { FS } from '../crowd/far.js';
 import { gear } from './gear.js';
 import { Play } from './pulse_game.js';
@@ -107,7 +107,7 @@ export class Pulse {
     const q = { r, s, P, x:s.x, z:s.z, n, t:0, end:o.secs ?? 200+R()*220, pets:[], loop:null, hi:false, left:o.left }; this.L.push(q); this.last.set(r.id, g.time); this.fields.push(r.f); if (this.fields.length > 6) this.fields.shift(); this.log.push([r.id, P.kinds.join('+'), Math.round(s.x), Math.round(s.z), +(g.sky.hours).toFixed(1), g.life?.day]); return q;
   }
   /** for tests and for the phone: this row near the player, at any hour */
-  show(id, o = {}) { const r = ROW[id]; if (!r) return null; for (let i = 0; i < (o.tries ?? 400); i++) { this.scan(); const P = this.spots.find(P => (o.anywhere || this.fits(r, P)) && !P.used); if (!P) continue; P.used = true; const q = this.start(r, P, { now:true, ...o }); if (q) return q; } return null; }
+  show(id, o = {}) { this.shown = true; const r = ROW[id]; if (!r) return null; for (let i = 0; i < (o.tries ?? 400); i++) { this.scan(); const P = this.spots.find(P => (o.anywhere || this.fits(r, P)) && !P.used); if (!P) continue; P.used = true; const q = this.start(r, P, { now:true, ...o }); if (q) return q; } return null; }
   /** which row begins next, and where: hours, weekday, weather, kind of place, not the same again, another field than before */
   choose() {
     const T = this.g.time, Q = []; let all = 0; for (const r of ROWS) { if (!LIVE.has(r.id) || this.only && !this.only.has(r.id)) continue; const h = this.due(r); if (h < .7) continue; const l = this.last.get(r.id); if (l !== undefined && T-l < 900) continue; for (const P of this.spots) { if (P.used || !this.fits(r, P)) continue; const w = (r.w ?? 3)*(this.fields.includes(r.f) ? .3 : 1)*(l !== undefined ? .4 : 1)*(r.dates ? 1.5 : 1)/(1+.25*(r.at.split(' ').indexOf(P.kinds.find(k => r.at.includes(k))))); all += w; Q.push([w, r, P, h]); } }
@@ -115,9 +115,9 @@ export class Pulse {
   }
   // ------------------------------------------------------------------ one frame
   update(dt) {
-    this.play.update(); if (!(dt > 0) || !this.g.started) return; for (let i = this.L.length-1; i >= 0; i--) this.tend(this.L[i], dt, i); if ((this.t -= dt) > 0) return; this.t = .45; const g = this.g, p = g.player.pos, day = g.life?.day ?? 4;
+    if (!LIVE.size && !this.shown) return; /* asleep: nothing of this has a place in the streets yet */ this.play.update(); if (!(dt > 0) || !this.g.started) return; for (let i = this.L.length-1; i >= 0; i--) this.tend(this.L[i], dt, i); if ((this.t -= dt) > 0) return; this.t = .45; const g = this.g, p = g.player.pos, day = g.life?.day ?? 4;
     if (!this.ready) { const T = g.things; if (T?.items) { gear(T, OWN); this.ready = true; } } if (this.S.d !== day) { if (day === 0 && this.S.d === 6) this.S.w ^= 1; this.S.d = day; this.save(); } const vx = p.x-(this.px ?? p.x), vz = p.z-(this.pz ?? p.z), v = Math.hypot(vx, vz); this.px = p.x; this.pz = p.z; if (v > .3 && v < 30) { this.dir[0] = vx/v; this.dir[1] = vz/v; }
-    if (!this.on || !LIVE.size || g.state !== 'play' || g.missions?.run || g.player.indoors || !g.rally?.small || !this.stage || g.quarters?.busy) return; this.scan(); let near = 0; for (const q of this.L) if (dist2(q.x, q.z, p.x, p.z) < AROUND*AROUND) near++; if (near >= (WANT[g.R.preset] || 2) || (this.rest = (this.rest ?? 2)-.45) > 0) return;
+    if (!this.on || g.state !== 'play' || g.missions?.run || g.player.indoors || !g.rally?.small || !this.stage || g.quarters?.busy) return; this.scan(); let near = 0; for (const q of this.L) if (dist2(q.x, q.z, p.x, p.z) < AROUND*AROUND) near++; if (near >= (WANT[g.R.preset] || 2) || (this.rest = (this.rest ?? 2)-.45) > 0) return;
     const c = this.choose(); if (!c) return; const [, r, P, h] = c; if (this.stage.seen(P.x, g.city.T(P.x, P.z), P.z, 95)) return; P.used = true; if (g.rally.small.near(P.x, P.z, 27)) return; const q = this.start(r, P, { left:h }); this.rest = q ? 5+R()*9 : 1;
   }
   /** a group while it is there */
@@ -149,8 +149,9 @@ export class Pulse {
   /** how it went: what the others say, what comes of it, and that they know one from now on */
   done(S, q, r, p, v, said) {
     if (v < 0) return; const g = this.g, L = g.life, A = r.act, good = v > .68, mid = v > .38, K = this.S.known, first = !K[r.id], say = (a, k, s) => g.after(s, () => { if (S.on && a !== undefined) S.voice(a, k); }), a = p && !p.gone ? p.crowd : S.first, o = S.cast.all.map(H => H.a).filter(b => b !== a), P = g.player.pos;
-    if (said) { const y = L.me; L.say('player', said); } const w = said ? 1.7 : .2; say(a, good ? 'pu_good' : mid ? 'pu_ok' : 'pu_bad', w); if (o.length) say(any(o), good ? 'pu_good' : mid ? 'pu_ok' : 'pu_bad', w+3.2);
-    g.after(w+.4, () => { g.hud?.toast(t(good ? { he:A.win[0], en:A.win[1] } : any(mid ? PLAY.ok : PLAY.fail)), 5600); g.sound.play(good ? 'music_success' : 'ui_notify', { vol:good ? .35 : .3 }); if (good && S.on) g.sound.play(any(['clap_group_1','clap_group_2']), { x:P.x, y:P.y+1.4, z:P.z, vol:.5, ref:6 }); });
+    /* the hero says only the answer the player has chosen, and only if it is speech (in quotes), not a deed; the text of the row quotes the best answer, so whoever chose another one reads another text */
+    const speech = s => /^"([^"]+)"/.exec(s || '')?.[1], he = said && speech(said[0]), top = A.g !== 'say' || v > Math.max(...(SAY[A.q] || [0, [0, 0, 1]]).slice(1).map(a => a[2]))-.001; if (he) L.say('player', [he, speech(said[1]) || said[1]]); const w = he ? 1.7 : .2; say(a, good ? 'pu_good' : mid ? 'pu_ok' : 'pu_bad', w); if (o.length) say(any(o), good ? 'pu_good' : mid ? 'pu_ok' : 'pu_bad', w+3.2);
+    g.after(w+.4, () => { g.hud?.toast(t(good && top ? { he:A.win[0], en:A.win[1] } : any(mid ? PLAY.ok : PLAY.fail)), 5600); g.sound.play(good ? 'music_success' : 'ui_notify', { vol:good ? .35 : .3 }); if (good && S.on) g.sound.play(any(['clap_group_1','clap_group_2']), { x:P.x, y:P.y+1.4, z:P.z, vol:.5, ref:6 }); });
     L.event(good ? A.ev || 'applause' : mid ? 'talk' : 'laugh', P.x, P.z, { who:'player', to:p && !p.gone ? p : null, k:good ? .3 : .16, r:12, tags:'pulse '+r.f }); if (p && !p.gone) L.like(p, good ? .32 : mid ? .14 : .05); if (good && A.give) g.after(w+1.2, () => { const th = L.thing(A.give); if (th && p && !p.gone) { L.move(p, 'give', { arms:1 }); L.hands.take(L.me, th); } });
     const k = K[r.id] ||= { n:0, best:0 }; k.n++; k.best = Math.max(k.best, +v.toFixed(2)); k.d = L.day; this.save(); g.emit('pulse', { row:r, v, good, first, x:P.x, z:P.z });
   }
