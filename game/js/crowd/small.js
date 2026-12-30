@@ -126,11 +126,11 @@ export class Small {
   }
   /** one company enters: from the end of a way that nobody looks at */
   enter(g) {
-    const C = this.crowd, W = C.flow, o = this.out.filter(w => !this.course.seen(w.end[0], w.end[1], 70)), w = any(o.length ? o : this.out), R = W.routes[w.in], v = .9+rnd()*.16, G = this.group[g]; G.forEach((a, i) => { const lat = G.length > 1 ? (i&1 ? .75 : -.75) : rnd()*1.2-.6, s = (i>>1)*1.05; W.point(R, s, lat); C.back(a, W.tx, W.tz); W.slow[a] = 1; W.path(a, w.in, s, lat, v/W.own(a), R.len); });
+    const C = this.crowd, W = C.flow, o = this.out.filter(w => !this.course.seen(w.end[0], w.end[1], 70)), w = any(o.length ? o : this.out), R = W.routes[w.in], v = .9+rnd()*.16, G = this.group[g], two = G.length === 2 ? C.bond(G[0], G[1]) : 0; if (two) C.pair(G[0], G[1], two); G.forEach((a, i) => { const lat = two ? 0 : G.length > 1 ? (i&1 ? .75 : -.75) : rnd()*1.2-.6, s = (i>>1)*1.05; W.point(R, s, lat); C.back(a, W.tx, W.tz); W.slow[a] = 1; W.path(a, w.in, s, lat, v/W.own(a), R.len); });
   }
   /** a company goes home */
   leave(g, run) {
-    const C = this.crowd, W = C.flow, G = this.group[g].filter(a => C.st[a] !== OFF && !C.up2?.has(a)); if (!G.length) return; const w = any(this.out); if (!w) { for (const a of G) this.away(a); return; } const R = W.routes[w.out], v = .9+rnd()*.14; G.forEach((a, i) => { if (C.busy[a] < C.t+90) C.busy[a] = C.t+90; if (C.fig[a]) this.cast.goes(a); if (C.role[a] === MV.seat+1 || C.role[a] === MV.drum+1 || C.role[a] === MV.mega+1) C.role[a] = 0; const lat = G.length > 1 ? (i&1 ? .75 : -.75) : rnd()*1.2-.6; W.lost[a] = 0; W.path(a, w.out, Math.min(R.len-1, W.metre(R, C.px(a), C.pz(a))+(run ? 1 : .5)), lat, run ? 2+v/W.own(a) : v/W.own(a)); });
+    const C = this.crowd, W = C.flow, G = this.group[g].filter(a => C.st[a] !== OFF && !C.up2?.has(a)); if (!G.length) return; const w = any(this.out); if (!w) { for (const a of G) this.away(a); return; } const R = W.routes[w.out], v = .9+rnd()*.14, two = G.length === 2 && !run ? C.bond(G[0], G[1]) : 0; if (two) C.pair(G[0], G[1], two); G.forEach((a, i) => { if (C.busy[a] < C.t+90) C.busy[a] = C.t+90; if (C.fig[a]) this.cast.goes(a); if (C.role[a] === MV.seat+1 || C.role[a] === MV.drum+1 || C.role[a] === MV.mega+1) C.role[a] = 0; const lat = two ? 0 : G.length > 1 ? (i&1 ? .75 : -.75) : rnd()*1.2-.6; W.lost[a] = 0; W.path(a, w.out, Math.min(R.len-1, W.metre(R, C.px(a), C.pz(a))+(run ? 1 : .5)), lat, run ? 2+v/W.own(a) : v/W.own(a)); });
   }
   /** at the end of the way: whoever is seen goes on as one of the street, the others are gone */
   away(a) {
