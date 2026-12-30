@@ -131,7 +131,7 @@ export const BUST = { he:'הערב הזה נגמר מוקדם', en:'This evening
 /** the parts of the evening: from hour, to hour, seconds of play; `at` = where a player begins who joins at this time (x, z, yaw) */
 export const COURSE = {
   arrive:{ from:19, to:20, s:210, at:[-604,-127,1.45] }, stage:{ from:20.05, to:21.1, s:330, at:[268,-57,1.571] }, march:{ from:21.1, to:21.6, s:300, at:[322,-79,1.571] },
-  sit:{ from:21.6, to:22.3, s:200, at:[668,-262,2.7] }, clear:{ from:22.3, to:23.05, s:230, at:[668,-262,-.4] }, home:{ from:23.05, to:23.5, s:130, at:[120,-57,-1.571] }, after:{ from:23.5, to:24.2, s:200, at:[250,-60,-1.571] },
+  sit:{ from:21.6, to:22.3, s:200, at:[667,-256,2.9] }, clear:{ from:22.3, to:23.05, s:230, at:[667,-256,-.15] }, home:{ from:23.05, to:23.5, s:130, at:[120,-57,-1.571] }, after:{ from:23.5, to:24.2, s:200, at:[250,-60,-1.571] },
 };
 /** what the host says while the street fills, and what is called out on the way ([Hebrew, English]) */
 export const WARM = [['בדיקה, בדיקה. שומעים אותי באבן גבירול? תרימו יד מי ששומע!','Check, check. Can you hear me on Ibn Gabirol? Hands up whoever can hear!'],['ערב טוב למגיעים! מי שיורד מהבימה, להמשיך ישר, יש מקום לכולם!','Good evening to everybody arriving! Coming from Habima, keep going, there is room for all!'],['רבע שעה מתחילים. לשתות מים, למצוא חברים, להרים דגלים!','We start in fifteen minutes. Drink some water, find your friends, raise your flags!'],['מי שמצא מפתחות של מאזדה, הבמה מחכה. וגם בעל המאזדה.','Whoever found the keys of a Mazda, the stage is waiting. So is the owner of the Mazda.'],['נא להשאיר מעבר לעגלות ולכיסאות גלגלים. תודה, אתם אלופים!','Please keep a lane for wheelchairs. Thank you, you are champions!']];

@@ -4,6 +4,8 @@ import { lang } from '../core/i18n.js';
 import { BARKS } from '../../data/people.js';
 /** {a|b} = the speaker is a man | a woman, <a|b> = the person spoken to */
 export const gender = (s, me, you) => s.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_, a, b) => me === 'f' ? b : a).replace(/<([^<>|]*)\|([^<>|]*)>/g, (_, a, b) => you === 'f' ? b : a);
+/** recordings of texts without an id (missions, announcements) go by the text itself: FNV-1a over its characters */
+export const key = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h^s.charCodeAt(i), 16777619); return 'x'+(h >>> 0).toString(36); };
 /** what happens in the street -> kinds of lines, best first */
 export const KINDS = { near:['near','cutoff'], horn:['horn_foot','horn'], bump:['bump'], crash:['witness','crash_small'], hurt:['hurt_seen','witness_hurt'], steal:['steal'], hitme:['hit_me','fight_taunt','fight_start'], fight:['fight_watch','fight_calm'], wait:['wait'], greet:['greet'], rain:['rain','weather'], table:['table','prices','rent','date'], bar:['bar','night','drunk'], gun:['fight_gun'], police:['police_seen'], mutter:['mutter','phone_zombie','rent','prices','hitech','weather','renovation'] };
 export class Lines {
@@ -15,14 +17,14 @@ export class Lines {
   /** the kind that answers a kind, e.g. cutoff -> retort */
   answer(kind) { return this.R[kind]; }
   /** id of a text that somebody else chose, so that its recording is found */
-  id(text) { return this.text.get(text); }
+  id(text) { return this.text.get(text) || key(text); }
   /** who is this person, in the words of the dialogue files */
   role(p) { if (p.role !== undefined) return p.role; const t = p.av?.tags || [], has = s => t.includes?.(s), r = hash((p.id ?? 0)|0, 12); return p.role = has('police') ? 'police' : has('guard') || has('security') ? 'guard' : has('delivery') ? 'delivery' : has('medical') || has('construction') ? 'neutral' : has('business') ? (r < .5 ? 'hitech' : 'neutral') : has('older') ? (p.sex === 'f' ? 'grandma' : 'grandpa') : r < .3 ? 'tel_aviv_hipster' : r < .5 ? 'hitech' : r < .62 ? 'student' : 'neutral'; }
   fits(o, p, C) { if (!o) return true; if (o.sex && o.sex !== p.sex) return false; if (o.who && !o.who.includes('neutral') && !o.who.includes(this.role(p)) && !o.who.includes(C.role)) return false; if (o.camp && (o.camp !== (p.camp || C.camp) || o.era && o.era !== C.era)) return false; if (o.era && o.era !== C.era) return false; if (o.hour && o.hour !== (C.night ? 'night' : 'day')) return false; if (o.place && C.place && o.place !== C.place) return false; return true; }
-  /** a line of one of these kinds for a person; not one of the last forty; V = voices, recorded ones are preferred */
+  /** a line of one of these kinds for a person; not one of the last forty; V = voices, recorded ones are preferred. Whoever has spoken before only says what is recorded with the same voice, rather twice the same than with another one */
   pick(kinds, p, C = {}, V) {
-    for (const k of kinds) { const L = this.L[k]; if (!L?.length) continue; let b = null, bs = -1e9; const m = C.mood ?? p.mood ?? 0; for (let i = 0; i < L.length; i++) { const q = L[i], o = q[3]; if (!this.fits(o, p, C)) continue; const u = this.old.indexOf(q[0]), s = Math.random()*1.2-(u >= 0 ? 3+(u+1)*.05 : 0)-(o?.mood !== undefined ? Math.abs(o.mood-m)*1.4 : .3)+(o?.who ? .3 : 0)+(V?.take(q[0], p) ? .9 : 0); if (s > bs) { bs = s; b = q; } } if (b) { this.used(b[0]); this.kind = k; return b; } }
-    return null;
+    const own = V?.rec && p.vid !== undefined; let alt = null, ak; for (const k of kinds) { const L = this.L[k]; if (!L?.length) continue; let b = null, bs = -1e9; const m = C.mood ?? p.mood ?? 0; for (let i = 0; i < L.length; i++) { const q = L[i], o = q[3]; if (!this.fits(o, p, C)) continue; const u = this.old.indexOf(q[0]), s = Math.random()*1.2-(u >= 0 ? 3+(u+1)*.05 : 0)-(o?.mood !== undefined ? Math.abs(o.mood-m)*1.4 : .3)+(o?.who ? .3 : 0)+(V?.take(q[0], p) ? own ? 8 : .9 : 0); if (s > bs) { bs = s; b = q; } } if (b && own && !V.take(b[0], p)) { if (!alt) { alt = b; ak = k; } continue; } if (b) { this.used(b[0]); this.kind = k; return b; } }
+    if (alt) { this.used(alt[0]); this.kind = ak; } return alt;
   }
   used(id) { this.old.push(id); if (this.old.length > 40) this.old.shift(); }
   /** the text for the language of the game */
