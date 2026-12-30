@@ -1,12 +1,12 @@
 # City pipeline step 1: roads, ground polygons, levels -> pickled intermediate
 from geo import *
+import region
 import numpy as np, pickle, collections, math
 from shapely.geometry import *
 from shapely.ops import unary_union, polygonize, linemerge
 from shapely import prepared, STRtree
-X0,Y0,X1,Y1=-1200,-620,1050,1080
-AREA=box(X0,Y0,X1,Y1); BIG=box(X0-60,Y0-60,X1+60,Y1+60)
-S=load('segment'); B=load('building'); BP=load('building_part'); U=load('land_use'); W=load('water'); L=load('land'); I=load('infrastructure')
+BIG=box(*region.R['roads']).intersection(region.DATA.buffer(1))
+WK=W; S=load('segment'); B=load('building'); BP=load('building_part'); U=load('land_use'); W=load('water'); L=load('land'); I=load('infrastructure')
 def flagged(r,f):
     for x in (r.get('road_flags') or []):
         if f in (x.get('values') or []) : return True
@@ -56,7 +56,7 @@ for r in S:
         lv=[(l['value'],tuple(l['between']) if l.get('between') else (0.,1.)) for l in (r.get('level_rules') or [])]))
 rails=[r for r in S if r['subtype']=='rail' and r['class']=='standard_gauge']
 print(len(roads),collections.Counter(r['k'] for r in roads))
-pickle.dump(dict(roads=roads,rails=[r['g'] for r in rails]),open('roads.pkl','wb'))
+pickle.dump(dict(roads=roads,rails=[r['g'] for r in rails]),open(WK+'roads.pkl','wb'))
 # corridor (trench)
 mot=[r for r in roads if r['k']=='motorway' and r['g'].length>200]
 for r in mot: print(r['name'],r['w'],round(r['g'].length),[(round(x),round(y)) for x,y in (r['g'].coords[0],r['g'].coords[-1])], r['lv'],r['link'])
