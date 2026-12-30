@@ -1,4 +1,4 @@
-# Eating out (and later the hero's home with the television)
+# Eating out, and the hero's home with the television
 
 State: every place with tables outside (`g.dining.at`: building unit -> tables) is a working house as soon as the player is within 34 m; nothing is written by hand per restaurant. The hero's home with the television: second half of this page.
 
@@ -40,3 +40,9 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 **Pictures of the news:** 0.3 s after a deed the last picture of the game is copied (384 x 216, ring of eight, not saved); a story without one shows the map. While a rally runs, `TV.lens` draws the town with a second camera from the bridge over Kaplan (4 a second, 2 at `low`).
 
 **For others:** `g.home.tv.desk.story(kind, x, z, mine)` puts something on the evening news; `g.home.at.bell(kind)` sends a visitor to the intercom; a new letter is an entry in `LETTERS` (`data/home.js`), `g.home.at.d.q.push({ k:kind })` lets it come next morning.
+
+**People on television** wear a look of their own (`look` in `WHO`, words of `actors/looks.js`: hair, beard, age, grey, bald, belly ...), so one figure can be three persons. The stage has its own small shader for figures (`SKIN` in `tvstage.js`): when the layout of an instance in `bodies.js` or the parts of a head change, `N`, `NAMES`, `SKIN` and `mouth()` must follow.
+
+**Sofa.** `P.sit.s.view` replaces the place the camera turns round; `g.home.at.near` = close to the screen or across the room (key of the wheel, `cam` on a phone). The rig looks 0.18 m below the height it is given.
+
+**Tests** (page with `?manual`): `game.home.want = true; game.run(200)` builds the flat from afar; `game.home.at.sit(0)` sits down, `game.home.tv.power(true, true)`, `game.home.tv.go(3)`. `game.run()` draws nothing: call `game.see()` before something is photographed. The clock stands still in `game.run()`, it runs in the real loop.

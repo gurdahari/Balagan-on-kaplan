@@ -95,6 +95,8 @@ export const BOOKS = [
   [x('״איך להפסיק לדחות״', '"How to Stop Putting Things Off"'), x('הסימנייה בעמוד שתיים.', 'The bookmark is on page two.')],
   [x('״ציפורי העיר, מדריך שדה״', '"Birds of the City, a Field Guide"'), x('״העורבני: יפה, רועש, בטוח שהרחוב שלו. גם הדייר.״', '"The jay: handsome, loud, sure that the street is his. So is the tenant."')],
 ];
+/** who stays the same person at every visit: figure, hair, beard, age ... in the words of actors/looks.js */
+export const FACES = { friend:{ av:'female_adult_01', hair:'dark' }, committee:{ av:'male_adult_14', hair:'white', beard:'moustache', grey:2, age:.85, belly:.7, stoop:.3 }, soup:{ av:'female_adult_13', hair:'wine', age:.95, stoop:.5, belly:.4 } };
 /** who rings: k = lines, w = how often, up = comes to the door */
 export const RING = [
   { k:'delivery', sex:'m', w:3 }, { k:'committee', sex:'m', w:2, up:1 }, { k:'friend', sex:'f', w:4, up:1 }, { k:'wrong', w:1.4 }, { k:'survey', sex:'f', w:1.2 }, { k:'flyer', sex:'m', w:1.2 }, { k:'scene', w:3, up:1 }, { k:'soup', sex:'f', w:2, up:1, door:1 },

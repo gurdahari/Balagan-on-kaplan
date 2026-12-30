@@ -1,7 +1,7 @@
 // The picture of the television: stage sets, figures, the big screen behind them, pictures of the game for the news, a second camera above the junction. What is shown when is decided in ui/tv.js.
 // Only drawn while the television is on and the player is in the flat: 512 x 288, twelve times a second.
 import { THREE } from '../render/shared.js';
-import { SK, BODY } from '../actors/bodies.js';
+import { SK, BODY } from '../actors/bodies.js'; import { LOOK_FS, lookOf } from '../actors/looks.js';
 import { SETS, build } from './tvsets.js';
 export const W = 512, H = 288;
 const LIN = 'vec3 lin(vec3 c){ return pow(max(c,0.),vec3(2.2)); } vec4 scr(vec3 c){ c=1.-exp(-c*1.18); return vec4(pow(c,vec3(.4545)),1.); }\n';
@@ -21,23 +21,24 @@ const SET = { vs:'attribute vec4 color; attribute vec2 aE; varying vec4 vC; vary
 void main(){ vec3 n=normalize(vN),V=normalize(cameraPosition-vP),c=lin(vC.rgb),l=uAc*(.75+.35*n.y)+uKc*max(dot(n,uKd),0.)+uFc*max(dot(n,normalize(vec3(-uKd.x*1.4,.35,.5))),0.); float ao=vC.a; if(n.y>.9&&vP.y<.25) for(int i=0;i<6;i++){ vec2 d=vP.xz-uSh[i].xy; ao*=1.-uSh[i].z*exp(-dot(d,d)*9.); }
  vec3 o=c*l*ao+c*vE.y*8.; if(vE.x>.2){ vec3 r=reflect(-V,n); float f=.04+.5*pow(1.-max(dot(n,V),0.),4.); if(r.z<-.02){ float t=(uWz-vP.z)/r.z; vec2 q=((vP+r*t).xy-uWr.xy)/uWr.zw+.5; if(t>0.&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.) o+=wall(q)*f*vE.x*1.5; } o+=uKc*pow(max(dot(r,uKd),0.),50.)*.22*vE.x; } gl_FragColor=scr(o); }` };
 // figures: the same bodies and motions as in the street, with their own light and a jaw that moves while they speak
-const SKIN = { vs:SK+BODY+`uniform vec3 uMo; varying vec3 vNo,vPo; void main(){ vec3 p=position*.001,n=normal; float pt=floor(aUv.z*255.+.5); if(aR.w>0.&&pt<.5) p.y-=aR.w*uMo.z*smoothstep(uMo.x+.004,uMo.x-.012,p.y)*smoothstep(uMo.x-.10,uMo.x-.05,p.y)*smoothstep(uMo.y-.085,uMo.y-.025,p.z); body(p,n); vBu=aUv.xy; vPt=pt; vT=aT; vK=aK; vNo=n; vPo=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-  fs:'precision highp sampler2DArray;'+LIN+LIGHT+`uniform sampler2DArray uAv; varying vec2 vBu; varying vec3 vNo,vPo; flat varying float vPt; flat varying vec4 vT,vK;
-void main(){ vec4 tx=texture(uAv,vec3(vBu,mod(vK.z,64.))); if(tx.a<.35) discard; vec3 c=tx.rgb; float L=dot(c,vec3(.2126,.7152,.0722)); if(vPt==1.||vPt==2.){ float m=clamp((1.-tx.a)*2.,0.,1.)*vT.a; c=mix(c,lin(vT.rgb)*clamp(pow(L/max(vK.w,.004),.72),0.,2.2),m); }
+const SKIN = { vs:SK+BODY+`uniform vec3 uJw; varying vec3 vNo,vPo; void main(){ vec3 p=position*.001,n=normal; float pt=floor(aUv.z*255.+.5); if(aR.w>0.&&(pt<.5||pt==7.)) p.y-=aR.w*uJw.z*smoothstep(uJw.x+.004,uJw.x-.012,p.y)*smoothstep(uJw.x-.10,uJw.x-.05,p.y)*smoothstep(uJw.y-.085,uJw.y-.025,p.z); body(p,n); vBu=aUv.xy; vPt=pt; vT=aT; vK=aK; vK.z=mod(aK.z,64.); lookPart(); vNo=n; vPo=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+  fs:'precision highp sampler2DArray;'+LIN+LIGHT+'varying vec2 vBu; varying vec3 vNo,vPo; flat varying float vPt; flat varying vec4 vT,vK;'+LOOK_FS+`
+void main(){ vec4 tx=texture(uAv,vec3(vBu,vK.z)); if(tx.a<.35) discard; float sk,hr,m; vec3 c=figure(tx,sk,hr,m); m*=vT.a; if(m>0.) c=mix(c,lin(vT.rgb)*clamp(pow(dot(tx.rgb,LU)/max(vK.w,.004),.72),0.,2.2),m);
  vec3 n=normalize(vNo),V=normalize(cameraPosition-vPo),l=uAc*(.8+.3*n.y)+uKc*(max(dot(n,uKd),0.)*.85+.06)+uFc*max(dot(n,normalize(vec3(-uKd.x*1.4,.25,.45))),0.); gl_FragColor=scr(c*l*1.12+uKc*pow(1.-max(dot(n,V),0.),3.)*(.5+.5*n.y)*.07); }` };
 // what somebody holds: modelled around the hand, y = along the grip
 const HELD = { vs:SK+`attribute vec3 color; uniform vec4 uAq[24]; uniform vec3 uAt[24]; uniform int uBn[24]; varying vec3 vNo,vPo,vCo; void main(){ int a=int(aK.w+.5); vec4 q; vec3 t; boneMix(uBn[a],q,t); vec3 g=qr(uAq[a],position+aK.xyz)+uAt[a],p=qr(aQ,(qr(q,g)+t)*aP.w)+aP.xyz; vNo=qr(aQ,qr(q,qr(uAq[a],normal))); vCo=color.r>.99&&color.g<.01?aT.rgb:color; vPo=p; vBu=vec2(0.); vPt=0.; vT=aT; vK=aK; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fs:LIN+LIGHT+'varying vec3 vNo,vPo,vCo; void main(){ vec3 n=normalize(vNo); gl_FragColor=scr(lin(vCo)*(uAc+uKc*max(dot(n,uKd),0.)+uFc*.4)); }' };
 const FULL = { vs:'varying vec2 vQ; void main(){ vQ=uv; gl_Position=vec4(position.xy,0.,1.); }', fs:LIN+'uniform sampler2D uP; uniform vec4 uV; uniform float uHdr,uDim; varying vec2 vQ; void main(){ vec3 c=texture2D(uP,uV.xy+vQ*uV.zw).rgb; if(uHdr>0.) c=scr(c*uHdr).rgb; gl_FragColor=vec4(c*uDim,1.); }' };
-const NAMES = ['aP','aQ','aR','aK','aT'], Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+const NAMES = ['aP','aQ','aR','aK','aT','aU'], N = 24, SAME = { hair:0, look:[0,0,0,1] }, Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 class Figure {
-  constructor(S) { this.S = S; this.A = new Float32Array(20); this.b = new THREE.InstancedInterleavedBuffer(this.A, 20); this.b.setUsage(THREE.DynamicDrawUsage); const B = S.g.bodies; this.m = new THREE.ShaderMaterial({ defines:{ INF:4 }, uniforms:{ ...S.un, ...B.un, uMo:{ value:new THREE.Vector3() } }, vertexShader:SKIN.vs, fragmentShader:SKIN.fs }); this.o = null; this.held = null; this.reset(); }
+  constructor(S) { this.S = S; this.A = new Float32Array(N); this.b = new THREE.InstancedInterleavedBuffer(this.A, N); this.b.setUsage(THREE.DynamicDrawUsage); const B = S.g.bodies; this.m = new THREE.ShaderMaterial({ defines:{ INF:4 }, uniforms:{ ...S.un, ...B.un, uJw:{ value:new THREE.Vector3() } }, vertexShader:SKIN.vs, fragmentShader:SKIN.fs }); this.o = null; this.held = null; this.reset(); }
   reset() { this.c = this.old = null; this.t = 0; this.w = 1; this.jaw = 0; this.name = ''; this.x = this.y = this.z = this.yaw = 0; }
   wrap(src) { const G = new THREE.InstancedBufferGeometry(); G.index = src.index; for (const k in src.attributes) G.setAttribute(k, src.attributes[k]); return G; }
-  dress(av, tint, mic) {
-    if (this.av !== av) { this.av = av; const G = this.wrap(av.slots[1].src); NAMES.forEach((k, i) => G.setAttribute(k, new THREE.InterleavedBufferAttribute(this.b, 4, i*4))); G.instanceCount = 1; if (!this.o) { this.o = new THREE.Mesh(G, this.m); this.o.frustumCulled = false; this.o.matrixAutoUpdate = false; } else this.o.geometry = G; this.m.uniforms.uMo.value.copy(this.S.mouth(av)); this.c = this.old = null; }
-    const A = this.A; A[3] = 1; A[13] = 1; A[14] = av.i; A[15] = av.lum; if (tint && av.tintable !== false) { A[16] = tint[0]/255; A[17] = tint[1]/255; A[18] = tint[2]/255; A[19] = 1; } else A[19] = 0;
-    if (mic) { if (!this.held) { this.ha = new Float32Array(20); this.hb = new THREE.InstancedInterleavedBuffer(this.ha, 20); this.hb.setUsage(THREE.DynamicDrawUsage); const G = this.wrap(this.S.micGeo()); NAMES.forEach((k, i) => G.setAttribute(k, new THREE.InterleavedBufferAttribute(this.hb, 4, i*4))); G.instanceCount = 1; this.held = new THREE.Mesh(G, this.S.heldMat()); this.held.frustumCulled = false; this.held.matrixAutoUpdate = false; } this.mic = mic; } else this.mic = null; return this;
+  /** look = { hair, beard, age ... } as in lookOf() */
+  dress(av, tint, mic, look) {
+    if (this.av !== av) { this.av = av; const G = this.wrap(av.slots[1].src); NAMES.forEach((k, i) => G.setAttribute(k, new THREE.InterleavedBufferAttribute(this.b, 4, i*4))); G.instanceCount = 1; if (!this.o) { this.o = new THREE.Mesh(G, this.m); this.o.frustumCulled = false; this.o.matrixAutoUpdate = false; } else this.o.geometry = G; this.m.uniforms.uJw.value.copy(this.S.mouth(av)); this.c = this.old = null; }
+    const A = this.A, k = look ? lookOf(this.S.g.bodies, av, look) : SAME; A[3] = 1; A[13] = 1; A[14] = av.i+64*k.hair; A[15] = av.lum; A.set(k.look, 20); if (tint && av.tintable !== false) { A[16] = tint[0]/255; A[17] = tint[1]/255; A[18] = tint[2]/255; A[19] = 1; } else A[19] = 0;
+    if (mic) { if (!this.held) { this.ha = new Float32Array(N); this.hb = new THREE.InstancedInterleavedBuffer(this.ha, N); this.hb.setUsage(THREE.DynamicDrawUsage); const G = this.wrap(this.S.micGeo()); NAMES.forEach((k, i) => G.setAttribute(k, new THREE.InterleavedBufferAttribute(this.hb, 4, i*4))); G.instanceCount = 1; this.held = new THREE.Mesh(G, this.S.heldMat()); this.held.frustumCulled = false; this.held.matrixAutoUpdate = false; } this.mic = mic; } else this.mic = null; return this;
   }
   /** motion with a soft change from the one before */
   play(name, o = {}) { const c = this.S.lib.get(name, this.av.sex) || this.S.lib.get('idle_neutral_1', this.av.sex); if (this.c === c && !o.again) return this; this.old = this.c && !o.cut ? this.c : null; this.of = this.f || 0; this.w = this.old ? 0 : 1; this.c = c; this.name = name; this.t = o.at ?? (c.loop ? Math.random()*c.dur : 0); this.rate = o.rate || 1; return this; }
@@ -61,7 +62,7 @@ export class Stage {
   get tex() { return this.t.texture; }
   /** height of the mouth, front of the face and how far the jaw drops, read from the mesh in its rest pose */
   mouth(av) {
-    let m = this.mo.get(av); if (m) return m; const G = av.slots[1].src.attributes, P = G.position.array, T = G.aUv.array, B = this.g.bodies, h = B.pu.uAt.value[B.att['head'+av.sex]].y*1000; let y = 0, z = -1e9; for (let i = 0; i < P.length; i += 4) if (T[i+2] < 128 && P[i+1] > h-95 && P[i+1] < h+60 && P[i+2] > z) { z = P[i+2]; y = P[i+1]; } // tip of the nose
+    let m = this.mo.get(av); if (m) return m; const G = av.slots[1].src.attributes, P = G.position.array, T = G.aUv.array, B = this.g.bodies, h = B.pu.uAt.value[B.att['head'+av.sex]].y*1000; let y = 0, z = -1e9; for (let i = 0; i < P.length; i += 4) if ((T[i+2] < 128 || T[i+2] === 1799) && P[i+1] > h-95 && P[i+1] < h+60 && P[i+2] > z) { z = P[i+2]; y = P[i+1]; } // tip of the nose; parts 0 skin, 7 head
     this.mo.set(av, m = new THREE.Vector3((y-34)/1000, (z-16)/1000, .013)); return m;
   }
   /** a microphone with the cube of a channel; the red parts take its colour */
@@ -73,11 +74,11 @@ export class Stage {
   heldMat() { const B = this.g.bodies; return this.hm ||= new THREE.ShaderMaterial({ uniforms:{ ...this.un, ...B.un, uAq:B.pu.uAq, uAt:B.pu.uAt, uBn:B.pu.uBn }, vertexShader:HELD.vs, fragmentShader:HELD.fs, side:THREE.DoubleSide }); }
   /** the figure for a part: the wanted one, or while it is still loading somebody of the same sex */
   avatar(id) { const L = this.g.bodies.ready, a = L.find(q => q.id === id); if (a?.slots) return a; const s = /female/.test(id) ? 'f' : 'm'; return L.find(q => q.sex === s && q.slots && !/police|medical|construction/.test(q.id)) || L.find(q => q.slots); }
-  /** changes the set and the people in it; L = [{ key, av, tint, mic, x, z, y, yaw }] */
+  /** changes the set and the people in it; L = [{ key, av, tint, mic, look, x, z, y, yaw }] */
   stage(name, n, c, L) {
     const s = SETS[name], k = name+(n || ''), u = this.un; if (this.now !== k) { this.now = k; this.set.geometry = this.geo[k] ||= build(name, this.g.look || this.g.vlook, n); const w = s.wall; this.wall.position.set(w[0], w[1], w[4]); this.wall.scale.set(w[2], w[3], 1); u.uWr.value.set(w[0], w[1], w[2], w[3]); u.uWz.value = w[4]; u.uPat.value = s.pat; u.uKc.value.set(...s.key); u.uKd.value.set(...s.dir).normalize(); u.uFc.value.set(...s.fill); u.uAc.value.set(...s.amb); }
     if (c) for (const [q, h] of [[u.uCa.value, c[0]], [u.uCb.value, c[1]]]) { const v = parseInt(h.slice(1), 16); q.set((v >> 16)/255, (v >> 8 & 255)/255, (v & 255)/255); }
-    for (const f of this.live) { this.scene.remove(f.o); if (f.held) this.scene.remove(f.held); } const was = this.live; this.live = L.map((q, i) => { const av = this.avatar(q.av); let f = was.find(f => f.key === q.key && f.av === av) || this.figs.find(f => !f.busy && f.av === av) || this.figs.find(f => !f.busy) || (this.figs.push(new Figure(this)), this.figs.at(-1)); if (f.key !== q.key) { f.reset(); f.key = q.key; } f.busy = 1; f.dress(av, q.tint, q.mic); f.put(q.x, q.z, q.yaw, q.y); if (!f.c) f.play(q.clip || 'idle_neutral_1', { cut:true }); this.scene.add(f.o); if (f.mic) this.scene.add(f.held); return f; }); for (const f of this.figs) f.busy = this.live.includes(f); return this.live;
+    for (const f of this.live) { this.scene.remove(f.o); if (f.held) this.scene.remove(f.held); } const was = this.live; this.live = L.map((q, i) => { const av = this.avatar(q.av); let f = was.find(f => f.key === q.key && f.av === av) || this.figs.find(f => !f.busy && f.av === av) || this.figs.find(f => !f.busy) || (this.figs.push(new Figure(this)), this.figs.at(-1)); if (f.key !== q.key) { f.reset(); f.key = q.key; } f.busy = 1; f.dress(av, q.tint, q.mic, q.look); f.put(q.x, q.z, q.yaw, q.y); if (!f.c) f.play(q.clip || 'idle_neutral_1', { cut:true }); this.scene.add(f.o); if (f.mic) this.scene.add(f.held); return f; }); for (const f of this.figs) f.busy = this.live.includes(f); return this.live;
   }
   /** the picture on the big screen; null = pattern of the channel; k = size of the part that is shown, x y = where it lies 0..1 */
   screen(t, k = 1, x = .5, y = .5) { const u = this.un; u.uW.value = t; u.uWk.value = t ? 1 : 0; u.uWv.value.set((1-k)*x, (1-k)*y, k, k); }

@@ -80,7 +80,7 @@ export class TV {
   get stage() { return this.st ||= new Stage(this.g); }
   get c() { return this.ch[this.n]; }
   /** where the sound comes from; one lasting voice per speaker */
-  voiceOf(ch, k, sex) { const n = ch+k, p = this.people[n] ||= { id:900+Object.keys(this.people).length*7, sex:sex || WHO[ch]?.[k]?.sex || 'm', d2:4 }; return p; }
+  voiceOf(ch, k, sex) { const n = ch+k, p = this.people[n] ||= { id:900+Object.keys(this.people).length*7, x:0, y:0, z:0, sex:sex || WHO[ch]?.[k]?.sex || 'm', d2:4 }; return p; }
   place() { const C = this.H.C.living; if (!C) return null; const t = C.m.tv; return this.H.of('living', t.x, t.y, t.z); }
   // ------------------------------------------------------------------ remote control
   power(on, quiet) { if (this.on === on) return; this.on = on; this.fx = on ? 1 : 0; if (on) { this.prepare(); const c = this.c; c.run(this.g.time); this.b = null; this.lum = .4; if (!quiet) { this.click(); if (R() < .4) this.remark('on', 1.6); } } else { this.lum = 0; this.b = null; this.hush(); if (!quiet) { this.click(); if (R() < .3) this.remark('off', .8); } } }
@@ -118,8 +118,8 @@ export class TV {
   bed(id) { const L = { ck:['crowd_murmur_loop', .05], pn:['crowd_murmur_loop', .04], fb:['crowd_roar_loop', .035], dr:['rain_loop', .12], sq:['crowd_roar_loop', .05], nt:['amb_street_day', .05] }[id], on = L && this.vol*this.near() > .05 && !(id === 'sq' && !this.g.rally?.on) ? L[0] : null; if (on === this.bedN) { return; } this.bedS?.stop(.4); this.bedS = null; this.bedN = on; if (on && this.g.sound.idx?.[on]) this.bedS = this.g.sound.loop(on, { vol:L[1]*this.vol*this.near() }); }
   // ------------------------------------------------------------------ the director
   /** people of a channel at their places */
-  cast(c, keys, era) { const w = WHO[c.id], S = SETS[c.set]; return keys.map(k => { const q = w[k], a = S.at[q.at]; return { key:c.id+k, k, av:q.av, tint:q.tint, mic:q.mic ? [1, 3, 5].map(i => parseInt(c.c[0].slice(i, i+2), 16)/255*1.6) : null, x:a[0], z:a[1], yaw:a[2], clip:q.sit ? 'sit_relaxed' : pick(HEAR) }; }); }
-  extras(L, set) { const S = SETS[set]; return (L || []).map((q, i) => { const a = S.at[q.at]; return { key:q.at+i+q.av, av:q.av, tint:q.tint, x:a[0], z:a[1], yaw:a[2], clip:q.clip[0], ex:q }; }); }
+  cast(c, keys, era) { const w = WHO[c.id], S = SETS[c.set]; return keys.map(k => { const q = w[k], a = S.at[q.at]; return { key:c.id+k, k, av:q.av, tint:q.tint, look:q.look, mic:q.mic ? [1, 3, 5].map(i => parseInt(c.c[0].slice(i, i+2), 16)/255*1.6) : null, x:a[0], z:a[1], yaw:a[2], clip:q.sit ? 'sit_relaxed' : pick(HEAR) }; }); }
+  extras(L, set) { const S = SETS[set]; return (L || []).map((q, i) => { const a = S.at[q.at]; return { key:q.at+i+q.av, av:q.av, tint:q.tint, look:q.look, x:a[0], z:a[1], yaw:a[2], clip:q.clip[0], ex:q }; }); }
   /** camera in front of somebody: d = distance, h = height looked at, f = angle, s = from the side */
   at(f, d, h, fov, s = 0, up = .06) { const a = f.yaw+s, y = f.y; return [f.x+Math.sin(a)*d, y+h+up, f.z+Math.cos(a)*d, f.x, y+h, f.z, fov]; }
   push(c, p, k = .06) { const q = c.slice(); for (let i = 0; i < 3; i++) q[i] += (c[i+3]-c[i])*k*p; return q; }

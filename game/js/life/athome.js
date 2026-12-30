@@ -3,10 +3,10 @@
 import { U } from '../render/shared.js';
 import { damp, dampAngle, wrap } from '../core/util.js';
 import { lang, t as tr } from '../core/i18n.js';
-import { gendered } from '../actors/people.js';
+import { gendered } from '../actors/people.js'; import { lookOf } from '../actors/looks.js';
 import { bar, SONGS, buzz, beep, water } from '../audio/tune.js';
 import { LINES } from '../../data/dialogue/home.js';
-import { TX, HELLO, LETTERS, OUTFITS, ADS, BOOKS, RING, SMS, SIGNS } from '../../data/home.js';
+import { TX, HELLO, FACES, LETTERS, OUTFITS, ADS, BOOKS, RING, SMS, SIGNS } from '../../data/home.js';
 const R = Math.random, any = a => a[R()*a.length|0], PI = Math.PI, ils = n => '₪'+Math.round(n).toLocaleString('en-US'), HERO = { d2:0, sex:'m', id:3, r:.3, temper:.4 };
 const fresh = () => ({ day:-1, food:5, bag:0, dry:.25, dryB:.2, mail:[{ k:'house', v:0, n:120, at:0 }, { k:'ad', v:0, at:0 }], box:[{ k:'rent', v:0, n:420, at:0 }, { k:'news', v:0, at:0 }], q:[], wash:0, washT:0, tub:0, bowl:0, cat:0, fit:0, boil:-99, broke:0, charge:0, card:0, good:0, been:0, soup:0, loud:0, at:null });
 /** where the light on the stairs, the neighbours and the flat are, in the numbers of the house: [x, floor, z] */
@@ -15,7 +15,7 @@ const FOOD = /super|market|grocer|green|fruit|kiosk|baker|butcher|cheese|fish|de
 const HOST = { flee() {}, chase() {} };
 export class AtHome {
   constructor(H) {
-    const g = this.g = H.g; this.H = H; this.guests = []; this.L0 = []; this.at0 = null; this.L = null; this.tk = this.sec = 0; this.last = {}; this.own = fresh(); this.ringT = 60+R()*50; this.V = { x:0, y:0, z:0, o:{ h:0, dist:.3 } }; this.near = true; this.auto = {}; this.stairT = 0; this.floor = 0; this.home0 = -1e9; this.noise = 0; this.quietT = 0;
+    const g = this.g = H.g; this.H = H; this.guests = []; this.L0 = []; this.at0 = null; this.L = null; this.tk = this.sec = 0; this.last = {}; this.own = fresh(); this.ringT = 60+R()*50; this.V = { x:0, y:0, z:0, o:{ h:.18, dist:.3 } }; this.near = true; this.auto = {}; this.stairT = 0; this.floor = 0; this.home0 = -1e9; this.noise = 0; this.quietT = 0; // the view: the rig looks .18 below the height it is given
     g.life?.first.unshift(this); g.on('event', e => this.heard(e)); g.on('respawn', e => this.after(e));
     g.missions?.phone?.add?.({ k:'home', color:'#2f7a6a', icon:'M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6', t:TX.pin, f:() => this.route(), n:() => this.d.box.length });
   }
@@ -151,9 +151,9 @@ export class AtHome {
   let() { const g = this.g, r = this.ring; this.ring = null; if (!r) return; beep(g.sound, 420, 3, .05); this.H.door('gate', true); this.auto.gate = g.time+3; if (r.Q.up) { this.comes(r.Q, r.sex, r.Q.k === 'friend' ? 5 : 8); return; } g.after(1.2, () => this.voice('ic_thanks', TX.ring, null, r.sex, true)); if (r.Q.k === 'survey') this.ringT = 40; }
   /** a person on the way up; stands at the door after s seconds */
   comes(Q, sex, s) {
-    const g = this.g, P = g.people, H = this.H, v = this.vis = { Q, sex, st:'way', t:g.time }, L = (P.B.ready || []).filter(a => a.sex === sex && !/police|medical|construction|sports|business/.test(a.id)); const av = Q.k === 'friend' ? L.find(a => a.id === 'female_adult_01') || any(L) : Q.k === 'soup' ? L.find(a => a.tags?.includes('older')) || any(L) : any(L); if (!av) { this.vis = null; return; }
+    const g = this.g, P = g.people, H = this.H, v = this.vis = { Q, sex, st:'way', t:g.time }, L = (P.B.ready || []).filter(a => a.sex === sex && !/police|medical|construction|sports|business/.test(a.id)); const F = FACES[Q.k], av = F && L.find(a => a.id === F.av) || any(L); if (!av) { this.vis = null; return; }
     for (let i = 0; i < 8; i++) g.after(s*.3+i*.55, () => { if (this.vis === v && H.in) { const q = H.pt(.6, H.Y[1]+(H.Y[3]-H.Y[1])*i/8, -3); g.sound.play('step_tile_'+(1+i%3), { vol:.35, x:q[0], y:q[1], z:q[2] }); } });
-    g.after(s, () => { if (this.vis !== v) return; if (!H.in || !H.C.stairs) { this.vis = null; return; } const y = (H.Y[2]+H.Y[3])/2, a = H.pt(.7, y, -4.7), p = v.p = P.add(av, { state:'post', keep:true, own:'life' }); p.x = a[0]; p.y = a[1]; p.z = a[2]; p.k = { ...p.k, room:1, tint:Q.k === 'friend' ? [.10,.30,.34,1] : Q.k === 'committee' ? [.24,.26,.20,1] : p.k.tint }; p.name = tr({ friend:TX.friend, committee:TX.shmulik, soup:TX.jacq }[Q.k] || TX.someone); p.home = HOST; p.brain = (q, dt) => this.drive(q, dt); if (Q.k === 'soup') p.wear = [['pot','handL']]; else if (Q.k === 'committee') p.wear = [['book','handR'],['glasses','head']]; this.go(p, [[.7, H.Y[3], -2.15], [.72, H.Y[3], -1.41]], () => { v.st = 'door'; v.t = g.time; p.face = H.pt(3, 0, -1.41); this.bang(v, 0); }); });
+    g.after(s, () => { if (this.vis !== v) return; if (!H.in || !H.C.stairs) { this.vis = null; return; } const y = (H.Y[2]+H.Y[3])/2, a = H.pt(.7, y, -4.7), p = v.p = P.add(av, { state:'post', keep:true, own:'life' }); p.x = a[0]; p.y = a[1]; p.z = a[2]; p.k = { ...p.k, room:1, tint:Q.k === 'friend' ? [.10,.30,.34,1] : Q.k === 'committee' ? [.24,.26,.20,1] : p.k.tint, ...(F && lookOf(P.B, av, F)) }; p.name = tr({ friend:TX.friend, committee:TX.shmulik, soup:TX.jacq }[Q.k] || TX.someone); p.home = HOST; p.brain = (q, dt) => this.drive(q, dt); if (Q.k === 'soup') p.wear = [['pot','handL']]; else if (Q.k === 'committee') p.wear = [['book','handR'],['glasses','head']]; this.go(p, [[.7, H.Y[3], -2.15], [.72, H.Y[3], -1.41]], () => { v.st = 'door'; v.t = g.time; p.face = H.pt(3, 0, -1.41); this.bang(v, 0); }); });
   }
   bang(v, n) { const g = this.g; if (this.vis !== v || v.st !== 'door') return; if (this.H.doors.flat.open) { this.toDoor(); return; } const q = this.H.doorAt('flat'); v.p.act('use', { once:true, fade:.15, next:'idle_neutral_1' }); for (let i = 0; i < 3; i++) g.after(i*.21, () => g.sound.play('hit_wood_2', { vol:.55, x:q[0], y:q[1], z:q[2] })); if (!n) this.toast('atdoor'); this.lure = 'flat'; if (n > 3) { this.leave(v, 'vc_no'); return; } g.after(7, () => this.bang(v, n+1)); }
   /** walks along points of the house; f = there */
