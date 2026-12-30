@@ -1,27 +1,24 @@
-// Many copies of the same thing (trees, lamps, benches...) with distance levels. Lists are rebuilt on the CPU when the camera moves,
-// so each kind and level costs one draw call however many copies stand in the city.
+// Many copies of the same thing (lamps, benches, tables...) with distance levels, standing where they are put. All kinds together are drawn by one swarm
+// (render/swarm.js): one call per material and pass, only what the camera or the sun map can see.
 import { THREE } from '../render/shared.js';
-const M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Yv = new THREE.Vector3(0, 1, 0), F = new THREE.Frustum(), V = new THREE.Matrix4();
-const CELL = 64;
+import { Swarm } from '../render/swarm.js';
+const M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Yv = new THREE.Vector3(0, 1, 0), CELL = 64;
+/** how broad the shadow of a geometry is: mean area seen from any side through its longest side */
+function wide(g) { const p = g.attributes.position.array, I = g.index.array; let a = 0; for (let i = 0; i < I.length; i += 3) { const u = I[i]*3, v = I[i+1]*3, w = I[i+2]*3, x = p[v]-p[u], y = p[v+1]-p[u+1], z = p[v+2]-p[u+2], q = p[w]-p[u], r = p[w+1]-p[u+1], s = p[w+2]-p[u+2]; a += Math.hypot(y*s-z*r, z*q-x*s, x*r-y*q); } g.computeBoundingBox(); const b = g.boundingBox; return a/8/Math.max(b.max.x-b.min.x, b.max.y-b.min.y, b.max.z-b.min.z, .01); }
 export class Fields {
-  constructor(scene) { this.scene = scene; this.kinds = []; this.px = 1e9; this.group = new THREE.Group(); this.group.name = 'fields'; scene.add(this.group); }
-  /** items: [{x,y,z,yaw,s,sy?,v?,c?}] ; levels: [{far, parts:[{geo,mat,cast,recv}]}] nearest first ; rad: radius for culling */
+  constructor(scene) { this.scene = scene; this.kinds = []; this.reach = 1; this.group = new THREE.Group(); this.group.name = 'fields'; scene.add(this.group); this.sw = new Swarm(this.group, 'field', { tx:4, cap:24000, at:{ aI:['vec4', 3] }, scale:(R, cam) => Math.max(.5, R.q.detail)*this.reach*Math.max(1, 55/cam.fov) }); }
+  /** items: [{x,y,z,yaw|q,s,sx?,sy?,sz?,v?,c?}] ; levels: [{far, parts:[{geo,mat,cast,recv,depth,order}]}] nearest first ; rad, top: size for culling */
   add(name, items, levels, o = {}) {
-    const n = items.length, K = { name, n, x:new Float32Array(n), y:new Float32Array(n), z:new Float32Array(n), m:new Float32Array(n*16), a:new Float32Array(n*4), hide:new Uint8Array(n), rad:o.rad ?? 3, top:o.top ?? 3, items, levels:[], far:0, cells:new Map() };
-    items.forEach((t, i) => { K.x[i] = t.x; K.y[i] = t.y; K.z[i] = t.z; const s = t.s ?? 1; if (t.q) Qn.copy(t.q); else Qn.setFromAxisAngle(Yv, t.yaw || 0); M.compose(P.set(t.x, t.y, t.z), Qn, S.set(s*(t.sx ?? 1), s*(t.sy ?? 1), s*(t.sz ?? 1))).toArray(K.m, i*16); const c = t.c || [1,1,1]; K.a[i*4] = c[0]; K.a[i*4+1] = c[1]; K.a[i*4+2] = c[2]; K.a[i*4+3] = t.v ?? 0; const k = Math.floor(t.x/CELL)*4096+Math.floor(t.z/CELL); (K.cells.get(k) || K.cells.set(k, []).get(k)).push(i); });
-    let cap = o.cap ?? n; for (const L of levels) { const lv = { near:L.near ?? K.far, far:L.far, d2:L.far*L.far, n:0, meshes:[], cap:Math.min(n, L.cap ?? cap) }; K.far = Math.max(K.far, L.far); const im = new Float32Array(lv.cap*16), ia = new Float32Array(lv.cap*4); lv.im = im; lv.ia = ia; let attrM, attrA; for (const p of L.parts) { const g = p.geo.clone(); const mesh = new THREE.InstancedMesh(g, p.mat, 1); attrM ||= new THREE.InstancedBufferAttribute(im, 16).setUsage(THREE.DynamicDrawUsage); attrA ||= new THREE.InstancedBufferAttribute(ia, 4).setUsage(THREE.DynamicDrawUsage); mesh.instanceMatrix = attrM; g.setAttribute('aI', attrA); mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = p.cast ?? true; mesh.receiveShadow = p.recv ?? true; mesh.matrixAutoUpdate = false; if (p.depth) mesh.customDepthMaterial = p.depth; mesh.name = name; mesh.renderOrder = p.order ?? 0; this.group.add(mesh); lv.meshes.push(mesh); } lv.attrM = attrM; lv.attrA = attrA; K.levels.push(lv); }
-    this.kinds.push(K); this.px = 1e9; return K;
+    const n = items.length, W = this.sw, K = { name, n, x:new Float32Array(n), y:new Float32Array(n), z:new Float32Array(n), hide:new Uint8Array(n), rad:o.rad ?? 3, top:o.top ?? 3, items, levels:[], far:0, cells:new Map(), s0:0 };
+    for (const L of levels) { K.far = Math.max(K.far, L.far); K.levels.push({ far:L.far, meshes:L.parts.map(p => ({ geometry:p.geo, material:p.mat, castShadow:p.cast ?? true, customDepthMaterial:p.depth })) }); }
+    K.q = W.kind(Math.hypot(K.rad, K.top/2), K.top/2, levels.map(L => ({ far:L.far, cast:L.parts.some(p => p.cast ?? true), wide:Math.max(...L.parts.map(p => wide(p.geo))), parts:L.parts.map(p => { const y = W.layer(p.mat, { depth:p.depth, recv:p.recv, order:p.order, name:'field' }); return [y, ...y.push(p.geo), 0, (p.cast ?? true) ? 1 : 0]; }) })));
+    items.forEach((t, i) => {
+      K.x[i] = t.x; K.y[i] = t.y; K.z[i] = t.z; const s = t.s ?? 1; if (t.q) Qn.copy(t.q); else Qn.setFromAxisAngle(Yv, t.yaw || 0); const e = M.compose(P.set(t.x, t.y, t.z), Qn, S.set(s*(t.sx ?? 1), s*(t.sy ?? 1), s*(t.sz ?? 1))).elements, c = t.c, a = W.add(K.q, t.x, t.y, t.z), D = W.D, d = a*16; if (!i) K.s0 = a;
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) D[d+r*4+q] = e[q*4+r]; D[d+12] = c ? c[0] : 1; D[d+13] = c ? c[1] : 1; D[d+14] = c ? c[2] : 1; D[d+15] = t.v ?? 0; W.touch(a); const k = Math.floor(t.x/CELL)*4096+Math.floor(t.z/CELL); (K.cells.get(k) || K.cells.set(k, []).get(k)).push(i);
+    });
+    this.kinds.push(K); return K;
   }
-  hide(K, i, on = 1) { K.hide[i] = on; this.px = 1e9; }
+  hide(K, i, on = 1) { K.hide[i] = on; this.sw.ON[K.s0+i] = on ? 0 : 1; }
   near(K, x, z, r, f) { const a0 = Math.floor((x-r)/CELL), a1 = Math.floor((x+r)/CELL), b0 = Math.floor((z-r)/CELL), b1 = Math.floor((z+r)/CELL); for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const c = K.cells.get(a*4096+b); if (c) for (const i of c) if (!K.hide[i] && (K.x[i]-x)**2+(K.z[i]-z)**2 < r*r) f(i); } }
-  update(cam, detail = 1, force) {
-    const p = cam.position, e = cam.matrixWorld.elements, dx = -e[8], dy = -e[9], dz = -e[10]; if (!force && Math.hypot(p.x-this.px, p.y-this.py, p.z-this.pz) < 2.5 && dx*this.dx+dy*this.dy+dz*this.dz > .9965) return; this.px = p.x; this.py = p.y; this.pz = p.z; this.dx = dx; this.dy = dy; this.dz = dz;
-    const fov = cam.fov; cam.fov = Math.min(110, fov+22); cam.updateProjectionMatrix(); V.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.setFromProjectionMatrix(V); cam.fov = fov; cam.updateProjectionMatrix(); const pl = F.planes, m = Math.max(.5, detail), zoom = Math.max(1, 55/fov);
-    for (const K of this.kinds) {
-      for (const L of K.levels) L.n = 0; const R = Math.min(K.far*m*zoom, 4000), a0 = Math.floor((p.x-R)/CELL), a1 = Math.floor((p.x+R)/CELL), b0 = Math.floor((p.z-R)/CELL), b1 = Math.floor((p.z+R)/CELL), lv = K.levels, nl = lv.length, kd = 1/(m*zoom)**2;
-      const visit = c => { for (const i of c) { if (K.hide[i]) continue; const x = K.x[i], y = K.y[i]+K.top*.5, z = K.z[i], d2 = ((x-p.x)**2+(z-p.z)**2+(y-p.y)**2)*kd; let l = 0; while (l < nl && d2 >= lv[l].d2) l++; if (l === nl) continue; const r = K.rad; let ok = true; if (d2*(m*zoom)**2 > 3600) for (let q = 0; q < 4; q++) { const N = pl[q].normal; if (N.x*x+N.y*y+N.z*z+pl[q].constant < -r-(d2 < 40000 ? 14 : 0)) { ok = false; break; } } if (!ok) continue; const L = lv[l]; if (L.n >= L.cap) continue; const o = L.n*16, s = i*16, im = L.im, km = K.m; for (let q = 0; q < 16; q++) im[o+q] = km[s+q]; const oa = L.n*4, sa = i*4; L.ia[oa] = K.a[sa]; L.ia[oa+1] = K.a[sa+1]; L.ia[oa+2] = K.a[sa+2]; L.ia[oa+3] = K.a[sa+3]; L.n++; } };
-      if ((a1-a0)*(b1-b0) > K.cells.size) for (const [k, c] of K.cells) visit(c); else for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const c = K.cells.get(a*4096+b); if (c) visit(c); }
-      for (const L of K.levels) { L.attrM.clearUpdateRanges(); L.attrM.addUpdateRange(0, L.n*16); L.attrM.needsUpdate = true; L.attrA.clearUpdateRanges(); L.attrA.addUpdateRange(0, L.n*4); L.attrA.needsUpdate = true; for (const q of L.meshes) { q.count = L.n; q.visible = L.n > 0; } }
-    }
-  }
+  update() { this.sw.update(); }
 }

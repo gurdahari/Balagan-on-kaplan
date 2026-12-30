@@ -1,6 +1,7 @@
 // Many pieces with one draw call. `sight` knows what the camera can see in this frame: the edges of the picture and the houses that stand in front.
 // A Pool is geometry of one material that never moves, sorted by place and direction; every pass (picture, sun shadow maps) draws only the pieces it needs.
 import { THREE } from './shared.js';
+export const LR = 4;                                                         // rows per pass in the lists of a swarm (swarm.js)
 const N = 256, ROWS = 32, Z0 = 3, EDGE = Float32Array.from({ length:ROWS }, (_, i) => Z0*1.16**i), FAR = EDGE[ROWS-1], UP = new Uint8Array(FAR*4+3).fill(ROWS), DN = new Int8Array(FAR*4+3).fill(-1);
 for (let i = 0; i < UP.length; i++) { for (let r = ROWS-1; r >= 0; r--) if (EDGE[r] >= i/4) UP[i] = r; for (let r = 0; r < ROWS; r++) if (EDGE[r] <= i/4) DN[i] = r; }
 /** What the eye sees. The picture is cut into 256 upright strips; for every strip and distance the height of the skyline made by nearer houses is kept, so
@@ -97,6 +98,8 @@ export function multi(R) {
   const r = R.r, gl = r.getContext(), ext = gl.getExtension('WEBGL_multi_draw'), draw = r.renderBufferDirect, info = r.info; R.pieces = 0;
   r.renderBufferDirect = (cam, scene, geo, mat, o, group) => {
     const M = o.multi; if (!M) { draw(cam, scene, geo, mat, o, group); return; } let k = -1; if (cam === R.cam) k = 0; else for (let i = 0; i < R.sun.length; i++) if (R.sun[i].shadow.camera === cam) k = i+1;
+    if (M.S) { const S = M.S, p = S.pass(k, cam, R), n = M.n[p]; if (!n) return; geo.drawRange.count = 0; draw(cam, scene, geo, mat, o, group); geo.drawRange.count = Infinity; info.render.calls--; const u = r.properties.get(mat).currentProgram.getUniforms(), a = M.CN[p], b = M.ST[p], c = M.IN[p]; M.at[0] = p*LR; M.at[1] = M.h0[p]; u.setValue(gl, 'uSw', M.at); let t = 0; for (let i = 0; i < n; i++) t += a[i]*c[i]; R.pieces += n;
+      if (ext) ext.multiDrawElementsInstancedWEBGL(gl.TRIANGLES, a, 0, gl.UNSIGNED_INT, b, 0, c, 0, n); else for (let i = 0; i < n; i++) { u.setValue(gl, '_gl_DrawID', i); gl.drawElementsInstanced(gl.TRIANGLES, a[i], gl.UNSIGNED_INT, b[i], c[i]); } info.update(t, gl.TRIANGLES, 1); return; }
     const n = M.pick(k, cam); if (!n) return; geo.drawRange.count = 0; draw(cam, scene, geo, mat, o, group); geo.drawRange.count = Infinity; info.render.calls--; r.properties.get(mat).currentProgram.getUniforms().setValue(gl, 'uPass', k); let t = 0; for (let i = 0; i < n; i++) t += CN[i]; R.pieces += n;
     if (ext) ext.multiDrawElementsWEBGL(gl.TRIANGLES, CN, 0, gl.UNSIGNED_INT, ST, 0, n); else for (let i = 0; i < n; i++) gl.drawElements(gl.TRIANGLES, CN[i], gl.UNSIGNED_INT, ST[i]); info.update(t, gl.TRIANGLES, 1);
   };
