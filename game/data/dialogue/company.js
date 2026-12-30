@@ -243,6 +243,12 @@ export const LINES = {
     ['lost_found_1', 'הנה! בדיוק איפה שהשארתי. תל אביב, אני {אוהב|אוהבת} אותך.', 'There! Exactly where I left it. Tel Aviv, I love you.'],
     ['lost_found_2', 'יש! אף אחד לא לקח. אנשים לא רעים בכלל.', 'Got it! Nobody took it. People are not bad at all.'],
     ['lost_found_3', 'מצאתי. לא קרה כלום, ולא מספרים על זה לאמא.', 'Found it. Nothing happened, and nobody tells my mother.'] ],
+  sc_try: [
+    ['sc_try_1', 'סוללה, שישה אחוז. גם אצלי.', 'Battery at six per cent. Same as me.'],
+    ['sc_try_2', 'הוא רוצה צילום של הרישיון. עוד פעם.', 'It wants a picture of my licence. Again.'],
+    ['sc_try_3', 'נעול. מישהו באמצע נסיעה מאתמול בערב.', 'Locked. Somebody is in the middle of a ride since last night.'],
+    ['sc_try_4', 'שלושים שקל עד הים? ברגל זה גם ספורט.', 'Thirty shekels to the sea? Walking is a sport too.'],
+    ['sc_try_5', 'האפליקציה מתעדכנת. אצלי זה סימן ללכת.', 'The app is updating. I take that as a sign to walk.'] ],
   lost_none: [
     ['lost_none_1', 'זה היה פה. בדיוק פה.', 'It was here. Right here.'],
     ['lost_none_2', 'אין. מישהו לקח את זה.', 'It is gone. Somebody took it.'],

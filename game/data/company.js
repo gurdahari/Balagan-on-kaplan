@@ -62,7 +62,7 @@ export const TWISTS = [
 ];
 /** what the player did in front of others and what they make of it: 1 = they think well of him, 0 = not; {he|she} = the player, %N = whom, %W = the thing */
 export const HEARD = {
-  return:[1, '{מישהו|מישהי} ברחוב {החזיר|החזירה} ל%N את %W, ו{לא לקח כלום|לא לקחה כלום}', 'somebody in the street gave %N %W back and took nothing'], help:[1, '{מישהו|מישהי} ברחוב {עצר|עצרה} ליד בן אדם שנפל, ו{עזר|עזרה} לו לקום', 'somebody stopped in the street beside a person who had fallen and helped him up'],
+  return:[1, '{מישהו|מישהי} ברחוב {החזיר|החזירה} ל%N %W, ו{לא לקח כלום|לא לקחה כלום}', 'somebody in the street gave %N %W back and took nothing'], help:[1, '{מישהו|מישהי} ברחוב {עצר|עצרה} ליד בן אדם שנפל, ו{עזר|עזרה} לו לקום', 'somebody stopped in the street beside a person who had fallen and helped him up'],
   dance:[1, '{מישהו|מישהי} {רקד|רקדה} באמצע הרחוב, בלי מוזיקה', 'somebody danced in the middle of the street, without music'], blow:[0, '{מישהו|מישהי} ברחוב {הרביץ|הרביצה} לבן אדם, סתם ככה', 'somebody in the street hit a person, just like that'],
   theft:[0, '{מישהו|מישהי} ברחוב {לקח|לקחה} משהו שלא {שלו|שלה} ו{ברח|ברחה}', 'somebody in the street took something that was not theirs and ran'], crash:[0, '{מישהו|מישהי} {נסע|נסעה} פה כאילו זה מרוץ, ו{נכנס|נכנסה} באוטו של מישהו', 'somebody drove here as if it were a race and ran into a car'],
 };

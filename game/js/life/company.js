@@ -7,7 +7,7 @@ import { clamp, damp, dampAngle, dist2 } from '../core/util.js';
 const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.length|0], old = av => !!av.tags?.includes?.('older'), PLAIN = /^(police|medical|construction|delivery)/, half = (s, f) => { const [a, b = a] = s.split('|'); return f ? b : a; };
 /** what a thread may ask for: the tie itself and what it counts as */
 export const counts = (tie, L) => !L || L.includes(tie) || words(TIES[tie]?.is).some(k => L.includes(k));
-const OFF = [0, 0, 0, 0], STRIP = [0, 0];
+const OFF = [0, 0, 0, 0], WIDE = [-1.35, 1.45];
 /** places that are only a direction: home, work, the sea, the rally */
 const FAR = { home:(C, p) => spot(C.K.g.minds?.of(p)?.life?.home, p), work:(C, p) => spot(C.K.g.minds?.of(p)?.life?.work, p), beach:(C, p) => ({ x:p.x-700, z:p.z-60 }), rally:C => C.K.g.rally?.on && C.K.g.rally.stage ? { x:C.K.g.rally.stage.x, z:C.K.g.rally.stage.z } : null, corner:(C, p) => C.K.goal(p) }, spot = (h, p) => h && h.x != null && dist2(h.x, h.z, p.x, p.z) > 900 ? { x:h.x, z:h.z } : null;
 
@@ -19,7 +19,7 @@ export class Company {
   get T() { return this.K.T; }
   get near() { let d = 1e9; for (const p of this.m) if (p.d2 < d) d = p.d2; return d; }
   /** hand in hand has a walk of its own */
-  gait(on = true) { const c = on && this.m.length === 2 && WAYS[this.way].clip; this.m.forEach((p, i) => { const n = c ? c[i] : p.walk0 || null; if (!n || p.walk?.name === n) return; p.walk0 ||= p.walk.name; const w = this.K.g.people.lib.get(n, p.sex); if (!w) return; p.walk = w; const a = p.an; if (a?.base) { a.base = { ...a.base, walk:n }; if (!a.legs) a.setLoco(a.base); } }); }
+  gait(on = true) { const c = on && this.state !== 'crowd' && this.m.length === 2 && WAYS[this.way].clip; this.m.forEach((p, i) => { const n = c ? c[i] : p.walk0 || null; if (!n || p.walk?.name === n) return; p.walk0 ||= p.walk.name; const w = this.K.g.people.lib.get(n, p.sex); if (!w) return; p.walk = w; const a = p.an; if (a?.base) { a.base = { ...a.base, walk:n }; if (!a.legs) a.setLoco(a.base); } }); }
   /** the place of somebody in the company: how far ahead and how far to the side */
   slot(i) { const W = WAYS[this.way], n = this.m.length, row = this.row > this.T; OFF[0] = row ? WAYS.row.f[i] ?? -i : W.f?.[i] ?? (n > 3 ? (i > 1 ? -.9 : 0) : 0); OFF[1] = row ? 0 : n > 3 ? ((i%2)-.5)*W.d : (i-(n-1)/2)*W.d; return OFF; }
   // ------------------------------------------------------------------ what people.js asks while they walk
@@ -33,7 +33,7 @@ export class Company {
   pace(p, s) { p.cs = s; const i = this.m.indexOf(p), f = this.slot(i)[0], d = this.ref+f-(p.along+s); return clamp(this.v+d*1.2, 0, this.v+1.2); }
   /** the side somebody walks on; the free strip of the pavement is looked for three times a second */
   lane(p, E, s, near) {
-    const T = this.T, i = this.m.indexOf(p); if (near && !E.t && (this.laneT || 0) < T) { this.laneT = T+.33; const L = WAYS[this.way], need = (Math.min(this.m.length, 3)-1)*L.d+.62; let lo = -1.35, hi = 1.45; const c = this.side; for (const q of E.obs) { if (s < q[0]-2.4 || s > q[1]+.6) continue; const a = q[2]-.05, b = q[3]+.05; if (b < c || (a <= c && c-a > b-c)) lo = Math.max(lo, b); else hi = Math.min(hi, a); } const m = this.mid ?? c, W = this.K.strip(E, Math.min(s+1.4, E.len), clamp(m, lo+.2, Math.max(lo+.2, hi-.2)), p.y); lo = Math.max(lo, W[0]); hi = Math.min(hi, W[1]); this.lo = lo; this.hi = hi; if (hi-lo < need) { this.row = Math.max(this.row, T+1.3); this.mid = hi-lo < .5 ? (lo+hi)/2 : clamp(m, lo+.25, hi-.25); } else if (this.row < T) this.mid = clamp(c, lo+need/2, hi-need/2); }
+    const T = this.T, i = this.m.indexOf(p); if (near && !E.t && (this.laneT || 0) < T) { this.laneT = T+.33; const L = WAYS[this.way], need = (Math.min(this.m.length, 3)-1)*L.d+.62; let lo = -1.35, hi = 1.45; const c = this.side; for (const q of E.obs) { if (s < q[0]-2.4 || s > q[1]+.6) continue; const a = q[2]-.05, b = q[3]+.05; if (b < c || (a <= c && c-a > b-c)) lo = Math.max(lo, b); else hi = Math.min(hi, a); } const m = this.mid ?? c, at = clamp(m, lo+.2, Math.max(lo+.2, hi-.2)); for (let k = 0; k < 2; k++) { const W = this.K.strip(E, k ? s+1.5 : s-.2, at, p.y); lo = Math.max(lo, W[0]); hi = Math.min(hi, W[1]); } this.lo = lo; this.hi = hi; if (hi-lo < need) { this.row = Math.max(this.row, T+1.3); this.mid = hi-lo < .5 ? (lo+hi)/2 : clamp(m, lo+.25, hi-.25); } else if (this.row < T) this.mid = clamp(c, lo+need/2, hi-need/2); }
     if (this.shift && this.shift.t < T) this.shift = null; const o = this.slot(i)[1]; return (this.shift ? this.shift.o : this.mid ?? this.side)+o*(E.t ? 1.15 : 1);
   }
   /** nobody of them is pushed on to a wall or off the kerb, whoever comes towards them */
@@ -44,10 +44,11 @@ export class Company {
   has(q) { return q.co === this; }
   // ------------------------------------------------------------------ what holds them up
   /** has something else to do just now */
-  busy(p) { return !!(p.brain || p.rag || p.foe || p.leap || p.inCar || p.own && p.own !== 'co' || p.busy > this.T || !/^(walk|watch|chat|sit)$/.test(p.state)); }
+  busy(p) { if (this.state === 'crowd') return p.state !== 'crowd' || p.rag || p.foe || p.busy > this.T; return !!(p.brain || p.rag || p.foe || p.leap || p.inCar || p.own && p.own !== 'co' || p.busy > this.T || !/^(walk|watch|chat|sit)$/.test(p.state)); }
   /** everything that keeps the company together; five times a second */
   check() {
     const T = this.T, m = this.m, K = this.K; for (let i = m.length-1; i >= 0; i--) { const p = m[i]; if (p.gone || p.co !== this) { m.splice(i, 1); if (p.gone && !this.going) K.stats.lost++; if (p.co === this) p.co = null; } } if (m.length < 2) { this.end(); return; }
+    if (this.state === 'crowd') { if (m.some(p => p.state !== 'crowd' || !p.alive)) this.end(); else if (K.talk?.loud === this && this.near < 25) for (const p of m) p.kept = T+1.5; return; } // two in the crowd of the rally: they stay where they are
     if (this.visit) { if (this.care) this.visit.abort(); else if (this.visit.check(T)) { this.out = null; return; } }
     if (this.lost) this.lost.check(T); let out = null, stop = 0, back = null; for (const p of m) { if (!p.alive && p.state === 'down' && !p.rag) p.over = (p.over || T); if (this.busy(p)) out = p; else if (p.state === 'watch' && !p.held_) stop = Math.max(stop, p.until || 0); if (p.join && p.state === 'walk') back = p; }
     if (this.care) this.nurse(T); this.out = out; if (this.state === 'sit') { if (!m.every(p => p.state === 'sit')) { if (!out) this.walkOn(); } else if (T > this.rest && !out) { const V = this.K.talk; if (V?.loud === this && this.conv?.on) this.rest = T+6; else this.rise(); } return; }
@@ -82,9 +83,9 @@ export class Company {
   stand(s, firm) { this.halt = Math.max(this.halt, this.T+s); if (firm) this.firm = this.T+s; }
   go(now) { if (now) this.firm = 0; this.halt = this.firm > this.T ? this.firm : 0; }
   /** the standing circle dissolves into walkers */
-  walkOn(goal) { const P = this.K.g.people, m = this.m, T = this.T; let l = null; for (const p of m) { if (this.busy(p)) { p.join = true; continue; } if (p.spot) { p.spot.occ--; p.spot = null; } p.act(null); p.hold(null); p.arms = null; p.group = null; p.state = 'walk'; p.edge = null; p.nxE = null; p.cs = undefined; if (!l && P.attach(p)) { l = p; p.along = 0; p.join = false; } else { p.join = true; p.joinT = 0; } } this.state = 'walk'; this.tb = null; this.ref = 0; this.ref0 = undefined; this.turn.clear(); this.path.length = 0; this.next = T+60+R()*120; this.goal = goal || this.K.goal(m[0]); this.K.stats.on++; }
+  walkOn(goal) { if (this.state === 'crowd') return; const P = this.K.g.people, m = this.m, T = this.T; let l = null; for (const p of m) { if (this.busy(p)) { p.join = true; continue; } if (p.spot) { p.spot.occ--; p.spot = null; } p.act(null); p.hold(null); p.arms = null; p.group = null; p.state = 'walk'; p.edge = null; p.nxE = null; p.cs = undefined; if (!l && P.attach(p)) { l = p; p.along = 0; p.join = false; } else { p.join = true; p.joinT = 0; } } this.state = 'walk'; this.tb = null; this.ref = 0; this.ref0 = undefined; this.turn.clear(); this.path.length = 0; this.next = T+60+R()*120; this.goal = goal || this.K.goal(m[0]); this.K.stats.on++; }
   /** they want to go there (a key of PLACES): the nearest one with room, or just the direction; o.who = one of them goes in, the others wait. true = there is one */
-  head(kind, o) { const p = this.m[0]; if (this.over || this.visit && this.visit.k !== 'way') return false; const to = FAR[kind], G = to ? to(this, p) : find(this.K, p, kind, this.m.length, o?.r); if (!G) return false; if (this.state === 'sit') { this.want = [kind, o]; this.rise(); return true; } this.visit?.drop(); if (this.state === 'stand') this.walkOn(); const W = to ? 1 : this.lead(G); if (!W) return false; this.go(true); this.goal = G; this.plan = kind; if (!to) { this.visit = new Visit(this, G, o); this.visit.flow = W; } return true; }
+  head(kind, o) { const p = this.m[0]; if (this.over || this.state === 'crowd' || this.visit && this.visit.k !== 'way') return false; const to = FAR[kind], G = to ? to(this, p) : find(this.K, p, kind, this.m.length, o?.r); if (!G) return false; if (this.state === 'sit') { this.want = [kind, o]; this.rise(); return true; } this.visit?.drop(); if (this.state === 'stand') this.walkOn(); const W = to ? 1 : this.lead(G); if (!W) return false; this.go(true); this.goal = G; this.plan = kind; if (!to) { this.visit = new Visit(this, G, o); this.visit.flow = W; } return true; }
   /** a point they walk up to: G = { kind, x, z, verb, t = who or what the verb is for, eye }; whoever is meant (o.who) does it, the others look on */
   to_(G, o) { if (this.over || this.state !== 'walk') return false; this.visit?.drop(); const W = this.lead(G, 14); this.go(true); this.goal = G; this.plan = G.kind; this.visit = new Visit(this, G, o); this.visit.flow = W; return true; }
   /** the next stretch on the way to the place of the visit */
@@ -96,11 +97,11 @@ export class Company {
   /** those who sit get up and go on */
   rise() { if (this.state !== 'sit' || this.visit) return; Visit.rise(this); if (R() < .3) { const p = this.m[R()*this.m.length|0], x = p.x, y = p.y, z = p.z; this.K.g.after(2.6, () => { if (!this.over && !p.gone) Lost.drop(this, p, x, y, z); }); } }
   /** they stop here for s seconds and stand in a circle */
-  round(x, z, s) { this.state = 'stand'; this.at = [x, z]; this.a0 = R()*6.283; this.tb = null; this.next = this.T+s; for (const p of this.m) if (!this.busy(p)) { p.state = 'walk'; p.join = true; p.joinT = 0; p.held_ = false; } }
+  round(x, z, s) { if (this.state === 'crowd') return; this.state = 'stand'; this.at = [x, z]; this.a0 = R()*6.283; this.tb = null; this.next = this.T+s; for (const p of this.m) if (!this.busy(p)) { p.state = 'walk'; p.join = true; p.joinT = 0; p.held_ = false; } }
   /** they flee as one */
   run(p, from, s) { if (this.fleeing) return; this.fleeing = true; this.visit?.abort(); for (const q of this.m) if (q !== p && q.alive && !q.rag && !q.foe && q.state !== 'flee') { this.K.g.people.flee(q, from, s+R()*.6); if (!q.edge || p.edge && q.edge !== p.edge && !this.path.includes(q.edge)) { q.join = true; q.joinT = 0; } } this.fleeing = false; this.state = 'walk'; }
   /** somebody lies on the ground: the others come, kneel and call for help */
-  hurt(p) { this.care = { p, t:this.T+1.3, end:this.T+75, n:0 }; for (const q of this.m) if (q !== p && !this.busy(q)) { q.lookAt(p.x, (p.y ?? 0)+.4, p.z, 6); q.mood = 1; } }
+  hurt(p) { if (this.state === 'crowd') return; this.care = { p, t:this.T+1.3, end:this.T+75, n:0 }; for (const q of this.m) if (q !== p && !this.busy(q)) { q.lookAt(p.x, (p.y ?? 0)+.4, p.z, 6); q.mood = 1; } }
   nurse(T) {
     const c = this.care, p = c.p; if (p.gone || !p.alive && T > c.t+45 || T > c.end || p.alive && !/^(down|up)$/.test(p.state) && T > c.t) { this.care = null; for (const q of this.m) if (q.brain === this.kneel_) { q.brain = null; q.own = null; q.act(null); q.arms = null; q.state = 'walk'; this.again(q); } if (!p.gone && p.alive) { p.limp = Math.max(p.limp || 0, p.hp < 70 ? 1 : .5); this.limp(p); this.K.after(p, this); } return; }
     if (T < c.t) return; this.kneel_ ||= (q, dt) => this.kneel(q, dt); this.m.forEach((q, i) => { if (q === p || this.busy(q) || q.state === 'sit') return; q.state = 'watch'; q.until = 1e9; q.own = 'co'; q.brain = this.kneel_; q.kn = 0; q.ang = c.n++*2.4+1; });
@@ -109,7 +110,7 @@ export class Company {
   /** a hurt knee limps the whole evening, and the others walk as slowly as he does */
   limp(p) { const w = this.K.g.people.lib.get(p.limp > .7 ? 'walk_bruised' : 'walk_injured', p.sex) || p.walk; p.walk0 ||= p.walk.name; p.walk = w; p.v0 = Math.min(p.v0, p.limp > .7 ? .62 : .85); if (p.an?.base) { p.an.base = { ...p.an.base, walk:w.name }; p.an.setLoco(p.an.base); } this.v0 = Math.min(this.v0, p.v0); this.way = 'side'; }
   /** two motions that fit into each other; seconds */
-  duet(p, q, k) { const D = DUETS[k], K = this.K; if (!D || p.state === 'sit' || q.state === 'sit' || this.busy(p) || this.busy(q)) return 0; const dx = q.x-p.x, dz = q.z-p.z, l = Math.hypot(dx, dz) || 1, a = Math.atan2(dx, dz), h = (l-D[2])/2, G = K.g.life; if (l > 2.6) return 0; for (const [o, s, c, y] of [[p, 1, D[0], a], [q, -1, D[1], a+Math.PI]]) { o.state = 'watch'; o.held_ = true; o.until = this.T+D[3]+.6; o.face = null; G.glide = (G.glide || []).filter(g => g.p !== o); G.glide.push({ p:o, x:o.x+dx/l*h*s, z:o.z+dz/l*h*s, yaw:y, t:.4 }); K.g.after(.3, () => { if (!o.gone && !o.rag && o.state === 'watch') { o.act(c, { fade:.25 }); K.g.after(D[3], () => { if (!o.gone && !o.rag && o.pose === c) o.act(null, { fade:.35 }); }); } }); } this.halt = Math.max(this.halt, this.T+D[3]+.7); return D[3]+.4; }
+  duet(p, q, k) { const D = DUETS[k], K = this.K; if (!D || this.state === 'crowd' || p.state === 'sit' || q.state === 'sit' || this.busy(p) || this.busy(q)) return 0; const dx = q.x-p.x, dz = q.z-p.z, l = Math.hypot(dx, dz) || 1, a = Math.atan2(dx, dz), h = (l-D[2])/2, G = K.g.life; if (l > 2.6) return 0; for (const [o, s, c, y] of [[p, 1, D[0], a], [q, -1, D[1], a+Math.PI]]) { o.state = 'watch'; o.held_ = true; o.until = this.T+D[3]+.6; o.face = null; G.glide = (G.glide || []).filter(g => g.p !== o); G.glide.push({ p:o, x:o.x+dx/l*h*s, z:o.z+dz/l*h*s, yaw:y, t:.4 }); K.g.after(.3, () => { if (!o.gone && !o.rag && o.state === 'watch') { o.act(c, { fade:.25 }); K.g.after(D[3], () => { if (!o.gone && !o.rag && o.pose === c) o.act(null, { fade:.35 }); }); } }); } this.halt = Math.max(this.halt, this.T+D[3]+.7); return D[3]+.4; }
   /** they part: the reason and the goodbye first (converse.js), then everybody goes his way and looks back */
   part() { if (this.parting) return; this.parting = true; this.until = 1e9; if (!this.K.talk?.bye(this)) this.split(); }
   split() {
@@ -126,11 +127,15 @@ export class Companies {
   constructor(g) { this.g = g; this.L = []; this.ms = 0; this.slip = 30; this.stats = { made:0, on:0, parted:0, lost:0 }; g.companies = this; }
   get T() { return this.g.people.time; }
   say(p, kind, to) { return this.g.life?.say(p, kind, 0, to) || 0; }
-  /** the strip one can walk on beside the line of a pavement, s metres along E, seen from the offset c: up to a wall, a step, the kerb, the top of a low wall; [from, to] */
+  /** the strip one can walk on beside the line of a pavement, s metres along E, seen from the offset c: up to a wall, a step, the kerb, the top of a low wall; [from, to].
+      Felt once for every metre and a half and then remembered: pavements do not move. */
   strip(E, s, c, y) {
-    const F = this.g.phys, X = E.x+E.dx*s+E.nx*c, Z = E.z+E.dz*s+E.nz*c, b = y ?? this.g.city.T(X, Z)+.14, y0 = F.floor(X, Z, b+1.1, 2.4) ?? b; for (let k = 0; k < 2; k++) {
-      const a = k ? 1 : -1; let L = Math.min(1.9, F.cast(X, y0+.34, Z, E.nx*a, 0, E.nz*a, 1.9)-.04), h = y0; for (let o = .3; o <= L; o += .3) { const f = F.floor(X+E.nx*a*o, Z+E.nz*a*o, h+.9, 2.2); if (f === null || Math.abs(f-h) > .11) { L = o-.3; break; } h = f; } STRIP[k] = c+a*Math.max(0, L); } return STRIP;
+    const i = Math.max(0, s/1.5|0), q = Math.round(clamp(c, -1.5, 1.5)*2), M = E.strip ||= new Map(), key = i*8+q+4; let W = M.get(key); if (W) return W;
+    const F = this.g.phys, t = Math.min(E.len, i*1.5+.75), X = E.x+E.dx*t+E.nx*q/2, Z = E.z+E.dz*t+E.nz*q/2, me = this.g.player.pos; if (dist2(X, Z, me.x, me.z) > 48*48) return WIDE; /* walls far away are not there yet */ const y0 = F.floor(X, Z, (y ?? this.g.city.T(X, Z)+.14)+1.1, 2.4); if (y0 === null) return WIDE; W = [0, 0];
+    for (let k = 0; k < 2; k++) { const a = k ? 1 : -1; let L = Math.min(1.9, F.cast(X, y0+.34, Z, E.nx*a, 0, E.nz*a, 1.9)-.04), h = y0; for (let o = .3; o <= L; o += .3) { const f = F.floor(X+E.nx*a*o, Z+E.nz*a*o, h+.9, 2.2); if (f === null || Math.abs(f-h) > .11) { L = o-.3; break; } h = f; } W[k] = q/2+a*Math.max(0, L); } M.set(key, W); return W;
   }
+  /** the same for somebody who walks alone */
+  fit(E, s, o, y) { const W = this.strip(E, s+.9, clamp(o, -1, 1)*.5, y); return W[1]-W[0] < .5 ? (W[0]+W[1])/2 : clamp(o, W[0]+.24, W[1]-.24); }
   /** half of those who walk want to go somewhere */
   plan(C) { if (R() > PLANNED || this.g.rally?.on && R() < .7) return; const k = plan(this, C, counts); if (k) C.head(k); }
   after(p, C) { this.talk?.after(p, C); }
@@ -151,12 +156,17 @@ export class Companies {
   circle(gr, x, z, a0) { gr.t = 1e9; const C = this.make([...gr.m], null, { state:'stand', at:[x, z] }); C.a0 = a0; C.next = this.T+50+R()*170; return C; }
   /** people.js wants somebody on foot at position s of a stretch: a whole company comes, or null */
   walkers(av, E, s) { const Q = this.cast(av); if (!Q) return null; const P = this.g.people, [t, A] = Q, m = A.map(a => { const p = P.add(a, { edge:E }); this.g.way?.(p); return p; }), C = this.make(m, t, { goal:this.goal(m[0], Math.atan2(E.dx, E.dz)) }); if (WAYS[C.way].clip) for (const p of m) if (p.wear.some(q => q.way && q[1] !== 'back')) { this.g.way(p, 'plain'); p.walk0 = null; C.gait(); } m.forEach((p, i) => { const [f, o] = C.slot(i), q = clamp(s+f, .05, E.len-.05); p.x = E.x+E.dx*q+E.nx*(C.side+o); p.z = E.z+E.dz*q+E.nz*(C.side+o); p.yaw = Math.atan2(E.dx, E.dz); p.cs = q; p.v = C.v0; if (i) p.arms = null; }); C.v = C.v0; C.ref = s; this.plan(C); return C; }
+  /** in the crowd of the rally: two who stand side by side near the player know each other and talk in the breaks */
+  mob() {
+    const M = this.g.rally?.on && this.g.rally.crowd, T = this.T; if (!M || this.g.player.car || this.L.some(C => C.state === 'crowd')) return; const L = M.full, ok = p => p.state === 'crowd' && !p.co && !p.scene && p.side < 2 && p.v < .1 && p.say < T && !(p.busy > T) && M.st[p.crowd] === 0 && !M.fig[p.crowd] && !this.g.present?.holds(p); let A = null, B = null, bd = 1.35*1.35;
+    for (const p of L) { if (!ok(p)) continue; for (const q of L) { if (q.id <= p.id || q.side !== p.side || !ok(q)) continue; const d = dist2(p.x, p.z, q.x, q.z); if (d < bd) { bd = d; A = p; B = q; } } } if (!A) return; let t = 'friends'; for (let k = 0; k < 6; k++) { t = this.guess([A, B]); if (!/tourists|boss|date|carer/.test(t)) break; t = 'friends'; } this.make([A, B], t, { state:'crowd' });
+  }
   /** where somebody is going: a point a few streets away, roughly in the direction he already has */
   goal(p, yaw = p.yaw) { const G = this.g.graph; for (let k = 0; k < 6; k++) { const a = yaw+(R()-.5)*1.7, d = 160+R()*330, x = p.x+Math.sin(a)*d, z = p.z+Math.cos(a)*d, L = G.pcell.get(G.key(x, z)); if (L?.length) { const n = G.pn[one(L)]; if (n.e.length) return { x:n.x, z:n.z }; } } return { x:p.x+Math.sin(yaw)*300, z:p.z+Math.cos(yaw)*300 }; }
   /** how good a next stretch is for whoever has somewhere to go; called by people.next */
   bias(p, E, F, N, to) { const o = p.co || p, G = o.goal ||= this.goal(p, Math.atan2(E.dx, E.dz)), d = Math.hypot(N.x-G.x, N.z-G.z); if (d < 28 && !o.visit && !G.on) { o.goal = null; return 0; } const V = o.seen ||= []; if (V[V.length-1] !== E.b) { V.push(E.b); if (V.length > 9) V.shift(); } return (d-Math.hypot(to.x-G.x, to.z-G.z))/Math.max(9, F.len)*1.6-(V.includes(F.b) ? 1.4 : 0); }
   update(dt) {
-    if (!(dt > 0)) return; const t0 = performance.now(), L = this.L; for (let i = L.length-1; i >= 0; i--) { const C = L[i]; if (C.over) { L.splice(i, 1); continue; } if ((C.tc -= dt) <= 0) { C.tc = .18+R()*.05; C.check(); if (C.over) { L.splice(i, 1); continue; } } C.move(dt); } if ((this.slip -= dt) < 0) this.slips(); this.ms = this.ms*.97+(performance.now()-t0)*.03;
+    if (!(dt > 0)) return; const t0 = performance.now(), L = this.L; for (let i = L.length-1; i >= 0; i--) { const C = L[i]; if (C.over) { L.splice(i, 1); continue; } if ((C.tc -= dt) <= 0) { C.tc = .18+R()*.05; C.check(); if (C.over) { L.splice(i, 1); continue; } } C.move(dt); } if ((this.slip -= dt) < 0) this.slips(); if ((this.mt = (this.mt || 0)-dt) < 0) { this.mt = 2.4; this.mob(); } this.ms = this.ms*.97+(performance.now()-t0)*.03;
   }
   /** now and then something falls out of a pocket, where the player can see it */
   slips() { this.slip = 40+R()*50; const L = this.L.filter(C => C.state === 'walk' && !C.over && !C.out && !C.visit && !C.lost && C.near > 6 && C.near < 150 && C.m.every(p => p.state === 'walk' && !p.join && !p.edge?.t)); if (!L.length || this.g.player.car) return; const C = L[R()*L.length|0], p = C.m[R()*C.m.length|0]; Lost.drop(C, p, p.x-Math.sin(p.yaw)*.35, p.y, p.z-Math.cos(p.yaw)*.35); }
