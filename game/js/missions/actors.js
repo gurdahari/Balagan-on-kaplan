@@ -64,9 +64,10 @@ export class Ride {
   gone() { const g = this.ms.g, c = this.c; for (const q of [...this.load]) this.drop(q); if (g.player.car === c) g.player.leaveNow(); const L = g.cars.loose, i = L.indexOf(c); if (i >= 0) L.splice(i, 1); g.cars.remove(c); c.view?.dispose(); c.view = null; g.cars.redo = true; }
   pre(h) { if (this.pilot && this.c.v && !this.mine) this.pilot.step(h); }
   /** after the vehicles have been drawn: people and things on board follow the same picture */
+  /** vehicles of a mission forgive ordinary bumps: a third of the damage, none while nobody sits in them or just after a breakdown. Called before anybody looks at the health */
+  forgive() { if (this.c.v && this.o.need) { const v = this.c.v, h = v.health; v.soft = 1.4; if (this.last > h) { v.health = h+(this.last-h)*(this.mine && this.ms.g.time > (this.safe || 0) ? .67 : 1); v.power = v.health < .3 ? .6 : 1; } this.last = v.health; } }
   update(dt) {
-    // vehicles of a mission forgive ordinary bumps: a third of the damage, none while nobody sits in them or just after a breakdown
-    if (this.c.v && this.o.need) { const v = this.c.v, h = v.health; v.soft = 1.4; if (this.last > h) { v.health = h+(this.last-h)*(this.mine && this.ms.g.time > (this.safe || 0) ? .67 : 1); v.power = v.health < .3 ? .6 : 1; } this.last = v.health; }
+    this.forgive();
     // a car that waits stays where it is, whoever leans against it
     const w = this.c.v; if (w && !w.bike) { this.restT = !this.mine && !this.pilot && w.speed < .4 ? (this.restT || 0)+dt : 0; const k = this.restT > .8; if (k !== !!w.locked) { w.locked = k; w.body.setEnabledTranslations(!k, true, !k, true); w.body.setEnabledRotations(true, !k, true, true); } }
     const g = this.ms.g, c = this.c; let x = c.ix ?? c.x, y = c.iy ?? c.y, z = c.iz ?? c.z; if (c.v) Q.copy(c.q); else if (c.q) Q.set(c.q.x, c.q.y, c.q.z, c.q.w); else { Q.setFromAxisAngle(UP, c.yaw); x = c.x; y = c.y; z = c.z; } if (!c.v) { x = c.x; y = c.y; z = c.z; }
