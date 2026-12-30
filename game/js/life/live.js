@@ -1,7 +1,7 @@
 // The minds in the running game (g.minds). Whoever is near the player gets a mind when it is first needed; this file is the street for the rules in minds.js:
 // who is near, how somebody walks there, moves and speaks, what becomes of the things. The physical deeds are done by the engine of all actions (engine.js). Explained in docs/MINDS.md.
 import { Mind, Minds, KIND, kindOf, tie } from './minds.js';
-import { Street, stuff, play } from './street.js';
+import { Street, stuff } from './street.js';
 import { story } from './tell.js';
 import { answer as plain } from './react.js';
 import { Ears } from './ears.js';
@@ -68,7 +68,7 @@ export class LiveMinds {
     this.L.find.props(x, z, Math.min(r, 9), t => { const k = STANDS[t.o.kind]; if (!k) return; let s = this.props.get(t); if (!s) { s = stuff(k, t.x, t.z, { t }); this.props.set(t, s); } s.fallen = this.L.tags(this.L.place(t)).has('fallen'); if (s.fallen || tag && !s.tags.has(tag)) return; const d = Math.hypot(t.x-x, t.z-z); if (d < bd) { bd = d; b = s; } }); return b;
   }
   road(x, z) { return this.g.cars.active.some(c => c.ai && dist2(c.x, c.z, x, z) < 30*30); }
-  able(m) { const p = m.p; if (m === this.me || !p) return false; if (m.car) return m.car.ai && !!m.car.v; if (m.tags.has('animal')) return !!this.L.animals && !p.busy; return p.alive && !p.gone && !p.inCar && !p.rag && !p.frozen && !p.foe && !p.leap && !p.asleep && !p.mission && !p.job && !p.duty && /^(walk|watch|stand|chat|sit|crowd|post)$/.test(p.state) && (!p.own || p.own === 'mind') && (!p.brain || p.brain === this.step || p.state === 'crowd' || !!p.home); }
+  able(m) { const p = m.p; if (m === this.me || !p) return false; if (m.car) return m.car.ai && !!m.car.v; if (m.tags.has('animal')) return !!this.L.animals && !p.busy; return p.alive && !p.gone && !p.inCar && !p.rag && !p.frozen && !p.foe && !p.leap && !(p.busy > p.P.time) && !p.asleep && !p.mission && !p.job && !p.duty && /^(walk|watch|stand|chat|sit|crowd|post)$/.test(p.state) && (!p.own || p.own === 'mind') && (!p.brain || p.brain === this.step || p.state === 'crowd' || !!p.home); }
   /** those who sit or stand in the crowd act from their place */
   fixed(p) { return p.state === 'sit' || p.state === 'crowd' || p.state === 'post' || !!p.home || !!p.keep && p.own !== 'mind'; }
   can(m, d, t) { if (t === this.me && (this.g.player.car || !this.g.player.alive || d.id === 'kiss')) return false; if (!t || t === m) return !m.car || d.id === 'getout' || d.at === 'self'; const D = Math.hypot(t.x-m.x, t.z-m.z); if (m.car) return D < d.far+2 && !/chase|help|heal|clean|gift|lend|share|hug|comfort|kiss|shove|blow/.test(d.id); if (t.car && /shove|blow|hug|comfort|kiss|five|dance|help|heal|truce/.test(d.id)) return false; if (this.fixed(m.p) && !/flee|leave/.test(d.id)) return D <= Math.max(1.3, d.far)+.6; return D < 26; }
@@ -81,10 +81,10 @@ export class LiveMinds {
   /** from a chair, from behind a counter, out of the crowd: without walking */
   seated(A) { this.perform(A); const s = Math.max(.6, A.end-this.M.t); if (A.arms) this.g.after(s, () => { if (!A.m.p.gone) { A.m.p.hold(null); A.m.p.arms = null; } }); return s; }
   take(m) { const p = m.p; m.wait = 0; if (p.brain === this.step) return; const G = p.group; if (G && p.state === 'chat') { const i = G.m.indexOf(p); if (i >= 0) G.m.splice(i, 1); p.group = null; if (G.m.length < 2) for (const q of G.m) { q.group = null; q.state = 'watch'; q.until = p.P.time+3+R()*3; q.face = [p.x, p.z]; q.act(null); } else G.k %= G.m.length; } p.act(null); p.hold(null); p.arms = null; p.own = 'mind'; p.brain = this.step; p.state = 'watch'; p.onRoad = true; p.mindOf = m; this.held.push(p); }
-  let(m) { const p = m.p; if (!p || p.brain !== this.step) return; p.brain = null; p.own = null; p.onRoad = false; if (p.state === 'watch') { p.state = 'walk'; p.edge = null; p.until = 0; p.act(null); p.hold(null); p.arms = null; } const i = this.held.indexOf(p); if (i >= 0) this.held.splice(i, 1); }
+  let(m) { const p = m.p; m.follow = null; if (!p || p.brain !== this.step) return; p.brain = null; p.own = null; p.onRoad = false; if (p.state === 'watch') { p.state = 'walk'; p.edge = null; p.until = 0; p.act(null); p.hold(null); p.arms = null; } const i = this.held.indexOf(p); if (i >= 0) this.held.splice(i, 1); }
   /** one step of somebody who does what he has decided; called by people.js */
   move(p, dt) {
-    const m = p.mindOf, A = m.act, T = this.M.t; if (p.state !== 'watch') { if (A && !A.over) this.M.finish(A, false); this.let(m); return; } if (!A || A.over) { p.v = damp(p.v, 0, 8, dt); if (m.face) this.turn(p, m.face.x, m.face.z, dt); if (T > m.wait) this.let(m); return; }
+    const m = p.mindOf, A = m.act, T = this.M.t; if (p.state !== 'watch') { if (A && !A.over) this.M.finish(A, false); this.let(m); return; } if (!A || A.over) { if (m.follow) { this.beside(p, m, dt); return; } p.v = damp(p.v, 0, 8, dt); if (m.face) this.turn(p, m.face.x, m.face.z, dt); if (T > m.wait) this.let(m); return; }
     const t = A.to && A.to !== m ? A.to : null; if (A.f) { p.v = damp(p.v, 0, 9, dt); if (t && A.q[2] !== 'x') this.turn(p, t.x, t.z, dt); if (T >= A.end && !A.live) this.close(A); else if (T > A.end+3) { A.live = false; this.close(A, false); } return; } if (!t) { this.perform(A); return; }
     const near = clamp(Math.min(A.d.far, A.q[0] ? 1.25 : 3.4), .95, 9), dx = t.x-p.x, dz = t.z-p.z, D = Math.hypot(dx, dz) || 1; if (D <= near) { this.perform(A); return; } const run = A.d.run === 1 || D > 9 && m.anger > .5, tv = t.p?.v || 0, sp = Math.max(run ? 3.5 : 1.45+m.anger*.5+m.fear*.4, tv > .4 && tv < 3 ? tv+1 : 0); if (D < 6 && !SNEAK.has(A.d.id)) this.wait(t, 1.2, p); let a = Math.atan2(dx, dz); if (A.side > 0) { A.side -= dt; a += A.sgn*1.25; }
     const x = p.x, z = p.z; p.v = damp(p.v, sp, 7, dt); this.g.combat.slide(p, Math.sin(a)*p.v, Math.cos(a)*p.v, dt); p.yaw = dampAngle(p.yaw, a, 8, dt); if (dt > 0 && Math.hypot(p.x-x, p.z-z) < p.v*dt*.35) { if ((A.stuck += dt) > .3) { A.stuck = 0; A.side = .5+R()*.5; A.sgn = R() < .5 ? -1 : 1; A.tries++; } } if (T-A.T > (run ? 11 : 9) || A.tries > 6) { if (D < near+2.5) this.perform(A); else this.close(A, false); }
@@ -99,7 +99,7 @@ export class LiveMinds {
     const said = this.say(A), s = Math.max(1.1, said, Math.min(d.s, 7)); A.end = T+s; m.wait = A.end+1.5+R()*2.5; const c = q[1]; if (!c) return; if (q[2] === 'g' || tp === this.me && q[2] === 'd') p.gesture(q[2] === 'd' ? 'give' : c, { fade:.25 }); else if (q[2] === 'h') { p.hold(c, 'upper'); A.arms = true; } else if (q[2] === 'd') { if (tp && tp !== this.me && !this.fixed(tp.p)) { this.L.meet(this.L.target(p), this.L.target(tp.p), .55); this.L.move(tp.p, c, { s:Math.min(s, 3) }); } this.L.move(p, c, { s:Math.min(s, 3) }); } else this.L.move(p, c, { s:q[2] === 'l' ? s : undefined, arms:this.fixed(p) }); this.show(A);
   }
   /** what one says while doing it; seconds */
-  say(A) { const { m, d, to } = A, q = A.q || MOVES[d.id] || ['','','','']; if (!m.p?.speak) return 0; const k = `do_${d.id} dm_${d.id} do_${d.say} dm_${d.say} ${q[3] || ''}`; return this.L.say(m.p, k, 0, to?.mind && to !== m ? to === this.me ? 'player' : to.p : null) || 0; }
+  say(A) { const { m, d, to } = A, q = A.q || MOVES[d.id] || ['','','','']; if (!m.p?.speak) return 0; m.p.mood = clamp(.12+m.anger*.9); const k = `do_${d.id} dm_${d.id} do_${d.say} dm_${d.say} ${q[3] || ''}`; return this.L.say(m.p, k, 0, to?.mind && to !== m ? to === this.me ? 'player' : to.p : null) || 0; }
   words(m, kinds, to) { return m?.p?.speak && kinds ? this.L.say(m.p, kinds, 0, to === this.me ? 'player' : to?.p) : 0; }
   /** things change hands where one can see it */
   show(A) { const g = A.what, m = A.m, t = A.to; if (!g || g.thing || !REAL[g]) return; if (/gift|lend|share|returnit/.test(A.d.id) && t?.p && t !== this.me && t.p.wear) this.g.after(.7, () => { if (!t.p.gone && t.p.alive) { this.bare(m, g); this.L.take(t.p, REAL[g]); } }); else if (A.d.id === 'splash' || A.d.id === 'hurl') this.fling(m, g, t); }
@@ -132,12 +132,24 @@ export class LiveMinds {
   /** heads turn, the curious stop */
   street(x, z) { const G = this.g.graph, S = G.streetAt(x, z); if (S) return S; const n = G.nearest(x, z, undefined, 140, l => G.names[l.name][0]); return n ? G.names[n.l.name] : null; }
   look(m, e, s) { const p = m.p; if (!p?.lookAt || m === this.me || p.brain && p.brain !== this.step) return; if (s > .1) p.lookAt(e.x, (e.to?.p?.y ?? p.y ?? 0)+1.35, e.z, 1.4+s*2); if (s > .28 && p.state === 'walk' && !p.brain && p.curious > .5 && R() < s*.8) p.P.stop(p, 2+s*4, e.x, e.z); }
-  fell(m, A) { const p = m.p, P = p.P; if (!P || p.rag || p.state === 'down' || m === this.me) return; const v = Math.max(.8, p.v || 0), y = p.yaw; if (P.g.player.car && p.d2 > 3600) return; P.down(p, [Math.sin(y)*v, .35, Math.cos(y)*v], [Math.cos(y)*1.1, 0, -Math.sin(y)*1.1]); }
+  fell(m, A) { const p = m.p, P = p.P; if (!P || p.rag || p.state === 'down' || m === this.me) return; const v = Math.max(.8, p.v || 0), y = p.yaw; if (this.g.player.car && p.d2 > 3600) return; P.down(p, [Math.sin(y)*v, .35, Math.cos(y)*v], [Math.cos(y)*1.1, 0, -Math.sin(y)*1.1]); }
   spent(m, g) { if (!this.busy) this.bare(m, g); }
   drop(m, g) { if (!REAL[g]) return null; const p = m.p, L = this.L.drop(REAL[g], p.x-Math.sin(p.yaw || 0)*.5, p.y, p.z-Math.cos(p.yaw || 0)*.5, { owner:p }); if (!L) return null; m.lose(g); this.bare(m, g); L.keep = true; const s = stuff(g, L.x, L.z, { owner:m, own:true, tags:new Set([...GOODS[g].set, 'dropped']), L }); this.low.push(s); return s; }
   gone(s) { s.gone = true; if (s.L && !s.L.held) this.L.hands.lose(s.L); }
-  /** two who go on together: they stand and talk for a while, then each goes on; nobody of them begins anything new soon */
-  pair(a, b) { a.began = b.began = this.t+60; const p = a.p, q = b.p; if (!p?.P || !q?.P || this.fixed(p) || this.fixed(q)) return; this.g.after(.1, () => { if (p.gone || q.gone || p.rag || q.rag || !this.able(a) || !this.able(b) || a.act || b.act) return; for (const m of [a, b]) { this.let(m); m.p.act(null); m.p.hold(null); m.p.arms = null; m.p.state = 'chat'; m.p.edge = null; } const G = { m:[p, q], t:p.P.time+1, k:0 }; p.group = q.group = G; p.yaw = Math.atan2(q.x-p.x, q.z-p.z); q.yaw = p.yaw+Math.PI; this.g.after(14+R()*16, () => { for (const m of [p, q]) if (!m.gone && m.group === G && m.state === 'chat') { m.group = null; m.state = 'walk'; m.edge = null; m.act(null); } }); }); }
+  /** two who go on together: they stand and talk for a while, then walk off side by side; neither begins anything new soon */
+  pair(a, b) {
+    a.began = b.began = this.t+60; const p = a.p, q = b.p, ok = () => !p.gone && !q.gone && !p.rag && !q.rag && !a.act && !b.act && this.able(a) && this.able(b); if (!p?.P || !q?.P || this.fixed(p) || this.fixed(q)) return;
+    this.g.after(.1, () => { if (!ok()) return; for (const m of [a, b]) { this.let(m); m.p.act(null); m.p.hold(null); m.p.arms = null; m.p.state = 'chat'; m.p.edge = null; } const G = { m:[p, q], t:p.P.time+1, k:0 }; p.group = q.group = G; p.yaw = Math.atan2(q.x-p.x, q.z-p.z); q.yaw = p.yaw+Math.PI;
+      this.g.after(7+R()*8, () => { if (p.group !== G || q.group !== G) return; for (const o of [p, q]) { o.group = null; if (o.state === 'chat') { o.state = 'walk'; o.edge = null; o.act(null); } } if (ok()) this.follow(b, a, 50+R()*50); }); });
+  }
+  /** m walks beside o for some seconds */
+  follow(m, o, s, side = R() < .5 ? .62 : -.62) { this.take(m); m.follow = { o, until:this.M.t+s, side }; m.wait = this.M.t+s; }
+  beside(p, m, dt) {
+    const F = m.follow, o = F.o.p; if (this.M.t > F.until || o.gone || !o.alive || o.rag || o.state !== 'walk' && o.state !== 'watch') { m.follow = null; m.wait = 0; return; } const s = Math.sin(o.yaw), c = Math.cos(o.yaw), dx = o.x+c*F.side-p.x, dz = o.z-s*F.side-p.z, D = Math.hypot(dx, dz) || 1e-6, v = Math.min(3.4, (o.v || 0)+(D-.12)*1.5); p.v = damp(p.v, D < .12 && !(o.v > .1) ? 0 : Math.max(0, v), 7, dt);
+    if (p.v > .05) this.g.combat.slide(p, (D > .5 ? dx/D : s*.75+dx*.8)*p.v, (D > .5 ? dz/D : c*.75+dz*.8)*p.v, dt); p.yaw = dampAngle(p.yaw, D > .6 ? Math.atan2(dx, dz) : o.yaw, 6, dt);
+  }
+  /** the police lead somebody away */
+  did(A) { if (A.d.id !== 'arrest' || !A.to?.p?.P || A.to === this.me) return; const cop = A.m, m = A.to; this.g.after(1.2, () => { if (cop.p.gone || !this.able(m) || !this.able(cop)) return; this.let(cop); this.follow(m, cop, 90); m.p.hold('cuffed', 'arms'); m.p.arms = 'cuffed'; }); }
   exit(m) { if (m.p?.P && !m.car) { m.wait = 0; m.face = null; } }
   money(A) { if (A.to === this.me) this.L.earn(A.d.kind === 'pay' ? 50 : 0); }
   cleaned(m) { let n = 0; for (const t of [...this.L.loose]) if (!t.keep && !t.held && !t.owner && dist2(t.x, t.z, m.x, m.z) < 16 && n++ < 8) this.L.hands.lose(t); }
@@ -176,14 +188,18 @@ export class LiveMinds {
   update(dt) {
     if (dt <= 0 || !this.on) return; const t0 = performance.now(), T = this.t += dt, M = this.M; this.y = this.g.player.pos.y; if ((this.cnt = (this.cnt || 0)+1)%40 === 0) { let n = 0; for (const p of this.g.people.near) if (p.d2 < 625) n++; this.wide = clamp(18/(n+1), 1, 1.8); } this.g.sky.night !== undefined && (M.night = this.g.sky.night > .5 ? 1 : 0); this.ears.update(dt);
 for (let i = this.coming.length-1; i >= 0; i--) { const A = this.coming[i]; if (A.over || A.m.p.gone) { this.coming.splice(i, 1); if (!A.over) { A.over = true; A.got(null); } } } M.update(T);
+    for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
     this.kit(); if ((this.next -= dt) <= 0) { const [a, b] = PACE.every; this.next = a+R()*(b-a); if (M.chains.length < this.max && !this.g.player.car && !this.g.missions?.busy && !this.g.life.reach_.q && !(this.g.combat.me.tense > 0)) { if (!this.begin()) this.next = 5; } }
-    if ((this.farT -= dt) <= 0) { const [a, b] = PACE.far; this.farT = a+R()*(b-a); this.far(); } this.ms = this.ms*.98+(performance.now()-t0)*.02;
+    this.far(); this.ms = this.ms*.98+(performance.now()-t0)*.02;
   }
   /** what people carry in their hands: given while they are far away */
   kit() {
     const N = this.g.people.list; if (!N.length || !this.g.things.items) return; const p = N[this.ki = ((this.ki || 0)+1)%N.length]; if (p.kit || p.state !== 'walk' || p.arms || p.brain || p.keep) return; if (p.d2 < 900 && p.d2 > 0) return; p.kit = 1; if ((p.wear || []).some(w => /^hand/.test(w[1]))) return;
     const h = hash(p.id, 91), e = this.g.sky.hours > 18 || this.g.sky.hours < 4; let n = 0; for (const q of CARRY) if (h < (n += e ? q[2] : q[1])) { this.L.take(p, q[0]); return; }
   }
-  /** somewhere else in the city, as numbers only: one story more for the gossip and the news */
-  far() { const r = rng(Math.floor(R()*1e9)), P = Object.keys(PLACES), S = new Street(P[r()*P.length|0], r), F = new Minds(S, r); let c = null; S.ended = q => { c = q; }; for (let k = 0; k < 6 && !S.start(F); k++); play(F, S, 200, .4); if (c && c.log.length > 3) { this.tales.push({ he:story(c, 0, S.P), en:story(c, 1, S.P), n:c.log.length, t:this.t }); if (this.tales.length > 12) this.tales.shift(); } }
+  /** somewhere else in the city, as numbers only, a little every frame: one story more for the gossip and the news */
+  far() {
+    let Q = this.away; if (!Q) { if (this.t < this.farT) return; const [a, b] = PACE.far; this.farT = this.t+a+R()*(b-a); const r = rng(Math.floor(R()*1e9)), P = Object.keys(PLACES), S = new Street(P[r()*P.length|0], r), F = new Minds(S, r); let k = 0; while (k++ < 6 && !S.start(F)); if (!F.chains.length) return; Q = this.away = { S, F, t:0 }; S.ended = c => { if (c.log.length > 3) { this.tales.push({ he:story(c, 0, S.P), en:story(c, 1, S.P), n:c.log.length, t:this.t }); if (this.tales.length > 12) this.tales.shift(); } }; }
+    Q.t += .4; Q.S.update(Q.t); Q.F.update(Q.t); if (!Q.F.chains.length || Q.t > 240) this.away = null;
+  }
 }
