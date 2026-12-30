@@ -2,8 +2,9 @@
 
 Files: `game/js/missions/*` (engine), `game/data/missions/*` (stories, people, places, texts), `game/js/ui/phone.js`, `game/js/ui/map2d.js`, `game/css/missions.css`, `tools/test/play.js` (plays missions by itself).
 
-## State on 30 Dec, @@TIME@@ UTC
-@@STATE@@
+## State on 30 Dec, 21:40 UTC
+Merged with `work/join` 484c5bc (quarters, institutions, home, marches). Open for players (`CHAPTER1`): first, sound, frames, generator, pulse. By name only (`DRAFT`): switch, heat (`game.missions.start('heat')`).
+Quarters: a retry or a checkpoint far away stays under the black screen until the city there has loaded (`cover(f, at)`, `Run.spot`); a thing of a mission (`Thing`) that was put where nothing was loaded yet finds the ground later (`air`); people do that by themselves when somebody comes near, vehicles through `cars.rescue`.
 
 ## How it hangs together
 * `engine.js` `Missions` = `game.missions`: what is open, who waits where (`doors`), `start(id)`, win, lose, retry, give up, money, messages, music. `main.js` calls `early` (keys), `pre` (physics step), `update` (last system), `late` (camera), `hint`, `blips`, `done`.

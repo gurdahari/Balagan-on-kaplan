@@ -62,7 +62,8 @@ export class Missions {
   bodies(M) { const N = new Set([CAST[M.who]?.av]), add = S => { for (const k in S) if (!S[k].car && !S[k].thing) N.add(S[k].av || (CAST[S[k].who || k] || CAST.extra).av); }; for (const s of M.steps) if (s.spawn && typeof s.spawn !== 'function') add(s.spawn); for (const k of M.cast || []) N.add(CAST[k]?.av || k); this.g.bodies.need([...N].filter(k => k && this.g.bodies.av[k] && !this.g.bodies.av[k].state)); }
   start0(M) { const g = this.g; if (M.hours !== undefined || M.weather) g.sky.set(M.hours, M.weather); if (this.cars0 === undefined) this.cars0 = g.cars.density; g.cars.density = M.cars ?? this.cars0; if (g.heat?.clear) g.heat.clear(); this.music(null); }
   /** curtain: black, f(), open again */
-  cover(f) { const I = this.g.inside; this.dark = true; I.fade(() => { f(); this.dark = false; }); }
+  /** f under a black screen; at = where the player will be: its quarter has to be there first */
+  cover(f, at) { const I = this.g.inside, Q = this.g.quarters, go = () => { f(); this.dark = false; }; this.dark = true; I.fade(() => at && !Q.packs && Q.missing(at.x, at.z, 90) ? Q.need(at.x, at.z, 140).then(go, go) : go()); }
   saved() { this.save.write(false); }
   win() {
     const g = this.g, m = this.run, M = m.M, d = this.save.d, book = M.job ? d.jobs : d.done, old = book[M.id], T = m.T; m.over = true; const medals = (M.bonus || []).map(b => [b.t, !!b.ok(m)]), n = medals.filter(q => q[1]).length, pay = Math.round(m.bonus+n*(M.star || 60)), rec = M.score ? M.score(m) : null, best = rec !== null && (old?.s === undefined || (M.low ? rec < old.s : rec > old.s));
@@ -70,9 +71,9 @@ export class Missions {
     this.panel.result({ ok:true, title:M.job ? 'm_done' : 'm_passed', sub:M.title, rows:[...(pay ? [['m_pay', '₪'+pay]] : []), ['m_took', clock(T)], ...m.rows, ...(best && old && M.job ? [['m_record', '★']] : [])], medals, ms:8.5 }); this.leave(m); if (M.end) for (const q of M.end) g.after(q.after || 7, () => this.sms(q.who, q.t, q)); this.quiet = M.job ? 6 : 26; if (M.fame) { d.fame = { id:M.id, i:0 }; this.fameT = 40; } this.tale(M); this.save.write(); g.emit('mission', { id:M.id, ok:true });
   }
   lost(why) { const g = this.g; this.wait4 = { why, t:0 }; this.scene = null; this.panel.bars(false); this.panel.shut(); this.talk.stop(); this.camera.close(); this.save.d.stats.failed++; this.music(null); g.sound.play('music_fail', { vol:.7, bus:'music' }); this.panel.result({ ok:false, title:'m_failed', sub:why, ms:1e6 }); g.route = null; g.emit('mission', { id:this.run.M.id, ok:false }); }
-  retry() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); m.tries++; const i = m.again; m.restore(i); m.start(i); }); }
+  retry() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); m.tries++; const i = m.again; m.restore(i); m.start(i); }, m.spot()); }
   /** to the last good place, without counting it as a failure */
-  again() { const m = this.run; if (!m || this.dark) return; m.offer = false; this.cover(() => { this.panel.over(); const i = m.again; m.restore(i); m.start(i); }); }
+  again() { const m = this.run; if (!m || this.dark) return; m.offer = false; this.cover(() => { this.panel.over(); const i = m.again; m.restore(i); m.start(i); }, m.spot()); }
   /** the street hears of a mission: strangers tell it on, each time a little wrong (life/overheard.js) */
   tale(M) { const O = this.g.overheard, me = this.g.scape?.talk?.me; if (!M.tale || !O?.pool || !me) return; M.tale.forEach(([he, en], i) => O.pool.push({ id:'ms_'+M.id+i, he:gender(he, me.sex, 'm'), en, t:O.T-30, C:-1, m:[], about:me, me:true, good:1, heard:true, n:0 })); while (O.pool.length > 24) O.pool.shift(); }
   /** after a mission somebody who comes towards the player in the street knows about it and says so, a few times, minutes apart */
