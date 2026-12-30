@@ -146,16 +146,16 @@
 564:37 | Super-Pharm Dizengoff Center | סופר-פארם
 564:41 | Super-Pharm Azrieli | סופר-פארם
 564:43 | Super-Pharm Gordon | סופר-פארם
-564:45 | Shenkin Pharmacy | בית מרקחת שינקין
+564:45 | Super-Pharm Shenkin | סופר-פארם
 564:47 | Super-Pharm Ichilov | סופר-פארם
-564:55 | Be Pharm Ichilov Hospital | בית מרקחת בית החולים
-564:64 | TLV Pharmacy | בית מרקחת TLV
-564:65 | Alon Towers Pharmacy | בית מרקחת מגדלי אלון
-564:66 | Sarona Pharmacy | בית מרקחת שרונה
-564:74 | Dizengoff Square Pharmacy | בית מרקחת כיכר דיזנגוף
-564:76 | Zeitlin Pharmacy | בית מרקחת צייטלין
-564:77 | Midtown Pharmacy | בית מרקחת מידטאון
-564:79 | HaHashmonaim Pharmacy | בית מרקחת חשמונאים
+564:55 | Be Pharm Ichilov Hospital | בי פארם
+564:64 | Super-Pharm TLV | סופר-פארם
+564:65 | Super-Pharm Alon Towers | סופר-פארם
+564:66 | Super-Pharm Sarona | סופר-פארם
+564:74 | Super-Pharm Dizengoff Square | סופר-פארם
+564:76 | Super-Pharm Zeitlin | סופר-פארם
+564:77 | Be Pharm Midtown | בי פארם
+564:79 | Be Pharm HaHashmonaim | בי פארם
 - 564:83 | inside 563:11
 - 564:113 | inside 563:54
 - 564:115 | inside 563:7
