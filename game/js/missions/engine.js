@@ -64,6 +64,8 @@ export class Missions {
   /** things of the last mission disappear when nobody is near them any more */
   /** somebody or something is no longer needed but still in sight: people walk on, vehicles and things stay until the player is far away */
   part(a) { if (a instanceof Actor && !a.car) { const p = a.p; if (p.home || p.state === 'sit') this.old.push(a); else { p.mission = p.keep = false; p.own = p.brain = null; p.state = 'walk'; } } else this.old.push(a); if (a instanceof Ride && !a.mine && a.pilot) a.stop(); }
+  /** in the dark: the traffic round a place where somebody begins again goes away, or he starts in the same jam */
+  road(x, z, r = 60) { const C = this.g.cars; for (const c of [...C.traffic]) if (!c.mission && c !== this.g.player.car && dist2(c.x, c.z, x, z) < r*r) C.remove(c); for (const c of [...C.loose]) if (!c.mission && c !== this.g.player.car && dist2(c.x, c.z, x, z) < 100) C.remove(c); C.redo = true; }
   tidy(all = true) { const p = this.g.player.pos; this.old = this.old.filter(a => { if (a instanceof Ride && a.mine) return true; if (!all && dist2(a.x, a.z, p.x, p.z) < 85*85) return true; a.gone(); return false; }); }
   onDown(why) { if (this.run && !this.wait4) { this.run.fail(why === 'busted' ? 'm_busted' : 'm_dead'); return true; } if (this.run) return true; if (this.g.heat) return false; this.cover(() => { this.alive(); }); return true; }
   /** the player stands there on foot, whatever he did before */
