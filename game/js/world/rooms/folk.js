@@ -91,7 +91,7 @@ class Home {
   /** runs after somebody who did not pay, at most a few houses far */
   chase(p, v) { p.state = 'hunt'; p.until = this.g.people.time+9; p.owes = v; p.act(null); p.way = null; }
   hunt(p, dt) {
-    const g = this.g, R = this.R, P = g.player, T = g.people.time, a = into(R.p, p.x, R.y, p.z), d = Math.hypot(P.x-p.x, P.z-p.z); if (T > p.until || P.car || !P.alive || Math.hypot(a[0], a[2]) > 26) { this.post(p); return; } if (d < 1.15) { this.post(p); this.F.Q.acts.caught(p, p.owes); return; } if ((p.rt = (p.rt || 0)-dt) <= 0) { p.rt = .35; const b = into(R.p, P.x, R.y, P.z); if (a[2] < .1) this.route(p, b[0], Math.max(.7, b[2])); else p.way = [[P.x, P.z]]; } this.step(p, dt, 4.4+p.r*.6);
+    const g = this.g, R = this.R, P = g.player, T = g.people.time, a = into(R.p, p.x, R.y, p.z), d = Math.hypot(P.x-p.x, P.z-p.z); if (T > p.until || P.car || !P.alive || Math.hypot(a[0], a[2]) > 26) { this.post(p); return; } if (d < 1.15) { this.post(p); this.F.Q.acts.caught(p, p.owes); return; } if ((p.rt = (p.rt || 0)-dt) <= 0) { p.rt = .35; const b = into(R.p, P.x, R.y, P.z); if (a[2] < .1) { if (!this.route(p, b[0], b[2] < 0 ? b[2] : Math.max(.7, b[2])) && b[2] < 0) p.way = [[P.x, P.z]]; } else p.way = [[P.x, P.z]]; } this.step(p, dt, 4.4+p.r*.6);
   }
   /** back behind the counter */
   post(p) { const s = p.post; p.goal = 'post'; p.state = 'walk'; if (!this.route(p, s.x, s.z)) { const q = this.R.at(s.x, -s.z); p.x = q[0]; p.z = q[2]; p.y = this.R.y; p.way = [[p.x, p.z]]; } }

@@ -21,6 +21,8 @@ export class Rooms {
   constructor(g) {
     this.g = g; this.lv = LEVEL[g.R.preset] || LEVEL.medium; this.plan = new Plan(g.buildings); this.list = []; this.pool = []; this.group = new THREE.Group(); this.group.name = 'rooms'; g.R.scene.add(this.group); this.t = 0; this.job = null; this.at = null; this.folk = new Folk(this); this.acts = new Acts(this); this.lifts = new Lifts(this); this.ready = false; goodsReady.then(() => { this.ready = true; }); this.stats = { up:0, built:0, ms:0, max:0 };
   }
+  /** where somebody who is inside would step out into the street (for the saved game): { x, z }, or null outside */
+  door() { const R = this.at, p = R && (R.n ? this.plan.list.find(e => e.lobby && e.B === R.B)?.plan : R.p); if (!p) return null; const q = out(p, R.n ? 0 : R.gate(0), 0, 1.4); return { x:q[0], z:q[2] }; }
   // ------------------------------------------------------------------ which rooms
   /** every quarter of a second: the nearest shops get a room, far ones lose it */
   scan() {
