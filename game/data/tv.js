@@ -62,7 +62,7 @@ export const ARCHIVE = {
 };
 /** story of the news = lines (dk_<k>_…, sd_<k>_…) and headline of data/press.js; w = weight, from the event kinds of data/minds.js */
 export const STORY = {
-  rally:{ h:'protest_big', w:9 }, block:{ h:'traffic_jam', w:8 }, death:{ h:'death', w:10, sober:1 }, hit:{ h:'hit', w:8, sober:1 }, chase:{ h:'chase', w:7 }, crash:{ h:'crash', w:5 }, fire:{ h:'fire', w:6 }, theft:{ h:'theft', w:4 }, good:{ h:'kindness', w:6 }, jam:{ h:'traffic_jam', w:2 }, power:{ h:'power_cut', w:4 }, arrest:{ h:'arrest', w:5 }, dance:{ h:'dance', w:4 }, shots:{ h:'shots', w:8, sober:1 }, row:{ h:'row', w:3 }, love:{ h:'love', w:5 },
+  rally:{ h:'protest_big', w:9 }, block:{ h:'traffic_jam', w:8 }, death:{ h:'death', w:10, sober:2 }, hit:{ h:'hit', w:8, sober:1 }, chase:{ h:'chase', w:7 }, crash:{ h:'crash', w:5 }, fire:{ h:'fire', w:6 }, theft:{ h:'theft', w:4 }, good:{ h:'kindness', w:6 }, jam:{ h:'traffic_jam', w:2 }, power:{ h:'power_cut', w:4 }, arrest:{ h:'arrest', w:5 }, dance:{ h:'dance', w:4 }, shots:{ h:'shots', w:8, sober:1 }, row:{ h:'row', w:3 }, love:{ h:'love', w:5 },
 };
 /** headlines that data/press.js does not have; same slots */
 export const HEADS = {

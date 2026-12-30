@@ -33,7 +33,7 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 | `js/ui/tv.js` | the programme: `Desk` (stories from the event bus, with photograph), `Chan` (queue of beats per channel, runs on although nobody looks), `TV` (director: which figure, camera, board) |
 | `js/ui/tvstage.js`, `tvsets.js`, `tvboard.js` | small stage with up to five figures (512 x 288, 12 pictures a second), eleven sets, lettering and boards |
 | `js/audio/tune.js` | small sounds and jingles made on the spot |
-| `data/home.js`, `data/tv.js`, `data/dialogue/home.js`, `data/dialogue/tv.js` | texts, channels, figures; 127 and 308 lines for the voices |
+| `data/home.js`, `data/tv.js`, `data/dialogue/home.js`, `data/dialogue/tv.js` | texts, channels, figures; 127 and 311 lines for the voices |
 
 **A new line for the television:** id = show _ round _ number + letter of the speaker (`dk_crash_2r`); all lines of a round are said in order, `open` and `close` are alternatives, `era` in the options limits a line. A new round `dk_<kind>` needs an entry in `STORY` (weight, headline), an event kind in `FROM` (`tv.js`) and, when `data/press.js` has no headline of that kind, one in `HEADS` (`data/tv.js`). `sober:1` = no joke before or after it. Real events only from `docs/PLAN.md`, in `ARCHIVE`.
 
@@ -46,3 +46,9 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 **Sofa.** `P.sit.s.view` replaces the place the camera turns round; `g.home.at.near` = close to the screen or across the room (key of the wheel, `cam` on a phone). The rig looks 0.18 m below the height it is given.
 
 **Tests** (page with `?manual`): `game.home.want = true; game.run(200)` builds the flat from afar; `game.home.at.sit(0)` sits down, `game.home.tv.power(true, true)`, `game.home.tv.go(3)`. `game.run()` draws nothing: call `game.see()` before something is photographed. The clock stands still in `game.run()`, it runs in the real loop.
+
+**Numbers (low, 30 Dec).** From outside the house adds 5 draw calls and 4,200 triangles while its parts are loaded; inside 11 calls and 19,800 triangles; a picture of the television 2 to 7 calls and at most 18,000 triangles, 12 a second; the live camera with a full rally 216 calls and 3.1 million triangles, at most twice a second. Memory of the page unchanged after ten minutes of television in both eras (11 channels, 55 s each, no error).
+
+**News rules.** A person hit by a car (`hit`) and a death are `sober` (1, 2): plain words, no photograph, first in the programme, nobody is asked anything, the hero makes no remark; after a death the bulletin holds no funny item at all. Two cars and a wall get different headlines (`what:'car'` of the event). Pictures of other people's deeds only when they happen within 45 m and the camera looks that way.
+
+**Open.** The recordings (all lines still use the replacement voice). Friends other than Shaked do not come up. No second flat: another one needs its own `flat.js` plan and a second `Home`. The hero cannot cook more than shakshuka.
