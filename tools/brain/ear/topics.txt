@@ -1,0 +1,61 @@
+coffee|קפה,הפוך,אספרסו,בית קפה,אמריקנו,קפה שחור,נס קפה,קפוצ'ינו,קרואסון|coffee,espresso,cappuccino,the cafe,a latte|coffee, espresso and cafes
+food|אוכל,ארוחה,מסעדה,ארוחת צהריים,סושי,פיצה,המבורגר,משהו לאכול,מתכון,בישול,שווארמה|food,lunch,a restaurant,pizza,something to eat,cooking|food, cooking and restaurants
+hummus|חומוס,פלאפל,טחינה,סביח,פיתה,צ'יפס,חריף|hummus,falafel,tahini,sabich,pita|hummus, falafel and tahini
+beer|בירה,יין,ערק,אלכוהול,צ'ייסר,בר,פאב,שוט,וודקה,להשתכר|beer,wine,a drink,vodka,the bar,getting drunk|beer, wine and bars
+price|מחירים,יוקר המחיה,המחיר,יקר פה,הכול יקר,המחירים בסופר,קוטג',מבצעים|prices,the cost of living,how expensive everything is,the price|the cost of living, everything is too expensive
+rent|שכירות,דירה,בעל הבית,שכר דירה,משכנתא,לקנות דירה,מחירי הדירות,תיווך,מתווך,שותפים לדירה|rent,a flat,an apartment,my landlord,a mortgage,flatmates|rent, flats, landlords and mortgages
+work|עבודה,הבוס,העבודה שלך,משמרת,פיטורים,קורות חיים,לעבוד,מנהל,העלאה,משרד|work,a job,the boss,the office,a shift,getting fired|work, the boss and the office
+hitech|הייטק,סטארטאפ,תכנות,מתכנתים,אקזיט,אופציות,קוד,אפליקציה|high-tech,a startup,programming,an exit,coding,an app|high-tech, start-ups and programmers
+money|כסף,בנק,אוברדראפט,מינוס,חובות,הלוואה,ריבית,משכורת,ארנק,מזומן|money,the bank,an overdraft,debts,a loan,my salary,cash|money, the bank and the overdraft
+jam|פקקים,פקק,תנועה,איילון,הכביש חסום,רמזור,צפירות|traffic,a traffic jam,the traffic light,honking,the roads|traffic jams and honking
+parking|חניה,חנייה,דוח חניה,כחול לבן,גרר,חניון,איפה לחנות|parking,a parking ticket,a parking space,the tow truck|parking spaces and parking tickets
+scooter|קורקינט,קורקינטים,אופניים,אופניים חשמליים,קסדה,רוכבים על המדרכה|scooters,an electric scooter,bikes,bicycles,a helmet|electric scooters and bikes on the pavement
+bus|אוטובוס,תחבורה ציבורית,קו חמש,האוטובוס,נהג אוטובוס,רב קו,תחנה|the bus,public transport,the bus driver,the bus stop|buses and public transport
+rail|רכבת קלה,הרכבת הקלה,רכבת,הקו האדום,מטרו|the light rail,the train,the metro|the light rail and the train
+taxi|מונית,מוניות,נהג מונית,מונה,גט|a taxi,a cab,taxi drivers,the meter|taxis and taxi drivers
+car|אוטו,רכב,נהיגה,לנהוג,נהגים,דלק,טסט,תאונה,מכונית|cars,driving,drivers,petrol,an accident|cars, driving and drivers
+police|משטרה,שוטרים,שוטר,ניידת,דוח,מעצר|the police,cops,a policeman,a fine,getting arrested|the police and policemen
+army|צבא,מילואים,צה"ל,חייל,חיילים,גיוס,טירונות,מ"פ|the army,reserve duty,soldiers,the draft|the army and reserve duty
+gov|ממשלה,ראש הממשלה,שר,שרים,כנסת,קואליציה,אופוזיציה,בחירות,מדינה|the government,the prime minister,ministers,parliament,the election,the state|the government, ministers and elections
+reform|רפורמה,בג"ץ,בית המשפט,שופטים,המהפכה המשפטית,חוקה,עילת הסבירות,יועמ"שית|the reform,the supreme court,judges,the judicial overhaul,a constitution|the judicial reform, the court and the judges
+protest|הפגנה,הפגנות,מחאה,קפלן,מפגינים,דגלים,צעדה,לחסום כבישים|the protest,demonstrations,protesters,kaplan,the march,blocking roads|the demonstrations and the protesters
+war|מלחמה,המצב,אזעקות,ביטחון,שלום,טילים,מקלט,ממ"ד|the war,the situation,sirens,security,peace,a shelter|war, peace and the situation
+shabbat|שבת,דת,דתיים,חילונים,כשר,בית כנסת,תפילה,חרדים,מסורת|shabbat,religion,religious people,kosher,the synagogue,tradition|Shabbat, religion and tradition
+god|אלוהים,אמונה,משמעות החיים,גורל,נשמה,למה אנחנו פה,מוות,החיים|god,faith,the meaning of life,fate,the soul,death|God, faith and the meaning of life
+weather|מזג אוויר,גשם,חורף,קיץ,חם,קר,רוח,מטרייה,שרב,לחות|the weather,rain,winter,summer,the heat,the cold,an umbrella|the weather, rain and heat
+sea|ים,חוף,הים,גלים,מטקות,גלישה,חול,שקיעה|the sea,the beach,waves,surfing,the sunset|the sea and the beach
+love|אהבה,דייט,דייטים,טינדר,זוגיות,רווק,להתאהב,אקסית,אקס,חברה,חבר,לב שבור|love,dating,a date,tinder,my ex,a relationship,being single|love, dating and ex-partners
+family|משפחה,אישה,בעל,חתונה,נישואים,גירושים,להתחתן,חמות,אחים|family,my wife,my husband,a wedding,marriage,divorce|family, marriage and weddings
+kids|ילדים,ילד,ילדה,הילדים,תינוק,גן ילדים,הורים,להיות הורה|children,kids,my daughter,my son,a baby,being a parent|children and being a parent
+mom|אמא,אמא שלי,אבא,סבתא,סבא,אמא פולנייה,ארוחת שישי|my mother,mum,my father,grandma,friday dinner|mothers, grandmothers and Friday dinner
+dog|כלב,כלבים,הכלב שלי,הכלבה,גור,וטרינר,לכלב|dogs,my dog,a puppy,walking the dog|dogs and their owners
+cat|חתול,חתולים,חתולי רחוב,החתול,חתולה|cats,the cat,street cats|street cats
+tree|עצים,עץ,טבע,פארק,פרחים,גינה,שדרה,ציפורים,יונים|trees,nature,the park,flowers,birds,pigeons|trees, parks and birds
+music|מוזיקה,שיר,שירים,זמר,זמרת,הופעה,גיטרה,מזרחית,טכנו,רוק|music,a song,a singer,a concert,the guitar,techno|music, songs and concerts
+film|סרט,סרטים,סדרה,נטפליקס,טלוויזיה,קולנוע,ריאליטי|a film,movies,a series,television,the cinema|films, series and television
+football|כדורגל,מכבי,הפועל,ליגה,מונדיאל,משחק,שער,כדורסל,ספורט|football,soccer,the match,the league,basketball,sport|football and sport
+news|חדשות,עיתון,תקשורת,כתבים,עיתונאים,פייק ניוז,מהדורה|the news,the media,journalists,fake news,the newspaper|the news and the media
+phone|טלפון,אינסטגרם,טיקטוק,פייסבוק,ווטסאפ,רשתות חברתיות,סוללה,לייקים|the phone,instagram,tiktok,social media,my battery,likes|phones and social media
+ai|בינה מלאכותית,רובוט,רובוטים,מחשבים,צ'אט בוט,מכונות,העתיד הטכנולוגי|artificial intelligence,ai,robots,computers,a chatbot|artificial intelligence and robots
+doctor|רופא,קופת חולים,בריאות,בית חולים,תרופות,כאב ראש,כאב גב,תור לרופא,חולה|a doctor,health,the hospital,medicine,a headache,back pain|doctors, health and waiting for an appointment
+diet|דיאטה,חדר כושר,להתאמן,פחמימות,טבעוני,טבעונות,להרזות,יוגה,ריצה|a diet,the gym,working out,being vegan,losing weight,yoga|diets, the gym and vegans
+sleep|שינה,לישון,עייפות,עייף,נדודי שינה,חלומות,חלום|sleep,being tired,insomnia,dreams|sleep, insomnia and dreams
+age|גיל,זקנה,להזדקן,צעירים,הדור הצעיר,פנסיה,בן כמה,יום הולדת|age,getting old,young people,retirement,my birthday|age, getting old and retirement
+clothes|בגדים,אופנה,סטייל,נעליים,חולצה,מכנסיים,ג'ינס,שמלה|clothes,fashion,style,shoes,a shirt,jeans|clothes, shoes and fashion
+hair|שיער,תספורת,ספר,קרחת,זקן,שפם,תסרוקת|hair,a haircut,the barber,going bald,a beard|hair, haircuts and beards
+book|ספר לקרוא,ספרים,ספרות,לקרוא,סופר,שירה|books,reading,literature,poetry,a novel|books and reading
+art|אמנות,ציור,פסל,גלריה,מוזיאון,גרפיטי,תיאטרון,הצגה|art,painting,a sculpture,the gallery,graffiti,the theatre|art, galleries and the theatre
+telaviv|תל אביב,העיר,העיר הזאת,תל אביבים,לגור פה,דיזנגוף,רוטשילד,פלורנטין|tel aviv,this city,living here,dizengoff,rothschild|Tel Aviv and living here
+jerusalem|ירושלים,ירושלמים,הכותל,שוק מחנה יהודה|jerusalem,the western wall|Jerusalem
+haifa|חיפה,באר שבע,פריפריה,הצפון,הדרום,הקריות,אילת,ראשון לציון|haifa,beer sheva,the north,the south,eilat|other towns, Haifa and the south
+trip|חוץ לארץ,טיסה,חופשה,ברלין,לעבור לחו"ל,רילוקיישן,תאילנד,דרכון,נתב"ג|abroad,a flight,a holiday,berlin,moving abroad,thailand,my passport|travelling, flights and moving abroad
+politics|פוליטיקה,ימין,שמאל,ימניים,שמאלנים,ביביסטים,מרכז,הצד השני|politics,the left,the right,left-wingers,right-wingers,the other side|politics, left and right
+hope|תקווה,העתיד,יהיה בסדר,אופטימיות,מה יהיה,ביחד,אחדות|hope,the future,will it be all right,optimism,unity|hope, the future and whether it will be all right
+thief|גנבים,גנב,גניבות,פשע,שוד,נוכלים,עבריינים|thieves,theft,crime,a robbery,con men|thieves and crime
+noise|רעש,שכנים,השכן,השכנים,מוזיקה חזקה,קידוחים,נדודים בגלל רעש|noise,the neighbours,my neighbour,drilling|noise and neighbours
+works|בנייה,עבודות,מנופים,מגדלים,תמ"א,שיפוצים,פועלים,חפירות|construction,building works,cranes,towers,renovation|building sites, cranes and towers
+dirt|לכלוך,זבל,פחים,עירייה,ג'וקים,עכברושים,העיר מלוכלכת|dirt,rubbish,garbage,cockroaches,the city council|rubbish, dirt and the council
+party|מסיבה,מסיבות,יום הולדת,חיי לילה,סילבסטר,לצאת,לבלות,מועדון|a party,nightlife,a birthday,new year's eve,going out|parties, nightlife and birthdays
+school|לימודים,אוניברסיטה,מבחן,תואר,סטודנטים,מורים,בית ספר,פסיכומטרי|studies,university,an exam,a degree,teachers,school|studies, exams and teachers
+luck|מזל,לוטו,הגרלה,הימורים,אסטרולוגיה,מזל דלי,הורוסקופ|luck,the lottery,gambling,horoscopes,star signs|luck, lotteries and horoscopes
+past|פעם,ילדות,נוסטלגיה,הימים ההם,שנות השמונים,איך היה פה פעם|the old days,childhood,nostalgia,the eighties,how it used to be here|the old days and nostalgia

@@ -23,7 +23,7 @@ export class Reach {
   arm() { const A = this.g.combat?.arms, e = A?.first() ? A.near : null; return e && !e.fix ? e : null; }
   hint() {
     const L = this.L, g = this.g, P = g.player, H = []; if (this.w) return null; if (P.near && !P.sit) H.push(['F', word('enter')]); const o = this.other(), f = L.focus;
-    if (o) H.push(...o); else if (this.best && (this.stood > .45 || LOUD.test(f.k) && L.pull(f) > .9)) { H.push(['E', say2(this.best)]); if (this.known < 5) H.push(['', this.text('more')]); } const r = g.rally?.join.hint(H.length); if (r) H.push(...r); return H.length ? H : null;
+    if (o) H.push(...o); else if (this.best && (this.stood > .45 || LOUD.test(f.k) && L.pull(f) > .9)) { H.push(['E', say2(this.best)]); if (this.known < 5) H.push(['', this.text('more')]); } const r = g.rally?.join.hint(H.length); if (r) H.push(...r); const w = g.typed?.hint(); if (w) H.push(w); return H.length ? H : null;
   }
   // ------------------------------------------------------------------ the key
   /** once per frame on foot; 'tap', 'wheel' or null. sits = the player sits: a tap means getting up, unless one of the first says sits() (a restaurant table) */

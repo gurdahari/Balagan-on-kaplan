@@ -5,6 +5,9 @@
 import { base, b64 } from '../core/util.js';
 import { needs, cut, SEEN } from '../../data/brain/truth.js';
 import { Senses, fact, MAX, DONE } from './situation.js';
+import { Fame } from './fame.js';
+import { TalkBack } from './talkback.js';
+import { Whims } from './whims.js';
 /** talk for its own sake: here silence is better than a sentence that could be said anywhere */
 export const IDLE = new Set('mutter wait table bar rain weather night drunk prices rent date hitech renovation phone_zombie to_you b_table b_bar b_rain b_wait'.split(' '));
 /** called out in passing: rather a sound than the same line again */
@@ -14,7 +17,7 @@ export const K = { tie:1.7, near:.55, mood:1.2, kind:.4, who:.3, wild:1.5, tame:
 const code = c => c.map(c => c.map(s => s[0] === '!' ? -fact(s.slice(1))-1 : fact(s)+1)), SIGHT = {}; for (const k in SEEN) SIGHT[k] = code(cut(SEEN[k])); // as numbers: 5 = fact 4 is true, -5 = it is not
 const VIGIL = fact('vigil'), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export class Brain {
-  constructor(g, L) { this.g = g; this.L = L; this.X = g ? new Senses(g) : null; this.row = new Map(); this.ix = new Map(); this.last = new Map(); this.talk = []; this.V = null; this.D = 64; this.U = new Float32Array(64); this.R = Math.random; this.top = []; this.stats = { n:0, none:0, ms:0 }; this.idle = IDLE; }
+  constructor(g, L) { this.g = g; this.L = L; this.X = g ? new Senses(g) : null; if (g) { new Fame(g, this.X); new TalkBack(g, this.X); new Whims(g, this.X); } this.row = new Map(); this.ix = new Map(); this.last = new Map(); this.talk = []; this.V = null; this.D = 64; this.U = new Float32Array(64); this.R = Math.random; this.top = []; this.stats = { n:0, none:0, ms:0 }; this.idle = IDLE; }
   get T() { return this.g?.people?.time ?? 0; }
   /** the numbers come after the first thing somebody says, so no picture waits for them. Bytes as text (base64), because the page service hands out nothing else to people from outside */
   async load(url = new URL('assets/brain/lines.json', base)) { if (this.asked) return; this.asked = true; try { const r = await fetch(url); if (r.ok) this.read(b64((await r.json()).b64).buffer); } catch {} }
@@ -33,13 +36,15 @@ export class Brain {
   after(c, S) { for (const o of c) for (const a of o) if (a > 0 && DONE[a-1] && S.on[a-1]) return true; return false; }
   /** the middle of everything that is true here */
   middle(S) { const U = this.U, D = this.D, F = this.facts; U.fill(0); for (const i of S.L) { const f = this.fv[i], w = f < 0 ? 0 : S.w[i]*this.fw[i]; if (w > 0) for (let k = 0, o = f*D; k < D; k++) U[k] += F[o+k]*w; } let l = 0; for (let k = 0; k < D; k++) l += U[k]*U[k]; l = 1/(Math.sqrt(l) || 1); for (let k = 0; k < D; k++) U[k] *= l; }
+  /** what the hero has just written to him counts for more than the street around them */
+  lean(v) { const U = this.U, D = this.D; let l = 0; for (let k = 0; k < D; k++) { U[k] = U[k]*.4+v[k]*.9; l += U[k]*U[k]; } l = 1/(Math.sqrt(l) || 1); for (let k = 0; k < D; k++) U[k] *= l; }
   /** nearness of a line to the middle, in steps of chance: 0 = like any line, 2 = clearly about this */
   near(i) { if (i < 0) return 0; const V = this.V, U = this.U, D = this.D; let s = 0; for (let k = 0, o = i*D; k < D; k++) s += V[o+k]*U[k]; return s*this.scale; }
   /** two lines that say the same: 1 */
   same(a, b) { if (a < 0 || b < 0) return 0; const V = this.V, D = this.D; let s = 0; for (let k = 0, x = a*D, y = b*D; k < D; k++) s += V[x+k]*V[y+k]; return s/16129; }
   /** a line of these kinds for this person at this moment, or null. C.S = the situation if somebody has worked it out already, C.to = who is meant, C.short = seconds it may take */
   pick(kinds, p, C = {}, V) {
-    const at = performance.now(), L = this.L, S = C.S || this.X.of(p, C.to, C), idle = this.idle.has(kinds[0]), T = this.T, mind = this.V !== null, m = C.mood ?? p.mood ?? 0, A = this.top; A.length = 0; if (!idle) for (const k of kinds) if (SIGHT[k]) for (const c of SIGHT[k]) if (c[0] > 0) S.set(c[0]-1); if (!mind) this.load(); else this.middle(S); if (idle && S.on[VIGIL]) return null; // nobody chats beside a silent row with candles
+    const at = performance.now(), L = this.L, S = C.S || this.X.of(p, C.to, C), idle = this.idle.has(kinds[0]), T = this.T, mind = this.V !== null, m = C.mood ?? p.mood ?? 0, A = this.top; A.length = 0; if (!idle) for (const k of kinds) if (SIGHT[k]) for (const c of SIGHT[k]) if (c[0] > 0) S.set(c[0]-1); if (!mind) this.load(); else { this.middle(S); if (S.typed?.v) this.lean(S.typed.v); } if (idle && S.on[VIGIL]) return null; // nobody chats beside a silent row with candles
    
     const I = p.av && this.g?.minds ? this.g.minds.of(p) : null, fun = clamp((I?.funny ?? .5)*.7+(p.temper ?? .5)*.3, 0, 1), rec = !!V?.rec && V.sexOf !== undefined, own = rec && p.vid !== undefined; let hot = 0; if (idle) for (const i of S.L) if (DONE[i] && S.w[i] > hot) hot = S.w[i]; let n = 0;
     for (let k = 0; k < kinds.length; k++) {
