@@ -7,7 +7,7 @@ import { clamp, damp, dampAngle, dist2 } from '../core/util.js';
 const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.length|0], old = av => !!av.tags?.includes?.('older'), PLAIN = /^(police|medical|construction|delivery)/, half = (s, f) => { const [a, b = a] = s.split('|'); return f ? b : a; };
 /** what a thread may ask for: the tie itself and what it counts as */
 export const counts = (tie, L) => !L || L.includes(tie) || words(TIES[tie]?.is).some(k => L.includes(k));
-const OFF = [0, 0, 0, 0];
+const OFF = [0, 0, 0, 0], STRIP = [0, 0];
 /** places that are only a direction: home, work, the sea, the rally */
 const FAR = { home:(C, p) => spot(C.K.g.minds?.of(p)?.life?.home, p), work:(C, p) => spot(C.K.g.minds?.of(p)?.life?.work, p), beach:(C, p) => ({ x:p.x-700, z:p.z-60 }), rally:C => C.K.g.rally?.on && C.K.g.rally.stage ? { x:C.K.g.rally.stage.x, z:C.K.g.rally.stage.z } : null, corner:(C, p) => C.K.goal(p) }, spot = (h, p) => h && h.x != null && dist2(h.x, h.z, p.x, p.z) > 900 ? { x:h.x, z:h.z } : null;
 
@@ -33,9 +33,11 @@ export class Company {
   pace(p, s) { p.cs = s; const i = this.m.indexOf(p), f = this.slot(i)[0], d = this.ref+f-(p.along+s); return clamp(this.v+d*1.2, 0, this.v+1.2); }
   /** the side somebody walks on; the free strip of the pavement is looked for three times a second */
   lane(p, E, s, near) {
-    const T = this.T, i = this.m.indexOf(p); if (near && !E.t && (this.laneT || 0) < T) { this.laneT = T+.33; const L = WAYS[this.way], need = (Math.min(this.m.length, 3)-1)*L.d+.62; let lo = -1.35, hi = 1.45; const c = this.side; for (const q of E.obs) { if (s < q[0]-2.4 || s > q[1]+.6) continue; const a = q[2]-.05, b = q[3]+.05; if (b < c || (a <= c && c-a > b-c)) lo = Math.max(lo, b); else hi = Math.min(hi, a); } if (hi-lo < need) { this.row = Math.max(this.row, T+1.3); this.mid = clamp((lo+hi)/2, -1.3, 1.4); } else if (this.row < T) this.mid = clamp(c, lo+need/2, hi-need/2); }
+    const T = this.T, i = this.m.indexOf(p); if (near && !E.t && (this.laneT || 0) < T) { this.laneT = T+.33; const L = WAYS[this.way], need = (Math.min(this.m.length, 3)-1)*L.d+.62; let lo = -1.35, hi = 1.45; const c = this.side; for (const q of E.obs) { if (s < q[0]-2.4 || s > q[1]+.6) continue; const a = q[2]-.05, b = q[3]+.05; if (b < c || (a <= c && c-a > b-c)) lo = Math.max(lo, b); else hi = Math.min(hi, a); } const m = this.mid ?? c, W = this.K.strip(E, Math.min(s+1.4, E.len), clamp(m, lo+.2, Math.max(lo+.2, hi-.2)), p.y); lo = Math.max(lo, W[0]); hi = Math.min(hi, W[1]); this.lo = lo; this.hi = hi; if (hi-lo < need) { this.row = Math.max(this.row, T+1.3); this.mid = hi-lo < .5 ? (lo+hi)/2 : clamp(m, lo+.25, hi-.25); } else if (this.row < T) this.mid = clamp(c, lo+need/2, hi-need/2); }
     if (this.shift && this.shift.t < T) this.shift = null; const o = this.slot(i)[1]; return (this.shift ? this.shift.o : this.mid ?? this.side)+o*(E.t ? 1.15 : 1);
   }
+  /** nobody of them is pushed on to a wall or off the kerb, whoever comes towards them */
+  keep(o) { return this.laneT > this.T && this.hi > this.lo ? clamp(o, Math.min(this.lo+.24, this.mid ?? 0), Math.max(this.hi-.24, this.mid ?? 0)) : o; }
   /** somebody comes towards them: in a row and to one side */
   meet(o) { const T = this.T; this.row = Math.max(this.row, T+1.5); if (!this.shift) this.shift = { o:clamp(o, -1.3, 1.4), t:T+1.5 }; }
   /** nobody of them is in the way of the others */
@@ -124,6 +126,11 @@ export class Companies {
   constructor(g) { this.g = g; this.L = []; this.ms = 0; this.slip = 30; this.stats = { made:0, on:0, parted:0, lost:0 }; g.companies = this; }
   get T() { return this.g.people.time; }
   say(p, kind, to) { return this.g.life?.say(p, kind, 0, to) || 0; }
+  /** the strip one can walk on beside the line of a pavement, s metres along E, seen from the offset c: up to a wall, a step, the kerb, the top of a low wall; [from, to] */
+  strip(E, s, c, y) {
+    const F = this.g.phys, X = E.x+E.dx*s+E.nx*c, Z = E.z+E.dz*s+E.nz*c, b = y ?? this.g.city.T(X, Z)+.14, y0 = F.floor(X, Z, b+1.1, 2.4) ?? b; for (let k = 0; k < 2; k++) {
+      const a = k ? 1 : -1; let L = Math.min(1.9, F.cast(X, y0+.34, Z, E.nx*a, 0, E.nz*a, 1.9)-.04), h = y0; for (let o = .3; o <= L; o += .3) { const f = F.floor(X+E.nx*a*o, Z+E.nz*a*o, h+.9, 2.2); if (f === null || Math.abs(f-h) > .11) { L = o-.3; break; } h = f; } STRIP[k] = c+a*Math.max(0, L); } return STRIP;
+  }
   /** half of those who walk want to go somewhere */
   plan(C) { if (R() > PLANNED || this.g.rally?.on && R() < .7) return; const k = plan(this, C, counts); if (k) C.head(k); }
   after(p, C) { this.talk?.after(p, C); }
