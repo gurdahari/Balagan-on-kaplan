@@ -9,6 +9,13 @@ N, HALF, HH = 1024, 512, 400
 # name in the source: (kind of head, options). bald: scalp is hair only where it looks like it; beard: there is one; top = take everything above the forehead from another head (hats)
 MEN = {'Business_Male_07': dict(bald=1, old=1), 'Medical_Male_03': dict(bald=1, beard=1, old=1), 'Male_Adult_13': dict(bald=1, old=1), 'Sports_Male_03': dict(), 'Male_Adult_15': dict(beard=1), 'Male_Adult_19': dict(beard=1, top='Business_Male_04'), 'Business_Male_05': dict(beard=1), 'Medical_Male_01': dict(beard=1), 'Male_Adult_07': dict(beard=1), 'Male_Adult_02': dict(), 'Pilot_Male_03': dict(beard=1), 'Male_Adult_10': dict()}
 WOMEN = {'Business_Female_01': dict(), 'Business_Female_03': dict(old=1, bob=1), 'Female_Adult_02': dict(), 'Female_Adult_03': dict(bob=1), 'Female_Adult_07': dict(), 'Female_Adult_09': dict(old=1), 'Female_Adult_11': dict(), 'Female_Adult_14': dict(old=1), 'Medical_Female_02': dict(), 'Female_Party_02': dict()}
+# invented people of Tel Aviv (facelist.py, faces.py) take the place of most of them; what stays of the source:
+try:
+    from facelist import FACES
+    KEEP = ('Male_Adult_19', 'Male_Adult_15', 'Medical_Male_03', 'Business_Male_07', 'Female_Adult_09', 'Female_Adult_14', 'Female_Adult_07')
+    NEW = {n: dict(new=1, **{k: f[3][k] for k in ('bald', 'beard', 'old', 'bob') if k in f[3]}) for n, f in FACES.items()}
+    MEN = {**{n: o for n, o in NEW.items() if n[0] == 'm'}, **{n: o for n, o in MEN.items() if n in KEEP}}; WOMEN = {**{n: o for n, o in NEW.items() if n[0] == 'f'}, **{n: o for n, o in WOMEN.items() if n in KEEP}}
+except ImportError: pass
 YOUNG_M, YOUNG_F = ['Male_Adult_20', 'Male_Adult_02', 'Male_Adult_07', 'Male_Adult_11', 'Male_Adult_01', 'Male_Adult_06', 'Male_Adult_08', 'Business_Male_06'], ['Female_Adult_01', 'Female_Adult_07', 'Female_Adult_02', 'Business_Female_04', 'Female_Adult_11', 'Medical_Female_02', 'Female_Adult_17']
 OLD_M = [('Business_Male_07', 1.), ('Security_Male_01', .55), ('Gardener_Male_01', .45), ('Medical_Male_03', .35)]
 class Source:
@@ -63,9 +70,9 @@ def main(dirs, avd, out):
             if 'top' in o:                                                         # no scalp of its own: from somebody else, in the same colour
                 t = fill(src(o['top'])); k = blur(np.maximum(R[s]['near'] * (R[s]['v'] < .43), M.step(R[s]['v'], .135, .105)), 9)[..., None]; k = np.maximum(k, (rgb.max(-1, keepdims=True) < 8) * 1.); q = cheek(rgb, R[s]) / cheek(t, R[s]); t = M.gam(M.lin(t.astype(np.float32) / 255) * q) * 255; rgb = np.clip(fill(rgb) * (1 - k) + t * k, 0, 255).astype(np.uint8)
             rgb = fill(rgb); h, _ = M.hairness(rgb, s, o.get('bald', 0), o.get('beard', 0), o.get('bob', 0)); a, m = to(rgb), np.clip(to(h.astype(np.float32)), 0, 1); k, E = eyes[s]
-            if E: e = E[i % len(E)]; a = a * (1 - k) + e * k
+            if E and not o.get('new'): e = E[i % len(E)]; a = a * (1 - k) + e * k
             c = cheek(rgb, R[s]); lin = M.lin(np.clip(a, 0, 255) / 255); top = m * (to((R[s]['scalp'] > .5).astype(np.float32)) > .5); L = float((lin @ M.LUM * top).sum() / max(top.sum(), 1)) if top.sum() > 400 else .05
-            H.append(np.dstack([np.clip(a, 0, 255), 255 * (1 - m * M.DEPTH)])); meta.append(dict(id=n.lower(), sex=s, skin=[round(float(q), 4) for q in c], scalp=round(L, 4), old=o.get('old', 0), bald=o.get('bald', 0), beard=o.get('beard', 0), hair=round(float(top.sum() / (HALF * HH)), 3)))
+            H.append(np.dstack([np.clip(a, 0, 255), 255 * (1 - m * M.DEPTH)])); meta.append(dict(id=n.lower(), sex=s, skin=[round(float(q), 4) for q in c], scalp=round(L, 4), old=o.get('old', 0), bald=o.get('bald', 0), beard=o.get('beard', 0), new=o.get('new', 0), hair=round(float(top.sum() / (HALF * HH)), 3)))
     flat = np.full((HH, HALF, 1), 255.)
     for s in 'mf': H.append(np.dstack([np.clip(to(np.clip(M.gam(folds(src, s, R[s]) * .2140), 0, 1).astype(np.float32)) * 255, 0, 255), flat])); meta.append(dict(id='folds_' + s))
     st, co = beard(src, R['m']); H.append(np.dstack([np.repeat(to(st.astype(np.float32))[..., None] * 255, 3, 2), 255 * (.4 + .6 * np.clip(to(co.astype(np.float32)), 0, 1))])); meta.append(dict(id='beard'))

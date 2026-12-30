@@ -24,6 +24,9 @@ import * as talkback from './talkback.js';
 import * as whims from './whims.js';
 import * as kerb from './kerb.js';
 import * as thMinds from './threads_minds.js';
+import * as thPlaces from './threads_places.js';
+import * as pulse from './pulse.js';
+import * as types from './types.js';
 import * as thSaw from './threads_saw.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
@@ -49,6 +52,9 @@ const ALL = [
   present,
   place, fame, talkback, whims, kerb,
   thMinds,
+  thPlaces,
+  pulse,
+  types,
   thSaw,
   ...T1,
   ...T2,
