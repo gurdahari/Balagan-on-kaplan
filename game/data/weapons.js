@@ -54,6 +54,13 @@ export const REACT = {
 export const KO = { hp:30, s:[9, 16], back:38, wake:{ fist:1, throw:.9, bat:.55, fall:.8 } }; // below hp out cold for s seconds; share of those who come round by themselves, the others need the ambulance
 /** the person with the controls: share of the damage that arrives, seconds without a hit before health comes back, points per second, up to this share by itself */
 export const PLAYER = { armour:.72, wait:8, back:3.2, top:50 };
+/** how hard the fights are (settings). pause = longer wait between two attacks, slow = share of the speed with which the others wind up, skill = how often they cover and dodge, turns = how many attack at the same time,
+ *  power = what a blow of the player counts, stun = how long the player is shaken, grip = how quickly he gets out of a hold, me = PLAYER of this level */
+export const LEVEL = {
+  easy:  { pause:1.9, slow:.30, skill:.55, turns:1, power:1.25, stun:.55, grip:1.7, me:{ armour:.5, wait:3, back:16, top:100 } },
+  normal:{ pause:1.15, slow:.40, skill:.85, turns:2, power:1.05, stun:.85, grip:1.1, me:{ armour:.75, wait:6, back:7, top:80 } },
+  hard:  { pause:.8, slow:.55, skill:1.2, turns:3, power:.95, stun:1.1, grip:.75, me:{ armour:1, wait:10, back:3, top:50 } },
+};
 /** how the people of the street fight; one of the lists is one attack. w = how often, brave = only from this courage on */
 export const STREET = [
   { w:4, L:['jab_l','cross_r'] }, { w:3, L:['cross_r'] }, { w:2, L:['jab_l','jab_l','cross_r'] }, { w:3, L:['hook_l','hook_r'] }, { w:2, L:['shove'] }, { w:1.6, L:['kick_front'], brave:.5 }, { w:1.2, L:['kick_low','cross_r'], brave:.5 },

@@ -11,14 +11,14 @@ export function think(C, p, f, dt, own) {
   if (T > q.until || p.hp <= KO.hp+2 || !F.alive || F.me && o.car || d > 16 || Math.abs((A.y ?? p.y)-p.y) > 2.2) { const tired = p.hp < 50 || p.courage < .45; S.calm(p); if (tired) { S.flee(p, A, 9); if (d < 6) p.bark('beg', .8); } else if (d < 7) C.cooled(p, F); return null; }
   if (f.stun > 0) return null; const M = F.mv;
   // a blow is coming: cover, step back or not see it
-  if (M?.m && M.foe === f && q.seen !== F.no && F.t < M.h0) { q.seen = F.no; const r = Math.random(); if (r < q.skill*.6) q.block = T+.5+Math.random()*.3; else if (r < q.skill*.6+.09 && f.free(true)) { f.dodge(-ux+uz*q.side*.8, -uz-ux*q.side*.8); C.yield(p); return null; } }
+  if (M?.m && M.foe === f && q.seen !== F.no && F.t < M.h0) { q.seen = F.no; const r = Math.random()/(F.me ? C.lv.skill : 1); if (r < q.skill*.6) q.block = T+.5+Math.random()*.3; else if (r < q.skill*.6+.09 && f.free(true)) { f.dodge(-ux+uz*q.side*.8, -uz-ux*q.side*.8); C.yield(p); return null; } }
   // one attack goes on
-  if (f.mv) { if (q.L && q.i < q.L.length-1 && !f.mv.dodge && f.free() && d < 1.75 && !F.lying) { q.i++; f.go(q.L[q.i], F, { wind:.8, power:.85 }); } else if (q.L && q.i >= q.L.length-1 && f.t > f.mv.cancel) { q.L = null; C.yield(p); q.next = T+.8+Math.random()*1.5-p.courage*.4; } return null; } if (own) return null;
+  if (f.mv) { if (q.L && q.i < q.L.length-1 && !f.mv.dodge && f.free() && d < 1.75 && !F.lying) { q.i++; f.go(q.L[q.i], F, { wind:F.me ? .45+C.lv.slow*.6 : .8, power:.85 }); } else if (q.L && q.i >= q.L.length-1 && f.t > f.mv.cancel) { q.L = null; C.yield(p); q.next = T+(.8+Math.random()*1.5-p.courage*.4)*(F.me ? C.lv.pause : 1); } return null; } if (own) return null;
   q.L = null; f.guard = T < q.block && d < 2.4; p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 9, dt); if (T > q.turn) { q.turn = T+1.6+Math.random()*2.4; if (Math.random() < .6) q.side = -q.side; }
   const down = F.lying || !F.up; if (down && !q.won && F.alive && d < 4) { q.won = 1; p.bark('won', .7); } const mine = !down && T > q.next-.6 && C.turn(p, T), want = down ? 1.9 : mine ? 1.12 : q.ring; let v = d > want+.2 ? (d > 4.5 ? 4.2 : d > 2.9 ? 2.7 : 1.7) : d < want-.35 ? -1.3 : 0, s = !mine && d < 3.4 ? q.side*.75 : 0; if (v > 0 && d-want < .5) v *= .75; p.running = v > 2;
   // not all in one place: away from others who fight the same one
   for (const n of S.near) if (n !== p && n.foe === F && !n.rag) { const nx = n.x-p.x, nz = n.z-p.z, e = Math.hypot(nx, nz); if (e < 1.3 && e > .01) { const k = (nx*uz-nz*ux > 0 ? -1 : 1)*(1.3-e)*1.6; s += k; } }
-  if (mine && T > q.next && d < 1.95 && !f.guard) { q.L = pick(p, d < .85); q.i = 0; f.go(q.L[0], F, { wind:.42, power:.8+p.temper*.3 }); q.until = Math.max(q.until, T+10); p.bark('swing', .16); return null; }
+  if (mine && T > q.next && d < 1.95 && !f.guard) { q.L = pick(p, d < .85); q.i = 0; f.go(q.L[0], F, { wind:F.me ? C.lv.slow : .42, power:.8+p.temper*.3 }); q.until = Math.max(q.until, T+10); p.bark('swing', .16); return null; }
   W[0] = ux*v+uz*s; W[1] = uz*v-ux*s; return W;
 }
 /** somebody has been attacked: strikes back or runs away */

@@ -2,6 +2,7 @@
 import { NB, B } from '../actors/anim.js';
 import { clamp, damp, dampAngle } from '../core/util.js';
 import { CAPS, HINGE, capsules } from './body.js';
+import { Balance } from './balance.js';
 import { MOVES, STUN, REACT, LAND } from '../../data/weapons.js';
 const GT = new Float32Array(NB*7), SP = new Float32Array(7), P3 = [0,0,0], LIMB = { head:0, chest:1, belly:2 };
 /** facts about a blow at the moment it lands: where the striking part (the thing in the hand w) is, how far out, how high, and the joint it swings from */
@@ -10,11 +11,13 @@ function facts(C, c, an, w) {
   return L[n] = { t, r:Math.hypot(x, z), a:Math.atan2(x, z), y, hy:GT[h+1], hr, l:Math.hypot(hr, y-GT[h+1]), up:Math.atan2(y-GT[h+1], hr) };
 }
 /** how far a blow is turned up or down from the shoulder or hip to reach a height, and how far it then reaches */
+/** how much of a hit goes to the legs, by the place it lands */
+const ZTONE = { head:1.15, chest:.65, belly:.85, back:.6, leg:.75, arm:.3 };
 const PITCH = { footR:.24, kneeR:.24, head:.22 };
 export class Fighter {
   constructor(C, o) {
     this.C = C; this.o = o; this.me = o === C.g.player; this.mv = null; this.M = { m:null, c:null, rate:1, wind:1, foe:null, d:0, k:0, geo:null, dodge:false, path:null, item:null, act:null, face:null, end:0, cancel:0, h0:0, h1:0, landed:0 }; this.t = this.t0 = 0; this.stun = 0; this.inv = 0; this.slow = 0; this.k = 1; this.tense = 0; this.guard = false; this.stam = 1; this.chain = 0; this.rest = 9; this.hits = new Set();
-    this.vx = this.vz = this.px = this.pz = 0; this.foe = null; this.wish = null; this.wt = 0; this.rush = null; this.then = null; this.open = 0; this.no = 0; this.blocked = -9; this.C7 = new Float32Array(CAPS.length*7); this.GS = new Float32Array(NB*7); this.power = 1; this.item = null; this.held = null; this.hand = null; this.push = null;
+    this.vx = this.vz = this.px = this.pz = 0; this.foe = null; this.wish = null; this.wt = 0; this.rush = null; this.then = null; this.open = 0; this.no = 0; this.blocked = -9; this.C7 = new Float32Array(CAPS.length*7); this.GS = new Float32Array(NB*7); this.power = 1; this.item = null; this.held = null; this.hand = null; this.grip = null; this.bal = new Balance(this);
   }
   get an() { return this.me ? this.o.hero.an : this.o.anim(); }
   get s() { return this.me ? 1 : this.o.s; }
@@ -24,8 +27,8 @@ export class Fighter {
   get alive() { return this.o.alive && !this.o.gone; }
   /** on the feet and free to act */
   get up() { const o = this.o; return this.me ? o.alive && !o.hero.rag && !o.car && !o.sit && !o.seq && !o.up : o.alive && !o.gone && !o.rag && !o.frozen && o.state !== 'down' && o.state !== 'up'; }
-  get busy() { return !!this.mv || this.stun > 0 || !!this.rush; }
-  get guarding() { return this.guard && !this.mv && this.stun <= 0; }
+  get busy() { return !!this.mv || this.stun > 0 || !!this.rush || this.bal.on || !!this.grip; }
+  get guarding() { return this.guard && !this.mv && this.stun <= 0 && !this.grip; }
   /** seconds until a blow that is under way lands, 9 = none */
   get due() { const M = this.mv; return M?.m && this.t < M.h1 ? Math.max(0, (Math.max(0, M.h0*.6-this.t)/M.wind+Math.max(0, M.h0-Math.max(this.t, M.h0*.6)))/M.rate) : 9; }
   // ------------------------------------------------------------------ where things are
@@ -44,14 +47,14 @@ export class Fighter {
   /** starts a blow. o: rate, wind = slower start that gives the other one a warning, power = share of the damage */
   go(name, foe, o = {}) {
     const a = this.an, m = MOVES[name], c = a.lib.get(m.clip || name, a.sex); if (!c?.hit || m.w && !this.item) return false; const M = this.mv = this.M, w = M.item = m.w ? this.item : null; M.name = name; M.m = m; M.c = c; M.rate = (m.rate || 1)*(o.rate || 1); M.wind = o.wind || 1; M.foe = foe; M.d = m.d*(o.power || 1)*this.power*(w ? w.D.d : 1); M.k = Math.min(3, m.k+(w && m.k ? w.D.k : 0)); M.geo = facts(this.C, c, a, w); M.dodge = false; M.path = M.act = M.face = null; M.to = o.to || null; M.asked = M.wall = false; M.h0 = c.hit[0]; M.h1 = c.hit[1]; M.end = c.dur; M.cancel = c.cancel || c.dur*.7; M.landed = 0;
-    this.no++; this.C.act.add(this); this.t = this.t0 = 0; this.hits.clear(); this.stun = 0; this.rush = null; this.tense = 3.5; a.strike(c.name, { rate:M.rate*M.wind }); a.setAim(c.name, HINGE[c.part], 0, 0, M.h0, M.h1, M.cancel+.08); this.steer(0); M.said = false; return true;
+    M.run = this.me ? Math.hypot(this.o.vx, this.o.vz) : this.rush ? 4 : this.o.v || 0; this.bal.stop(); this.no++; this.C.act.add(this); this.t = this.t0 = 0; this.hits.clear(); this.stun = 0; this.rush = null; this.tense = 3.5; a.strike(c.name, { rate:M.rate*M.wind }); a.setAim(c.name, HINGE[c.part], 0, 0, M.h0, M.h1, M.cancel+.08); this.steer(0); M.said = false; return true;
   }
   /** something else than a blow that takes the whole body for a moment (picking up, putting on handcuffs); at = moment of fn in the clip, face = point to look at */
-  act(clip, o = {}) { const a = this.an, c = a.lib.get(clip, a.sex); if (!c) { o.fn?.(); return false; } const M = this.mv = this.M; M.name = clip; M.m = null; M.c = c; M.rate = o.rate || 1; M.wind = 1; M.foe = null; M.dodge = false; M.item = null; M.act = o.fn || null; M.face = o.face || null; M.path = c.path || null; M.h0 = M.h1 = o.at ?? c.dur*.5; M.end = o.end || c.dur; M.cancel = o.cancel ?? M.h0+.12; M.landed = 0; this.t = this.t0 = 0; this.stun = 0; this.rush = null; a.strike(clip, { rate:M.rate, fade:.1 }); return true; }
+  act(clip, o = {}) { const a = this.an, c = a.lib.get(clip, a.sex); if (!c) { o.fn?.(); return false; } const M = this.mv = this.M; M.name = clip; M.m = null; M.c = c; M.rate = o.rate || 1; M.wind = 1; M.foe = null; M.dodge = false; M.item = null; M.act = o.fn || null; M.face = o.face || null; M.path = c.path || null; M.h0 = M.h1 = o.at ?? c.dur*.5; M.end = o.end || c.dur; M.cancel = o.cancel ?? M.h0+.12; M.landed = 0; this.t = this.t0 = 0; this.stun = 0; this.rush = null; this.bal.stop(); a.strike(clip, { rate:M.rate, fade:.1 }); return true; }
   /** a step out of the way, invulnerable in the middle of it; x z = direction in the world */
   dodge(x, z) {
     const a = this.an, o = this.o, y = o.yaw, l = x*Math.cos(y)-z*Math.sin(y), f = x*Math.sin(y)+z*Math.cos(y), n = f > .75 ? 'roll' : f < -.6 ? 'dodge_back' : l > 0 ? 'dodge_l' : 'dodge_r', c = a.lib.get(n, a.sex); if (!c) return false; const M = this.mv = this.M; if (n === 'roll') o.yaw = Math.atan2(x, z);
-    M.name = n; M.m = null; M.c = c; M.rate = n === 'roll' ? 1.15 : 1.1; M.wind = 1; M.foe = null; M.dodge = true; M.item = M.act = M.face = null; M.path = c.path; M.h0 = M.h1 = 0; M.end = c.dur; M.cancel = c.dur*(n === 'roll' ? .86 : .74); this.t = this.t0 = 0; this.stun = 0; this.rush = null; this.inv = c.dur*.72; this.tense = 3.5; a.strike(n, { rate:M.rate, fade:.05 }); this.C.play('swing.light', this, .3); return true;
+    M.name = n; M.m = null; M.c = c; M.rate = n === 'roll' ? 1.15 : 1.1; M.wind = 1; M.foe = null; M.dodge = true; M.item = M.act = M.face = null; M.path = c.path; M.h0 = M.h1 = 0; M.end = c.dur; M.cancel = c.dur*(n === 'roll' ? .86 : .74); this.t = this.t0 = 0; this.stun = 0; this.rush = null; this.inv = c.dur*.72; this.tense = 3.5; this.bal.stop(); a.strike(n, { rate:M.rate, fade:.05 }); this.C.play('swing.light', this, .3); return true;
   }
   /** turn to the target and close the last bit of distance */
   steer(dt) {
@@ -63,7 +66,7 @@ export class Fighter {
   step(dt) {
     this.k = 1; if (this.slow > 0) { this.slow -= dt; this.k = .04; dt *= .04; } if (dt <= 0) return this.busy; const o = this.o; this.t0 = this.t; this.inv = Math.max(0, this.inv-dt); this.tense = Math.max(0, this.tense-dt); this.rest += dt; this.open = Math.max(0, this.open-dt); if (this.wt > 0 && !(this.mv && this.t < this.mv.cancel) && (this.wt -= dt) <= 0) this.wish = null; if (!this.guard) this.stam = Math.min(1, this.stam+dt*.3); else this.stam = Math.min(1, this.stam+dt*.07);
     const e = Math.exp(-7*dt); this.px *= e; this.pz *= e; if (Math.abs(this.px)+Math.abs(this.pz) < .05) this.px = this.pz = 0;
-    if (this.stun > 0) { this.mv = null; this.rush = null; this.vx = this.px; this.vz = this.pz; const S = this.push; if (S) { this.along(S.p, S.t, S.t += dt*S.r, dt); if (S.y !== undefined) o.yaw = dampAngle(o.yaw, S.y, 9, dt); } if ((this.stun -= dt) <= 0) this.rest = 0; return true; }
+    const Q = this.bal; if (Q.on) { Q.step(dt); if (!this.up) return true; } if (this.stun > 0) { this.mv = null; this.rush = null; this.vx = Q.on ? Q.ux : this.px; this.vz = Q.on ? Q.uz : this.pz; if ((this.stun -= dt) <= 0) this.rest = 0; return true; } if (Q.on && !this.mv && !this.rush) { this.vx = Q.ux; this.vz = Q.uz; return Q.wild; }
     const M = this.mv; if (M) {
       const slow = M.m && this.t < M.h0*.6; if (M.wind !== 1) this.an.rate = M.rate*(slow ? M.wind : 1); this.t += dt*M.rate*(slow ? M.wind : 1);
       if (M.act && this.t >= M.h0) { const q = M.act; M.act = null; q(); if (this.mv !== M || M.m) return true; } if (M.path) this.along(M.path, this.t0, this.t, dt); else if (!M.m) { this.vx = damp(this.vx, 0, 14, dt); this.vz = damp(this.vz, 0, 14, dt); if (M.face) o.yaw = dampAngle(o.yaw, Math.atan2(M.face[0]-o.x, M.face[1]-o.z), 12, dt); }
@@ -85,8 +88,8 @@ export class Fighter {
   // ------------------------------------------------------------------ being hit
   /** gives way: zone, side (f b l r), force, push in the world; x z = push in model space */
   react(zone, side, k, wx, wz, x, z, twist) {
-    const a = this.an, big = k > 1, L = big && zone !== 'belly' ? REACT.stagger[side] : (REACT[zone === 'arm' || zone === 'back' ? 'chest' : zone] || REACT.chest)[side], n = L.find(q => a.lib.has(q)) || 'hit_react', slow = big ? .95 : 1.25-.12*k; this.mv = null; this.rush = null; this.hand = null; if (!this.me) this.wish = null; this.guard = false; { const p = a.lib.get(n, a.sex)?.path, l = Math.hypot(wx, wz); this.push = big && p && l > .5 ? { p, t:0, r:slow, y:side === 'f' ? Math.atan2(-wx, -wz) : side === 'b' ? Math.atan2(wx, wz) : side === 'l' ? Math.atan2(wz, -wx) : Math.atan2(-wz, wx) } : null; } a.strike(n, { rate:slow, fade:.05 }); a.jolt(zone, x, z, [3.4, 5.2, 7.2, 8.5][k], twist);
-    this.stun = STUN[k]*(this.me ? .8 : 1); this.tense = 4; this.px = wx; this.pz = wz; if (!this.me) this.o.busy = this.o.P.time+this.stun;
+    const a = this.an, L = (REACT[zone === 'arm' || zone === 'back' ? 'chest' : zone] || REACT.chest)[side], n = L.find(q => a.lib.has(q)) || 'hit_react', e = this.C.lv.stun; this.mv = null; this.rush = null; this.hand = null; if (!this.me) this.wish = null; this.guard = false; a.strike(n, { rate:1.25-.10*k, fade:.05 }); a.jolt(zone, x, z, [3.4, 5.4, 7.8, 9.4][k], twist);
+    this.stun = STUN[k]*(this.me ? .8*e : 1); this.tense = 4; if (!this.me) this.o.busy = this.o.P.time+this.stun; const T = [0, .10, .30, .62][k]*(ZTONE[zone] ?? .7)*(this.me ? e : 1.15-.3*this.stam); this.bal.push(wx, wz, { tone:clamp(1-T-(this.me ? 0 : .22*(1-clamp(this.o.hp/100))), .12, 1), wait:.05+.05*k, twist:twist*(1.1+.5*k) });
   }
-  end() { this.mv = null; this.rush = null; this.hand = null; this.wish = null; this.guard = false; this.tense = 0; this.foe = null; this.legs(0, 0, false); }
+  end() { this.bal.stop(); this.mv = null; this.rush = null; this.hand = null; this.wish = null; this.guard = false; this.tense = 0; this.foe = null; this.legs(0, 0, false); }
 }
