@@ -1,0 +1,8 @@
+# Handover: minds (30 Dec 2026, 13:36 UTC)
+**Done, in main:** chains of happenings (`docs/MINDS.md`), chains in the middle of a rally (`js/life/kaplan.js`), work, home, purse and day of everybody (`data/citylogic.js`, `js/life/citylogic.js`, `tools/test/day.mjs`), news told in the street.
+**New, unfinished:** `tools/test/sense.js` + `sense.mjs` watch three streets and count who breaks the eight sentences of `docs/SENSE.md` (needs a running `live.mjs`); they only look, so they give the table before / after. The first street before any change: nobody walks in company, 28 lines in 200 s.
+**Next, in this order:**
+1. `js/life/company.js` (`g.companies`, `p.co`): one path for all (`next()` once per edge, shared), pace by the slowest, slots beside each other, a row where it is narrow, one decision at the kerb, stop / flee / hurt / removed together. Places in `people.js`: `spawn` (walking pairs do not exist yet, only standing chats), `walk`, `ahead` (ignore the own company), `stop`, `flee`, `down`, `one` (after `watch` the edge is lost: here pairs fall apart), `update` (remove as one). `live.js` `take`, `pair`, `follow`; `director.js` line 170 and `stage.js` `passer` must skip `p.co`.
+2. `js/life/converse.js`: plays `THREADS`, uses the 78 short `TALKS` as asides and the news of the day (`cl_...`) as openings; one loud conversation, the others murmur; ties in `data/company.js`.
+3. Six threads, bridges, little answers, goodbyes; then conclusions, the hero overhears, the table.
+**Open from before:** people met again (ten in the saved game), escort and arrest from the crowd not looked at.
