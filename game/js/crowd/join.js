@@ -8,7 +8,7 @@ const fr = v => v-Math.floor(v), any = L => L[Math.floor(Math.random()*L.length)
 export class Join {
   constructor(r) { this.r = r; this.g = r.g; this.fame = 0; this.temper = 0; this.k = null; this.t = 0; this.tip = 0; this.all = 0; this.page = 0; this.room = 3; }
   /** the player stands in the crowd and has the hands free */
-  get in() { const P = this.g.player, p = P.pos; return this.r.on && this.g.state === 'play' && !P.car && P.alive && !P.seq && !P.up && !P.hero.rag && this.r.crowd.inside(p.x, p.z, 4); }
+  get in() { const P = this.g.player, p = P.pos; return this.r.on && !this.r.quiet && this.g.state === 'play' && !P.car && P.alive && !P.seq && !P.up && !P.hero.rag && this.r.crowd.inside(p.x, p.z, 4); }
   /** at most four chips together with the n that stand there already (enter, action key): the usual ones and "more", which shows the others for some seconds */
   hint(n = 0) { const s = this.r.small?.cur; if (s && !this.in) return s.join.hint(n); if (!this.in || !(this.tip > 0 || this.g.touch?.on)) return null; const e = lang() === 'en' ? 1 : 0, m = this.room = Math.max(1, 3-n), p = this.all > 0 ? this.page : 0; return [...ORDER.slice(p*m, p*m+m).map(i => [String(i+1), JOIN.keys[i][e]]), ['7', ((p+1)*m < 6 ? JOIN.more : JOIN.back)[e]]]; }
   stop() { const a = this.g.player.hero.an; a.layer('join', null); if (this.k === 'flag') this.r.crowd.mine(false); if (this.lamp) this.lamp.visible = false; this.k = null; this.wave = null; }

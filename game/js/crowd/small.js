@@ -58,6 +58,8 @@ class People extends Crowd {
 export class Small {
   constructor(all) { this.all = all; this.r = 6; this.g = all.g; this.d = 1e9; this.eye = { x:0, z:0 }; this.crowd = new People(this); this.cast = this.crowd.cast = new Cast(this); this.join = new Join(this); this.join.need = 4; this.cars = new CarIn(this); this.edge = { cars:[] }; this.course = { presence:0, seen:(x, z, r) => all.r.course.seen(x, z, r) }; this.on = false; this.q = null; this.crowd.topic = p => this.topic(p); }
   get phase() { const p = this.q?.phase; return p === 'come' ? 'arrive' : p === 'stand' ? 'stage' : 'home'; }
+  /** a silent row: nobody chants, jumps or poses there */
+  get quiet() { return !!this.o?.quiet; }
   get presence() { return this.on ? clamp(1-(this.d-this.r)/50) : 0; }
   /** a point of the formation -> world: u to the right, v to the front */
   P(u, v) { const c = this.co, s = this.si; return [this.x-u*c+v*s, this.z+u*s+v*c]; }
@@ -76,18 +78,18 @@ export class Small {
   }
   /** a named figure (as in data/figures.js, but at = [right, front, turn, half width, half depth] from the middle of the gathering) */
   seat(d, keep) {
-    const C = this.crowd, [u0, v0, turn = 0, hx = .5, hz = .5] = d.at, f = this.yaw-turn, c = Math.cos(f), s = Math.sin(f), ok = (x, z) => { const a = Math.ceil(hx/.45), b = Math.ceil(hz/.45); for (let i = -a; i <= a; i++) for (let j = -b; j <= b; j++) { const u = i/a*hx, v = j/b*hz, X = x-u*c+v*s, Z = z+u*s+v*c; if (!C.free(X, Z) || keep.some(k => Math.abs((X-k[0])*Math.cos(k[4])-(Z-k[1])*Math.sin(k[4])) < k[2]+.12 && Math.abs((X-k[0])*Math.sin(k[4])+(Z-k[1])*Math.cos(k[4])) < k[3]+.12)) return false; } return true; };
+    const C = this.crowd, [u0, v0, turn = 0, hx = .5, hz = .5] = d.at, f = this.yaw-turn, c = Math.cos(f), s = Math.sin(f), ok = (x, z) => { const a = Math.ceil(hx/.45), b = Math.ceil(hz/.45); for (let i = -a; i <= a; i++) for (let j = -b; j <= b; j++) { const u = i/a*hx, v = j/b*hz, X = x-u*c+v*s, Z = z+u*s+v*c; if (C.free(X, Z) !== 1 || keep.some(k => Math.abs((X-k[0])*Math.cos(k[4])-(Z-k[1])*Math.sin(k[4])) < k[2]+.12 && Math.abs((X-k[0])*Math.sin(k[4])+(Z-k[1])*Math.cos(k[4])) < k[3]+.12)) return false; } return true; };
     for (let i = 0; i < 60; i++) { const w = i*2.4, R = .34*Math.sqrt(i), [x, z] = this.P(u0+Math.sin(w)*R, v0+Math.cos(w)*R); if (!ok(x, z)) continue; keep.push([x, z, hx, hz, f]); this.cast.L.push({ d, x, z, f, y:0, s:1, ids:[], way:[[x, z, f]], k:0, t:8, up:false, put:null, A:0, ts:0, next:0, act:null }); return true; } this.cast.lost.push(d.id); return false;
   }
   /** everybody else: companies of one to four who stand next to each other */
   stand(n, look, sh, r, keep) {
-    const C = this.crowd, o = this.o, L = FORM[this.q.shape](n), X = [], Z = [], free = (x, z, m) => { if (!C.free(x, z)) return false; for (let i = 0; i < X.length; i++) if (dist2(X[i], Z[i], x, z) < m*m) return false; for (const k of keep) { const dx = x-k[0], dz = z-k[1], a = Math.cos(k[4]), b = Math.sin(k[4]); if (Math.abs(dx*a-dz*b) < k[2]+.28 && Math.abs(dx*b+dz*a) < k[3]+.28) return false; } return true; }, fl = Object.entries(o.mix || { 0:1 }), met = new Map(), face1 = e => { let b = null, bs = 1e9, ba = 1; for (let k = 0; k < 7; k++) { const av = C.pick(r(), e), s = (met.get(av.id) || 0)+r()*.4; if (s < bs) { bs = s; b = av; ba = C.age; } } met.set(b.id, (met.get(b.id) || 0)+1); C.age = ba; return b; }, tone = (av, own) => { let t = null; for (let k = 0; k < 4; k++) { t = C.cloth(av, own && !(k && met.get(av.id) > 1)); const s = av.id+C.shade; if (!met.has(s)) { met.set(s, 1); break; } } return t; }, sig = o.hold ?? .4, flag = o.fly ?? .1, S = C.sets; let left = 0, g = -1, age = 1, rel = 0, two = 0;
+    const C = this.crowd, o = this.o, L = FORM[this.q.shape](n), X = [], Z = [], free = (x, z, m) => { if (C.free(x, z) !== 1) return false; for (let i = 0; i < X.length; i++) if (dist2(X[i], Z[i], x, z) < m*m) return false; for (const k of keep) { const dx = x-k[0], dz = z-k[1], a = Math.cos(k[4]), b = Math.sin(k[4]); if (Math.abs(dx*a-dz*b) < k[2]+.28 && Math.abs(dx*b+dz*a) < k[3]+.28) return false; } return true; }, fl = Object.entries(o.mix || { 0:1 }), met = new Map(), face1 = e => { let b = null, bs = 1e9, ba = 1; for (let k = 0; k < 7; k++) { const av = C.pick(r(), e), s = (met.get(av.id) || 0)+r()*.4; if (s < bs) { bs = s; b = av; ba = C.age; } } met.set(b.id, (met.get(b.id) || 0)+1); C.age = ba; return b; }, tone = (av, own) => { let t = null; for (let k = 0; k < 4; k++) { t = C.cloth(av, own && !(k && met.get(av.id) > 1)); const s = av.id+C.shade; if (!met.has(s)) { met.set(s, 1); break; } } return t; }, sig = o.hold ?? .4, flag = o.fly ?? .1, S = C.sets; let left = 0, g = -1, age = 1, rel = 0, two = 0;
     for (let i = 0; i < L.length; i++) {
       if (!left) { const u = r(); left = Math.min(L.length-i, u < .22 ? 1 : u < .62 ? 2 : u < .86 ? 3 : 4); two = left; g = S.length; S.push({ n:0, a:C.n, big:false, rel:0, shirt:-1, flags:0 }); const t = r(); age = t < look.age.young ? 0 : t < 1-look.age.old ? 1 : 2; rel = r() < look.kippa ? .9 : look.kippa*.2; } left--;
       const [u, v, t] = L[i]; let x, z, ok = false; for (let j = 0; j < 26 && !ok; j++) { const w = j*2.4, R = .30*Math.sqrt(j); [x, z] = this.P(u+(r()-.5)*.14+Math.sin(w)*R, v+(r()-.5)*.14+Math.cos(w)*R); ok = free(x, z, j < 16 ? .60 : .46); } if (!ok) continue; X.push(x); Z.push(z);
       const e = r() < .85 ? age : Math.floor(r()*3), av = face1(e), old = C.age, tint = tone(av, true), E = this.eye, s = (av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(old === 2 ? .018 : 0), loose = this.q.shape === 'cluster', face = loose ? this.yaw-t : Math.atan2(E.x-x, E.z-z), yaw = face+(r()+r()-1)*.3, how = r(), y = C.level(x, z), bald = /bald/.test(av.tags.join());
       const a = C.add(av, x, z, yaw, { role:0, zone:r() < .6 ? 0 : 1, camp:CAMP.OURS, size:s, seed:r(), y, tone:.82+r()*.32, girth:old === 2 ? .004+r()*r()*.04 : old ? r()*r()*.03-.004 : r()*r()*.014-.005, tint, age:old, hair:hairOf(av, old === 2 ? r()*(av.sex === 'f' ? .8 : .5) : old && r() < .14 ? 0 : 1, r(), true), kip:/beanie|helmet|hood_up|cap|hijab/.test(av.tags.join()) ? 0 : av.sex === 'm' && r() < rel ? 1+Math.floor(r()*r()*KIPPOT.length) : r() < (look.hat || 0)*(bald ? 6 : 1) ? 7+Math.floor(r()*BEANIES.length) : 0 }); if (a < 0) break; C.grp[a] = g; S[g].n++;
-      if (loose && two > 1) { if (how < .5) this.role(a, MV.talk); } else if (how < sig && sh.own) { const c = (this.sg = (this.sg ?? Math.floor(r()*sh.own))+1)%sh.own, [w, h] = sh.size[c]; C.carry(a, { sign:true, kind:1, cell:8+c, w, h, pole:.60+r()*.16 }); } else if (how < sig+flag) { let t = r(), c = 0; for (const [k, w] of fl) if ((t -= w) <= 0) { c = +k; break; } const w = .95+r()*.4, h = w*(c ? .66 : .727), up = r() < .7; C.carry(a, { kind:up ? 2 : 0, cell:c, w, h, pole:h+1.0+r()*.7 }); if (up) this.role(a, MV.sign); } else if (how > .97) this.role(a, MV.film);
+      if (loose && two > 1 && how >= sig*.75) { if (how < .85) this.role(a, MV.talk); } else if (how < sig && sh.own) { const c = (this.sg = (this.sg ?? Math.floor(r()*sh.own))+1)%sh.own, [w, h] = sh.size[c]; C.carry(a, { sign:true, kind:1, cell:8+c, w, h, pole:.60+r()*.16 }); } else if (how < sig+flag) { let t = r(), c = 0; for (const [k, w] of fl) if ((t -= w) <= 0) { c = +k; break; } const w = .95+r()*.4, h = w*(c ? .66 : .727), up = r() < .7; C.carry(a, { kind:up ? 2 : 0, cell:c, w, h, pole:h+1.0+r()*.7 }); if (up) this.role(a, MV.sign); } else if (how > .97) this.role(a, MV.film);
     }
   }
   role(a, m) { const C = this.crowd; C.role[a] = m+1; if (C.on) { if (C.st[a] === AT) C.sit(a); } else C.F[a*FS+7] = m+1; }
@@ -110,7 +112,7 @@ export class Small {
   }
   /** a company goes home */
   leave(g, run) {
-    const C = this.crowd, W = C.flow, G = this.group[g].filter(a => C.st[a] !== OFF && !C.up2?.has(a)); if (!G.length) return; const w = any(this.out); if (!w) { for (const a of G) this.away(a); return; } const R = W.routes[w.out], v = .9+rnd()*.14; G.forEach((a, i) => { if (C.busy[a] < C.t+90) C.busy[a] = C.t+90; if (C.fig[a]) this.cast.goes(a); if (C.role[a] === MV.seat+1 || C.role[a] === MV.drum+1 || C.role[a] === MV.mega+1) C.role[a] = 0; const lat = G.length > 1 ? (i&1 ? .75 : -.75) : rnd()*1.2-.6; W.path(a, w.out, Math.min(R.len-1, W.metre(R, C.px(a), C.pz(a))+(run ? 1 : .5)), lat, (run ? 1.5 : v)/W.own(a)); });
+    const C = this.crowd, W = C.flow, G = this.group[g].filter(a => C.st[a] !== OFF && !C.up2?.has(a)); if (!G.length) return; const w = any(this.out); if (!w) { for (const a of G) this.away(a); return; } const R = W.routes[w.out], v = .9+rnd()*.14; G.forEach((a, i) => { if (C.busy[a] < C.t+90) C.busy[a] = C.t+90; if (C.fig[a]) this.cast.goes(a); if (C.role[a] === MV.seat+1 || C.role[a] === MV.drum+1 || C.role[a] === MV.mega+1) C.role[a] = 0; const lat = G.length > 1 ? (i&1 ? .75 : -.75) : rnd()*1.2-.6; W.lost[a] = 0; W.path(a, w.out, Math.min(R.len-1, W.metre(R, C.px(a), C.pz(a))+(run ? 1 : .5)), lat, run ? 2+v/W.own(a) : v/W.own(a)); });
   }
   /** at the end of the way: whoever is seen goes on as one of the street, the others are gone */
   away(a) {
@@ -177,8 +179,13 @@ export class Small {
     if (!this.on) return; const g = this.g, C = this.crowd, q = this.q, c = g.started ? g.player.pos : g.R.cam.position; this.d = Math.sqrt(dist2(this.x, this.z, c.x, c.z)); this.course.presence = this.presence;
     if (dt > 0) {
       if (this.due?.length) for (let i = this.due.length-1; i >= 0; i--) if (this.due[i][0] < C.t) { this.enter(this.due[i][1]); this.due.splice(i, 1); }
-      if (q.phase === 'stand') { if (this.m) this.visit(); if ((this.wait -= dt) < 0) this.go(); } this.join.update(dt); this.cars.update(dt); this.cast.update(dt); if ((this.tick -= dt) < 0) { this.tick = .6; this.look(); }
+      if (q.phase === 'stand') { if (this.m) this.visit(); if ((this.wait -= dt) < 0) this.go(); } this.join.update(dt); this.cars.update(dt); this.cast.update(dt); if ((this.tick -= dt) < 0) { this.tick = .6; this.look(); if (this.o?.honk && q.phase === 'stand' && rnd() < .09) this.honk(); }
     } C.update(dt); this.cast.draw();
+  }
+  /** a passing car sounds the horn for them, and they answer; those who are against it do it too, only shorter */
+  honk() {
+    const g = this.g, C = this.crowd; if (this.d > 75 || !g.started) return; let b = null, bd = 26*26; for (const c of g.cars.traffic) { if (c.gone || !c.ai || c.type === 'bus' || c.type === 'police' || (c.hornT || 0) > g.time || Math.abs(c.v?.speed ?? c.speed ?? 0) < 1.5) continue; const d = dist2(c.x, c.z, this.x, this.z); if (d < bd) { bd = d; b = c; } } if (!b) return; b.hornT = g.time+14; const yes = rnd() < .8, big = /truck|bus/.test(b.type), two = /scooter|moto|bike/.test(b.type), n = yes ? 2+Math.floor(rnd()*2) : 1;
+    for (let i = 0; i < n; i++) g.sound?.event(big ? 'horn.big' : two ? 'horn.small' : 'horn.car', { x:b.x, y:b.y+.8, z:b.z, id:b.id, rate:.96+b.id%5*.02, delay:i*(yes ? .24 : .5), vol:.8 }); this.honks = (this.honks || 0)+1; if (yes && this.act === 'chat') { C.set('cheer'); this.act = 'clap'; this.wait = 2.8; } if (this.honks%4 === 1) this.voice(this.first, 's_honk');
   }
   /** twice a second: has fright scattered them, does it rain, is everybody gone? */
   look() {
@@ -194,7 +201,7 @@ export class Small {
 }
 /** one gathering from the first to the last person, also while nobody is near it */
 class Stand {
-  constructor(all, o) { this.all = all; this.o = o; [this.x, this.z, this.yaw = 0] = o.at; this.y = o.y ?? all.g.city.T(this.x, this.z); this.n = clamp(Math.round(o.n ?? 20), 3, 64); this.shape = FORM[o.shape] ? o.shape : 'arc'; this.secs = o.secs ?? 900; this.t = 0; this.phase = o.now ? 'stand' : 'come'; this.seed = o.seed ?? Math.floor(rnd()*1e6); this.live = null; this.mine = false; }
+  constructor(all, o) { this.all = all; this.o = o; [this.x, this.z, this.yaw = 0] = o.at; this.y = o.y ?? all.g.city.T(this.x, this.z); const n = Array.isArray(o.n) ? o.n[0]+rnd()*(o.n[1]-o.n[0]) : o.n ?? 20; this.n = clamp(Math.round(n), 3, 64); this.shape = FORM[o.shape] ? o.shape : 'arc'; this.secs = o.secs ?? 900; this.t = 0; this.phase = o.now ? 'stand' : 'come'; this.seed = o.seed ?? Math.floor(rnd()*1e6); this.live = null; this.mine = false; }
   to(p) { if (this.phase === p || this.phase === 'over') return; this.phase = p; this.t = 0; this.live?.to(p); this.all.g.emit('gathering', { id:this.o.id, phase:p, x:this.x, z:this.z, n:this.n, stand:this }); }
   /** they pack up and go home */
   end() { if (/come|stand/.test(this.phase)) this.to('pack'); }

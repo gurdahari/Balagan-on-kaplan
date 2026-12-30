@@ -40,7 +40,7 @@ export class Cast {
     const C = this.r.crowd, lib = this.g.bodies.lib; C.hab = this.hab; this.all.length = 0; this.hab.clear();
     for (const F of this.L) {
       const d = F.d, c = Math.cos(F.f), s = Math.sin(F.f), G = C.sets.length, first = C.n;
-      for (const [who, u0, v0, turn, hab, things, o = {}] of d.who) {
+      for (const [who, u0, v0, turn, hab, things, o1] of d.who) { const o = o1 || {};
         const u = u0*F.s, v = v0*F.s;
         const [av, age] = this.av(who, r), h = HABIT[hab], base = MV[h.base], x = F.x-u*c+v*s, z = F.z+u*s+v*c, own = o.shirt || o.tint, k = .93+r()*.14, tint = !av.tintable ? null : own ? own.map(q => clamp(q*k, 0, 255)) : own === undefined ? C.cloth(av, true) : null, y = C.level(x, z);
         const a = C.add(av, x, z, F.f-turn, { role:base+1, zone:3, camp:0, seed:r(), y:o.y ? y+o.y : undefined, size:((av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(age === 2 ? .018 : 0))*(o.size || 1), tone:.84+r()*.3, girth:o.girth ?? (age === 2 ? .006+r()*r()*.036 : age ? r()*r()*.026-.004 : r()*r()*.012-.005), tint, age, hair:o.hair ? hairOf(av, 0, o.hair === 'white' ? 0 : .9, true) : hairOf(av, age === 2 ? .2 : 1, r(), true), kip:o.kip && !/beanie|helmet|hood_up|cap|hijab/.test(av.tags.join()) ? o.kip === true ? 1+Math.floor(r()*5) : o.kip : 0 }); if (a < 0) return;

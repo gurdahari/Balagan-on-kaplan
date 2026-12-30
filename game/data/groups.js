@@ -31,6 +31,7 @@ export const CHANTS = {
   small_shade:{ call:'מה אנחנו רוצים?', answer:'צל!', en:'What do we want? Shade!', bars:[1,1], beat:['MA a|NACH nu|ro|TSIM','TSEL|-|-|-'] },
   small_paws:{ call:'מי חבר של האדם?', answer:'כולם!', en:'Who is man\'s best friend? All of them!', bars:[1,1], beat:['MI cha|VER|shel ha a|DAM','ku|LAM|-|-'] },
   small_train:{ call:'מתי היא באה?', answer:'עכשיו!', en:'When does it come? Now!', bars:[.5,.5], beat:['ma TAI|hi BA a','ach|SHAV'] },
+  small_league:{ call:'מי עלתה ליגה?', answer:'אנחנו!', en:'Who went up a league? We did!', bars:[1,1], beat:['MI al|TA|li|ga','a NACH|nu|-|-'] },
   small_dig:{ call:'די לחפור', answer:'בלילה!', en:'No more digging at night!', bars:[.5,.5], beat:['DAI|lach POR','ba|LAI la'] },
 };
 Object.assign(SHOUTS, CHANTS);
@@ -241,6 +242,20 @@ export const GROUPS = {
     cast:[{ id:'gila', lead:true, name:['גילה מהוועד','Gila from the house committee'], at:[0, 1.7, PI, .45, .45], say:'s_rail_against', who:[['f2', 0, 0, 0, 'lead', [['glasses','head']], { hair:'grey' }]], act:{ id:'noise', he:'לשאול איך היה הלילה', en:'Ask how the night was', re:'s_noise_re' } }],
     meet:[
       { who:'m1', me:true, L:[['x','בעוד שנתיים עוד תגידו תודה.','In two years you will say thank you.'],['y','בעוד שנתיים? אמרו את זה גם לפני ארבע.','In two years? They said that four years ago too.',{ clip:'g_count' }],['x','אז אתם נגד הרכבת?','So you are against the train?'],['y','נגד הקידוח בלילה. על הרכבת אין לי מילה רעה.','Against drilling at night. I haven\'t a bad word about the train.'],['x','האמת, גם אצלי הקיר רועד.','Actually, my wall shakes too.'],['y','אז למה <אתה עומד|את עומדת> שם, ולא פה?','Then why are you standing there, and not here?',{ clip:'g_come' }]] },
+    ] },
+  // ------------------------------------------------------------------ no cause at all: forty people whose team went up from the lowest league to the one above it
+  party:{ name:['כוכב השכונה עלתה ליגה','The Neighbourhood Star went up a league'], leader:['פיני עם המגפון','Pini with the megaphone'], member:['{אוהד|אוהדת} של כוכב השכונה','A fan of the Neighbourhood Star'], n:[30,58], shape:'arc', flyer:false,
+    look:{ age:{ young:.5, old:.1 }, women:.4, kippa:.15, own:.85, shirts:[[9,232,120,30],[3,28,92,70],[2,240,240,238]] }, hold:.2, fly:.42, flags:[{ bands:['#e8781e','#1c5c46','#e8781e'] }, { bg:'#1c5c46', fg:'#ffffff', text:'כוכב|השכונה' }], mix:{ 1:3, 2:3, 0:1 },
+    signs:[S('עלינו ליגה!|נשארו רק ארבע', 'We went up a league! Only four to go', '#e8781e', '#ffffff', 'heavy-sans', 'wide'), S('השוער שלנו|נהג אוטובוס', 'Our goalkeeper drives a bus', '#ffffff', '#1c5c46', 'round-sans', 'wide'), S('1:0 בפנדל|גם זה כדורגל', 'One-nil by penalty is football too', '#1c5c46', '#ffffff', 'condensed-sans'), S('אמא,|אני בטלוויזיה', "Mum, I'm on television", '#ffe31a', '#101010', 'handwritten')],
+    say:'s_party', what:'s_party_what', speech:'s_party_mega', chants:['small_league','chant_oh'], acts:{ chat:2, chant:4, speak:2, sing:4, clap:2, meet:2 },
+    cast:[
+      { id:'pini', lead:true, name:['פיני עם המגפון','Pini with the megaphone'], at:[0, 1.9, PI, .45, .45], say:'s_party', who:[['m1', 0, 0, 0, 'lead', null, { tint:[232,120,30] }]] },
+      { id:'drums', name:['התופים של היציע','The drums of the stand'], at:[3.7, 1.3, -.7, .9, .7], say:'s_party', who:[['m0', -.45, 0, .3, 'drum', null, { tint:[232,120,30] }], ['m1', .45, 0, -.3, 'drum', null, { tint:[28,92,70] }]], act:{ id:'beat', he:'להצטרף לתיפוף', en:'Join the drumming', me:'clap_chest', re:'s_party' } },
+      { id:'circle', name:['המעגל של האוהדים','The circle of the fans'], at:[-4.4, 4.6, 0, 2.3, 2.3], say:'s_party', who:Array.from({ length:8 }, (_, i) => { const a = i*PI/4; return [i%3 ? 'm0' : 'f0', Math.sin(a)*1.75, Math.cos(a)*1.75, a+PI, 'hora', null, { tint:i%2 ? [232,120,30] : [28,92,70] }]; }), spin:{ r:1.75, n:8, v:.7 }, act:{ id:'dance', he:'להצטרף למעגל', en:'Join the circle', me:'hora_l', re:'s_party' } },
+    ],
+    meet:[
+      { who:'f1', me:true, L:[['x','על מה כל הרעש?',"What's all the noise about?"],['y','עלינו ליגה!','We went up a league!'],['x','איזו ליגה?','Which league?'],['y','ליגה ב׳!','League B!'],['x','יש דבר כזה?','There is such a thing?'],['y','מהיום יש!','As of today there is!',{ clip:'high_five' }]] },
+      { who:'m2', L:[['x','אני גר פה למעלה. אתם יודעים מה השעה?','I live up there. Do you know what time it is?'],['y','שעת נעילה של עשרים ושתיים שנות המתנה.','Closing time of twenty-two years of waiting.'],['x','הנכד שלי ישן.','My grandson is asleep.'],['y','רגע. חבר׳ה! מחיאות כפיים בלי ידיים!','Wait. Guys! Clapping without hands!',{ clip:'g_stop' }],['x','נו, טוב. מי הבקיע?','Oh well. Who scored?'],['y','הנהג של קו חמש. בטעות.','The driver of line five. By mistake.']] },
     ] },
   // ------------------------------------------------------------------ a silent row against violence at home; nobody jokes here, and nobody is asked to clap
   candles:{ name:['השורה השקטה','The silent row'], member:['{אחד|אחת} מהשורה השקטה','One of the silent row'], n:[8,24], shape:'row', quiet:true, stay:true, flyer:false, candle:true,

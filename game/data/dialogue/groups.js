@@ -460,6 +460,22 @@ export const LINES = {
     ['s_noise_re_1', 'בשתיים קדחו, בשלוש הפסיקו, ובארבע התווכחו למה הפסיקו.', 'At two they drilled, at three they stopped, and at four they argued why they had stopped.', { mood:.2 }],
     ['s_noise_re_2', 'חלמתי שיש רעידת אדמה. התעוררתי, ובאמת הייתה, עם שלט ״סליחה על ההפרעה״.', "I dreamt there was an earthquake. I woke up and there was one, with a sign \"sorry for the inconvenience\".", { mood:.3 }],
   ],
+  s_party:[
+    ['s_party_1', 'עשרים ושתיים שנה חיכיתי לערב הזה. בבית חיכו שאני אפסיק לחכות.', "Twenty-two years I've waited for this evening. At home they waited for me to stop waiting.", { mood:.7 }],
+    ['s_party_2', 'השוער שלנו נוהג באוטובוס. היום הוא עצר את כולם, גם בלי תחנה.', 'Our goalkeeper drives a bus. Today he stopped everybody, even without a bus stop.', { mood:.7 }],
+    ['s_party_3', 'ניצחנו אפס אפס. תשאלו את הקפטן, הוא מסביר את זה יפה.', 'We won nil-nil. Ask the captain, he explains it beautifully.', { mood:.7 }],
+    ['s_party_4', 'ביציע היינו ארבעים. מחר יספרו על אלפיים, וכל אחד יישבע שהוא היה שם.', 'There were forty of us in the stand. Tomorrow they will speak of two thousand, and each will swear he was there.', { mood:.6 }],
+    ['s_party_5', 'איבדתי את הקול בדקה השמינית. מאז אני {מעודד|מעודדת} עם הידיים.', 'I lost my voice in the eighth minute. Since then I cheer with my hands.', { mood:.7 }],
+  ],
+  s_party_what:[
+    ['s_party_what_1', 'עלינו ליגה! כן, יש ליגה כזאת. כן, אנחנו בה.', "We went up a league! Yes, there is such a league. Yes, we're in it.", { mood:.8 }],
+    ['s_party_what_2', 'הקבוצה של השכונה ניצחה. זה קורה פעם בדור, אז חוגגים עד הדור הבא.', 'The team of the neighbourhood won. It happens once in a generation, so we celebrate until the next one.', { mood:.8 }],
+  ],
+  s_party_mega:[
+    ['s_party_mega_1', 'מי האמין בנו?! ... תודה על הכנות! עכשיו כולם לקפוץ!', 'Who believed in us?! ... Thank you for your honesty! Now everybody jump!', { shout:true, mood:.9 }],
+    ['s_party_mega_2', 'הקפטן ביקש להודות לאמא שלו, לברך שלו, ולשופט שלא ראה!', "The captain wishes to thank his mother, his knee, and the referee who didn't see!", { shout:true, mood:.9 }],
+    ['s_party_mega_3', 'מחר אימון בשש בבוקר! ... סתם! סתם! איזה פרצופים!', 'Tomorrow, training at six in the morning! ... Just kidding! Just kidding! What faces!', { shout:true, mood:.9 }],
+  ],
   // ---------------------------------------------------------------- the silent row
   s_candles:[
     ['s_candles_1', 'אנחנו לא צועקים. מי שצריך לשמוע, שומע גם ככה.', "We don't shout. Whoever needs to hear, hears it anyway.", { mood:0 }],
