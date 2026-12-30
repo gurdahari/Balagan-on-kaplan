@@ -98,10 +98,10 @@ def run(B, S, props, park):
                     x, y = p.x-math.sin(th)*sg*.75, p.y+math.cos(th)*sg*.75
                     if fits(Point(x, y).buffer(.7), .25) and fits(Point(x-math.sin(th)*sg*1.2, y+math.cos(th)*sg*1.2), .4): put('bench', x, y, math.degrees(th)+90*sg, 3.); want -= 1; break
         o = {k: v for k, v in o.items() if v != []}; out.append(o); block += [l.buffer(.32) for l in line]; keep += [l.buffer(.45) for l in line]+[taken[1]]+([Point(o['b']).buffer(1.1)] if o.get('b') else [])+[Point(t[1], t[2]).buffer(.7) for t in o.get('t', [])]
-    for i, h in HAND.items():                                # roofs and steps at houses without a yard
-        if not isinstance(h, dict) or i in {o['id'] for o in out} or not (h.get('sail') or h.get('things')): continue
-        q = (h.get('sail') or h['things'])[0]; q = Point(q[1:3] if isinstance(q[0], str) else q[:2])
-        if own.contains(q): out.append(dict(id=i, **{k: v for k, v in (('r', h.get('sail')), ('t', h.get('things'))) if v})); keep += [LineString([(t[1], t[2]), (t[1]+math.cos(math.radians(t[3]))*t[5], t[2]+math.sin(math.radians(t[3]))*t[5])]).buffer(t[4]/2+.3, cap_style='flat') for t in h.get('things', []) if t[0] == 'steps']
+    for i, h in HAND.items():                                # courts, roofs and steps without a yard
+        if not isinstance(h, dict) or i in {o['id'] for o in out} or not (h.get('sail') or h.get('things') or h.get('court')): continue
+        q = (h.get('court') or h.get('sail') or h['things'])[0]; q = Point(q[1:3] if isinstance(q[0], str) else q[:2])
+        if own.contains(q): out.append(dict(id=i, **{k: v for k, v in (('c', h.get('court')), ('r', h.get('sail')), ('t', h.get('things'))) if v})); keep += [rect(*c[:5]).buffer(.4) for c in h.get('court', [])]; keep += [LineString([(t[1], t[2]), (t[1]+math.cos(math.radians(t[3]))*t[5], t[2]+math.sin(math.radians(t[3]))*t[5])]).buffer(t[4]/2+.3, cap_style='flat') for t in h.get('things', []) if t[0] == 'steps']
     for p in flat(S['pitch']):                               # courts in parks: lines, hoops or goals
         c = court(p) if own.contains(p.centroid) else None
         if c and not any(p.intersects(rect(*q[:5])) for o in out for q in o.get('c', [])): c[5] = paint(c); out.append(dict(id='court%d_%d' % (c[0], c[1]), c=[c])); keep.append(p)

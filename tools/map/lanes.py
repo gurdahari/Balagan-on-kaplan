@@ -172,6 +172,10 @@ def fit(links, NX, S, TR):
             l['o'] = [round(r['lw']/2, 2)] if l['tw'] else [round((i_-(r['n']-1)/2)*r['lw'], 2) for i_ in range(r['n'])]; l['mid'] = round(r['mid'], 2); l['w'] = round(r['W'], 2)
         l['p'] = p; l['len'] = round(sum(math.dist(x[:2], y[:2]) for x, y in zip(p[:-1], p[1:])), 2)
         if t is not None: o = links[t]; o['p'] = [list(x) for x in p[::-1]]; o['len'] = l['len']; o['w'] = l['w']; o['mid'] = round(-l['mid'], 2); o['o'] = list(l['o'])
+    done = {k for (k, t), r in zip(st, res) if r and not inside(k)}; done |= {t for (k, t), r in zip(st, res) if r and not inside(k) and t is not None}
+    for k, l in enumerate(links):                            # short pieces inside a junction: the measured middle belongs to the open space, cars would swerve up to 20 m aside
+        if k in done or l['tw'] or l['k'] == 'motorway' or max(abs(p[2]) for p in l['p']) > .3 or abs(l['mid']) <= (1.2 if l['len'] < 30 else 5.): continue
+        l['o'] = [round(float(o)-l['mid'], 2) for o in l['o']]; l['mid'] = 0.; stat['pieces of junctions brought back to their line'] += 1
     d = [np.hypot(*v) for v in mv.values()]; print('lanes laid on the asphalt', dict(stat), 'junction points moved', sum(x > .3 for x in d), 'most', round(max(d), 1), 'm', 'places along the kerbs', len(slots)); return slots
 def shut(links, S, play, share=.72):
     """lanes the game would keep empty (same rule as cars.js lanes(), on exact polygons)"""
