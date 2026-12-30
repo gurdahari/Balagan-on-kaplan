@@ -45,6 +45,12 @@ export class Sides {
   part(G, w) {
     const q = w.q, c = Math.cos(q.yaw), s = Math.sin(q.yaw), k = w.k0 || 0; for (const F of [w.f.a, w.f.v]) { const X = F.at.x-q.x, Z = F.at.z-q.z, x = X*c-Z*s, z = X*s+Z*c, d = Math.hypot(x, z) || 1, i = x > 0 ? 0 : 1, Q = i ? BONE.R : BONE.L, r = clamp(d-.30, .34, .66)/q.s; reach(G, Q.arm, Q.fore, Q.hand, x/d*r, G[Q.arm*7+5]-.06, z/d*r+.10, (i ? -1 : 1)*.1, -.8, -.2, k); }
   }
+  /** enough: he makes himself small or goes on his knees and asks for an end; he leaves when the other one has gone some steps or has had enough of it */
+  give(p, F) {
+    const S = this.g.people, T0 = this.g.time, knee = !(p.old > 0) && R() < .35, end = T0+3.5+R()*4; let said = T0+.3; S.calm(p); p.f.tense = 0; p.f.guard = false; p.gives = true; p.own = 'scene'; p.state = 'watch'; p.until = 1e9; p.mood = 1; p.act(knee ? 'kneel_down' : 'cower', knee ? { fade:.25, next:'kneel_surrender' } : { fade:.25 });
+    p.brain = (q, dt) => { const T = this.g.time, A = F.at, d = far(q, A); q.v = 0; q.yaw = dampAngle(q.yaw, Math.atan2(A.x-q.x, A.z-q.z), 4, dt); if (T > said) { said = T+2.4+R()*2.4; this.C.line(q, 'fight_beg', F.me ? 'player' : F.o); } if (d > 5.5 || T > end || !F.alive) { this.up(q); S.flee(q, A, 8); } };
+  }
+  up(p) { if (!p.gives) return; p.gives = false; p.brain = null; if (p.own === 'scene') p.own = null; p.act(null); }
   step(dt) {
     const T = this.g.time, S = this.g.people; for (let i = this.F.length-1; i >= 0; i--) {
       const f = this.F[i], a = f.a, v = f.v, gone = o => !o.me && o.o.gone, quiet = T-f.last > 9 || !(a.alive && v.alive) && T-f.last > 1.5; if (f.over || quiet || gone(a) || gone(v)) { for (const w of f.who) this.release(w, 'over'); this.F.splice(i, 1); continue; } for (let k = f.who.length-1; k >= 0; k--) if (f.who[k].over) f.who.splice(k, 1); if (T < f.next) continue; f.next = T+1+R()*1.4;
