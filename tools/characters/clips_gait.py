@@ -53,6 +53,6 @@ def build(s, src, turn=0.0, speed=None, cycle=None, cycles=1, back=False, hips=N
         n = F - 1; g = np.exp(-.5 * (np.arange(-n, n + 1) / (.09 * n / cycles)) ** 2); y = need[:-1]; w = np.array([(g * np.roll(np.tile(y, 3), n - i)[:2 * n + 1]).max() for i in range(n)]); sm = np.real(np.fft.ifft(np.fft.fft(w) * np.exp(-.5 * (np.fft.fftfreq(n) * n / cycles / 2.2) ** 2))); sm = np.maximum(sm, 0) * max(1.0, 1.0); Wn[:, 1, 1] -= np.r_[sm, sm[:1]]
     for S in 'LR':
         P2, Qf, Qt, yaw, _, sd = legs[S]; jt, jk, jf, jo = [B[n + S] for n in ('thigh', 'calf', 'foot', 'toe')]; A = Wn[:, 1] + K.qrot(Qn[:, 1], np.broadcast_to(rig.T[jt], (F, 3)))
-        y = np.radians(yaw * .55 + hips * .45 + sd * knee); pole = np.stack([np.sin(y), 0 * y + .05, np.cos(y)], -1); M, C2, _ = s.two_bone(A, P2, *s.leg[S], pole); q1, q2 = s.limb(A, M, C2, pole); Qn[:, jt] = q1; Qn[:, jk] = q2; Qn[:, jf] = Qf; Qn[:, jo] = Qt
+        y = np.radians(yaw * .55 + hips * .45 + sd * knee); pole = unit(np.cross(np.stack([np.cos(y), 0 * y, -np.sin(y)], -1), A - P2)); M, C2, _ = s.two_bone(A, P2, *s.leg[S], pole); q1, q2 = s.limb(A, M, C2, pole); Qn[:, jt] = q1; Qn[:, jk] = q2; Qn[:, jf] = Qf; Qn[:, jo] = Qt
     Qn[:, 0] = [0, 0, 0, 1]; rot = K.qcontinuous(K.world_to_local(Qn)); pos = Wn[:, 1] - rig.wp[1]; rot[-1] = rot[0] * np.where((rot[-1] * rot[0]).sum(-1, keepdims=True) < 0, -1, 1); pos[-1] = pos[0]
     return rot, pos, (F - 1) / (Tc * cycles), v

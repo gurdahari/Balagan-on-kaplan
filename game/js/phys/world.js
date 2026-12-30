@@ -29,6 +29,6 @@ export class Physics {
   castN(x, y, z, dx, dy, dz, max, grp = GR.ray, exclude) { const r = this.ray; r.origin = { x, y, z }; r.dir = { x:dx, y:dy, z:dz }; return this.w.castRayAndGetNormal(r, max, true, undefined, grp, undefined, exclude); }
   floor(x, z, y = 60, max = 90) { const d = this.cast(x, y, z, 0, -1, 0, max); return d === Infinity ? null : y - d; }
   update(dt, pre, post) {
-    this.acc = Math.min(this.acc + dt * this.slow, .1); let n = 0; while (this.acc >= H && n < 12) { pre(H); this.w.step(this.eq); this.time += H; this.eq.drainContactForceEvents(e => { const a = this.w.getCollider(e.collider1()), b = this.w.getCollider(e.collider2()); if (a && b) this.hits.push([a, b, e.totalForceMagnitude(), e.maxForceDirection()]); }); post(H); this.hits.length = 0; this.acc -= H; n++; } this.alpha = this.acc / H; this.steps = n; return n;
+    this.acc = Math.min(this.acc + dt * this.slow, .1); let n = 0; while (this.acc >= H && n < 12) { pre(H); this.w.step(this.eq); this.time += H; this.eq.drainContactForceEvents(e => { const a = this.w.getCollider(e.collider1()), b = this.w.getCollider(e.collider2()); if (a && b) this.hits.push([a, b, e.totalForceMagnitude(), e.maxForceDirection()]); }); post(H); this.heard?.(this.hits); this.hits.length = 0; this.acc -= H; n++; } this.alpha = this.acc / H; this.steps = n; return n;
   }
 }
