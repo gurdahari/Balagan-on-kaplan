@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real brands: tools/map/brands.tsv + the marks in tools/map/logos -> game/data/brands.js, game/assets/tex/brands.webp + .json (shops) and things.webp + .json (brands_things.tsv: drinks, couriers, buses ...).
+"""Real brands: tools/map/brands.tsv + the marks in tools/map/logos -> game/data/brands.js, game/assets/tex/brands.webp + .json (shops) and marks.webp + .json (brands_things.tsv: drinks, couriers, buses ...).
 usage: brands.py [--names]     (--names: prints which real places get which brand)      needs numpy, scipy, pillow, resvg_py
 Columns: kind = kind of shop; sign = box | letters | halo | panel | neon | awning | glass; board = ground of the sign, ink = letters, ink2 = second colour; word = lettering when there is no mark;
 frame = colour of the shop front; blade = 1: small sign across the pavement too; floor "material #colour"; uniform "#shirt,#apron"; seen = photo or page where the look was checked, "-" = colours from the mark only."""
@@ -54,7 +54,7 @@ def pack(ids, name, W, big, mid, low):
     for id, (x, y) in at.items(): A.paste(cells[id], (x, y))
     save(A, G+f'assets/tex/{name}.webp'); json.dump(dict(w=W, h=H, pad=PAD, cells={id:[x+PAD, y+PAD, cells[id].width-2*PAD, cells[id].height-2*PAD] for id, (x, y) in at.items()}), open(G+f'assets/tex/{name}.json', 'w'), separators=(',', ':'))
     print(name, len(at), 'marks,', W, 'x', H, os.path.getsize(G+f'assets/tex/{name}.webp')//1024, 'KB'); return at
-at = pack({r['id'] for r in rows}, 'brands', 2048, 256, 200, 136); at2 = pack({r['id'] for r in things}, 'things', 1024, 158, 128, 104)
+at = pack({r['id'] for r in rows}, 'brands', 2048, 256, 200, 136); at2 = pack({r['id'] for r in things}, 'marks', 1024, 158, 128, 104)
 js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')); out = []
 for r in rows:
     fl, _, fc = r['floor'].partition(' '); o = dict(he=r['he'], en=r['en'], kind=r['kind'], sign=r['sign'], board=r['board'], ink=r['ink'], ink2=r['ink2'], word=r['word'] or r['en'], logo=r['id'] if r['id'] in at else None, mono=1 if r['id'] in mono else None, sym=r['id']+'.s' if r['id']+'.s' in at else None, frame=r['frame'], blade=int(r['blade']), seen=0 if r['seen'] in ('', '-') else 1)
@@ -66,7 +66,7 @@ open(G+'data/brands.js', 'w', encoding='utf8').write('''// Real brands of Tel Av
 // All trademarks belong to their owners; there is no connection and no endorsement. real:false = the game falls back to invented names everywhere.
 // sign: box (light box) | letters (single lit letters on `board`) | halo | panel (painted, with lamps) | neon | awning | glass; board = ground, ink = letters, ink2 = second colour, word = text when there is no logo;
 // logo / sym = cell of assets/tex/brands.webp (whole mark / symbol alone), alpha = distance to the edge (.5 = edge), see brands.json; mono = the mark has one colour, draw it in `ink`; in = colours inside; seen = 1: checked on a photo
-// things = brands of what one holds, drinks, rides and sees in the street: marks in assets/tex/things.webp (same format), ground / ink / ink2 = colours of the thing, where = what carries it; pictures for textures: tools/map/logos/png
+// things = brands of what one holds, drinks, rides and sees in the street: marks in assets/tex/marks.webp (same format), ground / ink / ink2 = colours of the thing, where = what carries it; pictures for textures: tools/map/logos/png
 const N = {'''+','.join(f'{js(b)}:{js("|".join(v))}' for b, v in by.items())+'''};
 const K = new Map(); for (const id in N) for (const n of N[id].split('|')) K.set(n, id);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f\\u0591-\\u05c7]/g, '').replace(/['"\\u05f3\\u05f4`\\u2019\\u2018.]/g, '').replace(/[^0-9a-z\\u05d0-\\u05ea]+/g, ' ').trim();
