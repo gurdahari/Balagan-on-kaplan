@@ -62,5 +62,9 @@ export const PULSE = {
   // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
   tale:[['זוג אחד רב כל הדרך לאיכילוב, והרופאה אמרה שזה מה שהחזיק אותו ער', 'a couple argued all the way to Ichilov, and the doctor said that is what kept him awake'], ['בשאול המלך שתי הפגנות זזו הצידה בשביל אמבולנס אחד, ואז חזרו לריב מי זז קודם', 'on King Saul Boulevard two protests moved aside for one ambulance, and then went back to arguing who had moved first']],
   fame:[['זה מהאמבולנס של שמעון וחנה? ההורים שלי צריכים נסיעה כזאת. רק סיבוב.', 'From the ambulance of Shimon and Hana? My parents need a ride like that. Just once round the block.'], ['פינינו לכם דרך, כולם! שני הצדדים! יש לי סרטון, תכף אני בוכה.', 'We made way for you, all of us! Both sides! I have a video, I am about to cry.'], ['שמעתי שהכול היה שווארמה. עברתי לסלטים. ליומיים.', 'I heard it was all a shawarma. I switched to salads. For two days.']],
+  later:{ gift:'heal', say:[
+    [['roni', 'שמעון שלח לי פרחים. חנה שלחה תיקון לפרחים.', 'Shimon sent me flowers. Hana sent a correction to the flowers.']],
+    [['roni', 'הנהג שלי חזר לעבודה. הוא עדיין נואם מתוך שינה.', 'My driver is back at work. He still gives speeches in his sleep.'], ['me', 'של איזה צד?', 'For which side?'], ['roni', 'של שניהם. ברצף.', 'For both. Back to back.']],
+    [['roni', 'רגע, לעמוד ישר. דופק טוב. קצת משקר, אבל טוב.', 'Hold on, stand up straight. Good pulse. It lies a little, but good.']] ] },
   end:[{ who:'hana', after:9, t:{ he:'הוא בבית. שואל מי הנהג. אמרתי לו: בן אדם שיודע מתי לא לשתוק. ביום שישי יש קוסקוס.', en:'He is home. He asks who the driver was. I told him: somebody who knows when not to be quiet. There is couscous on Friday.' } }],
 };

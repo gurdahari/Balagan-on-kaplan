@@ -58,5 +58,9 @@ export const FIRST = {
   // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
   tale:[['סבתא מזל עצרה גנב של מתכונים עם טחינה גולמית, ו{מישהו|מישהי} על קטנוע {הביא|הביאה} לה אותו עד הדוכן', 'Savta Mazal stopped a recipe thief with raw tahini, and somebody on a scooter drove him right up to her kiosk'], ['המתכון הסודי של סבתא מזל הוא דף ריק. שלושים שנה גונבים לה דף ריק', 'Savta Mazal\'s secret recipe is an empty sheet. For thirty years people have been stealing an empty sheet from her']],
   fame:[['זה מהפלאפל של סבתא מזל! ראיתי את המרדף מהמרפסת. עשר.', 'From Savta Mazal\'s falafel! I saw the chase from my balcony. Ten out of ten.'], ['סליחה, רק שאלה אחת: שלושה עשר גרם של מה?', 'Excuse me, only one question: thirteen grams of what?'], ['סבתא מזל סיפרה לכל התור. לכל התור! חיכיתי שעה, והיה שווה.', 'Savta Mazal told the whole queue. The whole queue! I waited an hour, and it was worth it.']],
+  later:{ gift:'food', say:[
+    [['mazal', 'נשמה! לשבת, לאכול. אצלי מי שרודף אחרי גנבים לא משלם.', 'Sweetheart! Sit, eat. At my place whoever chases thieves does not pay.'], ['me', 'ומי שלא רודף?', 'And whoever does not?'], ['mazal', 'משלם, אבל עם חיוך.', 'Pays, but with a smile.']],
+    [['mazal', 'גדי פתח דוכן לידי. קוראים לו ״כמעט מזל״.', 'Gadi has opened a stall next to mine. It is called "Almost Mazal".'], ['me', 'והפלאפל?', 'And the falafel?'], ['mazal', 'כמעט פלאפל.', 'Almost falafel.']],
+    [['mazal', 'שני הצדדים עומדים אצלי באותו תור. ביקשו חריף, והסכימו שזה לא מספיק חריף. היסטוריה!', 'Both sides stand in the same queue here. They asked for hot sauce and agreed that it is not hot enough. History!'], ['mazal', 'הנה מנה. ולא להגיד תודה, להגיד עוד.', 'Here, a portion. Do not say thank you, say more.']] ] },
   end:[{ who:'gadi', after:9, t:{ he:'שאלה תאורטית לחלוטין: מה זה ״לטגן טרי״? באיזו טמפרטורה??', en:'A purely theoretical question: what does "fry it fresh" mean? At what temperature??' } }],
 };

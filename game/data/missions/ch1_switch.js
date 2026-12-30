@@ -58,5 +58,9 @@ export const SWITCH = {
   // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
   tale:[['שני הצדדים הזמינו בדיוק אותו שלט, תבנית מספר שבע, ורק הצבע אחר', 'both sides ordered exactly the same banner, template number seven, and only the colour is different'], ['בשרונה מסתובב בלילה חתול של שמונים קילו עם גליל על הגב', 'in Sarona a cat of eighty kilos walks round at night with a roll on its back']],
   fame:[['אומרים שיש בשרונה חתול של שמונים קילו. עם אותן נעליים בדיוק. סתם, שום דבר.', 'They say there is a cat of eighty kilos in Sarona. With exactly the same shoes. Never mind, nothing.'], ['״רק אנחנו מאחדים״, משני הצדדים! מגיע על זה פרס. או מעצר.', '"Only we unite", on both sides! That deserves a prize. Or an arrest.'], ['לוועד הבית שלנו הגיע השלט הוורוד. גם אנחנו מאחדים. חוץ מדירה ארבע.', 'Our house committee got the pink banner. We unite too. Except for flat four.']],
+  later:{ say:[
+    [['samira', 'הזמינו ממני עוד מאה שלטים של ״רק אנחנו מאחדים״. לחתונה.', 'They have ordered another hundred "Only we unite" banners from me. For a wedding.'], ['me', 'של מי?', 'Whose?'], ['samira', 'לא אמרו. שני הצדדים שילמו.', 'They would not say. Both sides paid.']],
+    [['samira', 'יצאה תבנית מספר שמונה: ״אנחנו לא כמותם״. שני המחנות כבר בתור.', 'Template number eight is out: "We are not like them". Both camps are already in the queue.']],
+    [['samira', 'החתול מפורסם. יש לו עמוד משלו. שמונים קילו, שלושת אלפים עוקבים.', 'The cat is famous. It has a page of its own. Eighty kilos, three thousand followers.']] ] },
   end:[{ who:'samira', after:9, t:{ he:'שניהם הזמינו שלט חדש לשבוע הבא. אותו נוסח. הפעם שלחתי למשרד שלהם חשבונית אחת, ביחד.', en:'Both have ordered a new banner for next week. Same wording. This time I sent one invoice, for both of them.' } }],
 };

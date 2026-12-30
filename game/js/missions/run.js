@@ -4,7 +4,7 @@ import { clamp, dist2 } from '../core/util.js';
 import { Actor, Ride } from './actors.js';
 import { KIND } from './steps.js';
 import { make } from './props.js';
-import { walk, drive, show } from './nav.js';
+import { walk, show } from './nav.js';
 import { COL } from './marks.js';
 import { clock } from './panel.js';
 import { PLACES } from '../../data/missions/places.js';
