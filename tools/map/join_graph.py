@@ -102,5 +102,6 @@ def main():
     lm, lp, lo, lc = [], [], [], []
     for l in links: lm.append([l['a'], l['b'], len(l['p']), len(l['o']), l['tw'], KL.index(l['k']) if l['k'] in KL else 4, l['n'], l['v'], l['w'], l['mid'], l['len'], l['sig'], l.get('ph', 0), l['stop'], len(l['cw'])]); lp += l['p']; lo += l['o']; lc += l['cw']
     f4 = lambda a: np.array(a, np.float32); write_pack(OUT, dict(names=names, classes=KL, nsig=ns), dict(lm=f4(lm), lp=f4(lp), lo=f4(lo), lc=f4(lc), nx=f4(NX), xw=f4([[c['x'], c['y'], c['th'], c['w'], c['d']] for c in xw]), pn=np.round(np.array(P)*20).astype(np.float32), pe=np.array(E, np.int32).astype(np.float32)))
+    sys.path.append(os.path.join(HERE, '../publish')); import squeeze; squeeze.one(OUT)
     print('links', len(links), 'of them from the strip', len(add), 'in place of cut ones', min(len(gone), len(add)), 'removed', len(dead), dict(stat), '| signal junctions', ns, '| crossings', len(xw), '| walking lines cut at the border', [len(r) for r in rim], 'joined', len(used), 'km', round(sum(size.values())/1000, 1), 'in one piece', round(max(size.values())/sum(size.values()), 3), '|', os.path.getsize(OUT)//1000, 'kB')
 if __name__ == '__main__': main()
