@@ -11,7 +11,7 @@ import kit, labels
 from bake import ITEMS, ALIAS, UNIT, compile_item, lie, qrot
 from pack import write_pack, read_pack
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); CACHE = os.path.join(WORK, 'cache'); OUT = os.path.join(HERE, '../../game/assets/things')
-MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic']
+MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic', 'bikes']
 for _m in MODULES:
     if os.path.exists(os.path.join(HERE, _m + '.py')): importlib.import_module(_m)
 MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather']
@@ -114,12 +114,12 @@ def check():
 WANT = '''pistol revolver smg shotgun rifle marksman taser flaregun paintgun gas_launcher mag_pistol mag_rifle shell_box casing baton riot_shield handcuffs stun_grenade smoke_grenade
 police_radio flashlight pepper_spray metal_detector bat pipe crowbar wrench hammer broom umbrella_closed umbrella_open cane frying_pan kitchen_knife golf_club plank broken_bottle matkot skateboard guitar
 beer_bottle beer_green wine_bottle arak_bottle water_bottle soda_bottle can coffee_cup juice_cup tumbler mug chair_plastic chair_cafe stool table_round cone barrier sandwich_board crate box_card
-trash_bag bin_lid brick stone tyre flowerpot fire_extinguisher jerrycan gas_bottle parcel sign_stick sign_hand flag_small flag_big megaphone drum drumsticks air_horn whistle smoke_flare
-camera_photo camera_video microphone mic_boom tripod light_panel phone tablet laptop headphones book newspaper backpack_hand shopping_bag tote suitcase handbag wallet cash coins keys cigarette
+trash_bag bin_lid brick stone tyre flowerpot fire_extinguisher jerrycan gas_bottle parcel sign_stick sign_wide sign_tall sign_hand flag_small flag_big megaphone drum drum_strap drumstick pot spoon vuvuzela air_horn whistle smoke_flare torch_light
+camera_photo camera_video microphone mic_cube_dekel mic_cube_sdera mic_cube_mazgan mic_cube_doda mic_cluster mic_boom tripod light_panel press_vest live_backpack step_ladder phone tablet laptop headphones book newspaper backpack_hand shopping_bag tote suitcase handbag wallet cash coins keys cigarette
 lighter sunglasses_hand football basketball yoga_mat guitar_case leash first_aid_kit stretcher defibrillator screwdriver spray_can paint_bucket mop tray pita_falafel sabich challah baguette
 watermelon watermelon_slice tomato egg orange banana popsicle ice_cream pizza_slice hummus_plate cake fish candle bouquet flower kippah_knit kippah_black hat_black cap bucket_hat beanie headscarf
 sunglasses glasses headphones_on helmet_bike helmet_moto helmet_open helmet_riot helmet_riot_down police_cap face_mask hard_hat press_helmet backpack delivery_bag handbag_worn sling_bag
-guitar_case_worn tallit_fringes'''.split()
+guitar_case_worn tallit_fringes lock_u lock_chain lock_cable lock_u_cut lock_chain_cut lock_cable_cut bolt_cutter angle_grinder pick_wire fork wine_glass shot_glass beer_glass menu_card bill_folder card_terminal remote_control kettle toothbrush watering_can'''.split()
 
 if __name__ == '__main__':
     cmd, names = (sys.argv[1] if len(sys.argv) > 1 else 'list'), sys.argv[2:]
