@@ -1,13 +1,21 @@
-# Handover: the pulse of the city (`g.pulse`), 30 Dec 2026
+# Handover: what one sees of Tel Aviv in the streets (types, rows, things lying around)
 
-**State: the engine is written and has never been run in the city.** `LIVE` in `game/data/pulse.js` is empty, so no row plays: `update` returns in its first line until a row stands in `LIVE`. Tried: lint, the dialogue check, and the constructor with 6000 sleeping frames on a stand-in for the game. Not tried: any row, the small games, a page load, the hooks in `small.js` and `cast.js`.
+Order in force: `docs/orders/felt.md`. The measure is `tools/pulse/felt.mjs`: somebody walks three minutes, the script counts which typical sights came into view (in front, nearer than 45 m, small things 14 m, no wall between, longer than two seconds).
+`slot cpu node tools/pulse/felt.mjs dizengoff:18.5:2 after` (streets: gabirol dizengoff george rothschild habima nahalat side; `before` = without all of this; `fast` = fewer whole people, for tuning).
 
-1. **First step:** `slot cpu node tools/pulse/test.mjs pil_park cards salsa` (no browser). It places each row, lets it run, joins it, sends it home and looks for leftovers. What passes goes into `played.json`; then move those ids from `NEXT` to `LIVE` and run `node tools/pulse/scan.mjs` (honest table in `docs/PULSE.md`).
-2. **Portions of forty:** `NEXT` holds the first 57 rows, spread over fields, hours and places. The other 173 of the 230 are data only.
-3. **Engine** `game/js/life/pulse.js`: finds places (`park square boulevard street shop door stop`), chooses a row, and turns it into a small gathering with `make` and `cast`. `soft:true` in `crowd/small.js` = no megaphone, no chants, own lines and wheel.
-4. **Joining** `game/js/life/pulse_game.js`: hold, beat, steady, say. Walking, F or the right mouse button ends a game at once. The hero speaks only an answer the player has chosen, and a row's success text appears only for the best answer, because it quotes it. Keep that when visitors come (`argue` on the wheel): each sentence of the hero has to be a choice, `S.talk(…, 'me', …)` does not ask.
-5. **Lines:** write in `tools/pulse/lines/*.txt`, then `node tools/pulse/lines.mjs`. 370 of at least 900 are there; add only at the end of a block, recordings hang on the ids.
-6. **Not begun:** posters on boards and lamp posts (`note` in 60 rows), the feed "העיר עכשיו" (`post` in 122 rows), visitors who argue (`meet`, talks `tk_*`: until `this.talks` is filled nobody comes), thirty threads, how often a line is heard.
-7. **Date:** `g.pulse.date` runs from 20 December to 2 January; a new game begins on Thursday the 31st, New Year's Eve.
-8. **Look at first:** milliseconds per frame, groups that stand in the way at shop doors, things that vanish while one looks (`pack`), dogs without an owner.
-9. **Lines changed in files of others:** `crowd/small.js` (10 lines, behind `soft`, `least`, `deeds`, `end`; `voice` takes several kinds; none of the 20 existing gatherings uses these names), `crowd/cast.js` (2: `sync`, `alone`), `main.js` (2), `css/life.css` (4 at the end), `dialogue/index.js` (2).
+## Types among the passers-by
+- Data `game/data/types.js`: `ROLES` (figure, hair, clothes, things worn and held, ways of walking, poses, silent habits `does`, what somebody does when the player passes `pass`), `TYPES` (who belongs together, kinds of place `is`, areas `at`, hours, weekdays, share when walking, standing, sitting `go`, places of a scene `set`), `PART` = share of the companies that are a type, by kind of place.
+- Engine `game/js/life/types.js`: `TypeTown` is the crowd of `js/town/town.js` with some companies being types; no second crowd. The more there are of a type, the rarer it is drawn (`draw`). `OWN` = things made here (surfboard, leaf blower, pram with a dog, cart, wheelchair).
+- **Fixed places** `SPOTS`, `LAY`, `MANNER`, `LITTER`: groups that always sit somewhere, first the kids of the Center at the six street gates of Dizengoff Center (coordinates of `docs/CENTER.md`; the wall is looked for with a ray, so the old and the new house both work). `settle` puts them there before the player sees the place, `fold` makes them light again, `leave` lets them get up.
+- Words: `game/data/dialogue/types.js`, written in `tools/pulse/lines/types.txt`, made with `typelines.mjs`. Kinds `ty_own ty_you ty_nice ty_bump ty_film ty_hi`. Recordings hang on the ids: add only at the end of a block.
+
+## Things lying around
+`game/data/lying.js` (46 papers, 24 stickers, 16 things), `game/js/life/lying.js`: one painted atlas, one draw call for all papers; things are ordinary props of a quarter. `pin(kind, x, y, z, yaw, width)` hangs a sheet on a wall for a while, `unpin` takes it down.
+
+## Rows (groups that do something)
+- `game/data/pulse.js`: 231 rows, only those in `LIVE` stand in the streets. `slot cpu node tools/pulse/test.mjs id id …` plays a row from the first to the last person; what passes goes into `LIVE`, then `node tools/pulse/scan.mjs` (table in `docs/PULSE.md`).
+- `game/js/life/pulse.js`: finds places (`park square boulevard street shop door stop`), makes a small gathering (`crowd/small.js`, `soft:true` = no megaphone, words only when the street is quiet). `pin` in a row = sheets beside the door.
+- Joining `game/js/life/pulse_game.js`: hold, beat, steady, say. Walking, F or the right mouse button ends it at once; the hero speaks only what the player has chosen.
+- Not begun: the feed "העיר עכשיו" (`post` in 123 rows), visitors who argue, thirty threads, 530 of 900 lines.
+
+`g.pulse.date`: a new game begins on Thursday, 31 December 2026.

@@ -1,5 +1,5 @@
 // Is this Tel Aviv? Somebody walks three minutes through a street and this script writes down which typical sights really came into view: in front of him, nearer than 45 m (small things: nearer than 14), not behind a wall, for more than two seconds.
-//   node tools/pulse/felt.mjs [quick | all | street:hour:day ...] [before | after] [q=low|medium|high]      day 0 = Sunday, 5 = Friday, 6 = Saturday. before = without types, rows and things lying around, after = with them; default: both. Real city, no browser; run it through the queue.
+//   node tools/pulse/felt.mjs [quick | all | street:hour:day ...] [before | after] [fast] [q=low|medium|high]      day 0 = Sunday, 5 = Friday, 6 = Saturday. before = without types, rows and things lying around, after = with them; default: both; fast = few whole people, no cars, one step of the physics in eight: good enough to count, three times as quick. Real city, no browser; run it through the queue.
 import { boot } from '../test/nogl.mjs'; const arg = process.argv.slice(2), Q = (arg.find(a => a.startsWith('q=')) || 'q=medium').slice(2), wait = ms => new Promise(r => setTimeout(r, ms)), T0 = Date.now();
 /** streets in map metres (x east, y north); big = a big street, where the aim is eight different sights */
 const WAYS = { gabirol:[1, [-431,290], [-447,560]], dizengoff:[1, [-1008,352], [-1121,600]], george:[1, [-1052,100], [-862,410]], rothschild:[1, [-676,-120], [-752,-420]], habima:[1, [-560,40], [-668,-110]], nahalat:[1, 'נחלת בנימין'], side:[0, [-584,760], [-592,985]] };
@@ -27,6 +27,7 @@ const route = (A, B) => { const W = g.town.ways, a = W.near(A[0], -A[1], 90), b 
 const named = name => { let a = null, b = null, bd = 0; const L = []; for (const l of g.graph.links || []) if (JSON.stringify(l.name || l.he || '').includes(name) || l.n?.includes?.(name)) for (const s of [0, l.len]) { const p = g.graph.at(l, s, 0); L.push([p.x, -p.z]); } for (const p of L) for (const q of L) { const d = Math.hypot(p[0]-q[0], p[1]-q[1]); if (d > bd && d < 420) { bd = d; a = p; b = q; } } return a && [a, b]; };
 /** everything that has to load in the background is there: the people of the town stand */
 const ready = async () => { for (let i = 0; i < 400 && !(g.town?.L && g.town.can.size > 18); i++) { g.run(1, 1/30); await wait(25); } if (!g.town?.L) { console.log('the town never began'); process.exit(1); } }; await ready(); if (g.player.car) g.player.leaveNow(); // the game begins in a car
+if (arg.includes('fast')) { g.people.density = .15; g.cars.density = 0; const w = g.phys.w, st = w.step; let k = 0; w.step = (...a) => { if (++k%8 === 0) st.apply(w, a); }; }
 const HOW = !g.types || arg.includes('before') ? [0] : arg.includes('after') ? [1] : [0,1];
 const rows = []; for (const how of HOW) for (const [w, h, d] of plan) {
   let [big, A, B] = WAYS[w]; if (typeof A === 'string') { const q = named(A); if (!q) { console.log(w, 'not found in the network of streets'); continue; } [A, B] = q; }
