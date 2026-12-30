@@ -2,7 +2,7 @@
 // and it is chosen so that it fits the place and the hour somebody is met at. The rows are in data/citylogic.js; nothing here knows a story or a picture. Explained in docs/MINDS.md
 import { WORK, JOBS, TROUBLES, PRIVATE, HOMES, RIDES, AFTER, OUT, FIRMS, FLOORS, CALLED } from '../../data/citylogic.js';
 import { clamp, hash, rng } from '../core/util.js';
-const words = s => s ? s.split(' ') : [], pairs = o => Object.entries(o), draw = (L, r) => { let n = 0; for (const q of L) n += q[1]; if (n <= 0) return null; n *= r(); for (const q of L) if ((n -= q[1]) <= 0) return q[0]; return L[L.length-1][0]; }, code = s => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31)+s.charCodeAt(i)|0; return h>>>0; };
+const street = s => /^(שדר|דרך|כיכר|סמט|רחוב|גשר|טיילת|נמל)/.test(s) ? s : 'רחוב '+s, words = s => s ? s.split(' ') : [], pairs = o => Object.entries(o), draw = (L, r) => { let n = 0; for (const q of L) n += q[1]; if (n <= 0) return null; n *= r(); for (const q of L) if ((n -= q[1]) <= 0) return q[0]; return L[L.length-1][0]; }, code = s => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31)+s.charCodeAt(i)|0; return h>>>0; };
 /** kind of a real business -> its row; kinds that are only a word on a sign (offices) have none */
 export const ROW = {}; for (const k in WORK) for (const s of words(WORK[k].of)) ROW[s] = k;
 /** everything that can happen to somebody: at work or not */
@@ -38,7 +38,7 @@ export class City {
   }
   // ---------------------------------------------------------------- one life
   /** o: sex, old, job (words of JOBS, one is drawn), x, z, day (running number, day%7 = 0 on a Sunday), h (hour), out (is in the street now), at ({ key, kind, x, z }: works there) */
-  life(seed, o = {}) { let L = null; if (o.h !== undefined && o.h < 4.5) o = { ...o, h:o.h+24, day:o.day-1 }; for (let k = 0; k < (o.out && !o.rally ? 7 : 1); k++) { L = this.make(seed+k*7919, o); const s = o.h === undefined ? null : this.at(L, o.h); if (!o.out || s?.out) { L.now = s; break; } } if (o.rally) { const q = AFTER.kaplan; L.plan.push(L.now = { a:o.h-1, b:o.h+2, id:'kaplan', out:true, place:'rally', to:q, from:'home' }); L.plan.sort((p, q) => p.a-q.a); } else if (o.out && !L.now?.out) this.caught(L, o.h); L.id = seed; return L; }
+  life(seed, o = {}) { let L = null; if (o.h !== undefined && o.h < 4.5) o = { ...o, h:o.h+24, day:o.day-1 }; for (let k = 0; k < (o.out && !o.rally ? 7 : 1); k++) { L = this.make(k ? Math.imul(seed+k*613, 1640531527)>>>0 : seed, o); const s = o.h === undefined ? null : this.at(L, o.h); if (!o.out || s?.out) { L.now = s; break; } } if (o.rally) { const q = AFTER.kaplan; L.plan.push(L.now = { a:o.h-1, b:o.h+2, id:'kaplan', out:true, place:'rally', to:q, from:'home' }); L.plan.sort((p, q) => p.a-q.a); } else if (o.out && !L.now?.out) this.caught(L, o.h); L.id = seed; return L; }
   /** met in the street although the day says something else: there is always a small reason */
   caught(L, h) {
     const S = L.shift, wd = L.day%7, u = hash(L.seed%9973, Math.floor(h)), ok = (q, k) => h > q[2]-.3 && h < q[3] && (!q[6] || q[6].includes(wd)) && k; let q, from = 'home', id, to; if (S && h < S[0]) { id = 'towork'; to = HOMEWARD.work; } else if (S && h > S[1]) { id = 'homeward'; to = HOMEWARD.home; from = 'work'; } else { const A = S ? ['meeting', 'parcel', 'coffee', 'gift', 'bankrun', 'air'] : L.old ? ['bench', 'walk', 'super', 'parcel', 'doctor'] : h > 21 || h < 7 ? ['walk', 'dog', 'parking'] : ['walk', 'dog', 'super', 'parcel', 'plant', 'gift', 'keys', 'phone', 'haircut', 'coffee']; for (let i = 0; i < A.length && !q; i++) { id = A[Math.floor(u*A.length+i)%A.length]; const c = OUT[id] || AFTER[id]; if (ok(c, true)) q = c; } if (!q) { id = 'walk'; q = OUT.walk; } to = q; from = S ? 'work' : 'home'; }
@@ -48,7 +48,7 @@ export class City {
     const r = rng((seed*48271+11)>>>0), old = !!o.old, f = o.sex === 'f' ? 1 : 0, L = { seed, sex:o.sex || 'm', old, f, day:o.day ?? 4, job:null, J:null, work:null, home:null, love:null, plan:null, lots:[], tags:new Set(), now:null };
     if (o.at) { const P = o.at, W = WORK[P.kind]; L.job = o.job ? draw(words(o.job).map(j => [j, 1]), r) : role(W, r); L.work = this.placeOf(P.kind, P); } else if (o.job) { L.job = draw(words(o.job).map(j => [j, 1]), r); L.work = this.placeFor(L.job, r, o); } else if (old ? r() < .74 : r() < .2) { L.job = old ? 'pension' : draw(NOWORK.filter(q => !JOBS[q[0]].old), r); L.work = this.placeFor(L.job, r, o); } else this.trade(L, r, o);
     const J = L.J = JOBS[L.job], live = J.home, C = draw(HOMES.filter(h => h[5].includes(live)).map(h => [h, h[2]*(live === 'house' && h[3] > 25 ? 1.6 : 1)]), r) || HOMES[1], S = C[0] === '%s' && this.streets.length ? this.streets[r()*this.streets.length|0] : null, how = C[4] === 'foot' ? r() < .75 ? 'foot' : 'bike' : live === 'house' && r() < .6 || r() < .12 ? 'car' : C[4];
-    L.home = { he:S ? 'רחוב '+S[0].replace(/^רחוב /, '') : C[0] === '%s' ? 'מרכז העיר' : C[0], en:S ? S[1] : C[0] === '%s' ? 'the middle of town' : C[1], x:S ? S[2] : null, z:S ? S[3] : null, min:S ? 4+(r()*11|0) : Math.round(C[3]*(.8+r()*.5)), how, live, cost:live === 'parents' ? C[6]*.25 : live === 'shared' ? C[6]*.62 : C[6] };
+    L.home = { he:S ? street(S[0]) : C[0] === '%s' ? 'מרכז העיר' : C[0], en:S ? S[1] : C[0] === '%s' ? 'the middle of town' : C[1], x:S ? S[2] : null, z:S ? S[3] : null, min:S ? 4+(r()*11|0) : Math.round(C[3]*(.8+r()*.5)), how, live, cost:live === 'parents' ? C[6]*.25 : live === 'shared' ? C[6]*.62 : C[6] };
     L.love = r() < (old ? .6 : live === 'house' ? .8 : live === 'flat' ? .52 : .34) ? 'couple' : 'single'; this.fate(L); if (L.gone) { L.was = { job:L.job, J, work:L.work }; L.job = 'jobless'; L.J = JOBS.jobless; L.work = null; }
     const pay = J.earns*.72; L.broke = clamp(.3-(pay-L.home.cost-60)/520, 0, .85); L.purse = Math.round((20+pay*.35)*(.3+r()*1.5)*(1-L.broke*.7)); this.days(L, r); return L;
   }
@@ -67,7 +67,7 @@ export class City {
     return this.placeOf(k, { key:k+(r()*9|0) });
   }
   /** what a place is called: a real business only by its kind and street, an office by its invented company */
-  placeOf(kind, q) { const W = WORK[kind], S = q.x !== undefined ? this.street(q.x, q.z) : null, C = CALLED[q.shop] || [W.he, W.en], firm = q.firm || (FIRMS[kind] && !q.shop ? FIRMS[kind][code(q.key)%FIRMS[kind].length] : null); return { kind, key:q.key, x:q.x, z:q.z, firm, floor:q.floor || 0, tower:!!q.tower, he:C[0]+(S ? ' ברחוב '+S[0].replace(/^רחוב /, '') : ''), en:C[1]+(S ? ' on '+S[1] : ''), what:C }; }
+  placeOf(kind, q) { const W = WORK[kind], S = q.x !== undefined ? this.street(q.x, q.z) : null, C = CALLED[q.shop] || [W.he, W.en], firm = q.firm || (FIRMS[kind] && !q.shop ? FIRMS[kind][code(q.key)%FIRMS[kind].length] : null); return { kind, key:q.key, x:q.x, z:q.z, firm, floor:q.floor || 0, tower:!!q.tower, he:C[0]+(S ? ' ב'+street(S[0]) : ''), en:C[1]+(S ? ' on '+S[1] : ''), what:C }; }
   /** what happened: at work the same for everybody who was there, at home everybody has his own. Strong things stay for days */
   fate(L) {
     const W = L.work, D = L.day, s = L.seed, add = (id, h, ago, work) => { if (L.lots.some(q => q.id === id)) return; const q = LOTS[id], o = q[4]; L.lots.push({ id, h, ago, work, q, o, ...taste[id] }); if (o.tag && !(o.tag === 'free' && ago > 1)) L.tags.add(o.tag); };
@@ -100,7 +100,7 @@ export class City {
   }
   at(L, h) { for (const s of L.plan) if (h >= s.a && h < s.b) return s; return null; }
   /** where to and where from, in words: [he, en] */
-  to(L, s = L.now) { if (!s) return null; if (s.to === HOMEWARD.work) return HOMEWARD.work; if (s.to === HOMEWARD.home) return L.home.x !== null ? HOMEWARD.home : [`הביתה, ל${L.home.he}`, 'home to '+L.home.en]; return s.to ? [s.to[0], s.to[1]] : null; }
+  to(L, s = L.now) { if (!s) return null; if (s.to === HOMEWARD.work) return HOMEWARD.work; if (s.to === HOMEWARD.home) return L.home.x !== null ? HOMEWARD.home : [`הביתה, ל${L.home.he.replace(/^הצפון/, 'צפון')}`, 'home to '+L.home.en]; return s.to ? [s.to[0], s.to[1]] : null; }
   from(L, s = L.now) { return !s ? null : s.from === 'work' && (L.work || L.was) ? ['מהעבודה', 'from work'] : s.from === 'home' ? ['מהבית', 'from home'] : null; }
 }
 const HOMEWARD = { work:['לעבודה', 'to work'], home:['הביתה', 'home'] }, STREET = ['corner', 'boulevard', 'entrance', 'corner'];
@@ -121,7 +121,7 @@ export function calledBy(L, en) { const J = L.J; if (en) return half(J.en, L.f).
 /** what happened as words after 'who' or 'that': 'פוטרה מהעבודה' */
 export const lotText = (q, f, en) => q.q[en ? 3 : 2].replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => f ? b : a);
 /** a life in one line */
-export function whoIs(L, en) { const W = L.work, w = W ? en ? ` at ${W.firm ? W.firm[1]+', ' : ''}${W.en}` : W.firm ? ` ב״${W.firm[0]}״, ${W.he}` : ` ב${W.he}` : ''; return en ? `${jobName(L, 1)}${w}, lives in ${L.home.en}` : `${jobName(L, 0)}${w}, ${L.f ? 'גרה' : 'גר'} ב${L.home.he}`; }
+export function whoIs(L, en) { const W = L.work, w = W ? en ? ` at ${W.firm ? W.firm[1]+', ' : ''}${W.en}` : W.firm ? ` ב״${W.firm[0]}״, ${W.he}` : ` ב${W.he}` : ''; return en ? `${jobName(L, 1)}${w}, lives in ${L.home.en}` : `${jobName(L, 0)}${w}, ${L.f ? 'גרה' : 'גר'} ב${L.home.he.replace(/^הצפון/, 'צפון')}`; }
 const FEELS = { anger:0, fear:1, joy:2, sad:3, guilt:4, love:5, wonder:6 }, BOSS = /^(boss|kiosk|florist|greengrocer|baker|foreman)$/;
 /** gives a mind its life: needs by the hour, the mood of the day, what is in the hands, what there is to tell */
 export function put(m, L, h) {
