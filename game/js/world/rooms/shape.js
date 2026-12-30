@@ -15,9 +15,9 @@ const SOFT = (() => {
   return new Uint8Array(out);
 })();
 export class Shape {
-  constructor(v = 48000, i = 110000) { this.P = new Float32Array(v*3); this.N = new Int8Array(v*4); this.C = new Uint8Array(v*4); this.K = new Uint8Array(v*4); this.U = new Uint16Array(v*2); this.I = new Uint32Array(i); this.X = new Float64Array(12*24); this.reset(); }
-  reset() { this.n = this.m = 0; this.d = 0; this.X.fill(0, 0, 12); this.X[0] = this.X[4] = this.X[8] = 1; this.r = this.g = this.b = 255; this.l = S.matt; this.e = 0; this.a = 255; this.u0 = this.v0 = this.u1 = this.v1 = 0; return this; }
-  room(v, i) { if (this.n+v > this.P.length/3) { const k = Math.ceil(this.P.length/3*1.6)+v, up = (a, n) => { const q = new a.constructor(n); q.set(a); return q; }; this.P = up(this.P, k*3); this.N = up(this.N, k*4); this.C = up(this.C, k*4); this.K = up(this.K, k*4); this.U = up(this.U, k*2); } if (this.m+i > this.I.length) { const q = new Uint32Array(Math.ceil(this.I.length*1.6)+i); q.set(this.I); this.I = q; } }
+  constructor(v = 48000, i = 110000) { this.P = new Float32Array(v*3); this.N = new Int8Array(v*4); this.C = new Uint8Array(v*4); this.K = new Uint8Array(v*4); this.U = new Uint16Array(v*2); this.I = new Uint32Array(i); this.T = new Uint8Array(Math.ceil(i/3)); this.X = new Float64Array(12*24); this.reset(); }
+  reset() { this.n = this.m = 0; this.c = 0; this.d = 0; this.X.fill(0, 0, 12); this.X[0] = this.X[4] = this.X[8] = 1; this.r = this.g = this.b = 255; this.l = S.matt; this.e = 0; this.a = 255; this.u0 = this.v0 = this.u1 = this.v1 = 0; return this; }
+  room(v, i) { if (this.n+v > this.P.length/3) { const k = Math.ceil(this.P.length/3*1.6)+v, up = (a, n) => { const q = new a.constructor(n); q.set(a); return q; }; this.P = up(this.P, k*3); this.N = up(this.N, k*4); this.C = up(this.C, k*4); this.K = up(this.K, k*4); this.U = up(this.U, k*2); } if (this.m+i > this.I.length) { const q = new Uint32Array(Math.ceil(this.I.length*1.6)+i); q.set(this.I); this.I = q; const t = new Uint8Array(Math.ceil(q.length/3)); t.set(this.T); this.T = t; } }
   // ------------------------------------------------------------------ state
   /** colour, surface, strength of light (glow, on: 0..1 = 0..8 times) */
   use(c, l, e = 0) { if (c) { const q = typeof c === 'string' ? hex(c) : c; this.r = q[0]; this.g = q[1]; this.b = q[2]; } if (l !== undefined) { this.l = l; this.e = Math.round(e*255); } return this; }
@@ -42,7 +42,9 @@ export class Shape {
     this.P[p] = X[o]*x+X[o+1]*y+X[o+2]*z+X[o+9]; this.P[p+1] = X[o+3]*x+X[o+4]*y+X[o+5]*z+X[o+10]; this.P[p+2] = X[o+6]*x+X[o+7]*y+X[o+8]*z+X[o+11]; this.N[q] = a*k; this.N[q+1] = b*k; this.N[q+2] = c*k;
     this.C[q] = this.r; this.C[q+1] = this.g; this.C[q+2] = this.b; this.C[q+3] = this.a; this.K[q] = this.l; this.K[q+1] = this.K[q+2] = 0; this.K[q+3] = this.e; this.U[n*2] = u; this.U[n*2+1] = w; return this.n++;
   }
-  t(a, b, c) { const I = this.I, m = this.m; I[m] = a; I[m+1] = b; I[m+2] = c; this.m = m+3; }
+  t(a, b, c) { const I = this.I, m = this.m; I[m] = a; I[m+1] = b; I[m+2] = c; this.T[m/3] = this.c; this.m = m+3; }
+  /** what follows is goods (1): drawn last, sorted from the window to the back, so that a room seen from the street can leave the rest out */
+  goods(on) { this.c = on ? 1 : 0; return this; }
   /** four corners counter-clockwise seen from the front, normal, corners of the picture (lower left first) */
   face(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, nx, ny, nz) {
     this.room(4, 6); if (nx === undefined) { const ux = bx-ax, uy = by-ay, uz = bz-az, vx = dx-ax, vy = dy-ay, vz = dz-az; nx = uy*vz-uz*vy; ny = uz*vx-ux*vz; nz = ux*vy-uy*vx; }
@@ -91,10 +93,12 @@ export class Shape {
       const a = C[q+3]/255; K[q+1] = Math.min(255, e*a*128); K[q+2] = Math.min(255, d*a*255);
     }
   }
-  /** the finished geometry of everything between two marks */
-  build(v0 = 0, v1 = this.n, i0 = 0, i1 = this.m) {
-    const n = v1-v0, g = new THREE.BufferGeometry(), at = (k, a, s, nm) => { const b = new THREE.BufferAttribute(a, s, nm); b.onUpload(drop); return k ? g.setAttribute(k, b) : g.setIndex(b); }; const I = n > 65535 ? new Uint32Array(i1-i0) : new Uint16Array(i1-i0); for (let i = i0; i < i1; i++) I[i-i0] = this.I[i]-v0;
-    at('position', this.P.slice(v0*3, v1*3), 3, false); at('normal', this.N.slice(v0*4, v1*4), 4, true); at('color', this.C.slice(v0*4, v1*4), 4, true); at('aK', this.K.slice(v0*4, v1*4), 4, false); at('uv', this.U.slice(v0*2, v1*2), 2, true); at('', I, 1, false); return g;
+  /** the finished geometry in steps; returns { geo, fix } with fix = indices without goods */
+  *build() {
+    const { n, m, I, T, P } = this, geo = new THREE.BufferGeometry(), at = (k, a, s, nm) => { const b = new THREE.BufferAttribute(a, s, nm); b.onUpload(drop); k ? geo.setAttribute(k, b) : geo.setIndex(b); };
+    at('position', P.slice(0, n*3), 3, false); at('normal', this.N.slice(0, n*4), 4, true); yield; at('color', this.C.slice(0, n*4), 4, true); at('aK', this.K.slice(0, n*4), 4, false); at('uv', this.U.slice(0, n*2), 2, true); yield;
+    const O = new Uint32Array(26), J = n > 65535 ? new Uint32Array(m) : new Uint16Array(m), key = t => T[t] ? 1+Math.min(23, Math.max(0, Math.floor(-P[I[t*3]*3+2]*2))) : 0; for (let t = 0; t < m/3; t++) O[key(t)+1] += 3; for (let i = 1; i < 26; i++) O[i] += O[i-1]; const fix = O[1]; yield;
+    for (let t = 0; t < m/3; t++) { const k = key(t), o = O[k]; O[k] = o+3; J[o] = I[t*3]; J[o+1] = I[t*3+1]; J[o+2] = I[t*3+2]; if (t%9000 === 8999) yield; } at('', J, 1, false); return { geo, fix };
   }
 }
 function drop() { this.array = null; }
