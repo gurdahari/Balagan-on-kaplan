@@ -22,9 +22,9 @@ export class Talk {
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options]; returns its length in seconds */
   line(p, q, you) {
-    const text = this.L.words(q, p, you), s = this.V.length(text, q[0], p, you), ms = Math.max(1300, s*1000+500), shout = q[3]?.shout || p.mood > .85; if (p.speak) p.speak(text, ms, { id:q[0], shout, secs:s, you }); else { p.say = this.T+s+1; this.g.bubbles?.say(p, text, ms); this.V.say(p, text, { id:q[0], shout, secs:s, you }); } this.under(p, text, ms); return s;
+    const text = this.L.words(q, p, you), s = this.V.length(text, q[0], p, you), ms = Math.max(1300, s*1000+500), shout = q[3]?.shout || p.mood > .85; if (p.speak) p.speak(text, ms, { id:q[0], shout, secs:s, you }); else { p.say = this.T+s+1; if (p !== this.me) this.g.bubbles?.say(p, text, ms); this.V.say(p, text, { id:q[0], shout, secs:s, you }); } if (p === this.me) this.under(p, text, ms); return s;
   }
-  /** text at the bottom of the screen for voices close by, unless something more important stands there */
+  /** what the player says: text at the bottom of the screen, unless something more important stands there; everybody else has a bubble */
   under(p, text, ms) { const H = this.g.hud, d = Math.sqrt(p.d2 ?? 0); if (!H || d > 7.5 || H.sub?.classList.contains('on') && !(this.subT > performance.now())) return; this.subT = performance.now()+ms; H.subtitle('', text, ms); }
   /** short remark of a passer-by, asked for by people.js; true if a line was found */
   bark(p, kind) { const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind)) return true; const q = this.L.pick(K, p, this.ctx(p), this.V); if (!q) return false; this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm'); return true; }
