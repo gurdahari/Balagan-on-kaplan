@@ -3,17 +3,17 @@
 import { LIST } from '../../../data/institutions.js';
 import { ROOM } from '../../../data/town.js';
 /** kinds of rooms that are finished: only these get a door (add a kind, then run tools/rooms/settle.mjs) */
-export const READY = [];
+export const READY = ['synagogue','youth','school','community','healthfund','post','bureau','library','theatre','museum','pharm','gallery'];
 /** distance of a point from the edge a-b */
 const off = (x, z, a, c) => { const ux = c[0]-a[0], uz = c[1]-a[1], t = Math.max(0, Math.min(1, ((x-a[0])*ux+(z-a[1])*uz)/(ux*ux+uz*uz || 1))); return Math.hypot(x-a[0]-ux*t, z-a[1]-uz*t); };
-/** rows like those of places.json: [house number, x, y north, kind, he, en, weight, record]. A house with full:1 loses its invented shops and gets a street front at the gate */
-export function institutions(houses, places = [], kinds = []) {
+/** rows like those of places.json: [house number, x, y north, kind, he, en, weight, record]. A house with full:1 loses its invented shops and gets a street front at the gate. own = only those that own their house (first round of settle.mjs) */
+export function institutions(houses, places = [], kinds = [], own) {
   const by = new Map(), out = []; for (const B of houses) if (B.mid && B.play && !B.lm && !B.skip && !B.on) (by.get(B.mid) || by.set(B.mid, []).get(B.mid)).push(B);
   for (const q of LIST) {
     const room = ROOM[q.k]; if (!room || !READY.includes(room) || q.sea || !q.b?.length || q.in && !/^(synagogue|youth|post|library)$/.test(room)) continue; const [x, y] = q.g || [q.x, q.y], z = -y;
     if ((room === 'pharm' || room === 'gallery') && places.some(p => kinds[p[3]] === room && Math.hypot(p[1]-x, p[2]-y) < 40)) continue;
     let B = null, bd = 25; for (const m of q.b) for (const b of by.get(m) || []) b.rings[0].forEach((a, i, r) => { const d = off(x, z, a, r[(i+1)%r.length]); if (d < bd) { bd = d; B = b; } }); if (!B || B.f >= 9 || (q.k === 'embassy' || q.k === 'org') && (B.f > 5 || B.com)) continue;
-    if (B.inst) continue; B.inst = q; let at = null; if (q.full) { B.full = q; at = front(B, x, z, q.g); } out.push([B.mid, at ? at[0] : x, at ? -at[1] : y, room, q.he, q.en || '', 200, q, B]);
+    if (B.inst || own && !q.full) continue; B.inst = q; let at = null; if (q.full) { B.full = q; at = front(B, x, z, q.g); } out.push([B.mid, at ? at[0] : x, at ? -at[1] : y, room, q.he, q.en || '', 200, q, B]);
   }
   return out;
 }

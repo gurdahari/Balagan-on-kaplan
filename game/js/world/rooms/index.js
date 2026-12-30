@@ -13,7 +13,8 @@ import { Folk } from './folk.js';
 import { Acts } from './act.js';
 import { Lifts } from './lift.js';
 import { work } from './firms.js';
-import { HOURS, SHABBAT } from '../../../data/rooms.js';
+import { HOURS, SHABBAT, PLACE } from '../../../data/rooms.js';
+import { WORK } from '../../../data/citylogic.js';
 import { isOpen } from '../../../data/town.js';
 /** r = distance of the first and last room, n = at once, q = how fine the goods are, ms = time to build per frame */
 const LEVEL = { low:{ r:17, n:4, q:.6, ms:1.6 }, medium:{ r:22, n:6, q:.8, ms:1.8 }, high:{ r:28, n:8, q:1, ms:2 }, ultra:{ r:36, n:12, q:1, ms:2.5 } };
@@ -27,6 +28,8 @@ export class Rooms {
   door() { const R = this.at, p = R && (R.n ? this.plan.list.find(e => e.lobby && e.B === R.B)?.plan : R.p); if (!p) return null; const q = out(p, R.n ? 0 : R.gate(0), 0, 1.4); return { x:q[0], z:q[2] }; }
   // ------------------------------------------------------------------ which rooms
   /** every quarter of a second: the nearest shops get a room, far ones lose it */
+  /** where somebody is (a person or the player), for whoever chooses words: null = in the street, else { kind, work, he, en, name, n }. kind = 'cafe', 'synagogue', 'lobby', 'floor' ...; on a floor work = kind of work ('office_tech', 'law' ...), elsewhere the same as kind; he, en = plain name of the place or the work; name = [he, en] on the sign; n = floor. Who works here has p.job */
+  where(p) { const R = !p || p === this.g.player || p === 'player' ? this.at : p.home?.R; if (!R?.kind) return null; if (R.about) return R.about; const k = R.n ? R.firm?.kind : R.kind, w = R.n ? [WORK[k]?.he, WORK[k]?.en] : PLACE[k] || ['חנות', 'shop']; return R.about = { kind:R.kind, work:k, he:w[0], en:w[1], name:R.n ? R.firm?.firm : R.names, n:R.n }; }
   scan() {
     const P = this.g.player.pos, c = this.g.R.cam.position, r = this.lv.r, L = this.near ||= []; L.length = 0; this.plan.near(P.x, P.z, r+8, (e, d) => { if (Math.abs(e.unit.y-P.y) > 6 || !KIND[e.kind] || e.bad || e.later > this.g.time || !this.plan.of(e)) return; const p = e.plan, a = into(p, P.x, P.y, P.z), dx = Math.max(Math.abs(a[0])-p.w/2, 0), dz = a[2] > 0 ? a[2] : a[2] < -p.d ? -p.d-a[2]+6 : 0; e.dist = Math.hypot(dx, dz)+(a[2] > 0 || a[2] < -p.d || dx > 0 ? 0 : -50); L.push(e); });
     L.sort((a, b) => a.dist-b.dist); const n = Math.min(L.length, this.lv.n); for (let i = 0; i < n; i++) L[i].want = L[i].dist < r; let miss = false; for (let i = 0; i < L.length; i++) { if (i >= n) L[i].want = false; else if (L[i].want && !L[i].room) miss = true; }
