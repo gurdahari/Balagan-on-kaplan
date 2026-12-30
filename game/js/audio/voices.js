@@ -24,11 +24,11 @@ export class Voices {
   constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.who = {}; this.packs = {}; this.kept = []; maybe('assets/voice/voice.json').then(j => { if (j) this.index(j); }); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
   index(j) { this.who = j.voices || {}; this.packs = j.packs || {}; this.rec = j; }
   /** the kinds of lines that this moment needs, best first */
-  now() { const g = this.g; return g.rally?.on ? ['protest','people','short'] : g.heat?.level ? ['police','short','people'] : g.player.car ? ['road','people','short'] : g.combat?.me?.tense > 0 ? ['fight','short','people'] : ['short','sounds','people','hero']; }
+  wanted() { const g = this.g; return g.rally?.on ? ['protest','people','short'] : g.heat?.level ? ['police','short','people'] : g.player.car ? ['road','people','short'] : g.combat?.me?.tense > 0 ? ['fight','short','people'] : ['short','sounds','people','hero']; }
   /** packs come one after the other while the game runs, first those of the moment, then in the order of voice.json. A weak device keeps 10 MB, so what the moment does not need goes again. What is not here yet is only shown as text, nobody waits for his voice */
   next() {
     if (!this.rec || lang() !== 'he' || !this.A.ready || this.A.asleep || navigator.connection?.saveData) return; for (const n in this.reels) { const r = this.reels[n]; if (r.p && !r.F && !r.bad) return; }
-    const now = this.now(), rank = n => { const i = now.indexOf(n.replace(/_\d+$/, '')); return i < 0 ? 99 : i; }; let mb = this.g.R.preset === 'low' ? 10 : 60; const keep = Object.keys(this.packs).filter(n => !this.reels[n]?.bad).sort((a, b) => rank(a)-rank(b)).filter(n => (mb -= this.packs[n]) > 0), n = keep.find(n => !this.reels[n]?.F);
+    const now = this.wanted(), rank = n => { const i = now.indexOf(n.replace(/_\d+$/, '')); return i < 0 ? 99 : i; }; let mb = this.g.R.preset === 'low' ? 10 : 60; const keep = Object.keys(this.packs).filter(n => !this.reels[n]?.bad).sort((a, b) => rank(a)-rank(b)).filter(n => (mb -= this.packs[n]) > 0), n = keep.find(n => !this.reels[n]?.F);
     if (!n) return; for (const m in this.reels) if (this.reels[m].F && !keep.includes(m)) delete this.reels[m]; this.reel(n).load();
   }
   here(q) { return !!this.reels[q[0]]?.F; }
