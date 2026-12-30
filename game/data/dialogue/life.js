@@ -3,13 +3,13 @@
 export const LINES = {
   // ------------------------------------------------------------------ words
   l_greet_yes: [
-    ['lgy_1', 'אהלן אהלן. מה נשמע?', "Hey, hey. How are things?"],
+    ['lgy_1', 'וואלה, שלום! איך עובר היום?', "Well, hello! How is the day treating you?"],
     ['lgy_2', 'שלום גם לך. ... אנחנו מכירים?', "Hello to you too. ... Do we know each other?"],
     ['lgy_3', 'היי! וואלה, עשית לי את הבוקר.', "Hi! Well, you just made my morning.", { hour:'day' }],
     ['lgy_4', 'ככה סתם, שלום? באמצע הרחוב? ... יפה. שלום.', "Just like that, a hello? In the middle of the street? ... Nice. Hello."],
     ['lgy_5', 'שלום שלום! ד״ש בבית.', "Hello, hello! Give them my love at home."],
     ['lgy_6', 'אהלן, <שכן|שכנה>. ... כולם פה שכנים, לא?', "Hello, neighbour. ... Everybody here is a neighbour, no?"],
-    ['lgy_7', 'היי. ... רגע, אני {מנסה|מנסה} להיזכר מאיפה. לא משנה. היי!', "Hi. ... Wait, I'm trying to remember from where. Never mind. Hi!"],
+    ['lgy_7', 'היי. ... רגע, אני מנסה להיזכר מאיפה. לא משנה. היי!', "Hi. ... Wait, I'm trying to remember from where. Never mind. Hi!"],
     ['lgy_8', 'ערב טוב, ערב טוב. עוד יום עבר, אה?', "Good evening, good evening. Another day done, eh?", { hour:'night' }],
     ['lgy_9', 'מרחבא, אהלן וסהלן. כיף שמישהו מרים את הראש מהטלפון.', "Marhaba, welcome. Good to see somebody lift their head from the phone."],
     ['lgy_10', 'שלום! ... את זה אפשר להגיד פה בלי לשלם? יופי.', "Hello! ... One may still say that here without paying? Good."],
@@ -75,7 +75,7 @@ export const LINES = {
   ],
   l_politics: [
     ['lpo_1', 'המצב? המצב הוא ששלושתנו רבים, ואנחנו רק שניים.', "The situation? The situation is that the three of us are arguing, and there are only two of us.", { tags:['politics'] }],
-    ['lpo_2', 'אמא שלי ימין, אבא שלי שמאל, ואני אוכל {אצל|אצל} מי שמבשל.', "My mother is right, my father is left, and I eat with whoever cooks.", { tags:['politics','family'] }],
+    ['lpo_2', 'אמא שלי ימין, אבא שלי שמאל, ואני אוכל אצל מי שמבשל.', "My mother is right, my father is left, and I eat with whoever cooks.", { tags:['politics','family'] }],
     ['lpo_3', 'בבחירות האחרונות ניצחנו. ... תלוי את מי שואלים. גם הם אומרים שהם ניצחו.', "We won the last election. ... Depends whom you ask. They say they won too.", { tags:['politics'] }],
     ['lpo_4', 'אני {מאמין|מאמינה} במי שיתקן את המדרכה הזאת. מכל מפלגה. עם כל שיער.', "I believe in whoever repairs this pavement. Any party. Any haircut.", { tags:['politics','city'] }],
     ['lpo_5', 'דעה? יש לי שלוש, והן לא מדברות אחת עם השנייה.', "An opinion? I have three, and they are not on speaking terms.", { tags:['politics'] }],
@@ -95,13 +95,13 @@ export const LINES = {
     ['lco_1', 'וואי. ... <תגיד|תגידי> את זה שוב, אני {מקליט|מקליטה} לאמא.', "Wow. ... Say that again, I'm recording it for my mother."],
     ['lco_2', 'מה <אתה רוצה|את רוצה>? ... סתם? ... באמת סתם? ... תודה.', "What do you want? ... Nothing? ... Really nothing? ... Thank you."],
     ['lco_3', 'זה הדבר הכי יפה שאמרו לי מאז יום ראשון. וביום ראשון זו הייתי אני.', "That's the nicest thing anybody has said to me since Sunday. And on Sunday it was me.", { sex:'f' }],
-    ['lco_4', 'חיים שלי. גם לך. ... לא {ראיתי|ראיתי} עדיין מה, אבל גם לך.', "Bless you. You too. ... I haven't seen yet what for, but you too."],
-    ['lco_5', 'עכשיו אני {אלך|אלך} עם הראש למעלה כל הדרך עד לבנק. שם הוא יֵרד.', "Now I'll walk with my head high all the way to the bank. There it will come down."],
+    ['lco_4', 'חיים שלי. גם לך. ... לא ראיתי עדיין מה, אבל גם לך.', "Bless you. You too. ... I haven't seen yet what for, but you too."],
+    ['lco_5', 'עכשיו אני אלך עם הראש למעלה כל הדרך עד לבנק. שם הוא יֵרד.', "Now I'll walk with my head high all the way to the bank. There it will come down."],
     ['lco_6', 'קניתי במבצע! ... אוי, למה אמרתי. ... תודה!', "I got it in the sale! ... Oh, why did I say that. ... Thank you!"],
     ['lco_7', 'מפרגנים ברחוב? איזה עיר, אני לא {עוזב|עוזבת} אותה לעולם.', "People being nice in the street? What a city, I'm never leaving."],
   ],
   l_compliment_no: [
-    ['lcx_1', 'אני {בזוגיות|בזוגיות}. ... גם עם מישהו וגם עם החתול.', "I'm taken. ... By somebody, and by the cat.", { mood:.3 }],
+    ['lcx_1', 'אני בזוגיות. ... גם עם מישהו וגם עם החתול.', "I'm taken. ... By somebody, and by the cat.", { mood:.3 }],
     ['lcx_2', 'כמה זה יעלה לי?', "And what will that cost me?", { mood:.4 }],
     ['lcx_3', 'בטח <אתה אומר|את אומרת> את זה לכולם. ... כולם פה באמת נראים טוב.', "I bet you say that to everybody. ... Everybody here does look good.", { mood:.3 }],
     ['lcx_4', 'לא אני. ... זה הפילטר של הערב.', "Not me. ... It's the evening light.", { mood:.2 }],
@@ -116,7 +116,7 @@ export const LINES = {
   ],
   l_joke_no: [
     ['ljn_1', '... זאת הייתה הבדיחה?', "... That was the joke?", { mood:.3 }],
-    ['ljn_2', 'אני {אצחק|אצחק} בבית. אם יהיה זמן.', "I'll laugh at home. If there's time.", { mood:.3 }],
+    ['ljn_2', 'אני אצחק בבית. אם יהיה זמן.', "I'll laugh at home. If there's time.", { mood:.3 }],
     ['ljn_3', 'שמעתי אותה ב״שישי־שבת״ של אלף תשע מאות תשעים ושש. גם אז היא הייתה ישנה.', "I heard that one on a Friday show in 1996. It was old then.", { mood:.3 }],
     ['ljn_4', 'פעם אנשים פה סיפרו את זה טוב.', "People here used to tell that one well.", { mood:.4 }],
   ],
@@ -144,14 +144,13 @@ export const LINES = {
   l_gossip_yes: [
     ['lgz_1', 'לא! ... לא!! ... <תספר|תספרי> הכול, לאט, עם שמות.', "No! ... No!! ... Tell me everything, slowly, with names.", { tags:['gossip'] }],
     ['lgz_2', 'ידעתי! אמרתי לכולם שידעתי! ... מי זה?', "I knew it! I told everybody I knew it! ... Who are they?", { tags:['gossip'] }],
-    ['lgz_3', 'אני {קבר|קבר}. ... את מי אפשר לספר?', "My lips are sealed. ... Whom may I tell?", { tags:['gossip'] }],
+    ['lgz_3', 'אני קבר. ... את מי אפשר לספר?', "My lips are sealed. ... Whom may I tell?", { tags:['gossip'] }],
     ['lgz_4', 'זה כלום. אצלנו בבניין גנבו את לוח המודעות. עם המודעה על הגניבה.', "That's nothing. In our building they stole the notice board. With the notice about the theft.", { tags:['gossip','neighbours'] }],
   ],
   l_gossip_no: [
     ['lgx_1', 'זאת אחותי.', "That is my sister.", { mood:.5, tags:['gossip'] }],
     ['lgx_2', 'לא מרכלים. ... לפחות לא לפני הקפה.', "I don't gossip. ... Not before coffee, at least.", { mood:.3, tags:['gossip'] }],
-    ['lgx_3', 'שמעתי את זה כבר. עלייך. ... סתם, סתם.', "I've already heard that. About you. ... Just joking.", { mood:.2, to:'f', tags:['gossip'] }],
-    ['lgx_4', 'שמעתי את זה כבר. עליך. ... סתם, סתם.', "Old news. They tell it about you. ... Joking, joking.", { mood:.2, to:'m', tags:['gossip'] }],
+    ['lgx_3', 'שמעתי את זה כבר. <עליך|עלייך>. ... סתם, סתם.', "I've already heard that. About you. ... Just joking.", { mood:.2, tags:['gossip'] }],
   ],
   l_sorry_yes: [
     ['lsy_1', 'בסדר, בסדר. קורה. ... פעם אחת.', "All right, all right. It happens. ... Once.", { tags:['forgive'] }],
@@ -206,7 +205,7 @@ export const LINES = {
   ],
   l_insult_no: [
     ['lin_1', 'וואו. ... לפני חמש דקות היה לי יום טוב.', "Wow. ... Five minutes ago I was having a good day.", { mood:.4 }],
-    ['lin_2', 'אני לא {עונה|עונה} לזה. ... אבל אני {חושב|חושבת} על תשובה עד הלילה.', "I won't answer that. ... But I'll be thinking of an answer until tonight.", { mood:.4 }],
+    ['lin_2', 'אני לא עונה לזה. ... אבל אני {חושב|חושבת} על תשובה עד הלילה.', "I won't answer that. ... But I'll be thinking of an answer until tonight.", { mood:.4 }],
     ['lin_3', 'מי שמדבר ככה, משהו כואב לו. ... <לך תאכל|לכי תאכלי> משהו.', "Whoever talks like that hurts somewhere. ... Go and eat something.", { mood:.3 }],
     ['lin_4', 'את זה אני {מספר|מספרת} בטיפול. ... וחצי מהחשבון עליך.', "I'm telling my therapist about this. ... And half the bill is yours.", { mood:.4, to:'any' }],
     ['lin_5', 'גם לך יום טוב.', "And a good day to you too.", { mood:.4 }],
@@ -279,8 +278,7 @@ export const LINES = {
     ['lbg_3', 'יש לך במקרה מטבע לעגלה של הסופר? ... בלי הסופר.', "Do you happen to have a coin for the supermarket trolley? ... Without the supermarket."],
   ],
   l_beg_yes: [
-    ['lby_1', 'הנה, קח. ... גם לי הייתה תקופה.', "Here, take it. ... I've had times like that too.", { to:'m' }],
-    ['lby_2', 'הנה, קחי. ... גם לי הייתה תקופה.', "Here you go. ... I went through times like that as well.", { to:'f' }],
+    ['lby_1', 'הנה, <קח|קחי>. ... גם לי הייתה תקופה.', "Here, take it. ... I've had times like that too."],
     ['lby_3', 'חמישה שקל. ... אל <תבזבז|תבזבזי> הכול על חצי קפה.', "Five shekels. ... Don't spend it all on half a coffee."],
   ],
   l_beg_no: [
@@ -297,7 +295,7 @@ export const LINES = {
   l_hug_yes: [
     ['lhu_1', 'אוי. ... את זה הייתי {צריך|צריכה} מיום ראשון.', "Oh. ... I've needed that since Sunday."],
     ['lhu_2', 'לא מכירים, ולא אכפת לי. ... עוד שנייה.', "We don't know each other and I don't care. ... One more second."],
-    ['lhu_3', 'טוב, טוב, מספיק, אני {בוכה|בוכה} מזה.', "All right, all right, that's enough, it makes me cry."],
+    ['lhu_3', 'טוב, טוב, מספיק, אני בוכה מזה.', "All right, all right, that's enough, it makes me cry."],
     ['lhu_4', 'רק בעיר הזאת. ... רק בעיר הזאת מחבקים אנשים ואז שואלים איך קוראים להם.', "Only in this city. ... Only in this city do they hug you and then ask your name."],
   ],
   l_hug_no: [
@@ -386,7 +384,7 @@ export const LINES = {
     ['lph_3', 'אם זה עולה לרשת, <תתייג|תתייגי> גם את החתול.', "If you post it, tag the cat too."],
   ],
   l_photo_no: [
-    ['lpx_1', 'בלי תמונות, בבקשה. אני באופן רשמי {חולה|חולה} היום.', "No pictures, please. Officially I'm ill today.", { mood:.3 }],
+    ['lpx_1', 'בלי תמונות, בבקשה. אני באופן רשמי חולה היום.', "No pictures, please. Officially I'm ill today.", { mood:.3 }],
     ['lpx_2', 'היי! ... <תמחק|תמחקי>, טוב? תודה.', "Hey! ... Delete that, all right? Thanks.", { mood:.5 }],
   ],
   l_selfie: [
@@ -414,7 +412,7 @@ export const LINES = {
   l_mimic_yes: [
     ['lmy_1', 'חחח! ככה אני {נראה|נראית}? ... ככה אני {נראה|נראית}?!', "Haha! Is that what I look like? ... Is that what I look like?!"],
     ['lmy_2', 'יותר עם הכתף. ... כן. עכשיו זה אני.', "More with the shoulder. ... Yes. Now that's me."],
-    ['lmy_3', 'רגע, עכשיו אני {עושה|עושה} אותך עושה אותי.', "Wait, now I'm doing you doing me."],
+    ['lmy_3', 'רגע, עכשיו אני עושה אותך עושה אותי.', "Wait, now I'm doing you doing me."],
   ],
   l_mimic_no: [
     ['lmn_1', 'מצחיק. בגן עשו את זה יותר טוב.', "Funny. In kindergarten they did that better.", { mood:.5 }],
@@ -427,7 +425,7 @@ export const LINES = {
   l_follow_no: [
     ['lfp_1', 'סליחה, <אתה הולך|את הולכת> אחריי? ... כי זה מרגיש ככה.', "Excuse me, are you following me? ... Because it feels like it.", { mood:.5 }],
     ['lfp_2', 'טוב, אני {עוצר|עוצרת}. <תעבור|תעברי> קדימה, בבקשה. ... הנה. שלום.', "All right, I'm stopping. Go ahead of me, please. ... There. Goodbye.", { mood:.5 }],
-    ['lfp_3', 'עוד צעד אחד אחריי ואני {נכנס|נכנסת} לחנות וצועק{|ת}.', "One more step behind me and I go into a shop and shout.", { mood:.6 }],
+    ['lfp_3', 'עוד צעד אחד אחריי ואני {נכנס|נכנסת} לחנות {וצועק|וצועקת}.', "One more step behind me and I go into a shop and shout.", { mood:.6 }],
   ],
   l_applaud: [
     ['lap_1', 'תודה, תודה! אנחנו פה כל ערב. ... כי אין לאן ללכת.', "Thank you, thank you! We're here every night. ... There is nowhere else to go."],
@@ -435,13 +433,13 @@ export const LINES = {
     ['lap_3', 'עוד! ... סליחה, זה אתם אמורים להגיד.', "More! ... Sorry, that's what you're supposed to say.", { to:'any' }],
   ],
   l_busk: [
-    ['lbu_1', 'זה היה כל כך משוחרר שמגיע לזה מטבע.', "That was so free that it deserves a coin."],
+    ['lbu_1', 'ככה, בלי בושה, באור יום? ... מגיע לך מטבע.', "Just like that, no shame, in daylight? ... You've earned a coin."],
     ['lbu_2', 'הנה, חמישה שקל. ... שלושה על הריקוד, שניים על האומץ.', "Here, five shekels. ... Three for the dancing, two for the courage."],
-    ['lbu_3', 'לא {ראיתי|ראיתי} דבר כזה מאז החתונה של בן דוד שלי. <קח|קחי>.', "I haven't seen anything like it since my cousin's wedding. Take this."],
+    ['lbu_3', 'לא ראיתי דבר כזה מאז החתונה של בן דוד שלי. <קח|קחי>.', "I haven't seen anything like it since my cousin's wedding. Take this."],
   ],
   l_pocket_yes: [
     ['lpc_1', 'היי!! היד שלך בכיס שלי!', "Hey!! Your hand is in my pocket!", { mood:.9, shout:1 }],
-    ['lpc_2', 'גנב{|ת}! ... מצטער, גנב! <תחזיר|תחזירי>!', "Thief! ... Give it back!", { mood:.9, shout:1, sex:'m', to:'m' }],
+    ['lpc_2', 'תפסתי אותך! ... <תחזיר|תחזירי>, עכשיו!', "Caught you! ... Give it back, now!", { mood:.9, shout:1 }],
     ['lpc_3', 'לא יפה! ... יש שם רק קבלות, אבל לא יפה!', "That's not nice! ... There are only receipts in there, but it's not nice!", { mood:.8, shout:1 }],
   ],
   l_pocket_no: [
@@ -454,7 +452,7 @@ export const LINES = {
     ['lpe_3', 'לא. לא, לא, לא. ... מישהו ראה משהו נופל לי?', "No. No, no, no. ... Did anybody see me drop something?", { mood:.6 }],
   ],
   l_shove_yes: [
-    ['lsv_1', 'מה <אתה דוחף|את דוחפת>?!', "What are you shoving for?!", { mood:.9, shout:1 }],
+    ['lsv_1', 'סליחה?! דחפת אותי עכשיו?!', "What are you shoving for?!", { mood:.9, shout:1 }],
     ['lsv_2', 'היי! ידיים אצלך!', "Hey! Keep your hands to yourself!", { mood:.8, shout:1 }],
     ['lsv_3', 'עוד פעם אחת. ... <תנסה|תנסי> עוד פעם אחת.', "Once more. ... Try that once more.", { mood:.9 }],
     ['lsv_4', 'יש פה מדרכה שלמה, ובחרת אותי?', "There's a whole pavement here, and you picked me?", { mood:.7 }],
@@ -494,11 +492,11 @@ export const LINES = {
   ],
   l_police: [
     ['lpl_1', 'משטרה? ... כן, אני {ממתין|ממתינה}. ... כן, עדיין {ממתין|ממתינה}. ... איזו מוזיקה יפה.', "Police? ... Yes, I'll hold. ... Yes, still holding. ... What lovely music."],
-    ['lpl_2', 'שלום, אני {רוצה|רוצה} לדווח. ... לא, לא על עצמי.', "Hello, I'd like to report something. ... No, not myself."],
+    ['lpl_2', 'שלום, אני רוצה לדווח. ... לא, לא על עצמי.', "Hello, I'd like to report something. ... No, not myself."],
   ],
   // ------------------------------------------------------------------ people around, when they notice something
   l_see_weird: [
-    ['lsa_1', 'לא להסתכל. ... <הסתכלת|הסתכלת>.', "Don't look. ... You looked.", { to:'any' }],
+    ['lsa_1', 'לא להסתכל. ... נו, הסתכלת.', "Don't look. ... You looked.", { to:'any' }],
     ['lsa_2', 'תל אביב. ... זה כל ההסבר.', "Tel Aviv. ... That's the whole explanation."],
     ['lsa_3', 'זה מיצג. ... זה בטוח מיצג. מי משלם על זה?', "It's a performance. ... It must be a performance. Who pays for it?"],
     ['lsa_4', 'בעיר אחרת היו שואלים. פה זה יום רביעי.', "In another city they would ask. Here it's just Wednesday."],
@@ -532,7 +530,7 @@ export const LINES = {
   ],
   l_see_kick: [
     ['lsl_1', 'מה זה אשם?', "What did that thing do to you?", { mood:.4 }],
-    ['lsl_2', 'גם אני {חולם|חולמת} על זה, אבל לא {עושה|עושה}.', "I dream of doing that too, but I don't.", { mood:.2 }],
+    ['lsl_2', 'גם אני {חולם|חולמת} על זה, אבל לא עושה.', "I dream of doing that too, but I don't.", { mood:.2 }],
     ['lsl_3', 'זה מהמסים שלנו!', "That's our taxes!", { mood:.5 }],
   ],
   l_see_theft: [
@@ -558,7 +556,7 @@ export const LINES = {
   l_see_climb: [
     ['lst_1', 'לרדת משם! ... או לפחות להגיד מה רואים!', "Come down from there! ... Or at least tell us what you can see!", { mood:.4, shout:1, to:'any' }],
     ['lst_2', 'בגיל הזה? ... יפה.', "At that age? ... Good for you."],
-    ['lst_3', 'אם נופלים, אני לא {ראיתי|ראיתי} כלום.', "If you fall, I saw nothing.", { mood:.3 }],
+    ['lst_3', 'אם נופלים, אני לא ראיתי כלום.', "If you fall, I saw nothing.", { mood:.3 }],
   ],
   l_see_help: [
     ['lsu_1', 'ככה צריך. ככה.', "That's how it should be. Just like that."],
@@ -576,7 +574,7 @@ export const LINES = {
   ],
   l_see_point: [
     ['lsy_a', 'מה יש שם? ... מה?', "What's up there? ... What?"],
-    ['lsy_b', 'אני לא {רואה|רואה} כלום. ... <אתה רואה|את רואה>?', "I can't see anything. ... Can you?"],
+    ['lsy_b', 'אני לא רואה כלום. ... <אתה רואה|את רואה>?', "I can't see anything. ... Can you?"],
     ['lsy_c', 'זה רחפן. ... או ציפור. ... או שטר.', "It's a drone. ... Or a bird. ... Or a banknote."],
     ['lsy_d', 'עומדים כאן עשרה אנשים, אז יש משהו.', "Ten people are standing here, so there must be something."],
   ],

@@ -90,7 +90,7 @@ export const VERBS = {
   climb:v('לטפס', 'Climb', 'climb', { not:'fallen', kind:'climb', k:.35, r:14, d:1.1, rank:21, s:2.2, at:1, clip:'climb_up' }),
   hugit:v('לחבק', 'Hug it', 'tree lean wall car', { not:'moving fallen', kind:'weird', k:.3, r:11, d:1, rank:17, hot:{ tree:42 }, s:2.8, clip:'hug', say:'l_hugit' }),
   smell:v('להריח', 'Smell', 'flower food tree plant', { d:1.4, rank:32, s:2, clip:'crouch_idle', say:'l_smell' }),
-  pick:v('לקטוף פרח', 'Pick a flower', 'flower', { not:'picked thing', kind:'theft', k:.1, d:1.4, rank:36, s:1.4, at:.8, clip:'pickup', say:'l_pick' }),
+  pick:v('לקטוף', 'Pick one', 'flower fruit', { not:'picked thing', kind:'theft', k:.1, d:1.4, rank:36, s:1.4, at:.8, clip:'pickup', say:'l_pick' }),
   pullups:v('מתח', 'Pull-ups', 'gym', { kind:'weird', k:.15, r:10, d:2.4, rank:60, s:4, clip:'cheer_2', say:'l_pullups' }),
   warm:v('להתחמם', 'Warm your hands', 'hot', { d:1.6, rank:44, s:3, clip:'hands_up', arms:1, say:'l_warm' }),
   waitbus:v('לחכות לאוטובוס', 'Wait for the bus', 'bus_stop', { d:2.4, rank:40, s:3, clip:'idle_waiting', say:'l_waitbus' }),
@@ -123,7 +123,7 @@ export const REPLIES = { greet:'greet', talk:'chat', beg:'coin', five:'five', hu
 /** groups of the wheel when more than eight things are possible: Hebrew, English, verbs */
 export const CATS = {
   talk:['לדבר', 'Talk', 'greet chat way politics compliment joke flirt gossip apologise thank calm complain warn beg talkto greetit call lift price ambulance police'],
-  hands:['ידיים', 'Hands', 'hug five shake dance coin give applaud help wake pet feed play come shoo sit lie lean climb hugit rock siton knock ring tidy clean pickup pick'],
+  hands:['ידיים', 'Hands', 'hug five shake dance coin give applaud help wake pet feed play come shoo sit lie lean climb hugit rock siton knock ring tidy clean pickup pick rummage'],
   nasty:['להציק', 'Be a pain', 'tease insult threaten mimic follow pocket shove trip hit throwat kick topple splash'],
   see:['להסתכל', 'Look', 'look photo selfie film wave peek read tear scribble names listen window smell note write'],
 };
@@ -139,14 +139,18 @@ export const PROPS = {
   sign:p('שלט', 'Sign', 'sign metal pole read', 'read'), cooler:p('מקרר שתייה', 'Drinks fridge', 'cold glass electric', 'look'), moto:p('קטנועים', 'Mopeds', 'bikes metal light', 'look'), ebike:p('אופניים חשמליים', 'E-bike', 'bikes metal light', 'look'), escooters:p('קורקינטים', 'Shared scooters', 'bikes metal light scooters', 'look'), artwork:p('פסל', 'Sculpture', 'art stone climb', 'look'), siglight:p('רמזור', 'Traffic light', 'metal pole electric button', 'press'),
   chairA:p('כיסא', 'Chair', 'seat metal light', 'sit'), chairW:p('כיסא', 'Chair', 'seat wood light', 'sit'), chairP:p('כיסא פלסטיק', 'Plastic chair', 'seat light', 'sit'), stool:p('כיסא בר', 'Bar stool', 'seat metal light', 'sit'), tblR:p('שולחן', 'Table', 'table light', 'look'), tblS:p('שולחן', 'Table', 'table light', 'look'), tblL:p('שולחן', 'Table', 'table', 'look'), tblH:p('שולחן בר', 'Bar table', 'table light', 'look'), para:p('שמשייה', 'Parasol', 'pole light', 'lean'), heat:p('תנור חימום', 'Patio heater', 'hot metal', 'warm'), menu:p('לוח תפריט', 'Menu board', 'read light food', 'read'), tubs:p('עציצים', 'Plant tubs', 'plant flower', 'smell'),
 };
-/** trees by the number of their kind in world/plants.js: name and tags */
-export const TREES = [['פיקוס', 'Ficus', 'climb'], ['פיקוס השדרות', 'Boulevard ficus', ''], ['סיגלון', 'Jacaranda', 'flower'], ['איקליפטוס', 'Eucalyptus', ''], ['דקל תמר', 'Date palm', 'palm'], ['וושינגטוניה', 'Fan palm', 'palm'], ['עץ זית', 'Olive tree', 'climb'], ['היביסקוס', 'Hibiscus', 'flower bush'], ['בוגנוויליה', 'Bougainvillea', 'flower bush'], ['ברוש', 'Cypress', ''], ['צאלון', 'Flame tree', 'climb'], ['מכנף', 'Tipuana', '']];
+/** trees and bushes by the name of their model in world/plants.js: name and tags */
+export const TREES = {
+  ficus:['פיקוס', 'Ficus', 'climb'], sissoo:['סיסם', 'Sissoo tree', ''], tipuana:['מכנף', 'Tipu tree', ''], pine:['אורן', 'Pine', ''], olive:['עץ זית', 'Olive tree', 'climb'], citrus:['עץ חושחש', 'Bitter orange tree', 'fruit'], bauhinia:['בוהיניה', 'Orchid tree', 'flower'],
+  cypress:['ברוש', 'Cypress', ''], jacaranda:['סיגלון', 'Jacaranda', ''], poinciana:['צאלון', 'Flame tree', 'climb'], poin:['צאלון', 'Flame tree', ''], brachy:['ברכיכיטון', 'Kurrajong', ''], eucalypt:['איקליפטוס', 'Eucalyptus', ''], date:['דקל תמר', 'Date palm', 'palm'], washi:['וושינגטוניה', 'Fan palm', 'palm'],
+  bush:['שיח', 'Bush', 'bush'], hibiscus:['היביסקוס', 'Hibiscus', 'flower bush'], bougain:['בוגנוויליה', 'Bougainvillea', 'flower bush'], oleander:['הרדוף', 'Oleander', 'flower bush'],
+};
 /** things that lie around or are carried: name, tags, model (things.js or life/gear.js), value in shekels */
 const i = (he, en, tags, model, nis = 0) => ({ he, en, tags, model, nis });
 export const ITEMS = {
   wallet:i('ארנק', 'Wallet', 'owned light', 'wallet', 120), phone:i('טלפון', 'Phone', 'owned light electric', 'phone', 900), keys:i('צרור מפתחות', 'Bunch of keys', 'owned light metal', 'keys'), bag:i('תיק בד', 'Tote bag', 'owned light', 'tote', 40), coin:i('מטבע', 'Coin', 'money light metal', 'coin', 5), note:i('שטר', 'Banknote', 'money light', 'banknote', 50),
-  coffee:i('קפה', 'Coffee', 'drink edible hot light', 'coffee_cup', 14), icecoffee:i('קפה קר', 'Iced coffee', 'drink edible cold light', 'juice_cup', 16), water:i('בקבוק מים', 'Bottle of water', 'drink edible light', 'water_bottle', 9), beer:i('בירה', 'Beer', 'drink edible glass light', 'beer_bottle', 22), sandwich:i('כריך', 'Sandwich', 'food edible light', 'pita', 32), pita:i('פלאפל בפיתה', 'Falafel in pita', 'food edible light', 'pita', 24), pastry:i('בורקס', 'Boureka', 'food edible light', 'slice', 14), flower:i('פרח', 'Flower', 'flower light gift', 'flower', 8), bouquet:i('זר פרחים', 'Bunch of flowers', 'flower light gift', 'bouquet', 45),
-  umbrella:i('מטרייה', 'Umbrella', 'light owned', 'umbrella_closed', 30), leaflet:i('עלון', 'Leaflet', 'light read', 'leaflet'), paper:i('נייר', 'Scrap of paper', 'light mess read', 'leaflet'), bottle:i('בקבוק ריק', 'Empty bottle', 'light glass mess', 'beer_bottle'), cup:i('כוס ריקה', 'Empty cup', 'light mess', 'coffee_cup'), book:i('ספר', 'Book', 'light read', 'book', 20), matkot:i('מטקה', 'Matkot bat', 'light wood', 'matkot', 60),
+  coffee:i('קפה', 'Coffee', 'drink edible hot light', 'coffee_cup', 14), icecoffee:i('קפה קר', 'Iced coffee', 'drink edible cold light', 'juice_cup', 16), water:i('בקבוק מים', 'Bottle of water', 'drink edible light', 'water_bottle', 9), beer:i('בירה', 'Beer', 'drink edible glass light', 'beer_bottle', 22), sandwich:i('כריך', 'Sandwich', 'food edible light', 'pita', 32), pita:i('פלאפל בפיתה', 'Falafel in pita', 'food edible light', 'pita', 24), pastry:i('בורקס', 'Boureka', 'food edible light', 'pastry', 14), flower:i('פרח', 'Flower', 'flower light gift', 'flower', 8), bouquet:i('זר פרחים', 'Bunch of flowers', 'flower light gift', 'bouquet', 45),
+  umbrella:i('מטרייה', 'Umbrella', 'light owned', 'umbrella_closed', 30), leaflet:i('עלון', 'Leaflet', 'light read', 'leaflet'), paper:i('נייר', 'Scrap of paper', 'light mess read', 'leaflet'), bottle:i('בקבוק ריק', 'Empty bottle', 'light glass mess', 'beer_bottle'), cup:i('כוס ריקה', 'Empty cup', 'light mess', 'coffee_cup'), book:i('ספר', 'Book', 'light read', 'book', 20), matkot:i('מטקה', 'Matkot bat', 'light wood', 'matkot', 60), orange:i('תפוז', 'Orange', 'food edible light', 'orange', 2),
 };
 /** names for the middle of the wheel */
 export const WHO = { me:['אני', 'Me'], police:['שוטר|שוטרת', 'Police officer'], medic:['פרמדיק|פרמדיקית', 'Medic'], builder:['פועל בניין', 'Builder'], courier:['שליח|שליחה', 'Courier'], business:['איש עסקים|אשת עסקים', 'Office worker'], sporty:['ספורטאי|ספורטאית', 'Runner'], old:['איש מבוגר|אישה מבוגרת', 'Older person'], man:['עובר אורח', 'Passer-by'], woman:['עוברת אורח', 'Passer-by'], self:['לבד ברחוב', 'On your own'], wall:['קיר', 'Wall'], door:['כניסה לבניין', 'Entrance'], cat:['חתול|חתולה', 'Cat'], dog:['כלב|כלבה', 'Dog'] };

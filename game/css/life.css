@@ -5,7 +5,7 @@
 .lw .n{font:700 2.5em/1 Karantina,sans-serif;color:var(--sun)}.lw .v{min-height:1.4em;font-weight:600;font-size:1.05em}
 .lw .it{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.55em;max-width:14em;font:600 1.06em/1.2 Heebo,sans-serif;color:var(--ink);background:rgba(20,17,13,.84);border:0;border-radius:2em;padding:.5em .95em .5em .5em;text-align:start;box-shadow:0 .2em .8em rgba(0,0,0,.35);cursor:pointer;transition:background .08s,transform .08s}
 .lw .it b,.lask button b{flex:none;display:grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;background:rgba(255,255,255,.16);font-weight:800;font-size:.86em}
-.lw .it.bad{background:rgba(92,28,18,.86)}.lw .it.sub{background:rgba(23,58,96,.88)}
+.lw .it.bad{background:rgba(92,28,18,.86)}.lw .it.grp{background:rgba(23,58,96,.88)}
 .lw .it.sel{background:var(--sun);color:#1d1206;transform:translate(-50%,-50%) scale(1.07)}.lw .it.sel b{background:rgba(0,0,0,.2)}
 .lask{position:absolute;left:50%;bottom:5.6em;transform:translateX(-50%);display:none;flex-direction:column;gap:.4em;width:min(34em,92vw);pointer-events:auto}.lask.on{display:flex}
 .lask .h{font:700 2em/1.05 Karantina,sans-serif;color:var(--sun);text-align:center;text-shadow:0 .06em .3em #000}

@@ -5,7 +5,7 @@ import { gear } from './gear.js';
 const R = Math.random, Q = new THREE.Quaternion(), QY = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), MAX = 40;
 const LIE = { flat:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI/2), side:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI/2), up:new THREE.Quaternion() };
 /** how a model rests on the ground; the rest stands upright */
-const POSE = { wallet:'flat', phone:'flat', keys:'flat', tote:'flat', coin:'flat', banknote:'flat', leaflet:'flat', book:'flat', flower:'side', bouquet:'side', matkot:'flat', umbrella_closed:'side', beer_bottle:'side', slice:'up', pita:'up' };
+const POSE = { wallet:'flat', phone:'flat', keys:'flat', tote:'flat', coin:'flat', banknote:'flat', leaflet:'flat', book:'flat', flower:'side', bouquet:'side', matkot:'flat', umbrella_closed:'side', beer_bottle:'side', pastry:'flat', pita:'flat' };
 export class Hands {
   constructor(L) { this.L = L; this.g = L.g; this.low = new Map(); L.g.things.ready.then(() => gear(L.g.things)); }
   /** height of the origin above the ground when the thing rests in its pose */

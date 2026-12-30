@@ -13,10 +13,10 @@ export class Finder {
   cell(k) { const C = this.g.phys.scells.get(k); if (!C) return null; let F = this.fine.get(k); if (!F || F.n !== C.l.length) { F = new Map(); F.n = C.l.length; for (const e of C.l) if (e.o.K) { const q = Math.floor(e.a[0]/8)*16384+Math.floor(e.a[2]/8), l = F.get(q); l ? l.push(e) : F.set(q, [e]); } this.fine.set(k, F); } return F; }
   props(x, z, r, f) {
     const R = r+1.4; for (let i = Math.floor((x-R)/8); i <= Math.floor((x+R)/8); i++) for (let j = Math.floor((z-R)/8); j <= Math.floor((z+R)/8); j++) { const l = this.cell(Math.floor(i/8)*4096+Math.floor(j/8))?.get(i*16384+j); if (l) for (const e of l) { if (dist2(e.a[0], e.a[2], x, z) > R*R) continue; const t = this.prop(e.o.K, e.o.i, e); if (t && !(e.off && !t.mk)) f(t); } }
-    const P = this.g.props, F = this.g.fields; for (const n of SOFT) for (const K of P.k[n] || []) F.near(K, x, z, R+1, i => { const t = this.prop(K, i); if (t) f(t); }); for (const q of this.g.plants.kinds || []) if (q.S.bush) F.near(q.K, x, z, R, i => { const t = this.prop(q.K, i); if (t) f(t); });
+    const P = this.g.props, F = this.g.fields; for (const n of SOFT) for (const K of P.k[n] || []) F.near(K, x, z, R+1, i => { const t = this.prop(K, i); if (t) f(t); }); for (const q of this.g.plants.kinds || []) if (q.k === 7 || q.k === 8) F.near(q.K, x, z, R, i => { const t = this.prop(q.K, i); if (t) f(t); });
   }
   prop(K, i, e) {
-    const L = K.tg ||= []; let t = L[i]; if (t !== undefined) return t; const tree = /^tree/.test(K.name), D = tree ? TREES[+K.name.slice(4)] : PROPS[K.name], it = K.items[i]; if (!D) return L[i] = null;
+    const L = K.tg ||= []; let t = L[i]; if (t !== undefined) return t; const tree = /^tree/.test(K.name), it = K.items[i], D = tree ? TREES[/^[a-z]+/.exec(this.g.plants.models[it.m]?.name || 'ficus')[0]] || TREES.ficus : PROPS[K.name]; if (!D) return L[i] = null;
     t = L[i] = new Target(tree ? 'tree' : 'prop', { K, i, e, it, kind:K.name }, tree ? [D[0], D[1]] : [D.he, D.en], tree ? ['tree', ...D[2].split(' ').filter(Boolean)] : ['prop', K.name, ...D.tags.split(' ')]); t.best = tree ? 'hugit' : D.best; t.x = it.x; t.y = it.y; t.z = it.z; t.yaw = it.yaw || 0;
     if (e?.kind === 'cyl') t.r = e.a[3]; else if (e) { t.x = e.a[0]; t.z = e.a[2]; t.box = [e.a[3], e.a[5], e.yaw]; } else if (K.name === 'busstop') t.box = [2, .72, t.yaw]; else t.r = .4; return t;
   }
