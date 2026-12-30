@@ -9,5 +9,5 @@ export async function houses(o = {}) {
   globalThis.document = { createElement:node, getElementById:() => null, body:node(), head:node(), addEventListener() {} };
   const { loadPack } = await import(GAME+'js/core/util.js'), { City } = await import(GAME+'js/world/city.js'), { Buildings } = await import(GAME+'js/world/buildings.js'), { Landmarks } = await import(GAME+'js/world/landmarks.js'), { Plan, FRONT, out, into } = await import(GAME+'js/world/rooms/plan.js');
   const [pack, lms] = await Promise.all([loadPack('assets/city/city.pack.json'), Landmarks.load().catch(() => []), Buildings.load()]), city = new City(pack), q = { name:'low' }, tex = new Proxy({ info:[] }, { get:(t, k) => t[k] ?? null });
-  const make = () => new Buildings(city, tex, { scene:{ add() {} }, q }, q, lms.flatMap(l => l.meta.replaces || [])); return { b:make(), make, city, Buildings, Plan, FRONT, out, into };
+  const make = () => new Buildings(city, tex, { scene:{ add() {} }, q }, q, lms.flatMap(l => l.meta.replaces || [])); const { Ground } = await import(GAME+'js/world/ground.js'), ground = () => new Ground(city, tex, { scene:{ add() {} }, q:{ name:'low', detail:1 } }); return { b:make(), make, city, ground, Buildings, Plan, FRONT, out, into };
 }

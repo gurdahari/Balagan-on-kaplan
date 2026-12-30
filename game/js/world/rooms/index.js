@@ -23,8 +23,8 @@ export class Rooms {
   /** every quarter of a second: the nearest shops get a room, far ones lose it */
   scan() {
     const P = this.g.player.pos, c = this.g.R.cam.position, r = this.lv.r, L = this.near ||= []; L.length = 0; this.plan.near(P.x, P.z, r+8, (e, d) => { if (Math.abs(e.unit.y-P.y) > 6 || !KIND[e.kind] || e.bad || e.later > this.g.time || !this.plan.of(e)) return; const p = e.plan, a = into(p, P.x, P.y, P.z), dx = Math.max(Math.abs(a[0])-p.w/2, 0), dz = a[2] > 0 ? a[2] : a[2] < -p.d ? -p.d-a[2]+6 : 0; e.dist = Math.hypot(dx, dz)+(a[2] > 0 || a[2] < -p.d || dx > 0 ? 0 : -50); L.push(e); });
-    L.sort((a, b) => a.dist-b.dist); const n = Math.min(L.length, this.lv.n); for (let i = 0; i < n; i++) L[i].want = L[i].dist < r; for (const e of L.slice(n)) e.want = false;
-    for (let i = this.list.length-1; i >= 0; i--) { const R = this.list[i], e = R.e; if (!L.includes(e)) e.dist = 99; if (R !== this.at && (e.dist > r+5 || !e.want && this.list.length >= this.lv.n && L[n-1]?.want && !L[n-1].room)) this.down(R); }
+    L.sort((a, b) => a.dist-b.dist); const n = Math.min(L.length, this.lv.n); for (let i = 0; i < n; i++) L[i].want = L[i].dist < r; let miss = false; for (let i = 0; i < L.length; i++) { if (i >= n) L[i].want = false; else if (L[i].want && !L[i].room) miss = true; }
+    for (let i = this.list.length-1; i >= 0; i--) { const R = this.list[i], e = R.e; if (!L.includes(e)) e.dist = 99; if (R !== this.at && (e.dist > r+5 || !e.want && miss && this.list.length >= this.lv.n)) this.down(R); }
     const J = this.job?.R; if (J && !L.includes(J.e)) this.down(J);
     if (!this.job && this.ready) for (let i = 0; i < n; i++) if (L[i].want && !L[i].room && this.list.length < this.lv.n && L[i].plan.holes.every(h => this.g.facades.front(h.G))) { this.start(L[i]); break; }
   }
