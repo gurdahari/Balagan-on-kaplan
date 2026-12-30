@@ -79,10 +79,19 @@ Compare every row with the text of its source once more before it is saved. That
 2. Dizengoff Center: 66 of 73 signs unchecked; the mall's own shop list would settle most of them.
 3. Read the lists of Azrieli and Sarona Market again after 60 days and compare them with `malls.tsv`.
 
-## Institutions (schools, scouts, synagogues, embassies ...): state 30 Dec 2026, 13:40 UTC, unfinished
-- **Done:** the city's 29 public lists of institutions are saved in `tools/map/inputs/institutions.json.xz` (key = layer number, names, kind, address, public hours, lon/lat; fetched 30 Dec 2026 by `tools/map/institutions.py fetch`, which only takes the fields named in it). Read through: play area and sea strip.
-- **Play area, sites:** 15 schools, 18 kindergartens, 3 youth movements, about 32 synagogues, 19 culture, 8 community, 23 embassies, 10 health funds, 22 pharmacies, 7 memorials, 8 sports halls, 50 shelters (about 17 real public ones).
-- **The scouts near Melchett** = "Kehilat HaTzofim", HaHashmonaim 25, at x -945 y -166: public lot of 1,162 m2, box -956..-916 / -182..-135, two buildings: id 32352 (2 floors, 1967) and id 36836 (2 floors, 1969, public). The game shows both as plain concrete houses, no yard, no fence, no sign.
-- **Open:** `build` part of `institutions.py` (one record per site, building id, lot outline, entrance side, fence, sign, hours, who is there), `tools/map/institutions.tsv`, `game/data/institutions.js`, comparison with our map for `city` (yards, fences) and `rooms` (insides).
-- **Next step:** hand table for what the city's lists lack (courts, post offices, organisations, colleges, hospital wings), then `build`.
-- Never shown or saved: two drug-treatment centres, phone numbers, persons on memorials. Pupils are not shown in the game.
+## Institutions (schools, scouts, synagogues, embassies ...), state 30 Dec 2026
+**Files.** `game/data/institutions.js` (for the game: `LIST`, `KINDS`, `WHO`) and `tools/map/institutions.tsv` (the same for people, with "our map shows" and "for") are made by `tools/map/institutions.py build` from `inputs/institutions.json.xz` (29 public lists of the city, fetched 30 Dec 2026) and `inputs/institutions_fix.txt` (by hand: names on the sign in both languages, what the lists lack, corrections). Never edit the two results.
+
+    cd tools/map; $S/work/venv/bin/python institutions.py build        # 15 s; needs the raw city files; FRONTS=<file> compares with the shop fronts of the game
+
+**A record:** `b` building numbers (= `bid` of the pack), `full` = the houses belong to it alone, `g` gate [x, y, outward x, y], `yard` outline, `in` = lies inside that other one, `n` kindergarten groups, `hall` / `court`, `h` real hours (prayer times), `st:'unknown'` = only an undated entry. `KINDS[k]`: usual hours `d f s` (Sunday-Thursday, Friday, Shabbat), `who` [weekday, evening, Shabbat], `fence`, `things` for the yard. y is north: in the game z = -y.
+
+**Numbers:** 287 places in the play area (16 schools, 18 kindergartens, 4 youth, 35 synagogues, 23 embassies, 22 organisations, 6 health funds, 18 pharmacies, 7 hospital houses and clinics of the hospital, 8 theatres, 6 museums, 4 community centres, 7 memorials, 50 shelters ...), 259 in the sea strip.
+
+**For `city`:** (1) none of the 33 yards has a fence or a gate: `yard`, `g`, `KINDS.fence`; (2) houses with `full:1` must not carry invented shop fronts: Tel Aviv Museum (45 now), Performing Arts Center with Opera and Cameri (63), Givon School (6), Zeitlin High School (6), Dubnov 8 kindergarten (4, one is a bar), National Insurance (5), Sanitas (8), Jabotinsky house (3), Ichilov (2), Kehilat Sinai (2); (3) 24 `full` houses are drawn as ordinary houses (city hall, scouts, 11 synagogues, yeshivot, kindergartens); the pack style `public` fits all of them.
+**For `rooms`:** 185 places have an inside worth entering ("rooms" in the column `for`); places without `full` take one front of the ground floor or stand on an upper floor (embassies, organisations). Kindergartens: house and fence only. No pupils, no children anywhere: at a school guard, teachers, caretaker, evening classes, ball players after hours, polling station on election day; at the scouts leaders and alumni, log structures, ropes, flag, shed.
+
+**The scouts near Melchett** = Kehilat HaTzofim, HaHashmonaim 25. The public lot (box -956..-916 / -182..-135) has two houses: 32352 in the south is the scouts' house (2 floors, 1967), 36836 in the north (2 floors, 1969) the synagogue Nahalat Avot, Borochov 24. The yard is the 284 m2 round the southern one, gate to HaHashmonaim. No picture or page about the yard was found: what stands in it is typical, not measured.
+
+**Not certain** (`unknown`): post offices, Goethe and Cervantes institutes, Romanian and Czech centres, BPM college, absorption ministry, Kehilat Sinai, Beit Tefilah Israeli, Da Vinci 14 (list point and address disagree). `old` = name from the city's building map without a date. Party houses other than Metzudat Ze'ev, police and MDA stations: none found in the area.
+**Left out on purpose:** two drug-treatment centres, telephone numbers, names of persons on memorials and of pharmacists.
