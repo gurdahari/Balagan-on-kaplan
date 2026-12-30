@@ -39,5 +39,6 @@ Settings: size of the picture (far .84, normal 1, close 1.18, very close 1.4), c
 ## Open
 * done 16:41: closer view over the shoulder while bound to somebody (`chat()` in camera.js reads `g.focus.p`): both in the picture, lens 4 degrees narrower, arm a fifth shorter; mouse and legs end it
 * done 16:57: on a phone the street sign stands beside the small map (it lay under the health bar)
+* done 17:03: on stairs and ramps the view leans with the way (`slope()` measures rise over run of the last steps, not the wanted speed): down it looks up to .50 rad towards the lower landing, up it lifts by .10, flat ground unchanged; looked at on the moving stairs of Azrieli in both directions
 * a better enlarging filter for pictures below full resolution
 * the houses' second level of detail (world/facades.js R0, R1) does not know the lens yet
