@@ -3,7 +3,17 @@ const PI = Math.PI;
 export const PLACES = {
   // the kiosk of Savta Mazal on Kaplan
   kiosk:[-105,-48.3,PI], mazal:[-105,-48.6,PI], counter:[-105,-51.5,0], kiosk_road:[-96,-60.2,PI/2], kiosk_bike:[-99.6,-52.6,PI/2],
-  c_dor:[193,-47.5,PI*.9], c_dor_road:[190,-58.9,PI/2], c_yair:[-214,-88.4,.2], c_yair_road:[-211,-81,-PI/2], c_rafi:[-602,100,.6], c_rafi_bike:[-598.6,103.2,-PI*.6], c_rafi_near:[-600.5,102.4,.6], c_rafi_road:[-597.5,108.8,-PI*.6],
+  c_dor:[193,-47.5,PI*.9], c_dor_road:[190,-58.9,PI/2], c_yair:[-214,-88.4,.2], c_yair_road:[-211,-81,-PI/2], c_rafi:[-602,100,.6], c_rafi_bike:[-605.6,101.2,-PI*.6], c_rafi_near:[-600.5,102.4,.6], c_rafi_road:[-597.5,108.8,-PI*.6],
+  // Sound Check: Shira on the south side of Kaplan, Yair on the north side, the traffic island between them
+  s_road:[33,-55,PI/2], s_near:[33.4,-45,-PI*.75], s_shira:[32.4,-43.2,PI*.9], s_yair:[67.4,-82.6,.4], s_mid:[57,-65.6,-PI/2],
+  // No Sides, Just Frames: south side of the rally between the stage and the entrance to Sarona
+  f_dubi:[306,-39.4,PI], f_dubi2:[324.6,-37.4,-PI/2], f_pair:[189.4,-40.4,PI/2], f_hana:[193.2,-39.3,1.4], f_shimon:[194.6,-39.5,-1.7], f_side:[322,-39,-PI*.6], f_gen:[318,-37.4,0], f_tal:[317,-37.6,PI/2], f_tomer:[319.2,-37.4,-PI/2], f_pick:[261,-41.4,-PI/2],
+  // Generator Chase: HaHashmonaim Street, then two stages on Kaplan
+  g_near:[-176,370.6,PI*.47], g_pick:[-133,374.8,PI/2], g_stage:[-60,-57.6,PI/2],
+  // Pulse: from Kaplan to the hospital
+  p_roni:[264,-41.2,PI*.9], p_amb:[268,-48.2,PI/2], p_far:[-149,-224,-2.94], p_door:[246.6,-853,3.0],
+  // Kaplan Switches Sides: the avenue of Sarona and two yards
+  k_samira:[83.5,64,PI/2], k_mid:[82.4,66.4,-PI/2], k_a_in:[41.4,66.6,0], k_a_gate:[43.2,69.4,0], k_b_in:[136.4,60.4,PI/2], k_b_out:[134.6,60.2,-PI/2],
   slip:[-101,-61.6,PI/2], curb:[-103.5,-57.6,PI*.86],
   // the plaza of Moti Megaphone
   moti:[-298,243,PI*.75], moti_van:[-303.5,262.2,PI/2], moti_boxes:[-295.4,241.4,0],

@@ -4,6 +4,8 @@
 .ms{display:grid;grid-template-columns:auto auto;align-items:center;gap:.1em .7em;background:rgba(20,17,13,.74);border-radius:.55em;padding:.4em .8em;min-width:11em}
 .ms .l{font-weight:600}.ms .v{font:700 1.75em/1 Karantina,sans-serif;font-variant-numeric:tabular-nums;justify-self:end;color:var(--sun)}
 .ms .b{grid-column:1/-1;height:.46em;border-radius:1em;background:rgba(255,255,255,.2);overflow:hidden}.ms .b i{display:block;height:100%;background:var(--sun);border-radius:1em;transition:width .12s linear}
+/* a pointer that should stand in the middle */
+.ms.mid .b{direction:ltr;position:relative;overflow:visible;height:.55em;margin:.25em 0 .15em}.ms.mid .b i{position:relative;background:none!important;transition:width .08s linear}.ms.mid .b i::after{content:'';position:absolute;right:-.45em;top:-.18em;width:.9em;height:.9em;border-radius:50%;background:currentColor}.ms.mid .b::before{content:'';position:absolute;left:50%;top:-.25em;bottom:-.25em;width:.18em;transform:translateX(-50%);background:#fff}
 .ms.warn .v{color:#ff7a5c}.ms.warn{animation:mw .7s infinite}@keyframes mw{50%{background:rgba(150,34,18,.82)}}
 .mpick{position:absolute;left:50%;bottom:4.2em;transform:translateX(-50%);display:none;flex-direction:column;gap:.45em;width:min(38em,92vw);pointer-events:auto}.mpick.on{display:flex}
 .mpick .h{font:700 2.5em/1 Karantina,sans-serif;color:var(--sun);text-align:center;text-shadow:0 .06em .3em #000}.mpick .d{text-align:center;font-weight:600;font-size:1.05em;margin-bottom:.4em;text-shadow:0 0 .4em #000}

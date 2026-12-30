@@ -17,13 +17,13 @@ import { Actor, Ride } from './actors.js';
 import { Run, Thing } from './run.js';
 import { KIND } from './steps.js';
 import { gear } from './props.js';
-import { walk, drive } from './nav.js';
+import { walk, drive, closed } from './nav.js';
 import { Phone } from '../ui/phone.js';
 Object.assign(TEXT, MT);
 const css = c => '#'+c.map(v => Math.round(Math.min(1, v)*255).toString(16).padStart(2, '0')).join('');
 export class Missions {
   constructor(g) {
-    this.g = g; this.save = new Save(g); gear(g.bodies); this.marks = new Marks(g); this.panel = new Panel(this); this.talk = new Talk(this); this.camera = new Camera(this); this.phone = new Phone(this); this.run = null; this.scene = null; this.busy = false; this.hold = false; this.old = []; this.sets = new Map(); this.wait4 = null; this.doors = []; this.roamT = 0; this.B = []; this.moment = { kind:null, n:0, t:99, phase:null }; this.nav = null;
+    this.g = g; closed(g); this.save = new Save(g); gear(g.bodies); this.marks = new Marks(g); this.panel = new Panel(this); this.talk = new Talk(this); this.camera = new Camera(this); this.phone = new Phone(this); this.run = null; this.scene = null; this.busy = false; this.hold = false; this.old = []; this.sets = new Map(); this.wait4 = null; this.doors = []; this.roamT = 0; this.B = []; this.moment = { kind:null, n:0, t:99, phase:null }; this.nav = null;
     this.me = { get x() { return g.player.pos.x; }, get y() { return g.player.pos.y; }, get z() { return g.player.pos.z; }, get speed() { const P = g.player; return P.car ? P.car.v.speed : P.speed || 0; } };
     g.on('rally', e => { if (e?.step) Object.assign(this.moment, { kind:e.step, n:this.moment.n+1, t:0, phase:e.phase, text:e.text, who:e.who }); });
     g.on('crash', (c, e) => this.bang(c, e)); g.on('wasted', () => { if (!g.heat) g.after(2.6, () => this.onDown('wasted')); }); addEventListener('pagehide', () => this.auto()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.auto(); });
@@ -41,9 +41,11 @@ export class Missions {
   // ------------------------------------------------------------------ playing
   start(M, o = {}) {
     if (typeof M === 'string') M = this.mission(M); if (this.run || !M) return false; const g = this.g; if (M.make) M = { ...M, ...M.make(this, o) }; this.phone.close(); this.camera.close(); this.panel.over(); this.busy = true; g.hud.hint(null);
-    const go = () => { this.tidy(); for (const d of this.doors) this.unhost(d); this.nav = null; g.route = null; this.run = new Run(this, M); this.start0(M); this.named = !M.title || M.quiet; g.sound.play('ui_confirm', { vol:.6 }); this.run.start(o.from || 0); };
+    const go = () => { this.tidy(); for (const d of this.doors) this.unhost(d); this.nav = null; g.route = null; this.run = new Run(this, M); this.bodies(M); this.start0(M); this.named = !M.title || M.quiet; g.sound.play('ui_confirm', { vol:.6 }); this.run.start(o.from || 0); };
     const R = g.rally; if (R?.on && M.rally !== R.R.era && M.rally !== true) this.cover(() => { R.stop(); go(); }); else go(); return true;
   }
+  /** bodies of everybody who will appear are fetched at once, so that nobody enters the picture late */
+  bodies(M) { const N = new Set([CAST[M.who]?.av]), add = S => { for (const k in S) if (!S[k].car && !S[k].thing) N.add(S[k].av || (CAST[S[k].who || k] || CAST.extra).av); }; for (const s of M.steps) if (s.spawn && typeof s.spawn !== 'function') add(s.spawn); for (const k of M.cast || []) N.add(CAST[k]?.av || k); this.g.bodies.need([...N].filter(k => k && this.g.bodies.av[k] && !this.g.bodies.av[k].state)); }
   start0(M) { const g = this.g; if (M.hours !== undefined || M.weather) g.sky.set(M.hours, M.weather); if (this.cars0 === undefined) this.cars0 = g.cars.density; g.cars.density = M.cars ?? this.cars0; if (g.heat?.clear) g.heat.clear(); this.music(null); }
   /** curtain: black, f(), open again */
   cover(f) { const I = this.g.inside; this.dark = true; I.fade(() => { f(); this.dark = false; }); }
@@ -56,7 +58,7 @@ export class Missions {
   lost(why) { const g = this.g; this.wait4 = { why, t:0 }; this.scene = null; this.panel.bars(false); this.panel.shut(); this.talk.stop(); this.camera.close(); this.save.d.stats.failed++; this.music(null); g.sound.play('music_fail', { vol:.7, bus:'music' }); this.panel.result({ ok:false, title:'m_failed', sub:why, ms:1e6 }); g.route = null; g.emit('mission', { id:this.run.M.id, ok:false }); }
   retry() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); m.tries++; m.restore(); m.start(m.cp); }); }
   giveup() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); const P = this.g.player, at = P.pos, x = at.x, z = at.z; this.alive(); m.clear(); this.leave(m); if (!P.car) this.stand(x, z, P.yaw); this.quiet = 8; }); }
-  leave(m) { const g = this.g; m.s && KIND[m.s.k].stop?.(m, m.s); m.s = null; for (const k in m.A) { const a = m.A[k]; if (a instanceof Actor && !a.car) { const p = a.p; if (p.home || p.state === 'sit') this.old.push(a); else { p.mission = p.keep = false; p.brain = null; p.state = 'walk'; } } else this.old.push(a); if (a instanceof Ride && !a.mine && a.pilot) a.stop(); } m.A = {}; m.clear(); this.run = null; this.scene = null; this.busy = this.hold = false; g.hud.objective(''); if (this.cars0 !== undefined) { g.cars.density = this.cars0; this.cars0 = undefined; } this.refresh(); }
+  leave(m) { const g = this.g; m.s && KIND[m.s.k].stop?.(m, m.s); m.s = null; for (const k in m.A) { const a = m.A[k]; if (a instanceof Actor && !a.car) { const p = a.p; if (p.home || p.state === 'sit') this.old.push(a); else { p.mission = p.keep = false; p.own = p.brain = null; p.state = 'walk'; } } else this.old.push(a); if (a instanceof Ride && !a.mine && a.pilot) a.stop(); } m.A = {}; m.clear(); this.run = null; this.scene = null; this.busy = this.hold = false; g.hud.objective(''); if (this.cars0 !== undefined) { g.cars.density = this.cars0; this.cars0 = undefined; } this.refresh(); }
   /** things of the last mission disappear when nobody is near them any more */
   tidy(all = true) { const p = this.g.player.pos; this.old = this.old.filter(a => { if (a instanceof Ride && a.mine) return true; if (!all && dist2(a.x, a.z, p.x, p.z) < 85*85) return true; a.gone(); return false; }); }
   onDown(why) { if (this.run && !this.wait4) { this.run.fail(why === 'busted' ? 'm_busted' : 'm_dead'); return true; } if (this.run) return true; if (this.g.heat) return false; this.cover(() => { this.alive(); }); return true; }

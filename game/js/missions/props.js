@@ -2,7 +2,7 @@
 import { THREE, Geo, std } from '../render/shared.js';
 import { PropGeo } from '../actors/bodies.js';
 const STEEL = [.62,.64,.66], DARK = [.06,.06,.07], WHITE = [.93,.92,.88], RED = [.74,.10,.07], TEAL = [.05,.42,.42], WOOD = [.55,.36,.20], CREAM = [.90,.84,.70], YEL = [.95,.70,.08], CARD = [.62,.45,.28];
-const SIGN = { mazal:['#ffb52e','#7a1d10','פלאפל סבתא מזל'], menu:['#1d2420','#f2efe2','חצי מנה · מנה · בלי ויכוחים'], rita:['#1f2a6b','#ffd23c','ריטה סירנה · גרר ומוסך'], moti:['#111111','#ffd23c','מוטי מגפון · הגברה'], live:['#d4142a','#ffffff','נתי לייב'], none:['#8a8f8c','#ffffff',''] };
+const SIGN = { mazal:['#ffb52e','#7a1d10','פלאפל סבתא מזל'], menu:['#1d2420','#f2efe2','חצי מנה · מנה · בלי ויכוחים'], rita:['#1f2a6b','#ffd23c','ריטה סירנה · גרר ומוסך'], moti:['#111111','#ffd23c','מוטי מגפון · הגברה'], live:['#d4142a','#ffffff','נתי לייב'], only_a:['#1c57b8','#ffffff','רק אנחנו מאחדים!'], only_b:['#f1ead2','#1c2d55','רק אנחנו מאחדים!'], print:['#7a1f6a','#ffffff','דפוס סמירה · מדפיסים, לא מתערבים'], tender:['#e9e4d6','#8a2a12','רכוש האחים טנדר. מוטי, לא לגעת!'], yes:['#ffffff','#c4213c','בועז, תתחתן איתי?'], yes2:['#ffffff','#1c57b8','נועה, תתחתני איתי?'], none:['#8a8f8c','#ffffff',''] };
 const NAMES = Object.keys(SIGN);
 let sheet = null;
 function signs() { // all written boards in one picture
@@ -36,6 +36,15 @@ const MAKE = {
   chair(g) { for (const s of [-1, 1]) { g.bar([s*.22,0,.22], [s*.22,.86,-.2], .014, STEEL, 0, 5); g.bar([s*.22,0,-.24], [s*.22,.46,.2], .014, STEEL, 0, 5); } g.box(0, .44, 0, .44, .03, .40, [.92,.92,.90]); g.box(0, .62, -.13, .44, .22, .03, [.92,.92,.90]); },
   tent(g) { for (const s of [-1, 1]) for (const z of [-1, 1]) g.bar([s*1.4,0,z*1.4], [s*1.4,2.1,z*1.4], .025, STEEL, 0, 6); for (let i = 0; i < 4; i++) { const a = i*Math.PI/2, r = 2.05, p = t => [Math.cos(t+Math.PI/4)*r, 2.08, Math.sin(t+Math.PI/4)*r], A = p(a), B = p(a+Math.PI/2); g.tri(B, A, [0,2.85,0], i%2 ? WHITE : [.90,.70,.20]); g.tri(A, B, [0,2.83,0], [.7,.66,.5]); } },
   cone(g) { g.box(0, 0, 0, .34, .03, .34, DARK); g.cyl(0, .03, 0, .13, .025, .52, 12, [.95,.36,.05]); g.cyl(0, .24, 0, .092, .070, .11, 12, WHITE, 0, false); },
+  /** a rolled banner */
+  roll(g) { g.bar([-1.1,.16,0], [1.1,.16,0], .13, WHITE, 0, 12); g.bar([-1.25,.16,0], [1.25,.16,0], .03, WOOD, 0, 7); for (const x of [-.5, .5]) g.bar([x-.03,.16,0], [x+.03,.16,0], .137, [.12,.30,.62], 0, 12); },
+  banner_a(g, b) { for (const s of [-1, 1]) g.bar([s*3.1,0,0], [s*3.1,2.75,0], .035, WOOD, 0, 7); board(b, 'only_a', 0, 2.25, .03, 6.1, .92, -.03); }, banner_b(g, b) { for (const s of [-1, 1]) g.bar([s*3.1,0,0], [s*3.1,2.75,0], .035, WOOD, 0, 7); board(b, 'only_b', 0, 2.25, .03, 6.1, .92, -.03); },
+  board_yes(g, b) { for (const s of [-1, 1]) g.bar([s*1.3,0,0], [s*1.3,2.2,0], .022, WOOD, 0, 7); board(b, 'yes', 0, 1.95, .02, 2.7, .5, -.02); }, board_yes2(g, b) { for (const s of [-1, 1]) g.bar([s*1.3,0,0], [s*1.3,2.2,0], .022, WOOD, 0, 7); board(b, 'yes2', 0, 1.95, .02, 2.7, .5, -.02); },
+  label(g, b) { g.box(0, 0, 0, .62, .10, .012, WHITE); board(b, 'tender', 0, .05, .008, .60, .09); },
+  mixer(g) { for (const s of [-1, 1]) { g.bar([s*.5,0,-.25], [-s*.5,.82,-.25], .018, STEEL, 0, 6); g.bar([s*.5,0,.25], [-s*.5,.82,.25], .018, STEEL, 0, 6); } g.box(0, .84, 0, 1.15, .10, .62, DARK); for (let i = 0; i < 12; i++) { g.box(-.48+i*.087, .945, .08+(i*7%5)*.03, .03, .012, .05, WHITE); for (let j = 0; j < 3; j++) g.cyl(-.48+i*.087, .94, -.22+j*.08, .014, .014, .022, 8, [[.8,.2,.1],[.2,.5,.8],[.3,.6,.2]][j]); } },
+  tyre(g) { g.bar([-.09,.3,0], [.09,.3,0], .30, DARK, 0, 18); g.bar([-.095,.3,0], [.095,.3,0], .17, STEEL, 0, 14); },
+  table(g) { g.box(0, .72, 0, 1.5, .04, .7, WOOD); for (const x of [-.65, .65]) for (const z of [-.28, .28]) g.bar([x,0,z], [x,.72,z], .02, STEEL, 0, 6); },
+  tray(g) { g.box(0, 0, 0, .62, .03, .42, STEEL); for (let i = 0; i < 12; i++) g.cyl(-.24+(i%4)*.16, .03, -.12+(i/4|0)*.12, .034, .028, .05, 8, [.42,.22,.05]); },
   car_seat(g) { g.box(0, 0, 0, .5, .1, .5, DARK); },
 };
 const CAT = { ginger:[.80,.42,.14], grey:[.42,.42,.44], black:[.05,.05,.055], white:[.90,.88,.84] };
@@ -56,4 +65,5 @@ export function gear(B) {
   const mg = new PropGeo(); mg.tube([0,0,0], [0,0,.24], .035, .11, WHITE, 0, 14, false); mg.tube([0,0,-.08], [0,0,0], .03, .035, RED, 0, 10); mg.box(0, -.07, -.02, .03, .12, .04, DARK); B.prop('mi_mega', mg);
   const bg = new PropGeo(); bg.box(0, -.18, 0, .24, .28, .14, [.86,.70,.42]); bg.tube([-.06,-.05,0], [.06,-.05,0], .006, .006, DARK, 0, 5); B.prop('mi_food', bg);
   const ring = new PropGeo(); ring.box(0, 0, 0, .06, .045, .06, [.45,.05,.10]); B.prop('mi_ring', ring);
+  const rl = new PropGeo(); rl.tube([-.95,0,.02], [.95,0,.02], .11, .11, WHITE, 0, 12); rl.tube([-1.08,0,.02], [1.08,0,.02], .025, .025, WOOD, 0, 7); for (const x of [-.45, .45]) rl.tube([x-.03,0,.02], [x+.03,0,.02], .117, .117, [.12,.30,.62], 0, 12); B.prop('mi_roll', rl);
 }
