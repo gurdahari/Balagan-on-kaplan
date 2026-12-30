@@ -10,7 +10,7 @@ export const GR = {
 };
 export class Physics {
   static async create() { const R = RAPIER.default || RAPIER; await R.init(); return new Physics(R); }
-  constructor(R) { this.R = R; this.w = new R.World({ x:0, y:-9.81, z:0 }); this.w.timestep = H; this.w.numSolverIterations = 4; this.eq = new R.EventQueue(true); this.acc = 0; this.alpha = 0; this.hits = []; this.ray = new R.Ray({x:0,y:0,z:0}, {x:0,y:-1,z:0}); this.fixed = this.w.createRigidBody(R.RigidBodyDesc.fixed()); this.time = 0; this.slow = 1; this.scells = new Map(); }
+  constructor(R) { this.R = R; this.w = new R.World({ x:0, y:-9.81, z:0 }); this.w.timestep = H; this.w.numSolverIterations = 4; this.eq = new R.EventQueue(true); this.acc = 0; this.alpha = 0; this.hits = []; this.ray = new R.Ray({x:0,y:0,z:0}, {x:0,y:-1,z:0}); this.fixed = this.w.createRigidBody(R.RigidBodyDesc.fixed()); this.time = 0; this.slow = 1; this.scells = new Map(); this.patches = []; }
   /** triangles that stand still. Without density: otherwise the fixed body weighs all of its colliders again in the step after each new one (up to 100 ms) */
   mesh(P, I, o = {}) { const d = this.R.ColliderDesc.trimesh(P, I).setDensity(0).setFriction(o.friction ?? .8).setRestitution(.05).setCollisionGroups(o.groups ?? GR.static); const c = this.w.createCollider(d, this.fixed); c.tag = o.tag; return c; }
   box(x, y, z, hx, hy, hz, yaw = 0, o = {}) { const d = this.R.ColliderDesc.cuboid(hx, hy, hz).setDensity(0).setTranslation(x, y, z).setRotation({ x:0, y:Math.sin(yaw/2), z:0, w:Math.cos(yaw/2) }).setFriction(o.friction ?? .7).setCollisionGroups(o.groups ?? GR.static); return this.w.createCollider(d, this.fixed); }
@@ -20,8 +20,13 @@ export class Physics {
   make(e) { if (e.off || e.col) return; const [x, y, z, p, q, r] = e.a, o = e.o.groups === undefined ? { ...e.o, groups:GR.thin } : e.o; e.col = e.kind === 'cyl' ? this.cyl(x, y, z, p, q, o) : this.box(x, y, z, p, q, r, e.yaw, o); e.col.item = e; }
   /** takes a list of what prop() gave out of the world for good: a quarter goes */
   forget(L) { const S = new Map(); for (const e of L) { const k = Math.floor(e.a[0]/64)*4096+Math.floor(e.a[2]/64); (S.get(k) || S.set(k, new Set()).get(k)).add(e); if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } e.off = true; } for (const [k, s] of S) { const c = this.scells.get(k); if (!c) continue; c.l = c.l.filter(e => !s.has(e)); if (!c.l.length) this.scells.delete(k); } }
+  /** small meshes that change (shop openings): like prop, they exist only near `focus`; unpatch takes one away for good */
+  patch(x, z, P, I, o) { const e = { x, z, P, I, o, col:null, on:false }; this.patches.push(e); return e; }
+  repatch(e, P, I) { e.P = P; e.I = I; if (e.on) this.setPatch(e, true); }
+  setPatch(e, on) { e.on = on; if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } if (on && e.I.length) e.col = this.mesh(e.P, e.I, e.o); }
+  unpatch(e) { this.setPatch(e, false); const i = this.patches.indexOf(e); if (i >= 0) this.patches.splice(i, 1); }
   drop(e) { e.off = true; if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } }
-  focus(list, near = 92, far = 128) { for (const c of this.scells.values()) { let d = 1e9; for (const p of list) d = Math.min(d, Math.max(Math.abs(c.x-p.x), Math.abs(c.z-p.z))-32); if (!c.on && d < near) { c.on = true; for (const e of c.l) this.make(e); } else if (c.on && d > far) { c.on = null; for (const e of c.l) if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } } } }
+  focus(list, near = 92, far = 128) { for (const c of this.scells.values()) { let d = 1e9; for (const p of list) d = Math.min(d, Math.max(Math.abs(c.x-p.x), Math.abs(c.z-p.z))-32); if (!c.on && d < near) { c.on = true; for (const e of c.l) this.make(e); } else if (c.on && d > far) { c.on = null; for (const e of c.l) if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } } } for (const e of this.patches) { let d = 1e9; for (const p of list) d = Math.min(d, Math.max(Math.abs(e.x-p.x), Math.abs(e.z-p.z))-32); if (!e.on && d < near) this.setPatch(e, true); else if (e.on && d > far) this.setPatch(e, false); } }
   /** rays see a new collider only after a step: a step of no length does it, before somebody is put on new ground */
   settle() { this.w.timestep = 1e-5; this.w.step(this.eq); this.eq.drainContactForceEvents(() => {}); this.w.timestep = H; }
   /** ground, walls and houses of a quarter in pieces of at most 64 m (world/maker.js); `free` takes them away again */

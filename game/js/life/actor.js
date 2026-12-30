@@ -26,21 +26,21 @@ export class Actor {
   /** what the body does when nothing else is asked for */
   pose(n) { this.base = this.clip(n); const d = this.base && !this.seat && !this.moving && this.clip(n+'_down'); if (d) { this.p.act(d, { once:true, next:this.base, fade:.25 }); this.till = this.T+this.info(d).dur; return this.info(d).dur; } if (!this.till && !this.moving) this.rest(.35); return 0; }
   rest(fade = .35) { const p = this.p; if (this.seat) { const b = this.base; if (b && SEAT.test(b)) { p.act(b, { fade }); if (p.arms) this.arms(null); } else { p.act(this.sitting, { fade }); this.arms(b); } } else { p.act(this.base && !this.moving ? this.base : null, { fade }); if (this.lay && !this.moving) this.arms(null); } }
-  arms(n, mask = 'arms') { const p = this.p; n = this.clip(n); if (p.arms === n) return; p.hold(n, n ? mask : undefined); if (!n) p.arms = null; this.lay = !!n; }
+  arms(n, mask = 'arms') { const p = this.p; if (this.down) return; n = this.clip(n); if (p.arms === n) return; p.hold(n, n ? mask : undefined); if (!n) p.arms = null; this.lay = !!n; }
   /** plays a motion; loops last `s` seconds. Returns the seconds it takes */
   act(n, s) {
-    n = this.clip(n); if (!n) return s || .3; const c = this.info(n), p = this.p, d = c.loop ? s || 3 : c.dur; if (this.seat) { if (SEAT.test(n)) p.act(n, { fade:.35 }); else if (c.loop) this.arms(n); else p.gesture(n, { mask:'upper', w:1, fade:.25 }); } else if (this.moving) { if (c.loop) this.arms(n, 'upper'); else p.gesture(n, { mask:'upper', w:1, fade:.2 }); } else { if (this.lay) this.arms(null); p.act(n, c.loop ? { fade:.35 } : { once:true, next:'loco', fade:.25 }); if (c.path || c.turn) this.along(c); }
+    n = this.clip(n); if (!n || this.down) return s || .3; const c = this.info(n), p = this.p, d = c.loop ? s || 3 : c.dur; if (this.seat) { if (SEAT.test(n)) p.act(n, { fade:.35 }); else if (c.loop) this.arms(n); else p.gesture(n, { mask:'upper', w:1, fade:.25 }); } else if (this.moving) { if (c.loop) this.arms(n, 'upper'); else p.gesture(n, { mask:'upper', w:1, fade:.2 }); } else { if (this.lay) this.arms(null); p.act(n, c.loop ? { fade:.35 } : { once:true, next:'loco', fade:.25 }); if (c.path || c.turn) this.along(c); }
     this.till = this.T+d-(c.loop ? 0 : .22); return d;
   }
   /** a short motion on top of whatever the body does */
-  sign(n) { n = this.clip(n); if (!n) return 0; const c = this.info(n); if (c.loop) return this.act(n, 2.4); this.p.gesture(n, { mask:'upper', w:.95, fade:.2 }); return c.dur; }
+  sign(n) { n = this.clip(n); if (!n || this.down) return 0; const c = this.info(n); if (c.loop) return this.act(n, 2.4); this.p.gesture(n, { mask:'upper', w:.95, fade:.2 }); return c.dur; }
   look(o, s = 3) { if (o) this.p.lookAt(o.x, o.head ?? (o.y ?? 0)+1.6, o.z, s); }
   face(o) { if (o && !this.seat) this.turn = Math.atan2(o.x-this.p.x, o.z-this.p.z); }
   // ------------------------------------------------------------------ speaking
   /** one line [id, he, en, options]; returns its length */
   say(q, o = {}, you) {
     const p = this.p, to = you || this.S.who(heardBy(this.S.def, this.id, o)), m = o.mood ?? this.q.mood ?? .3; p.mood = o.shout ? .9 : m; p.say = 0; if (to) { this.look(to, 6); if (!this.moving && !this.seat && to !== this && Math.abs(wrap(Math.atan2(to.x-p.x, to.z-p.z)-p.yaw)) > .5 && !o.stay) this.face(to); }
-    const s = this.g.scape.talk.line(p, o.shout ? [q[0], q[1], q[2], { ...q[3], shout:true }] : q, to ? to.sex || to.p?.sex || 'm' : 'm'); if (o.do) this.act(o.do, s); else if (!this.till || this.T > this.till-.3) { const L = TALK[m > .72 || o.shout ? 2 : m > .45 ? 1 : 0].filter(n => this.clip(n)), n = any(L), h = !this.seat && !this.moving && R() < .55 && !this.held() && HANDS_OF.find(w => w[0].test(q[1]))?.[1]; if (n) this.act(n, s+.2); if (h && this.clip(h)) this.g.after(.12, () => { if (this.ok && !this.seat) this.sign(h); }); } return s;
+    const s = this.g.scape.talk.line(p, o.shout ? [q[0], q[1], q[2], { ...q[3], shout:true }] : q, to ? to.sex || to.p?.sex || 'm' : 'm'); this.S.hush(s); if (o.do) this.act(o.do, s); else if (!this.till || this.T > this.till-.3) { const L = TALK[m > .72 || o.shout ? 2 : m > .45 ? 1 : 0].filter(n => this.clip(n)), n = any(L), h = !this.seat && !this.moving && R() < .55 && !this.held() && HANDS_OF.find(w => w[0].test(q[1]))?.[1]; if (n) this.act(n, s+.2); if (h && this.clip(h)) this.g.after(.12, () => { if (this.ok && !this.seat) this.sign(h); }); } return s;
   }
   get sex() { return this.p.sex; }
   /** somebody else speaks: a listening body, now and then */
@@ -79,15 +79,18 @@ export class Actor {
   speed(o) { this.top = o.run ? 3.3+this.p.r*.7 : o.v || clamp(this.p.v0, 1.05, 1.5); }
   /** walks up to somebody who may move */
   to(w, gap = 1.1, o = {}) { const d0 = this.seat ? this.rise() : 0, d = Math.hypot(w.x-this.p.x, w.z-this.p.z); if (d < gap+.12 && !o.keep) { this.face(w); this.look(w); return 0; } this.go(w.x, w.z, o); this.goal = w; this.gap = gap; this.keepUp = !!o.keep; this.limit = this.T+d/this.top*1.6+4+d0; return d/this.top; }
+  /** comes nearer and waits for the cue, that many metres before the point */
+  near(x, z, gap) { this.go(x, z, { v:1.6, wait:true }); const L = [[this.p.x, this.p.z], ...(this.path || [])]; let s = gap; for (let i = L.length-1; i > 0; i--) { const a = L[i-1], b = L[i], d = Math.hypot(b[0]-a[0], b[1]-a[1]); if (d >= s) { const k = 1-s/d; L.length = i; L.push([a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]); this.path = L.slice(1); return; } s -= d; } this.halt(); }
   halt() { this.path = this.goal = null; this.keepUp = false; if (!this.slide) this.rest(.3); }
-  arrive() { const o = this.o || {}, w = this.goal; this.path = this.goal = null; if (w) { this.face(w); this.look(w); } else if (o.yaw !== undefined) this.turn = o.yaw; if (o.sit && !o.sit.occ) { this.sit(o.sit); return; } this.rest(.3); }
+  arrive() { const o = this.o || {}, w = this.goal; this.path = this.goal = null; if (o.then) { this.rest(.2); return o.then(); } if (w) { this.face(w); this.look(w); } else if (o.yaw !== undefined) this.turn = o.yaw; if (o.sit && !o.sit.occ) { this.sit(o.sit); return; } if (o.wait && !this.p.wear.some(w => w.sc)) { this.act('phone_text', 40); return; } this.rest(.3); }
   /** thirty small decisions a second: which way, how fast, around what */
   step(dt, near) {
     const p = this.p, T = this.T, g = this.g; if (p.state !== this.st) { if (this.down) { if (p.state !== 'walk') return; this.down = false; p.state = this.st = 'scene'; p.edge = null; this.rest(.3); } else { this.S.lost(this); return; } }
     const s = this.slide; if (s) { this.glide(s, p, dt); return; }
     if (this.till && T > this.till) { this.till = 0; if (!this.moving) this.rest(.4); else if (this.lay) this.arms(null); } if (this.seat) { p.v = 0; return; }
-    let tx, tz, want = 0; const w = this.goal; if (w) { const d = Math.hypot(w.x-p.x, w.z-p.z); if (d < this.gap+(this.keepUp ? .1 : 0)) { if (!this.keepUp) { this.arrive(); } } else { if (d > 26 && !(this.pt > T)) { this.pt = T+2.5; this.path = walk(g, p.x, p.z, w.x, w.z).slice(1, -1).map(q => [q[0], q[2]]); } else if (d < 22) this.path = null; if (!this.path?.length) { tx = w.x; tz = w.z; want = Math.min(this.top, (d-this.gap)*1.7+.45); } } }
-    if (this.path?.length) { const q = this.path[0], d = Math.hypot(q[0]-p.x, q[1]-p.z), last = this.path.length === 1; if (d < (last ? .16 : .9)) { this.path.shift(); if (!this.path.length && !this.goal) { this.path = null; this.arrive(); } } else { tx = q[0]; tz = q[1]; want = last ? Math.min(this.top, .4+d*1.9) : this.top; } }
+    if ((this.path || this.goal) && T > (this.eyeT || 0)) { const P = g.player.pos; this.eyeT = T+.45; this.unseen = (p.x-P.x)**2+(p.z-P.z)**2 > 200 && !this.S.D.stage.seen(p.x, p.y, p.z); } const top = this.unseen ? Math.max(this.top, 3.4) : this.top; // out of sight nobody dawdles
+    let tx, tz, want = 0; const w = this.goal; if (w) { const d = Math.hypot(w.x-p.x, w.z-p.z); if (d < this.gap+(this.keepUp ? .1 : 0)) { if (!this.keepUp) { this.arrive(); } } else { if (d > 26 && !(this.pt > T)) { this.pt = T+2.5; this.path = walk(g, p.x, p.z, w.x, w.z).slice(1, -1).map(q => [q[0], q[2]]); } else if (d < 22) this.path = null; if (!this.path?.length) { tx = w.x; tz = w.z; want = Math.min(top, (d-this.gap)*1.7+.45); } } }
+    if (this.path?.length) { const q = this.path[0], d = Math.hypot(q[0]-p.x, q[1]-p.z), last = this.path.length === 1; if (d < (last ? .16 : .9)) { this.path.shift(); if (!this.path.length && !this.goal) { this.path = null; this.arrive(); } } else { tx = q[0]; tz = q[1]; want = last ? Math.min(top, .4+d*1.9) : top; } }
     if (tx !== undefined && want > 0) this.walk(p, tx, tz, want, dt, near); else { p.v = damp(p.v, 0, 9, dt); if (p.v < .1) p.v = 0; if (this.turn !== undefined) { p.yaw = dampAngle(p.yaw, this.turn, 6.5, dt); if (Math.abs(wrap(p.yaw-this.turn)) < .03) this.turn = undefined; } }
   }
   glide(s, p, dt) {

@@ -23,10 +23,10 @@ export default [
   ends:{ paper:{}, witness:{ like:{ d:-.1 } }, paid:{ like:{ d:.9, a:.3 }, later:{ d:['אתה! הדוח! קח קפה, קח מאפה, קח מה שאתה רוצה!',"You! The ticket! Have a coffee, have a pastry, have whatever you want!"] } }, praise:{ like:{ a:.5, d:-.4 } } } },
 
 { id:'oat_milk', name:['החלב האחרון','The last oat milk'], w:3, at:'shop', unit:'grocery market greens health kiosk', when:{ hours:[8, 21] },
-  cast:{ a:{ who:'tel_aviv_hipster', sex:'any', age:'young', at:[-.45, 1.5], to:'b', hand:'milk', mood:.4 }, b:{ who:'hitech', sex:'any', age:'young', at:[.45, 1.5], to:'a', mood:.4 } },
+  cast:{ a:{ who:'tel_aviv_hipster', sex:'any', age:'young', at:[-.45, 1.5], to:'b', hand:'milk_carton', mood:.4 }, b:{ who:'hitech', sex:'any', age:'young', at:[.45, 1.5], to:'a', mood:.4 } },
   play:{
     start:['wait .8', ['b','סליחה, היד שלי הייתה עליו קודם.',"Excuse me, my hand was on it first."], ['a','היד שלך הייתה על שקדים.',"Your hand was on almond."], ['b','זו הייתה תחנת ביניים.',"That was a stopover."], ['a','זה חלב השיבולת האחרון בשכונה.',"This is the last oat milk in the neighbourhood."], ['b','אני {רגיש|רגישה}.',"I'm intolerant."], ['a','ללקטוז?',"To lactose?"], ['b','לאנשים.',"To people."], ['a','יש לי מכונת קפה חדשה ואורחים בחמש.',"I have a new coffee machine and guests at five."], ['b','לי יש יום רע.',"I have a bad day.",{ mood:.7 }]],
-    tug:['a pair b tug 2.6', 'a drop milk', 'sound drop.plastic a', 'event spill .4 a b milk', ['a','יופי. עכשיו אין לאף אחד.',"Lovely. Now nobody has any.",{ mood:.8 }], ['b','נשאר שקדים.',"There's still almond."], ['a','אף אחד לא רוצה שקדים.',"Nobody wants almond."], 'a+b leave', 'end spilled'],
+    tug:['a pair b tug 2.6', 'a drop milk_carton', 'sound drop.plastic a', 'event spill .4 a b milk', ['a','יופי. עכשיו אין לאף אחד.',"Lovely. Now nobody has any.",{ mood:.8 }], ['b','נשאר שקדים.',"There's still almond."], ['a','אף אחד לא רוצה שקדים.',"Nobody wants almond."], 'a+b leave', 'end spilled'],
     cow:['a+b look me 4', 'wait 1.2', ['a','רגיל?',"Regular?",{ to:'me' }], ['b','של פרה?',"From a cow?",{ to:'me' }], 'wait .8', ['a','<בוא|בואי>, נתחלק.',"Come on, we'll share.",{ to:'b' }], 'a+b leave', 'end united'],
     half:[['b','ומי שומר על הקרטון?',"And who keeps the carton?",{ to:'me' }], ['a','נפגשים אצלי כל בוקר?',"We meet at my place every morning?",{ to:'b' }], 'wait 1.2', ['b','שמעתי הצעות גרועות יותר.',"I've heard worse offers.",{ mood:.2 }], 'a+b do laugh 2', 'a leave', 'b leave', 'end morning'] },
   can:[['a','half','להציע להתחלק','Suggest sharing it',{ say:['אז תחצו. חצי ליטר לכל אחד.',"So split it. Half a litre each."] }], ['b','cow','להזכיר שיש גם חלב רגיל','Mention that there is regular milk',{ say:['יש שם מקרר שלם של חלב רגיל.',"There's a whole fridge of regular milk in there."] }]],
@@ -52,11 +52,11 @@ export default [
   can:[['a','moti','לקרוא לכלב','Call the dog',{ say:['לכאן, חמוד! מי ילד טוב?',"Here, sweetie! Who's a good boy?"] }], ['a','bag','לתת שקית','Hand over a bag',{ say:['יש לי שקית. הנה.',"I've got a bag. Here."], do:'give' }]],
   ends:{ picked:{}, bag:{ like:{ a:.4, b:.3 }, later:{ a:['היי! תראה, שקיות. שני גלילים. בזכותך.',"Hey! Look, bags. Two rolls. Thanks to you."] } } } },
 
-{ id:'zuz', name:['זוז','Move'], w:2, at:'pavement', when:{ hours:[8, 23], era:2026 }, set:{ scooter:[.75, .35, .6] },
-  cast:{ a:{ who:'grandpa', sex:'m', age:'old', at:[-.6, .2], to:'b', mood:.6 }, b:{ who:'scooter_rider', sex:'m', age:'young', at:[1.1, -.35], to:'a', mood:.4 } },
+{ id:'zuz', name:['זוז','Move'], w:3, at:'ebike', when:{ hours:[8, 23], era:2026 },
+  cast:{ a:{ who:'grandpa', sex:'m', age:'old', at:[-.75, 1], to:'b', mood:.6 }, b:{ who:'scooter_rider', sex:'m', age:'young', at:[.7, .95], to:'a', mood:.4 } },
   play:{
     start:['wait .6', ['a','תזוז!',"Move!",{ shout:true, to:'b' }], ['b','זה זוז.',"It's a Move."], ['a','אז תזיז!',"So move it!",{ mood:.8 }], ['b','לא, ככה קוראים לו. זוז.',"No, that's what it's called. Move."], ['a','אני יודע מה זה זוז! אני אומר זוז!',"I know what 'move' means! I'm saying: move!",{ shout:true }], ['b','ואני אומר שהזוז לא זז. נגמרה הסוללה.',"And I'm saying the Move won't move. The battery's dead."], ['a','אז למה קוראים לו זוז?',"Then why is it called Move?"], 'wait 1.2', ['b','זאת דווקא שאלה טובה.',"That's actually a good question.",{ mood:.2 }]],
-    push:['b do push 2', ['b','הנה. זז.',"There. Moved."], ['a','הוא לא זז. הזזת אותו.',"It didn't move. You moved it."], 'a leave', 'end pushed'],
+    push:['b face 0,0', 'b do push 2', ['b','הנה. זז.',"There. Moved."], ['a','הוא לא זז. הזזת אותו.',"It didn't move. You moved it."], 'a leave', 'end pushed'],
     lift:['wait .8', ['a','סוף סוף מישהו שמדבר פחות.',"At last somebody who talks less.",{ to:'me' }], ['b','תודה, אחי. ארבעים קילו, הדבר הזה.',"Thanks, brother. It weighs forty kilos, this thing.",{ to:'me' }], 'event help .3 me a', 'end lifted'],
     ride:[['b','נגמרה לו הסוללה. הוא בן שנתיים, הוא כבר קשיש.',"The battery's dead. It's two years old, that's ancient.",{ to:'a' }], ['a','אני בן שמונים ושתיים. ואני זז.',"I'm eighty-two. And I move.",{ mood:.3 }], 'a+b do laugh 2', '> push'] },
   can:[['b','lift','להזיז את הקורקינט','Move the scooter',{ say:['רגע. הנה.',"One second. There."], do:'pickup' }], ['a','ride','להציע לו לרכוב','Suggest that he rides it',{ say:['אולי פשוט תיסע עליו מפה?',"Why don't you just ride it away?"] }]],
@@ -128,4 +128,24 @@ export default [
     half:[['a','חצי? איפה הורדתי אותו, בחצי דרך?',"Half? Did I drop anybody half way?",{ to:'me' }], ['b','הלוואי! זה היה ליד הבית!',"I wish! That was next to my house!",{ to:'a' }], ['a','טוב. שבעים. ולא מספרים לאשתי. לשעבר.',"Fine. Seventy. And nobody tells my wife. Ex.",{ to:'b' }], 'b do give', 'a leave', 'end half'] },
   can:[['a','half','להציע פשרה','Suggest a compromise',{ say:['תתפשרו על חצי וזהו.',"Settle on half and be done."] }]],
   ends:{ sequel:{}, half:{ like:{ b:.5, a:.1 } } } },
+
+{ id:'doughnut', name:['הבצק ישן עשרים שעות','The dough slept for twenty hours'], w:3, at:'shop', unit:'bakery', when:{ hours:[8, 21], era:2026 }, kind:'complain',
+  cast:{ a:{ who:'grandma', sex:'f', age:'old', at:[-.45, 1.4], to:'b', mood:.4 }, b:{ who:'baker', sex:'m', at:[.55, 1.2], pose:'arms_crossed', to:'a', mood:.3 } },
+  play:{
+    start:['wait .6', ['a','כמה הסופגנייה הזאת?',"How much is this doughnut?"], ['b','שלושים ושמונה.',"Thirty-eight."], ['a','לקילו?',"A kilo?"], ['b','ליחידה. עם פיסטוק, זהב אכיל ומלח הרים.',"Each. With pistachio, edible gold and mountain salt."], ['a','בשלושים ושמונה שקל אני מטגנת שלושים ושמונה.',"For thirty-eight shekels I'll fry thirty-eight of them."], ['b','אבל בלי סיפור.',"But without a story."], ['a','איזה סיפור?',"What story?"], ['b','הבצק ישן עשרים שעות.',"The dough slept for twenty hours."], ['a','גם בעלי. ואף אחד לא שילם עליו.',"So did my husband. And nobody paid for him."], 'wait 1.4'],
+    gold:[['b','קחי אחת. על חשבון הבית.',"Have one. On the house.",{ mood:.2 }], ['a','בלי הזהב. זה נתקע בשיניים.',"Without the gold. It gets stuck in my teeth."], 'b do give', 'wait 1', ['a','היא בסדר.',"It's all right.",{ mood:.1 }], ['b','״בסדר״?!',"'All right'?!",{ mood:.7 }], ['a','זה הכי הרבה שאני נותנת.',"That's the most I ever give."], 'end allright'],
+    treat:['pay 76 gold', ['a','שבעים ושש שקל?! אתה משוגע.',"Seventy-six shekels?! You're mad.",{ to:'me' }], 'wait .7', ['a','איזה קרם יש?',"Which creams are there?"], ['b','עכשיו היא מתעניינת.',"Now she's interested.",{ to:'me' }], 'b do give', 'event treat .5 me a food', 'end treat'],
+    recipe:[['a','קמח, ביצה, סבלנות.',"Flour, an egg, patience.",{ to:'me' }], ['b','רגע. כמה סבלנות?',"Hang on. How much patience?"], ['a','יש לך עיפרון?',"Have you got a pencil?"], 'wait .8', ['b','את פנויה מחר בחמש בבוקר?',"Are you free tomorrow at five in the morning?",{ mood:.2 }], ['a','אני ערה מארבע.',"I've been up since four."], 'a+b do handshake', 'event invite .5 b a', 'end hired'] },
+  can:[['a','recipe','לבקש את המתכון שלה','Ask for her recipe',{ say:['ואיך עושים אותן אצלך בבית?',"And how do you make them at home?"] }], ['b','treat','לקנות שתיים, אחת בשבילה (₪76)','Buy two, one for her (₪76)',{ say:['שתיים, בבקשה. אחת בשבילה.',"Two, please. One for her."] }]],
+  ends:{ allright:{}, treat:{ like:{ a:.6, b:.4 } }, hired:{ like:{ a:.6, b:.5 }, later:{ a:['הסופגנייה שלי נמכרת בארבעים ושתיים! עם הסיפור!',"My doughnut sells for forty-two! With the story!"] } } } },
+
+{ id:'puddle', name:['מעבר שלולית','Puddle crossing'], w:3, at:'kerb', when:{ hours:[7, 22], rain:true, rally:false }, kind:'sell', set:{ crate:[.75, .35] },
+  cast:{ a:{ who:'seller', sex:'m', at:[-.3, -.15], hand:'umbrella_open', to:'b', mood:.4 }, b:{ who:'hitech', sex:'f', age:'young|adult', far:true, wear:{ back:'backpack' }, to:'a', mood:.5 } },
+  play:{
+    start:[['a','מעבר שלולית! חמישה שקלים!',"Puddle crossing! Five shekels!",{ any:true, shout:true }], 'b go a 1.2', ['b','זאת שלולית של העירייה.',"This puddle belongs to the city."], ['a','הארגז שלי.',"The crate belongs to me."], ['b','כמה עמוק פה?',"How deep is it?"], ['a','אתמול נכנס פה קורקינט.',"Yesterday a scooter went in."], ['b','ומה קרה?',"And what happened?"], ['a','הוא עדיין מצפצף.',"It's still beeping."], 'wait 1.2'],
+    pays:['b give coins a', ['b','ויש כרטיסייה?',"And do you do a season ticket?"], ['a','לכל החורף, מאתיים. כולל אריה, הברווז.',"For the whole winter, two hundred. Including Arie, the duck."], 'b do laugh 2', 'end season'],
+    bridge:['pay 10 pays', ['a','ג׳נטלמן! בשביל שניים זה עשר.',"A gentleman! For two it's ten.",{ to:'me' }], ['b','תודה! הנעליים שלי מנובמבר.',"Thank you! These shoes are from November.",{ to:'me' }], 'b do g_heaven', 'event treat .4 me b', 'end dry'],
+    detour:[['a','אל תהרוס לי את החורף!',"Don't ruin my winter!",{ to:'me', mood:.8 }], ['b','איפה יבש?',"Where is it dry?",{ to:'me' }], ['me','ליד הרמזור. בחינם.',"By the traffic light. For free."], ['a','שם יש לי סניף.',"I've got a branch there.",{ to:'me' }], 'b leave', 'event advice .4 me b', 'end branch'] },
+  can:[['a b','bridge','לשלם בשביל שניכם (₪10)','Pay for both of you (₪10)',{ to:'a', say:['שניים, בבקשה.',"Two, please."], do:'give' }], ['b','detour','לגלות לה מעבר יבש','Tell her about a dry crossing',{ say:['יש מעבר יבש עשרה מטרים מפה.',"There's a dry crossing ten metres from here."] }]],
+  ends:{ season:{}, dry:{ like:{ a:.3, b:.6 } }, branch:{ like:{ a:-.4, b:.4 }, later:{ a:['אתה! עם המעבר היבש! עכשיו גם שם יש שלולית. תודה לאל.',"You! With the dry crossing! Now there's a puddle there too. Thank God."] } } } },
 ];

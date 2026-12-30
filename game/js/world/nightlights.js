@@ -35,8 +35,10 @@ export class NightLights {
   *free(q, L) { yield* this.sums(q, L, -1); }
   /** the lamps of a quarter, and the pixels round it, a strip at a time */
   *sums(q, L, s) { let n = 0; for (const l of L) { this.pool(l, s); if (++n%40 === 0) yield; } const z0 = q.z0-REACH, h = (SIDE+2*REACH)/4; for (let i = 0; i < 4; i++) { yield; this.show(q.x0-REACH, z0+i*h, q.x1+REACH, z0+(i+1)*h); } }
-  /** extra light for an event: [[x, z, radius, [r, g, b]]]; null = back to normal */
-  event(L) { for (const [K, s] of [[this.more, -1], [L, 1]]) if (K) for (const l of K) { this.pool(l, s); this.show(l[0]-l[2], l[1]-l[2], l[0]+l[2], l[1]+l[2]); } this.more = L; }
+  /** a few pools of light here and there: [[x, z, radius, [r, g, b]]] */
+  *few(L, s) { for (const l of L || []) { this.pool(l, s); this.show(l[0]-l[2], l[1]-l[2], l[0]+l[2], l[1]+l[2]); yield; } }
+  /** extra light for an event; null = back to normal */
+  event(L) { for (const [K, s] of [[this.more, -1], [L, 1]]) for (const _ of this.few(K, s)); this.more = L; }
   glows(cap = 420) {
     this.cap = cap; const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]), 3)); q.setIndex([0,1,2,0,2,3]); this.A = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); this.B = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); this.C = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); q.setAttribute('gA', this.A); q.setAttribute('gB', this.B); q.setAttribute('gC', this.C); q.instanceCount = 0; this.q = q;
     // gA = position, size ; gB = colour, kind (0 glow facing the camera, 1 pool on the road) ; gC = direction, facing power

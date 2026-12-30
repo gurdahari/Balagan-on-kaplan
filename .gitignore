@@ -7,3 +7,4 @@ __pycache__/
 build/
 game/assets/*/_*
 .voice/
+tools/audio/speech/still_to_record.tsv

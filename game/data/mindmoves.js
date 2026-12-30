@@ -18,7 +18,9 @@ export const MOVES = {
 export const OOPS = { spill:'dm_oops', bump:'dm_oops bump', roll:'dm_roll', topple:'dm_oops', fall:'dm_fall', lost:'', loose:'dm_loose', rain:'rain weather', broken:'dm_roll' };
 /** things of data/minds.js -> [thing of data/life.js, colour] and what somebody visibly holds -> thing */
 export const REAL = { coffee:'coffee', icecoffee:'icecoffee', juice:'icecoffee', water:'water', beer:'beer', sahlab:'coffee', pita:'pita', burekas:'pastry', sufganiya:'pastry', wallet:'wallet', phone:'phone', keys:'keys', bag:'bag', flowers:'bouquet', umbrella:'umbrella', book:'book', books:'book', clementines:'orange', papers:'leaflet', parcel:'bag', seeds:'leaflet', tissue:'leaflet', hat:'bag' };
-export const HOLDS = { cup:'coffee', coffee_cup:'coffee', juice_cup:'juice', water_bottle:'water', beer_bottle:'beer', beer_green:'beer', pita:'pita', bun:'burekas', bag:'clementines', bouquet:'flowers', guitar:'guitar', book:'book', parcel:'parcel', box:'parcel', umbrella_open:'umbrella', umbrella_closed:'umbrella', phone:'phone' };
+export const HOLDS = { cup:'coffee', coffee_cup:'coffee', juice_cup:'juice', water_bottle:'water', beer_bottle:'beer', beer_green:'beer', pita:'pita', bun:'burekas', bag:'clementines', bouquet:'flowers', guitar:'guitar', book:'book', parcel:'parcel', box:'parcel', umbrella_open:'umbrella', umbrella_closed:'umbrella', phone:'phone', tote:'clementines', pastry:'burekas' };
+/** what one sees people carry: thing of data/life.js, share by day, share in the evening */
+export const CARRY = [['coffee', .15, .07], ['icecoffee', .06, .03], ['bag', .09, .06], ['pastry', .03, .02], ['pita', .03, .05], ['water', .04, .02], ['beer', 0, .08], ['bouquet', .025, .03], ['book', .02, .01]];
 /** street objects that can be knocked over -> thing of data/minds.js */
 export const STANDS = { escooters:'scooters', moto:'moped', ebike:'bikes', bikeshare:'bikes', bin:'bin', chairP:'chairs', chairA:'chairs', chairW:'chairs', menu:'board', planter:'plant' };
 
@@ -33,7 +35,14 @@ export const FACES = {
 /** which part somebody plays when his looks do not say it: [part, weight] */
 export const PARTS = [['passer', 8],['student', 2.2],['techie', 2.4],['tourist', .9],['lover', 0],['barber', .4],['lawyer', .5],['influencer', .5],['neighbour', .9],['nurse', .3]];
 /** how often a beginning by chance happens near the player, in seconds: [least, most], and how many stories can run at once by quality */
-export const PACE = { every:[14, 38], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
+/** whoever sits at the wheel, by the vehicle: [he man|woman, en]; % = colour, and whether the word is feminine */
+export const WHEELS = {
+  sedan:['הנהג של המכונית %|הנהגת של המכונית %', 'the driver of the % car', 'f'], suv:['הנהג של הג׳יפ %|הנהגת של הג׳יפ %', 'the driver of the % jeep', 'm'], van:['הנהג של המסחרית %|הנהגת של המסחרית %', 'the driver of the % van', 'f'],
+  ev:['הנהג של המכונית החשמלית %|הנהגת של המכונית החשמלית %', 'the driver of the % electric car', 'f'], sport:['הנהג של מכונית הספורט %|הנהגת של מכונית הספורט %', 'the driver of the % sports car', 'f'], pickup:['הנהג של הטנדר %|הנהגת של הטנדר %', 'the driver of the % pickup', 'm'],
+  bus:['נהג האוטובוס|נהגת האוטובוס', 'the bus driver', ''], truck:['נהג המשאית|נהגת המשאית', 'the lorry driver', ''], sherut:['נהג מונית השירות|נהגת מונית השירות', 'the driver of the shared taxi', ''],
+  scooter:['הרוכב על הקטנוע|הרוכבת על הקטנוע', 'the rider of the moped', ''], motorbike:['הרוכב על האופנוע|הרוכבת על האופנוע', 'the rider of the motorbike', ''],
+};
+export const PACE = { every:[10, 26], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
 /** what the player is asked when somebody wants something from him: [question, [[answer, kind, price], ...]] */
 export const OFFERS = {
   demand:[['משלמים על הנזק?', 'Pay for the damage?'], [[['לשלם 50 ₪', 'Pay 50 shekels'], 'pay', 50], [['לסרב', 'Refuse'], 'refuse']]],
@@ -42,5 +51,8 @@ export const OFFERS = {
   sell:[['לקנות?', 'Buy it?'], [[['לקנות ב־15 ₪', 'Buy it for 15 shekels'], 'pay', 15], [['לא, תודה', 'No, thanks'], 'refuse']]],
   bet:[['מתערבים?', 'Take the bet?'], [[['20 ₪, הולך', '20 shekels, you are on'], 'accept', 20], [['לא נכנסים לזה', 'Stay out of it'], 'refuse']]],
   apology:[['סולחים?', 'Forgive them?'], [[['הכול בסדר', 'It is all right'], 'forgive'], [['ממש לא', 'Not a chance'], 'refuse']]],
+  hug:[['חיבוק?', 'A hug?'], [[['בשמחה', 'Gladly'], '+hug'], [['לא היום', 'Not today'], 'refuse']]],
+  five:[['כיף?', 'High five?'], [[['כיף!', 'Up here!'], '+five'], [['לוותר', 'Pass'], 'refuse']]],
+  truce:[['משלימים?', 'Make peace?'], [[['ללחוץ ידיים', 'Shake hands'], '+shake'], [['עוד לא', 'Not yet'], 'refuse']]],
   accuse:[['זה קרה בגללכם?', 'Was it you?'], [[['להודות', 'Own up'], 'confess'], [['להכחיש', 'Deny it'], 'refuse']]],
 };

@@ -54,42 +54,9 @@ alarms, police_radio; scream_m_2 and pain_f_3 were changed after their last chec
 Weak ones of the first order: crash_heavy (like a telephone bell), crowd_cheer_1, crowd_clap_loop, crowd_murmur_loop,
 dog_bark_1, cat_purr_loop, camera_shutter, train_loop, pigeons, tyre_screech_loop, stun_boom.
 
-## Open 2: Hebrew voices (nothing produced yet, model never run)
+## Hebrew voices
 
-The host `us.aws.cdn.hf.co` is now allowed; all weights come from there (the whole ZONOS3 set took 12 seconds). Weights and
-builds lay only in the scratchpad and must be fetched again. Keep them out of the repo.
-
-- Speech model: ZONOS3-Mini, https://huggingface.co/Zyphra/ZONOS3-Mini, Apache-2.0, Hebrew by its model card. Files:
-  `gguf/backbone-ptq.gguf` (663 MB), `gguf/zac-keep2.gguf` (452 MB), `gguf/steer.gguf`.
-- Program: https://github.com/Zyphra/ZONOS3-Mini (commit 9d9dfaae33f8), submodules `servers/ggml/ggml` and
-  `third_party/zyphra-textnorm`; needs cmake, ninja, g++, cargo. The build was stopped at about step 19 of 89, no error so far:
-
-      cd servers/ggml && cmake -G Ninja -B build -DCMAKE_BUILD_TYPE=Release
-      nice -n 19 cmake --build build -j 2 --target zonos3-cli zonos3-server
-      ./build/zonos3-cli backbone-ptq.gguf --tts 'נו, ירוק! אתה מחכה להזמנה?' out.wav \
-          --speaker-embedding <voice>.embedding.npy --seed 1 --steer steer.gguf --control mood.arousal=3
-
-  The flags are from the documentation, not tried. `zonos3-server` offers `/v2/generate` (json) with `controls`, blends of two
-  voices (`speaker_blend_embedding_id_a`, `_b`, `speaker_blend_t`), `laci` (guard against skipped words, has Hebrew data)
-  and `short_text` (for one or two words, which otherwise often fail). Useful controls: `identity.gender`, `identity.age`,
-  `pitch.pitch`, `texture.deep/husky/raspy/shrill/authoritative`, `delivery.loud/tempo/whisper/conversational`,
-  `mood.valence/arousal`, `emotions.angry/happy/sad/scared`, `expressive.expressive`.
-- Speakers planned: only the 27 supplied voices (`assets/default_voices/`) and blends of them, no cloning, nobody
-  recognisable. At least 6 men and 6 women (young, middle-aged, old, hoarse, deep, sharp), a stage speaker for each camp, a
-  radio host, a police officer.
-- Checking by machine: `ivrit-ai/zipformer2-66m-streaming-he` (CC-BY-4.0, `sherpa-onnx/` int8, 72 MB, fast) and
-  `ivrit-ai/whisper-large-v3-turbo-ct2` (Apache-2.0, 1.6 GB, int8). `pip install sherpa-onnx faster-whisper soundfile scipy`,
-  then `SPEECH_MODELS=<dir> python tools/audio/speech/asr.py [-w] file.wav` (zipformer files in `<dir>/zip/sherpa-onnx/`,
-  whisper in `<dir>/wt/`). The script is written but has never run. `speech/get.sh repo dir file...` downloads with curl.
-- First step: a 20-minute test with 10 lines, anger and laughter included. Report model, licence, seconds of work per second of
-  speech, share of lines understood. Add nikud where the stress is wrong.
-- Then the lines from `game/data/dialogue/*.js` (not there yet when this was written), kinds in this order: driver, horn, crash,
-  near, bump, fight, hurt, police, protest talk, hero; then stage speeches, radio host, police megaphone.
-- Output: `game/assets/voice/<group>.mp3` (24 kHz mono, about 48 kbit/s, 1-2 MB each, 60 ms silence between lines) and
-  `game/assets/voice/voice.json` `{ "<line id>": [[group, start s, length s, voice id], ...], "voices": { id: { sex, age } } }`.
-  Equal loudness; shouted lines may be 3 dB louder.
-- Fallbacks if it is not good enough: Chatterbox Multilingual (MIT, `cstr/chatterbox-GGUF`), VoxCPM2 (Apache-2.0,
-  `cstr/voxcpm2-GGUF`), and last the voices of the player's own computer.
+Done with ElevenLabs, see `docs/handover/voices.md`. The plan with ZONOS3 is dropped.
 
 ## Open 3: songs with singing (nothing started)
 

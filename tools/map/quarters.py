@@ -163,6 +163,16 @@ def one(a): p, meta, bufs = a; write_pack(p, meta, bufs); return squeeze.one(p)[
 def main(only):
     J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
     names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N = [], [], collections.Counter()
+    # bays of the shops, chosen so that every real one has a room behind it (tools/rooms/settle.mjs); houses by number
+    NO = {}
+    for R in RS:
+        for h in R.H:
+            h['biz'] = []; h['shut'] = []
+            if W.mine(R, h['x'], h['y']): NO[h['no']] = h
+    f = os.path.join(ROOT, J.get('fronts', 'none')); fr = json.load(open(f)) if os.path.exists(f) else None; js = lambda v: str(int(v)) if float(v).is_integer() else repr(float(v))
+    if fr and fr['n'] != len(NO): print('  fronts.json was made for other houses: run node tools/rooms/settle.mjs, then this again'); fr = None
+    fr = fr or {'at':{}, 'shut':[]}
+    for no, k, a, w in fr['shut']: NO[no]['shut'].append([k, a, w])
     def put(n, R, x, y, v):
         if W.mine(R, x, y): G[key(x, y)][n].append(v); N[n] += 1
         else: N['of another region'] += 1
@@ -182,13 +192,15 @@ def main(only):
         ids = d['id'].tolist(); same = len(ids) == len(R.H); by = {v:i for i, v in enumerate(ids) if v and v != 4294967295} if not same else {}; ad = collections.defaultdict(list); lm = {v:k for k, v in R.m['landmarks'].items()}; at = [tuple(float(v) for v in s[3:].split(',')) for s in gone if s.startswith('at:')]; own = collections.defaultdict(list)
         for r in d['ad'].reshape(-1, 5).tolist(): ad[r[0]].append([r[1]+st0, *r[2:]])
         for h in R.H:
-            k, fl = h['k'], int(h['bm'][3]); h['d'] = k if same and ids[k] == h['mid'] else by.get(h['mid'], -1); h['ad'] = ad.get(h['d'], []); h['lm'] = lm.get(k); h['rooms'] = []; h['biz'] = []; hit = h['lm'] in gone or h['mid'] and str(h['mid']) in gone or any(R.inside(h['bb'], x, y) and Polygon(h['R'][0]).buffer(0).contains(Point(x, y)) for x, y in at); N['without record'] += h['d'] < 0
+            k, fl = h['k'], int(h['bm'][3]); h['d'] = k if same and ids[k] == h['mid'] else by.get(h['mid'], -1); h['ad'] = ad.get(h['d'], []); h['lm'] = lm.get(k); h['rooms'] = []; hit = h['lm'] in gone or h['mid'] and str(h['mid']) in gone or any(R.inside(h['bb'], x, y) and Polygon(h['R'][0]).buffer(0).contains(Point(x, y)) for x, y in at); N['without record'] += h['d'] < 0
             if hit: h['bm'][3] = fl | 512; N['replaced by hand-made places'] += 1
             if h['mid'] and fl & 1 and not (hit or fl & 512 or h['lm']): own[h['mid']].append(h)
             put('houses', R, h['x'], h['y'], h)
         for r in b['bo'].reshape(-1, 5).tolist(): R.H[int(r[0])]['rooms'].append(r[1:])
+        times = collections.Counter()
         for m, x, y, k, he, en, c in R.pl['list']:                 # a business belongs to the body whose street front is nearest
-            best = None; biz.append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c])
+            best = None; biz.append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c]); nk = f'{m} {js(x)} {js(y)}'; times[nk] += 1; at1 = fr['at'].get(nk+str(times[nk])); h = at1 and NO.get(at1[0])
+            if h and not int(h['bm'][3]) & 512: h['biz'].append([*biz[-1], *at1[1:]]); N['businesses'] += 1; N['with a bay of their own'] += 1; continue
             for h in own.get(m, []):
                 q = 60.; P = h['R'][0]
                 for i, e in enumerate(h['E'][0]):
@@ -233,6 +245,7 @@ def main(only):
             if lists('ad'): o['ad'] = np.array(lists('ad'), np.uint16); N['addresses'] += len(o['ad'])
             if lists('rooms'): o['bo'] = f32(lists('rooms'), 5)
             if lists('biz'): meta['biz'] = lists('biz')
+            if lists('shut'): meta['shut'] = lists('shut')
             if any(h['lm'] for h in H): meta['lm'] = {h['lm']:i for i, h in enumerate(H) if h['lm']}
             nb = {}
             for h in H:
