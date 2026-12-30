@@ -6,6 +6,7 @@ import { EAT } from './kinds_eat.js';
 import { SHOP } from './kinds_shop.js';
 import { WORK } from './kinds_work.js';
 import { DESKS } from './kinds_desk.js';
+import { FLOORS } from './kinds_floor.js';
 export const KIND = {
   /** grocer's, open late: till at the window, fridges, shelves to the ceiling, bread, vegetables, ice cream */
   *market(m) {
@@ -27,4 +28,4 @@ export const KIND = {
     K.mat(m, (wa+wb)/2, -.62, Math.min(1.3, wb-wa)); K.camera(m, side === 'L' ? m.x1-.2 : m.x0+.2, m.h, zb+.3); m.on(opp, -.62, 0); K.cooler(m, 0, m.h-.42); m.up();
   }
 };
-Object.assign(KIND, EAT, SHOP, WORK, DESKS);
+Object.assign(KIND, EAT, SHOP, WORK, DESKS, FLOORS);

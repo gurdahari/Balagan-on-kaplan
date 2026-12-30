@@ -18,7 +18,7 @@ export function liftcore(m, x, o = {}) {
   // leaves: they slide into the wall on both sides
   const k = m.doors.length, c = g.world(0, 0, (z1+F)/2); for (const s of [-1, 1]) { const i = m.doors.length, e = (i+1)/255, zz = (z1+F)/2, x0 = s < 0 ? -a : 0, x1 = s < 0 ? 0 : a; g.use('#c3c7ca', S.metal, e).box(x0, .012, zz-.02, x1, dh, zz+.02, 'yY'); g.use('#9da1a4', S.metal, e).box(s < 0 ? -.006 : 0, .012, zz-.022, s < 0 ? 0 : .006, dh, zz+.022, 'yY'); g.use('#c3c7ca', S.metal, 0); m.doors.push({ x:c[0]+x0, z:c[2], dir:1, a:c[0]+x0, b:c[0]+x1, h:dh, ang:0, run:s*(a-.012), lift:true }); }
   const hit = (x0, y0, q0, x1, y1, q1) => m.hit(x0, y0, q0, x1, y1, q1, 'metal', { cam:true }); hit(-W, 0, 0, -w, H, F); hit(w, 0, 0, W, H, F); hit(-w, 0, z1, -a, H, F); hit(a, 0, z1, w, H, F); hit(-a, dh, z1, a, H, F); hit(-w, h, 0, w, H, z1);
-  m.spot('do', a+.12, F+.52, PI, { do:'call', r:1.0, lift:true }); m.spot('do', .30, .95, -PI*.5, { do:'floors', r:1.1, lift:true, in:true }); const q = g.world(0, 0, CAB.at), f = g.world(0, 0, F); m.lift = { x:q[0], z:q[2], front:f[2], door:k, top:m.g.world(0, dh+.195, F+.022), in:m.g.world(0, dh+.08, z1-.052) }; m.up(); return W;
+  m.spot('do', a+.12, F+.52, PI, { do:'call', r:1.0, lift:true }); m.spot('do', .30, .95, -PI*.5, { do:'floors', r:1.1, lift:true, in:true }); const q = g.world(0, 0, CAB.at), f = g.world(0, 0, F); m.lift = { x:q[0], z:q[2], front:f[2], door:k, top:m.g.world(0, dh+.195, F+.022), in:m.g.world(0, dh+.08, z1-.052) }; m.entry ||= [q[0], f[2]+.55]; m.up(); return W;
 }
 /** a row of turnstiles from x0 to x1: boxes, glass wings that slide away, glass where it is too narrow for another one. The wings are doors of the room */
 export function turnstiles(m, x0, x1, z, n) {
