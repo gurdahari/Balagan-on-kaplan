@@ -22,14 +22,25 @@ def court(p):
     q = p.minimum_rotated_rectangle
     if q.area < 90 or p.area < .84*q.area: return None
     c = list(q.exterior.coords); a, b = math.dist(c[0], c[1]), math.dist(c[1], c[2]); u = (c[0], c[1]) if a > b else (c[1], c[2]); L, B = max(a, b), min(a, b)
-    return None if L > 46 or L < 11 or B < 6.5 or L > 2.9*B else [round(q.centroid.x, 1), round(q.centroid.y, 1), round(L-.5, 1), round(B-.5, 1), round(math.degrees(math.atan2(u[1][1]-u[0][1], u[1][0]-u[0][0])), 1), 'lines']
+    return None if L > 46 or L < 11 or B < 6.5 or L > 2.9*B else [round(q.centroid.x, 1), round(q.centroid.y, 1), round(L-.5, 1), round(B-.5, 1), round(math.degrees(math.atan2(u[1][1]-u[0][1], u[1][0]-u[0][0])), 1), None]
+PHOTO = []
+def paint(c):
+    """colour of a court as it is painted, from the aerial view (a number, no picture is kept)"""
+    try:
+        if not PHOTO: import photo; PHOTO.append(photo.Photo())
+        q = PHOTO[0].sample(rect(*c[:5]), 1.5)
+    except Exception as e: print('   no aerial view for the courts:', e); PHOTO.append(None); q = []
+    if len(q) < 30: return 'grey'
+    r, g, b = sorted(q[:, 0])[len(q)//2], sorted(q[:, 1])[len(q)//2], sorted(q[:, 2])[len(q)//2]; return 'green' if g > r*1.08 and g >= b*.98 else 'blue' if b > r*1.12 else 'red' if r > g*1.16 else 'grey'
 def run(B, S, props, park):
     """returns props and parked cars that stay, and the strips nobody walks through"""
     own = box(*region.OWN); HAND = json.load(open(os.path.join(HERE, 'inputs/yards.json'))); H = [b['p'] for b in B if not b.get('gone')]; ht = STRtree(H); hits = lambda g, d=0.: [H[i] for i in ht.query(g, predicate='dwithin', distance=d)]
-    pave = STRtree([p for k in ('sidewalk', 'plaza', 'boulevard', 'path', 'cycle', 'road') for p in flat(S[k])]); road = STRtree(flat(S['road'])); out = []; used = []; block = []; keep = []; seen = set()
+    street = {k: STRtree(flat(S[k])) for k in ('sidewalk', 'road', 'cycle', 'plaza', 'boulevard')}; pave = STRtree([p for k in ('sidewalk', 'plaza', 'boulevard', 'path', 'cycle', 'road') for p in flat(S[k])]); road = STRtree(flat(S['road'])); out = []; used = []; block = []; keep = []; seen = set()
     for r in sorted((r for r in listed() if r.get('yard')), key=lambda r: (r['k'] not in KIND, r['id'])):
         Y = outline(r)
         if r['k'] not in KIND or not own.contains(Y.centroid): continue
+        way = unary_union([p for k, t in street.items() for p in (t.geometries[i] for i in t.query(Y, predicate='intersects'))]).buffer(.05); q = [p for p in flat(Y.difference(way)) if p.area > 30]     # the parcel often reaches into the pavement: the fence stands at its inner edge
+        if q and max(p.area for p in q) > .7*Y.area: Y = max(q, key=lambda p: p.area).simplify(.1)
         style, h, gw, gk, booth, flag, bench = KIND[r['k']]; rnd = random.Random(r['id']); hand = HAND.get(r['id'], {}); Y = max(flat(Y.buffer(-.2, join_style='mitre')), key=lambda q: q.area); ring = LineString(Y.exterior.coords); shapely.prepare(Y); near = unary_union(hits(Y, 1.))
         free = lambda g, d=0.: near.is_empty or near.distance(g) > d
         # the gate: near the address, a pavement in front of it and room behind it
@@ -63,7 +74,7 @@ def run(B, S, props, park):
             if q: o['c'].append([q[1], q[2], l, w, a, col]); taken.append(q[0].buffer(.4)); keep.append(q[0])
             else: print('   no room for a court', r['id'], x, y)
         for p in flat(S['pitch']):
-            if Y.contains(p.centroid) and not any(p.intersection(t).area > .3*p.area for t in taken) and court(p): o['c'].append(court(p)); taken.append(p); keep.append(p)
+            if Y.contains(p.centroid) and not any(p.intersection(t).area > .3*p.area for t in taken) and court(p): c = court(p); c[5] = paint(c); o['c'].append(c); taken.append(p); keep.append(p)
         for x, y, l, w, a, col, e, *up in hand.get('sail', []):
             if up: o['r'].append([x, y, l, w, a, col, e, *up]); continue      # on a roof
             q = place(x, y, l, w, a, .2)
@@ -93,7 +104,12 @@ def run(B, S, props, park):
         if own.contains(q): out.append(dict(id=i, **{k: v for k, v in (('r', h.get('sail')), ('t', h.get('things'))) if v})); keep += [LineString([(t[1], t[2]), (t[1]+math.cos(math.radians(t[3]))*t[5], t[2]+math.sin(math.radians(t[3]))*t[5])]).buffer(t[4]/2+.3, cap_style='flat') for t in h.get('things', []) if t[0] == 'steps']
     for p in flat(S['pitch']):                               # courts in parks: lines, hoops or goals
         c = court(p) if own.contains(p.centroid) else None
-        if c and not any(p.intersects(rect(*q[:5])) for o in out for q in o.get('c', [])): out.append(dict(id='court%d_%d' % (c[0], c[1]), c=[c])); keep.append(p)
+        if c and not any(p.intersects(rect(*q[:5])) for o in out for q in o.get('c', [])): c[5] = paint(c); out.append(dict(id='court%d_%d' % (c[0], c[1]), c=[c])); keep.append(p)
+    N = []; at_ = {}; [at_.setdefault(b['id'], []).append(b['p']) for b in B if not b.get('gone')]
+    for r in listed():                                       # the house that carries the name: the one nearest to the gate
+        c = [(p.distance(Point(r['g'][:2] if r.get('g') else (r['x'], r['y']))), -p.area, i, p.bounds) for i in r.get('b', []) for p in at_.get(i, [])]
+        if c: _, _, i, b = min(c); N.append([r['id'], i, round((b[0]+b[2])/2, 1), round((b[1]+b[3])/2, 1)])
+    json.dump(N, open(W+'names.json', 'w'))
     n = {k: len(v) for k, v in props.items()}; K = STRtree(keep) if keep else None
     if K: props = {k: [t for t in v if not len(K.query(Point(t[0], t[1]), predicate='intersects'))] for k, v in props.items()}; park = [p for p in park if not len(K.query(rect(p[0], p[1], 4.5, 1.9, math.degrees(p[2])), predicate='intersects'))]
     json.dump(out, open(W+'yards.json', 'w')); print('yards', sum('f' in o for o in out), 'fence', round(sum(LineString(list(zip(f[::2], f[1::2]))).length for o in out for f in o.get('f', []))), 'm, courts', sum(len(o.get('c', [])) for o in out), 'shade roofs', sum(len(o.get('r', [])) for o in out), 'booths', sum('b' in o for o in out), 'names on fences', sum('n' in o for o in out), 'things in the way taken out', sum(n.values())-sum(map(len, props.values())))
@@ -104,9 +120,9 @@ def gardens(F):
     if not K: return F
     t = STRtree(K); out = [q for q in F if not len(t.query(LineString([q[:2], q[2:4]]), predicate='covered_by'))]; print('garden walls beside yard fences taken out', len(F)-len(out)); return out
 if __name__ == '__main__':
-    L = [o for R in region.ALL.values() if os.path.exists(R['work']+'yards.json') for o in json.load(open(R['work']+'yards.json'))]; f = os.path.join(GAME, 'data/yards.js')
+    L, N = ([o for R in region.ALL.values() if os.path.exists(R['work']+f) for o in json.load(open(R['work']+f))] for f in ('yards.json', 'names.json')); f = os.path.join(GAME, 'data/yards.js')
     open(f, 'w').write('''// Yards of the institutions (institutions.js), courts of the parks. Generated by tools/map/yards.py, do not edit by hand (courts, roofs and things: tools/map/inputs/yards.json).
 // x east, y north in metres (in the game z = -y). s h = fence and its height, f = its pieces, g = gate [x, y, outward x, y, width, kind], b = guard's booth, n = name on the fence [x, y, outward],
 // c = courts [x, y, length, width, degrees, colour], r = shade roofs [x, y, length, width, degrees, colour, height of the edge], t = things [kind, x, y, degrees]
 export const YARDS = [
-'''+',\n'.join(json.dumps(o, separators=(',', ':')) for o in L)+'\n];\n'); print(len(L), 'yards and courts,', os.path.getsize(f), 'bytes')
+'''+',\n'.join(json.dumps(o, separators=(',', ':')) for o in L)+'''\n];\n// house that carries the name of an institution: [id, number of the building, middle of the house x, y]\nexport const NAMES = [\n'''+',\n'.join(json.dumps(q, separators=(',', ':')) for q in N)+'\n];\n'); print(len(L), 'yards and courts,', os.path.getsize(f), 'bytes')

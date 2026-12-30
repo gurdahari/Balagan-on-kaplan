@@ -366,6 +366,10 @@ LC=landcut.cuts(); LCb=LC.buffer(.35); prepare(LCb); nc=collections.Counter()
 for k in list(props): q=[t for t in props[k] if not LCb.contains(Point(t[0],t[1]))]; nc[k]=len(props[k])-len(q); props[k]=q
 park=[p for p in park if not LCb.contains(Point(p[0],p[1]))]
 print('taken out of the landmark holes',{k:v for k,v in nc.items() if v})
+if 'sand' in S:                                          # small houses on the beach are kiosks, changing rooms and lifeguards, no dwellings
+    q_=STRtree(polys(S['sand']))
+    for b in B:
+        if b['p'].area<260 and b['f']<=2 and len(q_.query(b['p'],predicate='dwithin',distance=1.5)): b['st']='shed'; b['shops']=0; b['pil']=False
 for b in B:                                              # houses of schools, museums, courts, synagogues: no shops in their walls
     if b['id'] in yards.FULL: b['shops']=0; b.pop('open',None)
 doors=[d for d in doors if d['b']['id'] not in yards.FULL]

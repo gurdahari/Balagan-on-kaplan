@@ -1,6 +1,6 @@
 // Yards of schools, kindergartens, scouts, homes and hospitals: fences, gates, guard's booths, courts, shade roofs, benches. And the names on the houses of institutions, in plain letters, no logos.
 // Data: data/yards.js (tools/map/yards.py, from the map and the aerial view) and data/institutions.js. Comes and goes with the quarters; without them everything is built at the start.
-import { YARDS } from '../../data/yards.js';
+import { YARDS, NAMES } from '../../data/yards.js';
 import { LIST, KINDS } from '../../data/institutions.js';
 import { THREE, std, Geo } from '../render/shared.js';
 import { Signs } from './signs.js';
@@ -118,20 +118,20 @@ const inside = (p, x, z) => { let r = false; for (let i = 0, j = p.length-1; i <
 export class Yards {
   constructor(g) {
     this.g = g; this.group = new THREE.Group(); this.group.name = 'yards'; g.R.scene.add(this.group); this.on = new Set();
-    this.P = [...YARDS.map(o => { const p = o.g || o.c?.[0] || o.r?.[0] || o.t[0].slice(1); return { x:p[0], z:-p[1], o }; }), ...LIST.filter(r => r.b?.length && NAMED.has(r.k)).map(r => ({ x:r.g?.[0] ?? r.x, z:-(r.g?.[1] ?? r.y), r }))];
-    const Q = g.quarters, a = g.city.meta.play; if (!Q?.use) { const S = new Signs(); for (const p of this.P) if (p.x > a[0] && p.x < a[2] && -p.z > a[1] && -p.z < a[3]) p.o ? this.yard(p.o) : this.name(p.r, S); this.letters(S); return; }
+    this.P = [...YARDS.map(o => { const p = o.g || o.c?.[0] || o.r?.[0] || o.t[0].slice(1); return { x:p[0], z:-p[1], o }; }), ...NAMES.map(([id, mid, x, y]) => ({ x, z:-y, r:LIST.find(r => r.id === id), mid })).filter(p => p.r && NAMED.has(p.r.k))];
+    const Q = g.quarters, a = g.city.meta.play; if (!Q?.use) { const S = new Signs(); for (const p of this.P) if (p.x > a[0] && p.x < a[2] && -p.z > a[1] && -p.z < a[3]) p.o ? this.yard(p.o) : this.name(p.r, p.mid, S); this.letters(S); return; }
     Q.use({ name:'yards', r:R, load:q => this.load(q), free:(q, own) => this.free(own) });
   }
-  *load(q) { this.by ||= this.P.reduce((m, p) => { const k = this.g.quarters.at(p.x, p.z)?.key; k && (m.get(k) || m.set(k, []).get(k)).push(p); return m; }, new Map()); const own = { m:[], solid:[] }, S = new Signs(); for (const p of this.by.get(q.key) || []) { if (p.o) { const y = this.yard(p.o); own.m.push(y.mesh); own.solid.push(...y.solid); yield; } else this.name(p.r, S); } const s = this.letters(S); if (s) own.m.push(s); return own; }
+  *load(q) { this.by ||= this.P.reduce((m, p) => { const k = this.g.quarters.at(p.x, p.z)?.key; k && (m.get(k) || m.set(k, []).get(k)).push(p); return m; }, new Map()); const own = { m:[], solid:[] }, S = new Signs(); for (const p of this.by.get(q.key) || []) { if (p.o) { const y = this.yard(p.o); own.m.push(y.mesh); own.solid.push(...y.solid); yield; } else this.name(p.r, p.mid, S); } const s = this.letters(S); if (s) own.m.push(s); return own; }
   free(own) { for (const m of own?.m || []) { this.group.remove(m); this.on.delete(m); m.traverse(e => e.geometry && !e.geometry.isInstancedBufferGeometry && e.geometry.dispose()); } own?.solid.length && this.g.phys.forget?.(own.solid); }
   yard(o) { const y = new Yard(this.g, o); if (o.g) { y.fence(); y.gate(); } if (o.b) y.booth(); if (o.n) y.board(); for (const c of o.c || []) y.court(c); for (const c of o.r || []) y.sail(c); y.things(); const m = y.done(this.g.ground.matD); this.group.add(m); const s = new THREE.Box3().setFromObject(m).getBoundingSphere(new THREE.Sphere()); m.userData.c = s.center; m.userData.r = s.radius; this.on.add(m); return { mesh:m, solid:y.solid }; }
   letters(S) { const L = S.build(); if (!L.length) return null; const o = new THREE.Group(); o.name = 'names'; o.add(...L); this.group.add(o); return o; }
   /** name of an institution at the main door of its house: large letters when the house belongs to it alone, else a small plate beside the door */
-  name(r, S) {
-    const b = this.g.buildings, H = b.list.filter(B => B && !B.skip && r.b.includes(B.mid)); if (!H.length) return; const gx = r.g?.[0] ?? r.x, gz = -(r.g?.[1] ?? r.y); let best = null;
+  name(r, mid, S) {
+    const b = this.g.buildings, H = b.list.filter(B => B && !B.skip && B.mid === mid); if (!H.length) return; const gx = r.g?.[0] ?? r.x, gz = -(r.g?.[1] ?? r.y); let best = null;
     for (const B of H) { const D = b.design(B)?.door; if (!D) continue; const p = b.constructor.on(D.f, D.t), d = Math.hypot(p[0]-gx, p[1]-gz); if (!best || d < best.d) best = { B, D, p, d }; } if (!best) return;
     const { B, D, p } = best, yaw = Math.atan2(p[2], p[3]), rx = Math.cos(yaw), rz = -Math.sin(yaw), y = this.g.city.T(p[0], p[1])+.12;
-    if (r.full) { const L = D.f.L, low = B.h < 6, q = [p[0], B.y0+Math.min(B.gf+.04, B.h-.78), p[1], yaw, .05], dark = [.10,.11,.13], m = Math.max(2.4, Math.min(11, 2*Math.min(D.t, L-D.t)-.3)); S.text(q, 'heebo', r.he, 0, r.en ? .34 : .1, low ? .26 : .40, m, dark, 2); if (r.en) S.text(q, 'assistant', r.en, 0, 0, low ? .15 : .20, m, dark, 2); return; }
+    if (r.full) { const L = D.f.L, low = B.h < 6, q = [p[0], B.y0+Math.min(B.gf+.04, B.h-.78), p[1], yaw, .05], dark = [.10,.11,.13], m = Math.max(2.4, Math.min(11, 2*Math.min(D.t, L-D.t)-.3)), glass = B.f > 1 && [-1, 0, 1].some(k => 'bwWfac'.includes(D.f.T?.[D.c+k] || '-')); let w = S.text(q, 'heebo', r.he, 0, r.en ? .34 : .1, low ? .26 : .40, m, dark, glass ? 1 : 2) || m; if (r.en) w = Math.max(w, S.text(q, 'assistant', r.en, 0, 0, low ? .15 : .20, m, dark, glass ? 1 : 2) || 0); if (glass) S.board(q[0], q[1]-.12, q[2], yaw, w+.5, low ? .74 : .98, .04, [.80,.78,.72], 1); return; }      // windows above the door: the letters stand on a plain board
     const u = (D.w ?? 1.4)/2+.55, q = [p[0]+rx*u, y+1.38, p[1]+rz*u]; S.board(...q, yaw, .62, .40, .025, [.80,.78,.72], 1); const P = [...q, yaw, .03]; S.text(P, 'heebo', r.he, 0, .20, .075, .56, [.05,.06,.08], 1); if (r.en) S.text(P, 'assistant', r.en, 0, .09, .050, .56, [.05,.06,.08], 1);
   }
   update() { const c = this.g.R.cam.position; for (const m of this.on) { const u = m.userData; m.visible = Math.hypot(c.x-u.c.x, c.z-u.c.z)-u.r < R; } }

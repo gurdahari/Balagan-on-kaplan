@@ -1,4 +1,4 @@
-{"regions":[
+{"fronts":"game/assets/city/fronts.json", "graph":"tools/map/regions/graph.pack.json", "regions":[
  {"id":0, "name":"centre", "city":"game/assets/city/city.pack.json", "dna":"game/assets/city/dna.pack.json", "places":"game/assets/city/places.json", "ao":"game/assets/city/ao.webp"},
  {"id":1, "name":"beach", "city":"tools/map/regions/beach/city.pack.json", "dna":"tools/map/regions/beach/dna.pack.json", "places":"tools/map/regions/beach/places.json", "ao":"tools/map/regions/beach/ao.webp"}
-], "graph":"tools/map/regions/graph.pack.json"}
+]}
