@@ -25,7 +25,7 @@ export class Panel {
     const d = (I.key('ArrowDown') || I.key('KeyS') || I.ph?.cam || I.wheel > 0 ? 1 : 0)-(I.key('ArrowUp') || I.key('KeyW') || I.ph?.phone || I.wheel < 0 ? 1 : 0); if (d) { P.i = (P.i+d+P.n)%P.n; this.mark(); this.ms.g.sound.play('ui_click', { vol:.35 }); } if (I.key('Enter') || I.key('KeyE') || I.key('Space') || I.ph?.jump || I.ph?.use || I.mbHit[0] && I.locked) this.take(P.i); return true;
   }
   // ---- scenes
-  bars(on, skip) { this.lb.classList.toggle('on', !!on); this.hud.classList.toggle('scene', !!on); this.skip.classList.toggle('on', !!(on && skip)); if (skip) this.skip.textContent = t('m_skip'); }
+  bars(on, skip) { this.lb.classList.toggle('on', !!on); this.hud.classList.toggle('scene', !!on); this.skip.classList.toggle('on', !!(on && skip)); if (skip) this.skip.textContent = this.ms.g.touch?.on ? t('m_skip').replace(/^\w+: */, '') : t('m_skip'); }
   // ---- camera of the press photographer
   frame(on, text, zoom) { this.vf.classList.toggle('on', !!on); this.hud.classList.toggle('photo', !!on); if (!on) return; if (this.vt !== text) { this.vt = text; this.vfT.textContent = text || ''; } const z = '×'+zoom.toFixed(1); if (this.vz !== z) { this.vz = z; this.vfZ.textContent = z; } this.vfS.textContent = t('m_shoot'); this.vfX.textContent = t('back'); }
   good(v) { this.vf.classList.toggle('good', !!v); }
