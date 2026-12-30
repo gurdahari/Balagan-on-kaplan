@@ -2,13 +2,14 @@
 import { clamp, dampAngle } from '../core/util.js';
 import { lang, store } from '../core/i18n.js';
 import { gendered } from '../actors/people.js';
-import { VERBS, ITEMS, WHO, CARS } from '../../data/life.js';
+import { VERBS, ITEMS, WHO, CARS, GOODS } from '../../data/life.js';
 import { Target, Thing } from './target.js';
 import { Finder } from './find.js';
 import { DO } from './verbs.js';
 import { answer, witness, will } from './react.js';
 import { Hands } from './hands.js';
 import { Reach } from './reach.js';
+import { Animals } from './animals.js';
 const ALL = Object.values(VERBS), NONE = [], GROUP = /older|business|delivery|construction|medical|sports|police/;
 /** words for the player: [he, en] or {he, en}; {a|b} = a man | a woman speaks, <a|b> = to a man | to a woman */
 export const say2 = (q, me = 'm', you = 'm') => { const s = Array.isArray(q) ? q[lang() === 'en' ? 1 : 0] : q?.[lang()] ?? String(q ?? ''); return gendered(s, me).replace(/<([^<>|]*)\|([^<>]*)>/g, (_, a, b) => you === 'f' ? b : a); };
@@ -18,7 +19,7 @@ const KIND = [['old','older'], ['business','business'], ['courier','delivery'], 
 const MEAN = new Set(['pocket','shove','trip','hit','insult','tease','threaten','mimic','film','police','throwat','complain','photo']);
 export class Life {
   constructor(g) {
-    this.g = g; this.n = 0; this.first = []; this.spots = new Set(); this.loose = []; this.animals = []; this.tg = new WeakMap(); this.held = new Map(); this.heard = {}; this.focus = null; this.last = null; this.me = new Target('person', g.player, WHO.me, ['person','me','man','self']); this.find = new Finder(this); this.hands = new Hands(this); this.reach_ = new Reach(this);
+    this.g = g; this.n = 0; this.first = []; this.spots = new Set(); this.loose = []; this.animals = []; this.tg = new WeakMap(); this.held = new Map(); this.heard = {}; this.focus = null; this.last = null; this.me = new Target('person', g.player, WHO.me, ['person','me','man','self']); this.find = new Finder(this); this.hands = new Hands(this); this.reach_ = new Reach(this); this.pets = new Animals(this);
     this.day = store.get('day', 4); this.h0 = g.sky.hours; g.on('event', e => { this.last = e; for (const f of this.heard[e.verb] || NONE) f(e); });
   }
   get time() { return this.g.time; }
@@ -42,7 +43,7 @@ export class Life {
   /** what is true about it now */
   tags(t) {
     const T = this.time, S = t.T; if (T < t.due && T >= t.due-.3) return S; t.due = T+.3; S.clear(); for (const b of t.base) S.add(b); if (t.mk) for (const [k, u] of t.mk) if (u > T) S.add(k); else t.mk.delete(k);
-    if (t.k === 'person') this.state(t, S); else if (t.k === 'vehicle') { const c = t.o, v = c.v ? c.v.speed : c.speed || 0; if (v > 1.2) S.add('moving'); if (c === this.g.player.car || c.mine) S.add('mine'); else if (c.ai || c.drv && !c.left) S.add('driver'); else S.add('empty'); if ((c.dirt || 0) > .3 && S.has('car') && !t.no?.has('clean')) S.add('dusty'); } else if (t.k === 'shop') S.add(this.open(t.o.u) ? 'open' : 'shut'); else if (t.k === 'animal') for (const w of t.o.tags || NONE) S.add(w); return S;
+    if (t.k === 'person') this.state(t, S); else if (t.k === 'vehicle') { const c = t.o, v = c.v ? c.v.speed : c.speed || 0; if (v > 1.2) S.add('moving'); if (c === this.g.player.car || c.mine) S.add('mine'); else if (c.ai || c.drv && !c.left) S.add('driver'); else S.add('empty'); if ((c.dirt || 0) > .3 && S.has('car') && !t.no?.has('clean')) S.add('dusty'); } else if (t.k === 'shop') { S.add(this.open(t.o.u) ? 'open' : 'shut'); if (GOODS[t.o.u.kind]) S.add('sells'); } else if (t.k === 'animal') for (const w of t.o.tags || NONE) S.add(w); return S;
   }
   state(t, S) {
     const p = t.o, T = p.P?.time ?? this.time; if (t === this.me) { const P = this.g.player; if (P.sit) S.add('sit'); if (P.hero.rag || P.hero.lying) S.add('down'); if (this.held.has(P)) S.add('holds'); return; }
@@ -65,7 +66,7 @@ export class Life {
   }
   /** how far somebody can be to do this */
   span(a, v, t) { return (v.d ?? (t.k === 'spot' ? .6 : 2.4))+(a === this.me ? .35 : .5); }
-  can(who, verb, target) { const a = this.target(who), t = target === undefined ? a : this.target(target); if (!a || !t) return false; const v = this.verb(verb, t, a); return !!v && this.fits(a, v, t) && this.gap(a, t) <= this.span(a, v, t); }
+  can(who, verb, target) { const a = this.target(who), t = target === undefined ? a : this.target(target); if (!a || !t) return false; t.due = -1; const v = this.verb(verb, t, a); return !!v && this.fits(a, v, t) && this.gap(a, t) <= this.span(a, v, t); }
   /** everything that is possible now, the most sensible first; every = also what is too far away */
   options(who, target, every) {
     const a = this.target(who), t = target === undefined ? a : this.target(target), out = []; if (!a || !t) return out; const d = this.gap(a, t), O = this.own(t, a); for (const q of O) if (every || d <= this.span(a, q, t)) out.push(q);
@@ -80,7 +81,7 @@ export class Life {
   // ------------------------------------------------------------------ doing it
   /** seconds it takes, 0 = not possible. o.by = the event that led to it */
   act(who, verb, target, o = {}) {
-    const a = this.target(who), t = target === undefined ? a : this.target(target), T = this.time; if (!a || !t || a.busy > T && !o.force) return 0; const v = this.verb(verb, t, a), me = a === this.me; if (!v || !this.fits(a, v, t) || this.gap(a, t) > this.span(a, v, t)+.4) return 0;
+    const a = this.target(who), t = target === undefined ? a : this.target(target), T = this.time; if (!a || !t || a.busy > T && !o.force) return 0; t.due = -1; const v = this.verb(verb, t, a), me = a === this.me; if (!v || !this.fits(a, v, t) || this.gap(a, t) > this.span(a, v, t)+.4) return 0;
     if (me) { const D = t.did ||= new Map(); D.set(v.id, (D.get(v.id) || 0)+1); } const e = { kind:v.kind || null, verb:v.id, t, who:me ? 'player' : a.o, to:t.k === 'person' && t !== a ? t === this.me ? 'player' : t.o : t.k === 'animal' ? t.o : null, what:null, k:v.k ?? .15, r:v.r ?? 8, x:t.x, y:t.y, z:t.z, tags:'', ok:true, n:me ? t.did.get(v.id) : 1, by:o.by || null };
     const p = t.k === 'person' && t !== a ? t : null; if (p && v.ans) e.ok = will(this, t, v, a, e); let s = v.s ?? 1.2; if (t !== a) this.face(a, t); if (p && p !== this.me && v.s) this.stay(t.o, Math.max(2.2, s+1.2), a);
     if (v.run) { const q = v.run(this, t, a, e); if (q === false) return 0; if (q > 0) s = q; a.busy = T+s; this.send(e, v, t, a); return s; }
@@ -88,7 +89,7 @@ export class Life {
     const go = () => { if (e.off) return; if (v.snd) this.sound(v.snd, t); const q = DO[v.id]?.(this, a, t, e, v); if (q === false) e.ok = false; else if (q > 0) a.busy = Math.max(a.busy, this.time+q); if (t.o?.life?.on || t.on) e.taken = !!(t.on || t.o.life.on)(v.id, this, t, a, e) || e.taken; this.send(e, v, t, a, said); }; v.at ? this.g.after(v.at, go) : go(); return s;
   }
   /** the event of a deed goes out once; who does not answer for himself gets a simple answer */
-  send(e, v, t, a, said = 0) { this.place(t); e.x = t.x; e.y = t.y; e.z = t.z; e.tags = [...this.tags(t)].join(' '); if (e.kind && !e.none) this.g.emit('event', e); if (e.to && e.to !== 'player' && t.k === 'person' && !e.taken && v.ans) answer(this, e, v, t, a, said); if (a === this.me && e.kind) { if (v.like && t.k === 'person') this.like(t.o, e.ok ? v.like : v.like*(v.like < 0 ? 1.2 : -.3)); } if (e.kind && !e.none && !e.seen) witness(this, e, t, a); }
+  send(e, v, t, a, said = 0) { this.place(t); e.x = t.x; e.y = t.y; e.z = t.z; e.tags = [...this.tags(t)].join(' '); if (e.kind && !e.none) this.g.emit('event', e); if (e.to === 'player' && e.kind) this.reach_.offer(a.o, e.kind, said); if (e.to && e.to !== 'player' && t.k === 'person' && !e.taken && v.ans) answer(this, e, v, t, a, said); if (a === this.me && e.kind) { if (v.like && t.k === 'person') this.like(t.o, e.ok ? v.like : v.like*(v.like < 0 ? 1.2 : -.3)); } if (e.kind && !e.none && !e.seen) witness(this, e, t, a); }
   /** an event without a verb, for things a scene does by itself */
   event(kind, x, z, o = {}) { const e = { kind, x, y:o.y ?? this.g.city.T(x, z), z, k:.3, r:10, who:null, to:null, what:null, tags:'', by:null, verb:null, t:null, ok:true, n:1, ...o }; this.g.emit('event', e); if (!e.seen) witness(this, e, null, null); return e; }
   /** f(event) for every deed with this verb, whoever does it */
@@ -97,7 +98,7 @@ export class Life {
   /** says a line: kinds of lines in data/dialogue ("l_pet h_animal", best first), [he, en] or {he, en}; to = who is meant; returns seconds */
   say(who, q, ms, to) {
     const K = this.g.scape?.talk, me = who === 'player' || who === this.g.player || who === this.me, p = me ? K?.me : who instanceof Target ? who.o : who; if (!p || p.gone || !me && p.alive === false) return 0; const o = to instanceof Target ? to === this.me ? 'player' : to.o : to, you = o?.sex || (o === 'player' ? 'm' : 'm');
-    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (p.speak) p.speak(text, d, { you }); else { this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } if (me) this.saidT = this.time+s; return s;
+    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (p.speak) p.speak(text, d, { you }); else { me ? K?.under(p, text, d) : this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } if (me) this.saidT = this.time+s; return s;
   }
   /** a conversation: [[who, he, en, { clip, wait }], ...]; ends by itself when somebody leaves; o.then, o.stop */
   talk(L, o = {}) {
@@ -135,6 +136,6 @@ export class Life {
   update(dt) {
     const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } const P = this.g.player, G = this.glide;
     if (G?.length) for (let i = G.length-1; i >= 0; i--) { const q = G[i], p = q.p; q.t -= dt; if (q.t <= 0 || p.gone || p.rag) { G.splice(i, 1); continue; } const k = Math.min(1, dt*7); p.x += (q.x-p.x)*k; p.z += (q.z-p.z)*k; p.yaw = dampAngle(p.yaw, q.yaw, 9, dt); }
-    if (this.turn && this.turn.t > T && !P.car && !P.sit) P.yaw = dampAngle(P.yaw, this.turn.y, 10, dt); this.reach_.update(dt); this.hands.update(dt); this.hands.draw();
+    if (this.turn && this.turn.t > T && !P.car && !P.sit) P.yaw = dampAngle(P.yaw, this.turn.y, 10, dt); this.reach_.update(dt); this.hands.update(dt); this.pets.update(dt); this.hands.draw();
   }
 }

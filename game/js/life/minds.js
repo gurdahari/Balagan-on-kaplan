@@ -121,7 +121,7 @@ export class Minds {
   // ---------------------------------------------------------------- the clock
   update(t) {
     this.t = t; const Q = this.q; while (Q.length && Q[0].t <= t) { const q = Q.shift(); q.c.open--; if (q.act) this.done(q.act); else if (q.rule) this.nature2(q); else if (q.come) this.arrive(q); else this.answer(q); }
-    for (let i = this.chains.length-1; i >= 0; i--) { const c = this.chains[i]; if (c.open <= 0) { c.end = c.stop || 'self'; c.t1 = t; this.chains.splice(i, 1); this.W.ended?.(c); } }
+    for (let i = this.chains.length-1; i >= 0; i--) { const c = this.chains[i]; if (c.open <= 0 || t-c.t0 > LIMIT.secs+60 && (c.stop = 'limit')) { c.end = c.stop || 'self'; c.t1 = t; this.chains.splice(i, 1); this.W.ended?.(c); } }
   }
   // ---------------------------------------------------------------- somebody decides
   answer(q) {
@@ -160,7 +160,7 @@ export class Minds {
     const s = this.W.go(A); if (s >= 0) { A.s = s; this.later(this.t+s, { act:A, c }); } else c.open++; return A;
   }
   /** the body has finished (or could not reach the target) */
-  finish(A, ok = true) { if (A.over) return; if (A.start) { A.over = true; if (A.m.act === A) A.m.act = null; if (ok) this.event(A.start); return; } A.c.open--; this.done(A, ok); }
+  finish(A, ok = true) { if (A.over) return; if (A.start) { A.over = true; if (A.m.act === A) A.m.act = null; if (ok) { A.start.go?.(); this.event(A.start); } return; } A.c.open--; this.done(A, ok); }
   /** the thing that plays a part in it */
   tool(d, m, t, e) { for (const f of d.does) { if (f.op === 'take') return t?.holds('food') && m.tags.has('animal') ? t.holds('food') : t?.holds('loot') || t?.holds('food'); if (f.op === 'keep') return t; } switch (d.id) { case 'splash': return m.holds('drink'); case 'hurl': return m.holds('soft'); case 'gift': return m.holds('gift'); case 'lend': return m.holds('lend'); case 'share': return m.holds('food'); case 'play': return m.holds('music'); case 'sell': case 'treat': return m.has.find(g => GOODS[g].set.has('gift') || GOODS[g].set.has('food') || GOODS[g].set.has('lend')) || 'water'; case 'returnit': return m.found; } return t?.thing ? t : null; }
   done(A, ok = true) {
@@ -179,7 +179,7 @@ export class Minds {
       case 'miss': if (M && this.r() < .4) { const q = this.find(M, 3.5, p => p !== m && !p.tags.has('animal') && !p.tags.has('old')); if (q) { ev.to = q; ev.acc = true; A.missed = M; this.enter(c, q); } } break;
       case 'leave': this.exit(m, c); break; case 'out': if (M) this.exit(M, c); break; case 'free': m.tags.delete('leash'); break; case 'close': m.shut = 1; this.W.closed?.(m); break; case 'clean': this.W.cleaned?.(m); break;
       case 'together': if (M && e.kind !== 'propose') { if (m.chem(M) > .35 && !m.partner && !M.partner && m.tags.has('single') && M.tags.has('single')) { tie(m, M, 'couple', .6); m.fresh = M.fresh = this.r() < .1 ? 0 : T; } else if (!m.partner || m.partner !== M) tie(m, M, 'friend', Math.max(.5, m.tie(M))); this.W.pair?.(m, M, c); if (this.r() < .75) { this.exit(m, c); this.exit(M, c); } } break; case 'catch': { const g = M?.found; if (M && g?.own && this.r() < .55+m.T[BRAVE]*.4) { M.found = null; M.lose(g.what); g.owner.has.push(g.what); ev.caught = true; } if (M?.tags.has('dog')) M.tags.add('leash'); break; }
-      case 'call': if (!c.come?.has(f.v)) { (c.come ||= new Set()).add(f.v); this.later(T+(f.v === 'police' ? 14 : 9)+this.r()*14, { come:f.v, m, e, c }); } break; case 'story': { const w = c.peak?.e || c.first; if (M && !c.known.has(M) && w.who !== M && w.to !== M) { c.known.add(M); this.touch(M, 0, w, .55); this.later(T+2+this.r()*3, { m:M, e:this.told(w, e.step+1, M, c), c }); } this.W.story?.(A, ev); break; } case 'clip': case 'money': case 'collect': this.W[f.op]?.(A, ev); break;
+      case 'call': if (!c.come?.has(f.v) && !(m.of && f.v !== 'police')) { (c.come ||= new Set()).add(f.v); this.later(T+(f.v === 'police' ? 14 : 9)+this.r()*14, { come:f.v, m, e, c }); } break; case 'story': { const w = c.peak?.e || c.first; if (M && !c.known.has(M) && w.who !== M && w.to !== M) { c.known.add(M); this.touch(M, 0, w, .55); this.later(T+2+this.r()*3, { m:M, e:this.told(w, e.step+1, M, c), c }); } this.W.story?.(A, ev); break; } case 'clip': case 'money': case 'collect': this.W[f.op]?.(A, ev); break;
     }
   }
   /** a happening of before, for somebody who only hears of it now */

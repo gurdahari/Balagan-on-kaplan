@@ -285,4 +285,151 @@ export const LINES = {
     ['mlo_2', '<תגיד|תגידי> לה את זה גם בקיץ.', "Tell it that in summer as well.", { tags:['city','weather'] }],
     ['mlo_3', 'כולנו! ... ולכן שכר הדירה.', "So do we all! ... Hence the rent.", { tags:['city','rent'] }],
   ],
+  // ------------------------------------------------------------------ a closer look: thoughts of whoever looks
+  l_look: [
+    ['mlk_1', 'מקרוב זה נראה אותו דבר. ... רק קרוב יותר.', "From close up it looks the same. ... Only closer."],
+    ['mlk_2', 'כל יום עוברים ליד זה ולא רואים.', "One walks past this every day and never sees it."],
+    ['mlk_3', 'יש פה מדבקה על מדבקה על מדבקה. ... זה כבר ארכאולוגיה.', "A sticker on a sticker on a sticker. ... That's archaeology by now."],
+  ],
+  l_look_person: [
+    ['mlp_1', 'שקית של סופר, אוזניות, ומבט של מי שהשאיר משהו על הגז.', "A supermarket bag, earphones, and the look of somebody who left the gas on."],
+    ['mlp_2', 'קצב הליכה של מי שמחפש חניה גם ברגל.', "Walks like somebody who is looking for a parking space even on foot."],
+    ['mlp_3', 'פרצוף מוכר. ... כל הפרצופים פה מוכרים.', "A familiar face. ... All faces here are familiar."],
+    ['mlp_4', 'משקפי שמש על הראש. ... עדיין. ... בכל מזג אוויר.', "Sunglasses on the head. ... Still. ... In any weather."],
+    ['mlp_5', 'בטח יש פה סיפור. ... תמיד יש סיפור.', "There's surely a story here. ... There always is."],
+  ],
+  l_look_happy: [
+    ['mlh_1', 'מישהו פה במצב רוח טוב. ... חשוד.', "Somebody's in a good mood. ... Suspicious."],
+    ['mlh_2', 'חיוך אמיתי. כזה שלא יודע שמסתכלים עליו.', "A real smile. The kind that doesn't know it's being watched."],
+  ],
+  l_look_sad: [
+    ['mls_a', 'עיניים של אחרי טלפון לא טוב.', "The eyes of somebody after a bad phone call."],
+    ['mls_b', 'יום קשה, רואים. ... אולי מילה טובה תעזור.', "A hard day, one can see it. ... Maybe a kind word would help."],
+  ],
+  l_look_angry: [
+    ['mla_1', 'הלסת נעולה, הטלפון ביד כמו פטיש. ... לא עכשיו.', "Jaw locked, phone held like a hammer. ... Not now."],
+    ['mla_2', 'עוד מילה אחת והרחוב הזה רועד.', "One more word and this street will shake."],
+  ],
+  l_look_afraid: [
+    ['mlf_a', 'מבט לצדדים, כל שנייה. ... משהו קרה פה.', "Looks around every second. ... Something happened here."],
+    ['mlf_b', 'ידיים קרובות לגוף. ... עדיף לדבר בשקט.', "Arms held close. ... Better to speak quietly."],
+  ],
+  l_look_phone: [
+    ['mlq_1', 'הראש בטלפון, עד הצוואר. ... העמוד הזה כבר מחכה.', "Neck-deep in the phone. ... That lamp post is waiting."],
+    ['mlq_2', 'גלילה, גלילה, גלילה. ... אפילו לא קריאה. גלילה.', "Scrolling, scrolling, scrolling. ... Not even reading. Scrolling."],
+  ],
+  l_look_animal: [
+    ['mlz_1', 'מסתכל עליי. אני {מסתכל|מסתכלת} עליו. ... הוא מנצח.', "It looks at me. I look at it. ... It's winning.", { tags:['animals'] }],
+    ['mlz_2', 'יש לו כתובת, שלוש משפחות ואף חשבון ארנונה.', "It has an address, three families and no council tax.", { tags:['animals'] }],
+  ],
+  l_look_vehicle: [
+    ['mlv_1', 'שלוש שריטות, כל אחת מצד אחר. ... אוטו תל אביבי.', "Three scratches, each from another side. ... A Tel Aviv car.", { tags:['traffic'] }],
+    ['mlv_2', 'חונה חצי על המדרכה. ... חצי מצפון.', "Parked half on the pavement. ... Half a conscience.", { tags:['parking'] }],
+    ['mlv_3', 'תו חניה של אזור אחר, ופתק: ״חזרתי תכף״.', "A permit for another zone, and a note: \"Back in a moment\".", { tags:['parking'] }],
+  ],
+  l_look_bikes: [
+    ['mlb_1', 'שלושה מנעולים. ... על אופניים בלי גלגל.', "Three locks. ... On a bicycle without a wheel."],
+    ['mlb_2', 'חונים איך שנופלים. ... נופלים איך שחונים.', "They park the way they fall. ... They fall the way they park."],
+  ],
+  l_look_tree: [
+    ['mlt_a', 'הוא פה מלפני כולם. ... והוא לא מתלונן.', "It was here before all of us. ... And it doesn't complain.", { tags:['city'] }],
+    ['mlt_b', 'השורשים הרימו את המדרכה. ... מישהו פה מנצח את העירייה.', "The roots have lifted the pavement. ... Somebody is beating the city council.", { tags:['city'] }],
+    ['mlt_c', 'מישהו חרט פה לב. ... רק אות אחת. ... עצוב.', "Somebody carved a heart here. ... Only one letter. ... Sad.", { tags:['love'] }],
+  ],
+  l_look_palm: [
+    ['mlm_1', 'גבוה, רזה, בלי צל. ... כמו הדוגמנים בפרסומות.', "Tall, thin, no shade. ... Like the models in adverts."],
+    ['mlm_2', 'תוכים. ירוקים. ... גם הם היגרו לפה ומרעישים.', "Parakeets. Green ones. ... They moved here too, and they're loud.", { tags:['animals'] }],
+  ],
+  l_look_flower: [
+    ['mlw_1', 'ורוד כזה בדצמבר. ... מישהו פה לא קרא את התחזית.', "Such a pink in December. ... Somebody hasn't read the forecast."],
+    ['mlw_2', 'דבורה אחת. ... עובדת גם בשבת.', "One bee. ... Works on Saturdays too.", { tags:['animals'] }],
+  ],
+  l_look_bin: [
+    ['mlc_1', 'מלא. ... אבל מישהו השאיר למעלה בורקס שלם, לכבוד החתולים.', "Full. ... But somebody left a whole boureka on top, in honour of the cats.", { tags:['animals','food'] }],
+    ['mlc_2', 'ליד הפח יש יותר מאשר בפח.', "There's more beside the bin than in it."],
+  ],
+  l_look_seat: [
+    ['mld_1', '״צבע טרי״. ... הצבע מאלפיים ועשרים. השלט נשאר.', "\"Wet paint\". ... The paint is from 2020. The sign stayed."],
+    ['mld_2', 'פה כבר ישבו כל הזוגות של השכונה. ... בתורות.', "Every couple of the neighbourhood has sat here. ... In turns.", { tags:['love'] }],
+  ],
+  l_look_pole: [
+    ['mle_1', 'מודעות, מסקינג טייפ, ועוד מודעות. ... מתחת אולי יש עמוד.', "Notices, tape, more notices. ... There may be a pole underneath."],
+    ['mle_2', 'הנורה מהבהבת. ... גם היא עייפה.', "The light is flickering. ... It's tired too."],
+  ],
+  l_look_metal: [
+    ['mlg_1', 'חם בשמש, קר בלילה, ותמיד בדרך.', "Hot in the sun, cold at night, and always in the way."],
+    ['mlg_2', 'מישהו צייר עליו עיניים. ... עכשיו קשה לעבור בלי להגיד שלום.', "Somebody has painted eyes on it. ... Now it's hard to walk past without a hello."],
+  ],
+  l_look_electric: [
+    ['mln_1', 'מזמזם. ... לא במנגינה, אבל מזמזם.', "It hums. ... No tune, but it hums."],
+    ['mln_2', '״סכנה, מתח גבוה״. ... כמו בכל ארוחת שישי.', "\"Danger, high voltage.\" ... Like every Friday dinner.", { tags:['family'] }],
+  ],
+  l_look_bus_stop: [
+    ['mlo_a', 'קו חמש, קו חמש, קו חמש. ... והוא לא אחד מהם.', "Line five, line five, line five. ... And none of them is mine."],
+    ['mlo_b', 'הספסל קטן, הפרסומת ענקית. ... מישהו עשה חשבון.', "The bench is tiny, the advert is huge. ... Somebody did the sums."],
+  ],
+  l_look_table: [
+    ['mlt_d', 'שולחן לשניים, רגל אחת קצרה. ... מפית מקופלת הצילה פה זוגיות.', "A table for two, one leg too short. ... A folded napkin has saved a relationship here.", { tags:['food'] }],
+    ['mlt_e', 'פירורים, קבלה, ושתי כפיות. ... היה פה דייט.', "Crumbs, a bill and two spoons. ... Somebody had a date here.", { tags:['love','food'] }],
+  ],
+  l_look_art: [
+    ['mlr_1', 'אמנות. ... או שהקבלן הלך הביתה.', "Art. ... Or the builder went home.", { tags:['art'] }],
+    ['mlr_2', 'מהצד הזה זו ציפור. מהצד ההוא זו ועדה.', "From this side it's a bird. From that side it's a committee.", { tags:['art'] }],
+  ],
+  l_look_wall: [
+    ['mlu_1', 'שלוש שכבות של צבע ומתחתן חמישים שנה של ים.', "Three coats of paint and underneath fifty years of sea air.", { tags:['city'] }],
+    ['mlu_2', 'סדק קטן. ... הסדק הזה שווה פינוי־בינוי.', "A small crack. ... That crack is worth a redevelopment.", { tags:['home'] }],
+  ],
+  l_look_door: [
+    ['mlj_1', 'הלובי: עציץ אחד, מראה אחת, שתי עגלות וריב על שתיהן.', "The lobby: one plant, one mirror, two prams and a quarrel about both.", { tags:['neighbours'] }],
+    ['mlj_2', '״נא לסגור את הדלת״. ארבע פעמים. בארבעה כתבי יד.', "\"Please close the door.\" Four times. In four handwritings.", { tags:['neighbours'] }],
+  ],
+  l_look_shop: [
+    ['mlx_a', 'שני עובדים, אפס לקוחות, מוזיקה מצוינת.', "Two staff, no customers, excellent music."],
+    ['mlx_b', '״מחפשים עובדים״. ... גם אני {מחפש|מחפשת}, אבל לא עבודה.', "\"Staff wanted.\" ... I'm looking for something too, but not for work.", { tags:['work'] }],
+  ],
+  l_look_thing: [
+    ['mly_a', 'זה היה של מישהו.', "This belonged to somebody."],
+    ['mly_b', 'קטן. ... אבל מישהו יחפש את זה כל היום.', "Small. ... But somebody will be looking for it all day."],
+  ],
+  l_lean: [
+    ['mlea_1', 'רגע. ... רק רגע. ... העיר יכולה לחכות.', "One moment. ... Just one moment. ... The city can wait."],
+    ['mlea_2', 'להישען זה גם ספורט. ... פה בטח יש לזה סטודיו.', "Leaning is a sport too. ... There's surely a studio for it here.", { tags:['sport'] }],
+  ],
+  l_photo_thing: [
+    ['mpho_1', 'יפה. ... בלי האופנוע. ... ובלי הפח. ... יפה.', "Nice. ... Without the motorbike. ... And without the bin. ... Nice."],
+    ['mpho_2', 'אף אחד לא יבין למה צילמתי את זה. ... גם אני לא.', "Nobody will understand why I took this. ... Neither do I."],
+  ],
+  // ------------------------------------------------------------------ whoever holds the leash
+  l_owner_pet: [
+    ['mown_1', 'אפשר, אפשר, הוא חי בשביל זה.', "Go on, go on, that's what it lives for.", { tags:['animals'] }],
+    ['mown_2', 'זהו, עכשיו לא נזוז מפה עד הערב.', "That's it, now we won't move from here till evening.", { tags:['animals'] }],
+    ['mown_3', 'אליי הוא לא מתרגש ככה. ... ואני משלם על האוכל.', "Never this excited about me. ... And I pay for the food.", { sex:'m', tags:['animals'] }],
+    ['mown_4', 'שימו לב, הוא מלקק. ... בעיקר קרם הגנה.', "Careful, licking is a hobby here. ... Mostly sunscreen.", { tags:['animals'] }],
+    ['mown_5', 'שלושה אנשים ביום עוצרים בגללו. בגללי, אפס.', "Three people a day stop for the dog. For me, zero.", { tags:['animals','love'] }],
+  ],
+  l_owner_feed: [
+    ['mown_6', 'רק שלא יתרגל! ... אוף, הוא כבר התרגל.', "As long as it doesn't become a habit! ... Too late, it has.", { tags:['animals','food'] }],
+    ['mown_7', 'בבית יש אוכל רפואי במאה שמונים שקל, והעיניים האלה על מאפה.', "At home there's medical food for a hundred and eighty shekels, and these eyes are for a pastry.", { tags:['animals','money'] }],
+  ],
+  l_owner_talk: [
+    ['mown_8', 'הוא מבין הכול. ... חוץ מ״בוא״, ״שב״ ו״לא״.', "It understands everything. ... Except \"come\", \"sit\" and \"no\".", { tags:['animals'] }],
+    ['mown_9', 'גם אני {מדבר|מדברת} איתו. ... הוא היחיד בבניין שמקשיב.', "I talk to the dog too. ... The only one in the building who listens.", { tags:['animals','neighbours'] }],
+  ],
+  l_owner_shoo: [
+    ['mown_10', 'היי! מה הוא עשה לך? ... הוא רק עומד!', "Hey! What did it do to you? ... It's just standing there!", { mood:.7, tags:['animals'] }],
+    ['mown_11', 'בוא, חמוד. ... יש אנשים שלא יצאו היום לטיול.', "Come, sweetie. ... Some people haven't had their walk today.", { mood:.5, tags:['animals'] }],
+    ['mown_12', '״קישטה״ תגיד לתור בקופת חולים, לא לכלב שלי.', "Say \"shoo\" to the queue at the clinic, not to my dog.", { mood:.6, to:'m', tags:['animals'] }],
+  ],
+  l_sold: [
+    ['msold_1', 'תתחדשו! ... גם על דברים קטנים אומרים תתחדשו.', "Enjoy it! ... One says that for small things too.", { tags:['service'] }],
+    ['msold_2', 'שקית? ... עשר אגורות. ... נו, סתם, <קח|קחי>.', "A bag? ... Ten agorot. ... Just kidding, take it.", { tags:['service','money'] }],
+    ['msold_3', 'יש כרטיס מועדון? ... לא? ... חבל. ... גם לנו אין.', "Got a member's card? ... No? ... Pity. ... Neither have we.", { tags:['service'] }],
+    ['msold_4', 'אחרון! ... אמרתי את זה גם לקודם, אבל עכשיו זה נכון.', "The last one! ... I said that to the one before too, but now it's true.", { tags:['service'] }],
+  ],
+  l_shop_thief: [
+    ['mthf_1', 'היי! ... היי היי היי! זה לא טעימות!', "Hey! ... Hey hey hey! Those aren't free samples!", { mood:.8, shout:1, tags:['money'] }],
+    ['mthf_2', 'המצלמה רואה! ... היא לא מחוברת, אבל אני רואה!', "The camera can see it! ... It isn't connected, but I can!", { mood:.8, shout:1 }],
+    ['mthf_3', '<תחזיר|תחזירי>! ... אני {זוכר|זוכרת} פרצופים! שמות לא, פרצופים כן!', "Bring that back! ... I remember faces! Not names, but faces!", { mood:.85, shout:1 }],
+  ],
 };
