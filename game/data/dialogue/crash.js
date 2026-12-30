@@ -343,9 +343,9 @@ export const LINES = {
   ],
   // ================================================================== fire brigade, tow truck, sweeper
   fr_come: [
-    ['frb_01', 'כולם אחורה, חמישה מטר! מי בפנים?', "Everybody back, five metres! Who's inside?", { mood:.6, shout:true }],
-    ['frb_02', 'דלת תקועה. ... נדבר איתה יפה, ואם לא, יש לי מספריים.', "Door's stuck. ... We'll talk to it nicely, and if not, I've got scissors.", { mood:.3 }],
-    ['frb_03', 'שלום שם בפנים! {אני חותך|אני חותכת} את האוטו, לא אותך. לעצום עיניים!', "Hello in there! I'm cutting the car, not you. Close your eyes!", { mood:.4, shout:true }],
+    ['cfb_01', 'כולם אחורה, חמישה מטר! מי בפנים?', "Everybody back, five metres! Who's inside?", { mood:.6, shout:true }],
+    ['cfb_02', 'דלת תקועה. ... נדבר איתה יפה, ואם לא, יש לי מספריים.', "Door's stuck. ... We'll talk to it nicely, and if not, I've got scissors.", { mood:.3 }],
+    ['cfb_03', 'שלום שם בפנים! {אני חותך|אני חותכת} את האוטו, לא אותך. לעצום עיניים!', "Hello in there! I'm cutting the car, not you. Close your eyes!", { mood:.4, shout:true }],
   ],
   fr_out: [
     ['fro_01', 'יצא! ... לאט, לאט. ... הדלת לא תחזור לעבוד.', "It's out! ... Slowly, slowly. ... The door won't be coming back to work.", { mood:.2 }],
