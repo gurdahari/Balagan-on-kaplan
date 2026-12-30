@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pictures of the marks: every logos/*.svg and logos/src/*.(svg|png|jpg) -> logos/png/<id>.png (own colours, 400 px wide) and <id>.w.png (one colour, white); with a second folder also large ones for the atlas.
 usage: brands_png.py [folder for the large ones] [id ...]     needs resvg_py, pillow, numpy"""
-import glob, io, os, sys
+import glob, io, os, re, sys
 import numpy as np, resvg_py
 from PIL import Image
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logos/'); BIG = 1100
@@ -11,7 +11,10 @@ def sources():
     for f in sorted(glob.glob(D+'src/*'))+sorted(glob.glob(D+'*.svg')): r[os.path.splitext(os.path.basename(f))[0]] = f
     return r
 def load(f, w=BIG):
-    if f.endswith('.svg'): im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=open(f, encoding='utf8').read(), width=w))))
+    if f.endswith('.svg'):
+        s = re.sub(r'<\?xml.*?\?>|<!DOCTYPE.*?>', '', open(f, encoding='utf8').read(), flags=re.S); t = re.search(r'<svg[^>]*>', s)[0]
+        if 'viewBox' in t: s = s.replace(t, re.sub(r'\s(width|height)="[^"]*"', '', t), 1)      # sizes in mm or per cent are not understood
+        im = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=s, width=w))))
     else: im = Image.open(f)
     return im.convert('RGBA')
 def trim(im): a = np.asarray(im)[..., 3] > 20; y, x = np.where(a.any(1))[0], np.where(a.any(0))[0]; return im.crop((x[0], y[0], x[-1]+1, y[-1]+1))
