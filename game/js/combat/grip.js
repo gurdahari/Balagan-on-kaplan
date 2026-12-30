@@ -43,7 +43,7 @@ export class Grips {
   fling(G, dir) {
     const C = this.C, { A, V } = G; if (G.k === 'throw' || !A.free()) return false; const a = A.at, v = V.at, y = dir ?? Math.atan2(v.x-a.x, v.z-a.z), ahead = Math.abs(wrap(y-Math.atan2(v.x-a.x, v.z-a.z))) < .9; if (G.k === 'lock') { const q = Math.atan2(v.x-a.x, v.z-a.z); this.off(G); A.go('shove', V, { rate:1.2 }); V.bal.push(Math.sin(q)*2.4, Math.cos(q)*2.4, { tone:.5 }); return true; }
     if (ahead && this.back(G, 1.7)) { const q = Math.atan2(v.x-a.x, v.z-a.z); G.w = .3; V.by = A.o; A.go('shove', V, { rate:1.15 }); this.g.after(.17, () => { if (!V.up || G.over) return; V.bal.push(Math.sin(q)*2.9, Math.cos(q)*2.9, { tone:.8, wait:.12 }); C.voice('effort', A, .6); }); G.slow = .7; return true; }
-    const q = this.power(A)/this.power(V), hip = (V.stam < .55 || q > 1.25 || V.o.hp < 65) && A.an.lib.has('hip_throw') && V.an.lib.has('hip_thrown') && !this.C.g.phys.cast(a.x, (a.y ?? 0)+.8, a.z, Math.sin(y), 0, Math.cos(y), 2)-1 < 1; G.k = 'throw'; G.dir = y; G.hip = hip; G.p = 0; G.t0 = 0; A.mv = null; V.mv = null; return true;
+    const q = this.power(A)/this.power(V), hip = !ahead && (V.stam < .55 || q > 1.1 || V.o.hp < 75) && A.an.lib.has('hip_throw') && V.an.lib.has('hip_thrown') && C.g.phys.cast(a.x, (a.y ?? 0)+.8, a.z, Math.sin(y), 0, Math.cos(y), 1.9, undefined, A.me ? A.o.body : undefined) > 1.8; G.k = 'throw'; G.dir = y; G.hip = hip; G.p = 0; G.t0 = 0; A.mv = null; V.mv = null; return true;
   }
   thrown(G, dt) {
     const C = this.C, { A, V } = G, a = A.at, v = V.at, y = G.dir; G.t0 += dt; if (!G.hip) { // the own leg behind his, and the collar goes over it
@@ -71,7 +71,7 @@ export class Grips {
   control(dt, l, dir) {
     const C = this.C, I = this.g.input, f = C.me, P = f.o, G = f.grip, hit = I.press('hit'), kick = I.press('kick'), use = I.press('use') || I.press('grab'), away = I.press('dodge') || I.press('jump'), guard = I.press('guard'); if (use && this.g.life?.reach_) this.g.life.reach_.k = null;
     if (G.V === f) { if (hit || kick || use || away || guard) { G.esc += .17*C.lv.grip*(1+.3*(1-G.A.stam)); G.A.stam = Math.max(0, G.A.stam-.06); f.an.jolt('chest', C.rand()-.5, .4, 2.4); C.play('grab', f, .35); } return; }
-    if (G.k === 'throw') return; if (hit) this.hold = 1e-4; else if (this.hold && I.is('hit')) { if ((this.hold += dt) > .2) { this.hold = 0; if (G.k === 'hold') this.strike(G, true); } } else if (this.hold) { this.hold = 0; if (G.k === 'hold') this.strike(G); else this.fling(G); }
+    if (G.k === 'throw') return; if (hit) { this.hold = 1e-4; if (G.k === 'lock') this.fling(G); else if (!this.strike(G)) this.again = .3; } else if (this.hold && I.is('hit')) { if ((this.hold += dt) > .3 && G.A.free()) { this.hold = 0; this.strike(G, true); } } else this.hold = 0; if (this.again > 0 && !G.over && G.k === 'hold') { this.again -= dt; if (this.strike(G)) this.again = 0; }
     if (kick) this.fling(G, l > .05 ? dir : undefined); else if (guard && G.k === 'hold') this.lock(G); else if (use || away) this.off(G, away ? 1.6 : .5); if (G.over || G.k === 'throw') return; const v = (G.k === 'lock' ? 1.0 : 1.35)*(l > .05 ? Math.min(1, l) : 0)*(G.slow > 0 ? .3 : 1); G.wx = damp(G.wx, l > .05 ? Math.sin(dir)*v : 0, 7, dt); G.wz = damp(G.wz, l > .05 ? Math.cos(dir)*v : 0, 7, dt); if (G.k === 'lock' && l > .05) P.yaw = dampAngle(P.yaw, dir, 4, dt);
   }
 }

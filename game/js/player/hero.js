@@ -2,7 +2,7 @@
 import { THREE } from '../render/shared.js';
 import { B, NB, NQ, upClip } from '../actors/anim.js';
 import { Puppet } from '../combat/body.js';
-import { Ragdoll, toPose } from '../phys/ragdoll.js';
+import { Ragdoll, toPose, room, places } from '../phys/ragdoll.js';
 import { clamp, damp, smooth, wrap, lerp } from '../core/util.js';
 const UP = new THREE.Vector3(0,1,0), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), V = new THREE.Vector3(), I0 = new THREE.Quaternion();
 /** clip for sitting in or on a vehicle */
@@ -33,6 +33,6 @@ export class Hero {
   still(dt) { this.ragT += dt; return this.rag ? this.rag.rest(dt) : 9; }
   /** stands up again; returns the seconds it takes and the new place */
   rise() {
-    const g = this.g, a = this.an, G = this.G; this.rag.read(G); const y0 = this.rag.y, x0 = this.rag.x, z0 = this.rag.z; this.rag.dispose(); this.rag = null; const h = B.head*7, w = B.pelvis*7, name = upClip(this.sk, G), c = this.B.lib.get(name, 'm'); this.B.lib.sample(c, 0, a.pose); const S = this.sk.fk(a.pose, [a.pose[NQ], a.pose[NQ+1], a.pose[NQ+2]]), a0 = Math.atan2(S[h+4]-S[w+4], S[h+6]-S[w+6]), yaw = Math.atan2(G[h+4]-G[w+4], G[h+6]-G[w+6])-a0, hx = S[w+4], hz = S[w+6], cy = Math.cos(yaw), sy = Math.sin(yaw), x = x0-(hx*cy+hz*sy), z = z0-(-hx*sy+hz*cy), y = g.phys.floor(x0, z0, y0+.9, 3) ?? y0-.1, q = new THREE.Quaternion().setFromAxisAngle(UP, yaw), pose = toPose(this.sk, G, q, new Float32Array(NQ+3)), lx = x0-x, lz = z0-z, T = this.sk.T; pose[NQ] = lx*cy-lz*sy-T[3]; pose[NQ+1] = y0-y-T[4]; pose[NQ+2] = lx*sy+lz*cy-T[5]; a.pose.set(pose); a.fresh = 1; a.mode = 'x'; const d = a.play(name, { fade:.35, next:'loco', rate:1.9 }); this.x = x; this.y = y; this.z = z; this.yaw = yaw; return { d, x, y, z, yaw };
+    const g = this.g, a = this.an, G = this.G; this.rag.read(G); const y0 = this.rag.y, x0 = this.rag.x, z0 = this.rag.z; this.rag.dispose(); this.rag = null; const h = B.head*7, w = B.pelvis*7, name = upClip(this.sk, G), c = this.B.lib.get(name, 'm'); this.B.lib.sample(c, 0, a.pose); const S = this.sk.fk(a.pose, [a.pose[NQ], a.pose[NQ+1], a.pose[NQ+2]]), a0 = Math.atan2(S[h+4]-S[w+4], S[h+6]-S[w+6]), yaw = Math.atan2(G[h+4]-G[w+4], G[h+6]-G[w+6])-a0, hx = S[w+4], hz = S[w+6], cy = Math.cos(yaw), sy = Math.sin(yaw), y = g.phys.floor(x0, z0, y0+.9, 3) ?? y0-.1, free = room(g.phys, x0, y+.3, z0, places(S, yaw, this.s)), x = x0-(hx*cy+hz*sy)+free[0], z = z0-(-hx*sy+hz*cy)+free[1], q = new THREE.Quaternion().setFromAxisAngle(UP, yaw), pose = toPose(this.sk, G, q, new Float32Array(NQ+3)), lx = x0-x, lz = z0-z, T = this.sk.T; pose[NQ] = lx*cy-lz*sy-T[3]; pose[NQ+1] = y0-y-T[4]; pose[NQ+2] = lx*sy+lz*cy-T[5]; a.pose.set(pose); a.fresh = 1; a.mode = 'x'; const d = a.play(name, { fade:.35, next:'loco', rate:1.9 }); this.x = x; this.y = y; this.z = z; this.yaw = yaw; return { d, x, y, z, yaw };
   }
 }

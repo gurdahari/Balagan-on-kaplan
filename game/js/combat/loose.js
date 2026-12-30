@@ -30,8 +30,12 @@ export class Loose {
   }
   move(e, dt) {
     const b = e.b, t = b.translation(), r = b.rotation(), v = b.linvel(); e.t += dt; e.px = e.x; e.py = e.y; e.pz = e.z; e.x = t.x; e.y = t.y; e.z = t.z; e.q.set(r.x, r.y, r.z, r.w); const jx = v.x-e.vx, jy = v.y-e.vy+9.81*dt, jz = v.z-e.vz, j = Math.hypot(jx, jy, jz), sp = Math.hypot(v.x, v.y, v.z); if (e.y < -60) { this.gone(e); return; }
-    if (e.fly) { e.fly.t += dt; if (this.meet(e, sp)) return; if (e.fly.t > 4 || sp < 2.2 && e.fly.t > .4) e.fly = null; }
+    if (e.fly) { e.fly.t += dt; if (e.fly.to) this.steer(e, b, v, sp, dt); if (this.meet(e, sp)) return; if (e.fly.t > 4 || sp < 2.2 && e.fly.t > .4) e.fly = null; }
     if (j > 1.4) this.bang(e, j, jx, jy, jz); if (e.off) return; e.vx = v.x; e.vy = v.y; e.vz = v.z; if (sp < .09 && Math.abs(b.angvel().y) < .3) { if ((e.still += dt) > .5) this.sleep(e); } else e.still = Math.max(0, e.still-dt);
+  }
+  /** the player's throw at somebody who starts to run: a little of the way he makes is made up in flight, too little to be seen */
+  steer(e, b, v, sp, dt) {
+    const F = e.fly, p = F.to, h = Math.hypot(v.x, v.z); if (p.gone || p.rag || F.t > .9 || h < 3 || e.hits) { F.to = null; return; } const dx = p.x-e.x, dz = p.z-e.z, d = Math.hypot(dx, dz), t = d/h; if (dx*v.x+dz*v.z < 0) { F.to = null; return; } const X = dx+(p.vx ?? Math.sin(p.yaw)*(p.v || 0))*t, Z = dz+(p.vz ?? Math.cos(p.yaw)*(p.v || 0))*t, ux = v.x/h, uz = v.z/h, off = X*uz-Z*ux, want = clamp(off/Math.max(.08, t), -5, 5)*this.C.lv.power, k = Math.min(1, dt*9); b.setLinvel({ x:v.x+uz*want*k, y:v.y, z:v.z-ux*want*k }, true); v.x += uz*want*k; v.z -= ux*want*k;
   }
   /** something flying meets somebody: the way of this frame is tested against the bodies */
   meet(e, sp) {

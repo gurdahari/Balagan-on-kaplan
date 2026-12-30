@@ -3,7 +3,7 @@ import { clamp } from '../core/util.js';
 export const DEFAULT_KEYS = { fwd:['KeyW','ArrowUp'], back:['KeyS','ArrowDown'], left:['KeyA','ArrowLeft'], right:['KeyD','ArrowRight'], run:['ShiftLeft','ShiftRight'], jump:['Space'], use:['KeyE'], enter:['KeyF','Enter'], cam:['KeyC'], lookBack:['KeyB'], horn:['KeyH'], lights:['KeyL'], radio:['KeyR'], phone:['KeyT','ArrowUp_'], map:['KeyM'], crouch:['KeyX'], hit:['KeyJ','KeyZ'], kick:['KeyQ','KeyK'], guard:['KeyL'], dodge:['KeyU'], weapon:['Tab'], drop:['KeyG'], reload:['KeyR'], pause:['Escape','KeyP'], reset:['Backspace'], photo:['KeyV'], next:['KeyN'], hand:['Space'], act1:['Digit1'], act2:['Digit2'], act3:['Digit3'], act4:['Digit4'], act5:['Digit5'], act6:['Digit6'], act7:['Digit7'] };
 DEFAULT_KEYS.grab = ['KeyI'];
 /** who walks with the arrow keys has the left hand free: W A S D then fight */
-const ARROWS = { hit:'KeyA', kick:'KeyS', guard:'KeyD', dodge:'KeyW' }, WALK = { KeyW:'fwd', KeyA:'left', KeyS:'back', KeyD:'right' };
+const ARROWS = { hit:'KeyA', kick:'KeyS', guard:'KeyD', dodge:'KeyW', grab:'KeyQ' }, WALK = { KeyW:'fwd', KeyA:'left', KeyS:'back', KeyD:'right' };
 /** actions of the mouse buttons */
 const MOUSE = { hit:0, guard:2 };
 export class Input {
@@ -21,7 +21,7 @@ export class Input {
   style(c) {
     const a = c.startsWith('Arrow'), T = performance.now(); if (!a && !(c in WALK)) return; if (a) this.arrT = T; else if (!this.arrows) this.wasT = T; const held = L => L.some(k => this.down.has(k));
     const to = this.arrows ? !(!a && T-(this.arrT ?? -9e9) > 6000 && !held(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'])) : a && T-(this.wasT ?? -9e9) > 4000 && !held(Object.keys(WALK)); if (to === !!this.arrows) return; this.arrows = to; if (!to) this.wasT = T;
-    const M = this.map, D = DEFAULT_KEYS; for (const k in WALK) { const n = WALK[k]; M[n] = to ? D[n].filter(q => q !== k) : [...D[n]]; } for (const n in ARROWS) M[n] = to ? [ARROWS[n], ...D[n]] : [...D[n]];
+    const M = this.map, D = DEFAULT_KEYS; for (const k in WALK) { const n = WALK[k]; M[n] = to ? D[n].filter(q => q !== k) : [...D[n]]; } for (const n in ARROWS) M[n] = to ? [ARROWS[n], ...D[n].filter(q => q !== 'KeyQ')] : [...D[n]];
   }
   /** is the mouse in the hands of the game? */
   get aims() { return this.locked || !!this.drag; }

@@ -76,5 +76,14 @@ export class Ragdoll {
   dispose() { for (const p of this.pieces) this.w.removeRigidBody(p.body); this.pieces = []; this.j = []; }
 }
 /** bone globals (no turn, origin at the pelvis) -> local pose for the animator, for a body standing at yaw 0 of its own frame Q */
+/** Who lies with the back or the head against a wall gets up in front of it, not in it: how far the body has to move so that the places L = [dx, dz, ...] seen from the pelvis at x y z are free */
+const SHIFT = [0, 0];
+export function room(phys, x, y, z, L, r = .22) {
+  let sx = 0, sz = 0; for (let n = 0; n < 2; n++) for (let i = 0; i < L.length; i += 2) { const d = Math.hypot(L[i], L[i+1]); if (d < .05) continue; const ux = L[i]/d, uz = L[i+1]/d, q = phys.castN(x+sx, y, z+sz, ux, 0, uz, d+r, GR.rag); if (!q) continue; let nx = q.normal.x, nz = q.normal.z; const l = Math.hypot(nx, nz); if (l < .5) continue; nx /= l; nz /= l; let c = nx*ux+nz*uz; if (c > 0) { nx = -nx; nz = -nz; c = -c; } const k = (d+r-q.timeOfImpact)*-c+.02; sx += nx*k; sz += nz*k; }
+  const d = Math.hypot(sx, sz); if (d > .01) { const f = phys.cast(x, y, z, sx/d, 0, sz/d, d+r, GR.rag)-r, k = f < d ? Math.max(0, f)/d : 1; sx *= k; sz *= k; } SHIFT[0] = sx; SHIFT[1] = sz; return SHIFT;
+}
+/** head, feet and root of a clip that starts lying down (joints S, turned by yaw, size s), seen from its pelvis, for room() */
+const PL = [0, 0, 0, 0, 0, 0, 0, 0];
+export function places(S, yaw, s = 1) { const c = Math.cos(yaw), t = Math.sin(yaw), w = B.pelvis*7; let i = 0; const put = (x, z) => { PL[i++] = (x*c+z*t)*s; PL[i++] = (-x*t+z*c)*s; }; for (const b of [B.head, B.footL, B.footR]) put(S[b*7+4]-S[w+4], S[b*7+6]-S[w+6]); put(-S[w+4], -S[w+6]); return PL; }
 export function toPose(sk, G, Q, out) { const I = q2.copy(Q).invert(), L = new Float32Array(NB*4); for (let b = 0; b < NB; b++) { const o = b*7; q1.set(G[o], G[o+1], G[o+2], G[o+3]).premultiply(I); L[b*4] = q1.x; L[b*4+1] = q1.y; L[b*4+2] = q1.z; L[b*4+3] = q1.w; } for (let b = 0; b < NB; b++) { const k = b*4; if (!b) { out[0] = L[0]; out[1] = L[1]; out[2] = L[2]; out[3] = L[3]; continue; } const p = sk.par[b]*4, ax = -L[p], ay = -L[p+1], az = -L[p+2], aw = L[p+3], x = L[k], y = L[k+1], z = L[k+2], w = L[k+3]; out[k] = aw*x+ax*w+ay*z-az*y; out[k+1] = aw*y-ax*z+ay*w+az*x; out[k+2] = aw*z+ax*y-ay*x+az*w; out[k+3] = aw*w-ax*x-ay*y-az*z; } return out; }
 export { NQ };

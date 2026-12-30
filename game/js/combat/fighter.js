@@ -17,7 +17,7 @@ const PITCH = { footR:.24, kneeR:.24, head:.22 };
 export class Fighter {
   constructor(C, o) {
     this.C = C; this.o = o; this.me = o === C.g.player; this.mv = null; this.M = { m:null, c:null, rate:1, wind:1, foe:null, d:0, k:0, geo:null, dodge:false, path:null, item:null, act:null, face:null, end:0, cancel:0, h0:0, h1:0, landed:0 }; this.t = this.t0 = 0; this.stun = 0; this.inv = 0; this.slow = 0; this.k = 1; this.tense = 0; this.guard = false; this.stam = 1; this.chain = 0; this.rest = 9; this.hits = new Set();
-    this.vx = this.vz = this.px = this.pz = 0; this.foe = null; this.wish = null; this.wt = 0; this.rush = null; this.then = null; this.open = 0; this.no = 0; this.blocked = -9; this.C7 = new Float32Array(CAPS.length*7); this.GS = new Float32Array(NB*7); this.power = 1; this.item = null; this.held = null; this.hand = null; this.grip = null; this.bal = new Balance(this);
+    this.vx = this.vz = this.px = this.pz = 0; this.foe = null; this.wish = null; this.wt = 0; this.rush = null; this.then = null; this.open = 0; this.no = 0; this.blocked = -9; this.C7 = new Float32Array(CAPS.length*7); this.GS = new Float32Array(NB*7); this.power = 1; this.item = null; this.held = null; this.hand = null; this.grip = null; this.b0 = this.bt = 0; this.bal = new Balance(this);
   }
   get an() { return this.me ? this.o.hero.an : this.o.anim(); }
   get s() { return this.me ? 1 : this.o.s; }
@@ -27,6 +27,9 @@ export class Fighter {
   get alive() { return this.o.alive && !this.o.gone; }
   /** on the feet and free to act */
   get up() { const o = this.o; return this.me ? o.alive && !o.hero.rag && !o.car && !o.sit && !o.seq && !o.up : o.alive && !o.gone && !o.rag && !o.frozen && o.state !== 'down' && o.state !== 'up'; }
+  /** out of breath, 0..1: every blow costs some, a minute of rest brings it back */
+  get puff() { return this.b0 ? Math.max(0, this.b0-(this.C.g.time-this.bt)*.035) : 0; }
+  tire(k) { this.b0 = Math.min(1.1, this.puff+k*(this.me ? .55 : 1+.3*(this.o.old || 0))); this.bt = this.C.g.time; if (this.b0 > .4) this.C.panting.add(this); }
   get busy() { return !!this.mv || this.stun > 0 || !!this.rush || this.bal.on || !!this.grip; }
   get guarding() { return this.guard && !this.mv && this.stun <= 0 && !this.grip; }
   /** seconds until a blow that is under way lands, 9 = none */
@@ -46,7 +49,7 @@ export class Fighter {
   // ------------------------------------------------------------------ doing something
   /** starts a blow. o: rate, wind = slower start that gives the other one a warning, power = share of the damage */
   go(name, foe, o = {}) {
-    const a = this.an, m = MOVES[name], c = a.lib.get(m.clip || name, a.sex); if (!c?.hit || m.w && !this.item) return false; const M = this.mv = this.M, w = M.item = m.w ? this.item : null; M.name = name; M.m = m; M.c = c; M.rate = (m.rate || 1)*(o.rate || 1); M.wind = o.wind || 1; M.foe = foe; M.d = m.d*(o.power || 1)*this.power*(w ? w.D.d : 1); M.k = Math.min(3, m.k+(w && m.k ? w.D.k : 0)); M.geo = facts(this.C, c, a, w); M.dodge = false; M.path = M.act = M.face = M.turn = null; M.to = o.to || null; M.asked = M.wall = false; M.h0 = c.hit[0]; M.h1 = c.hit[1]; M.end = c.dur; M.cancel = c.cancel || c.dur*.7; M.landed = 0;
+    const a = this.an, m = MOVES[name], c = a.lib.get(m.clip || name, a.sex); if (!c?.hit || m.w && !this.item) return false; const M = this.mv = this.M, w = M.item = m.w ? this.item : null; M.name = name; M.m = m; M.c = c; M.rate = (m.rate || 1)*(o.rate || 1); M.wind = o.wind || 1; M.foe = foe; M.d = m.d*(o.power || 1)*this.power*(w ? w.D.d : 1); M.k = Math.min(3, m.k+(w && m.k ? w.D.k : 0)); M.geo = facts(this.C, c, a, w); M.dodge = false; M.path = M.act = M.face = M.turn = null; M.to = o.to || null; M.asked = M.wall = false; M.h0 = c.hit[0]; M.h1 = c.hit[1]; M.end = c.dur; M.cancel = c.cancel || c.dur*.7; M.landed = 0; { const q = this.puff*(this.me ? .4 : 1); M.rate *= 1-.2*q; M.d *= 1-.25*q; this.tire(m.heavy ? .085 : .05); }
     M.run = this.me ? Math.hypot(this.o.vx, this.o.vz) : this.rush ? 4 : this.o.v || 0; this.bal.stop(); this.no++; this.C.act.add(this); this.t = this.t0 = 0; this.hits.clear(); this.stun = 0; this.rush = null; this.tense = 3.5; a.strike(c.name, { rate:M.rate*M.wind }); a.setAim(c.name, HINGE[c.part], 0, 0, M.h0, M.h1, M.cancel+.08); this.steer(0); M.said = false; return true;
   }
   /** something else than a blow that takes the whole body for a moment (picking up, putting on handcuffs); at = moment of fn in the clip, face = point to look at */
