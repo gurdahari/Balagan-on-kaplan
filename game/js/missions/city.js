@@ -6,7 +6,7 @@ import { KIND } from './steps.js';
 import { beep, buzz } from '../audio/tune.js';
 const near = (m, r, d, h = 1.3) => m.dist(r) < d && m.level(r) < h, still = P => !P.car && !P.seq && P.alive && !P.hero.rag && !P.up;
 /** the blue bag: on the back until the mission is over */
-export function bag(m, on = true) { const H = m.g.player.hero, off = () => { H.wear = H.wear.filter(w => !w.mb); }; off(); if (!on) return m.without('bag'); const w = ['mi_wolt', 'chest', [0, -.13, -.31]]; w.mb = 1; H.wear.push(w); m.with('bag', { gone:off }); }
+export function bag(m, on = true) { const H = m.g.player.hero, off = () => { H.wear = H.wear.filter(w => !w.mb); }; off(); m.without('bag'); if (!on) return; const w = ['mi_wolt', 'chest', [0, -.13, -.31]]; w.mb = 1; H.wear.push(w); m.with('bag', { gone:off }); }
 /** a place on the road in front of a door, for a vehicle */
 export function kerb(g, x, z) { const G = g.graph, n = G.nearest(x, z, undefined, 60); if (!n) return { x, z }; let b = null, bd = 1e9; for (const o of n.l.off || [0]) { const p = G.at(n.l, n.s, o), d = Math.hypot(p.x-x, p.z-z); if (d < bd) { bd = d; b = { x:p.x, z:p.z, yaw:Math.atan2(p.dx, p.dz) }; } } return b; }
 /** the room behind the front of a real shop, when it stands and is open */
@@ -28,13 +28,14 @@ Object.assign(KIND, {
     start(m) { m.film = null; m.ci = -1; m.ct = 0; m.round = m.door = 0; }, stop(m) { m.film = null; m.ms.marks.clear('r:goal'); },
     tick(m, s, dt) {
       const g = m.g, P = g.player, ms = m.ms, ok = () => !m.over && m.s === s; if (m.film === 'done') return true; if (m.film === 'talk') return false;
+      const take = () => { m.film = 'talk'; P.hero.an.play('pickup', { fade:.12, rate:1.4, next:'loco' }); g.sound.play('cloth_2', { vol:.5 }); ms.talk.say(s.got, () => { if (ok()) m.film = 'done'; }); }; if (m.film === 'cook') { if ((m.ct -= dt) <= 0) take(); return false; }
       if (m.film === 'call') {
         if ((m.ct -= dt) <= 0) { m.ci = (m.ci+1)%s.calls.length; if (!m.ci) m.round++; m.ct = 2.9; const c = s.calls[m.ci]; ms.talk.stop(); ms.talk.say([['kitchen', c[0], c[1]]]); beep(g.sound, 1500, 1, .05); }
-        m.goal(s.goal2); m.tip = [['E', t('m_mine')]]; if (!m.use()) return false; const c = s.calls[m.ci]; m.film = 'talk'; ms.talk.stop(); if (c?.[2]) { P.hero.an.play('pickup', { fade:.12, rate:1.4, next:'loco' }); g.sound.play('cloth_2', { vol:.5 }); ms.talk.say(s.got, () => { if (ok()) m.film = 'done'; }); } else { const L = s.no[(m.nn = (m.nn || 0)+1)%s.no.length]; ms.talk.say([L], () => { if (ok()) { m.film = 'call'; m.ct = 0; } }); } return false;
+        m.goal(s.goal2); m.tip = [['E', t('m_mine')]]; if (!m.use()) return false; const c = s.calls[m.ci]; ms.talk.stop(); if (c?.[2]) take(); else { m.film = 'talk'; const L = s.no[(m.nn = (m.nn || 0)+1)%s.no.length]; ms.talk.say([L], () => { if (ok()) { m.film = 'call'; m.ct = 0; } }); } return false;
       }
       const R = shop(g, s), p = P.pos, d = R?.door, n = d && [d.x+Math.sin(d.yaw)*1.1, d.z+Math.cos(d.yaw)*1.1], deep = d && (p.x-d.x)*Math.sin(d.yaw)+(p.z-d.z)*Math.cos(d.yaw); if (R && !m.door && (deep < -.1 && g.rooms.at === R || dist2(p.x, p.z, n[0], n[1]) < 2.6)) m.door = 1; else if (!R || deep > 6) m.door = 0; /* first to the door, then to the counter behind it */
       const inside = R && m.door, to = inside ? R.till : { x:n ? n[0] : s.at[0], z:n ? n[1] : s.at[1] }; m.ring(to, { r:inside ? .8 : 1.2, h:1.1 }); m.way(to); if (P.car) { if (m.dist(to) < 14 && P.car.v.speed < 3) m.tip = [['F', t('m_out')]]; return false; }
-      if (R && !inside || !near(m, to, R ? 1.8 : 2.2, 2) || !still(P)) return false; m.tip = [['E', t('m_order')]]; if (!m.use()) return false; m.film = 'talk'; ms.marks.clear('r:goal'); g.route = null; ms.talk.say(s.ask, () => { if (ok()) { m.film = 'call'; m.ct = .8; } }); return false;
+      if (R && !inside || !near(m, to, R ? 1.8 : 2.2, 2) || !still(P)) return false; m.tip = [['E', t('m_order')]]; if (!m.use()) return false; m.film = 'talk'; ms.marks.clear('r:goal'); g.route = null; ms.talk.say(s.ask, () => { if (!ok()) return; m.film = s.calls ? 'call' : 'cook'; m.ct = s.calls ? .8 : s.wait || .2; }); return false;
     },
   },
   /** up the stairs of a house without a lift. home: the stairwell (function, else the hero's own house), floor, on: { floor: m => ... } */
