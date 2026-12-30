@@ -1,0 +1,32 @@
+// Tells what happened, in Hebrew and English: for the gossip, the video, the news and the test. A sentence per happening, a story per chain.
+import { KINDS, DEEDS, GOODS, FURNITURE, ROLES } from '../../data/minds.js';
+const side = (s, w) => { const i = s.indexOf('|'); return i < 0 ? s : w ? s.slice(i+1) || s.slice(0, i) : s.slice(0, i) || s.slice(i+1); };
+const AN = /^(an?|the) /, NTH = [['השני|השנייה','other'],['השלישי|השלישית','third'],['הרביעי|הרביעית','fourth']], DOG = ['הכלב |הכלבה ','the dog '], REL = { cousin:['הבן דוד של |הבת דודה של ',"cousin"], mum:['אמא של |אמא של ','mother'] };
+/** what somebody is called: his own name = [he, en], otherwise by the role; first = the first time in a story */
+export function called(m, en, first) {
+  if (!m) return en ? 'somebody' : 'מישהו'; const f = m.sex === 'f', q = ROLES[m.role]; if (m.of && REL[m.role]) return en ? own(called(m.of, 1))+' '+REL[m.role][1] : side(REL[m.role][0], f)+called(m.of, 0); if (m.role === 'dog' && m.name) return (first ? side(DOG[en ? 1 : 0], f) : '')+m.name[en ? 1 : 0];
+  let n = side(m.name ? m.name[en ? 1 : 0] : q ? q[en ? 1 : 0] : en ? 'somebody' : 'מישהו', f); if (m.nth > 1) { const o = NTH[Math.min(m.nth, 4)-2]; n = en ? n.replace(/^the /, 'the '+o[1]+' ') : n[0] === 'ה' ? n.replace(/^(\S+)/, '$1 '+side(o[0], f)) : n+' '+side(o[0], f); } return n;
+}
+const own = n => n === 'you' ? 'your' : /s$/.test(n) ? n+"'" : n+"'s";
+/** a thing: 0 = a thing, 1 = the thing, 2 = the bare word */
+export function thingName(w, en, f = 0) { const id = typeof w === 'string' ? w : w?.what || w?.id, q = GOODS[id] || FURNITURE[id]; if (!q) return en ? ['something','it','thing'][f] : ['משהו','הדבר','דבר'][f]; const [a, b] = q[en ? 2 : 1].split('|'); if (!en) return f ? b || 'ה'+a : a; const d = b || 'the '+a.replace(AN, ''); return f === 0 ? a : f === 1 ? d : d.replace(AN, ''); }
+const PRO = [['ל','לו','לה'],['את ','אותו','אותה'],['מאחורי ','מאחוריו','מאחוריה'],['אחרי ','אחריו','אחריה'],['באוזני ','באוזניו','באוזניה'],['על ','עליו','עליה'],['עם ','איתו','איתה'],['מול ','מולו','מולה'],['מ','ממנו','ממנה'],['ב','בו','בה'],['','הוא','היא']];
+/** one happening as a sentence without a full stop. o.free = without the doer's name, o.pro = the target is he or she, o.seen = who was named before */
+export function sentence(e, en, o = {}) {
+  const q = DEEDS[e.deed], K = KINDS[e.kind]; if (!K) return ''; const w = e.who, t = e.to || e.own || null, wf = w?.sex === 'f', tf = t?.sex === 'f', v = e.by?.to, no = q?.he?.includes('%v') && !v; let s = en ? !no && q?.en || K[3] : !no && q?.he || K[2]; const nm = m => called(m, en, o.seen && m && !o.seen.has(m)), it = t && (t.role === 'cat' || t.role === 'crow');
+  s = s.replace(/\[([^\]|]*)\|([^\]]*)\]/g, (_, a, b) => t ? a : b).replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => wf ? b : a).replace(/<([^|>]*)\|([^>]*)>/g, (_, a, b) => tf ? b : a);
+  if (s.includes('%t')) { if (o.pro) { if (en) s = s.replace("%t's", it ? 'its' : tf ? 'her' : 'his').replace(/%t/g, it ? 'it' : tf ? 'her' : 'him'); else for (const [p, m, f] of PRO) if (s.includes(p+'%t')) { s = s.replace(p+'%t', tf ? f : m); break; } } else { const n = nm(t); s = en ? s.replace("%t's", own(n)).replace(/%t/g, n) : fuse(s, '%t', n); } }
+  if (s.includes('%v')) s = en ? s.replace(/%v/g, nm(v)) : fuse(s, '%v', nm(v)); const g = e.what || e.good; s = en ? s.replace('%W', thingName(g, 1, 1)).replace('%w', thingName(g, 1, 0)).replace('%o', thingName(g, 1, 2)) : fuse(fuse(s, '%W', thingName(g, 0, 1)), '%w', thingName(g, 0, 0));
+  return o.free || !w && NONE.has(e.kind) ? s : nm(w)+' '+s;
+}
+const NONE = new Set(['rain','wind','power','alarm','panic','fire']);
+/** ל and ב swallow the ה of the word behind them */
+const fuse = (s, key, n) => { const h = n[0] === 'ה' && n.length > 3 ? n.slice(1) : n; return s.replace(new RegExp('(^|\\s)([לב])'+key, 'g'), (_, a, b) => a+b+h).split(key).join(n); };
+const cap = s => s && s[0].toUpperCase()+s.slice(1);
+/** a chain as a short story, told along the causes: first everything that came out of the last thing, then back to the rest */
+export function story(c, en, place) {
+  const kids = new Map(), L = [], seen = new Set(), order = []; for (const e of c.log) if (e.by) { const k = kids.get(e.by); if (k) k.push(e); else kids.set(e.by, [e]); } const walk = e => { order.push(e); for (const k of kids.get(e) || []) walk(k); }; walk(c.log[0]); let last = null;
+  for (const e of order) { const t = e.to || e.own, w = e.who, same = last && w && last.who === w && L.length, lt = last && (last.to || last.own), pro = t && last && t !== w && (t === last.who && (!same) || t === lt && (same || last.who?.sex !== t.sex) && w !== last.who); let s = sentence(e, en, { seen, pro, free:same }); if (w) seen.add(w); if (t) seen.add(t);
+    if (same) L[L.length-1] += en ? ' and '+s : ' ו'+s; else { if (last && e.by !== last && e.by !== last.by) s = (en ? 'Meanwhile ' : 'בינתיים ')+s; L.push(en ? cap(s) : s); } last = e; }
+  if (place && L.length) L[0] = en ? cap(place.en)+', '+sentence(c.log[0], 1, { seen:new Set() }) + L[0].slice(sentence(c.log[0], 1, { seen:new Set() }).length) : place.he+' '+L[0]; return L.join('. ')+'.';
+}
