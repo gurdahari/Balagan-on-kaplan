@@ -29,7 +29,7 @@ const ASK = {
 };
 function cond(s) {
   const no = s[0] === '!'; if (no) s = s.slice(1); let f = ASK[s], q; if (!f && (q = /^(\w+)([<>])(-?[\d.]+)$/.exec(s))) { const i = AT[q[1]], c = TEST[q[2]], v = +q[3]; if (i === undefined) throw new Error('minds: unknown word '+s); f = (m, e, t, X) => c(X[i], v); }
-  if (!f && s.startsWith('t:has:')) { const g = s.slice(6); f = (m, e, t) => !!t?.holds?.(g); } if (!f && s.startsWith('has:')) { const g = s.slice(4); f = m => !!m.holds(g); } if (!f && s.startsWith('i:')) { const g = s.slice(2); f = m => m.tags.has(g); } if (!f && s.startsWith('t:')) { const g = s.slice(2); f = (m, e, t) => !!t?.tags?.has(g); }
+  if (!f && s.startsWith('t:has:')) { const g = s.slice(6); f = (m, e, t) => !!t?.holds?.(g); } if (!f && s.startsWith('has:')) { const g = s.slice(4); f = (m, e) => !!m.holds(g, e?.kind); } if (!f && s.startsWith('i:')) { const g = s.slice(2); f = m => m.tags.has(g); } if (!f && s.startsWith('t:')) { const g = s.slice(2); f = (m, e, t) => !!t?.tags?.has(g); }
   if (!f && s.startsWith('e:')) { const g = s.slice(2), i = D[g]; f = i !== undefined ? (m, e) => e.v[i] > .05 : (m, e) => !!e.tags?.has(g); } if (!f) throw new Error('minds: unknown word '+s); return no ? (m, e, t, X, Q) => !f(m, e, t, X, Q) : f;
 }
 /** one row of DEEDS, ready to use */
@@ -53,8 +53,8 @@ export class Mind {
   dress(R, r) { for (const t of words(R[2])) this.tags.add(t); const w = words(R[3]); for (let i = 0; i+1 < w.length; i += 2) this.bend(w[i], +w[i+1]); for (let g of words(R[4])) { if (g[0] === '?') { if (r() < .5) continue; g = g.slice(1); } const L = g.split('|'); g = L[r()*L.length|0]; if (GOODS[g]) this.has.push(g); } }
   bend(n, v) { let i = TRAITS.indexOf(n); if (i >= 0) { this.T[i] = clamp(this.T[i]+v, -.5, .5); return; } i = NEEDS.indexOf(n); if (i >= 0) { this.N[i] = clamp(this.N[i]+v); return; } i = FEEL.indexOf(n); if (i >= 0) this.E[i] = clamp(this.E[i]+v); }
   get x() { return this.p ? this.p.x : this.px; } get z() { return this.p ? this.p.z : this.pz; } set x(v) { this.px = v; } set z(v) { this.pz = v; }
-  /** the first thing I carry with this tag */
-  holds(tag) { for (const g of this.has) if (GOODS[g]?.set.has(tag)) return g; return null; }
+  /** the first thing I carry with this tag (that makes sense after such a happening) */
+  holds(tag, after) { for (const g of this.has) { const q = GOODS[g]; if (q?.set.has(tag) && !(after && q.only && !q.only.has(after))) return g; } return null; }
   lose(g) { const i = this.has.indexOf(g); if (i >= 0) this.has.splice(i, 1); }
   tie(o) { return o ? this.ties.get(o.id)?.v ?? 0 : 0; }
   like(o, v, k) { let q = this.ties.get(o.id); if (!q) this.ties.set(o.id, q = { v:0, k:'met', o }); q.v = clamp(q.v+v, -1, 1); if (k) q.k = k; return q.v; }
@@ -69,7 +69,7 @@ export class Mind {
   get mood() { const E = this.E; return clamp(E[JOY]+E[LOVE]*.5-E[ANGER]-E[SAD]*.8-E[FEAR]*.6, -1, 1); }
   remember(q) { this.mem.push(q); if (this.mem.length > 6) this.mem.shift(); }
 }
-for (const g in GOODS) GOODS[g].set = new Set(words(GOODS[g][0]));
+for (const g in GOODS) { GOODS[g].set = new Set(words(GOODS[g][0])); GOODS[g].only = GOODS[g][3] ? new Set(words(GOODS[g][3])) : null; } // only = makes sense after these happenings
 TRAITS.forEach((n, i) => Object.defineProperty(Mind.prototype, n, { get() { return this.T[i]+.5; } })); FEEL.forEach((n, i) => Object.defineProperty(Mind.prototype, n, { get() { return this.E[i]; } })); NEEDS.forEach((n, i) => Object.defineProperty(Mind.prototype, n, { get() { return this.N[i]; } }));
 /** brings two people together: couple, family, friend, colleague, pet */
 export function tie(a, b, k, v = TIES[k] ?? .5) { for (const [p, q] of [[a, b], [b, a]]) { const c = p.ties.get(q.id); if (c) { c.v = v; c.k = k; } else p.ties.set(q.id, { v, k, o:q }); } if (k === 'couple') { a.partner = b; b.partner = a; } }
@@ -164,7 +164,7 @@ export class Minds {
   /** the body has finished (or could not reach the target) */
   finish(A, ok = true) { if (A.over) return; if (A.start) { A.over = true; if (A.m.act === A) A.m.act = null; if (ok) { A.start.go?.(); this.event(A.start); } return; } A.c.open--; this.done(A, ok); }
   /** the thing that plays a part in it */
-  tool(d, m, t, e) { for (const f of d.does) { if (f.op === 'take') return t?.holds('food') && m.tags.has('animal') ? t.holds('food') : t?.holds('loot') || t?.holds('food'); if (f.op === 'keep') return t; } switch (d.id) { case 'splash': return m.holds('drink'); case 'hurl': return m.holds('soft'); case 'gift': return m.holds('gift'); case 'lend': return m.holds('lend'); case 'share': return m.holds('food'); case 'play': return m.holds('music'); case 'sell': case 'treat': return m.has.find(g => GOODS[g].set.has('gift') || GOODS[g].set.has('food') || GOODS[g].set.has('lend')) || 'water'; case 'returnit': return m.found; } return t?.thing ? t : null; }
+  tool(d, m, t, e) { for (const f of d.does) { if (f.op === 'take') return t?.holds('food') && m.tags.has('animal') ? t.holds('food') : t?.holds('loot') || t?.holds('food'); if (f.op === 'keep') return t; } switch (d.id) { case 'splash': return m.holds('drink'); case 'hurl': return m.holds('soft'); case 'gift': return m.holds('gift'); case 'lend': return m.holds('lend', e?.kind); case 'share': return m.holds('food'); case 'play': return m.holds('music'); case 'sell': case 'treat': return m.has.find(g => GOODS[g].set.has('gift') || GOODS[g].set.has('food') || GOODS[g].set.has('lend')) || 'water'; case 'returnit': return m.found; } return t?.thing ? t : null; }
   done(A, ok = true) {
     if (A.over) return; A.over = true; const { m, d, e, c } = A; let t = A.to; if (m.act === A) m.act = null; if (!ok || m.out || t?.mind && t.out) return; const ev = { kind:d.kind, x:m.x, z:m.z, k:A.k, who:m, to:t?.mind && t !== m ? t : null, what:A.what, by:d.id === 'returnit' && m.found?.ev || e.origin || e, deed:d.id, act:A, late:e.origin ? e.step : 0 }; if (c.stop) return;
     for (const f of d.does) if (this.apply(f, A, ev) === false) return; m.cool = this.t+1.2; if (d.kind === 'forgive' || d.kind === 'truce' || d.kind === 'kiss' || d.id === 'laughoff') for (const h of c.harm) if (h.by === m && h.to === t || h.by === t && h.to === m) h.over = true; this.W.did?.(A, ev); this.event(ev);

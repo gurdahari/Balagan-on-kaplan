@@ -6,7 +6,7 @@ import { TEXT } from '../../data/text.js';
 import { MT } from '../../data/missions/text.js';
 import { PLACES, SETS } from '../../data/missions/places.js';
 import { CAST } from '../../data/missions/cast.js';
-import { CHAPTER1 } from '../../data/missions/chapter1.js';
+import { CHAPTER1, DRAFT } from '../../data/missions/chapter1.js';
 import { JOBS } from '../../data/missions/jobs.js';
 import { Save } from './save.js';
 import { Marks, COL } from './marks.js';
@@ -32,7 +32,7 @@ export class Missions {
   get story() { return CHAPTER1.find(M => !this.save.d.done[M.id]) || null; }
   get jobs() { const D = this.save.d.done; return JOBS.filter(J => !J.after || D[J.after]); }
   get all() { return CHAPTER1; }
-  mission(id) { return CHAPTER1.find(M => M.id === id) || JOBS.find(J => J.id === id); }
+  mission(id) { return CHAPTER1.find(M => M.id === id) || DRAFT.find(M => M.id === id) || JOBS.find(J => J.id === id); }
   place(at) { const p = typeof at === 'string' ? PLACES[at] : at; return { x:p[0], z:p[1], yaw:p[2] || 0, y:p[3] }; }
   /** the open world: who waits where. Called after every change */
   refresh() { for (const d of this.doors) this.unhost(d); const S = this.story, L = S ? [S] : []; this.doors = [...L, ...this.jobs].filter(M => M.at).map(M => ({ M, ...this.place(M.at), who:M.who, A:null, job:!!M.job })); }
@@ -83,7 +83,7 @@ export class Missions {
   bang(c, e) { const m = this.run, P = this.g.player; if (!m || m.over || !P.car) return; if (c === P.car && e?.dv > 2.2) { m.dents++; m.s && m.s.bump?.(m, e.dv); m.M.bump?.(m, e.dv); } const s = m.s; if (s?.k === 'chase') { const a = m.A[s.car]; if ((c === a.c || c === P.car) && e?.dv > 1.4 && dist2(a.x, a.z, P.car.v.x, P.car.v.z) < 64 && this.g.time > (m.hitT || 0)) { m.hitT = this.g.time+1.3; m.hits++; this.g.sound.play('metal_clang', { vol:.5 }); s.on?.(m, m.hits); } } }
   shot(C) { const m = this.run; if (m?.s?.k === 'photo') KIND.photo.shot(m, m.s, C); m?.M.photo?.(m, C); }
   keep(cap) { this.camera.cap = cap ? t(cap) : this.where(); }
-  evening(year, o) { const R = this.g.rally; if (R.on && R.R.era === year) return Promise.resolve(); return this.g.evening(year, o); }
+  evening(year, o) { const R = this.g.rally; if (R.on && R.R.era === year && R.phase === (o.phase || 'stage') && R.seg < R.R.program.length-2) return Promise.resolve(); return this.g.evening(year, o); }
   /** lifts a car onto the bed of the truck */
   hoist(T, a) { const g = this.g, c = a.c, v = g.look.make(c.type), S = { x:0, y:0, z:0, q:{ x:0, y:0, z:0, w:1 }, lights:0, brake:0, blink:0, dirt:c.dirt || .2, c1:c.c1, c2:c.c2 || [.05,.05,.05], siren:c.siren || 0, wheels:null, doorT:[0,0] }; v.sync(S, 0); const m = g.look.model(T.c.type), t2 = /pickup/.test(T.c.type), q = T.put(v.obj, 0, t2 ? .77 : 1.17, t2 ? -1.35 : -1.5); q.view = v; q.car = a; const M0 = g.look.model(c.type); a.seats.forEach((w, i) => { const s = w && M0.seats?.[i]; if (s) T.seats[10+i] = { ...w, clip:w.clip || 'sit_relaxed', at:{ x:s.x, y:s.y+(t2 ? .77 : 1.17), z:s.z-(t2 ? 1.35 : 1.5) } }; }); g.sound.play('metal_clang', { vol:.8 }); T.towed = q; const L = g.cars.loose, i = L.indexOf(c); if (i >= 0) L.splice(i, 1); g.cars.remove(c); c.view?.dispose(); c.view = null; g.cars.redo = true; T.model = m; }
   // ------------------------------------------------------------------ money, messages, music
