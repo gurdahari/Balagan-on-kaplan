@@ -51,22 +51,24 @@ export const KIND = {
     stop(m, s) { m.unmeter('grip'); m.ms.panel.unstat('n'); const a = m.A[s.car]; if (a && s.stop !== false) a.stop(); },
     /** what the next attempt has to know: where the chased one was */
     keep(m, s, B) { const a = m.A[s.car], w = a?.c.v, d = m.dist(s.car); if (!w || w.up < .8 || w.fallen || d > 60 || d < 9) return false; B.put[s.car] = { x:a.x, z:a.z, yaw:a.yaw }; B.wp = m.wp; B.hits = m.hits; B.grip = (m.X.get('grip')?.v || 0)*.8; },
+    /** enough of it (s.max seconds): the chased one stops waiting and drives to the place where it ends anyway (s.until; without it the chase is over); somebody says so (s.enough) */
+    tired(m, s) { const B = m.A[s.car]?.pilot?.o.keep; if (!s.max || m.t < s.max || !B || B.go) return; B.go = true; m.far = -1e9; if (s.enough) m.ms.talk.say(s.enough); if (s.goal2) m.goal(s.goal2); },
     /** the chased one reaches the place where it ends, although the player lies beside the machine */
-    away(m, s) { const a = m.A[s.car]; return !!(a && s.until?.(m, a, m.dist(s.car))); },
+    away(m, s) { const a = m.A[s.car]; this.tired(m, s); return !!(a && s.until?.(m, a, m.dist(s.car))); },
     tick(m, s, dt) {
-      const a = m.A[s.car], d = m.dist(s.car), far = s.lose || 190; m.arrow(s.car, COL.foe); m.way(s.car, { live:1, col:'#ff5a3c' }); m.far = d > far ? m.far+dt : 0; m.goal(d > far*.6 ? 'm_closer' : s.goal); if (m.far > 25) { m.fail(s.lost || 'm_lostit'); return false; } if (!a.pilot && a.c.v && !a.mine && s.path) this.go(m, a, s);
+      const a = m.A[s.car], d = m.dist(s.car), far = s.lose || 190; m.arrow(s.car, COL.foe); m.way(s.car, { live:1, col:'#ff5a3c' }); m.far = m.far < 0 ? m.far : d > far ? m.far+dt : 0; this.tired(m, s); m.goal(m.far < 0 && s.goal2 ? s.goal2 : d > far*.6 ? 'm_closer' : s.goal); if (m.far > 25) { m.fail(s.lost || 'm_lostit'); return false; } if (!a.pilot && a.c.v && !a.mine && s.path) this.go(m, a, s);
       // the one in front waits for somebody who fell behind, and has an excuse for it
       m.idle = a.pilot?.idle ? m.idle+dt : 0; if (m.idle > 1.6 && s.waits && !m.ms.talk.busy && m.waits < s.waits.length*2) { m.idle = -9; m.ms.talk.say(s.waits[m.waits++%s.waits.length]); }
       const P = s.path && m.P; if (P && m.wp < P.length-1 && dist2(a.x, a.z, P[m.wp][0], P[m.wp][1]) < 30*30) m.wp++;
-      if (s.hits) { m.ms.panel.stat('n', { label:s.label || 'm_hits', text:m.hits+'/'+s.hits }); if (m.hits >= s.hits) return true; } if (s.hold) { const q = m.X.get('grip'); q.v = clamp(q.v+(d < (s.near || 15) ? dt/s.hold : -dt*.05)); if (q.v >= 1) return true; } return s.until ? !!s.until(m, a, d) : false;
+      if (s.hits) { m.ms.panel.stat('n', { label:s.label || 'm_hits', text:m.hits+'/'+s.hits }); if (m.hits >= s.hits) return true; } if (s.hold) { const q = m.X.get('grip'); q.v = clamp(q.v+(d < (s.near || 15) ? dt/s.hold : -dt*.05)); if (q.v >= 1) return true; } return s.until ? !!s.until(m, a, d) : m.far < 0;
     },
   },
   /** shake off everybody who follows; without a police system the mission brings its own patrol cars */
   lose:{
     start(m, s) { m.safe = 0; m.bust = 0; const H = m.g.heat; m.own = !(s.heat && H?.add); if (!m.own) { const p = m.g.player.pos; H.add(s.heat, 'mission', p.x, p.z); } for (const k of s.cars || []) { const a = m.A[k]; if (!a) continue; a.c.siren = 1; this.hunt(m, s, a); } m.wail = m.own && s.cars?.length ? m.g.sound.loop('siren_yelp_loop', { vol:0 }) : null; },
-    hunt(m, s, a) { a.drive([[m.g.player.pos.x, m.g.player.pos.z]], { v:s.v || 17, wild:1, end:7 })?.chase(m.ms.me); },
+    hunt(m, s, a) { a.drive([[m.g.player.pos.x, m.g.player.pos.z]], { v:(s.v || 17)*(.6+.4*m.ease), wild:1, end:7 })?.chase(m.ms.me); },
     stop(m, s) { m.wail?.stop(.6); m.wail = null; m.ms.panel.unstat('safe'); for (const k of s.cars || []) { const a = m.A[k]; if (a) { a.stop(); a.c.siren = 0; } } if (!m.own) m.g.heat.clear?.(); },
-    tick(m, s, dt) { const P = m.g.player, p = P.pos; if (!m.own && !s.cars?.length) return m.t > 2 && (m.g.heat.level || 0) < .05; let d = 1e9, c = null; for (const k of s.cars || []) { const a = m.A[k]; if (!a) continue; const q = m.dist(k); m.arrow(k, COL.foe); if (q < d) { d = q; c = a; } if (!a.pilot && m.t > 1) this.hunt(m, s, a); } if (!c) return true; m.wail?.vol(clamp(1-d/170)*.5); m.wail?.at?.(c.x, 1, c.z); const hid = d > (s.far || 115) || d > 55 && m.g.phys.cast(p.x, (p.y || 0)+1.4, p.z, (c.x-p.x)/d, 0, (c.z-p.z)/d, d) !== Infinity; m.safe = clamp(m.safe+(hid ? dt/(s.t || 7) : -dt*.14)); m.ms.panel.stat('safe', { label:'m_escape', v:m.safe, col:'#8df06a' }); m.bust = d < 7.5 && (P.car ? P.car.v.speed : P.speed) < 1.6 ? m.bust+dt : 0; if (m.bust > 2.6) { m.fail('m_busted'); return false; } if (s.to) { m.ring(s.to); m.way(s.to); } return m.safe >= 1; },
+    tick(m, s, dt) { const P = m.g.player, p = P.pos; if (!m.own && !s.cars?.length) return m.t > 2 && (m.g.heat.level || 0) < .05; let d = 1e9, c = null; for (const k of s.cars || []) { const a = m.A[k]; if (!a) continue; const q = m.dist(k); m.arrow(k, COL.foe); if (q < d) { d = q; c = a; } if (!a.pilot && m.t > 1) this.hunt(m, s, a); } if (!c) return true; m.wail?.vol(clamp(1-d/170)*.5); m.wail?.at?.(c.x, 1, c.z); const hid = d > (s.far || 115) || d > 55 && m.g.phys.cast(p.x, (p.y || 0)+1.4, p.z, (c.x-p.x)/d, 0, (c.z-p.z)/d, d) !== Infinity; m.safe = clamp(m.safe+(hid ? dt/(s.t || 7) : -dt*.14)); m.ms.panel.stat('safe', { label:'m_escape', v:m.safe, col:'#8df06a' }); m.bust = d < 7.5 && (P.car ? P.car.v.speed : P.speed) < 1.6 ? m.bust+dt : 0; if (m.bust > 3.4/m.ease) { m.fail('m_busted'); return false; } if (s.to) { m.ring(s.to); m.way(s.to); } return m.safe >= 1; },
   },
   /** drive or run through gates, alone against the clock or against others */
   race:{
@@ -90,7 +92,7 @@ export const KIND = {
   /** wait for a moment of the rally: on = 'speech' | 'react' | 'chant' | 'light' | 'sing' | 'gap' */
   rally:{ start(m) { m.seen = m.ms.moment.n; }, tick(m, s) { const M = m.ms.moment; if (s.to) { m.ring(s.to, s); m.way(s.to, s); if (m.dist(s.to) > (s.r || 1.6)+1) return false; } return M.kind === s.on && (M.n > m.seen || M.t < 3) || m.t > (s.max || 45); } },
   /** changes to a rally evening: loads the crowd behind the title picture */
-  evening:{ start(m, s) { m.film = null; m.ms.evening(s.year, { at:s.at, phase:s.phase, hours:s.at0, quiet:true }).then(() => { m.film = 'done'; }); }, stop(m) { m.film = null; }, tick(m) { return m.film === 'done'; } },
+  evening:{ start(m, s) { m.film = null; const q = s.at && m.at(s.at); m.ms.evening(s.year, { at:q && [q.x, q.z, q.yaw || 0], phase:s.phase, hours:s.at0, quiet:true }).then(() => { m.film = 'done'; }); }, stop(m) { m.film = null; }, tick(m) { return m.film === 'done'; } },
   /** rhythm: press 1-4 when the mark is in the ring; good hits fill the bar */
   beat:{
     start(m, s) { const n = s.n || 28, d = 60/(s.bpm || 100), k = s.keys || 2, P = s.pattern; m.N = Array.from({ length:n }, (_, i) => ({ t:2.6+(P ? (Math.floor(i/P.length)*4+P[i%P.length][0])*d : i*d), k:P ? P[i%P.length][1] : 1+(i*7+(i>>2))%k })); m.good = 0; m.bt = 0; if (s.loop) m.drum = m.g.sound.loop(s.loop, { vol:.7 }); },
