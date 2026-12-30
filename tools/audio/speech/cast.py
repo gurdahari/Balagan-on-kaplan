@@ -4,7 +4,7 @@ Lines come from tools/dialogue/spoken.mjs (one entry per id and way of saying it
 import collections, hashlib, math, re
 
 P = {}   # id -> sex, age, sound, roles it suits (names of game/data/dialogue/cast.js), w = how often it says what anybody can say, clean = its owner wants no curses, extra = only for its roles
-def _p(id, sex, age, sound, roles='', w=1., clean=False, extra=False): P[id] = dict(id=id, sex=sex, age=age, sound=sound, roles=set(roles.split()), w=w, clean=clean, extra=extra)
+def _p(id, sex, age, sound, roles='', w=1., clean=False, extra=False, base=None): P[id] = dict(id=id, sex=sex, age=age, sound=sound, roles=set(roles.split()), w=w, clean=clean, extra=extra, base=base or id)
 _p('m1', 'm', 'young', 'quick, warm, sure of himself', 'student delivery scooter_rider waiter barista first_timer passenger influencer drummer phone_repair')
 _p('m2', 'm', 'young', 'friendly, open, a little lazy', 'tel_aviv_hipster soldier_on_leave cyclist busker dog_walker clothes water_volunteer scooter_rider')
 _p('m3', 'm', 'adult', 'an ordinary man from the street', 'driver neighbour resident customer passer pedestrian wheelchair barber activist_for')
@@ -12,7 +12,7 @@ _p('m4', 'm', 'adult', 'deep, in no hurry', 'driver truck guard bus_driver yasam
 _p('m5', 'm', 'adult', 'strong, a man who hosts his own podcast', 'driver hitech detective reporter customer passer organiser activist_against')
 _p('m6', 'm', 'adult', 'dark, from the market', 'taxi sherut truck shawarma falafel trader seller flag_seller builder thug kiosk')
 _p('m7', 'm', 'old', 'old, calm, dry', 'grandpa taxi veteran homeless resident pedestrian', w=.5, clean=True)
-_p('m8', 'm', 'old', 'old and cranky', 'falafel_rival kiosk homeless sherut veteran neighbour', w=.5)
+_p('m8', 'm', 'old', 'old and cranky; keeps the lines recorded in December, gets no new ones', extra=True)
 _p('m9', 'm', 'adult', 'middle voice, talks as in the lift', 'driver passenger neighbour parking_attendant customer passer resident cyclist sabich')
 _p('m10', 'm', 'adult', 'polished, sells', 'driver hitech trader seller corn_seller phone_repair host_shop influencer passer')
 _p('m11', 'm', 'adult', 'crisp, exact', 'inspector pharmacist cashier dispatcher reporter photographer driver passer haredi')
@@ -25,35 +25,68 @@ _p('f4', 'f', 'adult', 'grown-up, lively, loud from the balcony', 'driver neighb
 _p('f5', 'f', 'adult', 'calm, caring', 'medic ambulance dispatcher organiser cleaner passer ethiopian_israeli guard')
 _p('f6', 'f', 'young', 'light, exact', 'hitech reporter inspector photographer passenger customer detective passer')
 _p('f7', 'f', 'old', 'warm old lady, every word an order', 'grandma neighbour baker', w=.5, clean=True)
-_p('f8', 'f', 'old', 'old, thin, awake', 'homeless veteran customer pedestrian kiosk', w=.5)
+_p('f8', 'f', 'old', 'old, thin, awake; keeps the lines recorded in December, gets no new ones', extra=True)
 _p('f9', 'f', 'young', 'soft, everything matters', 'tel_aviv_hipster busker', w=.4)
 _p('f10', 'f', 'adult', 'clear, friendly', 'driver parking_attendant bus_driver garage stage_hand religious_zionist passer yasam rider_police')
 # people who grew up with another language: any job, any opinion
 _p('ar_m', 'm', 'adult', 'from Jaffa', 'shawarma garage barber builder pharmacist', w=.5)
 _p('ar_f', 'f', 'adult', 'from Haifa, quick, ironic, warm', 'arab_israeli pharmacist', w=.5)
 _p('ru_m', 'm', 'adult', 'from Kharkiv, thirty years here', 'guard driver', w=.4)
-_p('ru_f', 'f', 'adult', 'low, flat, nothing surprises her', 'olim_ru cashier', w=.4)
-_p('fr_f', 'f', 'old', 'from Lyon, elegant', 'olim_fr', w=.2)
-_p('en_m', 'm', 'young', 'from Toronto, polite', 'olim_en tourist', w=.2)
+_p('ru_f', 'f', 'adult', 'low, flat, nothing surprises her; keeps the lines recorded in December, gets no new ones', extra=True)
+_p('fr_f', 'f', 'old', 'from Lyon, elegant; keeps the lines recorded in December, gets no new ones', extra=True)
+_p('en_m', 'm', 'young', 'from Toronto, polite; keeps the lines recorded in December, gets no new ones', extra=True)
 # the rest of the Hebrew voices, and real accents: the voice comes from the same country as the person. Few lines each
 _p('ye_m', 'm', 'old', 'Yemenite grandfather from Kerem HaTeimanim', 'grandpa baker veteran resident', w=0.7)
-_p('po_m', 'm', 'old', 'Polish grandfather, tired, hoarse', 'grandpa pedestrian veteran', w=0.6)
 _p('iq_m', 'm', 'old', 'Iraqi grandfather from Ramat Gan, backgammon', 'grandpa trader kiosk falafel_rival', w=0.7)
-_p('fa_f', 'f', 'old', 'Persian grandmother, cooks for twenty', 'grandma customer seller', w=0.6)
 _p('es_m', 'm', 'young', 'from Rosario, grills on the roof', 'waiter busker cyclist musician tourist', w=0.7)
 _p('bb_f', 'f', 'old', 'Russian grandmother', 'grandma neighbour olim_ru', w=0.6)
 _p('fr_y', 'f', 'young', 'French, new here', 'olim_fr first_timer waiter customer florist', w=0.6)
 _p('us_f', 'f', 'adult', 'American, three years here', 'olim_en dog_walker hitech caller', w=0.6)
 _p('fi_f', 'f', 'adult', 'carer from the Philippines', 'customer passer resident', w=0.5)
-_p('pa_m', 'm', 'adult', 'pharmacist from Jaffa', 'pharmacist driver medic', w=0.7)
 _p('m14', 'm', 'young', 'young man from Bat Yam', 'scooter_rider delivery fan student')
 _p('m25', 'm', 'old', 'professor of Ramat Aviv', 'veteran customer resident detective', w=0.6, clean=True)
 _p('f12', 'f', 'young', 'law student', 'student reporter activist_for', clean=True)
+# more people out of the same Israeli voices: another way of speaking (tag in voices_eleven.json) and another pace, which also makes the voice deeper or higher. Two people of one voice never meet in a scene
+_p('m1b', 'm', 'adult', 'fan who shouted for ninety minutes', 'fan thug driver customer', base='m1')
+_p('m1c', 'm', 'young', 'plays records until five in the morning', 'busker musician tel_aviv_hipster drummer', w=0.6, base='m1')
+_p('m2b', 'm', 'young', 'soldier on leave', 'soldier_on_leave student passenger first_timer', base='m2')
+_p('m2c', 'm', 'young', 'always late, always explaining', 'student delivery first_timer customer caller', base='m2')
+_p('m3b', 'm', 'adult', 'chairman of the house committee', 'neighbour resident inspector parking_attendant', base='m3')
+_p('m4b', 'm', 'adult', 'taxi driver, knows a shorter way', 'taxi sherut driver bus_driver', base='m4')
+_p('m4c', 'm', 'old', 'kibbutz man who moved to the city', 'veteran grandpa pedestrian resident', w=0.8, base='m4')
+_p('m5b', 'm', 'adult', 'estate agent', 'hitech host_shop trader seller resident', base='m5')
+_p('m5c', 'm', 'adult', 'reservist, two hundred days', 'guard organiser builder driver', base='m5')
+_p('m6b', 'm', 'adult', 'stall holder of the Carmel market', 'trader seller flag_seller corn_seller fan', base='m6')
+_p('m6c', 'm', 'old', 'grandfather from the Hatikva quarter', 'grandpa baker neighbour resident', w=0.8, base='m6')
+_p('m7b', 'm', 'old', 'ninety, remembers the sand dunes', 'grandpa veteran', w=0.5, clean=True, base='m7')
+_p('m9b', 'm', 'adult', 'bachelor after the third glass', 'customer passenger', w=0.25, base='m9')
+_p('m9c', 'm', 'old', 'pensioner on the bench', 'grandpa veteran pedestrian customer', w=0.8, base='m9')
+_p('m10b', 'm', 'adult', 'leads a team in hi-tech', 'hitech customer', base='m10')
+_p('m11b', 'm', 'adult', 'worries about everything', 'customer resident passenger caller parking_attendant', base='m11')
+_p('m12b', 'm', 'adult', 'nurse on the way home from the night shift', 'medic cleaner resident ambulance', base='m12')
+_p('m13b', 'm', 'old', 'plays matkot every morning', 'grandpa veteran falafel_rival trader', w=0.8, base='m13')
+_p('m15', 'm', 'adult', 'gardener of the city', 'resident driver builder cleaner passer', base='stage_m')
+_p('m16', 'm', 'adult', 'sells wine and opinions', 'waiter trader host_shop customer passer', base='dj')
+_p('f1b', 'f', 'young', 'finished with dating', 'waiter barista student customer', base='f1')
+_p('f2b', 'f', 'young', 'waitress after a double shift', 'waiter barista cashier passenger', base='f2')
+_p('f3b', 'f', 'adult', 'Pilates teacher without mercy', 'customer organiser inspector resident', base='f3')
+_p('f3c', 'f', 'old', 'widow who still corrects everybody', 'grandma resident neighbour customer', w=0.8, base='f3')
+_p('f4b', 'f', 'adult', 'hairdresser', 'clothes seller customer resident cashier', base='f4')
+_p('f4c', 'f', 'old', 'grandmother with a pot on the stove', 'grandma neighbour trader', w=0.9, base='f4')
+_p('f5b', 'f', 'adult', 'yoga teacher', 'tel_aviv_hipster florist busker', w=0.8, base='f5')
+_p('f5c', 'f', 'old', 'pensioner with two shopping bags', 'grandma customer pedestrian', w=0.8, base='f5')
+_p('f6b', 'f', 'young', 'new manager of everything', 'hitech reporter organiser first_timer caller', base='f6')
+_p('f7b', 'f', 'old', 'owns the balcony', 'grandma neighbour', w=0.5, clean=True, base='f7')
+_p('f9b', 'f', 'young', 'first week in Tel Aviv', 'first_timer tourist influencer customer', base='f9')
+_p('f10b', 'f', 'young', 'on the way to something better', 'delivery scooter_rider driver passenger', base='f10')
+_p('f11', 'f', 'adult', 'lawyer, never loses', 'hitech customer resident driver', base='stage_f')
+_p('f12b', 'f', 'young', 'works in the clothes shop', 'clothes cashier student', w=0.8, clean=True, base='f12')
 # only laughs, coughs and the like, never a word
 _p('s_m1', 'm', 'young', 'sounds', extra=True)
 _p('s_m2', 'm', 'young', 'sounds', extra=True)
 _p('s_m3', 'm', 'adult', 'sounds', extra=True)
 _p('s_m4', 'm', 'adult', 'sounds', extra=True)
+_p('s_m5', 'm', 'old', 'sounds', extra=True)
 _p('s_f1', 'f', 'adult', 'sounds', extra=True)
 _p('s_f2', 'f', 'young', 'sounds', extra=True)
 _p('s_f3', 'f', 'adult', 'sounds', extra=True)
@@ -93,17 +126,18 @@ def direct(u, v):
     how = a or ('shouting furiously' if u.get('shout') and m >= .8 else 'shouting angrily' if u.get('shout') and m >= .5 else 'shouting' if u.get('shout') else 'furious' if m >= .8 else 'angry' if m >= .6 else 'annoyed' if m >= .45 else '')
     tag = ', '.join(w for w in (v.get('tag'), how) if w); return (f'[{tag}] ' if tag else '')+(u.get('say') or u['he'])
 
+WAIT = {p['id'] for p in P.values() if p['base'] != p['id'] and p['id'] not in ('m15', 'm16')}      # get no lines yet: the owner has to hear them first (listen5.mp3). Empty = everybody works
 def fit(p, who, sex, age, hot_, roles):
     """how well a person suits a line, 0 = not at all. roles = cast.js, for roles that nobody in P has"""
-    if sex and p['sex'] != sex or hot_ and p['clean']: return 0
+    if sex and p['sex'] != sex or hot_ and p['clean'] or p['id'] in WAIT: return 0
     who = [w for w in who if w != 'neutral']
     if not who: return 0 if p['extra'] or age and p['age'] != age or not age and p['age'] == 'old' and p['w'] < .5 else p['w']
     if p['roles'] & set(who): return (3 if p['extra'] else 1)*(1 if not age or p['age'] == age else .3)
     return 0 if p['extra'] or any(set(who) & q['roles'] for q in P.values()) else .5 if any(roles.get(w, {}).get('age', p['age']) == p['age'] for w in who) else .05
 def rank(key, who, sex=None, age=None, hot_=False, roles={}, taken=()):
     """everybody who could say it, best first. The order hangs only on the line and the person: new lines never move old ones"""
-    C = [(fit(p, who, sex, age, hot_, roles), p) for p in P.values() if p['id'] not in taken]
-    if not any(k for k, _ in C): C = [(1 if not p['extra'] and not (hot_ and p['clean']) and (not sex or p['sex'] == sex) else 0, p) for p in P.values() if p['id'] not in taken]
+    taken = {P[t]['base'] for t in taken if t in P}; C = [(fit(p, who, sex, age, hot_, roles), p) for p in P.values() if p['base'] not in taken]
+    if not any(k for k, _ in C): C = [(1 if not p['extra'] and not (hot_ and p['clean']) and (not sex or p['sex'] == sex) else 0, p) for p in P.values() if p['base'] not in taken]
     return [p for _, p in sorted(((math.log(h(key, p['id']))/k, p) for k, p in C if k), key=lambda q: -q[0])]
 
 # the people of the missions: one voice for each, the same in every chapter (names of game/data/missions/cast.js; me = hero). radio = the woman who reads the news, blue and white = calls from the crowd

@@ -14,7 +14,7 @@ KINDS = dict(
 WHO = dict(
   m3='laugh cough nu tss oy mhm', m1='laugh sigh cough yawn sneeze gasp scream nu wow yo mhm', m5='laugh nu aha oy mhm', m9='sigh yawn nu wow aha mhm', m14='laugh whistle nu wow yo', ar_m='laugh gasp wow oy mhm',
   f1='laugh gasp nu wow yo mhm', f2='scream wow tss yo', f3='laugh sigh cough yawn sneeze gasp nu wow tss oy shh', f4='laugh scream nu tss oy shh', f6='gasp aha yo mhm', f12='laugh gasp aha yo mhm',
-  ar_f='laugh cough nu wow aha oy', ye_m='laugh cough nu aha oy mhm', iq_m='laugh sigh nu wow oy', m8='sigh cough sneeze nu tss oy shh', po_m='yawn gasp aha oy', f8='sigh cough nu aha tss oy mhm', bb_f='laugh yawn nu tss oy',
+  ar_f='laugh cough nu wow aha oy', ye_m='laugh cough nu aha oy mhm', iq_m='laugh sigh nu wow oy', m8='sigh cough sneeze nu tss oy shh', s_m5='yawn gasp', f8='sigh cough nu aha tss oy mhm', bb_f='laugh yawn nu tss oy',
   s_m2='sigh yawn', s_m3='cough whistle tss shh', s_m4='laugh sneeze', s_f1='laugh sigh tss', s_f2='sigh yawn tss', s_f3='whistle shh', s_f4='laugh sigh cough shh', s_f5='sneeze gasp shh')
 GAP = '\n'
 

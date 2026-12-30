@@ -111,7 +111,7 @@ def speak(a):
         elif not all(done(t) for t in L): J.append((k, L)); m += len(L)
         if m >= a.n: break
     def keep(t, x, sr, k, cut, md, tries):
-        u = t['u']; y = x if cut is None else x[int(cut[0]*sr):int(cut[1]*sr)]; j = ear.judge(y, sr, u['he'], cast.P[t['voice']]['sex'], bool(u.get('shout'))); r = dict(ok=j['ok'], key=k, cut=cut, text=text(t), model=md, tries=tries, **{k:j[k] for k in ('why', 'wrong', 'heard', 'secs', 'pace', 'floor', 'hz')})
+        u = t['u']; y = x if cut is None else x[int(cut[0]*sr):int(cut[1]*sr)]; j = ear.judge(y, sr, u['he'], cast.P[t['voice']]['sex'], bool(u.get('shout'))); r = dict(ok=j['ok'], key=k, cut=cut, text=text(t), model=md, tries=tries, **{q:conf['people'][t['voice']][q] for q in ('rate',) if q in conf['people'][t['voice']]}, **{k:j[k] for k in ('why', 'wrong', 'heard', 'secs', 'pace', 'floor', 'hz')})
         with lock:
             old = S.get(name(t)); bad = lambda r: r['wrong']+.25*len(r['why'])
             if not old or old['text'] != r['text'] or r['ok'] and not old['ok'] or bad(r) < bad(old): S[name(t)] = N[name(t)] = r
@@ -155,7 +155,8 @@ def judge(a):
     with alone(sp): save(sp, {**load(sp, {}), **N})
     print(len(N), 'changed')
 def clip(r):
-    x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); return tape.trim(tape.rate(tape.declip(x if not c else x[int(c[0]*sr):int(c[1]*sr)]), sr), tape.RATE)
+    """the finished line of a recording. rate = the pace of this person: 0.93 = slower and deeper, as if the tape ran slower; nothing is computed into the voice, so nothing sounds like a machine"""
+    x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); x = tape.rate(tape.declip(x if not c else x[int(c[0]*sr):int(c[1]*sr)]), sr); return tape.trim(tape.rate(x, round(tape.RATE*r['rate']/100)*100, tape.RATE) if r.get('rate') else x, tape.RATE)
 def alike(S, names):
     """which voices sound alike: height and colour of up to 14 calm lines each -> { voice: [others of the same sex, the most similar first] }"""
     import ear, numpy as np; by, F = collections.defaultdict(list), {}
