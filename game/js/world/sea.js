@@ -27,8 +27,8 @@ vec3 sea(vec3 wp,float L){
  float m=max(length(dFdx(p)),length(dFdy(p))),k=smoothstep(.12,1.1,m),k2=smoothstep(1.,5.,m); lace=mix(lace,.42,k); fine=mix(fine,.5,k); zone*=1.-.72*k2;      // m = metres per pixel: far away only the average is left
  gF=zone*q*(smoothstep(.13,.03,w)*smoothstep(.0,.012,w)*(.30+.70*fine)+smoothstep(.62,.06,w)*lace*fine*.85); gS+=vec2(${FOAM})*zone*q*(smoothstep(.0,.05,w)*smoothstep(.40,.05,w)*.42-smoothstep(.90,1.,w)*.50);
  gF=max(gF,smoothstep(.20,.03,dp)*(.35+.65*fine)*smoothstep(-3.,.5,s)); gF=max(gF,smoothstep(.80,.93,a.b*.62+b.b*.38)*fine*.55*(1.-k2)*smoothstep(1.5,4.,dp)); gF=clamp(gF,0.,1.)*.92;
- vec3 o=mix(vec3(.010,.046,.060),vec3(.050,.185,.185),exp(-dp*.50)); o=mix(o,vec3(.27,.245,.175),exp(-dp*2.6)); o*=.86+.34*a.b;
- gA=max(clamp(dp/.22,0.,1.),gF*step(.001,dp)); gR=mix(.075+.24*smoothstep(25.,1100.,L),.85,gF);
+ vec3 o=mix(vec3(.014,.062,.086),vec3(.050,.185,.185),exp(-dp*.33)); o=mix(o,vec3(.27,.245,.175),exp(-dp*2.6)); o*=.91+.18*a.b;
+ gA=max(clamp(dp/.22,0.,1.),gF*step(.001,dp)); gR=mix(.17+.17*smoothstep(25.,1100.,L),.85,gF);
  if(d.r>0.){ gS=vec2(0.); gR=.95; gA=u.y<0.||u.y>1.||u.x>1.?1.:0.;      // land nobody can reach, flat and hazy: quarters, streets, gardens
   float a=vnoise(p*.0042),b=vnoise(p*.021+7.),c=vnoise(p*.083); vec3 k=mix(vec3(.33,.315,.28),vec3(.115,.15,.075),smoothstep(.56,.74,a*.6+b*.4)); k*=.62+.62*c; return mix(vec3(.46,.38,.25),k,smoothstep(1.2,2.2,d.r)); }
  return mix(o,vec3(.80,.83,.83),gF);

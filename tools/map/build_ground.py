@@ -175,6 +175,9 @@ take('plaza',unary_union([plaza,pedw]).difference(park.difference(hab)).union(ha
 take('path',foot.intersection(unary_union([park,mil]+OPEN))); take('playground',play); take('pitch',pitch); take('median',MED); take('construction',constr)
 if CITY: take('grass',unary_union([park,OPENU]))
 else:                                                     # parks, promenade and car parks as the photo shows them
+    import coast as co_; HZ=terrain.coast()['z']['land']; gy,gx=np.gradient(HZ.astype(float),co_.F); SL=np.hypot(gx,gy)
+    st_=lambda lim:unary_union([box(co_.X0+i*4-2,co_.Y0+j*4-2,co_.X0+i*4+2,co_.Y0+j*4+2) for j,i in zip(*np.nonzero(SL>lim))]).buffer(4).buffer(-4)
+    A1,A2=st_(.26),st_(.48); open_=unary_union([park,OPENU]).difference(R0.buffer(2)); take('soil',A2.intersection(open_)); take('grass',A1.intersection(open_))        # nobody paves a cliff: earth, with grass on the gentler parts
     import photo; C_=photo.Photo().ground(unary_union([park,OPENU]).intersection(G0).buffer(0)); beach=SHORE['sand'].buffer(46); walkway=unary_union([a['g'] for a in LU if a['t_yeud_karka'] in('טיילת','חוף ים','חוף רחצה')]).union(beach)
     take('grass',C_['green']); take('path',C_['path'].difference(beach)); take('yard_asphalt',C_['dark'].difference(walkway).intersection(unary_union([r['g'].buffer(26) for r in surf if r['k']=='service'] or [Polygon()])))
     take('grass',park.difference(walkway))                 # what lies in the shade of the trees
@@ -202,9 +205,8 @@ PU=unary_union([a['g'] for a in PLOTS]).buffer(.02)
 for c in cells:
     for p in polys(c.difference(PU) if not PU.contains(c) else None,1): yards.append((p,'paved')); cnt['rest']+=1
 print('yards',dict(cnt))
-if not CITY:                                              # nobody paves a cliff: steep yards are earth, with grass on the gentler parts
-    import coast as co_; HZ=terrain.coast()['z']['land']; gy,gx=np.gradient(HZ.astype(float),co_.F); SL=np.hypot(gx,gy); st_=lambda lim:unary_union([box(co_.X0+i*4-2,co_.Y0+j*4-2,co_.X0+i*4+2,co_.Y0+j*4+2) for j,i in zip(*np.nonzero(SL>lim))]).buffer(4).buffer(-4)
-    A1,A2=st_(.24),st_(.42); n_=[]
+if not CITY:                                              # the same for steep yards
+    n_=[]
     for p,k in yards:
         if k!='paved' or not p.intersects(A1): n_.append((p,k)); continue
         for g,q in((p.difference(A1),'paved'),(p.intersection(A1).difference(A2),'green'),(p.intersection(A2),'soil')): n_+=[(z,q) for z in polys(g,1)]

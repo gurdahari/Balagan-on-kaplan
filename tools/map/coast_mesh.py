@@ -61,6 +61,24 @@ class Mesh:
             for v in (0, 1):
                 for w in (0, 1): rec(b[v*h:v*h+h+1, w*h:w*h+h+1], x+w*z/2, y+v*z/2, z/2)
         rec(B, X, Y, CELL); s.memo[k] = out; return out
+    def knots(s, zone, X, Y, tol):
+        """corners of all pieces in this cell and its neighbours, in steps of F: where a finer piece meets the edge of a coarser one the edge needs the same points, else one looks through a gap"""
+        k = ('knots', zone, X, Y, tol)
+        if k not in s.memo: s.memo[k] = {(round((x+a)/F), round((y+b)/F)) for dx, dy in ((0, 0), (CELL, 0), (-CELL, 0), (0, CELL), (0, -CELL)) if s.fine(X+dx, Y+dy) for x, y, z, _ in s.leaves(zone, X+dx, Y+dy, tol) for a in (0, z) for b in (0, z)}
+        return s.memo[k]
+    def knotted(s, p, x, y, z, K):
+        """the piece p of the square x, y, z with these points on its edges, 2 mm outside so that they survive the triangulation"""
+        def ring(c):
+            out = []
+            for (ax, ay), (bx, by) in zip(c[:-1], c[1:]):
+                out.append((ax, ay))
+                for i, e, o in ((0, x, -1), (0, x+z, 1), (1, y, -1), (1, y+z, 1)):
+                    a, b = ((ax, ay), (bx, by))
+                    if abs(a[i]-e) > 1e-6 or abs(b[i]-e) > 1e-6: continue
+                    u, w = a[1-i], b[1-i]; L = [q*F for q in range(math.ceil(min(u, w)/F), math.floor(max(u, w)/F)+1) if min(u, w)+.01 < q*F < max(u, w)-.01 and ((round(e/F), q) if i == 0 else (q, round(e/F))) in K]
+                    out += [(e+o*.002, v) if i == 0 else (v, e+o*.002) for v in (L if w > u else L[::-1])]; break
+            return out
+        return Polygon(ring(list(p.exterior.coords)), [ring(list(r.coords)) for r in p.interiors])
     def flat(s, X, Y):
         i, j = int(round((X-X0)/CELL)), int(round((Y-Y0)/CELL)); g = s.G
         return not (0 <= i < g.shape[1]-1 and 0 <= j < g.shape[0]-1) or abs(g[j, i]+g[j+1, i+1]-g[j, i+1]-g[j+1, i]) < .03
@@ -79,13 +97,14 @@ class Mesh:
                             if not c.is_empty: yield (i, j), X, Y, c
     def lay(s, g, layer, zone='land', lift=LIFT, tol=.03):
         for key, X, Y, c in s.cells(g):
-            fine = s.fine(X, Y) or zone == 'pool'; L = s.leaves(zone, X, Y, tol) if fine else [(X, Y, CELL, s.flat(X, Y))]; hf = (lambda x, y: round(s.at(zone, x, y)-s.T(x, y), 3)+lift) if fine else (lambda x, y: lift)
+            fine = s.fine(X, Y) or zone == 'pool'; L = s.leaves(zone, X, Y, tol) if fine else [(X, Y, CELL, s.flat(X, Y))]; edge = [] if zone == 'pool' or not fine else [(i, e) for i, e, dx, dy in ((0, X, -CELL, 0), (0, X+CELL, CELL, 0), (1, Y, 0, -CELL), (1, Y+CELL, 0, CELL)) if not s.fine(X+dx, Y+dy)]       # beside a cell without corrections the ground lies on T
+            hf = (lambda x, y: lift if any(abs((x, y)[i]-e) < .01 for i, e in edge) else round(s.at(zone, x, y)-s.T(x, y), 3)+lift) if fine else (lambda x, y: lift); K = s.knots(zone, X, Y, tol) if fine and zone != 'pool' else ()
             for x, y, z, plane in L:
                 q = c if len(L) == 1 else cut(c, x, y, x+z, y+z)
                 if q.is_empty: continue
                 for d in [q] if plane else [q.intersection(Polygon([(x, y), (x+z, y), (x, y+z)])), q.intersection(Polygon([(x+z, y+z), (x, y+z), (x+z, y)]))]:
                     for t in polys(d, .002):
-                        v, ix = s.tri(t)
+                        v, ix = s.tri(s.knotted(t, x, y, z, K) if K and z > F else t)
                         if len(ix): s.add(key, v, [hf(a, b) for a, b in v], ix, layer)
     def bottom(s, g, layer=37):
         """closes hairline gaps: .22 m under the ground, in cells with fine heights a plate every 16 m below the lowest point"""
