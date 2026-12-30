@@ -181,8 +181,8 @@ export class AtHome {
   sit(i = 0) {
     const g = this.g, H = this.H, C = H.C.living, P = g.player; if (!C) return; const S = C.m.spots.filter(s => s.do === 'sofa'), q = S[this.vis?.st === 'in' ? 0 : i] || S[0], w = H.of('living', q.x, 0, q.z); this.seat = { x:w[0], z:w[2], y:w[1], yaw:C.p.yaw+q.yaw, top:w[1]+q.h, h:q.h, occ:0, view:this.V, home:'sofa', q }; P.sitDown(this.seat); g.rig.yaw = this.seat.yaw; g.rig.pitch = .03; this.view(0, true); this.things(); if (!H.tv.on) g.after(.7, () => { if (P.sit?.s === this.seat) H.tv.power(true); });
   }
-  /** the eye leans towards the screen (near) or stays behind the head */
-  view(dt, cut) { const C = this.H.C.living, v = this.V, y = this.g.rig.yaw, near = this.near && this.H.tv.on, t = C.m.tv, a = near ? this.H.of('living', t.x-.86, .925, t.z) : this.H.of('living', this.seat.q.x-.12, 1.16, this.seat.q.z), x = a[0]+Math.cos(y)*.34, z = a[2]-Math.sin(y)*.34, k = cut ? 1 : 1-Math.exp(-4*dt); v.x += (x-v.x)*k; v.y += (a[1]-v.y)*k; v.z += (z-v.z)*k; v.o.dist = near ? .3 : 1.25; if (cut) this.g.rig.cut(); }
+  /** the eye leans towards the screen (near) or stays behind the sofa, between the two seats: heads left and right, the set in the middle */
+  view(dt, cut) { const C = this.H.C.living, v = this.V, y = this.g.rig.yaw, near = this.near && this.H.tv.on, t = C.m.tv, a = near ? this.H.of('living', t.x-.56, .81, t.z) : this.H.of('living', this.seat.q.x+.1, 1.22, t.z), x = a[0]+Math.cos(y)*.34, z = a[2]-Math.sin(y)*.34, k = cut ? 1 : 1-Math.exp(-4*dt); v.x += (x-v.x)*k; v.y += (a[1]-v.y)*k; v.z += (z-v.z)*k; v.o.dist = near ? .3 : 1.35; v.o.fov = near ? 60 : 37; if (cut) this.g.rig.cut(); }
   watch(I) {
     const v = this.H.tv, T = v.on; for (let i = 1; i <= 9; i++) if (I.key('Digit'+i)) { I.hit.delete('Digit'+i); if (!T) v.power(true); v.go(i-1); return true; } if (T && I.press('cam')) { this.near = !this.near; return true; } if (T && (I.wheel > 0 || I.wheel < 0)) { v.step(I.wheel > 0 ? 1 : -1); I.wheel = 0; return true; } if (I.press('use')) { T ? v.step(1) : v.power(true); return true; } return false;
   }
