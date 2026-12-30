@@ -53,19 +53,28 @@ export class Clips {
 /** a := a*(1-w) + b*w, optionally with a weight per bone */
 export function mix(a, b, w, m) { if (w <= 0) return a; for (let i = 0; i < NB; i++) { const k = i*4, v = m ? w*m[i] : w; if (v <= 0) continue; const s = a[k]*b[k]+a[k+1]*b[k+1]+a[k+2]*b[k+2]+a[k+3]*b[k+3] < 0 ? -v : v, u = 1-v; a[k] = a[k]*u+b[k]*s; a[k+1] = a[k+1]*u+b[k+1]*s; a[k+2] = a[k+2]*u+b[k+2]*s; a[k+3] = a[k+3]*u+b[k+3]*s; } const v = m ? w*m[1] : w; for (let k = NQ; k < PN; k++) a[k] += (b[k]-a[k])*v; return a; }
 export function unit(a) { for (let k = 0; k < NQ; k += 4) { const l = 1/(Math.hypot(a[k], a[k+1], a[k+2], a[k+3]) || 1); a[k] *= l; a[k+1] *= l; a[k+2] *= l; a[k+3] *= l; } return a; }
-const T1 = new Float32Array(PN), T2 = new Float32Array(PN), T3 = new Float32Array(PN);
+const T1 = new Float32Array(PN), T2 = new Float32Array(PN), T3 = new Float32Array(PN), Q1 = new Float32Array(4), OFF = [0,0,0], X = Array.from({ length:NB }, () => [0,0,0,1]), BACK = [B.spine, B.spine1, B.spine2];
+const mul = (o, ax, ay, az, aw, x, y, z, w) => { o[0] = aw*x+ax*w+ay*z-az*y; o[1] = aw*y-ax*z+ay*w+az*x; o[2] = aw*z+ax*y-ay*x+az*w; o[3] = aw*w-ax*x-ay*y-az*z; };
+const turnYX = (o, y, x) => { const a = Math.sin(y/2), b = Math.cos(y/2), c = Math.sin(x/2), d = Math.cos(x/2); o[0] = b*c; o[1] = a*d; o[2] = -a*c; o[3] = b*d; };       // first down (x), then to the left (y)
+/** direction of the chest in model space, from the local turns of a pose */
+const chest = (q, o) => { o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = q[3]; for (let b = 1; b <= B.spine2; b++) mul(o, o[0], o[1], o[2], o[3], q[b*4], q[b*4+1], q[b*4+2], q[b*4+3]); };
+const nlerp = (a, b, t) => { const s = a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3] < 0 && t < 1 ? -t : t, u = 1-t; let l = 0; for (let i = 0; i < 4; i++) { a[i] = a[i]*u+b[i]*s; l += a[i]*a[i]; } l = 1/(Math.sqrt(l) || 1); for (let i = 0; i < 4; i++) a[i] *= l; };
 const LOCO = { idle:'idle_neutral_1', walk:'walk_neutral_1', run:'run_neutral_1', sprint:'run_fast' };
 /** one individually animated person */
 export class Animator {
-  constructor(lib, sex, loco) { this.lib = lib; this.sex = sex; this.sk = lib.skel[sex]; this.pose = new Float32Array(PN); this.from = new Float32Array(PN); this.fade = 1; this.ft = .22; this.mode = 'loco'; this.clip = null; this.t = Math.random()*4; this.rate = 1; this.p = Math.random(); this.v = 0; this.layers = []; this.ex = {}; this.yawL = 0; this.pitchL = 0; this.lean = [0,0]; this.setLoco(loco); this.G = new Float32Array(NB*7); this.done = false; }
+  constructor(lib, sex, loco) { this.lib = lib; this.sex = sex; this.sk = lib.skel[sex]; this.pose = new Float32Array(PN); this.from = new Float32Array(PN); this.fade = 1; this.ft = .22; this.mode = 'loco'; this.clip = null; this.t = Math.random()*4; this.rate = 1; this.p = Math.random(); this.v = 0; this.layers = []; this.ex = new Array(NB).fill(null); this.sight = [0,0,0]; this.lq = new Float32Array(4); this.lw = 0; this.yawL = 0; this.pitchL = 0; this.lean = [0,0]; this.setLoco(loco); this.G = new Float32Array(NB*7); this.done = false; }
   setLoco(o) { this.L = {}; for (const k in LOCO) this.L[k] = this.lib.get(o?.[k] || LOCO[k], this.sex) || this.lib.get(LOCO[k], this.sex); }
   cut(t = .22) { this.from.set(this.pose); this.fade = this.fresh === undefined ? 1 : 0; this.ft = t; }
   /** full-body clip; returns its length in seconds */
   play(name, o = {}) { const c = this.lib.get(name, this.sex); if (!c) return 0; if (this.mode === 'clip' && this.clip === c && !o.restart) return c.dur; this.cut(o.fade ?? .2); this.mode = 'clip'; this.clip = c; this.t = o.at || 0; this.rate = o.rate || 1; this.done = false; this.next = o.next; this.hold = o.hold; return c.dur/this.rate; }
   /** back to walking and standing */
   loco(fade = .25) { if (this.mode === 'loco') return; this.cut(fade); this.mode = 'loco'; this.clip = null; }
-  /** arm or upper-body clip on top of the rest; name null = fade out */
-  layer(slot, name, o = {}) { let l = this.layers.find(x => x.slot === slot); if (!name) { if (l) l.to = 0; return 0; } const c = this.lib.get(name, this.sex); if (!c) return 0; if (l && l.c === c && !o.restart) { l.to = o.w ?? 1; return c.dur; } if (l) this.layers.splice(this.layers.indexOf(l), 1); this.layers.push(l = { slot, c, t:o.at || 0, w:l ? l.w*.5 : 0, to:o.w ?? 1, m:MASK[o.mask || 'upper'], in:o.fade || .16, rate:o.rate || 1, once:o.once ?? !c.loop }); return c.dur/l.rate; }
+  /** arm or upper-body clip on top of the rest, later slots above earlier ones; name null = fade out. Another clip in the same slot fades in over the old one.
+   *  level: the chest keeps the direction it has in the clip, whatever hips and legs do, turned by `sight` = [to the left, down, to the right side] in radians: a gun stays on its target */
+  layer(slot, name, o = {}) {
+    const A = this.layers, i = A.findIndex(x => x.slot === slot), l = A[i]; if (!name) { if (l) l.to = 0; return 0; } const c = this.lib.get(name, this.sex); if (!c) return 0; if (l && l.c === c && !o.restart) { l.to = o.w ?? 1; return c.dur; }
+    const n = { slot, c, t:o.at || 0, w:0, to:o.w ?? 1, m:MASK[o.mask || 'upper'], in:o.fade || .16, rate:o.rate || 1, once:o.once ?? !c.loop, level:!!o.level, nx:null }; if (l) { l.slot = ''; l.nx = n; l.to = l.w; A.splice(i+1, 0, n); } else A.push(n); return c.dur/n.rate;
+  }
   update(dt) {
     const L = this.lib, P = this.pose; this.t += dt*this.rate;
     if (this.mode === 'loco') {
@@ -73,11 +82,24 @@ export class Animator {
       if (v < a.speed) { A = a; str = len(a)*clamp(v/a.speed, .55, 1); } else if (v < b.speed) { A = a; Bc = b; w = smooth(a.speed*1.12, b.speed*.92, v); str = len(a)*(1-w)+len(b)*w; } else { A = b; Bc = c; w = smooth(b.speed*1.04, c.speed*.97, v); str = len(b)*(1-w)+len(c)*w; }
       this.p = (this.p+dt*Math.max(v, .1)/str) % 1; const k = smooth(.04, .62, v); if (k < 1) L.sample(S.idle, this.t, P); if (k > 0) { const D = k < 1 ? T1 : P; L.phase(A, this.p, D); if (Bc && w > 0) mix(D, L.phase(Bc, this.p, T2), w); if (k < 1) mix(P, T1, k); }
     } else if (this.mode === 'clip') { const c = this.clip; L.sample(c, this.t, P); if (!c.loop && this.t >= c.dur && !this.done) { this.done = true; if (this.next) { const n = this.next; this.next = null; if (n === 'loco') { unit(P); this.loco(.25); } else { unit(P); this.play(n, { fade:.25 }); } } } }
-    for (let i = this.layers.length-1; i >= 0; i--) { const l = this.layers[i]; l.t += dt*l.rate; if (l.once && l.t > l.c.dur-l.in) l.to = 0; l.w += clamp(l.to-l.w, -dt/l.in, dt/l.in); if (l.w <= 0 && l.to <= 0) { this.layers.splice(i, 1); continue; } mix(P, L.sample(l.c, l.t, T3), l.w*l.w*(3-2*l.w), l.m); }
+    const A = this.layers; this.lw = 0; for (let i = 0; i < A.length; i++) {
+      const l = A[i]; l.t += dt*l.rate; if (l.nx && (l.nx.w >= l.nx.to || !A.includes(l.nx))) { l.nx = null; l.to = 0; } if (l.once && !l.nx && l.t > l.c.dur-l.in) l.to = 0; l.w += clamp(l.to-l.w, -dt/l.in, dt/l.in); if (l.w <= 0 && l.to <= 0) { A.splice(i--, 1); continue; }
+      const w = l.w*l.w*(3-2*l.w), k = w*l.m[B.spine2]; mix(P, L.sample(l.c, l.t, T3), w, l.m); if (!l.level) { this.lw *= 1-k; continue; } chest(T3, Q1); const v = 1-(1-this.lw)*(1-w); nlerp(this.lq, Q1, this.lw ? w/v : 1); this.lw = v;
+    }
     if (this.fade < 1) { this.fade = Math.min(1, this.fade+dt/this.ft); const f = this.fade; mix(P, this.from, 1-f*f*(3-2*f)); } unit(P); this.fresh = 1;
   }
   /** turn head and chest towards a direction relative to the body (radians) */
   gaze(yaw, pitch, dt) { const k = 1-Math.exp(-7*dt); this.yawL += (clamp(yaw, -1.25, 1.25)-this.yawL)*k; this.pitchL += (clamp(pitch, -.6, .7)-this.pitchL)*k; }
   /** globals of the final pose (model space, metres) */
-  solve() { const E = this.ex; for (const b in E) delete E[b]; const y = this.yawL, p = this.pitchL; if (Math.abs(y)+Math.abs(p) > .004) { const f = (b, k, kp) => { const a = y*k/2, c = p*kp/2, sy = Math.sin(a), cy = Math.cos(a), sx = Math.sin(c), cx = Math.cos(c); E[b] = [cy*sx, sy*cx, -sy*sx, cy*cx]; }; f(B.spine2, .22, .1); f(B.neck, .28, .3); f(B.head, .42, .5); } const l = this.lean; if (l[0] || l[1]) { const a = l[0]/2, c = l[1]/2; E[B.pelvis] = [Math.sin(a), 0, Math.sin(c), Math.cos(a)*Math.cos(c)]; } const q = this.pose; return this.sk.fk(q, [q[NQ], q[NQ+1], q[NQ+2]], E, this.G); }
+  solve() {
+    const E = this.ex.fill(null), q = this.pose, lw = this.lw, y = this.yawL*(1-lw), p = this.pitchL*(1-lw), l = this.lean; OFF[0] = q[NQ]; OFF[1] = q[NQ+1]; OFF[2] = q[NQ+2];
+    if (Math.abs(y)+Math.abs(p) > .004) { turnYX(E[B.spine2] = X[B.spine2], y*.22, p*.1); turnYX(E[B.neck] = X[B.neck], y*.28, p*.3); turnYX(E[B.head] = X[B.head], y*.42, p*.5); }
+    if (l[0] || l[1]) { const a = l[0]/2, c = l[1]/2, e = E[B.pelvis] = X[B.pelvis]; e[0] = Math.sin(a); e[1] = 0; e[2] = Math.sin(c); e[3] = Math.cos(a)*Math.cos(c); }
+    if (lw > .002) { // what is missing between the chest as it is and the chest of the clip goes in equal parts to the three joints of the back
+      const G = this.sk.fk(q, OFF, E, this.G), o = B.spine2*7, S = this.sight; turnYX(Q1, S[0], S[1]); const c = Math.sin(S[2]/2), d = Math.cos(S[2]/2); mul(Q1, Q1[0]*d+Q1[1]*c, Q1[1]*d-Q1[0]*c, Q1[2]*d+Q1[3]*c, Q1[3]*d-Q1[2]*c, this.lq[0], this.lq[1], this.lq[2], this.lq[3]);
+      mul(Q1, Q1[0], Q1[1], Q1[2], Q1[3], -G[o], -G[o+1], -G[o+2], G[o+3]); const g = Q1[3] < 0 ? -1 : 1, h = Math.acos(Math.min(1, Q1[3]*g)), n = Math.sin(h), k = n < 1e-5 ? 0 : Math.sin(h*lw/3)/n*g, w = Math.cos(h*lw/3);
+      for (const b of BACK) { const e = X[b], f = E[b]; if (f) mul(e, Q1[0]*k, Q1[1]*k, Q1[2]*k, w, f[0], f[1], f[2], f[3]); else { e[0] = Q1[0]*k; e[1] = Q1[1]*k; e[2] = Q1[2]*k; e[3] = w; E[b] = e; } }
+    }
+    return this.sk.fk(q, OFF, E, this.G);
+  }
 }
