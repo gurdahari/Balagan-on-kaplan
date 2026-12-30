@@ -19,7 +19,7 @@ export class Flow {
   /** off to the own place */
   home(a) { const c = this.c; if (c.st[a] === OFF) return; this.ax[a] = c.hx[a]; this.az[a] = c.hz[a]; this.as[a] = -1; this.fast[a] = 0; this.state(a, GO); this.tick(a); }
   /** go (or run) to x, z, turn to yaw and do something there for some seconds, then back home. Whoever has such an order is not frightened by anything */
-  send(a, x, z, yaw, role = 0, secs = 10, run = false) { const c = this.c; if (c.st[a] === OFF) return; this.ax[a] = x; this.az[a] = z; this.aw[a] = yaw; this.ar[a] = role; this.as[a] = secs; this.fast[a] = run ? 1 : 0; c.busy[a] = c.t+secs+30; this.state(a, GO); this.quick(a, run); this.tick(a); }
+  send(a, x, z, yaw, role = 0, secs = 10, run = false) { const c = this.c; if (c.st[a] === OFF) return; this.ax[a] = x; this.az[a] = z; this.aw[a] = yaw; this.ar[a] = role; this.as[a] = secs; this.fast[a] = +run; c.busy[a] = c.t+secs+30; this.state(a, GO); this.quick(a, run); this.tick(a); }
   /** stand still for some seconds, turned towards a point */
   hold(a, s, x, z, role = 0) { const c = this.c, X = c.px(a), Z = c.pz(a); this.state(a, HOLD); c.tm[a] = c.t+s; c.steer(a, X, Z, 0, 0, role, x === undefined ? c.F[a*FS+3] : Math.atan2(x-X, z-Z)); }
   /** run away from a point; dx, dz = a direction that is better than straight away from it */
@@ -38,7 +38,7 @@ export class Flow {
   tick(a) {
     const c = this.c, F = c.F, o = a*FS, s = c.st[a], x = c.px(a), z = c.pz(a);
     if (s === GO) {
-      const run = this.fast[a], e = run ? FAST : STEP, dx = this.ax[a]-x, dz = this.az[a]-z, d = Math.hypot(dx, dz); if (d < .12) { const s = this.as[a]; if (s < 0) c.sit(a); else { this.fast[a] = 0; this.state(a, HOLD); c.tm[a] = c.t+s; c.busy[a] = c.t+s; c.steer(a, x, z, 0, 0, this.ar[a], this.aw[a]); } return; } let v = run ? this.pace(a, MV.run) : this.pace(a); const r = run && d > 1.2 ? MV.run+1 : this.gait(a); if (d < v*e) v = d/e; F[o+1] += (c.level(x, z)-F[o+1])*.6;
+      const run = this.fast[a], e = run ? FAST : STEP, dx = this.ax[a]-x, dz = this.az[a]-z, d = Math.hypot(dx, dz); if (d < .12) { const s = this.as[a]; if (s < 0) c.sit(a); else { this.fast[a] = 0; this.state(a, HOLD); c.tm[a] = c.t+s; c.busy[a] = c.t+s; c.steer(a, x, z, 0, 0, this.ar[a], this.aw[a]); } return; } let v = run ? this.pace(a, MV.run)*(run > 1 ? 1.22 : 1) : this.pace(a); const r = run && d > 1.2 ? MV.run+1 : this.gait(a); if (d < v*e) v = d/e; F[o+1] += (c.level(x, z)-F[o+1])*.6;
       if (d < 1.3 || !this.probe(x, z, dx/d*v, dz/d*v)) c.steer(a, x, z, dx/d*v, dz/d*v, r); else c.steer(a, x, z, this.vx, this.vz, r);
     } else if (s === PATH) {
       const R = this.routes[this.rt[a]], v = this.pace(a)*this.rv[a], q = this.rs[a] += v*clamp(c.t-F[o+6], 0, 2); if (q >= R.len-.3) { R.end(a); return; } this.point(R, q+v*.9, this.rl[a]); const dx = this.tx-x, dz = this.tz-z, d = Math.hypot(dx, dz) || 1; F[o+1] = R.y ? this.ty : F[o+1]+(c.level(x, z)-F[o+1])*.6;

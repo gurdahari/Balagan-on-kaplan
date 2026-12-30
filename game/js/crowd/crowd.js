@@ -50,6 +50,8 @@ export class Crowd {
     for (const l of g.graph.links) if (l.low) for (let s = 0; s <= l.len; s += 1.5) { const p = g.graph.at(l, s, l.mid); if (Math.abs(p.y-g.city.T(p.x, p.z)) > .35) cut(p.x, p.z, l.w/2+.6, 1, p.yaw, .2); } for (const k of keep) cut(...k, .2);
   }
   free(x, z) { const i = Math.floor((x-this.x0)/RS), j = Math.floor((z-this.z0)/RS); return i < 0 || j < 0 || i >= this.W || j >= this.H ? 0 : this.R[j*this.W+i]; }
+  /** this spot was only kept free while the crowd was placed */
+  allow(x, z) { const i = Math.floor((x-this.x0)/RS), j = Math.floor((z-this.z0)/RS); if (i >= 0 && j >= 0 && i < this.W && j < this.H && !this.R[j*this.W+i]) { const s = this.g.ground.surface(x, z); if (WALK.has(s)) this.R[j*this.W+i] = ROAD.has(s) ? 2 : 1; } }
   /** can somebody go there? in the closed street from the exact map, elsewhere by the kind of ground */
   open(x, z) { const i = Math.floor((x-this.x0)/RS), j = Math.floor((z-this.z0)/RS); return i >= 0 && j >= 0 && i < this.W && j < this.H ? this.R[j*this.W+i] > 0 : WALK.has(this.g.ground.surface(x, z)); }
   /** height of the feet, good enough for everybody who is on the way */
@@ -106,6 +108,8 @@ export class Crowd {
   }
   /** what somebody with this role carries */
   carries(role) { return role === MV.drum+1 ? DRUM : role === MV.mega+1 ? MEGA : null; }
+  /** drum, megaphone, or the things of officers (cops.js) */
+  wears(a) { const r = this.role[a]; return r > .5 && this.carries(r) || this.camp[a] > 1 && this.kit?.(a) || null; }
   clear() { this.on = false; for (const p of [...this.full]) this.g.people.remove(p); this.full.length = 0; this.far?.clear(); this.far = null; this.ban?.clear(); this.n = 0; }
   // ------------------------------------------------------------------ what everybody does
   /** a new mood; it travels through the street from the stage like the sound does. other = the counter rally */
@@ -146,7 +150,7 @@ export class Crowd {
   }
   /** this person becomes a full Person of people.js and is returned */
   raise(a) {
-    const g = this.g, F = this.F, o = a*FS, T = this.T, k = a*8, av = this.who[a], p = g.people.add(av, { state:'crowd' }), role = F[o+7]; p.crowd = a; p.crole = role; p.camp = this.camp[a]; p.x = p.lx = this.px(a); p.z = p.lz = this.pz(a); p.ox = p.oz = 0; p.y = p.yT = F[o+1]; p.yaw = F[o+3]; p.v = Math.hypot(F[o+4], F[o+5]); p.s = F[o+9]; p.k = { girth:this.girth[a], tone:T[k+4]/127.5+10*this.kip[a], tint:T[k+3] ? [T[k]/255, T[k+1]/255, T[k+2]/255, 3] : [1, 1, 1, 2], seed:F[o+10] }; p.keep = true; p.sd = F[o+10]; p.czone = this.zone[a]; p.cds = this.ds[a]; p.brain = this.brain; p.mv = -1; p.wear = this.carries(this.role[a]) || this.extra?.(a) || []; p.arms = null; p.temper = fr(p.sd*31.7); p.courage = fr(p.sd*57.3); p.curious = fr(p.sd*77.9); if (p.camp === 2 || p.camp === 3) p.cop = true;
+    const g = this.g, F = this.F, o = a*FS, T = this.T, k = a*8, av = this.who[a], p = g.people.add(av, { state:'crowd' }), role = F[o+7]; p.crowd = a; p.crole = role; p.camp = this.camp[a]; p.x = p.lx = this.px(a); p.z = p.lz = this.pz(a); p.ox = p.oz = 0; p.y = p.yT = F[o+1]; p.yaw = F[o+3]; p.v = Math.hypot(F[o+4], F[o+5]); p.s = F[o+9]; p.k = { girth:this.girth[a], tone:T[k+4]/127.5+10*this.kip[a], tint:T[k+3] ? [T[k]/255, T[k+1]/255, T[k+2]/255, 3] : [1, 1, 1, 2], seed:F[o+10] }; p.keep = true; p.sd = F[o+10]; p.czone = this.zone[a]; p.cds = this.ds[a]; p.brain = this.brain; p.mv = -1; p.wear = [...this.wears(a) || []]; p.arms = null; p.temper = fr(p.sd*31.7); p.courage = fr(p.sd*57.3); p.curious = fr(p.sd*77.9); if (p.camp === 2 || p.camp === 3) p.cop = true;
     this.full.push(p); this.up[a] = 1; F[o+7] = -1-role; this.page[a>>PG] = 1; return p;
   }
   /** back into the table */
@@ -161,7 +165,7 @@ export class Crowd {
     p.lx = p.x; p.lz = p.z; if (this.bi[a] >= 0) this.ban.move(this.bi[a], p.x, p.y, p.z, p.yaw, vx, vz, this.t); const v = Math.hypot(vx, vz), G = p.gz && p.gz.t > T && p.mood > .5; p.mood = damp(p.mood, 0, .05, dt);
     if (v > .28) { p.v = damp(p.v, v, 8, dt); if (v > .6 || s === AT) p.yaw = dampAngle(p.yaw, Math.atan2(vx, vz), 7, dt); if (p.mv !== -2) { p.mv = -2; p.act(null, { fade:.25 }); } return; }
     p.v = 0; p.yaw = dampAngle(p.yaw, G ? Math.atan2(p.gz.x-p.x, p.gz.z-p.z) : F[o+3], G ? 5 : s === AT ? 2.5 : 6, dt); const m = role > .5 ? role-1 : p.join?.t > T ? p.join.m : this.move(0, p.sd, p.czone, p.cds), q = this.at.mv[m][p.sex]; if (m !== p.mv) { p.mv = m; p.act(q.c.name, { fade:.3 }); } const f = fr(this.cyc(m, p.sd, p.cds))*q.span*q.c.dur; p.t = f; if (p.an) p.an.t = f-dt;
-    if (p.d2 < 14 && p.say < T && (this.chat || 0) < T && Math.random() < dt*.35) { const L = p.cop ? COPS : p.camp === 1 ? this.lines2 : p.camp ? null : this.lines; if (L?.length) { this.chat = T+3.5+Math.random()*5; let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
+    if (p.d2 < 14 && p.say < T && (this.chat || 0) < T && Math.random() < dt*.35) { const L = p.camp === 3 && s !== AT ? this.unit : p.cop ? COPS : p.camp === 1 ? this.lines2 : p.camp ? null : this.lines; if (L?.length) { this.chat = T+3.5+Math.random()*5; let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
   }
   // ------------------------------------------------------------------ interfaces for the other systems
   /** who stands first in the line of a blow or a shot: from x, z towards dx, dz, at most `reach` metres away. This person becomes a full Person (or is one already) and is returned, null when nobody is hit; `crowd.hitD` = how far away.
@@ -193,7 +197,7 @@ export class Crowd {
       const a = I[u], o = a*FS, role = F[o+7]; if (role < -.5) continue; const x = this.px(a), y = F[o+1], z = this.pz(a), dx = x-c.x, dy = y+.95-c.y, dz = z-c.z, D = Math.sqrt(dx*dx+dy*dy+dz*dz), sd = F[o+10]; if (D >= near*(.94+.12*fr(sd*91.7))) continue; let out = false; for (let i = 0; i < 4; i++) { const N = pl[i].normal; if (N.x*x+N.y*(y+.95)+N.z*z+pl[i].constant < -1.15) { out = true; break; } } if (out || this.hides(x, z, c)) continue;
       const av = this.who[a], m = this.move(role, sd, this.zone[a], this.ds[a]), seen = t-this.yt[a] < .3, k = a*8, lod = D < 3.6 ? 0 : D < 8.5 ? 1 : 2; let yaw = F[o+3]; if (seen) { yaw = this.ya[a]+wrap(yaw-this.ya[a])*Math.min(1, (t-this.yt[a])*7); if (m !== this.m1[a]) { this.m0[a] = this.m1[a]; this.mt[a] = t; } } this.ya[a] = yaw; this.yt[a] = t; this.m1[a] = m;
       const q = this.at.mv[m][av.sex], w = this.cyc(m, sd, this.ds[a]), f = fr(w)*q.span*(q.c.frames-1), i = f|0, mix = (t-this.mt[a])*3.6; let fa = q.c.start+i, fb = fa+1, fm = lod < 2 ? f-i : 0; if (mix < 1) { const m0 = this.m0[a], q0 = this.at.mv[m0][av.sex]; fb = fa; fa = q0.c.start+(fr(this.cyc(m0, sd, this.ds[a]))*q0.span*(q0.c.frames-1)|0); fm = mix; } const h = yaw/2; QY.y = Math.sin(h); QY.w = Math.cos(h);
-      K.girth = this.girth[a]; K.tone = T[k+4]/127.5+10*this.kip[a]; K.seed = sd; K.tint[0] = T[k]/255; K.tint[1] = T[k+1]/255; K.tint[2] = T[k+2]/255; K.tint[3] = T[k+3] ? 3 : 2; B.push(av.slots[lod], x, y+(m === MV.jump ? Math.abs(Math.sin(w*Math.PI))*.16 : 0), z, F[o+9], QY, fa, fb, fm, av.i, av.lum, K); const ro = this.role[a], wear = ro > .5 ? this.carries(ro) : null; if (wear) for (let e = 0; e < wear.length; e++) { const W = wear[e]; B.attach(W[0], av.sex, W[1], x, y, z, F[o+9], QY, fa, fb, fm, W[2], W[3], 0, sd); } cnt++;
+      K.girth = this.girth[a]; K.tone = T[k+4]/127.5+10*this.kip[a]; K.seed = sd; K.tint[0] = T[k]/255; K.tint[1] = T[k+1]/255; K.tint[2] = T[k+2]/255; K.tint[3] = T[k+3] ? 3 : 2; B.push(av.slots[lod], x, y+(m === MV.jump ? Math.abs(Math.sin(w*Math.PI))*.16 : 0), z, F[o+9], QY, fa, fb, fm, av.i, av.lum, K); const wear = this.wears(a); if (wear) for (let e = 0; e < wear.length; e++) { const W = wear[e]; B.attach(W[0], av.sex, W[1], x, y, z, F[o+9], QY, fa, fb, fm, W[2], W[3], 0, sd); } cnt++;
     } this.drawn = cnt;
   }
   /** does somebody at x, z stand between the camera and the player? Those are not drawn, or one would only see backs of heads; neither is anybody who touches the lens */
