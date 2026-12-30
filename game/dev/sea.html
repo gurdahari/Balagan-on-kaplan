@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sea</title><style>html,body{margin:0;height:100%;background:#222}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+// Development only: the sea and the beach at their true place, without the city. Loads in two seconds. ?q=low
+import { THREE, U } from '../js/render/shared.js'; import { Renderer } from '../js/render/renderer.js'; import { loadTextures } from '../js/world/textures.js'; import { Sky } from '../js/world/sky.js'; import { Fields } from '../js/world/field.js';
+import { Landmarks } from '../js/world/landmarks.js'; import { Buildings } from '../js/world/buildings.js'; import { Emitter, loadPack } from '../js/core/util.js'; import { Sea, LEVEL } from '../js/world/sea.js'; import { Beach } from '../js/world/beach.js';
+const q = new URLSearchParams(location.search), g = window.game = Object.assign(new Emitter(), { marks:[], sys:[], time:0, dev:true, on2023:q.has('2023') }); window.THREE = THREE; if (q.has('2023')) g.year = 2023;
+g.R = new Renderer(document.getElementById('view'), q.get('q') || 'low', { shadow:q.get('q') === 'low' ? [1024,1024,0] : undefined }); const [tex, sea, lms] = await Promise.all([loadTextures(g.R.q), Sea.load(), Landmarks.load('sea')]); g.tex = tex; g.sky = new Sky(g.R); g.sky.set(15, 'clear');
+const B = g.buildings = Object.create(Buildings.prototype); B.tex = tex; B.lut = new THREE.DataTexture(new Uint8Array(4), 1, 1); B.lut.needsUpdate = true;
+g.sea = new Sea(g, sea); g.fields = new Fields(g.R.scene); g.city = { T:(x, z) => g.beach?.T(x, z) ?? LEVEL+6 }; g.landmarks = new Landmarks(g); g.beach = new Beach(g); g.beach.test(); for (const l of lms) g.landmarks.add(l);
+/** camera x, height over the ground (or over the water), z, target ... like game.shot */
+g.shot = (x, h, z, tx, th, tz, fov = 60, hours, weather) => { const c = g.R.cam, T = (a, b) => Math.max(g.city.T(a, b), LEVEL); c.fov = fov; c.updateProjectionMatrix(); c.up.set(0, 1, 0); c.position.set(x, T(x, z)+h, z); c.lookAt(tx, T(tx, tz)+th, tz); if (hours !== undefined || weather) g.sky.set(hours, weather); g.sky.update(0, true); g.R.first = true; c.updateMatrixWorld(); g.beach.near(x, z, true); g.step(g.frozen ? 0 : .016, true); return { calls:g.R.calls, tris:g.R.tris, sea:g.sea.n }; };
+g.step = (dt, force) => { g.time += dt; U.uTime.value = g.time+20; g.sea.update(dt); g.beach.update(dt); const c = g.R.cam; g.sea.pick(c); g.landmarks.update(c.position, dt); g.fields.update(c, g.R.q.detail, force); g.R.render(.016, g.time, c.position); };
+g.wait = s => { g.sea.update(s); g.time += s; }; g.ready = true;
+</script></body></html>
