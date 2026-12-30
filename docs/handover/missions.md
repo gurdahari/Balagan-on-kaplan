@@ -15,7 +15,7 @@ One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start b
 * `mercy`: blows cost 38 % (fights 70 %). A vehicle with `need:1` takes two thirds of the damage, none while nobody sits in it; it breaks down twice (`spares`, still running) before the mission fails.
 * Off the vehicle that a step asks for (`in`): clock and meters rest for up to 45 s, drivers within 30 m wait, F prefers this vehicle (`wants`), a machine that slid far away is set upright beside the player (`care`).
 * Driving steps (`go`, `chase`) remember a good place every 8 s (`Run.remember`, `m.mem`): the next attempt starts there, with the bars at .6 or better.
-* `chase`: the one in front slows down beyond `keep.far` and practically waits at 1.5 times that distance (`waits` = his excuses); it is lost only after 25 s beyond `lose`.
+* `chase`: the one in front slows down beyond `keep.far` and practically waits at 1.5 times that distance (`waits` = his excuses); it is lost only after 25 s beyond `lose`. When the player is ahead of him he drives on. After `max` seconds he stops waiting and drives to the end (`until`) or, without one, the chase is over; `enough` = what somebody says then, `goal2` = the new objective.
 * Nobody is sent through the army base (`nav.closed`).
 
 ## Toolbox `kit.js`

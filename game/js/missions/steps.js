@@ -51,7 +51,7 @@ export const KIND = {
     stop(m, s) { m.unmeter('grip'); m.ms.panel.unstat('n'); const a = m.A[s.car]; if (a && s.stop !== false) a.stop(); },
     /** what the next attempt has to know: where the chased one was */
     keep(m, s, B) { const a = m.A[s.car], w = a?.c.v, d = m.dist(s.car); if (!w || w.up < .8 || w.fallen || d > 60 || d < 9) return false; B.put[s.car] = { x:a.x, z:a.z, yaw:a.yaw }; B.wp = m.wp; B.hits = m.hits; B.grip = (m.X.get('grip')?.v || 0)*.8; },
-    /** enough of it (s.max seconds): the chased one stops waiting and drives to the place where it ends anyway; somebody says so (s.enough) */
+    /** enough of it (s.max seconds): the chased one stops waiting and drives to the place where it ends anyway (s.until; without it the chase is over); somebody says so (s.enough) */
     tired(m, s) { const B = m.A[s.car]?.pilot?.o.keep; if (!s.max || m.t < s.max || !B || B.go) return; B.go = true; m.far = -1e9; if (s.enough) m.ms.talk.say(s.enough); if (s.goal2) m.goal(s.goal2); },
     /** the chased one reaches the place where it ends, although the player lies beside the machine */
     away(m, s) { const a = m.A[s.car]; this.tired(m, s); return !!(a && s.until?.(m, a, m.dist(s.car))); },
@@ -60,7 +60,7 @@ export const KIND = {
       // the one in front waits for somebody who fell behind, and has an excuse for it
       m.idle = a.pilot?.idle ? m.idle+dt : 0; if (m.idle > 1.6 && s.waits && !m.ms.talk.busy && m.waits < s.waits.length*2) { m.idle = -9; m.ms.talk.say(s.waits[m.waits++%s.waits.length]); }
       const P = s.path && m.P; if (P && m.wp < P.length-1 && dist2(a.x, a.z, P[m.wp][0], P[m.wp][1]) < 30*30) m.wp++;
-      if (s.hits) { m.ms.panel.stat('n', { label:s.label || 'm_hits', text:m.hits+'/'+s.hits }); if (m.hits >= s.hits) return true; } if (s.hold) { const q = m.X.get('grip'); q.v = clamp(q.v+(d < (s.near || 15) ? dt/s.hold : -dt*.05)); if (q.v >= 1) return true; } return s.until ? !!s.until(m, a, d) : false;
+      if (s.hits) { m.ms.panel.stat('n', { label:s.label || 'm_hits', text:m.hits+'/'+s.hits }); if (m.hits >= s.hits) return true; } if (s.hold) { const q = m.X.get('grip'); q.v = clamp(q.v+(d < (s.near || 15) ? dt/s.hold : -dt*.05)); if (q.v >= 1) return true; } return s.until ? !!s.until(m, a, d) : m.far < 0;
     },
   },
   /** shake off everybody who follows; without a police system the mission brings its own patrol cars */
