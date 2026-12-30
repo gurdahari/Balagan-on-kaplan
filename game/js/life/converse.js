@@ -43,7 +43,7 @@ export class Converse {
   // ------------------------------------------------------------------ the loud one
   turn(C, T) {
     const V = C.conv ||= { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0 }; if (V.bye) { if (V.i >= V.G.length) { V.bye(); return; } } else this.see(C, V, T);
-    if (C.out || C.care || C.lost?.k || this.g.present?.talking(C) || C.m.some(p => p.join || /flee|fight|down/.test(p.state))) { if (V.on && !V.cut) { V.cut = T; this.stats.cut++; if (this.log.length < 400) this.log.push([T|0, C.id, '#', '', 'cut: '+(C.care ? 'care ' : '')+C.m.map(p => p.state+(p.join ? ' join' : '')+(p.brain ? ' brain '+(p.mindOf?.act?.id || p.mindOf?.act?.k || p.own) : '')+(p.busy > T ? ' busy' : '')).join(', ')]); if (V.end > T-.6 && V.i > 0) V.i--; } C.t_ = T+.4; return; }
+    if (C.out || C.care || C.lost?.k || this.g.present?.talking(C) || C.m.some(p => p.join && this.far(C, p) || /flee|fight|down/.test(p.state))) { if (V.on && !V.cut) { V.cut = T; this.stats.cut++; if (this.log.length < 400) this.log.push([T|0, C.id, '#', '', 'cut: '+(C.care ? 'care ' : '')+C.m.map(p => p.state+(p.join ? ' join' : '')+(p.brain ? ' brain '+(p.mindOf?.act?.id || p.mindOf?.act?.k || p.own) : '')+(p.busy > T ? ' busy' : '')).join(', ')]); if (V.end > T-.6 && V.i > 0) V.i--; } C.t_ = T+.4; return; }
     if (C.state === 'crowd' && this.g.present?.noise < .7) { C.t_ = T+.6; return; } // while everybody shouts nobody tells a story
     if (V.pend && !V.bye && this.recall(C, V, T)) return;
     if (V.cut) { const s = T-V.cut; V.cut = 0; if (V.on && V.i < V.G.length) { this.stats.resumed++; if (s > 2.6) { const p = V.last || C.m[0]; const q = this.to(C, p) || p, w = V.cast[V.G[V.i][0][1]]; C.t_ = T+this.kind(C, q, w === q ? 'back_to' : 'back_go')+.35; return; } } }
@@ -148,6 +148,8 @@ export class Converse {
     const K = this.g.scape?.talk; if (K && (!t || !t.news && R() < .25) && C.last_ !== 'talk') { const k = this.aside(C, K, where); if (k) { const L = 'abcd', cs = {}; k.order.forEach((p, i) => cs[L[i]] = p); C.done.add(k.id); this.heard.set(k.id, T); C.last_ = 'talk'; this.stats.talks++; this.open(C, V, { id:k.id }, cs, k.lines.map((l, i) => [[String(i), L[l[0]], l[1], l[2], l[3] || {}]]), had); return; } }
     C.last_ = 'thread'; if (t?.after) for (const f of this.told[t.after]?.f || []) C.known.add(f); if (!t) { C.t_ = T+4+R()*6; this.mime(C, T); return; } C.done.add(t.id); this.heard.set(t.id, T); t.news ? this.stats.days++ : this.stats.threads++; this.open(C, V, t, c, this.rows(t.say), had);
   }
+  /** too far from the others to talk */
+  far(C, p) { for (const q of C.m) if (q !== p && dist2(q.x, q.z, p.x, p.z) < 18) return false; return true; }
   /** one of the short talks of data/dialogue (TALKS) that suits who they are to each other (`rel` of the talk or REL) */
   aside(C, K, where) {
     const n = C.m.length, e = this.g.rally?.on ? this.g.rally.R?.era : 0, night = this.g.sky.isNight; let b = null, bs = 0; for (const T of K.L.talks) {

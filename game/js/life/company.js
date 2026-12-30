@@ -30,11 +30,11 @@ export class Company {
   /** the next stretch: chosen once for all */
   step(p, E, away) { let F = this.turn.get(E); if (F === undefined) { F = !away && this.visit?.k === 'way' && this.toward(E) || this.K.g.people.next(p, E, away); this.turn.set(E, F); this.path.push(E); if (this.path.length > 5) { const o = this.path.shift(); if (!this.m.some(q => q.edge === o)) this.turn.delete(o); } } return F; }
   /** somebody has reached the end of a stretch */
-  past(p, E) { p.along += E.len; for (const q of this.m) if (q.edge === E && q !== p) return; this.turn.delete(E); }
+  past(p, E) { p.along += E.len; for (const q of this.m) if (q !== p && !q.join && (q.edge === E || q.along < p.along-.02)) return; this.turn.delete(E); } /* on short stretches somebody can still be on the one before: he must find the same turning */
   /** one decision at the kerb: they go when all have arrived and the way is free */
   cross(p, F) { const T = this.T; if (this.goE === F && this.goT > T) return true; for (const q of this.m) if (q !== p && q.state === 'walk' && !q.brain && Math.abs(q.along+q.cs-p.along-p.cs) > 2.4) return false; if (!this.K.g.people.mayCross(p, F)) return false; this.goE = F; this.goT = T+4; return true; }
   /** speed that keeps everybody in his place */
-  pace(p, s) { p.cs = s; const i = this.m.indexOf(p), f = this.slot(i)[0], d = this.ref+f-(p.along+s); return clamp(this.v+d*1.2, 0, this.v+1.2); }
+  pace(p, s) { p.cs = s; if (p.edge.t) return Math.max(this.v, this.v0); /* nobody waits in the middle of the road */ const i = this.m.indexOf(p), f = this.slot(i)[0], d = this.ref+f-(p.along+s); return clamp(this.v+d*1.2, 0, this.v+1.2); }
   /** the side somebody walks on; the free strip of the pavement is looked for three times a second */
   lane(p, E, s, near) {
     const T = this.T, i = this.m.indexOf(p); if (near && !E.t && (this.laneT || 0) < T) { this.laneT = T+.33; const L = WAYS[this.way], need = (Math.min(this.m.length, 3)-1)*L.d+.62; let lo = -1.35, hi = 1.45; const c = this.side; for (const q of E.obs) { if (s < q[0]-2.4 || s > q[1]+.6) continue; const a = q[2]-.05, b = q[3]+.05; if (b < c || (a <= c && c-a > b-c)) lo = Math.max(lo, b); else hi = Math.min(hi, a); } const m = this.mid ?? c, at = clamp(m, lo+.2, Math.max(lo+.2, hi-.2)); for (let k = 0; k < 2; k++) { const W = this.K.strip(E, k ? s+1.5 : s-.2, at, p.y); lo = Math.max(lo, W[0]); hi = Math.min(hi, W[1]); } this.lo = lo; this.hi = hi; if (hi-lo < need) { this.row = Math.max(this.row, T+1.3); this.mid = hi-lo < .5 ? (lo+hi)/2 : clamp(m, lo+.25, hi-.25); } else if (this.row < T) this.mid = clamp(c, lo+need/2, hi-need/2); }
@@ -54,15 +54,18 @@ export class Company {
     const T = this.T, m = this.m, K = this.K; for (let i = m.length-1; i >= 0; i--) { const p = m[i]; if (p.gone || p.co !== this) { m.splice(i, 1); if (p.gone && !this.going) K.stats.lost++; if (p.co === this) p.co = null; } } if (m.length < 2) { this.end(); return; }
     if (this.state === 'crowd') { if (m.some(p => p.state !== 'crowd' || !p.alive)) this.end(); else if (K.talk?.loud === this && this.near < 25) for (const p of m) p.kept = T+1.5; return; } // two in the crowd of the rally: they stay where they are
     if (this.visit) { if (this.care) this.visit.abort(); else if (this.visit.check(T)) { this.out = null; return; } }
-    if (this.lost) this.lost.check(T); let out = null, stop = 0, back = null; for (const p of m) { if (!p.alive && p.state === 'down' && !p.rag) p.over = (p.over || T); if (this.busy(p)) out = p; else if (p.state === 'watch' && !p.held_) stop = Math.max(stop, p.until || 0); if (p.join && p.state === 'walk') back = p; }
+    if (this.lost) this.lost.check(T); let out = null, stop = 0, back = null; for (const p of m) { if (!p.alive && p.state === 'down' && !p.rag) p.over = (p.over || T); if (this.busy(p)) out = p; else if (p.state === 'watch' && !p.held_) { if (p.edge?.t && !this.care) p.until = Math.min(p.until, T); stop = Math.max(stop, p.until || 0); } if (p.join && p.state === 'walk') back = p; }
+    if (this.state === 'walk' && !out && !back) this.near_();
     if (this.care) this.nurse(T); this.out = out; if (this.state === 'sit') { if (!m.every(p => p.state === 'sit')) { if (!out) this.walkOn(); } else if (T > this.rest && !out) { const V = this.K.talk; if (V?.loud === this && this.conv?.on) this.rest = T+6; else this.rise(); } return; }
     if (out || back || this.halt > T || stop > T+.2) { // the others wait and look
-      const at = out || back; for (const p of m) { if (p === at || this.busy(p) || p.join && p !== at) continue; if (this.state === 'stand' && p.state === 'chat') { if (at && at !== p) p.lookAt(at.x, (at.y ?? 0)+1.55, at.z, .8); continue; } if (p.state === 'walk') { if (!p.lag) { p.lag = T+.1+R()*(this.halt > T ? .15 : .75); continue; } if (p.lag > T) continue; p.state = 'watch'; p.held_ = true; } if (p.held_) { p.until = T+.6; const f = this.eye?.t > T ? this.eye : this.halt > T && this.talks ? this.other(p) : at; if (f && !K.g.present?.holds(p)) p.face = [f.x, f.z]; } }
+      const at = out || back; for (const p of m) { if (p === at || this.busy(p) || p.join && p !== at || !at && p.state === 'walk' && p.edge?.t) continue; /* nobody stops to chat in the middle of the road */ if (this.state === 'stand' && p.state === 'chat') { if (at && at !== p) p.lookAt(at.x, (at.y ?? 0)+1.55, at.z, .8); continue; } if (p.state === 'walk') { if (!p.lag) { p.lag = T+.1+R()*(this.halt > T ? .15 : .75); continue; } if (p.lag > T) continue; p.state = 'watch'; p.held_ = true; } if (p.held_) { p.until = T+.6; const f = this.eye?.t > T ? this.eye : this.halt > T && this.talks ? this.other(p) : at; if (f && !K.g.present?.holds(p)) p.face = [f.x, f.z]; } }
       if (out && (out.d2 < 900) && dist2(out.x, out.z, m[0] === out ? m[1].x : m[0].x, m[0] === out ? m[1].z : m[0].z) > 42) this.after(out);
     } else for (const p of m) { p.lag = 0; if (p.held_) { p.held_ = false; if (p.state === 'watch') p.until = T-1; } }
     if (this.state === 'walk') this.line(); else if (this.state === 'stand' && T > this.next && !out && !(this.conv?.busy) && !K.quiet) { if (T > this.until && this.near > 900) this.part(); else this.walkOn(); return; }
     if (T > this.until && !out && this.state === 'walk') { if (this.near < 25*25 && T < this.until+240) return; this.part(); }
   }
+  /** whoever walks together stays together: somebody who has got away from the others, for whatever reason, comes back to them and they wait */
+  near_() { const m = this.m, a = m[0], lim = 2.7+m.length*.35; let b = null, bd = lim*lim; for (const p of m) { if (p.state !== 'walk' || p.edge?.t) return; const d = p === a ? 0 : dist2(p.x, p.z, a.x, a.z); if (d > bd && (p.edge !== a.edge || d > bd*2)) { bd = d; b = p; } } if (!b) return; const x = m.length === 2 && a.along+(a.cs || 0) < b.along+(b.cs || 0) ? a : b; x.join = true; x.joinT = 0; x.nxE = null; this.K.stats.strays = (this.K.stats.strays || 0)+1; }
   /** the one who looks at somebody while they stand */
   other(p) { const s = this.talks; return s && s !== p ? s : this.m.find(q => q !== p); }
   /** the common front line and how fast it moves: whoever is behind makes the others slower */
@@ -82,7 +85,7 @@ export class Company {
   /** somebody walks again after a stop, a deed or a fright: on his old stretch if he stands beside it, else back to the others */
   again(p) { p.held_ = false; if (p.join) return; const o = this.m.find(q => q !== p && q.edge && !q.join); if (this.state === 'stand' || !this.keeps(p) || o && dist2(o.x, o.z, p.x, p.z) > 9) { p.join = true; p.joinT = 0; p.nxE = null; } }
   /** the one who runs after a thief, helps somebody or looks at something further on is followed: see come() */
-  after(q) { for (const p of this.m) if (p !== q && !this.busy(p) && !p.join && this.state === 'walk') { p.join = true; p.held_ = false; p.state = 'walk'; } }
+  after(q) { for (const p of this.m) if (p !== q && !this.busy(p) && (!p.join || p.state === 'watch') && this.state === 'walk') { p.join = true; p.held_ = false; p.state = 'walk'; } }
   // ------------------------------------------------------------------ together
   /** everybody stands still for s seconds and faces the others; firm = the talk does not set them going before that */
   stand(s, firm) { this.halt = Math.max(this.halt, this.T+s); if (firm) this.firm = this.T+s; }

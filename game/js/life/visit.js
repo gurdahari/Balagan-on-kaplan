@@ -44,7 +44,7 @@ export class Visit {
   }
   arrive(T) {
     const C = this.C, G = this.G, m = C.m; if (G.tb || G.bench) { this.k = 'sit'; this.seats(); return; } if (G.stop) { this.drop(); C.round(G.x, G.z, 60+R()*100); return; }
-    if (G.verb) { const p = this.o.who && m.includes(this.o.who) ? this.o.who : m[0]; this.k = 'front'; this.t = T+6; C.eye = { x:G.eye.x, z:G.eye.z, t:T+6 }; C.stand(6); if (G.walk) { const dx = G.x-p.x, dz = G.z-p.z, d = Math.hypot(dx, dz) || 1, w = Math.max(0, d-.45)/d; this.take(p); p.vs = { k:10, t:0, x:p.x+dx*w, z:p.z+dz*w }; return; } this.L.after(.7, () => { if (!p.gone && !p.rag && p.alive && !G.t.gone && dist2(p.x, p.z, G.t.x, G.t.z) < 16) this.L.life?.act(p, G.verb, G.t); }); return; }
+    if (G.verb) { const p = this.o.who && m.includes(this.o.who) ? this.o.who : m[0]; this.k = 'front'; this.t = T+6; C.eye = { x:G.eye.x, z:G.eye.z, t:T+6 }; C.stand(6); if (G.walk) { const dx = G.x-p.x, dz = G.z-p.z, d = Math.hypot(dx, dz) || 1, w = Math.max(0, d-.45)/d; this.take(p); p.vs = { k:10, t:0, x:p.x+dx*w, z:p.z+dz*w }; if (d > 2.6) m.forEach((q, i) => { if (q === p || C.busy(q)) return; const e = i%2 ? .55 : -.55; this.take(q); q.vs = { k:11, t:-.3-R()*.5, x:p.x+dx/d*(d-1.5)+dz/d*e, z:p.z+dz/d*(d-1.5)-dx/d*e }; }); /* the others come along and look over his shoulder */ return; } this.L.after(.7, () => { if (!p.gone && !p.rag && p.alive && !G.t.gone && dist2(p.x, p.z, G.t.x, G.t.z) < 16) this.L.life?.act(p, G.verb, G.t); }); return; }
     const w = this.o.who, s = this.o.s || 5+R()*7; this.t = T+s; C.eye = { x:G.unit.x, z:G.unit.z, t:T+s }; if (!w && G.kind === 'shop' && R() < .5) { this.k = 'front'; C.stand(s); return; } // they look at the window and go on
     this.k = w || m.length > 2 || R() < .5 ? 'front' : 'in'; const L = this.k === 'in' ? m : [w && m.includes(w) ? w : one(m)]; if (this.k === 'front') { this.t = T+4; C.stand(3); } L.forEach((p, i) => this.enter(p, i*.9+.2));
   }
@@ -79,6 +79,7 @@ export class Visit {
       case 8: { const u = ease(clamp((v.t-.32)/.73, 0, 1)); p.x = s.x+(v.fx-s.x)*u; p.z = s.z+(v.fz-s.z)*u; p.y = s.y+(v.y1-s.y)*u; if (v.t < SIT) return; v.k = 9; v.t = 0; p.state = 'watch'; p.act(null, { fade:.2 }); v.d = clamp(Math.hypot(v.x-p.x, v.z-p.z)/1.1, .25, 1.4); return; }
       case 9: { const u = Math.min(1, v.t/v.d); p.x = v.fx+(v.x-v.fx)*u; p.z = v.fz+(v.z-v.fz)*u; p.v = .55; p.yaw = dampAngle(p.yaw, Math.atan2(v.x-v.fx, v.z-v.fz), 7, dt); if (u < 1) return; p.v = 0; v.k = 3; return; }
       case 10: if (C.to(p, v.x, v.z, dt, () => {}) && v.t < 8) return; p.joinT = 0; this.give(p); p.state = 'watch'; p.held_ = true; p.until = C.T+4; p.v = 0; this.G.done?.(p); return;
+      case 11: if (v.t < 0) { p.v = 0; return; } if (C.to(p, v.x, v.z, dt, () => {}) && v.t < 8) return; p.joinT = 0; this.give(p); p.state = 'watch'; p.held_ = true; p.until = C.T+4; p.v = 0; p.face = [this.G.x, this.G.z]; return;
       case 3: p.v = 0;
     }
   }
