@@ -140,7 +140,7 @@ export class Eating {
   done() { const T = this.T, H = T.H; if (this.waiting || this.mine(false) || T.clear) return; T.clear = true; this.later(5, () => { if (!T.sit || !H.p || this.card.on || T.paying) return; H.visit(T.tab, () => this.say(H.p, 'wt_clear'), { k:6, s:1.6, face:'me' }); H.clear(T.tab); }); }
   feed(hp) { const p = this.g.player; p.health = Math.min(100, p.health+hp); }
   /** alcohol, 1 = as much as a body can carry */
-  drink(a) { const was = this.tipsy; this.tipsy = clamp(this.tipsy+a, 0, 1); if (was < .45 && this.tipsy >= .45) { this.toast('drunk'); this.g.after(2, () => this.say('me', 'me_drunk')); this.ev('drunk', { k:this.tipsy, r:6 }); } }
+  drink(a) { const was = this.tipsy; this.tipsy = clamp(this.tipsy+a, 0, 1); if (was < .45 && this.tipsy >= .45) { this.toast('drunk'); this.ev('drunk', { k:this.tipsy, r:6 }); } }
   sober(a) { this.tipsy = Math.max(0, this.tipsy-a); }
   tipOver(it) { const T = this.T, g = this.g, tb = T.tb, H = T.H; T.tab.drop(it); it.left = 0; g.sound.event('drop.glass', { x:tb.x, y:tb.y+.8, z:tb.z, k:.6 }); const wine = D[it.id][3] === 'wine', c = wine ? [.12,.01,.02] : [.35,.20,.10]; this.dry(); T.wet = shape(k => k.lathe([[.11,.0008],[.07,.0016],[0,.0014]], 18, c, .97), tb.inside); T.wet.position.set(tb.x+it.x, tb.y+tb.top, tb.z+it.z); g.R.scene.add(T.wet); this.say('me', 'me_spill'); this.ev('spill', { k:.25, what:it.id, to:H.p }); if (H.p) H.visit(T.tab, () => { this.say(H.p, 'wt_spill'); this.later(.9, () => this.dry()); }, { k:7, act:'work_counter', s:2.2, at:.6 }); this.strip(); }
   dry() { const T = this.T; if (T?.wet) { this.g.R.scene.remove(T.wet); T.wet.geometry.dispose(); T.wet = null; } }
