@@ -21,6 +21,7 @@ import { VehicleLook } from './vehicles/visual.js';
 import { Cars, Car } from './actors/cars.js';
 import { Physics } from './phys/world.js';
 import { Bodies } from './actors/bodies.js';
+import { dresser } from './actors/looks.js';
 import { Things } from './actors/things.js';
 import { People } from './actors/people.js';
 import { Bubbles } from './ui/bubbles.js';
@@ -62,7 +63,7 @@ export class Game extends Emitter {
     this.combat = new Combat(this); this.sys.push(this.combat); this.bikes = new Bikes(this); this.sys.push(this.bikes);
     this.scape = new Scape(this); this.map = new CityMap(this); mark('map'); this.hud = new Hud(this); this.touch = new Touch(this); this.bubbles = new Bubbles(this); this.missions = new Missions(this); this.sys.push(this.missions); this.life = new Life(this); this.sys.push(this.life); this.minds = new LiveMinds(this); this.sys.push(this.minds); this.hud.show(false); this.ready = true; this.state = 'home'; mark('ready'); addEventListener('resize', () => this.R.resize()); document.addEventListener('visibilitychange', () => { if (document.hidden && this.state === 'play') this.pause(); }); this.input.onLock = on => { if (!on && this.state === 'play' && this.input.device !== 'pad' && !this.input.free) this.pause(); };
     this.scenes = new Director(this); this.sys.push(this.scenes); this.eat = new Eating(this); this.sys.push(this.eat);
-    this.people.load().catch(e => console.warn('people', e)); if (!manual) { await step(100); this.sky.set(16.1, 'clear'); this.menu.home(); this.loop(); }
+    this.dress = dresser(this); this.people.load().catch(e => console.warn('people', e)); if (!manual) { await step(100); this.sky.set(16.1, 'clear'); this.menu.home(); this.loop(); }
   }
   /** a careful first guess of the picture quality; the user can change it, and the picture size adapts while playing */
   guess() { if (coarse()) return 'low'; let gpu = ''; try { const c = document.createElement('canvas').getContext('webgl2'), e = c?.getExtension('WEBGL_debug_renderer_info'); gpu = String(e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); } catch {} const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8; if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return 'low'; if (/RTX|RX [67]\d{3}|RX 9\d{3}|M[2-9] (Pro|Max|Ultra)|Arc/i.test(gpu)) return 'high'; if (/GTX|RX|Radeon Pro|Apple M|Quadro|Iris.*Xe/i.test(gpu)) return 'medium'; if (/Intel|UHD|HD Graphics|Mali|Adreno|PowerVR|Vega/i.test(gpu) || cores <= 4 || mem <= 4) return 'low'; return 'medium'; }
