@@ -37,10 +37,10 @@ def build(s, src, turn=0.0, speed=None, cycle=None, cycles=1, back=False, hips=N
     c, sn = np.cos(np.radians(th)), np.sin(np.radians(th)); turnv = lambda X: np.stack([X[..., 0] * c + X[..., 2] * sn, X[..., 1], -X[..., 0] * sn + X[..., 2] * c], -1)
     ctr = P[:-1].mean(0); body = (P - ctr); hip = turnv(body * [1, 0, k]) * [bob, 0, bob] + ctr * [0, 1, 0] + body * [0, bob, 0] - [0, drop, 0]
     Wn = W.copy(); Wn[:, 1] = rig.wp[1] + hip; Wn[:, 0] = 0
-    # the ball of the foot follows the turned path
+    # the ball of the foot follows the turned path (a sole that points straight down has no yaw or roll of its own: faded out there)
     legs = {}; fl = {S: rig.T[B['toe'+S]] for S in 'LR'}
     for S, sd in (('L', 1), ('R', -1)):
-        jf, jt = B['foot'+S], B['toe'+S]; e = angles(K.qmul(Q[:, jf], K.qconj(np.broadcast_to(s.foot_flat, (F, 4))))); toe = W[:, jt].copy(); y0 = np.percentile(toe[:, 1], 5)
+        jf, jt = B['foot'+S], B['toe'+S]; e = angles(K.qmul(Q[:, jf], K.qconj(np.broadcast_to(s.foot_flat, (F, 4))))); w9 = np.clip((80 - np.abs(e[:, 0:1])) / 18, 0, 1); e[:, 1:] = np.clip((e[:, 1:] + 180) % 360 - 180, -40, 40) * w9 * w9 * (3 - 2 * w9); toe = W[:, jt].copy(); y0 = np.percentile(toe[:, 1], 5)
         pit = e[:, 0]; ball = float(fl[S] @ np.array([0, 1., 0])); p2 = np.where(pit < 0, pit * heel, pit * (1 - (1 - heel) * .35)); toe[:, 1] = np.maximum(toe[:, 1] - np.where(pit < 0, .13 * (np.sin(np.radians(-pit)) - np.sin(np.radians(-p2))), 0), y0); toe[:, 1] = y0 + (toe[:, 1] - y0) * lift
         mid = (W[:-1, B['toeL'], 0].mean() + W[:-1, B['toeR'], 0].mean()) / 2; off = toe[:, 0] - mid; own = off[:-1].mean(); off = off - own + (own if cross is None else sd * cross / 2) + sd * wide; tz = toe[:, 2] - p0[:-1, 2].mean()
         T = turnv(np.stack([off, toe[:, 1], tz * k], -1)); yaw = feet + e[:, 1] * (1 if abs(th) < 60 else .6); Rf = K.euler(p2, yaw, e[:, 2] * .6); Qf = K.qmul(Rf, np.broadcast_to(s.foot_flat, (F, 4)))

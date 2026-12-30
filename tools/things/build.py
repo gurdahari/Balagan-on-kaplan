@@ -8,13 +8,18 @@ os.environ.setdefault('NUMBA_NUM_THREADS', '1'); os.environ.setdefault('OMP_NUM_
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, '..'))
 import numpy as np, importlib
 import kit, labels
-from bake import ITEMS, UNIT, compile_item
+from bake import ITEMS, ALIAS, UNIT, compile_item, lie, qrot
 from pack import write_pack, read_pack
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); CACHE = os.path.join(WORK, 'cache'); OUT = os.path.join(HERE, '../../game/assets/things')
 MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body']
 for _m in MODULES:
     if os.path.exists(os.path.join(HERE, _m + '.py')): importlib.import_module(_m)
 MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather']
+
+
+def safe(name):
+    try: return make(name)
+    except Exception as e: import traceback; f = traceback.extract_tb(e.__traceback__); f = [x for x in f if 'things' in x.filename][-3:]; return f'!! {name}: {type(e).__name__} {e} ' + ' < '.join(f'{os.path.basename(x.filename)}:{x.lineno}' for x in f[::-1])
 
 
 def make(name):
@@ -28,7 +33,8 @@ def make(name):
             if k[0] == 'ball': h = np.full(3, h.max())
             if k[0] == 'cyl': i = 'xyz'.index(ax); q = max(h[j] for j in range(3) if j != i); h = np.array([h[j] if j == i else q for j in range(3)])
             col = dict(t=k[0], c=c.tolist(), h=h.tolist()); col.update({'ax': ax} if k[0] == 'cyl' and ax != 'y' else {})
-            r['meta'] = dict(box=lo_.tolist() + hi.tolist(), mass=d['mass'], col=col, grip2=None if o.grip2 is None else list(map(float, o.grip2)), tip=list(map(float, tip)), tags=d['tags'], **{**d['meta'], **o.meta})
+            mt = {**d['meta'], **o.meta}; st = mt.pop('stand', None); rest = lie(P) if st is None else [0, 0, 0, 1, float(-lo_[1])] if st is True else list(st)
+            r['meta'] = dict(rest=rest, box=lo_.tolist() + hi.tolist(), mass=d['mass'], col=col, grip2=None if o.grip2 is None else list(map(float, o.grip2)), tip=list(map(float, tip)), tags=d['tags'], **mt)
     os.makedirs(CACHE, exist_ok=True); fn = f'{CACHE}/{name}.pkl'; pickle.dump(r, open(fn + '.tmp', 'wb')); os.replace(fn + '.tmp', fn); a, b = r['lod']
     return f"{name:18s} {len(a['ix']) // 3:5d} t {len(a['p']):5d} v | {len(b['ix']) // 3:4d} t {len(b['p']):4d} v | {np.round((np.array(r['meta']['box'][3:]) - r['meta']['box'][:3]) * 100, 1)} cm {time.time() - t:.1f}s"
 
@@ -46,6 +52,7 @@ NOTES = {
     'unit': 'position in metres = p * unit', 'space': '+Y up along the gripped axis towards the thumb, +Z where the stretched fingers point, +X out of the palm of the right hand; origin = centre of the grip, worn things: the joint named in `at`',
     'lod': 'v0, nv: range in p n c m uv; i0, ni: range in ix (values relative to v0); g0: number of indices before the first glass triangle',
     'parts': 'moving parts are contiguous sub-ranges of lod[0] at rest (v0, i0 absolute; index values relative to lod[0].v0). slide: move along axis by travel; turn: rotate about axis through pivot by angle (radians)',
+    'rest': 'x y z w height: turned by this quaternion and with its origin this high above the floor the thing lies or stands by itself', 'of': 'same model as another item (same lod ranges), points have to be turned by `turn` (quaternion) and then shifted by `shift`',
     'uv': 'v = 0 at the bottom of the picture. material 5: rectangle in things.webp, colour = texture * c. material 2: 0..1 over the printed sheet, front and back both upright', 'c': 'sRGB, ambient occlusion multiplied in'}
 
 
@@ -65,6 +72,11 @@ def pack(names=None):
         q = r['lod'][0]['parts']; m = dict(r['meta']); it = dict(lod=L, **m)
         if q: it['parts'] = {k: {**p, 'v0': p['v0'] + L[0]['v0'], 'i0': p['i0'] + L[0]['i0']} for k, p in q.items()}
         items[name] = rnd(it)
+    for name, a in ALIAS.items():
+        if a['of'] not in items: continue
+        it = {k: v for k, v in items[a['of']].items() if k not in ('parts', 'neck', 'at', 'rest')}; T = lambda p: qrot(a['turn'], p) + a['shift']; b = np.array(it['box']); P = T(np.array([[b[3 * i], b[3 * j + 1], b[3 * k + 2]] for i in (0, 1) for j in (0, 1) for k in (0, 1)])); c = dict(it['col']); c['c'] = T(c['c']); h = np.abs(qrot(a['turn'], np.eye(3) * c['h'])).sum(0); c['h'] = h
+        if c['t'] == 'cyl': c['ax'] = 'xyz'[int(np.argmax(np.abs(qrot(a['turn'], np.eye(3)['xyz'.index(c.get('ax', 'y'))]))))]
+        it.update(box=np.r_[P.min(0), P.max(0)], col=c, tip=T(it['tip']), grip2=None if it['grip2'] is None else T(it['grip2']), of=a['of'], turn=a['turn'], shift=a['shift'], **a['meta']); items[name] = rnd(it)
     os.makedirs(OUT, exist_ok=True); fn = os.path.join(OUT, 'things.pack.json')
     write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {k: np.concatenate(v) for k, v in B.items()})
     print(len(items), 'items,', nv, 'vertices,', ni // 3, 'triangles,', round(os.path.getsize(fn) / 1e6, 3), 'MB'); return items
@@ -112,10 +124,10 @@ if __name__ == '__main__':
     cmd, names = (sys.argv[1] if len(sys.argv) > 1 else 'list'), sys.argv[2:]
     if cmd == 'make':
         names = [n for n in (names or ITEMS) if n in ITEMS or print('unknown', n)]
-        if len(names) < 4: [print(make(n)) for n in names]
+        if len(names) < 4: [print(safe(n)) for n in names]
         else:
             from multiprocessing import Pool
-            with Pool(2) as p: [print(s, flush=True) for s in p.imap(make, names)]
+            with Pool(2) as p: [print(s, flush=True) for s in p.imap(safe, names)]
     elif cmd == 'labels': labels.draw(os.path.join(OUT, 'things.webp'), os.path.join(WORK, 'labels.png')); print(round(os.path.getsize(os.path.join(OUT, 'things.webp')) / 1e3), 'kB')
     elif cmd == 'pack': pack(names or None)
     elif cmd == 'check': sys.exit(1 if check() else 0)

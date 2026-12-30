@@ -110,9 +110,9 @@ class Solver:
                 'chest': (W[:, B['spine2']] + K.qrot(Sm[:, B['spine2']], np.broadcast_to(s.sh0 - s.bp[B['spine2']], W[:, 0].shape)), Sm[:, B['spine2']]),
                 'up': (W[:, B['spine2']] + K.qrot(Sm[:, B['spine2']], np.broadcast_to(s.sh0 - s.bp[B['spine2']], W[:, 0].shape)), np.broadcast_to([0, 0, 0, 1.], Q[:, 0].shape))}
     def home(s, S, what, frame, legless=False):
-        """base-pose hand expressed in a frame: 'pos', 'f' (fingers) or 'p' (palm)"""
+        """base-pose hand expressed in a frame: 'pos', 'f' (fingers), 'p' (palm), 'grip' (centre of a held pole) or 'a' (its axis)"""
         W, Q = s.bp[None], s.bq[None]; Sm = np.broadcast_to([0, 0, 0, 1.], Q.shape); o, q = s.frames(W, Q, Sm)[frame]; j = B['hand'+S]
-        v = W[:, j] - o if what == 'pos' else K.qrot(Q[:, j], np.array([[1., 0, 0]] if what == 'f' else [[0, 1., 0]]))
+        v = W[:, j] - o if what == 'pos' else s.palm(W, Q, S) - o if what == 'grip' else K.qrot(Q[:, j], np.array([[1., 0, 0]] if what == 'f' else [[0, 1., 0]] if what == 'p' else [s.grip[S]['axis']]))
         return K.qrot(K.qconj(q), v)[0]
 
     def sole_level(s, rot, pos):
@@ -232,10 +232,10 @@ class Solver:
                 if ik:
                     o, q = fr[c.frame[h]]; sc = s.arm_scale if (c.frame[h] != 'world') else (s.arm_scale if c.scale_world else 1.0)
                     fc = c.frame.get(h+'d', c.frame[h]); qd = fr[fc][1]
-                    ps = g(h, res=lambda v: s.home(S, 'pos', c.frame[h]) / sc); P = o + K.qrot(q, ps * sc) - (trav if c.frame[h] == 'world' else 0) + np.array([0, 1., 0]) * lift[h]
+                    ps = g(h, res=lambda v: s.home(S, 'grip' if h in c.grip else 'pos', c.frame[h]) / sc); P = o + K.qrot(q, ps * sc) - (trav if c.frame[h] == 'world' else 0) + np.array([0, 1., 0]) * lift[h]
                     palm = K.qrot(qd, unit(g(h+'p', res=lambda v: s.home(S, 'p', fc)))) if c.has(h+'p') else None
                     if h in c.grip:
-                        ax = K.qrot(qd, unit(g(h+'a'))); gp, ga = s.grip[S]['p'], s.grip[S]['axis']; lq = frame_from(ga, np.array([0, 1., 0])); hq = K.qmul(frame_from(ax, palm), K.qconj(lq))
+                        ax = K.qrot(qd, unit(g(h+'a', res=lambda v: s.home(S, 'a', fc)))); gp, ga = s.grip[S]['p'], s.grip[S]['axis']; lq = frame_from(ga, np.array([0, 1., 0])); hq = K.qmul(frame_from(ax, palm), K.qconj(lq))
                         P0 = P; P = P0 - K.qrot(hq, np.broadcast_to(gp, (F, 3))); aw = g(h+'auto', 0.0)[:, 0]
                         if aw.max() > 0 and c.has(h+'s'):
                             hq0 = hq

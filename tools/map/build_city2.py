@@ -9,7 +9,7 @@ from shapely.geometry import *
 from shapely.ops import unary_union, substring, polylabel
 from shapely import STRtree, prepare
 from PIL import Image, ImageDraw
-W='/tmp/claude-0/s/565722510795/scratchpad/work/'; OUT=os.path.join(HERE,'../../game/assets/city/'); os.makedirs(OUT,exist_ok=True)
+os.makedirs(OUT,exist_ok=True)
 G=pickle.load(open(W+'ground.pkl','rb')); A=pickle.load(open(W+'city_a.pkl','rb')); S=G['surfaces']; PLAY=G['PLAY']; DATA=G['DATA']; PB=box(*PLAY); surf=G['surf']
 I=load('infrastructure'); L=load('land'); PL=load('place'); SEG=load('segment'); rnd=random.Random(11)
 def polys(g,mina=.02):
@@ -408,4 +408,18 @@ for ci,c in enumerate(XW):
         ph=best[1] if best else 0
     pe.append((e[0],e[1],1+ph,sc)); nxw+=1
 print('ped nodes',len(pn),'edges',len(pe),'crossings',nxw)
+# ------------------------------------------------------------------ corrections, after everything random (see fixes.py)
+import fixes, landcut, keep
+doors,props,park=keep.take(G,B,doors,dict(props),park); doors=fixes.apply(B,doors); solid=STRtree([b['p'] for b in B])
+for b in B:
+    if b.get('cut'): b['e']=[edge_info(b,*r[i],*r[(i+1)%len(r)]) if k==0 and b['inplay'] else 0 for k,r in enumerate(b['rings']) for i in range(len(r))]
+LC=landcut.cuts(); LCb=LC.buffer(.35); prepare(LCb); nc=collections.Counter()
+for k in list(props): q=[t for t in props[k] if not LCb.contains(Point(t[0],t[1]))]; nc[k]=len(props[k])-len(q); props[k]=q
+park=[p for p in park if not LCb.contains(Point(p[0],p[1]))]
+if any(LCb.contains(Point(p)) for p in pn):
+    ix={}; q=[]
+    for i,p in enumerate(pn):
+        if not LCb.contains(Point(p)): ix[i]=len(q); q.append(p)
+    nc['walk']=len(pn)-len(q); pn=q; pe=[(ix[a],ix[b],t,s_) for a,b,t,s_ in pe if a in ix and b in ix and not LineString([pn[ix[a]],pn[ix[b]]]).intersects(LC)]
+print('taken out of the landmark holes',{k:v for k,v in nc.items() if v})
 pickle.dump(dict(B=B,doors=doors,props=dict(props),park=park,pn=pn,pe=pe,KINDS=KINDS,STY=STY),open(W+'city_b.pkl','wb'))
