@@ -7,7 +7,7 @@ import { lang } from '../core/i18n.js';
 import { SHOUTS, KIPPOT, BEANIES, word } from '../../data/rally.js';
 import { GROUPS, DEEDS, LOOK, MEMBER } from '../../data/groups.js';
 import { say2 } from '../life/engine.js';
-import { lookFor, covered } from '../actors/looks.js';
+import { covered } from '../actors/looks.js';
 import { Crowd, CAMP } from './crowd.js';
 import { Banners, sheet } from './banners.js';
 import { FS } from './far.js';
@@ -95,7 +95,7 @@ export class Small {
       if (!left) { const u = r(); left = Math.min(L.length-i, u < .22 ? 1 : u < .62 ? 2 : u < .86 ? 3 : 4); two = left; g = S.length; S.push({ n:0, a:C.n, big:false, rel:0, shirt:-1, flags:0 }); const t = r(); age = t < look.age.young ? 0 : t < 1-look.age.old ? 1 : 2; rel = r() < look.kippa ? .9 : look.kippa*.2; } left--;
       const [u, v, t] = L[i]; let x, z, ok = false; for (let j = 0; j < 26 && !ok; j++) { const w = j*2.4, R = .30*Math.sqrt(j); [x, z] = this.P(u+(r()-.5)*.14+Math.sin(w)*R, v+(r()-.5)*.14+Math.cos(w)*R); ok = free(x, z, j < 16 ? .60 : .46); } if (!ok) continue; X.push(x); Z.push(z);
       const e = r() < .85 ? age : Math.floor(r()*3), av = face1(e), old = C.age, tint = tone(av, true), E = this.eye, s = (av.sex === 'f' ? .92 : .925)+(r()+r())*.066-(old === 2 ? .018 : 0), loose = this.q.shape === 'cluster', face = loose ? this.yaw-t : Math.atan2(E.x-x, E.z-z), yaw = face+(r()+r()-1)*.3, how = r(), y = C.level(x, z), bald = /bald/.test(av.tags.join()), kip = covered(av) ? 0 : av.sex === 'm' && r() < rel ? 1+Math.floor(r()*r()*KIPPOT.length) : r() < (look.hat || 0)*(bald ? 6 : 1) ? 7+Math.floor(r()*BEANIES.length) : 0;
-      const a = C.add(av, x, z, yaw, { ...lookFor(this.g.bodies, av, old, r, { hat:kip > 6 }), role:0, zone:r() < .6 ? 0 : 1, camp:CAMP.OURS, size:s, seed:r(), y, tone:.82+r()*.32, girth:old === 2 ? .004+r()*r()*.04 : old ? r()*r()*.03-.004 : r()*r()*.014-.005, tint, age:old, kip }); if (a < 0) break; C.grp[a] = g; S[g].n++;
+      const a = C.add(av, x, z, yaw, { ...C.fc.look(this.g.bodies, av, old, r, { hat:kip > 6 }, x, z), role:0, zone:r() < .6 ? 0 : 1, camp:CAMP.OURS, size:s, seed:r(), y, tone:.82+r()*.32, girth:old === 2 ? .004+r()*r()*.04 : old ? r()*r()*.03-.004 : r()*r()*.014-.005, tint, age:old, kip }); if (a < 0) break; C.grp[a] = g; S[g].n++;
       if (loose && two > 1 && how >= sig*.75) { if (how < .85) this.role(a, MV.talk); } else if (how < sig && sh.own) { const c = (this.sg = (this.sg ?? Math.floor(r()*sh.own))+1)%sh.own, [w, h] = sh.size[c]; C.carry(a, { sign:true, kind:1, cell:8+c, w, h, pole:.60+r()*.16 }); } else if (how < sig+flag) { let t = r()*fw, c = 0; for (const [k, w] of fl) if ((t -= w) <= 0) { c = +k; break; } const w = .95+r()*.4, h = w*(c ? .66 : .727), up = r() < .7; C.carry(a, { kind:up ? 2 : 0, cell:c, w, h, pole:h+1.0+r()*.7 }); if (up) this.role(a, MV.sign); } else if (how > .97) this.role(a, MV.film);
     }
   }
@@ -143,7 +143,7 @@ export class Small {
   }
   // ------------------------------------------------------------------ what they do
   /** the kind of line somebody next to the player says */
-  topic(p) { const o = this.o, q = this.q; if (q.phase === 'march') return rnd() < .45 ? 's_walk' : o.say; if (o.quiet) return o.say; if (q.phase === 'pack' || q.phase === 'go') return 's_bye'; if (q.phase === 'come' && rnd() < .5) return 's_come'; return rnd() < .7 ? o.say : 's_any'; }
+  topic(p) { const o = this.o, q = this.q; if (this.g.sky.rain > .3 && rnd() < .35) return 's_wet'; if (q.phase === 'march') return rnd() < .45 ? 's_walk' : o.say; if (o.quiet) return o.say; if (q.phase === 'pack' || q.phase === 'go') return 's_bye'; if (q.phase === 'come' && rnd() < .5) return 's_come'; return rnd() < .7 ? o.say : 's_any'; }
   /** the chants of this gathering that can be heard, for the player too */
   heard() { const L = this.o.chants || [], I = this.g.sound?.idx, q = I ? L.filter(n => I[n]) : L; return q.length ? rnd() < .3 ? L : q : L.length ? L : ['chant_oh']; }
   /** the player has started something and they take it over */
@@ -171,7 +171,7 @@ export class Small {
   /** a visitor (data: meet) walks up to one of them, they talk it out, he goes on. L = [['x' | 'y', he, en, { clip }], ...]: x comes, y answers */
   meet() {
     const C = this.crowd, W = C.flow, o = this.o, i = this.mi = ((this.mi ?? Math.floor(rnd()*9))+1)%o.meet.length, M = o.meet[i], w = this.out.find(w => !this.course.seen(w.end[0], w.end[1], 70)) || any(this.out), y = this.free1(); this.act = 'meet'; this.wait = 8; if (!w || y < 0) return; let a = this.guests.indexOf(-1); if (a < 0) { a = 0; } if (C.n >= C.N) return;
-    const r = rnd, [av, age] = this.cast.av(M.who, r), R = W.routes[w.in], F = C.F; W.point(R, 0, 0); const b = C.add(av, W.tx, W.tz, 0, { ...lookFor(this.g.bodies, av, age, r), role:0, zone:3, camp:CAMP.THEIRS, seed:r(), size:(av.sex === 'f' ? .945 : .95)+r()*.04, tint:M.tint || C.cloth(av, false), age, y:C.level(W.tx, W.tz) }); if (b < 0) return; this.guests[a] = b; C.grp[b] = this.group.length; this.group.push([b]); C.sets.push({ n:1, a:b, big:false, rel:0, shirt:-1, flags:0 }); const X = C.px(y), Z = C.pz(y), f = this.q.shape === 'circle' ? Math.atan2(X-this.x, Z-this.z) : this.yaw, x = X+Math.sin(f)*1.05, z = Z+Math.cos(f)*1.05; C.seat(b, x, z, Math.atan2(X-x, Z-z), 0); C.busy[b] = C.t+200; W.path(b, w.in, .1, 0, 1/W.own(b), Math.min(R.len, Math.max(4, W.metre(R, x, z)-1.5))); this.m = { M, a:b, y, w, t:C.t, on:false }; this.wait = 90;
+    const r = rnd, [av, age] = this.cast.av(M.who, r), R = W.routes[w.in], F = C.F; W.point(R, 0, 0); const b = C.add(av, W.tx, W.tz, 0, { ...C.fc.look(this.g.bodies, av, age, r, {}, W.tx, W.tz), role:0, zone:3, camp:CAMP.THEIRS, seed:r(), size:(av.sex === 'f' ? .945 : .95)+r()*.04, tint:M.tint || C.cloth(av, false), age, y:C.level(W.tx, W.tz) }); if (b < 0) return; this.guests[a] = b; C.grp[b] = this.group.length; this.group.push([b]); C.sets.push({ n:1, a:b, big:false, rel:0, shirt:-1, flags:0 }); const X = C.px(y), Z = C.pz(y), f = this.q.shape === 'circle' ? Math.atan2(X-this.x, Z-this.z) : this.yaw, x = X+Math.sin(f)*1.05, z = Z+Math.cos(f)*1.05; C.seat(b, x, z, Math.atan2(X-x, Z-z), 0); C.busy[b] = C.t+200; W.path(b, w.in, .1, 0, 1/W.own(b), Math.min(R.len, Math.max(4, W.metre(R, x, z)-1.5))); this.m = { M, a:b, y, w, t:C.t, on:false }; this.wait = 90;
   }
   /** somebody at the edge who has nothing else to do */
   free1() { const C = this.crowd, P = this.g.player.pos; let b = -1, bd = 1e9; for (let a = 0; a < C.n0; a++) { if (C.st[a] !== AT || C.busy[a] > C.t || a === this.first || C.role[a] > .5 && C.role[a] !== MV.talk+1 && C.role[a] !== MV.sign+1) continue; const d = Math.sqrt(dist2(C.hx[a], C.hz[a], P.x, P.z))*.5-Math.sin(this.yaw)*(C.hx[a]-this.x)-Math.cos(this.yaw)*(C.hz[a]-this.z)+rnd()*2; if (d < bd) { bd = d; b = a; } } return b; }
@@ -213,7 +213,7 @@ export class Small {
   }
   /** twice a second: has fright scattered them, does it rain, is everybody gone? */
   look() {
-    const C = this.crowd, q = this.q; let run = 0, here = 0; for (let a = 0; a < C.n; a++) { if (C.st[a] === OFF) continue; here++; if (C.st[a] === RUN) run++; } if (/come|stand|march/.test(q.phase)) { if (run > 3 && run > here*.45) { this.panic = true; q.to('go'); } this.wet = this.g.sky.rain > .35 ? this.wet+.6 : 0; if (this.wet > 25 && !this.o.stay) q.end(); } if (q.phase === 'go' && !here && !this.due?.length) q.over();
+    const C = this.crowd, q = this.q; let run = 0, here = 0; for (let a = 0; a < C.n; a++) { if (C.st[a] === OFF) continue; here++; if (C.st[a] === RUN) run++; } if (/come|stand|march/.test(q.phase)) { /* they run for good when most of them run, and for longer than the first fright; otherwise they stop, look round and come back */ this.fled = run > 3 && run > here*.45 ? (this.fled || 0)+.5 : 0; if (this.fled > 2.4 || run > here*.8 && run > 3) { this.fled = 0; this.panic = true; q.to('go'); } this.wet = this.g.sky.rain > .35 ? this.wet+.6 : 0; if (this.wet > (q.phase === 'march' ? 130 : 50) && !this.o.stay) q.end(); /* nobody goes home because of the first drops: standing for 40 s of real rain, marching for almost two minutes */ } if (q.phase === 'go' && !here && !this.due?.length) q.over();
   }
   /** the phase has changed */
   to(p) {
@@ -240,7 +240,7 @@ class Stand {
 export class Smalls {
   constructor(r) {
     this.r = r; const g = this.g = r.g; this.L = []; this.pool = []; this.stands = []; /* those that are there for real now: passers-by walk around them */ this.cur = null; const all = f => { for (const s of this.pool) if (s.on) f(s); }, near = (s, x, z, m) => dist2(s.x, s.z, x, z) < (s.r+m)**2;
-    g.on('harm', e => all(s => { if (s.crowd.inside(e.p.x, e.p.z, 3)) s.crowd.scare(e.p.x, e.p.z, e.dead ? 16 : e.how === 'fist' ? 4 : 9, e.how === 'fist' ? .45 : .9); })); g.on('crash', (c, e) => all(s => { if (e.dv > 2.4 && near(s, e.x, e.z, 8)) s.crowd.scare(e.x, e.z, 11, .7); })); g.on('weapon', e => { if (e?.kind) all(s => { if (near(s, e.x, e.z, 14)) s.crowd.scare(e.x, e.z, e.kind === 'gun' ? 30 : 12, .9); }); }); g.on('shot', e => all(s => { if (e.p === undefined && near(s, e.x, e.z, 45)) s.crowd.scare(e.x, e.z, 70, 1); }));
+    g.on('harm', e => all(s => { if (s.crowd.inside(e.p.x, e.p.z, 3)) s.crowd.scare(e.p.x, e.p.z, e.dead ? 16 : e.how === 'fist' ? 4 : 9, e.how === 'fist' ? .45 : .9); })); g.on('crash', (c, e) => all(s => { /* a bump makes the nearest jump aside, only a real accident frightens everybody */ if (e.dv > 2.4 && near(s, e.x, e.z, 8)) s.crowd.scare(e.x, e.z, Math.min(11, 2.5+e.dv*.8), Math.min(.7, .12+e.dv*.05)); })); g.on('weapon', e => { if (e?.kind) all(s => { if (near(s, e.x, e.z, 14)) s.crowd.scare(e.x, e.z, e.kind === 'gun' ? 30 : 12, .9); }); }); g.on('shot', e => all(s => { if (e.p === undefined && near(s, e.x, e.z, 45)) s.crowd.scare(e.x, e.z, 70, 1); }));
   }
   /** full persons of all of them, for the count of the street */
   get full() { let n = 0; for (const s of this.pool) n += s.crowd.full.length; return n; }

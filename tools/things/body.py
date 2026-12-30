@@ -22,15 +22,27 @@ def backpack(o):
     o.add(tube(spl([(-.034, .140, -.140), (-.026, .185, -.142), (.026, .185, -.142), (.034, .140, -.140)], N(7, 4)), .0070, BLK, FABRIC, 5, 3)); _straps(o, BLK, -.215, -.122); o.tip = (0, 0, -.2)
 
 
-@item('delivery_bag', 2.4, 'bag cloth worn bike', 'box', tint=[.02, .42, .40], at='back')
-def delivery_bag(o):
-    """the big cube of the couriers"""
-    w, h, d, y, z = .425, .440, .345, -.105, -.318; K = lambda P: mix('ffffff', 'cfcfcf', noise(P * 16, 3)); o.add(rbox((w, h, d), .020, K, TINT, c=(0, y, z)), rbox((w + .012, .034, d + .012), .012, BLK, FABRIC, c=(0, y + h / 2 - .012, z)))
-    for c, ex in (((0, y - .035, z - d / 2 - .0006), (-.150, 0, 0)), ((w / 2 + .0006, y - .035, z), (0, 0, -.120)), ((-w / 2 - .0006, y - .035, z), (0, 0, .120))): e = np.array(ex); o.add(quad(c, e, (0, abs(e).max() * .80, 0), A.uv('delivery')))
+def _cube(o, label):
+    """the big cube of the couriers: the print covers the whole face, so there is no patch of another colour on the cloth"""
+    w, h, d, y, z = .425, .440, .345, -.105, -.318; K = lambda P: mix('ffffff', 'dedede', noise(P * 16, 3)); o.add(rbox((w, h, d), .020, K, TINT, c=(0, y, z)), rbox((w + .012, .034, d + .012), .012, BLK, FABRIC, c=(0, y + h / 2 - .012, z)))
+    b, t = y - h / 2 + .024, y + h / 2 - .034; m, k = (b + t) / 2, (t - b) / 2
+    for c, ex in (((0, m, z - d / 2 - .0006), (-w / 2 + .021, 0, 0)), ((w / 2 + .0006, m, z), (0, 0, -d / 2 + .021)), ((-w / 2 - .0006, m, z), (0, 0, d / 2 - .021))): e = np.array(ex); r = abs(e).max() / k; o.add(quad(c, e, (0, k, 0), A.uv(label, u0=.5 - r / 2, u1=.5 + r / 2) if r < .97 else A.uv(label)))
     if not Q.lo:
-        for c, e in (((0, y - h / 2 + .055, z - d / 2 - .0008), (-.200, 0, 0)), ((w / 2 + .0008, y - h / 2 + .055, z), (0, 0, -.160)), ((-w / 2 - .0008, y - h / 2 + .055, z), (0, 0, .160))): o.add(quad(c, e, (0, .0125, 0), None, 'f2f5f6', METAL))
-        o.add(*[tube([(sx * (w / 2 - .004), y - h / 2 + .012, z + sz * (d / 2 - .004)), (sx * (w / 2 - .004), y + h / 2 - .03, z + sz * (d / 2 - .004))], .0062, BLK, FABRIC, 5, 3, False) for sx in (1, -1) for sz in (1, -1)], tube(spl([(-.05, y + h / 2, z), (-.04, y + h / 2 + .035, z), (.04, y + h / 2 + .035, z), (.05, y + h / 2, z)], 7), .0075, BLK, FABRIC, 5, 3), quad((.0, y + h / 2 + .0060, z), (-.10, 0, 0), (0, 0, -.08), A.uv('delivery')))
+        for c, e in (((0, b + .030, z - d / 2 - .0011), (-.188, 0, 0)), ((w / 2 + .0011, b + .030, z), (0, 0, -.148)), ((-w / 2 - .0011, b + .030, z), (0, 0, .148))): o.add(quad(c, e, (0, .0125, 0), None, 'f2f5f6', METAL))
+        o.add(*[tube([(sx * (w / 2 - .004), y - h / 2 + .012, z + sz * (d / 2 - .004)), (sx * (w / 2 - .004), y + h / 2 - .03, z + sz * (d / 2 - .004))], .0062, BLK, FABRIC, 5, 3, False) for sx in (1, -1) for sz in (1, -1)], tube(spl([(-.05, y + h / 2, z), (-.04, y + h / 2 + .035, z), (.04, y + h / 2 + .035, z), (.05, y + h / 2, z)], 7), .0075, BLK, FABRIC, 5, 3), quad((.0, y + h / 2 + .0060, z), (-.115, 0, 0), (0, 0, -.115), A.uv(label)))
     _straps(o, BLK, -.215, -.140); o.tip = (0, 0, -.3)
+
+
+@item('delivery_bag', 2.4, 'bag cloth worn bike', 'box', tint=[0, .539, .806], at='back')
+def delivery_bag(o):
+    """Wolt"""
+    _cube(o, 'b_wolt')
+
+
+@item('delivery_bag_10bis', 2.4, 'bag cloth worn bike', 'box', tint=[1, .216, 0], at='back')
+def delivery_bag_10bis(o):
+    """10bis"""
+    _cube(o, 'b_10bis')
 
 
 @item('sling_bag', .6, 'bag cloth worn', 'box', tint=[.05, .05, .06], at='chest')

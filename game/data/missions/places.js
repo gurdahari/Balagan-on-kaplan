@@ -15,7 +15,7 @@ export const PLACES = {
   // Kaplan Switches Sides: the avenue of Sarona and two yards
   k_samira:[83.5,64,PI/2], k_mid:[82.4,66.4,-PI/2], k_a_in:[41.4,66.6,0], k_a_gate:[43.2,69.4,0], k_b_in:[136.4,60.4,PI/2], k_b_out:[134.6,60.2,-PI/2],
   // Heat: Rita's yard, the car on the pavement, two patrol cars
-  h_truck:[452,64,1.31], h_yard:[452,64,1.31], h_car:[153,-49.2,PI/2], h_hook:[159.4,-52.9,1.56], h_pa:[40,-57,PI/2], h_pb:[290,-70.6,-PI/2],
+  h_truck:[452,64,1.31], h_lane:[471,149.6,1.8] /* before the narrow last corner: from here the black-out takes the truck into the yard */, h_car:[153,-49.2,PI/2], h_hook:[159.4,-52.9,1.56], h_pa:[40,-57,PI/2], h_pb:[290,-70.6,-PI/2],
   slip:[-101,-61.6,PI/2], curb:[-103.5,-57.6,PI*.86],
   // the plaza of Moti Megaphone
   moti:[-298,243,PI*.75], moti_van:[-303.5,262.2,PI/2], moti_boxes:[-295.4,241.4,0],

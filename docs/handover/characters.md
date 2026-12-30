@@ -1,6 +1,6 @@
 # Characters: figures, looks, motions
 
-Contract: `docs/ASSET_FORMATS.md` ("Conventions", "Characters"). Scripts `tools/characters/`, results `game/assets/chars/`, code `game/js/actors/{bodies,looks,anim}.js`. Source: Microsoft Rocketbox (MIT), adults only.
+Contract: `docs/ASSET_FORMATS.md` ("Conventions", "Characters"). Scripts `tools/characters/`, results `game/assets/chars/`, code `game/js/actors/{bodies,looks,anim,gait,ways,habits,over}.js`, tables `game/data/{gaits,habits}.js`. Source: Microsoft Rocketbox (MIT), adults only.
 
 ## What is there
 * 35 figures `av_<id>.pack.json/.webp` (three levels of detail: 4900 / 1480 / 490 triangles) and `hero.pack.json`, `hero_c.webp`, `hero_n.webp`.
@@ -13,6 +13,8 @@ Everybody carries four whole numbers (`K.look`, made by `pack({...})`) and a col
 * `hide` 1 takes the loose hair off (the scalp below is there at every level), 2 presses it flat under a hat; `bald` 0-3, `sides` 0-3, `vol` 0-3, `beard` 0-6, `grey` (beard only).
 * `age` paints folds, bags and spots and lets skin sink; `belly`, `muscle`, `stoop`, `heavy` 0..1 change the build; `pants` = colour of the trousers.
 * `lookFor(B, av, age, r, fixed)` rolls a look: age 0 up to 25, 1, 2 from 55 on. The street gets it through `g.dress` (people.js), the rally in `crowd.js` and `cast.js`; a named figure may fix fields with `look:{...}` in `game/data/figures.js`.
+* `Faces` (looks.js) remembers who looks how and where: of up to twelve looks the one least like the neighbours is taken, so nobody has the same head, hair and beard as somebody within ten metres (street: `g.dress`, forgets with `p.unsee()`; rally: `crowd.fc.look(...)`). `people.pick()` takes of three figures the one seen least.
+* Dyed hair (`HAIR.pink`, `HAIR.blue`) keeps its roots and strands and stops at the hair line; the woman with a covered head wears three cloths (`scarf`, `blouse`, `pants`).
 * Hair is one thing now: loose hair (part 4), hair painted on the head, brows and beard (alpha of the picture of the head, part 7) take the same colour, always relative to the mean brightness of that hair (`cols.lum`).
 * Far crowd: hair and trousers are grey in the baked pictures and coloured per person; older, heavier people have pictures of their own (`atlas.take(av, lod, true)`).
 
@@ -31,6 +33,12 @@ A new figure needs a raw npz and its labels in `avatar_labels.py` (LABEL; BALD =
 `pose.py` = authoring kit (docstring lists all channels; also `path`, `lf2/rf2`, `lhs/rhs`, `gait`, `extra`, `points`, `ends`, `on`, `follow`, `exact`, `fem`, `turn`, `phase`, `lift`). Sources: `clips_mocap.py` (Rocketbox recordings), `clips_author.py`, `clips_more.py`, `clips_fight.py`, `clips_protest.py`, `clips_street.py`, `clips_daily.py`, `clips_scene.py`. Every authored clip exists for man and woman.
 Pack: rotations as smallest three (`rot3`), read with `rig.read_clips`; `thin()` leaves out frames that a straight line replaces.
 Meta: `hit:[t0,t1]`, `part`, `cancel`, `path` [[t,x,z]..], `grip2`, `beats`, `hits`, `sound`, `strike`, `dir`, `lectern`, `hop`, `props`, `lift` (height of the other person), `mate` clips start together with the same `phase`.
+Newer parts: `clips_climb.py` (walls, falls, crawling), `clips_holds.py` (grips, throws), `clips_pairs.py`, `clips_small.py`, `clips_habits.py` (kerb, car, low wall, dog, trolley). Newer meta: `obstacle{height,near,far,thin,under}`, `kerb` [distance of the edge, depth of the road], `back`, `seat` [height, distance of the edge], `rail`, `side`, `to` (what follows).
+`build_clips.py --only a,b` + `patch_clips.py` put single clips into the pack that is there (seconds instead of five minutes); the rest stays bit for bit.
+**Grown motions** (`gait.js` + `data/gaits.js`): 120 walks, runs, stands and sits are made in the game out of a clip of the pack and a row of numbers (step, lift, lean, side, hands on the hips, on a cane, on a rail ...) at the first use; ask for them only with `lib.get(name, sex)`.
+**Ways of being** (`ways.js`): `g.way(p)` gives everybody a row of `WAYS` by age, body, clothes, hour, rain and character: walk, idle, run, how he sits and what he carries; `g.way(p, 'tipsy')` or a mood changes it. `manner()` adds small differences of the bones per person.
+**Feet**: `Animator.stand()` once a frame before `update`: whoever stands keeps both feet on their spot (`plant`) and follows with one small step after the other when the body turns or is pushed; the body turns no faster than the feet can. `an.nudge = [0|1, out, up, weight]` shifts a hand (a rail of another height).
+**Habits** (`habits.js` + `data/habits.js`): sit on the kerb or a low wall, lean on a car, tie a shoe, over a fence to the way behind it, over the sleeping dog, hold the rail, trolley up the kerb, squeeze through a gap, wait on one leg. One row each: place, how often an hour, for whom, motions. `ABLE` = what a body can climb and how it gets up. The place is measured from the colliders (`over.js`), so new quarters work by themselves. A person in a habit has `p.own = 'life'`, `p.brain`, `state 'rest'` and `p.fixed` (no floor, no pushing) while he sits or climbs. `on` = in passing, without stopping (a sip, a yawn, a look at the watch). `boost` raises the frequency where few people are, so that something is always going on; `g.habits.count` counts. Tie `movers` in `data/company.js`: two carry a mattress, a door, a painting or a sofa (`WAYS.haul.load`, `WAYS.sofa.load`, drawn in `Habits.carry`, falls into the physics when one of them is hit). Way `pram` = `push:'pram_goods'`, an old pram full of shopping (nobody lies in it). `puddles.js`: puddles when it is wet, always at the same places; people jump over them, cars splash (event `splash`).
 Preview: `tools/characters/preview/` (`au.py` draws authored clips in 1-3 s without building the pack).
 
 ## Known faults

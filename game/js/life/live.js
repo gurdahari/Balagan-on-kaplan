@@ -36,6 +36,8 @@ const clock = h => `${Math.floor(h)}:${String(Math.floor(h%1*60)).padStart(2, '0
 /** strangers are called by what one sees */
 function faceOf(p) { const f = FACES[p.av.id]; if (!f) return null; const c = f[2] && colour(p.k?.tint); return c ? [f[0].replace('%', c[f[2] === 'f' ? 2 : 1]), f[1].replace('%', c[3])] : [f[0].replace(' %', ''), f[1].replace('% ', '')]; }
 
+/** deeds in which a witness may speak of what the hero did just now, place by place (data/dialogue/fame.js) */
+const MIND_IT = /^(laugh|joke|film|cheer|ask|complain|shout|tell|gossip|calm|warn|tease|advice|mimic|insult|report|defend|compliment|settle)$/;
 export class LiveMinds {
   constructor(g) {
     this.g = g; this.L = g.life; this.minds = new WeakMap(); this.held = []; this.afoot = []; this.low = []; this.props = new WeakMap(); this.stories = []; this.tales = []; this.t = 0; this.ms = 0; this.coming = []; this.lastKinds = []; this.next = 14; this.farT = 30; this.on = true; this.step = (p, dt) => this.move(p, dt);
@@ -123,7 +125,7 @@ export class LiveMinds {
   /** words to the player are an answer when he had a part in the chain; otherwise the gate for unasked words decides (life/present.js) */
   due(m, c) { if (c ? c.log.some(l => l.who === this.me) : this.M.chains.some(c => c.who.has(m) && c.log.some(l => l.who === this.me))) this.g.present?.due(m.p); }
   /** what one says while doing it; seconds */
-  say(A) { const { m, d, to } = A, q = A.q || MOVES[d.id] || ['','','','']; if (!m.p?.speak) return 0; if (to === this.me && A.c) this.due(m, A.c); m.p.mood = clamp(.12+m.anger*.9); const k = `do_${d.id} dm_${d.id} do_${d.say} dm_${d.say} ${q[3] || ''}`; return this.L.say(m.p, k, 0, to?.mind && to !== m ? to === this.me ? 'player' : to.p : null) || 0; }
+  say(A) { const { m, d, to } = A, q = A.q || MOVES[d.id] || ['','','','']; if (!m.p?.speak) return 0; if (to === this.me && A.c) this.due(m, A.c); m.p.mood = clamp(.12+m.anger*.9); const k = `do_${d.id} dm_${d.id} do_${d.say} dm_${d.say} ${q[3] || ''}${A.e?.who === this.me && MIND_IT.test(d.id) ? ' you_did' : ''}`; return this.L.say(m.p, k, 0, to?.mind && to !== m ? to === this.me ? 'player' : to.p : null) || 0; }
   words(m, kinds, to) { if (to === this.me && m?.p && m.p.d2 < 400) this.due(m); return m?.p?.speak && kinds ? this.L.say(m.p, kinds, 0, to === this.me ? 'player' : to?.p) : 0; }
   /** things change hands where one can see it */
   show(A) { const g = A.what, m = A.m, t = A.to; if (!g || g.thing || !REAL[g]) return; if (/gift|lend|share|returnit/.test(A.d.id) && t?.p && t !== this.me && t.p.wear) this.g.after(.7, () => { if (!t.p.gone && t.p.alive) { this.bare(m, g); this.L.take(t.p, REAL[g]); } }); else if (A.d.id === 'splash' || A.d.id === 'hurl') this.fling(m, g, t); }

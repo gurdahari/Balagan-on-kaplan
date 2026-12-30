@@ -15,7 +15,7 @@ export class Panel {
   wipe() { for (const k of [...this.S.keys()]) this.unstat(k); }
   // ---- choosing an answer
   /** list of texts; f gets the number; o.hot = number of the answer that is lit up as a help */
-  choose(list, f, head, o = {}) { this.shut(); this.P = { n:list.length, i:0, f, t:o.time || 0, T:o.time || 0, free:o.free, open:performance.now() }; this.pick.classList.toggle('free', !!o.free); if (head) el('h', this.pick).textContent = head; if (o.sub) el('d', this.pick).textContent = o.sub; list.forEach((x, i) => { const b = el(i ? '' : 'on', this.pick, 'button'); if (o.hot === i) b.classList.add('hot'); b.type = 'button'; b.dir = 'auto'; el('', b, 'b').textContent = i+1; el('', b, 'span').textContent = x; b.onclick = () => this.take(i); }); if (o.time) this.P.bar = el('', el('bar', this.pick), 'i'); this.pick.classList.add('on'); }
+  choose(list, f, head, o = {}) { this.shut(); this.P = { n:list.length, i:0, f, t:o.time || 0, T:o.time || 0, free:o.free, open:performance.now() }; this.pick.classList.toggle('free', !!o.free); const at = o.free && !this.ms.g.touch?.on ? this.list : this.root; /* below the meters and a message, however many there are */ if (this.pick.parentNode !== at) at.append(this.pick); if (head) el('h', this.pick).textContent = head; if (o.sub) el('d', this.pick).textContent = o.sub; list.forEach((x, i) => { const b = el(i ? '' : 'on', this.pick, 'button'); if (o.hot === i) b.classList.add('hot'); b.type = 'button'; b.dir = 'auto'; el('', b, 'b').textContent = i+1; el('', b, 'span').textContent = x; b.onclick = () => this.take(i); }); if (o.time) this.P.bar = el('', el('bar', this.pick), 'i'); this.pick.classList.add('on'); }
   take(i) { const P = this.P; if (!P || i >= P.n) return; this.ms.g.sound.play('ui_confirm', { vol:.5 }); this.shut(); P.f(i); }
   shut() { this.P = null; this.pick.classList.remove('on'); this.pick.innerHTML = ''; }
   mark() { const B = this.pick.querySelectorAll('button'); B.forEach((b, i) => b.classList.toggle('on', i === this.P.i)); }
@@ -25,7 +25,7 @@ export class Panel {
     const d = (I.key('ArrowDown') || I.key('KeyS') || I.ph?.cam || I.wheel > 0 ? 1 : 0)-(I.key('ArrowUp') || I.key('KeyW') || I.ph?.phone || I.wheel < 0 ? 1 : 0); if (d) { P.i = (P.i+d+P.n)%P.n; this.mark(); this.ms.g.sound.play('ui_click', { vol:.35 }); } if (I.key('Enter') || I.key('KeyE') || I.key('Space') || I.ph?.jump || I.ph?.use || I.mbHit[0] && I.locked) this.take(P.i); return true;
   }
   // ---- scenes
-  bars(on, skip) { this.lb.classList.toggle('on', !!on); this.hud.classList.toggle('scene', !!on); this.skip.classList.toggle('on', !!(on && skip)); if (skip) this.skip.textContent = t('m_skip'); }
+  bars(on, skip) { this.lb.classList.toggle('on', !!on); this.hud.classList.toggle('scene', !!on); this.skip.classList.toggle('on', !!(on && skip)); if (skip) this.skip.textContent = this.ms.g.touch?.on ? t('m_skip').replace(/^\w+: */, '') : t('m_skip'); }
   // ---- camera of the press photographer
   frame(on, text, zoom) { this.vf.classList.toggle('on', !!on); this.hud.classList.toggle('photo', !!on); if (!on) return; if (this.vt !== text) { this.vt = text; this.vfT.textContent = text || ''; } const z = '×'+zoom.toFixed(1); if (this.vz !== z) { this.vz = z; this.vfZ.textContent = z; } this.vfS.textContent = t('m_shoot'); this.vfX.textContent = t('back'); }
   good(v) { this.vf.classList.toggle('good', !!v); }
