@@ -54,7 +54,7 @@ export const AREAS = [
 export const PLAIN = [['night', 0, 6, 0], ['shops', 9, 0, 0], ['food', 0, 4, 0], ['old', 0, 0, 5], ['home', 0, 0, 0]];
 // ------------------------------------------------------------------ curves
 /** One sign per hour from 0 to 23, 0-9 a-z = 0-35. Days of the calendar: one in the morning on a Friday stands in the row `fri` and is the end of Thursday evening. w = Sunday to Wednesday, t = Thursday.
- *  walk = people on foot on 100 m of pavement · stand = people who stand on 100 m: they talk, smoke, wait, look · sit = share of the benches, walls and steps taken (z = all) · car = moving cars on 200 m of one lane */
+ *  walk = people on foot, z = 35 on 100 m of pavement · stand = people who stand (they talk, smoke, wait, look), the same measure · sit = share of the benches and steps taken, z = all · car = how full the lanes are, z = a jam. The numbers grow faster than the signs (GROW in js/town/rhythm.js): 2 is one person on 140 m, k about 16 on 100 m */
 export const KINDS = {
   night:{ walk:{ w:'85321125999acdccehjkkjgc', t:'96321125999acdccfilnprtu', f:'vuog84359ekpsrnhcabdegkn', s:'omhb63359ejnonlkllkmnmje' }, stand:{ w:'321000012223444345788753', t:'3210000122234443468adfgg', f:'ggd8310135789976545679bc', s:'da8410001355555556899764' },
     sit:{ w:'642100025679bcbbdfhhgfc8', t:'743100025679bcbbdfikmmkj', f:'kj94100259ejnnkgc99bcdee', s:'ga5210026chkkjijkjiiheb8' }, car:{ w:'7521112689888999abbaaa98', t:'8521112689888999abbbccdd', f:'dca5211259bdddb86567789a', s:'98632111245677777789a976' } },
