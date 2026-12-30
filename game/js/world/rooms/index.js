@@ -4,7 +4,7 @@ import { THREE, U } from '../../render/shared.js';
 import { damp, clamp, dist2, hash } from '../../core/util.js';
 import { GR } from '../../phys/world.js';
 import { Signs } from '../signs.js';
-import { Plan, out, into } from './plan.js';
+import { Plan, FRONT, out, into, hull, reaches } from './plan.js';
 import { Make, Ways } from './make.js';
 import { roomMaterials, goodsReady, LAMPS, FEET } from './mat.js';
 import { KIND } from './kinds.js';
@@ -36,8 +36,10 @@ export class Rooms {
     if (m.words.length && Signs.ok) { const T = new Signs(); for (const [x, y, z, yaw, s, font, H, max, col, st] of m.words) { const q = out(p, x, y, z); T.text([q[0], q[1], q[2], yaw+p.yaw, 0], font, s, 0, 0, H, max, col, st); R.tris += s.length*2; } R.letters = T.build(1).filter(Boolean); for (const q of R.letters) { q.renderOrder = 901; } } yield;
     u.uR.value.set(p.w/2, p.h, p.d, 1); u.uRW.value.setRGB(...m.uRW); u.uRF.value.setRGB(...m.uRF); u.uRC.value.setRGB(...m.uRC); u.uLc.value.setRGB(...m.lampCol); const W = m.wins, X = [0, 4, 8].filter(i => i < W.length); u.uWin.value.set(Math.min(...X.map(i => W[i])), Math.max(...X.map(i => W[i+2])), Math.min(...X.map(i => W[i+1])), Math.max(...X.map(i => W[i+3]))); for (let i = 0; i < LAMPS; i++) { const k = i*5; u.uLp.value[i].set(m.lamps[k] || 0, m.lamps[k+2] || 0, i*5 < m.lamps.length ? Math.min(1, m.lamps[k+3]) : 0); } for (const f of u.uFt.value) f.z = 0; R.doors = m.doors; for (let i = 0; i < 4; i++) { const d = m.doors[i]; u.uDoor.value[i].set(d ? d.x : 0, d ? d.z : 0, 0, 0); }
     yield; this.solid(R); this.seats(R); yield; for (;;) { if (p.holes.every(h => g.facades.front(h.G))) break; yield 'wait'; }
-    for (const h of p.holes) { const [a, i] = g.facades.front(h.G); g.facades.mask(e.B, a, i, h.F.out); g.buildings.gate(h.G, true); h.G.room = R; } this.group.add(o); if (R.letters) for (const q of R.letters) this.group.add(q); R.up = true; this.list.push(R); this.zone(R); this.hour(R, true); this.folk.up(R); this.g.emit('room', R, 'up');
+    for (const h of p.holes) { h.G.room = R; g.buildings.gate(h.G, true); this.veil(h.G); } R.by = (this.plan.gates.get(e.B.id) || []).filter(G => !p.holes.some(h => h.G === G) && FRONT[G.o.name] && reaches(p, G)); for (const G of R.by) G.by = (G.by || 0)+1, this.veil(G); this.group.add(o); if (R.letters) for (const q of R.letters) this.group.add(q); R.up = true; this.list.push(R); this.zone(R); this.hour(R, true); this.folk.up(R); this.g.emit('room', R, 'up');
   }
+  /** hides what the kit painted behind a front: all of it for a room of ours, only the room itself when a neighbour's room lies there */
+  veil(G) { const f = this.g.facades.front(G), F = FRONT[G.o.name]; if (f) this.g.facades.mask(G.B, f[0], f[1], G.room ? F.out : G.by ? hull(G.o.name) : 0); else if (!G.room) G.B.mask?.clear(); }
   /** light, sound and name of the place for everything else (inside.js, camera, voices) */
   zone(R) { const p = R.p, X = [[-1,0],[1,0],[-1,1],[1,1]].map(([a, b]) => out(p, a*p.w/2, 0, -b*p.d)), x = X.map(q => q[0]), z = X.map(q => q[2]); R.zone = { name:'room', indoor:true, room:R, sound:'lobby room', L:{ id:'room', names:R.names, h:p.y, x:p.x, z:p.z }, box:[Math.min(...x), p.y-.3, Math.min(...z), Math.max(...x), p.y+p.h, Math.max(...z)], in:R.in }; this.g.landmarks.zones.unshift(R.zone); }
   /** tables and seats in the world, as in dining.js: { x, y, z, yaw, h, top, occ, tb } */
@@ -57,7 +59,7 @@ export class Rooms {
   solid(R) { const { phys } = this.g, p = R.p; R.cols = []; for (const q of R.m.hits) { const c = out(p, q.x, q.y, q.z), b = phys.box(c[0], c[1], c[2], q.hx, q.hy, q.hz, p.yaw+q.yaw, { groups:q.shell ? GR.static : GR.thin, tag:'room' }); b.room = R; b.mat = q.mat; if (q.shell) b.shell = true; R.cols.push(b); } R.bolts = R.m.doors.map(d => { const c = out(p, (d.a+d.b)/2, d.h/2, d.z), b = phys.box(c[0], c[1], c[2], (d.b-d.a)/2, d.h/2, .03, p.yaw, { groups:GR.thin, tag:'room' }); b.room = R; b.mat = 'glass'; b.setEnabled(false); R.cols.push(b); return b; }); }
   /** takes a room away again */
   down(R) {
-    const { g } = this, i = this.list.indexOf(R); if (i >= 0) this.list.splice(i, 1); if (this.job?.R === R) this.job = null; if (R.up) { for (const h of R.p.holes) { const f = g.facades.front(h.G), k = f && f[0]*4096+f[1]; if (f) g.facades.mask(R.B, f[0], f[1], 0); else R.B.mask?.clear(); g.buildings.gate(h.G, false); h.G.room = null; } this.g.emit('room', R, 'down'); this.folk.down(R); }
+    const { g } = this, i = this.list.indexOf(R); if (i >= 0) this.list.splice(i, 1); if (this.job?.R === R) this.job = null; if (R.up) { for (const h of R.p.holes) { h.G.room = null; g.buildings.gate(h.G, false); this.veil(h.G); } for (const G of R.by) G.by--, this.veil(G); this.g.emit('room', R, 'down'); this.folk.down(R); }
     if (R.zone) { const Z = g.landmarks.zones, k = Z.indexOf(R.zone); if (k >= 0) Z.splice(k, 1); R.zone = null; }
     R.up = false; for (const c of R.cols || []) g.phys.w.removeCollider(c, false); R.cols = null; if (R.o) { this.group.remove(R.o); R.solid?.geometry.dispose(); R.glass?.geometry.dispose(); } for (const q of R.letters || []) { this.group.remove(q); const h = q.geometry; for (const k of ['position','normal','uv']) h.deleteAttribute(k); h.setIndex(null); h.dispose(); } if (R.mat) this.pool.push(R.mat); R.mat = null; R.e.room = null;
   }
@@ -67,7 +69,7 @@ export class Rooms {
   update(dt) {
     const g = this.g; if (!g.player || !g.facades?.K) return; if ((this.t -= dt || .016) <= 0) { this.t = .25; this.scan(); for (const R of this.list) this.hour(R); }
     if (this.job) { const t0 = performance.now(), lim = this.fast ? 1e9 : this.lv.ms; let r; do { const a = performance.now(); r = this.job.it.next(); const b = performance.now()-a; if (b > this.stats.max) this.stats.max = b; } while (!r.done && r.value !== 'wait' && performance.now()-t0 < lim); this.stats.ms = performance.now()-t0; if (r.done) { this.stats.built++; this.job = null; } }
-    const P = g.player.pos, c = g.R.cam.position, was = this.at; this.at = null; for (const R of this.list) { const a = into(R.p, c.x, c.y, c.z); R.o.visible = a[2] > -.3 || Math.abs(a[0]) < R.w/2+.1 && a[2] > -R.d-.1; if (R.letters) for (const q of R.letters) q.visible = R.o.visible && dist2(c.x, c.z, R.x, R.z) < 26*26; if (R.in(P.x, P.y+.5, P.z)) this.at = R; this.life(R, dt, P); } if (was !== this.at) { if (was) { was.met = false; g.emit('room', was, 'out'); } if (this.at) { this.at.since = g.people.time; g.sound?.play('shop_bell', { vol:.25 }); g.emit('room', this.at, 'in'); } } if (dt > 0) { this.folk.update(dt); this.acts.update(dt); }
+    const P = g.player.pos, c = g.R.cam.position, was = this.at; this.at = null; for (const R of this.list) { const a = into(R.p, c.x, c.y, c.z); R.o.visible = a[2] > -.3 || R.by.length > 0 || Math.abs(a[0]) < R.w/2+.1 && a[2] > -R.d-.1; if (R.letters) for (const q of R.letters) q.visible = R.o.visible && dist2(c.x, c.z, R.x, R.z) < 26*26; if (R.in(P.x, P.y+.5, P.z)) this.at = R; this.life(R, dt, P); } if (was !== this.at) { if (was) { was.met = false; g.emit('room', was, 'out'); } if (this.at) { this.at.since = g.people.time; g.sound?.play('shop_bell', { vol:.25 }); g.emit('room', this.at, 'in'); } } if (dt > 0) { this.folk.update(dt); this.acts.update(dt); }
   }
   /** doors that swing open for whoever comes, shadows under feet */
   life(R, dt, P) {

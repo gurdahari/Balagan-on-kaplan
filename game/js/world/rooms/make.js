@@ -22,6 +22,24 @@ export class Make {
   spot(name, x, z, yaw = 0, o = {}) { const c = this.g.world(x, o.y || 0, z), s = { name, x:c[0], y:c[1], z:c[2], yaw:this.yaw+yaw, ...o }; this.spots.push(s); return s; }
   /** letters: x y = middle of the line, z = in front of the surface, H = height of the letters */
   text(s, x, y, z, H, o = {}) { const c = this.g.world(x, y, z); this.words.push([c[0], c[1]-H/2, c[2], this.yaw, s, o.font || 'heebo', H, o.max || 9, lin(o.col || '#222222'), o.st ?? 1]); return this; }
+  // ------------------------------------------------------------------ trying out
+  /** builds a piece and keeps it only when it stands in nothing else and everything stays within reach of the doors; returns whether it stayed */
+  put(f) {
+    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost; }
+    if (ok) { this.lost = q; return true; } L.forEach((a, i) => { a.length = n[i]; }); g.n = k[0]; g.m = k[1]; l.n = k[2]; l.m = k[3]; return false;
+  }
+  /** does something from number k on stand in something that was there before? */
+  crash(k) {
+    const H = this.hits, box = h => h.bb ||= (() => { const c = Math.abs(Math.cos(h.yaw)), s = Math.abs(Math.sin(h.yaw)), a = h.hx*c+h.hz*s, b = h.hx*s+h.hz*c; return [h.x-a, h.y-h.hy, h.z-b, h.x+a, h.y+h.hy, h.z+b]; })();
+    for (let i = k; i < H.length; i++) { if (H[i].shell || H[i].front) continue; const a = box(H[i]); if (a[0] < this.x0-.07 || a[3] > this.x1+.07 || a[2] < this.z0-.07 || a[5] > .02) return true; for (const [u, v] of this.gaps) if (a[5] > -.95 && a[1] < 1.9 && Math.min(a[3], v-.08)-Math.max(a[0], u+.08) > .02) return true; for (let j = 0; j < k; j++) { const q = H[j]; if (q.shell || q.front || q.soft && H[i].soft) continue; const b = box(q); if (Math.min(a[3], b[3])-Math.max(a[0], b[0]) > .10 && Math.min(a[4], b[4])-Math.max(a[1], b[1]) > .10 && Math.min(a[5], b[5])-Math.max(a[2], b[2]) > .10) return true; } } return false;
+  }
+  /** number of doors, places and tables that nobody can walk to */
+  unreached() {
+    this.grid(); const { nx, nz, cells:a } = this, W = this.ways2 ||= new Ways(this); W.a = a; const seen = this.seen?.length === a.length ? this.seen.fill(0) : this.seen = new Uint8Array(a.length), Q = this.queue ||= new Int32Array(a.length), G = this.gaps[0]; let h = 0, n = 0; const s = W.free((G[0]+G[1])/2, -.5); if (s < 0) return 999; Q[n++] = s; seen[s] = 1;
+    while (h < n) { const k = Q[h++], i = k%nx, j = (k-i)/nx; if (i > 0 && !a[k-1] && !seen[k-1]) { seen[k-1] = 1; Q[n++] = k-1; } if (i < nx-1 && !a[k+1] && !seen[k+1]) { seen[k+1] = 1; Q[n++] = k+1; } if (j > 0 && !a[k-nx] && !seen[k-nx]) { seen[k-nx] = 1; Q[n++] = k-nx; } if (j < nz-1 && !a[k+nx] && !seen[k+nx]) { seen[k+nx] = 1; Q[n++] = k+nx; } }
+    const ok = (x, z, R) => { const [i, j] = W.cell(x, z), k = Math.ceil(R/CELL); for (let v = -k; v <= k; v++) for (let u = -k; u <= k; u++) { const I = i+u, J = j+v; if (I < 0 || J < 0 || I >= nx || J >= nz || !seen[J*nx+I]) continue; const p = W.pos(J*nx+I); if ((p[0]-x)**2+(p[1]-z)**2 < R*R) return true; } return false; };
+    let c = 0; for (const q of this.gaps) if (!ok((q[0]+q[1])/2, -.5, .5)) c++; for (const q of this.spots) if (q.name !== 'staff' && !q.seat && !ok(q.x, q.z, q.name === 'do' || q.name === 'look' ? .7 : .5)) c++; for (const q of this.tables) if (!ok(q.x, q.z, 1.0)) c++; for (const q of this.bar) if (!ok(q.x, q.z, .75)) c++; return c;
+  }
   // ------------------------------------------------------------------ shell
   /** o = { floor, wall, ceil:[surface, colour], skirt:colour, dado:[height, surface, colour], sides:{ L|R|B:[surface, colour] } } */
   shell(o) {

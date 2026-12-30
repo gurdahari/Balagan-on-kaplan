@@ -12,11 +12,15 @@ export const FRONT = {
   shop_glass_b:{ z:-.128, H:2.72, col:'#8d8d88', doors:[[-.537,-.003,2.156,-.112],[.537,.003,2.156,-.112]], pull:.072, panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68],[-.54,2.20,.54,2.68]], bars:[[-1.5,0,-1.46,2.72],[-1.46,2.68,1.46,2.72],[-1.46,0,-.58,.14],[.58,0,1.46,.14],[-.58,0,-.54,2.68],[.54,0,.58,2.68],[1.46,0,1.5,2.72],[-.54,2.156,.54,2.20]], out:[-1.8,-.05,-2.8, 1.8,3.4,-.121, ...HULL(2.80,-.105), -.545,.025,-.17, .545,2.172,.03] },
   shop_wood:{ z:-.118, H:2.60, col:'#5a3c26', wood:true, doors:[[-.486,.446,2.096,-.102]], pull:.08, panes:[[-1.5,.65,-.57,2.10],[.53,.65,1.5,2.10],[-1.5,2.155,1.5,2.54]], bars:[[-1.5,0,-.55,.65],[.51,0,1.5,.65],[-.55,0,-.486,2.6],[.446,0,.51,2.6],[-1.5,2.10,1.5,2.155],[-1.5,2.54,1.5,2.60],[-1.05,.65,-1.01,2.10],[1.0,.65,1.04,2.10]], out:[-1.8,-.05,-2.8, 1.8,3.4,-.111, ...HULL(2.63,-.095), -.50,.025,-.17, .462,2.112,.03] }
 };
+/** boxes of the painted room alone, for fronts whose painted room reaches into the real one of a neighbour around the corner */
+export const hull = n => FRONT[n].out.slice(0, 24);
+/** does the painted room behind gate G reach into the room of plan p? */
+export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c = Math.cos(yaw), s = Math.sin(yaw); for (const u of [-1.55, 0, 1.55]) for (const v of [-.2, -1.4, -2.75]) a.push(into(p, G.x+u*c+v*s, p.y, G.z-u*s+v*c)); return a.some(q => Math.abs(q[0]) < p.w/2+.05 && q[2] < 0 && q[2] > -p.d-.05); };
 /** frames of the front, painted per shop (facades.js uses the same list) */
 export const FRAMES = [[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]];
 export class Plan {
   constructor(b) {
-    this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; const by = new Map(); for (const G of b.gates || []) { const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
+    this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; this.gates = new Map(); const by = new Map(); for (const G of b.gates || []) { let q = this.gates.get(G.B.id); if (!q) this.gates.set(G.B.id, q = []); q.push(G); const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
     for (const q of b.units) { if (q.u.kind === 'rent' && !q.u.real) q.rent = true; const gates = (by.get(q.B.id*4096+q.f.k*64) || []).filter(G => G.f === q.f && G.o.c >= q.u.a && G.o.c < q.u.b), e = { id:q.u.id, unit:q, u:q.u, kind:q.u.kind, B:q.B, f:q.f, gates, x:q.x, z:q.z, room:null }; let h = this.houses.get(q.B.id); if (!h) this.houses.set(q.B.id, h = { B:q.B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(q.x, q.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
   }
   key(x, z) { return Math.floor(x/32)*8192+Math.floor(z/32); }
@@ -28,8 +32,8 @@ export class Plan {
   house(H) {
     H.done = true; const { B, l } = H, P = []; l.sort((a, b) => a.id-b.id);
     for (const e of l) {
-      e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, mid = (q.a+q.b)/2, o = on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = q.b-q.a-.14;
-      const holes = e.gates.filter(G => FRONT[G.o.name]).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
+      e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, C = (q.a+q.b)/2, own = e.gates.filter(G => FRONT[G.o.name]), one = f.bent ? own.reduce((a, b) => Math.abs(a.o.t-C) < Math.abs(b.o.t-C) ? a : b) : null, mid = one ? one.o.t : C, o = on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = (one ? 2*Math.min(mid-q.a, q.b-mid) : q.b-q.a)-.14;
+      const holes = (one ? [one] : own).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
       const z = SIZE[e.kind] || SIZE.shop, u = hash(e.id, 401), want = z[0]+(z[1]-z[0])*u, L = this.edges(B, o[0], o[1], nx, nz), lo = Math.min(...must.map(m => m[0])), hi = Math.max(...must.map(m => m[1])); let best = null;
       for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x0 = -W/2+i*.35, x1 = W/2-j*.35; if (x0 > lo || x1 < hi || x1-x0 < 2) continue; const d = Math.min(want, this.reach(L, x0, x1)-.30), k = Math.min(d, want)*(x1-x0-.4); if (d > 1.9 && (!best || k > best.k+.6)) best = { k, x0, x1, d }; } if (!best) continue;
       const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-.22, z[2] || 3.3), top+.08, 4.4), c = Math.cos(yaw), s = Math.sin(yaw), cx = (best.x0+best.x1)/2;
