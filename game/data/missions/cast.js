@@ -25,5 +25,6 @@ export const CAST = {
   zvika:{ he:'צביקה', en:'Zvika', role:{ he:'פקח חניה', en:'Parking warden' }, av:'male_adult_14', sex:'m', col:'#9ff0d0', tint:c(20,110,120), s:.97, pitch:.9, look:{ hair:'pepper', age:.4, beard:'moustache' } },
   samira:{ he:'סמירה', en:'Samira', role:{ he:'דפוס. מדפיסה, לא מתערבת', en:'Print shop. Prints, does not interfere' }, av:'female_adult_06', sex:'f', col:'#ffb0e0', s:.96, pitch:1, look:{ hair:'dark', age:.4 } },
   doc:{ he:'הרופא התורן', en:'Doctor on duty', av:'medical_male_02', sex:'m', col:'#c8f0ff', s:.99, pitch:.85, look:{ hair:'pepper', age:.35 } },
+  shaked:{ he:'שקד', en:'Shaked', role:{ he:'מפתח רזרבי, עצות ראשיות', en:'Keeps the spare key and gives the main advice' }, av:'female_adult_01', sex:'f', col:'#8fe0cc', tint:c(26,76,87), pitch:1.05, phone:1 },
   radio:{ he:'רדיו מזגן', en:'Radio Mazgan', col:'#d8d0c0', sex:'f', pitch:1 }, stage:{ he:'הבמה', en:'The stage', col:'#ffffff', sex:'m', pitch:.9 }, blue:{ he:'מהצד הזה', en:'From this side', col:'#7fd8ff', sex:'f' }, white:{ he:'מהצד השני', en:'From the other side', col:'#fff0b0', sex:'m' }, cop:{ he:'קשר משטרתי', en:'Police radio', col:'#8fb4ff', sex:'m', pitch:.8 }, cop2:{ he:'ניידת ארבע', en:'Unit four', col:'#b8cdf8', sex:'f', pitch:.95 }, extra:{ he:'', en:'', av:'male_adult_11', sex:'m', col:'#ffffff' },
 };
