@@ -25,8 +25,8 @@ export class Person {
   /** own animator, needed for blends; far away people use the baked frames */
   anim() { if (this.an) return this.an; const a = this.an = new Puppet(this.P.lib, this.sex, { walk:this.walk.name, idle:this.idle.name }); a.p = (this.ph-0+1)%1; a.t = this.t; a.v = this.v/this.s; if (this.pose) { a.play(this.pose, { fade:0, at:this.t }); } a.update(0); a.fade = 1; if (this.arms) a.layer('arms', this.arms, { mask:this.armMask || 'upper', fade:.35 }); return a; }
   /** change the full-body motion; null = walk or stand by speed */
-  act(clip, o = {}) { this.pose = clip; this.t = o.at || 0; if (this.an) { if (clip) this.an.play(clip, o); else this.an.loco(o.fade ?? .25); } else if (o.once) this.anim().play(clip, o); return clip ? this.P.lib.get(clip, this.sex)?.dur/(o.rate || 1) || 0 : 0; }
-  hold(clip, mask) { this.arms = clip; this.armMask = mask; if (this.an) this.an.layer('arms', clip, { mask:mask || 'upper' }); }
+  act(clip, o = {}) { if (clip && !o.mute) this.P.g.scape?.gest(this, clip); this.pose = clip; this.t = o.at || 0; if (this.an) { if (clip) this.an.play(clip, o); else this.an.loco(o.fade ?? .25); } else if (o.once) this.anim().play(clip, o); return clip ? this.P.lib.get(clip, this.sex)?.dur/(o.rate || 1) || 0 : 0; }
+  hold(clip, mask) { if (clip && clip !== this.arms) this.P.g.scape?.gest(this, clip); this.arms = clip; this.armMask = mask; if (this.an) this.an.layer('arms', clip, { mask:mask || 'upper' }); }
   /** short gesture on top of whatever the legs do */
   gesture(clip, o = {}) { return this.anim().layer('gest', clip, { once:true, ...o }); }
   bark(kind, chance = 1) { const P = this.P; if (this.say > P.time || Math.random() > chance) return false; if (P.g.scape?.bark(this, kind)) return true; const L = BARKS[kind]; if (!L) return false; let i = Math.floor(Math.random()*L.length); if (i === P.lastBark) i = (i+1)%L.length; P.lastBark = i; this.speak(gendered(L[i][lang() === 'en' ? 1 : 0], this.sex)); return true; }

@@ -1,5 +1,15 @@
 # Handover: recorded voices
 
+## State on 30 December, step "more people" (unfinished)
+
+- **Done:** 46 new voices tried with one line each (`cast5.mp3`, 638 credits). The owner: the earlier voices were good, many of these are not. After that only sounds without words: 168 laughs, sighs, coughs, "nu", "oy" and so on in 28 voices (483 credits), made with `tools/audio/speech/sounds.py`, cut and checked by programs, not yet in the game.
+- **Money:** account 20,134 of 38,349 used, ledger 20,106. The ledger limit is 34,285, so 14,179 credits may still be spent; 4,000 stay untouched.
+- **Decided:** nothing more is recorded with the 43 voices of other languages. Those that play people born here go out of `cast.py` and `voices_eleven.json` (they still stand there); at most ten real accents stay, with few lines.
+- **Library, searched to the end:** 30 Hebrew voices, all in the game. Two Hebrew speakers are listed under English (Judah Israel, Bo).
+- **Next:** 1. take the 43 out, choose the ten accents. 2. Two or three persons out of each Hebrew voice: other acting (tired, hoarse, old, drunk, nervous, slow), and a light change of pitch by playing faster or slower, which leaves no machine sound; persons of one voice never in one scene. 3. `listen5.mp3`, 12 to 15 lines with a list, to the coordinator. 4. Pack the sounds and let people around react with them.
+- **Open after that, in this order:** fights, police (Turbo except shouting), `dm_` lines of minds, new answers of life, the four moments of Kaplan, types of the rally, restaurants, street scenes by weight. Not missions 2 to 7, television, workshops.
+- Paid recordings (raw) and the list of what is done lie in the scratchpad, `agents/voices/work/raw` and `work/state.json`.
+
 ElevenLabs, voices from its library, paid plan. Models: Eleven v4 (0.4 credits a character) and Turbo (0.2). The key is added by the network, it is
 nowhere in the repository. The owner has heard three listening files: chants with caller, a quarrel, drivers in Turbo, the hero, ten single lines
 ("the voices are huge"). Everything else has only been checked by programs: words (two recognisers), pace, pauses, clipping, background, loudness.
