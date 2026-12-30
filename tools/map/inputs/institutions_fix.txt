@@ -1,0 +1,229 @@
+# Hand table for institutions_build.py. Three kinds of lines, fields between bars:
+#   <layer>:<id> | English name [| Hebrew name on the sign, when the list's own name is no sign text]
+#   - <layer>:<id> | why it is left out
+#   = <layer>:<id> | building numbers | x y | state | note   (corrections; empty = as it is)
+#   + kind | Hebrew | English | street | number | source | state (ok, old = name on the city's building map without a date, unknown) | note [| extra building numbers]
+# --- houses of prayer
+568:26 | Ohel Yosef Koidinov Synagogue | בית כנסת אוהל יוסף - קוידינוב
+568:82 | Be'er Mayim Haim Synagogue | בית כנסת באר מים חיים
+568:84 | Zeitlin School Synagogue | בית כנסת צייטלין
+568:85 | Bilu Synagogue | בית כנסת בי"לו
+568:93 | Ichilov Hospital Synagogue | בית כנסת בית חולים איכילוב
+568:125 | Beit Yaakov and Ohel Rivka (Gur Hasidim) | בית כנסת בית יעקב ואוהל רבקה - חסידי גור
+568:143 | Bnei Zion Synagogue | בית כנסת בני ציון
+568:144 | Azrieli Center Synagogue | בית כנסת בניין עזריאלי
+568:145 | Binyamin Shemesh Synagogue | בית כנסת בנימין שמש
+568:151 | Gvurat Israel - Rosh Yehudi | בית כנסת גבורת ישראל - ראש יהודי
+568:152 | Gvurat Zion Synagogue | בית כנסת גבורת ציון
+568:164 | HaHashmonaim Synagogue | בית כנסת החשמונאים
+568:179 | Heichal Meir Synagogue | בית כנסת היכל מאיר
+- 568:180 | second entry of 568:179
+568:190 | Heichal Simha Synagogue | בית כנסת היכל שמחה
+568:200 | HaKlali - Montefiore Synagogue | בית כנסת הכללי ע"ש מונטיפיורי
+568:224 | WIZO Synagogue | בית כנסת ויצ"ו
+568:227 | Hazon Eliyahu Yeshurun - Chabad Yeshiva | בית כנסת חזון אליהו ישורון - ישיבת חב"ד
+568:236 | Belz Hasidim Synagogue | בית כנסת חסידי בעלזא
+568:237 | Gur Hasidim Synagogue | בית כנסת חסידי גור
+568:264 | Yeshivat Amiel - HaYishuv Synagogue | בית כנסת ישיבת עמיאל - היישוב
+568:265 | Yeshivat Ma'ale Eliyahu | ישיבת מעלה אליהו
+568:309 | Marmorek Synagogue | בית כנסת מרמורק
+568:326 | Nahalat Avot Synagogue | בית כנסת נחלת אבות
+568:356 | Olei Luv (Libyan Jews) Synagogue | בית כנסת עולי לוב
+568:363 | Ateret Mordechai Synagogue | בית כנסת עטרת מרדכי
+568:369 | Mal'achei HaSharet - City Hall Synagogue | בית כנסת מלאכי השרת - עיריית תל אביב-יפו
+568:391 | Komemiyut Rabbi Goren Synagogue | בית כנסת קוממיות ע"ש הרב גורן
+568:411 | Rashi Synagogue | בית כנסת רש"י
+568:430 | Shuvu Ahim Synagogue | בית כנסת שובו אחים
+568:468 | Talpiot Synagogue | בית כנסת תלפיות
+568:474 | Tiferet Zvi Synagogue | בית כנסת תפארת צבי
+568:476 | Tiferet Reuven Synagogue | בית כנסת תפארת ראובן
+568:478 | Tiferet Shaul (Modzitz Hasidim) | בית כנסת תפארת שאול - חסידי מודז'יץ
+568:166 | The Great Synagogue | בית הכנסת הגדול
+545:13 | Bar Kochba Mikveh | מקווה בר כוכבא
+634:27 | Rabbinical Court | בית הדין הרבני
+634:28 | Tel Aviv-Yafo Religious Council | המועצה הדתית תל אביב-יפו
+634:26 | Hassan Bek Mosque | מסגד חסן בק
+# the public lot HaHashmonaim 25 / Borochov 24 has two houses: the northern one is the synagogue, the southern one the scouts
+= 568:326 | 36836
+= 568:265 | 24027
+= 568:93 | 23882 | | | inside the hospital
+= 568:369 | 64468 | | | inside the city hall
+= 460:195 | 32752
+= 568:468 | 32752
+= 568:476 | 32732
+= 461:577 | 68460
+= 460:120 | 68460
+= 461:571 | 69642 43354
+# --- culture
+= 745:114 | 31439
+= 745:84 | 31105
+= 745:96 | 31185
+= 745:119 | 36665
+= 745:68 | 24834
+= 745:16 | | | unknown | the list's point is Da Vinci 5, its address Da Vinci 14 is a building site
+= 745:95 | 24822 | | ok | same house as the freemasons in the city's building map
+= 576:8 | | | ok | upper floor of a tower
+745:3 | The Israeli Opera | האופרה הישראלית
+745:16 | Da Vinci 14 Culture House | ת"א תרבות דה וינצ'י
+745:29 | Edmond de Rothschild Center | מרכז אדמונד דה רוטשילד
+745:31 | Tel Aviv Performing Arts Center | המשכן לאמנויות הבמה
+745:34 | Tel Aviv Museum of Art | מוזיאון תל אביב לאמנות
+745:36 | Beit Ariela Library | ספריית שער ציון - בית אריאלה
+745:42 | Beit Lessin Theater | תיאטרון בית ליסין
+745:67 | Inbal Culture Center | מרכז ענב לתרבות
+745:68 | Brodt Center for Jewish Culture | מרכז ברודט לתרבות יהודית
+- 745:78 | wrong place in the list, list 404 has it on the promenade
+745:84 | Charles Bronfman Auditorium | היכל התרבות
+745:95 | Beit Shalom Aleichem | בית שלום עליכם
+745:96 | Eyal Ofer Pavilion | ביתן אייל עופר לאמנות בת זמננו
+745:111 | HaMekarer | המקרר
+745:114 | Habima National Theatre | הבימה - התיאטרון הלאומי
+745:116 | The Cameri Theatre | התיאטרון הקאמרי
+745:119 | Tel Aviv Cinematheque | סינמטק תל אביב
+745:125 | Tzavta | צוותא
+745:128 | Jabotinsky Museum | מוזיאון ז'בוטינסקי
+404:4 | Joseph Bau House | בית יוסף באו
+404:10 | Etzel Museum | מוזיאון האצ"ל
+404:16 | Sarona Visitors Center | מרכז מבקרים שרונה
+# --- community, youth, seniors
+553:31 | HaHashmonaim Country Club | קאנטרי חשמונאים
+553:52 | Monty Community Center | מרכז קהילתי מונטי
+- 553:61 | same house as 745:68
+- 553:65 | same house as 745:16
+- 553:69 | same house as 745:67
+- 553:70 | second entry of 553:52
+553:72 | HaHashmonait Community Center | מרכז קהילתי החשמונאית
+553:74 | Salon Dubnov | סלון דובנוב
+= 596:32 | 32352
+= 593:5 | 1756 5643 1754
+596:32 | Israel Scouts - Kehilat HaTzofim | הצופים - קהילת הצופים
+596:37 | Bnei Akiva | בני עקיבא
+596:46 | HaNoar HaOved VeHaLomed | הנוער העובד והלומד
+576:8 | Young Entrepreneurs' House | בית הצעירים - יזמות
+600:4 | Zucker Club for Seniors | מועדון צוקר
+- 600:20 | group inside 600:4
+- 600:36 | group inside 600:4
+600:58 | Albert 8 Seniors' Club | מועדון ותיקים אלברט 8
+582:3 | WIZO Parents' Home | בית הורים ויצ"ו
+582:28 | Palace Tel Aviv | פאלאס תל אביב
+# --- health
+565:1 | Sourasky Medical Center (Ichilov) | המרכז הרפואי תל אביב ע"ש סוראסקי - איכילוב
+565:2 | Dana Children's Hospital | בית החולים דנה לילדים
+565:3 | Lis Maternity Hospital | בית החולים ליס ליולדות
+565:6 | Sanitas Clinic | סניטס
+565:8 | Neot Montefiore Care Home | נאות מונטיפיורי
++ hospital | מגדל אשפוז - איכילוב | Ichilov Ward Tower | איכילוב | 2 | city building map 513 | ok | 22 floors | 65963
++ hospital | מרכז הלב - איכילוב | Ichilov Heart Center | איכילוב | 4 | city building map 513 | ok | 18 floors | 65964
++ hospital | בניין איכילוב הישן | Old Ichilov Building | איכילוב | 5 | city building map 513 | ok | 10 floors | 65965
+= 565:1 | 23882
+= 565:2 | 24391
+= 565:3 | 23882
+= 563:11 | 31287
+= 563:20 | | | | clinic on the lot Dafna 8
+- 565:23 | same house as 582:3
+- 565:25 | same house as 582:28
+565:30 | Surgical Clinic Rothschild 102 | מרפאה כירורגית
+565:35 | Mediclinic | מדיקליניק
+565:36 | M.R.B. Medical Center | מרכז רפואי מ.ר.ב
+565:46 | Avivim Care Home | אביבים
+561:1 | Mother and Child Clinic Balfour | טיפת חלב בלפור
+561:7 | Mother and Child Clinic HaSolelim | טיפת חלב הסוללים
+563:7 | Leumit Specialists' Clinic Sprinzak | לאומית - מרפאת שפרינצק
+563:11 | Clalit Zamenhof Clinic | כללית - מרפאת זמנהוף
+563:20 | Clalit Hadar Dafna | כללית - הדר דפנה
+563:47 | Leumit Head Office and Clinic | לאומית שירותי בריאות
+563:54 | Maccabi HaShalom | מכבי שירותי בריאות - השלום
+- 563:56 | second entrance of 563:54
+563:57 | Clalit Emergency Clinic | כללית - מוקד רפואה דחופה
+- 563:59 | same rooms as 563:57
+- 563:62 | same rooms as 563:57
+- 563:60 | inside Dana hospital, 565:2
+564:4 | HaKirya Pharmacy | בית מרקחת הקריה
+564:8 | Melchett Pharmacy | בית מרקחת מלצ'ט
+564:10 | Briut Pharmacy | בית מרקחת בריאות
+564:12 | Pharmacy | בית מרקחת
+564:36 | Super-Pharm London Ministore | סופר-פארם
+564:37 | Super-Pharm Dizengoff Center | סופר-פארם
+564:41 | Super-Pharm Azrieli | סופר-פארם
+564:43 | Super-Pharm Gordon | סופר-פארם
+564:45 | Super-Pharm Shenkin | סופר-פארם
+564:47 | Super-Pharm Ichilov | סופר-פארם
+564:55 | Be Pharm Ichilov Hospital | בי פארם
+564:64 | Super-Pharm TLV | סופר-פארם
+564:65 | Super-Pharm Alon Towers | סופר-פארם
+564:66 | Super-Pharm Sarona | סופר-פארם
+564:74 | Super-Pharm Dizengoff Square | סופר-פארם
+564:76 | Super-Pharm Zeitlin | סופר-פארם
+564:77 | Be Pharm Midtown | בי פארם
+564:79 | Be Pharm HaHashmonaim | בי פארם
+- 564:83 | inside 563:11
+- 564:113 | inside 563:54
+- 564:115 | inside 563:7
+- 564:119 | inside 563:47
+# --- memorials (no names of the dead beyond public figures)
+436:3 | Memorial to the Victims of the Air Raids 1940-41 | יד זיכרון לנופלים בהפצצות מלחמת העולם השנייה
+436:17 | Holocaust and Revival Monument | אנדרטת השואה והתקומה
+436:20 | Memorial to the Jewish Fighters of World War II | יד ללוחמים היהודים במלחמת העולם השנייה
+436:25 | Yitzhak Rabin Memorial | האנדרטה לזכר יצחק רבין
+436:27 | Munich Eleven Plaza | רחבת הי"א
+436:28 | Memorial to the Victims of Bus Line 5 | אנדרטה לנפגעי הפיגוע בקו 5
+436:29 | Memorial to the Victims at Dizengoff Center | אנדרטה לנפגעי הפיגוע ליד דיזנגוף סנטר
+593:5 | Fire Station Sarona | כבאות והצלה - תחנת שרונה
+# --- what the lists lack
++ court | היכל המשפט - בית המשפט המחוזי ובית משפט השלום | Courthouse: District and Magistrates' Court | ויצמן | 1 | city building map 513; Overture | ok | | 25230 29428
++ gov | קריית הממשלה תל אביב | Government Complex Tel Aviv | בגין מנחם | 125 | city building map 513; Overture (interior, taxes, employment service) | ok | | 63992
++ cityhall | עיריית תל אביב-יפו | Tel Aviv-Yafo City Hall | אבן גבירול | 69 | city building map 513 | ok | | 64468
++ gov | המרכז למיפוי ישראל | Survey of Israel | לינקולן | 1 | city building map 513 | ok | | 26113
++ gov | המוסד לביטוח לאומי | National Insurance Institute | מסריק | 15 | city building map 513 | old | | 31054
++ party | מצודת זאב - הליכוד | Metzudat Ze'ev - Likud | המלך ג'ורג' | 38 | Overture | ok | same house as the Jabotinsky and Etzel museums
++ org | הסתדרות העובדים הלאומית | National Labour Federation | שפרינצק | 19 | city building map 513 | ok | | 31033
++ org | הסוכנות היהודית לארץ ישראל | The Jewish Agency for Israel | קפלן אליעזר | 12 | city building map 513 | ok | | 30987
++ org | הסוכנות היהודית | Jewish Agency House | דה וינצ'י לאונרדו | 11 | city building map 513 | old | | 31478
++ org | בית הסופר - אגודת הסופרים העברים | Writers' House | קפלן אליעזר | 6 | city building map 513 | ok | | 31067 31066
++ org | בית סוקולוב - אגודת העיתונאים | Sokolow House - Journalists' Association | קפלן אליעזר | 4 | city building map 513 | ok | | 36733
++ org | בית הרופא | Doctors' House | הפטמן | 1 | city building map 513 | old | | 31680
++ org | בית האיכרים | Farmers' House | קפלן אליעזר | 8 | city building map 513 | ok | | 31440
++ org | בית תנועת המושבים | Moshavim Movement House | דה וינצ'י לאונרדו | 19 | city building map 513 | ok | | 36735
++ org | הקיבוץ הארצי השומר הצעיר | HaKibbutz HaArtzi | דה וינצ'י לאונרדו | 13 | city building map 513 | ok | | 31424
++ org | לשכת עורכי הדין | Israel Bar Association | פריש דניאל | 10 | city building map 513 | ok | | 31489
++ org | בית ציוני אמריקה | ZOA House | פריש דניאל | 1 | city building map 513 | ok | | 31104
++ org | מפעל הפיס | Mifal HaPais - National Lottery | הפטמן | 5 | city building map 513 | ok | | 31029
++ org | מרכז השלטון המקומי | Federation of Local Authorities | הפטמן | 3 | city building map 513 | old | | 31028
++ org | נעמת תל אביב | Na'amat Tel Aviv | המלך ג'ורג' | 37 | city building map 513 | ok | | 25554
++ org | ויצ"ו - בית ויצ"ו העולמית | World WIZO House | דוד המלך | 38 | city building map 513 | ok | | 24805 24804
++ org | בית עובדי העירייה | City Workers' House | פומבדיתא | 4 | city building map 513 | ok | | 29263 29264
++ org | בית הבונים החופשיים | Freemasons' House | ברקוביץ | 2 | city building map 513 | ok | | 24822
++ org | איגוד הכדורסל בישראל | Israel Basketball Association | יהודית | 36 | city building map 513 | ok | | 13191
++ org | בית איגוד המוסכים | Garage Association House | קארו יוסף | 24 | city building map 513 | ok | | 13165
++ org | בית וילנה והסביבה | House of the Jews of Vilna | ילין מור נתן | 14 | city building map 513 | ok | | 13200
++ org | אורט ישראל | ORT Israel | דוד המלך | 39 | city building map 513 | ok | | 24401
++ org | בית אמריקה | America House | שאול המלך | 35 | city building map 513 | ok | office tower | 24256
++ cinema | קולנוע לב דיזנגוף | Lev Cinema Dizengoff | דיזנגוף | 50 | Overture | ok | inside the centre
++ college | הטכניון - קמפוס שרונה | Technion - Sarona Campus | אלעזר דוד | 18 | Overture | ok |
++ college | מכללת BPM | BPM College | בן אביגדור | 3 | Overture | unknown |
++ culture | מכון גתה | Goethe-Institut | ויצמן | 4 | Overture | unknown | Asia House
++ culture | מכון סרוונטס | Instituto Cervantes | הארבעה | 28 | Overture | unknown | upper floor
++ culture | המכון הרומני לתרבות | Romanian Cultural Institute | שאול המלך | 8 | Overture | unknown | upper floor
++ culture | המרכז הצ'כי | Czech Centre | צייטלין | 23 | Overture | unknown |
++ post | דואר ישראל | Israel Post | המלך ג'ורג' | 60 | Overture | unknown |
++ post | דואר ישראל - סניף העירייה | Israel Post - City Hall Branch | אבן גבירול | 69 | Overture | unknown |
++ gov | משרד העלייה והקליטה | Ministry of Aliyah and Integration | אסתר המלכה | 6 | Overture | unknown |
++ synagogue | קהילת סיני - הקהילה המסורתית | Kehilat Sinai (Masorti) | בוגרשוב | 88 | Overture | unknown |
++ synagogue | בית תפילה ישראלי | Beit Tefilah Israeli | ברקוביץ | 2 | Overture | unknown | meets in Beit Shalom Aleichem | 24822
+# --- schools (sign text) and kindergartens
+461:571 | Givon School
+461:577 | Bikurim School | בית ספר ביכורים
+461:597 | Gabrieli-HaCarmel School | בית ספר גבריאלי-הכרמל
+461:600 | HaYovel School | בית ספר היובל
+461:615 | Henrietta Szold School | בית ספר הנרייטה סולד
+461:628 | Moriah School | בית ספר מוריה
+461:666 | Pituchei Chotam Boys' School | תלמוד תורה פיתוחי חותם
+461:677 | Belz Yeshiva | ישיבת בעלז
+461:691 | Ironi Alef High School of the Arts | תיכון עירוני א' לאמנויות
+461:694 | Ironi Vav Rogozin High School | תיכון עירוני ו' ע"ש רוגוזין
+461:700 | Bar-Ilan Yeshiva High School | ישיבת בר-אילן
+461:701 | Zeitlin High School | תיכון צייטלין
+461:702 | Religious High School for Technology and Arts | תיכון ממ"ד לטכנולוגיה ואומנויות
+461:735 | HaYishuv HeHadash Yeshiva | ישיבת היישוב החדש
+461:753 | Amal Max Fein High School | תיכון עמל מקס פיין
+461:756 | Rav Amiel Yeshiva | ישיבת הרב עמיאל

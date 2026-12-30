@@ -12,6 +12,9 @@ import * as minds from './minds.js';
 import * as citylife from './citylife.js';
 import * as table from './table.js';
 import * as crash from './crash.js';
+import * as company from './company.js';
+import * as present from './present.js';
+import * as thMinds from './threads_minds.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
 const ALL = [
@@ -28,8 +31,11 @@ const ALL = [
   minds,
   citylife,
   table,
+  company,
+  present,
+  thMinds,
   ...T1,
   ...T2,
 ], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
 export { CAST, TAGS } from './cast.js';
-export const LINES = map('LINES'), REPLY = map('REPLY'), TALKS = list('TALKS'), PHONE = list('PHONE');
+export const LINES = map('LINES'), REPLY = map('REPLY'), TALKS = list('TALKS'), PHONE = list('PHONE'), THREADS = list('THREADS');

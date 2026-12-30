@@ -7,7 +7,7 @@ export const PLACES = {
   // Sound Check: Shira on the south side of Kaplan, Yair on the north side, the traffic island between them
   s_road:[33,-53.6,PI/2], s_near:[33.4,-45,-PI*.75], s_shira:[32.4,-43.2,PI*.9], s_yair:[67.4,-82.6,.4], s_mid:[51.2,-64.6,-PI/2],
   // No Sides, Just Frames: south side of the rally between the stage and the entrance to Sarona
-  f_dubi:[306,-39.4,PI], f_dubi2:[324.6,-37.4,-PI/2], f_pair:[189.4,-40.4,PI/2], f_hana:[193.2,-39.3,1.4], f_shimon:[194.6,-39.5,-1.7], f_side:[322,-39,-PI*.6], f_gen:[318,-37.4,0], f_tal:[317,-37.6,PI/2], f_tomer:[319.2,-37.4,-PI/2], f_pick:[261,-41.4,-PI/2],
+  f_dubi:[306,-39.4,PI], f_dubi2:[324.6,-37.4,-PI/2], f_pair:[189.4,-40.4,PI/2], f_hana:[193.2,-39.3,1.4], f_shimon:[194.6,-39.5,-1.7], f_side:[322,-39,-PI*.6], f_front:[336.2,-55.5,PI/2], f_gen:[318,-37.4,0], f_tal:[317.12,-37.4,PI/2], f_tomer:[318.88,-37.4,-PI/2], f_pick:[261,-41.4,-PI/2],
   // Generator Chase: HaHashmonaim Street, then two stages on Kaplan
   g_near:[-176,372.6,PI*.47], g_pick:[-133,375.9,1.5], g_stage:[-60,-56.6,1.51],
   // Pulse: from Kaplan to the hospital

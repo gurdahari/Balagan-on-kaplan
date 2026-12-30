@@ -7,7 +7,7 @@
 .hdir{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}
 .hdir:before{content:"";position:absolute;left:-4.2em;top:-11.4em;width:8.4em;height:2.2em;border-top:.42em solid rgba(255,64,40,.9);border-radius:50%;clip-path:polygon(8% 0,92% 0,80% 60%,20% 60%)}
 @media (max-width:640px){.hpb{width:11em}}
-.touch .hpb{bottom:auto;top:calc(1em + 8.55em);left:calc(1em + env(safe-area-inset-left));width:11.4em}.touch .plate{top:10.6em}
+.touch .hpb{bottom:auto;top:calc(1em + 8.55em);left:calc(1em + env(safe-area-inset-left));width:11.4em}.touch .plate{top:1.25em;left:calc(16.3em + env(safe-area-inset-left));max-width:13em}
 /* what is in the hand: picture, number, spare rounds */
 .armb{display:none;align-items:baseline;justify-content:flex-end;gap:.35em;margin-top:.35em;font-weight:800;direction:ltr}.armb.on{display:flex}
 .armb i{width:4.4em;height:2.9em;background:center/contain no-repeat;filter:drop-shadow(0 0 .06em #000) drop-shadow(0 .06em .1em rgba(0,0,0,.7));align-self:center}

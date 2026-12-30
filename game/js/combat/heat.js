@@ -14,8 +14,8 @@ export class Heat {
   // ------------------------------------------------------------------ deeds
   /** somebody was hurt; by = 'player' or a person */
   harm(e) {
-    const g = this.g, p = e.p, by = e.by; if (by === 'player') { const P = g.player; let n = DEED[e.how] ?? DEED.fist; if (e.how === 'car') n = 4+Math.min(14, e.d*.25); if (e.dead) n += DEED.dead; else { const was = this.due.get(p) || 0; n = Math.min(n, Math.max(1, DEED.max-was)); this.due.set(p, was+n); } if (p.began && !e.dead) n *= DEED.head; if (p.co) { n += e.dead ? 20 : DEED.cophit; this.gunT = e.how === 'gun' ? g.time : this.gunT; g.police.angry(p); this.add(n, 'cophit', P.x, P.z); return; } this.deed(e.dead ? 'dead' : e.how, n, p.x, p.z, p); }
-    else if (by && typeof by === 'object' && !by.v && !by.co && !p.co) this.other(by, p, e);
+    const g = this.g, p = e.p, by = e.by; if (by === 'player') { const P = g.player; let n = DEED[e.how] ?? DEED.fist; if (e.how === 'car') n = 4+Math.min(14, e.d*.25); if (e.dead) n += DEED.dead; else { const was = this.due.get(p) || 0; n = Math.min(n, Math.max(1, DEED.max-was)); this.due.set(p, was+n); } if (p.began && !e.dead) n *= DEED.head; if (p.squad) { n += e.dead ? 20 : DEED.cophit; this.gunT = e.how === 'gun' ? g.time : this.gunT; g.police.angry(p); this.add(n, 'cophit', P.x, P.z); return; } this.deed(e.dead ? 'dead' : e.how, n, p.x, p.z, p); }
+    else if (by && typeof by === 'object' && !by.v && !by.squad && !p.squad) this.other(by, p, e);
   }
   /** two others: whoever saw it may call, and a patrol car comes for the one who hit */
   other(by, p, e) { if (this.g.crowd?.near2?.(p.x, p.z, 12) || this.level) return; if (e.dead || (by.deeds = (by.deeds || 0)+1) > 2) this.deed(e.dead ? 'dead' : 'fight', 1, p.x, p.z, p, by); }

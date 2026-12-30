@@ -6,7 +6,7 @@ import sys, os, time, json, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from PIL import Image
 from scipy import ndimage
-import rig as K, avatar_mesh as A, avatar_labels as AL, avatar_atlas as AT, avatar_lod as L, avatar_prep as AP, avatar_hair as H, pack
+import rig as K, avatar_mesh as A, avatar_labels as AL, avatar_atlas as AT, avatar_lod as L, avatar_prep as AP, avatar_hair as H, head_map as HM, pack
 
 img = lambda uv: np.stack([uv[..., 0], 1 - uv[..., 1]], -1)          # uv (v up) <-> image coordinates (y down)
 
@@ -29,7 +29,8 @@ def groups(m, tris):
     return out
 
 def layout(m, tri, half, hero=False):
-    """placement of everything: body map 1:1 on the left, on the right the magnified face and the packed rest"""
+    """placement of everything: body map 1:1 on the left, on the right the magnified face and the packed rest. same = in the crowd every head lies at
+    the same place of its picture, so that heads can be exchanged"""
     kinds = np.array(m['kinds']); mat_body = [k for k, n in enumerate(m['mats']) if n.endswith('_body')][0]; places = []
     tb = tri[m['mat'][tri] == mat_body]; places.append(dict(map=AT.Affine((0, 0), (1, 1), (half, half), (0, 0)), t=tb, mat=mat_body, kind='body'))
     tf = tri[m['lab'][tri] == m['face']]; q = img(m['uv'][tf]); lo, hi = q.min((0, 1)), q.max((0, 1))
@@ -38,13 +39,13 @@ def layout(m, tri, half, hero=False):
     for g in groups(m, rest):
         k = m['mat'][g[0]]; h, w = m['maps'][m['mats'][k]].shape[:2]; p = img(m['uv'][g]); a, b = p.min((0, 1)), p.max((0, 1)); kd = kinds[m['lab'][g[0]]]; imp = {'R': 1.0, 'H': .85, 'E': 1.0, 'X': .62}.get(kd, .8)
         items.append(dict(t=g, k=k, a=a, b=b, base=np.array([w, h]) / 2048 * half * imp, p=p, kind=kd))
-    amp, wid = (1.3, .95), (.2, .15); best = None; cand = []; cell = max(1, half // 256); G = half // cell; dil = lambda k: cv2.dilate(k, np.ones((3, 3), np.uint8)).astype(np.float32)
+    amp, wid = (1.3, .95), (.2, .15); best = None; same = not hero and m['aid'] != 'police_female_01'; cand = []; cell = max(1, half // 256); G = half // cell; dil = lambda k: cv2.dilate(k, np.ones((3, 3), np.uint8)).astype(np.float32)
     left = dil(AT.poly_mask(places[0]['map'].fwd(img(m['uv'][tb])) / cell, G, G)); room = (left < .5).sum() * cell * cell                              # the unused corners of the body map take pieces too
-    for gy in np.arange(1.40, .74, -.05):
+    for gy in [1.] if same else np.arange(1.40, .74, -.05):
         for f in np.arange(1.45, .29, -.05): cand.append((np.log(gy) + .75 * np.log(f), gy, f))
     need = sum(area2(i['p']) * i['base'][0] * i['base'][1] for i in items)
     for _, gy, f in sorted(cand, reverse=True):
-        W, H = half - 4, min(half - 4, (hi[1] - lo[1] - .5 * max(0, hi[1] - c[1] - .21)) * half * gy); w = AT.Warp(lo, hi - lo, (W, H), (2, 2), c, wid, amp, c[1] + .21); fq = w.fwd(q); area = area2(fq)
+        W, H = half - 4, min(half - 4, (hi[1] - lo[1] - .5 * max(0, hi[1] - c[1] - .21)) * half * gy); w = HM.warp(half, 0) if same else AT.Warp(lo, hi - lo, (W, H), (2, 2), c, wid, amp, c[1] + .21); fq = w.fwd(q); area = area2(fq)
         if area + need * f * f * .5 > .97 * half * half + room * .6: continue
         O = np.concatenate([left, dil(AT.poly_mask(fq / cell, G, G))], 1)
         r, _ = AT.pack([((i['p'] - i['a']) * i['base'] * f, *((i['b'] - i['a']) * i['base'] * f)) for i in items], 2 * half, half, O, cell) if items else ([], None)
@@ -140,7 +141,10 @@ def atlas(m, places, half, hero):
     far, ind = ndimage.distance_transform_edt(lab < 0, return_indices=True); lab = lab[ind[0], ind[1]]
     alpha = np.where(np.isin(kinds[lab], ['T', 'H']) & (not uniform), .5, 1.0); zone = cut[own]
     if zone.any(): a, thr = AT.binarise(hal, hcov > .02); alpha = np.where(zone, np.where(hcov > .02, a, 0), alpha)
-    m['cols'] = mean_colours(m, col, np.where(zone, hcov, 1), alpha, lab, kinds, own, places); m['labmap'], m['strict'] = lab, np.where(far > 2.5 * half / 512, -2, lab); return col, alpha, src
+    head = (lab == m['face']) & ~zone if not hero else None; h = HM.on_atlas(m['maps'][m['mats'][places[1]['mat']]][..., :3], m['rig'].sex, AL.BALD.get(m['aid'], 0), m['aid'] in AL.BEARD, m['aid'] in AL.BOB, half) if head is not None and head.any() and m['aid'] != 'police_female_01' else None
+    m['cols'] = mean_colours(m, col, np.where(zone, hcov, 1), alpha, lab, kinds, own, places)
+    if h is not None: alpha = np.where(head, 1 - h * HM.DEPTH, alpha); m['cols']['lum'] = HM.lums(col, np.where(zone, hcov, 1) * (kinds[lab] == 'R') * (alpha > .5), h * head, kinds[lab] == 'B', half)
+    m['labmap'], m['strict'] = lab, np.where(far > 2.5 * half / 512, -2, lab); return col, alpha, src
 
 def mean_colours(m, col, cov, alpha, lab, kinds, own, places):
     """mean sRGB colour per part, so that the game can recolour towards an exact colour (new = texel / mean * wanted)"""
@@ -213,6 +217,8 @@ def surface(aid, rawav, clips, hero=False):
     m = AP.prepare(aid, rawav); cut, cap, flat = eye_caps(m); kinds = np.array(m['kinds']); half = 1024 if hero else 512; T = len(m['tri']); kt = kinds[m['lab']]; tri = np.where((kt != 'D') & ~m['drop'])[0]; weld = AP.weld_ids(m['v'])
     ratio, share, naked = np.zeros(T), np.zeros(T), np.zeros(T); info = card_info(m, tri); ratio[tri], share[tri] = L.visible(m['v'], m['tri'][tri], m['G'], m['rig'], clips, info); sk = tri[kt[tri] != 'R']; naked[sk] = L.bare(m['v'], m['tri'][sk], m['rig'], card_info(m, sk))
     two = m['two']; sewn = (np.arange(T) >= T - m['sewn'] - cap.sum()) & ~cap; body = np.isin(np.arange(T), tri) & ~two; S = dict(m=m, half=half, hero=hero, cut=cut, cap=cap, flat=flat, weld=weld, ratio=ratio, share=share, two=two, sewn=sewn, body=body, kt=kt)
+    if not hero and aid not in AL.UNIFORM and (kt[tri] == 'R').any():                                            # hair may be taken off in the game: the scalp under it stays at every level
+        up = (m['lab'] == m['face']) & (m['v'][m['tri']].mean(1)[:, 1] > m['rig'].wp[K.BI['head']][1] - .03) & ~cap & ~cut; hid = up & (naked > ratio); fa = L.areas(m['v'], m['tri']); see = up & ~hid & (share > 0); per = share[see].sum() / max(fa[see].sum(), 1e-9); ratio[hid] = np.maximum(ratio[hid], .6 * naked[hid]); share[hid] = np.maximum(share[hid], .45 * per * fa[hid] * np.minimum(1, 2 * naked[hid])); S['open'] = True
     keep = S['keep'] = pick(S, .006, .02, 0); m['keep'] = keep; tri = np.where(keep)[0]
     hair_normals(m, tri); places = layout(m, tri, half, hero); uvpx = np.zeros((T, 3, 2))
     for p in places: uvpx[p['t']] = p['map'].fwd(img(m['uv'][p['t']]))
@@ -221,7 +227,7 @@ def surface(aid, rawav, clips, hero=False):
     col, alpha, src = atlas(m, places, half, hero); paint_eyes(m, col, uvpx, cap, flat)
     c8 = np.clip(AT.gam(col) * 255 + .5, 0, 255).astype(np.uint8)
     if not hero: b = cv2.GaussianBlur(c8.astype(np.float32), (0, 0), .8); c8 = np.clip(c8 + .35 * (c8 - b) + .5, 0, 255).astype(np.uint8)          # small unsharp mask after the 4x reduction
-    a8 = np.clip(alpha * 255 + .5, 0, 255).astype(np.uint8); uvn = np.clip(img(uvpx / [2 * half, half]), 0, 1); part = np.array([AL.PART.get(k, 0) for k in kinds])
+    a8 = np.clip(alpha * 255 + .5, 0, 255).astype(np.uint8); uvn = np.clip(img(uvpx / [2 * half, half]), 0, 1); part = np.array([AL.PART.get(k, 0) for k in kinds]); part[m['face']] = 0 if hero or aid == 'police_female_01' else AL.PART['head']
     vr = np.zeros(weld.max() + 1); np.maximum.at(vr, weld[m['tri'][tri]].reshape(-1), np.repeat(ratio[tri], 3)); inward = L.towards_bone(m['v'], m['G'], m['rig'])
     bt = np.where(keep & body)[0]; cover = L.covered(m['v'], m['tri'][bt], L.parts(m['tri'][bt], weld), -inward, .13 if aid in AL.LONG else .075); cw = np.zeros(weld.max() + 1, int); np.maximum.at(cw, weld, cover)
     S.update(places=places, uvn=uvn, c8=c8, a8=a8, part=part, vr=vr, inward=inward, cover=cw[weld], skull=skull(m, S, naked)); return S
