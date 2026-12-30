@@ -69,6 +69,28 @@ def col(*a, g=10, al='m'):
     return o
 def on(bg, fg, dx=0, dy=0): a, b = bg.box(), fg.box(); return bg+fg.mv((a[0]+a[2]-b[0]-b[2])/2+dx, (a[1]+a[3]-b[1]-b[3])/2+dy)
 def si(n, c): d = re.search(r' d="([^"]+)"', open(f'{SI}/{n}.svg').read())[1]; return P(d, c).sc(10)
+def raw(n, c=None):
+    """paths of a flat SVG file of logos/src as a drawing"""
+    x = open(f'{OUT}/src/{n}.svg', encoding='utf8').read(); f0 = re.search(r'<svg[^>]*? fill="(#\w+)"', x); r = S()
+    for t in re.findall(r'<path[^>]*>', x): f = re.search(r'fill="(#\w+)"', t); r += P(re.search(r' d="([^"]+)"', t)[1], c or (f or f0)[1])
+    return r
+def split(s):
+    """every closed outline of a drawing for itself"""
+    o = []
+    for it in s.i:
+        cur = []
+        for op in it[0]:
+            if op[0] == 'moveTo' and cur: o.append(S([[cur, *it[1:]]])); cur = []
+            cur.append(op)
+        if cur: o.append(S([[cur, *it[1:]]]))
+    return o
+def tint(s, f):
+    """colour by outline: f(box) -> colour or None (left out); outlines of one colour stay one path, so that holes stay holes"""
+    g = {}
+    for q in split(s):
+        c = f(q.box())
+        if c: g.setdefault(c, []).extend(q.i[0][0])
+    return S([[v, c, None, 0] for c, v in g.items()])
 M = {}
 exec(compile(open(os.path.join(OUT, 'marks.py'), encoding='utf8').read(), 'marks.py', 'exec'))
 if __name__ == '__main__':
