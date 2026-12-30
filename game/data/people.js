@@ -3,8 +3,8 @@
 export const CLOTHES = [[16,28,28,31],[13,232,230,224],[10,34,46,78],[9,92,96,102],[6,168,172,176],[6,74,96,130],[5,96,30,38],[5,78,88,58],[4,196,170,128],[4,196,140,44],[4,52,104,92],[3,170,62,48],[3,206,152,156],[3,120,150,184],[2,214,196,66],[2,112,84,136],[2,226,120,52],[2,58,128,74]];
 // ------------------------------------------------------------------ how often each figure is seen, by place and hour (id: weight; missing = 1, 0 = never)
 export const MIX = {
-  street:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:.06, construction_male_07:.45, delivery_male_01:.8, sports_male_04:.5, female_adult_06:.35, male_adult_18:.5 },
-  office:{ business_female_02:3, business_male_04:2.4, business_male_06:4, male_adult_08:3, male_adult_03:1.5, female_adult_05:3, police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:.2, sports_male_04:.2, female_adult_12:.4, male_adult_18:.3 },
+  street:{ police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:.06, construction_male_07:.45, delivery_male_01:.8, sports_male_04:.5, female_adult_06:.12, male_adult_18:.5 },
+  office:{ business_female_02:3, business_male_04:2.4, business_male_06:4, male_adult_08:3, male_adult_03:1.5, female_adult_05:3, police_female_01:0, police_male_01:0, police_male_07:0, medical_male_02:0, construction_male_07:.2, sports_male_04:.2, female_adult_12:.4, female_adult_06:.1, male_adult_18:.3 },
 };
 // ------------------------------------------------------------------ first names: [Hebrew, English]
 export const NAMES = {
