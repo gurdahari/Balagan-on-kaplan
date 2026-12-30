@@ -228,7 +228,7 @@ def _(w, h):
 
 @swatch('t_card', 256, 256)
 def _(w, h):
-    x, y = np.meshgrid(np.arange(w), np.arange(h)); return ramp(.45 + .12 * np.sin(x * 2 * pi / 5) + .35 * (vn(w, h, 5, 5, 61) - .5) + .25 * (vn(w, h, 120, 90, 62) - .5), 'e6c495', 'cda371', 'a97f50') * (1 - .20 * np.exp(-((vn(w, h, 4, 4, 63) - .52) / .008) ** 2))[..., None]
+    y, x = np.mgrid[0:h, 0:w]; f = .5 + .5 * np.sin(x * 2 * pi / 6.4); sc = sstep(.80, .95, vn(w, h, 60, 9, 32)) + sstep(.82, .95, vn(w, h, 9, 60, 33)); return ramp(.55 * vn(w, h, 30, 30, 30) + .45 * vn(w, h, 100, 100, 31), 'c9b08a', 'e2cda8') * (1 - .035 * f - .07 * sc)[..., None]
 
 
 @swatch('t_cloth', 192, 192)
@@ -278,3 +278,92 @@ def _(c):
 
 @pic('radio', 128, 90)
 def _(c): c.fill('a9c48a'); c.text(.5, .34, 'ערוץ 4', .30, '1a2412', 'heebo-800', maxw=.9); c.text(.30, .74, '155.40', .20, '1a2412', 'heebo-700', maxw=.5); [c.box(.62 + .07 * i, .84 - .09 * i, .665 + .07 * i, .86, '1a2412') for i in range(5)]
+
+
+# ---------------------------------------------------------------- sport and music
+@pic('matkot', 200, 360)
+def _(c):
+    c.fill('f3d9a6'); c.grad('f6b04a', 'f0dcae')
+    c.disc(.5, .34, .150, 'e4572e'); 
+    for i in range(16): a = i * pi / 8; c.poly([(.5 + .175 * 1.8 * cos(a - .07), .34 + .175 * sin(a - .07)), (.5 + .23 * 1.8 * cos(a), .34 + .23 * sin(a)), (.5 + .175 * 1.8 * cos(a + .07), .34 + .175 * sin(a + .07))], 'e4572e')
+    for k, col in enumerate(('1e7fb8', '1b5f96', '17456f')): c.poly([(x / 40, .46 + .055 * k + .016 * sin(x * .62 + k * 1.7)) for x in range(41)] + [(1, 1), (0, 1)], col)
+    c.text(.5, .525, 'טאק טאק', .055, 'ffffff', 'secular-one-400', maxw=.60); c.box(0, .66, 1, 1, 'e9c48b')
+
+
+@pic('skate', 640, 164)
+def _(c):
+    c.fill('12323c'); r = random.Random(4)
+    for k, col in enumerate(('f2b134', 'ed553b', '3caea3')): c.poly([(x / 60, .42 + .17 * k + .13 * sin(x * .30 + k * .9)) for x in range(61)] + [(x / 60, .50 + .17 * k + .13 * sin(x * .30 + k * .9)) for x in range(60, -1, -1)], col)
+    c.text(.5, .47, 'גל שבור', .40, 'fff6e0', 'rubik-dirt-400', maxw=.52, stroke=.025, sc='12323c'); c.text(.86, .80, 'BROKEN WAVE', .09, 'fff6e0', 'heebo-900', maxw=.2)
+    A = c.arr(); m = sstep(.70, .82, vn(A.shape[1], A.shape[0], 70, 12, 14)) * sstep(.12, .3, np.abs(np.linspace(-1, 1, A.shape[1]))[None] ** 1); c.put(A * (1 - m[..., None]) + np.array([200, 150, 95]) * m[..., None])
+
+
+@pic('rosette', 64, 64)
+def _(c): c.fill('e0b47c'); c.disc(.5, .5, .49, '2a1a10'); c.disc(.5, .5, .44, 'e9d3a4'); c.disc(.5, .5, .41, '0c0806')
+
+
+# ---------------------------------------------------------------- street
+@pic('fire', 380, 190)
+def _(c):
+    c.fill('b81d1a')
+    for x in (.25, .75):
+        c.box(x - .20, .06, x + .20, .94, 'f3ede0', r=.03); c.text(x, .17, 'מטף כיבוי', .13, 'b81d1a', 'heebo-900', maxw=.36); c.text(x, .31, 'אבקה · 6 ק״ג', .075, '1d1d1d', 'heebo-700', maxw=.34)
+        for i, t in enumerate(('לשלוף נצרה', 'לכוון לבסיס האש', 'ללחוץ')): y = .46 + .14 * i; c.disc(x + .155, y, .048, 'b81d1a'); c.text(x + .155, y, str(i + 1), .06, 'ffffff', 'heebo-900'); c.text(x + .118, y, t, .060, '1d1d1d', 'heebo-700', a='rm', maxw=.27)
+        c.box(x - .20, .86, x + .20, .94, 'e2b21f')
+
+
+@pic('gas', 260, 110)
+def _(c):
+    c.fill('c2c6c8'); c.noise(6, 1, 3)
+    for x in (.25, .75): c.text(x - .03, .36, 'גז', .42, 'b8281f', 'heebo-900', maxw=.3); c.text(x, .74, '12 ק״ג · דליק מאוד', .13, '2a2c30', 'heebo-700', maxw=.42); c.poly([(x + .12, .56), (x + .095, .40), (x + .115, .28), (x + .12, .10), (x + .145, .26), (x + .16, .40), (x + .14, .56)], 'b8281f')
+
+
+@pic('water_can', 200, 170)
+def _(c): c.fill('2f74b5'); c.text(.5, .40, 'מים', .40, 'f4f8fb', 'heebo-900', maxw=.86); c.text(.5, .76, 'לשתייה, לא לריב', .12, 'dcebf7', 'heebo-700', maxw=.86)
+
+
+@pic('crate', 360, 120)
+def _(c): c.fill('b3221f'); c.text(.5, .42, 'קולה כרמל', .46, 'fbeedd', 'secular-one-400', maxw=.86); c.text(.5, .82, 'ארגז בפיקדון. כן, גם זה', .12, 'fbeedd', 'heebo-700', maxw=.8)
+
+
+@pic('fragile', 270, 180)
+def _(c):
+    c.raw = None; c.fill('d9b98a'); k = '8c2f22'; c.text(.40, .36, 'שביר', .36, k, 'heebo-900', maxw=.56); c.text(.40, .74, 'או שכבר נשבר', .13, k, 'heebo-700', maxw=.56)
+    for x in (.78, .90): c.poly([(x, .20), (x - .05, .38), (x - .018, .38), (x - .018, .72), (x + .018, .72), (x + .018, .38), (x + .05, .38)], k)
+    c.box(.72, .78, .96, .82, k)
+    A = c.arr(); m = sstep(.55, .9, vn(A.shape[1], A.shape[0], 60, 40, 7)) * .5; c.put(A * (1 - m[..., None]) + np.array([217, 185, 138]) * m[..., None])
+
+
+@pic('parcel', 240, 150)
+def _(c):
+    c.fill('f4f1ea'); c.box(0, 0, 1, .20, '1e2a38'); c.text(.5, .10, 'שליח עד הלובי', .12, 'ffffff', 'heebo-900', maxw=.8); c.text(.94, .33, 'לכבוד:', .075, '444444', 'heebo-500', a='rm'); c.text(.94, .47, 'קומה 4, בלי מעלית', .095, '111111', 'heebo-800', a='rm', maxw=.6); c.text(.94, .61, 'קוד לבניין: נשכח', .075, '111111', 'heebo-500', a='rm', maxw=.6); c.bars(.08, .72, .92, .93, 5); c.box(.06, .28, .28, .62, None, o='111111', w=.012); c.text(.17, .45, 'TLV', .12, '111111', 'heebo-900', maxw=.2)
+
+
+@pic('menu_a', 230, 360)
+def _(c):
+    c.fill('23282a'); c.noise(5, 2, 4); w = 'f2efe6'
+    c.text(.5, .09, 'קפה פינה', .060, 'f0c75e', 'amatic-sc-700', maxw=.8); c.line([(.15, .15), (.85, .15)], w, .004); f = 'amatic-sc-700'
+    for y, a, b in ((.25, 'היום:', 'שקשוקה'), (.45, 'מחר:', 'שאריות שקשוקה'), (.65, 'מחרתיים:', 'נראה')): c.text(.5, y - .015, a, .040, '9fd0c8', f, maxw=.8); c.text(.5, y + .065, b, .062, w, f, maxw=.86)
+    c.text(.5, .86, 'הקפה על חשבון מי שנשאר', .036, 'f29c8a', f, maxw=.86)
+
+
+@pic('menu_b', 230, 360)
+def _(c):
+    c.fill('23282a'); c.noise(5, 2, 9); w = 'f2efe6'; f = 'amatic-sc-700'
+    for y, t, h, k in ((.13, 'השירותים', .070, w), (.25, 'ללקוחות בלבד', .062, w), (.44, 'מפגינים?', .066, 'f0c75e'), (.57, 'נו, טוב.', .056, w), (.68, 'תיכנסו', .072, w)): c.text(.5, y, t, h, k, f, maxw=.86)
+    c.line([(.28, .86), (.72, .86)], '9fd0c8', .008); c.poly([(.20, .86), (.30, .835), (.30, .885)], '9fd0c8')
+
+
+@pic('stripes', 320, 64)
+def _(c):
+    c.fill('f1efe8')
+    for i in range(-1, 8): x = i * .16; c.poly([(x, 1), (x + .08, 1), (x + .28, 0), (x + .20, 0)], 'c62a1e')
+
+
+@pic('aid', 220, 150)
+def _(c): c.fill('1f7a4c'); c.box(.39, .10, .61, .60, None); c.box(.455, .10, .545, .58, 'ffffff'); c.box(.36, .27, .64, .41, 'ffffff'); c.text(.5, .77, 'עזרה ראשונה', .19, 'ffffff', 'heebo-900', maxw=.88)
+
+
+@pic('aed', 220, 170)
+def _(c):
+    c.fill('f2c318'); c.disc(.42, .30, .13, 'c4271c'); c.disc(.58, .30, .13, 'c4271c'); c.poly([(.335, .36), (.665, .36), (.5, .62)], 'c4271c'); c.poly([(.53, .20), (.44, .38), (.50, .38), (.46, .54), (.57, .33), (.505, .33)], 'ffffff'); c.text(.5, .78, 'דפיברילטור', .15, '1c1c1c', 'heebo-900', maxw=.88); c.text(.5, .925, 'AED', .08, '1c1c1c', 'heebo-800')

@@ -56,7 +56,7 @@ def weight(c, h, *keys): c.ch[h + 'w'] = [(float(t), [float(v)]) for t, v in key
 E1, E2, F1, F2 = (-.36, -.93, -.05), (-.55, -.83, -.08), (.36, -.93, -.05), (.30, -.95, .05)     # elbow poles while aiming: right hand pistol / long gun, left hand pistol / long gun
 def right(c, gun, pole=E1):
     """right hand on the grip; the hand frame of the game (bodies.js `handR`) then has its z axis along the barrel"""
-    c.frame['rh'] = 'up'; c.grip.add('rh'); zero(c, 'rh', lambda t: gun.at(t)[0]); zero(c, 'rha', gun.dir((0, 1, 0))); zero(c, 'rhp', gun.dir((1, 0, 0))); c.k('rhe', *(pole if isinstance(pole, list) else [pole])); return c
+    c.frame['rh'] = 'up'; c.grip.add('rh'); c.exact.add('rh'); zero(c, 'rh', lambda t: gun.at(t)[0]); zero(c, 'rha', gun.dir((0, 1, 0))); zero(c, 'rhp', gun.dir((1, 0, 0))); c.k('rhe', *(pole if isinstance(pole, list) else [pole])); return c
 def left(c, gun, *keys, pole=F1):
     """left hand: keys (t, pose) in the frame `up`, ('g', t, pose) in the axes of the gun, ('g', t0, t1, pose) = stays on the gun"""
     q = []

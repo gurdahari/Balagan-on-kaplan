@@ -30,8 +30,9 @@ export class Things {
   /** { box, mass, col:{t,c,h}, grip2, tip, tags, parts, ... } of docs/THINGS.md */
   item(name) { return this.items[name]; }
   /** vertices v0.. and index ranges [[i0, n, shift]..] of the pack -> geometry */
-  geo(v0, nv, R) {
+  geo(v0, nv, R, it) {
     const b = this.buf, P = new Int16Array(nv*4), N = new Int8Array(nv*4), C = new Uint8Array(nv*4); for (let i = 0, j = v0; i < nv; i++, j++) { P[i*4] = b.p[j*3]; P[i*4+1] = b.p[j*3+1]; P[i*4+2] = b.p[j*3+2]; N[i*4] = b.n[j*3]; N[i*4+1] = b.n[j*3+1]; N[i*4+2] = b.n[j*3+2]; C[i*4] = b.c[j*3]; C[i*4+1] = b.c[j*3+1]; C[i*4+2] = b.c[j*3+2]; C[i*4+3] = b.m[j]; }
+    if (it.of) { const q = new THREE.Quaternion(...it.turn), v = new THREE.Vector3(), m = it.shift.map(x => x/this.unit); for (let i = 0; i < nv*4; i += 4) { v.set(P[i], P[i+1], P[i+2]).applyQuaternion(q); for (let k = 0; k < 3; k++) P[i+k] = Math.round(v.getComponent(k)+m[k]); v.set(N[i], N[i+1], N[i+2]).applyQuaternion(q); for (let k = 0; k < 3; k++) N[i+k] = Math.round(v.getComponent(k)); } } // the same model held in another way
     let n = 0; for (const r of R) n += r[1]; const X = new Uint16Array(n); n = 0; for (const [i0, k, sh] of R) for (let i = 0; i < k; i++) X[n++] = b.ix[i0+i]-sh;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 4)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aCo', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(b.uv.slice(v0*2, (v0+nv)*2), 2, true)); g.setIndex(new THREE.BufferAttribute(X, 1)); return g;
   }
@@ -44,11 +45,11 @@ export class Things {
   /** instanced mesh(es) of a variant, made on first use: .more = its glass, .far = far level beyond the distance .d2, nothing beyond .end */
   slot(key) {
     let s = this.made.get(key); if (s !== undefined) return s; const c = this.cut(key); if (!c) { if (this.buf) this.made.set(key, null); return null; } const b = c.it.box, size = Math.max(b[3]-b[0], b[4]-b[1], b[5]-b[2]), B = this.B;
-    for (const [R, m] of [[c.T, this.glass], [c.S, this.mat]]) { if (!R.length) continue; const q = B.slot(this.geo(c.v0, c.nv, R), m, this.depth, m === this.mat && size > .12, 2); q.o.name = key; q.more = s; s = q; }
+    for (const [R, m] of [[c.T, this.glass], [c.S, this.mat]]) { if (!R.length) continue; const q = B.slot(this.geo(c.v0, c.nv, R, c.it), m, this.depth, m === this.mat && size > .12, 2); q.o.name = key; q.def = c.it.tint; q.more = s; s = q; }
     s.d2 = Math.min(16, 3.2+6*size)**2; s.end2 = Math.min(160, 8+size*170)**2; s.far = null; this.made.set(key, s); if (!key.includes('~') && !key.includes('#')) s.far = this.slot(key + '~'); return s;
   }
   /** the mesh to draw an item with at this place, null = too small to be seen */
   near(name, x, y, z) { const s = this.slot(name); if (!s) return null; const c = this.B.R.cam, p = c.position, k = c.fov/60, d = ((x-p.x)**2+(y-p.y)**2+(z-p.z)**2)*k*k; return d > s.end2 ? null : d > s.d2 && s.far ? s.far : s; }
   /** a thing on its own: place of its origin, turn (quaternion), size, colour of its tint parts, cell of the sign sheet */
-  put(name, x, y, z, Q, s = 1, tint, cell = 0, room = false) { for (let p = this.near(name, x, y, z); p; p = p.more) { const o = p.at(), A = p.A; A[o] = x; A[o+1] = y; A[o+2] = z; A[o+3] = s; A[o+4] = Q.x; A[o+5] = Q.y; A[o+6] = Q.z; A[o+7] = Q.w; A[o+8] = A[o+9] = A[o+10] = A[o+11] = A[o+12] = A[o+13] = A[o+14] = 0; A[o+15] = FREE; A[o+16] = tint ? tint[0] : 1; A[o+17] = tint ? tint[1] : 1; A[o+18] = tint ? tint[2] : 1; A[o+19] = (cell+(room ? 510 : 0))/255; } }
+  put(name, x, y, z, Q, s = 1, tint, cell = 0, room = false) { for (let p = this.near(name, x, y, z); p; p = p.more) { const o = p.at(), A = p.A; tint ||= p.def; A[o] = x; A[o+1] = y; A[o+2] = z; A[o+3] = s; A[o+4] = Q.x; A[o+5] = Q.y; A[o+6] = Q.z; A[o+7] = Q.w; A[o+8] = A[o+9] = A[o+10] = A[o+11] = A[o+12] = A[o+13] = A[o+14] = 0; A[o+15] = FREE; A[o+16] = tint ? tint[0] : 1; A[o+17] = tint ? tint[1] : 1; A[o+18] = tint ? tint[2] : 1; A[o+19] = (cell+(room ? 510 : 0))/255; } }
 }
