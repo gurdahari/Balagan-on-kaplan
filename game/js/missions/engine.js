@@ -28,7 +28,7 @@ Object.assign(TEXT, MT); for (const k in AFTER) { LETTERS['ms_'+k] = { k:'card',
 const css = c => '#'+c.map(v => Math.round(Math.min(1, v)*255).toString(16).padStart(2, '0')).join('');
 export class Missions {
   constructor(g) {
-    this.g = g; closed(g); this.save = new Save(g); gear(g.bodies); this.marks = new Marks(g); this.trail = new Trail(g); this.panel = new Panel(this); this.talk = new Talk(this); this.camera = new Camera(this); this.phone = new Phone(this); this.run = null; this.scene = null; this.busy = false; this.hold = false; this.old = []; this.sets = new Map(); this.wait4 = null; this.doors = []; this.roamT = 0; this.B = []; this.moment = { kind:null, n:0, t:99, phase:null }; this.nav = null;
+    this.g = g; closed(g); this.save = new Save(g); gear(g.bodies); this.marks = new Marks(g); this.trail = new Trail(g); this.panel = new Panel(this); this.talk = new Talk(this); this.camera = new Camera(this); this.phone = new Phone(this); this.run = null; this.scene = null; this.busy = false; this.hold = false; this.old = []; this.sets = new Map(); this.wait4 = null; this.doors = []; this.roamT = 0; this.loneT = 0; this.B = []; this.moment = { kind:null, n:0, t:99, phase:null }; this.nav = null;
     this.me = { get x() { return g.player.pos.x; }, get y() { return g.player.pos.y; }, get z() { return g.player.pos.z; }, get speed() { const P = g.player; return P.car ? P.car.v.speed : P.speed || 0; } };
     g.on('rally', e => { if (e?.step) Object.assign(this.moment, { kind:e.step, n:this.moment.n+1, t:0, phase:e.phase, text:e.text, who:e.who }); });
     g.on('crash', (c, e) => this.bang(c, e)); g.on('wasted', () => { if (!g.heat) g.after(2.6, () => this.onDown('wasted')); }); addEventListener('pagehide', () => this.auto()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.auto(); });
@@ -36,6 +36,8 @@ export class Missions {
   // ------------------------------------------------------------------ what is open
   /** nobody has shown this player anything yet: he gets arrows on the road and a goal line in free play too */
   get fresh() { return !Object.keys(this.save.d.done).length; }
+  /** the first three missions: the painted arrows are always there, and the way to the next mission comes back by itself */
+  get green() { return Object.keys(this.save.d.done).length < 3; }
   get story() { return CHAPTER1.find(M => !this.save.d.done[M.id]) || null; }
   get jobs() { const D = this.save.d.done; return JOBS.filter(J => !J.after || D[J.after]); }
   get all() { return CHAPTER1; }
@@ -60,7 +62,7 @@ export class Missions {
   // ------------------------------------------------------------------ playing
   start(M, o = {}) {
     if (typeof M === 'string') M = this.mission(M); if (this.run || !M) return false; const g = this.g; if (M.make) M = { ...M, ...M.make(this, o) }; this.phone.close(); this.camera.close(); this.panel.over(); this.busy = true; g.hud.hint(null);
-    const go = () => { this.tidy(); const H = g.player.hero.an; for (const s of ['arms','gest','join']) H.layer(s, null); /* no gesture of the street stays on */ for (const d of this.doors) this.unhost(d); this.nav = null; g.route = null; this.firstK = null; this.marks.clear('road'); this.run = new Run(this, M); this.bodies(M); this.start0(M); this.named = !M.title || M.quiet; g.sound.play('ui_confirm', { vol:.6 }); this.run.start(o.from || 0); };
+    const go = () => { this.tidy(); const H = g.player.hero.an; for (const s of ['arms','gest','join']) H.layer(s, null); /* no gesture of the street stays on */ for (const d of this.doors) this.unhost(d); this.nav = null; g.route = null; this.firstK = null; this.marks.clear('road'); this.marks.clear('home'); this.run = new Run(this, M); this.bodies(M); this.start0(M); this.named = !M.title || M.quiet; g.sound.play('ui_confirm', { vol:.6 }); this.run.start(o.from || 0); };
     const R = g.rally; if (R?.on && M.rally !== R.R.era && M.rally !== true) this.cover(() => { R.stop(); go(); }); else go(); return true;
   }
   /** bodies of everybody who will appear are fetched at once, so that nobody enters the picture late */
@@ -155,7 +157,7 @@ export class Missions {
   pre(h) { const c = this.g.player.car; if (c && (this.scene || this.hold || this.wait4 || this.dark)) { const i = c.v.input; i.throttle = 0; i.brake = 1; i.hand = 1; if (c.v.speed < .4) i.steer = 0; } const m = this.run; if (m) for (const k in m.A) { const a = m.A[k]; if (a instanceof Ride) a.pre(h); } }
   update(dt) {
     const g = this.g, m = this.run; if (dt > 0 && g.started && g.state === 'play') { const s = this.save.d.stats, P = g.player; s.time += dt; if (P.car) s.km += P.car.v.speed*dt/1000; this.moment.t += dt; this.talk.update(dt); this.scene?.update(dt); this.phone.update(dt); this.zone(dt); this.care(dt); if (m) { m.tip = null; m.tick(dt); if (!this.named && !this.scene && this.run === m && !m.over) { this.named = true; g.hud.title(t(m.M.title), m.M.sub ? t(m.M.sub) : '', 3600); } } else this.roam(dt); this.stage(dt); if (this.panel.resT && g.time > this.panel.resT) this.panel.over(); if (this.cash !== undefined && P.money !== this.cash) { const v = P.money-this.cash; this.cash = P.money; const d = this.save.d; d.bank.unshift({ t:v < 0 ? 'm_spent' : 'm_got', v, h:+g.sky.hours.toFixed(2) }); d.bank.length = Math.min(40, d.bank.length); } }
-    if (m) for (const k in m.A) if (m.A[k] instanceof Ride) m.A[k].update(dt); for (const a of this.old) if (a instanceof Ride) a.update(dt); for (const d of this.doors) if (d.A) for (const k in d.A) if (d.A[k] instanceof Ride) d.A[k].update(dt); this.marks.update(dt); this.trail.update(dt, this.fresh, this.scene || this.dark || this.wait4 || this.camera.on || g.map?.on);
+    if (m) for (const k in m.A) if (m.A[k] instanceof Ride) m.A[k].update(dt); for (const a of this.old) if (a instanceof Ride) a.update(dt); for (const d of this.doors) if (d.A) for (const k in d.A) if (d.A[k] instanceof Ride) d.A[k].update(dt); this.marks.update(dt); this.trail.update(dt, this.green, this.scene || this.dark || this.wait4 || this.camera.on || g.map?.on);
   }
   /** scenery that belongs to the story, wherever the player comes near */
   stage(dt) { if ((this.setT = (this.setT || 0)-dt) > 0) return; this.setT = .8; const p = this.g.player.pos; SETS.forEach((S, i) => { const d = Math.hypot(S.at[0]-p.x, S.at[1]-p.z), on = this.sets.get(i); if (!on && d < S.r) this.sets.set(i, S.things.map(q => new Thing(this, { ...q, x:q.at[0], z:q.at[1], yaw:q.at[2] || 0 }))); else if (on && d > S.r+40) { for (const q of on) q.gone(); this.sets.delete(i); } }); if (this.old.length) this.tidy(false); }
@@ -167,7 +169,8 @@ export class Missions {
     // an invitation for the next mission, the way to the first one is shown without asking
     if (this.callT > 0 && !this.run && (this.callT -= dt) <= 0) this.friend(); const S = this.story; if (this.quiet > 0) this.quiet -= dt; else if (S && !d.seen[S.id] && !g.rally?.on) { d.seen[S.id] = 1; const v = S.invite; if (v) this.sms(S.who, v, { m:S.id }); if (!this.nav) this.lead(this.place(S.at), S.id); }
     this.first(S, dt); this.fame(dt);
-    const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? show(g, v, n.x, n.z) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:v ? pts : [...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } }
+    const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? show(g, v, n.x, n.z) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:v ? pts : [...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } if (n.key === 'home') { if (D < 3 || g.inside?.zone && D < 25) { this.marks.clear('home'); this.lead(null); } else if (D < 90) this.marks.set('home', { shape:'ring', x:n.x, z:n.z, r:1.2, h:1.6, col:COL.home }); } else this.marks.clear('home'); }
+    if (n || !S || !this.green || g.inside?.zone || g.rally?.on) this.loneT = 0; else if ((this.loneT += dt) > 20) this.lead(this.place(S.at), S.id);
     if ((this.saveT = (this.saveT ?? 40)-dt) < 0) { this.saveT = 40; if (P.alive && !P.hero.rag) this.save.write(); }
   }
   /** the very first way, in one sentence: where to, how, and which key when he is there */
