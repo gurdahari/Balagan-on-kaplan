@@ -26,7 +26,7 @@ export class Rooms {
     L.sort((a, b) => a.dist-b.dist); const n = Math.min(L.length, this.lv.n); for (let i = 0; i < n; i++) L[i].want = L[i].dist < r; for (const e of L.slice(n)) e.want = false;
     for (let i = this.list.length-1; i >= 0; i--) { const R = this.list[i], e = R.e; if (!L.includes(e)) e.dist = 99; if (R !== this.at && (e.dist > r+5 || !e.want && this.list.length >= this.lv.n && L[n-1]?.want && !L[n-1].room)) this.down(R); }
     const J = this.job?.R; if (J && !L.includes(J.e)) this.down(J);
-    if (!this.job && this.ready) for (let i = 0; i < n; i++) if (L[i].want && !L[i].room && this.list.length < this.lv.n) { this.start(L[i]); break; }
+    if (!this.job && this.ready) for (let i = 0; i < n; i++) if (L[i].want && !L[i].room && this.list.length < this.lv.n && L[i].plan.holes.every(h => this.g.facades.front(h.G))) { this.start(L[i]); break; }
   }
   start(e) { const p = e.plan, R = { id:e.id, e, p, kind:e.kind, unit:e.u, B:e.B, x:p.x, z:p.z, y:p.y, w:p.w, d:p.d, h:p.h, yaw:p.yaw, q:this.lv.q, up:false, open:true, locked:false, lit:1, arm:clamp(Math.min(p.w, p.d)*.62, 1.75, 2.6), pick:{}, tables:[], bar:[], doors:[], names:[e.u.he || e.u.en, e.u.en || e.u.he], at:(u, v, y = 0) => out(p, u, y, -v), in:(x, y, z) => { const a = into(p, x, y, z); return a[2] < -.12 && a[2] > -p.d && Math.abs(a[0]) < p.w/2 && a[1] > -.3 && a[1] < p.h; }, gate:u => { let b = 0, d = 1e9; for (const g of R.m.gaps) { const c = (g[0]+g[1])/2, f = Math.abs(c-u); if (f < d) { d = f; b = c; } } return b; }, walk:(a, b) => this.walk(R, a, b) }; e.room = R; this.job = { R, it:this.build(R) }; }
   /** makes the room in slices */

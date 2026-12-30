@@ -43,7 +43,9 @@ export class Make {
   }
   /** how wrong the finished room is: 0 = everything can be reached and nothing stands in a door; closes pockets of the grid that nobody can walk to */
   flaws() {
-    let c = this.unreached(); const { cells:a, seen, d } = this, W = new Ways(this); for (const n of ['keep','till']) { const q = this.spots.find(q => q.name === n); if (!q) continue; const [i, j] = W.cell(q.x, q.z); let near = false; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i+u >= 0 && i+u < this.nx && j+v >= 0 && j+v < this.nz && seen[(j+v)*this.nx+i+u]) near = true; if (!near || q.z < this.z0) c += 20; }
+    // the player is broader than the grid of the others: the till has to be within his reach too
+    let c = 0; { const T = this.spots.find(q => q.name === 'till'), w = T && new Ways({ x0:this.x0, w:this.w, nx:Math.ceil(this.w/CELL), nz:Math.ceil(this.d/CELL)+4, cells:this.grid(.27) }), P = T && w.find((this.gaps[0][0]+this.gaps[0][1])/2, -.5, T.x, T.z), e = P && P[P.length-2] || P?.[0]; if (T && (!P || Math.hypot(e[0]-T.x, e[1]-T.z) > 9 || !w.near(T.x, T.z, .55))) c += 9; }
+    c += this.unreached(); const { cells:a, seen, d } = this, W = new Ways(this); for (const n of ['keep','till']) { const q = this.spots.find(q => q.name === n); if (!q) continue; const [i, j] = W.cell(q.x, q.z); let near = false; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i+u >= 0 && i+u < this.nx && j+v >= 0 && j+v < this.nz && seen[(j+v)*this.nx+i+u]) near = true; if (!near || q.z < this.z0) c += 20; }
     // customers do not have to walk through the place of the person behind the counter
     const K0 = this.spots.find(q => q.name === 'keep'), T0 = this.spots.find(q => q.name === 'till'); if (K0 && T0) { const P = W.find((this.gaps[0][0]+this.gaps[0][1])/2, -.5, T0.x, T0.z); if (P) for (let i = 1, a = P[0]; i < P.length; a = P[i++]) for (let k = 0; k <= 8; k++) if (Math.hypot(a[0]+(P[i][0]-a[0])*k/8-K0.x, a[1]+(P[i][1]-a[1])*k/8-K0.z) < .42) { c += 8; i = 99; break; } }
     for (const h of this.hits) { if (h.shell || h.front || h.floor || h.y+h.hy < .2 || h.y-h.hy > 1.6) continue; const k = Math.abs(Math.cos(h.yaw)), s = Math.abs(Math.sin(h.yaw)), X = h.hx*k+h.hz*s, Z = h.hx*s+h.hz*k; if (h.z+Z > (d > 3 ? -.92 : -.74)) for (const [u, v] of this.gaps) if (Math.min(h.x+X, v-.1)-Math.max(h.x-X, u+.1) > .03) c += 5; if (h.x-X < this.x0-.12 || h.x+X > this.x1+.12 || h.z-Z < this.z0-.12) c += 3; }
@@ -80,8 +82,9 @@ export class Make {
   way(i) { return i === undefined ? [Math.min(...this.gaps.map(d => d[0])), Math.max(...this.gaps.map(d => d[1]))] : this.gaps[i]; }
   // ------------------------------------------------------------------ at the end
   /** grid of cells of .25 m where people can walk: 1 = blocked */
-  grid() {
-    const nx = this.nx = Math.ceil(this.w/CELL), nz = this.nz = Math.ceil(this.d/CELL)+4, a = new Uint8Array(nx*nz), R = .19; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = this.x0+(i+.5)*this.w/nx, z = .75-(j+.5)*CELL; if (x < this.x0+R-.03 || x > this.x1-R+.03 || z < this.z0+R-.03) a[j*nx+i] = 1; }
+  /** R = how wide a walker is: .19 for the people of the shop, .27 for the player */
+  grid(R = .19) {
+    const nx = this.nx = Math.ceil(this.w/CELL), nz = this.nz = Math.ceil(this.d/CELL)+4, a = new Uint8Array(nx*nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = this.x0+(i+.5)*this.w/nx, z = .75-(j+.5)*CELL; if (x < this.x0+R-.03 || x > this.x1-R+.03 || z < this.z0+R-.03) a[j*nx+i] = 1; }
     for (const q of this.hits) { if (q.shell && !(q.y-q.hy < .1 && q.z+q.hz > -.05 && q.hx < 2) || q.floor || q.y-q.hy > 1.5 || q.y+q.hy < .12) continue; const c = Math.cos(q.yaw), s = Math.sin(q.yaw), B = Math.hypot(q.hx, q.hz)+R, X = v => Math.floor((v-this.x0)/this.w*nx), Z = v => Math.floor((.75-v)/CELL); for (let j = Math.max(0, Z(q.z+B)); j <= Math.min(nz-1, Z(q.z-B)); j++) for (let i = Math.max(0, X(q.x-B)); i <= Math.min(nx-1, X(q.x+B)); i++) { const x = this.x0+(i+.5)*this.w/nx-q.x, z = .75-(j+.5)*CELL-q.z, u = Math.abs(x*c-z*s)-q.hx, v = Math.abs(x*s+z*c)-q.hz; if (Math.max(u, v, 0) === 0 || Math.hypot(Math.max(u, 0), Math.max(v, 0)) < R) a[j*nx+i] = 1; } }
     return this.cells = a;
   }
@@ -92,6 +95,8 @@ export class Ways {
   cell(x, z) { return [clamp(Math.floor((x-this.x0)/this.w*this.nx), 0, this.nx-1), clamp(Math.floor((.75-z)/CELL), 0, this.nz-1)]; }
   pos(k) { return [this.x0+(k%this.nx+.5)*this.w/this.nx, .75-(Math.floor(k/this.nx)+.5)*CELL]; }
   open(x, z) { const [i, j] = this.cell(x, z); return !this.a[j*this.nx+i]; }
+  /** is there a free cell within r metres? */
+  near(x, z, r) { const k = this.free(x, z); if (k < 0) return false; const q = this.pos(k); return Math.hypot(q[0]-x, q[1]-z) < r; }
   /** nearest cell that is free */
   free(x, z) { const [i, j] = this.cell(x, z); let b = -1, d = 1e9; for (let r = 0; r < 7 && b < 0; r++) for (let v = -r; v <= r; v++) for (let u = -r; u <= r; u++) { if (Math.max(Math.abs(u), Math.abs(v)) !== r) continue; const I = i+u, J = j+v; if (I < 0 || J < 0 || I >= this.nx || J >= this.nz || this.a[J*this.nx+I]) continue; const p = this.pos(J*this.nx+I), q = (p[0]-x)**2+(p[1]-z)**2; if (q < d) { d = q; b = J*this.nx+I; } } return b; }
   /** [[x, z], ...] from one point to the other, null when there is no way */
