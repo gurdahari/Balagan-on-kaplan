@@ -11,10 +11,10 @@ import kit, labels
 from bake import ITEMS, ALIAS, UNIT, compile_item, lie, qrot
 from pack import write_pack, read_pack
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); CACHE = os.path.join(WORK, 'cache'); OUT = os.path.join(HERE, '../../game/assets/things')
-MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic', 'bikes']
+MODULES = ['guns', 'police', 'melee', 'bottles', 'street', 'protest', 'daily', 'food', 'head', 'body', 'medic', 'bikes', 'scenes', 'body']
 for _m in MODULES:
     if os.path.exists(os.path.join(HERE, _m + '.py')): importlib.import_module(_m)
-MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather']
+MATERIALS = ['matte', 'tint', 'sheet', 'polished_metal', 'dark_metal', 'label', 'fabric', 'rubber', 'glass', 'glow', 'plastic', 'wood', 'food', 'leather', 'screen']
 
 
 def safe(name):
@@ -53,7 +53,7 @@ NOTES = {
     'lod': 'v0, nv: range in p n c m uv; i0, ni: range in ix (values relative to v0); g0: number of indices before the first glass triangle',
     'parts': 'moving parts are contiguous sub-ranges of lod[0] at rest (v0, i0 absolute; index values relative to lod[0].v0). slide: move along axis by travel; turn: rotate about axis through pivot by angle (radians)',
     'rest': 'x y z w height: turned by this quaternion and with its origin this high above the floor the thing lies or stands by itself', 'of': 'same model as another item (same lod ranges), points have to be turned by `turn` (quaternion) and then shifted by `shift`',
-    'uv': 'only for the vertices of material 2 and 5, in their order. v = 0 at the bottom of the picture. material 5: rectangle in things.webp, colour = texture * c. material 2: 0..1 over the printed sheet, front and back both upright', 'c': 'sRGB, ambient occlusion multiplied in'}
+    'uv': 'only for the vertices of material 2, 5 and 14, in their order. v = 0 at the bottom of the picture. material 5: rectangle in things.webp, colour = texture * c. material 2: 0..1 over the printed sheet, front and back both upright', 'c': 'sRGB, ambient occlusion multiplied in'}
 
 
 def pack(names=None):
@@ -79,7 +79,7 @@ def pack(names=None):
         q, r = np.array(items[a['of']]['rest'][:4]), np.array(a['turn']) * [-1, -1, -1, 1]; q = np.r_[q[3] * r[:3] + r[3] * q[:3] + np.cross(q[:3], r[:3]), q[3] * r[3] - q[:3] @ r[:3]]; rest = [*q, items[a['of']]['rest'][4] - qrot(q, a['shift'])[1]]
         it.update({**dict(box=np.r_[P.min(0), P.max(0)], col=c, tip=T(it['tip']), grip2=None if it['grip2'] is None else T(it['grip2']), rest=rest, of=a['of'], turn=a['turn'], shift=a['shift']), **a['meta']}); items[name] = rnd({k: v for k, v in it.items() if v is not None or k == 'grip2'})
     os.makedirs(OUT, exist_ok=True); fn = os.path.join(OUT, 'things.pack.json'); B = {k: np.concatenate(v) for k, v in B.items()}
-    write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {**B, 'uv': B['uv'][np.isin(B['m'], (2, 5))]})
+    write_pack(fn, {'version': 1, 'unit': UNIT, 'labels': 'things.webp', 'materials': MATERIALS, 'notes': NOTES, 'items': items}, {**B, 'uv': B['uv'][np.isin(B['m'], (2, 5, 14))]})
     print(len(items), 'items,', nv, 'vertices,', ni // 3, 'triangles,', round(os.path.getsize(fn) / 1e6, 3), 'MB'); return items
 
 
@@ -89,7 +89,7 @@ def check():
         nonlocal bad; bad += 1; print('  !!', *a)
     n = b['n'].astype(float); l = np.linalg.norm(n, axis=1) / 127
     if (np.abs(l - 1) > .02).any(): say('normals not unit length', int((np.abs(l - 1) > .02).sum()))
-    if b['m'].max() > 13: say('material id')
+    if b['m'].max() > 14: say('material id')
     for name, it in m['items'].items():
         for i, q in enumerate(it['lod']):
             ix = b['ix'][q['i0']:q['i0'] + q['ni']].astype(int); p = b['p'][q['v0']:q['v0'] + q['nv']].astype(float) * m['unit']; mt = b['m'][q['v0']:q['v0'] + q['nv']]; T = ix.reshape(-1, 3)
@@ -117,9 +117,9 @@ beer_bottle beer_green wine_bottle arak_bottle water_bottle soda_bottle can coff
 trash_bag bin_lid brick stone tyre flowerpot fire_extinguisher jerrycan gas_bottle parcel sign_stick sign_wide sign_tall sign_hand flag_small flag_big megaphone drum drum_strap drumstick pot spoon vuvuzela air_horn whistle smoke_flare torch_light
 camera_photo camera_video microphone mic_cube_dekel mic_cube_sdera mic_cube_mazgan mic_cube_doda mic_cluster mic_boom tripod light_panel press_vest live_backpack step_ladder phone tablet laptop headphones book newspaper backpack_hand shopping_bag tote suitcase handbag wallet cash coins keys cigarette
 lighter sunglasses_hand football basketball yoga_mat guitar_case leash first_aid_kit stretcher defibrillator screwdriver spray_can paint_bucket mop tray pita_falafel sabich challah baguette
-watermelon watermelon_slice tomato egg orange banana popsicle ice_cream pizza_slice hummus_plate cake fish candle bouquet flower kippah_knit kippah_black hat_black cap bucket_hat beanie headscarf
+watermelon watermelon_slice tomato egg orange banana popsicle ice_cream pizza_slice hummus_plate cake fish candle bouquet kippah_knit kippah_black hat_black hat_straw cap bucket_hat beanie headscarf
 sunglasses glasses headphones_on helmet_bike helmet_moto helmet_open helmet_riot helmet_riot_down police_cap face_mask hard_hat press_helmet backpack delivery_bag handbag_worn sling_bag
-guitar_case_worn tallit_fringes lock_u lock_chain lock_cable lock_u_cut lock_chain_cut lock_cable_cut bolt_cutter angle_grinder pick_wire fork wine_glass shot_glass beer_glass menu_card bill_folder card_terminal remote_control kettle toothbrush watering_can'''.split()
+guitar_case_worn tallit_fringes lock_u lock_chain lock_cable lock_u_cut lock_chain_cut lock_cable_cut bolt_cutter angle_grinder pick_wire fork wine_glass shot_glass beer_glass menu_card bill_folder card_terminal remote_control kettle toothbrush watering_can phone_film phone_selfie phone_light envelope letter bill_glass table_knife tablespoon plate iced_coffee pilates_mat pilates_ring leash_six bucket rose ring_box cake_slice balloon_heart wedding_dress towel piano piano_sling piano_wreck folding_chair backgammon milk_jug cup_stack espresso_machine coffee_grinder cookie_jar plant_pot wall_chunk_1 wall_chunk_2 wall_chunk_3 glass_shard_1 glass_shard_2 glass_shard_3 glass_crumbs'''.split()
 
 if __name__ == '__main__':
     cmd, names = (sys.argv[1] if len(sys.argv) > 1 else 'list'), sys.argv[2:]
