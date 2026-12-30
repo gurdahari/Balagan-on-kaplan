@@ -64,7 +64,7 @@ export class Course {
   to(phase) {
     const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (this.free) g.sky.speed = SPEED/4; else if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); } const say = L => { C.lines = L.map(tr); };
     if (phase === 'arrive') { this.due = true; for (let a = 0; a < this.n; a++) C.off(a); this.fill(this.n*.09, true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
-    else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = r.pa(any(MARCH.host), 'march')+1; }
+    else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = (k => r.pa(MARCH.host[k], 'march'+k))(Math.floor(rnd()*MARCH.host.length))+1; }
     else if (phase === 'sit') { say(SIT.say); this.litter(); this.bonfire(); this.drivers(); this.title(SIT); r.bring(null); r.wait = 2; }
     else if (phase === 'clear') { say(RETORT); this.litter(); this.bonfire(); this.drivers(); this.police(); }
     else if (phase === 'home') { say(OVER.say); this.litter(); this.title(OVER); this.reopen(); this.shuffle(); C.song = null; C.set('calm'); r.bring(null); r.wait = 1e9; for (const a of this.M) if (this.mark[a] === 1 && C.st[a] !== OFF) this.leave(a); }

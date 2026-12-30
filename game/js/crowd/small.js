@@ -143,7 +143,7 @@ export class Small {
   }
   // ------------------------------------------------------------------ what they do
   /** the kind of line somebody next to the player says */
-  topic(p) { const o = this.o, q = this.q; if (q.phase === 'march') return rnd() < .45 ? 's_walk' : o.say; if (o.quiet) return o.say; if (q.phase === 'pack' || q.phase === 'go') return 's_bye'; if (q.phase === 'come' && rnd() < .5) return 's_come'; return rnd() < .7 ? o.say : 's_any'; }
+  topic(p) { const o = this.o, q = this.q; if (this.g.sky.rain > .3 && rnd() < .35) return 's_wet'; if (q.phase === 'march') return rnd() < .45 ? 's_walk' : o.say; if (o.quiet) return o.say; if (q.phase === 'pack' || q.phase === 'go') return 's_bye'; if (q.phase === 'come' && rnd() < .5) return 's_come'; return rnd() < .7 ? o.say : 's_any'; }
   /** the chants of this gathering that can be heard, for the player too */
   heard() { const L = this.o.chants || [], I = this.g.sound?.idx, q = I ? L.filter(n => I[n]) : L; return q.length ? rnd() < .3 ? L : q : L.length ? L : ['chant_oh']; }
   /** the player has started something and they take it over */
@@ -213,7 +213,7 @@ export class Small {
   }
   /** twice a second: has fright scattered them, does it rain, is everybody gone? */
   look() {
-    const C = this.crowd, q = this.q; let run = 0, here = 0; for (let a = 0; a < C.n; a++) { if (C.st[a] === OFF) continue; here++; if (C.st[a] === RUN) run++; } if (/come|stand|march/.test(q.phase)) { /* they run for good when most of them run, and for longer than the first fright; otherwise they stop, look round and come back */ this.fled = run > 3 && run > here*.45 ? (this.fled || 0)+.5 : 0; if (this.fled > 2.4 || run > here*.8 && run > 3) { this.fled = 0; this.panic = true; q.to('go'); } this.wet = this.g.sky.rain > .35 ? this.wet+.6 : 0; if (this.wet > 25 && !this.o.stay) q.end(); } if (q.phase === 'go' && !here && !this.due?.length) q.over();
+    const C = this.crowd, q = this.q; let run = 0, here = 0; for (let a = 0; a < C.n; a++) { if (C.st[a] === OFF) continue; here++; if (C.st[a] === RUN) run++; } if (/come|stand|march/.test(q.phase)) { /* they run for good when most of them run, and for longer than the first fright; otherwise they stop, look round and come back */ this.fled = run > 3 && run > here*.45 ? (this.fled || 0)+.5 : 0; if (this.fled > 2.4 || run > here*.8 && run > 3) { this.fled = 0; this.panic = true; q.to('go'); } this.wet = this.g.sky.rain > .35 ? this.wet+.6 : 0; if (this.wet > (q.phase === 'march' ? 130 : 50) && !this.o.stay) q.end(); /* nobody goes home because of the first drops: standing for 40 s of real rain, marching for almost two minutes */ } if (q.phase === 'go' && !here && !this.due?.length) q.over();
   }
   /** the phase has changed */
   to(p) {
