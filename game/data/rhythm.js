@@ -102,6 +102,11 @@ export const COMMON = {
   bus:{ w:'2100006ghgecbbbcegihc975', t:'2100006ghgecbbbcegihdba8', f:'5210004accba974100000000', s:'000000000000000000026985' },
   line:{ w:'000000000000000000000000', t:'000000000000000000000000', f:'000000000000000000444444', s:'440000000244444442000000' },
 };
+/** what drives, in signs like above, times the usual share of the kind (data/traffic.js, z = 2 times as many): vans and lorries bring the goods before the shops open, shared taxis also on Shabbat. Taxis, buses and scooters follow COMMON */
+export const WHEELS = {
+  van:{ w:'523259rxzwqmkjigdb976543', t:'523259rxzwqmkjigdb976543', f:'51235aqvyvpjd97654443333', s:'221112222222222222222334' }, truck:{ w:'0023avzywsnjgfdb63211100', t:'0023avzywsnjgfdb63211100', f:'0022atyxsmf9420000000000', s:'000000000000000000000000' },
+  sherut:{ w:'864247eijigffffgijjigeca', t:'a64247eijigffffgijjihhgf', f:'d95347eghihhgfeccdefgffe', s:'da5432358bdefffffeefhgeb' }, sport:{ w:'c9643347aaaabbcccdefghge', t:'c9643347aaaabbcccefhijkk', f:'klie8445aceggfedccefhijk', s:'kkfb7434aceggfedccefhhge' },
+};
 /** share of a character in COMMON (1 = as the curve says) */
 export const SHARE = {
   night:{ run:.6, dog:1.1, bike:1, scooter:1.3, rider:1.6, bus:1 }, boule:{ run:2, dog:2, bike:2.4, scooter:2.2, rider:1.4, bus:.2 }, food:{ run:.6, dog:1, bike:1.2, scooter:1.4, rider:1.6, bus:1 }, square:{ run:1.2, dog:2, bike:1.6, scooter:1.6, rider:.8, bus:0 },
@@ -178,6 +183,9 @@ export const MODS = {
   match:{ walk:.6, stand:1.5, sit:1.3, car:.6, rider:1.6 }, after:{ walk:1.5, stand:1.6, car:1.5 }, holiday:{ walk:.85, stand:.9, sit:1, run:1, dog:1, car:.6, bus:0 }, rally:{ walk:1.7, stand:1.6, car:1.3 },
   winter:{ walk:[1, .92, .88], stand:[1, .88, .8], sit:[1, .62, .45], table:[1, .85, .75] }, summer:{ walk:[.88, 1.12, 1.2], stand:[.85, 1.15, 1.25], sit:[.8, 1.2, 1.3], table:[.8, 1.1, 1.15] },
 };
+/** what only some days have, drawn from the number of the day in the diary (game.rally.cal): no two Mondays are the same. noise = by how much a place is fuller or emptier than usual; hot = one or two places are full for no reason one could name;
+ *  match = an evening of football (chance by day of the week, from Sunday; from, to, hours of noise afterwards); rally = people on their way to it, r = metres round the place, before and after it by hours */
+export const DAYS = { noise:.24, hot:{ n:[1, 2], k:1.5 }, match:{ p:[.25, .3, .3, .3, .12, 0, .4], at:[20.4, 22.3], after:1.1 }, rally:{ at:[-60, 66], r:760, before:2.2, late:1.6 } };
 /** Sunday differs from the other workdays: [hour from, to, factor on walk]: everybody is late, with coffee; soldiers go back; the evening is quiet */
 export const SUNDAY = { walk:[[7, 10, 1.15], [18, 24, .82]], sold:[[6, 11, 5]] }, THURSDAY = { sold:[[13, 20, 4]] };
 /** by quality: r = how far people exist (m), all = most of them, k = share of the numbers above, pic = from here on they are pictures (m), whole = up to here they are whole persons with a life of their own (m), figs = most figures in between; cars = moving cars with a driver on rails, wheels = bicycles, scooters and riders */

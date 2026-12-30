@@ -7,16 +7,26 @@
 - **KINDS**: 15 characters. One string of 24 signs (0-9 a-z = 0-35) for people walking, standing, sitting and for moving cars, for Sunday to Wednesday, Thursday, Friday and Shabbat. The days are days of the calendar: one in the morning on a Friday is the end of Thursday evening. The signs are levels; `GROW` in `js/town/rhythm.js` turns them into persons on 100 m of pavement and cars on 200 m of one lane, faster than linear, so that a quiet street is really empty.
 - **COMMON** times **SHARE**: runners, dogs, bicycles, scooters, delivery riders, taxis, buses, the free weekend lines.
 - **WHO**, **TYPES**, **GOALS**: who walks there at which hour, how these people look and walk, with whom, and where they go (real doors: 1,089 shops, 3,343 houses, 109 synagogues, stations, stops, parks), with opening hours.
+- **TABLES**: how many tables are taken in bars, cafes and restaurants by weekday and hour (inside and outside; `Dining.busy` asks here).
+- **WHEELS**: which vehicles drive when: vans and lorries before the shops open, no buses on Shabbat, shared taxis also then, riders in the evening.
+- **DAYS**: what makes one Monday different from the next: every place is a little fuller or emptier, one or two are full for no reason one could name, evenings of football, people on their way to the rally of the diary (`game.rally.cal`) and home from it. Drawn from the number of the day in the diary, so a day stays the same when one loads the game again.
 - **MODS**: rain, rocket alarm, football evening, holiday, rally, summer and winter. **SUNDAY**, **THURSDAY**: late people with coffee, soldiers going back and coming home.
 - **LEVELS**: how many of them a quality level can carry.
 
 ## The engine
-`rhythm.js` reads the rows and knows the area of every place. `ways.js` has the pavements as tables: free lanes of every stretch and the shortest way from everywhere to a goal, worked out in small portions. `goals.js` keeps some goals of every kind round the player. `town.js` counts per cell of 64 m, sends people and takes them away where nobody looks (or through a door), and gives each of them one of three stages:
+`rhythm.js` reads the rows and knows the area of every place. `ways.js` has the pavements as tables: free lanes of every stretch and the shortest way from everywhere to a goal, worked out in small portions. `goals.js` keeps some goals of every kind round the player. `town.js` counts per cell of 64 m (near the player as many as the row says, further out what the budget of the level leaves), sends people and takes them away where nobody looks (or through a door), and gives each of them one of three stages:
 1. a picture that moves by itself on the graphics card (`crowd/far.js`), beyond `LEVELS.pic` metres,
 2. a light figure (the body of `bodies.js`, without a mind),
 3. a whole person of `people.js` with a life of his own, for the nearest, as many as `people.cap` allows.
 
-It is the same `Person` object in all three, so clothes, step and way stay. Who belongs together (`data/company.js`, TIES) walks, waits, crosses, sits and changes stage together. `people.js` does not send walkers or guests of its own any more while the town is on (`g.town.on = false` brings the old way back). `cars.js` asks `g.town.lanes(p)` how many cars belong on the streets round the player and which street the next one gets.
+It is the same `Person` object in all three, so clothes, step and way stay. Who belongs together (`data/company.js`, TIES) walks, waits, crosses, sits and changes stage together. `people.js` does not send walkers or guests of its own any more while the town is on (`g.town.on = false` brings the old way back). `cars.js` asks `g.town.lanes(p)` how many cars belong on the streets round the player, which street the next one gets and what it is.
+
+For others:
+- `g.town.rhythm.live.match / after / alarm / holiday` may be set to 1 or 0 by an event; the numbers follow within two seconds.
+- `g.town.rhythm.v.walk[g.town.rhythm.area(x, z)]` = people on 100 m of pavement there now, `.pick(area, Math.random())` = what kind of person.
+- `g.town.fresh()` after a jump of place or time (it notices jumps by itself), `g.town.tell(150)` = numbers for a test.
+- A light person has `p.tw`; whoever needs a whole one near a place takes `g.people.list` as before, everybody within about 25 m is in it.
+- `node tools/test/town.mjs <port>` prints the table of six places at eight times.
 
 ## Where the numbers come from
 Measured or published:
