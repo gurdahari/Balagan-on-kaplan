@@ -32,7 +32,7 @@ uniform sampler2DArray mC; uniform sampler2D tG; uniform float mS[32];
 void main(){
  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 A=abs(N),c=vC; float gl=0.,bl=.5,me=0.; vec2 q=A.y>.55?vP.xz:A.x>A.z?vec2(vP.z,vP.y):vP.xy; vec3 V=normalize(vE-vP);
  if(vL==50){ gl_FragColor=vec4(c*vX*.0314*(.02+.98*uR.w),1.); return; } if(vL==51){ gl_FragColor=vec4(c*vX*.0314,1.); return; }
- if(vL<32){ float l=float(vL); vec2 u=q*mS[vL]; vec3 t=texture(mC,vec3(u.x,-u.y,l)).rgb,m=textureLod(mC,vec3(.5,.5,l),12.).rgb; c*=mix(vec3(1.),min(t/max(m,vec3(.02)),vec3(2.6)),.92); float w=vn(q*.9)*.6+vn(q*3.7)*.4; c*=.93+.14*w; 
+ if(vL<32){ float l=float(vL); vec2 u=q*mS[vL]; vec3 t=texture(mC,vec3(u.x,-u.y,l)).rgb,m=textureLod(mC,vec3(.5,.5,l),12.).rgb; c*=mix(vec3(1.),min(t/max(m,vec3(.02)),vec3(2.6)),vL==9?.30:vL==17?.55:.92); float w=vn(q*.9)*.6+vn(q*3.7)*.4; c*=.93+.14*w; 
   if(vL==13||vL==14||vL==27){ gl=vL==13?.55:.9; bl=vL==13?.22:.10; } else if(vL==15||vL==30){ gl=.42; bl=.34; } else if(vL==29){ gl=.8; bl=.12; } else if(vL==26){ me=.75; bl=.30; } else if(vL==8){ gl=.22; bl=.5; } else if(vL==25) gl=.12; bl*=.75+.5*w; }
  else if(vL>=60){ vec4 t=texture(tG,vT); c*=t.rgb; if(vL==61){ float f=.90+.10*sin(uTime*2.+vP.x); gl_FragColor=vec4(c*vX*.0314*f+c*.02,1.); return; } if(vL==62){ gl=.6; bl=.12; } else { gl=.10; bl=.5; } }
  else if(vL==40){ c*=.94+.12*vn(q*2.3); } else if(vL==41){ gl=.40; bl=.32; } else if(vL==42){ gl=1.; bl=.07; } else if(vL==43){ me=.8; bl=.26; } else if(vL==44){ me=1.; bl=.03; } else if(vL==45){ c*=.86+.22*vn(q*31.)+.06*vn(q*4.); float f=1.-max(dot(N,V),0.); c*=1.+.35*f*f; } else if(vL==46){ gl=.25; bl=.4; } else if(vL==47){ gl_FragColor=vec4(around(vP,reflect(-V,N),0.)*vec3(.90,.94,.93),1.); return; }

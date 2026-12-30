@@ -27,6 +27,6 @@ export class Landmarks {
   }
   /** world position of a local point of a landmark */
   at(L, p) { return [p[0]+L.x, p[1]+L.h, p[2]+L.z]; }
-  zone(x, y, z) { for (const q of this.zones) { const b = q.box; if (x > b[0] && x < b[3] && y > b[1] && y < b[4] && z > b[2] && z < b[5]) return q; } return null; }
+  zone(x, y, z) { for (const q of this.zones) { const b = q.box; if (x > b[0] && x < b[3] && y > b[1] && y < b[4] && z > b[2] && z < b[5] && (!q.in || q.in(x, y, z))) return q; } return null; }
   update(p, dt = 0) { for (const L of this.list) { const d = Math.hypot(L.x-p.x, L.z-p.z); for (const q of L.parts) { q.o.visible = d < q.far && d >= q.near; if (q.spin && dt) q.o.rotation.y += q.spin*dt; } } }
 }

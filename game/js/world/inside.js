@@ -180,7 +180,7 @@ export class Inside {
     P('wand', p => { p.tube([0,-.07,0], [0,.07,0], .015,.015, [.06,.06,.07], 0, 8); p.box(0, .19, 0, .030, .24, .062, [.10,.10,.115], 0); p.box(0, .315, 0, .032, .012, .064, [.80,.52,.06], 0); });
   }
   /** the name of the place for the street plate */
-  name() { const z = this.zone; if (!z) return null; const C = D.PLACES[z.L.id]; if (!C) return null; const y = this.g.player.pos.y-z.L.h+.4; let f = 0; if (C.levels) C.levels.forEach((l, i) => { if (y > l) f = i; }); return C.floors ? [`${C.he} · ${C.floors[f]}`, `${C.en} · ${C.floorsEn[f]}`] : [C.he, C.en]; }
+  name() { const z = this.zone; if (!z) return null; if (z.L.names) return z.L.names; const C = D.PLACES[z.L.id]; if (!C) return null; const y = this.g.player.pos.y-z.L.h+.4; let f = 0; if (C.levels) C.levels.forEach((l, i) => { if (y > l) f = i; }); return C.floors ? [`${C.he} · ${C.floors[f]}`, `${C.en} · ${C.floorsEn[f]}`] : [C.he, C.en]; }
   update(dt, force) {
     const g = this.g, P = g.player, me = g.started ? P.pos : g.R.cam.position, T = g.people.time; this.clock += dt; UB.value = this.clock%4096; if (!(dt > 0) && !force) return; if ((this.t -= dt) <= 0 || force) { this.t = .2; const c = g.R.cam.position; this.zone = g.landmarks.zone(me.x, me.y+1, me.z); this.eye = g.landmarks.zone(c.x, c.y, c.z); P.hero.k.room = this.zone?.indoor ? 1 : 0; this.dive(); for (const q of this.places) for (const p of q.list) p.k.room = g.landmarks.zone(p.x, (p.y ?? me.y)+.8, p.z)?.indoor ? 1 : 0; this.look(); }
     this.k = force ? (this.eye?.indoor ? 1 : 0) : damp(this.k, this.eye?.indoor ? 1 : 0, 2.6, dt); for (const q of this.places) q.update(dt, me, force); this.belt(); this.noise(dt);

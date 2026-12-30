@@ -85,7 +85,7 @@ export class Shape {
   light(i0, i1, lamps, wins, amb) {
     const { P, N, C, K } = this, L = lamps.length, W = wins.length;
     for (let i = i0; i < i1; i++) {
-      const p = i*3, q = i*4, x = P[p], y = P[p+1], z = P[p+2], nx = N[q]/127, ny = N[q+1]/127, nz = N[q+2]/127; let e = amb*(.74+.26*ny), d = .012;
+      const p = i*3, q = i*4, x = P[p], y = P[p+1], z = P[p+2], nx = N[q]/127, ny = N[q+1]/127, nz = N[q+2]/127; let e = amb*(ny < -.5 ? 1.35 : .74+.26*ny), d = .012;
       for (let l = 0; l < L; l += 5) { const dx = lamps[l]-x, dy = lamps[l+1]-y, dz = lamps[l+2]-z, r2 = dx*dx+dy*dy+dz*dz, r = Math.sqrt(r2)+1e-4, c = (dx*nx+dy*ny+dz*nz)/r, s = c > -.2 ? (c+.2)/1.2 : 0; if (s <= 0) continue; const t = dy/r, k = lamps[l+4], f = k > 0 ? t <= 0 ? .10 : .10+.90*(k > 1 ? t*t*t*t : t*t) : 1; e += lamps[l+3]*s*f/(.55+r2*.42); }
       for (let w = 0; w < W; w += 4) { const h = wins[w+3]-wins[w+1], b = wins[w+2]-wins[w], y1 = wins[w+1]+h*.55; for (let s = 0; s < 2; s++) { const dx = wins[w]+b*(.25+.5*s)-x, dy = y1-y, dz = .05-z; if (dz <= 0) continue; const r2 = dx*dx+dy*dy+dz*dz, r = Math.sqrt(r2), c = (dx*nx+dy*ny+dz*nz)/r; d += (c > -.35 ? (c+.35)/1.35 : 0)*(.25+.75*dz/r)*b*h*.5/(2.2+r2*1.15); } }
       const a = C[q+3]/255; K[q+1] = Math.min(255, e*a*128); K[q+2] = Math.min(255, d*a*255);
