@@ -96,6 +96,7 @@ Example that runs: `th_flat` in `threads_minds.js`. Your file: `game/data/dialog
   cast:{ a:'!owner' }, like:{ b:'kind>.5' },   // who can play a: must be true / is preferred
   facts:{ short:{ he:'ל{a} חסר כסף', en:'{a} is short of money' } },   // what others can hear and tell on; {a} = name, {x|y} by the sex of a, <x|y> by that of b, {c:x|y} by that of c; own:1 = private, it does not travel; of:'b' = the one it is about, when that is not a
   say:[ ['a1','a','he','en',{ gives:'short', do:'stop', mood:.4 }], ... ],
+  after:'th_x', day:['fri'],       // not needed. after: it goes on with th_x another day (the player has heard that one to its end, on another day or 20 minutes ago; its facts are known, but the first lines recall them); day: only then (fri = until 20:00, sat = Friday evening to Saturday evening)
   ends:[ { id, needs:['short'], if:'b.kind>.55 !b.broke', w:1, say:[...], do:[['b','transfer'],['a','hug','b'],['both','go','cafe']], fact:'lent', next:'th_owe' }, ... ],
   hero:[ { id:'1', needs:['room'], who:'a', say:['he','en'], ans:['he','en'], do:'laugh' } ] }   // not needed, but welcome: one or two sentences the player can put in when he has heard the fact, and what a answers
 ```
