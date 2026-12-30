@@ -36,8 +36,10 @@ export class Plan {
       const holes = (one ? [one] : own).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
       const z = SIZE[e.kind] || SIZE.shop, u = hash(e.id, 401), want = z[0]+(z[1]-z[0])*u, L = this.edges(B, o[0], o[1], nx, nz), skin = one ? .36 : .12, lo = Math.min(...must.map(m => m[0])), hi = Math.max(...must.map(m => m[1])); let best = null;
       for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x0 = -W/2+i*.35, x1 = W/2-j*.35; if (x0 > lo || x1 < hi || x1-x0 < 2) continue; const d = Math.min(want, this.reach(L, x0, x1, skin)-.30), k = Math.min(d, want)*(x1-x0-.4); if (d > 1.9 && (!best || k > best.k+.6)) best = { k, x0, x1, d }; } if (!best) continue;
-      const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-.22, z[2] || 3.3), top+.08, 4.4), c = Math.cos(yaw), s = Math.sin(yaw), cx = (best.x0+best.x1)/2;
-      P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y:B.y0+.02, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
+      // the ground of a slope must not come up through the floor, and the step at the door stays one that can be climbed
+      const c = Math.cos(yaw), s = Math.sin(yaw), cx = (best.x0+best.x1)/2, y = own[0].y+.035, T = (u, v) => this.b.city.T(o[0]+u*c-v*s, o[1]-u*s-v*c); if (Math.abs(T(0, -.5)+.145-y) > .34) continue; for (let v = .8; v < best.d; v += .8) if (Math.max(T(best.x0, v), T(cx, v), T(best.x1, v)) > y+.19) { best.d = v-.4; break; } if (best.d < 1.9) continue;
+      const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-own[0].o.dy-.22, z[2] || 3.3), top+.08, 4.4);
+      P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
     }
     for (let go = P.slice(); go.length;) { const keep = []; for (const p of go) { if (p.d >= p.want-.01) continue; const d = p.d; p.d = Math.min(p.want, d+.5); if (P.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; }
     const ok = []; for (const p of P) { if (ok.some(q => touch(p, q))) continue; ok.push(p); p.e.plan = p; }
