@@ -89,7 +89,7 @@ export class Renderer {
   get seen() { const b = new Uint16Array(4); this.r.readRenderTargetPixels(this.lum[0], 0, 0, 1, 1, b); return Math.exp(THREE.DataUtils.fromHalfFloat(b[0])); }
   fs(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.fsScene, this.fsCam); }
   render(dt, time, focus) {
-    const r = this.r, cam = this.cam; r.info.reset(); this.pieces = 0; cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
+    const r = this.r, cam = this.cam; r.info.reset(); this.pieces = 0; this.tick = (this.tick || 0)+1; cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
     r.shadowMap.enabled = true; r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.shadowMap.enabled = false; this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
     const D = this.D, t = Math.tan(cam.fov*Math.PI/360); D.tDepth.value = this.rt.depthTexture; D.uProj.value.set(t*cam.aspect, t, 0, 0); D.uNF.value.set(cam.near, cam.far);
     if (this.q.ao) { this.mAO.uniforms.uPx.value.set(1/this.W, 1/this.H); this.fs(this.mAO, this.ao1); this.mAOb.uniforms.t.value = this.ao1.texture; this.mAOb.uniforms.d.value.set(2/this.W, 0); this.fs(this.mAOb, this.ao2); this.mAOb.uniforms.t.value = this.ao2.texture; this.mAOb.uniforms.d.value.set(0, 2/this.H); this.fs(this.mAOb, this.ao1); }

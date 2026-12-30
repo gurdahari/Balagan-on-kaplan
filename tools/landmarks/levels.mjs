@@ -1,0 +1,26 @@
+// Coarser levels for the landmarks: assets/landmarks/<id>.levels.json beside every pack. usage: node tools/landmarks/levels.mjs [id ...]   (after a pack was built anew)
+// Every part is cut along the 32 m squares of render/multi.js; the levels of one square share their edge, so neighbours may show different levels.
+// meta.parts[name] = { v, i: vertices and indices of the part in the pack (the game ignores levels that do not fit), c: first bit in `cl`, lv:[[[x, z, first index, closed, open]...] per error in meta.err] }
+// cl: one bit per triangle of the full part, 1 = belongs to a closed body, whose inner side nobody can see; ix: vertex numbers inside the part
+import fs from 'fs'; import { simplify } from '../simplify.mjs';
+const R = new URL('../../game/assets/landmarks/', import.meta.url), DT = { i16:Int16Array, u16:Uint16Array, i8:Int8Array, u8:Uint8Array, u32:Uint32Array, i32:Int32Array, f32:Float32Array }, ERR = [.06, .2], CELL = 32, MIN = 200;
+const read = f => { const d = JSON.parse(fs.readFileSync(f)), B = {}; for (const k in d.buffers) { const b = d.buffers[k], u = Buffer.from(b.b64, 'base64'); B[k] = new DT[b.dtype](u.buffer.slice(u.byteOffset, u.byteOffset+u.byteLength)); } return { m:d.meta, B }; };
+/** which triangles belong to closed bodies: every edge is used once in each direction */
+function closed(P, I) {
+  const n = I.length/3, id = new Map(), pt = new Int32Array(P.length/3); for (let v = 0; v < pt.length; v++) { const k = Math.round(P[v*3]*200)+','+Math.round(P[v*3+1]*200)+','+Math.round(P[v*3+2]*200); let q = id.get(k); if (q === undefined) id.set(k, q = id.size); pt[v] = q; }
+  const E = new Map(), np = id.size, up = Array.from({ length:n }, (_, i) => i), root = t => { while (up[t] !== t) t = up[t] = up[up[t]]; return t; }, bad = new Uint8Array(n); for (let t = 0; t < n; t++) { const a = [pt[I[t*3]], pt[I[t*3+1]], pt[I[t*3+2]]]; if (a[0] === a[1] || a[1] === a[2] || a[0] === a[2]) continue; for (let j = 0; j < 3; j++) { const u = a[j], v = a[(j+1)%3], k = Math.min(u, v)*np+Math.max(u, v); let e = E.get(k); if (!e) E.set(k, e = [t, 0, 0]); else up[root(t)] = root(e[0]); e[u < v ? 1 : 2]++; } }
+  const open = new Set(); for (const e of E.values()) if (e[1] !== e[2]) open.add(root(e[0])); const vol = new Map(); for (let t = 0; t < n; t++) { const r = root(t), a = I[t*3]*3, b = I[t*3+1]*3, c = I[t*3+2]*3; vol.set(r, (vol.get(r) || 0)+P[a]*(P[b+1]*P[c+2]-P[b+2]*P[c+1])+P[a+1]*(P[b+2]*P[c]-P[b]*P[c+2])+P[a+2]*(P[b]*P[c+1]-P[b+1]*P[c])); }
+  const out = new Uint8Array(n); for (let t = 0; t < n; t++) { const r = root(t); out[t] = !open.has(root(r)) && vol.get(r) > 1e-9 ? 1 : 0; } return out;
+}
+const list = process.argv.slice(2); for (const id of list.length ? list : JSON.parse(fs.readFileSync(new URL('index.json', R)))) {
+  const { m, B } = read(new URL(id+'.pack.json', R)), [ox, , ] = m.origin, oz = -m.origin[1], X = [], parts = {}, bits = []; let S = [0, 0, 0, 0];
+  for (const p of m.parts) {
+    if (p.i/3 < MIN || p.spin || p.v > 65535) continue; const n = p.v, P = Float32Array.from(B.p.subarray(p.v0*3, (p.v0+n)*3), v => v/100), N = B.n.subarray(p.v0*3, (p.v0+n)*3), G = new Int32Array(n), I = B.ix.subarray(p.i0, p.i0+p.i), nt = p.i/3; for (let i = 0; i < n; i++) { const j = p.v0+i; G[i] = B.l[j]*4096+(B.c[j*3]>>5)*64+(B.c[j*3+1]>>5)*8+(B.c[j*3+2]>>5); }
+    const C = closed(P, I), e = parts[p.name+'.'+p.kind] = { v:n, i:p.i, c:bits.length, lv:ERR.map(() => []) }; for (let t = 0; t < nt; t++) bits.push(C[t]); while (bits.length&7) bits.push(0);
+    const sq = new Map(), of = new Map(); for (let t = 0; t < nt; t++) { const a = I[t*3]*3, b = I[t*3+1]*3, c = I[t*3+2]*3, x = Math.floor(((Math.min(P[a], P[b], P[c])+Math.max(P[a], P[b], P[c]))/2+ox)/CELL), z = Math.floor(((Math.min(P[a+2], P[b+2], P[c+2])+Math.max(P[a+2], P[b+2], P[c+2]))/2+oz)/CELL), k = x*4096+z; (sq.get(k) || sq.set(k, []).get(k)).push(t); for (const v of [a, b, c]) { const q = Math.round(P[v]*200)+','+Math.round(P[v+1]*200)+','+Math.round(P[v+2]*200), o = of.get(q); if (o === undefined) of.set(q, k); else if (o !== k) of.set(q, -1); } }
+    const lock = v => of.get(Math.round(P[v*3]*200)+','+Math.round(P[v*3+1]*200)+','+Math.round(P[v*3+2]*200)) === -1; S[0] += nt;
+    for (const [k, T] of sq) { const x = Math.floor(k/4096+.5), z = k-x*4096, J = []; for (const t of T) J.push(I[t*3], I[t*3+1], I[t*3+2]); simplify(P, N, G, J, ERR, { lock }).forEach((O, l) => { const c = closed(P, O), s = X.length; let a = 0; for (const w of [1, 0]) for (let t = 0; t < c.length; t++) if (c[t] === w) { X.push(O[t*3], O[t*3+1], O[t*3+2]); a += w; } if (O.length) e.lv[l].push([x, z, s, a, c.length-a]); S[l+1] += c.length; }); } S[3] += C.reduce((a, b) => a+b, 0);
+  }
+  const ix = Uint16Array.from(X), cl = new Uint8Array(Math.ceil(bits.length/8)); bits.forEach((b, i) => { if (b) cl[i>>3] |= 1 << (i&7); }); const b64 = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
+  fs.writeFileSync(new URL(id+'.levels.json', R), JSON.stringify({ format:'balagan-pack-1', meta:{ err:ERR, parts }, buffers:{ ix:{ dtype:'u16', shape:[ix.length], b64:b64(ix) }, cl:{ dtype:'u8', shape:[cl.length], b64:b64(cl) } } })); console.log(id, 'full', S[0], '('+Math.round(S[3]/S[0]*100)+' % closed)', ERR.map((e, i) => e*100+' cm '+S[i+1]).join(', '), Math.round(ix.byteLength/1024)+' KB');
+}
