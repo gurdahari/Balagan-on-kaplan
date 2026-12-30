@@ -41,6 +41,8 @@ const effect = s => { const q = /^(my:)?(\w+)([+-][\d.]+)$/.exec(s); return q ? 
 const rule = q => ({ ...q, after:new Set(words(q.after)), to:q.to ? words(q.to) : null });
 
 // ------------------------------------------------------------------ one mind
+/** whoever has done this to somebody does not say no to him afterwards */
+const GAVE = ['pay','apology','accept','forgive','truce','hug','kiss'];
 export class Mind {
   static n = 0;
   /** o: x, z, or p = the Person of the game */
@@ -79,7 +81,7 @@ export class Minds {
   /** W: all(x, z, r, f(mind, metres)) · things(x, z, r, f(thing, metres)) · go(act) -> seconds until it is done, or -1 = the body calls done(act) · come(role, for whom) -> a mind that arrives · room(x, z) -> may a chain live here · told(what, act) */
   constructor(W, r = Math.random) { this.W = W; this.r = r; this.t = 0; this.q = []; this.chains = []; this.n = 0; this.night = 0; this.X = new Float32Array(NAMES.length); this.L = []; this.S = []; this.near = []; this.load(DEEDS, WORLD); this.stats = { events:0, acts:0, chains:0 }; }
   /** the rows can be changed for a test */
-  load(deeds, world) { this.deeds = Object.entries(deeds).map(([id, q]) => deed(id, q)); this.by = Object.fromEntries(this.deeds.map(d => [d.id, d])); this.rules = world.map(rule); this.duty = {}; for (const d of this.deeds) for (const f of words(deeds[d.id].if)) if (/^i:(police|medic|inspector|shop|trader|cleaner|driver|dog|animal)$/.test(f)) (this.duty[f.slice(2)] ||= []).push(d); }
+  load(deeds, world) { const C = Minds.read; if (C && C.a === deeds && C.b === world) { this.deeds = C.deeds; this.by = C.by; this.rules = C.rules; this.duty = C.duty; return; } this.deeds = Object.entries(deeds).map(([id, q]) => deed(id, q)); this.by = Object.fromEntries(this.deeds.map(d => [d.id, d])); this.rules = world.map(rule); this.duty = {}; for (const d of this.deeds) for (const f of words(deeds[d.id].if)) if (/^i:(police|medic|inspector|shop|trader|cleaner|driver|dog|animal)$/.test(f)) (this.duty[f.slice(2)] ||= []).push(d); Minds.read = { a:deeds, b:world, deeds:this.deeds, by:this.by, rules:this.rules, duty:this.duty }; }
   // ---------------------------------------------------------------- something happens
   /** e: { kind, x, z, k, r, who, to, what, tags, by, acc }. who and to are minds here */
   event(e) {
@@ -114,7 +116,7 @@ export class Minds {
     });
     this.crowd = n; if (c.n >= LIMIT.acts || this.t-c.t0 > LIMIT.secs || e.step >= LIMIT.step) { c.stop = 'limit'; return; }
     // the one it was done to first, then those who are moved most; never the whole street
-    let left = LIMIT.wide+(e.k > .6 ? 1 : 0)-(c.open > 3 ? 1 : 0)-(e.step > 8 ? 1 : 0), t = this.t+(e.wait || 0)+.4+this.r()*.8; while (left > 0 && S.length) { let b = 0; for (let i = 2; i < S.length; i += 2) if (S[i+1] > S[b+1]) b = i; const m = S[b], s = S[b+1]; S[b] = S[S.length-2]; S[b+1] = S[S.length-1]; S.length -= 2; if (!c.who.has(m) && c.who.size >= LIMIT.actors) continue; if (m !== e.to && m !== e.who && this.r() > .4+s*.6) { this.W.look?.(m, e, s); continue; } this.later(t, { m, e, c }); t += .9+this.r()*1.5; left--; }
+    let left = LIMIT.wide+(e.k > .6 ? 1 : 0)-(c.open > 3 ? 1 : 0)-(e.step > 8 ? 1 : 0), t = this.t+(e.wait || 0)+.4+this.r()*.8; while (left > 0 && S.length) { let b = 0; for (let i = 2; i < S.length; i += 2) if (S[i+1] > S[b+1]) b = i; const m = S[b], s = S[b+1]; S[b] = S[S.length-2]; S[b+1] = S[S.length-1]; S.length -= 2; if (!c.who.has(m) && c.who.size >= LIMIT.actors) continue; if (m !== e.to && m !== e.who && this.r() > .4+s*.6+((this.W.wide || 1)-1)*.7) { this.W.look?.(m, e, s); continue; } this.later(t, { m, e, c }); t += .9+this.r()*1.5; left--; }
     for (let i = 0; i < S.length; i += 2) this.W.look?.(S[i], e, S[i+1]);
   }
   later(t, q) { q.t = t; q.c.open++; const Q = this.q; let i = Q.length; while (i > 0 && Q[i-1].t > t) i--; Q.splice(i, 0, q); }
@@ -137,7 +139,7 @@ export class Minds {
     const X = this.see(m, e, c), tired = e.step*.03+c.n*.012; let best = null, bs = 0;
     const beast = m.tags.has('animal'); for (const d of this.deeds) {
       if (d.beast !== beast || d.on && !d.on.has(e.kind) || (c.count[d.id] || 0) >= d.max) continue; let u = d.b; for (const i of d.I) u += d.W[i]*X[i]; if (u+d.W[AT.tie]+.3 < d.min+tired+bs) continue; // even a friend would not change it
-      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
+      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id) || d.id === 'refuse' && GAVE.some(k => c.done.has(m.id+k+t.id)))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
         const s = u+d.W[AT.tie]*X[AT.tie]-d.min-tired-(c.count[d.id] || 0)*.1+(this.r()+this.r()-1)*.26; if (s > bs) { bs = s; best = { d, t, s, key }; } break; }
     }
     return best;
@@ -178,7 +180,7 @@ export class Minds {
       case 'unseen': (ev.tags ||= new Set()).add('unseen'); break; case 'no': if (M) (m.no ||= new Set()).add(M.id); break; case 'for': if (e.to?.mind) { e.to.settle(T); e.to.feel('joy', .2); e.to.feel('fear', -.2); e.to.like(m, .3); } break;
       case 'miss': if (M && this.r() < .4) { const q = this.find(M, 3.5, p => p !== m && !p.tags.has('animal') && !p.tags.has('old')); if (q) { ev.to = q; ev.acc = true; A.missed = M; this.enter(c, q); } } break;
       case 'leave': this.exit(m, c); break; case 'out': if (M) this.exit(M, c); break; case 'free': m.tags.delete('leash'); break; case 'close': m.shut = 1; this.W.closed?.(m); break; case 'clean': this.W.cleaned?.(m); break;
-      case 'together': if (M && e.kind !== 'propose') { if (m.chem(M) > .35 && !m.partner && !M.partner && m.tags.has('single') && M.tags.has('single')) { tie(m, M, 'couple', .6); m.fresh = M.fresh = this.r() < .1 ? 0 : T; } else if (!m.partner || m.partner !== M) tie(m, M, 'friend', Math.max(.5, m.tie(M))); this.W.pair?.(m, M, c); if (this.r() < .75) { this.exit(m, c); this.exit(M, c); } } break; case 'catch': { const g = M?.found; if (M && g?.own && this.r() < .55+m.T[BRAVE]*.4) { M.found = null; M.lose(g.what); g.owner.has.push(g.what); ev.caught = true; } if (M?.tags.has('dog')) M.tags.add('leash'); break; }
+      case 'together': if (M && e.kind !== 'propose') { if (m.chem(M) > .35 && !m.partner && !M.partner && m.tags.has('single') && M.tags.has('single')) { tie(m, M, 'couple', .6); m.fresh = M.fresh = this.r() < .1 ? 0 : T; } else if (!m.partner || m.partner !== M) tie(m, M, 'friend', Math.max(.5, m.tie(M))); this.W.pair?.(m, M, c); if (this.r() < .75) { this.exit(m, c); this.exit(M, c); } } break; case 'catch': { const g = M?.found; if (M && g?.own && this.r() < .55+m.T[BRAVE]*.4) { M.found = null; M.lose(g.what); g.owner.has.push(g.what); ev.caught = true; } if (M?.tags.has('dog')) { M.tags.add('leash'); this.W.caught?.(m, M); } break; }
       case 'call': if (!c.come?.has(f.v) && !(m.of && f.v !== 'police')) { (c.come ||= new Set()).add(f.v); this.later(T+(f.v === 'police' ? 14 : 9)+this.r()*14, { come:f.v, m, e, c }); } break; case 'story': { const w = c.peak?.e || c.first; if (M && !c.known.has(M) && w.who !== M && w.to !== M) { c.known.add(M); this.touch(M, 0, w, .55); this.later(T+2+this.r()*3, { m:M, e:this.told(w, e.step+1, M, c), c }); } this.W.story?.(A, ev); break; } case 'clip': case 'money': case 'collect': this.W[f.op]?.(A, ev); break;
     }
   }
@@ -188,7 +190,7 @@ export class Minds {
   exit(m, c) { m.left = c.id; this.W.exit?.(m); }
   /** the cousin, the mother or the police turn up and hear what it was about */
   arrive(q) { const { m, c, come } = q; if (c.stop || m.out && come !== 'police') return; const n = this.W.come(come, m, p => { c.open--; if (p && !c.stop) this.here(q, p); }); if (n) this.here(q, n); else c.open++; }
-  here(q, n) { const { m, c, come, e } = q; if (come !== 'police') { n.of = m; n.like(m, .8, 'family'); m.like(n, .8, 'family'); } this.enter(c, n); const a = this.event({ kind:'arrive', x:m.x, z:m.z, k:.4, who:n, to:null, by:e }), w = c.peak?.e || e; if (a) { this.touch(n, 0, w, 1.1); this.later(this.t+1.5+this.r()*2, { m:n, e:this.told(w, a.step, n, c), c }); } }
+  here(q, n) { const { m, c, come, e } = q; if (come !== 'police') { n.of = m; n.tags.add('called'); n.like(m, .8, 'family'); m.like(n, .8, 'family'); } this.enter(c, n); const a = this.event({ kind:'arrive', x:m.x, z:m.z, k:.4, who:n, to:null, by:e }), w = c.peak?.e || e; if (a) { this.touch(n, 0, w, 1.1); this.later(this.t+1.5+this.r()*2, { m:n, e:this.told(w, a.step, n, c), c }); } }
   // ---------------------------------------------------------------- what nobody wanted
   nature(e, c) {
     if (c.stop) return; for (const R of this.rules) { if (!R.after.has(e.kind) || this.r() > R.p*clamp(e.k/.45, .5, 1.3)) continue; if (R.road && !this.W.road?.(e.x, e.z)) continue; const key = 'n'+R.gives; if ((c.count[key] || 0) >= 2) continue; c.count[key] = (c.count[key] || 0)+1; this.later(this.t+R.s[0]+this.r()*(R.s[1]-R.s[0]), { rule:R, e, c }); }

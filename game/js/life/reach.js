@@ -26,19 +26,19 @@ export class Reach {
     if (o) H.push(...o); else if (this.best && (this.stood > .45 || LOUD.test(f.k) && L.pull(f) > .9)) { H.push(['E', say2(this.best)]); if (this.known < 5) H.push(['', this.text('more')]); } const r = g.rally?.join.hint(); if (r) H.push(...r); return H.length ? H : null;
   }
   // ------------------------------------------------------------------ the key
-  /** once per frame on foot; 'tap', 'wheel' or null. sits = the player sits: a tap means getting up */
+  /** once per frame on foot; 'tap', 'wheel' or null. sits = the player sits: a tap means getting up, unless one of the first says sits() (a restaurant table) */
   input(dt, sits) {
-    const I = this.g.input, L = this.L, P = this.g.player; this.tapped = false; if (this.w) { this.steer(dt); return 'wheel'; } if (L.still > L.time && !sits) { const m = I.move(); if (Math.hypot(m[0], m[1]) > .5) { L.still = 0; if (P.hero.an.mode === 'clip') P.hero.an.loco(.2); if (L.me.deed && L.me.busy > L.time) { L.me.busy = 0; } } else { P.vx *= .8; P.vz *= .8; } }
+    const I = this.g.input, L = this.L, P = this.g.player; this.tapped = false; if (this.w) { this.steer(dt); return 'wheel'; } const own = L.first.find(p => p.modal?.()); if (own) { this.k = null; own.input(I); return 'used'; } /* a menu, a bill or a question has all keys */ if (L.still > L.time && !sits) { const m = I.move(); if (Math.hypot(m[0], m[1]) > .5) { L.still = 0; if (P.hero.an.mode === 'clip') P.hero.an.loco(.2); if (L.me.deed && L.me.busy > L.time) { L.me.busy = 0; } } else { P.vx *= .8; P.vz *= .8; } }
     if (I.press('use')) this.k = 0; else if (this.k !== null) { if (I.is('use')) { this.k += dt; if (this.k > HOLD) { this.k = null; this.open(sits); return 'wheel'; } } else { this.k = null; this.tapped = true; } }
-    let used = false; if (!sits) for (const p of L.first) if (p.input?.(this.I2)) { used = true; break; } if (!this.tapped) return null; if (used || sits) return 'tap'; const g = this.g;
+    let used = false; for (const p of L.first) if ((!sits || p.sits?.()) && p.input?.(this.I2)) { used = true; break; } if (!this.tapped) return null; if (used && sits) return 'used'; if (used || sits) return 'tap'; const g = this.g;
     if (g.missions?.hint?.()?.some(q => q[0] === 'E')) return 'tap'; if (g.inside?.hint()) g.inside.use(); else if (this.arm()) g.combat.arms.grab(); else this.go(L.focus, this.best); return 'tap';
   }
   /** does it; nothing in view = something one can do alone */
   go(t, v) { const L = this.L; if (!t || !v) { t = L.target('player'); v = L.options('player')[0]; } if (L.me.busy > L.time) return; if (!L.act('player', v, t) && t !== L.me) { this.due = 0; } else { this.due = .3; L.me.free = L.time; } }
   // ------------------------------------------------------------------ the wheel
   open(sits) {
-    const L = this.L, f = sits ? null : L.focus; let A = []; if (!sits) for (const p of L.first) for (const q of p.acts?.() || []) if (!A.some(o => o.id === q.id)) A.push({ ...q, best:q.best ?? 90, run:() => q.do(), who:p }); const t = f || L.target('player'); const O = L.options('player', t); A.push(...O.filter(q => !A.some(o => o.id === q.id))); const w = !sits && this.g.combat?.arms.near; if (w) { const h = this.g.combat.arms.hint(); if (h) A.push({ id:'grab', he:h[0][1], en:h[0][1], best:w.fix ? 27 : 75, run:() => this.g.combat.arms.grab(), who:this }); A.sort((p, q) => (q.w ?? q.best)-(p.w ?? p.best)); }
-    if (f && L.held.has(this.g.player)) for (const q of L.options('player')) if (/consume|drop|toss/.test(q.id)) A.push(Object.assign(Object.create(q), { alone:true })); this.show(f ? L.name(f) : say2(L.held.has(this.g.player) ? L.hand('player').name : UI.alone), t, this.sort(A), sits); if (this.known < 9) store.set('wheel', ++this.known);
+    const L = this.L, f = sits ? null : L.focus; let A = []; for (const p of L.first) if (!sits || p.sits?.()) for (const q of p.acts?.() || []) if (!A.some(o => o.id === q.id)) A.push({ ...q, best:q.best ?? 90, run:() => q.do(), who:p }); const t = f || L.target('player'); const O = L.options('player', t); A.push(...O.filter(q => !A.some(o => o.id === q.id))); const w = !sits && this.g.combat?.arms.near; if (w) { const h = this.g.combat.arms.hint(); if (h) A.push({ id:'grab', he:h[0][1], en:h[0][1], best:w.fix ? 27 : 75, run:() => this.g.combat.arms.grab(), who:this }); A.sort((p, q) => (q.w ?? q.best)-(p.w ?? p.best)); }
+    if (f && L.held.has(this.g.player)) for (const q of L.options('player')) if (/consume|drop|toss/.test(q.id)) A.push(Object.assign(Object.create(q), { alone:true })); const own = sits && L.first.find(p => p.sits?.() && p.title); this.show(f ? L.name(f) : own ? say2(own.title()) : say2(L.held.has(this.g.player) ? L.hand('player').name : UI.alone), t, this.sort(A), sits); if (this.known < 9) store.set('wheel', ++this.known);
   }
   /** at most eight in the ring: the best ones, the rest in groups */
   sort(A) {
