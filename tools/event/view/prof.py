@@ -1,4 +1,4 @@
-import sys, collections; sys.path.insert(0,'/home/user/balagan/tools/event'); import kit_event, gear, stages
+import sys, collections; sys.path.insert(0,''+__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'..')+''); import kit_event, gear, stages
 name=sys.argv[1]; q=int(sys.argv[2]) if len(sys.argv)>2 else 0; cnt=collections.Counter(); n=collections.Counter(); depth=[0]
 def tot(K): return sum(len(b.I)//3 for b in K.parts.values())
 def wrap(f):
