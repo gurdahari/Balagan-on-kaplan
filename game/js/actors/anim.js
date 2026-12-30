@@ -27,12 +27,16 @@ export class Skel {
   /** globals -> what the shader needs: turn and shift relative to the bind pose, 8 floats per bone */
   skin(out, o, G = this.g) { const I = this.bind; for (let b = 0; b < NB; b++, o += 8) { const k = b*7, x = G[k], y = G[k+1], z = G[k+2], w = G[k+3], a = -I[k], c = -I[k+1], d = -I[k+2], e = I[k+3], X = w*a+x*e+y*d-z*c, Y = w*c-x*d+y*e+z*a, Z = w*d+x*c-y*a+z*e, W = w*e-x*a-y*c-z*d, px = I[k+4], py = I[k+5], pz = I[k+6], ux = 2*(Y*pz-Z*py), uy = 2*(Z*px-X*pz), uz = 2*(X*py-Y*px); out[o] = X; out[o+1] = Y; out[o+2] = Z; out[o+3] = W; out[o+4] = G[k+4]-(px+W*ux+Y*uz-Z*uy); out[o+5] = G[k+5]-(py+W*uy+Z*ux-X*uz); out[o+6] = G[k+6]-(pz+W*uz+X*uy-Y*ux); out[o+7] = 0; } }
 }
+/** rotations come as the three smaller numbers of each quaternion (15 bits; the lowest bits of the first two words tell which one is missing), without the root -> 23 whole quaternions a frame */
+const unpack = A => {
+  const n = A.length/(NB-1)/3, R = new Int16Array(n*NQ), K = 32767*Math.SQRT1_2/16383; for (let f = 0, a = 0, o = 0; f < n; f++) { R[o+3] = 32767; o += 4; for (let b = 1; b < NB; b++, a += 3, o += 4) { const m = A[a]&1|(A[a+1]&1)<<1; let s = 32767*32767; for (let i = 0, k = 0; i < 4; i++) if (i !== m) { const v = ((A[a+k++]>>1)-16384)*K; s -= v*v; R[o+i] = Math.round(v); } R[o+m] = Math.round(Math.sqrt(Math.max(0, s))); } } return R;
+};
 export const FRAMES_PER_ROW = 22, TW = FRAMES_PER_ROW*NB*2;    // layout of the frame table: 2 texels per bone
 export class Clips {
   static async load(hero, some) { const p = await loadPack('assets/chars/clips.pack.json'); return new Clips(p, hero, some); }
   /** m, f = meta records with the rest pose of a man and a woman */
   constructor(p, m, f) {
-    const M = p.meta; this.R = p.buf.rot; this.P = p.buf.pos; this.skel = { m:new Skel(m, M.parents), f:new Skel(f, M.parents) }; this.by = {}; this.list = M.clips; const R = this.R;
+    const M = p.meta; this.R = unpack(p.buf.rot3); this.P = p.buf.pos; this.skel = { m:new Skel(m, M.parents), f:new Skel(f, M.parents) }; this.by = {}; this.list = M.clips; const R = this.R;
     for (const c of M.clips) { c.dur = (c.frames-1)/c.fps; c.sk = c.sex === 'f' ? this.skel.f : this.skel.m; (this.by[c.name] ||= {})[c.sex] = c; for (let i = c.start+1; i < c.start+c.frames; i++) for (let b = 0; b < NB; b++) { const k = (i*NB+b)*4, j = k-NQ; if (R[k]*R[j]+R[k+1]*R[j+1]+R[k+2]*R[j+2]+R[k+3]*R[j+3] < 0) for (let n = 0; n < 4; n++) R[k+n] = Math.max(-32767, -R[k+n]); } }
     this.bake();
   }

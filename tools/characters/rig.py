@@ -109,3 +109,20 @@ def sample(rot, pos, x):
     x = np.clip(np.asarray(x, float), 0, len(rot) - 1); i = np.minimum(np.floor(x).astype(int), len(rot) - 2); i = np.maximum(i, 0); f = x - i
     j = np.minimum(i + 1, len(rot) - 1)
     return slerp(rot[i], rot[j], np.broadcast_to(f[:, None], (len(x), rot.shape[1]))), pos[i] * (1 - f[:, None]) + pos[j] * f[:, None]
+
+# ---- rotations in clips.pack.json: the three smaller numbers of every quaternion, 15 bits each; the lowest bits of the first two words tell which one is missing; the root never turns and is not stored
+def pack_rot(q):
+    """[n, 23, 4] unit quaternions -> uint16 [n, 66]; one row per frame, so that tools/publish/squeeze.py can store differences between frames"""
+    q = np.asarray(q, float)[:, 1:]; q = q / np.linalg.norm(q, axis=-1, keepdims=True); i = np.abs(q).argmax(-1); q = q * np.where(np.take_along_axis(q, i[..., None], -1) < 0, -1.0, 1.0)
+    o = np.array([[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]])[i]; v = np.round(np.take_along_axis(q, o, -1) * np.sqrt(2) * 16383).astype(int) + 16384; v = v * 2; v[..., 0] += i & 1; v[..., 1] += i >> 1; return v.astype(np.uint16).reshape(len(v), -1)
+def unpack_rot(a):
+    a = np.asarray(a).astype(int).reshape(len(a), -1, 3); i = (a[..., 0] & 1) + 2 * (a[..., 1] & 1); v = ((a >> 1) - 16384) / 16383 / np.sqrt(2); o = np.array([[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]])[i]; q = np.zeros(a.shape[:2] + (4,))
+    np.put_along_axis(q, o, v, -1); np.put_along_axis(q, i[..., None], np.sqrt(np.maximum(0, 1 - (v * v).sum(-1, keepdims=True))), -1); return np.concatenate([np.broadcast_to([0, 0, 0, 1.], (len(a), 1, 4)), q], 1)
+def read_clips(path):
+    """meta and buffers of clips.pack.json with `rot` as [n, 23, 4] numbers from -32767 to 32767"""
+    from pack import read_pack
+    m, b = read_pack(path); b = dict(b)
+    if 'rot3' in b:
+        r = b['rot'] = unpack_rot(b.pop('rot3')) * 32767
+        for c in m['clips']: i = slice(c['start'], c['start'] + c['frames']); r[i] = qcontinuous(r[i])
+    return m, b

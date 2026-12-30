@@ -18,7 +18,8 @@ Channels
   lf/rf foot (x, y, z, toe-out yaw, pitch, roll): x,z = where the ankle would be if the foot stood flat; pitch>0 rolls over the ball, <0 over the heel; roll>0 sole faces outward
   lft/rft toe bend, lfk/rfk knee pole yaw offset, lfw/rfw foot IK weight
         lf2/rf2 + lfm/rfm: a second track in the pelvis frame (ankle x, y, z, toe-out yaw, pitch), blended in by lfm (0..1)
-Meta `move` [x, y, z] (linear over the clip) or `path` [[t, x, z], ...] (piecewise linear): way of the root; all keys are then written in fixed ground coordinates
+Meta `move` [x, y, z] (linear over the clip) or `path` [[t, x, z], ...] (piecewise linear): way of the root; all keys are then written in fixed ground coordinates;
+meta `turn` [[t, degrees], ...]: the same for the direction the person looks in (+ = to the own left)
 """
 import numpy as np, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -54,7 +55,7 @@ def pchip(ts, vs, t, period=None):
 class Clip:
     def __init__(s, name, T, fps=24, loop=False, frame=None, speed=0.0, **meta):
         s.name, s.T, s.fps, s.loop, s.speed = name, T, fps, loop, speed; s.ch = {}; s.fn = {}; s.meta = meta
-        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.exact = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}
+        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.exact = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}; s.fem = {}
     def k(s, ch, *keys):
         """keys: (t, value) pairs or a single constant value"""
         if len(keys) == 1 and not (isinstance(keys[0], tuple) and len(keys[0]) == 2 and np.ndim(keys[0][1]) > 0): keys = [(0.0, keys[0])]
@@ -197,7 +198,9 @@ class Solver:
         if c.gait:
             # the same with a redirected stride (clips_gait.py)
             import clips_gait
-            wr, wpos, wf, wv = clips_gait.build(s, **dict(dict(fps=c.fps), **c.gait)); c.T = (len(wr) - 1) / wf; c.fps = wf; c.speed = wv; c.base = lambda s_, t_: K.sample(wr, wpos, np.minimum(t_ * wf, len(wr) - 1))
+            gait = dict(dict(fps=c.fps), **c.gait)
+            if rig.sex == 'f': gait.update({k: gait.get(k, 0) + v for k, v in c.fem.get('gait', {}).items()})
+            wr, wpos, wf, wv = clips_gait.build(s, **gait); c.T = (len(wr) - 1) / wf; c.fps = wf; c.speed = wv; c.base = lambda s_, t_: K.sample(wr, wpos, np.minimum(t_ * wf, len(wr) - 1))
         F = max(2, int(round(c.T * c.fps)) + 1); t = np.linspace(0, c.T, F); fps = (F - 1) / c.T; I4 = np.array([0, 0, 0, 1.])
         # ---- base motion (static idle or a mocap loop)
         if c.base is None: rot0 = np.repeat(s.base_rot[None], F, 0); pos0 = np.repeat(s.base_pos[None], F, 0)
@@ -206,7 +209,8 @@ class Solver:
         # keys of clips with `move` are written in fixed ground coordinates; the game moves the root linearly by `move`
         trav = (t / c.T)[:, None] * np.asarray(c.meta.get('move', (0, 0, 0)), float)
         if 'path' in c.meta: q = np.asarray(c.meta['path'], float); trav = trav + np.stack([np.interp(t, q[:, 0], q[:, 1]), 0 * t, np.interp(t, q[:, 0], q[:, 2])], -1)
-        g = lambda ch, d=None, **k: c.get(ch, t, d, **k)
+        fem = c.fem if rig.sex == 'f' else {}                                                            # corrections for the shorter arms and the longer legs of a woman, {channel: offset or function of time}
+        def g(ch, d=None, **k): v = c.get(ch, t, d, **k); return v if v is None or ch not in fem else v + np.asarray(fem[ch](t) if callable(fem[ch]) else fem[ch], float)
         E = lambda a: K.euler(a[:, 0], a[:, 1], a[:, 2])
         lift = {'lh': 0.0, 'rh': 0.0}; need = c.ground is not None or c.hand_floor
         for it in range(5 if need else 1):
@@ -312,6 +316,8 @@ class Solver:
                     j = B['hand'+S]; v = s.body.v[s.hands[S]] - rig.wp[j]; d = K.qmul(Q[:, j], K.qconj(np.broadcast_to(rig.wq[j], (F, 4)))); y = np.einsum('fi,vi->fv', K.q2m(d)[:, 1], v).min(1) + W[:, j, 1] + trav[:, 1]
                     up = np.maximum(0, .002 - y); kk = np.exp(-.5 * (np.arange(-4, 5) / 1.2) ** 2); kk /= kk.sum(); up = np.maximum(up, np.convolve(np.pad(up, 4, 'edge'), kk, 'valid')); lift[h] = lift[h] + up[:, None]
         rot = K.qcontinuous(K.world_to_local(Q)); rot[:, 0] = I4; pos = W[:, 1] - rig.wp[1]
+        if 'turn' in c.meta:                                                                            # written in ground coordinates, stored in the space of the person, whom the game turns
+            a = -np.interp(t, *np.asarray(c.meta['turn'], float).T); q = E(np.stack([0 * a, a, 0 * a], -1)); rot[:, 1] = K.qmul(q, rot[:, 1]); rot = K.qcontinuous(rot); pos = K.qrot(q, W[:, 1]) - rig.wp[1]
         if c.loop: rot[-1] = rot[0]; pos[-1] = pos[0]
         # ---- diagnostics
         for S in 'LR':
