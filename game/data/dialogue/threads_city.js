@@ -754,7 +754,7 @@ export const THREADS = [
         ['z3','a','בנובמבר. גם אני לא סיפרתי לאף אחד.','In November. I have not told anybody either.',{ mood:.25 }],
         ['z4','b','אז שנינו יושבים פה עם פרצוף של אנשים מסודרים.','So the two of us are sitting here with the faces of people who are doing well.',{ mood:.45 }],
         ['z5','a','ביחד יש לנו משרה וחצי.','Between us we have one and a half jobs.',{ do:'count', mood:.5 }],
-        ['z6','b','וזוג נעליים.','And one pair of shoes.',{ do:'laugh', mood:.65 }] ],
+        ['z6','b','ונעליים. זוג אחד.','And one pair of shoes.',{ do:'laugh', mood:.65 }] ],
         do:[['a','long','b'],['both','laugh']] },
     ] },
   { id:'th_tal', he:'טל מהחברה השנייה', en:'Tal from the other company', tie:['colleagues'], n:2, sex:null, age:null, where:['street','bench','cafe','bar'], hour:null, w:1.7,
