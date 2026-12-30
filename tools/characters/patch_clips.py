@@ -6,7 +6,7 @@ import numpy as np, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 import rig as K, build_clips as BC, clips_mocap as M, pose
 from pack import read_pack, write_pack
-import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily, clips_scene
+import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily, clips_scene, clips_climb, clips_holds, clips_pairs, clips_small
 
 def main(raw, rawav, src, dst, names):
     new = {}
