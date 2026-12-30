@@ -34,7 +34,10 @@ export const ROWS = [
 /** how many of them on a day of the week, without the special ones */
 export const COUNT = [2, 2, 3, 3, 3, 4, 2];
 /** days that are different: p = how likely on a day, days = on which ones, gap = days that lie at least between two of them */
+/** marches: from where to where (names of SPOTS), who walks, how many */
+export const MARCHES = { ways:[['square','kaplan']], types:['purple','youth','reserve_l','reserve_r','white','mothers','teachers','climate'], n:[32,46], wait:75 };
 export const SPECIAL = {
+  march:{ days:[0,1,2,3,4], p:.14, gap:4, at:[16.5, 18.5] },
   strike:{ days:[0,1,2,3], p:.07, gap:12 }, camp:{ days:[0,1,2,3,4], p:.06, gap:14, last:[3,5] }, block:{ days:[0,1,2,3,4], p:.07, gap:8, at:[16.5, 17.5] }, party:{ days:[1,2,3,4], p:.06, gap:11, at:[19.5, 20.5] },
 };
 /** the Saturday evening: none = no rally at all, alarm = share of those because of the Home Front Command, counter = the other side stands two corners away, rain = it rains */
@@ -51,8 +54,9 @@ export const NEWS = {
   open:[['road','קפלן פתוח לתנועה. מצא חניה: אף אחד.','Kaplan is open to traffic. Number of people who found a parking space: none.']],
   strike:[['city','היום שביתה: מורים, מתמחים ונהגי מוניות עומדים ברחוב. המעלית בעירייה, כרגיל, שובתת בלי קשר.','Strike today: teachers, junior doctors and taxi drivers are in the street. The lift at City Hall is on strike as usual, for no reason.']],
   camp:[['group','הקימו אוהלים בשדרות רוטשילד. מישהו כבר שאל כמה עולה אוהל שני חדרים.','Tents have gone up on Rothschild Boulevard. Somebody has already asked what a two-room tent costs.']],
+  march:[['road','צעדה יוצאת עוד מעט מהבימה לקפלן. מי שנוהג מאחוריה, נוהג בקצב של תוף.','A march is about to set off from Habima to Kaplan. Whoever drives behind it drives at the pace of a drum.'],['group','יש צעדה מהבימה לקפלן. הולכים באמצע הכביש, זה המקום היחיד בעיר שאין בו קורקינטים.',"There's a march from Habima to Kaplan. They walk in the middle of the road, the only place in the city without scooters."]],
   block:[['road','איילון דרום חסום ליד מחלף השלום, מפגינים על הכביש. הזמן המשוער: כן.','Ayalon south is blocked near the HaShalom junction, demonstrators are on the road. Estimated time: yes.']],
   party:[['group','הקבוצה של השכונה עלתה ליגה! כולם לכיכר רבין, מי שיש לו תוף, שיביא. מי שאין לו, גם סיר טוב.','The team of the neighbourhood went up a league! Everybody to Rabin Square, bring a drum. If you have none, a pot will do.']],
 };
 /** the page on the phone */
-export const PAGE = { t:{ he:'מה קורה', en:"What's on" }, none:{ he:'היום אף אחד לא עומד בשום מקום. גם זה קורה.', en:'Nobody stands anywhere today. That happens too.' }, now:{ he:'עכשיו', en:'now' }, done:{ he:'נגמר', en:'over' }, rally:{ he:'הפגנה בקפלן', en:'Demonstration on Kaplan' }, block:{ he:'איילון חסום', en:'The Ayalon is blocked' }, led:{ he:'הדרך מסומנת במפה', en:'The way is on the map' } };
+export const PAGE = { t:{ he:'מה קורה', en:"What's on" }, flash:{ he:'מבזק', en:'News flash' }, voice:{ he:'הרדיו', en:'The radio' }, none:{ he:'היום אף אחד לא עומד בשום מקום. גם זה קורה.', en:'Nobody stands anywhere today. That happens too.' }, now:{ he:'עכשיו', en:'now' }, done:{ he:'נגמר', en:'over' }, rally:{ he:'הפגנה בקפלן', en:'Demonstration on Kaplan' }, block:{ he:'איילון חסום', en:'The Ayalon is blocked' }, led:{ he:'הדרך מסומנת במפה', en:'The way is on the map' } };

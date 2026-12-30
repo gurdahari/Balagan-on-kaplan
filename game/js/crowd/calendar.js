@@ -2,7 +2,7 @@
 // puts people where they belong: small ones through small.js, the rally only when the player comes near (nobody walks for nobody). Rows, places and texts: data/calendar.js. In tests (?manual) it sleeps until cal.on = true.
 import { clamp, rng, dist2 } from '../core/util.js';
 import { store, t } from '../core/i18n.js';
-import { SPOTS, ROWS, COUNT, SPECIAL, SATURDAY, FROM, NEWS, PAGE } from '../../data/calendar.js';
+import { MARCHES, SPOTS, ROWS, COUNT, SPECIAL, SATURDAY, FROM, NEWS, PAGE } from '../../data/calendar.js';
 import { GROUPS } from '../../data/groups.js';
 import { PLACE, COURSE } from '../../data/rally.js';
 const rnd = Math.random, any = (L, r = rnd) => L[Math.floor(r()*L.length)], hm = h => String(Math.floor(h%24)).padStart(2, '0')+':'+String(Math.floor(h%1*60)).padStart(2, '0'), NEAR = 430, FAR = 950;
@@ -23,6 +23,7 @@ export class Calendar {
     if (special('camp')) { const q = SPECIAL.camp.last, d = q[0]+Math.floor(r()*(q[1]-q[0]+1)); news('camp', 9); add('tenants', 'rothschild', 9, d*24+8, { n:22 }); }
     if (special('block')) { const q = SPECIAL.block.at, h = q[0]+r()*(q[1]-q[0]); news('block', h+.05); L.push({ k:'block', a0:A+h, a1:A+h+4, s:0 }); }
     if (special('party')) { const q = SPECIAL.party.at, h = q[0]+r()*(q[1]-q[0]); news('party', h-1.5); add('party', 'rabin', h, 3.4, { n:58 }); }
+    if (special('march')) { const [a, b] = any(MARCHES.ways, r), L = MARCHES.types.filter(t => { const c = GROUPS[t].camp; return !c || (c === 'for' ? S.side < 1 : S.side > -1); }), h = SPECIAL.march.at[0]+r()*(SPECIAL.march.at[1]-SPECIAL.march.at[0]), n = MARCHES.n; if (add(any(L, r), a, h, 20, { to:b, n:Math.round(n[0]+r()*(n[1]-n[0])) })) { used.add(b); news('march', h-.9); } }
     if (wd === 6) this.saturday(r, A, news, add);
     if (wd === 5 && r() < .85) { add('friday_l', 'corner_l', 10.6+r()*.3, 3.4); add('friday_r', 'corner_r', 10.6+r()*.3, 3.4); }
     for (let i = 0, k = 0; i < COUNT[wd] && k < 20; k++) {
@@ -44,7 +45,7 @@ export class Calendar {
   /** a small gathering begins where nobody is looking, and goes home when its time is over */
   small(q, A, m) {
     const g = this.g, R = this.r.small, P = SPOTS[q.spot]; let s = this.run.get(q); if (s?.phase === 'over') { this.run.delete(q); q.s = 2; this.save(); return; } if (s) { if (A > q.a1) { s.end(); q.s = 2; } else if (A < q.a0-.6) { s.clear(); this.run.delete(q); q.s = 0; } return; }
-    if (q.s || A < q.a0 || A > q.a1-.4) { if (!q.s && A > q.a1) q.s = 2; return; } const [x, z] = P.at, p = g.player.pos, d = Math.sqrt(dist2(x, z, p.x, p.z)); if (m && d < 260 || this.r.course.seen(x, z, 75)) return; s = R.put({ type:q.type, at:P.at, n:q.n, seed:q.seed, secs:1e9, now:A > q.a0+.8 || d > 260, ...(P.shape ? { shape:P.shape } : null) }); if (s) { q.s = 1; this.run.set(q, s); this.save(); }
+    if (q.s || A < q.a0 || A > q.a1-.4) { if (!q.s && A > q.a1) q.s = 2; return; } const [x, z] = P.at, p = g.player.pos, d = Math.sqrt(dist2(x, z, p.x, p.z)); if (m && d < 260 || this.r.course.seen(x, z, 75)) return; s = R.put({ type:q.type, at:P.at, n:q.n, seed:q.seed, secs:q.to ? 150 : 1e9, now:A > q.a0+.8 || d > 260, ...(q.to ? { march:{ to:SPOTS[q.to].at, shape:SPOTS[q.to].shape, after:MARCHES.wait } } : null), ...(P.shape ? { shape:P.shape } : null) }); if (s) { q.s = 1; this.run.set(q, s); this.save(); }
   }
   /** the rally on Kaplan, or (block) a few thousand who sit down on the Ayalon at short notice. It is built when the player comes near, in the part of the evening that belongs to the hour, and taken down when he is far away for a while */
   rally(q, A, m) {
@@ -55,12 +56,14 @@ export class Calendar {
   }
   dry() { if (this.wet) { this.wet = false; if (this.g.sky.weather === 'rain') this.g.sky.set(undefined, 'clear'); } }
   // ------------------------------------------------------------------ what others want to know
-  /** a message on the phone */
-  tell(k, i) { const q = NEWS[k], [w, he, en] = q[i ?? Math.floor(rnd()*q.length)]; this.g.missions?.sms(FROM[w], { he, en }); }
+  /** a message on the phone, or a news flash while the car radio plays */
+  tell(k, i) {
+    const g = this.g, q = NEWS[k], [w, he, en] = q[i ?? Math.floor(rnd()*q.length)], R = g.scape?.radio, s = { he, en }; if (w !== 'group' && g.player.car && R?.d && !R.quiet && !R.out) { R.rustle(); R.show(t(R.st), t(PAGE.flash)); g.hud?.subtitle(t(PAGE.voice), t(s), 2200+t(s).length*70); return; } g.missions?.sms(FROM[w], s);
+  }
   /** how many more people than usual look for a table here: after a rally everybody around Kaplan is hungry */
   hungry(x, z) { const d = this.now-this.after; return d > 0 && d < 2.4 || this.r.on && this.r.phase === 'home' ? Math.hypot(Math.max(PLACE.x0-x, 0, x-PLACE.x1), Math.max(PLACE.z0-z, 0, z-PLACE.z1)) < 420 ? 2.1 : 1 : 1; }
   /** the page on the phone: what is on today, where, and the way there */
   page(ph) {
-    const g = this.g, A = this.now, S = this.S, a = S.n*24, L = S.plan.filter(q => q.k !== 'news' && q.a0 < a+24 && q.a1 > a).map(q => { const P = SPOTS[q.spot], [x, z] = q.k === 'rally' ? [-120, -46] : q.k === 'block' ? [360, -84] : P.at, on = A >= q.a0 && A < q.a1 && q.s < 2, G = GROUPS[q.type]; return { t:PAGE[q.k] ? t(PAGE[q.k]) : t({ he:G.name[0], en:G.name[1] }), s:P ? t(P) : '', r:q.s === 2 || A > q.a1 ? t(PAGE.done) : on ? t(PAGE.now) : hm(q.a0), col:!G ? '#e0a33a' : G.camp === 'for' ? '#7a4fa3' : G.camp ? '#3f6fb5' : '#5f9e6e', f:() => { g.missions.lead({ x, z, y:g.city.T(x, z) }, 'cal'); ph.close(); g.hud.toast(t(PAGE.led), 2600); } }; }); ph.push({ title:t(PAGE.t), none:t(PAGE.none), list:L });
+    const g = this.g, A = this.now, S = this.S, a = S.n*24, L = S.plan.filter(q => q.k !== 'news' && q.a0 < a+24 && q.a1 > a).map(q => { const P = SPOTS[q.spot], [x, z] = q.k === 'rally' ? [-120, -46] : q.k === 'block' ? [360, -84] : P.at, on = A >= q.a0 && A < q.a1 && q.s < 2, G = GROUPS[q.type]; return { t:PAGE[q.k] ? t(PAGE[q.k]) : t({ he:G.name[0], en:G.name[1] }), s:q.to ? t({ he:P.he+' אל '+SPOTS[q.to].he, en:P.en+' to '+SPOTS[q.to].en }) : P ? t(P) : '', r:q.s === 2 || A > q.a1 ? t(PAGE.done) : on ? t(PAGE.now) : hm(q.a0), col:!G ? '#e0a33a' : G.camp === 'for' ? '#7a4fa3' : G.camp ? '#3f6fb5' : '#5f9e6e', f:() => { g.missions.lead({ x, z, y:g.city.T(x, z) }, 'cal'); ph.close(); g.hud.toast(t(PAGE.led), 2600); } }; }); ph.push({ title:t(PAGE.t), none:t(PAGE.none), list:L });
   }
 }

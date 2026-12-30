@@ -169,7 +169,7 @@ export class People {
   // ------------------------------------------------------------------ physics and frame
   pre(h) { for (const p of this.rags) p.rag?.step(h); }
   /** obstacles for car drivers */
-  block(c, t) { for (const p of this.road) { if (Math.abs(p.x-c.x)+Math.abs(p.z-c.z) < 55) t(p.x, p.z, 0, p.state === 'down' ? .8 : .45); } }
+  block(c, t) { for (const p of this.road) { if (Math.abs(p.x-c.x)+Math.abs(p.z-c.z) < 55) t(p.x, p.z, 0, p.state === 'down' ? .8 : .45); } this.g.rally?.small.block(c, t); }
   road = [];
   update(dt, force) {
     const g = this.g, P = g.player.pos, cam = g.R.cam; if (!this.ok) return; this.time += dt; MV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); vis.setFromProjectionMatrix(MV); const h = g.sky.hours, day = h < 6 ? .22 : h < 8 ? .6 : h < 22 ? 1 : .55, own = (g.inside?.n || 0)+(g.rooms?.folk.n || 0)+(g.life?.n || 0)+(g.scenes?.n || 0), want = Math.round(this.cap*this.density*day*(g.sky.rain > .4 ? .6 : 1)*(1-.6*(g.inside?.k || 0)));
