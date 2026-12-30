@@ -173,12 +173,12 @@ export const TALKS = [
     [0, 'עשרים ושתיים שנה על המשאית. בנר שמונה תמיד מלא בקבוקים, ובינואר אופני כושר.', "Twenty-two years on this lorry. The last night of Hanukkah it's always bottles, and in January it's exercise bikes."],
     [1, 'והקופסה הזאת, עם הסרט?', "And this box, with the ribbon?"],
     [0, 'מכתבים. לא זורקים את זה למשאית.', "Letters. We don't throw those in the lorry."],
-    [1, 'אז מה עושים?', "So what do we do?"],
+    [1, 'אז לוקחים אותה הביתה?', "So do we take it home?"],
     [0, 'משאירים על הגדר. עד הבוקר מישהו תמיד מתחרט.', "Leave them on the wall. By morning somebody's always sorry."]] },
   { id:'t2_traffic_cone', who:['neutral','neutral'], sex:['m','f'], age:['young','young'], where:'window', hour:'day', tags:['party','drink','joke'], rate:.9, lines:[
     [0, 'למה יש לי קונוס במיטה?', "Why is there a traffic cone in my bed?", { act:'hungover groan' }],
     [1, 'קוראים לו רפי. אתה הצגת לי אותו.', "His name's Rafi. You introduced us."],
-    [0, '... ומי את?', "... And who are you?"],
+    [0, '... ואת מי בדיוק?', "... And you'd be who, exactly?"],
     [1, 'שירה. אני נהגת המונית.', "Shira. I'm the taxi driver."],
     [0, 'מה עשיתי?', "What did I do?"],
     [1, 'שילמת לי בשביל רפי, ונרדמת לי באוטו. לא יכולתי לסחוב את שניכם. הוא עלה ראשון.', "You paid for Rafi and fell asleep in my car. I couldn't carry both of you. He went up first."],
@@ -366,7 +366,7 @@ export const TALKS = [
     [2, 'אני? מצוין. מצאתי מאחוריו את טבעת הנישואים שלי.', "Me? Splendid. I found my wedding ring behind it."]] },
   { id:'t2_toilet_queue', who:['neutral','neutral','neutral'], sex:['f','f','f'], age:['young','adult','young'], where:'queue', hour:'night', tags:['party','friends','love'], rate:1, lines:[
     [0, 'למישהי יש סיכת ביטחון? נקרע לי הרוכסן.', "Has anybody got a safety pin? My zip's gone."],
-    [1, 'תסתובבי. ... מי עשה לך את זה?', "Turn round. ... Who did that to you?"],
+    [1, 'בואי לאור. ... אוי ואבוי. מי עשה את זה לשמלה?', "Come into the light. ... Oh dear. Who did that to the dress?"],
     [0, 'אני. נשמתי.', "I did. I breathed."],
     [2, 'יש לי סיכה, מסטיק, פלסטר, ואקמול.', "I've got a pin, chewing gum, a plaster and a painkiller."],
     [1, 'את רופאה?', "Are you a doctor?"],
