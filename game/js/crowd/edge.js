@@ -1,6 +1,6 @@
 // What stands around a rally: police barriers and patrol cars where the streets are closed, officers, an ambulance, people who sell corn, flags and cold drinks, and news crews.
 import { THREE, Geo, std } from '../render/shared.js';
-import { hash, dist2, dampAngle } from '../core/util.js';
+import { hash, dist2, dampAngle, clamp, wrap } from '../core/util.js';
 import { BRK } from '../fx/breakables.js';
 import { Car } from '../actors/cars.js';
 import { PropGeo } from '../actors/bodies.js';
@@ -54,6 +54,11 @@ export class Edge {
     const g = this.g, C = g.cars, L = this.G.filter(q => q.big).sort((a, b) => b.w-a.w), put = (type, x, z, yaw, o = {}) => { if (!g.look.has(type)) return; const c = new Car(type, { x, z, yaw, c1:[.94,.94,.94], dirt:.06, ...o }); C.ground(c); C.loose.push(c); this.cars.push(c); return c; };
     const at = (q, f, r) => [q.x+Math.sin(q.yaw)*f+Math.cos(q.yaw)*r, q.z+Math.cos(q.yaw)*f-Math.sin(q.yaw)*r]; L.slice(0, 7).forEach((q, i) => { const [x, z] = at(q, 5.2, (i&1 ? .8 : -.8)); put('police', x, z, q.yaw+Math.PI/2+(hash(i, 3)-.5)*.5, { siren:1, siren0:i }); }); if (L[0]) { const [x, z] = at(L[0], 11.5, 2.2); put('ambulance', x, z, L[0].yaw+.12, { siren:1 }); } if (L[1]) for (const k of [0, 1]) { const [x, z] = at(L[1], 9.5, -1.6+k*1.3); put('policebike', x, z, L[1].yaw+.4); } if (L[2]) { const [x, z] = at(L[2], 13.5, -.4); put('watercannon', x, z, L[2].yaw+Math.PI, {}); }
   }
+  /** the way is opened for a march: barriers go, patrol cars roll aside; on(x, z) = this spot has to be free */
+  open(on) {
+    const g = this.g, K = this.K.barrier; if (K) K.E.forEach((e, i) => { if (!e.off && on(e.a[0], e.a[2])) { g.fields.hide(K.K, i); e.off = true; g.phys.drop(e); } });
+    for (const c of this.cars) if (on(c.x, c.z)) { let b = null; for (let r = 4; r < 34 && !b; r += 2) for (let k = 0; k < 16; k++) { const w = k*.3927, x = c.x+Math.sin(w)*r, z = c.z+Math.cos(w)*r; if (!on(x, z) && !on(x+2, z) && !on(x-2, z) && /^(0|1|2|4)$/.test(g.ground.surface(x, z)) && !this.cars.some(q => q !== c && dist2(q.x, q.z, x, z) < 36)) { b = [x, z]; break; } } if (b) c.roll = b; else c.gone = true; }
+  }
   // ------------------------------------------------------------------ people
   posts() {
     const P = this.P = [];
@@ -74,7 +79,7 @@ export class Edge {
     if (P.time > p.next && p.say < P.time) { const L = q.kind === 'reporter' ? (p.d2 < 160 ? LIVE : null) : p.d2 < 150 ? SELL[q.kind] : null; p.next = P.time+4.5+Math.random()*6; if (L) { let i; do i = Math.floor(Math.random()*L.length); while (i === q.li && L.length > 1); q.li = i; p.speak(L[i]); } }
   }
   update(dt) {
-    if (!this.on || !(dt > 0)) return; const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }
+    if (!this.on || !(dt > 0)) return; for (const c of this.cars) if (c.roll) { const dx = c.roll[0]-c.x, dz = c.roll[1]-c.z, d = Math.hypot(dx, dz); if (d < .3 || c === this.g.player.car) { c.roll = null; continue; } if (c.v) this.g.cars.sleep(c); const w = Math.atan2(dx, dz); c.yaw += clamp(wrap(w-c.yaw), -dt*.7, dt*.7); const v = Math.min(d, 2.4)*dt; c.x += dx/d*v; c.z += dz/d*v; c.nx = undefined; this.g.cars.ground(c); } const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }
     // steam over the corn
     if (Math.random() < dt*9) for (const q of this.S) if (q.kind === 'corn' && dist2(q.x, q.z, me.x, me.z) < 40*40) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); g.particles?.emit('mist', q.x-.22*c, g.city.T(q.x, q.z)+1.45, q.z+.22*s, 1, [0, .7, 0], .25, { o:.5 }); }
   }
