@@ -11,7 +11,7 @@ const MOVE = { l_joke_yes:'laugh', l_tease_yes:'laugh', l_mimic_yes:'laugh', l_j
 /** the person who was meant says and does something */
 export function answer(L, e, v, t, a, said) {
   const p = t.o, kind = v.ans[e.ok ? 0 : 1], g = L.g; if (p.state === 'down' && v.id !== 'help' || p.state === 'crowd' && R() < .4) return; if (!e.ok && /hug|dance|flirt|selfie/.test(v.id)) (t.no ||= new Set()).add(v.id+a.o.id);
-  g.after(Math.max(v.s && !said ? Math.min(1, v.s*.6) : .2, said+.15), () => { if (p.gone || !p.alive || p.rag || p.state === 'down') return; const s = L.say(p, kind+' '+(v.say ? v.say.replace(/^(say|l)_/, 're_') : ''), 0, a), c = MOVE[kind]; if (c && !(v.duo && e.ok)) L.move(p, c, { arms:1 }); if (a === L.me) L.reach_.offer(p, e.kind, s, true);
+  g.after(Math.max(v.s && !said ? Math.min(1, v.s*.6) : .2, said+.15), () => { if (p.gone || !p.alive || p.rag || p.state === 'down') return; const s = L.say(p, kind+' '+(v.say ? v.say.replace(/^(say|l)_/, 're_') : ''), 0, a), c = MOVE[kind]; if (c && !(v.duo && e.ok)) L.move(p, c, { arms:1 }); if (a === L.me) L.reach_.offer(p, e.ok || (v.like || 0) < 0 ? e.kind : null, s, true);
     if ((v.like || 0) < -.25) hurtful(L, v, p, a, e.ok); });
 }
 /** what a mean deed leads to */
