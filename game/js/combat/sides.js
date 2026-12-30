@@ -9,7 +9,7 @@ export class Sides {
   blow(A, V) {
     const T = this.g.time; let f = this.F.find(q => q.a === A && q.v === V || q.a === V && q.v === A); if (!f) { f = { a:A, v:V, n:0, who:[], next:T+.6+R()*.9, all:T+2.4+R()*3 }; this.F.push(f); } f.last = T; f.hit = A; f.n++; for (const w of f.who) if (w.on) w.ignored = (w.ignored || 0)+1;
   }
-  free(q) { return q && !q.gone && q.alive && !q.rag && !q.foe && !q.brain && !q.own && !q.inCar && q.busy <= this.g.people.time && /^(walk|watch|chat|sit)$/.test(q.state) && !(q.ail?.lie || q.ail?.out) && q.d2 < 2500; }
+  free(q) { return q && !q.gone && q.alive && !q.rag && !q.foe && !q.brain && !q.own && !q.inCar && !(q.busy > this.g.people.time) && /^(walk|watch|chat|sit)$/.test(q.state) && !(q.ail?.lie || q.ail?.out) && !(q.d2 > 2500); }
   /** does somebody stand between these two? then nobody of them strikes past him */
   parted(p) { for (const f of this.F) if (f.a.o === p || f.v.o === p) for (const w of f.who) if (w.k === 'between' && w.on) return true; return false; }
   /** what somebody does who belongs to X (null = a stranger) in the fight f */
