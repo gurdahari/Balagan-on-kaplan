@@ -103,5 +103,7 @@ export const lookFor = (B, av, age, r, o = {}) => {
   if (r() < .45) q.pants = f ? [3,1,9,4,3,10][Math.floor(r()*6)] : [1,1,3,4,8,7,9,6][Math.floor(r()*8)];
   const u = r(), v = r(), hair = o.hair ?? (age === 2 && f && u > .55 ? [HAIR.wine,HAIR.wine,HAIR.chestnut,HAIR.blond,HAIR.blond,HAIR.platinum,HAIR.dark,HAIR.black][Math.floor(v*8)] : !age && u < .035 ? v < .5 ? HAIR.pink : HAIR.blue : hairOf(av, age === 2 ? u*(f ? .7 : .48) : age && u < .13 ? .1 : 1, v, true)); Object.assign(q, o); if (o.hat) { q.vol = 1; if (!SKULL.test(av.id)) q.hide ||= 2; } return { hair, look:pack(q), age:q.age || 0 };
 };
+/** a look in words for somebody who stays the same person (television, neighbours): hair and beard by name, head = id of another figure, the rest as in pack() -> { hair, look } */
+export const lookOf = (B, av, o) => { const h = o.head && B.heads[av.sex].find(e => e.id === o.head); return { hair:av.hair && o.hair ? HAIR[o.hair] : 0, look:pack({ ...o, head:h ? h.n : 0, beard:BEARD[o.beard] || 0, hide:av.sex === 'm' && (h || o.bald || o.sides === 3) && !SKULL.test(av.id) ? 1 : 0 }) }; };
 /** everybody who joins the street gets a look; g.dress in people.js */
 export const dresser = g => p => { const B = g.bodies, av = p.av; if (!av.hair || p.state === 'crowd' || p.k.look) return; const r = g.people.r, u = r(), age = p.age ?? (av.tags.includes('older') ? u < .6 ? 2 : 1 : u < .10 ? 2 : u < .66 ? 1 : 0), q = lookFor(B, av, age, r); p.old = age; p.k.hair = q.hair; p.k.look = q.look; if (age === 2) p.s *= .975; };

@@ -12,7 +12,7 @@ export class Hero {
   /** pose for somebody on foot; p = interpolated position */
   foot(P, p, dt) {
     const a = this.an; if (this.rag) return; this.x = p.x; this.y = p.y; this.z = p.z; this.yaw = P.yaw; a.v = P.speed; if (P.jumped) { P.jumped = false; a.play('jump_start', { fade:.08, next:'fall_loop' }); } else if (!P.ground && P.air > .24 && a.mode === 'loco') a.play('fall_loop', { fade:.18 }); else if (P.ground && a.mode === 'clip' && /^(fall_loop|jump_start)$/.test(a.clip.name) && P.air === 0 && !P.jumpT) { if (P.climb.roll(P.land || 0)) ; else if (P.speed > 1.2 || (P.land || 0) < 4) a.loco(.14); else a.play('land', { fade:.07, next:'loco' }); this.g.sound.event('body.land', { k:clamp((P.land || 0)/8) }); P.land = 0; }
-    const F = P.f.tense > 0 || P.f.guard ? P.f.foe?.at : null, want = F ? Math.atan2(F.x-p.x, F.z-p.z) : P.lookYaw ?? this.g.rig.yaw, l = wrap(want-P.yaw), idle = P.speed < .3; a.gaze(Math.abs(l) < 1.9 && !P.car ? l*(idle ? .75 : .45) : 0, Math.abs(l) < 1.9 ? (F ? 0 : -this.g.rig.pitch*.35)+.05 : 0, dt); a.update(dt*P.f.k); // steps
+    const F = P.f.tense > 0 || P.f.guard ? P.f.foe?.at : null, want = F ? Math.atan2(F.x-p.x, F.z-p.z) : P.lookYaw ?? this.g.rig.yaw, l = wrap(want-P.yaw), idle = P.speed < .3; a.gaze(Math.abs(l) < 1.9 && !P.car ? l*(idle ? .75 : .45) : 0, Math.abs(l) < 1.9 ? (F ? 0 : P.lookPitch ?? -this.g.rig.pitch*.35)+.05 : 0, dt); a.update(dt*P.f.k); // steps
     if (a.mode === 'loco' && P.ground && P.speed > .5) { const f = Math.floor(a.p*2); if (f !== this.steps) { this.steps = f; this.g.sound.ev.step(p.x, p.y, p.z, P.speed > 2.8 ? 1 : 0, true); } }
   }
   /** where a body sits in a vehicle -> world transform of its feet point */

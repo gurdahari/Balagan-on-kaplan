@@ -138,7 +138,7 @@ export class Life {
   sound(n, t) { const S = this.g.sound, o = { x:t.x, y:(t.y || 0)+1, z:t.z }, L = { clap:['crowd.clap'], coins:['coins'], knock:['impact.wood', .5], kick:['hit.kick.body', .6], paper:['impact.paper'], water:['fountain'], buzz:['ui.vibrate'], thud:['impact.plastic'], whistle:['crowd.whistle'], cash_register:['cash'], camera_shutter:['camera.shutter'], ui_click:['ui.click'] }[n]; if (L && S.event) S.event(L[0], { ...o, k:L[1] ?? .7 }); else S.play(n, o); }
   // ------------------------------------------------------------------ every frame
   hint() { return this.reach_.hint(); }
-  input(dt) { return this.reach_.input(dt); }
+  input(dt, sits) { return this.reach_.input(dt, sits && this.first.some(p => p.sits?.())); } // sits: only where a table or the sofa owns the key
   update(dt) {
     const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } const P = this.g.player, G = this.glide;
     if (G?.length) for (let i = G.length-1; i >= 0; i--) { const q = G[i], p = q.p; q.t -= dt; if (q.t <= 0 || p.gone || p.rag) { G.splice(i, 1); continue; } const k = Math.min(1, dt*7); p.x += (q.x-p.x)*k; p.z += (q.z-p.z)*k; p.yaw = dampAngle(p.yaw, q.yaw, 9, dt); }
