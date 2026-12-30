@@ -46,7 +46,7 @@ def settle(b, c):
         lo = min_y(b, c['rot'][:-1], c['pos'][:-1]); d = np.percentile(lo, 12 if c['speed'] else 50); c['pos'] = c['pos'] - [0, d, 0]; c['ground'] = float(d)
     return c
 
-def collect(raw, rawav, log=print, mocap=True, author=True):
+def collect(raw, rawav, log=print, mocap=True, author=True, only=None):
     body = {x: light_body(rawav, x) for x in 'mf'}; rigs = {x: body[x].rig for x in 'mf'}; out = []
     if mocap:
         slow = [c for c in M.build(raw, rigs, log, 20) if c['name'].split('_')[0] not in FAST]
@@ -56,10 +56,11 @@ def collect(raw, rawav, log=print, mocap=True, author=True):
             c['meta'] = {}; c['src'] = 'mocap'; out.append(c)
         order = list(M.LOCO) + list(M.STATIC) + list(M.FIDGET); out.sort(key=lambda c: (order.index(c['name']), 'mf'.index(c['sex'])))
     if author:
-        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily, clips_scene
+        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily, clips_scene, clips_climb, clips_holds, clips_pairs, clips_small
         for x in 'mf':
             s = make_solver(body[x], raw, x)
             for n, f in AU.REG.items():
+                if only and n not in only: continue
                 c = f(); o = s.solve(c, log is print); o = settle(body[x], o) if c.on else o; o['src'] = 'keyed'; o['sex'] = 'a' if x == 'm' else 'f'; o['skel'] = x; out.append(o)
     ref = {}
     for c in out:
@@ -103,5 +104,6 @@ def write(out, path):
 
 if __name__ == '__main__':
     raw, rawav, dst = sys.argv[1:4]; log = (lambda *a: None) if '--quiet' in sys.argv else print
-    out, _ = collect(raw, rawav, log, True, '--only-mocap' not in sys.argv); cl = write(out, os.path.join(dst, 'clips.pack.json'))
+    only = [a[7:].split(',') for a in sys.argv if a.startswith('--only=')]                          # --only=name,name: a small pack with these authored clips, to check them quickly
+    out, _ = collect(raw, rawav, log, not only, '--only-mocap' not in sys.argv, only[0] if only else None); cl = write(out, os.path.join(dst, 'clips.pack.json'))
     print(len(cl), 'clips', sum(c['frames'] for c in cl), 'frames', os.path.getsize(os.path.join(dst, 'clips.pack.json')) / 1e6, 'MB')
