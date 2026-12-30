@@ -1,6 +1,5 @@
-"""NOT IN THE PACK YET - written but never previewed: protest drop items 20-28 and 30 (street around the stage).  Preview with preview/au.py, correct, then import this file in build_clips.py.
-
-Needs in clips_protest.py nothing but the helpers below; `c.points` = {name: bone or 'hands'} asks the solver for the mean place of a bone (see HANDOVER in docs/handover/characters.md).
+"""Clips, part 6: the street around the stage: chains of people, marching with flag and sign, water jet, carrying somebody away, the police line.
+`c.points` = {name: bone or 'hands'} asks the solver for the mean place of a bone (meta `points`, space of the person).
 """
 import numpy as np, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -33,7 +32,7 @@ def walk_sign():
 @clip
 def torch_up():
     """a burning flare in the raised right hand, slow sway"""
-    T = BEAT * 8; c = Clip('torch_up', T, 20, True, frame={'rh': 'up', 'lh': 'chest'}); s = wave(T, 2, .25); a = wave(T, 1, .1); c.grip.add('rh'); drive(c, 'rh', (-.330, .555, .135), ((.040, -.008, 0), wave(T, 2, .14)), ((.03, .012, .03), a)); drive(c, 'rha', (-.16, .93, .33), ((.10, 0, 0), wave(T, 2, .10)), ((.10, 0, .08), a)); c.k('rhp', (.80, .10, .60)); c.k('rhauto', 1.0); c.k('rhe', (-.88, -.42, .10)); c.k('rhs', 25.0); c.k('shr', (14, 3)); c.k('headref', .9)
+    T = BEAT * 8; c = Clip('torch_up', T, 20, True, frame={'rh': 'up', 'lh': 'chest'}); s = wave(T, 2, .25); a = wave(T, 1, .1); c.grip.add('rh'); drive(c, 'rh', (-.345, .350, .310), ((.040, -.008, 0), wave(T, 2, .14)), ((.03, .012, .03), a)); drive(c, 'rha', (-.20, .95, .02), ((.10, 0, 0), wave(T, 2, .10)), ((.08, 0, .06), a)); c.k('rhp', (.92, .15, -.30)); c.k('rhauto', .7); c.k('rhe', (-.85, -.52, .05)); c.k('rhs', 25.0); c.k('shr', (14, 3)); c.k('headref', .9)
     drive(c, 'pel', (0, -.020, 0), ((.034, 0, 0), s), ((0, .006, 0), wave(T, 4, .2)), ((0, 0, .012), a)); drive(c, 'pelr', (0, 0, 0), ((0, 3, -2.2), s)); drive(c, 'chest', (-4, 3, -5), ((0, 4, 4), wave(T, 2, .18)), ((2, 5, 0), a)); drive(c, 'head', (-8, 4, 0), ((0, 5, 3), wave(T, 2, .1)), ((3, 13, 0), wave(T, 1, .3)))
     hanging(c, 'lh', 1.0, 2, .2); c.k('lh', (.300, -.455, .120)); c.k('lf', (.130, 0, .05, 12, 0, 0)); c.k('rf', (-.155, 0, -.06, 25, 0, 0)); c.add('rf', lambda t: np.array([[0, 0, 0, 0, 1., 0]]) * (8 * np.maximum(0, s(t)))[:, None]); return prop(c, 'flare', 'handR')
 @clip
@@ -80,3 +79,31 @@ def look_up():
     c.k('rh', (0., 0, 0)); c.add('rh', lambda t: np.array([-.200, .045, 0]) + d(t) * (.500 + .035 * jab(t))[:, None] + np.sin(TAU * 3 * t / T)[:, None] * [0, .010, 0]); c.k('rhf', (0., 0, 0)); c.add('rhf', d); c.k('rhp', (.80, -.45, .10)); c.k('rhe', (-.70, -.70, -.10)); c.k('shr', (11, 4)); c.k('rhs', 25.0)
     c.k('headref', 1.0); c.k('head', (0., 0, 0)); c.add('head', lambda t: np.stack([-34 + 2 * np.sin(TAU * 2 * t / T), .95 * yaw(np.asarray(t) + .10), 4 * np.sin(TAU * t / T)], -1)); c.k('chest', (0., 0, 0)); c.add('chest', lambda t: np.stack([-9 + 0 * t, .42 * yaw(np.asarray(t) + .05), -3 + 0 * t], -1)); c.k('pelr', (0., 0, 0)); c.add('pelr', lambda t: np.stack([-2 + 0 * t, .30 * yaw(t), 0 * t], -1))
     c.k('pel', (0, -.012, -.012)); c.osc('pel', (.022, 0, 0), 1, .2); breathe(c, 2, .8); hanging(c, 'lh', .8, 1, .1); c.k('lf', (.120, 0, .06, 12, 0, 0)); c.k('rf', (-.150, 0, -.05, 24, 0, 0)); return c
+
+# ---------------------------------------------------------------- a blocked car, the police line, against the water
+from clips_fight import moving
+@clip
+def bang_hood():
+    """angry beside a car: the flat right hand comes down on the bonnet twice per loop (0.95 m high, 0.52 m in front), the left hand points at the driver"""
+    T = BEAT * 2; c = beat('bang_hood', 2, frame={'rh': 'world', 'lh': 'up'}, hit=[0.0, BEAT], bonnet=[-.17, .95, .52], sound='bang'); up = lambda t: .5 - .5 * np.cos(TAU * np.clip(np.mod(np.asarray(t) / BEAT, 1) * 1.0, 0, 1)); hi = lambda t: up(t) ** .8
+    c.k('rh', (-.170, .985, .505)); c.add('rh', lambda t: hi(t)[:, None] * [-.045, .360, -.145]); c.k('rhf', (.06, .02, 1)); c.add('rhf', lambda t: hi(t)[:, None] * [0, .85, -.25]); c.k('rhp', (0, -1, .02)); c.add('rhp', lambda t: hi(t)[:, None] * [0, .25, .75]); c.k('rhe', (-.80, -.45, -.40))
+    a = wave(T, 1, .15); b = wave(T, 2, .25); drive(c, 'pel', (0, -.050, .015), ((0, -.016, .010), b)); drive(c, 'pelr', (7, 6, 0), ((2, 0, 0), b)); drive(c, 'chest', (15, 8, -2), ((6, 4, -2), b), ((0, 3, 0), a)); c.k('headref', 1.0); drive(c, 'head', (4, 16, 0), ((4, 0, 0), wave(T, 2, .20)), ((0, 5, 2), a))
+    c.k('lh', (.150, .010, .470)); c.osc('lh', (.012, .030, .025), 2, .1); c.k('lhf', (.20, .16, .97)); c.k('lhp', (-.90, -.30, .20)); c.k('lhe', (.70, -.70, -.10)); c.k('lf', (.150, 0, .10, 12, 0, 0)); c.k('rf', (-.150, 0, -.12, 26, 6, 0)); return c
+@clip
+def hold_line():
+    """an officer in a line: feet apart, one hand over the other in front of the belt, eyes on the crowd"""
+    T = 6.4; c = Clip('hold_line', T, 20, True); c.k('pel', (0, -.016, 0)); c.k('pelr', (0, 0, 0)); c.k('chest', (-2, 0, 0)); c.k('headref', 1.0); c.k('lf', (.200, 0, .010, 16, 0, 0)); c.k('rf', (-.200, 0, .010, 16, 0, 0))
+    c.k('lh', (.055, -.470, .245)); c.k('lhf', (-.80, -.52, .28)); c.k('lhp', (-.25, -.15, -.95)); c.k('lhe', (.80, -.55, -.30)); c.k('rh', (-.075, -.455, .215)); c.k('rhf', (.80, -.52, .20)); c.k('rhp', (.25, -.15, -.95)); c.k('rhe', (-.80, -.55, -.30))
+    c.k('head', (0, (0, 6, 0)), (.9, (1, 34, 1)), (2.0, (1, 30, 1)), (2.8, (-1, 2, 0)), (3.6, (0, -32, -1)), (4.9, (1, -37, -1)), (5.7, (0, -4, 0)), (T, (0, 6, 0))); c.osc('chest', (0, 5, 0), 1, .02); c.osc('pel', (.016, 0, 0), 1, .2); breathe(c, 2, 1.1); return c
+def _line(c):
+    for h, sg, z in (('lh', 1, .375), ('rh', -1, .345)): c.k(h, (sg * .040, -.105 + .03 * sg, z)); c.k(h + 'f', (-sg * .96, .22, .12)); c.k(h + 'p', (-sg * .10, -.35, -.93)); c.k(h + 'e', (sg * .92, -.25, .32))
+    c.k('shl', (3, 9)); c.k('shr', (3, 9)); return c
+@clip
+def push_line():
+    """an officer pushes the crowd back with both forearms, 0.8 m/s"""
+    c = _line(moving('push_line', 'walk_slow_01', .8, 0, drop=.065, lean=9)); c.meta.pop('hipYaw', 0); c.k('headref', 1.0); c.k('head', (2, 0, 0)); c.osc('head', (0, 7, 0), 1, .3); c.k('chest', (5, 0, 0)); c.osc('lh', (0, .010, .034), 2, .05); c.osc('rh', (0, .010, .034), 2, .05); c.osc('chest', (2.5, 0, 0), 2, .02); return c
+@clip
+def backward_shield():
+    """gives way to a water jet from the front, 0.9 m/s backwards, one arm before the face, the other out for balance"""
+    c = moving('backward_shield', 'walk_slow_01', .9, 180, back=True, drop=.085, lean=14, swing=.7); c.meta.pop('hipYaw', 0); c.frame.update(lh='head', rh='chest'); c.k('headref', .8); c.k('head', (20, -22, 6)); c.k('chest', (12, -14, 4)); c.k('shl', (12, 6))
+    c.k('lh', (-.045, .075, .225)); c.k('lhf', (-.70, .68, .05)); c.k('lhp', (.05, -.10, 1)); c.k('lhe', (.80, -.45, .40)); c.osc('lh', (.006, .008, .006), 3, .1); c.k('rh', (-.420, -.300, .130)); c.k('rhf', (-.55, -.35, .75)); c.k('rhp', (.15, -.95, -.10)); c.k('rhe', (-.65, -.45, -.60)); c.osc('rh', (.02, .035, .03), 2, .2); c.osc('chest', (1.5, 1.5, 1), 3, .3); return c

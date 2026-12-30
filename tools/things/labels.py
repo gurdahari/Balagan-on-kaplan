@@ -44,11 +44,32 @@ def draw(path, preview=None):
     return im
 
 
+def vn(w, h, fx, fy, seed=0):
+    """smooth noise 0..1 with fx by fy cells over the picture"""
+    r = np.random.default_rng(seed); return np.asarray(Image.fromarray(r.random((fy + 1, fx + 1)).astype(np.float32)).resize((w, h), Image.BICUBIC)).clip(0, 1)
+
+
+def swatch(name, w, h):
+    """surface without print (wood, brick, cardboard ..): the function returns [h, w] or [h, w, 3] in 0..1; nearly white ones are tinted by the colour of the piece"""
+    def deco(f):
+        def g(c): A = np.asarray(f(w, h), float); A = np.repeat(A[..., None], 3, 2) if A.ndim == 2 else A; c.raw = Image.fromarray((A.clip(0, 1) * 255).astype(np.uint8))
+        PICS[name] = (w, h, g); return f
+    return deco
+
+
+def ramp(t, *cols):
+    """t 0..1 -> colour between the given hex colours"""
+    C = np.array([[int(c[i:i + 2], 16) for i in (0, 2, 4)] for c in cols]) / 255.; x = np.clip(t, 0, 1) * (len(cols) - 1); i = np.minimum(x.astype(int), len(cols) - 2); f = (x - i)[..., None]; return C[i] * (1 - f) + C[i + 1] * f
+
+
+def sstep(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
 class Cv:
     """drawing surface at three times the final size; all coordinates are fractions of the label"""
     S = 3
-    def __init__(s, w, h, bg='ffffff'): s.w, s.h = w, h; s.im = Image.new('RGB', (w * s.S, h * s.S), '#' + bg); s.d = ImageDraw.Draw(s.im)
-    def done(s): return s.im.resize((s.w, s.h), Image.LANCZOS)
+    def __init__(s, w, h, bg='ffffff'): s.w, s.h = w, h; s.im = Image.new('RGB', (w * s.S, h * s.S), '#' + bg); s.d = ImageDraw.Draw(s.im); s.raw = None
+    def done(s): return s.raw if s.raw is not None else s.im.resize((s.w, s.h), Image.LANCZOS)
     def xy(s, *p): return [(x * s.w * s.S, y * s.h * s.S) for x, y in p]
     def u(s, k): return k * s.h * s.S
     def fill(s, c): s.d.rectangle([0, 0, s.w * s.S, s.h * s.S], fill='#' + c)
@@ -169,3 +190,180 @@ def _(c):
     c.fill('b83a26'); c.box(0, .62, 1, .70, 'f0c040'); c.box(0, .74, 1, .78, 'f0c040')
     for x in (.25, .625, .875): c.text(x, .32, 'קליעי סימון' if x < .5 else 'צבע', .26, 'fff4e0', 'heebo-900', maxw=.42 if x < .5 else .2)
     c.text(.25, .88, '15 יח׳ · לשימוש מורשה בלבד', .11, 'fff4e0', 'heebo-700', maxw=.44)
+
+
+# ---------------------------------------------------------------- surfaces: the long side of the picture runs along the grain
+@swatch('t_wood', 1024, 128)
+def _(w, h):
+    x, y = np.meshgrid(np.arange(w) / w, np.arange(h) / h); a = vn(w, h, 5, 5, 1); r = .5 + .5 * np.sin((y * 7 + 2.2 * a + .5 * vn(w, h, 14, 9, 2)) * 2 * pi); f = vn(w, h, 26, 100, 3); p = sstep(.70, .9, vn(w, h, 90, 110, 4))
+    return ramp(.18 + .38 * r ** 3 + .34 * f + .2 * p, 'fff4e2', 'f0d6ae', 'cf9f68', '9c6a3a') * (.92 + .1 * vn(w, h, 6, 3, 5))[..., None]
+
+
+@swatch('t_board', 768, 160)
+def _(w, h):
+    x, y = np.meshgrid(np.arange(w) / w, np.arange(h) / h); q = y * 8 + 1.5 * vn(w, h, 6, 4, 11); k = 0
+    for cx, cy, s_ in ((.21, .34, .030), (.58, .70, .042), (.86, .25, .024)): d = np.hypot((x - cx) / s_ * .55, (y - cy) / s_ * .21); q = q + 2.6 * np.exp(-d * .9) * np.sign(y - cy); k = np.maximum(k, sstep(1.25, .75, d))
+    r = .5 + .5 * np.sin(q * 2 * pi); f = vn(w, h, 30, 120, 13); A = ramp(.15 + .40 * r ** 2.5 + .30 * f, 'fbeed8', 'e8cba0', 'c4925c', '8f5f34'); A = A * (1 - .62 * k[..., None]) + np.array([.36, .20, .10]) * .62 * k[..., None]; d = sstep(.55, .9, vn(w, h, 12, 5, 14)) * .22; return A * (1 - d)[..., None]
+
+
+@swatch('t_rust', 512, 96)
+def _(w, h):
+    n = .55 * vn(w, h, 14, 4, 21) + .30 * vn(w, h, 40, 10, 22) + .15 * vn(w, h, 120, 30, 23); m = sstep(.50, .60, n); s = ramp(.3 + .5 * vn(w, h, 90, 40, 24) + .15 * vn(w, h, 8, 60, 25), 'd2d6da', 'b4b8bc', '8c9095'); r = ramp(vn(w, h, 60, 18, 26) * .7 + .3 * vn(w, h, 160, 50, 27), '4f2a16', '8a4a24', 'b5713a'); e = np.exp(-((n - .50) / .018) ** 2) * .35; return (s * (1 - m[..., None]) + r * m[..., None]) * (1 - e)[..., None]
+
+
+@swatch('t_grip', 256, 64)
+def _(w, h):
+    x, y = np.meshgrid(np.arange(w) / w, np.arange(h) / h); q = (x * 13 + y * .5) % 1; e = sstep(.0, .10, q) * sstep(1., .93, q); return (.34 + .20 * vn(w, h, 100, 30, 31) + .10 * vn(w, h, 9, 3, 32)) * (.45 + .55 * e) + .10 * np.exp(-((q - .12) / .05) ** 2)
+
+
+@swatch('t_brick', 256, 128)
+def _(w, h):
+    n = .5 * vn(w, h, 8, 4, 41) + .3 * vn(w, h, 40, 20, 42) + .2 * vn(w, h, 128, 64, 43); A = ramp(n, '8f4630', 'b9684a', 'd08a66'); p = sstep(.84, .96, vn(w, h, 100, 50, 44)); s = sstep(.90, 1., vn(w, h, 120, 60, 45)); return A * (1 - .45 * p)[..., None] * (1 - s)[..., None] + np.array([.82, .66, .54]) * s[..., None]
+
+
+@swatch('t_stone', 256, 192)
+def _(w, h):
+    n = .45 * vn(w, h, 6, 5, 51) + .30 * vn(w, h, 24, 18, 52) + .25 * vn(w, h, 110, 80, 53); A = ramp(n, 'b3ada2', 'd6d0c4', 'f4f0e6'); p = sstep(.82, .95, vn(w, h, 80, 60, 54)); v = np.exp(-((vn(w, h, 7, 6, 55) - .5) / .012) ** 2); return A * (1 - .45 * p - .22 * v)[..., None]
+
+
+@swatch('t_card', 256, 256)
+def _(w, h):
+    y, x = np.mgrid[0:h, 0:w]; f = .5 + .5 * np.sin(x * 2 * pi / 6.4); sc = sstep(.80, .95, vn(w, h, 60, 9, 32)) + sstep(.82, .95, vn(w, h, 9, 60, 33)); return ramp(.55 * vn(w, h, 30, 30, 30) + .45 * vn(w, h, 100, 100, 31), 'c9b08a', 'e2cda8') * (1 - .035 * f - .07 * sc)[..., None]
+
+
+@swatch('t_cloth', 192, 192)
+def _(w, h):
+    x, y = np.meshgrid(np.arange(w), np.arange(h)); a, b = np.sin(x * pi / 2), np.sin(y * pi / 2); return .86 + .07 * a * np.where((y // 4) % 2, 1, -1) + .05 * b * np.where((x // 4) % 2, 1, -1) + .10 * (vn(w, h, 6, 6, 71) - .5) + .10 * (vn(w, h, 96, 96, 72) - .5)
+
+
+@swatch('t_knit', 256, 160)
+def _(w, h):
+    x, y = np.meshgrid(np.arange(w), np.arange(h)); px, py = 16, 12; u = (x % px) / px; q = np.abs(u - .5) * 2; s = ((y + q * 9) % py) / py; r = np.sin(np.clip(s, 0, 1) * pi) ** .7; g = 1 - .55 * np.exp(-((u - .5) / .06) ** 2) - .45 * np.exp(-(np.minimum(u, 1 - u) / .07) ** 2); return (.45 + .55 * r) * g * (.94 + .1 * vn(w, h, 100, 60, 81))
+
+
+# ---------------------------------------------------------------- things to hit with
+@pic('bat', 420, 200)
+def _(c):
+    c.fill('7e1d1a'); c.box(0, 0, 1, .07, 'f0dcb4'); c.box(0, .93, 1, 1, 'f0dcb4'); c.box(0, .10, 1, .13, '2a1210'); c.box(0, .87, 1, .90, '2a1210')
+    for x in (.25, .75): c.text(x, .44, 'דוב', .44, 'f6e6c4', 'secular-one-400', maxw=.4); c.text(x, .74, 'DOV 33 · מחבט אשוח', .085, 'e8b84a', 'heebo-800', maxw=.4)
+    A = c.arr(); m = sstep(.70, .80, vn(A.shape[1], A.shape[0], 40, 26, 91)) * .85; c.put(A * (1 - m[..., None]) + np.array([214, 170, 118]) * m[..., None])
+
+
+# ---------------------------------------------------------------- police
+@pic('shield', 512, 150)
+def _(c): c.fill('16264f'); c.box(0, 0, 1, .06, 'e8edf2'); c.box(0, .94, 1, 1, 'e8edf2'); c.text(.5, .47, 'משטרה', .56, 'f4f7fa', 'heebo-900', maxw=.86); c.text(.5, .84, 'POLICE', .10, 'c8d2e0', 'heebo-800', track=2)
+
+
+@pic('police', 256, 72)
+def _(c): c.fill('1b2742'); c.text(.5, .48, 'משטרה', .60, 'f2f5f8', 'heebo-900', maxw=.92)
+
+
+@pic('pepper', 300, 200)
+def _(c):
+    c.fill('17181b'); c.box(0, .10, 1, .30, 'd8401f'); c.box(0, .86, 1, .92, 'd8401f')
+    for x in (.25, .75): c.text(x, .195, 'גז פלפל', .15, 'ffffff', 'heebo-900', maxw=.42); c.text(x, .46, 'פלפלון 60', .13, 'f4d04a', 'secular-one-400', maxw=.42); c.text(x, .62, 'טווח 3 מטר · נגד הרוח זה חוזר', .05, 'd8d8d8', 'heebo-500', maxw=.44); c.text(x, .74, 'PEPPER SPRAY  60 ml', .05, 'b8b8b8', 'heebo-700', maxw=.42)
+
+
+@pic('grenade', 300, 120)
+def _(c):
+    c.fill('3a4038'); c.box(0, 0, 1, .16, 'e2c21f'); 
+    for x in (.25, .75): c.text(x, .44, 'הלם', .26, 'f0efe6', 'heebo-900', maxw=.4); c.text(x, .74, 'אור וקול · 170 dB', .11, 'd8d8cc', 'heebo-700', maxw=.42)
+
+
+@pic('smoke', 300, 150)
+def _(c):
+    c.fill('6b7280'); c.box(0, .0, 1, .14, 'e9e9e4'); c.box(0, .84, 1, .90, 'e9e9e4')
+    for x in (.25, .75): c.text(x, .40, 'עשן', .26, 'ffffff', 'heebo-900', maxw=.4); c.text(x, .66, 'SMOKE · לבן · 60 שנ׳', .10, 'e8ebee', 'heebo-700', maxw=.42)
+
+
+@pic('radio', 128, 90)
+def _(c): c.fill('a9c48a'); c.text(.5, .34, 'ערוץ 4', .30, '1a2412', 'heebo-800', maxw=.9); c.text(.30, .74, '155.40', .20, '1a2412', 'heebo-700', maxw=.5); [c.box(.62 + .07 * i, .84 - .09 * i, .665 + .07 * i, .86, '1a2412') for i in range(5)]
+
+
+# ---------------------------------------------------------------- sport and music
+@pic('matkot', 200, 360)
+def _(c):
+    c.fill('f3d9a6'); c.grad('f6b04a', 'f0dcae')
+    c.disc(.5, .34, .150, 'e4572e'); 
+    for i in range(16): a = i * pi / 8; c.poly([(.5 + .175 * 1.8 * cos(a - .07), .34 + .175 * sin(a - .07)), (.5 + .23 * 1.8 * cos(a), .34 + .23 * sin(a)), (.5 + .175 * 1.8 * cos(a + .07), .34 + .175 * sin(a + .07))], 'e4572e')
+    for k, col in enumerate(('1e7fb8', '1b5f96', '17456f')): c.poly([(x / 40, .46 + .055 * k + .016 * sin(x * .62 + k * 1.7)) for x in range(41)] + [(1, 1), (0, 1)], col)
+    c.text(.5, .525, 'טאק טאק', .055, 'ffffff', 'secular-one-400', maxw=.60); c.box(0, .66, 1, 1, 'e9c48b')
+
+
+@pic('skate', 640, 164)
+def _(c):
+    c.fill('12323c'); r = random.Random(4)
+    for k, col in enumerate(('f2b134', 'ed553b', '3caea3')): c.poly([(x / 60, .42 + .17 * k + .13 * sin(x * .30 + k * .9)) for x in range(61)] + [(x / 60, .50 + .17 * k + .13 * sin(x * .30 + k * .9)) for x in range(60, -1, -1)], col)
+    c.text(.5, .47, 'גל שבור', .40, 'fff6e0', 'rubik-dirt-400', maxw=.52, stroke=.025, sc='12323c'); c.text(.86, .80, 'BROKEN WAVE', .09, 'fff6e0', 'heebo-900', maxw=.2)
+    A = c.arr(); m = sstep(.70, .82, vn(A.shape[1], A.shape[0], 70, 12, 14)) * sstep(.12, .3, np.abs(np.linspace(-1, 1, A.shape[1]))[None] ** 1); c.put(A * (1 - m[..., None]) + np.array([200, 150, 95]) * m[..., None])
+
+
+@pic('rosette', 64, 64)
+def _(c): c.fill('e0b47c'); c.disc(.5, .5, .49, '2a1a10'); c.disc(.5, .5, .44, 'e9d3a4'); c.disc(.5, .5, .41, '0c0806')
+
+
+# ---------------------------------------------------------------- street
+@pic('fire', 380, 190)
+def _(c):
+    c.fill('b81d1a')
+    for x in (.25, .75):
+        c.box(x - .20, .06, x + .20, .94, 'f3ede0', r=.03); c.text(x, .17, 'מטף כיבוי', .13, 'b81d1a', 'heebo-900', maxw=.36); c.text(x, .31, 'אבקה · 6 ק״ג', .075, '1d1d1d', 'heebo-700', maxw=.34)
+        for i, t in enumerate(('לשלוף נצרה', 'לכוון לבסיס האש', 'ללחוץ')): y = .46 + .14 * i; c.disc(x + .155, y, .048, 'b81d1a'); c.text(x + .155, y, str(i + 1), .06, 'ffffff', 'heebo-900'); c.text(x + .118, y, t, .060, '1d1d1d', 'heebo-700', a='rm', maxw=.27)
+        c.box(x - .20, .86, x + .20, .94, 'e2b21f')
+
+
+@pic('gas', 260, 110)
+def _(c):
+    c.fill('c2c6c8'); c.noise(6, 1, 3)
+    for x in (.25, .75): c.text(x - .03, .36, 'גז', .42, 'b8281f', 'heebo-900', maxw=.3); c.text(x, .74, '12 ק״ג · דליק מאוד', .13, '2a2c30', 'heebo-700', maxw=.42); c.poly([(x + .12, .56), (x + .095, .40), (x + .115, .28), (x + .12, .10), (x + .145, .26), (x + .16, .40), (x + .14, .56)], 'b8281f')
+
+
+@pic('water_can', 200, 170)
+def _(c): c.fill('2f74b5'); c.text(.5, .40, 'מים', .40, 'f4f8fb', 'heebo-900', maxw=.86); c.text(.5, .76, 'לשתייה, לא לריב', .12, 'dcebf7', 'heebo-700', maxw=.86)
+
+
+@pic('crate', 360, 120)
+def _(c): c.fill('b3221f'); c.text(.5, .42, 'קולה כרמל', .46, 'fbeedd', 'secular-one-400', maxw=.86); c.text(.5, .82, 'ארגז בפיקדון. כן, גם זה', .12, 'fbeedd', 'heebo-700', maxw=.8)
+
+
+@pic('fragile', 270, 180)
+def _(c):
+    c.raw = None; c.fill('d9b98a'); k = '8c2f22'; c.text(.40, .36, 'שביר', .36, k, 'heebo-900', maxw=.56); c.text(.40, .74, 'או שכבר נשבר', .13, k, 'heebo-700', maxw=.56)
+    for x in (.78, .90): c.poly([(x, .20), (x - .05, .38), (x - .018, .38), (x - .018, .72), (x + .018, .72), (x + .018, .38), (x + .05, .38)], k)
+    c.box(.72, .78, .96, .82, k)
+    A = c.arr(); m = sstep(.55, .9, vn(A.shape[1], A.shape[0], 60, 40, 7)) * .5; c.put(A * (1 - m[..., None]) + np.array([217, 185, 138]) * m[..., None])
+
+
+@pic('parcel', 240, 150)
+def _(c):
+    c.fill('f4f1ea'); c.box(0, 0, 1, .20, '1e2a38'); c.text(.5, .10, 'שליח עד הלובי', .12, 'ffffff', 'heebo-900', maxw=.8); c.text(.94, .33, 'לכבוד:', .075, '444444', 'heebo-500', a='rm'); c.text(.94, .47, 'קומה 4, בלי מעלית', .095, '111111', 'heebo-800', a='rm', maxw=.6); c.text(.94, .61, 'קוד לבניין: נשכח', .075, '111111', 'heebo-500', a='rm', maxw=.6); c.bars(.08, .72, .92, .93, 5); c.box(.06, .28, .28, .62, None, o='111111', w=.012); c.text(.17, .45, 'TLV', .12, '111111', 'heebo-900', maxw=.2)
+
+
+@pic('menu_a', 230, 360)
+def _(c):
+    c.fill('23282a'); c.noise(5, 2, 4); w = 'f2efe6'
+    c.text(.5, .09, 'קפה פינה', .060, 'f0c75e', 'amatic-sc-700', maxw=.8); c.line([(.15, .15), (.85, .15)], w, .004); f = 'amatic-sc-700'
+    for y, a, b in ((.25, 'היום:', 'שקשוקה'), (.45, 'מחר:', 'שאריות שקשוקה'), (.65, 'מחרתיים:', 'נראה')): c.text(.5, y - .015, a, .040, '9fd0c8', f, maxw=.8); c.text(.5, y + .065, b, .062, w, f, maxw=.86)
+    c.text(.5, .86, 'הקפה על חשבון מי שנשאר', .036, 'f29c8a', f, maxw=.86)
+
+
+@pic('menu_b', 230, 360)
+def _(c):
+    c.fill('23282a'); c.noise(5, 2, 9); w = 'f2efe6'; f = 'amatic-sc-700'
+    for y, t, h, k in ((.13, 'השירותים', .070, w), (.25, 'ללקוחות בלבד', .062, w), (.44, 'מפגינים?', .066, 'f0c75e'), (.57, 'נו, טוב.', .056, w), (.68, 'תיכנסו', .072, w)): c.text(.5, y, t, h, k, f, maxw=.86)
+    c.line([(.28, .86), (.72, .86)], '9fd0c8', .008); c.poly([(.20, .86), (.30, .835), (.30, .885)], '9fd0c8')
+
+
+@pic('stripes', 320, 64)
+def _(c):
+    c.fill('f1efe8')
+    for i in range(-1, 8): x = i * .16; c.poly([(x, 1), (x + .08, 1), (x + .28, 0), (x + .20, 0)], 'c62a1e')
+
+
+@pic('aid', 220, 150)
+def _(c): c.fill('1f7a4c'); c.box(.39, .10, .61, .60, None); c.box(.455, .10, .545, .58, 'ffffff'); c.box(.36, .27, .64, .41, 'ffffff'); c.text(.5, .77, 'עזרה ראשונה', .19, 'ffffff', 'heebo-900', maxw=.88)
+
+
+@pic('aed', 220, 170)
+def _(c):
+    c.fill('f2c318'); c.disc(.42, .30, .13, 'c4271c'); c.disc(.58, .30, .13, 'c4271c'); c.poly([(.335, .36), (.665, .36), (.5, .62)], 'c4271c'); c.poly([(.53, .20), (.44, .38), (.50, .38), (.46, .54), (.57, .33), (.505, .33)], 'ffffff'); c.text(.5, .78, 'דפיברילטור', .15, '1c1c1c', 'heebo-900', maxw=.88); c.text(.5, .925, 'AED', .08, '1c1c1c', 'heebo-800')
