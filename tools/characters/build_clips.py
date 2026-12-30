@@ -41,7 +41,7 @@ def make_solver(b, raw, sex):
 def settle(b, c):
     """last touches to a mocap clip: seams, soles exactly on the floor (the takes float or sink by a few millimetres)"""
     if c['name'] in ('idle_look_around', 'dance_neutral', 'wave_2', 'clap_1'): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'])
-    if (c['sex'], c['name']) == ('f', 'run_neutral_1'): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'], .07)
+    if (c['sex'], c['name']) in (('f', 'run_neutral_1'), ('m', 'walk_stroll_2'), ('f', 'walk_bruised')): c['rot'], c['pos'] = seam_smooth(c['rot'], c['pos'], c['fps'], .07)
     if not c['name'].startswith('sit'):
         lo = min_y(b, c['rot'][:-1], c['pos'][:-1]); d = np.percentile(lo, 12 if c['speed'] else 50); c['pos'] = c['pos'] - [0, d, 0]; c['ground'] = float(d)
     return c
@@ -60,7 +60,7 @@ def collect(raw, rawav, log=print, mocap=True, author=True):
         for x in 'mf':
             s = make_solver(body[x], raw, x)
             for n, f in AU.REG.items():
-                c = f(); o = s.solve(c, log is print); o['src'] = 'keyed'; o['sex'] = 'a' if x == 'm' else 'f'; o['skel'] = x; out.append(o)
+                c = f(); o = s.solve(c, log is print); o = settle(body[x], o) if c.on else o; o['src'] = 'keyed'; o['sex'] = 'a' if x == 'm' else 'f'; o['skel'] = x; out.append(o)
     ref = {}
     for c in out:
         x = c.get('skel', c['sex']); c['skel'] = x; r = pose.share_twist(c['rot'], rigs[x])
@@ -68,7 +68,24 @@ def collect(raw, rawav, log=print, mocap=True, author=True):
         if x not in ref: ref[x] = pose.share_twist(M.load(raw, x + '_idle_neutral_01', rigs[x])[0][:2], rigs[x])[0]
         r = r * np.where((r[:1] * ref[x]).sum(-1, keepdims=True) < 0, -1.0, 1.0); c['rot'] = K.qcontinuous(r)
         if c['loop']: c['rot'][-1] = c['rot'][0]
+        thin(c, rigs[x])
     return out, body
+
+def thin(c, rig, tol=.0035, feet=.0025):
+    """fewer frames where nobody can see it: the game blends neighbouring frames, so a calm clip keeps only as many as it needs for all joints to stay within `tol` metres (`feet`: soles must not creep); quick clips keep all"""
+    rot, pos, n = c['rot'], c['pos'], len(c['rot']) - 1; W = K.fk(rig.T, rot, pos)[0]; i = np.arange(n + 1.); lim = np.full(K.NB, tol); lim[[K.BI[b] for b in ('footL', 'footR', 'toeL', 'toeR')]] = feet
+    def cut(m): return K.sample(rot, pos, np.linspace(0, n, m + 1))
+    def fits(m):
+        r, p = cut(m); u = i * m / n; a = np.minimum(u.astype(int), m - 1); f = (u - a)[:, None]; w = K.fk(rig.T, r, p)[0]; q = K.qcontinuous(r); q = K.qnorm(q[a] * (1 - f[..., None]) + q[a + 1] * f[..., None])
+        return all((np.linalg.norm(e - W, axis=-1).max(0) < lim).all() for e in (K.fk(rig.T, q, p[a] * (1 - f) + p[a + 1] * f)[0], w[a] * (1 - f[..., None]) + w[a + 1] * f[..., None]))
+    lo, hi = max(3, int(n * .33)), n
+    while lo < hi:
+        m = (lo + hi) // 2
+        if fits(m): hi = m
+        else: lo = m + 1
+    if hi < n * .95: T = n / c['fps']; c['rot'], c['pos'] = cut(hi); c['rot'] = K.qcontinuous(c['rot']); c['fps'] = hi / T
+    if c['loop']: c['rot'][-1] = c['rot'][0]; c['pos'][-1] = c['pos'][0]
+    return c
 
 def num(x, n=4):
     if isinstance(x, dict): return {k: num(v, n) for k, v in x.items()}
@@ -78,7 +95,7 @@ def num(x, n=4):
 def write(out, path):
     rot = np.concatenate([c['rot'] for c in out]); pos = np.concatenate([c['pos'] * K.REF_H / K.HEIGHT[c['skel']] for c in out]); cl = []; s = 0
     for c in out:
-        F = len(c['rot']); cl.append(dict(name=c['name'], sex=c['sex'], start=s, frames=F, fps=round(c['fps'], 4), loop=bool(c['loop']), speed=round(c['speed'], 3), **num(c['meta']))); s += F
+        F = len(c['rot']); cl.append(dict(name=c['name'], sex=c['sex'], start=s, frames=F, fps=round(c['fps'], 5), loop=bool(c['loop']), speed=round(c['speed'], 3), **num(c['meta']))); s += F
     meta = dict(bones=K.BONES, parents=K.PARENTS, refHeight=K.REF_H, sampling='duration=(frames-1)/fps; loops: the last frame equals the first, use t % duration; pos is multiplied by avatar.height/refHeight',
                 lookup="avatar sex first, then 'a', then any", source='Microsoft Rocketbox mocap (MIT) + original hand-keyed clips', clips=cl)
     write_pack(path, meta, dict(rot3=K.pack_rot(rot), pos=np.round(pos * 1000).astype(np.int16)))
