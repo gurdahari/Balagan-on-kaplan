@@ -24,7 +24,10 @@ export class Plan {
   constructor(b) {
     this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; this.gates = new Map(); const by = new Map(); for (const G of b.gates || []) { let q = this.gates.get(G.B.id); if (!q) this.gates.set(G.B.id, q = []); q.push(G); const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
     for (const q of b.units) { if (q.u.kind === 'rent' && !q.u.real) q.rent = true; const gates = (by.get(q.B.id*4096+q.f.k*64) || []).filter(G => G.f === q.f && G.o.c >= q.u.a && G.o.c < q.u.b), e = { id:q.u.id, unit:q, u:q.u, kind:q.u.kind, B:q.B, f:q.f, gates, x:q.x, z:q.z, room:null }; let h = this.houses.get(q.B.id); if (!h) this.houses.set(q.B.id, h = { B:q.B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(q.x, q.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
+    for (const G of b.gates || []) if (G.o.name === 'door_office' && G.B.play && !G.B.army && !G.B.lm) this.lobby(G);
   }
+  /** the hall behind the glass doors of an office house: as wide as the shops beside it let it be, up to 5 m on each side of the door */
+  lobby(G) { const { B, f, o } = G, W = f.W || 3.2, t = (o.a+o.b)/2; let a = Math.max(0, t-5), z = Math.min(f.L, t+5); for (const u of f.units || []) { if (u.b*W <= t+.3) a = Math.max(a, u.b*W); if (u.a*W >= t-.3) z = Math.min(z, u.a*W); } if (z-a < 2.6) return; const u = { id:4e6+B.id, kind:'lobby', he:B.name?.[0] || '', en:B.name?.[1] || '' }, q = { u, B, f, a, b:z, x:G.x, z:G.z, y:G.y }, e = { id:u.id, unit:q, u, kind:'lobby', B, f, gates:[G], x:G.x, z:G.z, room:null, lobby:true }; let h = this.houses.get(B.id); if (!h) this.houses.set(B.id, h = { B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(G.x, G.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
   key(x, z) { return Math.floor(x/32)*8192+Math.floor(z/32); }
   /** calls f(entry, square of the distance) for everything within r metres */
   near(x, z, r, f) { for (let i = Math.floor((x-r)/32); i <= Math.floor((x+r)/32); i++) for (let j = Math.floor((z-r)/32); j <= Math.floor((z+r)/32); j++) { const L = this.cells.get(i*8192+j); if (L) for (const e of L) { const d = (e.x-x)**2+(e.z-z)**2; if (d < r*r) f(e, d); } } }
@@ -32,7 +35,7 @@ export class Plan {
   of(e) { if (!e.house.done) this.house(e.house); return e.plan; }
   // ------------------------------------------------------------------ one house: all rooms grow at the same time until they touch something
   house(H) {
-    H.done = true; const { B, l } = H, P = []; l.sort((a, b) => (b.u.real ? 1 : 0)-(a.u.real ? 1 : 0) || a.id-b.id);
+    H.done = true; const { B, l } = H, P = [], rank = e => e.u.real ? 2 : e.lobby ? 1 : 0; l.sort((a, b) => rank(b)-rank(a) || a.id-b.id);
     for (const e of l) {
       e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, C = (q.a+q.b)/2, own = e.gates.filter(G => FRONT[G.o.name]), one = f.bent ? own.reduce((a, b) => Math.abs(a.o.t-C) < Math.abs(b.o.t-C) ? a : b) : null, mid = one ? one.o.t : C, o = one ? [one.x, one.z, one.nx, one.nz] : on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = (one ? 2*Math.min(mid-q.a, q.b-mid) : q.b-q.a)-.14;
       const holes = (one ? [one] : own).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
