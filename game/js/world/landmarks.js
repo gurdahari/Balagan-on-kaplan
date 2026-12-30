@@ -37,7 +37,7 @@ export class Landmarks {
   }
   *clear(L, own) { L.there = false; for (const c of own.cls) { c.on = false; c.idle = true; } const C = new Set(own.cls), S = new Set(own.parts); L.cls = L.cls.filter(c => !C.has(c)); L.parts = L.parts.filter(q => !S.has(q)); for (const [p, h] of own.put) p.drop(h); for (const q of own.parts) { q.o.removeFromParent(); q.o.geometry.dispose(); } yield* this.g.phys.free(own.solid); }
   /** the near part of every place comes and goes from here on */
-  stream(Q) { for (const L of this.list) if (L.n) Q.place({ id:L.id, x:L.x, z:L.z, r:Math.max(...L.meta.reach.map(Number))+70, load:m => this.fill(L, m, true), free:own => this.clear(L, own) }); }
+  stream(Q) { for (const L of this.list) if (L.n) Q.place({ id:L.id, x:L.x, z:L.z, size:L.meta.size, r:Math.max(...L.meta.reach.map(Number))+70, load:m => this.fill(L, m, true), free:own => this.clear(L, own) }); }
   /** world position of a local point of a landmark */
   at(L, p) { return [p[0]+L.x, p[1]+L.h, p[2]+L.z]; }
   zone(x, y, z) { for (const q of this.zones) { const b = q.box; if (x > b[0] && x < b[3] && y > b[1] && y < b[4] && z > b[2] && z < b[5]) return q; } return null; }
