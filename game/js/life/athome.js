@@ -1,0 +1,1 @@
+export class AtHome { constructor(H) { this.H = H; this.g = H.g; this.guests = []; } state() { return { dry:.2, food:7, mail:['bill','card','rent','fine'], charge:1 }; } balcony() { return { dry:.15, wash:1, bowl:1 }; } update() {} cross() {} spawn() {} }

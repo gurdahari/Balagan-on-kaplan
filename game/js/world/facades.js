@@ -56,7 +56,7 @@ export class Facades {
     const o = this.pMesh = new THREE.Mesh(g, m); o.frustumCulled = false; o.receiveShadow = true; o.name = 'plates'; o.visible = false; this.group.add(o);
   }
   plate(B) {
-    const a = B.adr[0]; if (!a) return -1; const k = a.s*1000+a.no; if (this.slots.has(k)) return this.slots.get(k); const i = this.pN++%this.pMax; for (const [q, v] of this.slots) if (v === i) this.slots.delete(q); this.slots.set(k, i); const c = this.cx, X = (i%8)*128, Y = Math.floor(i/8)*96, he = (this.b.streets[a.s]?.[0] || '').replace(/^(שדרות|שד'|רחוב)\s+/, ''), en = this.b.streets[a.s]?.[1] || '';
+    const a = B.adr[0]; if (!a || B.home) return -1; const k = a.s*1000+a.no; if (this.slots.has(k)) return this.slots.get(k); const i = this.pN++%this.pMax; for (const [q, v] of this.slots) if (v === i) this.slots.delete(q); this.slots.set(k, i); const c = this.cx, X = (i%8)*128, Y = Math.floor(i/8)*96, he = (this.b.streets[a.s]?.[0] || '').replace(/^(שדרות|שד'|רחוב)\s+/, ''), en = this.b.streets[a.s]?.[1] || '';
     c.fillStyle = '#14397c'; c.fillRect(X, Y, 128, 96); c.strokeStyle = '#e9edf2'; c.lineWidth = 2.5; c.strokeRect(X+4, Y+4, 120, 88); c.fillStyle = '#f4f6f8'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 44px Arial, Heebo'; c.fillText(String(a.no), X+64, Y+31); c.font = '600 17px Arial, Heebo'; c.fillText(he, X+64, Y+64, 112); c.font = '500 11px Arial, Heebo'; c.fillText(en.toUpperCase(), X+64, Y+81, 112); this.pTex.needsUpdate = true; return i;
   }
   // -------------------------------------------------------------------------------------------- one building
