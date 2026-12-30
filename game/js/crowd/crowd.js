@@ -25,10 +25,12 @@ const MODES = {
   sing:  [['sway',.60,'light',.14,'clap',.10], ['sway',.54,'light',.12,'clap',.08], ['sway',.40,'light',.08,'listen',.10,'arms',.08], ['sway',.18,'listen',.14,'arms',.14,'film',.08,'talk',.10]],
   boo:   [['chant',.40,'cheer',.14,'hands',.06,'film',.08], ['chant',.34,'cheer',.10,'film',.07,'arms',.08], ['chant',.22,'arms',.16,'film',.06], ['chant',.10,'arms',.20,'film',.09,'talk',.12]],
 };
+/** what the moods are called for the sound system */
+const HEAR = { calm:'talk', listen:'listen', clap:'clap', cheer:'cheer', chant:'chant', jump:'chant', light:'silence', sing:'sing', boo:'boo' };
 export const DENS = d => { const D = PLACE.density; for (let i = 1; i < D.length; i++) if (d < D[i][0]) { const a = D[i-1], b = D[i]; return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]); } return D[D.length-1][1]*Math.max(0, 1-(d-740)/60); };
 export class Crowd {
   constructor(g) {
-    this.g = g; this.shoves = SHOVES; this.n = 0; this.t = 0; this.beat = 0; this.on = false; this.full = []; this.loose = []; this.near = { low:13, medium:17, high:23, ultra:28 }[g.R.preset] || 17; this.cap = { low:22, medium:36, high:56, ultra:74 }[g.R.preset] || 36; this.reach = 4; this.mode = 'calm'; this.r = Math.random; this.hush = 0;
+    this.g = g; this.shoves = SHOVES; this.n = 0; this.t = 0; this.beat = 0; this.on = false; this.full = []; this.loose = []; this.near = { low:13, medium:17, high:23, ultra:28 }[g.R.preset] || 17; this.cap = { low:22, medium:36, high:56, ultra:74 }[g.R.preset] || 36; this.reach = 4; this.mode = 'calm'; this.r = Math.random; this.hush = 0; this.hear = { dir:new Float32Array(8), near:0, all:0, heat:0, mode:'talk', chant:null, t0:0 }; this.song = null;
     this.brain = (p, dt) => this.mind(p, dt); g.on('harm', e => { if (this.on && this.inside(e.p.x, e.p.z)) this.scare(e.p.x, e.p.z, e.dead ? 16 : e.how === 'fist' ? 3.5 : 8, e.how === 'fist' ? .4 : .8); }); g.on('crash', (c, e) => { if (this.on && e.dv > 2.4 && this.inside(e.x, e.z)) this.scare(e.x, e.z, 9, .7); });
   }
   inside(x, z, m = 0) { return x > PLACE.x0-m && x < PLACE.x1+20+m && z > PLACE.z0-m && z < PLACE.z1+m; }
@@ -64,6 +66,7 @@ export class Crowd {
       this.role[a] = role; F[o] = x; F[o+1] = y; F[o+2] = z; F[o+3] = yaw; F[o+7] = role; F[o+8] = this.at.layer.get(av.id); F[o+9] = s; F[o+10] = seed; F[o+11] = av.lum; let q = null; if (av.tintable && r() < .88) { if (r() < .42) { let t = r()*SW; for (const c of R.shirts) if ((t -= c[0]) <= 0) { q = c; break; } } if (!q) { let t = r()*CW; for (const c of CLOTHES) if ((t -= c[0]) <= 0) { q = c; break; } } }
       if (q) { const v = .9+r()*.2; T[a*8] = clamp(q[1]*v, 0, 255); T[a*8+1] = clamp(q[2]*v, 0, 255); T[a*8+2] = clamp(q[3]*v, 0, 255); T[a*8+3] = 255; } T[a*8+4] = tone*127.5; T[a*8+5] = clamp(girth*1.6)*255; T[a*8+6] = Math.round(this.zone[a]*63.75); if (av.sex === 'm' && r() < R.kippa && !/beanie|helmet|hood_up|cap/.test(av.tags.join())) T[a*8+7] = this.kip[a] = 1+Math.floor(r()*r()*KIPPOT.length); this.girth ||= []; this.girth[a] = girth; if (performance.now()-tick > 12) { await step(); tick = performance.now(); }
     }
+    { this.dx = Math.ceil(this.nx/2); this.dz = Math.ceil(this.nz/2); const D = this.dens = new Uint16Array(this.dx*this.dz); for (let i = 0; i < this.nx; i++) for (let j = 0; j < this.nz; j++) D[(i>>1)*this.dz+(j>>1)] += C[i*this.nz+j+1]-C[i*this.nz+j]; }
     this.bands = this.band(X, Z, id); this.far = new FarCrowd(g.R, this.at, F, T, [...this.ban.hand('phone_light'), ...this.ban.hand('film')]); this.far.F.count = n; const NB = Math.ceil(this.nx/BLOCK); this.blocks = []; for (let b = 0; b < NB; b++) { const s = C[b*BLOCK*this.nz], e = C[Math.min(this.nx, (b+1)*BLOCK)*this.nz]; if (e <= s) continue; const c = this.far.cell(s, e-s), x = this.x0+(b+.5)*BLOCK*CELL; c.g.boundingSphere.center.set(x, g.city.T(x, -64)+1.5, (PLACE.z0+PLACE.z1)/2); c.g.boundingSphere.radius = 48; this.blocks.push(c); }
     this.own = bans.length; bans.push({ x:0, y:-50, z:0, yaw:0, size:0, seed:.37, ds:-1, sign:false, cell:FLAGS.IL, w:1.25, h:.91, pole:1.15 }); this.ban.build(bans, tex); this.t = 0; this.beat = 0; this.set('calm'); this.set('calm'); this.on = true; return n;
   }
@@ -112,7 +115,7 @@ export class Crowd {
   }
   raise(a) {
     const g = this.g, F = this.F, o = a*FS, T = this.T, k = a*8, av = this.who[a], p = g.people.add(av, { state:'crowd' }); p.crowd = a; p.crole = F[o+7]; p.x = p.hx = this.px(a); p.z = p.hz = this.pz(a); p.y = p.yT = F[o+1]; p.yaw = p.hyaw = F[o+3]; p.s = F[o+9]; p.k = { girth:this.girth[a], tone:T[k+4]/127.5+10*this.kip[a], tint:T[k+3] ? [T[k]/255, T[k+1]/255, T[k+2]/255, 3] : [1, 1, 1, 2], seed:F[o+10] }; p.keep = true; p.sd = F[o+10]; p.czone = this.zone[a]; p.cds = this.ds[a]; p.brain = this.brain; p.mv = -1; p.wear = this.carries(p.crole) || []; p.arms = null; p.temper = fr(p.sd*31.7); p.courage = fr(p.sd*57.3); p.curious = fr(p.sd*77.9); this.full.push(p);
-    if (F[o+4] || F[o+5]) { p.brain = null; p.keep = false; p.state = 'walk'; g.people.flee(p, { x:p.x-F[o+4]*3, z:p.z-F[o+5]*3 }, 6); this.full.pop(); } F[o+7] = -1-Math.max(0, p.crole); F[o+4] = F[o+5] = 0; this.far.F.addUpdateRange(o, FS); this.dirty = true;
+    if (F[o+4] || F[o+5]) { p.brain = null; p.keep = false; p.state = 'walk'; g.people.flee(p, { x:p.x-F[o+4]*3, z:p.z-F[o+5]*3 }, 6); this.full.pop(); } F[o+7] = -1-Math.max(0, p.crole); F[o+4] = F[o+5] = 0; this.far.F.addUpdateRange(o, FS); this.dirty = true; return p;
   }
   lower(p) { const a = p.crowd, F = this.F, o = a*FS; F[o] = p.x; F[o+2] = p.z; F[o+1] = p.y; F[o+3] = p.yaw; F[o+4] = F[o+5] = 0; F[o+7] = p.crole; this.far.F.addUpdateRange(o, FS); this.dirty = true; if (dist2(p.x, p.z, p.hx, p.hz) > 1) { (this.away ||= new Set()).has(a) || (this.away.add(a), this.loose.push(a)); } if (this.bi[a] >= 0) this.ban.move(this.bi[a], p.x, p.y, p.z, p.yaw); this.g.people.remove(p); }
   /** somebody next to the player: the same motion as before, but aware of what happens around */
@@ -122,10 +125,24 @@ export class Crowd {
     p.v = 0; const G = p.gz && p.gz.t > P.time && p.mood > .5; p.yaw = dampAngle(p.yaw, G ? Math.atan2(p.gz.x-p.x, p.gz.z-p.z) : p.hyaw, G ? 5 : 2.5, dt); const m = p.crole > .5 ? p.crole-1 : p.join?.t > P.time ? p.join.m : this.move(0, p.sd, p.czone, p.cds), q = this.at.mv[m][p.sex]; if (m !== p.mv) { p.mv = m; p.act(q.c.name, { fade:.3 }); } const f = fr(this.cyc(m, p.sd, p.cds))*q.span*q.c.dur; p.t = f; if (p.an) p.an.t = f-dt; p.mood = damp(p.mood, 0, .05, dt);
     if (p.d2 < 14 && p.say < P.time && (this.chat || 0) < P.time && Math.random() < dt*.35 && !p.busy) { this.chat = P.time+3.5+Math.random()*5; const L = this.lines; if (L?.length) { let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
   }
+  // ------------------------------------------------------------------ interfaces for the other systems
+  /** who stands first in the line of a blow or a shot: from x, z towards dx, dz, at most `reach` metres away. This person becomes a full Person (or is one already) and is returned, null when nobody is hit; `crowd.hitD` = how far away.
+   *  force (0 nothing, 1 a hard blow, 3 a shot) = how many of the others start to run; y, dy = height of the line and its slope per metre, for shots that may pass over the heads */
+  strike(x, z, dx, dz, force = 0, reach = 1.6, y, dy = 0) {
+    this.hitD = 0; if (!this.on) return null; const l = Math.hypot(dx, dz) || 1, F = this.F; dx /= l; dz /= l; let who = null, best = reach; const test = (px, py, pz, s) => { const X = px-x, Z = pz-z, f = X*dx+Z*dz; if (f < .05 || f >= best || Math.abs(X*dz-Z*dx) > .27) return false; if (y !== undefined) { const h = y+dy*f-py; if (h < 0 || h > 1.88*s) return false; } best = f; return true; };
+    for (const p of this.full) if (!p.gone && !p.rag && test(p.x, p.y, p.z, p.s)) who = p; for (let s = 0; s < best+1.4; s += 2) { const cx = x+dx*s, cz = z+dz*s; if (this.inside(cx, cz, 9)) this.each(cx, cz, 1.45, a => { const o = a*FS; if (F[o+7] > -.5 && test(this.px(a), F[o+1], this.pz(a), F[o+9])) who = a; }); }
+    if (who === null) return null; this.hitD = best; const p = typeof who === 'number' ? this.raise(who) : who; p.busy = Math.max(p.busy || 0, this.g.people.time+.4); if (force > .2) this.scare(p.x, p.z, 1.6+force*2.2, Math.min(.95, .3+force*.4)); return p;
+  }
+  /** what the ears get, five times a second: people per eighth of the circle (0 = +Z, then towards +X), how close they stand, how big the crowd is, what it does and on which beat */
+  listen(dt) {
+    const H = this.hear, g = this.g; H.t0 = g.time-this.beat*60/(this.bpm || 125); if ((this.ht = (this.ht || 0)-dt) > 0) return; this.ht = .2; const c = g.R.cam.position, D = this.sum ||= new Float32Array(8), N = this.dens, S = 8; D.fill(0); let near = 0, all = 0;
+    for (let i = 0; i < this.dx; i++) for (let j = 0; j < this.dz; j++) { const n = N[i*this.dz+j]; if (!n) continue; const x = this.x0+(i+.5)*S-c.x, z = this.z0+(j+.5)*S-c.z, d2 = x*x+z*z, w = n/(1+d2/420); all += w; if (d2 < 256) near += n; if (d2 < 30) { for (let k = 0; k < 8; k++) D[k] += w/8; continue; } D[Math.round(Math.atan2(x, z)/.7853982+8)&7] += w; }
+    for (let k = 0; k < 8; k++) H.dir[k] = 1-Math.exp(-D[k]/70); H.near = clamp(near/900); H.all = 1-Math.exp(-all/420); H.heat = clamp(Math.max(this.fear || 0, this.heat || 0)); H.mode = H.heat > .55 && this.fear > .55 ? 'panic' : HEAR[this.mode] || 'talk'; H.chant = this.mode === 'sing' || this.mode === 'chant' || this.mode === 'jump' ? this.song || null : null;
+  }
   crush(p) { const c = this.g.player; return !c.car && dist2(p.x, p.z, c.pos.x, c.pos.z) < .9; }
   // ------------------------------------------------------------------ one frame
   update(dt) {
-    if (!this.on) return; const g = this.g, cam = g.R.cam; this.t += dt; if (!this.audio) this.beat += dt*(this.bpm || 125)/60; this.fear = Math.max(0, (this.fear || 0)-dt*.04); if (dt > 0) { this.runners(dt); if (g.started) this.promote(dt); }
+    if (!this.on) return; const g = this.g, cam = g.R.cam; this.t += dt; if (!this.audio) this.beat += dt*(this.bpm || 125)/60; this.fear = Math.max(0, (this.fear || 0)-dt*.04); if (dt > 0) { this.runners(dt); if (g.started) this.promote(dt); this.listen(dt); }
     CU.uCr.value.set(this.t, this.beat, this.near, 1); this.far.view(cam, g.R.r.domElement.height); for (const b of this.blocks) b.w.visible = dist2(b.g.boundingSphere.center.x, b.g.boundingSphere.center.z, cam.position.x, cam.position.z) < 84*84; if (/light|sing/.test(this.mode)) this.lit = this.t+4; const lit = this.t < (this.lit || 0); for (const b of this.blocks) b.l.visible = lit; if (this.dirty) { this.dirty = false; this.far.F.needsUpdate = true; } this.skinned(cam);
   }
   /** simple figures between arm's reach and the pictures */
