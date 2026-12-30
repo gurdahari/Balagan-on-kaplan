@@ -15,11 +15,23 @@ class Heap { constructor() { this.a = []; } get n() { return this.a.length; } pu
 /** nobody is sent through the army base in the Kirya: its roads cost as much as three kilometres more */
 export function closed(g) { const In = (x, y, P) => { let c = false; for (let i = 0, j = P.length-1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0]) c = !c; return c; }; for (const l of g.graph.links) { const p = g.graph.at(l, l.len/2, 0); if ((g.city.meta.mil || []).some(P => In(p.x, -p.z, P))) l.toll = 3000; } }
 /** way for a vehicle through a list of points [[x,z],...] -> polyline along the lanes */
-export function drive(g, pts, y0, dir) { let out = []; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i-1], [c, d] = pts[i], L = out.length > 1 ? { x:out.at(-1)[0]-out.at(-2)[0], z:out.at(-1)[2]-out.at(-2)[2] } : dir, m = L ? Math.hypot(L.x, L.z) || 1 : 1, r = g.graph.route(a, b, c, d, i === 1 ? y0 : undefined, L && { x:L.x/m, z:L.z/m }); if (!r) return out.length ? out : null; out = out.concat(out.length ? r.pts.slice(1) : r.pts); } return out; }
+export function drive(g, pts, y0, dir, o) { let out = []; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i-1], [c, d] = pts[i], L = out.length > 1 ? { x:out.at(-1)[0]-out.at(-2)[0], z:out.at(-1)[2]-out.at(-2)[2] } : dir, m = L ? Math.hypot(L.x, L.z) || 1 : 1, r = g.graph.route(a, b, c, d, i === 1 ? y0 : undefined, L && { x:L.x/m, z:L.z/m }, o); if (!r) return out.length ? out : null; out = out.concat(out.length ? r.pts.slice(1) : r.pts); } return out; }
 /** nothing solid between two places near each other: three rays at the height of a bumper, and no storey between them */
 export function open(g, x0, y0, z0, x1, z1) { const dx = x1-x0, dz = z1-z0, l = Math.hypot(dx, dz), y1 = g.city.T(x1, z1); if (l < 2) return true; if (Math.abs(y1-y0) > 2.6) return false; const ux = dx/l, uz = dz/l; for (const o of [0, 1.25, -1.25]) if (g.phys.cast(x0+uz*o, y0+.85, z0-ux*o, ux, (y1-y0)/l, uz, Math.max(.5, l-1.6)) !== Infinity) return false; return true; }
 /** the way a driver is shown: along the streets, and straight on as soon as the goal is near, in front of him and in sight */
-export function show(g, v, x, z) { const d = Math.hypot(x-v.x, z-v.z); if (d < 70 && ((x-v.x)*v.fx+(z-v.z)*v.fz > -.25*d || d < 22) && open(g, v.x, v.y, v.z, x, z)) return [[v.x, v.y, v.z], [x, g.city.T(x, z), z]]; const P = drive(g, [[v.x, v.z], [x, z]], v.y, { x:v.fx, z:v.fz }); if (!P) return null; return [...lane(P, v), [x, 0, z]]; }
+export function show(g, v, x, z) { const d = Math.hypot(x-v.x, z-v.z); if (d < 70 && ((x-v.x)*v.fx+(z-v.z)*v.fz > -.25*d || d < 22) && open(g, v.x, v.y, v.z, x, z)) return [[v.x, v.y, v.z], [x, g.city.T(x, z), z]]; const at = o => drive(g, [[v.x-v.fz*o, v.z+v.fx*o], [x, z]], v.y, { x:v.fx, z:v.fz }, DETOUR); let P = at(0); if (!P) return null;
+  // a long way round for a short distance: the street beside this one (service lane, other side of a strip of trees) may lead there
+  let L = length(P); if (L > d*3+200) for (const o of [9, -9, 17, -17]) { const Q = at(o), l = Q ? length(Q)+90 : 1e9; if (l < L && open(g, v.x, v.y, v.z, Q[0][0], Q[0][2])) { P = Q; L = l; } }
+  return [...lane(cut(g, P), v), [x, 0, z]];
+}
+/** a player may use a small one-way street backwards when that saves him this many metres */
+const DETOUR = { back:250 };
+/** the net leads round every island of a big junction: straight across where nothing stands in between */
+function cut(g, P) {
+  const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0], P[i][2]-P[i-1][2])); const out = [];
+  for (let i = 0; i < P.length; i++) { out.push(P[i]); let b = 0; for (let j = i+2; j < P.length && S[j]-S[i] < 130; j++) { const d = Math.hypot(P[j][0]-P[i][0], P[j][2]-P[i][2]); if (d < 20 && S[j]-S[i] > Math.max(40, d*3.2) && Math.abs(P[j][1]-P[i][1]) < 1) b = j; } if (b && open(g, P[i][0], P[i][1], P[i][2], P[b][0], P[b][2])) i = b-1; }
+  return out;
+}
 /** the line begins at the car and stays in his lane as long as the street goes straight on */
 function lane(P, v) {
   let b = 1e9, i0 = -1, nx = 0, nz = 0, o = 0; for (let k = 1; k < P.length && k < 24; k++) { const a = P[k-1], c = P[k], dx = c[0]-a[0], dz = c[2]-a[2], l = Math.hypot(dx, dz); if (l < .5) continue; const t = clamp(((v.x-a[0])*dx+(v.z-a[2])*dz)/(l*l), k === 1 ? -14/l : 0, 1), ex = v.x-a[0]-dx*t, ez = v.z-a[2]-dz*t, d = Math.hypot(ex, ez); if (d < b) { b = d; i0 = t < 0 ? 0 : k; nx = dz/l; nz = -dx/l; o = ex*nx+ez*nz; } }

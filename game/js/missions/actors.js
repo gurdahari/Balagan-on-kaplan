@@ -4,6 +4,7 @@ import { clamp, damp, dampAngle, wrap, dist2 } from '../core/util.js';
 import { Car } from '../actors/cars.js';
 import { CAST } from '../../data/missions/cast.js';
 import { walk, drive, track, along, ahead } from './nav.js';
+import { lookOf } from '../actors/looks.js';
 import { setRider } from '../phys/bike.js';
 import { make } from './props.js';
 const Q = new THREE.Quaternion(), V = new THREE.Vector3(), V2 = new THREE.Vector3(), M4 = new THREE.Matrix4(), ONE = new THREE.Vector3(1,1,1), UP = new THREE.Vector3(0,1,0);
@@ -12,7 +13,7 @@ export class Actor {
   constructor(ms, id, o = {}) { this.ms = ms; this.id = id; this.o = o; this.C = CAST[o.who || id] || CAST.extra; this.car = null; this.mode = 'stand'; this.path = null; this.v = 0; this.born(o.x, o.z, o.yaw || 0, o.y); }
   get x() { return this.car ? this.car.c.x : this.p.x; } get z() { return this.car ? this.car.c.z : this.p.z; } get y() { return this.car ? this.car.c.y+1 : this.p.y ?? this.ms.g.city.T(this.p.x, this.p.z); } get yaw() { return this.p?.yaw || 0; } get head() { return this.y+(this.o.eye || (this.p?.state === 'sit' ? 1.22 : 1.75))*.93; } get out() { return !this.p || this.p.gone || !this.p.alive || this.p.hp < 32 || !!this.p.ko; }
   born(x, z, yaw, y) {
-    const g = this.ms.g, C = this.C, o = this.o, av = g.bodies.av[o.av || C.av] || g.bodies.ready[0]; if (!av.state) g.bodies.need([av.id]); const p = this.p = g.people.add(av, { state:'stand', keep:true, mission:true, courage:1, curious:0, temper:o.temper ?? .9, jay:false }); p.x = x; p.z = z; p.yaw = yaw; p.s = C.s || .97; p.k = { girth:C.girth || 0, tone:C.tone || 1, tint:o.tint || C.tint || null, seed:.4 }; p.wear = (o.wear || C.wear || []).map(w => [...w]); p.hp = o.hp || 100; p.mood = .2; p.name = C.he; p.own = 'mission'; if (o.ground) y = g.city.T(x, z)+o.ground; if (y !== undefined) { p.y = y; p.home = { flee() {}, id:'mission' }; this.fix = y; } p.brain = (q, dt, near) => this.think(q, dt, near); this.base = this.clip(o.pose === undefined ? C.pose : o.pose); p.act(this.base); if (this.clip(o.hold || C.hold)) p.hold(o.hold || C.hold, 'upper'); if (o.sit) this.sitOn(o.sit);
+    const g = this.ms.g, C = this.C, o = this.o, av = g.bodies.av[o.av || C.av] || g.bodies.ready[0]; if (!av.state) g.bodies.need([av.id]); const p = this.p = g.people.add(av, { state:'stand', keep:true, mission:true, courage:1, curious:0, temper:o.temper ?? .9, jay:false }); p.x = x; p.z = z; p.yaw = yaw; p.s = C.s || .97; p.k = { girth:C.girth || 0, tone:C.tone || 1, tint:o.tint || C.tint || null, seed:.4 }; const L = o.look || !o.av && C.look; if (L) { Object.assign(p.k, lookOf(g.bodies, av, L)); p.old = L.age > .55 ? 2 : L.age > .25 ? 1 : 0; } p.wear = (o.wear || C.wear || []).map(w => [...w]); p.hp = o.hp || 100; p.mood = .2; p.name = C.he; p.own = 'mission'; if (o.ground) y = g.city.T(x, z)+o.ground; if (y !== undefined) { p.y = y; p.home = { flee() {}, id:'mission' }; this.fix = y; } p.brain = (q, dt, near) => this.think(q, dt, near); this.base = this.clip(o.pose === undefined ? C.pose : o.pose); p.act(this.base); if (this.clip(o.hold || C.hold)) p.hold(o.hold || C.hold, 'upper'); if (o.sit) this.sitOn(o.sit);
   }
   /** a motion that exists for this body, otherwise plain standing */
   clip(n) { return n && this.ms.g.people.lib.get(n, this.p.av.sex) ? n : null; }
