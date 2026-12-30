@@ -1,0 +1,101 @@
+# pu_any
+אני רק עברתי פה. זה היה לפני שעה. // I was only passing. That was an hour ago. // .2
+מה קורה פה? שאלתי את זה בעצמי, ומאז אני פה. // What's going on here? I asked that myself, and I've been here ever since. // .2
+זה כל שבוע אותו דבר, ואף פעם לא אותו דבר. // It's the same thing every week, and it's never the same. // .2
+# pu_come
+סליחה, סליחה, לא מצאתי חניה. לא מצאתי גם אוטו. // Sorry, sorry, I couldn't find a parking space. I couldn't find the car either. // .4
+התחילו כבר? בקבוצה כתוב שמתחילים בלי מי שמאחר. // Have they started? It says in the group that they start without whoever's late. // .3
+אני {הראשון|הראשונה} פה? זה לא קרה לי מאז בית הספר. // Am I the first one here? That hasn't happened to me since school. // .3
+אמרו ״על הדשא״. יש פה שלושה סוגים של דשא. // They said "on the grass". There are three kinds of grass here. // .3
+רגע, זה פה, או שזה הקבוצה עם הנשימות? // Wait, is it here, or is that the group with the breathing? // .2
+# pu_bye
+טוב, אני {זז|זזה}. אמרתי ״חמש דקות״ בבית לפני שעתיים. // Right, I'm off. I said "five minutes" at home two hours ago. // .2
+היה כיף. בשבוע הבא אני {מביא|מביאה} מישהו שלא מאמין לי. // That was fun. Next week I'm bringing somebody who doesn't believe me. // .3
+תעדכנו בקבוצה! לא, לא בקבוצה הגדולה, בקטנה! // Post it in the group! No, not the big one, the small one! // .4
+מי הולך לכיוון של אבן גבירול? נלך ביחד, נמשיך לדבר. // Who's walking towards Ibn Gabirol? Let's go together and keep talking. // .2
+יאללה, ביי. ביי. טוב, ביי. רגע, עוד משהו אחד. // Okay, bye. Bye. Right, bye. Wait, one more thing. // .3
+השארתי פה בקבוק מים. גם בשבוע שעבר. לא חשוב. // I left a water bottle here. Last week too. Never mind. // .2
+# pu_end
+זהו להיום, חברים. מי שעוזר לקפל, אוהבים אותו יותר. // That's it for today, friends. Whoever helps to pack up is loved more. // .3
+סיימנו! תודה לכולם, גם לשכנים, גם בעל כורחם. // We're done! Thanks to everybody, the neighbours too, willing or not. // .4
+יפה, מתפזרים בשקט. בשקט, אמרתי. טוב, מתפזרים. // Nice, now home, quietly. I said quietly. All right, just home. // .3
+נתראה בשבוע הבא, באותה שעה, באותו איחור. // See you next week, same time, same delay. // .3
+# pu_again
+הנה, מי חזר! כבר סיפרתי עליך בעבודה. // Look who's back! I've told them about you at work. // .5
+אה, הפנים האלה! בוא׳נה, בפעם הקודמת עשית לנו את היום. // Ah, that face! Honestly, last time you made our day. // .5
+מקום שמור לך. כמעט. מישהו שם עליו תיק. // Your place is saved. Nearly. Somebody's put a bag on it. // .3
+# pu_good
+וואו! מאיפה זה הגיע עכשיו? // Wow! Where did that come from? // .7
+פעם ראשונה? אל תגידו לי שזאת פעם ראשונה. // First time? Don't tell me that was a first time. // .5
+יש פה חומר! מישהו, תכניסו את זה לקבוצה! // There's talent here! Somebody, add this one to the group! // .7
+כל הכבוד! אני {מתאמן|מתאמנת} על זה שלוש שנים, אז אני {שמח|שמחה} ו{פגוע|פגועה}. // Bravo! I've been working on that for three years, so I'm happy and hurt. // .5
+זה היה יפה. באמת. אני לא {אומר|אומרת} את זה הרבה. // That was beautiful. Really. I don't say that often. // .3
+צילמתי! מישהו רוצה שאני אשלח? כולם רוצים שאני אשלח. // I filmed it! Shall I send it to anybody? I'm sending it to everybody. // .5
+# pu_ok
+בסדר גמור. באמת. ״בסדר גמור״ זה מחמאה פה. // Perfectly fine. Honestly. "Perfectly fine" is a compliment here. // .3
+חצי ראשון מצוין. על החצי השני נדבר. // The first half was excellent. The second half we'll discuss. // .3
+לא רע. אצלי, בפעם הראשונה, הזמינו אמבולנס. // Not bad. My first time they called an ambulance. // .4
+יש כיוון. הכיוון הוא לשם, אבל יש. // You've got a direction. It's over there, but you've got one. // .3
+# pu_bad
+קורה. קורה לכולם. לא ככה, אבל קורה. // It happens. It happens to everybody. Not like that, but it happens. // .4
+היה אומץ. את זה אף אחד לא ייקח ממך. // There was courage. Nobody will take that away from you. // .3
+יאללה, עוד פעם בשבוע הבא. עד אז נשכח, מבטיחים. // Come on, again next week. By then we'll have forgotten, promise. // .4
+מי צחק? אף אחד לא צחק. זה היה שיעול. // Who laughed? Nobody laughed. That was a cough. // .4
+# pu_mat
+המזרן שלי עולה יותר מהספה שלי, וגם נוח ממנה. // My mat cost more than my sofa, and it's more comfortable too. // .2
+היא אמרה ״עוד קצת״. לפני שלוש דקות היא אמרה ״עוד קצת״. // She said "a little more". Three minutes ago she said "a little more". // .4
+אני {בא|באה} בשביל הסוף, כשנותנים לשכב. // I come for the end, when they let you lie down. // .2
+יש לי שריר שלא ידעתי עליו. עכשיו אנחנו לא מדברים. // I've got a muscle I didn't know about. Now we're not on speaking terms. // .3
+כרטיסייה של עשר. השתמשתי בשתיים, והרגשתי את כולן. // A pass for ten. I've used two and felt all of them. // .3
+הנמלה על המזרן לידי, גם היא עובדת על הליבה. // The ant on the mat next to me is working on her core as well. // .2
+# pu_fight
+הבת שלי בת שלושים אמרה לי: אמא, או שתלמדי או שתפסיקי ללכת לבד בלילה. // My daughter is thirty and told me: mum, either you learn it or you stop walking alone at night. // .3 f old
+אתמול תרגלתי על הדלת של המקרר. היא ניצחה. // Yesterday I practised on the fridge door. It won. // .4
+הוא אומר ״בעדינות״ והיד שלו כמו דלת של בנק. // He says "gently" and his hand is like the door of a bank. // .4
+מאז שאני {מתאמן|מתאמנת}, אף אחד לא עוקף אותי בתור. // Since I've been training nobody jumps the queue in front of me. // .3
+כואב לי במקום טוב. ככה אומרים, נכון? // It hurts in a good place. That's what one says, right? // .3
+המאמן מכיר רק מילה אחת: עוד. // The trainer knows only one word: more. // .4
+# pu_dance
+באתי לבד, רקדתי עם שישה, אני {הולך|הולכת} הביתה עם כאב ברך. // I came alone, danced with six, and I'm going home with a sore knee. // .3
+אל תסתכלו לי על הרגליים. הן לומדות בנפרד. // Don't look at my feet. They're taking a separate course. // .4
+בעלי יושב שם על הספסל. הוא ״רק שומר על התיקים״. // My husband is sitting over there on the bench. He's "just minding the bags". // .3 f
+השיר הזה! לשיר הזה אני {קם|קמה} גם מהמיטה. // This song! For this song I'd get out of bed. // .6
+שלוש שנים אני {רוקד|רוקדת} פה, ועדיין סופרים לי בלב. // Three years I've danced here, and my heart still counts the steps. // .3
+פה לא שואלים במה עובדים. שואלים מי מוביל ומי נסחף. // Here nobody asks what you do for a living. They ask who leads and who drifts. // .3
+# pu_run
+אפליקציה אומרת שישה קילומטר. הברכיים אומרות עשרים. // The app says six kilometres. The knees say twenty. // .3
+אני {רץ|רצה} בשביל הקרואסון. שיהיה ברור. // I run for the croissant. Let's be clear about that. // .3
+החבורה הזאת רצה כל יום שלישי. שתי חתונות יצאו מפה, וגם גב תפוס. // This lot run every Tuesday. Two weddings came out of it, and a bad back. // .3
+נעליים בשבע מאות שקל, ואני עדיין {אחרון|אחרונה}. // Shoes for seven hundred shekels and I'm still last. // .4
+מי ששם פה מוזיקה ברמקול, הוא רץ לבד. גם כשהוא איתנו. // Whoever plays music on a speaker here runs alone. Even when he's with us. // .4
+# pu_old
+אני פה כל בוקר. גם הספסל. שנינו עוד מחזיקים. // I'm here every morning. So is the bench. We're both still holding up. // .2 old
+אמרו לי ״גיל הזהב״. את הזהב אני עוד {מחפש|מחפשת}. // They told me "golden age". I'm still looking for the gold. // .3 old
+פעם היה פה קולנוע. נכנסתי בלי כרטיס. את זה אל תכתבו. // There was a cinema here once. I went in without a ticket. Don't write that down. // .3 old
+הוא מרמה, אבל לאט. לכן אני עוד {משחק|משחקת} איתו. // He cheats, but slowly. That's why I still play with him. // .4 old
+הלב בסדר, הראש בסדר, רק המדרגות התארכו. // The heart is fine, the head is fine, only the stairs got longer. // .2 old
+הנכדה לימדה אותי הודעות קוליות. עכשיו היא מתחרטת. // My granddaughter taught me voice messages. Now she's sorry. // .3 old
+# pu_ball
+טק, טק, טק. זה לא רעש, זה תרבות. // Tock, tock, tock. That isn't noise, that's culture. // .4
+שלי! שלך! של אף אחד! יפה. // Mine! Yours! Nobody's! Lovely. // .6
+הוא חובט כאילו הכדור חייב לו כסף. // He hits it as if the ball owed him money. // .4
+במטקות אין מנצח. יש רק מי שמתעייף ראשון, וזה תמיד מי שמולי. // In matkot nobody wins. There's only the one who gets tired first, and that's my partner. // .4
+המחבט הזה מהקיץ של תשעים ותשע. אל תיגעו. // This bat is from the summer of ninety-nine. Hands off. // .3
+# pu_draw
+ציירתי את העץ שלוש פעמים. העץ עדיין לא מרוצה. // I've drawn the tree three times. The tree still isn't happy. // .2
+האיש מהמכולת חושב שאנחנו מהעירייה, אז הוא מתיישר. // The man from the grocery thinks we're from the city, so he stands up straight. // .3
+אצל סשה ״מעניין״ זה ציון עובר. // With Sasha "interesting" is a pass. // .2
+אנשים עוברים פה כל יום ולא רואים את הכרכוב. גם אני עד היום. // People walk past here every day and don't see that cornice. Neither did I until today. // .2
+השמש זזה ולקחה לי את הצל. מי מחזיר לי אותו? // The sun moved and took my shadow with it. Who'll give it back? // .3
+# pu_drum
+אני מנהל חשבונות. פה אני רעם. // I'm an accountant. Here I'm thunder. // .5 m
+הידיים שלי בוערות ואני {מחייך|מחייכת}. תסבירו לי. // My hands are burning and I'm smiling. Explain that to me. // .5
+כל אחד יכול. בעיקר מי שאומר שלא. // Everybody can do it. Mostly those who say they can't. // .3
+אל תחפש את הקצב, הוא מתחת לספסל. // Don't look for the beat, it's under the bench. // .3 to:m
+בחוף עשינו את זה בשישי עם השקיעה. פה זה עם האוטובוסים. // At the beach we did it on Fridays with the sunset. Here it's with the buses. // .3
+# pu_laugh
+זה מתחיל מזויף, ואז מישהו נוחר, וזהו. // It starts out fake, then somebody snorts, and that's it. // .6
+אני לא {יודע|יודעת} על מה אני {צוחק|צוחקת}! זה מה שמצחיק! // I don't know what I'm laughing at! That's what's funny! // .7
+באתי אחרי גירושים. עכשיו גם הגרוש שלי בא. // I came after a divorce. Now my ex comes as well. // .4 f
+הרופאה אמרה שזה לא מזיק. מאז אני {מביא|מביאה} גם אותה. // The doctor said it does no harm. Since then I bring her too. // .4
+הבטן כואבת לי יותר מפילאטיס, ובחינם. // My belly hurts more than after Pilates, and it's free. // .5

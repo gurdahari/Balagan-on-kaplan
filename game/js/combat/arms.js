@@ -89,15 +89,15 @@ export class Arms {
   }
   release(o, w, at) {
     const g = this.g, me = o === g.player, f = me ? this.C.me : this.C.of(o); if (f.item !== w || f.lying) return; const p = this.inHand(f), v = this.arc(p, this.goal(p, w, at), w.D.fly, [0,0,0]); if (!me) { const k = .06+.05*(1-(o.courage || .5)); v[0] *= 1+(Math.random()-.5)*k*2; v[1] *= 1+(Math.random()-.5)*k*2; v[2] *= 1+(Math.random()-.5)*k*2; }
-    const s = Math.sin(f.at.yaw), c = Math.cos(f.at.yaw), big = BIG.test(w.n) ? 3 : 9; this.loose.toss({ ...w, q:1 }, p.x+s*.12, p.y, p.z+c*.12, Q, v, [c*big, Math.random()*2-1, -s*big], me ? 'player' : o); this.C.play('swing.light', f, .5); f.tense = Math.max(f.tense, 1.5); if (me) { this.spend(w); g.people.stim('fight', f.at.x, f.at.z, 9, null, .5); } else this.hold(o, null);
+    const s = Math.sin(f.at.yaw), c = Math.cos(f.at.yaw), big = BIG.test(w.n) ? 3 : 9; this.loose.toss({ ...w, q:1 }, p.x+s*.12, p.y, p.z+c*.12, Q, v, [c*big, Math.random()*2-1, -s*big], me ? 'player' : o); if (me && at?.at && this.loose.list.length) { const e = this.loose.list[this.loose.list.length-1]; if (e.fly) e.fly.to = at.o; } this.C.play('swing.light', f, .5); f.tense = Math.max(f.tense, 1.5); if (me) { this.spend(w); g.people.stim('fight', f.at.x, f.at.z, 9, null, .5); } else this.hold(o, null);
   }
   // ------------------------------------------------------------------ frame by frame
   /** on foot, before the fight looks at its buttons */
-  control(dt) {
+  control(dt, len = 0, way = 0) {
     const g = this.g, I = g.input, f = this.C.me, P = g.player, w = this.cur, W = this.wheel, busy = g.missions?.busy; if (busy) W.shut(); else if (I.press('weapon')) { if (W.open) W.shut(); else W.show(); } else if (W.open && !I.glass && !I.is('weapon')) W.shut(true); if (W.open) { W.step(dt); f.wish = null; I.mbHit[0] = I.mbHit[2] = 0; }
     if ((this.scan -= dt) <= 0) { this.scan = .12; this.near = this.find(); } if (!busy && !W.open) { if (I.press('drop') && w && !f.mv && !f.hand) this.drop(); if (I.wheel && !P.aiming && this.list.length > 1) this.next(I.wheel > 0 ? 1 : -1); }
     { const l = f.an.layer2('lob', this.lob && !f.hand ? w.D.hand === 'b' || BIG.test(w.n) ? 'throw_2h' : 'throw' : null, .1); if (l && this.lob) { l.t = /2h/.test(l.c.name) ? .30 : .16; l.rate = 1e-4; } }
-    this.lob = this.lobs() && I.is('guard') && !busy && !W.open && f.stun <= 0 && !f.mv; if (this.lob) { if (!P.aiming && (I.glass || I.ax)) this.C.aim.snap(this.reach(w)*.8); P.aiming = true; const F = this.mark = this.C.aim.line().near(this.reach(w), .5, .035); if (F) f.foe = F; if (I.press('hit') && !f.hand) this.throwAt(P, w, F); } else if (P.aiming && !this.C.guns?.on) P.aiming = false;
+    this.lob = this.lobs() && I.is('guard') && !busy && !W.open && f.stun <= 0 && !f.mv; if (this.lob) { const A = this.C.aim, q = A.blind ? A.lock(dt, this.reach(w)*.8, !P.aiming, len, way) : null; if (!P.aiming && (I.glass || I.ax)) A.snap(this.reach(w)*.8); P.aiming = true; const F = this.mark = q || A.line().near(this.reach(w), .5, .035); if (F) f.foe = F; if (I.press('hit') && !f.hand) this.throwAt(P, w, F); } else if (P.aiming && !this.C.guns?.on) P.aiming = false;
   }
   reach(w) { return w.D.fly*w.D.fly/9.81+3; }
   /** the way a thing will fly, as dots, and a ring where it comes down */

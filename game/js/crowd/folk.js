@@ -2,6 +2,7 @@
 import { clamp, hash, dist2 } from '../core/util.js';
 import { PropGeo } from '../actors/bodies.js';
 import { FS } from './far.js';
+import { CORNERS } from '../../data/rally.js';
 import { AT, GO, OFF } from './flow.js';
 import { MV } from './moves.js';
 const rnd = Math.random, CIRCLE = [.05, .10, .17, .30];   // share of the people who stand in circles: front, middle, back, pavement
@@ -12,7 +13,7 @@ export class Folk {
   put(a, x, z, yaw) { const c = this.c, k = a*FS, F = c.F; c.hx[a] = F[k] = x; c.hz[a] = F[k+2] = z; if (yaw !== undefined) c.hw[a] = F[k+3] = yaw; c.link(a, x, z); const i = c.bi[a]; if (i >= 0) { const b = c.bans[i]; b.x = x; b.z = z; if (yaw !== undefined) b.yaw = yaw; } }
   role(a, m) { const c = this.c; c.role[a] = c.F[a*FS+7] = m+1; }
   /** before begin(): some of those who have a place do something of their own. S = stands and blocks (edge.js) */
-  settle(S, r) { this.hold.clear(); this.used = new Uint8Array(this.c.N); this.gear(); for (const q of S) if (q.kind === 'corn' || q.kind === 'drinks' || q.kind === 'flags') this.queue(q, r); this.circles(r); this.perch(S, r); this.t = 3; this.wl = []; }
+  settle(S, r) { this.hold.clear(); this.about = new Map(); this.used = new Uint8Array(this.c.N); this.gear(); for (const q of S) if (q.kind === 'corn' || q.kind === 'drinks' || q.kind === 'flags') this.queue(q, r); const w = S.filter(q => q.kind === 'toilet'); if (w.length) this.queue(w[w.length>>1], r, 14); this.circles(r); this.perch(S, r); if (w.length || S.some(q => q.kind === 'corn')) this.corners(r); this.t = 3; this.wl = []; }
   gear() { const B = this.g.bodies; if (B.props.corn) return; const p = new PropGeo(); p.tube([0,-.05,0], [0,.06,0], .019, .026, [.93,.92,.88], 0, 9); p.tube([0,.05,0], [0,.13,0], .024, .023, [.95,.70,.16], 0, 9, false); p.tube([0,.13,0], [0,.17,0], .023, .009, [.95,.70,.16], 0, 9); B.prop('corn', p, false); }
   /** two to five people who came together face each other */
   circles(r) {
@@ -25,12 +26,17 @@ export class Folk {
       const talks = Math.floor(r()*k); for (let i = 0; i < k; i++) { const q = M[i]; U[q] = 1; this.put(q, P[i*3], P[i*3+1], P[i*3+2]); if (i === talks || r() < .22) this.role(q, MV.talk); else if (r() < .3) this.role(q, MV.arms); else if (r() < .10) this.role(q, MV.text); }
     }
   }
+  /** circles of friends outside the barriers, each a company of its own */
+  corners(r) {
+    const c = this.c, one = (x, z, yaw, g, i, k) => { const av = c.pick(r()), a = c.add(av, x, z, yaw, { zone:3, camp:0, seed:r(), role:i === k ? MV.talk+1 : r() < .25 ? MV.arms+1 : r() < .15 ? MV.text+1 : 0, tint:c.cloth(av, true), tone:.8+r()*.34, girth:0 }); if (a < 0) return; this.used[a] = 1; c.grp[a] = g; c.sets[g].n++; if (c.sets[g].a === undefined) c.sets[g].a = a; this.about.set(a, 'p_corner'); };
+    for (const [x, z, n] of CORNERS) { const g = c.sets.length, k = Math.floor(r()*n), R = .34+.095*n, w0 = r()*6.28; c.sets.push({ n:0, a:undefined, big:false, rel:0 }); for (let i = 0; i < n; i++) { const w = w0+i*6.2832/n+(r()-.5)*.3; one(x+Math.sin(w)*R, z+Math.cos(w)*R, w+Math.PI+(r()-.5)*.5, g, i, k); } }
+  }
   /** the nearest who is free walks up to x, z before anybody looks */
   call(x, z, yaw, reach = 5) { const c = this.c, Q = c.QC, m = c.find(x, z, reach, Q); let b = -1, bd = 1e9; for (let i = 0; i < m; i++) { const q = Q.i[i]; if (Q.d[i] < bd && !this.used[q] && c.role[q] < .5 && c.bi[q] < 0 && c.camp[q] === 0) { bd = Q.d[i]; b = q; } } if (b < 0) return -1; this.used[b] = 1; this.put(b, x, z, yaw); for (let i = 0; i < m; i++) { const q = Q.i[i], X = c.hx[q]-x, Z = c.hz[q]-z, d = Math.hypot(X, Z); if (q !== b && !this.used[q] && d < .46) this.put(q, x+X/(d || 1)*.52+.01, z+Z/(d || 1)*.52); } return b; }
   /** a stand: one pays, some wait in a line, some eat next to it */
-  queue(q, r) {
-    const co = Math.cos(q.yaw), s = Math.sin(q.yaw), W = (a, b) => [q.x+a*co+b*s, q.z-a*s+b*co], n = q.kind === 'flags' ? 2 : 4+Math.floor(r()*3); let a = (r()-.5)*.5, b = 1.02, w = (r()-.5)*.5;
-    for (let i = 0; i < n; i++) { const [x, z] = W(a, b); if (this.c.free(x, z)) this.call(x, z, q.yaw+Math.PI+(r()-.5)*.4+(i ? w : 0)); w += (r()-.5)*.35+(a > 0 ? .1 : -.1); a += Math.sin(w)*.66; b += Math.cos(w)*.66; }
+  queue(q, r, reach = 5) {
+    const co = Math.cos(q.yaw), s = Math.sin(q.yaw), W = (a, b) => [q.x+a*co+b*s, q.z-a*s+b*co], n = q.kind === 'flags' ? 2 : 4+Math.floor(r()*3), wc = q.kind === 'toilet'; let a = (r()-.5)*.5, b = 1.02, w = (r()-.5)*.5;
+    for (let i = 0; i < n; i++) { const [x, z] = W(a, b); if (this.c.free(x, z)) { const p = this.call(x, z, q.yaw+Math.PI+(r()-.5)*.4+(i ? w : 0), reach); if (wc && p >= 0) { this.about.set(p, 'p_toilet'); this.role(p, r() < .4 ? MV.arms : r() < .4 ? MV.text : MV.idle); } } w += (r()-.5)*.35+(a > 0 ? .1 : -.1); a += Math.sin(w)*.66; b += Math.cos(w)*.66; }
     if (HOLDS[q.kind]) for (let i = 0; i < 6; i++) { const v = (i&1 ? 1 : -1)*(1.15+r()*.9), d = .5+r()*2.4, [x, z] = W(v+(v > 0 ? .8 : -.8), d); if (!this.c.free(x, z)) continue; const p = this.call(x, z, q.yaw+Math.PI*.5*(v > 0 ? -1 : 1)+(r()-.5)*1.4, 4); if (p >= 0) { this.role(p, MV.eat); this.hold.set(p, HOLDS[q.kind]); } }
   }
   /** benches, planters, electric cabinets and concrete blocks: up there one sees more */

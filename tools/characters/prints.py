@@ -1,5 +1,5 @@
 """What is printed on shirts: python prints.py <folder with fonts (OFL)> <game/assets/chars>
-Writes prints_0.webp and prints_1.webp (1024 x 512, eight pictures of 256 x 256 each, see-through). All slogans, bands, courses and clubs are invented."""
+Writes prints_0.webp to prints_2.webp (1024 x 512, eight pictures of 256 x 256 each, see-through). All slogans, bands, courses and clubs are invented; the two words of delivery companies come from tools/brands."""
 import sys, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 F, OUT = sys.argv[1], sys.argv[2]; N, K = 256, 4; W, D = (236, 232, 222), (26, 27, 31); font = lambda n, s, w=None: _var(ImageFont.truetype(f'{F}/{n}.ttf', int(s * K)), w)
@@ -46,10 +46,19 @@ def build():
     t = T(); t.text('יהיה', 26, font('GveretLevin-Regular', 104), D, wide=200); t.text('בסדר', 118, font('GveretLevin-Regular', 112), D, wide=224); A(t); t = T(); t.text('נשמה', 58, font('Karantina-Bold', 150), W, wide=-232); t.text('NESHAMA', 194, font('Rubik', 26, 400), W, wide=-228); A(t)
     t = T(); g1, g2 = (58, 104, 48), (176, 204, 108); t.e(128, 142, 66, 78, g1); t.p([(70, 116), (100, 38), (156, 38), (186, 116)], g1); t.e(128, 60, 33, 32, g1); t.e(128, 142, 54, 66, g2); t.p([(82, 116), (106, 48), (150, 48), (174, 116)], g2); t.e(128, 158, 28, 30, (120, 74, 40)); t.e(110, 100, 5, 6, D); t.e(146, 100, 5, 6, D); t.d.arc([112 * K, 100 * K, 144 * K, 122 * K], 10, 170, fill=D, width=4 * K); t.text('הבשלתי', 226, font('Fredoka', 28, 600), g1, wide=150); A(t)
     t = T(); q = (92, 196, 196); [t.r(x, y, x + w, 150, q, w / 2) for x, y, w in ((78, 60, 22), (103, 34, 22), (131, 34, 22), (156, 60, 22))]; t.r(76, 110, 180, 196, q, 40); t.e(62, 138, 14, 32, q).e(194, 138, 14, 32, q); t.e(128, 142, 30, 20, W); t.e(128, 142, 13, 13, (40, 90, 160)); t.e(128, 142, 6, 6, D); t.text('נשימה עמוקה', 210, font('PlaypenSansHebrew', 26, 600), W, wide=200); A(t)
+    B = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brands')
+    for n, w in (('wolt', 246), ('10bis', 246)):  # words of real companies, white, for their couriers
+        t = T(); q = Image.open(f'{B}/{n}.png').convert('RGBA'); a = q.getchannel('A'); q = Image.merge('RGBA', (*Image.new('RGB', q.size, (250, 250, 248)).split(), a)); q = q.resize((w * K, int(q.height * w * K / q.width)), Image.LANCZOS); t.im.alpha_composite(q, (int((N * K - q.width) / 2), int((N * K - q.height) / 2))); A(t)
+    t = T(); t.text('אבטחה', 66, font('Heebo', 84, 800), W, wide=-236); t.text('SECURITY', 156, font('Rubik', 44, 700), W, wide=-236); A(t)
+    t = T(); t.text('מציל', 60, font('Heebo', 110, 800), W, wide=-220); t.text('LIFEGUARD', 176, font('Rubik', 36, 700), W, wide=-220); A(t)
+    t = T(); t.text('צוות', 60, font('Rubik', 120, 700), W, wide=-226); t.r(20, 190, 236, 200, (240, 190, 60)); A(t)
+    t = T(); t.r(70, 96, 176, 196, W, 26); t.r(70, 84, 176, 124, W); t.d.arc([160 * K, 108 * K, 214 * K, 164 * K], -90, 90, fill=W, width=11 * K); [t.l([(98 + i * 25, 72), (90 + i * 25, 52), (102 + i * 25, 34)], W, 6) for i in range(3)]; t.r(46, 206, 200, 216, W, 5); A(t)
+    t = T(); t.text('מנקים.', 40, font('Heebo', 84, 800), W, wide=-226); t.text('שיהיה נעים', 142, font('Heebo', 46, 600), (170, 220, 120), wide=-226); A(t)
+    t = T(); t.text('1', 6, font('Rubik', 260, 800), W, wide=-100); A(t)
     return L
 if __name__ == '__main__':
-    L = build(); assert len(L) == 16, len(L)
-    for s in range(2):
+    L = build(); assert len(L) == 24, len(L)
+    for s in range(3):
         im = Image.new('RGBA', (4 * N, 2 * N), (0, 0, 0, 0))
         for i, t in enumerate(L[s * 8:s * 8 + 8]):
             q = t.im.resize((N, N), Image.LANCZOS); m = Image.new('L', (N, N), 0); m.paste(255, (5, 5, N - 5, N - 5)); a = q.getchannel('A'); a = Image.composite(a, Image.new('L', (N, N), 0), m); base = q.convert('RGB'); far = Image.merge('RGBA', (*q.split()[:3], a)); bl = far.filter(ImageFilter.GaussianBlur(3)); w = Image.new('RGB', (N, N)); px = w.load(); P = bl.load(); O = far.load()
@@ -57,6 +66,6 @@ if __name__ == '__main__':
                 for x in range(N): r, g, b, al = O[x, y]; R = P[x, y]; px[x, y] = (r, g, b) if al > 128 else (R[0], R[1], R[2]) if R[3] else (128, 128, 128)
             im.paste(Image.merge('RGBA', (*w.split(), a)), ((i % 4) * N, (i // 4) * N))
         im.save(f'{OUT}/prints_{s}.webp', quality=84, method=6, exact=True); print(s, os.path.getsize(f'{OUT}/prints_{s}.webp') // 1024, 'KB')
-    sh = Image.new('RGB', (8 * 134, 2 * 134), (120, 124, 120))
-    for i, t in enumerate(L): q = t.im.resize((130, 130), Image.LANCZOS); bg = Image.new('RGB', (130, 130), (60, 66, 60) if i in (0, 2, 5, 7, 8, 11, 13, 15) else (200, 200, 196)); bg.paste(q, (0, 0), q); sh.paste(bg, (i % 8 * 134, i // 8 * 134))
+    sh = Image.new('RGB', (8 * 134, 3 * 134), (120, 124, 120))
+    for i, t in enumerate(L): q = t.im.resize((130, 130), Image.LANCZOS); bg = Image.new('RGB', (130, 130), (60, 66, 60) if i in (0, 2, 5, 7, 8, 11, 13, 15) or i > 15 else (200, 200, 196)); bg.paste(q, (0, 0), q); sh.paste(bg, (i % 8 * 134, i // 8 * 134))
     if len(sys.argv) > 3: sh.save(sys.argv[3])

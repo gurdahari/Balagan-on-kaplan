@@ -14,6 +14,8 @@ export const FRONT = {
   // entrance of an office house: two leaves slide behind the fixed panes. ft = thickness of the wall here, hz = where the glass stops a body
   door_office:{ z:-.19, H:2.86, ft:.24, hz:[-.23,-.14], col:'#6b6e70', slide:.655, doors:[[-.74, -.055, 2.30, -.165],[.74, .055, 2.30, -.165]], panes:[[-1.36,.06,-.76,2.26],[.76,.06,1.36,2.26],[-1.41,2.46,1.41,2.75]], bars:[[-1.5,0,-1.41,2.86],[1.41,0,1.5,2.86],[-1.41,2.77,1.41,2.86],[-1.41,2.30,1.41,2.44],[-1.41,0,-.70,.05],[.70,0,1.41,.05],[-.76,.05,-.70,2.30],[.70,.05,.76,2.30]], out:[-1.8,-.05,-3.1, 1.8,3.4,-.246, -1.8,-.05,-3.1, -1.42,3.4,-.20, 1.42,-.05,-3.1, 1.8,3.4,-.20, -1.8,2.78,-3.1, 1.8,3.4,-.20, -.745,.024,-.186, .745,2.305,-.142] }
 };
+// the same front of glass with another painted room behind it: food over a counter, goods on white shelves
+FRONT.shop_glass_f = { ...FRONT.shop_glass_b, col:'#26282a' }; FRONT.shop_glass_m = { ...FRONT.shop_glass_b, col:'#d3d4d2' };
 /** boxes of the painted room alone, for fronts whose painted room reaches into the real one of a neighbour around the corner */
 export const hull = n => FRONT[n].out.slice(0, 24);
 /** does the painted room behind gate G reach into the room of plan p? */
