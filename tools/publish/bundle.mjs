@@ -5,11 +5,12 @@ const V = '0.28.2', D = path.resolve(process.argv[2] || ''), out = path.join(D, 
 const at = process.env.ESBUILD || path.join(os.tmpdir(), 'gta-esbuild-'+V); if (!fs.existsSync(path.join(at, 'node_modules/esbuild'))) { fs.mkdirSync(at, { recursive:true }); execFileSync('npm', ['install', '--no-audit', '--no-fund', '--silent', '--prefix', at, 'esbuild@'+V], { stdio:'inherit' }); }
 const { build } = createRequire(path.join(at, 'x.js'))('esbuild'), walk = d => fs.readdirSync(d, { withFileTypes:true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 const before = [...walk(path.join(D, 'js')), ...walk(path.join(D, 'data'))].filter(f => !f.includes(path.sep+'lib'+path.sep)); if (before.some(f => !f.endsWith('.js'))) throw new Error('not only modules in js and data: '+before.filter(f => !f.endsWith('.js')).slice(0, 5));
-const libs = walk(path.join(D, 'js/lib'));
-const r = await build({ absWorkingDir:D, entryPoints:{ boot:'js/boot.js' }, outdir:out, bundle:true, splitting:true, format:'esm', target:'es2022', charset:'utf8', legalComments:'inline', minifyWhitespace:true, chunkNames:'c-[hash]', external:libs.map(f => './'+path.relative(D, f)), metafile:true, logLevel:'warning' });
+// the worker of the quarters is a second beginning: it shares the common files with the page and keeps its name beside the file that starts it (new URL('./qworker.js', import.meta.url))
+const libs = walk(path.join(D, 'js/lib')), ENTRY = { boot:'js/boot.js', qworker:'js/world/qworker.js' };
+const r = await build({ absWorkingDir:D, entryPoints:ENTRY, outdir:out, bundle:true, splitting:true, format:'esm', target:'es2022', charset:'utf8', legalComments:'inline', minifyWhitespace:true, chunkNames:'c-[hash]', external:libs.map(f => './'+path.relative(D, f)), metafile:true, logLevel:'warning' });
 // chunks get steady names from what is in them, so that an update replaces a file and does not add one
 const files = Object.entries(r.metafile.outputs).map(([f, o]) => ({ f:path.basename(f), top:o.entryPoint || Object.entries(o.inputs).sort((a, b) => b[1].bytesInOutput-a[1].bytesInOutput)[0]?.[0] || 'none', n:Object.keys(o.inputs).length, bytes:o.bytes })), used = new Set(), names = {};
-for (const q of files) { let n = q.f === 'boot.js' ? 'boot.js' : q.top.replace(/\.js$/, '').split('/').slice(-2).join('_')+'.js'; while (used.has(n)) n = '_'+n; used.add(n); names[q.f] = n; }
+for (const q of files) { let n = ENTRY[q.f.slice(0, -3)] ? q.f : q.top.replace(/\.js$/, '').split('/').slice(-2).join('_')+'.js'; while (used.has(n)) n = '_'+n; used.add(n); names[q.f] = n; }
 for (const q of files) { let t = fs.readFileSync(path.join(out, q.f), 'utf8'); for (const k in names) t = t.replaceAll('./'+k, './'+names[k]); fs.rmSync(path.join(out, q.f)); q.t = t; }
 for (const q of files) fs.writeFileSync(path.join(out, names[q.f]), q.t);
 for (const f of before) fs.rmSync(f); for (const d of ['js', 'data']) { const clean = p => { for (const e of fs.readdirSync(p, { withFileTypes:true })) if (e.isDirectory()) clean(path.join(p, e.name)); if (!fs.readdirSync(p).length) fs.rmdirSync(p); }; clean(path.join(D, d)); }

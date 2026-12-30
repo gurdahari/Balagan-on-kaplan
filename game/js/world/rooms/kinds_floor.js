@@ -47,7 +47,7 @@ function *landing(m, W, s) {
 /** things without a fixed place: plants, printer, bin, clock, posters */
 function *loose(m, P, s) {
   const { opp, side, zd } = P, zb = m.z0; put(m, side, zd+.8, m => { K.copier(m, 0); }) || put(m, opp, zd+.6, m => { K.copier(m, 0); }); yield; for (const [q, z] of [[side, -.75], [opp, -.75], [side, zd+1.9], [opp, zd+1.7], [side, -4.6], [opp, -5.2]]) if (m.r() < .8) put(m, q, z, m => K.plant(m, 0, .36, 1.2+m.r()*.6, m.pick(['#e6e0d4','#3a3c3f','#b8674a','#c9c4b8']))); yield;
-  for (const [x, i] of [[m.x0+m.w*.2, 0], [m.x0+m.w*.5, 1], [m.x0+m.w*.8, 2]]) { const k = m.spots.length; m.spot('do', x, -.62, 0, { do:'view', r:.9, folk:true, clips:['arms_crossed','drink_coffee','phone_talk'] }); m.lost = undefined; if (m.unreached() > (m.base ?? 0)) { m.spots.length = k; m.lost = undefined; m.unreached(); } }
+  for (const [x, i] of [[m.x0+m.w*.2, 0], [m.x0+m.w*.5, 1], [m.x0+m.w*.8, 2]]) { const k = m.spots.length; m.spot('do', x, -.62, 0, { do:'view', r:.9, folk:true, clips:['arms_crossed','drink','phone_talk'] }); m.lost = undefined; if (m.unreached() > (m.base ?? 0)) { m.spots.length = k; m.lost = undefined; m.unreached(); } }
   m.on(side, (zd-2)/2, 0); K.clock(m, 0, Math.min(m.h-.4, 2.35), .17, 9+m.r()*8); m.up(); for (const q of [side, opp]) if (m.r() < .7) put(m, q, zb*.62, m => K.poster(m, Math.floor(m.r()*12), 0, 1.6, 1.0, true)); K.camera(m, m.x0+.2, m.h, zd+.4);
 }
 /** the staff sit anywhere, not in the first rows */

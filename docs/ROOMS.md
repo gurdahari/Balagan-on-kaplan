@@ -36,6 +36,16 @@ Room space: x to the right seen from the street, y up from the floor, wall of th
 - **Light**: `Rooms.sight` sets the eye for all rooms (`EYE` in `index.js`): the same at noon and at night, a white table top is about 215 to 225, and `soft()` in `mat.js` keeps the place right under a lamp below white.
 - **Speaking**: `Folk.say(p, lines, gap, how)` goes through `life/present.js`: to the player only when he is near, faced and still there; `how` = `'self'` to the room, `'loud'` across the shop, `'must'` for a price or an answer.
 
+## Institutions (synagogue, scouts, school, community centre, health fund, post, ministry counter, library, theatre, museum)
+- **Which**: `data/institutions.js` (list of `today`). `rooms/inst.js` turns them into fronts like those of shops: kinds in `READY` get a door. `q.full` = the house belongs to them: its invented shops go, the long wall at the gate becomes a street front and the room may be wider than its bays (`plan.js`, `wide`; the bay of a real shop in the same house stays his). In a shared house the institution takes the place of an invented shop; real shops choose first (`settle.mjs`). Nothing smaller than 18 m² (counters 13 m²): then the house stays as it was.
+- **Rooms**: `kinds_town.js` (one generator per kind, varied by seed), pieces in `kit_town.js`, words and hours in `data/town.js`: `OPEN` (weekday, Friday, Shabbat), `FULL` (how full at which hour: prayer times, evening classes, morning at the clinic), `WHO` (which figures come), `TOWN_SAY` (`hi idle bye` = the person in charge, `folk` = visitors), `TOWN_DO` (deeds).
+- **Synagogue**: ark towards Jerusalem as far as the walls allow, platform, benches, women's side behind a lattice, books, collection box, table for the kiddush, board with the real prayer times of the house; men have their head covered (`Home.cover`). Nobody is a target in here.
+- **School**: guard with a book at the door, corridor, staff room, one classroom in the evening: grown-ups only, evening classes and the polling station. **Scouts**: grown-up leaders and alumni.
+- `tools/rooms/settle.mjs --kinds=library --out=FILE` tries a kind without changing the game.
+
+## Where somebody is
+`g.rooms.where(p)` (person or player, nothing = player): `null` in the street, else `{ kind, work, he, en, name, n }`: `kind` = `'cafe'`, `'synagogue'`, `'lobby'`, `'floor'` ...; on a floor `work` = kind of work of `citylogic.js` (`'office_tech'`, `'law'` ...), else the same as `kind`; `he, en` = plain name of the place or the work; `name` = the sign; `n` = floor. Who works there has `p.job`. Plain names: `PLACE` in `data/rooms.js`.
+
 ## For the other parts
 - `g.rooms.list` rooms that exist now, `g.rooms.at` the one the player is in, `room.unit`, `.kind`, `.keeper`, `.tables`, `.bar`, `.door`, `.till`, `.kitchen`, `.panes`; `room.walk(from, to)` = way in world points, from / to = `[x, z]`, a table, `'door' 'till' 'bar' 'kitchen' 'wc'`.
 - `g.on('room', (room, what))` with what = `up` built, `down` taken away, `in` / `out` the player.

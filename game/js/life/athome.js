@@ -47,7 +47,7 @@ export class AtHome {
   list() {
     const H = this.H, C = H.C, L = this.L0, s = (H.out ? 1 : 0)+(C.stairs ? 2 : 0)+(C.bath ? 4 : 0); if (this.sig === s) return L; this.sig = s; L.length = 0; const add = (k, q, r, o) => L.push({ k, x:q[0], y:q[1], z:q[2], r, ...o }), Y = H.Y;
     if (H.out) { add('gate', H.pt(.24, Y[0], -.93), 1.35); add('boxes', H.pt(-.95, Y[0], -.75), .95); }
-    if (C.stairs) { for (const q of C.stairs.m.spots) add(q.name, H.of('stairs', q.x, q.y, q.z), q.r); for (let k = 1; k < 5; k++) { add('button', H.pt(1.2, Y[k], -1.98), .62); for (const e of [-1, 1]) { const i = (k-1)*2+(e > 0 ? 1 : 0); if (i !== 5 && i !== 6) add('nb', H.pt(e*1.28, Y[k], -1.5), .8, { i }); } } add('flat', H.pt(1.42, Y[3], -1.41), 1.2); }
+    if (C.stairs) { for (const q of C.stairs.m.spots) add(q.name, H.of('stairs', q.x, q.y, q.z), q.r); add('button', H.pt(-.56, Y[0], -1.2), .7); for (let k = 1; k < 5; k++) { add('button', H.pt(1.13, Y[k], -.40), .85); for (const e of [-1, 1]) { const i = (k-1)*2+(e > 0 ? 1 : 0); if (i !== 5 && i !== 6) add('nb', H.pt(e*1.28, Y[k], -1.5), .8, { i }); } } add('flat', H.pt(1.42, Y[3], -1.41), 1.2); }
     if (C.bath) { for (const n of ['living','bed','bath']) for (const q of C[n].m.spots) if (q.do !== 'sofa') add(q.do || q.name, H.of(n, q.x+Math.sin(q.yaw)*.42, 0, q.z+Math.cos(q.yaw)*.42), q.r+.3); for (const k of ['slide','room','bathd']) { const w = H.doorAt(k === 'bathd' ? 'bath' : k); add(k, [w[0], H.p.y+H.fy, w[2]], k === 'slide' ? 1.25 : .85); } add('bed', H.of('bed', -1.035, 0, -1.9), 1.35); const y = H.fy; add('rail', H.pt(6.2, y, 1.22), .75); add('chair', H.pt(H.seat[0], y, H.seat[2]), .8); add('pots', H.pt(5.4, y, 1.0), .8); add('bowl', H.pt(5.24, y, .34), .6); add('rack', H.pt(7.95, y, .56), .75); }
     return L;
   }
@@ -62,7 +62,7 @@ export class AtHome {
     switch (k) {
       case 'gate': return [[D.gate.open ? T.close : S === 'stairs' ? T.gateIn : T.gate, () => this.open('gate')]];
       case 'boxes': return [d.box.length ? [T.post, () => this.take()] : [T.nopost, () => this.toast('empty')]];
-      case 'button': return [[T.light, () => this.stairs()]];
+      case 'button': return [[T.light, () => { this.play1('use'); this.stairs(); }]];
       case 'board': return [[T.board, () => this.board()]];
       case 'bikes': return [[T.bikes, () => { this.play1('g_count'); this.toast('bikesIs'); }]];
       case 'nb': return [[T.knock, () => this.knock(q)]];
@@ -109,7 +109,18 @@ export class AtHome {
   /** the entrance and the door of the flat fall shut by themselves */
   shut() { const g = this.g, P = g.player; for (const k of ['flat','gate']) { const D = this.H.doors[k]; if (!D.open || g.time-(this.auto[k] || 0) < 1.8) continue; const q = this.H.doorAt(k), v = this.vis?.p; if (Math.hypot(P.x-q[0], P.z-q[2]) > 1.25 && !(v && Math.hypot(v.x-q[0], v.z-q[2]) < 1.5 && Math.abs(v.y-(q[1]-1.1)) < 1)) this.H.door(k, false); } }
   // ------------------------------------------------------------------ stairs
-  stairs() { this.H.light('stairs', 1); this.stairT = this.g.time+40; this.g.sound.play('ui_click', { vol:.35, rate:.7 }); }
+  /** the light on the stairs: one minute; by = a visitor has pressed the switch on his way up */
+  stairs(by) { this.H.light('stairs', 1); this.stairT = this.g.time+60; this.low = 99; this.tick(by || this.g.player, .7); }
+  tick(p, rate) { this.g.sound.play('ui_click', { vol:.4, rate, x:p.x, y:p.y+1.2, z:p.z }); }
+  /** nobody climbs three floors in the dark: whoever has gone up a few steps without light finds the switch; after a minute it clicks and is dark again */
+  minute() {
+    const g = this.g, H = this.H, v = this.vis?.p, me = H.spot === 'stairs', way = !!v?.way?.length && v.y-H.p.y < H.Y[3]-.4;
+    if (H.lamp.stairs) {
+      if (g.time < this.stairT) return; H.light('stairs', 0); if (me || way) this.tick(me ? g.player : v, .55); if (!this.dark) return;
+      g.after(.5, () => { if (H.lamp.stairs) return; if (H.spot === 'stairs') this.me('hm_dark'); else if (way && this.vis?.p === v) this.voice('vs_dark', { he:v.name, en:v.name }, [v.x, v.y+1.6, v.z], v.sex); }); if (way) this.nap = g.time+4; return;
+    }
+    if (!me) this.low = 99; if (!this.dark) return; if (me) { this.low = Math.min(this.low ?? 99, H.a[1]); if (H.a[1]-this.low > 1.1) this.stairs(); } if (way && g.time > (this.nap || 0)) this.stairs(v);
+  }
   take() { const d = this.d, L = d.box.splice(0); this.play1('use'); this.g.sound.play('cloth_2', { vol:.4 }); d.mail.unshift(...L); while (d.mail.length > 6) { const i = d.mail.findLastIndex(q => !q.n); d.mail.splice(i < 0 ? d.mail.length-1 : i, 1); } this.g.hud.toast(tr(TX.got)+L.map(q => tr(LETTERS[q.k].t)).join(', ')); this.things(); this.save(); }
   board() { this.g.eat.card.open({ cls:'bill', title:tr({ he:'לוח המודעות', en:'Notice board' }), list:SIGNS.board.map(b => ({ t:b.t[0], s:b.t.slice(1).join(' '), f:() => this.g.eat.card.close() })) }); }
   knock(q) { const g = this.g, at = [q.x, q.y, q.z], S = SIGNS.doors[q.i]; this.look3(q.x, q.z); this.play1('use'); for (let i = 0; i < 3; i++) g.after(.25+i*.2, () => g.sound.play('hit_wood_1', { vol:.35, x:q.x, y:q.y+1.2, z:q.z })); this.busy = g.time+3; const kind = ['nb_peled','nb_doctor','nb_mates','nb_door','nb_opposite','','','nb_top'][q.i]; g.after(1.4, () => { if (R() < .22 && q.i !== 3) this.toast('nobody'); else this.voice(kind, { he:S.name.split(' · ')[0], en:q.i === 3 ? 'Jacqueline' : 'Behind the door' }, at); }); }
@@ -243,7 +254,7 @@ export class AtHome {
   /** the game starts and was saved at home */
   spawn(S) { this.dress(this.d.fit || 0); if (S?.home) this.back = { t:this.g.time, how:'load' }; }
   /** after hospital or police the hero wakes up at home next morning, once the home is known */
-  after(e) { const g = this.g; if (!this.H.B || !this.d.been || g.missions?.run || g.rally?.on || e?.why !== 'wasted' && e?.why !== 'busted') return; g.after(5.5, () => { if (g.missions?.run || g.rally?.on || g.player.car || !g.player.alive || g.heat?.level > 0) return; this.back = { t:g.time, how:'down' }; }); }
+  after(e) { const g = this.g; if (!this.d.been || g.missions?.run || g.rally?.on || e?.why !== 'wasted' && e?.why !== 'busted') return; g.after(5.5, () => { if (g.missions?.run || g.rally?.on || g.player.car || !g.player.alive || g.heat?.level > 0) return; this.back = { t:g.time, how:'down' }; }); }
   /** runs before everything else, also while the house is not near */
   wake() {
     const b = this.back, H = this.H, g = this.g; if (!b) return; if (!H.C.bath) { H.want = H.fast = true; if (!H.ready || !g.people?.ok && g.time-b.t < 6) return; return; } if (b.on) return; b.on = true; g.inside.fade(() => { const P = g.player; if (P.car) P.leaveNow?.(); if (P.sit) P.standUp(); if (b.how === 'down') { g.eat.skip((8-this.hour+24)%24); P.health = 100; } const q = H.C.bed.m.bed, w = H.of('bed', q.x+.1, 0, q.z-.45); P.place(w[0], w[2], H.p.yaw, w[1]); g.rig.yaw = H.p.yaw+.4; g.rig.pitch = .1; g.rig.cut(); g.phys.focus?.([P.pos]); this.back = null; H.want = H.fast = false; this.age(); if (this.dark) H.light('bed', 1); g.after(1, () => this.me(b.how === 'down' ? 'hm_mirror_hurt' : 'hm_wake', b.how === 'down' ? q => q[0] === 'hmh_2' : null)); this.keep(); });
@@ -254,7 +265,7 @@ export class AtHome {
   // ------------------------------------------------------------------ every frame, while the house is near
   update(dt) {
     const g = this.g, H = this.H, P = g.player, d = this.d; if (P.sit?.s.home === 'sofa') { this.view(dt); const t = H.C.living.m.tv, w = H.of('living', t.x, 0, t.z); P.lookYaw = H.tv.on ? Math.atan2(w[0]-P.x, w[2]-P.z) : undefined; P.lookPitch = H.tv.on ? .34 : undefined; this.eyes = 1; } else if (this.eyes) { this.eyes = 0; P.lookYaw = P.lookPitch = undefined; } if ((this.tk -= dt) <= 0) { this.tk = .12; this.look(); } if (this.play) this.strum(dt); if (P.sit?.s.home !== 'sofa' && this.seat && !P.sit) this.seat = null; this.guests.length = 0; if (this.vis?.p && !this.vis.p.gone) this.guests.push(this.vis.p); if (this.cat && !this.cat.gone) this.guests.push(this.cat);
-    if (this.wait === 'flat' && H.C.bath) { this.wait = null; H.want = false; if (H.spot === 'stairs') this.open('flat'); } if ((this.sec -= dt) > 0) return; this.sec = .5; this.shut(); this.stray(.5); if (H.lamp.stairs && g.time > this.stairT) { H.light('stairs', 0); if (H.spot === 'stairs' && this.dark && R() < .8) this.me('hm_dark'); }
+    if (this.wait === 'flat' && H.C.bath) { this.wait = null; H.want = false; if (H.spot === 'stairs') this.open('flat'); } if ((this.sec -= dt) > 0) return; this.sec = .5; this.shut(); this.stray(.5); this.minute();
     if (H.spot === 'stairs') { const f = H.Y.findLastIndex(y => H.a[1] > y+.1); if (f > this.floor && f < 4) { this.floor = f; if (f && (this.last.st ??= 0) < 3) { this.last.st++; this.me('hm_stairs', q => q[0] === 'hms_'+f); } } } if (H.spot !== 'flat' && H.spot !== 'balcony') return; this.age();
     const n = H.spot === 'flat' ? this.room() : 'living'; if (!this.man) { if (this.dark) H.light('living', 1); H.light('bed', n === 'bed' && this.dark ? 1 : 0); } H.light('bath', n === 'bath' ? 1 : 0); if (P.health < 100) P.health = Math.min(100, P.health+.12); if (this.pan) { const p = this.pan, t = g.time-p.t; if (!p.done && t > 11) { p.done = true; beep(g.sound, 1700, 2); } if (p.done && !p.burnt && t > 40) { p.burnt = true; p.s.vol(.34); g.sound.play('smoke_hiss_loop', { vol:.2 }); this.me('hm_burnt'); } if (t > 90) { p.s.stop(.3); this.pan = null; } }
     if (!g.missions?.run) { if (this.ring) { if (this.ring.st === 'ring' && g.time > this.ring.t) { this.ring = null; this.toast('missed'); this.ringT = 60+R()*60; } else if (this.ring.st === 'talk' && g.time > this.ring.t+30) this.ring = null; } else if (!this.vis && (this.ringT -= .5) < 0) { this.ringT = 130+R()*170; this.bell(); } } const v = this.vis; if (v?.st === 'in' && v.p.sat) { if (g.time > v.chat && g.time > g.eat.hush && !g.eat.card.on) this.chat(); if (g.time-v.t > 260) this.bye(); }
