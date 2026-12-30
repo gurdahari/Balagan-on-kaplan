@@ -1,6 +1,6 @@
 // People who are together talk, as long as somebody is there to hear it: threads of data/dialogue/threads_*.js with a beginning, facts, a conclusion and a deed; in between the short talks of data/dialogue and what
 // happened to them today (mind.news). One conversation is loud, the others murmur with their hands. Interrupted is not ended: "where were we". Format: docs/SENSE.md, how it works: docs/MINDS.md
-import { HANDS, ACTS, DUETS, WORDS, PLACES } from '../../data/company.js';
+import { HANDS, ACTS, DUETS, WORDS, PLACES, WAYS } from '../../data/company.js';
 import { counts } from './company.js';
 import { clamp, dist2 } from '../core/util.js';
 import { lang } from '../core/i18n.js';
@@ -33,7 +33,7 @@ export class Converse {
   /** a motion for somebody who stands, sits or walks */
   act(C, p, L, s, hear) {
     if (p.rag || p.brain || p.gone) return; const c = one(L); if (p.state === 'chat') { if (this.g.people.lib.get(c, p.sex)) p.act(c, { fade:.35 }); return; } if (p.state === 'sit') { const r = R(); if (C.tb) p.hold(hear ? r < .2 ? 'drink' : r < .38 ? 'eat' : r < .7 ? null : c : c, 'arms'); else if (!hear) p.hold(c, 'arms'); else p.hold(null); if (p.group) p.group.t = this.T+8; return; }
-    if (p.d2 > 15*15 || p.arms) return; if (hear) { if (R() < .4) p.gesture(R() < .7 ? 'g_nod' : one(HANDS.hear), { mask:'upper', w:.6, fade:.3 }); return; } p.gesture(c, { mask:C.way === 'hand' && p.state === 'walk' ? C.m[0] === p ? 'armL' : 'armR' : 'upper', w:.8, fade:.3, once:true });
+    if (p.d2 > 15*15 || p.arms) return; if (hear) { if (R() < .4) p.gesture(R() < .7 ? 'g_nod' : one(HANDS.hear), { mask:'upper', w:.6, fade:.3 }); return; } p.gesture(c, { mask:WAYS[C.way]?.clip && C.m.length === 2 && p.state === 'walk' ? C.m[0] === p ? 'armL' : 'armR' : 'upper', w:.8, fade:.3, once:true });
   }
   /** they look at each other, those who walk only now and then */
   look(C, p, s) { const o = this.to(C, p); for (const q of C.m) { if (q.rag || q.gone) continue; const t = q === p ? o : p; if (!t || q.state === 'walk' && R() < .3) continue; q.lookAt(t.x, (t.y ?? 0)+(t.state === 'sit' ? 1.28 : 1.58), t.z, q.state === 'walk' ? Math.min(s, 1.2+R()*2) : s+.5); } C.talks = p; }

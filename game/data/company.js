@@ -3,7 +3,7 @@
  *  mind = the tie in data/minds.js and how strong, way = how they walk, v = pace (1 = as fast as the slowest), far = after how many minutes they may part, met = how long they have known each other (0 = just met .. 1 = always) */
 export const TIES = {
   friends:{ he:'חברים|חברות', en:'friends', w:5, n:[2,2,2,2,3,3,4], sex:null, age:null, is:'', mind:['friend', .6], way:'side side ahead back', v:.95, far:[9,30], met:.6 },
-  best:{ he:'החברים הכי טובים|החברות הכי טובות', en:'best friends', w:2.6, n:[2], sex:['=','='], age:null, is:'friends', mind:['friend', .85], way:'side arm side back', v:.92, far:[14,40], met:.95 },
+  best:{ he:'החברים הכי טובים|החברות הכי טובות', en:'best friends', w:2.6, n:[2], sex:['=','='], age:null, is:'friends', mind:['friend', .85], way:'side arm side back hug', v:.92, far:[14,40], met:.95 },
   flatmates:{ he:'שותפים|שותפות', en:'flatmates', w:1.4, n:[2,2,3], sex:null, age:['young','young','young'], is:'friends', mind:['friend', .5], way:'side ahead', v:1, far:[14,40], met:.5 },
   army:{ he:'חברים מהצבא|חברות מהצבא', en:'friends from the army', w:1, n:[2,2,3], sex:['=','=','='], age:null, is:'friends', mind:['friend', .75], way:'side ahead back', v:1, far:[9,25], met:.85 },
   study:{ he:'חברים ללימודים|חברות ללימודים', en:'study partners', w:1.2, n:[2,2,3], sex:null, age:['young','young','young'], is:'friends', mind:['friend', .45], way:'side ahead', v:1, far:[8,20], met:.4 },
@@ -11,8 +11,8 @@ export const TIES = {
   sisters:{ he:'אחים|אחיות', en:'sisters', w:.9, n:[2,2,3], sex:['f','f','f'], age:null, is:'family siblings', mind:['family', .85], way:'side arm', v:.95, far:[12,30], met:1 },
   brothers:{ he:'אחים|אחיות', en:'brothers', w:.8, n:[2,2,3], sex:['m','m','m'], age:null, is:'family siblings', mind:['family', .8], way:'side ahead', v:1, far:[12,30], met:1 },
   parent:{ he:'הורה וילד גדול|אמא ובת', en:'parent and grown-up child', w:1.4, n:[2], sex:null, age:['old','young'], is:'family', mind:['family', .9], way:'side arm ahead', v:1, far:[14,40], met:1 },
-  couple_new:{ he:'זוג חדש|זוג חדש', en:'a new couple', w:1.5, n:[2], sex:['x','x'], age:['young','young'], is:'couple', mind:['couple', .8], way:'hand hand side', v:.85, far:[20,60], met:.3 },
-  couple:{ he:'זוג|זוג', en:'a couple', w:2.2, n:[2], sex:['x','x'], age:null, is:'', mind:['couple', .85], way:'hand side side', v:.92, far:[20,60], met:.9 },
+  couple_new:{ he:'זוג חדש|זוג חדש', en:'a new couple', w:1.5, n:[2], sex:['x','x'], age:['young','young'], is:'couple', mind:['couple', .8], way:'hand hug hand side', v:.85, far:[20,60], met:.3 },
+  couple:{ he:'זוג|זוג', en:'a couple', w:2.2, n:[2], sex:['x','x'], age:null, is:'', mind:['couple', .85], way:'hand side side hug arm', v:.92, far:[20,60], met:.9 },
   couple_old:{ he:'זוג ותיק|זוג ותיק', en:'an old couple', w:1.2, n:[2], sex:['x','x'], age:['old','old'], is:'couple', mind:['couple', .95], way:'hand arm ahead', v:.9, far:[20,60], met:1 },
   couple_cross:{ he:'זוג אחרי ריב|זוג אחרי ריב', en:'a couple after a quarrel', w:.7, n:[2], sex:['x','x'], age:null, is:'couple', mind:['couple', .6], way:'ahead', v:1.05, far:[20,60], met:.8 },
   date:{ he:'דייט ראשון|דייט ראשון', en:'a first date', w:1, n:[2], sex:['x','x'], age:['young','young'], is:'', mind:['friend', .3], way:'side', v:.9, far:[12,30], met:0 },
@@ -24,8 +24,10 @@ export const TIES = {
   tourists:{ he:'תיירים|תיירות', en:'tourists', w:.8, n:[2,3,4], sex:null, age:null, is:'', mind:['friend', .6], way:'side ahead', v:.8, far:[30,60], met:.6 },
   carer:{ he:'מטפל וקשיש|מטפלת וקשישה', en:'carer and the old person', w:.6, n:[2], sex:null, age:['old','young'], is:'', mind:['friend', .6], way:'arm', v:.72, far:[20,60], met:.8 },
 };
-/** how they walk: distance between two shoulders, how far one is ahead or behind, clip of the walk for the left and the right one (hand in hand), the pace */
-export const WAYS = { side:{ d:.72 }, arm:{ d:.54 }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
+/** how they walk: distance between two shoulders, how far one is ahead or behind, clip of the walk for the left and the right one (hand in hand), alt = the same with the roles changed
+ *  (arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
+export const WAYS = { side:{ d:.72 }, arm:{ d:.43, clip:['walk_arm_r', 'walk_arm_l'], alt:['walk_arm_lm', 'walk_arm_rm'] }, hug:{ d:.40, clip:['walk_hug_r', 'walk_hug_l'], alt:['walk_hug_lm', 'walk_hug_rm'] },
+  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
 /** share of the people on foot who are not alone, by the hour (day, evening) and on the weekend; share of the places taken by those who stand and talk */
 export const SHARE = { day:.42, evening:.62, morning:.2, weekend:.12, stand:.07 };
 /** what a gesture is made of: by the mood of the line 0 calm .. 1 furious, and by how it is meant */
