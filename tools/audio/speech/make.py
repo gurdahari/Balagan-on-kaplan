@@ -17,7 +17,7 @@ import argparse, collections, concurrent.futures as cf, contextlib, fcntl, hashl
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); ROOT = os.path.normpath(HERE+'/../../..')
 import cast, tape
 WORK = os.environ.get('SPEECH_WORK', ROOT+'/.voice'); OUT = os.environ.get('SPEECH_OUT', ROOT+'/game/assets/voice'); LEDGER, SHIPPED = os.environ.get('SPEECH_LEDGER', HERE+'/ledger.tsv'), os.environ.get('SPEECH_TAKES', HERE+'/takes.json')
-CPS, GROUP = 10.5, 1.5e6     # letters spoken in a second, for estimates; biggest file
+CPS, GROUP = 10.5, .8e6     # letters spoken in a second, for estimates; biggest file
 load = lambda p, d: json.load(open(p)) if os.path.exists(p) else d
 def save(p, d, **k):
     os.makedirs(os.path.dirname(p), exist_ok=True); t = p+'.new'
@@ -73,12 +73,12 @@ def ask(E, P, o, what):
 def units(a):
     """all texts; the exporter of the dialogue folder resolves brackets and adds vowel signs; cast.js describes the roles"""
     root = os.path.abspath(a.texts or ROOT); run = lambda *c: json.loads(subprocess.run(['node', *c], capture_output=True, text=True, check=True).stdout)
-    X = run(HERE+'/more.mjs') if root == ROOT else dict(units=[], rates={})
-    return run(root+'/tools/dialogue/spoken.mjs')+X['units'], X['rates'], run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
+    X = run(HERE+'/more.mjs') if root == ROOT else dict(units=[], rates={}, scenes=None)
+    return run(root+'/tools/dialogue/spoken.mjs')+X['units'], (X['rates'], X['scenes']), run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
 name = lambda t: '|'.join([t['id'], t['voice'], t['to'] or ''])
 text = lambda t: t['u'].get('say') or t['u']['he']
 def chosen(a, all=False):
-    U, R, C = units(a); T = cast.takes(U, C, {*load(SHIPPED, {}), *(n for n, r in load(f'{WORK}/state.json', {}).items() if r.get('ok'))}, R)
+    U, (R, Q), C = units(a); T = cast.takes(U, C, {*load(SHIPPED, {}), *(n for n, r in load(f'{WORK}/state.json', {}).items() if r.get('ok'))}, R, Q)
     if all: return T
     f = set(a.files or []); return [t for t in T if (not f or f & {t['u']['file'], t['u']['kind'], t['id']}) and t['level'] in a.levels and (not a.voices or t['voice'] in a.voices)]
 def engine(a): m = importlib.import_module('engine_'+a.engine); conf = load(f'{HERE}/voices_{a.engine}.json', {}); return m, m.Engine(conf), conf
@@ -87,7 +87,7 @@ def spoken(t, conf): return cast.direct(t['u'], conf['people'][t['voice']])
 def scenes(T):
     """whole conversations (everything one after the other in one request: the answers fit the question) and single lines"""
     S = collections.OrderedDict()
-    for t in T: S.setdefault(('scene', t['u']['kind']) if t['u']['type'] in ('talk', 'ad') and t['u'].get('people', 2) > 1 else ('line', name(t)), []).append(t)
+    for t in T: S.setdefault(('scene', t['u']['kind']) if t.get('scene') or t['u']['type'] in ('talk', 'ad') and t['u'].get('people', 2) > 1 else ('line', name(t)), []).append(t)
     return S
 
 def cuts(x, sr, parts, n):
@@ -127,7 +127,7 @@ def speak(a):
         return r
     def scene(L):
         """one request for all of it; only the lines that came out badly are spoken again, alone"""
-        md = model(L[0], a); L = sorted(L, key=lambda t: int(t['id'].rsplit('.', 1)[1])); o = E.scene([(t['voice'], spoken(t, conf)) for t in L], md, 1+a.seed); x, sr, k, info = ask(E, P, o, 'scene '+L[0]['u']['kind']); C = cuts(x, sr, info.get('parts'), len(L))
+        md = model(L[0], a); L = sorted(L, key=lambda t: t['n'] if t.get('scene') else int(t['id'].rsplit('.', 1)[1])); o = E.scene([(t['voice'], spoken(t, conf)) for t in L], md, 1+a.seed); x, sr, k, info = ask(E, P, o, 'scene '+L[0]['u']['kind']); C = cuts(x, sr, info.get('parts'), len(L))
         for i, t in enumerate(L):
             r = keep(t, x, sr, k, C[i], md, 1) if C else None
             if not r or not r['ok'] and a.tries > 1: r = line(t, 2)
@@ -156,6 +156,20 @@ def judge(a):
     print(len(N), 'changed')
 def clip(r):
     x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); return tape.trim(tape.rate(tape.declip(x if not c else x[int(c[0]*sr):int(c[1]*sr)]), sr), tape.RATE)
+def alike(S, names):
+    """which voices sound alike: height and colour of up to 14 calm lines each -> { voice: [others of the same sex, the most similar first] }"""
+    import ear, numpy as np; by, F = collections.defaultdict(list), {}
+    for n in sorted(names, key=lambda n: (sha(n))): by[n.split('|')[1]].append(n)
+    for v, L in by.items():
+        C, H = [], []
+        for n in sorted(L, key=lambda n: '!' in S[n]['text'])[:14]:
+            x = clip(S[n]); c = tape.colour(x, tape.RATE)
+            if c is not None and S[n].get('hz'): C.append(c); H.append(np.log2(S[n]['hz'])*12)
+        if C: F[v] = (np.mean(C, 0), float(np.median(H)))
+    d = lambda a, b: float(np.sqrt(((F[a][0]-F[b][0])**2).mean())/3+abs(F[a][1]-F[b][1])/3+(cast.P[a]['age'] != cast.P[b]['age'])*1.2+3*('_' in a+b))          # an accent is never like another voice
+    return {v:sorted((w for w in F if w != v and w not in ('hero', 'cop_m', 'cop_f') and cast.P[w]['sex'] == cast.P[v]['sex'] and d(v, w) < 2.6), key=lambda w: d(v, w)) for v in F}
+# in which order the game fetches the packs while it runs; what is not in the list comes last
+FIRST = 'people hero missions road life talk scenes menu fight police protest'.split()
 def pack(a):
     """finished files are not touched again, so that the repository does not grow with every run: new lines go into new files, only the last small file of a kind is filled up"""
     S = load(f'{WORK}/state.json', {}); old = {} if a.all else load(SHIPPED, {}); T = {name(t):t for t in chosen(a, True)}; good = lambda n: S.get(n, {}).get('ok') and S[n]['text'] == text(T[n]) and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")
@@ -175,7 +189,8 @@ def pack(a):
             nm = f'{f}_{k+i}'; os.makedirs(OUT, exist_ok=True); at, d = tape.join([tape.level(clip(S[n]), tape.RATE, -15.5 if T[n]['u'].get('shout') else -18) for n in g], f'{OUT}/{nm}.mp3', kbit=a.kbit)
             for n, (s, l) in zip(g, at): new[n] = dict(group=nm, start=round(s, 3), secs=round(l, 3), text=text(T[n]), key=S[n]['key'], cut=S[n].get('cut'), model=S[n]['model'])
             print(nm, len(g), 'lines', f"{len(d)/tape.RATE:.0f} s, {os.path.getsize(f'{OUT}/{nm}.mp3')/1e6:.2f} MB, peak {tape.db(abs(d).max()):.1f} dBFS", flush=True)
-    J = collections.OrderedDict(voices={v:dict(sex=p['sex'], age=p['age']) for v, p in cast.P.items() if any(n.split('|')[1] == v for n in new)})
+    near = alike(S, [n for n in new if n in S and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")]); used = sorted({q['group'] for q in new.values()}, key=lambda g: (next((i for i, f in enumerate(FIRST) if g.startswith(f)), 99), g.rsplit('_', 1)[0], int(g.rsplit('_', 1)[1])))
+    J = collections.OrderedDict(voices={v:dict(sex=p['sex'], age=p['age'], near=near.get(v, [])[:6]) for v, p in cast.P.items() if any(n.split('|')[1] == v for n in new)}, packs={g:round(os.path.getsize(f'{OUT}/{g}.mp3')/1e6, 2) for g in used})
     for n in T:
         if n in new: id, v, to = n.split('|'); q = new[n]; [J.setdefault(k, []).append([q['group'], q['start'], q['secs'], v]+([to] if to else [])) for k in (id, *(T[n]['u'].get('keys', ()) if T[n]['u']['file'] == 'menu' else ()))]
     used = {q['group'] for q in new.values()}
@@ -183,11 +198,11 @@ def pack(a):
     with open(OUT+'/voice.json', 'w') as f: f.write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v, separators=(',', ':')) for k, v in J.items())+'\n}\n')
     os.makedirs(os.path.dirname(SHIPPED), exist_ok=True)
     with open(SHIPPED, 'w') as f: f.write('{\n'+',\n'.join(json.dumps(n, ensure_ascii=False)+':'+json.dumps(new[n], ensure_ascii=False, separators=(',', ':')) for n in T if n in new)+'\n}\n')
-    print(len(new), 'recordings of', len(J)-1, 'lines,', f"{sum(q['secs'] for q in new.values())/60:.1f} minutes, {sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))/1e6:.1f} MB in the voice folder")
+    print(len(new), 'recordings of', len(J)-2, 'lines,', f"{sum(q['secs'] for q in new.values())/60:.1f} minutes, {sum(os.path.getsize(f'{OUT}/{f}') for f in os.listdir(OUT))/1e6:.1f} MB in the voice folder")
 
 def check(a):
     """cuts lines out of the finished files by voice.json alone and listens"""
-    import ear, numpy as np; J = load(OUT+'/voice.json', {}); T = {name(t):t for t in chosen(a, True)}; L = [(id, q) for id, r in J.items() if id != 'voices' for q in r]; random.Random(a.seed).shuffle(L); files, bad, W = {}, 0, []; R = tape.RATE
+    import ear, numpy as np; J = load(OUT+'/voice.json', {}); T = {name(t):t for t in chosen(a, True)}; K = {k for t in T.values() if t['u']['file'] == 'menu' for k in t['u'].get('keys', ())}; L = [(id, q) for id, r in J.items() if id not in ('voices', 'packs') and id not in K for q in r]; random.Random(a.seed).shuffle(L); files, bad, W = {}, 0, []; R = tape.RATE
     for id, q in L:
         d = files[q[0]] if q[0] in files else files.setdefault(q[0], tape.play(f'{OUT}/{q[0]}.mp3')); s, e = int(q[1]*R), int((q[1]+q[2])*R); x = d[s:e]; quiet = max(tape.db(np.abs(d[max(0, s-int(.09*R)):max(1, s-60)]).max()), tape.db(np.abs(d[e+400:e+int(.09*R)]).max(initial=0))); lo, pk = tape.lufs(x), tape.db(np.abs(x).max())
         t = T.get('|'.join([id, q[3], q[4] if len(q) > 4 else ''])); hot = bool(t and t['u'].get('shout')); w = [n for n, c in (('not silent around it', quiet > -46), ('too loud a peak', pk > -1.5), (f'loudness {lo:.1f}', q[2] > .5 and not -20 < lo < (-14.4 if hot else -17)), ('unknown line', t is None)) if c]; W.append((lo, pk))
