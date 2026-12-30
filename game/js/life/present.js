@@ -31,6 +31,8 @@ export class Present {
     if (p === me || !p.lookAt) { this.W.push(w); this.start(w); return s; } if (!this.hears(to, p, loud) && !o.must) { this.stats.far++; return this.late(p, to, o); }
     if (to === me && !o.walk && !o.must && !o.loose) this.bind(p, s+6); this.turn(p, to, s+1.2, o.walk || o.side); this.W.push(w); const f = o.side ? 0 : this.face(p, to); if (f <= FACE) { this.start(w); return s; } this.stats.turned++; return s+.25+(f-FACE)/3.4;
   }
+  /** plain text that is no row of the dialogue data: g.present.text(p, 'טקסט') instead of p.speak('טקסט'). to = the player or a person; seconds, 0 = nobody was there. o.loud = 'loud' for a call, o.must = a line of a mission that has to be said */
+  text(p, text, to = 'player', o) { const w = this.who(to), s = Math.max(.8, .5+text.length*.064); return this.word(p, w, s, () => p.speak(text, s*1000+500, { secs:s, you:w?.sex || 'm', me:w === this.me }), { loose:true, ...o }); }
   start(w) { w.on = true; w.t0 = this.T; w.end = this.T+w.s; w.D = this.gap(w.p, w.to); this.stats.said++; if (this.log && w.p !== this.me) this.log.push({ t:this.T, p:w.p, hero:w.to === this.me, D:w.D, f:Math.round((w.o.side ? 0 : this.face(w.p, w.to))*57.3), loud:w.loud, s:w.s, k:w.o.why || '' }); w.speak(); w.o.on?.(); }
   /** stops in the middle of a line because the other one goes away */
   cut(w) { const p = w.p; this.stats.cut++; if (this.log) this.log.push({ t:this.T, p, cut:true, D:this.gap(p, w.to), hero:w.to === this.me }); this.g.scape?.hush(p, .35); this.g.bubbles?.clear(p); p.say = this.T; p.an?.layer?.('gest', null); if (p === this.me) this.g.hud?.subtitle?.('', '', 1); else this.left(p, w.to); }
@@ -53,9 +55,13 @@ export class Present {
   /** stands, looks, waits for the next word of the player: s seconds. both = the player has turned to him himself: then g.focus tells the camera (player/camera.js) */
   bind(p, s = 6, both) { if (!p?.lookAt || p === this.me) return; const T = this.T; let b = this.b; if (b?.p !== p) { if (b) this.free(); b = this.b = { p, t0:T, until:0, n:0, asked:false, k:0, seat:!FOOT.test(p.state) }; } b.n++; b.until = Math.max(b.until, T+s); if (both && !b.both) { b.both = true; this.g.focus = { p, t:this.g.time }; } }
   bound(p) { return this.b?.p === p; }
+  /** somebody of a company speaks with one who does not belong to it: the others wait with their own talk */
+  talking(C) { if (this.b && C.m.includes(this.b.p)) return true; for (const w of this.W) if (w.to === this.me && C.m.includes(w.p)) return true; return false; }
+  /** he is turned to somebody by the gate: his company does not turn him away */
+  holds(p) { if (this.b?.p === p) return true; for (const w of this.W) if (w.p === p && !w.o.side) return true; return false; }
   free() { const b = this.b; this.b = null; this.g.focus = null; if (!b) return; const p = b.p; if (!p.gone && p.state === 'watch' && !p.brain && !p.held_) p.until = Math.min(p.until, this.T+.4); }
   held(dt) {
-    const b = this.b, p = b.p, P = this.g.player, T = this.T, me = this.me; if ((b.k -= dt) > 0) return; b.k = .2; if (p.gone || !p.alive || p.rag || LOOSE.test(p.state) || P.car || !P.alive || p.brain && p.own !== 'mind') { this.free(); return; }
+    const b = this.b, p = b.p, P = this.g.player, T = this.T, me = this.me; if ((b.k -= dt) > 0) return; b.k = .2; if (p.gone || !p.alive || p.rag || LOOSE.test(p.state) || P.car || !P.alive || p.brain && p.own !== 'mind' && p.state !== 'crowd') { this.free(); return; }
     const D = this.gap(p, me), Q = this.L.reach_, talks = this.W.some(w => (w.p === p || w.p === me) && (w.to === p || w.to === me) && w.end > T); if (Q.w && Q.w.t?.o === p || Q.q?.o?.at === p) b.until = Math.max(b.until, T+2.5); if (talks) b.until = Math.max(b.until, T+(b.asked ? 3 : 5));
     if (D > 4.4 || D > 2.8 && this.leaves(me, p) > .6) { if (talks) return; const said = b.n > 1 || T-b.t0 > 5; this.free(); if (said && D < 4.6 && R() < .45) this.L.say(p, 'pr_bye_back', 0, 'player'); else if (p.lookAt) this.turn(p, me, 1.4, true); return; }
     if (FOOT.test(p.state) && !p.brain) p.P.stop(p, .7, me.x, me.z); this.turn(p, me, .7); if (!b.asked && !talks && T > b.until-2.4 && b.n < 3 && R() < .5) { b.asked = true; if (D < 3.4 && this.L.say(p, 'pr_wait', 0, 'player')) b.until = T+3.5; } else if (T > b.until) { b.asked = true; if (!b.seat && D < 4) { this.stats.bye++; const s = this.L.say(p, 'pr_bye', 0, 'player'); this.b = null; this.g.focus = null; if (!p.brain) p.until = T+s*.8; } else this.free(); }
@@ -77,7 +83,7 @@ export class Present {
   }
   // ------------------------------------------------------------------ too close, listening, walking behind somebody
   watch(dt) {
-    const g = this.g, P = g.player, T = this.T, me = this.me, C = this.close; this.noise = g.rally?.on && g.crowd?.hear && /cheer|chant|boo|sing|panic/.test(g.crowd.hear.mode) ? .72 : g.sky.rain > .4 ? .85 : 1; if (!me || P.car || P.sit || !P.alive || P.f?.busy || g.missions?.scene || g.missions?.busy) { C.p = null; return; }
+    const g = this.g, P = g.player, T = this.T, me = this.me, C = this.close; this.noise = g.rally?.on && g.rally.crowd?.inside?.(P.x, P.z) ? /cheer|chant|boo|sing|panic/.test(g.crowd?.hear?.mode) ? .65 : .85 : g.sky.rain > .4 ? .85 : 1; if (!me || P.car || P.sit || !P.alive || P.f?.busy || g.missions?.scene || g.missions?.busy) { C.p = null; return; }
     let c = null, cd = .5, F = null, fd = 1e9; const sp = P.speed; for (const p of g.people.near) { if (p.d2 > 90 || !p.alive || p.gone || p.rag || p.keep || p.mission || p.brain || p.duty || p.home || p.crowd !== undefined || LOOSE.test(p.state)) continue; const d = dist2(p.x, p.z, P.x, P.z); if (d < cd && Math.abs((p.y ?? P.y)-P.y) < 1.5) { cd = d; c = p; }
       if (p.state === 'walk') { const dx = p.x-P.x, dz = p.z-P.z, D = Math.sqrt(d); if (sp > .5 && D < 9 && D > 1 && (P.vx*dx+P.vz*dz)/(sp*D) > .78 && (Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz)/D > .6) { p.tail = (p.tail || 0)+dt; if (D < fd && !p.co) { fd = D; F = p; } } else if (p.tail) p.tail = Math.max(0, p.tail-dt*.7); } }
     if (c && sp < .5 && !(this.b?.p === c && this.b.n > 2) && c.say < T) { if (C.p !== c) { C.p = c; C.t = 0; C.n = 0; } C.t += dt; if (C.t > 1.1 && C.n === 0) { C.n = 1; this.turn(c, me, 1.5); } else if (C.t > 2.2 && C.n === 1) { C.n = 2; this.stats.near++; this.crowded(c, 0); } else if (C.t > 7 && C.n === 2) { C.n = 3; this.crowded(c, 1); } } else if (C.p) { C.t -= dt*2; if (C.t < 0) C.p = null; }
