@@ -79,7 +79,7 @@ export class Run {
     for (const k of J.must) { const a = this.A[k]; if (a instanceof Actor ? a.out && !a.car : a instanceof Ride && a.c.gone) { const w = t('m_gone', { who:t(a.C || a.name || 'm_car') }); this.fail({ he:w, en:w }); return; } }
     if (g.rally?.on && !this.M.rally && !/evening|rally|scene/.test(s.k)) { if ((J.rally += .5) > 2) this.fail('m_rally'); return; } if (P.hero.rag || !P.alive || P.seq) return;
     const v = P.car?.v, a = this.to; if (v && !v.bike && v.up < .35 && v.speed < 2) { if ((J.roof += .5) >= 3) { J.roof = 0; ms.cover(() => { P.recover(); g.hud.toast(t('m_helped', { car:t(this.A[s.in]?.name || 'm_car') }), 3200); }); } return; } J.roof = 0;
-    J.jam = v && v.input.throttle > .3 && v.speed < .8 ? J.jam+.5 : Math.max(0, J.jam-1); const d = a ? Math.hypot(a.x-p.x, a.z-p.z) : 0; J.way = d > 40 && this.wy && !g.route ? J.way+.5 : 0; if (d > 25 && /^(go|enter|collect|carry|talk|race|tow)$/.test(s.k)) { if (d < J.best-8) { J.best = d; J.idle = 0; } else J.idle += .5; } else J.idle = 0;
+    J.jam = v && v.input.throttle > .3 && v.speed < .8 ? J.jam+.5 : Math.max(0, J.jam-1); const d = a ? Math.hypot(a.x-p.x, a.z-p.z) : 0; J.way = d > 40 && this.wy && !g.route ? J.way+.5 : 0; if (d > 25 && /^(go|enter|collect|carry|talk|race|tow|photo)$/.test(s.k)) { if (d < J.best-8) { J.best = d; J.idle = 0; } else J.idle += .5; } else J.idle = 0;
     this.offer = J.jam > 5 || J.way > 4 || J.idle > (s.in ? 60 : 120);
   }
   /** driving: remembers a good place on the road every few seconds, the next attempt starts there */
