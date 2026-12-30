@@ -1,6 +1,6 @@
 // Who sits in the office buildings of the area, 30 Dec 2026. Made by tools/map/tenants.py from tools/map/inputs/tenants.txt (sources there), do not edit by hand.
-// b = building numbers of the city (bid in city.pack), x east, y north (z = -y in the game), use: office | homes | state | site (not open yet).
-// t: k = kind of work place (WORK in citylogic.js), w = what it is [he, en], fl = floors, st: ok | old (older report, may have moved) | soon (contract signed, comes later) | leaving; src = numbers of SRC.
+// b = building numbers of the city (bid in city.pack), x east, y north (z = -y in the game), use: office | homes | state | hotel | site (not open yet).
+// t: k = kind of work place (WORK in citylogic.js), w = what it is [he, en], fl = floors, st: ok | old (older report, may have moved) | soon (contract signed, comes later) | leaving | listed (only in the open map data); src = numbers of SRC.
 // Names in plain letters are for the board in the lobby and for talk; what happens inside is invented (docs/CITY_LOGIC.md).
 export const SRC = {
  1:["Globes, Wiz leases 13 floors in Tel Aviv tower (names the tenants of tower A)","2026-03"],
@@ -25,6 +25,9 @@ export const SRC = {
  20:["Calcalist, ironSource moves to Azrieli Sarona","2017"],
  21:["city building map and Overture","2026"],
  22:["office-hub, Regus and Spaces locations","2025"],
+ 23:["Overture Maps places, release of December 2026, address compared with the city's address list","2026-12"],
+ 24:["Dan Hotels, Link hotel and hub, Shaul HaMelech 39; israstar and wolt on the pizzeria Zutt","2025-12"],
+ 25:["Time Out Tel Aviv and ias.co.il, Isrotel opens the hotel Dizengoff 99 with 122 rooms","2026-07"],
 };
 export const TOWERS = [
  {"b":[68715],"he":"מגדל לנדמרק A","en":"Landmark Tower A","a":"אליאב אריה לובה 22","ae":"Lova Eliav 22","use":"office","st":"ok","note":"41 floors, fully let, about 40 per cent cyber companies","x":-99.3,"y":-184.0,"floors":41, t:[
@@ -67,7 +70,8 @@ export const TOWERS = [
   {"k":"law","he":"פישר FBC","en":"FBC Fischer","w":["משרד עורכי דין","law firm"],"st":"leaving","src":[11],"note":"signed for Givatayim, whether it has moved is unknown"}] },
  {"b":[63118],"he":"מגדל מידטאון","en":"Midtown Tower","a":"בגין מנחם 144","ae":"Menachem Begin 144","use":"office","st":"ok","note":"50 floors","x":673.9,"y":502.9,"floors":58, t:[
   {"k":"accountants","he":"אי.ווי ישראל","en":"EY Israel","w":["רואי חשבון","accountants"],"st":"ok","src":[9],"note":"21 floors of its own, own entrance and six lifts"},
-  {"k":"cowork","he":"וויוורק","en":"WeWork","w":["חללי עבודה","co-working"],"st":"ok","src":[8],"note":"top floors"}] },
+  {"k":"cowork","he":"וויוורק","en":"WeWork","w":["חללי עבודה","co-working"],"st":"ok","src":[8],"note":"top floors"},
+  {"k":"hotel","he":"פליי מידטאון","en":"Play Midtown","w":["מלון","hotel"],"st":"listed","src":[23],"note":"address Begin 144a, tower not certain"}] },
  {"b":[68235,15640],"he":"מגדלי המגורים מידטאון","en":"Midtown Residences","a":"בגין מנחם 144","ae":"Menachem Begin 144","use":"homes","st":"ok","x":684.9,"y":574.7,"floors":54},
  {"b":[19141],"he":"המגדל המשולש","en":"Azrieli Triangular Tower","a":"בגין מנחם 132","ae":"Menachem Begin 132","use":"office","st":"ok","x":524.1,"y":114.5,"floors":46, t:[
   {"k":"office_tech","he":"ראפיד","en":"Rapyd","w":["תשלומים","payments"],"st":"old","src":[12],"note":"eight floors by the contract of 2021"},
@@ -75,7 +79,8 @@ export const TOWERS = [
  {"b":[19166],"he":"המגדל העגול","en":"Azrieli Round Tower","a":"בגין מנחם 132","ae":"Menachem Begin 132","use":"office","st":"ok","note":"floor 49: a steakhouse is announced, see handover","x":508.9,"y":186.5,"floors":49, t:[
   {"k":"accountants","he":"דלויט ישראל","en":"Deloitte Israel","w":["רואי חשבון","accountants"],"st":"ok","src":[14]},
   {"k":"law","he":"ארנון, תדמור-לוי","en":"Arnon, Tadmor-Levy","w":["משרד עורכי דין","law firm"],"st":"ok","src":[7],"note":"tower not named in the source"}] },
- {"b":[19165],"he":"המגדל המרובע","en":"Azrieli Square Tower","a":"בגין מנחם 132","ae":"Menachem Begin 132","use":"office","st":"ok","note":"offices below, a hotel on some floors; no list of tenants found","x":580.7,"y":193.1,"floors":42},
+ {"b":[19165],"he":"המגדל המרובע","en":"Azrieli Square Tower","a":"בגין מנחם 132","ae":"Menachem Begin 132","use":"office","st":"ok","note":"no list of tenants of the offices found","x":580.7,"y":193.1,"floors":42, t:[
+  {"k":"hotel","he":"קראון פלזה","en":"Crowne Plaza","w":["מלון","hotel"],"st":"listed","src":[23]}] },
  {"b":[15625],"he":"מגדל הספירלה","en":"Azrieli Spiral Tower","a":"בגין מנחם 138","ae":"Menachem Begin 138","use":"site","st":"soon","note":"91 floors planned: shops, offices, flats, hotel; still a building site","x":581.8,"y":346.2,"floors":50, t:[
   {"k":"office_tech","he":"ראפיד","en":"Rapyd","w":["תשלומים","payments"],"st":"soon","src":[12],"note":"seven floors by the contract of 2021"},
   {"k":"law","he":"נשיץ ברנדס אמיר","en":"Naschitz Brandes Amir","w":["משרד עורכי דין","law firm"],"st":"soon","src":[13],"note":"five floors"}] },
@@ -106,5 +111,33 @@ export const TOWERS = [
   {"k":"office_tech","he":"צ'ק פוינט","en":"Check Point","w":["סייבר, מטה עולמי","cyber security, head office"],"st":"ok","src":[18]}] },
  {"b":[69483],"he":"בית וויז","en":"Wiz House","a":"ארניה אוסוולדו 30","ae":"Arania 30","use":"site","st":"soon","note":"five storeys, being fitted out for one tenant; which house of the street is not certain","x":-22.7,"y":-290.5,"floors":6, t:[
   {"k":"office_tech","he":"וויז","en":"Wiz","w":["סייבר","cyber security"],"fl":"0-5","st":"soon","src":[19]}] },
+ {"b":[24260],"he":"מלון לינק","en":"Link Hotel & Hub","a":"שאול המלך 39","ae":"Shaul HaMelech 39","use":"hotel","st":"ok","note":"pizzeria Zutt one level below the lobby","x":421.8,"y":567.2,"floors":12, t:[
+  {"k":"hotel","he":"מלון לינק","en":"Link Hotel & Hub","w":["מלון","hotel"],"st":"ok","src":[24]}] },
+ {"b":[24920],"he":"דיזנגוף 99","en":"Dizengoff 99","a":"דיזנגוף 99","ae":"Dizengoff 99","use":"hotel","st":"ok","note":"open since July 2026, 122 rooms on seven floors, restaurant on the ground floor","x":-1184.3,"y":712.3,"floors":8, t:[
+  {"k":"hotel","he":"דיזנגוף 99","en":"Dizengoff 99","w":["מלון","hotel"],"st":"ok","src":[25]}] },
+ {"b":[31676],"he":"מלון סינמה","en":"Cinema Hotel","a":"זמנהוף 1","ae":"Zamenhof 1","use":"hotel","st":"listed","x":-1074.3,"y":594.2,"floors":5, t:[
+  {"k":"hotel","he":"מלון סינמה","en":"Cinema Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[31080],"he":"סנטר שיק","en":"Center Chic Hotel","a":"זמנהוף 2","ae":"Zamenhof 2","use":"hotel","st":"listed","x":-1072.2,"y":549.1,"floors":5, t:[
+  {"k":"hotel","he":"סנטר שיק","en":"Center Chic Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[31192],"he":"קוקו","en":"CUCU Hotel","a":"דיזנגוף 83","ae":"Dizengoff 83","use":"hotel","st":"listed","x":-1138.9,"y":484.4,"floors":3, t:[
+  {"k":"hotel","he":"קוקו","en":"CUCU Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[24919],"he":"הבית הלבן","en":"The White House Hotel","a":"דיזנגוף 89","ae":"Dizengoff 89","use":"hotel","st":"listed","x":-1162.6,"y":628.2,"floors":4, t:[
+  {"k":"hotel","he":"הבית הלבן","en":"The White House Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[31233],"he":"מאייר האוס","en":"Mayer House","a":"דיזנגוף 98","ae":"Dizengoff 98","use":"hotel","st":"listed","x":-1134.4,"y":677.6,"floors":6, t:[
+  {"k":"hotel","he":"מאייר האוס","en":"Mayer House","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[25262],"he":"דיזנגוף אווניו","en":"Dizengoff Avenue Hotel","a":"דיזנגוף 133","ae":"Dizengoff 133","use":"hotel","st":"listed","x":-1185.6,"y":1033.8,"floors":4, t:[
+  {"k":"hotel","he":"דיזנגוף אווניו","en":"Dizengoff Avenue Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[31340],"he":"פיקסל","en":"Pixel Hotel","a":"ריינס 6","ae":"Reines 6","use":"hotel","st":"listed","note":"works without a reception desk","x":-1056.4,"y":633.5,"floors":4, t:[
+  {"k":"hotel","he":"פיקסל","en":"Pixel Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[31460],"he":"וילה לבנה","en":"White Villa","a":"בן ציון 25","ae":"Ben Zion 25","use":"hotel","st":"listed","x":-788.7,"y":24.5,"floors":2, t:[
+  {"k":"hotel","he":"וילה לבנה","en":"White Villa","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[32814],"he":"מלון בי ברדיצ'בסקי","en":"Hotel B Berdichevsky","a":"ברדיצ'בסקי 14","ae":"Berdyczewski 14","use":"hotel","st":"listed","x":-556.0,"y":-209.2,"floors":6, t:[
+  {"k":"hotel","he":"מלון בי ברדיצ'בסקי","en":"Hotel B Berdichevsky","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[11614],"he":"הרמס ספא","en":"HermeSpa Hotel","a":"בגין מנחם 94","ae":"Menachem Begin 94","use":"hotel","st":"listed","x":92.5,"y":-460.6,"floors":1, t:[
+  {"k":"hotel","he":"הרמס ספא","en":"HermeSpa Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[43698],"he":"מלון ויטל","en":"Vital Hotel","a":"ויצמן 14","ae":"Weizmann 14","use":"hotel","st":"listed","x":331.4,"y":964.8,"floors":3, t:[
+  {"k":"hotel","he":"מלון ויטל","en":"Vital Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
+ {"b":[31110],"he":"מלון אופיר","en":"Ophir Hotel","a":"דיזנגוף 43","ae":"Dizengoff 43","use":"hotel","st":"listed","x":-959.3,"y":202.1,"floors":4, t:[
+  {"k":"hotel","he":"מלון אופיר","en":"Ophir Hotel","w":["מלון","hotel"],"st":"listed","src":[23]}] },
 ];
 export const TOWER = Object.fromEntries(TOWERS.flatMap(t => t.b.map(b => [b, t])));   // by building number
