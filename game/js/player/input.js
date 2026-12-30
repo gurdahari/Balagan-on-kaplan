@@ -1,6 +1,6 @@
 // Keyboard, mouse, gamepad and touch mapped to game actions.
 import { clamp } from '../core/util.js';
-export const DEFAULT_KEYS = { fwd:['KeyW','ArrowUp'], back:['KeyS','ArrowDown'], left:['KeyA','ArrowLeft'], right:['KeyD','ArrowRight'], run:['ShiftLeft','ShiftRight'], jump:['Space'], use:['KeyE'], enter:['KeyF','Enter'], cam:['KeyC'], lookBack:['KeyB'], horn:['KeyH'], lights:['KeyL'], radio:['KeyR'], phone:['KeyT','ArrowUp_'], map:['KeyM'], crouch:['KeyX'], kick:['KeyQ'], weapon:['Tab'], drop:['KeyG'], reload:['KeyR'], pause:['Escape','KeyP'], reset:['Backspace'], photo:['KeyV'], next:['KeyN'], hand:['Space'], act1:['Digit1'], act2:['Digit2'], act3:['Digit3'], act4:['Digit4'], act5:['Digit5'], act6:['Digit6'], act7:['Digit7'] };
+export const DEFAULT_KEYS = { fwd:['KeyW','ArrowUp'], back:['KeyS','ArrowDown'], left:['KeyA','ArrowLeft'], right:['KeyD','ArrowRight'], run:['ShiftLeft','ShiftRight'], jump:['Space'], use:['KeyE'], enter:['KeyF','Enter'], cam:['KeyC'], lookBack:['KeyB'], horn:['KeyH'], lights:['KeyL'], radio:['KeyR'], phone:['KeyT','ArrowUp_'], map:['KeyM'], crouch:['KeyX'], hit:['KeyJ','KeyZ'], kick:['KeyQ','KeyK'], guard:['KeyL'], dodge:['KeyU'], weapon:['Tab'], drop:['KeyG'], reload:['KeyR'], pause:['Escape','KeyP'], reset:['Backspace'], photo:['KeyV'], next:['KeyN'], hand:['Space'], act1:['Digit1'], act2:['Digit2'], act3:['Digit3'], act4:['Digit4'], act5:['Digit5'], act6:['Digit6'], act7:['Digit7'] };
 /** actions of the mouse buttons */
 const MOUSE = { hit:0, guard:2 };
 export class Input {
