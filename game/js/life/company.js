@@ -144,8 +144,8 @@ export class Companies {
   /** half of those who walk want to go somewhere */
   plan(C) { if (R() > PLANNED || this.g.rally?.on && R() < .7) return; const k = plan(this, C, counts); if (k) C.head(k); }
   after(p, C) { this.talk?.after(p, C); }
-  /** share of the people on foot who are not alone */
-  share() { const h = this.g.sky.hours, d = this.g.life?.day ?? 4; return h < 5 ? .5 : (h < 9.5 ? SHARE.morning : h < 17.5 ? SHARE.day : SHARE.evening)+(d > 3 ? SHARE.weekend : 0); }
+  /** how often a new arrival on foot is a company, so that SHARE of all people on foot are not alone (a company brings 2.2 of them) */
+  share() { const h = this.g.sky.hours, d = this.g.life?.day ?? 4, f = Math.min(.92, h < 5 ? .5 : (h < 9.5 ? SHARE.morning : h < 17.5 ? SHARE.day : SHARE.evening)+(d > 3 ? SHARE.weekend : 0)); return f/(f+2.2*(1-f)); }
   make(m, tie, o) { const C = new Company(this, m, tie || this.guess(m), o); this.L.push(C); this.stats.made++; this.bind(C); return C; }
   /** the minds know who belongs to whom */
   bind(C) { this.g.minds?.join?.(C); }
