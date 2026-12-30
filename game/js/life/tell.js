@@ -1,10 +1,10 @@
 // Tells what happened, in Hebrew and English: for the gossip, the video, the news and the test. A sentence per happening, a story per chain.
 import { KINDS, DEEDS, GOODS, FURNITURE, ROLES } from '../../data/minds.js';
 const side = (s, w) => { const i = s.indexOf('|'); return i < 0 ? s : w ? s.slice(i+1) || s.slice(0, i) : s.slice(0, i) || s.slice(i+1); };
-const AN = /^(an?|the) /, NTH = [['השני|השנייה','other'],['השלישי|השלישית','third'],['הרביעי|הרביעית','fourth']], DOG = ['הכלב |הכלבה ','the dog '], REL = { cousin:['הבן דוד של |הבת דודה של ',"cousin"], mum:['אמא של |אמא של ','mother'] };
+const AN = /^(an?|the) /, NTH = [['השני|השנייה','other'],['השלישי|השלישית','third'],['הרביעי|הרביעית','fourth']], DOG = ['הכלב |הכלבה ','the dog '], CAT = ['החתול |החתולה ','the cat '], REL = { cousin:['הבן דוד של |הבת דודה של ',"cousin"], mum:['אמא של |אמא של ','mother'] };
 /** what somebody is called: his own name = [he, en], otherwise by the role; first = the first time in a story */
 export function called(m, en, first) {
-  if (!m) return en ? 'somebody' : 'מישהו'; if (m.tags?.has('me')) return en ? 'you' : 'הדמות שלכם'; const f = m.sex === 'f', q = ROLES[m.role]; if (m.of && REL[m.role]) return en ? own(called(m.of, 1))+' '+REL[m.role][1] : side(REL[m.role][0], f)+called(m.of, 0); if (m.role === 'dog' && m.name) return (first ? side(DOG[en ? 1 : 0], f) : '')+m.name[en ? 1 : 0];
+  if (!m) return en ? 'somebody' : 'מישהו'; if (m.tags?.has('me')) return en ? 'you' : 'הדמות שלכם'; const f = m.sex === 'f', q = ROLES[m.role]; if (m.of && REL[m.role]) return en ? own(called(m.of, 1))+' '+REL[m.role][1] : side(REL[m.role][0], f)+called(m.of, 0); const pet = m.name && (m.role === 'dog' ? DOG : m.role === 'cat' ? CAT : null); if (pet) return en ? pet[1]+m.name[1] : side(pet[0], f)+m.name[0];
   let n = side(m.name ? m.name[en ? 1 : 0] : q ? q[en ? 1 : 0] : en ? 'somebody' : 'מישהו', f); if (m.nth > 1) { const o = NTH[Math.min(m.nth, 4)-2]; n = en ? n.replace(/^the /, 'the '+o[1]+' ') : n[0] === 'ה' ? n.replace(/^(\S+)/, '$1 '+side(o[0], f)) : n+' '+side(o[0], f); } return n;
 }
 /** grammar: the word for the player is feminine in Hebrew, whoever plays */
