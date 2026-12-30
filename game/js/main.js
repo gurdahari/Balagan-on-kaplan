@@ -75,7 +75,7 @@ export class Game extends Emitter {
   blips() { return []; }
   loop() { let last = performance.now(); const f = t => { requestAnimationFrame(f); const dt = clamp((t - last) / 1000, .001, .1); last = t; this.ft = (this.ft || dt)*.95+dt*.05; if (this.state === 'play' || this.state === 'home') this.R.adapt(dt*1000, this.R.preset === 'low' ? 23 : 19); try { this.frame(dt); } catch (e) { if (!this.err) { this.err = e; console.error(e); } } }; requestAnimationFrame(f); }
   frame(dt) {
-    if (this.state === 'load') return; const play = this.state === 'play', I = this.input; I.poll(); if (play && I.press('pause')) { this.pause(); I.end(); return; } const sim = play ? dt : 0; if (this.state !== 'pause') { this.time += dt; this.timers(); }
+    if (this.state === 'load') return; if (this.rate) dt *= this.rate; const play = this.state === 'play', I = this.input; I.poll(); if (play && I.press('pause')) { this.pause(); I.end(); return; } const sim = play ? dt : 0; if (this.state !== 'pause') { this.time += dt; this.timers(); }
     this.streamT = (this.streamT || 0)-dt; if (play && this.streamT <= 0) { this.streamT = .3; this.phys.focus([this.player.pos]); }
     if (play) { this.player.update(dt); this.phys.update(dt, h => { this.cars?.pre(h); this.people.pre(h); this.player.pre(h); }, () => this.cars?.post()); } if (this.state !== 'pause') { this.sky.update(dt); this.graph.tick(dt); }
     this.bodies.begin(); for (const s of this.sys) s.update(sim); if (play) this.player.late(dt); else if (this.state === 'home') this.orbit(dt); this.bodies.end(); this.bubbles.update();

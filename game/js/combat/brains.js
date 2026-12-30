@@ -1,5 +1,6 @@
 // What the people of the street do in a fight: come closer, wait for their turn, strike, cover themselves, have enough.
-import { dampAngle } from '../core/util.js';
+import { damp, dampAngle } from '../core/util.js';
+import { GR } from '../phys/world.js';
 import { STREET, KO } from '../../data/weapons.js';
 const W = [0,0], pick = (p, near) => { let s = 0; for (const q of STREET) if ((q.brave || 0) <= p.courage && (!q.near || near)) s += q.w; let t = Math.random()*s; for (const q of STREET) if ((q.brave || 0) <= p.courage && (!q.near || near) && (t -= q.w) <= 0) return q.L; return STREET[0].L; };
 /** what somebody needs to know about the own fight */
@@ -24,4 +25,10 @@ export function think(C, p, f, dt, own) {
 export function provoke(C, p, A, how) {
   const S = p.P, T = S.time; p.mood = 1; if (!p.alive) return; if (p.rag) { p.grudge = A; return; } if (p.foe) { if (p.foe !== A && Math.random() < .5) p.foe = A; p.fi.until = T+18; p.fi.row = T-(p.fi.hitT || 0) < 1.1 ? (p.fi.row || 0)+1 : 0; p.fi.hitT = T; if (Math.random() < p.fi.skill*.5+p.fi.row*.16) p.fi.block = T+p.f.stun+.55; return; } const f = C.of(p); if (f.then) return; const x = A.at.x, z = A.at.z;
   f.then = () => { if (p.gone || !p.alive || p.rag || p.foe) return; if (p.courage > .5 && p.hp > KO.hp+8) S.fight(p, A.o); else { S.flee(p, { x, z }, 12); if (Math.random() < .8) p.bark('hitme', 1); } };
+}
+/** straight to a point, round walls and cars; true = arrived */
+export function goTo(C, p, x, z, v, dt, near = .4) {
+  const dx = x-p.x, dz = z-p.z, d = Math.hypot(dx, dz); p.running = v > 2.3; if (d < near) { p.v = damp(p.v, 0, 14, dt); return true; } let a = Math.atan2(dx, dz); if ((p.fe = (p.fe || 0)-dt) <= 0) {
+    p.fe = .15+Math.random()*.05; const P = C.g.phys, y = (p.y ?? 0)+.65, R = Math.min(2.6, d), test = q => P.cast(p.x, y, p.z, Math.sin(q), 0, Math.cos(q), R, GR.rag); if (test(a) >= R) p.bend = 0; else { p.bs ||= Math.random() < .5 ? -1 : 1; let b = 2.6*p.bs, m = 0; for (const k of [.5, 1, 1.5, 2.1]) { let e = test(a+k*p.bs); if (e > 1.5) { b = k*p.bs; break; } if (e > m) { m = e; b = k*p.bs; } e = test(a-k*p.bs); if (e > 2) { b = -k*p.bs; p.bs = -p.bs; break; } } p.bend = b; p.fe = .45; } }
+  a += p.bend || 0; p.yaw = dampAngle(p.yaw, a, 10, dt); p.v = damp(p.v, Math.min(v, .7+d*2), 7, dt); C.slide(p, Math.sin(a)*p.v, Math.cos(a)*p.v, dt); return false;
 }

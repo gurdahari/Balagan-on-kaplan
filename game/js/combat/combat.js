@@ -6,12 +6,14 @@ import { GR } from '../phys/world.js';
 import { Fighter } from './fighter.js';
 import { CAPS, gap, striker } from './body.js';
 import { think, provoke } from './brains.js';
+import { Rescue } from './rescue.js';
+import { Status } from './status.js';
 import { MOVES, COMBO, ZONE, HOLD, KO, PLAYER, SND } from '../../data/weapons.js';
 const GT = new Float32Array(NB*7), S7 = new Float32Array(7), W0 = new Float32Array(6), W1 = new Float32Array(6), H1 = new Float32Array(6), H2 = new Float32Array(6), any = L => L[Math.random()*L.length|0];
 /** pieces of the ragdoll by the capsule that was hit */
 const PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
 export class Combat {
-  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.near = []; this.cand = []; this.mk = null; this.seen = 0; }
+  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); }
   rand() { return Math.random(); }
   /** the fighter that belongs to a person */
   of(o) { return o === 'player' ? this.me : o.f ||= new Fighter(this, o); }
@@ -118,5 +120,5 @@ export class Combat {
     const M = this.mk; M.visible = true; if (F) { M.position.set(F.at.x, (F.at.y ?? 0)+.03, F.at.z); const w = F.mv && F.mv.foe === f && F.due < .5; this.red = damp(this.red || 0, w ? 1 : 0, 22, dt); } M.material.color.setRGB(1, 1-.86*(this.red || 0), 1-.9*(this.red || 0)); M.material.opacity = this.mv*(.32+.5*(this.red || 0)); M.scale.setScalar(1+.12*(this.red || 0));
   }
   /** once per frame with the other systems */
-  update(dt) { if (dt <= 0) return; const f = this.me; this.pads = f.tense > 0 || f.guard || this.threat(5) ? ' fight' : ''; }
+  update(dt) { if (dt <= 0) return; const f = this.me; this.pads = f.tense > 0 || f.guard || this.threat(5) ? ' fight' : ''; this.rescue.update(dt); this.status.update(dt); }
 }
