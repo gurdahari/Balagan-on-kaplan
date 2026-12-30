@@ -104,40 +104,47 @@ def barrier_hit():
 
 
 # ================================================================ feet and bodies
+# numbers found by walking on them: tests/walk.py puts the steps into a walk and a run and asks the classifier for "Walk, footsteps"
+STEP = {
+    'asphalt': dict(hg=1.13, hf=66, ht=.0223, at=.00057, nz=.386, nlo=106, nw=3.5, nt=.024, mg=.05, mf=458, mt=.0174, gg=.116, gn=30, gd=.0961, gf=1810, gs=.613, gt=.0008, td=.109, tg=.25, ro=.103),
+    'tile': dict(hg=.905, hf=63.9, ht=.025, at=.0004, nz=.463, nlo=120, nw=3.9, nt=.0173, mg=.213, mf=438, mt=.021, gg=.105, gn=13, gd=.08, gf=1580, gs=.687, gt=.00124, td=.103, tg=.3, ro=.182),
+    'grass': dict(hg=.982, hf=59.1, ht=.041, at=.018, nz=.355, nlo=250, nw=3.94, nt=.05, mg=0, mf=301, mt=.0261, gg=.355, gn=92, gd=.0972, gf=4050, gs=.201, gt=.00407, td=.138, tg=.458, ro=.4),
+    'gravel': dict(hg=.626, hf=98.2, ht=.0506, at=.00393, nz=.2, nlo=125, nw=5.09, nt=.0914, mg=0, mf=247, mt=.0404, gg=1.29, gn=127, gd=.11, gf=3700, gs=.297, gt=.004, td=.115, tg=.503, ro=.617),
+    'metal': dict(hg=.752, hf=64.6, ht=.0231, at=.000945, nz=.246, nlo=104, nw=3.46, nt=.0244, mg=.25, mf=152, mt=.0863, gg=.106, gn=7, gd=.1, gf=3400, gs=.777, gt=.00181, td=.075, tg=.291, ro=.176),
+    'wood': dict(hg=1.3, hf=50.7, ht=.0287, at=.000544, nz=.572, nlo=90.7, nw=4.29, nt=.01, mg=.305, mf=185, mt=.0315, gg=.113, gn=12, gd=.0892, gf=1810, gs=.779, gt=.00512, td=.137, tg=.258, ro=.137),
+}
+
+
 def step(surface, r):
-    n = secs(.34)
-    y = np.zeros(n)
-    roll = secs(r.uniform(.075, .105))
-    for k, (pos, g) in enumerate(((0, 1.0), (roll, r.uniform(.40, .55)))):
-        m = secs(.2)
-        if surface == 'asphalt':
-            q = .75 * thump(m, r.uniform(135, 165), r.uniform(72, 88), .055, .01)
-            q += .30 * noise_hit(m, r, [(120, -6), (350, 0), (900, -3), (2200, -7), (6000, -16)], r.uniform(.03, .045), .002)
-            c = 34
-            t = r.exponential(.018, c) + .001
-            q += .30 * norm(grains(m, t, r.uniform(1400, 7500, c), r.uniform(.002, .006, c), fx.pareto(r, c, 1.6, 6), r))
-        elif surface == 'tile':
-            hard = 1.0 if k == 0 else .5
-            q = .5 * thump(m, r.uniform(210, 250), r.uniform(120, 145), .04, .008)
-            f = r.uniform(.93, 1.07) * np.array([610, 1080, 1730, 2450, 3350, 4600])
-            q += hard * .75 * norm(modal(m, f, [.022, .018, .014, .010, .008, .006], np.array([1, .9, .7, .5, .35, .2]) * r.uniform(.6, 1.2, 6)))
-            q += hard * .30 * D.click(m, r, 1500, 7000, .007) + .10 * noise_hit(m, r, [(300, -5), (1200, 0), (5000, -10)], .03, .002)
-        else:
-            q = .45 * thump(m, 105, 62, .06, .012)
-            e = seg([(0, .2), (.012, 1), (.05, .5), (.10, .12), (.2, 0)], m)
-            q += .12 * shaped(m, r, [(150, -6), (600, -1), (2000, 0), (4500, -6), (9000, -18)]) * e
-            c = 90
-            t = np.abs(r.normal(.030, .028, c))
-            q += .24 * norm(grains(m, t, r.uniform(1300, 5800, c), r.uniform(.0015, .005, c), fx.pareto(r, c, 1.8, 5), r))
-        place(y, q * g, pos)
-    y = np.tanh(1.2 * y)
-    return wet(y, 'shop' if surface == 'tile' else 'small', .10 if surface == 'tile' else .04, .15)
+    """heel, roll, ball of the foot; each of them pressure, noise of the sole, grains of dirt and the body of the ground"""
+    p = STEP[surface]
+
+    def part(g, k, soft):
+        m = secs(.30)
+        t = tt(m)
+        z = p['hg'] * thump(m, p['hf'] * 1.9 * k, p['hf'] * k, p['ht'], .010, 1.5)
+        z += p['nz'] * unit(bp(white(m, r), p['nlo'], min(p['nlo'] * p['nw'], 16000), 1)) * .25 * np.minimum(1, t / (p['at'] * soft)) * 10 ** (-3 * t / (p['nt'] * soft))
+        if p['mg']:
+            f = p['mf'] * k * np.array([1, 1.62, 2.41, 3.77, 5.3]) * r.uniform(.96, 1.04, 5)
+            z += p['mg'] * norm(modal(m, f, p['mt'] * (f / f[0]) ** -.6, np.array([1, .8, .6, .4, .25]) * r.uniform(.6, 1.2, 5), r.uniform(0, TAU, 5)))
+        c = p['gn']
+        at = .002 + np.abs(r.normal(p['gd'] * .3, p['gd'], c))
+        z += p['gg'] * norm(grains(m, at, np.exp(r.normal(np.log(p['gf']), p['gs'], c)).clip(200, 15000), r.uniform(.3, 1.4, c) * p['gt'], fx.pareto(r, c, 1.6, 8) * np.exp(-at / (p['gd'] * 1.6)), r))
+        return g * z
+    y = np.zeros(secs(.50))
+    td = p['td'] * r.uniform(.9, 1.12)
+    place(y, part(1, r.uniform(.95, 1.06), 1), 0)
+    m = secs(td + .05)                             # the sole rolls over the ground
+    roll = unit(bp(white(m, r), p['nlo'] * 1.3, min(p['nlo'] * p['nw'] * 1.6, 15000), 1)) * .12 * np.sin(np.linspace(0, np.pi, m)) ** 1.5 * (1 + .8 * unit(lp(white(m, r), 90, 1))).clip(0)
+    place(y, p['ro'] * roll, secs(.012))
+    place(y, part(p['tg'], r.uniform(1.02, 1.16), 1.35), secs(td))
+    return wet(np.tanh(1.2 * y), 'shop' if surface == 'tile' else 'small', .08 if surface == 'tile' else .04, .15)
 
 
-for _s, _c, _lv in (('asphalt', 4, -31), ('tile', 4, -30), ('grass', 3, -33)):
+for _s, _c, _lv in (('asphalt', 4, -31), ('tile', 4, -30), ('grass', 3, -33), ('gravel', 4, -31), ('wood', 3, -30), ('metal', 3, -30)):
     for _i in range(1, _c + 1):
         def _f(s=_s, i=_i, lv=_lv):
-            put(f'step_{s}_{i}', step(s, rng('step', s, i)), 'foot', lv, br=48)
+            put(f'step_{s}_{i}', step(s, rng('stp', s, i - 1)), 'foot', lv, br=48)
         SOUNDS[f'step_{_s}_{_i}'] = _f
 
 

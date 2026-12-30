@@ -3,11 +3,11 @@ Input: roads.pkl (city1.py: street centre lines), municipal plots / buildings / 
 import sys, os, pickle, math, collections, numpy as np, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *
-import gis, sources, trace_load, shapely
+import gis, sources, trace_load, shapely, fixes, streets
 from shapely.geometry import *
 from shapely.ops import unary_union, substring, linemerge
 from shapely import STRtree, prepare
-t0=time.time(); W='/tmp/claude-0/s/565722510795/scratchpad/work/'
+t0=time.time()
 DATA=box(-1440,-960,1260,1310)          # everything that gets geometry
 PLAY=(-1190,-610,1040,1070)
 D=pickle.load(open(W+'roads.pkl','rb')); roads=D['roads']; rails=D['rails']; U=load('land_use')
@@ -19,7 +19,7 @@ def clean(g): return shapely.make_valid(g) if not g.is_valid else g
 def pj(g): return unary_union([p for p in polys(clean(g))])
 TR=trace_load.load(); REG=TR['REG']; print('traced regions',TR['files'],round(REG.area))
 # ---------------------------------------------------------------- buildings that stand on the ground
-bl,shelters=sources.buildings(DATA); btree=STRtree([b[0] for b in bl]); BU=unary_union([b[0] for b in bl])
+bl,shelters=sources.buildings(DATA); btree=STRtree([b[0] for b in bl]); BU=unary_union([q for p,r in bl for q in fixes.holes(p,r)])
 # ---------------------------------------------------------------- plots and street space (municipal land use)
 LU=[a for a in gis.layer(514) if a['g'].intersects(DATA)]
 ROADS={'דרך קיימת','דרך מאושרת','מפגש דרך-מסילה','שצפ כלול בדרך','שביל להולכי רגל','ככר הולכי רגל','כיכר עירונית','תחנת תחבורה ציבורית'}
@@ -30,6 +30,7 @@ PLOTS=[a for a in LU if a['t_yeud_rashi'] not in('תחבורה','שטחים פת
 ROW=ROW.difference(OPENU.buffer(-.1)); ROWB=ROW.boundary; prepare(ROW); print('street space',round(ROW.area),'open',round(OPENU.area),'plots',len(PLOTS),round(time.time()-t0,1),'s')
 # ---------------------------------------------------------------- road widths and lanes
 OV={'אליעזר קפלן':3,'קפלן':3,'גבעת התחמושת':3,'השלום':3,'שאול המלך':3,'אבן גבירול':2,'דיזנגוף':2,'שדרות רוטשילד':1,'רוטשילד':1,'בן ציון':1,'שדרות בן ציון':1,'מוזס':2,'יצחק נבון':1,'ארלוזורוב':2,'המסגר':2,'יגאל אלון':2,'הרכבת':2,"המלך ג'ורג'":1,'קרליבך':2,'החשמונאים':2,'לינקולן':1,'ויצמן':2,'יהודה הלוי':1,'נמיר':3,'מרדכי נמיר':3}
+streets.fix(roads,TR,box(*PLAY))
 def isbegin(r): return r['name']=='מנחם בגין'
 under=[]; ramps=[]; hw=[]; surf=[]; paths=[]; Zc=-6.0; Zt=-7.0
 for r in roads:
@@ -149,7 +150,7 @@ surfaces=collections.OrderedDict(); BUS=BU.buffer(-.4,join_style='mitre').simpli
 tl=[(x,y) for x in range(-1536,1280,QT) for y in range(-1024,1536,QT)]
 def clip(g,t): return pj(cut(g,t[0],t[1],t[0]+QT,t[1]+QT)) if not g.is_empty else g
 REMT={t:pj(clip(G0,t).difference(clip(R0,t)).difference(clip(BUS,t))) for t in tl}
-def take(nm,g):
+def take(nm,g,say=True):
     n=0; g=pj(g)
     for t in tl:
         r=REMT[t]
@@ -159,11 +160,11 @@ def take(nm,g):
         q=pj(r.intersection(c)); 
         if q.is_empty: continue
         REMT[t]=pj(r.difference(c)); surfaces.setdefault(nm,[]).extend(polys(q,.05)); n+=q.area
-    surfaces.setdefault(nm,[]); print(' ',nm,round(n),round(time.time()-t0,1),'s')
+    surfaces.setdefault(nm,[]); say and print(' ',nm,round(n),round(time.time()-t0,1),'s')
 if not REG.is_empty:                                      # inside the traced regions the tracing decides
     M=dict(grass='median',planted='median',lawn='median',lawn_synthetic='median',paved='sidewalk',stone='plaza',concrete='slab',cycle='cycle',water='water',wood='wood',gravel='path',soil='soil',rubber='playground'); 
-    for o in sorted(TR['area'],key=lambda o:o['g'].area): take(M.get(o['k'],'sidewalk'),o['g'].intersection(REG))
-    take('sidewalk',REG)
+    for o in sorted(TR['area'],key=lambda o:o['g'].area): take(M.get(o['k'],'sidewalk'),o['g'].intersection(REG),False)
+    take('sidewalk',REG); print('traced areas',{k:round(sum(p.area for p in v)) for k,v in surfaces.items()})
 take('plaza',unary_union([plaza,pedw]).difference(park.difference(hab)).union(hab)); take('cycle',cyc.difference(plaza)); take('boulevard',BLV)
 take('path',foot.intersection(unary_union([park,mil]+OPEN))); take('playground',play); take('pitch',pitch); take('median',MED); take('construction',constr); take('grass',unary_union([park,OPENU]))
 take('sidewalk',ROW.union(PROP.intersection(R0.buffer(9)))); inrow=DATA.difference(unary_union([a['g'] for a in LU]).buffer(.5)); take('sidewalk',R0.buffer(3.4,quad_segs=3).intersection(inrow))
