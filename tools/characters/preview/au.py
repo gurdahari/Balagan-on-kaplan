@@ -1,6 +1,6 @@
 """solve authored clips and draw strips: au.py <names or *> <out> [n] [angles] [sex]"""
 from pv_common import *
-import clips_mocap as C, clips_author as AU, clips_more, clips_fight, clips_protest, pose, pickle, importlib
+import clips_mocap as C, clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, pose, pickle, importlib
 import build_clips as BC
 def solver(sex):
     aid={'m':'male_adult_17','f':'female_adult_01'}[sex]; b=raw_body(aid,size=256)
