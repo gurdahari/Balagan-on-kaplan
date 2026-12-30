@@ -89,7 +89,7 @@ const COVER = /beanie|hood_up|cap|helmet|hijab/, MEN = [[1,.30],[2,.38],[3,.16],
 export const covered = av => COVER.test(av.tags.join());
 /** a colour of hair that suits this figure; u, v = random numbers 0..1, old = grey is common */
 export const hairOf = (av, u, v, old = av.tags.includes('older')) => { if (!av.hair) return 0; if (u < (old ? .42 : .06)) return v < .45 ? HAIR.white : v < .82 ? HAIR.grey : HAIR.pepper; const s = av.cols.skin; return s[0]+s[1]+s[2] < 270 ? v < .7 ? 1 : 2 : from(av.sex === 'f' ? WOMEN : MEN, v); };
-const SAME = /female_adult_0[68]|^male_adult_(04|18)|police/, SKULL = /female_adult_0[68]|^male_adult_(04|17|18)|police/; // who keeps the own head, and who keeps the hair
+const SAME = /female_adult_0[68]|^male_adult_(04|18)|police/, SKULL = /female_adult_(01|04|06|08|13)|business_female|^male_adult_(04|17|18)|police/; // who keeps the own head, and who keeps the loose hair because the scalp below has holes
 /** the look of one more person. age 0 up to 25, 1, 2 from 55 on; r = random numbers; o = what is certain (fields of pack(); hair = number of a colour; hat = wears something on the head) -> { hair, look } */
 export const lookFor = (B, av, age, r, o = {}) => {
   const f = av.sex === 'f', q = {}, cov = covered(av), H = B.heads[av.sex], own = av.tags.includes('older'), L = age === 2 ? H.filter(h => h.old || h.id !== av.id) : H.filter(h => !h.old); let me = null;
