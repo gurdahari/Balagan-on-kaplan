@@ -1,6 +1,6 @@
 // What an injury leaves on somebody to be seen: a stain, a graze, a bruise, soot, wet clothes, and what is put on top of it: plaster, bandage, plaster cast. Painted by the body shader
 // (actors/bodies.js) in the rest pose, so that it moves with skin and clothes; one row of a small table per person. Collar, sling and the like are worn things.
-import { THREE } from '../render/shared.js';
+import { THREE, std } from '../render/shared.js';
 import { PropGeo } from '../actors/bodies.js';
 import { spot } from './body.js';
 const ROWS = 48, PER = 6, KIND = { stain:1, graze:2, bruise:3, plaster:4, red:5, soot:6, wet:7, dirt:10, band:8, cast:9 };
@@ -21,9 +21,15 @@ export class Marks {
 const look = w => w.hero ? w.hero.k : w.k;
 // ---------------------------------------------------------------------- worn things
 const WHITE = [.87,.86,.82], BLUE = [.30,.46,.68], STEEL = [.62,.64,.66], GOLD = [.86,.68,.30], ICE = [.62,.80,.90], ORANGE = [1,.42,.05], LIME = [.80,.95,.10], SILVER = [.80,.82,.84];
+const FLAT = {}, GEO = {}; let MAT = null;
+/** one of the things above lying or standing on the road by itself */
+export function ground(B, name, x, y, z, yaw = 0, k = 1) {
+  wearables(B); const G = FLAT[name]; if (!G) return null; if (!GEO[name]) { const g = GEO[name] = new THREE.BufferGeometry(), n = G.count, p = new Float32Array(n*3), q = new Float32Array(n*3), c = new Float32Array(n*3); for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { p[i*3+j] = G.p[i*4+j]/1000; q[i*3+j] = G.n[i*4+j]/127; c[i*3+j] = Math.pow(G.c[i*4+j]/255, 2.2); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(G.i.slice()); }
+  const o = new THREE.Mesh(GEO[name], MAT ||= std({ vertexColors:true, roughness:.55 })); o.position.set(x, y, z); o.rotation.y = yaw; o.scale.setScalar(k); o.castShadow = name !== 'i_glass'; o.receiveShadow = true; return o;
+}
 /** registers what can be put on somebody: name, place, offset; made here because no pack holds it */
 export function wearables(B) {
-  const P = B.props; if (P.i_collar) return; const add = (n, f) => { const G = new PropGeo(); f(G); B.prop(n, G); };
+  const P = B.props; if (P.i_collar) return; const add = (n, f) => { const G = new PropGeo(); f(G); B.prop(n, G); if (/triangle|glass|sand|jaws/.test(n)) FLAT[n] = G; };
   // neck: a stiff ring, higher under the chin
   add('i_collar', G => { G.grid(16, 3, (u, v) => { const a = -u*6.2832, c = Math.cos(a), s = Math.sin(a), r = .072+.006*v; return [s*r, -.045+v*(.062+.018*Math.max(0, c)), c*r*1.05+.006]; }, WHITE); G.grid(16, 1, (u, v) => { const a = -u*6.2832; return [Math.sin(a)*.080, -.018+v*.016, Math.cos(a)*.084+.006]; }, BLUE); });
   // sling: a cloth pouch around the forearm in front of the chest and the band around the neck; L = left arm (their +x)

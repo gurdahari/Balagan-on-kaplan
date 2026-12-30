@@ -39,7 +39,7 @@ export class Driver {
     this.wheel(v, dt, end());
   }
   /** how far the way is free when the car keeps `r` metres to the right of its own line */
-  room(v, r, reach) { const c = this.c; let best = 1e9, bv = 0; for (const o of this.g.cars.active) { if (o === c || o.gone || !o.v || o === this.prey) continue; const w = o.v, dx = w.x-v.x, dz = w.z-v.z, f = dx*v.fx+dz*v.fz; if (f < 0 || f > reach+4) continue; const m = w.model, cs = Math.abs(w.fx*v.fx+w.fz*v.fz), sn = Math.abs(w.fx*v.fz-w.fz*v.fx), hw = m.wid/2*cs+m.len/2*sn, hl = m.len/2*cs+m.wid/2*sn, x = -dx*v.fz+dz*v.fx; if (Math.abs(x-r) > hw+this.hw+.30 || Math.abs(w.y-v.y) > 2) continue; const d = f-hl-this.hl; if (d < best) { best = d; bv = w.vx*v.fx+w.vz*v.fz; } } this.rv = bv; return best; }
+  room(v, r, reach) { if (this.free0) { this.rv = 0; return 1e9; } const c = this.c; let best = 1e9, bv = 0; for (const o of this.g.cars.active) { if (o === c || o.gone || !o.v || o === this.prey) continue; const w = o.v, dx = w.x-v.x, dz = w.z-v.z, f = dx*v.fx+dz*v.fz; if (f < 0 || f > reach+4) continue; const m = w.model, cs = Math.abs(w.fx*v.fx+w.fz*v.fz), sn = Math.abs(w.fx*v.fz-w.fz*v.fx), hw = m.wid/2*cs+m.len/2*sn, hl = m.len/2*cs+m.wid/2*sn, x = -dx*v.fz+dz*v.fx; if (Math.abs(x-r) > hw+this.hw+.30 || Math.abs(w.y-v.y) > 2) continue; const d = f-hl-this.hl; if (d < best) { best = d; bv = w.vx*v.fx+w.vz*v.fz; } } this.rv = bv; return best; }
   wheel(v, dt, end) {
     const g = this.g, I = v.input, sp = v.vlong, yaw = Math.atan2(v.fx, v.fz), c = this.c; c.brake = 0; v.engineOn = true; v.parked = false; v.simple = false;
     if (this.back > 0) { this.back -= dt; v.drive(0, .75, this.bs, 0); if (this.back <= 0) { this.plan(); I.brake = 1; } return; }
