@@ -29,7 +29,7 @@ export const BAD_HE = {
     אייפון סמסונג אפל מיקרוסופט רב־קו אגד מטרופולין כתר נייקי אדידס זארה קסטרו פוקס גולף לוטו פיס טוטו`).filter(x => !['גט', 'כתר', 'אפל', 'פיס', 'פוקס', 'גולף', 'מכבי', 'הפועל', 'עלית'].includes(x)),
 };
 /** harmless words that only look like one of the above with a prefix */
-export const FINE_HE = w('לחטוף מבזק המבזק');
+export const FINE_HE = w('שגוי שגויה שגויים שגויות לחטוף מבזק המבזק');
 /** the same as pieces of text, for things of more than one word */
 export const BAD_HE_TEXT = {
   'hate slogan': ['מוות ל', 'שייצאו מהארץ', 'לכו לעזה', 'שמאלנים בוגדים'], 'war, terror, the fallen': ['שבעה באוקטובר', 'שביעי באוקטובר'], 'death or illness wish': ['לך תמות', 'לכי תמותי', 'שתחטוף מחלה', 'הלוואי עליך סרטן', 'חולה נפש'],
