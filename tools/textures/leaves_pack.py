@@ -1,4 +1,4 @@
-"""Pack the rendered foliage pictures: leaves.webp (colour + cut-out), leaves_n.webp (leaf normals + shade), leaves.json (where each picture lies).
+"""Pack the rendered foliage pictures: leaves.webp (colour + cut-out), leaves_n.webp (leaf normals + rank in the light), leaves.json (where each picture lies).
 
   python leaves_pack.py preview OUT.png [names..]    pictures over a sky-coloured backdrop
   python leaves_pack.py
@@ -15,8 +15,15 @@ OUT = os.environ.get('TEX_OUT', os.path.join(os.path.dirname(os.path.abspath(__f
 R = 2048
 
 
+def fit(q, w, h):
+    from PIL import Image
+    g = lambda c: np.asarray(Image.fromarray(c.astype(np.float32)).resize((w, h), Image.BOX))
+    return g(q) if q.ndim == 2 else np.stack([g(q[..., i]) for i in range(q.shape[2])], -1)
+
+
 def finish(name):
-    """-> straight linear colour * alpha, alpha, normal * alpha, shade * alpha at the final size"""
+    """-> linear colour * alpha, alpha, normal * alpha, rank * alpha at the final size. Rank: 0 = the leaf lies deepest in the shade of the others, 1 = on top;
+    evenly spread, so the game can put any share of the leaves into the sun"""
     z = np.load(f'{WORK}/leaf/{name}.npz')
     c = CARDS[name]
     w, h = c['px'] if isinstance(c['px'], tuple) else (c['px'], c['px'])
@@ -28,9 +35,13 @@ def finish(name):
     n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-4)
     n *= np.sign(n[..., 2:3] + 1e-6)                                      # the side one sees
     ao = np.clip(irr / 1.15, 0, 1.05) ** 1.1
-    k = a.shape[0] // h
-    f = lambda q: down(q[:h * k, :w * k], k) if k > 1 else q[:h, :w]
-    return f(alb * (.50 + .50 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(ao * a)
+    rank = np.zeros_like(a)
+    m = a > .5
+    if m.any():
+        q = blur(irr, 1.5)[m] + np.random.default_rng(3).normal(0, 1e-4, int(m.sum()))
+        rank[m] = np.argsort(np.argsort(q)) / max(q.size - 1, 1)
+    f = lambda q: fit(q, w, h)
+    return f(alb * (.55 + .45 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(rank * a)
 
 
 def bleed(c, a):
@@ -87,9 +98,8 @@ def pack():
     im.save(f'{OUT}/leaves.webp', quality=82, method=6, exact=True, alpha_quality=80)
     q = down(np.dstack([N * .5 + .5 * A[..., None], S]), 2)
     a2 = down(A, 2)
-    f = bleed(q[..., [0, 1, 3]], a2)
-    f[..., :2] = np.clip((f[..., :2] - .5) * np.clip(1.0, 0, 1) + .5, 0, 1)
-    Image.fromarray(np.round(np.clip(f, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/leaves_n.webp', quality=80, method=6)
+    f = bleed(q[..., [0, 3, 1]], a2)                                        # red: normal to the right, green: rank, blue: normal upwards
+    Image.fromarray(np.round(np.clip(f, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/leaves_n.webp', quality=90, method=6, use_sharp_yuv=True)
     with open(f'{OUT}/leaves.json', 'w') as o:
         o.write('[\n' + ',\n'.join(json.dumps(q) for q in js) + '\n]\n')
     for f in ('leaves.webp', 'leaves_n.webp'):

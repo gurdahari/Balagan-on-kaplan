@@ -87,10 +87,18 @@ class Pic:
 
     def __init__(q, S, r, w, h, lod):
         q.S, q.r, q.w, q.h, q.lod, q.f = S, r, w, h, lod, Fr((w / 2, 0, 0))
+        q.keep = (1, .60, .55)[lod]
         q.b = {}
 
     def leaf(q, P, D, N, L, W, col, shape='elliptic', **k):
         n = len(P)
+        if q.lod and shape not in ('petal', 'bract', 'leaflet'):           # branches and boughs lie over each other in the crown: more air in each of them
+            i = q.r.random(n) < q.keep
+            sel = lambda v: v[i] if np.ndim(v) and len(np.atleast_1d(v)) == n else v
+            P, D, N, L, W, col, k = P[i], D[i], N[i], sel(L), sel(W), np.broadcast_to(np.asarray(col, float), (n, 3))[i], {a: sel(np.asarray(v)) for a, v in k.items()}
+            n = len(P)
+            if not n:
+                return
         f = lambda v: np.broadcast_to(np.asarray(v, float), (n,)).copy()
         q.b.setdefault(shape, []).append((q.f.p(P), nz(q.f.d(D)), nz(q.f.d(N)), f(L), f(W), np.broadcast_to(np.asarray(col, float), (n, 3)).copy(), {a: f(v) for a, v in dict(dict(fold=.25, curl=.15, sweep=0, twist=0), **k).items()}))
 
@@ -440,7 +448,7 @@ def sp_oleander(q, H):
         P, D, N = alternate(r, p, n, t0=.06, out=.62, along=.85, nj=.45, dj=.15, whorl=.35)
         L = r.uniform(.090, .140, n)
         q.leaf(P, D, N, L, L * r.uniform(.15, .19, n), tones(r, n, ['#5f7d47', '#6c8b52', '#51703c', '#7c9a60'], .10), 'lance', fold=r.uniform(.15, .4, n), curl=r.uniform(-.02, .2, n))
-    cols = [['#e27fa8', '#ec9cbc', '#d96a98'], ['#f1ebe2', '#e9e0d6'], ['#d8527c', '#c94370']][int(r.integers(3))]
+    cols = ['#e27fa8', '#ec9cbc', '#d96a98', '#e58fb2']
     for p in tw[:5]:
         if r.random() < .8:
             for _k in range(int(r.integers(4, 9))):
@@ -518,7 +526,7 @@ KIND = {
     'pine': (sp_pine, .62, '#8b7660', STY, 8, 24), 'cypress': (sp_cypress, .62, '#6f5a45', STY, 8, 0),
     'bougain': (sp_bougain, .62, '#86745c', STY, 9, 0), 'oleander': (sp_oleander, .66, '#8d9266', STY, 8, 0), 'hibiscus': (sp_hibiscus, .60, '#8a7f66', STY, 8, 0),
 }
-PX = dict(S=320, M=256, L=256)
+PX = dict(S=320, M=192, L=192)
 
 
 def _add(kind):
