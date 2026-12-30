@@ -3,7 +3,7 @@
 /** short stable name for a text: the same words always have the same id */
 export const id5 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ('0000'+(h >>> 0).toString(36)).slice(-5); };
 /** verbs of a person: how many words follow */
-export const VERBS = { do:1, pose:1, arms:1, go:1, run:1, sit:0, stand:0, look:1, face:1, give:2, hold:1, lose:0, drop:0, throw:0, bin:0, leave:0, follow:1, stop:0, call:0, fall:0, rise:0, fight:1, shove:1, mood:1, pair:2, bark:1, back:0, vanish:0, pick:1, grab:2, flee:0 };
+export const VERBS = { do:1, pose:0, arms:1, go:1, run:1, sit:0, stand:0, look:1, face:1, give:2, hold:1, lose:0, drop:0, throw:0, bin:0, leave:0, follow:1, stop:0, call:0, fall:0, rise:0, fight:1, shove:1, mood:1, pair:2, bark:1, back:0, vanish:0, pick:1, grab:2, flee:0, in:0, freeze:1 };
 /** verbs of the bystanders */
 export const CROWD = { watch:1, film:1, laugh:1, clap:1, talk:1, side:1, police:0, off:0, bark:1, dance:1, shock:1, phone:1 };
 /** stage directions without a person */
@@ -16,7 +16,7 @@ export function compile(def) {
   C.line = line;
   for (const b in def.play || {}) C.B[b] = def.play[b].map((s, i) => {
     const at = `${b} ${i+1}`; if (typeof s === 'function') return { op:'code', f:s };
-    if (Array.isArray(s)) { if (s[0] === 'ask') { const [, w, he, en, L, o = {}] = s; role(w, at); for (const q of L) C.jumps.add([q[2], at]); if (o.no) C.jumps.add([o.no, at]); return { op:'ask', w, q:line(w, he, en, o, at), L:L.map(q => ({ he:q[0], en:q[1], to:q[2], q:q[3] ? line('me', q[3][0], q[3][1], { to:w }, at) : null })), o }; } const [w, he, en, o = {}] = s; role(w, at); if (o.to) role(o.to, at); return { op:'say', w, q:line(w, he, en, o, at), o }; }
+    if (Array.isArray(s)) { if (s[0] === 'ask') { const [, w, he, en, L, o = {}] = s; role(w, at); for (const q of L) C.jumps.add([q[2], at]); if (o.no) C.jumps.add([o.no, at]); return { op:'ask', w, q:line(w, he, en, { to:'me', ...o }, at), L:L.map(q => ({ he:q[0], en:q[1], to:q[2], q:q[3] ? line('me', q[3][0], q[3][1], { to:w }, at) : null })), o }; } const [w, he, en, o = {}] = s; role(w, at); if (o.to) role(o.to, at); return { op:'say', w, q:line(w, he, en, o, at), o }; }
     let W = s.trim().split(/\s+/), go = true; if (W[W.length-1] === '&') { go = false; W = W.slice(0, -1); }
     if (W[0] === '>') { C.jumps.add([W[1], at]); return { op:'jump', to:W[1] }; } if (W[0][0] === '?') { C.jumps.add([W[1], at]); const c = W[0].slice(1); if (!num(c) && !/^!?(rain|night|rally|seen|close|car|friday|bin)$/.test(c)) bad(`unknown condition ${W[0]} (${at})`); return { op:'maybe', c:num(c) ? +c : c, to:W[1] }; }
     if (W[0] in FREE) { if (W.length-1 < FREE[W[0]]) bad(`"${s}" needs more words (${at})`); if (W[0] === 'end' && !(W[1] in ends)) bad(`no end "${W[1]}" (${at})`); return { op:W[0], a:W.slice(1), go }; }

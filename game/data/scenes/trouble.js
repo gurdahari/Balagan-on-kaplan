@@ -21,12 +21,13 @@ export default [
     returned:['hand wallet a', ['a','לא! איפה מצאת אותו?!',"No! Where did you find it?!",{ to:'me' }], ['me','ליד הספסל.',"By the bench."], ['a','יש שם מאתיים שקל ותמונה של החתול.',"There's two hundred shekels in there and a photo of my cat.",{ to:'me' }], ['me','החתול שם. גם המאתיים.',"The cat's there. So are the two hundred."], ['a','קח עשרים. החתול מתעקש.',"Take twenty. The cat insists.",{ to:'me' }], 'earn 20', 'event return .6 me a wallet', 'end returned'],
     deny:[['b','אני זקן, לא ישן.',"I'm old, not asleep.",{ to:'me' }], 'a do take_picture 2', ['a','צילמתי אותך. רק שתדע.',"I've taken your picture. Just so you know.",{ to:'me', mood:.8 }], 'event theft .6 me a wallet', 'end stolen'] },
   can:[['a','returned','להחזיר את הארנק','Give the wallet back',{ has:'wallet', best:95, say:['סליחה! זה נפל לך!',"Excuse me! You dropped this!"] }]],
-  on:{ give:'returned' }, ends:{ back:{ like:{ b:.1 } }, gone:{}, returned:{ like:{ a:.9, b:.3 }, later:{ a:['היי! החתול מוסר דרישת שלום!',"Hey! The cat sends his regards!"] } }, stolen:{ like:{ a:-.9, b:-.6 }, later:{ a:['זה הוא! מהארנק! יש לי תמונה!',"That's him! From the wallet! I've got a photo!"] } } } },
+  on:{ back:'returned' }, ends:{ back:{ like:{ b:.1 } }, gone:{}, returned:{ like:{ a:.9, b:.3 }, later:{ a:['היי! החתול מוסר דרישת שלום!',"Hey! The cat sends his regards!"] } }, stolen:{ like:{ a:-.9, b:-.6 }, later:{ a:['זה הוא! מהארנק! יש לי תמונה!',"That's him! From the wallet! I've got a photo!"] } } } },
 
 { id:'bag_snatcher', name:['רק מטענים','Nothing but chargers'], w:2, at:'pavement stop', when:{ hours:[9, 28] }, kind:'snatch', k:.8,
   cast:{ a:{ who:'passer', sex:'f', age:'adult', hand:'handbag', lh:true, pose:'phone_text', to:'t', mood:.3 }, t:{ who:'thug', sex:'m', age:'young', far:true, run:true, to:'a', mood:.6 } }, felled:{ t:'caught' },
   play:{
-    start:['wait 1', 't run a .8', 't grab handbag a', ['a','התיק שלי! תעצרו אותו!',"My bag! Stop him!",{ shout:true, any:true }], 't flee 27 &', '* shock 2 16', 'a run t 7 &', 'wait 1.4', ['a','גנב! גנב!',"Thief! Thief!",{ shout:true, any:true }], 'wait 5.5'],
+    start:['wait 1', 't run a .8', 't grab handbag a'],
+    run:[['a','התיק שלי! תעצרו אותו!',"My bag! Stop him!",{ shout:true, any:true }], 't flee 27 &', '* shock 2 16', 'a run t 7 &', 'wait 1.4', ['a','גנב! גנב!',"Thief! Thief!",{ shout:true, any:true }], 'wait 5.5'],
     chargers:['t stop', 'a stop', ['t','מה זה? יש פה רק מטענים!',"What's this? There's nothing but chargers in here!",{ shout:true }], ['a','אני מחפשת את הנכון כבר חודש!',"I've been looking for the right one for a month!",{ shout:true }], ['t','אף אחד מהם לא מתאים לכלום!',"Not one of them fits anything!",{ shout:true }], 't drop handbag', 't leave run'],
     pickup:['a run handbag .6', 'a pick handbag empty', ['a','חודש חיפשתי. הוא בדק את כולם בדקה.',"A month I searched. He tested them all in a minute.",{ any:true }], 'end chargers'],
     caught:['a run handbag .7', ['a','תפסת אותו! ככה, עם הידיים!',"You caught him! Just like that, with your hands!",{ to:'me', shout:true }], 'a pick handbag empty'],
@@ -35,8 +36,8 @@ export default [
     police:[['a','ומתי הם מגיעים?',"And when will they be here?",{ to:'me' }], ['me','אמרו בין שעה לארבע.',"They said between one and four hours."], ['a','כמו הטכנאי של המזגן.',"Like the air-conditioning man.",{ to:'me' }], '> chargers'],
     empty:[['a','סליחה, התיק הזה שלי.',"Excuse me, that bag is mine.",{ to:'me' }], 'wait 9', 'event theft .6 me a bag', 'end stolen'],
     returned:['hand handbag a', '> thanks'] },
-  can:[['a','returned','להחזיר את התיק','Give the bag back',{ has:'bag', best:95, say:['הנה התיק שלך.',"Here's your bag."] }], ['t','stopped','להיעמד בדרך שלו','Stand in his way',{ say:['תשאיר את התיק. עכשיו.',"Leave the bag. Now."] }], ['a','police','להזעיק משטרה','Call the police',{ in:'start', say:['אני מתקשר למשטרה.',"I'm calling the police."] }]],
-  on:{ give:'returned' }, ends:{ chargers:{}, caught:{ like:{ a:.9 }, later:{ a:['הגיבור של התיק! מצאתי את המטען הנכון! היה בבית!',"The hero of the handbag! I found the right charger! It was at home!"] } }, stolen:{ like:{ a:-.9 } } } },
+  can:[['a','returned','להחזיר את התיק','Give the bag back',{ has:'bag', best:95, say:['הנה התיק שלך.',"Here's your bag."] }], ['t','stopped','להיעמד בדרך שלו','Stand in his way',{ in:'run', say:['תשאיר את התיק. עכשיו.',"Leave the bag. Now."] }], ['a','police','להזעיק משטרה','Call the police',{ in:'run', say:['אני מתקשר למשטרה.',"I'm calling the police."] }]],
+  on:{ back:'returned' }, ends:{ chargers:{}, caught:{ like:{ a:.9 }, later:{ a:['הגיבור של התיק! מצאתי את המטען הנכון! היה בבית!',"The hero of the handbag! I found the right charger! It was at home!"] } }, stolen:{ like:{ a:-.9 } } } },
 
 { id:'bus_fare', name:['הרכבת לחיפה','The train to Haifa'], w:3, at:'stop pavement', when:{ hours:[8, 24] }, kind:'beg',
   cast:{ a:{ who:'passer', sex:'m', age:'adult', at:[-.5, .1], pose:'idle_waiting', to:'b', mood:.3 }, b:{ who:'student', sex:'f', age:'young', far:true, to:'a', wear:{ back:'backpack' }, mood:.6 } },

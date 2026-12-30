@@ -5,5 +5,5 @@ export class Target {
 }
 /** what lies around, is carried, given, lost and found */
 export class Thing extends Target {
-  constructor(id, D, o) { super('thing', null, [D.he, D.en], ['thing', id, ...D.tags]); this.id = id; this.model = D.model; this.nis = D.nis; this.r = .15; this.owner = null; this.held = null; this.t0 = 0; Object.assign(this, o); this.o = this; }
+  constructor(id, D, o) { super('thing', null, [D.he, D.en], ['thing', id, ...(typeof D.tags === 'string' ? D.tags.split(' ') : D.tags || [])]); this.id = id; this.model = D.model; this.nis = D.nis; this.r = .15; this.owner = null; this.held = null; this.t0 = 0; Object.assign(this, o); this.o = this; }
 }

@@ -61,7 +61,7 @@ export const KINDS = {
   heal:['good .7 show .15', 9, '{חבש|חבשה} את %t', 'bandaged %t'],
   // between two
   greet:['good .1', 6, '{אמר|אמרה} שלום ל%t', 'said hello to %t'], talk:['', 5, '{דיבר|דיברה} עם %t', 'talked to %t'],
-  flirt:['warm .4 fun .12', 6, '{ניסה|ניסתה} להתחיל עם %t', 'tried to chat up %t'],
+  flirt:['warm .4 fun .12', 6, '{ניסה|ניסתה} להתחיל עם %t', 'flirted with %t'],
   invite:['warm .3 good .3', 6, '{הזמין|הזמינה} את %t לקפה', 'invited %t for a coffee'],
   accept:['warm .55 good .35 show .1', 7, '{אמר|אמרה} ל%t כן', 'said yes to %t'],
   kiss:['warm .9 good .3 show .55', 13, '{נישק|נישקה} את %t', 'kissed %t'],
@@ -300,5 +300,5 @@ export const STARTS = [
   { kind:'theft', who:'person single', to:'person has:loot !old', w:.5, does:'take' }, { kind:'theft', who:'person single', to:'person has:loot !old', w:.5, does:'take unseen' }, { kind:'topple', who:'person', thing:'topple', w:.5, does:'unseen' }, { kind:'compliment', who:'person', to:'person', w:1.6 }, { kind:'music', who:'musician', w:1.6 }, { kind:'horn', who:'driver', to:'person', w:1.2 }, { kind:'topple', who:'person', thing:'topple', acc:1, w:1.6 },
   { kind:'snatch', who:'animal', to:'person has:food', w:1.8, does:'take' }, { kind:'insult', who:'person', to:'person', w:1 }, { kind:'propose', who:'date', to:'couple', w:.35, k:.7 }, { kind:'wind', to:'person has:wind', w:1.2, does:'dropit' }, { kind:'cutin', who:'person', to:'person', w:1.5 },
   { kind:'roll', who:'person', to:'person has:roll', acc:1, w:1.4, does:'spend' }, { kind:'jam', who:'driver', w:1 }, { kind:'fine', who:'inspector', to:'driver', w:1.6 }, { kind:'stoodup', who:'date', to:'couple', w:.6 }, { kind:'shout', who:'person', to:'person', w:1 }, { kind:'litter', who:'person has:food', w:.8, does:'spend' },
-  { kind:'gift', who:'person has:gift', to:'person', w:1, does:'give' }, { kind:'pee', who:'dog', thing:'topple', w:.8 }, { kind:'flirt', who:'single', to:'single', w:.9 }, { kind:'rain', w:.6 }, { kind:'crash', who:'driver', to:'driver', acc:1, w:.35, k:.45 }, { kind:'cry', who:'person', w:.8 }, { kind:'weird', who:'person', w:.7 }, { kind:'unpaid', who:'person', to:'shop', w:.7 }, { kind:'chant', who:'camp', w:.8 },
+  { kind:'gift', who:'person has:gift', to:'person', not:'tissue', w:1, does:'give' }, { kind:'pee', who:'dog', thing:'topple', w:.8 }, { kind:'flirt', who:'single', to:'single', w:.9 }, { kind:'rain', w:.6 }, { kind:'crash', who:'driver', to:'driver', acc:1, w:.35, k:.45 }, { kind:'cry', who:'person', w:.8 }, { kind:'weird', who:'person', w:.7 }, { kind:'unpaid', who:'person', to:'shop', w:.7 }, { kind:'chant', who:'camp', w:.8 },
 ];
