@@ -194,14 +194,14 @@ for k,g in lanes.patch(links,S,REG,[b[0] for b in G['buildings']],T.difference(D
 # =============================================================== surfaces
 LC=landcut.cuts(); print('cut out for landmarks',round(LC.area,1),'m2')
 if MESH:
-    MESH.inside=lambda x,y:region.OWN[0]+.6<x<region.OWN[2]-.3 and region.OWN[1]+.6<y<region.OWN[3]-.6; Z_={}
+    MESH.inside=lambda x,y:region.OWN[0]+.6<x<region.OWN[2]-.3 and region.OWN[1]+.6<y<region.OWN[3]-.6; Z_={}; MESH.pools(S['water@pool'])
     for k,g in S.items():
         kind,_,zone=k.partition('@'); zone=int(zone) if zone.isdigit() else zone or 'land'; g=minus(MultiPolygon([q for p in polys(g) for q in polys(cut(p,*region.OWN))]),LC); MESH.lay(g,LAY[kind],zone,0. if kind=='road' else .14,.008 if kind=='road' else dict(sand=.05,seabed=.15,rock=.1).get(kind,.03))
         if zone!='land': Z_[zone]=g
         print('  ',k,nv,round(time.time()-t0,1),'s')
     SH=G['shore']; MESH.bottom(OWNB.intersection(unary_union([SH[k] for k in('land','sand','rock','quay')])).difference(Uall.buffer(.4)).difference(LC)); Z_['low']=Ucut
     MESH.lower(Ucut,Ucov,LAY['road'],LAY['slab'],LAY['trench']); MESH.flights(G['flights'],LAY['slab'])
-    MESH.edges(Z_,['pier','deck','low',0,1,2,3,4,'sand','quay','rock','basin','sea'],lambda hi,lo,d:{'deck':1.05 if d>.8 else 0,'land':.95 if d>1.2 and lo not in(0,1,2,3,4) else 0}.get(hi,0),lambda a,b,x,y:'low' in(a,b) or MESH.open(a,b,x,y))
+    ORD=['pool','pier','deck','low',0,1,2,3,4,'sand','quay','rock','basin','sea']; OFF=MESH.off(Z_,ORD); MESH.edges(Z_,ORD,lambda hi,lo,d:{'deck':1.05 if d>.8 else 0,'land':.95 if d>1.2 and lo not in(0,1,2,3,4) else 0}.get(hi,0),lambda a,b,x,y:'low' in(a,b) or MESH.open(a,b,x,y))
     for k in[k for k in S if '@' in k]: g=S.pop(k); n=k.split('@')[0]; S[n]=unary_union([S[n],g]) if n in S else g      # the later steps know kinds only
 else:
     for k,g in S.items(): h=0. if k=='road' else .14; tiled(minus(g,LC),LAY[k],lambda x,y,h=h:h)
@@ -325,4 +325,4 @@ for m in marks:                                           # thin lines follow th
     if m[5] in(3,4): m2.append(m); continue
     c=crease([(m[0],m[1],m[6]),(m[2],m[3],m[6]+math.dist(m[:2],m[2:4]))]); m2+=[(a[0],a[1],b[0],b[1],m[4],m[5],a[2]) for a,b in zip(c[:-1],c[1:])]
 marks=m2; print('marks',len(marks),'crosswalks',len(xw),'arrows',len(arrows))
-pickle.dump(dict(gv=gv,gh=gh,gl=gl,tiles=tiles,walls=walls,curbs=curbs,links=links,NX=NX,names=names,xw=xw,marks=marks,ncl=len(cl),arrows=arrows,S=S,slots=SLOTS,nodes=nodes),open(W+'city_a.pkl','wb'))
+pickle.dump(dict(gv=gv,gh=gh,gl=gl,tiles=tiles,walls=walls,curbs=curbs,links=links,NX=NX,names=names,xw=xw,marks=marks,ncl=len(cl),arrows=arrows,S=S,slots=SLOTS,nodes=nodes,**(dict(off=OFF[0],steep=OFF[1],fences=[(*a[:2],*b[:2],*f[4:]) for f in G['fences'] for c in[crease([tuple(f[:2]),tuple(f[2:4])])] for a,b in zip(c[:-1],c[1:])]) if MESH else {})),open(W+'city_a.pkl','wb'))

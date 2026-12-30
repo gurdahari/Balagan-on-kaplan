@@ -26,6 +26,28 @@ class Mesh:
     def at(s, zone, x, y):
         if zone == 'low': return s.lowz(x, y)
         g = s.raster(zone); u = min(max((x-X0)/F, 0), g.shape[1]-1.001); v = min(max((y-Y0)/F, 0), g.shape[0]-1.001); i, j = int(u), int(v); u -= i; v -= j; a, b, c, d = g[j, i], g[j, i+1], g[j+1, i], g[j+1, i+1]; return float(a+u*(b-a)+v*(c-a) if u+v < 1 else d+(1-u)*(c-d)+(1-v)*(b-d))
+    def pools(s, g):
+        """swimming pools and fountains: level water .3 m under the lowest point of the edge, pools of one bath alike"""
+        z = s.SH.z['land'].copy(); P = polys(g, 1.)
+        for q in polys(unary_union([p.buffer(25) for p in P])):
+            L = [p for p in P if p.intersects(q)]; h = min(s.at('land', x, y) for p in L for x, y in p.exterior.coords)-.3; x0, y0, x1, y1 = unary_union(L).bounds; z[int((y0-8-Y0)//F):int((y1+8-Y0)//F)+1, int((x0-8-X0)//F):int((x1+8-X0)//F)+1] = h
+        s.memo['pool'] = z
+    def off(s, Z, order):
+        """two shapes: where T of the game (one height per place, every 4 m) is more than .35 m off the ground that one sees, beside walls; and slopes too steep to walk"""
+        import cv2; from PIL import Image, ImageDraw
+        import region
+        x0, y0, x1, y1 = region.OWN; w, h = int(x1-x0), int(y1-y0); gx, gy = np.meshgrid(x0+.5+np.arange(w), y1-.5-np.arange(h)); lev = coast.tri(s.raster('land'), gx, gy, c=F); land = lev.copy(); walk = np.ones((h, w), bool)
+        for k in order[::-1]:
+            if k == 'low': continue
+            im = Image.new('1', (w, h)); d = ImageDraw.Draw(im)
+            for p in polys(Z[k], .05):
+                d.polygon([(x-x0, y1-y) for x, y in p.exterior.coords], fill=1)
+                for r in p.interiors: d.polygon([(x-x0, y1-y) for x, y in r.coords], fill=0)
+            m = np.asarray(im); lev[m] = coast.tri(s.raster(k), gx[m], gy[m], c=F); walk[m] = k not in ('sea', 'basin', 'pool')
+        t = coast.tri(s.SH.T, gx, gy, c=F); a, b = np.gradient(land); steep = np.hypot(a, b) > .5
+        def shape(m):
+            C, H = cv2.findContours(cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); return unary_union([Polygon([(x0+.5+q[0][0], y1-.5-q[0][1]) for q in c]).buffer(.5).simplify(.4) for c in C if len(c) > 3])
+        o, u = shape((np.abs(t-lev) > .35) & walk), shape(steep & walk); print('ground where T is off', round(o.area), 'm2, too steep to walk', round(u.area), 'm2'); return o, u
     def fine(s, X, Y): i, j = int(round((X-X0)/CELL)), int(round((Y-Y0)/CELL)); return 0 <= j < s.SH.tx.shape[0] and 0 <= i < s.SH.tx.shape[1] and s.SH.tx[j, i] > 0
     def leaves(s, zone, X, Y, tol):
         """[x, y, size, plane] of a cell: as coarse as the raster of the zone allows"""
@@ -57,7 +79,7 @@ class Mesh:
                             if not c.is_empty: yield (i, j), X, Y, c
     def lay(s, g, layer, zone='land', lift=LIFT, tol=.03):
         for key, X, Y, c in s.cells(g):
-            fine = s.fine(X, Y); L = s.leaves(zone, X, Y, tol) if fine else [(X, Y, CELL, s.flat(X, Y))]; hf = (lambda x, y: round(s.at(zone, x, y)-s.T(x, y), 3)+lift) if fine else (lambda x, y: lift)
+            fine = s.fine(X, Y) or zone == 'pool'; L = s.leaves(zone, X, Y, tol) if fine else [(X, Y, CELL, s.flat(X, Y))]; hf = (lambda x, y: round(s.at(zone, x, y)-s.T(x, y), 3)+lift) if fine else (lambda x, y: lift)
             for x, y, z, plane in L:
                 q = c if len(L) == 1 else cut(c, x, y, x+z, y+z)
                 if q.is_empty: continue

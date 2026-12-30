@@ -145,13 +145,13 @@ def packs():
         m = json.load(open(f)).get('meta') or {}
         if 'origin' in m and 'parts' in m: yield m
 # ---------------------------------------------------------------- pictures: the map (its own colours) and the ground as seen from far above (colours of the materials, trees, less light in the yards)
-COL = {0:(.36,.38,.41), 1:(.30,.33,.38), 2:(.80,.78,.73), 3:(.83,.80,.72), 4:(.88,.85,.77), 5:(.78,.73,.62), 6:(.50,.64,.40), 7:(.58,.62,.42), 8:(.72,.71,.68), 19:(.55,.52,.47), 25:(.74,.50,.40), 32:(.33,.52,.44), 33:(.42,.62,.42), 34:(.78,.76,.71), 36:(.50,.66,.74)}
-SKIN = {32:(0, 214, 108, 78), 33:(25, 255, 255, 255), 34:(8, 208, 202, 190), 7:(7, 235, 214, 186), 35:(1, 232, 228, 222), 36:(13, 60, 110, 120)}      # as in world/ground.js: texture and tint
+COL = {0:(.36,.38,.41), 1:(.30,.33,.38), 2:(.80,.78,.73), 3:(.83,.80,.72), 4:(.88,.85,.77), 5:(.78,.73,.62), 6:(.50,.64,.40), 7:(.58,.62,.42), 8:(.72,.71,.68), 19:(.55,.52,.47), 25:(.74,.50,.40), 32:(.33,.52,.44), 33:(.42,.62,.42), 34:(.78,.76,.71), 36:(.50,.66,.74), 38:(.93,.86,.69), 39:(.52,.70,.79), 40:(.66,.63,.57)}
+SKIN = {32:(0, 214, 108, 78), 33:(25, 255, 255, 255), 34:(8, 208, 202, 190), 7:(7, 235, 214, 186), 35:(1, 232, 228, 222), 36:(13, 60, 110, 120), 38:(5, 255, 238, 204), 39:(13, 58, 118, 132), 40:(18, 226, 216, 198)}      # as in world/ground.js: texture and tint
 CROWN = {'tree':2.6}
 def palettes():
     a = np.full((256, 3), 204, np.uint8); a[255] = (216, 211, 198); T = np.asarray(Image.open(os.path.join(ROOT, 'game/assets/tex/mat_c.webp')).convert('RGB'), np.float64)/255; w = T.shape[1]//8; b = np.full((256, 3), .5)
     for k, c in COL.items(): a[k] = [round(v*255) for v in c]
-    for k in range(37): t, *c = SKIN.get(k, (k, 255, 255, 255)); b[k] = (T[t//8*w:(t//8+1)*w, t % 8*w:(t % 8+1)*w]**2.2).mean((0, 1))*np.array(c)/255*(1.4 if t < 2 else 1) if t < 32 else .4
+    for k in range(41): t, *c = SKIN.get(k, (k, 255, 255, 255)); b[k] = (T[t//8*w:(t//8+1)*w, t % 8*w:(t % 8+1)*w]**2.2).mean((0, 1))*np.array(c)/255*(1.4 if t < 2 else 1) if t < 32 else .4
     b[255] = b[34]; return a, b
 def paste(D, S, x, y):
     """the part of S that starts at column x, row y"""
@@ -267,12 +267,20 @@ def main(only):
     # what stays whole: the terrain, the street graph, the boxes of all houses
     t0 = [{k:int(v) for k, v in R.m['terrain'].items()} for R in RS]; c = t0[0]['cell']; x0, y0 = min(t['x0'] for t in t0), min(t['y0'] for t in t0); assert all(t['cell'] == c and (t['x0']-x0) % c == 0 and (t['y0']-y0) % c == 0 for t in t0), 'terrain grids must share their raster'; nx, ny = max((t['x0']-x0)//c+t['nx'] for t in t0), max((t['y0']-y0)//c+t['ny'] for t in t0); tg = np.full((ny, nx), -32768, np.int32)
     for R, t in reversed(list(zip(RS, t0))): i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; tg[j:j+t['ny'], i:i+t['nx']] = R.b['tg'].reshape(t['ny'], t['nx'])
+    for R, t in reversed(list(zip(RS, t0))):                       # a node counts for the region that is responsible for its place
+        i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; g = R.b['tg'].reshape(t['ny'], t['nx']); X, Y = np.meshgrid(t['x0']+np.arange(t['nx'])*c, t['y0']+np.arange(t['ny'])*c); a = R.m['play']; m = (X >= a[0]) & (X <= a[2]) & (Y >= a[1]) & (Y <= a[3]); tg[j:j+t['ny'], i:i+t['nx']][m] = g[m]
     while (tg == -32768).any():                                    # corners that no region covers go on level
         P = np.pad(tg, 1, constant_values=-32768); e = tg.copy()
         for r in (P[1:-1, :-2], P[1:-1, 2:], P[:-2, 1:-1], P[2:, 1:-1]): m = (e == -32768) & (r != -32768); e[m] = r[m]
         tg = e
     un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], trench=[r for R in RS for r in R.m.get('trench') or []], constr=[r for R in RS for r in R.m.get('constr') or []], quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
     B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    if any('tx' in R.b for R in RS):                               # finer heights near the sea: per cell the number of its block of 9 x 9 corrections in cm
+        TX, TF = np.zeros((ny, nx), np.uint16), []
+        for R, t in zip(RS, t0):
+            if 'tx' not in R.b: continue
+            for j, i in zip(*np.nonzero(R.b['tx'].reshape(t['ny'], t['nx']))): TF.append(R.b['tf'].reshape(-1, 81)[R.b['tx'].reshape(t['ny'], t['nx'])[j, i]-1]); TX[j+(t['y0']-y0)//c, i+(t['x0']-x0)//c] = len(TF)
+        B['tx'], B['tf'] = TX.reshape(-1), np.array(TF, np.int16).reshape(-1)
     big.save(OUT+'map.webp', quality=72, method=6); Image.fromarray((np.clip(far, 0, 1)**(1/2.2)*255).round().astype(np.uint8)).save(OUT+'far.webp', quality=66, method=6)
     if not only:
         want = {OUT+'q/%d_%d.' % k+e for k in keys for e in ('pack.json', 'webp')}

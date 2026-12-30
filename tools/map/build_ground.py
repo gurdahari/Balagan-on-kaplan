@@ -206,10 +206,10 @@ for k in list(surfaces):
     if not k.startswith('yard'): surfaces[k]=polys(MultiPolygon([p for p in surfaces[k] if p.area>.05]).simplify(.05))
 surfaces['road']=polys(R0)
 if not CITY:                                              # the strip along the sea: kind@zone, each zone with its own heights (coast.py)
-    TR_=coast.treads(SHORE); ST_=unary_union([g.buffer(.01) for g in TR_])
+    TR_=coast.treads(SHORE); POOL=pj(unary_union([r['g'] for r in load('water') if r['class'] in('swimming_pool','water','pond') and 'olygon' in r['g'].geom_type and r['g'].area<3000 and r['g'].within(SHORE['land'].buffer(1))]).difference(BUS.buffer(.3))); ST_=unary_union([g.buffer(.01) for g in TR_]+[POOL])
     for k in list(surfaces): surfaces[k]=[q for p in surfaces[k] for q in (polys(p.difference(ST_)) if p.intersects(ST_) else [p])]
     own=box(*region.OWN); sea=box(region.OWN[0],region.OWN[1],region.OWN[2],region.OWN[3]).intersection(SHORE['sea'])
-    for k,g in dict([('slab@%d'%i,g) for i,g in enumerate(TR_)],**{'sand@sand':SHORE['sand'],'rock@rock':SHORE['rock'],'slab@quay':SHORE['quay'],'wood@pier':SHORE['pier'].intersection(SHORE['basin'].buffer(1)),'seabed@sea':sea,'seabed@basin':SHORE['basin'],'plaza@deck':SHORE['deck'].difference(BUS)}).items(): surfaces[k]=polys(clean(g.intersection(own)))
+    for k,g in dict([('slab@%d'%i,g) for i,g in enumerate(TR_)],**{'sand@sand':SHORE['sand'],'rock@rock':SHORE['rock'],'slab@quay':SHORE['quay'],'wood@pier':SHORE['pier'].intersection(SHORE['basin'].buffer(1)),'seabed@sea':sea,'seabed@basin':SHORE['basin'],'plaza@deck':SHORE['deck'].difference(BUS).difference(POOL),'water@pool':POOL}).items(): surfaces[k]=polys(clean(g.intersection(own)))
 surfaces={k:MultiPolygon([q for p in v for q in polys(clean(p),.05)]) for k,v in surfaces.items()}; print('points',{k:shapely.get_num_coordinates(v) for k,v in surfaces.items()})
 # low garden walls along the front of the plots
 fences=[]; 
