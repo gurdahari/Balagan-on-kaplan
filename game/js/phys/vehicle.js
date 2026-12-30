@@ -210,7 +210,7 @@ export class Vehicle {
     if (this.parked && this.speed < .05 && Math.abs(this.yawRate) < .02 && ng === W.length) { this.still = (this.still || 0) + dt; if (this.still > .6) { b.sleep(); this.still = 0; } } else this.still = 0;
   }
   tcsCut(v) { // traction control: hold the driven wheels near peak grip; `pro` lets them spin
-    const A = this.assist; if (!A.tcs || this.handT) { this.tcs = 1; return 1; } let e = 0, n = 0; for (const w of this.wheels) if (w.share && w.Fz > 0) { e += w.ex * (this.gear < 0 ? -1 : 1); n++; } e /= n || 1;
+    const A = this.assist; if (!A.tcs || this.handT) { this.tcs = 1; return 1; } let e = 0, n = 0; for (const w of this.wheels) if (w.share && w.Fz > 0) { e += (w.ex || 0) * (this.gear < 0 ? -1 : 1); n++; } e /= n || 1;
     const lim = 1.05 + (1 - A.tcs) * (2.2 - 1.4*this.help); this.tcs = clamp(this.tcs + clamp((lim - e) * .06, -.10, .03), .1, 1); return this.tcs; }
   /** two-wheelers: as much gas as the front wheel can take without leaving the road */
   keepDown(dt, ratio) { const s = this.s, W = this.wheels, F = W.find(w => w.front); this.fl = (this.fl ?? 1) + clamp(clamp(((F.Fz || 0) / F.Fz0 - .12) / .4, 0, 1) - (this.fl ?? 1), -dt*14, dt*3); const cap = s.ev || !ratio ? 1 : Math.min(1, this.mass * 7.6 * W[1].r / (s.nm * (1 + .5*this.help) * Math.abs(ratio) * .92)); return this.help ? cap * (.25 + .75*this.fl) : 1; }

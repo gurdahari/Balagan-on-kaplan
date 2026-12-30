@@ -60,3 +60,47 @@ def riot_shield(o):
         o.add(rbox((.150, .250, .010), .004, '2a2c30', FABRIC).mv(0, 0, z0 - .010), *[lathe([(.0095, 0), (.0085, .0030), (0, .0036)], GREY, METAL, 8).tf(Rx(90)).mv(x, y, z0 + .0022 - .5 * x * x * k) for x in (-.045, .045) for y in (-.105, .068)])
         o.add(*[lathe([(.0095, 0), (.0085, .0030), (0, .0036)], GREY, METAL, 8).tf(Rx(-90)).mv(x, y, z0 - .0150) for x in (-.045, .045) for y in (-.105, .105)])
     o.ao = .5; o.tip = (0, y1, z0)
+
+
+def _grenade(o, r, y0, y1, lab, col, holes):
+    n = seg(16, 7); o.add(lathe([(.0060, y0), (r * .90, y0, .001), (r, y0 + .004, .001), (r, y0 + .012)], col, DARK, n, n), lathe([(r, y0 + .012), (r, y1 - .012)], (1, 1, 1), LABEL, n, n, uv=A.uv(lab)), lathe([(r, y1 - .012), (r, y1 - .004, .001), (r * .90, y1, .001), (.0110, y1)], col, DARK, n, n))
+    o.add(lathe([(.0110, y1), (.0110, y1 + .012), (.0085, y1 + .014), (.0085, y1 + .024, .002), (0, y1 + .024)], 'c0c4c8', METAL, 10, 6)); a = r + .0035
+    lv = [(0, y1 + .0255, -.0080), (0, y1 + .0255, .0110), (0, y1 + .0120, a - .002), (0, y1 - .02, a), (0, y0 + .030, a + .001), (0, y0 + .016, a + .006)]; o.add(sweep(lv if not Q.lo else lv[1:5:1], .0065, .0009, 'a8acb0', METAL, 4, 4, p=9, crease=30))
+    if not Q.lo:
+        o.add(*[lathe([(.0033, 0), (0, 0)], '0b0b0c', MATTE, 6).rx(90).mv(0, y, r + .0003).ry(q).ao(0) for y in (y0 + .008, y1 - .008) for q in range(0, 360, 60 if holes else 90)]); k = 12
+        ring_ = tube(np.array([[0, .0125 * sin(q), .0125 * cos(q)] for q in np.arange(k) * 2 * pi / k]), .0011, 'd0d4d8', METAL, 5, 3, closed=True).mv(-.0190, y1 + .0100, 0); o.part('pin', ring_, tube([(-.0140, y1 + .0180, 0), (.0130, y1 + .0180, 0)], .0011, 'd0d4d8', METAL, 5, 3), pivot=(-.019, y1 + .01, 0), axis=(-1, 0, 0), kind='loose')
+    o.tip = (0, y1 + .025, 0)
+
+
+@item('stun_grenade', .30, 'throw police explosive', 'cyl')
+def stun_grenade(o): _grenade(o, .0225, -.0620, .0480, 'grenade', '4a5147', True)
+@item('smoke_grenade', .45, 'throw police smoke', 'cyl')
+def smoke_grenade(o): _grenade(o, .0290, -.0720, .0600, 'smoke', '5d636c', False)
+
+
+@item('police_radio', .28, 'radio police plastic', 'box')
+def police_radio(o):
+    """front towards the palm side, speaker and screen above the index finger"""
+    o.add(rbox((.0320, .1450, .0560), .0050, '1c1d20', PLASTIC, c=(0, .0130, 0), k=1), rbox((.0220, .0500, .0480), .003, '26282c', PLASTIC, c=(-.0140, -.030, 0)) if not Q.lo else None, lathe([(.0070, .0840), (.0070, .0960), (.0052, .0980), (.0044, .2150), (.0030, .2200), (0, .2200)], '17181a', RUBBER, 8, 4).mv(0, 0, -.0170), lathe([(.0070, .0840), (.0074, .0850), (.0074, .0960, .001), (0, .0965)], '303338', PLASTIC, 9, 5).mv(0, 0, .0130))
+    x = .0162; f = lambda y, z, h, w, col, m=PLASTIC, uv=None: quad((x, y, z), (0, 0, -w / 2), (0, h / 2, 0), uv, col, m); o.add(f(.0620, 0, .0240, .0360, (1, 1, 1), LABEL, A.uv('radio')))
+    if not Q.lo:
+        o.add(*[f(.0420 - .0042 * i, 0, .0016, .0380, '050506', MATTE).ao(0) for i in range(5)], *[rbox((.0024, .0060, .0080), .0008, '3a3d42', RUBBER, c=(x, y, z)) for y in (.0110, .0010) for z in (-.0140, 0, .0140)], rbox((.0140, .0320, .0040), .0015, 'c8501e', PLASTIC, c=(.0010, .0360, .0282)), rbox((.0050, .0600, .0100), .0015, '26282c', PLASTIC, c=(-.0270, .0050, 0)))
+    o.tip = (0, .22, -.017)
+
+
+@item('metal_detector', .42, 'police plastic tool', 'box')
+def metal_detector(o):
+    """hand detector of the bag check at every entrance"""
+    K = '1d1e21'; rows = [(-.0800, .0100, .0125), (-.0740, .0130, .0165), (0, .0135, .0170), (.0620, .0130, .0160), (.0950, .0130, .0300), (.1150, .0135, .0400), (.2700, .0130, .0420), (.2950, .0120, .0360), (.3060, .0070, .0220)]; rows = rows if not Q.lo else [rows[i] for i in (0, 3, 5, 6, 8)]
+    o.add(loft([np.insert(ring(a, b, 12, 6, 3.2), 1, y, 1) for y, a, b in rows], K, PLASTIC, (True, True), 50))
+    o.add(*[quad((s_ * .0137, .195, 0), (0, 0, -.0260 * s_), (0, .0600, 0), None, 'e0a81c', PLASTIC) for s_ in (1, -1)])
+    if not Q.lo: o.add(*[quad((s_ * .0140, .195, 0), (0, 0, -.0225 * s_), (0, .0565, 0), None, '26282c', PLASTIC) for s_ in (1, -1)], quad((.0142, .0770, .006), (0, 0, -.0030), (0, .0030, 0), None, 'ff3420', GLOW), quad((.0142, .0770, -.006), (0, 0, -.0030), (0, .0030, 0), None, '38d040', GLOW), rbox((.004, .016, .010), .001, 'c8501e', PLASTIC, c=(.0135, .0480, 0)))
+    o.tip = (0, .30, 0)
+
+
+@item('flashlight', .36, 'light police metal melee tool', 'cyl', beam=[0, 1, 0])
+def flashlight(o):
+    n = seg(12, 6); K = '1b1c1f'; p = [(0, -.0980), (.0140, -.0980, .002), (.0155, -.0930), (.0155, -.0800), (.0145, -.0790), (.0145, .0640), (.0165, .0700), (.0165, .0850), (.0225, .1080), (.0235, .1120), (.0235, .1340, .001), (.0215, .1360)]
+    o.add(lathe(p if not Q.lo else [p[i] for i in (0, 1, 5, 7, 9, 11)], K, DARK, n, n), lathe([(.0215, .1360), (.0205, .1320), (.0060, .1200), (0, .1200)], 'd8dce0', METAL, n, n), lathe([(.0060, .1202), (.0040, .1230), (0, .1235)], 'fff4d8', GLOW, n, n), lathe([(.0212, .1345), (0, .1345)], 'eef4f8', GLASS, n, n))
+    if not Q.lo: o.add(*[lathe([(.0145, y - .004), (.0155, y), (.0145, y + .004)], '2a2c30', DARK, n) for y in np.linspace(-.068, .046, 5)], lathe([(.0050, 0), (.0045, .0020), (0, .0022)], '3a3d42', RUBBER, 8).rx(90).mv(0, .0780, .0162))
+    o.tip = (0, .136, 0)
