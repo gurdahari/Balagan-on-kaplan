@@ -26,14 +26,14 @@ export class Actor {
   /** what the body does when nothing else is asked for */
   pose(n) { this.base = this.clip(n); const d = this.base && !this.seat && !this.moving && this.clip(n+'_down'); if (d) { this.p.act(d, { once:true, next:this.base, fade:.25 }); this.till = this.T+this.info(d).dur; return this.info(d).dur; } if (!this.till && !this.moving) this.rest(.35); return 0; }
   rest(fade = .35) { const p = this.p; if (this.seat) { const b = this.base; if (b && SEAT.test(b)) { p.act(b, { fade }); if (p.arms) this.arms(null); } else { p.act(this.sitting, { fade }); this.arms(b); } } else { p.act(this.base && !this.moving ? this.base : null, { fade }); if (this.lay && !this.moving) this.arms(null); } }
-  arms(n, mask = 'arms') { const p = this.p; n = this.clip(n); if (p.arms === n) return; p.hold(n, n ? mask : undefined); if (!n) p.arms = null; this.lay = !!n; }
+  arms(n, mask = 'arms') { const p = this.p; if (this.down) return; n = this.clip(n); if (p.arms === n) return; p.hold(n, n ? mask : undefined); if (!n) p.arms = null; this.lay = !!n; }
   /** plays a motion; loops last `s` seconds. Returns the seconds it takes */
   act(n, s) {
-    n = this.clip(n); if (!n) return s || .3; const c = this.info(n), p = this.p, d = c.loop ? s || 3 : c.dur; if (this.seat) { if (SEAT.test(n)) p.act(n, { fade:.35 }); else if (c.loop) this.arms(n); else p.gesture(n, { mask:'upper', w:1, fade:.25 }); } else if (this.moving) { if (c.loop) this.arms(n, 'upper'); else p.gesture(n, { mask:'upper', w:1, fade:.2 }); } else { if (this.lay) this.arms(null); p.act(n, c.loop ? { fade:.35 } : { once:true, next:'loco', fade:.25 }); if (c.path || c.turn) this.along(c); }
+    n = this.clip(n); if (!n || this.down) return s || .3; const c = this.info(n), p = this.p, d = c.loop ? s || 3 : c.dur; if (this.seat) { if (SEAT.test(n)) p.act(n, { fade:.35 }); else if (c.loop) this.arms(n); else p.gesture(n, { mask:'upper', w:1, fade:.25 }); } else if (this.moving) { if (c.loop) this.arms(n, 'upper'); else p.gesture(n, { mask:'upper', w:1, fade:.2 }); } else { if (this.lay) this.arms(null); p.act(n, c.loop ? { fade:.35 } : { once:true, next:'loco', fade:.25 }); if (c.path || c.turn) this.along(c); }
     this.till = this.T+d-(c.loop ? 0 : .22); return d;
   }
   /** a short motion on top of whatever the body does */
-  sign(n) { n = this.clip(n); if (!n) return 0; const c = this.info(n); if (c.loop) return this.act(n, 2.4); this.p.gesture(n, { mask:'upper', w:.95, fade:.2 }); return c.dur; }
+  sign(n) { n = this.clip(n); if (!n || this.down) return 0; const c = this.info(n); if (c.loop) return this.act(n, 2.4); this.p.gesture(n, { mask:'upper', w:.95, fade:.2 }); return c.dur; }
   look(o, s = 3) { if (o) this.p.lookAt(o.x, o.head ?? (o.y ?? 0)+1.6, o.z, s); }
   face(o) { if (o && !this.seat) this.turn = Math.atan2(o.x-this.p.x, o.z-this.p.z); }
   // ------------------------------------------------------------------ speaking

@@ -3,7 +3,7 @@
 /** short stable name for a text: the same words always have the same id */
 export const id5 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ('0000'+(h >>> 0).toString(36)).slice(-5); };
 /** verbs of a person: how many words follow */
-export const VERBS = { do:1, pose:1, arms:1, go:1, run:1, sit:0, stand:0, look:1, face:1, give:2, hold:1, lose:0, drop:0, throw:0, bin:0, leave:0, follow:1, stop:0, call:0, fall:0, rise:0, fight:1, shove:1, mood:1, pair:2, bark:1, back:0, vanish:0, pick:1, grab:2, flee:0, in:0 };
+export const VERBS = { do:1, pose:0, arms:1, go:1, run:1, sit:0, stand:0, look:1, face:1, give:2, hold:1, lose:0, drop:0, throw:0, bin:0, leave:0, follow:1, stop:0, call:0, fall:0, rise:0, fight:1, shove:1, mood:1, pair:2, bark:1, back:0, vanish:0, pick:1, grab:2, flee:0, in:0, freeze:1 };
 /** verbs of the bystanders */
 export const CROWD = { watch:1, film:1, laugh:1, clap:1, talk:1, side:1, police:0, off:0, bark:1, dance:1, shock:1, phone:1 };
 /** stage directions without a person */

@@ -1,7 +1,7 @@
 // Joy: people who got something, found something, came home. Strangers clap, somebody always says what it cost.
 export default [
-{ id:'birthday', name:['הפתעה','Surprise'], w:3, at:'cafe pavement square', when:{ hours:[17, 25] }, room:1.6, kind:'cheer', k:.6, set:{ balloon_heart:[-1.25, .35, 0, 1.1], cake:[1.2, .35] },
-  cast:{ a:{ who:'fan', sex:'f', age:'young', at:[-.6, .8], pose:'idle_waiting', mood:.6 }, b:{ who:'fan', sex:'any', age:'young', at:[.5, .7], to:'a', mood:.5 }, c:{ who:'passer', sex:'m', age:'young', far:true, to:'a', mood:.3 } },
+{ id:'birthday', name:['הפתעה','Surprise'], w:3, at:'cafe pavement square', when:{ hours:[17, 25] }, room:1.6, kind:'cheer', k:.6, 
+  cast:{ a:{ who:'fan', sex:'f', age:'young', at:[-.6, .8], hand:'balloon_heart', mood:.6 }, b:{ who:'fan', sex:'any', age:'young', at:[.5, .7], hand:'cake', pose:'carry', to:'a', mood:.5 }, c:{ who:'passer', sex:'m', age:'young', far:true, to:'a', mood:.3 } },
   play:{
     start:[['a','ששש! הוא בא! כולם להתחבא!',"Shhh! He's coming! Everybody hide!",{ to:'b' }], ['b','מאחורי מה?',"Behind what?"], ['a','מאחורי העוגה!',"Behind the cake!",{ to:'b' }], 'wait 2.2', '?close me_first', '> arrives'],
     me_first:['a+b face me', ['a','הפתעה!',"Surprise!",{ to:'me', shout:true }], ['b','מזל טוב!',"Happy birthday!",{ to:'me', shout:true }], 'a+b do cheer_1 1.5', 'wait .6', ['a','זה לא הוא.',"That's not him.",{ to:'b' }], ['b','הוא נראה מופתע.',"He does look surprised."], 'wait .4'],
@@ -21,7 +21,7 @@ export default [
   on:{ dance:'three' }, ends:{ two:{}, party:{ like:{ a:.5, b:.4 }, later:{ a:['ריקוד השלישייה! קניתי מטען! אבל אני לא משתמש בו!',"The trio! I bought a charger! I'm not using it!"] } } } },
 
 { id:'soldier_home', name:['רק בשישי','Not until Friday'], w:3, at:'door', when:{ hours:[8, 23] }, kind:'arrive', k:.7,
-  cast:{ a:{ who:'soldier_on_leave', sex:'m', age:'young', at:[.2, 1.5, 3.1], wear:{ back:'backpack' }, hand:'phone', to:'v', mood:.2 }, v:{ who:'resident', sex:'f', voice:[-.4, 6.2], to:'a', mood:.4 }, m:{ who:'resident', sex:'f', age:'adult|old', far:true, inside:true, to:'a', mood:.7 } },
+  cast:{ a:{ who:'soldier_on_leave', sex:'m', age:'young', at:[.2, 1.5, 3.1], wear:{ back:'backpack' }, tint:[.37, .4, .25], hand:'phone', to:'v', mood:.2 }, v:{ who:'resident', sex:'f', voice:[-.4, 6.2], to:'a', mood:.4 }, m:{ who:'resident', sex:'f', age:'adult|old', far:true, inside:true, to:'a', mood:.7 } },
   play:{
     start:['a do phone_talk 6 &', ['a','אמא, מה יש לאכול?',"Mum, what's there to eat?",{ mood:.2 }], ['v','למה אתה שואל? אתה בא רק בשישי.',"Why do you ask? You're not coming until Friday."], ['a','סתם. תפתחי רגע את החלון.',"No reason. Open the window for a second."], ['v','קר בחוץ. למה לפתוח?',"It's cold out. Why open it?"], ['a','כי אני בלי מפתח.',"Because I don't have my key.",{ mood:.1 }], 'wait 1.6', ['v','אתה למטה?! אל תזוז! אני יורדת! אל תזוז!',"You're downstairs?! Don't move! I'm coming down! Don't move!",{ shout:true }], 'sound door.shop', 'm run a .75'],
     hug:['m pair a hug_long 4', 'event hug .6 m a', '* clap 3 9', ['m','רזית.',"You've got thin."], ['a','אמא, אני פה עשר שניות.',"Mum, I've been here ten seconds."], ['m','אז בעשר השניות האלה רזית.',"Then you've got thin in those ten seconds."], ['a','ומה בסיר?',"And what's in the pot?"], ['m','הכול. מיום ראשון אני מבשלת, על כל מקרה.',"Everything. I've been cooking since Sunday, just in case."], 'm+a in', 'end home'],

@@ -114,6 +114,19 @@ def piano_sling(o):
     a = np.arange(N(12, 6)) / N(12, 6) * 2 * pi; o.add(tube(np.stack([.045 * np.cos(a), 2.19 + .055 * np.sin(a), 0 * a - .08], 1), .012, 'b8bcc0', METAL, 6, 3, closed=True)); o.hold((0, 0, 0)); o.tip = (0, 2.245, -.08)
 
 
+@item('rope_piece', 1, 'rope', 'box')
+def rope_piece(o):
+    """one metre of rope upwards from the origin; the game puts as many in a line as it needs"""
+    o.add(tube(np.array([(0, 0, 0), (0, .5, 0), (0, 1.004, 0)], float), .0125, 'c2a574', FABRIC, 6, 3))
+
+
+@item('hoist_beam', 40, 'metal', 'box')
+def hoist_beam(o):
+    """beam over the edge of a roof with a wheel; origin = the wheel, the house stands behind (-Z)"""
+    o.add(rbox((.09, .15, 3.5), .008 if not Q.lo else 0, '7a5a34', WOOD).mv(0, .20, -1.45), rbox((.62, .10, .10), 0, '7a5a34', WOOD).mv(0, .20, -2.6), rbox((.30, .22, .34), 0, 'a9a59c', STONE if 'STONE' in globals() else WOOD).mv(0, .36, -2.95))
+    a = np.arange(N(14, 7)) / N(14, 7) * 2 * pi; o.add(tube(np.stack([0 * a, .02 + .075 * np.sin(a), .075 * np.cos(a)], 1), .016, '8d9298', METAL, 6, 3, closed=True), rbox((.05, .10, .03), 0, '8d9298', METAL).mv(0, .10, 0)); o.hold((0, 0, 0))
+
+
 @item('piano_wreck', 200, 'music furniture heavy broken', 'box')
 def piano_wreck(o):
     """after the fall: panels, lid, strings and scattered keys"""

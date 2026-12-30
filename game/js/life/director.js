@@ -8,7 +8,7 @@ import { SCENES } from '../../data/scenes/index.js';
 import { compile, sexOf } from './script.js';
 import { Stage } from './stage.js';
 import { Actor } from './actor.js';
-const R = Math.random, any = L => L[Math.floor(R()*L.length)], NONE = [], UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), E3 = new THREE.Euler();
+const R = Math.random, any = L => L[Math.floor(R()*L.length)], NONE = [], UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), NOQ = new THREE.Quaternion(), V = new THREE.Vector3(), E3 = new THREE.Euler();
 /** how many scenes may run at once: dramatic ones | everyday ones; bystanders of one scene */
 const CAP = { low:[1, 1, 3], medium:[2, 2, 5], high:[2, 3, 7], ultra:[3, 4, 8] };
 const LOOKS = { watch:['arms_crossed','listen','idle_neutral_2',null], film:['film'], laugh:['laugh','laugh_low'], clap:['clap_1','clap_2'], talk:['talk_neutral_1','talk_relaxed'], side:['talk_excited','talk_angry'], shock:['hands_mouth','idle_neutral_1'], dance:['dance_neutral'], phone:['phone_text'], police:['phone_talk'], off:[null], bark:[null] };
@@ -32,7 +32,7 @@ class Scene {
   /** everybody who is there from the beginning; false = not possible here */
   cast() { this.sexes(); this.avs = new Set(); this.took = new Set(); for (const r in this.def.cast) if (!this.def.cast[r].far && !this.join(r)) { for (const k in this.A) this.drop(this.A[k]); return false; } return true; }
   /** set: { thing: [side, out, yaw, height] }: stands there from the beginning, still for some minutes afterwards */
-  dress() { this.set = []; for (const n in this.def.set || {}) { const [a, b, yaw = 0, h] = this.def.set[n], q = this.D.stage.at(this.P, [a, b]), o = this.D.lay(n.replace(/\d$/, ''), q[0], h === undefined ? null : this.y+h, q[1], this.P.yaw+yaw, null, 60); if (o) { o.k = n.replace(/\d$/, ''); o.keep = true; o.yaw = this.P.yaw+yaw; this.set.push(o); } } }
+  dress() { this.set = []; for (const n in this.def.set || {}) { const [a, b, yaw = 0, h] = this.def.set[n], q = this.D.stage.at(this.P, [a, b]), o = this.D.lay(n.replace(/\d$/, ''), q[0], h === undefined ? null : this.y+h, q[1], this.P.yaw+yaw, null, 60, true); if (o) { o.k = n.replace(/\d$/, ''); o.keep = true; o.yaw = this.P.yaw+yaw; this.set.push(o); } } const R = this.def.rope, o = R && this.prop(R.on); if (o) { const y = this.y+(this.P.B?.h || 12)+.12; this.rope = { ...R, x:o.x, y, z:o.z }; const b = this.D.lay('hoist_beam', o.x, y, o.z, this.P.yaw, null, 60, true); if (b) { b.y = y; b.keep = true; this.set.push(b); } } }
   drop(A) { if (!A) return; const p = A.p; A.free({ things:false }); if (A.off) return; if (A.made && !this.D.stage.seen(p.x, p.y ?? 0, p.z)) this.g.people.remove(p); }
   /** where a role stands: [x, z, yaw] or a seat */
   mark(r, deep) { const q = this.def.cast[r], P = this.P, St = this.D.stage; if (q.sit !== undefined) { const s = P.seats[q.sit]; return s ? { x:s.x, z:s.z, seat:s } : null; } const m = St.at(P, q.at || [0, .9]), t = deep ? null : this.def.cast[q.to], o = t && !t.far && t.voice === undefined ? this.mark(q.to, true) : null; return { x:m[0], z:m[1], yaw:o ? Math.atan2(o.x-m[0], o.z-m[1]) : m[2] ?? P.yaw }; }
@@ -82,13 +82,15 @@ class Scene {
   }
   /** somebody who comes later is called for the first time; false = no way in just now */
   call(r) { if (this.join(r)) { this.tryT = 0; return true; } this.tryT ||= this.T; if (this.T-this.tryT > 12) this.break('nobody'); return false; }
-  is(c) { const g = this.g; if (typeof c === 'number') return R() < c; const n = c[0] === '!', k = n ? c.slice(1) : c, v = k === 'rain' ? g.sky.rain > .3 : k === 'night' ? g.sky.isNight : k === 'rally' ? !!g.rally?.on : k === 'seen' ? this.d < 14 && this.D.stage.seen(this.x, this.y, this.z) : k === 'close' ? this.d < 5.5 : k === 'car' ? !!g.player.car : k === 'friday' ? this.D.day === 5 : k === 'bin' ? !!this.bin() : false; return n ? !v : v; }
+  is(c) { const g = this.g; if (typeof c === 'number') return R() < c; const n = c[0] === '!', k = n ? c.slice(1) : c, v = k === 'rain' ? g.sky.rain > .3 : k === 'night' ? g.sky.isNight : k === 'rally' ? !!g.rally?.on : k === 'seen' ? this.d < 14 && this.D.stage.seen(this.x, this.y, this.z) : k === 'close' ? this.d < 7.2 : k === 'car' ? !!g.player.car : k === 'friday' ? this.D.day === 5 : k === 'bin' ? !!this.bin() : false; return n ? !v : v; }
   // ------------------------------------------------------------------ stage directions
   /** 'b' | 'me' | '1.2,.5' | 'seat1' | 'bin' | 'car' | 'home' -> a person or a point */
   spot(a) { if (a === 'me' || this.A[a] || a === '*') return this.who(a); if (/^seat\d/.test(a)) return { seat:this.P.seats[+a.slice(4)] }; if (this.dropped?.[a]) return this.dropped[a]; if (a === 'bin') return this.bin(); if (a === 'car' && this.P.car) return this.P.car; const m = a.split(',').map(Number), q = this.D.stage.at(this.P, m); return { x:q[0], z:q[1], yaw:m[2] === undefined ? undefined : q[2], mark:true }; }
   bin() { if (this.binAt === undefined) { let b = null, bd = 13*13; for (const F of this.g.props.k.bin || []) for (const q of F.items) { const d = dist2(q.x, q.z, this.x, this.z); if (d < bd) { bd = d; b = q; } } this.binAt = b && { x:b.x, z:b.z, y:b.y ?? this.y, it:b }; } return this.binAt; }
   v_do(A, a) { return A.act(a[0], a[1] ? +a[1] : undefined); }
   v_pose(A, a) { return A.pose(a[0]); }
+  /** 'a freeze cheer_1 .8': keeps this moment of a motion */
+  v_freeze(A, a) { const n = A.clip(a[0]); if (n && !A.seat && !A.down) { A.till = 0; A.base = null; A.p.act(n, { at:+(a[1] || .5), rate:1e-4, fade:.4 }); } }
   v_arms(A, a) { A.arms(a[0], A.seat ? 'arms' : 'upper'); }
   v_go(A, a, s, run) { const t = this.spot(a[0]), o = { run, v:A.q.far && !A.came ? 1.85 : 0 }; if (!t) return 0; if (t.seat) { if (t.seat.occ) return 0; const p = A.side(t.seat); return A.go(p[0], p[1], { ...o, sit:t.seat }); } if (t.mark) return A.go(t.x, t.z, { ...o, yaw:t.yaw }); return A.to(t, +(a[1] || 1.05), o); }
   /** runs along the pavement to a place about so many metres from here */
@@ -146,10 +148,10 @@ class Scene {
   earn(a) { const n = +a[0], L = this.g.life; if (L?.earn) L.earn(n); else this.g.player.money += n; }
   like(a) { const A = this.A[a[0]]; if (A) this.D.like(A.p, +a[1]); }
   /** a stage object glides: 'slide piano_sling 0,1.8,6 5' = to side, out, height in so many seconds */
-  slide(a) { const o = this.prop(a[0]), m = a[1].split(',').map(Number), q = this.D.stage.at(this.P, m); if (!o) return; const sec = +(a[2] || 2); o.go = { a:[o.x, o.y, o.z], b:[q[0], this.y+(m[2] ?? 0)+this.D.flat(o.n).y, q[1]], t:0, d:sec, drop:a[3] === 'drop' }; if (a[3] !== '&') this.next = this.T+sec; }
+  slide(a) { const m = a[1].split(',').map(Number), q = this.D.stage.at(this.P, m), sec = +(a[2] || 2); for (const n of a[0].split('+')) { const o = this.prop(n); if (o) o.go = { a:[o.x, o.y, o.z], b:[q[0], this.y+(m[2] ?? 0)+this.D.upright(o.n), q[1]], t:0, d:sec, drop:a[3] === 'drop' }; } if (a[3] !== '&') this.next = this.T+sec; }
   prop(n) { return this.set?.find(o => o.k === n); }
   /** 'swap piano_sling piano_wreck' */
-  swap(a) { const o = this.prop(a[0]), n = this.D.item(a[1]); if (!o || !n) return; const y = o.y-this.D.flat(o.n).y; o.n = o.k = n; const f = this.D.flat(n); o.y = y+f.y; o.q.setFromAxisAngle(UP, o.yaw).multiply(f.q); }
+  swap(a) { const o = this.prop(a[0]), n = this.D.item(a[1]); if (!o || !n) return; const y = o.y-this.D.upright(o.n); o.n = n; o.k = a[1]; o.y = y+this.D.upright(n); o.q.setFromAxisAngle(UP, o.yaw); }
   /** 'down keys .3,1.6 6' = falls there from so many metres */
   down(a) { const q = this.D.stage.at(this.P, a[1].split(',').map(Number)); (this.dropped ||= {})[a[0]] = this.D.loose(a[0], q[0], this.y+(+a[2]), q[1], [0, -.1, 0], null); this.next = this.T+Math.sqrt(+a[2]/4.9)+.2; }
   gone(a) { const o = this.prop(a[0]); if (o) o.t = 0; }
@@ -218,7 +220,7 @@ export class Director {
   /** o: place = fixed frame, r = [near, far] */
   start(d, o = {}) {
     if (!this.g.people.ok) { this.why = 'people not loaded'; return null; } const g = this.g, P = g.player, C = compile(d); if (C.bad.length && !C.told) { C.told = true; console.warn('scene', C.bad.join(' | ')); } const c = Object.values(d.cast), seats = c.reduce((n, q) => Math.max(n, q.sit === undefined ? 0 : q.sit+1), d.seats || 0), stand = c.filter(q => q.sit === undefined && !q.far).length, v = Math.hypot(P.vx || 0, P.vz || 0), e = g.R.cam.matrixWorld.elements, f = Math.hypot(e[8], e[10]) || 1, r = o.r || d.dist || [9, 38];
-    const pl = o.place || this.stage.find((d.at || 'pavement').split(' '), { r0:r[0], r1:r[1], seats, unit:d.unit ? new RegExp(`^(${d.unit.split(' ').join('|')})$`) : null, room:d.room || (stand > 2 ? 1.5 : 1.05), hidden:o.hidden ?? (d.hidden || d.stay || !!d.set), dir:v > .6 ? [P.vx/v, P.vz/v] : [-e[8]/f, -e[10]/f] }); this.why = pl ? 'cast' : 'place'; if (!pl) return null; if (this.run.some(S => dist2(S.x, S.z, pl.x, pl.z) < (S.def.stay || d.stay ? 15*15 : 34*34))) { this.why = 'close to another'; return null; }
+    const pl = o.place || this.stage.find((d.at || 'pavement').split(' '), { r0:r[0], r1:r[1], seats, unit:d.unit ? new RegExp(`^(${d.unit.split(' ').join('|')})$`) : null, room:d.room || (stand > 2 ? 1.5 : 1.05), high:d.high, hidden:o.hidden ?? (d.hidden || d.stay || !!d.set), dir:v > .6 ? [P.vx/v, P.vz/v] : [-e[8]/f, -e[10]/f] }); this.why = pl ? 'cast' : 'place'; if (!pl) return null; if (this.run.some(S => dist2(S.x, S.z, pl.x, pl.z) < (S.def.stay || d.stay ? 15*15 : 34*34))) { this.why = 'close to another'; return null; }
     const S = new Scene(this, d, pl); if (!S.cast()) return null; if (d.set) S.dress(); if (pl.tb) pl.tb.held = S.T+240; this.run.push(S); return S;
   }
   /** for tests and missions: this scene, here and now */
@@ -232,11 +234,16 @@ export class Director {
   grip() { return null; }
   /** flattest side down: turn and height above the ground */
   flat(n) { const F = this.F ||= {}; if (F[n]) return F[n]; const it = this.g.things?.item?.(n), w = it?.rest, b = it?.box; if (w) return F[n] = { q:new THREE.Quaternion(w[0], w[1], w[2], w[3]), y:w[4] }; if (!b) return F[n] = { q:new THREE.Quaternion(), y:.03 }; const d = [b[3]-b[0], b[4]-b[1], b[5]-b[2]], k = d.indexOf(Math.min(...d)), q = new THREE.Quaternion().setFromEuler(k === 0 ? E3.set(0, 0, Math.PI/2) : k === 2 ? E3.set(Math.PI/2, 0, 0) : E3.set(0, 0, 0)); return F[n] = { q, y:k === 0 ? -b[0] : k === 1 ? -b[1] : b[5] }; }
-  lay(n, x, y, z, yaw = 0, tint, min = 5) { n = this.item(n); if (!n) return null; const f = this.flat(n); if (y === null || y === undefined) y = this.g.phys.floor(x, z, this.g.city.T(x, z)+1.2, 2.5) ?? this.g.city.T(x, z)+.14; this.lying.push({ n, x, y:y+f.y, z, q:new THREE.Quaternion().setFromAxisAngle(UP, yaw).multiply(f.q), tint, t:this.g.time+min*60 }); if (this.lying.length > 40) { const i = this.lying.findIndex(q => !q.keep); this.lying.splice(Math.max(0, i), 1); } return this.lying[this.lying.length-1]; }
+  /** stands as it was made: height of its origin over the ground */
+  upright(n) { const b = this.g.things?.item?.(n)?.box; return b ? -b[1] : 0; }
+  lay(n, x, y, z, yaw = 0, tint, min = 5, up) { n = this.item(n); if (!n) return null; const f = up ? { q:NOQ, y:this.upright(n) } : this.flat(n); if (y === null || y === undefined) y = this.g.phys.floor(x, z, this.g.city.T(x, z)+1.2, 2.5) ?? this.g.city.T(x, z)+.14; this.lying.push({ n, x, y:y+f.y, z, q:new THREE.Quaternion().setFromAxisAngle(UP, yaw).multiply(f.q), tint, t:this.g.time+min*60 }); if (this.lying.length > 40) { const i = this.lying.findIndex(q => !q.keep); this.lying.splice(Math.max(0, i), 1); } return this.lying[this.lying.length-1]; }
   /** falls or flies and stays there; owner = who misses it */
   loose(n, x, y, z, v, owner, tint) { const L = this.g.life, id = LOOSE[n]; if (id && L?.drop) return L.drop(L.thing(id, { owner, tint }), x, y, z, v, () => this.g.sound.event(/phone|cup/.test(n) ? 'drop.plastic' : /bottle/.test(n) ? 'drop.glass' : 'cloth', { x, y, z, vol:.7 })); this.fly(n, x, y, z, v, tint); return null; }
   fly(n, x, y, z, v, tint) { n = this.item(n); if (!n) return; this.air.push({ n, x, y, z, v, tint, a:R()*6, w:5+R()*5 }); }
+  /** one metre pieces from a to b */
+  line(n, ax, ay, az, bx, by, bz) { const T = this.g.things; if (!T.has(n)) return; V.set(bx-ax, by-ay, bz-az); const L = V.length(); if (L < .05) return; V.divideScalar(L); Q.setFromUnitVectors(UP, V); for (let i = 0; i < L; i++) { const d = Math.max(0, Math.min(i, L-1)); T.put(n, ax+V.x*d, ay+V.y*d, az+V.z*d, Q, 1); } }
   things(dt) {
+    for (const S of this.run) { const r = S.rope, o = r && S.prop(r.on), A = r && S.A[r.hand]; if (!r || S.d > 60) continue; if (o) this.line('rope_piece', o.x, o.y+r.h, o.z, r.x, r.y, r.z); if (A && !A.over) this.line('rope_piece', A.x+Math.sin(A.p.yaw)*.42, A.y+1.12, A.z+Math.cos(A.p.yaw)*.42, r.x, r.y+.04, r.z); }
     const g = this.g, c = g.R.cam.position, T = g.time; for (let i = this.air.length-1; i >= 0; i--) { const q = this.air[i]; q.v[1] -= 9.8*dt; q.x += q.v[0]*dt; q.y += q.v[1]*dt; q.z += q.v[2]*dt; q.a += q.w*dt; const y = g.city.T(q.x, q.z)+.16; if (q.y < y && q.v[1] < 0) { this.air.splice(i, 1); this.lay(q.n, q.x, null, q.z, q.a, q.tint); g.sound.event(/phone|laptop|glass|bottle|cup/.test(q.n) ? 'drop.plastic' : 'cloth', { x:q.x, y, z:q.z, vol:.7 }); continue; } if (g.things.has(q.n)) g.things.put(q.n, q.x, q.y, q.z, Q.setFromEuler(E3.set(q.a, q.a*.6, 0)), 1, q.tint); }
     for (let i = this.lying.length-1; i >= 0; i--) { const q = this.lying[i], w = q.go; if (T > q.t && (q.t === 0 || !this.stage.seen(q.x, q.y, q.z))) { this.lying.splice(i, 1); continue; } if (w) { w.t += dt; const u = clamp(w.t/w.d), f = w.drop ? u*u : u*u*(3-2*u); q.x = w.a[0]+(w.b[0]-w.a[0])*f; q.y = w.a[1]+(w.b[1]-w.a[1])*f; q.z = w.a[2]+(w.b[2]-w.a[2])*f; if (u >= 1) q.go = null; } if (dist2(q.x, q.z, c.x, c.z) < 45*45 && g.things.has(q.n)) g.things.put(q.n, q.x, q.y, q.z, q.q, 1, q.tint); }
   }
