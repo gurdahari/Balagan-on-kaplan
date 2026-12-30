@@ -20,6 +20,7 @@ import * as company from './company.js';
 import * as present from './present.js';
 import * as place from './place.js';
 import * as thMinds from './threads_minds.js';
+import * as thPlaces from './threads_places.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
 const ALL = [
@@ -44,6 +45,7 @@ const ALL = [
   present,
   place,
   thMinds,
+  thPlaces,
   ...T1,
   ...T2,
 ], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
