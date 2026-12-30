@@ -51,7 +51,7 @@ export const REACT = {
   stagger:{ f:['stagger_back','stumble'], l:['stagger_r','stumble'], r:['stagger_l','stumble'], b:['stumble'] },
 };
 /** health of somebody on the street below which he or she stays down for a while; seconds on the ground; what comes back while lying there */
-export const KO = { hp:30, s:[9, 16], back:38 };
+export const KO = { hp:30, s:[9, 16], back:38, wake:{ fist:1, throw:.9, bat:.55, fall:.8 } }; // below hp out cold for s seconds; share of those who come round by themselves, the others need the ambulance
 /** the person with the controls: share of the damage that arrives, seconds without a hit before health comes back, points per second, up to this share by itself */
 export const PLAYER = { armour:.72, wait:8, back:3.2, top:50 };
 /** how the people of the street fight; one of the lists is one attack. w = how often, brave = only from this courage on */
