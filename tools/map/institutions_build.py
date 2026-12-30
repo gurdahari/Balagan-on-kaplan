@@ -24,7 +24,8 @@ def raw(i):                                                                     
     if os.path.exists(p):
         G = json.load(open(p)); G = G.get('features', []) if isinstance(G, dict) else G; seen = {(round(a['g'].centroid.x), round(a['g'].centroid.y)) for a in L}
         for f in G:
-            for g in gis.geom(f['geometry']) or []:
+            q = gis.geom(f['geometry']) or []
+            for g in q if isinstance(q, list) else [q]:
                 k = (round(g.centroid.x), round(g.centroid.y))
                 if k not in seen: seen.add(k); L.append({**f['attributes'], 'g':g})
     return L
@@ -67,7 +68,117 @@ def rows(en, drop):
             if key in en: o['en'] = en[key][0]; o['he'] = en[key][1] or o['he']
             out.append(o)
     return out, cut
+KINDS = {  # Hebrew, English, usual hours (weekday, Friday, Shabbat; [from, to] in hours, 0 = shut), who is there: weekday, evening, Shabbat (grown-ups only, pupils are never shown)
+ 'school': ('בית ספר', 'School', [7.5, 16], [7.5, 12.5], 0, 'guard teacher caretaker', 'guard eveningclass ballplayer', 'ballplayer'),
+ 'kindergarten': ('גן ילדים', 'Kindergarten', [7.25, 16.5], [7.25, 12.5], 0, 'caretaker', '', ''),
+ 'youth': ('תנועת נוער', 'Youth movement', [16, 20], 0, [10, 18], 'leader caretaker', 'leader alumni', 'leader alumni'),
+ 'synagogue': ('בית כנסת', 'Synagogue', [6, 9], [6, 9], [8, 12], 'gabbai worshipper', 'worshipper', 'rabbi gabbai worshipper greeter'),
+ 'mosque': ('מסגד', 'Mosque', [4.5, 21], [11, 14], [4.5, 21], 'worshipper', 'worshipper', 'worshipper'),
+ 'mikveh': ('מקווה', 'Mikveh', [17, 22], 0, [19, 22], 'attendant', 'attendant', ''),
+ 'religious': ('מוסד דת', 'Religious institution', [8, 15.5], 0, 0, 'guard clerk rabbi visitor', '', ''),
+ 'community': ('מרכז קהילתי', 'Community centre', [8, 22], [8, 13], 0, 'clerk member instructor', 'instructor member', ''),
+ 'culture': ('בית תרבות', 'Culture house', [10, 22], [10, 14], [10, 14], 'clerk visitor', 'audience usher', 'visitor'),
+ 'library': ('ספרייה', 'Library', [10, 19], [9, 13], 0, 'librarian reader guard', 'reader', ''),
+ 'museum': ('מוזיאון', 'Museum', [10, 18], [10, 14], [10, 18], 'guard cashier tourist visitor', '', 'guard cashier tourist visitor'),
+ 'gallery': ('גלריה', 'Gallery', [11, 18], [10, 14], [11, 14], 'curator visitor', 'visitor', 'curator visitor'),
+ 'theatre': ('תיאטרון', 'Theatre', [10, 23], [10, 14], [19, 23], 'cashier caretaker', 'usher audience actor', 'usher audience actor'),
+ 'cinema': ('קולנוע', 'Cinema', [11, 24], [10, 24], [11, 24], 'cashier audience', 'usher cashier audience', 'usher cashier audience'),
+ 'college': ('מכללה', 'College', [8, 21], [8, 13], 0, 'guard lecturer student', 'student lecturer', ''),
+ 'music': ('בית ספר למוזיקה', 'Music school', [12, 21], [9, 13], 0, 'musician clerk', 'musician', ''),
+ 'embassy': ('שגרירות', 'Embassy', [9, 15], [9, 12], 0, 'guard clerk visitor', 'guard', 'guard'),
+ 'healthfund': ('קופת חולים', 'Health fund clinic', [7.5, 19], [7.5, 12], 0, 'clerk nurse doctor patient', 'patient', ''),
+ 'clinic': ('מרפאה', 'Clinic', [8, 19], [8, 12], 0, 'clerk doctor patient', 'patient', ''),
+ 'babyclinic': ('טיפת חלב', 'Mother and child clinic', [8, 15], 0, 0, 'nurse parent', '', ''),
+ 'hospital': ('בית חולים', 'Hospital', [0, 24], [0, 24], [0, 24], 'guard doctor nurse patient visitor', 'guard doctor nurse visitor', 'guard doctor nurse visitor'),
+ 'pharmacy': ('בית מרקחת', 'Pharmacy', [8.5, 21], [8.5, 15], [18, 22], 'pharmacist customer', 'pharmacist customer', 'pharmacist customer'),
+ 'ambulance': ('מגן דוד אדום', 'Magen David Adom', [0, 24], [0, 24], [0, 24], 'medic', 'medic', 'medic'),
+ 'seniorshome': ('בית הורים', 'Home for the elderly', [0, 24], [0, 24], [0, 24], 'guard nurse senior visitor', 'nurse senior', 'nurse senior visitor'),
+ 'seniorsclub': ('מועדון ותיקים', 'Seniors club', [8, 13], 0, 0, 'senior instructor', '', ''),
+ 'welfare': ('שירותים חברתיים', 'Social services', [8, 15], 0, 0, 'guard clerk visitor', '', ''),
+ 'court': ('בית משפט', 'Court', [8, 16], 0, 0, 'guard lawyer judge visitor journalist', 'guard', 'guard'),
+ 'gov': ('משרד ממשלתי', 'Government office', [8, 16], 0, 0, 'guard clerk visitor queue', 'guard', 'guard'),
+ 'cityhall': ('עירייה', 'City hall', [8, 18], 0, 0, 'guard clerk visitor protester', 'guard protester', 'guard protester'),
+ 'police': ('משטרה', 'Police', [0, 24], [0, 24], [0, 24], 'police visitor', 'police visitor', 'police'),
+ 'fire': ('כבאות והצלה', 'Fire station', [0, 24], [0, 24], [0, 24], 'firefighter', 'firefighter', 'firefighter'),
+ 'post': ('דואר', 'Post office', [8, 18], [8, 12], 0, 'clerk queue', '', ''),
+ 'party': ('מפלגה', 'Party house', [9, 18], 0, 0, 'guard clerk activist', 'activist journalist', ''),
+ 'org': ('ארגון', 'Organisation', [8.5, 16.5], 0, 0, 'guard clerk member', 'member', ''),
+ 'sport': ('אולם ספורט', 'Sports hall', [8, 22], [8, 15], [9, 15], 'attendant player', 'player', 'player'),
+ 'pool': ('בריכת שחיה', 'Swimming pool', [6, 21], [6, 17], [7, 17], 'lifeguard swimmer', 'swimmer', 'lifeguard swimmer'),
+ 'playcourt': ('מגרש ספורט', 'Sports court', [6, 23], [6, 23], [6, 23], 'ballplayer', 'ballplayer', 'ballplayer'),
+ 'tourist': ('מידע לתיירים', 'Tourist information', [9, 18], [9, 14], [9, 17], 'clerk tourist', '', 'clerk tourist'),
+ 'memorial': ('אנדרטה', 'Memorial', [0, 24], [0, 24], [0, 24], 'passerby', 'passerby', 'passerby'),
+ 'shelter': ('מקלט ציבורי', 'Public shelter', 0, 0, 0, '', '', '')}
+WHOLE = ('school', 'kindergarten', 'youth', 'synagogue', 'mosque', 'religious', 'community', 'library', 'museum', 'theatre', 'hospital', 'seniorshome', 'court', 'gov', 'cityhall', 'fire', 'police')   # kinds that fill a house of their own
+SIDES = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east']
+def slug(t): return re.sub(r'[^a-z0-9]+', '-', t.lower().replace("'", '')).strip('-')
+def title(t): return re.sub(r"(^|[\s\-(])([a-z])", lambda m: m.group(1)+m.group(2).upper(), txt(t).lower())
 def main():
-    en, drop, add = table(); R, cut = rows(en, drop); print('rows', len(R), 'left out', dict(cut)); json.dump(R, open(S+'today/inst/rows.json', 'w'), ensure_ascii=False, default=str)
-    print(collections.Counter((r['z'], r['k']) for r in R).most_common(70))
+    en, drop, add = table(); R, cut = rows(en, drop); A = raw(527); AT = STRtree([a['g'] for a in A]); ST = raw(507); SW = [words(a.get('t_rechov')) for a in ST]; log = collections.Counter()
+    def fit(W, w): return len(W & w)/max(1, min(len(W), len(w)))
+    def addr(st, no, p=None, far=160):
+        W = words(st); best = None
+        for a in (A if p is None else [A[int(i)] for i in AT.query(p.buffer(far))]):
+            if txt(a.get('ms_bayit')) != txt(no) or (p is None and not PLAY.contains(a['g'])): continue
+            k = fit(W, words(a.get('t_rechov')))
+            if k >= .5 and (best is None or (-k, a['g'].distance(p) if p else 0) < best[0]): best = ((-k, a['g'].distance(p) if p else 0), a)
+        return best and best[1]
+    LOT = [a for a in raw(837) if 'מוסד' in txt(a.get('t_yeud_rashi')) or re.search('בנייני? ציבור|מבני ציבור|מוסד', txt(a.get('t_yeud_karka')))]; LT = STRtree([a['g'] for a in LOT])
+    H = [a for a in raw(513) if a['g'].area > 12]; HT = STRtree([a['g'] for a in H]); hid = collections.defaultdict(list)
+    for a in H: hid[a['id_binyan']].append(a)
+    m, G = dna.city(); gid = collections.defaultdict(list)
+    for b in G: gid[b['id']].append(b)
+    fr = json.load(open(FRONTS)) if os.path.exists(FRONTS) else {}
+    import numpy as np
+    from pack import read_pack
+    fn = np.array(read_pack(dna.GAME+'city/city.pack.json')[1]['fn']).reshape(-1, 6); FT = STRtree([Point(p) for p in (fn[:, :2]+fn[:, 2:4])/2]); REG = box(-1440, -960, 1260, 1310)
+    for a in add:
+        q = addr(a['st'], a['no']); g = [h['g'] for i in a['ids'] for h in hid.get(i, [])]
+        if not q and not g: print('! no such address', a['he'], a['st'], a['no']); continue
+        p = q['g'] if q else unary_union(g).representative_point(); R.append({**a, 'key':'hand:'+slug(a['en']), 'x':p.x, 'y':p.y, 'z':'play' if PLAY.contains(p) else 'sea', 'h':''})
+    site = {}; out = []                                                                    # schools and kindergartens at one address are one place
+    for r in R:
+        k = (r['k'], frozenset(words(r['st'])), r['no']) if r['k'] in ('school', 'kindergarten') and r['no'] else None
+        if k and k in site: site[k]['more'].append(r); continue
+        r['more'] = []; out.append(r)
+        if k: site[k] = r
+    names = collections.Counter(); res = []
+    for r in out:
+        P = Point(r['x'], r['y']); q = addr(r['st'], r['no'], P) if r['no'] and r['st'] else None; p = q['g'] if q else P; k = r['k']; r['ae'] = ''
+        if q: r['ae'] = title(q.get('t_rechov_eng'))+' '+r['no']; r['a'] = txt(q.get('t_rechov'))+' '+r['no']
+        else: r['a'] = (r['st']+' '+r['no']).strip()
+        L = sorted(((LOT[int(i)]['g'].distance(p), LOT[int(i)]['g'].area, int(i)) for i in LT.query(p.buffer(14))), key=lambda t: (t[0] > 6, t[1] if t[0] <= 6 else t[0])); L = [t for t in L if t[0] <= 14 and t[1] > 60]
+        lot = LOT[L[0][2]]['g'] if L and k in LOTK else None
+        if r['ids']: hs = [h for i in r['ids'] for h in hid.get(i, [])]
+        elif lot is not None: hs = [H[int(i)] for i in HT.query(lot) if H[int(i)]['g'].representative_point().within(lot) and H[int(i)]['g'].area > 30]
+        else: hs = []
+        if not hs and k not in ('memorial', 'playcourt', 'shelter'):
+            c = sorted((H[int(i)]['g'].distance(p), -H[int(i)]['g'].area, int(i)) for i in HT.query(p.buffer(26)))
+            if c and c[0][0] <= 26: hs = [H[c[0][2]]]
+        ids = list(dict.fromkeys(h['id_binyan'] for h in hs)); U = unary_union([h['g'] for h in hs]) if hs else None; yard = None
+        if lot is not None and k in YARD and (U is None or lot.area-lot.intersection(U).area > 70): yard = lot.simplify(.5)
+        base = yard if yard is not None else U; gate = None
+        if base is not None and not base.is_empty:
+            ln = [ST[i]['g'] for i in range(len(ST)) if fit(words(r['a']), SW[i]) >= .5 and ST[i]['g'].distance(base) < 45]; tgt = unary_union(ln) if ln else p
+            a, b = nearest_points(base.boundary, tgt); d = a.distance(b)
+            if d > .3: gate = [a.x, a.y, (b.x-a.x)/d, (b.y-a.y)/d]
+        r.update(ids=ids, yard=yard, gate=gate, lot=lot is not None, U=U)
+        if r['z'] == 'play':                                                               # how our map shows it now
+            gs = [b for i in ids for b in gid.get(i, [])]; big = [h for h in hs if h['g'].area > 60 and h['id_binyan'] not in gid]; f = []; lm = sorted({b['lm'] for b in gs if b['lm']}); r['lm'] = lm
+            if hs and not gs: f.append('house missing')
+            elif big and k in WHOLE: f.append(f'{len(big)} of {len(ids)} houses missing')
+            un = [u for i in ids for e in fr.get(str(i), []) for u in e['u']]; r['fronts'] = un
+            if k in WHOLE and un and not lm: f.append('shop fronts on it: '+', '.join(dict.fromkeys((u[2] or u[1] or u[0])+('' if u[3] else ' (invented)') for u in un)))
+            st = collections.Counter(b['st'] for b in gs); r['style'] = dict(st)
+            if k in WHOLE and gs and not lm and 'public' not in st: f.append('looks like a '+st.most_common(1)[0][0]+' house')
+            if yard is not None and REG.contains(yard):
+                e = yard.exterior; n = 0
+                for i in FT.query(e.buffer(2.5), predicate='intersects'): n += math.hypot(*(fn[int(i)][2:4]-fn[int(i)][:2]))
+                r['fence'] = min(1, n/e.length); f += ['yard without fence'] if r['fence'] < .5 else []
+            if not lm: f.append('no sign')
+            r['map'] = f; log.update(x.split(':')[0] if ':' in x else re.sub(r'\d+ of \d+', 'some', x) for x in f)
+        kn = KINDS[k]; base_en = r['en'] or f"{kn[1]}, {r['ae'] or 'Tel Aviv'}"; r['en'] = base_en; i = slug(base_en) or slug(k); names[i] += 1; r['id'] = i if names[i] == 1 else f'{i}-{names[i]}'; res.append(r)
+    pickle_ = [{**{k: v for k, v in r.items() if k not in ('yard', 'U')}, 'yard':[list(map(lambda v: round(v, 1), c)) for c in r['yard'].exterior.coords[:-1]] if r['yard'] is not None else None} for r in res]
+    json.dump(pickle_, open(S+'today/inst/built.json', 'w'), ensure_ascii=False, default=str); print('sites', len(res), dict(collections.Counter(r['z'] for r in res)), 'on our map:', dict(log)); print('fence sample', fn[0].tolist())
+    return res
 if __name__ == '__main__': main()
