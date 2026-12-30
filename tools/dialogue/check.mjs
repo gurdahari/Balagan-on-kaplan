@@ -21,13 +21,12 @@ const bare = s => heard(s).replace(/״[^״]*״/g, ' ');
 // ---------------------------------------------------------------- read every file into one list of units {file, kind, id, he, en, o, type}
 const units = [], kinds = new Map(), talks = [], files = [], links = [];
 const push = (file, type, kind, id, he, en, o = {}) => units.push({ file, type, kind, id, he, en, o });
-const { SLOGANS, CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js'));
-let TAGS = null;
+const { CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js')), { CAST, TAGS } = await load(path.join(DIR, 'cast.js'));
 const index = readFileSync(path.join(DIR, 'index.js'), 'utf8');
 for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'index.js').sort()) {
   if (!index.includes(`'./${file}'`)) errors.push(`${file} is missing in index.js`);
   let m; try { m = await load(path.join(DIR, file)); } catch (e) { errors.push(`${file}: does not load, ${e.message}`); continue; }
-  files.push(file); if (m.TAGS) TAGS = m.TAGS; for (const [a, b] of Object.entries(m.REPLY || {})) links.push([file, a, b]);
+  files.push(file); for (const [a, b] of Object.entries(m.REPLY || {})) links.push([file, a, b]);
   const F = { file, id:'-' };
   for (const [kind, rows] of Object.entries(m.LINES || {})) {
     if (kinds.has(kind)) err(F, `kind "${kind}" is also in ${kinds.get(kind).file}`); else kinds.set(kind, { file, n:rows.length });
@@ -57,7 +56,7 @@ for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'inde
 // ---------------------------------------------------------------- each unit on its own
 const ids = new Map(), self = new Map(W.SELF.flatMap(([a, b]) => [[a, 1], [b, 1]])), toMan = new Set(W.TO_MAN), toWoman = new Set(W.TO_WOMAN), pre = /^(?:ו|ה|ב|ל|מ|ש|כ|וה|של|שה|כש|לה|מה|וב|ול|ומ|וש|שב|של|שמ)/;
 const bad = new Map(), badEn = new Map(); for (const [why, l] of Object.entries(W.BAD_HE)) for (const x of l) bad.set(x, why); for (const [why, l] of Object.entries(W.BAD_EN)) for (const x of l) badEn.set(x, why);
-const fine = new Set(W.FINE_HE), youngHe = new Set(W.YOUNG_HE), youngEn = new Set(W.YOUNG_EN), known = new Set([...W.PERSONAS, ...W.ROLES]);
+const fine = new Set(W.FINE_HE), youngHe = new Set(W.YOUNG_HE), youngEn = new Set(W.YOUNG_EN), known = new Set(Object.keys(CAST));
 const strip = (x, set) => { if (set.has(x)) return x; for (let i = 1; i < 4 && i < x.length-1; i++) if (/^[והבלמשכ]+$/.test(x.slice(0, i)) && set.has(x.slice(i))) return x.slice(i); };
 for (const u of units) {
   const { he, en, o, id } = u;
@@ -90,7 +89,7 @@ for (const u of units) {
   if (o.mood !== undefined && !(o.mood >= 0 && o.mood <= 1)) err(u, 'mood is 0..1'); if (o.sex && !/^[mf]$/.test(o.sex)) err(u, 'sex is m or f'); if (o.to && !/^(m|f|any)$/.test(o.to)) err(u, 'to is m, f or any');
   if (o.camp && !/^(for|against)$/.test(o.camp)) err(u, 'camp is for or against'); if (o.camp && !o.era) err(u, 'camp without era'); if (o.era && ![2023, 2026].includes(o.era)) err(u, 'era is 2023 or 2026'); if (o.hour && !/^(day|night)$/.test(o.hour)) err(u, 'hour is day or night'); if (o.place && !W.PLACES.includes(o.place)) err(u, `place "${o.place}"`);
   if (o.who) { if (!Array.isArray(o.who)) err(u, 'who is a list'); else for (const x of o.who) if (!known.has(x)) err(u, `nobody is called "${x}"`); }
-  if (o.tags) { if (!Array.isArray(o.tags) || o.tags.length < 1 || o.tags.length > 5) err(u, 'one to five tags'); else for (const x of o.tags) if (!TAGS?.[x]) err(u, `unknown tag "${x}"`); }
+  if (o.tags) { if (!Array.isArray(o.tags) || o.tags.length < 1 || o.tags.length > 5) err(u, 'one to five tags'); else for (const x of o.tags) if (!TAGS[x]) err(u, `unknown tag "${x}"`); }
   if (o.reply && !u.replyOk) u.replyWant = o.reply;
 }
 for (const u of units) if (u.replyWant && !kinds.has(u.replyWant)) err(u, `reply "${u.replyWant}": there is no such kind`);
