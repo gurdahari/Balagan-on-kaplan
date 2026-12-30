@@ -4,13 +4,9 @@ import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
 import { Brain, IDLE } from '../life/brain.js';
 /** the owner, 30 Dec 2026: "not everybody has to talk when I walk past him, it has to be random, as in GTA 6". Share of people and of companies whose words are heard at all (drawn anew every minute or two), share of remarks when something happens */
-<<<<<<< HEAD
 /** what a type of the street says first (life/types.js, data/dialogue/types.js) */
 export const TYPED = { greet:['ty_hi'], near:['ty_you'], bump:['ty_bump'], film:['ty_film'], praise:['ty_nice'], flirt:['ty_nice'] };
-const TELL = { one:.22, company:.34, react:.5 }, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
-=======
 const TELL = { one:.22, company:.45, react:.5 }, FULL = .3 /* share of the last minute with words close by, above it nothing new begins by itself */, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
->>>>>>> origin/work/join
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/, any = s => { const L = s.split(' '); return L[R()*L.length|0]; };
 /** what one hears together with a gesture, and how often */
 const WITH = { laugh:['laugh', .8], laugh_hard:['laugh', 1], laugh_low:['laugh', .45], yawn:['yawn', 1], stretch:['yawn', .4], whistle:['whistle', .8], hands_mouth:['gasp oy', .8], scared:['gasp scream', .5], facepalm:['oy sigh tss', .7], cover_nose:['tss', .4] };
@@ -53,11 +49,7 @@ export class Talk {
   /** what the player says: text at the bottom of the screen, unless something more important stands there; everybody else has a bubble */
   under(p, text, ms) { const H = this.g.hud, d = Math.sqrt(p.d2 ?? 0); if (!H || d > 7.5 || H.sub?.classList.contains('on') && !(this.subT > performance.now())) return; this.subT = performance.now()+ms; H.subtitle('', text, ms); }
   /** short remark of a passer-by, asked for by people.js; true if it is settled: a line, a sound, or nothing because nothing fits this moment */
-<<<<<<< HEAD
-  bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(p.ty && TYPED[kind] || []), ...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind)) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud' } : null); return true; }
-=======
-  bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind) || p.d2 < 81 && !ATME.test(kind) && this.other([p])) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud', asked:kind !== 'greet' } : null); return true; }
->>>>>>> origin/work/join
+  bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(p.ty && TYPED[kind] || []), ...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind) || p.d2 < 81 && !ATME.test(kind) && this.other([p])) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud', asked:kind !== 'greet' } : null); return true; }
   /** not everybody at once: the same remark only every second and a half; idle talk waits while a conversation runs near the player */
   held(p, kind) { const T = this.T; if (/^(table|bar|greet|wait|rain|weather|mutter)$/.test(kind)) { if (p.scene) return true; for (const S of this.S) if (S.d < HEAR) return true; } return T-(this.cool['b_'+kind] ?? -9) < 1.4 && p.d2 > 9; }
   // ------------------------------------------------------------------ something happens
