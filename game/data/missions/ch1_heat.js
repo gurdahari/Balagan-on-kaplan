@@ -31,5 +31,12 @@ export const HEAT = {
       { two:['me', 'gabi'], do:m => m.A.gabi.pose('idle_neutral_1'), say:[['me', 'אז הדוח על המדרכה מבוטל?', 'So the ticket for the pavement is cancelled?'], ['gabi', 'אני לא מבטל דוחות. אני ישן עליהם.', 'I do not cancel tickets. I sleep on them.'], ['gabi', 'אותו זמן בשבוע הבא?', 'Same time next week?']] },
       { cam:[437,1.9,75.6], to:[435,2.8,78], look:[444.6,1.3,70.6], lh:1.3, fov:46, t:3.2, hard:1, say:[['rita', 'שלוש מאות ושבעים. ארוחת בוקר בתוספת.', 'Three hundred and seventy. Breakfast is extra.']] }] },
   ],
+  // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
+  tale:[['גררו מקפלן מכונית עם פקד במשטרה ישן בפנים, והוא קם רק במוסך וביקש ארוחת בוקר', 'they towed a car off Kaplan with an inspector asleep inside, and he only woke up in the garage and asked for breakfast'], ['יש בתל אביב גרר שלוקח שלוש מאות ושבעים שקל ומרדים את הנוסעים בדרך', 'there is a tow truck in Tel Aviv that charges three hundred and seventy shekels and puts the passengers to sleep on the way']],
+  fame:[['זה הגרר ונמנם? לא ישנתי מיום שלישי. כמה עולה סיבוב?', 'Is this the Tow and Doze? I have not slept since Tuesday. How much is one round?'], ['פקד גבי חייך אליי הבוקר. חייך! מה עשיתם לו?', 'Inspector Gabi smiled at me this morning. Smiled! What did you do to him?'], ['הדוח שלי נכתב הבוקר בכתב יד כל כך יפה. רואים שהפקד ישן טוב.', 'My ticket this morning was written in such a beautiful hand. You can tell the inspector slept well.']],
+  later:{ gift:'repair', say:[
+    [['rita', 'מי שישן אצלי, מקבל קפה. מי שנוהג אצלי, מקבל פחחות. לקרב את האוטו!', 'Whoever sleeps here gets coffee. Whoever drives for me gets bodywork. Bring the car closer!']],
+    [['rita', 'גבי בא גם השבוע. ביקש את הגרר עם השמיכה.', 'Gabi came again this week. He asked for the truck with the blanket.'], ['rita', 'אני שוקלת לעשות כרטיסייה. עשר גרירות, נמנום אחד חינם.', 'I am thinking of a punch card. Ten tows, one nap for free.']],
+    [['rita', 'אצלי כולם שווים. מי שחונה על מדרכה, נגרר. ימין, שמאל, רוורס.', 'With me everybody is equal. Whoever parks on a pavement gets towed. Right, left, reverse.']] ] },
   end:[{ who:'rita', after:9, t:{ he:'כבר יש לי ברשימה שלושה שוטרים, מתופפת, ושני מארגני הפגנות, אחד מכל צד. ביקשו לילות נפרדים. קוראת לזה ״גרר ונמנם״.', en:'I already have three officers, a drummer and two protest organisers on the list, one from each side. They asked for separate nights. I call it "Tow and Doze".' } }],
 };

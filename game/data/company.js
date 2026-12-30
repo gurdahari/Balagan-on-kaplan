@@ -55,6 +55,28 @@ export const PLANNED = .5, PLANS = [
   ['cafe', ['friends','family','couple','date','met','neighbours'], [8, 20.5], 3], ['bar', ['friends','couple','date','work'], [18.5, 2], 3], ['food', ['friends','work','family','tourists'], [12, 15.5], 4], ['food', null, [18.5, 23.5], 2.5], ['bench', ['couple','carer','friends','family','neighbours'], [7, 24], 2.2],
   ['shop', ['friends','family','couple','tourists'], [10, 20], 2], ['market', ['flatmates','couple','family','neighbours'], [8, 22], 1], ['kiosk', null, [7, 1], .8], ['bus', ['work','study','neighbours','flatmates'], [7, 23], .9], ['pharmacy', ['carer','couple_old','parent'], [8, 20], .8],
 ];
+/** how a story changes when it is told on: [Hebrew, what becomes of it, English, what becomes of it]; and what people add when nothing else has changed */
+export const TWISTS = [
+  ['אלפיים ושמונה מאות', 'שמונת אלפים', 'two thousand eight hundred', 'eight thousand'], ['מרפסת קטנה', 'מרפסת ענקית', 'a little balcony', 'a huge balcony'], ['בסוף החודש', 'כבר מחר', 'at the end of the month', 'tomorrow already'], ['תשע עשרה', 'תשעים', 'nineteen', 'ninety'],
+  ['לשלושה אוטובוסים', 'לשלושים אוטובוסים', 'three buses', 'thirty buses'], ['אחד עשר שמות', 'מאה ועשרה שמות', 'eleven names', 'a hundred and ten names'], ['ביום חמישי', 'ביום ראשון', 'on Thursday', 'on Sunday'], ['מאפייה', 'רשת מאפיות', 'a bakery', 'a chain of bakeries'],
+  ['לא לקח כלום', 'הוסיף עוד מאה שקל', 'took nothing', 'put in another hundred shekels'], ['לא לקחה כלום', 'הוסיפה עוד מאה שקל', 'took nothing', 'put in another hundred shekels'], ['לבן אדם, סתם ככה', 'לשלושה אנשים, סתם ככה', 'hit a person', 'hit three people'], ['בלי מוזיקה', 'שעתיים, בלי מוזיקה', 'without music', 'for two hours, without music'],
+  ['היה דייט ראשון טוב', 'היו אירוסים', 'had a good first date', 'got engaged'], ['להביא גרביים', 'להביא חליפה', 'bring socks', 'bring a suit'], ['חודשיים', 'שנתיים', 'two months', 'two years'], ['שבועיים', 'חודשיים', 'two weeks', 'two months'], ['שלושה ימים', 'שלושה חודשים', 'three days', 'three months'],
+  ['אלף שקל', 'עשרת אלפים שקל', 'a thousand shekels', 'ten thousand shekels'], ['אופניים', 'אופנוע', 'a bicycle', 'a motorbike'], ['דירה קטנה', 'דירת גג', 'a small flat', 'a roof flat'], ['קטנה', 'ענקית', 'small', 'huge'], ['קטן', 'ענק', 'small', 'huge'], ['לחיפה', 'לברלין', 'to Haifa', 'to Berlin'], ['חתול', 'שלושה חתולים', 'a cat', 'three cats'],
+];
+/** what the player did in front of others and what they make of it: 1 = they think well of him, 0 = not; {he|she} = the player, %N = whom, %W = the thing */
+export const HEARD = {
+  return:[1, '{מישהו|מישהי} ברחוב {החזיר|החזירה} ל%N %W, ו{לא לקח כלום|לא לקחה כלום}', 'somebody in the street gave %N %W back and took nothing'], help:[1, '{מישהו|מישהי} ברחוב {עצר|עצרה} ליד בן אדם שנפל, ו{עזר|עזרה} לו לקום', 'somebody stopped in the street beside a person who had fallen and helped him up'],
+  dance:[1, '{מישהו|מישהי} {רקד|רקדה} באמצע הרחוב, בלי מוזיקה', 'somebody danced in the middle of the street, without music'], blow:[0, '{מישהו|מישהי} ברחוב {הרביץ|הרביצה} לבן אדם, סתם ככה', 'somebody in the street hit a person, just like that'],
+  theft:[0, '{מישהו|מישהי} ברחוב {לקח|לקחה} משהו שלא {שלו|שלה} ו{ברח|ברחה}', 'somebody in the street took something that was not theirs and ran'], crash:[0, '{מישהו|מישהי} {נסע|נסעה} פה כאילו זה מרוץ, ו{נכנס|נכנסה} באוטו של מישהו', 'somebody drove here as if it were a race and ran into a car'],
+};
+/** what people do not forget: [how much and which way (-1..1), kind of line when they meet the player again] */
+export const MEET = { return:[.9, 'ag_return'], help:[.8, 'ag_help'], gift:[.4, 'ag_good'], kiss:[.5, 'ag_good'], hug:[.4, 'ag_good'], dance:[.35, 'ag_good'], thanks:[.1, 'ag_good'], blow:[-.9, 'ag_blow'], theft:[-.8, 'ag_theft'], threat:[-.6, 'ag_bad'], shove:[-.5, 'ag_blow'], insult:[-.35, 'ag_bad'], bump:[-.1, 'ag_bad'], apology:[.45, 'ag_sorry'] };
+/** what one leaves behind: [thing of data/life.js, how often, Hebrew and English with the article] */
+export const LOSE = [['wallet', 4, 'את הארנק', 'the wallet'], ['phone', 3, 'את הטלפון', 'the phone'], ['keys', 3, 'את המפתחות', 'the keys'], ['umbrella', 1.5, 'את המטרייה', 'the umbrella'], ['book', 1, 'את הספר', 'the book']];
+export const ADDED = [
+  ['ככה לפחות סיפרו לי', 'That is what I was told, at least'], ['ובגרסה אחת הכול קרה בחיפה', 'And in one version it all happened in Haifa'], ['ומישהו מחא כפיים', 'And somebody clapped'], ['והכול התחיל מחניה', 'And it all began with a parking space'],
+  ['אומרים שיש תמונות', 'They say there are pictures'], ['ויש שם גם כלב, לא הבנתי למה', 'And there is a dog in it, I did not understand why'], ['ומאז יש שם שקט', 'And it has been quiet there ever since'], ['וזה רק מה ששמעתי באוטובוס', 'And that is only what I heard on the bus'],
+];
 /** words of a condition (`if`, `cast`, `like`): numbers 0..1 to compare with > and <, and words that are true or not */
 export const WORDS = { num:'brave kind hot curious greedy lawful proud funny shy anger fear joy sad guilt love hurry hunger tired lonely', tag:'man woman young adult old night rain walk sit student soldier renter owner broke single parent dog new knows lucky medic honest left right badnews goodnews funnynews' };
 /** pairs of motions done by two: [the one, the other, distance, seconds] */
