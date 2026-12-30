@@ -16,6 +16,8 @@ export const AFTER = {
   heat:{ t:L('כרטיסייה: גרר ונמנם', 'Punch card: Tow and Doze'), s:L('עשר גרירות, נמנום אחד חינם. הניקוב הראשון עליי. להביא כרית, לא להביא דעות. ריטה.', 'Ten tows, one nap free. The first punch is on me. Bring a pillow, leave the opinions. Rita.'), tick:L('כל הניידות חיפשו פקד שנעלם. נמצא: ישן', 'Every patrol car looked for a missing inspector. Found: asleep'),
     twist:[['וביקש ארוחת בוקר', 'וביקש עיסוי', 'asked for breakfast', 'asked for a massage'], ['שלוש מאות ושבעים שקל', 'שבע מאות שקל, כולל ארוחת בוקר,', 'three hundred and seventy shekels', 'seven hundred shekels, breakfast included,']] },
 };
+/** the message after the last mission there is so far */
+export const LAST = L('זהו, העיר עומדת על הרגליים עד מוצ״ש. עכשיו לאכול, לנוח ולהסתובב. כשתהיה צרה, ואצלנו תמיד יש, אני מתקשרת.', 'That is it, the city stands on its feet until Saturday night. Now eat, rest and walk around. When there is trouble, and with us there always is, I will call.');
 /** after the first mission a friend calls: where home is; whoever wants gets the way laid */
 export const CALL = {
   say:[['shaked', 'הלו? הריח של הטחינה הגיע עד אליי. איך היה היום הראשון?', 'Hello? I can smell the tahini from here. How was the first day?'],

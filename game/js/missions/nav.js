@@ -26,10 +26,12 @@ export function show(g, v, x, z) { const d = Math.hypot(x-v.x, z-v.z); if (d < 7
 }
 /** a player may use a small one-way street backwards when that saves him this many metres */
 const DETOUR = { back:250 };
+/** asphalt all the way: no strip of grass, no pavement */
+const paved = (g, a, b) => { const n = Math.ceil(Math.hypot(b[0]-a[0], b[2]-a[2])/1.5); for (let i = 0; i <= n; i++) { const s = g.ground?.surface(a[0]+(b[0]-a[0])*i/n, a[2]+(b[2]-a[2])*i/n); if (s > 1 && s !== 35) return false; } return true; };
 /** the net leads round every island of a big junction: straight across where nothing stands in between */
 function cut(g, P) {
   const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0], P[i][2]-P[i-1][2])); const out = [];
-  for (let i = 0; i < P.length; i++) { out.push(P[i]); let b = 0; for (let j = i+2; j < P.length && S[j]-S[i] < 130; j++) { const d = Math.hypot(P[j][0]-P[i][0], P[j][2]-P[i][2]); if (d < 20 && S[j]-S[i] > Math.max(40, d*3.2) && Math.abs(P[j][1]-P[i][1]) < 1) b = j; } if (b && open(g, P[i][0], P[i][1], P[i][2], P[b][0], P[b][2])) i = b-1; }
+  for (let i = 0; i < P.length; i++) { out.push(P[i]); let b = 0; for (let j = i+2; j < P.length && S[j]-S[i] < 130; j++) { const d = Math.hypot(P[j][0]-P[i][0], P[j][2]-P[i][2]); if (d < 20 && S[j]-S[i] > Math.max(40, d*3.2) && Math.abs(P[j][1]-P[i][1]) < 1) b = j; } if (b && paved(g, P[i], P[b]) && open(g, P[i][0], P[i][1], P[i][2], P[b][0], P[b][2])) i = b-1; }
   return out;
 }
 /** the line begins at the car and stays in his lane as long as the street goes straight on */
