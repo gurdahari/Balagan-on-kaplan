@@ -18,7 +18,7 @@ export class NightLights {
   }
   /** adds a round pool of light (s = 1) or takes it away again (s = -1), number by number */
   pool([x, z, r, c], s) {
-    const n = this.px, S = this.sum, X = x/M2, Z = z/M2, q = r/M2, k = STEP/q; for (let j = Math.floor(Z-q); j <= Z+q; j++) { const dz = j+.5-Z, v = ((j%n)+n)%n*n; for (let i = Math.floor(X-q); i <= X+q; i++) { const d = Math.hypot(i+.5-X, dz)*k; if (d >= STEP) continue; const a = FALL[d|0], o = (v+((i%n)+n)%n)*3; S[o] += s*Math.round(c[0]*a); S[o+1] += s*Math.round(c[1]*a); S[o+2] += s*Math.round(c[2]*a); } }
+    const n = this.px, S = this.sum, X = x/M2, Z = z/M2, q = r/M2, k = STEP/q; for (let j = Math.floor(Z-q); j <= Z+q; j++) { const dz = j+.5-Z, v = ((j%n)+n)%n*n; for (let i = Math.floor(X-q); i <= X+q; i++) { const dx = i+.5-X, d = Math.sqrt(dx*dx+dz*dz)*k; if (d >= STEP) continue; const a = FALL[d|0], o = (v+((i%n)+n)%n)*3; S[o] += s*Math.round(c[0]*a); S[o+1] += s*Math.round(c[1]*a); S[o+2] += s*Math.round(c[2]*a); } }
   }
   /** makes the pixels of a square anew; corners in metres */
   show(x0, z0, x1, z1) {
