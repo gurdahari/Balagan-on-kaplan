@@ -16,6 +16,17 @@ class Heap { constructor() { this.a = []; } get n() { return this.a.length; } pu
 export function closed(g) { const In = (x, y, P) => { let c = false; for (let i = 0, j = P.length-1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0]) c = !c; return c; }; for (const l of g.graph.links) { const p = g.graph.at(l, l.len/2, 0); if ((g.city.meta.mil || []).some(P => In(p.x, -p.z, P))) l.toll = 3000; } }
 /** way for a vehicle through a list of points [[x,z],...] -> polyline along the lanes */
 export function drive(g, pts, y0, dir) { let out = []; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i-1], [c, d] = pts[i], L = out.length > 1 ? { x:out.at(-1)[0]-out.at(-2)[0], z:out.at(-1)[2]-out.at(-2)[2] } : dir, m = L ? Math.hypot(L.x, L.z) || 1 : 1, r = g.graph.route(a, b, c, d, i === 1 ? y0 : undefined, L && { x:L.x/m, z:L.z/m }); if (!r) return out.length ? out : null; out = out.concat(out.length ? r.pts.slice(1) : r.pts); } return out; }
+/** nothing solid between two places near each other: three rays at the height of a bumper, and no storey between them */
+export function open(g, x0, y0, z0, x1, z1) { const dx = x1-x0, dz = z1-z0, l = Math.hypot(dx, dz), y1 = g.city.T(x1, z1); if (l < 2) return true; if (Math.abs(y1-y0) > 2.6) return false; const ux = dx/l, uz = dz/l; for (const o of [0, 1.25, -1.25]) if (g.phys.cast(x0+uz*o, y0+.85, z0-ux*o, ux, (y1-y0)/l, uz, Math.max(.5, l-1.6)) !== Infinity) return false; return true; }
+/** the way a driver is shown: along the streets, and straight on as soon as the goal is near, in front of him and in sight */
+export function show(g, v, x, z) { const d = Math.hypot(x-v.x, z-v.z); if (d < 70 && ((x-v.x)*v.fx+(z-v.z)*v.fz > -.25*d || d < 22) && open(g, v.x, v.y, v.z, x, z)) return [[v.x, v.y, v.z], [x, g.city.T(x, z), z]]; const P = drive(g, [[v.x, v.z], [x, z]], v.y, { x:v.fx, z:v.fz }); if (!P) return null; return [...lane(P, v), [x, 0, z]]; }
+/** the line begins at the car and stays in his lane as long as the street goes straight on */
+function lane(P, v) {
+  let b = 1e9, i0 = -1, nx = 0, nz = 0, o = 0; for (let k = 1; k < P.length && k < 24; k++) { const a = P[k-1], c = P[k], dx = c[0]-a[0], dz = c[2]-a[2], l = Math.hypot(dx, dz); if (l < .5) continue; const t = clamp(((v.x-a[0])*dx+(v.z-a[2])*dz)/(l*l), k === 1 ? -14/l : 0, 1), ex = v.x-a[0]-dx*t, ez = v.z-a[2]-dz*t, d = Math.hypot(ex, ez); if (d < b) { b = d; i0 = t < 0 ? 0 : k; nx = dz/l; nz = -dx/l; o = ex*nx+ez*nz; } }
+  if (i0 < 0 || b > 7 || nx*v.fz-nz*v.fx < .9) return P; // links of the net meet with small steps to the side: only every fifth metre counts
+  const K = []; let x = v.x-nx*o, z = v.z-nz*o, L = 0, e = i0; for (let k = i0; k < P.length; k++) { const dx = P[k][0]-x, dz = P[k][2]-z, l = Math.hypot(dx, dz); if (l < 5) continue; if ((dx*v.fx+dz*v.fz)/l < (l < 9 ? .86 : .94)) break; L += l; K.push([k, L]); x = P[k][0]; z = P[k][2]; e = k; }
+  if (!K.length) return P; return [[v.x, v.y, v.z], ...K.map(([k, s]) => { const w = clamp((L-s)/22, 0, 1); return [P[k][0]+nx*o*w, P[k][1], P[k][2]+nz*o*w]; }), ...P.slice(e+1)];
+}
 export const length = P => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0]-P[i-1][0], P[i][2]-P[i-1][2]); return L; };
 /** even spacing, rounded corners and the speed that every bend allows: { P:[[x,y,z,v]], S } */
 export function track(P, o = {}) {
