@@ -1,7 +1,7 @@
 // The fight itself: turns the wishes of the player into blows, finds out whom they are meant for, measures whether they arrive and what they do.
 import { THREE } from '../render/shared.js';
 import { NB } from '../actors/anim.js';
-import { clamp, damp, dampAngle, wrap, smooth } from '../core/util.js';
+import { clamp, damp, dampAngle, dist2, wrap, smooth } from '../core/util.js';
 import { GR, G, groups } from '../phys/world.js';
 import { Fighter } from './fighter.js';
 import { CAPS, gap, striker } from './body.js';
@@ -166,5 +166,13 @@ export class Combat {
   /** once per frame with the other systems */
   /** words that must be said to somebody: he turns to him first (life/present.js) */
   tell(p, text, loud) { const G = this.g.present; if (!p || p.gone) return; if (G?.text) G.text(p, text, loud ? { must:true, loud:'loud' } : { must:true }); else p.speak(text); }
+  /** a line of the dialogue data by kind: he turns to him first, nobody talks after somebody who has gone. o.must = has to be said, o.loud = 'loud' across the street */
+  line(p, kind, to = 'player', o) { const K = this.g.scape?.talk, l = K && p && !p.gone && p.alive ? K.L.pick(kind.split(' '), p, K.ctx(p), K.V) : null; return l ? K.line(p, l, to?.sex || 'm', to, o) : 0; }
+  /** somebody who stands near says something about it, once in a while */
+  remark(kind, x, z, r = 8, to = null, gap = 16) {
+    const g = this.g, T = g.time, M = this.said ||= {}; if (M[kind] > T || g.missions?.quiet) return null; let b = null, bd = r*r; for (const p of g.people.near) { if (!p.alive || p.gone || p.rag || p.frozen || p.foe || p.duty || p.mission || p.inCar || p.crowd !== undefined || /flee|down|up/.test(p.state) || p.say > g.people.time) continue; const d = dist2(p.x, p.z, x, z); if (d < bd && d > .6) { bd = d; b = p; } } if (!b || !this.line(b, kind, to || { x, y:g.city.T(x, z), z })) return null; M[kind] = T+gap; return b;
+  }
+  /** a fight is over: out of breath, and still something to say */
+  after(p, F) { this.g.after(1+Math.random(), () => { if (p.gone || !p.alive || p.rag || p.frozen || p.foe || /flee|down|fight/.test(p.state) || F && !F.alive) return; this.line(p, 'fight_after', F ? F.me ? 'player' : F.o : 'player'); }); }
   update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); this.injury.update(dt); this.help.update(dt); this.crash.update(dt); this.crew.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
 }

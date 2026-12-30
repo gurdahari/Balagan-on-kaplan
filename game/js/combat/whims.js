@@ -71,7 +71,7 @@ export class Whims {
       let t = 0; const x0 = v.x, z0 = v.z; c.whim = { k:'pedals', drive:(w, k, dt) => { t += dt; const d = Math.hypot(w.x-x0, w.z-z0); if (k.bang || t > 5) { w.drive(0, 1, 0, 0); return true; } w.drive(w.speed < 7.6 ? 1 : .15, 0, d < best.n ? best.st : 0, 0); return true; } }; return { c, o:null, by:c }; }
   }
   // ------------------------------------------------------------------ the plan
-  start(kind) {
+  start(kind = this.only) {
     if (this.now) return this.now; const L = this.cars(), O = kind ? [kind] : Object.keys(CAUSES).filter(k => CAUSES[k].w).map(k => [k, R()**(1/CAUSES[k].w)]).sort((a, b) => b[1]-a[1]).map(q => q[0]); for (const k of O) { const p = this[k]?.(L); if (!p) continue; p.k = k; p.t = 0; p.s = CAUSES[k].s; this.now = p; return p; } return null;
   }
   /** nothing came of it, or it has happened: everybody drives like before */

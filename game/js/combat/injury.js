@@ -91,6 +91,8 @@ export class Injuries {
   /** by = 1 first-aid kit, 2 pharmacy, nurse, medic, 3 hospital. Returns [names of what was put on] */
   treat(w, by) { const out = []; for (const e of w.inj || []) { if (e.r.lvl === 1 && !e.r.care.length) { e.fade = .4; continue; } if (e.care >= by) continue; let k = 1, n = 0; for (const c of e.r.care) { const q = CARE[c]; if (q.by > by) continue; (e.worn ||= []).includes(c) || e.worn.push(c); k = Math.min(k, q.k); n++; out.push(c); } if (n || by === 3) { e.care = by; e.rest = by === 3 ? Math.min(k, .55) : k; e.hop = 0; if (by >= e.r.lvl || by === 3) e.ok = true; } } if (w.inj) this.sum(w); return [...new Set(out)]; }
   /** everything is over */
+  /** from the pharmacy: a pill hides the pain for ten minutes, plasters and a bandage are put on at once, the kit goes into the bag */
+  bought(G) { const P = this.g.player, F = this.fig; if (G.fix === 'pill') { P.pill = this.g.time+600; this.sum(P); F.say(tr(WORDS.pills)); return; } if (G.fix === 'kit') { P.kits = (P.kits || 0)+1; return; } this.g.after(1.2, () => { const L = this.treat(P, G.fix === 'wrap' ? 2 : 1); if (L.length) F.say(tr(WORDS.done, { n:L.map(c => tr(CARE[c])).join(', ') })); }); }
   heal(w) { if (!w.inj?.length) return; w.inj.length = 0; this.sum(w); }
   /** after the hospital: what cannot heal in an evening is dressed, the rest is gone */
   discharge(w) { const L = w.inj; if (!L) return; for (let i = L.length-1; i >= 0; i--) { const e = L[i]; if (e.r.lvl < 2 || e.r.lvl === 4 && !e.r.care.length || e.r.g === 'air') L.splice(i, 1); else e.t += 120; } this.treat(w, 3); for (const e of L) { e.rest = Math.min(e.rest ?? 1, .4); if (e.worn) e.worn = e.worn.filter(c => c !== 'ice' && c !== 'tissue' && c !== 'mask' && c !== 'foil'); } this.sum(w); }

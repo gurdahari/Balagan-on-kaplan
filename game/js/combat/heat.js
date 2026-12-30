@@ -7,7 +7,7 @@ const any = L => L[Math.random()*L.length|0], KIND = { fist:'fight', throw:'figh
 export class Heat {
   constructor(C) {
     this.C = C; const g = this.g = C.g; g.heat = this; this.calls = []; this.due = new Map(); this.last = { x:0, z:0 }; this.t = 0; this.zero(); this.drawn = -99;
-    g.on('harm', e => this.harm(e)); g.on('weapon', e => { if (e.p === null && e.kind) this.arm(e); }); g.on('shot', e => { if (!e.p) this.deed('shot', DEED.shot, e.x, e.z); });
+    g.on('harm', e => this.harm(e)); g.on('weapon', e => { if (e.p === null && e.kind) this.arm(e); if (e.kind && e.kind !== 'gun' && !/bottle|can|cup|mug/.test(e.item || '')) g.after(.7, () => this.C.remark('fight_weapon', e.x, e.z, 9, e.p || 'player', 30)); }); g.on('shot', e => { if (!e.p) this.deed('shot', DEED.shot, e.x, e.z); });
     g.on('crime', e => { if (e.by && e.by !== 'player' || e.p === g.player) return; const k = e.kind; this.deed(k, k === 'vandal' ? clamp((e.value || 100)/160, 1, 8) : DEED[k] ?? 5, e.x, e.z, e.p); });
   }
   zero() { this.wanted = 0; this.level = 0; this.seen = false; this.unseen = 0; this.search = null; this.cool = 0; this.why = ''; this.gunT = -99; }
@@ -34,7 +34,7 @@ export class Heat {
   /** the calls go on: dialling, talking, and then the control room knows */
   phone(c, dt) {
     const g = this.g, p = c.p, T = g.people.time; c.t += dt; if (p.gone || !p.alive || p.rag || p.frozen || p.foe) { if (c.k && p.by === 'player') { g.hud.toast(tr(NOTE.cut), 3500); g.emit('event', { kind:'call_cut', x:p.x, z:p.z, who:'player', to:p, tags:['police'] }); } return true; }
-    if (c.k === 0) { if (c.t < c.wait) return false; const d = c.who ? 9 : Math.hypot(p.x-g.player.x, p.z-g.player.z); if (d < 7 && p.courage < .8 && c.t < 7) { if (p.state !== 'flee') g.people.flee(p, { x:c.x, z:c.z }, 4); return false; } c.k = 1; c.t = 0; g.people.stop(p, 9, c.x, c.z); p.state = 'watch'; p.until = T+9; p.hold('phone_talk', 'upper'); p.armsEnd = T+8; const L = CALLS[c.kind === 'dead' ? 'dead' : KIND[c.kind] || 'fight']; p.speak(tr(any(L)), 3600); g.emit('event', { kind:'call', x:p.x, z:p.z, who:p, to:c.who || 'player', tags:['police'] }); return false; }
+    if (c.k === 0) { if (c.t < c.wait) return false; const d = c.who ? 9 : Math.hypot(p.x-g.player.x, p.z-g.player.z); if (d < 7 && p.courage < .8 && c.t < 7) { if (p.state !== 'flee') g.people.flee(p, { x:c.x, z:c.z }, 4); return false; } c.k = 1; c.t = 0; g.people.stop(p, 9, c.x, c.z); p.state = 'watch'; p.until = T+9; p.hold('phone_talk', 'upper'); p.armsEnd = T+8; const L = CALLS[c.kind === 'dead' ? 'dead' : KIND[c.kind] || 'fight']; this.C.tell(p, tr(any(L)), true); g.emit('event', { kind:'call', x:p.x, z:p.z, who:p, to:c.who || 'player', tags:['police'] }); return false; }
     if (c.t < 5.2) return false; if (c.who) g.police.fetch(c.who, c.x, c.z); else { this.add(c.n, c.kind, c.x, c.z); if (this.level) g.hud.toast(tr(NOTE.called), 3500); } return true;
   }
   // ------------------------------------------------------------------ the five lights
