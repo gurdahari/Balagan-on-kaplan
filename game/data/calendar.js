@@ -17,6 +17,9 @@ export const SPOTS = {
   rothschild:{ he:'שדרות רוטשילד', en:'Rothschild Boulevard', at:[-739,385,.35], max:26 },
   benzion:{ he:'שדרות בן ציון', en:'Ben Zion Boulevard', at:[-899.5,-52,1], max:22 },
   bridge:{ he:'גשר קפלן', en:'the Kaplan bridge', at:[642,1.4,-.34], shape:'rail', max:14 },
+  // where a march begins and where it ends
+  square:{ he:'כיכר הבימה', en:'Habima Square', at:[-581,9,PI/2], max:46 },
+  kaplan:{ he:'קפלן', en:'Kaplan Street', at:[-366,-66,PI], max:46 },
 };
 /** rows: [group of groups.js, places, days, earliest hour, latest hour to begin, hours it lasts, weight] */
 const WEEK = [0,1,2,3,4];

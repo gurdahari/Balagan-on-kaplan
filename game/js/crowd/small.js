@@ -113,7 +113,7 @@ export class Small {
     const L = []; for (let a = b; a >= 0; a = FROM[a]) L.push([x0+(a/N1|0), z0+a%N1]); L.reverse(); const M = [L[0]]; for (let i = 0; i < L.length-1;) { let j = Math.min(L.length-1, i+24); while (j > i+1 && !clear(L[i], L[j])) j--; M.push(L[j]); i = j; } return M;
   }
   /** the way on foot to a street given as points: { L, i = the point where they step on it } */
-  trace(W) { const x0 = this.bx-HS+.5, z0 = this.bz-HS+.5; let b = -1, bd = 1e8, n = 0; if (this.flood()) for (let i = 0; i < Math.min(W.length, 9); i++) { const u = Math.round(W[i][0]-x0), v = Math.round(W[i][1]-z0); if (u < 0 || v < 0 || u >= N1 || v >= N1) continue; const d = DI[u*N1+v]+i*2; if (d < bd) { bd = d; b = u*N1+v; n = i; } } return b < 0 ? { L:[[this.bx, this.bz, 1]], i:0 } : { L:this.line(b).slice(0, -1).map(p => [p[0], p[1], .9]), i:n }; }
+  trace(W) { const x0 = this.bx-HS+.5, z0 = this.bz-HS+.5; let b = -1, bd = 1e8, n = 0; if (this.flood()) for (let i = 0; i < Math.min(W.length, 9); i++) { const u = Math.round(W[i][0]-x0), v = Math.round(W[i][1]-z0); if (u < 0 || v < 0 || u >= N1 || v >= N1) continue; const d = DI[u*N1+v]+i*2; if (d < bd) { bd = d; b = u*N1+v; n = i; } } return b < 0 ? { L:[[this.bx, this.bz, 1]], i:0 } : { L:this.line(b).slice(0, -1).map(p => [p[0], p[1], 1.15]), i:n }; }
   /** the ways to the edge of the small map: at most five, each in both directions */
   ways() {
     this.out = []; if (!this.flood()) return;
@@ -187,8 +187,9 @@ export class Small {
   }
   // ------------------------------------------------------------------ what the player can do with them
   deeds() {
-    const o = this.o, S = this, D = DEEDS, L = this.acts = [], put = (k, best, kind, w, run, ok) => L.push({ id:'small_'+k, he:D[k].he, en:D[k].en, best, kind, k:w, if:() => S.on && S.q.phase === 'stand' && (!ok || ok()), run }), toast = (k, n) => this.g.hud?.toast(say2(any(D[k].say)).replace('{n}', n), 3600);
-    put('ask', 78, 'ask', .12, (E, t) => { const p = t.o; S.voice(p.crowd, o.what || o.say); E.like(p, .08); return 1.2; });
+    const o = this.o, S = this, D = DEEDS, L = this.acts = [], put = (k, best, kind, w, run, ok) => L.push({ id:'small_'+k, he:D[k].he, en:D[k].en, best, kind, k:w, if:() => S.on && (S.q.phase === 'stand' || S.q.phase === 'march' && /ask|photo|walk/.test(k)) && (!ok || ok()), run }), toast = (k, n) => this.g.hud?.toast(say2(any(D[k].say)).replace('{n}', n), 3600);
+    put('ask', 78, 'ask', .12, (E, t) => { const p = t.o; S.voice(p.crowd, S.march.on ? 's_walk' : o.what || o.say); E.like(p, .08); return 1.2; });
+    if (this.q.o.march) put('walk', 88, 'help', .2, (E, t) => { S.march.me = { d:0, p:t.o }; toast('walk'); E.like(t.o, .15); return .8; }, () => S.march.on && !S.march.me);
     if (o.sign) put('sign', 84, 'help', .2, (E, t) => { const q = S.q; q.count ??= 40+Math.floor(hash(q.seed, 3)*700); E.move('player', 'use', { arms:1 }); S.g.after(1, () => { if (q.mine) toast('again', q.count); else { q.mine = true; q.count++; toast('sign', q.count); E.like(t.o, .25); } if (!t.o.gone) S.voice(t.o.crowd, 's_thanks'); }); return 1.8; });
     if (o.flyer !== false) put('flyer', 70, 'ask', .1, (E, t) => { E.move(t.o, 'give', { arms:1 }); S.g.after(.6, () => { const w = E.thing('leaflet'); if (w && !t.o.gone) E.hands.take(E.me, w); }); E.like(t.o, .1); return 1.4; }, () => S.crowd.t > (S.fl || 0) && (S.fl = 0, true));
     if (o.meet?.some(m => m.me)) put('argue', 74, 'talk', .3, (E, t) => { const M = any(o.meet.filter(m => m.me)); S.act = 'meet'; S.wait = 60; S.talk(M.L, 'me', t.o, () => { S.wait = 1; E.like(t.o, .12); }); return 2; }, () => S.act !== 'meet' && S.act !== 'speak');
