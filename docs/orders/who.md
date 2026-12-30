@@ -1,7 +1,7 @@
-# Who is at work (30 Dec, 21:12; the owner's limit: at most fifteen jobs at the same time, helpers and browsers together)
-**At work (11):** minds, combat, missions, rooms, people, city, brain, protest, talk2, town, pulse (and `main`). Test browsers: 3 for the helpers (`slot web`), 1 for main.
-**Next, as soon as somebody has finished (in this order):** speed (weak Windows computer), voices (list of `brain`, the best long conversations), indoor (pictures, then the next step), ride (locks, thieves).
-**Asleep:** talk1 (23 threads done), today (first step done 16:53), life (everyday scenes), things, look (walls in the shade, ground, window frames), scenes (balconies, next sixty), damage, sea (after city), sound (missing `bike.scrape`, `bike.stand`, `moto.fall`), dialogue.
+# Who is at work (30 Dec, 23:10; the owner's limit: at most fifteen jobs at the same time, helpers and browsers together)
+**At work (12):** today, look, things, people, missions, center, pulse, combat, rooms, city, town, talk2 (and `main`). Test browsers: 2 for the helpers (`slot web`; a third one is lent when main does not need it), 1 for main.
+**Next, as soon as somebody has finished (in this order):** sound (murmur of crowds, cafe and mall from real voices), indoor (restaurants: book, sit, order with the real menus), ride (locks, thieves), speed (weak Windows computer), voices (only when the owner has agreed to more credits).
+**Asleep:** minds, brain, protest (finished tonight), talk1, life, scenes, damage, sea (after city), dialogue.
 
 # Who is who
 | name | area |
@@ -32,3 +32,4 @@
 | today | which shops, restaurants, offices and institutions are really there in December 2026; places_fix.json, tenants.js |
 | pulse | the whole of Tel Aviv scanned field by field: workshops, classes, events, groups, posts; docs/PULSE.md, game/data/pulse.js, game/js/life/pulse.js |
 | brain | which line and which reaction fits place, hour and moment; light AI in the browser, knowledge per character; docs/orders/brain.md, js/life/situation.js, js/life/brain.js |
+| center | Dizengoff Center and its area, outside and inside one to one; docs/handover/center.md |

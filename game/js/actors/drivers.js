@@ -51,7 +51,7 @@ export class Drivers {
   point(c, d, out) {
     let T = c.tw, l = c.link, s = c.s+d, k = c.lane; if (T && c.tu >= 0) { const u = c.tu+d; if (u < T.len) return this.on(T, u, out); s = T.b+u-T.len; l = T.n; k = T.m; T = c.t2w && c.t2w.l === l ? c.t2w : null; }
     if (T && s > l.len-T.a) { const u = s-l.len+T.a; if (u < T.len) return this.on(T, u, out); s = T.b+u-T.len; l = T.n; k = T.m; } else if (s > l.len && l === c.link && c.nextLink) { s -= l.len; l = c.nextLink; k = min(c.nextLane, l.off.length-1); }
-    s = min(s, l.len); return this.g.graph.at(l, s, l.off[k]+(c.dodge || 0)+this.swerve(l, k, s, this.wide(c)), out);
+    s = min(s, l.len); return this.g.graph.at(l, s, l.off[k]+(c.dodge || 0)+(c.lat || 0)+this.swerve(l, k, s, this.wide(c)), out);
   }
   /** bends inside a street: [s, speed there ...]; pin = nothing for a bus */
   slow(l) {
@@ -100,7 +100,7 @@ export class Drivers {
   }
   /** metres until he has to stand because somebody else goes first, or 1e9 */
   first(c, dt) {
-    const l = c.link, left = l.len-c.s, hl = this.half(c); if (c.whim || !c.nextLink || left > 24 || left < .6 && !c.tw) { c.wait = 0; return 1e9; } const bold = c.bold > this.g.time, inC = c.tu >= 0 && c.s > l.len-3 && c.tw.l === l || c.tw && c.tw.n === l && l.len > 22; if (inC) return 1e9; const W = c.way, n = c.wn; let best = 1e9;
+    const l = c.link, left = l.len-c.s, hl = this.half(c); if (c.whim || !c.nextLink || left > 24 || left < .6 && !c.tw) { c.wait = 0; return 1e9; } const bold = c.bold > this.g.time, inC = c.tw && (c.tu >= 0 && c.s > l.len-3 && c.tw.l === l || c.tw.n === l && l.len > 22); if (inC) return 1e9; const W = c.way, n = c.wn; let best = 1e9;
     for (const o of this.K.active) { if (o === c || !o.ai || !o.v || o.whim || !o.way || o.link === l && o.lane === c.lane || !o.link || (o.x-c.x)**2+(o.z-c.z)**2 > 1700) continue; const inO = o.tw && o.tw.n === o.link || o.link.a === l.b && o.s < 7, V = o.way, m = o.wn; if (!inO && (o.link.b !== l.b || o.link === l)) continue; let di = -1, dj = 0; for (let i = max(1, (left-2)/STEP|0); i < n && di < 0; i++) for (let j = 0; j < m; j++) if ((W[i*2]-V[j*2])**2+(W[i*2+1]-V[j*2+1])**2 < 5.8) { di = i*STEP; dj = j*STEP; break; } if (di < 0) continue;
       if (inO && dj < 1 && o.link === c.nextLink) continue; const tc = di/max(3, c.speed), to = dj/max(1.2, o.speed); if (to > tc+2.6 && !inO || to < tc-3.4) continue; if (bold && (o.speed < 2 || abs(to-tc) > 1.4)) continue; if (!this.gives(c, o, inO)) continue; const d = min(di-hl-2.3, max(left-hl*.5, .1)); if (d < c.speed*c.speed/13) continue; if (d < best) best = d; }
     if (best < 1e9 && c.speed < .5) { c.wait = (c.wait || 0)+dt; if (c.wait > 6+c.id%5) { c.bold = this.g.time+5; c.wait = 0; } } else if (best === 1e9) c.wait = 0; return best;

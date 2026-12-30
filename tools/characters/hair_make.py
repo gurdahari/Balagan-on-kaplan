@@ -11,7 +11,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '.'; W, H = 1024, 512
 step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); nrm = lambda v: v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-9)
 # ------------------------------------------------------------------ the picture: columns of 128 x 512 (0-3 waves, 4-5 curls), 6 and 7 below: wound hair of a knot, short curls
 SS = 3
-def locks(w, h, n, lam, R, fine, seed, spread=1., taper=.86, thick=1.1, dens=9, swirl=0., under=0.):
+def locks(w, h, n, lam, R, fine, seed, spread=1., taper=.86, thick=1.1, dens=9, swirl=0., under=0., tip=.55, tb=.72):
     """n locks from top to bottom; each is a flat band of fine hairs that swings by R pixels every lam pixels, its turned away side is darker"""
     r = np.random.default_rng(seed); im = Image.new('LA', (w * SS, h * SS), (0, 0)); L = []
     for i in range(n):
@@ -22,7 +22,7 @@ def locks(w, h, n, lam, R, fine, seed, spread=1., taper=.86, thick=1.1, dens=9, 
     for i in range(int(under * 90)):  # darker hairs behind the locks: no holes near the head
         x0 = w * (.5 + r.uniform(-.47, .47) * spread); ph = r.uniform(0, 6.283); la = lam * r.uniform(.8, 1.3); end = h * taper * r.uniform(.45, .92); y = np.arange(0, end, 3.); k = 1 - .35 * step(y, end * .5, end); x = w / 2 + (x0 - w / 2) * k + R * .55 * np.sin(6.283 * y / la + ph) * np.minimum(1, y / 30); b = int(np.clip(r.uniform(.36, .62) * 128, 8, 255)); d.line([(a * SS, c * SS) for a, c in zip(x, y)], fill=(b, 255), width=int(2.2 * SS))
     for _, x0, ph, la, Ri, end, br, drift, off, tw in L:
-        y = np.arange(0, end, 3.); t = y / h; g = np.minimum(1, y / (la * .6)); a = 6.283 * y / la + ph; k = 1 - .55 * step(y, end * .72, end); x = x0 + off * k * (1 - .15 * np.cos(a)) + g * Ri * np.sin(a) + drift * t * t + tw * y; z = np.cos(a)
+        y = np.arange(0, end, 3.); t = y / h; g = np.minimum(1, y / (la * .6)); a = 6.283 * y / la + ph; k = 1 - tip * step(y, end * tb, end); x = x0 + off * k * (1 - .15 * np.cos(a)) + g * Ri * np.sin(a) + drift * t * t + tw * y; z = np.cos(a)
         for i in range(len(y) - 1):
             s = br * (1. + (.42 if swirl else .20) * z[i]) * (.60 + .40 * min(1, t[i] * 4)); d.line([(x[i] * SS, y[i] * SS), (x[i + 1] * SS, y[i + 1] * SS)], fill=(int(np.clip(s * 128, 8, 255)), 255), width=max(1, int(thick * SS * (1 - .45 * step(y[i], end * .8, end)))))
     return np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32)
@@ -47,7 +47,7 @@ def rings(w, h, seed, n, base):
     return np.asarray(im.resize((w, h), Image.LANCZOS)).astype(np.float32)
 def picture():
     A = np.zeros((H, W, 2), np.float32); c = 128
-    for i, q in enumerate([dict(n=9, lam=118, R=5.5, fine=1, seed=3, dens=13), dict(n=7, lam=96, R=7.5, fine=1, seed=8, dens=14), dict(n=8, lam=150, R=5, fine=1, seed=14, taper=.78, dens=13), dict(n=5, lam=104, R=9, fine=1, seed=21, spread=.75, taper=.70, dens=11), dict(n=9, lam=44, R=9, fine=1, seed=33, swirl=1, dens=13, taper=.84, thick=1.7, under=.75), dict(n=8, lam=52, R=11, fine=1, seed=41, swirl=1, dens=14, taper=.80, thick=1.7, under=.6)]): A[:, i * c:(i + 1) * c] = locks(c, H, **q)
+    for i, q in enumerate([dict(n=9, lam=118, R=5.5, fine=1, seed=3, dens=15, thick=1.5, under=1.1, tip=.94, tb=.5), dict(n=7, lam=96, R=7.5, fine=1, seed=8, dens=17, thick=1.5, under=1.1, tip=.94, tb=.5), dict(n=8, lam=150, R=5, fine=1, seed=14, taper=.80, dens=15, thick=1.5, under=1.1, tip=.94, tb=.5), dict(n=5, lam=104, R=9, fine=1, seed=21, spread=.75, taper=.70, dens=11), dict(n=9, lam=44, R=9, fine=1, seed=33, swirl=1, dens=13, taper=.84, thick=1.7, under=.75), dict(n=8, lam=52, R=11, fine=1, seed=41, swirl=1, dens=14, taper=.80, thick=1.7, under=.6)]): A[:, i * c:(i + 1) * c] = locks(c, H, **q)
     A[:256, 768:896] = knot(128, 256, 5); q = locks(c, 256, n=8, lam=230, R=3, fine=1, seed=77, dens=16, spread=1.25, taper=1.4, thick=1.8, under=1.4); q[..., 0] = np.where(q[..., 1] > 100, q[..., 0], 46) * .74; q[..., 1] = 255; A[:256, 896:1024] = q; A[256:, 768:896] = rings(c, 256, 52, 210, True); A[256:, 896:1024] = rings(c, 256, 61, 105, False)
     v, a = A[..., 0], A[..., 1]; m = a > 100; q = Image.fromarray(v.astype(np.uint8)); far = v.copy(); w = m.astype(np.float32)
     for s in (2, 6, 18): b = lambda z: cv2.GaussianBlur(z.astype(np.float32), (0, 0), s); f = b(v * m) / np.maximum(b(w), 1e-3); far = np.where(m | (b(w) < .02), far, f); 
@@ -69,12 +69,12 @@ class Head:
 def strands(h, S, seed=1):
     """middle lines of the strips: [strip, point, 3], outward normals, and how far along"""
     r = np.random.default_rng(seed); P, N, q = h.roots(S['n'], seed, S.get('keep')); n = len(P); M = S['steps']; Ls = S['len'] * r.uniform(1 - S.get('var', .14), 1 + S.get('var', .14), n); front = step(q[:, 2], .25, .85); back = step(-q[:, 2], .1, .8); Ls *= 1 - S.get('fr', .12) * front
-    side = np.where(np.abs(P[:, 0] - S.get('part', .0)) < .004, r.choice([-1, 1], n), np.sign(P[:, 0] - S.get('part', .0))); out = nrm(P - h.C); d = nrm(np.stack([side * (1.0 - .75 * back), .10 + 0 * side - .9 * back, -.25 - .55 * front - .2 * back], -1) + r.normal(0, S.get('mess', .10), (n, 3))); layer = r.uniform(0, 1, n); fb = np.where(P[:, 2] - h.hz > .035, 1., -1.) * np.where(r.uniform(0, 1, n) < .18, -1, 1); rmax = S.get('rmax', .125); p = P + N * (.003 + .006 * layer[:, None]); X = [p.copy()]; NN = [out.copy()]; ds = Ls / M; v = d
+    side = np.where(np.abs(P[:, 0] - S.get('part', .0)) < .004, r.choice([-1, 1], n), np.sign(P[:, 0] - S.get('part', .0))); out = nrm(P - h.C); d = nrm(np.stack([side * (1.0 - .75 * back), .10 + 0 * side - .9 * back, -.25 - .55 * front - .2 * back], -1) + r.normal(0, S.get('mess', .10), (n, 3))); layer = r.uniform(0, 1, n); fb = np.where(P[:, 2] - h.hz > .035, 1., -1.) * np.where(r.uniform(0, 1, n) < .18, -1, 1); rmax = S.get('rmax', .108); p = P + N * (.003 + .006 * layer[:, None]); X = [p.copy()]; NN = [out.copy()]; ds = Ls / M; v = d
     for i in range(M):
         t = (i + 1) / M; g = np.array([0, -1., 0]); a = S.get('stiff', .55) * (1 - t) ** 1.2; v = nrm(v * a + g * (1 - a) * 1.0 + r.normal(0, S.get('mess', .10) * .35, (n, 3))); cn, nn = h.near(p); v = nrm(v - nn * np.minimum(0, (v * nn).sum(1, keepdims=True))); p = p + v * ds[:, None]
-        dn = step(h.hy + .01 - p[:, 1], 0, .06)[:, None]; v = nrm(v + np.array([0, 0, 1.]) * (fb * .75)[:, None] * dn * step(p[:, 1], h.hy - .24, h.hy - .10)[:, None]); cn, nn = h.near(p); low = step(h.hy - .02 - p[:, 1], 0, .12); off = (S['vol'] * (.30 + .70 * layer) * step(np.full(n, t), 0, .35) * (1 - .55 * low * (1 - S.get('wide', 0))) + .004); dist = ((p - cn) * nn).sum(1); p = p + nn * np.maximum(0, off - dist)[:, None]
-        face = step(p[:, 2] - h.hz, .045, .075) * step(h.hy + .165 - p[:, 1], 0, .03) * step(p[:, 1], h.hy - .16, h.hy - .10); lim = .070 + .010 * layer; ax = np.abs(p[:, 0]); push = np.maximum(0, lim - ax) * face; p[:, 0] += np.where(p[:, 0] >= 0, 1, -1) * push; p[:, 2] -= push * .5
-        ax2 = p[:, [0, 2]] - np.array([0, h.hz - .01]); rr = np.linalg.norm(ax2 / np.array([1., 1.22]), axis=1); lim2 = rmax + .02 * layer + step(p[:, 1], h.hy - .06, h.hy + .06) * .05; k = np.minimum(1, lim2 / np.maximum(rr, 1e-6)); p[:, [0, 2]] = np.array([0, h.hz - .01]) + ax2 * k[:, None]
+        dn = step(h.hy + .01 - p[:, 1], 0, .06)[:, None]; v = nrm(v + np.array([0, 0, 1.]) * (fb * (.75 + 1.1 * step(np.abs(p[:, 0]), .055, .10)))[:, None] * dn * step(p[:, 1], h.hy - .24, h.hy - .10)[:, None]); cn, nn = h.near(p); low = step(h.hy - .02 - p[:, 1], 0, .12); ear = step(p[:, 1], h.hy + .03, h.hy + .14); off = (S['vol'] * (.30 + .70 * (layer * (1 - ear) + (.55 + .2 * (layer - .5)) * ear)) * step(np.full(n, t), 0, .35) * (1 - .55 * low * (1 - S.get('wide', 0))) + .004); dist = ((p - cn) * nn).sum(1); p = p + nn * np.maximum(0, off - dist)[:, None]
+        face = step(p[:, 2] - h.hz, .045, .075) * step(h.hy + .165 - p[:, 1], 0, .03); lim = .066 + .010 * layer - .016 * step(h.hy - .06 - p[:, 1], 0, .12); ax = np.abs(p[:, 0]); push = np.maximum(0, lim - ax) * face; p[:, 0] += np.where(p[:, 0] >= 0, 1, -1) * push; p[:, 2] -= push * .5
+        ax2 = p[:, [0, 2]] - np.array([0, h.hz - .01]); rr = np.linalg.norm(ax2 / np.array([1., 1.22]), axis=1); lim2 = rmax + .02 * layer * S.get('loose', .5) + step(p[:, 1], h.hy - .06, h.hy + .06) * .05; k = np.minimum(1, lim2 / np.maximum(rr, 1e-6)); p[:, [0, 2]] = np.array([0, h.hz - .01]) + ax2 * k[:, None]
         X.append(p.copy()); o = p - np.array([0, 0, h.hz - .01]); o[:, 1] = 0; NN.append(nrm(nn * .6 + nrm(o) * .6))
     X = np.stack(X, 1); NN = nrm(np.stack(NN, 1))
     if S.get('curl'): t = np.linspace(0, 1, M + 1); ph = r.uniform(0, 6.283, n); T = nrm(np.gradient(X, axis=1)); B = nrm(np.cross(T, NN)); a = 6.283 * (Ls[:, None] * t[None]) / S['wave'] + ph[:, None]; X = X + (B * np.sin(a)[..., None] + NN * (.5 + .5 * np.cos(a))[..., None]) * (S['curl'] * step(t, .0, .25))[None, :, None]
@@ -84,8 +84,8 @@ def strips(h, S, X, NN, layer, take, wide, segs, seed=5):
     for c in take:
         x, n = X[c][js], NN[c][js]; t = nrm(np.gradient(x, axis=0)); b = nrm(np.cross(t, n)); tl = S['tiles'][r.integers(len(S['tiles']))]; u0, v0, w, hh = TILE[tl]; fl = r.random() < .5; o = len(V); wd = S['w'] * wide * r.uniform(.85, 1.15)
         for i, j in enumerate(js):
-            s = j / M; k = (.80 + .20 * step(s, 0, .22)) * (1 - S.get('thin', .25) * step(s, .7, 1)); nn = nrm(n[i] * .82 + np.array([0, .30, 0])); a = (u0 + 3) / W, (u0 + w - 3) / W; v_ = (v0 + 2 + (hh - 4) * s) / H
-            for e, uu in ((-1, a[1 if fl else 0]), (1, a[0 if fl else 1])): V.append(x[i] + b[i] * wd / 2 * k * e - n[i] * .004 * 0); N.append(nrm(nn + b[i] * e * .35)); U.append((uu, v_))
+            s = j / M; k = (.80 + .20 * step(s, 0, .22)) * (1 - S.get('thin', .25) * step(s, .7, 1)); q = x[i] - h.C; q = q / h.E if q[1] > 0 else q * np.array([1, 0, 1]) / h.E; nn = nrm(nrm(q) * .9 + n[i] * .22 + np.array([0, .22, 0])); a = (u0 + 3) / W, (u0 + w - 3) / W; v_ = (v0 + 2 + (hh - 4) * s) / H
+            for e, uu in ((-1, a[1 if fl else 0]), (1, a[0 if fl else 1])): V.append(x[i] + b[i] * wd / 2 * k * e - n[i] * .004 * 0); N.append(nrm(nn + b[i] * e * .16)); U.append((uu, v_))
         for i in range(segs): a = o + i * 2; I += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
     return V, N, U, I
 def ball(h, at, rad, seed, nu=11, nv=7, bump=.16):
@@ -122,7 +122,7 @@ WAVY, CURLY = ['w0', 'w1', 'w2', 'w3'], ['c0', 'c1']
 STYLE = {
     'f_waves': dict(sex='f', n=96, steps=16, len=.40, w=.050, vol=.026, tiles=WAVY, part=.012, curl=.007, wave=.115, stiff=.62, lods=((1, 1, 8), (2, 1.5, 5), (5, 2.5, 3))),
     'f_long': dict(sex='f', n=92, steps=16, len=.54, w=.050, vol=.018, tiles=['w0', 'w2', 'w2'], part=-.010, curl=.004, wave=.16, stiff=.6, lods=((1, 1, 8), (2, 1.5, 5), (5, 2.5, 3))),
-    'f_curls': dict(sex='f', rmax=.165, cap=0, down=.02, fluff=((.012, 's0'), (.022, 's1'), (.032, 's1')), n=118, steps=14, len=.29, w=.056, vol=.056, tiles=CURLY, part=.008, curl=.010, wave=.075, stiff=.86, wide=.8, mess=.22, thin=.1, lods=((1, 1, 7), (2, 1.5, 4), (5, 2.4, 3))),
+    'f_curls': dict(sex='f', rmax=.142, loose=.9, cap=0, down=.02, fluff=((.012, 's0'), (.022, 's1'), (.032, 's1')), n=118, steps=14, len=.29, w=.062, vol=.044, tiles=CURLY, part=.008, curl=.009, wave=.075, stiff=.8, wide=.6, mess=.16, thin=.1, lods=((1, 1, 7), (2, 1.5, 4), (5, 2.4, 3))),
     'f_bob': dict(sex='f', n=84, steps=12, len=.235, w=.050, vol=.028, tiles=['w1', 'w3', 'w0'], part=.016, curl=.006, wave=.10, stiff=.66, lods=((1, 1, 6), (2, 1.5, 4), (5, 2.4, 2))),
     'f_bun': dict(sex='f', cap=0, n=16, steps=8, len=.13, w=.026, vol=.010, tiles=['w3'], stiff=.2, mess=.3, keep=lambda q, p: (np.abs(q[:, 0]) > .55) & (q[:, 1] < .45), ball=(((0, .222, -.060), (.052, .043, .050)),), lods=((1, 1, 4), (2, 1.4, 3), (99, 2, 2))),
     'f_low': dict(sex='f', cap=0, n=16, steps=8, len=.12, w=.026, vol=.010, tiles=['w3'], stiff=.2, mess=.3, keep=lambda q, p: (np.abs(q[:, 0]) > .55) & (q[:, 1] < .45), ball=(((0, .055, -.150), (.050, .046, .040)),), lods=((1, 1, 4), (2, 1.4, 3), (99, 2, 2))),
