@@ -4,7 +4,7 @@ const w = s => s.trim().split(/\s+/);
 // ---------------------------------------------------------------- options a row may carry
 export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say act need');
 /** options of a single line inside a conversation, and of the conversation itself */
-export const TURN = w('mood shout say act'), TALK = w('id who sex age camp era where hour place rate tags lines');
+export const TURN = w('mood shout say act'), TALK = w('id who sex age camp era where hour place rate tags rel lines');
 export const PLACES = w('kaplan ayalon habima azrieli sarona boulevard mall cafe bus beach stage');
 export const AGES = w('young adult old');
 export const WHERE = w('street car taxi bus shop cafe bench queue rally stage radio bar kiosk restaurant theatre window home');

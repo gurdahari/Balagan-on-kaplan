@@ -89,6 +89,7 @@ export const DO = {
   /** something small from the front of a shop: the player chooses, everybody else just takes something */
   buy(L, a, t, e) {
     const G = GOODS[t.o.u.kind].split(' '), got = id => { e.what = id; L.take(a, id); L.sound('coins', t); const q = voice(t, 4); q.y = t.y; later(L, .8, () => L.say(q, 'l_sold', 0, a)); const h = inHand(L, a); if (h) use(L, a, h); }; if (a !== L.me) { got(any(G)); return; }
+    const F = L.g.fame?.deal(t.o.u); if (F) { const q = voice(t, 4); q.y = t.y; L.g.fame.why(q, 'deal_'+F); if (F === 'no') { e.none = true; return; } if (F === 'gift') { got(any(G)); return; } } /* what the shop remembers of him: life/fame.js */
     e.none = true; L.ask([t.o.u.he, t.o.u.en || t.o.u.he], [...G.map(id => ({ he:`${ITEMS[id].he}, ${ITEMS[id].nis} ₪`, en:`${ITEMS[id].en}, ₪${ITEMS[id].nis}`, run:() => { if (!L.pay(ITEMS[id].nis)) return; got(id); e.none = false; L.g.emit('event', e); } })), { he:'לא, תודה', en:'No, thank you', run:() => {} }], { s:9 });
   },
   steal(L, a, t, e) { const id = any(GOODS[t.o.u.kind].split(' ')), seen = R() < .55+(a === L.me && L.g.player.speed > 1.5 ? .2 : 0); e.what = id; L.take(a, L.thing(id, { from:t })); if (!seen) { e.k = .12; e.r = 3; e.ok = true; return; } e.caught = true; const q = voice(t, 4); q.y = t.y; later(L, .7, () => L.say(q, 'l_shop_thief', 0, a)); L.g.emit('crime', { kind:'theft', x:t.x, z:t.z, caught:true }); },

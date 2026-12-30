@@ -54,10 +54,15 @@ const M = [
   ['walkbar',['carry_walk','walk_neutral_1'],             4,0, 0, 0, {}, 'n'],
   // somebody on the stage has made a joke
   ['laugh',  ['laugh','talk_excited'],                    1,1, 0, 0, {}, 'r'],
+  // the ordinary streets: on a chair or a bench, runners, people with bags, smokers (js/town)
+  ['chair',  ['sit_chair'],                               1,1, 0, 0, {}, 's'],
+  ['jog',    ['run_slow','run_neutral_1'],                4,0, 0, 0, {}, 's'],
+  ['load',   ['walk_load','walk_bags'],                   4,0, 0, 0, {}, 's'],
+  ['smoke',  ['smoke'],                                   1,0, 0, 0, {}, 's'],
 ];
 /** people flee faster than the calm run of the clip */
 const RATE = { run:1.32 };
-export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 48, AZ = 5;
+export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 56, AZ = 5;
 /** what people nearby do instead of the plain motion: [clip, share, things in the hands, pictures per beat (missing = the clip runs in its own time), part of the clip]. The small pictures far away keep the plain one */
 const VAR = {
   idle:[['idle_pockets',.22],['idle_look_around',.16],['drink_idle',.07,[['water_bottle','handR']]],['idle_neutral_4',.12],['fid_look_1',.10],['fid_neck',.05]],
