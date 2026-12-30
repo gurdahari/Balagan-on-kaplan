@@ -1,0 +1,60 @@
+// One mission being played: its people and vehicles, the current step, limits, checkpoints. The steps themselves are described in data/missions, their rules in steps.js.
+import { t } from '../core/i18n.js';
+import { clamp, dist2 } from '../core/util.js';
+import { Actor, Ride } from './actors.js';
+import { KIND } from './steps.js';
+import { make } from './props.js';
+import { walk, drive } from './nav.js';
+import { COL } from './marks.js';
+import { clock } from './panel.js';
+import { PLACES } from '../../data/missions/places.js';
+const G3 = [.94,.94,.94];
+/** a thing that stands in the world */
+class Thing { constructor(ms, o) { const g = ms.g; this.ms = ms; this.x = o.x; this.z = o.z; this.yaw = o.yaw || 0; this.y = o.y ?? g.phys.floor(o.x, o.z, g.city.T(o.x, o.z)+2, 5) ?? g.city.T(o.x, o.z)+.14; this.kind = o.thing; this.o = make(g, o.thing); this.o.position.set(this.x, this.y+(o.up || 0), this.z); this.o.rotation.y = this.yaw; if (o.s) this.o.scale.setScalar(o.s); g.R.scene.add(this.o); if (o.solid) this.box = g.phys.prop('box', [this.x, this.y+o.solid[1], this.z, ...o.solid], this.yaw); } get head() { return this.y+1; } gone() { this.o.removeFromParent(); if (this.box) this.ms.g.phys.drop(this.box); } }
+export { Thing };
+export class Run {
+  constructor(ms, M) { this.ms = ms; this.g = ms.g; this.M = M; this.A = {}; this.F = {}; this.X = new Map(); this.guards = []; this.i = -1; this.cp = 0; this.T = 0; this.dents = 0; this.shots = 0; this.tries = 0; this.rows = []; this.bonus = M.pay || 0; }
+  // ------------------------------------------------------------------ where things are
+  /** name of a person, vehicle or place, coordinates or a function -> { x, z, yaw } */
+  at(r) { if (typeof r === 'function') r = r(this); if (r === 'me') return this.g.player.pos; if (typeof r === 'string') { const a = this.A[r]; if (a) return a; const p = PLACES[r]; if (!p) throw new Error('place '+r); return { x:p[0], z:p[1], yaw:p[2] || 0, y:p[3] }; } if (Array.isArray(r)) return { x:r[0], z:r[1], yaw:r[2] || 0, y:r[3] }; return r; }
+  dist(r) { const a = this.at(r), p = this.g.player.pos; return Math.hypot(a.x-p.x, a.z-p.z); }
+  level(r) { const a = this.at(r); return a.y === undefined ? 0 : Math.abs(a.y-this.g.player.pos.y); }
+  // ------------------------------------------------------------------ people and vehicles
+  spawn(S) { for (const k in S) { this.drop(k); const o = S[k], p = this.at(o.at || 'me'), q = { ...o, x:p.x, z:p.z, yaw:o.yaw ?? p.yaw ?? 0, y:o.y ?? (o.at && (Array.isArray(o.at) || typeof o.at === 'string' && !this.A[o.at]) ? p.y : undefined) }; const a = this.A[k] = o.car ? new Ride(this.ms, k, q) : o.thing ? new Thing(this.ms, q) : new Actor(this.ms, k, q); if (o.load) for (const l of o.load) a.put(...l); if (o.in) a.board(this.A[o.in[0]], o.in[1]); } }
+  drop(k) { const a = this.A[k]; if (!a) return; a.gone(); delete this.A[k]; this.g.missions.marks.clear('a:'+k); }
+  clear() { for (const k of Object.keys(this.A)) if (!(this.A[k] instanceof Ride)) this.drop(k); for (const k of Object.keys(this.A)) this.drop(k); this.guards.length = 0; for (const k of this.X.keys()) this.ms.panel.unstat(k); this.X.clear(); this.ms.panel.wipe(); this.ms.panel.beat(null); this.ms.marks.wipe('r:'); this.ms.marks.wipe('a:'); this.carry(null); this.g.route = null; }
+  /** the player carries something with both hands: no running, no fighting */
+  carry(kind) { const H = this.g.player.hero; H.wear = H.wear.filter(w => !w.mi); this.load = kind; if (kind) { const w = [kind, 'chest', [0, kind === 'mi_speaker' ? -.12 : -.10, .34]]; w.mi = 1; H.wear.push(w); H.an.layer('arms', 'carry', { mask:'arms', fade:.25 }); } else H.an.layer('arms', null, { mask:'arms', fade:.25 }); }
+  // ------------------------------------------------------------------ meters: bars that rise or fall while playing
+  /** o: { label, v, rate per second, col, low: text of the failure at zero, full, show } */
+  meter(k, o) { this.X.set(k, { v:1, rate:0, ...this.X.get(k), ...o }); return this.X.get(k); }
+  add(k, d) { const q = this.X.get(k); if (q) q.v = clamp(q.v+d); }
+  unmeter(k) { this.X.delete(k); this.ms.panel.unstat(k); }
+  // ------------------------------------------------------------------ steps
+  /** what a step changes in the world; done again without a sound when a checkpoint is restored */
+  fx(s, quiet) { const g = this.g; if (s.hours !== undefined || s.weather) g.sky.set(s.hours, s.weather); if (s.drop) for (const k of s.drop) this.drop(k); if (s.spawn) this.spawn(typeof s.spawn === 'function' ? s.spawn(this) : s.spawn); if (s.set) Object.assign(this.F, s.set); if (s.meter) for (const k in s.meter) s.meter[k] ? this.meter(k, s.meter[k]) : this.unmeter(k); if (s.fx) s.fx(this, quiet); if (s.music !== undefined) this.ms.music(s.music); if (s.cars !== undefined) g.cars.density = s.cars; if (s.unload) this.carry(null); }
+  start(from = 0) { this.i = from-1; this.next(); }
+  next() { const L = this.M.steps; if (this.s) { const s = this.s; KIND[s.k].stop?.(this, s); s.after?.(this); this.s = null; this.sign(null); this.ms.panel.unstat('time'); if (this.over) return; } this.i++; while (L[this.i]?.if && !L[this.i].if(this)) this.i++; const s = L[this.i]; if (!s) { this.ms.win(); return; } this.begin(s); }
+  begin(s) { this.s = s; this.t = 0; this.left = typeof s.time === 'function' ? s.time(this) : s.time || 0; this.home = null; this.goalT = undefined; if (s.cp) this.cp = this.i; this.fx(s); if (s.say) this.ms.talk.say(typeof s.say === 'function' ? s.say(this) : s.say); this.goal(s.goal); KIND[s.k].start?.(this, s); if (s.cp) this.ms.saved(); }
+  goal(g, v) { const x = typeof g === 'function' ? g(this) : g; const text = x ? t(x, v) : ''; if (text !== this.goalT) { this.goalT = text; this.g.hud.objective(text); } }
+  /** put the world back to the last checkpoint */
+  restore(i = this.cp) { const L = this.M.steps, s = L[i], C = s.cp === true ? {} : s.cp || {}, P = this.g.player; this.over = false; this.s = null; this.guards.length = 0; this.i = -1; if (P.car) P.leaveNow(); this.ms.alive(); this.clear(); this.F = {}; this.ms.start0(this.M); for (let k = 0; k < i; k++) { const q = L[k]; if (q.if && !q.if(this)) continue; this.fx(q, true); q.after?.(this, true); } for (const k in C.put || {}) { const a = this.A[k], p = this.at(C.put[k]); if (a instanceof Ride) a.place(p.x, p.z, p.yaw || 0); else if (a) { a.p.x = p.x; a.p.z = p.z; a.p.yaw = p.yaw || 0; a.p.y = undefined; } } const at = this.at(C.at || this.M.at); if (C.in) P.enter(this.A[C.in].c, true); else P.place(at.x, at.z, at.yaw || 0, at.y); this.g.rig.yaw = C.in ? this.A[C.in].yaw : at.yaw || 0; this.g.rig.pitch = .12; this.g.rig.cut(); }
+  fail(why) { if (this.over) return; this.over = true; this.ms.lost(why); }
+  // ------------------------------------------------------------------ signs for the player
+  ring(r, o = {}) { const a = this.at(r); this.ms.marks.set('r:goal', { shape:'ring', x:a.x, z:a.z, y:a.y !== undefined && !(a instanceof Actor || a instanceof Ride) ? a.y : undefined, r:o.r || 1.5, h:o.h || 1.6, col:o.col || COL.goal }); this.to = a; this.tc = o.col || COL.goal; }
+  arrow(k, col = COL.friend) { const a = this.A[k]; if (a) this.ms.marks.set('a:'+k, { shape:'arrow', x:a.x, y:a.head+.12, z:a.z, col }); }
+  sign(k) { this.ms.marks.clear('r:goal'); this.ms.marks.wipe('a:'); this.to = null; if (k) this.arrow(k); }
+  /** way on the small map; only calculated anew when it matters */
+  way(r, o = {}) { const g = this.g, a = r && this.at(r), p = g.player.pos, T = g.time; if (!a) { g.route = null; this.wy = null; return; } const w = this.wy; if (w && T < w.t && Math.hypot(w.x-a.x, w.z-a.z) < 12 && w.car === !!g.player.car) { if (Math.hypot(a.x-p.x, a.z-p.z) < 12) g.route = null; return; } const v = g.player.car?.v, pts = v ? drive(g, [[p.x, p.z], [a.x, a.z]], v.y, { x:v.fx, z:v.fz }) : walk(g, p.x, p.z, a.x, a.z); this.wy = { t:T+(o.live ? .9 : 1.7), x:a.x, z:a.z, car:!!v }; g.route = pts ? { pts:[...pts, [a.x, 0, a.z]], col:o.col || '#ffb52e' } : null; }
+  // ------------------------------------------------------------------ frame
+  tick(dt) {
+    if (this.over || !this.s) return; const g = this.g, ms = this.ms, P = g.player, s = this.s; this.T += dt; this.t += dt; for (const [k, q] of this.X) { if (!this.hush) q.v = clamp(q.v+q.rate*dt); if (q.tick) q.tick(this, q, dt); if (q.label) ms.panel.stat(k, { label:q.label, v:q.v, col:q.col ? typeof q.col === 'function' ? q.col(q.v) : q.col : q.v < .3 ? '#ff6a4d' : '#ffb52e', warn:q.low ? q.v < .18 : false }); if (q.v <= 0 && q.low) { this.fail(q.low); return; } }
+    if (this.left > 0) { this.left -= dt; ms.panel.stat('time', { label:'m_time', text:clock(this.left), warn:this.left < 12 }); if (this.left <= 0) { if (s.out) { s.out(this); this.left = 0; } else { this.fail(s.late || 'm_late'); return; } } }
+    for (const k in this.A) { const a = this.A[k]; if (a instanceof Ride && a.o.need && a.c.gone) { this.fail('m_wreck'); return; } if (a instanceof Ride && a.o.need && a.health < .1) { this.fail('m_wreck'); return; } if (a instanceof Actor && a.o.need && a.out && !a.car) { this.fail(a.o.lost || 'm_hurt'); return; } } for (const q of this.guards) this.watch(q, dt); if (this.over) return; s.bg?.(this, dt); if (this.over || this.s !== s) return;
+    // sitting in the right vehicle?
+    if (s.in && !this.A[s.in]?.mine) { const r = this.A[s.in]; if (r) { this.home = s.in; this.ms.marks.clear('r:goal'); this.arrow(s.in, COL.friend); this.goal('m_backin', { car:t(r.name || 'm_car') }); this.way(s.in); return; } } else if (this.home) { this.ms.marks.clear('a:'+this.home); this.home = null; this.goalT = undefined; this.goal(s.goal); this.wy = null; }
+    if (KIND[s.k].tick(this, s, dt) && !this.over && this.s === s) this.next();
+  }
+  /** somebody on guard: { who, r, wide, seen } - being in front of the eyes fills his attention */
+  watch(q, dt) { const a = this.A[q.who], P = this.g.player; if (!a || !a.p) return; const p = P.pos, dx = p.x-a.x, dz = p.z-a.z, d = Math.hypot(dx, dz), f = d ? (dx*Math.sin(a.p.yaw)+dz*Math.cos(a.p.yaw))/d : 1, r = q.r*(P.crouch ? .6 : 1); let see = d < r && f > (q.wide ?? .55) || d < 1.7; if (see && this.g.phys.cast(a.x, a.y+1.6, a.z, dx/d, (p.y+1.3-a.y-1.6)/d, dz/d, d-.5) !== Infinity) see = false; q.v = clamp((q.v || 0)+(see ? dt*(1.5-d/r)*(q.k || 1.1) : -dt*.35)); this.arrow(q.who, q.v > .55 ? COL.foe : q.v > .05 ? COL.goal : COL.next); const top = Math.max(...this.guards.map(e => e.v || 0)); this.ms.panel.stat('eye', { label:'m_eye', v:top, col:top > .55 ? '#ff6a4d' : '#ffb52e', warn:top > .75 }); if (q.v >= 1) { a.face(p); if (q.seen) q.seen(this, q); else this.fail(q.lost || 'm_seen'); } }
+}
