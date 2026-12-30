@@ -82,10 +82,12 @@ export class Run {
     J.jam = v && v.input.throttle > .3 && v.speed < .8 ? J.jam+.5 : Math.max(0, J.jam-1); const d = a ? Math.hypot(a.x-p.x, a.z-p.z) : 0; J.way = d > 40 && this.wy && !g.route ? J.way+.5 : 0; if (d > 25 && /^(go|enter|collect|carry|talk|race|tow|photo)$/.test(s.k)) { if (d < J.best-8) { J.best = d; J.idle = 0; } else J.idle += .5; } else J.idle = 0;
     this.offer = J.jam > 5 || J.way > 4 || J.idle > (s.in ? 60 : 120);
   }
+  /** the middle of the lane nearest to a vehicle: a good place to begin again, clear of walls and kerbs */
+  lane(n, r) { const G = this.g.graph, l = n.l, s = clamp(n.s, Math.min(4, l.len/2), Math.max(l.len-4, l.len/2)); let b = null, bd = 1e9; for (const o of l.off || [0]) { const p = G.at(l, s, o), d = Math.hypot(p.x-r.x, p.z-r.z); if (d < bd) { bd = d; b = { x:p.x, z:p.z, yaw:Math.atan2(p.dx, p.dz) }; } } return b; }
   /** driving: remembers a good place on the road every few seconds, the next attempt starts there */
   remember(s, dt) {
     if (!s.in || s.k !== 'go' && s.k !== 'chase' || (this.memT = (this.memT ?? 1)-dt) > 0) return; this.memT = 1; const r = this.A[s.in], v = r?.c.v; if (!v || this.t < 6 || this.mem && this.mem.i === this.i && this.t-this.mem.t < 8 || v.up < .85 || v.fallen || v.speed < 2) return;
-    const n = this.g.graph.nearest(r.x, r.z, r.y, 5); if (!n) return; const B = { i:this.i, t:this.t, left:this.left, X:[...this.X].map(([k, q]) => [k, q.v]), put:{ [s.in]:{ x:r.x, z:r.z, yaw:r.yaw } } }; if (KIND[s.k].keep?.(this, s, B) !== false) this.mem = B;
+    const n = this.g.graph.nearest(r.x, r.z, r.y, 5); if (!n) return; const B = { i:this.i, t:this.t, left:this.left, X:[...this.X].map(([k, q]) => [k, q.v]), put:{ [s.in]:this.lane(n, r) } }; if (KIND[s.k].keep?.(this, s, B) !== false) this.mem = B;
   }
   /** somebody on guard: { who, r, wide, seen } - being in front of the eyes fills his attention */
   watch(q, dt) { const a = this.A[q.who], P = this.g.player; if (!a || !a.p) return; const p = P.pos, dx = p.x-a.x, dz = p.z-a.z, d = Math.hypot(dx, dz), f = d ? (dx*Math.sin(a.p.yaw)+dz*Math.cos(a.p.yaw))/d : 1, r = q.r*(P.crouch ? .6 : 1); let see = d < r && f > (q.wide ?? .55) || d < 1.7; if (see && this.g.phys.cast(a.x, a.y+1.6, a.z, dx/d, (p.y+(P.crouch ? .62 : 1.3)-a.y-1.6)/d, dz/d, d-.5) !== Infinity) see = false; q.v = clamp((q.v || 0)+(see ? dt*(1.5-d/r)*(q.k || 1.1)*.8*this.ease : -dt*.35)); this.arrow(q.who, q.v > .55 ? COL.foe : q.v > .05 ? COL.goal : COL.next); const top = Math.max(...this.guards.map(e => e.v || 0)); this.ms.panel.stat('eye', { label:'m_eye', v:top, col:top > .55 ? '#ff6a4d' : '#ffb52e', warn:top > .75 }); if (q.v >= 1) { a.face(p); if (q.seen) q.seen(this, q); else this.fail(q.lost || 'm_seen'); } }
