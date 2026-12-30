@@ -31,15 +31,17 @@ const MODES = {
 };
 /** what the moods are called for the sound system */
 const HEAR = { calm:'talk', listen:'listen', clap:'clap', cheer:'cheer', chant:'chant', jump:'chant', light:'silence', sing:'sing', boo:'boo' };
+/** while one voice calls, the others clap along and wait for their turn */
+MODES.call = [['clap',.40,'chant',.10,'listen',.18], ['clap',.34,'chant',.08,'listen',.16,'film',.06], ['clap',.22,'chant',.05,'listen',.18,'arms',.12,'film',.06], ['clap',.08,'listen',.18,'arms',.16,'talk',.12,'film',.07]];
 export const DENS = d => { const D = PLACE.density; for (let i = 1; i < D.length; i++) if (d < D[i][0]) { const a = D[i-1], b = D[i]; return a[1]+(b[1]-a[1])*(d-a[0])/(b[0]-a[0]); } return D[D.length-1][1]*Math.max(0, 1-(d-740)/60); };
 export class Crowd {
   constructor(g) {
-    this.g = g; this.CELL = CELL; this.GZ = NZ; this.shoves = SHOVES; this.n = 0; this.t = 0; this.beat = 0; this.fear = 0; this.on = false; this.full = []; this.near = { low:13, medium:17, high:23, ultra:28 }[g.R.preset] || 17; this.cap = { low:22, medium:36, high:56, ultra:74 }[g.R.preset] || 36; this.reach = 4; this.mode = 'calm'; this.r = Math.random; this.hush = 0; this.hear = { dir:new Float32Array(8), near:0, all:0, heat:0, mode:'talk', chant:null, t0:0 }; this.song = null; this.flow = new Flow(this); this.QA = pool(4096); this.QB = pool(8192); this.QC = pool(4096); this.ur = []; this.block = null; this.bl = { x:0, z:0, l:0 }; this.dens = new Uint16Array((NX>>1)*(NZ>>1)); this.sum = new Float32Array(8);
+    this.g = g; this.CELL = CELL; this.GZ = NZ; this.shoves = SHOVES; this.n = 0; this.t = 0; this.beat = 0; this.fear = 0; this.on = false; this.full = []; this.near = { low:13, medium:17, high:23, ultra:28 }[g.R.preset] || 17; this.cap = { low:22, medium:36, high:56, ultra:74 }[g.R.preset] || 36; this.reach = 4; this.mode = 'calm'; this.r = Math.random; this.hush = 0; this.hear = { dir:new Float32Array(8), near:0, all:0, heat:0, mode:'talk', chant:null, t0:0, t1:0, lead:null }; this.song = null; this.flow = new Flow(this); this.QA = pool(4096); this.QB = pool(8192); this.QC = pool(4096); this.ur = []; this.block = null; this.bl = { x:0, z:0, l:0 }; this.dens = new Uint16Array((NX>>1)*(NZ>>1)); this.sum = new Float32Array(8);
     this.brain = (p, dt) => this.mind(p, dt); g.on('harm', e => { if (this.on && this.inside(e.p.x, e.p.z)) this.scare(e.p.x, e.p.z, e.dead ? 16 : e.how === 'fist' ? 3.5 : 8, e.how === 'fist' ? .4 : .8); }); g.on('crash', (c, e) => { if (this.on && e.dv > 2.4 && this.inside(e.x, e.z)) this.scare(e.x, e.z, 9, .7); });
   }
   /** is anybody of the crowd close to this spot? */
   near2(x, z, r = 8) { return this.on && this.find(x, z, r, this.QC) > 2; }
-  inside(x, z, m = 0) { return x > PLACE.x0-m && x < PLACE.x1+20+m && z > PLACE.z0-m && z < PLACE.z1+m; }
+  inside(x, z, m = 0) { return x > PLACE.x0-m && x < PLACE.x1+20+m && z > PLACE.z0-m && z < PLACE.z1+m || this.low && x > 598-m && x < 706+m && z > -346-m && z < -60+m; }
   // ------------------------------------------------------------------ setting up
   /** half-metre map of the places where somebody can stand: 0 no, 1 pavement and square, 2 roadway */
   raster(keep = []) {
@@ -55,7 +57,11 @@ export class Crowd {
   /** can somebody go there? in the closed street from the exact map, elsewhere by the kind of ground */
   open(x, z) { const i = Math.floor((x-this.x0)/RS), j = Math.floor((z-this.z0)/RS); return i >= 0 && j >= 0 && i < this.W && j < this.H ? this.R[j*this.W+i] > 0 : WALK.has(this.g.ground.surface(x, z)); }
   /** height of the feet, good enough for everybody who is on the way */
-  level(x, z) { const f = this.free(x, z); return this.g.city.T(x, z)+(f === 2 || !f && ROAD.has(this.g.ground.surface(x, z)) ? .02 : .13); }
+  level(x, z) { if (x > 597 && x < 789 && z < -62 && z > -420) return this.deep(x, z); const f = this.free(x, z); return this.g.city.T(x, z)+(f === 2 || !f && ROAD.has(this.g.ground.surface(x, z)) ? .02 : .13); }
+  /** the same down on the Ayalon and its ramp, where the map of the terrain is of no use: floor heights every two metres, looked up once */
+  deep(x, z) {
+    const D = this.dp ||= new Float32Array(97*180).fill(1e9), g = this.g, u = (x-596)/2, v = (z+420)/2, i = Math.floor(u), j = Math.floor(v), a = u-i, b = v-j, h = (i, j) => { const k = i*180+j; if (D[k] > 1e8) D[k] = (g.phys.floor(596+i*2, j*2-420, g.city.T(596+i*2, j*2-420)+1.5, 30) ?? g.city.T(596+i*2, j*2-420))+.01; return D[k]; }; return (h(i, j)*(1-a)+h(i+1, j)*a)*(1-b)+(h(i, j+1)*(1-a)+h(i+1, j+1)*a)*b;
+  }
   /** finds a place for n people: dense at the stage, looser towards Ibn Gabirol, never closer than two shoulders */
   place(n, seed) {
     const P = PLACE, r = rng(seed), S = P.stage, L = []; let sum = 0; for (let x = P.x0; x < P.x1; x++) for (let z = P.z0-7; z < P.z1+7; z++) { const f = this.free(x+.5, z+.5); if (!f) continue; const out = z < P.z0 || z >= P.z1; if (out && f !== 2) continue; const d = S.x-x; if (d < 11) continue; const w = Math.sin(x*.11+Math.sin(z*.17)*2)*Math.sin(z*.23+x*.031), q = DENS(d)*(out ? .4 : f === 2 ? 1 : .6)*(.86+.24*w); L.push([x, z, q, d]); sum += q; }
@@ -99,7 +105,7 @@ export class Crowd {
   begin() { const L = this.bans; this.own = L.length; L.push({ x:0, y:-50, z:0, yaw:0, size:0, seed:.37, ds:-1, sign:false, cell:FLAGS.IL, w:1.25, h:.91, pole:1.15 }); this.ban.build(L, this.tex); this.ban.size[this.own] = 1; this.bans = null; this.on = true; }
   /** rings of drummers with somebody who leads the chants through a megaphone */
   band() {
-    const S = PLACE.stage, F = this.F, n = this.n, out = [], put = (a, x, z, yaw) => { this.hx[a] = F[a*FS] = x; this.hz[a] = F[a*FS+2] = z; if (yaw !== null) this.hw[a] = F[a*FS+3] = yaw; this.link(a, x, z); }; this.gear(); for (const [dx, cz] of BANDS) { const cx = S.x+dx, L = []; for (let a = 0; a < n; a++) { const o = a*FS, d = (F[o]-cx)**2+(F[o+2]-cz)**2; if (d < 30 && this.role[a] === 0) L.push([d, a]); } if (L.length < 12) continue; L.sort((p, q) => p[0]-q[0]); L.slice(0, 8).forEach(([, a], i) => { const lead = i === 0; this.role[a] = F[a*FS+7] = (lead ? MV.mega : MV.drum)+1; const A = i*.8976, R = lead ? 0 : 1.35; put(a, cx+Math.sin(A)*R, cz+Math.cos(A)*R, lead ? Math.atan2(S.x-cx, S.z-cz) : A+Math.PI); }); for (const [d, a] of L.slice(8)) if (d < 4.6) { const o = a*FS, k = 2.25/Math.max(.3, Math.sqrt(d)), x = cx+(F[o]-cx)*k, z = cz+(F[o+2]-cz)*k; put(a, x, z, this.role[a] === 0 ? Math.atan2(cx-x, cz-z) : null); } out.push({ x:cx, z:cz, y:this.g.city.T(cx, cz)+1.1 }); } return out;
+    const S = PLACE.stage, F = this.F, n = this.n, out = [], put = (a, x, z, yaw) => { this.hx[a] = F[a*FS] = x; this.hz[a] = F[a*FS+2] = z; if (yaw !== null) this.hw[a] = F[a*FS+3] = yaw; this.link(a, x, z); }; this.gear(); for (const [dx, cz] of BANDS) { const cx = S.x+dx, L = []; for (let a = 0; a < n; a++) { const o = a*FS, d = (F[o]-cx)**2+(F[o+2]-cz)**2; if (d < 30 && this.role[a] === 0) L.push([d, a]); } if (L.length < 12) continue; L.sort((p, q) => p[0]-q[0]); L.slice(0, 8).forEach(([, a], i) => { const lead = i === 0; this.role[a] = F[a*FS+7] = (lead ? MV.mega : MV.drum)+1; const A = i*.8976, R = lead ? 0 : 1.35; put(a, cx+Math.sin(A)*R, cz+Math.cos(A)*R, lead ? Math.atan2(S.x-cx, S.z-cz) : A+Math.PI); }); for (const [d, a] of L.slice(8)) if (d < 4.6) { const o = a*FS, k = 2.25/Math.max(.3, Math.sqrt(d)), x = cx+(F[o]-cx)*k, z = cz+(F[o+2]-cz)*k; put(a, x, z, this.role[a] === 0 ? Math.atan2(cx-x, cz-z) : null); } out.push({ x:cx, z:cz, y:this.g.city.T(cx, cz)+1.1, ids:L.slice(0, 8).map(q => q[1]) }); } this.megas = out.map(b => b.ids[0]); return out;
   }
   /** drum on a strap and megaphone */
   gear() {
@@ -114,8 +120,12 @@ export class Crowd {
   // ------------------------------------------------------------------ what everybody does
   /** a new mood; it travels through the street from the stage like the sound does. other = the counter rally */
   set(mode, other) {
-    const N = CU.uMd.value, M = MODES[mode], q = CU.uCr2.value; if (other) { this.mode2 = mode; q.y = this.tc2 = this.t; } else { this.mode = mode; q.x = this.tc = this.t; } for (let z = other ? 4 : 0, e = other ? 5 : 4; z < e; z++) { const m = M[other ? 0 : z]; let s = 0; for (let i = 0; i < 8; i++) { const v = N[z*8+i], name = m[i*2]; v.z = v.x; v.w = v.y; if (name) { s += m[i*2+1]; v.x = s; v.y = MV[name]; } else { v.x = -1; v.y = 0; } } }
+    const N = CU.uMd.value, M = MODES[mode], q = CU.uCr2.value; if (other) { this.mode2 = mode; q.y = this.tc2 = this.t; } else { if (mode !== 'call') { this.mode = mode; if (mode !== 'chant') this.bars = null; } q.x = this.tc = this.t; } for (let z = other ? 4 : 0, e = other ? 5 : 4; z < e; z++) { const m = M[other ? 0 : z]; let s = 0; for (let i = 0; i < 8; i++) { const v = N[z*8+i], name = m[i*2]; v.z = v.x; v.w = v.y; if (name) { s += m[i*2+1]; v.x = s; v.y = MV[name]; } else { v.x = -1; v.y = 0; } } }
   }
+  /** a chant from beat b0 on (a bar line): bars = [length of the call, length of the answer], lead = who calls */
+  sing(id, b0, bars, lead) { this.song = id; this.b0 = b0; this.lead = lead; this.bc = 1; this.bars = null; this.set('chant'); this.set('call'); this.bars = bars; }
+  /** call and answer: the street follows the caller bar by bar */
+  follow() { const [c, n] = this.bars, k = this.beat-this.b0, on = k < 0 ? 1 : c < 1 ? 0 : +(k%((c+n)*4) < c*4-.25); if (on !== this.bc) { this.bc = on; this.set(on ? 'call' : 'chant'); } }
   move(role, sd, zone, ds) { if (role > .5) return role-1; const b = zone === 4, h = fr(sd*61.7+Math.floor((this.t+sd*50)/(6+sd*5))*.6180339)*(b ? 1 : 1.35-.65*Math.exp(-ds/70)), nw = b ? this.t-sd*.5 > this.tc2 : this.t-ds*.003-sd*.35 > this.tc, T = CU.uMd.value, z = zone*8; for (let i = 0; i < 8; i++) { const v = T[z+i]; if (h < (nw ? v.x : v.z)) return nw ? v.y : v.w; } const q = fr(sd*17.3); return q < .36 ? 0 : q < .66 ? 1 : q < .84 ? 2 : q < .94 ? 3 : 4; }
   cyc(m, sd, ds) { const q = this.at.mv[m]; return q.beat ? this.beat*q.rate+sd*.13-ds*.0011 : this.t*q.rate*(.92+sd*.16)+sd*7; }
   /** where somebody is now */
@@ -165,7 +175,7 @@ export class Crowd {
     p.lx = p.x; p.lz = p.z; if (this.bi[a] >= 0) this.ban.move(this.bi[a], p.x, p.y, p.z, p.yaw, vx, vz, this.t); const v = Math.hypot(vx, vz), G = p.gz && p.gz.t > T && p.mood > .5; p.mood = damp(p.mood, 0, .05, dt);
     if (v > .28) { p.v = damp(p.v, v, 8, dt); if (v > .6 || s === AT) p.yaw = dampAngle(p.yaw, Math.atan2(vx, vz), 7, dt); if (p.mv !== -2) { p.mv = -2; p.act(null, { fade:.25 }); } return; }
     p.v = 0; p.yaw = dampAngle(p.yaw, G ? Math.atan2(p.gz.x-p.x, p.gz.z-p.z) : F[o+3], G ? 5 : s === AT ? 2.5 : 6, dt); const m = role > .5 ? role-1 : p.join?.t > T ? p.join.m : this.move(0, p.sd, p.czone, p.cds), q = this.at.mv[m][p.sex]; if (m !== p.mv) { p.mv = m; p.act(q.c.name, { fade:.3 }); } const f = fr(this.cyc(m, p.sd, p.cds))*q.span*q.c.dur; p.t = f; if (p.an) p.an.t = f-dt;
-    if (p.d2 < 14 && p.say < T && (this.chat || 0) < T && Math.random() < dt*.35) { const L = p.camp === 3 && s !== AT ? this.unit : p.cop ? COPS : p.camp === 1 ? this.lines2 : p.camp ? null : this.lines; if (L?.length) { this.chat = T+3.5+Math.random()*5; let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
+    if (p.d2 < 14 && p.say < T && (this.chat || 0) < T && Math.random() < dt*.35) { const L = this.own2?.get(a) || (p.camp === 3 && s !== AT ? this.unit : p.cop ? COPS : p.camp === 1 ? this.lines2 : p.camp ? null : this.lines); if (L?.length) { this.chat = T+3.5+Math.random()*5; let i; do i = Math.floor(Math.random()*L.length); while (i === this.li && L.length > 1); this.li = i; p.speak(L[i]); } }
   }
   // ------------------------------------------------------------------ interfaces for the other systems
   /** who stands first in the line of a blow or a shot: from x, z towards dx, dz, at most `reach` metres away. This person becomes a full Person (or is one already) and is returned, null when nobody is hit; `crowd.hitD` = how far away.
@@ -180,12 +190,12 @@ export class Crowd {
     const H = this.hear, g = this.g; H.t0 = g.time-this.beat*60/(this.bpm || 125); if ((this.ht = (this.ht || 0)-dt) > 0) return; this.ht = .2; const N = this.dens, DZ = NZ>>1, DX = NX>>1; if ((this.dq = (this.dq || 0)-1) <= 0) { this.dq = 14; N.fill(0); const C = this.ce; for (let a = 0; a < this.n; a++) { const k = C[a]; if (k >= 0 && this.camp[a] < 2) N[((k/NZ|0)>>1)*DZ+(k%NZ>>1)]++; } }
     const c = g.R.cam.position, D = this.sum, S = 8; D.fill(0); let near = 0, all = 0;
     for (let i = 0; i < DX; i++) for (let j = 0; j < DZ; j++) { const n = N[i*DZ+j]; if (!n) continue; const x = GX+(i+.5)*S-c.x, z = GZ0+(j+.5)*S-c.z, d2 = x*x+z*z, w = n/(1+d2/420); all += w; if (d2 < 256) near += n; if (d2 < 30) { for (let k = 0; k < 8; k++) D[k] += w/8; continue; } D[Math.round(Math.atan2(x, z)/.7853982+8)&7] += w; }
-    for (let k = 0; k < 8; k++) H.dir[k] = 1-Math.exp(-D[k]/70); H.near = clamp(near/900); H.all = 1-Math.exp(-all/420); H.heat = clamp(Math.max(this.fear, this.heat || 0)); H.mode = this.fear > .55 ? 'panic' : HEAR[this.mode] || 'talk'; H.chant = this.mode === 'sing' || this.mode === 'chant' || this.mode === 'jump' ? this.song || null : null;
+    for (let k = 0; k < 8; k++) H.dir[k] = 1-Math.exp(-D[k]/70); H.near = clamp(near/900); H.all = 1-Math.exp(-all/420); H.heat = clamp(Math.max(this.fear, this.heat || 0)); H.mode = this.fear > .55 ? 'panic' : HEAR[this.mode] || 'talk'; H.chant = this.mode === 'sing' || this.mode === 'chant' || this.mode === 'jump' ? this.song || null : null; H.t1 = H.chant && this.bars ? g.time-(this.beat-this.b0)*60/(this.bpm || 125) : H.t0; H.lead = H.chant && this.bars ? this.lead : null;
   }
   crush(p) { const c = this.g.player; return !c.car && dist2(p.x, p.z, c.pos.x, c.pos.z) < .9; }
   // ------------------------------------------------------------------ one frame
   update(dt) {
-    if (!this.on) return; const g = this.g, cam = g.R.cam; this.t += dt; if (!this.audio) this.beat += dt*(this.bpm || 125)/60; this.fear = Math.max(0, this.fear-dt*.04); if (dt > 0) { this.flow.update(dt); if (g.started) this.promote(dt); this.listen(dt); }
+    if (!this.on) return; const g = this.g, cam = g.R.cam; this.t += dt; if (!this.audio) this.beat += dt*(this.bpm || 125)/60; this.fear = Math.max(0, this.fear-dt*.04); if (this.bars) this.follow(); if (dt > 0) { this.flow.update(dt); if (g.started) this.promote(dt); this.listen(dt); }
     CU.uCr.value.set(this.t, this.beat, this.near, 1); this.far.view(cam, g.R.r.domElement.height); if (/light|sing/.test(this.mode)) this.lit = this.t+4; this.far.l.visible = this.t < (this.lit || 0); this.skinned(cam); this.flush(); this.ban.flush();
   }
   /** sends the changed parts of the table to the graphics card: whole pages, neighbours together */

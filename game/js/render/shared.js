@@ -6,16 +6,15 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z), one = new THREE.DataTexture(
 const dt = new THREE.DepthTexture(1, 1); dt.compareFunction = THREE.LessEqualCompare;
 export const U = {
   uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)},
-  uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uGround:{value:v3(.32,.29,.25)},
+  uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uGround:{value:v3(.32,.29,.25)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
   uAO:{value:one}, uLight:{value:zero}, uMapR:{value:new THREE.Vector4(-1440,-1310,1/2700,1/2270)}, uLampK:{value:0}, uTer:{value:zero}, uTerM:{value:new THREE.Vector4(0,0,0,0)},
   csm0:{value:dt}, csm1:{value:dt}, csm2:{value:dt}, csmM:{value:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]}, csmT:{value:v3(1/2048,1/2048,1/2048)}, csmB:{value:v3(.02,.08,.4)}, uCam:{value:v3(0,0,0)}, uRes:{value:new THREE.Vector2(1,1)},
 };
 export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true };   // set by the quality preset before materials compile
 const C = THREE.ShaderChunk;
-const PARS = /* glsl */`
-uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
+const BASE = /* glsl */`
+uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
 float terH(vec2 xz){return texture2D(uTer,vec2(xz.x-uTerM.x,-xz.y-uTerM.y)*uTerM.zw).r;}
-uniform highp sampler2DShadow csm0,csm1,csm2; uniform mat4 csmM[3]; uniform vec3 csmT,csmB;
 #ifndef HASHES
 #define HASHES
 float hash11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
@@ -26,28 +25,35 @@ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+1
 #endif
 vec3 toWorldDir(vec3 v){return v*mat3(viewMatrix);}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-#define TAP(S,c,o) texture(S,vec3((c).xy+(o),(c).z))
-float csmShadow(vec3 wp,vec3 n){
-  float nl=clamp(dot(n,uSun),0.,1.),sl=sqrt(1.-nl*nl)+.25; float a=ign(gl_FragCoord.xy)*6.2831853; vec2 r=vec2(cos(a),sin(a)),p=vec2(-r.y,r.x);
-  vec3 c=(csmM[0]*vec4(wp+n*csmB.x*sl,1.)).xyz; vec3 q=abs(c-.5);
-  if(max(q.x,q.y)<.485&&c.z<1.){float t=csmT.x*1.7; return (TAP(csm0,c,r*t)+TAP(csm0,c,-r*t)+TAP(csm0,c,p*t*.55)+TAP(csm0,c,-p*t*.55))*.25;}
+vec3 skyE(vec3 n){return max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.));}
+`, CSM = `uniform highp sampler2DShadow csm0,csm1,csm2; uniform mat4 csmM[3]; uniform vec3 csmT,csmB;
+`, SHADOW = CSM + /* glsl */`
+// 3x3 tent over the shadow map with four filtered reads: soft edges without noise
+#define TENT(S,c,t) vec2 p=c.xy/t+.5,b=floor(p),f=p-b,u=3.-2.*f,v=1.+2.*f,g=(b-.5)*t+((2.-f)/u-1.)*t,h=(b-.5)*t+(f/v+1.)*t; return (u.x*u.y*texture(S,vec3(g,c.z))+v.x*u.y*texture(S,vec3(h.x,g.y,c.z))+u.x*v.y*texture(S,vec3(g.x,h.y,c.z))+v.x*v.y*texture(S,vec3(h,c.z)))*.0625;
+float tent0(vec3 c){float t=csmT.x; TENT(csm0,c,t)}
+float tent1(vec3 c){float t=csmT.y; TENT(csm1,c,t)}
+float csmFar(vec3 wp,vec3 n,float sl){
   #if CASCADES>1
-  c=(csmM[1]*vec4(wp+n*csmB.y*sl,1.)).xyz; q=abs(c-.5);
-  if(max(q.x,q.y)<.49&&c.z<1.){float t=csmT.y*1.3; return (TAP(csm1,c,r*t)+TAP(csm1,c,-r*t)+TAP(csm1,c,p*t*.6)+TAP(csm1,c,-p*t*.6))*.25;}
+  vec3 c=(csmM[1]*vec4(wp+n*csmB.y*sl,1.)).xyz,q=abs(c-.5); if(max(q.x,q.y)<.49&&c.z<1.) return tent1(c);
   #endif
   #if CASCADES>2
-  c=(csmM[2]*vec4(wp+n*csmB.z*sl,1.)).xyz; q=abs(c-.5);
-  if(max(q.x,q.y)<.495&&c.z<1.){float t=csmT.z*.9; return (TAP(csm2,c,r*t)+TAP(csm2,c,-r*t))*.5;}
+  c=(csmM[2]*vec4(wp+n*csmB.z*sl,1.)).xyz; q=abs(c-.5); if(max(q.x,q.y)<.495&&c.z<1.) return texture(csm2,c);
   #endif
   return 1.;
 }
+float csmShadow(vec3 wp,vec3 n){
+  float nl=clamp(dot(n,uSun),0.,1.),sl=sqrt(1.-nl*nl)+.25; vec3 c=(csmM[0]*vec4(wp+n*csmB.x*sl,1.)).xyz,q=abs(c-.5); float e=max(q.x,q.y);
+  if(e<.49&&c.z<1.){ float s=tent0(c),k=smoothstep(.42,.49,e); return k>0.?mix(s,csmFar(wp,n,sl),k):s; } return csmFar(wp,n,sl);
+}
+`, FOG = /* glsl */`
 vec3 fogApply(vec3 col,vec3 wp){
   vec3 d=wp-cameraPosition; float l=length(d); vec3 v=d/max(l,.01); float hh=max(cameraPosition.y,0.);
   float k=uFogH*v.y; float f=uFogD*l*exp(-uFogH*hh)*(abs(k*l)>1e-3?(1.-exp(-k*l))/(k*l):1.); f=1.-exp(-f-pow(l*uFogD*.55,2.));
   float s=pow(clamp(dot(v,uSun),0.,1.),6.); return mix(col,mix(uFogCol,uFogSun,s),clamp(f,0.,1.));
 }
 `;
-export const GLSL_PARS = PARS;
+const PARS = BASE+SHADOW+FOG;
+export const GLSL_PARS = PARS, GLSL_BASE = BASE+FOG, GLSL_CSM = CSM;
 // one sun light with cascaded shadows instead of three.js' per-light loop
 let lb = C.lights_fragment_begin; const a = lb.indexOf('#if ( NUM_DIR_LIGHTS > 0 )'), b = lb.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )');
 C.lights_fragment_begin = lb.slice(0, a) + /* glsl */`
@@ -67,6 +73,7 @@ C.lights_fragment_begin = lb.slice(0, a) + /* glsl */`
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
 #endif
 ` + lb.slice(b);
+C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', `\n#ifdef GAME_LIT\n iblIrradiance += PI*skyE(gWN);\n#else\n iblIrradiance += getIBLIrradiance( geometryNormal );\n#endif\n`);
 C.shadowmap_vertex = ''; C.shadowmap_pars_vertex = ''; C.shadowmap_pars_fragment = '';
 C.aomap_fragment = C.aomap_fragment + /* glsl */`
 #ifdef GAME_LIT
@@ -84,7 +91,7 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
     vis*=GAME_AO;
    #endif
    vec3 bounce=uGround*uSunCol*(1.-up)*(.25+.75*vis)*.42; 
-   { vec3 sk=reflectedLight.indirectDiffuse; sk=mix(vec3(dot(sk,vec3(.3,.55,.15))/max(dot(material.diffuseColor,vec3(.3,.55,.15)),.004))*material.diffuseColor,sk,.42)*uAmb; reflectedLight.indirectDiffuse=sk*vis+material.diffuseColor*bounce*RECIPROCAL_PI*3.; } 
+   { vec3 sk=reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse=sk*vis+material.diffuseColor*bounce*RECIPROCAL_PI*3.; } 
    reflectedLight.indirectSpecular*=mix(vis*vis,1.,smoothstep(.25,.0,material.roughness)*.55)*mix(.35,1.,vis);
    if(uLampK>.001){ vec3 L=texture2D(uLight,muv).rgb; L*=L; float fall=exp(-max(gH-1.,0.)*.16)*(gH<-.8?.25:1.); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.45+.55*up)*RECIPROCAL_PI*3.;
     vec3 rv=reflect(-geometryViewDir,geometryNormal); float gl=pow(max(dot(rv*mat3(viewMatrix),vec3(0.,1.,0.)),0.),mix(28.,3.,material.roughness))*(1.-material.roughness); reflectedLight.indirectSpecular+=L*uLampK*gl*fall*.8*material.specularColor*4.; }

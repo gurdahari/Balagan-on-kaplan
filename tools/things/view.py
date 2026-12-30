@@ -4,6 +4,7 @@ python view.py out.png [--size 600] [--cols 4] [--views 35,20/215,15] [--lod 0] 
 import os, sys, pickle, argparse
 os.environ.setdefault('NUMBA_NUM_THREADS', '2')
 import numpy as np, numba as nb
+from kit import Rx
 from math import radians, sin, cos, pi, sqrt
 from PIL import Image, ImageDraw, ImageFont
 WORK = os.environ.get('BALAGAN_THINGS_WORK', '/tmp/claude-0/s/565722510795/scratchpad/things'); UNIT = 1e-4; HERE = os.path.dirname(os.path.abspath(__file__))
@@ -141,12 +142,15 @@ def hand(left=None):
 
 
 _P = {}
+WOMAN = (-.040, -.027, 8.)                                                      # y, z, lean of the women's chest seen from the men's
 def person(av, at='head', hero=False):
     """an avatar in its rest pose in the space of a joint (head, back, chest, hip): for things that are worn"""
     if (av, at) in _P: return _P[av, at]
     sys.path[:0] = [HERE + '/..', HERE + '/../characters']; from pack import read_pack; import rig as K
     d = HERE + '/../../game/assets/chars/'; m, b = read_pack(d + ('hero' if av == 'hero' else 'av_' + av) + '.pack.json'); r = K.Rig(m['restT'], m['restR'], m['sex']); o = r.wp[K.BI[dict(head='head', back='spine2', chest='spine2', hip='pelvis')[at]]]; T = np.asarray(Image.open(d + ('hero_c' if av == 'hero' else 'av_' + av) + '.webp').convert('RGB')); h, w = T.shape[:2]; uv = b['uv0'] / 65535.; v = 1 - uv[:, 1] if m.get('uvFlip') else uv[:, 1]
-    c = T[np.clip((v * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]; n = len(c); _P[av, at] = dict(P=b['p0'] / 1000. - o, n=b['n0'], c=c, m=np.zeros(n, np.uint8), uv=np.zeros((n, 2)), ix=b['ix0']); return _P[av, at]
+    c = T[np.clip((v * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1)]; n = len(c); P0, N0 = b['p0'] / 1000. - o, b['n0'].astype(float)
+    if m['sex'] == 'f' and at in ('chest', 'back'): M = Rx(WOMAN[2]); P0 = (P0 - [0, *WOMAN[:2]]) @ M.T; N0 = N0 @ M.T      # the women's chest joint sits differently
+    _P[av, at] = dict(P=P0, n=N0, c=c, m=np.zeros(n, np.uint8), uv=np.zeros((n, 2)), ix=b['ix0']); return _P[av, at]
 
 
 def orbit(c, az, el, d): a, e = radians(az), radians(el); return np.array(c) + d * np.array([sin(a) * cos(e), sin(e), cos(a) * cos(e)])
