@@ -11,7 +11,7 @@ const LOD = { low:17, medium:22, high:27, ultra:34 }, TILE = { low:88, medium:12
 // what the map calls a tree: [plants with their crown radius on the map, share]; R0 = crown radius the map means at scale 1
 const R0 = [5.2, 4.6, 5.4, 3.4, 3.2, 1.7, 2.4, 1.0, 1.2, 1.3, 4.2, 3.6], BIG = { ficus:'ficus_y', sissoo:'sissoo_y', poinciana:'poin_y', brachy:'brachy_y' };
 const MIX = [[['ficus',1]], [['sissoo',1]], [['tipuana',1]], [['pine',1]], [['date',1]], [['washi',1]], [['olive',.42],['citrus',.24],['bauhinia',.34]], [['bush',.68],['hibiscus',.32]], [['bougain',.55],['oleander',.30],['hibiscus',.15],['pot_ball',0],['pot_tree',0],['pot_bush',0],['pot_flow',0]], [['cypress',1]], [['jacaranda',.58],['poinciana',.42]], [['brachy',.70],['eucalypt',.18],['bauhinia',.12]]];
-const FIT = '1.65', TRANS = '.34', SCAT = '.045', BEND = '.42';   // light through a leaf, light that wanders on inside the crown, how much a leaf takes the direction of the crown's surface
+const FIT = '2.5', TRANS = '.34', SCAT = '.045', BEND = '.42';   // light through a leaf, light that wanders on inside the crown, how much a leaf takes the direction of the crown's surface
 const VPARS = GLSL_BASE + GLSL_CSM + /* glsl */`
 float csmV(vec3 w){ vec3 c=(csmM[0]*vec4(w,1.)).xyz,q=abs(c-.5); if(max(q.x,q.y)<.485&&c.z<1.) return texture(csm0,c);
  #if CASCADES>1
@@ -90,13 +90,13 @@ void main(){
   vec2 f0=b2(d.x),f1=b2(d.y),sg=b2(d.z); vec3 cc=(vec3(f0.y,f1)*2.-1.)*6.,L=uSun*R; float tau=clamp(f0.x*6.+dot(cc,L),0.,8.); if(lv==2){ tau*=.48; sg.x=pow(sg.x,.55); }   // a bough stands for the sprays around it, most of them lie further out
   // the shadow of houses and of the neighbours is looked up where the ray to the sun leaves the crown
   vec3 ax=vec3(M0.y*1.16,(M0.w-M0.z)*.55+.3,M0.y*1.16),e=(p-vec3(0.,(M0.w+M0.z)*.5,0.))/ax,l=L/ax; float A=dot(l,l),B=dot(e,l),C=dot(e,e)-1.,di=B*B-A*C,far=di>0.?max(0.,(-B+sqrt(di))/A):0.;
-  float nd=dot(N,V); if(ty>1&&lv<6) far+=.2; float sh=ty>1||lv>0?csmV(wp+uSun*(far*s+.25)):1.;
+  float nd=dot(N,V); if(ty>1&&lv<6) far+=.2; float sh=csmV(wp+uSun*(far*s+.25));
   vec3 X=ty==1?D:cross(D,N)*((fl&64)!=0?-1.:1.); vA=vec4(N,tau); vB=vec4(X,mix(1.05,.42,rise(.08,.36,abs(nd)))); if(ty==3) vB.w=.40; vC=vec4(ty==1?R*octD(b2(c.y)*2.-1.):D,ty==1?x:sh);
   vE.w=skyVis(wp,vD.xyz);
  #ifndef USE_INSTANCING
-  if(aQ.w>.5){ vE.w=0.; vD.xyz=uIndoorCol*.65; sh=0.; } // stands in a room
+  if(aQ.w>.5){ vE.w=0.; vD.xyz=uIndoorCol*1.05; sh=0.; } // stands in a room
  #endif
-  vE.xyz=R*cc; vU.z=ty>1?sg.x:mix(1.,sg.x*.8+.2,rise(M0.z-3.,M0.z,p.y)); vU.w=ty>1?exp(-max(f0.x*6.-cc.y,0.)*.6):.5;
+  vE.xyz=R*cc; vU.z=ty>1?sg.x:mix(1.,sg.x*.8+.2,rise(M0.z-3.,M0.z,p.y)); vU.w=(ty>1?exp(-max(f0.x*6.-cc.y,0.)*.6):.5)*mix(.15,1.,sh);
   vD.w=ty>1?(fl&128)!=0?-1.:(.80+.36*mi.x)*mix(.86,1.12,tone):(h<.7?.62+.38*rise(-.1,.6,h):1.)*mix(.9,1.1,tone); if(ty==1) vB.w=sh*exp(-tau*.8);
   vec3 f=fogApply(vec3(0.),wp); vF=vec4(f,fogApply(vec3(1.),wp).g-f.g);
  #endif
@@ -104,9 +104,9 @@ void main(){
 const LEAFLIGHT = /* glsl */`
 #define RECIPROCAL_PI .31830989
 /* light on leaves, the same near and far. a colour; m mean normal, shorter where a pixel holds many leaves; lit share of them in the sun; tau how many lie between here and the sun; k how far a leaf lies on top of its neighbours (mean 1) */
-vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*min(uSun.y*1.4,1.)*(.25+.75*vis)*gnd*(.10-.06*n.y);
-  // FIT: walls and ground get about twice the light in the shade that a path tracer gives them (shared.js), crowns follow them; 1. = what the path tracer says
-  return (s*mix(vec3(1.),vec3(1.2,1.5,1.2),uNight*step(.001,vis))+lamp*(.16+.84*open)*(.78-.36*n.y)*vec3(.92,1.14,.95))*mix(${FIT},1.25,uNight); } // night: the glow of the city keeps crowns dark green, lamps light them from below
+vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*min(uSun.y*1.4,1.)*(.25+.75*vis)*gnd*(.10-.06*n.y)*${FIT};
+  // FIT: next to sunlit ground walls get far more light from below than a path tracer gives them (shared.js), crowns follow them; 1. = what the path tracer says
+  return (s*mix(vec3(1.),vec3(1.2,1.5,1.2),uNight*step(.001,vis))+lamp*(.16+.84*open)*(.78-.36*n.y)*vec3(.92,1.14,.95))*mix(1.,1.25,uNight); } // night: the glow of the city keeps crowns dark green, lamps light them from below
 // .036: the waxy leaf mirrors some sky, that makes crowns look dusty in the shade
 vec3 leafLight(vec3 a,vec3 m,float lit,float tau,float sh,vec3 amb,float k){
   float d=dot(m,uSun),e=sqrt(d*d+.25*max(1.-dot(m,m),0.)); vec3 tr=a*vec3(1.30,1.32,.55)*smoothstep(.97,1.08,a.g/max(a.r,1e-4)); // bark lets nothing through
@@ -175,7 +175,7 @@ void main(){
   float t0=M1.w+float(j0&3),t1=M1.w+float(j1&3); vec2 u0=vec2(j0>3?1.-q.x:q.x,q.y),u1=vec2(j1>3?1.-q.x:q.x,q.y),pad=vec2(.5/TS); u0=mix(pad,1.-pad,u0); u1=mix(pad,1.-pad,u1);
   vT=vec4((vec2(mod(t0,16.),floor(t0/16.))+u0)*uLodF,(vec2(mod(t1,16.),floor(t1/16.))+u1)*uLodF); vK=vec2(j0>3?-1.:1.,j1>3?-1.:1.); vG=vec2(b,1.); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); vW=w; vX=rt; vZ=to;
  #ifndef SHADOW
-  vG.y=rise(${(D3*.80).toFixed(2)},${(D3*.95).toFixed(2)},rho); vec3 o=O+vec3(0.,max(q.y*M1.z-.15,M0.z*.8)*s,0.); vA=vec4(csmV(o+uSun*(M0.y*1.3*s+1.)),skyVis(w,vD.xyz),0.,0.); if(aQ.w>.5){ vA.x=vA.y=0.; vD.xyz=uIndoorCol*.65; } vD.w=mix(.86,1.12,tone); vec3 f0=fogApply(vec3(0.),w); vF=vec4(f0,fogApply(vec3(1.),w).g-f0.g);
+  vG.y=rise(${(D3*.80).toFixed(2)},${(D3*.95).toFixed(2)},rho); vec3 o=O+vec3(0.,max(q.y*M1.z-.15,M0.z*.8)*s,0.); vA=vec4(csmV(o+uSun*(M0.y*1.3*s+1.)),skyVis(w,vD.xyz),0.,0.); if(aQ.w>.5){ vA.x=vA.y=0.; vD.xyz=uIndoorCol*1.05; } vD.w=mix(.86,1.12,tone); vec3 f0=fogApply(vec3(0.),w); vF=vec4(f0,fogApply(vec3(1.),w).g-f0.g);
  #endif
 }`;
 const FFAR = /* glsl */`
@@ -190,7 +190,7 @@ void main(){
   // both pictures hold sums over the leaves of a pixel; the side that is shown mirrored turns its x around
   vec4 p=texture2D(tN,vT.xy),q=texture2D(tN,vT.zw),g=texture2D(tG,vT.xy),h=texture2D(tG,vT.zw); if(vK.x<0.){ p.x=a.a-p.x; g.x=a.a-g.x; } if(vK.y<0.){ q.x=b.a-q.x; h.x=b.a-h.x; }
   p=mix(p,q,vG.x)*ia; g=mix(g,h,vG.x)*ia; vec3 m=p.xyz*2.-1.,e=(g.xyz*2.-1.)*6.; m=vX*m.x+vec3(0.,m.y,0.)+vZ*m.z; e=vX*e.x+vec3(0.,e.y,0.)+vZ*e.z; float tau=max(g.w*6.+dot(e,uSun),0.);
-  vec3 o=leafLight(c,m,exp(-tau),tau,vA.x,ambient(m,p.w,vA.y,exp(-max(g.w*6.-e.y,0.)*.6),vD.rgb),1.); gl_FragColor=vec4(o*vF.w+vF.rgb,al);
+  vec3 o=leafLight(c,m,exp(-tau),tau,vA.x,ambient(m,p.w,vA.y,exp(-max(g.w*6.-e.y,0.)*.6)*mix(.15,1.,vA.x),vD.rgb),1.); gl_FragColor=vec4(o*vF.w+vF.rgb,al);
  #endif
 }`;
 const ROOM = 16384;                                                          // plants that stand at the same time at most
