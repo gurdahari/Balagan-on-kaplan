@@ -66,7 +66,7 @@ export class People {
     const G = g.graph, L = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const q = G.pcell.get(G.key(x+i*32, z+j*32)); if (q) L.push(...q); } if (!L.length) return; const n = L[Math.floor(this.r()*L.length)], N = G.pn[n]; if (!N.e.length || Math.abs(G.levelAt(N.x, N.z)) > .4 || seen(N.x, N.z)) return; const e = N.e[Math.floor(this.r()*N.e.length)]; if (e.t) return; const E = this.edge(n, e.to, e);
     if (k > (g.companies ? .94 : .86) && E.len > 5) { const m = 2+(this.r() < .4 ? 1 : 0), s = E.len*(.3+this.r()*.4), o = 1.05, cx = E.x+E.dx*s+E.nx*o, cz = E.z+E.dz*s+E.nz*o, a0 = this.r()*6.283, gr = { m:[], t:0, k:0 }; if (E.obs.some(q => s > q[0]-1.2 && s < q[1]+1.2 && o > q[2]-1.2 && o < q[3]+1.2)) return; for (let i = 0; i < m; i++) { const p = this.add(i ? this.pick() : av, { state:'chat', group:gr }), b = a0+i/m*6.283; p.x = cx+Math.sin(b)*.52; p.z = cz+Math.cos(b)*.52; p.yaw = b+Math.PI+(this.r()-.5)*.3; p.pose = i ? 'listen' : 'talk_neutral_1'; p.t = this.r()*4; gr.m.push(p); } g.companies?.circle(gr, cx, cz, a0); return; }
     if (g.companies && this.r() < g.companies.share() && g.companies.walkers(av, E, this.r()*E.len)) return;
-    const p = this.add(av, {}); p.edge = E; const s = this.r()*E.len; p.x = E.x+E.dx*s+E.nx*p.side; p.z = E.z+E.dz*s+E.nz*p.side; p.yaw = Math.atan2(E.dx, E.dz); this.g.way?.(p); p.v = p.v0;
+    const B = g.again?.next(E.x, E.z), p = this.add(B?.av || av, B?.o || {}); if (B) g.again.born(p); p.edge = E; const s = this.r()*E.len; p.x = E.x+E.dx*s+E.nx*p.side; p.z = E.z+E.dz*s+E.nz*p.side; p.yaw = Math.atan2(E.dx, E.dz); this.g.way?.(p); p.v = p.v0;
   }
   /** guests in front of restaurants, cafes and bars: at the same hour the same tables are taken */
   dine(first) {

@@ -66,6 +66,8 @@ export const HEARD = {
   dance:[1, '{מישהו|מישהי} {רקד|רקדה} באמצע הרחוב, בלי מוזיקה', 'somebody danced in the middle of the street, without music'], blow:[0, '{מישהו|מישהי} ברחוב {הרביץ|הרביצה} לבן אדם, סתם ככה', 'somebody in the street hit a person, just like that'],
   theft:[0, '{מישהו|מישהי} ברחוב {לקח|לקחה} משהו שלא {שלו|שלה} ו{ברח|ברחה}', 'somebody in the street took something that was not theirs and ran'], crash:[0, '{מישהו|מישהי} {נסע|נסעה} פה כאילו זה מרוץ, ו{נכנס|נכנסה} באוטו של מישהו', 'somebody drove here as if it were a race and ran into a car'],
 };
+/** what people do not forget: [how much and which way (-1..1), kind of line when they meet the player again] */
+export const MEET = { return:[.9, 'ag_return'], help:[.8, 'ag_help'], gift:[.4, 'ag_good'], kiss:[.5, 'ag_good'], hug:[.4, 'ag_good'], dance:[.35, 'ag_good'], thanks:[.1, 'ag_good'], blow:[-.9, 'ag_blow'], theft:[-.8, 'ag_theft'], threat:[-.6, 'ag_bad'], shove:[-.5, 'ag_blow'], insult:[-.35, 'ag_bad'], bump:[-.1, 'ag_bad'], apology:[.45, 'ag_sorry'] };
 /** what one leaves behind: [thing of data/life.js, how often, Hebrew and English with the article] */
 export const LOSE = [['wallet', 4, 'את הארנק', 'the wallet'], ['phone', 3, 'את הטלפון', 'the phone'], ['keys', 3, 'את המפתחות', 'the keys'], ['umbrella', 1.5, 'את המטרייה', 'the umbrella'], ['book', 1, 'את הספר', 'the book']];
 export const ADDED = [

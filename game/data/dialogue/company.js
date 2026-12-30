@@ -267,7 +267,30 @@ export const LINES = {
   ru_hero_bad: [
     ['ru_hero_bad_1', 'זה <אתה|את>. ... שמעתי מה קרה שם.', 'It is you. ... I heard what happened there.'],
     ['ru_hero_bad_2', 'אני {יודע|יודעת} מי <אתה|את>. כל הרחוב כבר יודע.', 'I know who you are. The whole street knows by now.'],
-    ['ru_hero_bad_3', 'סיפרו לי <עליך|עלייך>. לא סיפור יפה.', 'I was told about you. Not a nice story.'] ]
+    ['ru_hero_bad_3', 'סיפרו לי <עליך|עלייך>. לא סיפור יפה.', 'I was told about you. Not a nice story.'] ],
+  // ---- somebody meets the player again
+  ag_return: [
+    ['ag_return_1', 'היי, זה <אתה|את>! החזרת לי אז את מה שאיבדתי. סיפרתי עליך לאמא שלי.', 'Hey, it is you! You gave me back what I had lost. I told my mother about you.'],
+    ['ag_return_2', 'אני {זוכר|זוכרת} אותך מצוין. בזכותך לא ביטלתי שום כרטיס.', 'I remember you very well. Thanks to you I did not have to cancel a single card.'] ],
+  ag_help: [
+    ['ag_help_1', 'זה <אתה|את> שעזרת לי לקום! הברך בסדר, תודה ששאלת. ... לא שאלת, אבל תודה.', 'It is you who helped me up! The knee is fine, thank you for asking. ... You did not ask, but thank you.'],
+    ['ag_help_2', 'היי! נפלתי, עזרת לי, ומאז אני {מסתכל|מסתכלת} לאן אני {הולך|הולכת}.', 'Hey! I fell, you helped me, and since then I look where I am going.'] ],
+  ag_good: [
+    ['ag_good_1', 'אנחנו מכירים! היה לי יום טוב בזכותך.', 'We know each other! I had a good day because of you.'],
+    ['ag_good_2', 'שוב <אתה|את>! תל אביב קטנה.', 'You again! Tel Aviv is small.'],
+    ['ag_good_3', 'היי! ידעתי שניפגש שוב. ... טוב, לא ידעתי. קיוויתי.', 'Hey! I knew we would meet again. ... All right, I did not know. I hoped.'] ],
+  ag_blow: [
+    ['ag_blow_1', 'לא. לא, לא, לא. <אתה|את>. לא להתקרב.', 'No. No, no, no. You. Do not come closer.'],
+    ['ag_blow_2', 'הנה מי שהרביץ לי. ... כן, אני {זוכר|זוכרת}. גם הלסת זוכרת.', 'Here is the one who hit me. ... Yes, I remember. My jaw remembers too.'] ],
+  ag_theft: [
+    ['ag_theft_1', 'היי! משהו שלי עוד אצלך.', 'Hey! You still have something of mine.'],
+    ['ag_theft_2', 'אני {יודע|יודעת} מי <אתה|את>. הכיסים שלי סגורים היום.', 'I know who you are. My pockets are closed today.'] ],
+  ag_bad: [
+    ['ag_bad_1', 'אה. <אתה|את>. ... חיכיתי לרגע הזה, ועכשיו אין לי מה להגיד.', 'Ah. You. ... I have been waiting for this moment, and now I have nothing to say.'],
+    ['ag_bad_2', 'אנחנו כבר נפגשנו. לא היה נעים.', 'We have met before. It was not pleasant.'] ],
+  ag_sorry: [
+    ['ag_sorry_1', 'בסדר, אז התנצלת. ... אני עדיין {מסתכל|מסתכלת} עליך, כן?', 'All right, so you said sorry. ... I am still keeping an eye on you, yes?'],
+    ['ag_sorry_2', 'סלחתי. לא שכחתי, אבל סלחתי.', 'I have forgiven you. Not forgotten, but forgiven.'] ]
 };
 /** what a line gets for an answer */
 export const REPLY = { see_ex:'see_ex_ask', wait_up:'come_on'
