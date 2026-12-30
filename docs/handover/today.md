@@ -78,3 +78,11 @@ Compare every row with the text of its source once more before it is saved. That
 1. `fresh.py --n 40`: 155 signs in the core area have not been looked at, 67 were searched for without a result.
 2. Dizengoff Center: 66 of 73 signs unchecked; the mall's own shop list would settle most of them.
 3. Read the lists of Azrieli and Sarona Market again after 60 days and compare them with `malls.tsv`.
+
+## Institutions (schools, scouts, synagogues, embassies ...): state 30 Dec 2026, 13:40 UTC, unfinished
+- **Done:** the city's 29 public lists of institutions are saved in `tools/map/inputs/institutions.json.xz` (key = layer number, names, kind, address, public hours, lon/lat; fetched 30 Dec 2026 by `tools/map/institutions.py fetch`, which only takes the fields named in it). Read through: play area and sea strip.
+- **Play area, sites:** 15 schools, 18 kindergartens, 3 youth movements, about 32 synagogues, 19 culture, 8 community, 23 embassies, 10 health funds, 22 pharmacies, 7 memorials, 8 sports halls, 50 shelters (about 17 real public ones).
+- **The scouts near Melchett** = "Kehilat HaTzofim", HaHashmonaim 25, at x -945 y -166: public lot of 1,162 m2, box -956..-916 / -182..-135, two buildings: id 32352 (2 floors, 1967) and id 36836 (2 floors, 1969, public). The game shows both as plain concrete houses, no yard, no fence, no sign.
+- **Open:** `build` part of `institutions.py` (one record per site, building id, lot outline, entrance side, fence, sign, hours, who is there), `tools/map/institutions.tsv`, `game/data/institutions.js`, comparison with our map for `city` (yards, fences) and `rooms` (insides).
+- **Next step:** hand table for what the city's lists lack (courts, post offices, organisations, colleges, hospital wings), then `build`.
+- Never shown or saved: two drug-treatment centres, phone numbers, persons on memorials. Pupils are not shown in the game.
