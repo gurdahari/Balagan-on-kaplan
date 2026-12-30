@@ -11,8 +11,15 @@ PICS = {}                                                                       
 _R = None
 
 
-def pic(name, w, h):
-    def deco(f): PICS[name] = (w, h, f); return f
+FIX = {}                                                                          # name -> (x, y): pictures with a fixed place below the others; so new ones never move the old ones (the pack holds their coordinates)
+LOGOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'brands')  # white words and signs of real brands with alpha, see tools/brands/README.md
+
+
+def pic(name, w, h, at=None):
+    def deco(f):
+        PICS[name] = (w, h, f)
+        if at: FIX[name] = at
+        return f
     return deco
 
 
@@ -21,11 +28,13 @@ def rects():
     global _R
     if _R is None:
         _R = {}; x = y = sh = 0
-        for n in sorted(PICS, key=lambda n: (-PICS[n][1], -PICS[n][0], n)):
+        for n in sorted((n for n in PICS if n not in FIX), key=lambda n: (-PICS[n][1], -PICS[n][0], n)):
             w, h = PICS[n][:2]
             if x + w > SIZE: x = 0; y += sh; sh = 0
             sh = max(sh, h); _R[n] = (x, y, w, h); x += w
         if y + sh > SIZE: print('label sheet is too full:', y + sh)
+        for n, (fx, fy) in FIX.items():
+            w, h = PICS[n][:2]; _R[n] = (fx, fy, w, h); assert fy >= y + sh and fx + w <= SIZE and fy + h <= SIZE, (n, 'collides with the shelves', y + sh)
     return _R
 
 
@@ -97,6 +106,12 @@ class Cv:
         r = np.random.default_rng(seed); n = r.normal(0, a, (s.im.height // (sc * s.S) + 1, s.im.width // (sc * s.S) + 1)); N = np.asarray(Image.fromarray(n.astype(np.float32)).resize(s.im.size, Image.BICUBIC)); A = np.asarray(s.im).astype(float) + N[..., None]; s.im = Image.fromarray(A.clip(0, 255).astype(np.uint8)); s.d = ImageDraw.Draw(s.im)
     def arr(s): return np.asarray(s.im).astype(float)
     def put(s, A): s.im = Image.fromarray(np.clip(A, 0, 255).astype(np.uint8)); s.d = ImageDraw.Draw(s.im)
+    def logo(s, file, x, y, w, c='ffffff', rot=0):
+        """a sign of a real brand (tools/brands/<file>.png, alpha) with its middle at x, y; w = width as part of the label"""
+        m = Image.open(os.path.join(LOGOS, file + '.png')).convert('RGBA'); W = int(w * s.w * s.S); m = m.resize((W, max(1, int(W * m.height / m.width))), Image.LANCZOS)
+        if c: m = Image.merge('RGBA', [Image.new('L', m.size, int(c[i:i + 2], 16)) for i in (0, 2, 4)] + [m.getchannel('A')])
+        if rot: m = m.rotate(rot, Image.BICUBIC, expand=True)
+        s.im.paste(m, (int(x * s.w * s.S - m.width / 2), int(y * s.h * s.S - m.height / 2)), m)
     def star(s, x, y, r, c, n=5, k=.45, rot=-90):
         W = s.w * s.S; H = s.h * s.S; s.d.polygon([(x * W + H * (r if i % 2 == 0 else r * k) * cos(radians(rot + 180 * i / n)), y * H + H * (r if i % 2 == 0 else r * k) * sin(radians(rot + 180 * i / n))) for i in range(2 * n)], fill='#' + c)
     def bars(s, x0, y0, x1, y1, seed=3, c='111111'):
@@ -539,5 +554,13 @@ def _(c): c.fill('f3f0e6'); [c.line([(.5 + .36 * np.cos(a), .5 + .36 * np.sin(a)
 
 
 @pic('delivery', 150, 120)
-def _(c):
-    c.fill('f6f3ea'); c.box(0, .0, 1, .13, 'f0b429'); c.box(0, .87, 1, 1, 'f0b429'); c.text(.5, .39, 'חת שתיים', .30, '141a1c', 'karantina-700', maxw=.88); c.text(.5, .68, 'האוכל בדרך. אולי.', .115, 'c23a2a', 'heebo-800', maxw=.86)
+def _(c): c.fill('00c2e8'); c.logo('wolt', .5, .5, .74)
+
+
+# real brands on things, in the free strip below the shelves (order: docs/orders/brands.md); 142 x 142 each
+@pic('b_wolt', 142, 142, (0, 1906))
+def _(c): c.fill('00c2e8'); c.logo('wolt', .5, .47, .80)
+
+
+@pic('b_10bis', 142, 142, (142, 1906))
+def _(c): c.fill('ff8000'); c.logo('10bis', .5, .47, .86)

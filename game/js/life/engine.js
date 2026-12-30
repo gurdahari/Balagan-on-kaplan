@@ -88,7 +88,7 @@ export class Life {
     if (me && p && v.id === 'greet' && !t.o.life?.on && G.passing(t.o)) { e.pass = e.taken = true; s = G.hello(t, e); a.busy = T+s*.8; a.deed = e; this.send(e, v, t, a, s); return s; } /* a hello in passing */
     if (t !== a) this.face(a, t); if (p && p !== this.me && v.s) this.stay(t.o, Math.max(2.2, s+1.2), a); if (me && p && (v.say || v.ans)) G.bind(t.o, s+6, true);
     if (v.run) { const q = v.run(this, t, a, e); if (q === false) return 0; if (q > 0) s = q; a.busy = T+s; this.send(e, v, t, a); return s; }
-    const said = v.say ? me && v.id === 'greet' ? G.brief(a, t, v.say) : this.say(a.o, v.say, 0, t) : 0; /* a cat on the roof of a car */ const up = t.k === 'animal' && t.y-a.y > .6 && (v.clip === 'pet' || v.clip === 'pickup'); if (v.clip && !(v.duo && !e.ok)) this.move(a.o, up ? 'give' : v.clip, { arms:up ? 1 : v.arms, s:v.s }); if (v.duo && !e.ok) this.move(a.o, 'give', { arms:1 }); if (v.duo && e.ok && p && p !== this.me) { this.meet(a, t, v.duo); this.move(t.o, v.clip, { arms:v.arms, s:v.s }); } s = Math.max(s, said*.8); a.busy = T+s; a.deed = e;
+    const said = o.said ? o.said : v.say ? me && v.id === 'greet' ? G.brief(a, t, v.say) : this.say(a.o, v.say, 0, t) : 0; /* a cat on the roof of a car */ const up = t.k === 'animal' && t.y-a.y > .6 && (v.clip === 'pet' || v.clip === 'pickup'); if (v.clip && !(v.duo && !e.ok)) this.move(a.o, up ? 'give' : v.clip, { arms:up ? 1 : v.arms, s:v.s }); if (v.duo && !e.ok) this.move(a.o, 'give', { arms:1 }); if (v.duo && e.ok && p && p !== this.me) { this.meet(a, t, v.duo); this.move(t.o, v.clip, { arms:v.arms, s:v.s }); } s = Math.max(s, said*.8); a.busy = T+s; a.deed = e;
     const go = () => { if (e.off) return; if (v.snd) this.sound(v.snd, t); const q = DO[v.id]?.(this, a, t, e, v); if (q === false) e.ok = false; else if (q > 0) a.busy = Math.max(a.busy, this.time+q); if (t.o?.life?.on || t.on) e.taken = !!(t.on || t.o.life.on)(v.id, this, t, a, e) || e.taken; this.send(e, v, t, a, said); }; v.at ? this.g.after(v.at, go) : go(); return s;
   }
   /** the event of a deed goes out once; who does not answer for himself gets a simple answer */
@@ -140,7 +140,7 @@ export class Life {
   hint() { return this.reach_.hint(); }
   input(dt, sits) { return this.reach_.input(dt, sits && this.first.some(p => p.sits?.())); } // sits: only where a table or the sofa owns the key
   update(dt) {
-    const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } const P = this.g.player, G = this.glide;
+    const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } this.g.fame?.update(dt); this.g.typed?.update(); this.g.whims?.update(dt); const P = this.g.player, G = this.glide;
     if (G?.length) for (let i = G.length-1; i >= 0; i--) { const q = G[i], p = q.p; q.t -= dt; if (q.t <= 0 || p.gone || p.rag) { G.splice(i, 1); continue; } const k = Math.min(1, dt*7); p.x += (q.x-p.x)*k; p.z += (q.z-p.z)*k; p.yaw = dampAngle(p.yaw, q.yaw, 9, dt); }
     if (this.turn && this.turn.t > T && !P.car && !P.sit) P.yaw = dampAngle(P.yaw, this.turn.y, 10, dt); this.reach_.update(dt); this.present.update(dt); this.hands.update(dt); this.pets.update(dt); this.hands.draw();
   }
