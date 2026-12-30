@@ -20,7 +20,8 @@ export const KIND = {
     open(m, s) { m.ms.marks.wipe('a:'); m.ms.marks.clear('r:goal'); m.g.route = null; const a = m.A[s.who]; if (a?.p && !a.car) { a.mode = a.mode === 'go' ? 'stand' : a.mode; a.path = null; a.face(m.g.player.pos); } film(m, chat(s, s.who)); },
     tick(m, s) { if (m.film) return m.film === 'done'; m.arrow(s.who); m.ring(s.who, { r:1.3, h:1.1, col:COL.friend }); m.way(s.who, { live:s.live }); if (!near(m, s.who, s.r || 2.4)) return false; if (m.g.player.car) { m.tip = [['F', t('m_out')]]; return false; } if (still(m.g.player)) this.open(m, s); return false; },
   },
-  scene:{ start(m, s) { film(m, typeof s.shots === 'function' ? s.shots(m) : s.shots); }, stop(m) { m.film = null; }, tick(m) { return m.film === 'done'; } },
+  /** zone: [x, z, radius] without traffic */
+  scene:{ start(m, s) { if (s.zone) { m.zone = { x:s.zone[0], z:s.zone[1], r:s.zone[2] }; m.ms.zone(1); } film(m, typeof s.shots === 'function' ? s.shots(m) : s.shots); }, stop(m) { m.film = m.zone = null; }, tick(m) { return m.film === 'done'; } },
   /** the phone rings; the words are heard while the game goes on */
   call:{ start(m, s) { m.film = null; m.ms.phone.ring(s.who, () => { m.film = 'on'; m.ms.talk.say(s.lines, () => { m.film = 'done'; m.ms.phone.hang(); }); }); }, stop(m) { m.film = null; m.ms.phone.hang(); }, tick(m, s) { if (s.to) { m.ring(s.to); m.way(s.to); } return m.film === 'done' || !!s.free && !!m.film; } },
   say:{ start(m, s) { m.film = null; m.ms.talk.say(s.lines, () => { m.film = 'done'; }); }, tick(m, s) { return s.free || m.film === 'done'; } },
@@ -42,10 +43,10 @@ export const KIND = {
   follow:{ start(m) { m.far = 0; m.meter('sus', { label:'m_notice', v:0, rate:0, col:'#ff6a4d' }); }, stop(m) { m.unmeter('sus'); }, tick(m, s, dt) { const a = m.at(s.who), d = m.dist(s.who); m.arrow(s.who, COL.goal); m.way(s.who, { live:1, col:'#ffb52e' }); const q = m.X.get('sus'); q.v = clamp(q.v+(d < (s.near || 11) ? dt*.30 : -dt*.12)); m.goal(d > (s.lose || 80)*.72 ? 'm_closer' : d < (s.near || 11) ? 'm_tooclose' : s.goal); if (q.v >= 1) { m.fail(s.seen || 'm_seen'); return false; } m.far = d > (s.lose || 80) ? m.far+dt : 0; if (m.far > 5) { m.fail(s.lost || 'm_lostit'); return false; } return s.until ? !!s.until(m, a) : !!a.pilot?.done || a.mode === 'stand' && m.t > 2; } },
   /** catch a vehicle: hits: ram it so often, hold: stay close for so many seconds */
   chase:{
-    start(m, s) { m.far = 0; m.hits = 0; const a = m.A[s.car]; if (s.path) a.drive(s.path, this.way(a, s)); if (s.hold) m.meter('grip', { label:s.label || 'm_grip', v:0, rate:0, col:'#8df06a' }); },
-    way(a, s) { const o = { v:s.v || 17, wild:1, end:8, keep:s.keep || { near:14, far:85 } }; o.then = () => a.drive(s.path, o); return o; },
+    start(m, s) { m.far = 0; m.hits = 0; const a = m.A[s.car]; if (s.path) a.drive(m.path(s.path), this.way(m, a, s)); if (s.hold) m.meter('grip', { label:s.label || 'm_grip', v:0, rate:0, col:'#8df06a' }); },
+    way(m, a, s) { const o = { v:s.v || 17, wild:1, end:8, keep:s.keep || { near:14, far:85 } }; o.then = () => a.drive(m.path(s.path), o); return o; },
     stop(m, s) { m.unmeter('grip'); m.ms.panel.unstat('n'); const a = m.A[s.car]; if (a && s.stop !== false) a.stop(); },
-    tick(m, s, dt) { const a = m.A[s.car], d = m.dist(s.car); m.arrow(s.car, COL.foe); m.way(s.car, { live:1, col:'#ff5a3c' }); m.far = d > (s.lose || 190) ? m.far+dt : 0; m.goal(d > (s.lose || 190)*.7 ? 'm_closer' : s.goal); if (m.far > 6) { m.fail(s.lost || 'm_lostit'); return false; } if (!a.pilot && a.c.v && !a.mine && s.path) a.drive(s.path, this.way(a, s)); if (s.hits) { m.ms.panel.stat('n', { label:s.label || 'm_hits', text:m.hits+'/'+s.hits }); if (m.hits >= s.hits) return true; } if (s.hold) { const q = m.X.get('grip'); q.v = clamp(q.v+(d < (s.near || 15) ? dt/s.hold : -dt*.05)); if (q.v >= 1) return true; } return s.until ? !!s.until(m, a, d) : false; },
+    tick(m, s, dt) { const a = m.A[s.car], d = m.dist(s.car); m.arrow(s.car, COL.foe); m.way(s.car, { live:1, col:'#ff5a3c' }); m.far = d > (s.lose || 190) ? m.far+dt : 0; m.goal(d > (s.lose || 190)*.7 ? 'm_closer' : s.goal); if (m.far > 6) { m.fail(s.lost || 'm_lostit'); return false; } if (!a.pilot && a.c.v && !a.mine && s.path) a.drive(m.path(s.path), this.way(m, a, s)); if (s.hits) { m.ms.panel.stat('n', { label:s.label || 'm_hits', text:m.hits+'/'+s.hits }); if (m.hits >= s.hits) return true; } if (s.hold) { const q = m.X.get('grip'); q.v = clamp(q.v+(d < (s.near || 15) ? dt/s.hold : -dt*.05)); if (q.v >= 1) return true; } return s.until ? !!s.until(m, a, d) : false; },
   },
   /** shake off everybody who follows; without a police system the mission brings its own patrol cars */
   lose:{
@@ -56,7 +57,7 @@ export const KIND = {
   },
   /** drive or run through gates, alone against the clock or against others */
   race:{
-    start(m, s) { m.gate = 0; m.count = s.count === false ? 0 : 3.6; m.place = 1; m.R = (s.rivals || []).map(k => { const a = m.A[k], q = a.drive(s.gates.map(g => { const p = m.at(g); return [p.x, p.z]; }), { v:s.v || 20, wild:1, end:8, keep:s.keep || { near:26, far:70 }, hold:() => m.count > 0 }); return { k, a, q, i:0 }; }); },
+    start(m, s) { m.gate = 0; m.count = s.count === false ? 0 : 3.6; m.place = 1; m.R = (s.rivals || []).map(k => { const a = m.A[k], q = a.drive(m.path(s.gates), { v:s.v || 20, wild:1, end:8, keep:s.keep || { near:26, far:70 }, hold:() => m.count > 0 }); return { k, a, q, i:0 }; }); },
     stop(m) { m.ms.marks.clear('r:next'); m.ms.panel.unstat('n'); m.ms.panel.unstat('pl'); m.ms.hold = false; for (const r of m.R) r.a.stop(); },
     tick(m, s, dt) {
       const G = s.gates; if (m.count > 0) { const b = Math.ceil(m.count-.6); m.count -= dt; m.ms.hold = m.count > 0; const n = Math.ceil(m.count-.6); if (n !== b && n >= 0) { m.g.hud.title(n > 0 ? String(n) : t('m_goo'), '', 700); m.g.sound.play(n > 0 ? 'ui_click' : 'air_horn', { vol:n > 0 ? .8 : .5 }); } }
