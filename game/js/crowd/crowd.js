@@ -14,7 +14,7 @@ import { MV } from './moves.js';
 import { Folk } from './folk.js';
 const fr = v => v-Math.floor(v), CELL = 4, GX = -704, GZ0 = -424, NX = 392, NZ = 136, RS = .5, PG = 8, WALK = new Set([0,1,2,3,4,5,6,7,8,12,25,32]), ROAD = new Set([0,1,32]);
 const VF = new THREE.Frustum(), VM = new THREE.Matrix4(), QY = { x:0, y:0, z:0, w:1 }, K = { girth:0, tone:1, tint:[1,1,1,0], seed:0, hair:0 }, pool = n => ({ i:new Int32Array(n), d:new Float32Array(n) });
-const DRUM = [['drum','hip',[0,.10,.30],[.03,.14,.55]]], MEGA = [['mega','head',[-.02,-.075,.17],[.80,.80,.78]]];
+const DRUM = [['drum','hip',[0,.10,.30],[.03,.14,.55]]], MEGA = [['mega','head',[-.02,-.075,.17],[.80,.80,.78]]], TORCH = [['smoke_flare','handR']];
 /** share of the flags and signs that move instead of being held still, per mood */
 const LIVE = { calm:.04, listen:.08, clap:.35, cheer:.92, chant:.86, jump:.95, light:.10, sing:.45, boo:.7 };
 /** whose side somebody is on: the rally, the counter rally, officers, the special patrol unit, medics and cleaners */
@@ -137,7 +137,7 @@ export class Crowd {
     p = new PropGeo(); p.tube([0,0,-.02], [0,0,.10], .045, .045, [.08,.08,.085], 0, 12); p.tube([0,0,.09], [0,.012,.31], .045, .125, [1,1,1], 1, 16, false); p.tube([0,.012,.312], [0,0,.10], .118, .04, [.16,.16,.17], 0, 16, false); p.tube([0,.012,.305], [0,.012,.318], .128, .128, [.10,.10,.11], 0, 16, false); p.tube([0,-.02,.03], [0,-.13,.02], .016, .018, [.08,.08,.085], 0, 8); B.prop('mega', p);
   }
   /** what somebody with this role carries */
-  carries(role) { return role === MV.drum+1 ? DRUM : role === MV.mega+1 ? MEGA : null; }
+  carries(role) { return role === MV.drum+1 ? DRUM : role === MV.mega+1 ? MEGA : role === MV.torch+1 ? TORCH : null; }
   /** what somebody with habits of their own does at this moment, as long as nothing else keeps them busy (m = their motion) */
   now(H, m) { return H && H.base === m && H.L.length ? H.L[H.i] : null; }
   /** drum, megaphone, or the things of officers (cops.js) */
