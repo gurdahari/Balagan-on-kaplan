@@ -1,5 +1,5 @@
 // Everything that is drawn flat for the television: boards for the big screen (weather, map, price, tactics, slides of the city hall, commercials, archive cards) and the lettering above the picture (sign of the channel, name of the speaker, running text).
-import { lang } from '../core/util.js';
+import { lang } from '../core/i18n.js';
 import { TT, TOWNS } from '../../data/tv.js';
 export const W = 512, H = 288;
 const PI = Math.PI, F = (s, w = 700, f = 'Heebo') => `${w} ${s}px ${f},Arial,sans-serif`, K = s => `700 ${s}px Karantina,Heebo,sans-serif`, tr = o => typeof o === 'string' ? o : o ? o[lang()] ?? o.he : '', rtl = s => /[\u0590-\u05ff]/.test(s);

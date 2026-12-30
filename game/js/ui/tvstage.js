@@ -9,7 +9,7 @@ const LIN = 'vec3 lin(vec3 c){ return pow(max(c,0.),vec3(2.2)); } vec4 scr(vec3 
 const WALL = LIN+`uniform sampler2D uW; uniform vec4 uWr,uWv; uniform float uWz,uWk,uPat,uT; uniform vec3 uCa,uCb;
 float h1(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 vec3 town(vec3 c,vec2 p,float n,float amp,vec3 w,vec3 lit){ float i=floor(p.x*n),h=h1(vec2(i,n))*amp-.18; if(p.y<h){ vec2 q=vec2(fract(p.x*n)*4.,(h-p.y)*n*3.); c=w*(.75+.25*h1(vec2(i,2.))); vec2 f=fract(q); if(f.x>.3&&f.x<.75&&f.y>.3&&f.y<.75) c=h1(floor(q)+i)>.55?lit:w*.45; } return c; }
-vec3 wall(vec2 q){ if(uWk>.5) return lin(texture2D(uW,uWv.xy+q*uWv.zw).rgb)*1.25; vec2 p=(q-.5)*vec2(uWr.z/uWr.w,1.); vec3 a=lin(uCa),b=lin(uCb);
+vec3 wall(vec2 q){ if(uWk>1.01) return texture2D(uW,uWv.xy+q*uWv.zw).rgb*(uWk-1.); if(uWk>.5) return lin(texture2D(uW,uWv.xy+q*uWv.zw).rgb)*1.25; vec2 p=(q-.5)*vec2(uWr.z/uWr.w,1.); vec3 a=lin(uCa),b=lin(uCb);
  if(uPat<1.5){ float s=0.; for(int i=0;i<4;i++){ float f=float(i),y=p.y+.30*sin(p.x*1.3+f*1.7+uT*.07*(1.+f*.3))-(f-1.5)*.17; s+=.0032/(abs(y)+.006); } return a*(.5+.6*q.y)+b*s*.20; }
  if(uPat<3.5){ float s=smoothstep(.44,.48,abs(fract(p.x*1.6+p.y*1.1-uT*.35)-.5)),r=smoothstep(.06,.0,abs(fract(p.x*.7-p.y*1.4+uT*.22)-.5)); return a*(.6+.8*q.x)+b*(s*.45+r*.22); }
  if(uPat<4.5) return town(mix(vec3(.62,.80,.95),vec3(.16,.42,.85),q.y)*1.1,p,5.,.42,vec3(.80,.76,.66),vec3(.12,.16,.2));
@@ -81,6 +81,8 @@ export class Stage {
   }
   /** the picture on the big screen; null = pattern of the channel; k = size of the part that is shown, x y = where it lies 0..1 */
   screen(t, k = 1, x = .5, y = .5) { const u = this.un; u.uW.value = t; u.uWk.value = t ? 1 : 0; u.uWv.value.set((1-k)*x, (1-k)*y, k, k); }
+  /** the picture on the big screen is light, not yet a photograph (second camera): k = exposure */
+  hot(k) { if (k && this.un.uWk.value) this.un.uWk.value = 1+k; }
   /** draws the stage from c = [x, y, z, looks at x, y, z, angle, lean] */
   film(c, dt, T) {
     const u = this.un, r = this.g.R.r, cam = this.cam; u.uT.value = T; for (let i = 0; i < 6; i++) { const f = this.live[i]; u.uSh.value[i].set(f ? f.x : 0, f ? f.z : 0, f ? .55 : 0, 0); if (f) f.step(dt); } cam.position.set(c[0], c[1], c[2]); cam.up.set(Math.sin(c[7] || 0), Math.cos(c[7] || 0), 0); cam.lookAt(c[3], c[4], c[5]); if (cam.fov !== c[6]) { cam.fov = c[6]; cam.updateProjectionMatrix(); }
