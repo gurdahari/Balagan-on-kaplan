@@ -91,7 +91,7 @@ export const COPS = ['ערב טוב. עוברים פה ברגל, בלי רכב.'
 
 /** the player in the crowd: names of the keys 1-6, and what people say about it */
 export const JOIN = {
-  keys:[['לצעוק','Chant'],['למחוא כפיים','Clap'],['לקפוץ','Jump'],['פנס','Light'],['דגל','Flag'],['להתגרות','Heckle']],
+  keys:[['לצעוק','Chant'],['למחוא כפיים','Clap'],['לקפוץ','Jump'],['פנס','Light'],['דגל','Flag'],['להתגרות','Heckle']], more:['עוד…','More…'], back:['חזרה','Back'],
   all:['כל הרחוב איתך! {n} איש צועקים אותו דבר','זה התחיל ממך. {n} איש, רחוב אחד','קפלן עונה לך. {n} קולות!'],
   lights:['ים של אורות, והראשון היה שלך','{n} איש הרימו טלפון אחריך'],
   some:'{n} הצטרפו. אחד מהם בטעות.',
