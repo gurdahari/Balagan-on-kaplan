@@ -1,5 +1,5 @@
 {
- "about": "Hand corrections for places.py. drop = left out (doubles, wrong type, offices, names of private people, adult venues). name = raw name -> [he, en, kind or null]. at = raw name -> [house number on Ibn Gabirol]",
+ "about": "Hand corrections for places.py. drop = left out (doubles, wrong type, offices, names of private people, adult venues). name = raw name -> [he, en, kind or null]. at = raw name -> [house number on Ibn Gabirol]. Below: what was checked by hand, one row per line; columns in \"tables\", pages in \"sources\" (key -> [address, date of the page, what it is]). A row needs a source and the day of the check, then run places.py and quarters.py; fresh.py lists what was never checked or not for 60 days.",
  "drop": [
   "The Internets",
   "לה ערוסה אבן גבירול",
@@ -104,198 +104,159 @@
   "ערן חיון"
  ],
  "name": {
-  "ערוסה ישראלית": [
-   "ערוסה",
-   "La Arosa",
-   "rest"
-  ],
-  "פיצריה רודלו - Pizzeria Rodelu TLV": [
-   "פיצריה רודלו",
-   "Pizzeria Rodelu",
-   null
-  ],
-  "רוזינה מסעדה מרוקאית כשרה": [
-   "רוזינה",
-   "Moroccan kitchen",
-   "rest"
-  ],
-  "המזנון של איל שני": [
-   "המזנון",
-   "Miznon",
-   "street"
-  ],
-  "Dok Restaurant": [
-   "",
-   "Dok",
-   "rest"
-  ],
-  "Il Pastaio": [
-   "",
-   "Il Pastaio",
-   "italian"
-  ],
-  "סו סושי בתל אביב כשר": [
-   "סו סושי",
-   "So Sushi",
-   "asian"
-  ],
-  "סו בינג - אבן גבירול": [
-   "סו בינג",
-   "So Bing",
-   null
-  ],
-  "בית הפנקייק Tlv כיכר רבין": [
-   "בית הפנקייק",
-   "Pancake House",
-   "sweet"
-  ],
-  "BreadClub - גבירול": [
-   "",
-   "BreadClub",
-   "bakery"
-  ],
-  "Re:Bar": [
-   "",
-   "Re:Bar",
-   "juice"
-  ],
-  "גרייט שייפ - תל אביב": [
-   "גרייט שייפ",
-   "Great Shape",
-   "gym"
-  ],
-  "דליקטסן בראסרי": [
-   "בראסרי",
-   "Brasserie",
-   "rest"
-  ],
-  "Dabush": [
-   "דבוש שווארמה",
-   "Dabush",
-   "shawarma"
-  ],
-  "דבוש שווארמה": [
-   "דבוש שווארמה",
-   "Dabush",
-   "shawarma"
-  ],
-  "אש טבק סיגרים עישון מתנות ואלכוהול - יורם בן דהן": [
-   "אש טבק",
-   "",
-   "kiosk"
-  ],
-  "Cafe Chablis - coffee & wine": [
-   "",
-   "Cafe Chablis",
-   "cafe"
-  ],
-  "שוקא פירות וירקות - אבן גבירול": [
-   "שוקא",
-   "Fruit & veg",
-   "greens"
-  ],
-  "סטימצקי גן העיר": [
-   "סטימצקי",
-   "Steimatzky",
-   "books"
-  ],
-  "צומת ספרים - גן העיר": [
-   "צומת ספרים",
-   "",
-   "books"
-  ],
-  "האחים": [
-   "האחים",
-   "HaAchim",
-   "rest"
-  ],
-  "HaShoftim": [
-   "השופטים",
-   "HaShoftim",
-   "bar"
-  ],
-  "Cafe Nona": [
-   "קפה נונה",
-   "Cafe Nona",
-   "cafe"
-  ],
-  "Frank": [
-   "",
-   "Frank",
-   "street"
-  ],
-  "gdburger": [
-   "",
-   "GDB",
-   "burger"
-  ],
-  "Roladin": [
-   "רולדין",
-   "Roladin",
-   "bakery"
-  ],
-  "Landver Cafe": [
-   "לנדוור",
-   "Landwer",
-   "cafe"
-  ],
-  "Arcaffe": [
-   "ארקפה",
-   "Arcaffe",
-   "cafe"
-  ],
-  "מגה בעיר": [
-   "מגה בעיר",
-   "Mega",
-   "market"
-  ],
-  "ארקפה בייקרי כיכר רבין": [
-   "ארקפה בייקרי",
-   "",
-   "bakery"
-  ],
-  "בורקס עמיקם": [
-   "בורקס עמיקם",
-   "",
-   "bakery"
-  ],
-  "Shi-Shi": [
-   "",
-   "Shi Shi",
-   "asian"
-  ],
-  "Holstein Burger": [
-   "",
-   "Holstein Burger",
-   "burger"
-  ],
-  "Waffle Bar": [
-   "",
-   "Waffle Bar",
-   "sweet"
-  ],
-  "מפגש הסטייק אבן גבירול": [
-   "מפגש הסטייק",
-   "",
-   "grill"
-  ],
-  "רינגו עוף בגריל - תל אביב": [
-   "רינגו",
-   "עוף בגריל",
-   "street"
-  ],
-  "ירוקים חנות פרחים וצמחים": [
-   "ירוקים",
-   "",
-   "flowers"
-  ],
-  "חדר קריאה - חנות לספרים ישנים וחדשים": [
-   "חדר קריאה",
-   "",
-   "books"
-  ]
+  "ערוסה ישראלית": ["ערוסה", "La Arosa", "rest"],
+  "פיצריה רודלו - Pizzeria Rodelu TLV": ["פיצריה רודלו", "Pizzeria Rodelu", null],
+  "רוזינה מסעדה מרוקאית כשרה": ["רוזינה", "Moroccan kitchen", "rest"],
+  "המזנון של איל שני": ["המזנון", "Miznon", "street"],
+  "Dok Restaurant": ["", "Dok", "rest"],
+  "Il Pastaio": ["", "Il Pastaio", "italian"],
+  "סו סושי בתל אביב כשר": ["סו סושי", "So Sushi", "asian"],
+  "סו בינג - אבן גבירול": ["סו בינג", "So Bing", null],
+  "בית הפנקייק Tlv כיכר רבין": ["בית הפנקייק", "Pancake House", "sweet"],
+  "BreadClub - גבירול": ["", "BreadClub", "bakery"],
+  "Re:Bar": ["", "Re:Bar", "juice"],
+  "גרייט שייפ - תל אביב": ["גרייט שייפ", "Great Shape", "gym"],
+  "דליקטסן בראסרי": ["בראסרי", "Brasserie", "rest"],
+  "Dabush": ["דבוש שווארמה", "Dabush", "shawarma"],
+  "דבוש שווארמה": ["דבוש שווארמה", "Dabush", "shawarma"],
+  "אש טבק סיגרים עישון מתנות ואלכוהול - יורם בן דהן": ["אש טבק", "", "kiosk"],
+  "Cafe Chablis - coffee & wine": ["", "Cafe Chablis", "cafe"],
+  "שוקא פירות וירקות - אבן גבירול": ["שוקא", "Fruit & veg", "greens"],
+  "סטימצקי גן העיר": ["סטימצקי", "Steimatzky", "books"],
+  "צומת ספרים - גן העיר": ["צומת ספרים", "", "books"],
+  "האחים": ["האחים", "HaAchim", "rest"],
+  "HaShoftim": ["השופטים", "HaShoftim", "bar"],
+  "Cafe Nona": ["קפה נונה", "Cafe Nona", "cafe"],
+  "Frank": ["", "Frank", "street"],
+  "gdburger": ["", "GDB", "burger"],
+  "Roladin": ["רולדין", "Roladin", "bakery"],
+  "Landver Cafe": ["לנדוור", "Landwer", "cafe"],
+  "Arcaffe": ["ארקפה", "Arcaffe", "cafe"],
+  "מגה בעיר": ["מגה בעיר", "Mega", "market"],
+  "ארקפה בייקרי כיכר רבין": ["ארקפה בייקרי", "", "bakery"],
+  "בורקס עמיקם": ["בורקס עמיקם", "", "bakery"],
+  "Shi-Shi": ["", "Shi Shi", "asian"],
+  "Holstein Burger": ["", "Holstein Burger", "burger"],
+  "Waffle Bar": ["", "Waffle Bar", "sweet"],
+  "מפגש הסטייק אבן גבירול": ["מפגש הסטייק", "", "grill"],
+  "רינגו עוף בגריל - תל אביב": ["רינגו", "עוף בגריל", "street"],
+  "ירוקים חנות פרחים וצמחים": ["ירוקים", "", "flowers"],
+  "חדר קריאה - חנות לספרים ישנים וחדשים": ["חדר קריאה", "", "books"]
  },
  "at": {
   "האחים": 12
- }
+ },
+ "tables": {
+  "closed": "street, number, name as in the map data, what is known, source, checked",
+  "moved": "street, number, name as in the map data, new street, new number (0 = outside the map), source, checked",
+  "rename": "street, number, name as in the map data, Hebrew name, English name, kind (game/data/shops.js; empty = keep), source, checked",
+  "new": "street, number, Hebrew name, English name, kind, since, source, checked",
+  "open": "street, number, name as in the map data, a = dated source or the own list of the chain or centre / b = listed at this address for orders or bookings, page without a date, source, checked",
+  "unknown": "street, number, name as in the map data, why, checked"
+ },
+ "sources": {
+  "azr": ["https://www.azrielimalls.co.il/malls/tel-aviv/stores", "2026-12-30", "shop list of the Azrieli mall itself"],
+  "azs": ["https://www.azrielimalls.co.il/malls/sarona/stores", "2026-12-30", "shop list of the Azrieli Sarona mall itself"],
+  "sar": ["https://saronamarket.co.il", "2026-12-30", "lists of restaurants and shops of Sarona Market itself"],
+  "chain": ["https://overturemaps.org", "2026-12-16", "branch list of the chain itself (AllThePlaces, PinMeTo, Uberall inside Overture, October to December 2026)"],
+  "2c": ["https://www.ynet.co.il/economy/article/rjojkjp0wl", "2026-04", "2C on floor 49 closed early in 2026, a steakhouse is to follow"]
+ },
+ "closed": [
+  ["", 0, "DNA TLV", "not on the mall's list", "azr", "2026-12-30"],
+  ["", 0, "Forever 21", "not on the mall's list", "azr", "2026-12-30"],
+  ["", 0, "לנדוור עזריאלי הכשר", "second entry of the same café", "azr", "2026-12-30"],
+  ["", 0, "סודהסטרים - בר תוססים בעזריאלי", "not on the mall's list", "azr", "2026-12-30"],
+  ["ארניה אוסוולדו", 17, "Laguiole Israel", "not on the market's list", "sar", "2026-12-30"],
+  ["בגין מנחם", 121, "Bakery Point", "not on the mall's list", "azs", "2026-12-30"],
+  ["בגין מנחם", 132, "Basta - Flowers & Joy בסטה פרחים ומתנות", "not on the mall's list", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Black Bar 'n' Burger", "not on the mall's list", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Cafe 'O' Joe", "not on the mall's list", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Kira מסעדה אסיאתית", "restaurant on floor 49, was 2C, closed early 2026", "2c", "2026-12-30"],
+  ["בגין מנחם", 132, "Nine West", "not on the mall's list", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Tous Jewelry", "not on the mall's list", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Vdesign - וי דיזיין", "not on the mall's list", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "שופרסל דיל ת\"א - השלום", "not on the mall's list, the supermarket there is Sogood now", "azr", "2026-12-30"],
+  ["בגין מנחם", 136, "דוניא עזריאלי תל אביב - Dunya - دنيا", "not on the mall's list", "azr", "2026-12-30"],
+  ["גבעת התחמושת", 1, "כרמליס בייגל", "not on the mall's list", "azr", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Kukuriku קוקוריקו", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Pizza Rustico פיצה רוסטיקו", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "The Factory Shop", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "The Halva Kingdom", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Tiger Lilly", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Vom Fass Israel", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "הקוסם שרונה מרקט", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "השוקה", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "קליית חממה מרקט", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "שגב קונספט", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 5, "FROST Yogurt Bar", "not on the market's list", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 7, "מקס ברנר מתחם שרונה", "second entry of the café in the market", "sar", "2026-12-30"]
+ ],
+ "moved": [
+  ["מנדלר אלברט אברהם אלוף", 3, "Shoofra | שופרא", "בגין מנחם", "121", "azs", "2026-12-30"]
+ ],
+ "rename": [
+  ["בגין מנחם", 132, "פסטה בר", "פסטה בסטה", "Pasta Basta", "italian", "azr", "2026-12-30"]
+ ],
+ "new": [
+ ],
+ "open": [
+  ["", 0, "American Eagle Store", "a", "azr", "2026-12-30"],
+  ["", 0, "Bershka", "a", "azr", "2026-12-30"],
+  ["", 0, "Bug - באג", "a", "azr", "2026-12-30"],
+  ["", 0, "Oysho", "a", "azr+chain", "2026-12-30"],
+  ["", 0, "Pull & Bear", "a", "azr", "2026-12-30"],
+  ["", 0, "Stradivarius", "a", "azr+chain", "2026-12-30"],
+  ["", 0, "Sweetime", "a", "azr", "2026-12-30"],
+  ["", 0, "Zara", "a", "azr+chain", "2026-12-30"],
+  ["", 0, "קפהקפה עזריאלי", "a", "azr", "2026-12-30"],
+  ["אליאב אריה לובה", 5, "רוטיסרי צ'יקן קלאב", "a", "sar", "2026-12-30"],
+  ["ארניה אוסוולדו", 17, "מזרח ומערב - חנויות", "a", "sar", "2026-12-30"],
+  ["בגין מנחם", 121, "AllSaints", "a", "azs", "2026-12-30"],
+  ["בגין מנחם", 121, "Nike", "a", "azs", "2026-12-30"],
+  ["בגין מנחם", 121, "Reshape Sarona", "a", "azs", "2026-12-30"],
+  ["בגין מנחם", 121, "ארקפה שרונה עזריאלי", "a", "azs", "2026-12-30"],
+  ["בגין מנחם", 132, "Foot Locker IL", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Gentleman", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "H&M", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Holmes Place עזריאלי תל אביב", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "OSHI OSHI", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "Re:Bar", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "אופטיקנה קניון עזריאלי", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "ארומה אספרסו בר", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "גולדה עזריאלי תל אביב - GOLDA Azrieli", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "סופר פארם קניון השלום", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "פיקנסין - מטבח אסיאתי וסושי בר", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "קפה לנדוור", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "רויאלטי", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 132, "רנואר", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 134, "MAC Cosmetics", "a", "azr+chain", "2026-12-30"],
+  ["בגין מנחם", 134, "The North Face Store Tel Aviv - Azrieli", "a", "azr+chain", "2026-12-30"],
+  ["בגין מנחם", 134, "דיאנא בעיר", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 134, "מקדונלד'ס", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 136, "Mango", "a", "azr", "2026-12-30"],
+  ["בגין מנחם", 138, "Leonidas", "a", "azr+chain", "2026-12-30"],
+  ["גבעת התחמושת", 1, "New Deli", "a", "azr", "2026-12-30"],
+  ["גבעת התחמושת", 1, "Timberland® - Tel Aviv", "a", "azr+chain", "2026-12-30"],
+  ["גבעת התחמושת", 1, "Vans", "a", "azr+chain", "2026-12-30"],
+  ["גבעת התחמושת", 1, "קרביץ קניון השלום עזריאלי", "a", "azr", "2026-12-30"],
+  ["הארבעה", 21, "Winewise יין בשוק שרונה", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Benedict", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Fiori", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Fishop", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Jorno bakery", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "MIXI salad bar", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Max Brenner", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Middle Bar Sarona Market", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "Palais des Thes", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "ג'ונאם", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "גיאטק - GuyTech", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "מקסיקנה גריל שרונה מרקט - כשר mexicana Grill- sarona market", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 3, "פיתה בסטה", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 5, "Beef Steak + Chips ביף", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 5, "Meat Bar Burger", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 5, "אליהו חומוס", "a", "sar", "2026-12-30"],
+  ["מגן קלמן אלוף", 7, "מיטמן - MeatMan", "a", "sar", "2026-12-30"]
+ ],
+ "unknown": [
+ ]
 }

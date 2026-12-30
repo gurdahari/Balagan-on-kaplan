@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Real street-level businesses for the game: Overture Maps places (CDLA-Permissive-2.0) put on the right house.
-usage: places.py  ->  game/assets/city/places.json      env: MAPDATA (folder with place.parquet)
+usage: places.py  ->  game/assets/city/places.json and places_list.tsv (the same as a table to read)      env: MAPDATA (folder with place.parquet)
+places_fix.json holds what was checked by hand (closed, moved, rename, new, open, unknown; each row with source and day) and is applied last.
 Only the name and the type are used, as a map does; the game writes them in its own lettering. No logos, no phone numbers, no reviews.
 Left out on purpose: lawyers, doctors, beauty and tattoo studios and other businesses that carry the name of a private person."""
 import base64, collections, difflib, json, math, os, re, sys, unicodedata
@@ -106,7 +107,7 @@ for r in load('place'):
     en = en if en and len(re.findall('[A-Za-z]', en)) > 1 else (en if he is None and en and len(en) < 6 else None)
     if o: he, en, kind = o[0], o[1], o[2] or kind
     ph = set(r.get('phones') or []); web = {re.sub(r'^https?://(www\.)?|/.*$', '', w) for w in (r.get('websites') or [])} - {'facebook.com', 'instagram.com', 'wolt.com', 'linktr.ee', ''}
-    out.append(dict(k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no)); stat[src] += 1
+    out.append(dict(k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no, adr=a, soc=r.get('socials') or [], upd=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] != 'Overture'] or ['']), st=r.get('operating_status'))); stat[src] += 1
 # the same business listed twice: same name, phone or site close by
 out.sort(key=lambda p: -p['c']-(.3 if p['src'] == 'addr' else 0)); keep = []
 for p in out:
@@ -118,7 +119,53 @@ for p in out:
         if same or p['ph'] & q['ph'] or (p['web'] & q['web'] and p['food'] == q['food']) or d < 60 and len(a) > 3 and len(b) > 3 and (a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() > .78): dup = q; break
     if dup: dup['he'] = dup['he'] or p['he']; dup['en'] = dup['en'] or p['en']; stat['double'] += 1; continue
     keep.append(p)
+# --- checked by hand: closed, moved, rename, new, open, unknown of places_fix.json, one row per line (columns: "tables" in that file)
+SN = {a: i for i, (a, _) in enumerate(ST)}; same = lambda p, n: n in (p['raw'].strip(), p['he'], p['en'])
+def spot(s, no, front=False): L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]] or not front]; return L[0] if L else None
+def who(t, s, no, n, far=130):
+    q = spot(s, no); c = [p for p in keep if same(p, n) and (not q or math.dist((p['x'], p['y']), q[1:]) < far)]; c.sort(key=lambda p: math.dist((p['x'], p['y']), q[1:]) if q else 0)
+    if not c: print('  ! %s: nothing called %r at %s %d any more' % (t, n, s, no))
+    return c[0] if c else None
+def put(p, s, no, i=0):      # on the front of an address, the i-th newcomer some steps beside the first
+    q = spot(s, no, True) or spot(s, no)
+    if not q: print('  ! no such address: %s %d' % (s, no)); return False
+    k = q[0] if BYK[q[0]] else EK[int(TR.query_nearest(Point(q[1:]), all_matches=False)[0])][0]; X, Y, d = snap(k, *q[1:])
+    if i: e = min(BYK[k], key=lambda j: EDG[j].distance(Point(X, Y))); a, b = EDG[e].coords; L = EDG[e].length; t = ((i+1)//2)*(4.5 if i%2 else -4.5)/L; X, Y, d = snap(k, X+(b[0]-a[0])*t, Y+(b[1]-a[1])*t)
+    p.update(k=k, mid=B[k]['mid'], x=X, y=Y, src='hand'); return True
+for s, no, n, why, src, day in fix.get('closed', []):
+    p = who('closed', s, no, n)
+    if p: keep.remove(p); stat['closed'] += 1
+for s, no, n, s2, no2, src, day in fix.get('moved', []):
+    p = who('moved', s, no, n)
+    if not p: continue
+    stat['moved'] += 1
+    if no2 and spot(s2, no2): put(p, s2, no2); p.update(c=1, state='open', chk=day, by=src)
+    else: keep.remove(p)
+for s, no, n, he, en, kind, src, day in fix.get('rename', []):
+    p = who('rename', s, no, n)
+    if p: p.update(he=he or None, en=en or None, kind=kind or p['kind'], c=1, state='open', chk=day, by=src); stat['renamed'] += 1
+at_ = collections.Counter()
+for s, no, he, en, kind, since, src, day in fix.get('new', []):
+    q = spot(s, no); p = next((p for p in keep if q and math.dist((p['x'], p['y']), q[1:]) < 90 and {key(p['he']), key(p['en'])} & {key(he), key(en)} - {''}), None)
+    if not p:
+        p = dict(raw=he or en, ph=set(), web=set(), ig=False, no=no, food=kind in set(FOOD.values()))
+        if not put(p, s, no, at_[s, no]): continue
+        at_[s, no] += 1; keep.append(p); stat['new'] += 1
+    p.update(he=he or p.get('he'), en=en or p.get('en'), kind=kind or p['kind'], c=1, state='open', chk=day, by=src)
+for s, no, n, sure, src, day in fix.get('open', []):
+    p = who('open', s, no, n)
+    if p: p.update(c=1 if sure == 'a' else max(p['c'], .9), state='open' if sure == 'a' else 'listed', chk=day, by=src); stat['open '+sure] += 1
+for s, no, n, why, day in fix.get('unknown', []):
+    p = who('unknown', s, no, n)
+    if p: p.update(state='unknown', chk=day, by=why); stat['unknown'] += 1
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
 KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x']))]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
+# --- the same as a table to read: street, number, state (open, listed, unknown, empty = never checked), day of the check; fresh.py and the next audit work from it
+PT = [(s, no, q) for (s, no), L in AD.items() for q in L]; TA = STRtree([Point(q[1:]) for _, _, q in PT]); L = []
+for p in keep:
+    c = [PT[int(i)] for i in TA.query(Point(p['x'], p['y']).buffer(45))]; c.sort(key=lambda t: math.dist(t[2][1:], (p['x'], p['y']))+(0 if t[2][0] == p['k'] else 14)); s, no = (c[0][0], c[0][1]) if c else (None, 0)
+    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=p['raw'].strip(), trust=round(p['c'], 2), state=p.get('state', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y'])))
+L.sort(key=lambda q: (q['street'], q['no'], q['name'])); open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_list.tsv'), 'w').write('\n'.join(['\t'.join(L[0])]+['\t'.join(re.sub(r'\s+', ' ', str(v)) for v in q.values()) for q in L])+'\n')
+if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if p['raw'].strip() == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
 if '-v' in sys.argv:
     for p in sorted([p for p in keep if p['ig']], key=lambda p: p['y']): print('%5d %6.0f %6.0f %-8s %.2f no %-3d %-26s| %-26s <- %s' % (p['mid'], p['x'], p['y'], p['kind'], p['c'], p['no'], p['he'], p['en'], p['raw']))
