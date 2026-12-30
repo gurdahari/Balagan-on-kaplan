@@ -9,11 +9,16 @@
 | far.js, atlas.js, moves.js | everybody further away as a picture; one instanced draw call; motions in `M` (rally `'r'`, street `'s'`), near variations in `VAR` |
 | flow.js | walking: AT, RUN, GO, PATH, OFF, ASIDE, HOLD; routes, fright |
 | folk.js | circles of friends, queues at the stands, people on benches and blocks, walkers on the two free lanes, somebody who squeezes past the player |
+| cast.js, data/figures.js | the 24 named figures and groups of docs/PROTEST_PEOPLE.md: place on the street, things (`set`), habits (`HABIT`: base motion, clips, things in the hands), lines `t_<id>`, what the player can do with them (`act`, answers `r_<id>`); `stay` = does not march, `roam` = walks about, `spin` = ring of dancers |
+| heat.js | the temperature: quarrel, push at the barriers, flare, rockets, bottle, stones, one burning patrol car (`HEAT`, `WARMTH` in rally.js of data), plain clothes, the wrong arrest; event `temperature` { k, T } |
 | light.js | `SHOW`: light of stage, nearest screen and telephones; `SIDE_FS`: lamp light from the side (slope of the light map) for people, pictures and flags |
 | feed.js | the live picture of whoever speaks on the LED walls (256 x 336, 12 times a second, only while a name is shown) |
 | banners.js | flags and signs, one sheet of 64 cells (0-7 flags, 8.. signs) |
 | edge.js, cops.js, aid.js, car.js, jet.js, join.js, course.js | barriers, stands, press; police; medics; cars in the crowd; water cannon; taking part; course of the evening and the Ayalon |
 
+- Who comes: per year `age` (from 55 on, 18 to 25), `come` (friends, big groups; the rest alone or as couples), `temperature`, `trouble` (share of people who may throw something, drawn by a number everybody carries, never by origin). `C.old[a]` 0 1 2, `C.sets[C.grp[a]]` = the group; groups arrive, march, stand and leave together (course.js `walk`, `enter`, `homeward`).
+- The heat near the player is `clamp(temperature + x) * WARMTH[phase]`; x grows with every blow and falls when the player helps. `rally.heat.make('burn')` starts one of them for a test. A person who has a part gets `C.busy` and `p.busy`; `rest(p)` gives him back to the crowd.
+- Moments for the player: `data/scenes/kaplan.js` (reporter, driver, father, officer on the ground), played by the scene director; helping raises `join.fame` (more people join in) whatever camp they are from.
 - Numbers: `SIZE` (people per preset), `PLACE.density`, `PLACE.square` (junction with Begin behind the stage; its links are closed too, `onSquare`). Figures instead of pictures up to `crowd.near`, all triangles up to `crowd.fine`.
 - `person.camp` is 'for' or 'against' (like in the written lines), `person.side` the number in `CAMP`. `rally.topic(p, m)` picks the kind of line for `p.bark`.
 - A second crowd elsewhere: `CrowdAtlas.of(g, 'street')`, `new FarCrowd(R, atlas, F, T, hands, crowdSet())`, `stepOf(F, o, t, moves)`; own motion rows at the end of `M` with the last field `'s'`, and raise `NMV`.
