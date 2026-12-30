@@ -47,7 +47,8 @@ export const STYLE = {
   clean:{ floor:[S.tiles,'#dcdcd8'], wall:[S.plaster,'#f4f5f4'], ceil:[S.panels,'#f0f1f0'], skirt:'#c4c8ca', wood:'#d8c8b0', dark:'#5a6a74', accent:'#1f7aa8', light:[.755,.765,.755] },
 };
 /** picks one of these styles, builds the shell and sets the light; returns the style */
-export function dress(m, names, o = {}) { const n = m.pick(names), s = { ...STYLE[n], ...o, name:n }; m.shell(s); m.lampCol = s.light; if (n === 'dark') m.amb = .20; return s; }
+export function dress(m, names, o = {}) { const n = m.pick(names), s = { ...STYLE[n], ...o, name:n }; if (s.wall[0] === S.brick && m.r() < .85) { s.sides = { [m.pick(['B','B','L','R'])]:s.wall, ...s.sides }; s.wall = [S.plaster, m.pick(['#e9e2d4','#d8cfc0','#f0ece2','#c9bfae'])]; }   // bare brick on one wall is enough
+  m.shell(s); m.lampCol = s.light; if (n === 'dark') m.amb = .20; return s; }
 // ------------------------------------------------------------------ lamps, walls, doors
 /** lamps over the whole room by name */
 export function lights(m, kind, o = {}) {

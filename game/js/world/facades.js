@@ -182,7 +182,7 @@ export class Facades {
   }
   /** picks the level of every building, hides the light version underneath, collects the number plates */
   show(x, y, z) {
-    let plates = 0; for (const e of this.near) { const M = e.near?.o && e.d < this.R0*1.05 ? e.near : e.far?.o ? e.far : e.near?.o ? e.near : null; for (const q of [e.near, e.far]) if (q?.o) q.o.visible = q === M; if (!M) continue; M.d = e.d; if (!e.on) { e.on = true; this.b.setDressed(e.B, true); }
+    let plates = 0; for (const e of this.near) { const M = e.near?.o && e.d < this.R0*1.05 ? e.near : e.far?.o ? e.far : e.near?.o ? e.near : null; for (const q of [e.near, e.far]) if (q?.o) q.o.visible = q === M && !e.B.hollow; if (!M) continue; M.d = e.d; if (!e.on) { e.on = true; this.b.setDressed(e.B, true); }
       if (M === e.near && e.D.plate && plates < this.pMax) this.pArr.set(e.D.plate, plates++*8); }
     this.pMesh.geometry.instanceCount = plates; this.pMesh.visible = plates > 0; if (plates) this.pBuf.needsUpdate = true; let bytes = 0; for (const e of this.E.values()) bytes += (e.near?.bytes || 0)+(e.far?.bytes || 0); this.stats = { near:this.near.length, jobs:this.jobs.length, MB:+(bytes/1e6).toFixed(1) };
   }

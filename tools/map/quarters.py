@@ -183,8 +183,11 @@ def main(only):
             if W.mine(R, h['x'], h['y']): NO[h['no']] = h
     f = os.path.join(ROOT, J.get('fronts', 'none')); fr = json.load(open(f)) if os.path.exists(f) else None; js = lambda v: str(int(v)) if float(v).is_integer() else repr(float(v))
     if fr and fr['n'] != len(NO): print('  fronts.json was made for other houses: run node tools/rooms/settle.mjs, then this again'); fr = None
-    fr = fr or {'at':{}, 'shut':[]}
+    fr = fr or {'at':{}, 'shut':[]}; aside = {a[0]:a[1:] for a in fr.get('aside', [])}     # lamps and trees that would stand in front of a door
     for no, k, a, w in fr['shut']: NO[no]['shut'].append([k, a, w])
+    for no, r in fr.get('full', []): NO[no]['full'] = r             # a house that belongs to one institution, and its walls at the gate
+    for no, e in fr.get('edges', []): NO[no]['E'][0] = NO[no]['E'][0].copy(); NO[no]['E'][0][e] = 2
+    kinds += [k for k in dict.fromkeys(i[3] for i in fr.get('inst', [])) if k not in kinds]
     def put(n, R, x, y, v):
         if W.mine(R, x, y): G[key(x, y)][n].append(v); N[n] += 1
         else: N['of another region'] += 1
@@ -221,9 +224,13 @@ def main(only):
             if best: best[1]['biz'].append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c]); N['businesses'] += 1
         P = R.xy('pp').tolist(); A = b['pa'].reshape(-1, 2); K = b['pk'].tolist() if 'pk' in b else range(F*PROPS, F*PROPS+len(P))
         for name, off, cnt in R.m['props']:
-            for i in range(off, off+cnt): put('props', R, *P[i], (name, P[i], A[i], K[i]))
+            for i in range(off, off+cnt):
+                to = aside.get(K[i], P[i]); N['moved out of a doorway'] += to is not P[i]
+                if W.mine(R, *P[i]): G[key(*to)]['props'].append((name, to, A[i], K[i])); N['props'] += 1
+                else: N['of another region'] += 1
         for i, w in enumerate(b['park'].reshape(-1, 4)):
             if w[3]: put('park', R, float(w[0]), float(w[1]), (w, (F*PARK+i)*4))
+    for no, x, y, k, he, en, c, at, r in fr.get('inst', []): h = NO[at[0] if at else no]; h['biz'].append([x, y, kinds.index(k), he, en, c, *(at[1:] if at else []), r]); N['institutions'] += 1; N['with a bay of their own'] += bool(at)
     for s in signals(W, L): G[key(s[0], s[1])]['sig'].append(s); N['sig'] += 1
     cell = collections.defaultdict(list)                           # the houses round a quarter: no balcony may stick into them
     for q in list(G):
@@ -258,6 +265,7 @@ def main(only):
             if lists('rooms'): o['bo'] = f32(lists('rooms'), 5)
             if lists('biz'): meta['biz'] = lists('biz')
             if lists('shut'): meta['shut'] = lists('shut')
+            if any('full' in h for h in H): meta['full'] = [[i, h['full']] for i, h in enumerate(H) if 'full' in h]
             if any(h['lm'] for h in H): meta['lm'] = {h['lm']:i for i, h in enumerate(H) if h['lm']}
             nb = {}
             for h in H:
