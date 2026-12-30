@@ -79,8 +79,10 @@ export class Actor {
   speed(o) { this.top = o.run ? 3.3+this.p.r*.7 : o.v || clamp(this.p.v0, 1.05, 1.5); }
   /** walks up to somebody who may move */
   to(w, gap = 1.1, o = {}) { const d0 = this.seat ? this.rise() : 0, d = Math.hypot(w.x-this.p.x, w.z-this.p.z); if (d < gap+.12 && !o.keep) { this.face(w); this.look(w); return 0; } this.go(w.x, w.z, o); this.goal = w; this.gap = gap; this.keepUp = !!o.keep; this.limit = this.T+d/this.top*1.6+4+d0; return d/this.top; }
+  /** comes nearer and waits for the cue, that many metres before the point */
+  near(x, z, gap) { this.go(x, z, { v:1.6, wait:true }); const L = [[this.p.x, this.p.z], ...(this.path || [])]; let s = gap; for (let i = L.length-1; i > 0; i--) { const a = L[i-1], b = L[i], d = Math.hypot(b[0]-a[0], b[1]-a[1]); if (d >= s) { const k = 1-s/d; L.length = i; L.push([a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]); this.path = L.slice(1); return; } s -= d; } this.halt(); }
   halt() { this.path = this.goal = null; this.keepUp = false; if (!this.slide) this.rest(.3); }
-  arrive() { const o = this.o || {}, w = this.goal; this.path = this.goal = null; if (w) { this.face(w); this.look(w); } else if (o.yaw !== undefined) this.turn = o.yaw; if (o.sit && !o.sit.occ) { this.sit(o.sit); return; } this.rest(.3); }
+  arrive() { const o = this.o || {}, w = this.goal; this.path = this.goal = null; if (o.then) { this.rest(.2); return o.then(); } if (w) { this.face(w); this.look(w); } else if (o.yaw !== undefined) this.turn = o.yaw; if (o.sit && !o.sit.occ) { this.sit(o.sit); return; } if (o.wait && !this.p.wear.some(w => w.sc)) { this.act('phone_text', 40); return; } this.rest(.3); }
   /** thirty small decisions a second: which way, how fast, around what */
   step(dt, near) {
     const p = this.p, T = this.T, g = this.g; if (p.state !== this.st) { if (this.down) { if (p.state !== 'walk') return; this.down = false; p.state = this.st = 'scene'; p.edge = null; this.rest(.3); } else { this.S.lost(this); return; } }
