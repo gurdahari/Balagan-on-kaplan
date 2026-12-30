@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real street-level businesses for the game: Overture Maps places (CDLA-Permissive-2.0) put on the right house.
 usage: places.py  ->  game/assets/city/places.json and places_list.tsv (the same as a table to read)      env: MAPDATA (folder with place.parquet)
-places_fix.json holds what was checked by hand (closed, moved, rename, new, open, unknown; each row with source and day) and is applied last.
+places_fix.json holds what was checked by hand (closed, moved, rename, new, open, upper, unknown; each row with source and day) and is applied last.
 Only the name and the type are used, as a map does; the game writes them in its own lettering. No logos, no phone numbers, no reviews.
 Left out on purpose: lawyers, doctors, beauty and tattoo studios and other businesses that carry the name of a private person."""
 import base64, collections, difflib, json, math, os, re, sys, unicodedata
@@ -119,7 +119,8 @@ for p in out:
         if same or p['ph'] & q['ph'] or (p['web'] & q['web'] and p['food'] == q['food']) or d < 60 and len(a) > 3 and len(b) > 3 and (a in b or b in a or difflib.SequenceMatcher(None, a, b).ratio() > .78): dup = q; break
     if dup: dup['he'] = dup['he'] or p['he']; dup['en'] = dup['en'] or p['en']; stat['double'] += 1; continue
     keep.append(p)
-# --- checked by hand: closed, moved, rename, new, open, unknown of places_fix.json, one row per line (columns: "tables" in that file)
+# --- checked by hand: closed, moved, rename, new, open, upper, unknown of places_fix.json, one row per line (columns: "tables" in that file)
+WEAK = {k for k, v in fix.get('sources', {}).items() if 'no date' in v[2]}; how = lambda src: dict(c=.95, state='listed') if set(src.split('+')) <= WEAK else dict(c=1, state='open')      # only pages without a date: listed, not surely open
 SN = {a: i for i, (a, _) in enumerate(ST)}; same = lambda p, n: n in (p['raw'].strip(), p['he'], p['en'])
 def spot(s, no, front=False): L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]] or not front]; return L[0] if L else None
 def who(t, s, no, n, far=130):
@@ -139,7 +140,7 @@ for s, no, n, s2, no2, src, day in fix.get('moved', []):
     p = who('moved', s, no, n)
     if not p: continue
     stat['moved'] += 1
-    if no2 and spot(s2, no2): put(p, s2, no2); p.update(c=1, state='open', chk=day, by=src)
+    if no2 and spot(s2, no2): put(p, s2, no2); p.update(**how(src), chk=day, by=src)
     else: keep.remove(p)
 for s, no, n, he, en, kind, src, day in fix.get('rename', []):
     p = who('rename', s, no, n)
@@ -151,20 +152,23 @@ for s, no, he, en, kind, since, src, day in fix.get('new', []):
         p = dict(raw=he or en, ph=set(), web=set(), ig=False, no=no, food=kind in set(FOOD.values()))
         if not put(p, s, no, at_[s, no]): continue
         at_[s, no] += 1; keep.append(p); stat['new'] += 1
-    p.update(he=he or p.get('he'), en=en or p.get('en'), kind=kind or p['kind'], c=1, state='open', chk=day, by=src)
+    p.update(he=he or p.get('he'), en=en or p.get('en'), kind=kind or p['kind'], **how(src), chk=day, by=src)
 for s, no, n, sure, src, day in fix.get('open', []):
     p = who('open', s, no, n)
     if p: p.update(c=1 if sure == 'a' else max(p['c'], .9), state='open' if sure == 'a' else 'listed', chk=day, by=src); stat['open '+sure] += 1
+for s, no, n, floor, src, day in fix.get('upper', []):      # upstairs in a tower: no sign at street level, stays in places_list.tsv for the rooms
+    p = who('upper', s, no, n)
+    if p: p.update(floor=floor, state='upper', chk=day, by=src); stat['upper'] += 1
 for s, no, n, why, day in fix.get('unknown', []):
     p = who('unknown', s, no, n)
     if p: p.update(state='unknown', chk=day, by=why); stat['unknown'] += 1
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
-KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x']))]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
-# --- the same as a table to read: street, number, state (open, listed, unknown, empty = never checked), day of the check; fresh.py and the next audit work from it
+KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor')]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
+# --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unknown, empty = never checked), day of the check; fresh.py and the next audit work from it
 PT = [(s, no, q) for (s, no), L in AD.items() for q in L]; TA = STRtree([Point(q[1:]) for _, _, q in PT]); L = []
 for p in keep:
     c = [PT[int(i)] for i in TA.query(Point(p['x'], p['y']).buffer(45))]; c.sort(key=lambda t: math.dist(t[2][1:], (p['x'], p['y']))+(0 if t[2][0] == p['k'] else 14)); s, no = (c[0][0], c[0][1]) if c else (None, 0)
-    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=p['raw'].strip(), trust=round(p['c'], 2), state=p.get('state', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y'])))
+    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=p['raw'].strip(), trust=round(p['c'], 2), state=p.get('state', ''), floor=p.get('floor', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y']), address=re.sub(r'[\s\u200e\u200f\u202a-\u202e]+', ' ', p.get('adr') or '').strip()[:44]))
 L.sort(key=lambda q: (q['street'], q['no'], q['name'])); open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_list.tsv'), 'w').write('\n'.join(['\t'.join(L[0])]+['\t'.join(re.sub(r'\s+', ' ', str(v)) for v in q.values()) for q in L])+'\n')
 if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if p['raw'].strip() == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
 if '-v' in sys.argv:
