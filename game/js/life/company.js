@@ -1,7 +1,7 @@
 // People who belong together stay together: one path, one pace, one decision at the kerb; if one stops the others stop, if one is hurt the others kneel, nobody disappears alone and nobody parts without a goodbye.
 // p.co = the company of a person. people.js asks it where to go, how fast and on which side; js/life/converse.js lets them talk. Rows: data/company.js. The rule: docs/SENSE.md, explained in docs/MINDS.md
 import { TIES, WAYS, SHARE, DUETS, PLANNED } from '../../data/company.js';
-import { find, plan, Visit } from './visit.js';
+import { find, flow, plan, Visit, ways } from './visit.js';
 import { Lost } from './lost.js';
 import { clamp, damp, dampAngle, dist2 } from '../core/util.js';
 const R = Math.random, words = s => s ? s.split(' ') : [], one = L => L[R()*L.length|0], old = av => !!av.tags?.includes?.('older'), PLAIN = /^(police|medical|construction|delivery)/, half = (s, f) => { const [a, b = a] = s.split('|'); return f ? b : a; };
@@ -14,7 +14,7 @@ const FAR = { home:(C, p) => spot(C.K.g.minds?.of(p)?.life?.home, p), work:(C, p
 export class Company {
   constructor(K, m, tie, o = {}) {
     this.K = K; this.m = m; this.tie = tie; this.D = TIES[tie]; this.id = K.n = (K.n || 0)+1; this.state = o.state || 'walk'; this.way = one(words(this.D.way)); this.side = o.side ?? .08+R()*.2; this.at = o.at || null; this.tb = o.tb || null; this.turn = new Map(); this.path = []; this.goal = o.goal || null; this.plan = o.plan || null; this.v = 0; this.ref = 0; this.row = 0; this.goE = null; this.goT = 0; this.tc = R()*.2; this.out = null; this.t0 = K.T; this.conv = null; this.known = new Set(); this.done = new Set(); this.going = false; this.halt = 0; this.care = null; this.met = this.D.met; this.visit = null; this.want = null; this.eye = null; this.rest = K.T+130+R()*420;
-    const [a, b] = this.D.far; this.until = K.T+60*(a+R()*(b-a)); this.next = K.T+45+R()*110; this.v0 = 9; for (const p of m) { this.v0 = Math.min(this.v0, p.v0); p.co = this; p.along = 0; p.join = false; } this.v0 *= this.D.v; this.gait();
+    const [a, b] = this.D.far; this.until = K.T+60*(a+R()*(b-a)); this.next = K.T+45+R()*110; this.v0 = 9; const low = tie === 'carer' || m.some(p => old(p.av)) ? .66 : .96; if (this.state === 'walk') for (const p of m) if (p.v0 < low) { K.g.way?.(p, 'plain'); p.walk0 = null; p.v0 = Math.max(p.v0, low); } /* nobody creeps because one of them has a slow way of walking */ for (const p of m) { this.v0 = Math.min(this.v0, p.v0); p.co = this; p.along = 0; p.join = false; } this.v0 *= this.D.v; this.gait();
   }
   get T() { return this.K.T; }
   get near() { let d = 1e9; for (const p of this.m) if (p.d2 < d) d = p.d2; return d; }
@@ -24,7 +24,7 @@ export class Company {
   slot(i) { const W = WAYS[this.way], n = this.m.length, row = this.row > this.T; OFF[0] = row ? WAYS.row.f[i] ?? -i : W.f?.[i] ?? (n > 3 ? (i > 1 ? -.9 : 0) : 0); OFF[1] = row ? 0 : n > 3 ? ((i%2)-.5)*W.d : (i-(n-1)/2)*W.d; return OFF; }
   // ------------------------------------------------------------------ what people.js asks while they walk
   /** the next stretch: chosen once for all */
-  step(p, E, away) { let F = this.turn.get(E); if (F === undefined) { F = this.K.g.people.next(p, E, away); this.turn.set(E, F); this.path.push(E); if (this.path.length > 5) { const o = this.path.shift(); if (!this.m.some(q => q.edge === o)) this.turn.delete(o); } } return F; }
+  step(p, E, away) { let F = this.turn.get(E); if (F === undefined) { F = !away && this.visit?.k === 'way' && this.toward(E) || this.K.g.people.next(p, E, away); this.turn.set(E, F); this.path.push(E); if (this.path.length > 5) { const o = this.path.shift(); if (!this.m.some(q => q.edge === o)) this.turn.delete(o); } } return F; }
   /** somebody has reached the end of a stretch */
   past(p, E) { p.along += E.len; for (const q of this.m) if (q.edge === E && q !== p) return; this.turn.delete(E); }
   /** one decision at the kerb: they go when all have arrived and the way is free */
@@ -76,17 +76,21 @@ export class Company {
   /** the one who runs after a thief is followed at a distance */
   after(q) { for (const p of this.m) if (p !== q && !this.busy(p) && !p.join && this.state === 'walk') { p.join = true; p.held_ = false; p.state = 'walk'; } }
   // ------------------------------------------------------------------ together
-  /** everybody stands still for s seconds and faces the others */
-  stand(s) { this.halt = Math.max(this.halt, this.T+s); }
-  go() { this.halt = 0; }
+  /** everybody stands still for s seconds and faces the others; firm = the talk does not set them going before that */
+  stand(s, firm) { this.halt = Math.max(this.halt, this.T+s); if (firm) this.firm = this.T+s; }
+  go(now) { if (now) this.firm = 0; this.halt = this.firm > this.T ? this.firm : 0; }
   /** the standing circle dissolves into walkers */
   walkOn(goal) { const P = this.K.g.people, m = this.m, T = this.T; let l = null; for (const p of m) { if (this.busy(p)) { p.join = true; continue; } if (p.spot) { p.spot.occ--; p.spot = null; } p.act(null); p.hold(null); p.arms = null; p.group = null; p.state = 'walk'; p.edge = null; p.nxE = null; p.cs = undefined; if (!l && P.attach(p)) { l = p; p.along = 0; p.join = false; } else { p.join = true; p.joinT = 0; } } this.state = 'walk'; this.tb = null; this.ref = 0; this.ref0 = undefined; this.turn.clear(); this.path.length = 0; this.next = T+60+R()*120; this.goal = goal || this.K.goal(m[0]); this.K.stats.on++; }
   /** they want to go there (a key of PLACES): the nearest one with room, or just the direction; o.who = one of them goes in, the others wait. true = there is one */
-  head(kind, o) { const p = this.m[0]; if (this.over || this.visit && this.visit.k !== 'way') return false; const to = FAR[kind], G = to ? to(this, p) : find(this.K, p, kind, this.m.length, o?.r); if (!G) return false; if (this.state === 'sit') { this.want = [kind, o]; this.rise(); return true; } this.visit?.drop(); if (this.state === 'stand') this.walkOn(); this.go(); this.goal = G; this.plan = kind; if (!to) this.visit = new Visit(this, G, o); return true; }
+  head(kind, o) { const p = this.m[0]; if (this.over || this.visit && this.visit.k !== 'way') return false; const to = FAR[kind], G = to ? to(this, p) : find(this.K, p, kind, this.m.length, o?.r); if (!G) return false; if (this.state === 'sit') { this.want = [kind, o]; this.rise(); return true; } this.visit?.drop(); if (this.state === 'stand') this.walkOn(); const W = to ? 1 : this.lead(G); if (!W) return false; this.go(true); this.goal = G; this.plan = kind; if (!to) { this.visit = new Visit(this, G, o); this.visit.flow = W; } return true; }
   /** a point they walk up to: G = { kind, x, z, verb, t = who or what the verb is for, eye }; whoever is meant (o.who) does it, the others look on */
-  to_(G, o) { if (this.over || this.state !== 'walk') return false; this.visit?.drop(); this.go(); this.goal = G; this.plan = G.kind; this.visit = new Visit(this, G, o); return true; }
+  to_(G, o) { if (this.over || this.state !== 'walk') return false; this.visit?.drop(); const W = this.lead(G, 14); this.go(true); this.goal = G; this.plan = G.kind; this.visit = new Visit(this, G, o); this.visit.flow = W; return true; }
+  /** the next stretch on the way to the place of the visit */
+  toward(E) { const W = this.visit.flow, n = W?.N.get(E.b); if (n === undefined) return null; const e = this.K.g.graph.pn[E.b].e.find(e => e.to === n); return e ? this.K.g.people.edge(E.b, n, e) : null; }
+  /** the way there on foot; they turn round when that is shorter; false = too far or none */
+  lead(G, off) { const W = flow(this.K.g, G.x, G.z, 260, off), m = this.m; if (!W) return null; let p = m[0]; for (const q of m) if (q.edge && q.along+(q.cs || 0) > p.along+(p.cs || 0)) p = q; const E = p.edge; if (!E || p.cs === undefined) return W; const [a, b] = ways(W, E, p.cs); if (Math.min(a, b) > 330) return null; if (b < a) this.back(); else if (m.every(q => q.edge === E && !q.nxE)) this.turn.delete(E); return W; }
   /** something was forgotten: they turn round */
-  back() { if (this.state !== 'walk') return; const p = this.m[0], s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.visit?.drop(); this.go(); p.from = { x:p.x+s*30, z:p.z+c*30 }; this.walkOn({ x:p.x-s*260, z:p.z-c*260 }); p.from = null; }
+  back() { if (this.state !== 'walk') return; const p = this.m[0], s = Math.sin(p.yaw), c = Math.cos(p.yaw); this.visit?.drop(); this.go(true); p.from = { x:p.x+s*30, z:p.z+c*30 }; this.walkOn({ x:p.x-s*260, z:p.z-c*260 }); p.from = null; }
   /** those who sit get up and go on */
   rise() { if (this.state !== 'sit' || this.visit) return; Visit.rise(this); if (R() < .3) { const p = this.m[R()*this.m.length|0], x = p.x, y = p.y, z = p.z; this.K.g.after(2.6, () => { if (!this.over && !p.gone) Lost.drop(this, p, x, y, z); }); } }
   /** they stop here for s seconds and stand in a circle */

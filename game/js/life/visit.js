@@ -16,6 +16,14 @@ export function find(K, p, kind, n = 2, r = 150) {
   if (kind === 'bench' && n < 3) for (const q of P.benches) { const d = Math.hypot(q.x-p.x, q.z-p.z); if (d < r && !q.occ && !(q.held > T)) put({ kind, x:q.x, z:q.z, bench:q }, d); } if (kind === 'bus') for (const q of P.stops) { const d = Math.hypot(q.x-p.x, q.z-p.z); if (d < r*1.6 && (q.occ || 0) < 3) put({ kind, x:q.x+Math.sin(q.yaw)*1.3, z:q.z+Math.cos(q.yaw)*1.3, stop:q }, d); }
   if (!b && S.size) g.life?.find.units(p.x, p.z, Math.min(r, 110), t => { const q = t.o; if (q.u && S.has(q.u.kind)) put({ kind, x:q.x+q.nx*1.5, z:q.z+q.nz*1.5, unit:q }, Math.hypot(q.x-p.x, q.z-p.z)); }); return b;
 }
+/** the way on foot to a point: for every corner within r metres the next one towards it, a crossing counts eight metres more; null = no pavement near it */
+export function flow(g, x, z, r = 260, off = 9) {
+  const G = g.graph, P = G.pn; let u = -1, v = -1, bd = off*off, su = 0, sv = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of G.pcell.get(G.key(x+i*32, z+j*32)) || []) for (const e of P[n].e) { if (e.t) continue; const A = P[n], B = P[e.to], dx = B.x-A.x, dz = B.z-A.z, l = Math.hypot(dx, dz) || .1, s = clamp(((x-A.x)*dx+(z-A.z)*dz)/l, 0, l), d = dist2(A.x+dx/l*s, A.z+dz/l*s, x, z); if (d < bd) { bd = d; u = n; v = e.to; su = s; sv = l-s; } }
+  if (u < 0) return null; const D = new Map([[u, su], [v, sv]]), N = new Map([[u, v], [v, u]]), Q = [u, v], had = new Set(); while (Q.length) { let k = 0; for (let i = 1; i < Q.length; i++) if (D.get(Q[i]) < D.get(Q[k])) k = i; const n = Q.splice(k, 1)[0], dn = D.get(n); if (had.has(n)) continue; had.add(n); if (dn > r) break; for (const e of P[n].e) { const m = e.to, c = dn+Math.sqrt(dist2(P[n].x, P[n].z, P[m].x, P[m].z))+(e.t ? 8 : 0); if (c < (D.get(m) ?? 1e9)) { D.set(m, c); N.set(m, n); Q.push(m); } } }
+  return { D, N, u, v, su, sv };
+}
+/** how far it is from here on this stretch: [straight on, turning round] */
+export function ways(W, E, s) { if (E.a === W.u && E.b === W.v || E.a === W.v && E.b === W.u) { const t = E.a === W.u ? W.su : W.sv; return t > s-2 ? [Math.max(0, t-s), 1e9] : [1e9, s-t]; } return [E.len-s+(W.D.get(E.b) ?? 1e9), s+(W.D.get(E.a) ?? 1e9)+6]; }
 /** what a company on foot has in mind, by who they are and the hour; null = they just walk */
 export function plan(K, C, counts) { const h = K.g.sky.hours, L = []; let n = 0; for (const q of PLANS) { const [a, b] = q[2]; if (!counts(C.tie, q[1]) || (a < b ? h < a || h > b : h < a && h > b)) continue; L.push(q); n += q[3]; } n *= R(); for (const q of L) if ((n -= q[3]) <= 0) return q[0]; return null; }
 

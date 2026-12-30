@@ -40,7 +40,7 @@ export class LiveMinds {
   constructor(g) {
     this.g = g; this.L = g.life; this.minds = new WeakMap(); this.held = []; this.afoot = []; this.low = []; this.props = new WeakMap(); this.stories = []; this.tales = []; this.t = 0; this.ms = 0; this.coming = []; this.lastKinds = []; this.next = 14; this.farT = 30; this.on = true; this.step = (p, dt) => this.move(p, dt);
     const P = g.player, me = this.me = new Mind('me', 'm'); me.tags = new Set(['me','single']); me.has = ['phone','wallet']; me.into = 'mf'; me.p = { get x() { return P.pos.x; }, get y() { return P.pos.y; }, get z() { return P.pos.z; }, sex:'m', me:true }; me.name = ['השחקן','you'];
-    this.M = new Minds(this); this.K = new Square(this); this.co = new Companies(g); this.talk = new Converse(g, this.co); this.far = new Overheard(g); this.again = new Again(g); g.on('event', e => this.hear(e)); this.ears = new Ears(this);
+    this.M = new Minds(this); this.K = new Square(this); this.co = new Companies(g); this.talk = new Converse(g, this.co); this.eaves = new Overheard(g); this.again = new Again(g); g.on('event', e => this.hear(e)); this.ears = new Ears(this);
   }
   get max() { return PACE.live[this.g.R.preset] || 3; }
   // ------------------------------------------------------------------ for others
@@ -235,7 +235,7 @@ export class LiveMinds {
   update(dt) {
     if (dt <= 0 || !this.on) return; const t0 = performance.now(), T = this.t += dt, M = this.M; this.y = this.g.player.pos.y; if ((this.cnt = (this.cnt || 0)+1)%40 === 0) { let n = 0; for (const p of this.g.people.near) if (p.d2 < 625) n++; this.wide = clamp(18/(n+1), 1, 1.8); } this.g.sky.night !== undefined && (M.night = this.g.sky.night > .5 ? 1 : 0); this.ears.update(dt);
 for (let i = this.coming.length-1; i >= 0; i--) { const A = this.coming[i]; if (A.over || A.m.p.gone) { this.coming.splice(i, 1); if (!A.over) { A.over = true; A.got(null); } } } M.update(T);
-    this.co.update(dt); this.talk.update(dt); this.far.update(dt); this.again.update(dt); this.K.update(dt); for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
+    this.co.update(dt); this.talk.update(dt); this.eaves.update(dt); this.again.update(dt); this.K.update(dt); for (let i = this.held.length-1; i >= 0; i--) { const p = this.held[i]; if (p.gone || !p.alive || p.brain !== this.step) { this.held.splice(i, 1); const A = p.mindOf?.act; if (A && !A.over) this.close(A, false); } } // taken away by a car, a fight or a scene
     if (this.afoot.length) this.waiting(); this.kit(); if ((this.next -= dt) <= 0) { const [a, b] = PACE.every; this.next = a+R()*(b-a); if (M.chains.length < this.max && !this.g.player.car && !this.g.missions?.busy && !this.g.life.reach_.q && !(this.g.combat.me.tense > 0)) { if (!this.begin()) this.next = 5; } }
     this.far(); this.ms = this.ms*.98+(performance.now()-t0)*.02;
   }

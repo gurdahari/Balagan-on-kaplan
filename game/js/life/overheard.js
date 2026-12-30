@@ -8,7 +8,7 @@ const R = Math.random, one = L => L[R()*L.length|0], EAR = 6.5, KEEP = 20, OPEN 
 const ICON = 'M12 3a6 6 0 0 1 6 6c0 4-4 4-4 8a4 4 0 0 1-7 2l1.6-1.3a2 2 0 0 0 3.4-1c0-4 4-4 4-8a4 4 0 0 0-8 0H6a6 6 0 0 1 6-6M12 7a2 2 0 0 1 2 2c0 2-3 2-3 5H9c0-4 3-4 3-5h-2a2 2 0 0 1 2-2';
 
 export class Overheard {
-  constructor(g) { this.g = g; g.overheard = this; this.pool = []; this.list = []; this.new = 0; this.C = null; this.till = 0; this.noted = -99; this.wt = 0; this.did = {}; this.stats = { heard:0, joined:0, told:0, back:0, warned:0, deeds:0, known:0 }; g.on('fact', e => this.fact(e)); g.on('event', e => { if (e.who === 'player' && HEARD[e.kind]) this.saw(e); }); }
+  constructor(g) { this.g = g; g.overheard = this; this.pool = []; this.list = []; this.new = 0; this.C = null; this.till = 0; this.noted = -99; this.wt = 0; this.did = {}; this.stats = { heard:0, joined:0, told:0, back:0, warned:0, deeds:0, known:0 }; g.on('fact', e => this.fact(e)); g.on('event', e => { if (e.who === 'player' && HEARD[e.kind] && e.kind !== 'return') this.saw(e); }); } /* 'return' comes from lost.js, which knows the thing */
   get T() { return this.g.people.time; }
   get L() { return this.g.life; }
   /** a fact has been told somewhere */

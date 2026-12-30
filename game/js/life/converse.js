@@ -78,7 +78,7 @@ export class Converse {
   learn(C, V, f, p) { V.facts.add(f); const F = V.th?.facts?.[f]; if (!F) return; const k = V.th.id+'.'+f; if (C.known.has(k)) return; C.known.add(k); const he = gender(this.fill(C, V, F.he, 0), V.cast.a?.sex, V.cast.b?.sex), en = this.fill(C, V, F.en, 1); (C.facts ||= []).push({ id:k, he, en, cast:{ ...V.cast } }); this.g.emit('fact', { id:k, he, en, C, p, about:F.of ? V.cast[F.of] : V.cast.a, own:F.own, x:p.x, z:p.z, near:Math.sqrt(p.d2) }); }
   // ------------------------------------------------------------------ stage directions
   stage(C, V, p, d, s) {
-    for (const k of words(d)) { const A = ACTS[k]; if (!A) { const q = this.to(C, p); if (q) { const t = C.duet(p, q, k); if (t) C.t_ = Math.max(C.t_, this.T+t); } continue; } if (A[1] === 's') { if (C.state === 'walk') { C.stand(16); V.stop = V.i+3; } continue; } if (A[1] === 'g') { C.go(); V.stop = 0; continue; }
+    for (const k of words(d)) { const A = ACTS[k]; if (!A) { const q = this.to(C, p); if (q) { const t = C.duet(p, q, k); if (t) C.t_ = Math.max(C.t_, this.T+t); } continue; } if (A[1] === 's') { if (C.state === 'walk' && !C.lost?.k) { C.stand(16); V.stop = V.i+3; } continue; } if (A[1] === 'g') { C.go(); V.stop = 0; continue; }
       if (A[1] === 'b' && p.state !== 'sit') { if (C.state === 'walk') { C.stand(A[2]+1.5); V.stop = Math.max(V.stop || 0, V.i+1); } this.g.after(.45, () => { if (!p.gone && !p.rag && /watch|chat/.test(p.state)) { p.act(A[0], { fade:.3 }); this.g.after(A[2], () => { if (!p.gone && p.pose === A[0]) p.act(p.state === 'chat' ? 'listen' : null, { fade:.35 }); }); } }); } else p.gesture(A[0], { mask:'upper', fade:.25, once:true }); }
   }
   /** something near them is worth a word: then "where were we" */
