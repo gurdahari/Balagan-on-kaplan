@@ -1,3 +1,7 @@
-// Chapter one: "Saturday night". Every mission is a list of steps; the kinds of steps and their fields are in js/missions/steps.js.
+// Chapter one, in the order in which it is played.
 import { FIRST } from './ch1_first.js';
-export const CHAPTER1 = [FIRST];
+import { SOUND } from './ch1_sound.js';
+import { FRAMES } from './ch1_frames.js';
+import { GENERATOR } from './ch1_generator.js';
+import { PULSE } from './ch1_pulse.js';
+export const CHAPTER1 = [FIRST, SOUND, FRAMES, GENERATOR, PULSE];

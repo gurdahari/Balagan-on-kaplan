@@ -35,6 +35,17 @@ def lufs(x, sr=RATE):
 
 def frames(x, sr, ms=10):
     n = int(sr*ms/1000); m = len(x)//n; return 10*np.log10((x[:m*n].reshape(m, n).astype('f8')**2).mean(1)+1e-12) if m else np.full(1, -120.)
+def declip(x):
+    """peaks that hit the ceiling for a few samples get their round top back"""
+    from scipy.interpolate import CubicSpline
+    p = np.abs(x).max() if len(x) else 0
+    if p < .96: return x
+    m = np.flatnonzero(np.abs(x) >= .985*p); y = x.astype('f8').copy()
+    for r in np.split(m, np.flatnonzero(np.diff(m) > 1)+1) if len(m) else []:
+        a, b = r[0], r[-1]+1
+        if b-a < 2 or b-a > 24 or a < 4 or b > len(x)-4: continue
+        i = np.r_[a-3:a, b:b+3]; q = CubicSpline(i, x[i])(np.arange(a, b)); g = np.sign(x[a]); y[a:b] = g*np.clip(np.maximum(g*q, g*x[a:b]), 0, 1.7*p)
+    return y.astype('f4')
 def spans(x, sr, down=None):
     """(first, last) sample of every stretch with a voice in it, and the level of the background in dB below the speech"""
     f = frames(x, sr); n = int(sr/100); top = np.percentile(f, 92); low = np.percentile(f, 4); g = max(top-(down or 38), min(low+9, top-14)); v = f > g; out = []; i = 0
