@@ -53,7 +53,7 @@ export class Fighter {
   }
   /** turn to the target and close the last bit of distance */
   steer(dt) {
-    const M = this.mv, F = M.foe, o = this.o, g = M.geo; if (!F || !F.alive) { if (this.yawT !== undefined) o.yaw = dampAngle(o.yaw, this.yawT, 18, dt); this.vx = Math.sin(o.yaw)*.55; this.vz = Math.cos(o.yaw)*.55; return; } F.spot(M.m.at, P3); const dx = P3[0]-o.x, dz = P3[2]-o.z, d = Math.hypot(dx, dz) || 1e-3, s = this.s, up = this.pitch(g, M.c, M.m, P3[1]), left = (g.t-this.t)/M.rate+Math.max(0, M.h0*.6-this.t)*(1/M.wind-1)/M.rate;
+    const M = this.mv, F = M.foe, o = this.o, g = M.geo; if (!F || !F.alive) { if (this.yawT !== undefined) o.yaw = dampAngle(o.yaw, this.yawT, 18, dt); this.vx = Math.sin(o.yaw)*.55; this.vz = Math.cos(o.yaw)*.55; return; } if (F.inv > 0) { this.vx *= .8; this.vz *= .8; return; } F.spot(M.m.at, P3); const dx = P3[0]-o.x, dz = P3[2]-o.z, d = Math.hypot(dx, dz) || 1e-3, s = this.s, up = this.pitch(g, M.c, M.m, P3[1]), left = (g.t-this.t)/M.rate+Math.max(0, M.h0*.6-this.t)*(1/M.wind-1)/M.rate;
     o.yaw = dampAngle(o.yaw, Math.atan2(dx, dz)-g.a, 24, dt); const n = Math.min(d-(g.r-g.hr+g.l*Math.cos(up))*s-.03, M.m.at === 'lying' ? 9 : Math.hypot(F.at.x-o.x, F.at.z-o.z)-.56), v = left > .012 ? clamp(n/left, -1.4, this.me ? 6 : 4.4) : 0; this.vx = dx/d*v; this.vz = dz/d*v;
     const A = this.an.aim; if (A) A.p = g.up-up;
   }

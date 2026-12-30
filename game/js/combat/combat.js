@@ -92,7 +92,7 @@ export class Combat {
   tool(f, c, G) { striker(c.part, G, S7); }
   /** a blow has arrived. k = capsule, H = points of contact, tx tz = way of the fist */
   land(A, V, k, H, tx, tz) {
-    const g = this.g, M = A.mv, m = M.m, a = A.at, v = V.at, o = V.o, low = V.lying; let z = CAPS[k][0], dx = v.x-a.x, dz = v.z-a.z; const d = Math.hypot(dx, dz) || 1, tl = Math.hypot(tx, tz) || 1; dx = dx/d*.62+tx/tl*.38; dz = dz/d*.62+tz/tl*.38; { const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } A.hits.add(V); if (V.inv > 0) { M.landed = 9; this.play('swing.light', V, .4); return; } M.landed++;
+    const g = this.g, M = A.mv, m = M.m, a = A.at, v = V.at, o = V.o, low = V.lying; let z = CAPS[k][0], dx = v.x-a.x, dz = v.z-a.z; const d = Math.hypot(dx, dz) || 1, tl = Math.hypot(tx, tz) || 1; dx = dx/d*.62+tx/tl*.38; dz = dz/d*.62+tz/tl*.38; { const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; } A.hits.add(V); if (V.inv > 0) { M.landed = 9; A.open = .9; if (!A.me && A.o.fi) A.o.fi.L = null; this.play('swing.light', V, .4); return; } M.landed++;
     // the same push seen by the one who gets it: x to the left, z to the front
     const y = low ? 0 : v.yaw, c = Math.cos(y), s = Math.sin(y), lx = dx*c-dz*s, lz = dx*s+dz*c, side = Math.abs(lx) > Math.abs(lz)*(z === 'head' ? .62 : 1.2) ? (lx < 0 ? 'l' : 'r') : lz < 0 ? 'f' : 'b', X = (H[0]+H[3])/2, Y = (H[1]+H[4])/2, Z = (H[2]+H[5])/2; A.tense = 4; if (A.me) A.foe = V;
     if (V.guarding && Math.abs(wrap(Math.atan2(-dx, -dz)-v.yaw)) < 1.35) { // caught with the forearms
@@ -118,5 +118,5 @@ export class Combat {
     const M = this.mk; M.visible = true; if (F) { M.position.set(F.at.x, (F.at.y ?? 0)+.03, F.at.z); const w = F.mv && F.mv.foe === f && F.due < .5; this.red = damp(this.red || 0, w ? 1 : 0, 22, dt); } M.material.color.setRGB(1, 1-.86*(this.red || 0), 1-.9*(this.red || 0)); M.material.opacity = this.mv*(.32+.5*(this.red || 0)); M.scale.setScalar(1+.12*(this.red || 0));
   }
   /** once per frame with the other systems */
-  update(dt) { if (dt <= 0) return; }
+  update(dt) { if (dt <= 0) return; const f = this.me; this.pads = f.tense > 0 || f.guard || this.threat(5) ? ' fight' : ''; }
 }
