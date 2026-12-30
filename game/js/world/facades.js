@@ -7,7 +7,7 @@ import { THREE, Q, std } from '../render/shared.js';
 import { hash, rng, clamp, loadPack, loadJSON } from '../core/util.js';
 import { Buildings, LAMP, LAMPS } from './buildings.js';
 import { sight, piece, lies } from '../render/multi.js';
-const on = Buildings.on, S9 = 10, NONE = { empty:true };
+const on = Buildings.on, S9 = 10, NONE = { empty:true }, NOPE = 0xffffffff;
 const SHADE = /^(bal_|awning|ac_|laundry|door_|heater|scaffold|pergola|water|roof_|plants|shop_|bins|gas_|electric|bougain|fin_|stair|satdish|pv_|chimney|brise|garage|shutter_wood_open|flowerbox|cornice|ledge|antenna|pipe_drain|louver)/;   // parts that cast shadows
 const SMALL = /^(intercom|number_plate|camera_dome|wall_lamp|cable_box|mailboxes|meter_box|cable_run|win_sill|bike_hung|balcony_set|letterbox|pipe_gas)/;   // left out of the far level
 /** the mesh of one house: b = boxes of the pieces, f = first index and number for solid parts, clear panes and shadow, side = number in D.G */
@@ -119,7 +119,7 @@ export class Facades {
     }
     yield;
     // entrance and shop fronts: real rooms behind real openings
-    const S = this.plate(B); for (const o of b.fronts(B, P)) { group(o.f); const n = o.name, col = o.shop ? pack([[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]][Math.floor(hash(o.f.unit ? o.f.units[Math.max(0, o.f.unit[o.c])]?.id ?? B.id : B.id*3+o.c, 88)*5)]) : n === 'door_wood' ? pack([.34,.21,.12]) : wc; wall(o.f, n, o.t, 0, o.sx, o.sy, 1, col, 0, lamp(o.f, 0, o.c)); if (!o.shop) { if (n !== 'door_office') wall(o.f, 'wall_lamp', clamp(o.t-(n === 'door_wood' ? 1.25 : 1.55*o.sx), .2, o.f.L-.2), 2.15); const p = on(o.f, clamp(o.t+(n === 'door_wood' ? 1.25 : n === 'door_bauhaus' ? 1.32 : 1.45*o.sx), .3, o.f.L-.3), n === 'door_block' ? .10 : .02); if (S >= 0) D.plate = [p[0], 2.05+Y0, p[1], Math.atan2(p[2], p[3]), .34, .25, S]; if (B.f > 3 && hash(B.id, 99) < .4) wall(o.f, 'camera_dome', o.t-1.2, 2.72); } }
+    const S = this.plate(B); for (const o of b.fronts(B, P)) { group(o.f); const n = o.name, col = o.shop ? pack([[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]][Math.floor(hash(o.f.unit ? o.f.units[Math.max(0, o.f.unit[o.c])]?.id ?? B.id : B.id*3+o.c, 88)*5)]) : n === 'door_wood' ? pack([.34,.21,.12]) : wc; if (o.p) put(n, o.p[0], 0, o.p[1], Math.atan2(o.p[2], o.p[3]), o.sx, o.sy, 1, col, lamp(o.f, 0, o.c)); else wall(o.f, n, o.t, 0, o.sx, o.sy, 1, col, 0, lamp(o.f, 0, o.c)); if (!o.shop) { if (n !== 'door_office') wall(o.f, 'wall_lamp', clamp(o.t-(n === 'door_wood' ? 1.25 : 1.55*o.sx), .2, o.f.L-.2), 2.15); const p = on(o.f, clamp(o.t+(n === 'door_wood' ? 1.25 : n === 'door_bauhaus' ? 1.32 : 1.45*o.sx), .3, o.f.L-.3), n === 'door_block' ? .10 : .02); if (S >= 0) D.plate = [p[0], 2.05+Y0, p[1], Math.atan2(p[2], p[3]), .34, .25, S]; if (B.f > 3 && hash(B.id, 99) < .4) wall(o.f, 'camera_dome', o.t-1.2, 2.72); } }
     const at = lob?.lobby; if (at && door) { group(door.f); const yaw = Math.atan2(at.nx, at.nz), p = at.at; put('door_pilotis', p[0], 0, p[1], yaw, at.sx, at.sy, Math.min(1, (at.d-.06)/3), wc, 12); if (S >= 0) D.plate = [p[0]+at.nz*1.35+at.nx*.09, 1.95+Y0, p[1]-at.nx*1.35+at.nz*.09, yaw, .34, .25, S]; }
     yield;
     // roof
@@ -135,7 +135,7 @@ export class Facades {
   *bake(D, lod) {
     if (D.np === undefined) this.cut(D); const { p, n, c, l, t, a, ix } = this.K, lv = this.lv, G = D.G, m = G.length, np = D.np; let nv = 0, ni = 0, nc = 0, ns = 0;
     for (const g of G) for (let i = 0; i < g.n; i++) { const id = g.a[i*S9]*2, L = lv[id+lod]; if (lod && L.small) continue; nv += L.v; const s = L.clear ? L.g : L.i; ni += s; nc += L.i-s; if (L.cast) { if (lod) ns += L.g; else { nv += lv[id+1].v; ns += lv[id+1].g; } } }
-    if (!ni) return NONE; const P = new Float32Array(nv*3), N = new Int8Array(nv*4), C = new Uint8Array(nv*4), A = new Uint8Array(nv*4), I = nv > 65535 ? new Uint32Array(ni+nc+ns) : new Uint16Array(ni+nc+ns), H = new House(D, np, I.BYTES_PER_ELEMENT), X6 = H.b, F = H.f; let v = 0, k = 0, h = ni, s = ni+nc, work = 0;
+    if (!ni) return NONE; const P = new Float32Array(nv*3), N = new Int8Array(nv*4), C = new Uint8Array(nv*4), A = new Uint8Array(nv*4), I = nv > 65535 ? new Uint32Array(ni+nc+ns) : new Uint16Array(ni+nc+ns), H = new House(D, np, I.BYTES_PER_ELEMENT), X6 = H.b, F = H.f; let v = 0, k = 0, h = ni, s = ni+nc, work = 0, row = 0; for (const g of G) { g.row = row; row += g.n*5; } const tab = H.tab = new Uint32Array(row).fill(NOPE); H.lod = lod; H.ni = ni+nc+ns;
     const put = (L, q, o, e6) => {
       const X = q[o+1], Y = q[o+2], Z = q[o+3], cy = Math.cos(q[o+4]), sy = Math.sin(q[o+4]), ax = q[o+5]*.001, ay = q[o+6]*.001, az = q[o+7]*.001, w = q[o+8], r = (w%256)/255, g = (Math.floor(w/256)%256)/255, b = Math.floor(w/65536)/255, K = 196/255, bx = .001/ax, by = .001/ay, bz = .001/az, st = q[o+9], rn = st ? st>>4&255 : Math.floor(hash(X*7, Z*7+Y)*255), cl = (L.clear ? 1 : 0) | (st&4096 ? 2 : 0) | (st&15) << 4, wr = D.wear, v0 = v;
       for (let i = L.v0, e = L.v0+L.v; i < e; i++, v++) {
@@ -144,13 +144,27 @@ export class Facades {
         if (t[i] === 1) { C[v4] = c[j]*r; C[v4+1] = c[j+1]*g; C[v4+2] = c[j+2]*b; } else { C[v4] = c[j]*K; C[v4+1] = c[j+1]*K; C[v4+2] = c[j+2]*K; } C[v4+3] = a[i]; A[v4] = l[i]; A[v4+1] = wr; A[v4+2] = rn; A[v4+3] = cl;
       } return v0; };
     for (let j = 0; j < m; j++) { const g = G[j], q = g.a; let pc = -1;
-      for (const i of g.o) { const o = i*S9, id = q[o]*2, L = lv[id+lod]; if (g.pc[i] !== pc) { pc = g.pc[i]; H.side[pc] = j; F[pc*6] = k; F[pc*6+2] = h; F[pc*6+4] = s; } if (lod && L.small) continue; const u = put(L, q, o, pc*6), e = L.i0+(L.clear ? L.g : L.i); for (let x = L.i0; x < e; x++) I[k++] = ix[x]+u; for (let x = e; x < L.i0+L.i; x++) I[h++] = ix[x]+u; if (L.cast) { const R = lv[id+1], w = lod ? u : put(R, q, o, pc*6); for (let x = R.i0, y = R.i0+R.g; x < y; x++) I[s++] = ix[x]+w; } F[pc*6+1] = k-F[pc*6]; F[pc*6+3] = h-F[pc*6+2]; F[pc*6+5] = s-F[pc*6+4]; if ((work += L.v) > 2500) { work = 0; yield; } } }
+      for (const i of g.o) { const o = i*S9, id = q[o]*2, L = lv[id+lod]; if (g.pc[i] !== pc) { pc = g.pc[i]; H.side[pc] = j; F[pc*6] = k; F[pc*6+2] = h; F[pc*6+4] = s; } if (lod && L.small) continue; const u = put(L, q, o, pc*6), e = L.i0+(L.clear ? L.g : L.i), T = g.row+i*5; tab[T] = k; tab[T+1] = h; tab[T+2] = u; for (let x = L.i0; x < e; x++) I[k++] = ix[x]+u; for (let x = e; x < L.i0+L.i; x++) I[h++] = ix[x]+u; if (L.cast) { const R = lv[id+1], w = lod ? u : put(R, q, o, pc*6); tab[T+3] = s; tab[T+4] = w; for (let x = R.i0, y = R.i0+R.g; x < y; x++) I[s++] = ix[x]+w; } F[pc*6+1] = k-F[pc*6]; F[pc*6+3] = h-F[pc*6+2]; F[pc*6+5] = s-F[pc*6+4]; if ((work += L.v) > 2500) { work = 0; yield; } } }
     const geo = new THREE.BufferGeometry(), at = (name, arr, size, nm) => { const b = new THREE.BufferAttribute(arr, size, nm); b.onUpload(function() { this.array = null; }); return name ? geo.setAttribute(name, b) : geo.setIndex(b); }; at('position', P, 3, false); at('normal', N, 4, true); at('color', C, 4, true); at('aK', A, 4, false); at('', I, 1, false);
     const B = D.B, r = Math.hypot(B.bb[2]-B.bb[0], B.bb[3]-B.bb[1], B.h+4)/2+2.5; geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(B.x, B.y0+B.h/2+1, B.z), r); const o = H.o = new THREE.Mesh(geo, this.mat); H.geo = geo; H.bytes = nv*24+I.byteLength; o.multi = H;
-    o.matrixAutoUpdate = false; o.renderOrder = 1001; o.receiveShadow = true; o.castShadow = ns > 0; o.customDepthMaterial = this.dep; o.visible = false; o.name = 'fac'+B.id; this.group.add(o); return H;
+    o.matrixAutoUpdate = false; o.renderOrder = 1001; o.receiveShadow = true; o.castShadow = ns > 0; o.customDepthMaterial = this.dep; o.visible = false; o.name = 'fac'+B.id; this.group.add(o); for (const L of [B.gone, B.mask]) if (L) for (const key of L.keys()) this.carve(H, D, key >> 12, key & 4095); return H;
   }
   *work(e, near) { e.D ||= yield* this.dress(e.B); if (near) e.near = yield* this.bake(e.D, 0); else e.far = yield* this.bake(e.D, 1); }
   drop(M) { if (M?.o) { this.group.remove(M.o); M.geo.dispose(); } }
+  // ---- parts that are gone. g = side of the house (D.G), i = part of that side. hide() belongs to fx/damage.js, mask() to rooms behind shop fronts: a triangle is out when either of the two takes it out
+  /** how: 0 whole again, 1 gone, 2 without its clear panes, or boxes [x0,y0,z0,x1,y1,z1, ...] in metres of the module: triangles inside one are gone. Stays when the house is baked again */
+  hide(B, g, i, how) { this.take(B.gone ||= new Map(), B, g, i, how); }
+  mask(B, g, i, how) { this.take(B.mask ||= new Map(), B, g, i, how); }
+  take(L, B, g, i, how) { const k = g*4096+i, e = this.E.get(B.id); how ? L.set(k, how) : L.delete(k); if (e?.D) for (const M of [e.near, e.far]) if (M?.tab) this.carve(M, e.D, g, i); }
+  /** [g, i] of the part that stands in a shop opening (buildings.gates), null as long as the house is not dressed */
+  front(G) { const D = this.E.get(G.B.id)?.D; if (!D) return null; if (G.part?.D === D) return G.part.at; const n = this.id.get(G.o.name); for (let g = 0; g < D.G.length; g++) { const q = D.G[g]; if (q.f?.k !== G.f.k) continue; for (let i = 0; i < q.n; i++) { const o = i*S9; if (q.a[o] === n && Math.hypot(q.a[o+1]-G.x, q.a[o+3]-G.z) < 1) { G.part = { D, at:[g, i] }; return G.part.at; } } } return null; }
+  carve(M, D, g, i) {
+    const G = D.G[g]; if (!G || i >= G.n) return; const T = M.tab, r = G.a[i*S9]*2, o = G.row+i*5, L = this.lv[r+M.lod], { ix, p } = this.K, A = M.geo.index; if (T[o] === NOPE) return; const fresh = A.array && A.array !== M.ia, I = fresh ? A.array : M.ia ||= M.w > 2 ? new Uint32Array(M.ni) : new Uint16Array(M.ni);   // fresh: not on the graphics card yet
+    const k = g*4096+i, h = [D.B.gone?.get(k), D.B.mask?.get(k)], all = h.includes(1), glass = h.includes(2), box = h.filter(Array.isArray).flat();
+    const within = (x, v0) => { for (let b = 0; b < box.length; b += 6) { let c = 0; for (; c < 3; c++) { const v = (ix[x+c]+v0)*3, X = p[v]*.001, Y = p[v+1]*.001, Z = p[v+2]*.001; if (X < box[b] || X > box[b+3] || Y < box[b+1] || Y > box[b+4] || Z < box[b+2] || Z > box[b+5]) break; } if (c === 3) return true; } return false; };
+    const run = (from, at, n, base, v0, clear) => { for (let x = 0; x < n; x += 3) { const z = all || glass && clear || box.length && within(from+x, v0); for (let c = 0; c < 3; c++) I[at+x+c] = z ? 0 : ix[from+x+c]+base; } if (!fresh && n) A.addUpdateRange(at, n); }, solid = L.clear ? L.g : L.i;
+    run(L.i0, T[o], solid, T[o+2], L.v0); if (L.clear) run(L.i0+L.g, T[o+1], L.i-L.g, T[o+2], L.v0, true); if (T[o+3] !== NOPE) { const R = this.lv[r+1]; run(R.i0, T[o+3], R.g, T[o+4], R.v0); } if (!fresh) { A.array = I; A.needsUpdate = true; }
+  }
   // -------------------------------------------------------------------------------------------- every frame
   update(cam, dt = 0, force = false) {
     if (this.game.sky) this.b.evening(this.game.sky.hours); if (!this.K) return; const c = cam.position || cam, x = c.x, y = c.y, z = c.z, l = this.last, go = force || !l || Math.hypot(x-l[0], y-l[1], z-l[2]) > 1.2; if (go) { this.last = [x, y, z]; this.scan(x, y, z); }

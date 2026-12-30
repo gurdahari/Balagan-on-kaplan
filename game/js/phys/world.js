@@ -17,12 +17,16 @@ export class Physics {
   /** small fixed things (posts, trunks, benches): bodies exist only near `focus`, because every fixed collider costs time in each step */
   prop(kind, a, yaw = 0, o = {}) { const k = Math.floor(a[0]/64)*4096+Math.floor(a[2]/64); let c = this.scells.get(k); if (!c) this.scells.set(k, c = { x:(Math.floor(a[0]/64)+.5)*64, z:(Math.floor(a[2]/64)+.5)*64, l:[], on:null }); const e = { kind, a, yaw, o, col:null, off:false }; c.l.push(e); if (c.on) this.make(e); return e; }
   make(e) { if (e.off || e.col) return; const [x, y, z, p, q, r] = e.a, o = e.o.groups === undefined ? { ...e.o, groups:GR.thin } : e.o; e.col = e.kind === 'cyl' ? this.cyl(x, y, z, p, q, o) : this.box(x, y, z, p, q, r, e.yaw, o); e.col.item = e; }
+  /** small meshes that change (shop openings): like prop, they exist only near `focus` */
+  patch(x, z, P, I, o) { const e = { x, z, P, I, o, col:null, on:false }; (this.patches ||= []).push(e); return e; }
+  repatch(e, P, I) { e.P = P; e.I = I; if (e.on) this.setPatch(e, true); }
+  setPatch(e, on) { e.on = on; if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } if (on && e.I.length) e.col = this.mesh(e.P, e.I, e.o); }
   drop(e) { e.off = true; if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } }
-  focus(list, near = 92, far = 128) { for (const c of this.scells.values()) { let d = 1e9; for (const p of list) d = Math.min(d, Math.max(Math.abs(c.x-p.x), Math.abs(c.z-p.z))-32); if (!c.on && d < near) { c.on = true; for (const e of c.l) this.make(e); } else if (c.on && d > far) { c.on = null; for (const e of c.l) if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } } } }
+  focus(list, near = 92, far = 128) { for (const c of this.scells.values()) { let d = 1e9; for (const p of list) d = Math.min(d, Math.max(Math.abs(c.x-p.x), Math.abs(c.z-p.z))-32); if (!c.on && d < near) { c.on = true; for (const e of c.l) this.make(e); } else if (c.on && d > far) { c.on = null; for (const e of c.l) if (e.col) { this.w.removeCollider(e.col, false); e.col = null; } } } for (const e of this.patches || []) { let d = 1e9; for (const p of list) d = Math.min(d, Math.max(Math.abs(e.x-p.x), Math.abs(e.z-p.z))-32); if (!e.on && d < near) this.setPatch(e, true); else if (e.on && d > far) this.setPatch(e, false); } }
   city(ground, buildings) {
     for (const t of ground.tiles) if (t.ix.length) this.mesh(t.P, t.ix, { tag:'ground' });
     const cell = new Map(); for (const q of [...ground.wallTris, ...(ground.fenceTris || [])]) { const k = Math.floor(q[0][0]/128)*4096 + Math.floor(q[0][2]/128); let c = cell.get(k); if (!c) cell.set(k, c = { P:[], I:[] }); const o = c.P.length/3; for (const p of q) c.P.push(...p); c.I.push(o,o+1,o+2,o,o+2,o+3); } for (const c of cell.values()) this.mesh(new Float32Array(c.P), new Uint32Array(c.I), { friction:.4 });
-    if (buildings) for (const c of buildings.col.values()) if (c.I.length) this.mesh(new Float32Array(c.P), new Uint32Array(c.I), { friction:.45, tag:'building' });
+    if (buildings) for (const c of buildings.col.values()) if (c.I.length) this.mesh(new Float32Array(c.P), new Uint32Array(c.I), { friction:.45, tag:'building' }); buildings?.doors?.(this);
   }
   // cast a ray; returns distance or Infinity
   cast(x, y, z, dx, dy, dz, max, grp = GR.ray, exclude) { const r = this.ray; r.origin = { x, y, z }; r.dir = { x:dx, y:dy, z:dz }; const h = this.w.castRay(r, max, true, undefined, grp, undefined, exclude); this.last = h; return h ? h.timeOfImpact : Infinity; }

@@ -16,10 +16,10 @@ export class Folk {
   gear() { const B = this.g.bodies; if (B.props.corn) return; const p = new PropGeo(); p.tube([0,-.05,0], [0,.06,0], .019, .026, [.93,.92,.88], 0, 9); p.tube([0,.05,0], [0,.13,0], .024, .023, [.95,.70,.16], 0, 9, false); p.tube([0,.13,0], [0,.17,0], .023, .009, [.95,.70,.16], 0, 9); B.prop('corn', p, false); }
   /** two to five people who came together face each other */
   circles(r) {
-    const c = this.c, n = c.n0 ?? c.n, F = c.F, Q = c.QC, U = this.used, M = [], P = [];
+    const c = this.c, n = c.n0 ?? c.n, F = c.F, Q = c.QC, U = this.used, M = [], P = [], G = c.grp;
     for (let a = 0; a < n; a++) {
-      const zn = c.zone[a]; if (U[a] || c.role[a] > .5 || zn > 3 || c.bi[a] >= 0) continue; const want = 1+Math.floor(r()*r()*4.4); if (r() > CIRCLE[zn]/(want+1)) continue;
-      const x = c.hx[a], z = c.hz[a], m = c.find(x, z, 1.55, Q); M.length = 0; M.push(a); for (let k = 0; k < want; k++) { let b = -1, bd = 9; for (let i = 0; i < m; i++) { const q = Q.i[i]; if (Q.d[i] < bd && !U[q] && c.role[q] < .5 && c.bi[q] < 0 && !M.includes(q)) { bd = Q.d[i]; b = q; } } if (b < 0) break; M.push(b); } if (M.length < 2) continue;
+      const zn = c.zone[a]; if (U[a] || c.role[a] > .5 || zn > 3 || c.bi[a] >= 0) continue; const g = G[a], want = g < 0 ? 0 : Math.min(c.sets[g].n-1, 1+Math.floor(r()*4)); if (!want || r() > CIRCLE[zn]/(want+1)*1.7) continue;
+      const x = c.hx[a], z = c.hz[a], m = c.find(x, z, 1.55, Q); M.length = 0; M.push(a); for (let k = 0; k < want; k++) { let b = -1, bd = 9; for (let i = 0; i < m; i++) { const q = Q.i[i]; if (Q.d[i] < bd && G[q] === g && !U[q] && c.role[q] < .5 && c.bi[q] < 0 && !M.includes(q)) { bd = Q.d[i]; b = q; } } if (b < 0) break; M.push(b); } if (M.length < 2) continue;
       let X = 0, Z = 0; for (const q of M) { X += c.hx[q]; Z += c.hz[q]; } X /= M.length; Z /= M.length; const k = M.length, R = k === 2 ? .40 : .33+.095*k, w0 = Math.atan2(x-X, z-Z); M.sort((p, q) => Math.atan2(c.hx[p]-X, c.hz[p]-Z)-Math.atan2(c.hx[q]-X, c.hz[q]-Z)); const i0 = M.indexOf(a); let ok = true; P.length = 0;
       for (let i = 0; i < k && ok; i++) { const w = w0+(i-i0)*6.2832/k+(r()-.5)*.3, px = X+Math.sin(w)*R, pz = Z+Math.cos(w)*R; if (!c.free(px, pz)) ok = false; for (let j = 0; j < m && ok; j++) { const q = Q.i[j]; if (!M.includes(q) && dist2(c.hx[q], c.hz[q], px, pz) < .40*.40) ok = false; } P.push(px, pz, w+Math.PI+(r()-.5)*.6); } if (!ok) continue;
       const talks = Math.floor(r()*k); for (let i = 0; i < k; i++) { const q = M[i]; U[q] = 1; this.put(q, P[i*3], P[i*3+1], P[i*3+2]); if (i === talks || r() < .22) this.role(q, MV.talk); else if (r() < .3) this.role(q, MV.arms); else if (r() < .10) this.role(q, MV.text); }
