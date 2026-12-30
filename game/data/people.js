@@ -18,6 +18,8 @@ export const BARKS = {
   pass:[['סליחה, רק רגע עוברים','Sorry, just getting through'],['סליחה סליחה סליחה','Sorry sorry sorry'],['בטן פנימה ועוברים','Belly in, and through we go']],
   dog:[['תישן, תישן, מלך הרחוב','Sleep on, king of the street'],['הוא היחיד פה ששילם על החניה','The only one here who paid for parking'],['שלא תזוז, הכול בסדר','Don\'t get up, all good']],
   shortcut:[['קיצור דרך. לא לספר לוועד הבית','Short cut. Not a word to the house committee'],['מי שם פה גדר באמצע הדרך שלי?','Who put a fence in the middle of my way?']],
+  splash:[['תודה! בדיוק חיפשתי מקלחת','Thanks! I was just looking for a shower'],['אתה מוכר גם מגבת?','Do you sell towels as well?'],['נהג!!! הנעליים האלה חדשות!','Driver!!! These shoes are new!']],
+  taxi:[['מונית! מונית!','Taxi! Taxi!'],['פנוי? לא? יופי של פנס','Free? No? Lovely light you have there'],['הוא ראה אותי. הוא בטוח ראה אותי','He saw me. He definitely saw me']],
   slipped:[['זה היה בכוונה','I meant to do that'],['הגדר התחילה','The fence started it']],
   rest:[['חמש דקות. הרגליים שלי בשביתה','Five minutes. My legs are on strike'],['ספסל זה למקצוענים','Benches are for professionals']],
   bump:[['סליחה? יש פה בן אדם!','Excuse me? There is a person here!'],['היי, לאט!','Hey, easy!'],['אפשר לעקוף, כן?','You could walk around, you know?'],['מה נדחפים? זה לא התור לקופת חולים','Why push? This is not the clinic queue'],['אופס. הכול בסדר?','Oops. All good?'],['תסתכלו קדימה, לא בטלפון!','Look ahead, not at your phone!']],

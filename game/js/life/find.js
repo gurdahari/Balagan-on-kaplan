@@ -7,10 +7,10 @@ import { PROPS, TREES, WHO } from '../../data/life.js';
 /** things that are street furniture without a collision body of their own in the list of solids */
 const SOFT = ['atm', 'busstop'];
 export class Finder {
-  constructor(L) { this.L = L; this.g = L.g; this.fine = new Map(); this.doors = new Map(); this.shops = null; this.left = 0; this.W = new Target('wall', {}, WHO.wall, ['wall']); }
+  constructor(L) { this.L = L; this.g = L.g; this.fine = new Map(); this.doors = new WeakMap(); this.shops = null; this.left = 0; this.W = new Target('wall', {}, WHO.wall, ['wall']); }
   // ------------------------------------------------------------------ street objects and trees
   /** solids of a 64 m cell sorted into squares of 8 m */
-  cell(k) { const C = this.g.phys.scells.get(k); if (!C) return null; let F = this.fine.get(k); if (!F || F.n !== C.l.length) { F = new Map(); F.n = C.l.length; for (const e of C.l) if (e.o.K) { const q = Math.floor(e.a[0]/8)*16384+Math.floor(e.a[2]/8), l = F.get(q); l ? l.push(e) : F.set(q, [e]); } this.fine.set(k, F); } return F; }
+  cell(k) { const C = this.g.phys.scells.get(k); if (!C) return null; let F = this.fine.get(k); if (!F || F.l !== C.l || F.n !== C.l.length) { F = new Map(); F.l = C.l; F.n = C.l.length; for (const e of C.l) if (e.o.K) { const q = Math.floor(e.a[0]/8)*16384+Math.floor(e.a[2]/8), l = F.get(q); l ? l.push(e) : F.set(q, [e]); } this.fine.set(k, F); } return F; }
   props(x, z, r, f) {
     const R = r+1.4; for (let i = Math.floor((x-R)/8); i <= Math.floor((x+R)/8); i++) for (let j = Math.floor((z-R)/8); j <= Math.floor((z+R)/8); j++) { const l = this.cell(Math.floor(i/8)*4096+Math.floor(j/8))?.get(i*16384+j); if (l) for (const e of l) { if (dist2(e.a[0], e.a[2], x, z) > R*R) continue; const t = this.prop(e.o.K, e.o.i, e); if (t && (!e.off || this.wreck(t, e))) f(t); } }
     const P = this.g.props, F = this.g.fields; for (const n of SOFT) for (const K of P.k[n] || []) F.near(K, x, z, R+1, i => { const t = this.prop(K, i); if (t) f(t); }); for (const q of this.g.plants.kinds || []) if (q.k === 7 || q.k === 8) F.near(q.K, x, z, R, i => { const t = this.prop(q.K, i); if (t) f(t); });
@@ -30,7 +30,7 @@ export class Finder {
   }
   door(B) { const D = this.g.buildings.design(B).door; if (!D || B.site) return null; const [x, z, nx, nz] = Buildings.on(D.f, D.t, 0), t = new Target('door', { B, nx, nz }, WHO.door, ['door']); t.x = x; t.z = z; t.y = B.y0; t.r = .8; t.yaw = Math.atan2(nx, nz); t.best = 'ring'; return t; }
   units(x, z, r, f) {
-    if (!this.shops) { this.shops = new Map(); for (const q of this.g.buildings.units || []) { const k = Math.floor(q.x/32)*8192+Math.floor(q.z/32), l = this.shops.get(k); l ? l.push(q) : this.shops.set(k, [q]); } }
+    if (this.srev !== this.g.buildings.rev) { this.srev = this.g.buildings.rev; this.shops = new Map(); for (const q of this.g.buildings.units || []) { const k = Math.floor(q.x/32)*8192+Math.floor(q.z/32), l = this.shops.get(k); l ? l.push(q) : this.shops.set(k, [q]); } }
     for (let i = Math.floor((x-r-2)/32); i <= Math.floor((x+r+2)/32); i++) for (let j = Math.floor((z-r-2)/32); j <= Math.floor((z+r+2)/32); j++) for (const q of this.shops.get(i*8192+j) || []) if (dist2(q.x, q.z, x, z) < (r+2.4)*(r+2.4)) { let t = q.tg; if (!t) { t = q.tg = new Target('shop', q, [q.u.he, q.u.en || q.u.he], ['shop', q.u.kind]); t.x = q.x; t.z = q.z; t.y = q.y ?? q.B.y0; t.r = 1.5; t.yaw = Math.atan2(q.nx, q.nz); t.best = 'window'; } f(t); }
   }
   /** the wall of a house in front of a point, null if there is none */

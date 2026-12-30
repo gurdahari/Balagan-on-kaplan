@@ -1,0 +1,7 @@
+// Mistakes that a syntax check does not see: a method written twice in one class, a name that is imported but does not exist, a key twice in one object.   node tools/test/lint.mjs
+// Uses the bundler of tools/publish/bundle.mjs (ESBUILD = folder with node_modules/esbuild; it is fetched there when missing). Ends with 1 if there is something to repair.
+import path from 'path'; import os from 'os'; import fs from 'fs'; import { createRequire } from 'module'; import { execFileSync } from 'child_process';
+const V = '0.28.2', at = process.env.ESBUILD || path.join(os.tmpdir(), 'gta-esbuild-'+V); if (!fs.existsSync(path.join(at, 'node_modules/esbuild'))) { fs.mkdirSync(at, { recursive:true }); execFileSync('npm', ['install', '--no-audit', '--no-fund', '--silent', '--prefix', at, 'esbuild@'+V], { stdio:'inherit' }); }
+const { build } = createRequire(path.join(at, 'x.js'))('esbuild'), G = path.resolve(import.meta.dirname, '../../game'), libs = fs.readdirSync(path.join(G, 'js/lib')).map(f => './js/lib/'+f);
+const r = await build({ absWorkingDir:G, entryPoints:['js/boot.js'], bundle:true, splitting:true, format:'esm', target:'es2022', outdir:'/tmp/none', write:false, external:libs, logLevel:'silent' }).catch(e => e), L = [...(r.errors || []).map(m => ['ERROR', m]), ...(r.warnings || []).map(m => ['warning', m])];
+for (const [k, m] of L) console.log(`${k} ${m.location?.file}:${m.location?.line} ${m.text}`); console.log(L.length ? L.length+' to repair' : 'no doubled methods or keys, all imports exist'); process.exit(L.length ? 1 : 0);

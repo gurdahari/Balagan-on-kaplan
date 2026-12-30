@@ -4,10 +4,11 @@ import { THREE, U, std } from '../render/shared.js';
 import { hash, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { KINDS, PAL, NEON } from '../../data/shops.js';
 let A = null, tex = null; const M = {};
-export const signsReady = Promise.all([loadJSON('assets/tex/letters.json'), loadBitmap('assets/tex/letters.webp')]).then(([j, b]) => {
+const page = typeof document !== 'undefined';                                 // the maker of quarters works without a page: it needs only the measures of the letters
+export const signsReady = Promise.all([loadJSON('assets/tex/letters.json'), page && loadBitmap('assets/tex/letters.webp')]).then(([j, b]) => {
+  for (const f in j.fonts) { const g = j.fonts[f], h = c => g[c] ? (g[c][4]-2*j.pad-1)/j.em : .7; M[f] = { g, he:h('ה'), up:h('E') }; } A = j; if (!b) return;
   const cv = document.createElement('canvas'); cv.width = j.w; cv.height = j.h; const x = cv.getContext('2d', { willReadFrequently:true }), d = new Uint8Array(j.w*j.h), S = 512; x.drawImage(b, 0, 0); for (let y = 0; y < j.h; y += S) { const p = x.getImageData(0, y, j.w, Math.min(S, j.h-y)).data, o = y*j.w; for (let i = 0, n = p.length/4; i < n; i++) d[o+i] = p[i*4]; }
   tex = new THREE.DataTexture(d, j.w, j.h, THREE.RedFormat, THREE.UnsignedByteType); tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8; tex.needsUpdate = true;
-  for (const f in j.fonts) { const g = j.fonts[f], h = c => g[c] ? (g[c][4]-2*j.pad-1)/j.em : .7; M[f] = { g, he:h('ה'), up:h('E') }; } A = j;
 }).catch(e => console.warn('letters', e));
 const FAT = { bellefair:.10, amatic:.10, gveret:.11, solitreo:.09, assistant:.08, miriam:.05, frank:.03, karantina:.02 };   // thin fonts get thicker letters
 const HE = /[\u0590-\u05FF]/, LA = /[A-Za-z0-9\u00C0-\u024F]/, MIR = { '(':')', ')':'(', '/':'\\' };

@@ -4,20 +4,21 @@ import { HABITS, ABLE, BODY } from '../../data/habits.js';
 import { measure, plan, Way } from './over.js';
 import { facts } from './ways.js';
 import { WAYS } from '../../data/company.js';
+import { Puddles } from './puddles.js';
 import { THREE } from '../render/shared.js';
 import { groups, G } from '../phys/world.js';
 import { clamp, damp, dampAngle, wrap, smooth, hash, dist2 } from '../core/util.js';
 const words = s => (s || '').split(' ').filter(Boolean), R = Math.random, one = L => L[R()*L.length|0], { sin, cos, atan2, abs, hypot, max, min, PI } = Math, SOLID = groups(0xffff, G.STATIC|G.THIN|G.CAR);
 /** 'a|b:3-9 c' -> [{ c:[a, b], a:3, b:9 }, { c:[c] }] */
 const motions = s => words(s).map(m => { const [c, t] = m.split(':'), [a, b] = (t || '').split('-').map(Number); return { c:c.split('|'), a, b }; });
-const ROWS = Object.entries(HABITS).map(([id, o]) => ({ id, ...o, need:words(o.need), say:o.say ? [o.say.split(':')[0], +o.say.split(':')[1]] : null, steps:motions(o.do), hands:words(o.hands).map(h => { const [n, w] = h.split(':'); return [n, +w]; }) })), AT = {}; for (const r of ROWS) (AT[r.at] ||= []).push(r);
-const DICE = ROWS.filter(r => r.w > 0), NO = new Set(), KINDS = BODY.map(([k, w]) => [k, words(w)]), LEAN = /^(sedan|hatch|suv|ev|taxi|van|pickup)$/, OVER = /^(step_over|vault|vault_both|climb_over|climb_over_2)$/, REST = 'rest', Q = new THREE.Quaternion(), TURN = new THREE.Euler();
+export const ROWS = Object.entries(HABITS).map(([id, o]) => ({ id, ...o, need:words(o.need), say:o.say ? [o.say.split(':')[0], +o.say.split(':')[1]] : null, steps:motions(o.do), hands:words(o.hands).map(h => { const [n, w] = h.split(':'); return [n, +w]; }) })), AT = {}; for (const r of ROWS) (AT[r.at] ||= []).push(r);
+const DICE = ROWS.filter(r => r.w > 0 && !r.on), PASSING = ROWS.filter(r => r.on), NOSEAT = words('bikerack bikeshare ebike escooters moto motopark greenbin recycling cage bin news board atm cooler cabinet fountain hydrant shelter'), NO = new Set(), KINDS = BODY.map(([k, w]) => [k, words(w)]), LEAN = /^(sedan|hatch|suv|ev|taxi|van|pickup)$/, OVER = /^(step_over|vault|vault_both|climb_over|climb_over_2)$/, REST = 'rest', Q = new THREE.Quaternion(), TURN = new THREE.Euler(), CLOTH = [[.60,.42,.16],[.16,.30,.28],[.42,.15,.13],[.34,.36,.40],[.58,.51,.41],[.17,.21,.38]];
 /** how well a row fits somebody: 0 = never */
 const fit = (r, F) => { if (r.need.length && !r.need.some(k => F.has(k))) return 0; let v = 1; for (const k in r.x) if (F.has(k)) v *= r.x[k]; return v; };
 const draw = L => { let s = 0; for (const q of L) s += q[1]; let t = R()*s; for (const q of L) if ((t -= q[1]) <= 0) return q[0]; return null; };
 
 export class Habits {
-  constructor(g) { this.g = g; this.run = []; this.i = 0; this.on = true; this.T = 0; this.rate = 1; this.count = {}; this.dogs = []; this.dogT = 1; this.o = {}; this.spots = new Map(); this.seen = new Set(); this.todo = []; this.edge = null; this.es = 0; this.rests = []; }
+  constructor(g) { this.g = g; this.run = []; this.i = 0; this.on = true; this.T = 0; this.rate = 1; this.count = {}; this.dogs = []; this.dogT = 1; this.o = {}; this.spots = new Map(); this.seen = new Set(); this.todo = []; this.edge = null; this.es = 0; this.rests = []; this.small = []; this.boost = 1; this.wet = new Puddles(g); }
   /** what is true of him, as words for the rows; kept for some seconds */
   who(p) { if (p.hF && p.hFT > this.T) return p.hF; p.hFT = this.T+9+R()*4; const F = p.hF = facts(this.g, p); if (p.gait) F.add(p.gait); if (p.limp) F.add('limp'); return F; }
   /** what his body can do: a row of ABLE */
@@ -29,7 +30,7 @@ export class Habits {
   /** does somebody stand or sit there already */
   taken(x, z, r, p) { for (const h of this.run) if (h.p !== p && h.x !== undefined && !(p.co && h.p.co === p.co) && dist2(h.x, h.z, x, z) < r*r) return true; for (const q of this.g.people.near) if (q !== p && q.v < .2 && dist2(q.x, q.z, x, z) < r*r && !(p.co && q.co === p.co)) return true; return dist2(this.g.player.pos.x, this.g.player.pos.z, x, z) < 1; }
   update(dt) {
-    this.carry(); if (!(dt > 0) || !this.on) return; this.T += dt; const L = this.g.people.near, cap = this.g.R.q.detail < .7 ? 5 : 10;
+    this.carry(); if (!(dt > 0) || !this.on) return; this.T += dt; const L = this.g.people.near, cap = this.g.R.q.detail < .7 ? 5 : 10; this.boost = this.rate*clamp(1+(min(cap, 1.2+L.length*.10)-this.run.length)*.8, .3, 5); this.wet.update(dt); for (let i = this.small.length-1; i >= 0; i--) { const q = this.small[i], p = q.p; if ((q.t -= dt) > 0 && !p.gone && !p.rag && p.arms === q.c && p.state === 'walk') continue; if (p.arms === q.c && !p.gone) p.hold(null); this.small.splice(i, 1); }
     for (let n = min(4, L.length); n--;) { const p = L[this.i = (this.i+1)%L.length], el = min(2, this.T-(p.hT ?? this.T)); p.hT = this.T; if (p.d2 > 46*46 || !this.free(p)) continue; if (p.state === 'walk') this.look(p, el, cap); else if (p.state === 'flee' && !p.co && !p.edge.t) this.beside(p, p.edge, NO); }
     for (const e of [...this.rests]) if (e.p.gone || e.p.rag) this.raise(e); else if (e.p.state !== 'sit') this.raise(e, 0); for (let i = this.run.length-1; i >= 0; i--) { const h = this.run[i], p = h.p; if (h.wait) { if (p.go || p.state !== 'walk' || p.brain || p.pose !== h.c || p.nxE !== h.E || p.gone) { if (p.pose === h.c) p.act(null, { fade:.3 }); this.run.splice(i, 1); } } else if (p.brain !== h.b || p.gone || p.rag) this.lost(h); }
     if ((this.dogT -= dt) <= 0) { this.dogT = 2.5; this.strays(); if (!this.edge) this.nextEdge(); } this.scan();
@@ -39,24 +40,30 @@ export class Habits {
   nextEdge() { const g = this.g, N = g.graph, P = g.player.pos; let b = null, bd = 50*50; if (g.player.indoors) return; for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) for (const n of N.pcell.get(N.key(P.x+i*32, P.z+j*32)) || []) { const d = dist2(N.pn[n].x, N.pn[n].z, P.x, P.z); if (d < bd) for (const e of N.pn[n].e) if (!e.t && !this.seen.has(n < e.to ? n*16384+e.to : e.to*16384+n)) { bd = d; b = [n, e]; break; } } if (b) { const [n, e] = b; this.seen.add(n < e.to ? n*16384+e.to : e.to*16384+n); this.edge = g.people.edge(n, e.to, e); this.es = 1; } }
   scan() {
     const E = this.edge; if (!E) return; if (this.es > E.len-1) { this.edge = null; this.nextEdge(); return; } const s = this.es, g = this.g, x = E.x+E.dx*s, z = E.z+E.dz*s, y = this.floor(x, z, g.city.T(x, z)+.14); this.es += 1.7; if (y === null || abs(y-g.city.T(x, z)-.14) > .3) return;
-    for (const k of [1, -1]) { const o = measure(g, x, y, z, atan2(E.nx*k, E.nz*k), 3.4, {}); if (!o || o.car) continue; const add = (at, q) => { const c = Math.floor(o.x/4)*8192+Math.floor(o.z/4), L = this.spots.get(c) || []; if (L.some(e => e.at === at && dist2(e.o.x, e.o.z, o.x, o.z) < 1.4)) return; L.push({ at, o, E, y, ...q }); this.spots.set(c, L); };
+    for (const k of [1, -1]) { const o = measure(g, x, y, z, atan2(E.nx*k, E.nz*k), 3.4, {}); if (!o || o.car) continue; const add = (at, q) => { if (NOSEAT.some(k => g.props.all(k).some(e => dist2(e.x, e.z, o.x, o.z) < 1.9*1.9))) return; const c = Math.floor(o.x/4)*8192+Math.floor(o.z/4), L = this.spots.get(c) || []; if (L.some(e => e.at === at && dist2(e.o.x, e.o.z, o.x, o.z) < 1.4)) return; L.push({ at, o, E, y, px:x, pz:z, F:atan2(E.nx*k, E.nz*k), ...q }); this.spots.set(c, L); };
       if (!o.under && !o.sheet && o.h > .60 && o.h < .98 && min(o.depth, o.rise || 9) > .28 && o.room > 1.15) { const w = g.phys, h = d => w.cast(o.x+o.fs*.15+o.fc*d, y+o.h+.3, o.z+o.fc*.15-o.fs*d, 0, -1, 0, .6, SOLID); if (abs(h(.32)-.3) < .06 && abs(h(-.32)-.3) < .06) add('seat'); }
       if (o.pass && !o.rise && abs(o.ground) < .45 && OVER.test(plan(o, ABLE.slim, 1.3))) { const X = o.x+o.fs*(o.depth+1.1), Z = o.z+o.fc*(o.depth+1.1), f = this.floor(X, Z, y+o.ground), t = f !== null && abs(f-y) < .5 && this.other(X, Z, f, E); if (t) add('wall', { to:t.E, X:t.x, Z:t.z }); } }
   }
   /** a wall or a fence some steps ahead that he has not thought about yet */
   beside(p, E, F) {
     const i = Math.floor((p.x+E.dx*2)/4), j = Math.floor((p.z+E.dz*2)/4), flee = p.state === 'flee'; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of this.spots.get((i+a)*8192+j+b) || []) {
-      if (p.hS === q) continue; const dx = q.o.x-p.x, dz = q.o.z-p.z, f = dx*E.dx+dz*E.dz, o = dx*E.nx+dz*E.nz; if (f < (flee ? 1.5 : .3) || f > 3.4 || abs(o) > 3.6) continue; p.hS = q; const r = AT[q.at][0]; if (R() < (flee ? q.at === 'wall' ? .8 : 0 : r.c*fit(r, F)*this.rate) && this.start(p, r, q)) return true; } return false;
+      if (p.hS === q) continue; const dx = q.o.x-p.x, dz = q.o.z-p.z, f = dx*E.dx+dz*E.dz, o = dx*E.nx+dz*E.nz; if (f < (flee ? 1.5 : .3) || f > 3.4 || abs(o) > 3.6) continue; p.hS = q; const r = AT[q.at][0]; if (R() < (flee ? q.at === 'wall' ? .8 : 0 : r.c*fit(r, F)*min(2.5, this.boost)) && this.real(q) && this.start(p, r, q)) return true; } return false;
   }
+  /** is it still there? stands of a demonstration and doors come and go */
+  real(q) { const o = measure(this.g, q.px, q.y, q.pz, q.F, 3.4, {}); if (o && !o.car && abs(o.h-q.o.h) < .06 && dist2(o.x, o.z, q.o.x, q.o.z) < .04) return true; for (const [k, L] of this.spots) { const i = L.indexOf(q); if (i >= 0) { L.splice(i, 1); if (!L.length) this.spots.delete(k); break; } } return false; }
   /** what the way asks of somebody who walks, and what comes to his mind */
   look(p, el, cap) {
-    const E = p.edge, F = this.who(p); if (p.pose) return;
+    const E = p.edge, F = this.who(p); if (p.pose || p.push) return;
     if (p.wait > 1.2 && !p.go && p.nxE) { if (p.hW === p.nxE) return; p.hW = p.nxE; const r = R() < .8 && draw(AT.light.map(r => [r, fit(r, F)*(r.need.length ? 3 : 1)])), c = r && this.clip(p, one(r.steps[0].c)); if (!c) return; if (c.loop) { p.act(c.name, { fade:.45 }); this.run.push({ p, wait:true, c:c.name, E:p.nxE, row:r }); } else p.gesture(c.name, { mask:'upper', fade:.25 }); this.tally(r); return; }
+    if (this.wet.L.length && p.v > .4) { const q = this.wet.ahead(p, E); if (q && p.hP !== q[0]) { const r = AT.puddle[0]; if (q[1] < .75) { p.hP = q[0]; if (R() < fit(r, F) && this.begin(p, r, q)) return; if (!q[0].gutter) p.side = clamp(p.side+(q[2] > 0 ? q[2]-q[0].rx-.35 : q[2]+q[0].rx+.35), -1.5, 1.5); } } }
     if (E.t) { if (p.hU !== E) { const s = (p.x-E.x)*E.dx+(p.z-E.z)*E.dz; if (E.len-s < 2.6) { p.hU = E; if (fit(AT.up[0], F)) this.begin(p, AT.up[0]); } } return; }
     for (const a of this.dogs) if (p.hD !== a && a.st === 'sleep') { const dx = a.x-p.x, dz = a.z-p.z, f = dx*E.dx+dz*E.dz, o = dx*E.nx+dz*E.nz; if (f < 1.1 || f > 3 || abs(o) > .8) continue; p.hD = a; const r = AT.dog[0]; if (abs(o) < .5 && R() < fit(r, F)*.75 && this.begin(p, r, a)) return; p.side = clamp(p.side+(o > 0 ? o-.8 : o+.8), -1.5, 1.5); }
     if ((p.hR || 0) < this.T && !p.co && fit(AT.rail[0], F)) { p.hR = this.T+1.5+R(); if (this.begin(p, AT.rail[0])) return; }
-    const C = p.co, lead = !C || C.m[0] === p && this.group(C); if (p.v > .3 && this.tight(p, E)) return; if (lead && this.run.length < cap && !p.wear.some(w => /^hand/.test(w[1]) && !/phone/.test(w[0])) && this.beside(p, E, F)) return; if (this.run.length >= cap || p.v < .3) return; let q = R(), hands; for (const r of DICE) if ((q -= r.w*el/3600*fit(r, F)*this.rate) < 0) { hands = p.wear.some(w => /^hand/.test(w[1]) && !/phone/.test(w[0])); if ((!C || r.duo || r.all && lead) && (r.full || !hands)) this.start(p, r); return; }
+    const C = p.co, lead = !C || C.m[0] === p && this.group(C); if (p.v > .3 && this.tight(p, E)) return; if (lead && this.run.length < cap && !p.wear.some(w => /^hand/.test(w[1]) && !/phone/.test(w[0])) && this.beside(p, E, F)) return; if (p.v < .3) return; if (!C && p.d2 < 30*30 && !p.arms && !p.push && !p.load) { let q = R(); for (const r of PASSING) if ((q -= r.w*el/3600*fit(r, F)*this.rate) < 0) { if (!p.wear.some(w => w[1] === 'handR')) this.passing(p, r); return; } }
+    if (this.run.length >= cap || p.push) return; let q = R(), hands; for (const r of DICE) if ((q -= r.w*el/3600*fit(r, F)*this.boost) < 0) { hands = p.wear.some(w => /^hand/.test(w[1]) && !/phone/.test(w[0])); if ((!C || r.duo || r.all && lead) && (r.full || !hands)) this.start(p, r); return; }
   }
+  /** something small without stopping: a sip, a look at the watch, a yawn */
+  passing(p, r) { const m = r.steps[0], c = one(m.c); if (!this.clip(p, c)) return; if (m.a) { p.hold(c, 'arms'); this.small.push({ p, c, t:m.a+R()*(m.b-m.a) }); } else p.gesture(c, { mask:'upper', fade:.3 }); this.tally(r); }
   /** may this company sit down somewhere together */
   group(C) { return C.state === 'walk' && !C.out && !C.visit && !C.care && !C.going && !WAYS[C.way]?.load && C.D.v < 1.5 && C.tie !== 'carer' && C.m.every(p => this.free(p) && !p.pose && !p.wear.some(w => /^hand/.test(w[1]) && !/phone/.test(w[0]))); }
   /** one person, or all of a company side by side */
@@ -88,7 +95,7 @@ export class Habits {
   /** somebody else has taken him (a talk, a scene): if he sits he gets up for it */
   lost(h) { const p = h.p, c = h.c; this.off(h); if (!p.gone && c && p.pose === c && !p.rag) { const up = h.k >= 0 && h.k < h.steps.length-1 && h.steps[h.steps.length-1].c; p.act(up || null, up ? { once:true, next:'loco', fade:.15 } : { fade:.3 }); } if (p.state === REST) p.state = 'walk'; }
   /** a fright or a blow: whoever sits gets up first, quickly; everything else ends where it is */
-  broken(h) { const p = h.p, n = h.steps.length-1, up = h.k >= 0 && h.k < n && /_(up|down|out)$/.test(h.steps[n].c) && h.steps[n].c; if (p.state !== 'flee' || !up || !p.an) { this.off(h); return; } const c = this.clip(p, up); h.st = 'flee'; h.k = n; h.rush = true; h.t = 0; h.T = c.dur/2.2-.1; h.c = up; p.act(up, { once:true, next:'loco', fade:.12, rate:2.2 }); }
+  broken(h) { const p = h.p, n = h.steps.length-1, up = h.k >= 0 && h.k < n && /_(up|down|out)$/.test(h.steps[n].c) && h.steps[n].c; if (p.state !== 'flee' || !up || !p.an) { this.lost(h); return; } const c = this.clip(p, up); h.st = 'flee'; h.k = n; h.rush = true; h.t = 0; h.T = c.dur/2.2-.1; h.c = up; p.act(up, { once:true, next:'loco', fade:.12, rate:2.2 }); }
   step(h, dt) {
     const p = h.p; if (p.state !== h.st) { this.broken(h); return; } if (h.late > 0) { h.late -= dt; p.v = damp(p.v, 0, 6, dt); return; } h.t += dt; if (h.over) this.pass(h, dt); else if (h.along) this.hold(h, dt); else if (h.k < 0) this.come(h, dt); else {
       p.v = 0; if (h.side) { const c = this.clip(p, h.c), v = (c?.side || .4)/(c?.dur || 1.1)*p.s*1.45; if (!h.side.on) { h.side.on = 1; p.an?.play(h.c, { fade:.2, rate:1.45 }); } p.x += sin(h.side.D)*abs(v)*dt; p.z += cos(h.side.D)*abs(v)*dt; if ((h.side.s += abs(v)*dt) > h.side.L) h.T = 0; } if (h.run) this.move(h); if (h.seat) p.y = h.y0+(h.y-h.y0)*(h.k ? h.k > 1 ? 1-smooth(.15, .6, h.t) : 1 : smooth(.6, 1.1, h.t)); else if (h.y !== undefined) p.y = damp(p.y, h.y, 7, dt); if (h.car && (h.car.gone || abs(h.car.x-h.cx)+abs(h.car.z-h.cz) > .12)) { h.car = null; this.end(h); p.act('stumble', { once:true, next:'loco', fade:.12 }); p.leap = { x:sin(p.yaw)*.9, z:cos(p.yaw)*.9, t:.5 }; p.yawT = p.yaw; p.bark('bump', .9); return; }
@@ -127,10 +134,17 @@ export class Habits {
   }
   // ------------------------------------------------------------------ what two carry between them
   carry() {
-    const g = this.g, L = g.companies?.L, T = g.bodies.things; if (!L || !T) return; for (const C of L) { const n = WAYS[C.way]?.load; if (!n || C.over) continue; const [a, b] = C.m; if (!a || a.d2 > 120*120 || a.y === undefined || b && b.y === undefined) continue;
-      const loose = q => !q || q.gone || q.rag || !q.alive || q.foe || /^(flee|down|up|fight)$/.test(q.state), dx = b ? a.x-b.x : sin(a.yaw), dz = b ? a.z-b.z : cos(a.yaw), l = hypot(dx, dz) || 1, bad = loose(a) || loose(b), o = b || a, s = (a.s+o.s)/2, h = atan2(dx, dz), x = (a.x+o.x)/2-dz/l*.335*s, z = (a.z+o.z)/2+dx/l*.335*s, y = (a.y+o.y)/2+.672*s; TURN.set(-clamp(atan2(a.y-o.y, l), -.5, .5), h, 0, 'YXZ'); Q.setFromEuler(TURN);
-      if (bad || l > 2.5) { g.combat.arms.loose.toss(g.combat.arms.thing(n), x, y, z, Q, [0, .2, 0], [cos(h)*.9, 0, -sin(h)*.9]); C.way = 'side'; C.gait(); g.sound.play('body_fall', { x, y, z, vol:.35 }); g.emit('event', { kind:'spill', x, z, k:.35, who:a, to:null, what:n, tags:'heavy' }); continue; } T.put(n, x, y, z, Q);
+    const g = this.g, L = g.companies?.L, T = g.bodies.things; if (!L || !T) return; for (const C of L) { const W = WAYS[C.way], n = W?.load && (C.thing ||= one([].concat(W.load))); if (!n || C.over) continue; const [a, b] = C.m; if (!a || a.d2 > 120*120 || a.y === undefined || b && b.y === undefined) continue;
+      const loose = q => !q || q.gone || q.rag || !q.alive || q.foe || /^(flee|down|up|fight)$/.test(q.state), dx = b ? a.x-b.x : sin(a.yaw), dz = b ? a.z-b.z : cos(a.yaw), l = hypot(dx, dz) || 1, bad = loose(a) || loose(b), o = b || a, s = (a.s+o.s)/2, h = atan2(dx, dz), [u, v] = W.at || [.335, .672], x = (a.x+o.x)/2-dz/l*u*s, z = (a.z+o.z)/2+dx/l*u*s, y = (a.y+o.y)/2+v*s; TURN.set(-clamp(atan2(a.y-o.y, l), -.5, .5), h, 0, 'YXZ'); Q.setFromEuler(TURN);
+      if (bad || l > 2.8) { g.combat.arms.loose.toss(g.combat.arms.thing(n), x, y, z, Q, [0, .2, 0], [cos(h)*.9, 0, -sin(h)*.9]); C.way = 'side'; C.gait(); g.sound.play('body_fall', { x, y, z, vol:.35 }); g.emit('event', { kind:'spill', x, z, k:.35, who:a, to:null, what:n, tags:'heavy' }); continue; } T.put(n, x, y, z, Q, 1, n === 'sofa_two' ? CLOTH[C.id%CLOTH.length] : undefined);
     }
+    for (const p of g.people.list) if (p.push) this.pram(p, T);
+  }
+  /** what somebody pushes in front of him; it stands where it is while he does something else */
+  pram(p, T) {
+    if (p.y === undefined || p.d2 > 110*110) return; const g = this.g, n = p.push, s = p.s; let q = p.pram; if (!p.alive || p.rag || p.foe || /^(flee|down|fight)$/.test(p.state) || p.co) { p.push = p.pram = null; if (q && !p.co) { g.combat.arms.loose.toss(g.combat.arms.thing(n), q[0], q[1]+.02, q[2], Q.setFromEuler(TURN.set(0, q[3], 0, 'YXZ')), [sin(q[3])*.9, 0, cos(q[3])*.9], [0, .4, 0]); g.emit('event', { kind:'spill', x:q[0], z:q[2], k:.3, who:p, to:null, what:n, tags:'heavy' }); } g.way(p, 'plain'); return; }
+    if (!q || p.state === 'walk' && !p.fixed || p.state === 'stand') { const a = p.an?.yd ?? p.yaw, x = p.x+sin(a)*1.02*s, z = p.z+cos(a)*1.02*s, c = p.d2 < 30*30, f = c ? this.floor(x+sin(a)*.32*s, z+cos(a)*.32*s, p.y) : null, b = c ? this.floor(x-sin(a)*.30*s, z-cos(a)*.30*s, p.y) : null, y = f === null || b === null ? p.y : (f+b)/2, t = f === null || b === null ? 0 : clamp(atan2(b-f, .62*s), -.4, .4); if (!q) q = p.pram = [x, y, z, a, t]; q[0] = x; q[1] += (y-q[1])*.35; q[2] = z; q[3] = a; q[4] += (t-q[4])*.3; }
+    T.put(n, q[0], q[1], q[2], Q.setFromEuler(TURN.set(q[4], q[3], 0, 'YXZ')), s, CLOTH[p.id%CLOTH.length]);
   }
   // ------------------------------------------------------------------ dogs of the street, asleep in the middle of the pavement
   strays() {
@@ -163,6 +177,14 @@ export class Habits {
     const C = this.g.cars, L = this.g.look, E = p.edge, V = []; C.nearParked(p.x, p.z, 7, c => { if (LEAN.test(c.type) && !c.fell && !(c.v && c.v.speed > .1) && (c.x-p.x)*E.dx+(c.z-p.z)*E.dz > .4) V.push(c); });
     while (V.length) { const c = V.splice(R()*V.length|0, 1)[0], m = L.model(c.type), a = c.v ? atan2(c.v.fx, c.v.fz) : c.yaw, s = sin(a), q = cos(a), k = (p.x-c.x)*q-(p.z-c.z)*s > 0 ? 1 : -1, F = atan2(q*k, -s*k), u = (R()-.45)*min(1.5, m.len*.3), w = m.wid/2-.02+.315*p.s, x = c.x+q*k*w+s*u, z = c.z-s*k*w+q*u; if (hypot(x-p.x, z-p.z) > 5 || this.taken(x, z, .8, p) || !this.clear(p.x, p.y, p.z, x+sin(F)*.25, z+cos(F)*.25, .5) || !this.clear(x, p.y, z, x+sin(F)*.8, z+cos(F)*.8, .6)) continue; const y = this.floor(x+sin(F)*.12, z+cos(F)*.12, p.y); if (y === null || abs(y-p.y) > .2) continue; return { x, z, F, fixed:true, y, car:c, cx:c.x, cz:c.z, u, k, len:m.len }; } return null;
   }
+  /** in front of the side window of a parked car */
+  glass(p) { const a = this.car(p); if (!a) return null; const d = (.315+.52-.02)*p.s, x = a.x+sin(a.F)*d, z = a.z+cos(a.F)*d, y = this.floor(x, z, p.y); return y === null || abs(y-p.y) > .2 || this.taken(x, z, .7, p) || !this.clear(p.x, p.y, p.z, x, z) ? null : { x, z, F:a.F+PI, car:a.car, cx:a.cx, cz:a.cz }; }
+  /** the edge of the pavement, standing: somebody wants a taxi */
+  road(p) { const a = this.kerb(p); return a && { x:a.x-sin(a.F)*.16, z:a.z-cos(a.F)*.16, F:a.F }; }
+  /** a shop window near by, beside its door */
+  shop(p) { const E = p.edge; for (const e of this.g.rooms?.list || []) { const w = e.w, g0 = e.gate?.(0) ?? 0; if (!w || w < 2.2 || e.n || e.lobby) continue; const u = g0 > 0 ? -w*.27 : w*.27, F = e.yaw, s = sin(F), c = cos(F), d = .44*p.s, x = e.x+c*u+s*d, z = e.z-s*u+c*d, f = (x-p.x)*E.dx+(z-p.z)*E.dz; if (f < .5 || hypot(x-p.x, z-p.z) > 7) continue; const y = this.floor(x, z, p.y); if (y === null || abs(y-p.y) > .25 || this.taken(x, z, .8, p) || !this.clear(p.x, p.y, p.z, x, z)) continue; if (this.g.phys.cast(x, y+1.35, z, -s, 0, -c, .9, SOLID) > .8) continue; return { x, z, F:F+PI }; } return null; }
+  /** over the puddle: from its near edge to the ground behind it */
+  puddle(p, r, [q, e]) { const E = p.edge, D = atan2(E.dx, E.dz), d = max(0, e-.24*p.s), x = p.x+E.dx*d, z = p.z+E.dz*d, y = this.floor(x+E.dx*1.62*p.s, z+E.dz*1.62*p.s, p.y); return q.rz*2 > 1.14*p.s || y === null || abs(y-p.y) > .26 || !this.clear(p.x, p.y+.1, p.z, p.x+E.dx*(d+1.9), p.z+E.dz*(d+1.9), .5) ? null : { x, z, F:D }; }
   /** a low wall one can sit on */
   seat(p, r, q) { const o = q.o; if (o.h < .66*p.s || o.h > .95*p.s) return null; const x = o.x-o.fs*.30*p.s, z = o.z-o.fc*.30*p.s, y = this.floor(x, z, p.y); if (y === null || abs(y-p.y) > .25 || this.taken(x, z, .9, p) || !this.clear(p.x, p.y, p.z, x, z)) return null; return { x, z, F:o.F+PI, fixed:true, y:q.y+o.h-.80*p.s, y0:y, seat:o.h }; }
   /** the kerb at the end of a crossing, with something on wheels behind him */
