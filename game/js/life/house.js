@@ -102,7 +102,7 @@ export class House {
   pt(t, o) { return [this.x+this.u[0]*t+this.n[0]*o, this.z+this.u[1]*t+this.n[1]*o]; }
   lo(X, Z) { const a = X-this.x, b = Z-this.z; return [a*this.u[0]+b*this.u[1], a*this.n[0]+b*this.n[1]]; }
   get time() { return this.g.people.time; }
-  get busy() { return Dining.busy(this.kind, this.g.sky.hours)*(this.g.sky.rain > .4 ? .3 : 1); }
+  get busy() { return Math.min(1, Dining.busy(this.kind, this.g.sky.hours)*(this.g.sky.rain > .4 ? .3 : 1)*(this.g.rally?.cal?.hungry(this.x, this.z) ?? 1)); }
   get open() { return this.q.u.open !== false && Dining.busy(this.kind, this.g.sky.hours) > .045; }
   /** f in t seconds, as long as somebody is here */
   at(t, f) { this.due.push([this.time+t, f]); }
