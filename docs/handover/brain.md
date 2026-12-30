@@ -32,4 +32,12 @@ It writes nothing. It chooses from the written lines, and it keeps quiet when no
 | `game/data/dialogue/talkback.js`, `fame.js`, `whims.js` | the lines. `know` = facts and opinions by subject, `need:'t_rent renter'`; both camps (`pro`, `contra`) have the same number |
 | `tools/brain/ear/` | `intents.txt`, `topics.txt`, `places.txt` (add words here), `samples.mjs` (writes them the way people type), `train.py`, `build.sh`, `test.txt` (508 sentences, every second one is only counted) |
 
+**Switches.** `ON` in `brain.js` (`fame`, `typed`, `whims`), `DO` in `whims.js` for each odd thing.
+
+**State, 30 Dec 22:20 UTC.** 508 sentences: 91.5 % of the questions right; of the 266 that were only counted while working 89.5 %, without those that stand word for word in the lists 87.9 % (`node tools/brain/ear/test.mjs`, `--wrong all` lists the wrong ones). Reading a sentence .18 ms in the browser; everything per frame .001 ms; `ear.json` 2.1 MB (1.6 packed), fetched when the field opens for the first time, 1.5 MB in memory.
+
+Seen in the running game: conversations of up to eight sentences in Hebrew and English, what has happened here, coming back to an old subject, the queue, the mistaken waiter, looking up. **Not seen yet**: `run`, `lights`, `park`, `umbrella` (off in `DO`), `again` and `rumor` spoken by somebody, `deal` at a counter, others taking up a slogan, going along after an invitation, calling the police after a confession.
+
+**Open.** (1) `tools/brain/ear/build.sh` once more (one minute): since the last training "קר" no longer hides in "קרה" (a question about what happened was taken for the weather). (2) `tools/brain/build.sh`: the lines that others have added since have no numbers yet; they work by their conditions, without nearness. (3) `judge.mjs` after that. (4) No button for the field on a phone screen. (5) The other one never asks back. (6) About 340 lines of answers are texts without a recording, silent subtitles.
+
 **A new subject**: one row in `topics.txt`, some lines `need:'t_<id>'` in `talkback.js`, then `tools/brain/build.sh` and `tools/brain/ear/build.sh` (3 minutes).
