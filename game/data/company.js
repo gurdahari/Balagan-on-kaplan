@@ -10,6 +10,7 @@ export const TIES = {
   band:{ he:'חברי להקה|חברות להקה', en:'a band', w:.4, n:[3,3,4], sex:null, age:['young','young','young','young'], is:'friends', mind:['friend', .6], way:'side ahead', v:.95, far:[14,40], met:.7 },
   sisters:{ he:'אחים|אחיות', en:'sisters', w:.9, n:[2,2,3], sex:['f','f','f'], age:null, is:'family siblings', mind:['family', .85], way:'side arm', v:.95, far:[12,30], met:1 },
   brothers:{ he:'אחים|אחיות', en:'brothers', w:.8, n:[2,2,3], sex:['m','m','m'], age:null, is:'family siblings', mind:['family', .8], way:'side ahead', v:1, far:[12,30], met:1 },
+  sibs:{ he:'אח ואחות|אח ואחות', en:'brother and sister', w:.7, n:[2], sex:['x','x'], age:null, is:'family siblings', mind:['family', .85], way:'side ahead', v:1, far:[12,30], met:1 },
   parent:{ he:'הורה וילד גדול|אמא ובת', en:'parent and grown-up child', w:1.4, n:[2], sex:null, age:['old','young'], is:'family', mind:['family', .9], way:'side arm ahead', v:1, far:[14,40], met:1 },
   couple_new:{ he:'זוג חדש|זוג חדש', en:'a new couple', w:1.5, n:[2], sex:['x','x'], age:['young','young'], is:'couple', mind:['couple', .8], way:'hand hug hand side', v:.85, far:[20,60], met:.3 },
   couple:{ he:'זוג|זוג', en:'a couple', w:2.2, n:[2], sex:['x','x'], age:null, is:'', mind:['couple', .85], way:'hand side side hug arm', v:.92, far:[20,60], met:.9 },
@@ -22,12 +23,13 @@ export const TIES = {
   neighbours:{ he:'שכנים|שכנות', en:'neighbours', w:.9, n:[2,2,3], sex:null, age:['old',null,null], is:'', mind:['friend', .35], way:'side', v:.85, far:[5,14], met:.8 },
   running:{ he:'קבוצת ריצה|קבוצת ריצה', en:'a running group', w:.25, n:[3,4], sex:null, age:['young','young','young','young'], is:'friends', mind:['friend', .4], way:'ahead', v:2.2, far:[20,40], met:.4 },
   tourists:{ he:'תיירים|תיירות', en:'tourists', w:.8, n:[2,3,4], sex:null, age:null, is:'', mind:['friend', .6], way:'side ahead', v:.8, far:[30,60], met:.6 },
+  movers:{ he:'מעבירים דירה|מעבירות דירה', en:'moving house', w:.8, n:[2], sex:null, age:['young','young'], is:'', mind:['friend', .6], way:'haul sofa', v:.92, far:[90,120], met:.6, hours:[8,21] },
   carer:{ he:'מטפל וקשיש|מטפלת וקשישה', en:'carer and the old person', w:.6, n:[2], sex:null, age:['old','young'], is:'', mind:['friend', .6], way:'arm', v:.72, far:[20,60], met:.8 },
 };
 /** how they walk: distance between two shoulders, how far one is ahead or behind, clip of the walk for the left and the right one (hand in hand), alt = the same with the roles changed
- *  (arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
+ *  (load = a thing both carry, drawn by js/actors/habits.js; idle = how they stand with it; arm: who offers it, default the right one; hug: who lays the arm round; support: who is hurt, default the left one), the pace */
 export const WAYS = { side:{ d:.72 }, arm:{ d:.43, clip:['walk_arm_r', 'walk_arm_l'], alt:['walk_arm_lm', 'walk_arm_rm'] }, hug:{ d:.40, clip:['walk_hug_r', 'walk_hug_l'], alt:['walk_hug_lm', 'walk_hug_rm'] },
-  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
+  support:{ d:.40, clip:['walk_supported', 'walk_support'], alt:['walk_support_r', 'walk_supported_l'] }, hand:{ d:.60, clip:['walk_hand_r', 'walk_hand_l'] }, ahead:{ d:.70, f:[.42, 0, .1, -.3] }, back:{ d:.95, f:[0, 0] }, haul:{ d:0, f:[0, -1.55], clip:['walk_haul', 'walk_haul'], idle:'stand_haul', load:['mattress','mattress','door_old','picture_big'] }, sofa:{ d:0, f:[0,-1.98], clip:['walk_lift_f', 'walk_lift_b'], idle:['stand_lift_f', 'stand_lift_b'], load:'sofa_two', at:[0, .70] }, row:{ d:.1, f:[0, -.98, -1.9, -2.8] } };
 /** share of the people on foot who are not alone, by the hour (day, evening) and on the weekend; share of the places taken by those who stand and talk */
 export const SHARE = { day:.42, evening:.62, morning:.2, weekend:.12, stand:.07 };
 /** what a gesture is made of: by the mood of the line 0 calm .. 1 furious, and by how it is meant */
@@ -37,9 +39,11 @@ export const ACTS = {
   stop:[null,'s'], go:[null,'g'], laugh:['laugh','u',2.6], laughhard:['laugh_hard','b',4], cry:['cry_stand','b',4], facepalm:['facepalm','u',2.4], shrug:['fid_shrug','u',1.6], nod:['g_nod','u',1.5], no:['shake_head','u',1.8], point:['point','u',1.9], there:['g_there','u',2], count:['g_count','u',2.4], me:['g_me','u',1.6], oy:['g_oy','u',2.3], what:['g_what','u',1.6], crazy:['g_crazy','u',1.7], big:['g_big','u',1.7], swear:['g_swear','u',1.8], beg:['g_beg','u',1.9], heaven:['g_heaven','u',1.9], enough:['g_enough','u',1.2], tasty:['g_tasty','u',1.5], chop:['g_chop','u',1.6], come:['g_come','u',1.7], soso:['g_soso','u',1.5], tap:['g_tap','u',1.5],
   think:['fid_think','u',3], hair:['fid_hair','u',3], yawn:['fid_yawn','u',3], look:['look_watch','u',1.7], phone:['phone_text','u',4], show:['give','u',1.6], call:['phone_talk','u',4], whisper:['hands_mouth','u',2.4], clap:['clap_1','u',2.3], hands:['hands_up','u',2], wipe:['wipe_face','u',2.4], bag:['search_pockets','b',3.4], watch:['look_up','u',3], kick:['kick_low','b',.8], mimic:['host_hype','u',3], pic:['take_picture','u',2.4], heart:['clap_chest','u',1], angry:['talk_angry','u',3], sigh:['facepalm','u',2],
 };
+/** the hands of those one does not hear: names of ACTS that need no words, calm and in a quarrel */
+export const SILENT = { calm:['oy','what','big','soso','tasty','me','count','there','shrug','hair','heaven','tap','think'], hot:['enough','chop','swear','crazy','no','what','heaven'] };
 /** what comes of a conversation (`do` of an end: [who, verb, target]; who = a b c, both, all; besides these every name of ACTS and DUETS): what is seen */
 export const DEEDS = {
-  go:'they go there: see PLACES', back:'they turn round, something was forgotten', wait:'they wait', part:'they part with a goodbye', run:'they run', race:'they race to the corner', dance:'they dance', laugh:'they laugh',
+  go:'they go there: see PLACES', back:'they turn round, something was forgotten', wait:'they wait', part:'they part with a goodbye', slow:'they walk slowly for a while', run:'they run', race:'they race to the corner', dance:'they dance', laugh:'they laugh',
   call:'a phone call, one hears half of it', message:'types a message', transfer:'sends money', photo:'a picture of them all', film:'films what is there', search:'searches bag and pockets', sit:'sits down', buy:'goes into the next shop and comes out with a bag', lend:'gives something', share:'shares food', swap:'two things change hands', giveback:'gives something back',
   confront:'goes to somebody who stands there and has a word with him', apologise:'says sorry with the hand on the heart', hide:'turns away and hides the face', follow:'they follow somebody', ring:'rings a bell', ask:'asks a passer-by', askhero:'asks the player', scooter:'looks for a scooter', taxi:'waves for a taxi', bus:'goes to the bus stop',
   bet:'they shake hands on a bet', mimic:'imitates somebody', help:'helps whoever needs it', ambulance:'calls an ambulance', police:'calls the police', join:'they go and join the rally', leave:'they leave the rally', argue:'goes to a stand and argues',
@@ -71,6 +75,16 @@ export const HEARD = {
 /** what people do not forget: [how much and which way (-1..1), kind of line when they meet the player again] */
 export const MEET = { return:[.9, 'ag_return'], help:[.8, 'ag_help'], gift:[.4, 'ag_good'], kiss:[.5, 'ag_good'], hug:[.4, 'ag_good'], dance:[.35, 'ag_good'], thanks:[.1, 'ag_good'], blow:[-.9, 'ag_blow'], theft:[-.8, 'ag_theft'], threat:[-.6, 'ag_bad'], shove:[-.5, 'ag_blow'], insult:[-.35, 'ag_bad'], bump:[-.1, 'ag_bad'], apology:[.45, 'ag_sorry'] };
 /** what one leaves behind: [thing of data/life.js, how often, Hebrew and English with the article] */
+/** after which happenings (KINDS in data/minds.js) two who walk together speak of what they have just seen: weight, chance, threads or a kind of remark. From weight 3 on their old subject is over, from 2 on it has to wait, below that it is a word between two sentences */
+export const SAW = {}; for (const [k, w, c, s] of [
+  ['death', 5, 1, 'th_saw_death'], ['shot weapon', 4, 1, 'th_saw_gun'], ['injury', 3, 1, 'th_saw_hurt'], ['faint fall', 2.6, .8, 'th_saw_fall'], ['crash', 2.4, .8, 'th_saw_crash'], ['blow threat', 2.2, .75, 'th_saw_fight th_saw_near'], ['arrest', 2.1, .7, 'th_saw_police'], ['kiss propose', 2, .3, 'th_saw_love'],
+  ['theft snatch', 1.6, .6, 'l_see_theft'], ['weird', 1.2, .6, 'l_see_weird'], ['dance', 1.1, .5, 'l_see_dance'], ['music', 1, .35, 'l_see_music'], ['hug accept', 1, .4, 'l_see_hug'], ['shout insult argue', 1, .4, 'l_see_shout'], ['help gift return', 1.1, .4, 'l_see_help'], ['topple', 1, .3, 'l_see_kick'], ['spill', 1, .4, 'l_see_spill'], ['clean', .8, .3, 'l_see_tidy'],
+]) for (const n of k.split(' ')) SAW[n] = { k:n, w, c, say:s.split(' ') };
+/** who the two of a short talk (TALKS) are to each other: ties. A talk that has no `rel` and is not in here is for people who only meet, a company never plays it */
+export const REL = {}; for (const [k, s] of [
+  ['couple', 't2_sleep_order t2_please t2_a_hint t2_two_oh_seven t2_half_a_boat'], ['couple couple_old couple_cross', 't2_our_slot t2_voucher t2_zalman t2_full_stop t2_two_mums t2_guest_list'], ['couple_old', 't2_blue_dress t2_going_home_time'], ['couple siblings', 't2_uncle_sunset'], ['date', 't2_sorry_light t2_tortoise t2_not_from_haifa'],
+  ['friends', 't2_lookout t2_ladder_bus t2_xray_truth t2_ribs t2_bye_mum t2_enforcement t2_slide_three t2_fish_photo t2_half_a_name t2_white_heart'], ['best', 't2_cinnamon'], ['siblings', 't2_behind_the_flour t2_dry_fish t2_on_his_head'], ['parent', 't2_hila_writes t2_door_frame t2_shoshana_knew t2_pink_brush'], ['neighbours', 't2_two_tyres t2_repeat_no'],
+]) for (const id of s.split(' ')) REL[id] = k.split(' ');
 export const LOSE = [['wallet', 4, 'את הארנק', 'the wallet'], ['phone', 3, 'את הטלפון', 'the phone'], ['keys', 3, 'את המפתחות', 'the keys'], ['umbrella', 1.5, 'את המטרייה', 'the umbrella'], ['book', 1, 'את הספר', 'the book']];
 export const ADDED = [
   ['ככה לפחות סיפרו לי', 'That is what I was told, at least'], ['ובגרסה אחת הכול קרה בחיפה', 'And in one version it all happened in Haifa'], ['ומישהו מחא כפיים', 'And somebody clapped'], ['והכול התחיל מחניה', 'And it all began with a parking space'],

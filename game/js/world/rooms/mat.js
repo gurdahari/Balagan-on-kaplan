@@ -11,7 +11,7 @@ export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBi
 const VS = /* glsl */`
 attribute vec4 color,aK; uniform vec4 uDoor[10]; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
 void main(){ vec3 p=position,n=normal; vL=int(aK.x+.5); vX=aK.w;
- if(vL<50&&vX>.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
+ if(vL<50&&vX>.5&&vX<10.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
  vP=p; vN=n; vC=pow(color.rgb,vec3(2.2)); vA=color.a; vI=vec2(aK.y/128.,aK.z/255.); vT=uv; vE=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 const ROOM = /* glsl */`
 precision mediump sampler2DArray;
@@ -30,8 +30,10 @@ vec3 dayl(){ return uFogCol*vec3(1.22,1.13,1.)*uSkyK; }
 vec3 soft(vec3 l){ float a=dot(l,vec3(.3,.6,.1)),m=dot(uLc,vec3(.3,.6,.1))*.9; return a>m?l*(m+(a-m)/(1.+(a-m)/(m*.38)))/a:l; }
 `;
 const FS = ROOM + /* glsl */`
-uniform sampler2DArray mC; uniform sampler2D tG; uniform float mS[32];
-void main(){
+uniform sampler2DArray mC; uniform sampler2D tG; uniform float mS[32]; uniform vec3 uMe;
+// a door leaf right before the lens, or between the lens and the hero (uMe = where he stands, z = 1 when he is here), thins out
+void leaf(){ float k=smoothstep(.5,2.1,distance(vP,vE)); if(uMe.z>.5){ vec3 m=vec3(uMe.x,1.1,uMe.y)-vE; float t=dot(vP-vE,m)/dot(m,m); if(t>0.&&t<.96) k=min(k,.1+.9*smoothstep(.5,1.2,distance(vP,vE+m*t))); } if(k<.99&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>k) discard; }
+void main(){ if(vL<50&&vX>.5) leaf();
  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 A=abs(N),c=vC; float gl=0.,bl=.5,me=0.; vec2 q=A.y>.55?vP.xz:A.x>A.z?vec2(vP.z,vP.y):vP.xy; vec3 V=normalize(vE-vP);
  if(vL==50){ gl_FragColor=vec4(c*vX*.0314*(.02+.98*uR.w),1.); return; } if(vL==51){ gl_FragColor=vec4(c*vX*.0314,1.); return; }
  if(vL<32){ float l=float(vL); vec2 u=q*mS[vL]; vec3 t=texture(mC,vec3(u.x,-u.y,l)).rgb,m=textureLod(mC,vec3(.5,.5,l),12.).rgb; c*=mix(vec3(1.),min(t/max(m,vec3(.02)),vec3(2.6)),vL==9?.30:vL==17?.55:.92); float w=vn(q*.9)*.6+vn(q*3.7)*.4; c*=.93+.14*w; 
@@ -50,7 +52,7 @@ void main(){ vec3 N=normalize(vN),V=normalize(vE-vP); if(dot(N,V)<0.) N=-N; floa
 /** the two materials of one place in the pool: they share the program, every place has values of its own */
 export function roomMaterials(g) {
   const T = g.ground.tex, m = roomMaterials.m ||= (() => { const m = new Float32Array(32); T.info.forEach(k => m[k.i] = 1/k.metres); return m; })(), v = (n, k) => Array.from({ length:n }, () => k === 4 ? new THREE.Vector4() : new THREE.Vector3(0, 0, 0));
-  const u = { uR:{value:new THREE.Vector4(2,3,8,1)}, uWin:{value:new THREE.Vector4(-1.4,1.4,.3,2.5)}, uRW:{value:new THREE.Color(.6,.58,.54)}, uRF:{value:new THREE.Color(.3,.28,.25)}, uRC:{value:new THREE.Color(.7,.7,.68)}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uSkyK:{value:1}, uLp:{value:v(LAMPS)}, uFt:{value:v(FEET)}, uDoor:{value:v(10, 4)}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, mC:{value:T.c}, mS:{value:m}, tG:{value:pic || white()} };
+  const u = { uR:{value:new THREE.Vector4(2,3,8,1)}, uWin:{value:new THREE.Vector4(-1.4,1.4,.3,2.5)}, uRW:{value:new THREE.Color(.6,.58,.54)}, uRF:{value:new THREE.Color(.3,.28,.25)}, uRC:{value:new THREE.Color(.7,.7,.68)}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uSkyK:{value:1}, uLp:{value:v(LAMPS)}, uFt:{value:v(FEET)}, uDoor:{value:v(10, 4)}, uMe:{value:new THREE.Vector3()}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, mC:{value:T.c}, mS:{value:m}, tG:{value:pic || white()} };
   const solid = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:FS, side:THREE.FrontSide }), glass = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:GLASS, transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor }); solid.name = 'room'; glass.name = 'roomglass'; return { u, solid, glass };
 }
 let W1 = null; const white = () => { if (!W1) { W1 = new THREE.DataTexture(new Uint8Array([255,255,255,255]), 1, 1); W1.colorSpace = THREE.SRGBColorSpace; W1.needsUpdate = true; } return W1; };

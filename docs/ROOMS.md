@@ -2,7 +2,7 @@
 
 Whoever sees a door goes through it: every shop front of the built area leads into a room of its own, without a black screen. A room is made from data and a seed when the player comes near and thrown away behind him. In the street nothing of it is loaded.
 
-**Numbers (30 Dec 2026)**: 1,089 real businesses; 79 stand inside landmarks (mall, Sarona market ...), 969 have a room, the others have no free front (most of them in and around Dizengoff Center, whose shops are entered from inside). With the invented shops there are about 3,450 rooms of 54 kinds, and 500 lobbies of office houses. Fronts without a room are shutters or answer with a sentence (`MUTE`).
+**Numbers (30 Dec 2026)**: 1,001 real shops outside the landmarks, 984 of them have a room behind their door, the others have no free front (most of them around Dizengoff Center, whose shops are entered from inside); 65 institutions; with the invented shops about 3,450 rooms of 64 kinds, and 500 lobbies of office houses. Fronts without a room are shutters or answer with a sentence (`MUTE`).
 
 ## How it works
 | file | does |
@@ -43,8 +43,17 @@ Room space: x to the right seen from the street, y up from the floor, wall of th
 - **School**: guard with a book at the door, corridor, staff room, one classroom in the evening: grown-ups only, evening classes and the polling station. **Scouts**: grown-up leaders and alumni.
 - `tools/rooms/settle.mjs --kinds=library --out=FILE` tries a kind without changing the game.
 
+## Every hour has its life (`g.rooms.hours`)
+Rows in `data/hours.js`, people moved by `rooms/hours.js`. `HOURS[kind] = [days, from, to, 'event|event2', [least, most], share]`: one more row = one more evening in the city. `EVENTS[key]` = name, where they are (`at`: `seat mat any ring rows pairs hall`), motions, who leads, what is said in the room, which conversation (`dialogue/threads_places.js`, ids `pl_...`, `only:1`) follows in front of the door, what the player can join. 35 happenings: prayers, page of Talmud, evening classes, parents' evening, scouts' leaders, choir, salsa, folk dancing, rehearsal and play, guided tour, openings, quiz ...
+- **Synagogues** pray at their real times (`h` in `data/institutions.js`, winter times, "on time" = 16:18), all others by the rows. `today(kind, id, day, record, area)` and `current(list, hour)` need no browser.
+- **The way of the people**: half an hour (30 s) before the beginning companies and single walkers near the house, or new ones round a corner the player does not see, take the door as their goal (`Come`, shaped like a `Visit`), go in and to their places. At the end they leave in twos and threes (`By`), stand beside the door and talk about what they did there. Where no room is built (the player is more than 17 m away) they go in and come out all the same. After the foyer they go through the doors of the hall and come out when the play is over.
+- Ordinary guests who leave a health fund, a post office, a ministry, a museum together talk about it, too (`AFTER`). Whole companies walk into shops as guests.
+- `g.rooms.hours.of(R)` = what is on in a room (`.D.he`, `.D.en`), also `g.rooms.where(p).on`. A closed door says when it opens again; at closing time the keeper says so and the staff walks home.
+- In front of institutions garden walls open on the way to the door (`lanes` in `maker.js`, `parts()` in `ground.js`).
+- `node tools/rooms/hours.mjs [places] [-v]`: the week of every house, conflicts, a place for everybody.
+
 ## Where somebody is
-`g.rooms.where(p)` (person or player, nothing = player): `null` in the street, else `{ kind, work, he, en, name, n }`: `kind` = `'cafe'`, `'synagogue'`, `'lobby'`, `'floor'` ...; on a floor `work` = kind of work of `citylogic.js` (`'office_tech'`, `'law'` ...), else the same as `kind`; `he, en` = plain name of the place or the work; `name` = the sign; `n` = floor. Who works there has `p.job`. Plain names: `PLACE` in `data/rooms.js`.
+`g.rooms.where(p)` (person or player, nothing = player): `null` in the street, else `{ kind, work, he, en, name, n, on }` (`on` = the row of `EVENTS` that is on just now, or null): `kind` = `'cafe'`, `'synagogue'`, `'lobby'`, `'floor'` ...; on a floor `work` = kind of work of `citylogic.js` (`'office_tech'`, `'law'` ...), else the same as `kind`; `he, en` = plain name of the place or the work; `name` = the sign; `n` = floor. Who works there has `p.job`. Plain names: `PLACE` in `data/rooms.js`.
 
 ## For the other parts
 - `g.rooms.list` rooms that exist now, `g.rooms.at` the one the player is in, `room.unit`, `.kind`, `.keeper`, `.tables`, `.bar`, `.door`, `.till`, `.kitchen`, `.panes`; `room.walk(from, to)` = way in world points, from / to = `[x, z]`, a table, `'door' 'till' 'bar' 'kitchen' 'wc'`.
@@ -59,7 +68,7 @@ Room space: x to the right seen from the street, y up from the floor, wall of th
 
 ## Tests
 - `node tools/rooms/walk.mjs [0/3] [-all] [-v] [-k] [id ...]` without a browser: a body like the player's walks from the pavement through every door, five steps towards the counter and out again, among the real walls, trees, posts and tables. All 976 in three minutes.
-- `tools/test/scripts/shopdoors.js` the same with the real player in the running game (head of the file tells how).
+- `tools/test/scripts/shopdoors.js` the same with the real player in the running game, one quarter of the city after the other (head of the file tells how); also with `tools/test/nogl.mjs`, without a browser.
 
 ## Kinds
 real = businesses with a room / all of them outside the landmarks, others = invented shops, size = triangles on average. Common to all: keeper with sentences, buy, haggle, talk, steal (somebody shouts and runs), back door to the yard to shake off the police, toilet where there are seats.

@@ -1,0 +1,110 @@
+// The types of Tel Aviv among the people in the streets (data/types.js): the snob with the iced coffee, the kids of the Center, the courier who cannot find the entrance. No second crowd: TypeTown is js/town/town.js, only that some of its companies are types; they walk, stand, sit and turn into whole persons like everybody else.
+// Types (g.types): who is one (by place, hour, day, weather; what one has just seen comes seldom), look, things in the hand, places of those who stand, silent habits, and what they do when the player goes by. Words stay rare (audio/talk.js), it all has to work with the sound off.
+import { Town } from '../town/town.js';
+import { MV } from '../crowd/moves.js';
+import { AREAS, PLAIN } from '../../data/rhythm.js';
+import { TIES } from '../../data/company.js';
+import { ROLES, TYPES, TOPS, PART } from '../../data/types.js';
+import { dressAs, Faces, HAIR, BEARD } from '../actors/looks.js';
+import { gear } from './gear.js';
+const R = Math.random, PI = Math.PI, words = s => s ? s.split(' ').filter(Boolean) : [], one = L => L[Math.floor(R()*L.length)], pick = L => { let s = 0; for (const q of L) s += q[1]; s *= R(); for (const q of L) if ((s -= q[1]) <= 0) return q[0]; return L[0]?.[0]; };
+const list = s => words(s).map(q => { const [a, b] = q.split(':'); return [a, b === undefined ? 1 : +b]; }), FIG = { f:'female_adult_', m:'male_adult_', bf:'business_female_', bm:'business_male_', sp:'sports_male_', dl:'delivery_male_', cw:'construction_male_' };
+/** the tables in a form that is quick to use */
+export const ROLE = Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, { ...r, k, id:k === 'driver' ? 'neutral' : 'ty_'+k.replace(/_[fmg]$/, ''), who:words(r.who).map(s => s.replace(/^([a-z]+)(\d+)$/, (_, a, n) => FIG[a]+n)), hair:words(r.hair), top:words(r.top), pants:words(r.pants), look:r.look || {}, way:list(r.way), wear:words(r.wear).map(s => s.split(':')), pose:words(r.pose), cycle:words(r.cycle), sit:words(r.sit), pass:list(r.pass), K:{ id:'ty_'+k, age:[1,0,0], dye:0, pants:r.pants, legs:r.legs, shoes:r.shoes, cut:r.cut, print:r.print, pat:r.pat, beard:r.look?.beard ? Array.from({ length:7 }, (_, i) => i === BEARD[r.look.beard] ? 1 : 0) : r.age === 0 ? [.5,.3,0,.02,.14,.04,0] : null }, does:words(r.does).map(s => { const [a, w] = s.split(':'), m = a.match(/^(\w+)\*(\d+)-(\d+)$/); return [m ? [m[1], +m[2], +m[3]] : [a], +w || 1]; }) }]));
+export const TYPE = Object.fromEntries(Object.entries(TYPES).map(([k, y]) => [k, { ...y, k, is:new Map(list(y.is)), at:new Map(list(y.at)), h:words(y.h).map(s => { const [a, w] = s.split(':'), [x, z] = a.split('-').map(Number); return [x, z, +w || 1]; }), d:y.d ? words(y.d).map(Number) : null, co:y.co.map(c => [c.slice(1), c[0]]) }]));
+/** what is in the right hand in these motions; a cup only shows when the arm holds it, everything else stays in the hand */
+const PHONE = /^(phone_text|phone_talk|phone_listen|walk_texting|walk_call|sit_phone)$/, SIP = /^(drink|drink_idle|walk_coffee|sit_coffee)$/, CUP = /^(iced_coffee|coffee_cup|mug)$/, FARPOSE = { phone_text:'text', phone_talk:'text', film:'text', smoke:'smoke', talk_neutral_1:'talk', listen:'arms', arms_crossed:'arms' };
+/** things nobody has made yet; space of js/life/gear.js: grip of the right hand, +Y thumb, +Z fingers; worn at the hip: x to the left, y up, z ahead */
+const OWN = {
+  surfboard(p) { const W = [.95,.94,.90], B = [.16,.46,.62]; p.dome(0, 0, 0, .034, .245, .98, 0, 3.14, W, 0, 22, 9); p.dome(0, .0, 0, .0355, .035, .95, 0, 3.14, B, 0, 18, 5); p.dome(0, .15, .1, .0345, .05, .55, 0, 3.14, [.93,.62,.20], 0, 14, 5); for (const y of [-.09, 0, .09]) p.box(-.075, y, -.74, .10, .006, .09, [.12,.13,.15]); },
+  leaf_blower(p) { const O = [.90,.42,.10], K = [.12,.12,.13]; p.box(.0, -.10, -.02, .17, .24, .20, O); p.box(.0, .03, -.02, .19, .03, .22, K); p.tube([0,0,-.05], [0,0,.09], .018, .018, K, 0, 8); p.tube([0,-.06,.06], [.0,.26,.52], .040, .036, K, 0, 10); p.tube([.0,.26,.52], [.0,.40,.72], .036, .050, [.20,.20,.22], 0, 10); },
+};
+// ------------------------------------------------------------------ the city
+export class TypeTown extends Town {
+  begin() { if (!super.begin()) return false; const ry = this.rhythm, pick = ry.pick; ry.pick = (i, r) => { this.ar = i; return pick.call(ry, i, r); }; return true; }
+  come(cell, s, P) { this.mode = s ? 1 : 0; return super.come(cell, s, P); }
+  sitDown(s) { this.mode = 2; this.ar = s.a; return super.sitDown(s); }
+  company(kind, max = 9) { const Y = this.g.types, y = Y?.draw(this, this.ar ?? 0, this.mode || 0, max), c = super.company(y ? y.T.like : kind, y ? 1 : max); return c && y ? Y.dress(this, c, y) : c; }
+  stand(c, t, s) { super.stand(c, t, s); if (c.ty) this.g.types.stand(this, c); }
+  up(c, t) { c.scene = false; super.up(c, t); if (c.ty && !c.off) for (const q of c.m) this.g.types.hands(q.p, q.p.walk?.name); }
+  /** a scene of types keeps its places when it becomes whole: no talking circle */
+  wake(c) { const Y = c.ty && this.g.types, sc = Y && c.st === 'stand' && c.scene, st = c.st, n = c.n; if (sc) c.n = 1; super.wake(c); c.n = n; if (Y) Y.whole(this, c, st, sc); }
+}
+// ------------------------------------------------------------------ who is one, and what one does
+export class Types {
+  constructor(g) { this.g = g; this.on = true; this.t = 0; this.n = 0; this.k = 1; this.ms = 0; }
+  /** weight of a type at a place; mode 0 on the way, 1 standing, 2 sitting */
+  w(y, i, mode, h, d, wet) {
+    const a = AREAS[i], k = a ? a.is : PLAIN[i-AREAS.length]?.[0]; let w = (y.is.get(k) || 0)*(a && y.at.get(a.id) || 1); if (!w && a) w = (y.at.get(a.id) || 0)*.6; w *= y.w*(y.go[mode] || 0); if (!w) return 0; if (y.d) w *= y.d[h < 4 ? (d+6)%7 : d] ?? 1; let u = 0; for (const [x, z, q] of y.h) if (h >= x && h < z || h+24 >= x && h+24 < z) u = Math.max(u, q); w *= u; if (wet) w *= y.rain ?? .6; return w;
+  }
+  /** a type that belongs here and now, with those who come along; null = ordinary people. How many there are of each kind already decides which one is next */
+  draw(T, i, mode, max) {
+    if (!this.on || !T.rhythm) return null; const a = AREAS[i], k = a ? a.is : PLAIN[i-AREAS.length]?.[0], part = (PART[k] || PART.home)[mode]*this.k; if (R() > part) return null; const g = this.g, h = g.sky.hours, d = T.rhythm.day, wet = g.sky.rain > .3, W = this.W ||= [], C = this.C ||= {}; if (this.ct !== T.t || T.first) { this.ct = T.t; for (const id in TYPE) C[id] = 0; for (const c of T.list) if (c.ty && c.d2 < 9e9) C[c.ty]++; }
+    let s = 0, n = 0; for (const id in TYPE) { const y = TYPE[id], w = this.w(y, i, mode, h, d, wet)/(1+2.2*C[id])**1.4; W[n++] = w; s += w; } if (s < .05) return null; let r = R()*s; n = 0; for (const id in TYPE) if ((r -= W[n++]) <= 0) { const y = TYPE[id]; let L = y.co.filter(c => c[0].length <= Math.max(1, max)); if (mode === 2 && L.some(c => c[0].length === max)) L = L.filter(c => c[0].length === max); if (!L.length) return null; C[id]++; return { T:y, who:pick(L) }; } return null;
+  }
+  /** the company c of one becomes the type: persons, looks, things */
+  dress(T, c, { T:y, who }) {
+    const B = this.g.bodies, m = []; if (T.free.length < who.length) return c; for (const k of who) { const r = ROLE[k], L = r.who.filter(id => T.can.has(id) && B.av[id]?.slots && !m.some(p => p.av.id === id)); if (!L.length) return c; m.push(this.person(T, y, r, B.av[one(L)])); }
+    const q0 = c.m[0]; q0.p.tw = null; c.m = m.map((p, i) => ({ ...q0, p, row:i ? T.free.pop() : q0.row, bag:p.wear.some(w => /shopping|tote|suitcase|yoga_mat/.test(w[0]) && w[1] !== 'back') })); c.n = m.length; c.ty = y.k; c.y = y; c.type = y.like; c.run = false; c.tie = c.n > 1 ? TIES[y.tie] ? y.tie : 'friends' : null; let v = 9; for (const p of m) v = Math.min(v, p.v0); c.v = v*(c.tie ? TIES[c.tie].v : 1); const d = c.tie && /couple|date/.test(c.tie) ? .56 : .74;
+    c.m.forEach((q, i) => { q.p.tw = c; q.lat = c.n > 3 ? ((i%2)-.5)*d : (i-(c.n-1)/2)*d; q.lon = c.n > 3 ? -Math.floor(i/2)*.95 : 0; T.row(q); }); this.n++; return c;
+  }
+  person(T, y, r, av) {
+    const g = this.g, D = g.dress; g.dress = p => { p.age = r.age === 1 && R() < .12 ? 2 : r.age; this.clothes(p, r); }; let p; try { p = T.person({ k:'ty', way:r.way, v:1, run:0 }, av); } finally { g.dress = D; } p.life = null; p.ty = y.k; p.role = r.id; p.tr = r;
+    if (r.bare) p.wear = p.wear.filter(w => !w.way); for (const [n, at, col] of r.wear) { p.wear = p.wear.filter(w => w[1] !== at); const e = [n, at, OFF[n] || null, col ? TOPS[col] : null]; e.ty = 1; p.wear.push(e); } this.hands(p, p.walk?.name); return p;
+  }
+  /** clothes, hair and body with the wardrobe of the street (js/actors/looks.js); the colours are those of the type */
+  clothes(p, r) {
+    const g = this.g, av = p.av, k = p.k, c = TOPS[one(r.top)] || TOPS.grey, q = .9+R()*.16; if (av.tintable) k.tint = [c[0]*q, c[1]*q, c[2]*q, 1]; dressAs(g, p, r.K, this.F ||= new Faces()); p.wear.length = 0; if (!k.look) return; if (av.hair && r.hair.length && !(p.old === 2 && r.age < 2)) k.hair = HAIR[one(r.hair)] ?? k.hair;
+    const L = k.look, o = r.look, set = (at, v) => { L[1] = L[1]-(Math.floor(L[1]/at)%16)*at+Math.round(Math.min(1, v)*15)*at; }; if (o.belly !== undefined) set(16, o.belly); if (o.muscle !== undefined) set(256, o.muscle); if (o.stoop !== undefined) set(4096, o.stoop);
+  }
+  /** what is in the hands while this motion plays */
+  hands(p, clip) {
+    const r = p.tr, W = p.wear; if (!r) return; for (let i = W.length-1; i >= 0; i--) if (W[i].hand || W[i].way && W[i][1] === 'handR' && CUP.test(W[i][0]) && r.hand) W.splice(i, 1); const put = (n, at) => { if (W.some(w => w[1] === at)) return; const e = [n, at, null, null]; e.hand = 1; W.push(e); };
+    if (PHONE.test(clip)) put('phone', 'handR'); else if (clip === 'film') put('phone_film', 'handR'); else if (clip === 'smoke') put('cigarette', 'handR'); else if (SIP.test(clip)) put(r.hand && /cup|coffee|mug|glass/.test(r.hand) ? r.hand : 'coffee_cup', 'handR'); else if (r.hand && !CUP.test(r.hand) && r.hand !== 'phone') put(r.hand, 'handR'); if (r.left) put(r.left, 'handL');
+  }
+  /** those who stand: a scene has its places along the pavement, others a circle; what they do is theirs */
+  stand(T, c) {
+    const S = c.y.set, set = S && c.n > 1 && c.n <= S.length ? S : null, lib = this.g.people.lib, n = c.n; c.scene = !!set || n === 1; if (set) { const f = c.face ?? c.m[0].yaw; let cx = 0, cz = 0; for (const q of c.m) { cx += q.x0/n; cz += q.z0/n; } const fx = Math.sin(f), fz = Math.cos(f); c.m.forEach((q, i) => { const [r, w, a] = set[i]; q.x0 = cx-fz*r+fx*w; q.z0 = cz+fx*r+fz*w; q.yaw = f-a*PI/180; }); }
+    c.m.forEach(q => { const p = q.p, r = p.tr; if (!r) return; if (set || n === 1 || R() < .45) { const k = one(set && r.cycle.length ? r.cycle : r.pose); if (lib.get(k, p.sex)) p.pose = k; } this.hands(p, p.pose); q.role = (MV[FARPOSE[p.pose]] ?? MV.idle)+1; T.put(q); }); c.cyc = T.t+3+R()*4;
+  }
+  /** they are whole persons now */
+  whole(T, c, st, sc) {
+    const K = this.g.people; for (const q of c.m) { const p = q.p; p.hab = K.time+2+R()*8; if (st === 'sit' && p.tr?.sit.length) { p.pose = one(p.tr.sit); } } if (!sc) return; for (const q of c.m) { const p = q.p; p.state = 'stand'; p.leave = false; p.until = 0; p.edge = null; p.scn = c; } c.cyc = K.time+2+R()*4; c.end = K.time+Math.max(25, c.until-T.t);
+  }
+  // ------------------------------------------------------------------ frame
+  update(dt) {
+    const g = this.g, T = g.town; if (!T?.L || dt <= 0) return; if (!this.ready) { if (!g.things?.items) return; gear(g.things, OWN); this.ready = true; } const t0 = performance.now(); if ((this.tn = (this.tn || 0)-dt) <= 0) { this.tn = .2; this.slow(T, g.player.pos); } for (const c of this.dogs || []) this.lead(T, c); this.ms = this.ms*.96+(performance.now()-t0)*.04;
+  }
+  /** five times a second: habits, scenes, those who pass the player */
+  slow(T, P) {
+    const g = this.g, K = g.people, now = K.time, D = this.dogs ||= []; for (let i = D.length-1; i >= 0; i--) if (D[i].off || D[i].d2 > 60*60 || !D[i].m[0]?.p.pets) { this.drop(D[i]); D.splice(i, 1); }
+    for (const c of T.list) {
+      if (!c.ty || c.d2 > 62*62) continue; const sc = c.scene && c.n > 1; if (c.st !== 'whole') { if (c.st === 'stand' && sc && T.t > c.cyc) { c.cyc = T.t+3+R()*4; const q = one(c.m), r = q.p.tr; if (r?.cycle.length) { const k = one(r.cycle); if (K.lib.get(k, q.p.sex)) { q.p.pose = k; q.p.t = 0; this.hands(q.p, k); } } } }
+      else { if (sc && c.end && c.m[0].p.scn === c) this.play(T, c, now); for (const q of c.m) if (q.p.d2 < 34*34) this.live(q.p, c, now, P); } if (c.m[0]?.p.tr?.dogs && !D.includes(c) && c.st !== 'sit' && g.life?.pets?.up) { this.pets(T, c); D.push(c); }
+    }
+  }
+  free(p, now) { return p.alive && !p.gone && !p.rag && !p.foe && !p.own && !p.brain && !p.keep && !p.inCar && !(p.busy > now) && /^(walk|stand|chat|sit)$/.test(p.state); }
+  /** a scene plays in turns; when it is over, or when somebody is no longer free, all of them walk on together */
+  play(T, c, now) {
+    const K = this.g.people, ps = c.m.map(q => q.p); if (ps.some(p => p.state !== 'stand' || !this.free(p, now))) { for (const p of ps) { p.scn = null; if (p.state === 'stand') { p.leave = true; p.until = now+2; } } c.scene = false; return; }
+    if (now > c.end) { c.scene = false; const x = ps.reduce((s, p) => s+p.x, 0)/ps.length, z = ps.reduce((s, p) => s+p.z, 0)/ps.length; for (const p of ps) { p.scn = null; p.pose = null; p.act(null); this.hands(p, p.walk?.name); } const C = c.C = this.g.companies.make(ps, c.tie || 'friends', { state:'stand', at:[x, z] }); C.go(true); C.walkOn(); return; }
+    if (now > c.cyc) { c.cyc = now+2.6+R()*3.4; const p = one(ps), r = p.tr; if (r?.cycle.length) { const k = one(r.cycle); if (K.lib.get(k, p.sex)) { p.act(k, { fade:.45 }); this.hands(p, k); } } }
+  }
+  live(p, c, now, P) {
+    const r = p.tr; if (!r || !this.free(p, now)) return; const dx = P.x-p.x, dz = P.z-p.z, d = dx*dx+dz*dz; if (d < 11 && !(p.pt > now) && (dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw)) > .25*Math.sqrt(d) && r.pass.length) { p.pt = now+45; this.pass(p, pick(r.pass), P, dx, dz, Math.sqrt(d) || 1); return; } if (!(p.hab < now) || p.say > now || p.co?.conv?.on && p.state !== 'walk') return; p.hab = now+6+R()*8; if (p.scn || !r.does.length) return; const [k, a, b] = pick(r.does), lib = this.g.people.lib; if (!lib.get(k, p.sex)) return;
+    if (a) { if (p.arms) return; p.hold(k, 'arms'); p.armsEnd = now+a+R()*(b-a); } else if (p.state !== 'sit') p.gesture(k, { w:.92, fade:.3 });
+  }
+  /** what somebody does when the player goes by: gesture first, no word needed */
+  pass(p, how, P, dx, dz, d) {
+    const y = P.y+1.62, later = (s, f) => this.g.after?.(s, f); if (how === 'through') p.lookAt(P.x+dx/d*9, y+.25, P.z+dz/d*9, 2.2); else if (how === 'scan') { p.lookAt(P.x, P.y+.08, P.z, 1.5); p.scan = this.g.people.time+.85; later(.85, () => { if (!p.gone) p.lookAt(P.x, P.y+1.62, P.z, 1.6); }); } else if (how === 'finger') p.gesture('rega', { w:.95, fade:.2 }); else if (how === 'nod') { p.lookAt(P.x, y, P.z, 1.5); p.gesture('g_nod', { w:.9, fade:.2 }); } else if (how === 'smile') p.lookAt(P.x, y, P.z, 2.6); else if (how === 'turn') p.lookAt(P.x, y, P.z, 4.2);
+  }
+  // ------------------------------------------------------------------ the dog walker
+  pets(T, c) { const p = c.m[0].p, n = p.tr.dogs, L = this.g.life.pets, q = c.m[0], s = q.yaw; p.pets = c.pets = []; for (let i = 0; i < n; i++) { const a = L.put('dog', q.x0, q.z0, { owner:p, yaw:s, y:q.y0, keep:true, who:Math.floor(R()*997) }); a.trust = .5; a.side = n > 1 ? [.55,-.35,1.0,.1,-.8][i%5] : .6; a.lead = n > 1 ? [.9,1.25,.55,1.7,.7][i%5] : undefined; p.pets.push(a); } p.dog = p.pets[0]; }
+  /** those far away are light and only know where they set out from; their dogs want to know where they are */
+  lead(T, c) { if (c.st === 'whole') return; const q = c.m[0], p = q.p, d = T.t-q.t0; p.x = q.x0+q.vx*d; p.z = q.z0+q.vz*d; p.y = q.y0+q.vy*d; p.yaw = q.dyaw; p.v = Math.hypot(q.vx, q.vz); }
+  drop(c) { const L = this.g.life?.pets; for (const a of c.pets || []) { if (a.owner) a.owner.pets = a.owner.dog = null; if (!a.gone) L.drop(a); } c.pets = null; }
+  /** for tests: the scenes of types, and how many of each there are within r metres */
+  tell(r = 60) { const o = {}; for (const c of this.g.town?.list || []) if (c.ty && c.d2 < r*r) o[c.ty] = (o[c.ty] || 0)+1; return o; }
+}
+/** where a worn thing sits: metres to the left, up, ahead */
+const OFF = { surfboard:[-.27, .10, .12], wedding_dress:[0, .02, .02] };
