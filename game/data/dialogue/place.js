@@ -104,7 +104,7 @@ export const LINES = {
   ],
   // ------------------------------------------------------------------ waiting for the light
   wait: [
-    ['plc_g1', 'האיש האדום עומד שם כל היום. ... עכשיו אני {מבין|מבינה} אותו.', "The little red man stands there all day. ... Now I understand him.", { need:'crossing|lights', mood:.35, to:'any' }],
+    ['plc_g1', 'האיש האדום עומד שם כל היום. ... עכשיו אני {מבין|מבינה} אותו.', "The little red man stands there all day. ... Now I understand him.", { need:'lights', mood:.35, to:'any' }],
     ['plc_g2', 'הכפתור הזה פה רק כדי שיהיה לנו מה לעשות.', "That button's only there to give us something to do.", { need:'lights', mood:.35, to:'any' }],
     ['plc_g3', 'אין מכוניות, אין נפש חיה, ואני מחכה לירוק. ... מה קרה לי, עברתי לשווייץ?', "No cars, not a soul, and I'm waiting for green. ... What's happened to me, have I moved to Switzerland?", { need:'late|empty lights', mood:.3, to:'any' }],
     ['plc_g4', 'ברמזור הזה נרטבים ביסודיות.', "At this light one gets wet thoroughly.", { need:'rain lights', mood:.45, to:'any' }],

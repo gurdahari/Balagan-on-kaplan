@@ -45,6 +45,8 @@ export class Senses {
   get T() { return this.g.people?.time ?? 0; }
   /** the last 48 happenings are remembered */
   heard(e) { const d = DEED[e.kind]; if (!d || e.x === undefined) return; const o = this.ev.length < 48 ? {} : this.ev.shift(); o.d = d; o.x = e.x; o.z = e.z; o.t = this.T; o.k = e.k || .4; o.who = e.who; o.to = e.to; this.ev.push(o); }
+  /** has the player done something in the last minute that people remember? */
+  deeds(T) { for (const e of this.ev) if (T-e.t < 60 && (e.d.bad > .3 || e.d.good > .3) && (e.who === 'player' || e.who === this.g.player)) return true; return false; }
   /** everything that is true for p now. to = who is meant ('player', a person or null), C = what the caller knows (mood, role) */
   of(p, to, C) {
     const S = this.S.clear(), g = this.g, x = p.x, z = p.z, y = p.y ?? g.player.pos.y; for (const q of this.when(C)) S.set(q[0], q[1]);
@@ -85,6 +87,7 @@ export class Senses {
   self(S, p, C) {
     const g = this.g, st = p.state, m = p.av && g.minds?.of ? g.minds.of(p) : null, t = this.T; S.set('alone', 0); const act = st === 'sit' ? 'sitting' : st === 'walk' ? p.v > 2.3 ? 'running' : p.v > .2 ? 'walking' : 'standing' : st === 'flee' ? 'running' : 'standing'; S.set(act, act === 'running' ? .8 : 1); if (st === 'walk' && p.wait > .5 && !p.go) { S.set('waiting', .6); S.set('crossing', .9); if (p.nxE?.src?.s >= 0) S.set('lights'); } if (st === 'walk' && p.edge?.t) S.set('oncrossing', 0);
     const a = p.arms; if (/^phone|^film/.test(a || '')) S.set('phone', .8); else if (a === 'eat') S.set('eating'); for (const w of p.wear || []) for (const [re, k] of WEAR) if (re.test(w[0])) { S.set(k, .8); break; } if (a === 'drink' && !S.has('coffee')) S.set('drink', .8); if (p.hp < 60 || p.limp) S.set('hurt', p.hp < 60 ? .9 : .5);
+    const tb = st === 'sit' ? p.group?.tb || p.spot?.tb : null; if (tb && tb.kind !== 'mall') { S.set('attable', 0); const k = SHOP[tb.kind]; if (k) { S.set(k); if (FOOD.has(k)) S.set('food'); S.set('shop'); S.off('shopshut'); } }
     const old = p.av?.tags?.includes('older'); S.set(old ? 'old' : 'young', old ? 1 : .5); if (!m) return; const L = m.life || (p.d2 < 600 && g.minds.live ? g.minds.live(p) : null), E = m.E, N = m.N, M = g.minds.M; if (m.wet > (M?.t ?? t)) S.set('wet'); if (m.role === 'busker') S.set('instrument'); if (m.role === 'tourist') S.set('tourist');
     if (E) { m.settle?.(M?.t ?? 0); if (E[0] > .42 || (C?.mood ?? p.mood) > .8) S.set('angry', .7); if (E[1] > .4) S.set('afraid', E[1]); if (E[2] > .4) S.set('happy', E[2]); if (E[3] > .4) S.set('sad', E[3]); if (E[4] > .4) S.set('ashamed', E[4]); if (E[5] > .5) S.set('inlove', E[5]); if (E[6] > .4) S.set('curious', E[6]); }
     if (N) { if (N[0] > .55) S.set('hurry', N[0]); if (N[1] > .6) S.set('hungry', N[1]); if (N[2] > .62) S.set('tired', N[2]); if (N[3] > .7) S.set('lonely', N[3]); if (N[4] > .6) S.set('broke', N[4]); }

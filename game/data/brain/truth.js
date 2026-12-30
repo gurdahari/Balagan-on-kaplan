@@ -3,7 +3,7 @@
 // 'never' = the game cannot know it, so nobody says it. A kind that is called for a thing or an event carries its truth itself and needs nothing here.
 export const KIND = {
   cutoff:'wheel', horn:'wheel', green:'wheel greenlight', crash_small:'wheel', crash_big:'wheel', blocked:'wheel', parking:'wheel nojam', bus_driver:'busdriver', taxi:'taxidriver', sherut:'sherutdriver', delivery:'courier', bike_lane:'riding|bikelane !wheel', truck:'truckdriver', retort:'wheel', siren:'siren wheel',
-  h_drive:'wheel', h_back:'!wheel', h_steal:'wheel', b_bar:'bar|sitting', b_rain:'rain', b_wait:'crossing|lights|waiting !wheel', b_near:'!wheel', b_horn:'!wheel', drunk:'late|bar|thursday|satnight', pr_hi_evening:'!late', p_ayalon:'ayalon', dm_drumming:'drums|instrument' };
+  h_drive:'wheel', h_back:'!wheel', h_steal:'wheel', b_bar:'bar|attable', b_table:'attable', b_rain:'rain', b_wait:'crossing|lights|waiting !wheel', b_near:'!wheel', b_horn:'!wheel', drunk:'late|bar|thursday|satnight', pr_hi_evening:'!late', p_ayalon:'ayalon', dm_drumming:'drums|instrument' };
 /** what a kind is about. Whoever asks for the kind by name (somebody looks at a tree) has seen it himself; in talk for its own sake it has to be there */
 export const SEEN = {
   l_look_tree:'tree', l_look_palm:'palm', l_look_flower:'flowerbed', l_look_bin:'bin', l_look_seat:'bench', l_look_pole:'pole', l_look_bus_stop:'stop', l_look_art:'art', l_look_shop:'shop !shopshut', l_look_bikes:'bikes', l_look_vehicle:'parked', l_look_animal:'cat', l_look_door:'door', l_look_table:'table', l_waitbus:'stop !shabbat', l_press:'lights', l_cash:'atm', l_look_phone:'youphone',

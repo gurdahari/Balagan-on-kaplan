@@ -1,5 +1,5 @@
 // Everything the light AI chooses from, for the sentence model: node tools/brain/texts.mjs <out.json> -> { id, kind, he, en, need } of all lines that go through Lines.pick, the beginnings of the conversations (kind 'talk') and the atoms of a situation (kind 'atom').
-// Written speech that has a fixed order (scenes sc_*, threads) is not chosen line by line, so it is left out.
+// Written speech that has a fixed order (scenes sc_*) is not chosen line by line, so it is left out; of threads only the beginning counts.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -12,6 +12,8 @@ export async function texts() {
   for (const k in BARKS) BARKS[k].forEach((q, i) => put(`b_${k}_${i}`, 'b_'+k, q[0], q[1], {}));
   for (const k in m.LINES) if (!/^sc_/.test(k)) for (const q of m.LINES[k]) put(q[0], k, q[1], q[2], q[3] || {});
   for (const T of m.TALKS) put(T.id, 'talk', T.lines.slice(0, 4).map(l => l[1]).join(' '), T.lines.slice(0, 4).map(l => l[2]).join(' '), {});
+  /** threads of people who know each other: only the subject is chosen, by what is around */
+  const say = (L, k) => L.slice(0, 5).map(r => r[k]).join(' ').replace(/\{[abcd](\.\w+)?\}/g, k === 3 ? 'a friend' : 'חבר'); for (const T of m.THREADS || []) put(T.id, 'talk', T.he+'. '+say(T.say, 2), T.en+'. '+say(T.say, 3), {});
   for (const a of [...ATOMS, ...events(KINDS)]) if (a.en) out.push({ id:a.id, kind:'atom', he:a.he, en:a.en, w:a.w, group:a.group });
   return out;
 }

@@ -4,8 +4,10 @@ import sys, json, hashlib, struct
 import numpy as np
 src, en, he, out = sys.argv[1:5]; TEST = '--test' in sys.argv; D = 64
 TASK = 'Given a moment in the street, retrieve what somebody there would say about it'; T = json.load(open(src)); key = lambda s: hashlib.md5(s.encode()).hexdigest()
-def vecs(path, lang):
-    z = np.load(path); M = dict(zip(z['k'].tolist(), z['v'])); return np.stack([M[key(f'Instruct: {TASK}\nQuery: {t[lang]}' if t['kind'] == 'atom' else t[lang])] for t in T]).astype(np.float64)
+def text(t, lang): return f'Instruct: {TASK}\nQuery: {t[lang]}' if t['kind'] == 'atom' else t[lang]
+def table(path): z = np.load(path); return dict(zip(z['k'].tolist(), z['v']))
+M = table(en); n = len(T); T = [t for t in T if key(text(t, 'en')) in M]; print(len(T), 'of', n, 'texts have their numbers')
+def vecs(path, lang): N = M if lang == 'en' else table(path); return np.stack([N[key(text(t, lang))] for t in T]).astype(np.float64)
 E = vecs(en, 'en'); norm = lambda x: x/np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-9)
 if he != '-': E = E+.5*vecs(he, 'he')
 isA = np.array([t['kind'] == 'atom' for t in T]); L = norm(E[~isA]); A = norm(E[isA]); TL = [t for t in T if t['kind'] != 'atom']; TA = [t for t in T if t['kind'] == 'atom']; ix = {t['id']: i for i, t in enumerate(TA)}

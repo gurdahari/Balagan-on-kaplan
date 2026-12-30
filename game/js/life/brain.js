@@ -7,8 +7,10 @@ import { needs, cut, SEEN } from '../../data/brain/truth.js';
 import { Senses, fact, MAX, DONE } from './situation.js';
 /** talk for its own sake: here silence is better than a sentence that could be said anywhere */
 export const IDLE = new Set('mutter wait table bar rain weather night drunk prices rent date hitech renovation phone_zombie to_you b_table b_bar b_rain b_wait'.split(' '));
+/** called out in passing: rather a sound than the same line again */
+export const LOOSE = new Set('near horn_foot bump witness hurt_seen greet police_seen'.split(' '));
 /** weights of the score */
-export const K = { tie:1.7, near:.55, mood:1.2, kind:.4, who:.3, wild:1.5, tame:.5, noise:.8, own:1.1, voice:.5, here:.25, other:-.55, floor:.22, clear:1.7, same:.74, hot:.6 }; // hot: when something like this has just happened nobody talks of parking spaces
+export const K = { tie:1.7, near:.55, mood:1.2, kind:.4, who:.3, wild:1.5, tame:.5, noise:.8, own:1.1, voice:.5, here:.25, other:-.55, floor:.22, clear:1.7, same:.74, hot:.6, again:600 }; // hot: when something like this has just happened nobody talks of parking spaces
 const code = c => c.map(c => c.map(s => s[0] === '!' ? -fact(s.slice(1))-1 : fact(s)+1)), SIGHT = {}; for (const k in SEEN) SIGHT[k] = code(cut(SEEN[k])); // as numbers: 5 = fact 4 is true, -5 = it is not
 const VIGIL = fact('vigil'), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export class Brain {
@@ -21,6 +23,8 @@ export class Brain {
     const d = new DataView(buf); if (d.getUint32(0) !== 0x42524e31) return; const h = d.getUint32(4), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, h))), D = this.D = H.dims, ids = H.ids.split(' '), n = ids.length, m = H.facts.length; let o = 8+h; const lines = new Int8Array(buf, o, n*D); o += n*D; const facts = new Int8Array(buf, o, m*D); o += m*D; this.odd = new Uint8Array(buf, o, n); ids.forEach((s, i) => this.ix.set(s, i));
     this.fv = new Int16Array(MAX).fill(-1); this.fw = new Float32Array(MAX); H.facts.forEach((s, i) => { const k = fact(s); this.fv[k] = i; this.fw[k] = H.w[i]; }); this.facts = facts; this.U = new Float32Array(D); this.V = lines; this.scale = H.scale; this.row.clear();
   }
+  /** a few lines at a time while the street runs, so that the first word of somebody costs no more than the hundredth */
+  warm(K) { if (this.hot === true || !this.L.full) return; this.load(); if (this.V === null && (this.tries = (this.tries || 0)+1) < 40) return; const W = this.hot ||= [...new Set(Object.values(K).flat())].flatMap(k => (this.L.L[k] || []).map(q => [q, k])); for (let i = 0; i < 25 && W.length; i++) { const w = W.pop(); this.of(w[0], w[1]); } if (!W.length) this.hot = true; }
   /** what a line needs, and where it lies */
   of(q, kind) { let r = this.row.get(q[0]); if (!r) { r = { c:code(needs(q[0], kind, q[2], q[3])), i:this.ix.get(q[0]) ?? -1 }; r.odd = r.i < 0 ? .5 : this.odd[r.i]/255; this.row.set(q[0], r); } return r; }
   /** is it true here and now? < 0 = no, else how much it hangs on what is here */
@@ -47,7 +51,7 @@ export class Brain {
       }
     }
     // the same thought in other words is not said twice in a row either
-    if (mind) for (const a of A) for (const b of this.talk) { const c = this.same(a.i, b); if (c > K.same) a.s -= (c-K.same)*6; } A.sort((a, b) => b.s-a.s); const b = A[0]; this.stats.n++; this.stats.ms += performance.now()-at; if (!b) { this.stats.none++; return null; } if (idle && b.s < 0 && this.last.has(b.q[0])) { this.stats.none++; return null; }
+    if (mind) for (const a of A) for (const b of this.talk) { const c = this.same(a.i, b); if (c > K.same) a.s -= (c-K.same)*6; } A.sort((a, b) => b.s-a.s); const b = A[0]; this.stats.n++; this.stats.ms += performance.now()-at; if (!b) { this.stats.none++; return null; } if ((idle || LOOSE.has(kinds[0])) && T-(this.last.get(b.q[0]) ?? -999) < K.again) { this.stats.none++; return null; }
     this.last.set(b.q[0], T); if (this.last.size > 900) for (const k of this.last.keys()) { this.last.delete(k); if (this.last.size < 700) break; } if (b.i >= 0) { this.talk.push(b.i); if (this.talk.length > 10) this.talk.shift(); } L.kind = b.k; this.log?.(kinds, p, C, S, A); return b.q;
   }
   /** how well a written conversation belongs to this place and hour: .4 .. 2.6 times as likely */

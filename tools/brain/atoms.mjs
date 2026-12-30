@@ -160,6 +160,7 @@ riding|me|.4|אני על קורקינט, אופניים, קסדה|I am riding a 
 walking|me|0||
 standing|me|0||
 sitting|me|.15|יושבים, שולחן, כיסא|sitting, a chair, a table
+attable|me|0||
 waiting|me|.4|מחכים, כמה זמן אפשר לחכות|waiting, how long can one wait
 running|me|.4|רץ, מתנשף, ממהר|running, out of breath
 phone|me|.4|טלפון, סוללה, הודעה, שיחה|a phone, battery, message, call

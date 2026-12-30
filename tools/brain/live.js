@@ -16,7 +16,7 @@
   let KM = []; import('/js/audio/lines.js').then(m => { KM = m.KINDS.mutter.slice(1); });
   window.LIVE = {
     n:SCENES.length, ms,
-    scene(i) { const [name, d, h, w] = SCENES[i]; g.life.day = d; g.sky.set(h, w); on = false; const s = window.SENSE.go(name, h); if (!s) return 'no street '+name; g.sky.set(h, w); g.life.day = d; where = `${name} ${d} ${h} ${w}`; for (let k = 0; k < 6; k++) g.run(60, 1/20); g.sky.hours = h; on = true; const L = Object.keys(DO), a = out.length; for (let k = 0; k < 13; k++) { g.run(50, 1/25); const N = near(20); if (!N.length) continue; const p = pick(N); p.say = 0; try { DO[k%3 === 0 ? 'mutter' : L[(k*5+i*3)%L.length]](p); } catch (e) { return 'ERR '+e.stack.slice(0, 400); } } on = false; return `${where}: ${out.length-a}, near ${near(20).length}`; },
+    scene(i) { const [name, d, h, w] = SCENES[i]; g.life.day = d; g.sky.set(h, w); on = false; const s = window.SENSE.go(name, h); if (!s) return 'no street '+name; g.sky.set(h, w); g.life.day = d; where = `${name} ${d} ${h} ${w}`; for (let k = 0; k < 6; k++) { g.run(60, 1/20); g.sky.update(1, true); } g.sky.hours = h; g.sky.update(.1, true); on = true; const L = Object.keys(DO), a = out.length; for (let k = 0; k < 13; k++) { g.run(50, 1/25); const N = near(20); if (!N.length) continue; const p = pick(N); p.say = 0; try { DO[k%3 === 0 ? 'mutter' : L[(k*5+i*3)%L.length]](p); } catch (e) { return 'ERR '+e.stack.slice(0, 400); } } on = false; return `${where}: ${out.length-a}, near ${near(20).length}`; },
     take() { return out; }, time() { const L = [...ms].sort((a, b) => a-b), n = L.length; return { n, mean:+(L.reduce((a, b) => a+b, 0)/n).toFixed(3), half:+L[n>>1]?.toFixed(3), of95:+L[n*.95|0]?.toFixed(3), most:+L[n-1]?.toFixed(2) }; },
   };
   return 'ok';
