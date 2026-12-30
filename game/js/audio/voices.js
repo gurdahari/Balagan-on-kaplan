@@ -67,8 +67,8 @@ export class Voices {
   reel(n) { return this.reels[n] ||= new Reel(this, n); }
   /** recorded line */
   async play(p, t, o, d) {
-    const r = this.reel(t[0]); r.t = this.A.ctx.currentTime; const at = this.A.ctx.currentTime, q = await r.cut(t[1], t[2]), c = this.A.ctx; if (!q) { r.bad && this.mumble(p, t[2], 1, o); return; } if (c.currentTime-at > .9 || p.gone || !this.room(d)) return; const s = this.source(p, q.buf, 0, o), n = c.currentTime+.01, v = (o.vol ?? 1)*1.1, k = this.pace(p, t[3]), L = q.len/k; s.playbackRate.value = k; s.g.gain.setValueAtTime(0, n); s.g.gain.linearRampToValueAtTime(v, n+.012); s.g.gain.setValueAtTime(v, n+Math.max(.03, L-.03)); s.g.gain.linearRampToValueAtTime(0, n+L); s.start(n, q.off, q.len+.02);
-    const e = { p, d, S:[s], dead:false, end:n+L, flat:o.flat }; this.on.push(e); s.onended = () => { e.dead = true; this.A.cut(s); };
+    const r = this.reel(t[0]); r.t = this.A.ctx.currentTime; const at = this.A.ctx.currentTime, q = await r.cut(t[1], t[2]), c = this.A.ctx; if (!q) { r.bad && this.mumble(p, t[2], 1, o); return; } if (c.currentTime-at > .9 || p.gone || p.hushed >= at || !this.room(d)) return; const s = this.source(p, q.buf, 0, o), n = c.currentTime+.01, v = (o.vol ?? 1)*1.1, k = this.pace(p, t[3]), L = q.len/k; s.playbackRate.value = k; s.g.gain.setValueAtTime(0, n); s.g.gain.linearRampToValueAtTime(v, n+.012); s.g.gain.setValueAtTime(v, n+Math.max(.03, L-.03)); s.g.gain.linearRampToValueAtTime(0, n+L); s.start(n, q.off, q.len+.02);
+    const e = { p, d, S:[s], dead:false, end:n+L, flat:o.flat, buf:q.buf, t0:n, off:q.off, k }; this.on.push(e); s.onended = () => { e.dead = true; this.A.cut(s); };
   }
   /** no words, but a voice from the right place: phrases of an invented language, as long as the line */
   async mumble(p, secs, vol, o) {
@@ -90,6 +90,13 @@ export class Voices {
     } catch { this.talking = false; }
   }
   hush() { this.q.length = 0; this.uid = (this.uid || 0)+1; this.talking = false; this.now = null; clearTimeout(this.ut); try { window.speechSynthesis?.cancel(); } catch {} if (this.A.ctx) for (const q of this.on) this.drop(q); }
+  /** one person stops in the middle of a line: at the next short pause if there is one within s seconds, else he fades out in that time. Whoever is not talking yet does not begin. Returns whether anything was to be heard */
+  cease(p, s = .35) {
+    const A = this.A, c = A.ctx; this.q = this.q.filter(q => q.p !== p); if (this.now === p) { this.uid = (this.uid || 0)+1; this.talking = false; this.now = null; clearTimeout(this.ut); try { window.speechSynthesis?.cancel(); } catch {} return true; } if (!c) return false; const t = c.currentTime; p.hushed = t; let was = false;
+    for (const e of this.on) { if (e.p !== p || e.dead) continue; was = true; let T = s, soft = s*.8; if (e.buf && t > e.t0) { const D = e.buf.getChannelData(0), sr = e.buf.sampleRate, i0 = Math.floor((e.off+(t-e.t0)*e.k)*sr), w = Math.floor(.03*sr), N = Math.floor(s*e.k*sr/w); let top = 0, b = -1; for (let j = 0; j < N; j++) { let q = 0; for (let i = i0+j*w; i < i0+(j+1)*w && i < D.length; i += 3) q += Math.abs(D[i]); q /= w/3; if (q > top) top = q; if (j > 1 && q < .006 && b < 0) b = j; } if (b > 0) { T = b*w/sr/e.k+.02; soft = .05; } }
+      for (const q of e.S) { const g = q.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, .0001), t); g.setValueAtTime(Math.max(g.value, .0001), t+T-Math.min(soft, T)); g.linearRampToValueAtTime(0, t+T); try { q.stop(t+T+.03); } catch {} } e.end = t+T; }
+    return was;
+  }
   /** voices move with their owners; music and crowd step back a little while somebody close speaks */
   update(dt) {
     if ((this.lt = (this.lt ?? 5)-dt) < 0) { this.lt = 1; this.next(); } const A = this.A, now = A.ctx.currentTime; let near = this.talking && (this.now?.d2 ?? 0) < 90 ? 1 : 0; for (let i = this.on.length-1; i >= 0; i--) { const q = this.on[i]; if (q.dead || now > q.end+3) { this.on.splice(i, 1); continue; } const p = q.p; q.d = Math.sqrt(p.d2 ?? 0); if (p.gone || p.state === 'down' || q.d > 40) { this.drop(q); continue; } if (q.d < 9) near = 1; if (!q.flat) for (const s of q.S) if (s.pan) { s.pan.positionX.value = p.x; s.pan.positionY.value = (p.y ?? 0)+1.6; s.pan.positionZ.value = p.z; } }

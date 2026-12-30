@@ -25,7 +25,8 @@ export class Scape {
   /** the sound that belongs to a gesture */
   gest(p, clip) { this.talk?.gest(p, clip); }
   secs(text) { return this.voices.lasts(this.lines.id(text)); }
-  hush() { this.voices.hush(); this.talk.clear(); }
+  /** silence: everybody at once, or one person in the middle of his line (softly, within s seconds). The text above his head is not touched */
+  hush(p, s = .35) { if (p) return this.voices.cease(p, s); this.voices.hush(); this.talk.clear(); }
   /** the game stands still or goes on */
   pause(on) { this.A.pause(on); this.radio.hold(on); if (on) this.hush(); }
   /** dt = time that passes in the world, 0 while the game stands still; real = time of the clock on the wall */
