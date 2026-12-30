@@ -1,251 +1,342 @@
-# Lines that have no recording yet, the most used first (tools/brain/judge.mjs --list 250). id | kind | what has to be true (place, hour, who speaks) | how often in a thousand remarks | forms | letters up to here, one form each | text
-plc_b11 | bump | yourunning | 15.6 | one form | 44 | <אתה|את> לשם, אני לפה. ... זה לא חייב להיות אישי.
+# Lines that have no recording yet, the most used first (tools/brain/judge.mjs --list 340). id | kind | what has to be true (place, hour, who speaks) | how often in a thousand remarks | forms | letters up to here, one form each | text
+plc_b11 | bump | yourunning | 15.3 | one form | 44 | <אתה|את> לשם, אני לפה. ... זה לא חייב להיות אישי.
 pld_9 | do_laugh | e:fall|e:trip | 10.9 | one form | 96 | סליחה! ... סליחה. ... לנפילה הזאת הייתה כוריאוגרפיה!
-plc_i3 | bar | late|night bar | 9.4 | one form | 139 | הברמן כבר קורא לי בשם. ... לא שלי, אבל בשם.
-plc_u5 | hurt_seen | cold|rain | 8.2 | one form | 163 | שמישהו יביא מעיל, קר פה!
-plc_w17 | witness | - | 7.8 | one form | 207 | איפה לומדים לנהוג ככה? ... במכוניות מתנגשות?
-plc_e2 | greet | friday | 7.7 | one form | 247 | שבת שלום! ... הספקת הכול? ... גם אני לא.
-plc_e5 | greet | evening | 7.6 | one form | 277 | ערב טוב! ... יוצאים או חוזרים?
-pld_8 | do_thanks | e:heal mine | 7.5 | one form | 311 | תודה. ... החבישה יפה יותר מהחולצה.
-pld_18 | dm_apology | e:spill | 7.0 | one form | 354 | סליחה! ... הניקוי עליי. ... הכתם על המצפון.
-plc_j9 | night | late|night bar | 7.0 | one form | 390 | כולם ישנים. ... חוץ ממי שגר מעל הבר.
-pld_24 | do_help | e:spill | 6.9 | one form | 432 | יש לי מגבונים! ... שנים אני מחכה לרגע הזה!
-plc_e8 | greet | mydog | 6.8 | one form | 461 | שלום! ... הכלב כבר אישר אותך.
-plc_h5 | horn_foot | shabbat | 6.6 | one form | 494 | שבת! ... יום מנוחה! ... גם לצופר!
-plc_p1 | police_seen | police walking | 6.4 | man/woman | 531 | לא עשיתי כלום, ובכל זאת אני {הולך|הולכת} ישר.
-plc_w8 | witness | rain|wetground | 6.4 | one form | 573 | קצת מים על הכביש, וכולם שוכחים איפה הברקס.
-pld_1 | do_thanks | e:return|e:found mine | 6.4 | one form | 627 | חזר אליי! ... בתל אביב! ... היום אני קונה כרטיס הגרלה.
-plc_w6 | witness | friday noon|afternoon | 6.2 | one form | 670 | שישי בצהריים. ... ובבית מחכים להם עם האוכל.
-plc_e23 | greet | sunny winter standing|sitting | 5.8 | one form | 715 | שלום! ... הצד בשמש תפוס, אבל אפשר לעמוד לידי.
-plc_n8 | near | rain|wetground | 5.7 | one form | 749 | קודם כמעט דרסת, ואחר כך גם השפרצת!
-plc_n17 | near | stop | 5.6 | man/woman | 791 | אני {עומד|עומדת} בתחנה! ... פה דורסים רק לפי הלוח!
-plc_d1 | date | sitting evening|night partner | 5.4 | one form | 837 | ערב רומנטי. ... שנינו בטלפון, אבל באותו שולחן.
-plc_c1 | prices | cafe|bakery !shopshut | 5.3 | one form | 890 | עשרים ושמונה שקל לסנדוויץ׳. ... במה הטונה הזאת עובדת?
-pld_10 | do_laugh | e:spill | 5.3 | one form | 927 | זה ברח מהכוס! ... גם זה לא עמד במחיר!
-plc_t9 | table | noon weekday | 5.2 | one form | 969 | ישיבת צוות, אמרנו. ... הצוות: שני חומוסים.
-pld_13 | do_laugh | e:joke | 5.2 | one form | 993 | עוד פעם! ... רק את הסוף!
-dmtk_1 | dm_thanks | - | 5.1 | one form | 1008 | תודה! ... באמת.
-plc_b2 | bump | crowd|rally | 5.0 | one form | 1034 | צפוף פה, אבל לא עד כדי כך.
-pld_45 | do_laughoff | e:bump mine | 4.9 | one form | 1077 | לא קרה כלום. ... בתל אביב זה נחשב לחיצת יד.
-plc_37 | mutter | shopshut night|late|shabbat | 4.8 | man/woman | 1113 | הכול סגור. ... גם אני {צריך|צריכה} תריס כזה.
-plc_r6 | rain | rain ibngabirol | 4.8 | one form | 1158 | סוף סוף משהו זורם באבן גבירול. ... לא התנועה.
-pld_54 | do_gossip | e:crash | 4.8 | one form | 1214 | אומרים שהנהג דיבר עם העורך דין שלו. ... כבר לפני התאונה.
-pld_30 | do_ask | e:crash | 4.7 | one form | 1239 | שמעתי בום! ... מי נגד מי?
-plc_b9 | bump | rain | 4.7 | one form | 1295 | בגשם כולם מורידים את הראש ונכנסים זה בזה. ... נעים מאוד.
-pld_88 | do_film | e:crash|e:blow|e:shove | 4.6 | one form | 1329 | לא לזוז! ... כלומר, לזוז, אבל יפה!
-pld_40 | dm_forgive | crowd|people e:bump | 4.6 | one form | 1356 | בצפיפות הזאת זה כמעט חיבוק.
-plc_u4 | hurt_seen | pharm !shopshut | 4.6 | man/woman | 1393 | יש פה בית מרקחת! ... {רץ|רצה} להביא תחבושת!
-pld_2 | do_thanks | bigroad|people !indoors !shabbat | 4.5 | one form | 1430 | תודה. ... כולם פה ממהרים, ומישהו עצר.
-plc_b1 | bump | coffee | 4.5 | one form | 1453 | הקפה שרד. ... אני פחות.
-plc_w1 | witness | sitting cafe | 4.5 | one form | 1487 | הנה הופעה. ... ושילמנו רק על הקפה.
-pld_183 | do_tease | e:fall|e:trip | 4.5 | one form | 1522 | לקפיצה נתתי תשע. ... לנחיתה, שתיים.
-plc_e6 | greet | late | 4.4 | one form | 1571 | שלום! ... מי שברחוב בשעה כזאת הוא או חבר או בעיה.
-plc_w9 | witness | works | 4.4 | one form | 1613 | בום! ... זה הקידוחים? ... לא, זה היה פגוש.
-pld_42 | do_laughoff | e:spill mine | 4.4 | one form | 1646 | לא נורא. ... עכשיו גם החולצה ערה.
-dmhe_2 | dm_help | - | 4.4 | man/woman | 1671 | אני {מחזיק|מחזיקה} אותך. ... קמים.
-dmoo_1 | dm_oops | - | 4.3 | one form | 1700 | אוי! ... סליחה, סליחה, סליחה!
-pld_186 | do_chase | e:theft|e:snatch | 4.3 | one form | 1742 | זה שלי! ... עוד שנים־עשר תשלומים, וזה שלי!
-pld_94 | do_cheer | e:return|e:help|e:gift | 4.3 | one form | 1780 | הנה! ... יש עוד אנשים טובים בעיר הזאת!
-plc_c5 | prices | clothes | 4.2 | one form | 1832 | חולצה לבנה, שש מאות שקל. ... כמה עולה קצת פחות לבנה?
-pld_83 | do_tell | e:crash | 4.1 | one form | 1872 | שמעתי את הבום. ... ועוד לפני הבום ידעתי!
-dmoo_3 | dm_oops | - | 4.0 | one form | 1899 | אוי לא. ... זה יורד בכביסה?
-plc_122 | mutter | e:blow | 4.0 | one form | 1948 | הלכו פה מכות, ואף אחד לא יודע על מה. ... אז חניה.
-plc_x2 | witness_hurt | - | 4.0 | one form | 1978 | לפני דקה זה עוד היה רחוב רגיל.
-plc_h2 | horn_foot | late|night | 3.9 | one form | 2005 | אנשים ישנים! ... היו ישנים!
-pld_43 | do_laughoff | e:fall mine | 3.8 | one form | 2048 | אני בסדר. ... בדקתי את המדרכה. ... היא קשה.
-dmhe_3 | dm_help | - | 3.8 | one form | 2081 | כאב? ... <תזיז|תזיזי> את הרגל. ... מצוין.
-plc_n13 | near | youscooter | 3.8 | one form | 2125 | קורקינט על המדרכה! ... המצאה גדולה, שכל קטן!
-plc_t1 | table | rain sitting | 3.7 | one form | 2168 | ביקשנו שולחן בחוץ. ... קיבלנו גם מים, חינם.
-plc_10 | mutter | sweet winter !rain !shopshut | 3.7 | one form | 2199 | גלידה בחורף? ... זה בקושי חורף.
-dap_07 | do_apology | - | 3.7 | one form | 2258 | סליחה על מה שאמרתי. ... ועל מה שחשבתי. ... חשבתי יותר גרוע.
-plc_t2 | table | jam | 3.7 | one form | 2308 | נוף לפקק, חמישים שקל לסלט. ... זה כולל את הצופרים.
-dmac_4 | dm_accuse | - | 3.7 | one form | 2354 | מעניין איך <אתה תמיד עומד|את תמיד עומדת> בדיוק במקום שזה קורה.
-plc_j5 | night | empty night|late | 3.6 | one form | 2399 | אין פה אף אחד. ... אפשר לשיר. ... לא, השכנים.
-plc_t5 | table | friday noon|afternoon | 3.5 | one form | 2433 | בשישי בצהריים שולחן פנוי זה נדל״ן.
-plc_w3 | witness | - | 3.5 | one form | 2469 | איזו חניה! ... רגע. ... זאת לא חניה.
-plc_w5 | witness | old | 3.4 | one form | 2513 | בזמני היו פה שלוש מכוניות. ... גם הן התנגשו.
-dmpi_3 | dm_pickup | - | 3.4 | one form | 2551 | זה לא שלי. ... אבל זה גם לא של המדרכה.
-pld_81 | do_pickup | people | 3.4 | one form | 2579 | של מי זה?! ... לא כולם ביחד!
-dmde_1 | dm_demand | - | 3.3 | one form | 2594 | ומי משלם על זה?
-plc_a12 | weather | umbrella wind|rain | 3.3 | one form | 2641 | המטרייה רוצה לעבור לצד השני. ... היא לא היחידה.
-pld_56 | do_gossip | e:breakup|e:affair|e:stoodup | 3.3 | man/woman | 2685 | אני לא {אומר|אומרת} מי. ... אבל זה היה פה, ולא בלחש.
-pld_6 | do_thanks | old | 3.3 | one form | 2734 | תודה, נשמה. ... רק בריאות, ולא לשכוח להתקשר לאמא.
-dad_12 | do_advice | - | 3.3 | one form | 2792 | <תן|תני> לזה לילה. ... בלילה הכול נראה רע, ואז בבוקר זה סתם יום.
-pld_85 | do_tell | e:theft | 3.2 | one form | 2839 | מישהו לקח והלך. ... אפילו לא רץ! ... בטח מקומי.
-plc_b7 | bump | bag | 3.2 | one form | 2866 | יש לי פה ביצים. ... היו לי.
-din_04 | do_insult | - | 3.2 | one form | 2914 | <אתה|את> מטרייה של שקל וחצי. ... רוח אחת, <ואתה מתהפך|ואת מתהפכת>.
-plc_m3 | hit_me | gym | 3.2 | one form | 2947 | חדר הכושר שם! ... שם מרביצים לשק!
-dmap_4 | dm_accept | - | 3.2 | man/woman | 2977 | יאללה. ... <אתה בוחר|את בוחרת>, אני {משלם|משלמת}.
-plc_t12 | table | shabbat | 3.2 | one form | 3031 | שבת. ... חצי עיר סגורה, והחצי השני רוצה את השולחן הזה.
-pld_31 | do_ask | e:blow|e:shove | 3.2 | one form | 3054 | על מה הם רבו? ... חניה?
-plc_m2 | hit_me | people | 3.1 | one form | 3107 | כולם ראו! ... נכון שראיתם? ... למה אתם מסתכלים הצידה?
-dmco_3 | dm_complain | !indoors | 3.1 | one form | 3141 | רבע שעה בחוץ, וכבר אני רוצה הביתה.
-pld_34 | do_ask | e:fall | 3.1 | one form | 3166 | מישהו נפל? ... ומישהו קם?
-pld_19 | dm_apology | friday|fridayeve | 3.1 | one form | 3197 | סליחה. ... לא נכנסים לשבת בריב.
-pld_134 | do_clean | e:spill | 3.1 | one form | 3234 | נשפך. ... המדרכה שתתה היום יותר ממני.
-plc_c8 | prices | restaurant | 3.1 | one form | 3278 | מנות קטנות במרכז השולחן. ... והמחיר ישר ללב.
-plc_n7 | near | late|empty night !jam | 3.0 | one form | 3312 | כל הכביש ריק, ו<אתה בוחר|את בוחרת> דווקא בי?!
-plc_n11 | near | friday noon|afternoon | 3.0 | one form | 3355 | שישי בצהריים, כולם ממהרים. ... אבל לא דרכי!
-plc_8 | mutter | falafel | 3.0 | one form | 3403 | פלאפל, שווארמה, חומוס. ... זה לא רחוב, זה תפריט.
-plc_v2 | renovation | works|crane day | 2.9 | one form | 3446 | עוד מגדל. ... רק שיגידו לי איפה השמש תעמוד.
-plc_n9 | near | kaplan | 2.9 | one form | 3478 | בקפלן לא דורסים בלי אישור משטרה!
-plc_j2 | night | late | 2.9 | one form | 3527 | שלוש לפנות בוקר. ... עכשיו כל הרעיונות שלי טובים.
-pld_52 | do_gossip | shop !cafe !indoors | 2.9 | one form | 3578 | אומרים שגם החנות הזאת נסגרת. ... ונפתח עוד בית קפה.
-fbf_12 | fight_before | evening|night !late | 2.9 | one form | 3635 | <אתה|את> ומי עוד?! ... אה. אלה החברים שלך? ... ערב טוב, חברים.
-pld_154 | do_oops | crowd|people | 2.9 | one form | 3677 | אוי! ... מישהו דחף! ... המישהו הזה זה אני.
-pld_3 | do_thanks | rain | 2.8 | one form | 3736 | תודה. ... גם בגשם יש פה אנשים טובים. ... רטובים, אבל טובים.
-pld_15 | dm_apology | crowd|people e:bump | 2.8 | one form | 3768 | סליחה! ... צר פה. ... וגם צר לי.
-plc_h6 | horn_foot | birds day | 2.8 | one form | 3805 | כל היונים ברחו. ... רק הן מקשיבות לך.
-dmre_2 | dm_returnit | - | 2.7 | one form | 3834 | זה שלך, נכון? ... הכול בפנים.
-dmfv_2 | dm_five | - | 2.7 | one form | 3839 | <אלוף|אלופה>!
-din_08 | do_insult | - | 2.7 | one form | 3894 | <אתה|את> כמו שעון קיץ: אף אחד לא יודע למה, וכולם עייפים ממך.
-pld_191 | do_settle | e:crash | 2.7 | one form | 3932 | אף אחד לא צועק. ... המכוניות כבר צעקו.
-pld_135 | do_clean | e:topple|e:broken|e:crash | 2.6 | one form | 3968 | מי ששבר, הלך. ... מי שלא שבר, מטאטא.
-dmgi_2 | dm_gift | - | 2.6 | one form | 4006 | <קח|קחי>. ... <אתה צריך|את צריכה> את זה היום יותר ממני.
-dmle_1 | dm_leave | - | 2.6 | man/woman | 4023 | די. ... אני {הולך|הולכת}.
-dca_01 | do_calm | - | 2.5 | man/woman | 4084 | רגע, על מה? ... על חניה? ... טוב, את זה אני {מבין|מבינה}. ... אבל די.
-plc_x3 | witness_hurt | cafe|restaurant !shopshut | 2.5 | one form | 4118 | מגבות מהמטבח! ... הרבה מגבות, מהר!
-plc_w10 | witness | crowd|people | 2.5 | one form | 4144 | אצלנו אפילו לתאונה יש קהל.
-dmtt_1 | dm_treat | - | 2.5 | one form | 4163 | שתו משהו. ... עליי.
-plc_j1 | night | late | 2.5 | one form | 4200 | בשעה כזאת נשארים רק החתולים והמחשבות.
-dmsh_3 | dm_shout | - | 2.5 | one form | 4213 | איפה החינוך?!
-plc_e18 | greet | youbad | 2.5 | man/woman | 4275 | שלום. ... ראיתי מה היה פה קודם. ... אני {עומד|עומדת} רחוק, אם זה בסדר.
-dkbo_2 | dm_boo | - | 2.5 | one form | 4304 | בּוּז! ... ועוד בוז אחד לדרך!
-plc_e13 | greet | youhurt | 2.4 | one form | 4347 | שלום! ... יורד לך דם. ... חוץ מזה, מה נשמע?
-plc_n3 | near | mydog | 2.4 | one form | 4382 | <תיזהר|תיזהרי>, כלב! ... הוא יותר חשוב ממני!
-plc_w14 | witness | dizengoff | 2.4 | one form | 4432 | פעם יצאו לדיזנגוף להזדנגף. ... היום יוצאים להתנגש.
-plc_w7 | witness | late | 2.3 | one form | 4482 | כביש ריק, לילה שלם, והם מצאו זה את זה. ... רומנטי.
-plc_146 | mutter | restaurant !shopshut | 2.3 | one form | 4525 | בתפריט כתוב ״כמו פעם״. ... המחירים כמו מחר.
-plc_g5 | wait | !sitting hurry|towork lights | 2.3 | man/woman | 4578 | הרמזורים יודעים בדיוק מתי אני {מאחר|מאחרת}. ... יש להם קבוצה.
-plc_f1 | rent | estate | 2.3 | one form | 4610 | תשעת אלפים לחודש. ... כולל העצב.
-plc_u2 | hurt_seen | doctor | 2.3 | man/woman | 4645 | אני {רופא|רופאה}, תנו לעבור! ... תנו לעבור!
-plc_e9 | greet | youknown | 2.3 | one form | 4681 | שוב <אתה|את>! ... עוד פעם אחת וזאת שכונה.
-plc_a2 | weather | cold | 2.3 | one form | 4715 | קר. ... קר בתל אביבית, לא קר באמת.
-dmpa_1 | dm_pay | - | 2.3 | man/woman | 4750 | <תגיד|תגידי> סכום, ואני {משלם|משלמת}. ... סכום קטן.
-plc_h4 | horn_foot | rally|rallynear | 2.2 | one form | 4799 | תופים משם, צופרים מפה. ... עוד רגע ימכרו כרטיסים.
-lgi_1 | l_give | - | 2.2 | one form | 4811 | הנה, בשבילך.
-plc_h9 | horn_foot | cafe !shopshut | 2.2 | one form | 4866 | אנשים שותים פה קפה בעשרים ושניים שקל! ... מגיע להם שקט!
-plc_r11 | rain | rain | 2.2 | one form | 4886 | שתי טיפות, וכבר פקק.
-dmfl_2 | dm_flee | - | 2.2 | one form | 4897 | זזים! זזים!
-plc_u8 | hurt_seen | people | 2.2 | one form | 4942 | מי פה יודע עזרה ראשונה? ... מישהו? ... מישהי?
-plc_j3 | night | night|late shop | 2.2 | one form | 4988 | בלילה אפילו המחירים ישנים. ... לא, הנה אחד ער.
-dmin_2 | dm_invite | - | 2.2 | one form | 5016 | <בוא|בואי> נשב דקה. ... אחרי כל זה.
-pld_5 | do_thanks | late | 2.1 | one form | 5062 | תודה. ... בשעה כזאת חשבתי שנשארו פה רק חתולים.
-pld_14 | do_laugh | morning weekday | 2.1 | one form | 5103 | הבוקר רק התחיל, וכבר כואבת לי הבטן מצחוק!
-dmtr_2 | dm_truce | - | 2.1 | one form | 5119 | על מה רבנו בכלל?
-plc_61 | mutter | dog | 2.1 | one form | 5151 | איזה פרצוף. ... הכלב, לא הבעלים.
-dde_07 | do_defend | - | 2.1 | one form | 5193 | ידיים למטה! ... ככה. ... עכשיו גם את הקול.
-dmas_2 | dm_ask | - | 2.1 | one form | 5205 | ראית מה היה?
-pld_99 | do_compliment | morning|late | 2.1 | one form | 5243 | להיראות ככה בשעה כזאת? ... זה לא הוגן.
-pld_113 | do_returnit | old | 2.1 | man/woman | 5300 | בבקשה, נשמה. ... גם אני {שוכח|שוכחת}. ... אבל אני {זוכר|זוכרת} שאני {שוכח|שוכחת}.
-dfo_02 | do_forgive | - | 2.1 | man/woman | 5342 | סלחתי. ... אבל בשישי אני {מספר|מספרת} את זה לכולם.
-plc_29 | mutter | gym | 2.1 | one form | 5397 | המנוי שלי שם בפנים. ... אני פה בחוץ. ... קשר בשלט רחוק.
-plc_h3 | horn_foot | jam | 2.1 | one form | 5425 | צופרים לפקק, והפקק לא מתרגש.
-plc_z2 | phone_zombie | phone lights | 2.1 | one form | 5470 | רק עוד הודעה אחת. ... אה, ירוק? ... כבר אדום.
-dmhl_1 | dm_heal | - | 2.1 | one form | 5503 | לא לזוז. ... עוד רגע זה מאחורינו.
-dap_09 | do_apology | - | 2.0 | one form | 5543 | זה לא <אתה|את>. ... זה הפקק, השכירות והאקסית.
-pld_4 | do_thanks | friday | 2.0 | one form | 5585 | תודה! ... שבת שלום, ושתהיה חניה מתחת לבית.
-pld_95 | do_cheer | e:kiss|e:propose|e:hug | 2.0 | one form | 5624 | מזל טוב! ... למי? ... לא משנה, מזל טוב!
-plc_p5 | police_seen | police rally|rallynear | 2.0 | one form | 5679 | עומדים פה שעות בקסדה. ... לא בעד, לא נגד. ... בעד כיסא.
-plc_46 | mutter | atm | 2.0 | one form | 5715 | הכספומט שואל: קבלה? ... הסבר, בבקשה.
-dmst_3 | dm_settle | - | 2.0 | one form | 5750 | שניכם מדברים. ... ואף אחד לא מקשיב.
-plc_23 | mutter | optic | 2.0 | one form | 5811 | חשבתי שכתוב שם ״חומוס״. ... כתוב ״משקפיים״. ... טוב, זה סימן.
-plc_12 | mutter | kiosk !shopshut | 2.0 | man/woman | 5856 | כרטיס גירוד אחד. ... אני כבר {מרגיש|מרגישה} את הווילה.
-dmth_4 | dm_threat | - | 2.0 | one form | 5899 | אל <תתקרב|תתקרבי>! ... עשיתי שיעור קרב מגע. ... אחד.
-dmsr_3 | dm_share | - | 2.0 | one form | 5931 | אמא שלי לימדה אותי לא לאכול לבד.
-plc_195 | mutter | e:fall|e:trip | 1.9 | one form | 5999 | מישהו נפל פה. ... קם, הסתכל ימינה ושמאלה, והמשיך כאילו זה היה ריקוד.
-pld_185 | do_chase | people e:theft|e:snatch | 1.9 | one form | 6035 | גנב! ... לא, לא כולם! ... רק מי שרץ!
-plc_w12 | witness | azrieli | 1.9 | one form | 6086 | מתחת למגדלים יש אלפי חניות, והם נתקעו זה בזה למעלה.
-pld_138 | do_getout | jam|e:jam | 1.9 | one form | 6108 | כל הפקק הזה מתחיל ממך!
-plc_r5 | rain | rain stop | 1.9 | one form | 6150 | התחנה מגינה מהגשם. ... חוץ מהגשם שבא מהצד.
-plc_c2 | prices | greens | 1.9 | one form | 6198 | קילו עגבניות במחיר של דירה. ... בסדר, דירה קטנה.
-dmfa_3 | dm_fall | - | 1.9 | one form | 6218 | המדרכות בעיר הזאת...
-lmx_90 | l_five_yes | - | 1.9 | one form | 6265 | כיף! ... הא, זה הצליח! אצלי זה אף פעם לא מצליח.
-plc_b8 | bump | sign|flag | 1.9 | one form | 6296 | זהירות, יש לי מקל ביד, וגם דעה!
-plc_p6 | police_seen | policecar | 1.9 | one form | 6336 | ניידת מסתובבת לאט. ... או סיור, או חניה.
-plc_87 | mutter | satnight | 1.9 | one form | 6407 | מוצאי שבת. ... חצי עיר יוצאת לבלות, חצי להפגין. ... ואני ירדתי עם הזבל.
-pld_12 | do_laugh | late | 1.8 | man/woman | 6442 | ששש! ... ישנים פה! ... אני לא {יכול|יכולה}!
-plc_e10 | greet | stop !shabbat | 1.8 | man/woman | 6491 | שלום! ... אם השאלה היא מתי האוטובוס, גם אני {שואל|שואלת}.
-pld_173 | do_hug | cold | 1.8 | one form | 6520 | חיבוק. ... וגם קר לי, אם כבר.
-pld_29 | do_help | night !indoors | 1.8 | man/woman | 6567 | רגע, אני {מאיר|מאירה} בטלפון. ... הנה. ... עכשיו רואים.
-pld_65 | do_shout | rain | 1.8 | one form | 6582 | גם גשם וגם זה?!
-plc_p4 | police_seen | police parked | 1.8 | one form | 6623 | שוטר אחד, ושלושים איש נזכרים איפה הם חנו.
-plc_43 | mutter | tree | 1.8 | one form | 6675 | העץ הזה היה פה לפני כולם. ... והוא היחיד שלא מתלונן.
-dkbo_3 | dm_boo | - | 1.8 | one form | 6697 | אני מוחה! ... על הכול!
-dap_06 | do_apology | - | 1.8 | man/woman | 6741 | אני {לוקח|לוקחת} את זה בחזרה. ... גם את הדבר הראשון.
-pld_77 | do_joke | friday|fridayeve | 1.7 | one form | 6797 | בשישי אמא שלי שואלת רק שתי שאלות. ... ״אכלת?״ ו״למה לא?״
-pld_7 | do_thanks | rally | 1.7 | man/woman | 6843 | תודה. ... אני אפילו לא {שואל|שואלת} לאיזה צד <אתה שייך|את שייכת>.
-dmsh_1 | dm_shout | - | 1.7 | one form | 6857 | מה נסגר איתך?!
-dmfl_3 | dm_flee | - | 1.7 | man/woman | 6887 | אני לא {נשאר|נשארת} לראות איך זה נגמר!
-pld_28 | do_help | old | 1.7 | one form | 6927 | בגילי לא מרימים. ... בגילי מחזיקים ביחד.
-plc_22 | mutter | books | 1.7 | one form | 6978 | שלושה ספרים במחיר של שניים. ... עוד שלושה שלא אקרא.
-plc_r8 | rain | rain rally | 1.7 | one form | 7030 | גשם על הצד הזה וגשם על הצד ההוא. ... סוף סוף שוויון.
-pld_164 | dm_insult | rain | 1.7 | one form | 7057 | אפילו הגשם מנסה לעקוף אותך!
-pld_37 | dm_forgive | fridayeve|shabbat | 1.7 | one form | 7077 | שבת היום. ... סלחתי.
-dwa_06 | do_warn | - | 1.7 | one form | 7119 | אל <תיכנס|תיכנסי> לשם. ... זה לא מסוכן. ... זה יקר.
-dmjo_4 | dm_joke | - | 1.7 | man/woman | 7153 | אני לא {מאחר|מאחרת}. ... אני {מקדים|מקדימה} את מחר.
-dmin_1 | dm_invite | - | 1.7 | one form | 7167 | קפה? ... עליי.
-plc_g1 | wait | !sitting lights | 1.7 | man/woman | 7219 | האיש האדום עומד שם כל היום. ... עכשיו אני {מבין|מבינה} אותו.
-dmcp_4 | dm_compliment | - | 1.6 | one form | 7246 | יש לך חיוך שמדליק את הרחוב.
-lhe_2 | l_help | - | 1.6 | one form | 7284 | הכול בסדר? אפשר לקום? ... בשלוש. שלוש.
-dad_04 | do_advice | - | 1.6 | one form | 7323 | <תשתה|תשתי> מים. ... מה שזה לא יהיה, <תשתה|תשתי> מים.
-plc_d8 | date | thursday|satnight sitting !alone | 1.6 | one form | 7363 | כל העיר בדייט. ... אנחנו פה בגלל הצ׳יפס.
-plc_w13 | witness | ibngabirol | 1.6 | one form | 7415 | באבן גבירול כבר אין לאן לנסוע, אז נוסעים זה לתוך זה.
-pld_39 | dm_forgive | e:spill | 1.6 | one form | 7459 | לא נורא. ... החולצה הזאת ממילא לא אהבה אותי.
-plc_t4 | table | morning | 1.6 | one form | 7489 | ארוחת בוקר לזוג. ... אני הזוג.
-dmbe_2 | dm_bet | - | 1.6 | one form | 7521 | מתערבים? ... מי שמפסיד קונה קפה.
-plc_i9 | bar | cold evening|night | 1.6 | man/woman | 7571 | יין חם. ... קוראים לזה חורף, אני {קורא|קוראת} לזה הזדמנות.
-dmde_4 | dm_demand | - | 1.5 | one form | 7611 | סליחה זה יפה. ... ניקוי יבש זה עולה כסף.
-pld_64 | do_shout | shabbat | 1.5 | one form | 7634 | בשבת?! ... אפילו בשבת?!
-pld_90 | do_film | busker|e:music|e:dance | 1.5 | one form | 7677 | להמשיך, להמשיך! ... אמא שלי כבר רואה את זה!
-plc_d6 | date | sitting evening|night partner | 1.5 | one form | 7731 | שעתיים מדברים, ועוד לא הזכירו פה אקס אחד. ... זה חשוד.
-plc_b3 | bump | empty | 1.5 | one form | 7760 | כל הרחוב ריק, ובחרת דווקא בי?
-dmsr_2 | dm_share | - | 1.5 | one form | 7789 | יש פה מספיק לשניים. ... כמעט.
-plc_2 | mutter | cafe walking !shopshut | 1.5 | man/woman | 7837 | אני רק {עובר|עוברת}. ... אני לא {נכנס|נכנסת}. ... הפוך קטן וזהו.
-dmde_3 | dm_demand | - | 1.5 | one form | 7860 | חמישים שקל, ושכחנו מזה.
-sth_01 | say_threaten | - | 1.5 | man/woman | 7883 | אני {יודע|יודעת} איפה <אתה חונה|את חונה>.
-dmsh_6 | dm_shout | !indoors | 1.4 | one form | 7913 | באמצע הרחוב?! ... באמצע הרחוב!
-dmpi_2 | dm_pickup | - | 1.4 | one form | 7929 | מישהו איבד משהו?
-pld_66 | do_shout | morning | 1.4 | one form | 7963 | בוקר טוב גם לך! ... מה הבעיה שלך?!
-plc_45 | mutter | scooterriding | 1.4 | one form | 7994 | עברה לידי רוח. ... לא, קורקינט.
-pld_58 | dm_calm | late|night | 1.4 | one form | 8030 | די, אנשים ישנים. ... אפשר לריב בלחש.
-dmcp_2 | dm_compliment | - | 1.4 | one form | 8055 | איזה סטייל! ... מאיפה זה?
-dmap_3 | dm_accept | - | 1.4 | one form | 8078 | עשר דקות. ... טוב, שעה.
-plc_r2 | rain | rain umbrella | 1.4 | one form | 8119 | מטרייה של עשרים שקל. ... מחזיקה עד הפינה.
-dmmi_1 | dm_mimic | - | 1.3 | one form | 8148 | ״נה נה נה!״ ... ככה <אתה נשמע|את נשמעת>.
-pld_35 | do_ask | late | 1.3 | one form | 8183 | מה כל הרעש? ... זה חלום, או שזה פה?
-dde_09 | do_defend | - | 1.3 | one form | 8240 | כולם רואים! ... תמיד כולם רואים! ... היום גם אומרים משהו!
-ldn_2 | l_dance | - | 1.3 | one form | 8300 | רוקדים? ... שלושים שניות. אף אחד לא מסתכל. ... כולם מסתכלים.
-plc_g4 | wait | !sitting rain lights | 1.3 | one form | 8327 | ברמזור הזה נרטבים ביסודיות.
-plc_47 | mutter | board | 1.3 | one form | 8376 | כל הפתקים פה מחפשים משהו. ... חתול, שותף, משמעות.
-dad_08 | do_advice | - | 1.3 | one form | 8415 | לימון. ... לכתם, לגרון, ללב. ... לימון.
-dre_06 | do_refuse | - | 1.3 | one form | 8448 | אחרי החג. ... איזה חג? ... כל חג.
-pld_169 | dm_insult | shabbat | 1.3 | one form | 8477 | גם בשבת אין לך יום חופש מזה?!
-plc_44 | mutter | scooterlying | 1.3 | man/woman | 8535 | קורקינט באמצע המדרכה. ... גם אני {עייף|עייפה}, ואני לא {נשכב|נשכבת} באמצע.
-ste_08 | say_tease | - | 1.3 | one form | 8571 | איזה ריכוז. על מה <אתה חושב|את חושבת>, על כלום?
-dmda_1 | dm_dance | - | 1.3 | one form | 8583 | זה השיר שלי!
-dmcm_2 | dm_comfort | - | 1.3 | one form | 8616 | זה יעבור. ... גם הגשם עובר, בסוף.
-dfo_07 | do_forgive | - | 1.3 | man/woman | 8659 | על זה? ... שטויות. ... כעס אני {שומר|שומרת} למשפחה.
-dmst_1 | dm_settle | - | 1.3 | one form | 8673 | טוב, מי התחיל?
-dmsr_1 | dm_share | - | 1.2 | one form | 8682 | רוצה ביס?
-dmjo_1 | dm_joke | - | 1.2 | one form | 8721 | קניתי ספר על דחיינות. ... עוד לא פתחתי.
-pld_60 | dm_calm | rally | 1.2 | one form | 8753 | רגע, רגע! ... לצעוק לשם, לא לפה!
-pld_70 | do_joke | crossing|lights | 1.2 | one form | 8807 | למה התרנגולת לא חצתה את הכביש? ... היא עוד מחכה לירוק.
-dwa_07 | do_warn | - | 1.2 | man/woman | 8847 | אני {סופר|סופרת} עד שלוש. ... אחת. ... אחת וחצי.
-pld_115 | dm_warn | bigroad | 1.2 | one form | 8891 | לא לרדת לכביש! ... פה לא בולמים, פה מצפצפים!
-pld_76 | do_joke | rally | 1.2 | one form | 8946 | מה ההבדל בין הפגנה לחתונה? ... בחתונה יודעים מי נגד מי.
-plc_k8 | drunk | late|bar|thursday|satnight rain evening|night|late | 1.2 | one form | 8980 | אה, יורד גשם. ... חשבתי שאני בוכה.
-pld_89 | do_film | rain | 1.2 | one form | 9009 | בגשם הכול נראה כמו סרט צרפתי!
-pld_20 | dm_apology | rally e:shove|e:bump | 1.2 | one form | 9050 | סליחה. ... על הדעות לא. ... על הדחיפה כן.
-dmfi_4 | dm_flirt | - | 1.2 | one form | 9088 | <אתה תמיד מחייך|את תמיד מחייכת> ככה, או שזה מזג האוויר?
-dmcu_2 | dm_callmum | - | 1.2 | one form | 9109 | אמא, צעקו עליי ברחוב.
-dmbe_3 | dm_bet | !police | 1.2 | one form | 9145 | חמישים שהשוטר יגיע אחרי שהכול ייגמר.
-pld_112 | do_returnit | people | 1.2 | man/woman | 9186 | חצי רחוב אני {רץ|רצה} אחריך! ... לא שמעת ״הלו״?
-lsh_1 | l_shake | - | 1.2 | one form | 9214 | נעים מאוד. אני מהבלגן של פה.
-dad_06 | do_advice | - | 1.1 | man/woman | 9267 | יש לי רופא בשבילך. ... למה? ... לא {יודע|יודעת}, ככה נראה לי.
-pld_82 | do_pickup | late | 1.1 | man/woman | 9316 | מצאתי משהו באמצע הלילה. ... בדרך כלל אני רק {מאבד|מאבדת}.
-dmch_4 | dm_cheer | - | 1.1 | one form | 9336 | וואו. ... פשוט וואו.
-dde_04 | do_defend | - | 1.1 | one form | 9382 | לא מדברים ככה לאף אחד. ... גם לא למי שמגיע לו.
-pld_38 | dm_forgive | rain | 1.1 | one form | 9426 | בסדר, בסדר. ... בגשם כולם רטובים באותה מידה.
-dmbe_1 | dm_bet | - | 1.1 | one form | 9452 | עשרים שקל שזה נגמר בחיבוק.
-pld_181 | do_chase | rain|wetground | 1.1 | man/woman | 9493 | לא לרוץ על רטוב! ... אני {רץ|רצה}, אבל לא לרוץ!
+plc_w17 | witness | - | 10.4 | one form | 140 | איפה לומדים לנהוג ככה? ... במכוניות מתנגשות?
+plc_u5 | hurt_seen | cold|rain | 9.7 | one form | 164 | שמישהו יביא מעיל, קר פה!
+plc_i3 | bar | late|night bar | 9.0 | one form | 207 | הברמן כבר קורא לי בשם. ... לא שלי, אבל בשם.
+plc_j9 | night | late|night bar | 8.8 | one form | 243 | כולם ישנים. ... חוץ ממי שגר מעל הבר.
+plc_e5 | greet | evening | 8.0 | one form | 273 | ערב טוב! ... יוצאים או חוזרים?
+plc_e2 | greet | friday | 7.9 | one form | 313 | שבת שלום! ... הספקת הכול? ... גם אני לא.
+pld_8 | do_thanks | e:heal mine | 7.5 | one form | 347 | תודה. ... החבישה יפה יותר מהחולצה.
+plc_c1 | prices | cafe|bakery !shopshut | 7.3 | one form | 400 | עשרים ושמונה שקל לסנדוויץ׳. ... במה הטונה הזאת עובדת?
+pld_18 | dm_apology | e:spill | 6.8 | one form | 443 | סליחה! ... הניקוי עליי. ... הכתם על המצפון.
+plc_w8 | witness | rain|wetground | 6.5 | one form | 485 | קצת מים על הכביש, וכולם שוכחים איפה הברקס.
+plc_h5 | horn_foot | shabbat | 6.5 | one form | 518 | שבת! ... יום מנוחה! ... גם לצופר!
+pld_24 | do_help | e:spill | 6.5 | one form | 560 | יש לי מגבונים! ... שנים אני מחכה לרגע הזה!
+plc_e8 | greet | mydog | 6.5 | one form | 589 | שלום! ... הכלב כבר אישר אותך.
+pld_1 | do_thanks | e:return|e:found mine | 6.4 | one form | 643 | חזר אליי! ... בתל אביב! ... היום אני קונה כרטיס הגרלה.
+plc_122 | mutter | e:blow | 6.3 | one form | 692 | הלכו פה מכות, ואף אחד לא יודע על מה. ... אז חניה.
+plc_p1 | police_seen | police walking | 6.2 | man/woman | 729 | לא עשיתי כלום, ובכל זאת אני {הולך|הולכת} ישר.
+plc_w6 | witness | friday noon|afternoon | 6.1 | one form | 772 | שישי בצהריים. ... ובבית מחכים להם עם האוכל.
+plc_n8 | near | rain|wetground | 6.1 | one form | 806 | קודם כמעט דרסת, ואחר כך גם השפרצת!
+pld_2 | do_thanks | bigroad|people !indoors !shabbat | 6.0 | one form | 843 | תודה. ... כולם פה ממהרים, ומישהו עצר.
+plc_n17 | near | stop | 5.5 | man/woman | 885 | אני {עומד|עומדת} בתחנה! ... פה דורסים רק לפי הלוח!
+pld_13 | do_laugh | e:joke | 5.2 | one form | 909 | עוד פעם! ... רק את הסוף!
+pld_10 | do_laugh | e:spill | 5.1 | one form | 946 | זה ברח מהכוס! ... גם זה לא עמד במחיר!
+plc_e23 | greet | sunny winter standing|sitting | 5.0 | one form | 991 | שלום! ... הצד בשמש תפוס, אבל אפשר לעמוד לידי.
+pld_183 | do_tease | e:fall|e:trip | 4.8 | one form | 1026 | לקפיצה נתתי תשע. ... לנחיתה, שתיים.
+plc_t9 | table | noon weekday | 4.8 | one form | 1068 | ישיבת צוות, אמרנו. ... הצוות: שני חומוסים.
+pld_30 | do_ask | e:crash | 4.8 | one form | 1093 | שמעתי בום! ... מי נגד מי?
+dmtk_1 | dm_thanks | - | 4.8 | one form | 1108 | תודה! ... באמת.
+pld_88 | do_film | e:crash|e:blow|e:shove | 4.7 | one form | 1142 | לא לזוז! ... כלומר, לזוז, אבל יפה!
+dmhe_2 | dm_help | - | 4.7 | man/woman | 1167 | אני {מחזיק|מחזיקה} אותך. ... קמים.
+pld_54 | do_gossip | e:crash | 4.7 | one form | 1223 | אומרים שהנהג דיבר עם העורך דין שלו. ... כבר לפני התאונה.
+plc_b1 | bump | coffee | 4.6 | one form | 1246 | הקפה שרד. ... אני פחות.
+plc_w9 | witness | works | 4.6 | one form | 1288 | בום! ... זה הקידוחים? ... לא, זה היה פגוש.
+plc_r6 | rain | rain ibngabirol | 4.6 | one form | 1333 | סוף סוף משהו זורם באבן גבירול. ... לא התנועה.
+pld_45 | do_laughoff | e:bump mine | 4.6 | one form | 1376 | לא קרה כלום. ... בתל אביב זה נחשב לחיצת יד.
+pld_94 | do_cheer | e:return|e:help|e:gift | 4.6 | one form | 1414 | הנה! ... יש עוד אנשים טובים בעיר הזאת!
+plc_b9 | bump | rain | 4.5 | one form | 1470 | בגשם כולם מורידים את הראש ונכנסים זה בזה. ... נעים מאוד.
+plc_e6 | greet | late | 4.5 | one form | 1519 | שלום! ... מי שברחוב בשעה כזאת הוא או חבר או בעיה.
+pld_40 | dm_forgive | crowd|people e:bump | 4.4 | one form | 1546 | בצפיפות הזאת זה כמעט חיבוק.
+pld_186 | do_chase | e:theft|e:snatch | 4.4 | one form | 1588 | זה שלי! ... עוד שנים־עשר תשלומים, וזה שלי!
+plc_w1 | witness | sitting cafe | 4.4 | one form | 1622 | הנה הופעה. ... ושילמנו רק על הקפה.
+pld_42 | do_laughoff | e:spill mine | 4.4 | one form | 1655 | לא נורא. ... עכשיו גם החולצה ערה.
+plc_c5 | prices | clothes | 4.3 | one form | 1707 | חולצה לבנה, שש מאות שקל. ... כמה עולה קצת פחות לבנה?
+plc_h2 | horn_foot | late|night | 4.2 | one form | 1734 | אנשים ישנים! ... היו ישנים!
+plc_u4 | hurt_seen | pharm !shopshut | 4.2 | man/woman | 1771 | יש פה בית מרקחת! ... {רץ|רצה} להביא תחבושת!
+pld_83 | do_tell | e:crash | 4.0 | one form | 1811 | שמעתי את הבום. ... ועוד לפני הבום ידעתי!
+dmoo_1 | dm_oops | - | 3.8 | one form | 1840 | אוי! ... סליחה, סליחה, סליחה!
+plc_m1 | hit_me | old | 3.8 | man/woman | 1904 | להרים יד על {מישהו|מישהי} בגילי? ... יפה מאוד. ... מה הטלפון של אמא שלך?
+pld_43 | do_laughoff | e:fall mine | 3.8 | one form | 1947 | אני בסדר. ... בדקתי את המדרכה. ... היא קשה.
+dap_07 | do_apology | - | 3.7 | one form | 2006 | סליחה על מה שאמרתי. ... ועל מה שחשבתי. ... חשבתי יותר גרוע.
+plc_t2 | table | jam | 3.7 | one form | 2056 | נוף לפקק, חמישים שקל לסלט. ... זה כולל את הצופרים.
+plc_n13 | near | youscooter | 3.7 | one form | 2100 | קורקינט על המדרכה! ... המצאה גדולה, שכל קטן!
+plc_t12 | table | shabbat | 3.6 | one form | 2154 | שבת. ... חצי עיר סגורה, והחצי השני רוצה את השולחן הזה.
+din_08 | do_insult | - | 3.6 | one form | 2209 | <אתה|את> כמו שעון קיץ: אף אחד לא יודע למה, וכולם עייפים ממך.
+dmde_1 | dm_demand | - | 3.6 | one form | 2224 | ומי משלם על זה?
+plc_b2 | bump | crowd|rally | 3.6 | one form | 2250 | צפוף פה, אבל לא עד כדי כך.
+pld_81 | do_pickup | people | 3.6 | one form | 2278 | של מי זה?! ... לא כולם ביחד!
+plc_m2 | hit_me | people | 3.6 | one form | 2331 | כולם ראו! ... נכון שראיתם? ... למה אתם מסתכלים הצידה?
+dmsh_1 | dm_shout | - | 3.4 | one form | 2345 | מה נסגר איתך?!
+plc_m3 | hit_me | gym | 3.4 | one form | 2378 | חדר הכושר שם! ... שם מרביצים לשק!
+pld_19 | dm_apology | friday|fridayeve | 3.4 | one form | 2409 | סליחה. ... לא נכנסים לשבת בריב.
+pld_85 | do_tell | e:theft | 3.4 | one form | 2456 | מישהו לקח והלך. ... אפילו לא רץ! ... בטח מקומי.
+dmoo_3 | dm_oops | - | 3.4 | one form | 2483 | אוי לא. ... זה יורד בכביסה?
+pld_52 | do_gossip | shop !cafe !indoors | 3.3 | one form | 2534 | אומרים שגם החנות הזאת נסגרת. ... ונפתח עוד בית קפה.
+plc_t1 | table | rain sitting | 3.3 | one form | 2577 | ביקשנו שולחן בחוץ. ... קיבלנו גם מים, חינם.
+pld_134 | do_clean | e:spill | 3.3 | one form | 2614 | נשפך. ... המדרכה שתתה היום יותר ממני.
+plc_e20 | greet | fridayeve|shabbat | 3.2 | man/woman | 2671 | שבת שלום! ... נכנסה, יצאה, אני כבר לא {עוקב|עוקבת}. ... אבל שלום.
+plc_b8 | bump | sign|flag | 3.2 | one form | 2702 | זהירות, יש לי מקל ביד, וגם דעה!
+pld_34 | do_ask | e:fall | 3.2 | one form | 2727 | מישהו נפל? ... ומישהו קם?
+plc_a12 | weather | umbrella wind|rain | 3.2 | one form | 2774 | המטרייה רוצה לעבור לצד השני. ... היא לא היחידה.
+pld_31 | do_ask | e:blow|e:shove | 3.2 | one form | 2797 | על מה הם רבו? ... חניה?
+plc_v2 | renovation | works|crane day | 3.2 | one form | 2840 | עוד מגדל. ... רק שיגידו לי איפה השמש תעמוד.
+dmpi_3 | dm_pickup | - | 3.2 | one form | 2878 | זה לא שלי. ... אבל זה גם לא של המדרכה.
+plc_b7 | bump | bag | 3.1 | one form | 2905 | יש לי פה ביצים. ... היו לי.
+plc_c8 | prices | restaurant | 3.1 | one form | 2949 | מנות קטנות במרכז השולחן. ... והמחיר ישר ללב.
+plc_n9 | near | kaplan | 3.1 | one form | 2981 | בקפלן לא דורסים בלי אישור משטרה!
+plc_j2 | night | late | 3.0 | one form | 3030 | שלוש לפנות בוקר. ... עכשיו כל הרעיונות שלי טובים.
+pld_3 | do_thanks | rain | 3.0 | one form | 3089 | תודה. ... גם בגשם יש פה אנשים טובים. ... רטובים, אבל טובים.
+plc_n7 | near | late|empty night !jam | 3.0 | one form | 3123 | כל הכביש ריק, ו<אתה בוחר|את בוחרת> דווקא בי?!
+fbf_12 | fight_before | evening|night !late | 3.0 | one form | 3180 | <אתה|את> ומי עוד?! ... אה. אלה החברים שלך? ... ערב טוב, חברים.
+plc_n11 | near | friday noon|afternoon | 3.0 | one form | 3223 | שישי בצהריים, כולם ממהרים. ... אבל לא דרכי!
+plc_t5 | table | friday noon|afternoon | 2.9 | one form | 3257 | בשישי בצהריים שולחן פנוי זה נדל״ן.
+plc_c4 | prices | juice | 2.9 | one form | 3298 | שלושים שקל לתפוז. ... אבל סחטו אותו ברגש.
+plc_j5 | night | empty night|late | 2.9 | one form | 3343 | אין פה אף אחד. ... אפשר לשיר. ... לא, השכנים.
+plc_d1 | date | sitting evening|night partner | 2.8 | one form | 3389 | ערב רומנטי. ... שנינו בטלפון, אבל באותו שולחן.
+plc_37 | mutter | shopshut night|late|shabbat | 2.8 | man/woman | 3425 | הכול סגור. ... גם אני {צריך|צריכה} תריס כזה.
+plc_u2 | hurt_seen | doctor | 2.8 | man/woman | 3460 | אני {רופא|רופאה}, תנו לעבור! ... תנו לעבור!
+dmre_2 | dm_returnit | - | 2.8 | one form | 3489 | זה שלך, נכון? ... הכול בפנים.
+pld_135 | do_clean | e:topple|e:broken|e:crash | 2.8 | one form | 3525 | מי ששבר, הלך. ... מי שלא שבר, מטאטא.
+plc_f9 | rent | boulevard|sidestreet !old | 2.7 | man/woman | 3570 | הייתי {גר|גרה} פה בשמחה. ... כליה אחת מספיקה לחיים.
+plc_8 | mutter | falafel | 2.7 | one form | 3618 | פלאפל, שווארמה, חומוס. ... זה לא רחוב, זה תפריט.
+dca_01 | do_calm | - | 2.7 | man/woman | 3679 | רגע, על מה? ... על חניה? ... טוב, את זה אני {מבין|מבינה}. ... אבל די.
+dmap_4 | dm_accept | - | 2.7 | man/woman | 3709 | יאללה. ... <אתה בוחר|את בוחרת>, אני {משלם|משלמת}.
+pld_56 | do_gossip | e:breakup|e:affair|e:stoodup | 2.7 | man/woman | 3753 | אני לא {אומר|אומרת} מי. ... אבל זה היה פה, ולא בלחש.
+plc_x2 | witness_hurt | - | 2.7 | one form | 3783 | לפני דקה זה עוד היה רחוב רגיל.
+pld_28 | do_help | old | 2.7 | one form | 3823 | בגילי לא מרימים. ... בגילי מחזיקים ביחד.
+dmac_4 | dm_accuse | - | 2.6 | one form | 3869 | מעניין איך <אתה תמיד עומד|את תמיד עומדת> בדיוק במקום שזה קורה.
+plc_n3 | near | mydog | 2.6 | one form | 3904 | <תיזהר|תיזהרי>, כלב! ... הוא יותר חשוב ממני!
+pld_154 | do_oops | crowd|people | 2.6 | one form | 3946 | אוי! ... מישהו דחף! ... המישהו הזה זה אני.
+dmco_3 | dm_complain | !indoors | 2.6 | one form | 3980 | רבע שעה בחוץ, וכבר אני רוצה הביתה.
+plc_h6 | horn_foot | birds day | 2.6 | one form | 4017 | כל היונים ברחו. ... רק הן מקשיבות לך.
+plc_w14 | witness | dizengoff | 2.6 | one form | 4067 | פעם יצאו לדיזנגוף להזדנגף. ... היום יוצאים להתנגש.
+plc_e18 | greet | youbad | 2.6 | man/woman | 4129 | שלום. ... ראיתי מה היה פה קודם. ... אני {עומד|עומדת} רחוק, אם זה בסדר.
+pld_191 | do_settle | e:crash | 2.6 | one form | 4167 | אף אחד לא צועק. ... המכוניות כבר צעקו.
+plc_21 | mutter | homeware | 2.5 | one form | 4197 | עוד כרית לספה. ... אין לי ספה.
+dde_07 | do_defend | - | 2.5 | one form | 4239 | ידיים למטה! ... ככה. ... עכשיו גם את הקול.
+dkbo_2 | dm_boo | - | 2.5 | one form | 4268 | בּוּז! ... ועוד בוז אחד לדרך!
+pld_15 | dm_apology | crowd|people e:bump | 2.5 | one form | 4300 | סליחה! ... צר פה. ... וגם צר לי.
+plc_w10 | witness | crowd|people | 2.4 | one form | 4326 | אצלנו אפילו לתאונה יש קהל.
+plc_r8 | rain | rain rally | 2.4 | one form | 4378 | גשם על הצד הזה וגשם על הצד ההוא. ... סוף סוף שוויון.
+pld_5 | do_thanks | late | 2.4 | one form | 4424 | תודה. ... בשעה כזאת חשבתי שנשארו פה רק חתולים.
+plc_x3 | witness_hurt | cafe|restaurant !shopshut | 2.4 | one form | 4458 | מגבות מהמטבח! ... הרבה מגבות, מהר!
+plc_w7 | witness | late | 2.3 | one form | 4508 | כביש ריק, לילה שלם, והם מצאו זה את זה. ... רומנטי.
+plc_z2 | phone_zombie | phone lights | 2.3 | one form | 4553 | רק עוד הודעה אחת. ... אה, ירוק? ... כבר אדום.
+dmle_1 | dm_leave | - | 2.3 | man/woman | 4570 | די. ... אני {הולך|הולכת}.
+plc_h4 | horn_foot | rally|rallynear | 2.3 | one form | 4619 | תופים משם, צופרים מפה. ... עוד רגע ימכרו כרטיסים.
+plc_e13 | greet | youhurt | 2.3 | one form | 4662 | שלום! ... יורד לך דם. ... חוץ מזה, מה נשמע?
+plc_j3 | night | night|late shop | 2.3 | one form | 4708 | בלילה אפילו המחירים ישנים. ... לא, הנה אחד ער.
+dmhe_3 | dm_help | - | 2.3 | one form | 4741 | כאב? ... <תזיז|תזיזי> את הרגל. ... מצוין.
+dmas_2 | dm_ask | - | 2.2 | one form | 4753 | ראית מה היה?
+plc_h9 | horn_foot | cafe !shopshut | 2.2 | one form | 4808 | אנשים שותים פה קפה בעשרים ושניים שקל! ... מגיע להם שקט!
+din_04 | do_insult | - | 2.2 | one form | 4856 | <אתה|את> מטרייה של שקל וחצי. ... רוח אחת, <ואתה מתהפך|ואת מתהפכת>.
+plc_d8 | date | thursday|satnight sitting !alone | 2.2 | one form | 4896 | כל העיר בדייט. ... אנחנו פה בגלל הצ׳יפס.
+plc_h8 | horn_foot | old | 2.2 | man/woman | 4936 | אני {בן|בת} שבעים וארבע! ... זה ההילוך הגבוה!
+plc_p4 | police_seen | police parked | 2.1 | one form | 4977 | שוטר אחד, ושלושים איש נזכרים איפה הם חנו.
+plc_46 | mutter | atm | 2.1 | one form | 5013 | הכספומט שואל: קבלה? ... הסבר, בבקשה.
+plc_j1 | night | late | 2.1 | one form | 5050 | בשעה כזאת נשארים רק החתולים והמחשבות.
+lzb_44 | l_look_shop | clothes|shoes|electro|books|toys|homeware|jewels|sport !shopshut | 2.1 | one form | 5083 | ״חיסול מלאי״. ... כבר שמונה שנים.
+dad_12 | do_advice | - | 2.1 | one form | 5141 | <תן|תני> לזה לילה. ... בלילה הכול נראה רע, ואז בבוקר זה סתם יום.
+plc_w12 | witness | azrieli | 2.1 | one form | 5192 | מתחת למגדלים יש אלפי חניות, והם נתקעו זה בזה למעלה.
+plc_p5 | police_seen | police rally|rallynear | 2.1 | one form | 5247 | עומדים פה שעות בקסדה. ... לא בעד, לא נגד. ... בעד כיסא.
+lhe_2 | l_help | - | 2.1 | one form | 5285 | הכול בסדר? אפשר לקום? ... בשלוש. שלוש.
+pld_39 | dm_forgive | e:spill | 2.1 | one form | 5329 | לא נורא. ... החולצה הזאת ממילא לא אהבה אותי.
+pld_6 | do_thanks | old | 2.0 | one form | 5378 | תודה, נשמה. ... רק בריאות, ולא לשכוח להתקשר לאמא.
+plc_w3 | witness | - | 2.0 | one form | 5414 | איזו חניה! ... רגע. ... זאת לא חניה.
+plc_a2 | weather | cold | 2.0 | one form | 5448 | קר. ... קר בתל אביבית, לא קר באמת.
+plc_r5 | rain | rain stop | 2.0 | one form | 5490 | התחנה מגינה מהגשם. ... חוץ מהגשם שבא מהצד.
+dap_06 | do_apology | - | 2.0 | man/woman | 5534 | אני {לוקח|לוקחת} את זה בחזרה. ... גם את הדבר הראשון.
+dmfv_2 | dm_five | - | 2.0 | one form | 5539 | <אלוף|אלופה>!
+plc_r11 | rain | rain | 2.0 | one form | 5559 | שתי טיפות, וכבר פקק.
+plc_e10 | greet | stop !shabbat | 2.0 | man/woman | 5608 | שלום! ... אם השאלה היא מתי האוטובוס, גם אני {שואל|שואלת}.
+plc_c2 | prices | greens | 2.0 | one form | 5656 | קילו עגבניות במחיר של דירה. ... בסדר, דירה קטנה.
+pld_12 | do_laugh | late | 2.0 | man/woman | 5691 | ששש! ... ישנים פה! ... אני לא {יכול|יכולה}!
+plc_f1 | rent | estate | 1.9 | one form | 5723 | תשעת אלפים לחודש. ... כולל העצב.
+plc_r1 | rain | rain | 1.9 | one form | 5760 | כל הקיץ חיכינו לגשם. ... מספיק, תודה.
+plc_w13 | witness | ibngabirol | 1.9 | one form | 5812 | באבן גבירול כבר אין לאן לנסוע, אז נוסעים זה לתוך זה.
+dmda_2 | dm_dance | - | 1.9 | one form | 5832 | אי אפשר לעמוד במקום!
+pld_37 | dm_forgive | fridayeve|shabbat | 1.9 | one form | 5852 | שבת היום. ... סלחתי.
+plc_61 | mutter | dog | 1.9 | one form | 5884 | איזה פרצוף. ... הכלב, לא הבעלים.
+plc_87 | mutter | satnight | 1.9 | one form | 5955 | מוצאי שבת. ... חצי עיר יוצאת לבלות, חצי להפגין. ... ואני ירדתי עם הזבל.
+plc_23 | mutter | optic | 1.9 | one form | 6016 | חשבתי שכתוב שם ״חומוס״. ... כתוב ״משקפיים״. ... טוב, זה סימן.
+dmfl_3 | dm_flee | - | 1.9 | man/woman | 6046 | אני לא {נשאר|נשארת} לראות איך זה נגמר!
+dad_04 | do_advice | - | 1.9 | one form | 6085 | <תשתה|תשתי> מים. ... מה שזה לא יהיה, <תשתה|תשתי> מים.
+plc_29 | mutter | gym | 1.9 | one form | 6140 | המנוי שלי שם בפנים. ... אני פה בחוץ. ... קשר בשלט רחוק.
+dmhl_1 | dm_heal | - | 1.9 | one form | 6173 | לא לזוז. ... עוד רגע זה מאחורינו.
+dmpa_1 | dm_pay | - | 1.9 | man/woman | 6208 | <תגיד|תגידי> סכום, ואני {משלם|משלמת}. ... סכום קטן.
+pld_113 | do_returnit | old | 1.9 | man/woman | 6265 | בבקשה, נשמה. ... גם אני {שוכח|שוכחת}. ... אבל אני {זוכר|זוכרת} שאני {שוכח|שוכחת}.
+pld_138 | do_getout | jam|e:jam | 1.8 | one form | 6287 | כל הפקק הזה מתחיל ממך!
+plc_h3 | horn_foot | jam | 1.8 | one form | 6315 | צופרים לפקק, והפקק לא מתרגש.
+plc_w5 | witness | old | 1.8 | one form | 6359 | בזמני היו פה שלוש מכוניות. ... גם הן התנגשו.
+dca_04 | do_calm | - | 1.8 | one form | 6395 | שניכם צודקים. ... עכשיו שניכם הביתה.
+dmjo_5 | dm_joke | - | 1.8 | one form | 6440 | יש לי זיכרון מצוין. ... רק שכחתי למה הוא טוב.
+pld_4 | do_thanks | friday | 1.8 | one form | 6482 | תודה! ... שבת שלום, ושתהיה חניה מתחת לבית.
+pld_14 | do_laugh | morning weekday | 1.8 | one form | 6523 | הבוקר רק התחיל, וכבר כואבת לי הבטן מצחוק!
+pld_99 | do_compliment | morning|late | 1.8 | one form | 6561 | להיראות ככה בשעה כזאת? ... זה לא הוגן.
+pld_65 | do_shout | rain | 1.8 | one form | 6576 | גם גשם וגם זה?!
+plc_195 | mutter | e:fall|e:trip | 1.8 | one form | 6644 | מישהו נפל פה. ... קם, הסתכל ימינה ושמאלה, והמשיך כאילו זה היה ריקוד.
+plc_45 | mutter | scooterriding | 1.8 | one form | 6675 | עברה לידי רוח. ... לא, קורקינט.
+dmde_4 | dm_demand | - | 1.8 | one form | 6715 | סליחה זה יפה. ... ניקוי יבש זה עולה כסף.
+pld_7 | do_thanks | rally | 1.8 | man/woman | 6761 | תודה. ... אני אפילו לא {שואל|שואלת} לאיזה צד <אתה שייך|את שייכת>.
+pld_95 | do_cheer | e:kiss|e:propose|e:hug | 1.8 | one form | 6800 | מזל טוב! ... למי? ... לא משנה, מזל טוב!
+pld_173 | do_hug | cold | 1.7 | one form | 6829 | חיבוק. ... וגם קר לי, אם כבר.
+dad_08 | do_advice | - | 1.7 | one form | 6868 | לימון. ... לכתם, לגרון, ללב. ... לימון.
+plc_47 | mutter | board | 1.7 | one form | 6917 | כל הפתקים פה מחפשים משהו. ... חתול, שותף, משמעות.
+plc_e9 | greet | youknown | 1.7 | one form | 6953 | שוב <אתה|את>! ... עוד פעם אחת וזאת שכונה.
+dmst_1 | dm_settle | - | 1.7 | one form | 6967 | טוב, מי התחיל?
+plc_b6 | bump | old | 1.7 | man/woman | 6992 | לאט, לאט, אני {עתיק ושביר|עתיקה ושבירה}.
+pld_90 | do_film | busker|e:music|e:dance | 1.7 | one form | 7035 | להמשיך, להמשיך! ... אמא שלי כבר רואה את זה!
+dmgi_2 | dm_gift | - | 1.7 | one form | 7073 | <קח|קחי>. ... <אתה צריך|את צריכה> את זה היום יותר ממני.
+pld_64 | do_shout | shabbat | 1.7 | one form | 7096 | בשבת?! ... אפילו בשבת?!
+pld_185 | do_chase | people e:theft|e:snatch | 1.7 | one form | 7132 | גנב! ... לא, לא כולם! ... רק מי שרץ!
+dmbe_2 | dm_bet | - | 1.7 | one form | 7164 | מתערבים? ... מי שמפסיד קונה קפה.
+plc_146 | mutter | restaurant !shopshut | 1.7 | one form | 7207 | בתפריט כתוב ״כמו פעם״. ... המחירים כמו מחר.
+pld_77 | do_joke | friday|fridayeve | 1.7 | one form | 7263 | בשישי אמא שלי שואלת רק שתי שאלות. ... ״אכלת?״ ו״למה לא?״
+plc_g5 | wait | !sitting hurry|towork lights | 1.7 | man/woman | 7316 | הרמזורים יודעים בדיוק מתי אני {מאחר|מאחרת}. ... יש להם קבוצה.
+dmsh_3 | dm_shout | - | 1.6 | one form | 7329 | איפה החינוך?!
+sth_01 | say_threaten | - | 1.6 | man/woman | 7352 | אני {יודע|יודעת} איפה <אתה חונה|את חונה>.
+plc_12 | mutter | kiosk !shopshut | 1.6 | man/woman | 7397 | כרטיס גירוד אחד. ... אני כבר {מרגיש|מרגישה} את הווילה.
+plc_26 | mutter | gallery | 1.6 | one form | 7448 | קו אחד על בד לבן, ארבעים אלף. ... אצלי בבית זה סדק.
+dmin_3 | dm_invite | - | 1.6 | one form | 7480 | בירה אחת. ... מה כבר יכול לקרות?
+dkbo_3 | dm_boo | - | 1.6 | one form | 7502 | אני מוחה! ... על הכול!
+plc_2 | mutter | cafe walking !shopshut | 1.6 | man/woman | 7550 | אני רק {עובר|עוברת}. ... אני לא {נכנס|נכנסת}. ... הפוך קטן וזהו.
+dmcp_2 | dm_compliment | - | 1.6 | one form | 7575 | איזה סטייל! ... מאיפה זה?
+plc_p6 | police_seen | policecar | 1.5 | one form | 7615 | ניידת מסתובבת לאט. ... או סיור, או חניה.
+plc_22 | mutter | books | 1.5 | one form | 7666 | שלושה ספרים במחיר של שניים. ... עוד שלושה שלא אקרא.
+pld_164 | dm_insult | rain | 1.5 | one form | 7693 | אפילו הגשם מנסה לעקוף אותך!
+dmhe_4 | dm_help | - | 1.5 | man/woman | 7707 | <חכה|חכי>, אני {עוזר|עוזרת}!
+dmfa_3 | dm_fall | - | 1.5 | one form | 7727 | המדרכות בעיר הזאת...
+plc_159 | mutter | morning weekday | 1.5 | one form | 7793 | הבוקר רק התחיל, וכבר אמרו לי פעמיים ״יהיה בסדר״. ... מה יהיה בסדר?
+dmas_3 | dm_ask | - | 1.5 | one form | 7810 | זה צילומים לסדרה?
+dmpi_2 | dm_pickup | - | 1.5 | one form | 7826 | מישהו איבד משהו?
+dmjo_1 | dm_joke | - | 1.5 | one form | 7865 | קניתי ספר על דחיינות. ... עוד לא פתחתי.
+pld_29 | do_help | night !indoors | 1.5 | man/woman | 7912 | רגע, אני {מאיר|מאירה} בטלפון. ... הנה. ... עכשיו רואים.
+dwa_07 | do_warn | - | 1.5 | man/woman | 7952 | אני {סופר|סופרת} עד שלוש. ... אחת. ... אחת וחצי.
+dmin_1 | dm_invite | - | 1.5 | one form | 7966 | קפה? ... עליי.
+lgi_1 | l_give | - | 1.5 | one form | 7978 | הנה, בשבילך.
+dmap_3 | dm_accept | - | 1.4 | one form | 8001 | עשר דקות. ... טוב, שעה.
+pld_115 | dm_warn | bigroad | 1.4 | one form | 8045 | לא לרדת לכביש! ... פה לא בולמים, פה מצפצפים!
+dad_06 | do_advice | - | 1.4 | man/woman | 8098 | יש לי רופא בשבילך. ... למה? ... לא {יודע|יודעת}, ככה נראה לי.
+pld_222 | do_treat | rain|cold | 1.4 | one form | 8126 | לכולם! ... מי שקר לו, ראשון!
+plc_b3 | bump | empty | 1.4 | one form | 8155 | כל הרחוב ריק, ובחרת דווקא בי?
+pld_66 | do_shout | morning | 1.4 | one form | 8189 | בוקר טוב גם לך! ... מה הבעיה שלך?!
+plc_r2 | rain | rain umbrella | 1.4 | one form | 8230 | מטרייה של עשרים שקל. ... מחזיקה עד הפינה.
+sfl_01 | say_flirt | - | 1.4 | man/woman | 8272 | אם היית חניה, הייתי {מסתובב|מסתובבת} סביבך כל הלילה.
+pld_20 | dm_apology | rally e:shove|e:bump | 1.4 | one form | 8313 | סליחה. ... על הדעות לא. ... על הדחיפה כן.
+dmgi_3 | dm_gift | - | 1.4 | one form | 8349 | קניתי שניים בטעות. ... או שלא בטעות.
+pld_112 | do_returnit | people | 1.4 | man/woman | 8390 | חצי רחוב אני {רץ|רצה} אחריך! ... לא שמעת ״הלו״?
+plc_g4 | wait | !sitting rain lights | 1.4 | one form | 8417 | ברמזור הזה נרטבים ביסודיות.
+dmmi_1 | dm_mimic | - | 1.3 | one form | 8446 | ״נה נה נה!״ ... ככה <אתה נשמע|את נשמעת>.
+dmoo_2 | dm_oops | - | 1.3 | one form | 8460 | לא ראיתי אותך!
+plc_44 | mutter | scooterlying | 1.3 | man/woman | 8518 | קורקינט באמצע המדרכה. ... גם אני {עייף|עייפה}, ואני לא {נשכב|נשכבת} באמצע.
+dmst_3 | dm_settle | - | 1.3 | one form | 8553 | שניכם מדברים. ... ואף אחד לא מקשיב.
+dwa_06 | do_warn | - | 1.3 | one form | 8595 | אל <תיכנס|תיכנסי> לשם. ... זה לא מסוכן. ... זה יקר.
+ste_08 | say_tease | - | 1.3 | one form | 8631 | איזה ריכוז. על מה <אתה חושב|את חושבת>, על כלום?
+dmsr_3 | dm_share | - | 1.3 | one form | 8663 | אמא שלי לימדה אותי לא לאכול לבד.
+dmin_2 | dm_invite | - | 1.3 | one form | 8691 | <בוא|בואי> נשב דקה. ... אחרי כל זה.
+pld_35 | do_ask | late | 1.3 | one form | 8726 | מה כל הרעש? ... זה חלום, או שזה פה?
+pld_160 | do_report | e:theft|e:snatch | 1.3 | one form | 8785 | גנבו פה עכשיו! ... איך הוא נראה? ... מהר. ... הוא נראה מהר.
+sco_04 | say_compliment | - | 1.3 | one form | 8825 | יש לך קול של רדיו. של לילה, לא של פקקים.
+dmtr_2 | dm_truce | - | 1.3 | one form | 8841 | על מה רבנו בכלל?
+pld_38 | dm_forgive | rain | 1.3 | one form | 8885 | בסדר, בסדר. ... בגשם כולם רטובים באותה מידה.
+pld_58 | dm_calm | late|night | 1.3 | one form | 8921 | די, אנשים ישנים. ... אפשר לריב בלחש.
+dmbe_1 | dm_bet | - | 1.3 | one form | 8947 | עשרים שקל שזה נגמר בחיבוק.
+dca_08 | do_calm | - | 1.3 | one form | 9015 | זה לא שווה את זה. ... אף פעם לא. ... טוב, פעם אחת. ... אבל לא עכשיו.
+pld_60 | dm_calm | rally | 1.3 | one form | 9047 | רגע, רגע! ... לצעוק לשם, לא לפה!
+dmgo_4 | dm_gossip | - | 1.3 | one form | 9071 | בגרסה שלי זה יותר דרמטי.
+dmpa_3 | dm_pay | - | 1.2 | one form | 9100 | מזומן? העברה? ... מה שנוח לך.
+dmtl_1 | dm_tell | - | 1.2 | one form | 9129 | <אתה לא תאמין|את לא תאמיני> מה היה פה עכשיו.
+pld_169 | dm_insult | shabbat | 1.2 | one form | 9158 | גם בשבת אין לך יום חופש מזה?!
+plc_43 | mutter | tree | 1.2 | one form | 9210 | העץ הזה היה פה לפני כולם. ... והוא היחיד שלא מתלונן.
+plc_k8 | drunk | late|bar|thursday|satnight rain evening|night|late | 1.2 | one form | 9244 | אה, יורד גשם. ... חשבתי שאני בוכה.
+plc_41 | mutter | stop shabbat | 1.2 | one form | 9278 | תחנה בשבת. ... הספסל הכי שקט בעיר.
+dmth_4 | dm_threat | - | 1.2 | one form | 9321 | אל <תתקרב|תתקרבי>! ... עשיתי שיעור קרב מגע. ... אחד.
+dmla_2 | dm_laugh | - | 1.2 | one form | 9343 | די, די, כואבת לי הבטן!
+pld_159 | do_report | e:crash | 1.2 | one form | 9395 | משטרה? ... שתי מכוניות, חמישים עדים, ואף אחד לא ראה.
+dmfa_1 | dm_fall | - | 1.2 | one form | 9435 | אני בסדר! ... אני בסדר. ... אני לא בסדר.
+pld_202 | do_five | late|night | 1.2 | one form | 9462 | כיף, בשקט. ... אנשים ישנים.
+dmch_1 | dm_cheer | - | 1.2 | one form | 9481 | ככה! ... ככה עושים!
+dfo_02 | do_forgive | - | 1.2 | man/woman | 9523 | סלחתי. ... אבל בשישי אני {מספר|מספרת} את זה לכולם.
+plc_83 | mutter | friday | 1.1 | one form | 9559 | שישי. ... עד שתיים צריך להספיק שבוע.
+plc_j4 | night | empty night|late | 1.1 | one form | 9584 | שקט כזה בתל אביב זה חשוד.
+dfo_08 | do_forgive | - | 1.1 | one form | 9640 | הסליחה התקבלה. ... היא תיכנס לחשבון תוך שלושה ימי עסקים.
+plc_6 | mutter | falafel|burger|bakery|pizza !shopshut | 1.1 | one form | 9677 | אכלתי לפני שעה. ... האף שלי לא מסכים.
+pld_207 | do_accuse | people|crowd | 1.1 | one form | 9708 | מכל האנשים פה, רק <אתה נראה אשם|את נראית אשמה>!
+dmfl_2 | dm_flee | - | 1.1 | one form | 9719 | זזים! זזים!
+sco_08 | say_compliment | - | 1.1 | man/woman | 9764 | נעים לדבר איתך. עם רוב האנשים פה {אני רק צועק|אני רק צועקת}.
+dmre_3 | dm_returnit | - | 1.1 | one form | 9796 | לא נגעתי בכלום. ... רק הסתקרנתי.
+dmgi_1 | dm_gift | - | 1.1 | one form | 9825 | זה בשבילך. ... ככה, בלי סיבה.
+pld_72 | do_joke | rain | 1.1 | one form | 9882 | שתי טיפות גשם נפגשות בתל אביב. ... אחת אומרת: יש פה חניה?
+pld_70 | do_joke | crossing|lights | 1.1 | one form | 9936 | למה התרנגולת לא חצתה את הכביש? ... היא עוד מחכה לירוק.
+pld_50 | dm_advice | morning e:shout|e:insult|e:blow|e:shove | 1.1 | one form | 9962 | קודם קפה. ... אחר כך לריב.
+pld_89 | do_film | rain | 1.1 | one form | 9991 | בגשם הכול נראה כמו סרט צרפתי!
+dap_09 | do_apology | - | 1.1 | one form | 10031 | זה לא <אתה|את>. ... זה הפקק, השכירות והאקסית.
+pld_205 | do_truce | rain | 1.1 | one form | 10066 | די. ... אנחנו נרטבים פה בשביל כלום.
+pld_105 | do_complain | rain | 1.1 | one form | 10109 | כל השנה מתפללים לגשם, והוא יורד דווקא עליי!
+plc_127 | mutter | busker|e:music walking | 1.1 | man/woman | 10145 | תמיד כשאני {ממהר|ממהרת} מישהו מנגן משהו יפה.
+plc_r10 | rain | rain mydog | 1.1 | man/woman | 10198 | הוא לא מוכן לעשות כלום בגשם. ... ואני {עומד|עומדת} פה בשבילו.
+dmap_1 | dm_accept | - | 1.1 | one form | 10205 | למה לא?
+pld_23 | do_help | e:fall rain|wetground | 1.1 | one form | 10240 | לאט, רטוב פה. ... אפשר להישען עליי.
+dde_06 | do_defend | - | 1.1 | one form | 10297 | יש בעיה? ... <דבר|דברי> איתי. ... אני בשירות לקוחות, שמעתי הכול.
+pld_223 | do_callmum | rain|cold | 1.1 | one form | 10332 | אמא? ... כן, עם מעיל. ... כן, סגור.
+plc_25 | mutter | musicshop | 1.1 | one form | 10374 | תופים במבצע. ... רק שהשכן שלי לא יעבור פה.
+pld_179 | do_dance | rain | 1.1 | one form | 10419 | שרים בגשם! ... רוקדים בגשם! ... מצטננים בגשם!
+sth_02 | say_threaten | - | 1.0 | man/woman | 10448 | עוד מילה אחת ואני {מתחיל|מתחילה} לשיר.
+pld_76 | do_joke | rally | 1.0 | one form | 10503 | מה ההבדל בין הפגנה לחתונה? ... בחתונה יודעים מי נגד מי.
+plc_48 | mutter | fountain | 1.0 | one form | 10540 | ברזייה. ... המשקה היחיד בעיר בלי טיפ.
+pld_196 | do_share | rain | 1.0 | one form | 10573 | אוכל בגשם. ... מהר, לפני שזה מרק.
+pld_201 | do_five | people | 1.0 | one form | 10615 | כיף! ... חזק יותר! ... את זה כל הרחוב שמע!
+dmsh_6 | dm_shout | !indoors | 1.0 | one form | 10645 | באמצע הרחוב?! ... באמצע הרחוב!
+pld_175 | do_cry | people | 1.0 | one form | 10681 | לא להסתכל. ... אני בוכה רק עד הפינה.
+dmpa_2 | dm_pay | - | 1.0 | one form | 10714 | <קח|קחי>. ... בשביל הניקוי. ... וסליחה.
+pld_109 | do_complain | rally | 1.0 | one form | 10759 | כל שבוע אותן סיסמאות! ... לפחות שיחליפו חרוז!
+plc_89 | mutter | thursday evening|night | 1.0 | man/woman | 10803 | חמישי בערב. ... כל העיר בחוץ, ואני {מחפש|מחפשת} שקע.
+dmde_3 | dm_demand | - | 1.0 | one form | 10826 | חמישים שקל, ושכחנו מזה.
+pld_195 | do_share | bench|sitting !indoors | 1.0 | one form | 10868 | יש פה מקום, ויש פה אוכל. ... חסר רק סיפור.
+pld_61 | dm_calm | cafe|restaurant !shopshut | 1.0 | one form | 10916 | נשב, נשתה משהו, ואז תמשיכו לריב. ... אבל בישיבה.
+pld_82 | do_pickup | late | 1.0 | man/woman | 10965 | מצאתי משהו באמצע הלילה. ... בדרך כלל אני רק {מאבד|מאבדת}.
+# ======== 11000 letters end here: 288 lines above, the rest is reserve ========
+pld_108 | do_complain | shabbat | 1.0 | one form | 11016 | בשבת אין אוטובוס, אין רכבת, אין חניה. ... יש אוויר.
+dfo_03 | do_forgive | - | 1.0 | one form | 11059 | נו, מה יש פה לסלוח. ... טוב, יש. ... סלחתי.
+dre_06 | do_refuse | - | 1.0 | one form | 11092 | אחרי החג. ... איזה חג? ... כל חג.
+dmfi_3 | dm_flirt | !indoors | 1.0 | one form | 11136 | עשיתי עוד סיבוב ברחוב רק בשביל לעבור פה שוב.
+pld_111 | do_returnit | rain|wetground | 1.0 | one form | 11165 | זה שלך. ... ניגבתי את זה קצת.
+plc_r3 | rain | rain !umbrella !morning !late | 1.0 | man/woman | 11210 | בבוקר אמרתי: קצת עננים, בלי מטרייה. ... {גאון|גאונה}.
+pld_178 | do_leave | night | 1.0 | one form | 11243 | לילה טוב לכולם. ... גם לך, לצערי.
+plc_126 | mutter | e:arrest | 1.0 | man/woman | 11281 | לקחו מישהו בניידת. ... ואני {מרגיש אשם|מרגישה אשמה}.
+pld_181 | do_chase | rain|wetground | 0.9 | man/woman | 11322 | לא לרוץ על רטוב! ... אני {רץ|רצה}, אבל לא לרוץ!
+plc_c12 | prices | broke | 0.9 | one form | 11337 | הארנק שלי בצום.
+plc_n14 | near | youbus !azrieli | 0.9 | one form | 11381 | אם כבר עצרת, ... האוטובוס הזה מגיע לעזריאלי?
+ldn_2 | l_dance | - | 0.9 | one form | 11441 | רוקדים? ... שלושים שניות. אף אחד לא מסתכל. ... כולם מסתכלים.
+plc_w16 | witness | techie | 0.9 | one form | 11488 | קריסה בשידור חי. ... אצלנו קוראים לזה יום רגיל.
+dre_01 | do_refuse | - | 0.9 | one form | 11530 | תודה, לא. ... לא, תודה. ... בכל סדר זה לא.
+pld_51 | dm_advice | rally | 0.9 | one form | 11567 | לשתות מים! ... גם דמוקרטיה צריכה מים!
+dmtr_4 | dm_truce | - | 0.9 | one form | 11597 | שנינו צדקנו. ... <אתה|את> קצת פחות.
+pld_212 | do_flee | old | 0.9 | one form | 11635 | הברכיים אמרו לא. ... הרגליים כבר ברחו!
+plc_18 | mutter | flowers friday | 0.9 | one form | 11668 | זר לשבת. ... גם הפעם ברגע האחרון.
+pld_120 | do_flirt | bar|cafe !shopshut | 0.9 | one form | 11700 | סליחה, המקום הזה תפוס? ... והלב?
+plc_u8 | hurt_seen | people | 0.9 | one form | 11745 | מי פה יודע עזרה ראשונה? ... מישהו? ... מישהי?
+pld_16 | dm_apology | rain umbrella | 0.9 | one form | 11796 | סליחה. ... הגשם, המטרייה, העיניים. ... אני, בקיצור.
+dmle_2 | dm_leave | - | 0.9 | one form | 11827 | שיהיה לכם יום נפלא. ... בלעדיי.
+pld_92 | do_cheer | late|night | 0.9 | one form | 11860 | כל הכבוד! ... בשקט. ... כל הכבוד!
+dmcp_4 | dm_compliment | - | 0.9 | one form | 11887 | יש לך חיוך שמדליק את הרחוב.
+dap_08 | do_apology | - | 0.9 | one form | 11935 | אפשר מהתחלה? ... שלום. ... נעים מאוד. ... סליחה.
+pld_46 | dm_advice | rain | 0.9 | one form | 11987 | כדאי מטרייה. ... לא היום. ... מחר, כשכבר לא ירד גשם.
+dmcr_3 | dm_cry | - | 0.9 | one form | 12010 | תנו לי רגע. ... רק רגע.
+dmin_4 | dm_invite | - | 0.9 | man/woman | 12038 | אני {מכיר|מכירה} מקום פה מעבר לפינה.
+dmfi_4 | dm_flirt | - | 0.9 | one form | 12076 | <אתה תמיד מחייך|את תמיד מחייכת> ככה, או שזה מזג האוויר?
+plc_g8 | wait | !sitting kaplan lights | 0.9 | one form | 12105 | בקפלן גם ירוק זה עניין לדיון.
+plc_k4 | drunk | late|bar|thursday|satnight cat night|late | 0.9 | one form | 12153 | החתול הזה הקשיב לי רבע שעה. ... ולא ביקש צ׳ייסר.
+plc_70 | mutter | smoke | 0.9 | one form | 12195 | ריח של עשן. ... שיהיה מנגל, רק שיהיה מנגל.
+dmcr_2 | dm_cry | - | 0.9 | one form | 12220 | זה לא דמעות. ... זה מזגן.
+plc_n1 | near | oncrossing | 0.9 | one form | 12266 | מעבר חצייה! ... הפסים הלבנים! ... זה לא קישוט!
+plc_104 | mutter | habima | 0.9 | one form | 12322 | בהבימה יש הצגה בפנים והצגה בחוץ. ... בחוץ לא צריך כרטיס.
+dmtl_4 | dm_tell | - | 0.9 | one form | 12345 | ואז! ... ואז, <תשמע|תשמעי> טוב!
+sca_04 | say_calm | - | 0.9 | one form | 12401 | קצת מים? מים אף פעם לא הזיקו לאף אחד. ... חוץ מלטלפונים.
+dap_02 | do_apology | - | 0.8 | man/woman | 12456 | אני {מתנצל|מתנצלת}. ... היה לי יום ארוך. ... הייתה לי שנה ארוכה.
+pld_131 | do_gift | friday | 0.8 | one form | 12480 | לשבת. ... ככה, בלי סיבה.
+dwa_05 | do_warn | rain|wetground|e:spill|e:splash | 0.8 | one form | 12533 | זהירות, המדרגה. ... זהירות, השלולית. ... זהירות, אני.
+plc_v4 | renovation | crane | 0.8 | one form | 12556 | המנוף הסתכל עליי ראשון.
+pld_80 | do_pickup | rain|wetground | 0.8 | one form | 12591 | זה עוד יבש! ... למישהו יש היום מזל.
+pld_41 | dm_forgive | rally | 0.8 | man/woman | 12623 | סלחתי. ... אבל בבחירות אני {זוכר|זוכרת}.
+dde_04 | do_defend | - | 0.8 | one form | 12669 | לא מדברים ככה לאף אחד. ... גם לא למי שמגיע לו.
+dad_03 | do_advice | - | 0.8 | one form | 12721 | <שים|שימי> על זה קרח. ... על הכול שמים קרח. ... גם על הגיס.
+pld_68 | do_shout | boulevard | 0.8 | one form | 12739 | זאת שדרה, לא זירה!
+dmsr_2 | dm_share | - | 0.8 | one form | 12768 | יש פה מספיק לשניים. ... כמעט.
+plc_q3 | hitech | noon weekday azrieli|sarona|rothschild|kaplan | 0.8 | one form | 12812 | צהריים. ... השעה שבה כל ההייטק מחליט על סלט.
+lfi_3 | l_five_yes | - | 0.8 | one form | 12844 | איי. ... איזה יד. איי. ... יופי!
+dca_05 | do_calm | - | 0.8 | man/woman | 12900 | {אני פסיכולוג|אני פסיכולוגית}. ... לא, אין לי זמן לאמא שלך. ... רק לנשום.
+pld_190 | do_settle | rain | 0.8 | man/woman | 12941 | אתם רבים בגשם, ואני {נרטב|נרטבת}. ... זה לא הוגן.
+ste_01 | say_tease | - | 0.8 | one form | 12977 | על מה <אתה מחייך|את מחייכת>, לא ראית את המחירים?

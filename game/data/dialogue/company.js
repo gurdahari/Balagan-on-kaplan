@@ -170,6 +170,133 @@ export const LINES = {
     ['ask_hero_0', 'סליחה, אפשר חוות דעת מבחוץ? ... לא חשוב, רואים לפי הפנים.', "Excuse me, can we get an outside opinion? ... Never mind, it's written on your face."],
     ['ask_hero_1', 'שאלה קטנה ואנחנו משחררים: מי צודק, מי שמאחר בעשר דקות, או מי שסופר אותן?', "One small question and you're free: who's right, the one who's ten minutes late or the one who counts them?"],
     ['ask_hero_2', 'רגע, אולי דעה שלישית תעזור. ... אנחנו שניים, וכבר יש לנו שלוש.', "Wait, maybe a third opinion helps. ... There are two of us and we already have three."] ],
+  // ---- stories that travel, whoever they are about, and the player who has heard something
+  ru_open: [
+    ['ru_open_1', 'שמעתי משהו ברחוב, ואני לא {יודע|יודעת} אם זה נכון.', 'I heard something in the street, and I do not know whether it is true.'],
+    ['ru_open_2', 'עמדתי בתור לקפה ושמעתי הכול. לא התכוונתי. טוב, קצת.', 'I was standing in line for coffee and heard everything. I did not mean to. Well, a little.'],
+    ['ru_open_3', '<תשמע|תשמעי> סיפור. לא על אף אחד שאנחנו מכירים.', 'Listen to this. It is nobody we know.'],
+    ['ru_open_4', 'אל <תגיד|תגידי> שזה ממני.', 'You did not hear this from me.'],
+    ['ru_open_5', 'בעיר הזאת אין סודות, יש רק שולחנות צפופים.', 'There are no secrets in this city, only tables close together.'],
+    ['ru_open_6', 'זה סיפור של אנשים זרים, אבל אני לא {מפסיק|מפסיקה} לחשוב עליו.', 'It is a story about strangers, but I cannot stop thinking about it.'] ],
+  ru_react: [
+    ['ru_react_1', 'ומאיפה <אתה יודע|את יודעת> את זה?', 'And how do you know that?'],
+    ['ru_react_2', 'רגע, לאט. מי זה בכלל?', 'Wait, slowly. Who is that anyway?'],
+    ['ru_react_3', 'וואלה? לי סיפרו את זה אחרת.', 'Really? I was told it differently.'],
+    ['ru_react_4', 'העיר הזאת היא סלון אחד גדול.', 'This city is one big living room.'],
+    ['ru_react_5', 'ומה אמרו בבית?', 'And what did they say at home?'],
+    ['ru_react_6', 'די. עכשיו אני {חייב|חייבת} לדעת איך זה נגמר.', 'No. Now I have to know how it ends.'],
+    ['ru_react_7', 'יש לזה המשך? תמיד יש לזה המשך.', 'Is there more? There is always more.'] ],
+  ru_end: [
+    ['ru_end_1', 'ככה סיפרו לי. אני רק {מעביר|מעבירה} הלאה.', 'That is how I was told. I only pass it on.'],
+    ['ru_end_2', 'אל <תספר|תספרי> לאף אחד. טוב, אולי לאחד.', 'Do not tell anybody. Well, maybe one.'],
+    ['ru_end_3', 'מחר זה כבר יהיה סיפור אחר לגמרי.', 'By tomorrow it will be a different story altogether.'],
+    ['ru_end_4', 'בסוף זה יחזור אליהם, <תראה|תראי>.', 'In the end it will come back to them, you will see.'],
+    ['ru_end_5', 'ואם זה לא נכון, זה לפחות סיפור טוב.', 'And if it is not true, at least it is a good story.'],
+    ['ru_end_6', 'כמעט שאלתי אותם איך זה נגמר. התאפקתי.', 'I nearly asked them how it ended. I held back.'] ],
+  ru_back: [
+    ['ru_back_1', 'סליחה, <אתה|את> לא מהסיפור?', 'Sorry, are you not the one from the story?'],
+    ['ru_back_2', 'רגע, זה <עליך|עלייך> מספרים? סליחה, אני {חייב|חייבת} לשאול.', 'Wait, is it you they are talking about? Sorry, I have to ask.'],
+    ['ru_back_3', 'סליחה שאני {עוצר|עוצרת} ככה ברחוב. שמעתי <עליך|עלייך> משהו.', 'Sorry to stop you like this in the street. I heard something about you.'],
+    ['ru_back_4', 'לא נעים לי, אבל כל הרחוב כבר יודע, אז אולי כדאי שגם <אתה|את>.', 'I do not like to say it, but the whole street knows by now, so maybe you should too.'] ],
+  ru_back_yes: [
+    ['ru_back_yes_1', 'מי סיפר לך? ... כולם? ... איזו עיר.', 'Who told you? ... Everybody? ... What a city.'],
+    ['ru_back_yes_2', 'זה לא היה ככה. אבל הגרסה הזאת יותר טובה.', 'That is not how it was. But this version is better.'],
+    ['ru_back_yes_3', 'סיפרתי את זה לפני רבע שעה. רבע שעה!', 'I told that a quarter of an hour ago. A quarter of an hour!'],
+    ['ru_back_yes_4', 'חצי מזה נכון. ... איזה חצי, אני לא {אומר|אומרת}.', 'Half of it is true. ... Which half, I am not saying.'],
+    ['ru_back_yes_5', 'זה היה אמור להישאר בינינו. ... מסתבר שבינינו זה כל תל אביב.', 'That was meant to stay between us. ... Between us turns out to be all of Tel Aviv.'],
+    ['ru_back_yes_6', 'מצוין. עכשיו גם אנשים זרים דואגים לי.', 'Excellent. Now strangers worry about me too.'] ],
+  say_join_in: [
+    ['say_join_in_1', 'סליחה, לא יכולתי לא לשמוע.', 'Sorry, I could not help hearing.'],
+    ['say_join_in_2', 'סליחה שאני {מתערב|מתערבת}. גם לי קרה דבר כזה.', 'Sorry to butt in. Something like that happened to me too.'],
+    ['say_join_in_3', 'רגע, ומה היה בסוף?', 'Wait, and how did it end?'],
+    ['say_join_in_4', 'אני לא {מקשיב|מקשיבה}. ... אבל אני {מסכים|מסכימה}.', 'I am not listening. ... But I agree.'],
+    ['say_join_in_5', 'קול שלישי מהרחוב: יהיה בסדר.', 'A third voice from the street: it will be all right.'] ],
+  join_in_yes: [
+    ['join_in_yes_1', 'חצי רחוב כבר בפנים. <בוא|בואי>, <תצטרף|תצטרפי>.', 'Half the street is in already. Come on, join us.'],
+    ['join_in_yes_2', 'וכמה זמן <אתה הולך|את הולכת> לידינו? ... לא משנה. תודה.', 'And how long have you been walking beside us? ... Never mind. Thank you.'],
+    ['join_in_yes_3', 'זאת שיחה פרטית. ... אבל נכון.', 'This is a private conversation. ... But true.'],
+    ['join_in_yes_4', '<אתה לא מכיר|את לא מכירה> אותנו בכלל. ... וזה בדיוק היתרון.', 'You do not know us at all. ... And that is exactly the advantage.'],
+    ['join_in_yes_5', 'סוף סוף מישהו שמקשיב לי.', 'At last somebody who listens to me.'],
+    ['join_in_yes_6', 'יפה. אז אנחנו כבר שלושה, ועדיין אין החלטה.', 'Nice. So there are three of us now, and still no decision.'] ],
+  say_talked: [
+    ['say_talked_1', 'סליחה, רק <שתדע|שתדעי>: מדברים <עליך|עלייך> ברחוב.', 'Sorry, just so you know: the street is talking about you.'],
+    ['say_talked_2', 'שמעתי את הסיפור שלך פעמיים היום. בפעם השנייה הוא כבר היה ארוך יותר.', 'I have heard your story twice today. The second time it was longer already.'],
+    ['say_talked_3', 'הסיפור שלך מסתובב פה. חשבתי <שתרצה|שתרצי> לדעת.', 'Your story is going around here. I thought you would want to know.'] ],
+  talked_yes: [
+    ['talked_yes_1', 'מה מספרים? ... לא, אל <תגיד|תגידי>. ... מה מספרים?', 'What are they saying? ... No, do not tell me. ... What are they saying?'],
+    ['talked_yes_2', 'שיספרו. העיקר שזה סיפור טוב.', 'Let them. As long as it is a good story.'],
+    ['talked_yes_3', 'ידעתי. ליד הקיוסק עמד מישהו עם אוזניות, בלי מוזיקה.', 'I knew it. By the kiosk somebody stood with headphones on and no music.'],
+    ['talked_yes_4', 'תודה שאמרת לי. ברצינות. רוב האנשים רק מעבירים הלאה.', 'Thank you for telling me. Seriously. Most people only pass it on.'],
+    ['talked_yes_5', 'אוי לא. ... ומה אמרו על הסוף?', 'Oh no. ... And what did they say about the ending?'] ],
+  // ---- something stays behind; and people who have heard of the player
+  lost_now: [
+    ['lost_now_1', 'רגע. רגע. משהו חסר לי.', 'Wait. Wait. Something is missing.'],
+    ['lost_now_2', 'לא, לא, לא. זה היה בכיס. אני {בטוח|בטוחה} שזה היה בכיס.', 'No, no, no. It was in my pocket. I am sure it was in my pocket.'],
+    ['lost_now_3', 'שנייה. אני {חושב|חושבת} ששכחתי משהו.', 'One second. I think I left something behind.'],
+    ['lost_now_4', 'הכיס שלי קל מדי. ... למה הכיס שלי קל?', 'My pocket is too light. ... Why is my pocket light?'] ],
+  lost_where: [
+    ['lost_where_1', 'מתי ראית את זה בפעם האחרונה?', 'When was the last time you saw it?'],
+    ['lost_where_2', 'בכיס השני בדקת?', 'Did you check the other pocket?'],
+    ['lost_where_3', '<תנשום|תנשמי>. חוזרים לאן שהיינו.', 'Breathe. We go back to where we were.'],
+    ['lost_where_4', 'שוב? ... טוב, חוזרים.', 'Again? ... All right, back we go.'] ],
+  lost_found: [
+    ['lost_found_1', 'הנה! בדיוק איפה שהשארתי. תל אביב, אני {אוהב|אוהבת} אותך.', 'There! Exactly where I left it. Tel Aviv, I love you.'],
+    ['lost_found_2', 'יש! אף אחד לא לקח. אנשים לא רעים בכלל.', 'Got it! Nobody took it. People are not bad at all.'],
+    ['lost_found_3', 'מצאתי. לא קרה כלום, ולא מספרים על זה לאמא.', 'Found it. Nothing happened, and nobody tells my mother.'] ],
+  sc_try: [
+    ['sc_try_1', 'סוללה, שישה אחוז. גם אצלי.', 'Battery at six per cent. Same as me.'],
+    ['sc_try_2', 'הוא רוצה צילום של הרישיון. עוד פעם.', 'It wants a picture of my licence. Again.'],
+    ['sc_try_3', 'נעול. מישהו באמצע נסיעה מאתמול בערב.', 'Locked. Somebody is in the middle of a ride since last night.'],
+    ['sc_try_4', 'שלושים שקל עד הים? ברגל זה גם ספורט.', 'Thirty shekels to the sea? Walking is a sport too.'],
+    ['sc_try_5', 'האפליקציה מתעדכנת. אצלי זה סימן ללכת.', 'The app is updating. I take that as a sign to walk.'] ],
+  lost_none: [
+    ['lost_none_1', 'זה היה פה. בדיוק פה.', 'It was here. Right here.'],
+    ['lost_none_2', 'אין. מישהו לקח את זה.', 'It is gone. Somebody took it.'],
+    ['lost_none_3', 'אני {זוכר|זוכרת} את המקום הזה. לפני רגע זה עוד היה פה.', 'I remember this spot. A moment ago it was still here.'] ],
+  lost_ask: [
+    ['lost_ask_1', 'סליחה, ראית פה משהו על הרצפה?', 'Sorry, did you see something on the ground here?'],
+    ['lost_ask_2', 'היי, אולי <אתה מצאת|את מצאת> פה משהו עכשיו?', 'Hey, did you perhaps find something here just now?'] ],
+  lost_mine: [
+    ['lost_mine_1', 'סליחה, מה ש<אתה מחזיק|את מחזיקה> ביד. ... זה שלי.', 'Sorry, what you have in your hand. ... That is mine.'],
+    ['lost_mine_2', 'רגע, <אתה מצאת|את מצאת> את זה? זה שלי! ... אפשר?', 'Wait, did you find that? It is mine! ... May I?'] ],
+  lost_thanks: [
+    ['lost_thanks_1', 'עכשיו <אתה חייב|את חייבת> פה קפה למישהו.', 'Now you owe somebody here a coffee.'],
+    ['lost_thanks_2', '<אתה רואה|את רואה>? יש אנשים.', 'You see? There are good people.'],
+    ['lost_thanks_3', 'את זה אני {מספר|מספרת} לכולם.', 'I am telling everybody about this.'] ],
+  call_lost: [
+    ['call_lost_1', 'הלו? אני רוצה לבטל כרטיס. ... כן, שוב.', 'Hello? I want to cancel a card. ... Yes, again.'],
+    ['call_lost_2', 'שלום, איבדתי משהו ברחוב. ... מה זה היה? הכול.', 'Hello, I lost something in the street. ... What was it? Everything.'] ],
+  ru_hero_good: [
+    ['ru_hero_good_1', 'רגע, זה <אתה|את> מהסיפור! שמעתי <עליך|עלייך> דברים טובים.', 'Wait, you are the one from the story! I heard good things about you.'],
+    ['ru_hero_good_2', 'היי, דיברו <עליך|עלייך> עכשיו. לטובה, אל <תדאג|תדאגי>.', 'Hey, people were just talking about you. Kindly, do not worry.'],
+    ['ru_hero_good_3', 'את זה <אתה עשית|את עשית>, נכון? כל הכבוד.', 'That was you, right? Well done.'] ],
+  ru_hero_bad: [
+    ['ru_hero_bad_1', 'זה <אתה|את>. ... שמעתי מה קרה שם.', 'It is you. ... I heard what happened there.'],
+    ['ru_hero_bad_2', 'אני {יודע|יודעת} מי <אתה|את>. כל הרחוב כבר יודע.', 'I know who you are. The whole street knows by now.'],
+    ['ru_hero_bad_3', 'סיפרו לי <עליך|עלייך>. לא סיפור יפה.', 'I was told about you. Not a nice story.'] ],
+  // ---- somebody meets the player again
+  ag_return: [
+    ['ag_return_1', 'היי, זה <אתה|את>! החזרת לי אז את מה שאיבדתי. סיפרתי עליך לאמא שלי.', 'Hey, it is you! You gave me back what I had lost. I told my mother about you.'],
+    ['ag_return_2', 'אני {זוכר|זוכרת} אותך מצוין. בזכותך לא ביטלתי שום כרטיס.', 'I remember you very well. Thanks to you I did not have to cancel a single card.'] ],
+  ag_help: [
+    ['ag_help_1', 'זה <אתה|את> שעזרת לי לקום! הברך בסדר, תודה ששאלת. ... לא שאלת, אבל תודה.', 'It is you who helped me up! The knee is fine, thank you for asking. ... You did not ask, but thank you.'],
+    ['ag_help_2', 'היי! נפלתי, עזרת לי, ומאז אני {מסתכל|מסתכלת} לאן אני {הולך|הולכת}.', 'Hey! I fell, you helped me, and since then I look where I am going.'] ],
+  ag_good: [
+    ['ag_good_1', 'אנחנו מכירים! היה לי יום טוב בזכותך.', 'We know each other! I had a good day because of you.'],
+    ['ag_good_2', 'שוב <אתה|את>! תל אביב קטנה.', 'You again! Tel Aviv is small.'],
+    ['ag_good_3', 'היי! ידעתי שניפגש שוב. ... טוב, לא ידעתי. קיוויתי.', 'Hey! I knew we would meet again. ... All right, I did not know. I hoped.'] ],
+  ag_blow: [
+    ['ag_blow_1', 'לא. לא, לא, לא. <אתה|את>. לא להתקרב.', 'No. No, no, no. You. Do not come closer.'],
+    ['ag_blow_2', 'הנה מי שהרביץ לי. ... כן, אני {זוכר|זוכרת}. גם הלסת זוכרת.', 'Here is the one who hit me. ... Yes, I remember. My jaw remembers too.'] ],
+  ag_theft: [
+    ['ag_theft_1', 'היי! משהו שלי עוד אצלך.', 'Hey! You still have something of mine.'],
+    ['ag_theft_2', 'אני {יודע|יודעת} מי <אתה|את>. הכיסים שלי סגורים היום.', 'I know who you are. My pockets are closed today.'] ],
+  ag_bad: [
+    ['ag_bad_1', 'אה. <אתה|את>. ... חיכיתי לרגע הזה, ועכשיו אין לי מה להגיד.', 'Ah. You. ... I have been waiting for this moment, and now I have nothing to say.'],
+    ['ag_bad_2', 'אנחנו כבר נפגשנו. לא היה נעים.', 'We have met before. It was not pleasant.'] ],
+  ag_sorry: [
+    ['ag_sorry_1', 'בסדר, אז התנצלת. ... אני עדיין {מסתכל|מסתכלת} עליך, כן?', 'All right, so you said sorry. ... I am still keeping an eye on you, yes?'],
+    ['ag_sorry_2', 'סלחתי. לא שכחתי, אבל סלחתי.', 'I have forgiven you. Not forgotten, but forgiven.'] ]
 };
 /** what a line gets for an answer */
 export const REPLY = { see_ex:'see_ex_ask', wait_up:'come_on'
