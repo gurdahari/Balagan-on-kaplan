@@ -10,7 +10,7 @@
     }
     stop() { for (const f of this.un.reverse()) f(); }
     /** how much is said within nine metres of the player: share of the time with words, two at once, words to the player that he has not asked for, words of the hero himself */
-    words(p, [text, ms, o]) { if (!text || p.d2 > 81) return; const T = this.T, s = o?.secs || Math.max(.6, (ms ?? 1500+text.length*58)/1000-.5), S = this.sp ||= { on:0, till:0, two:0, me:0, n:0, p:null }; S.n++; if (S.till > T+.35 && S.p !== p) S.two++; S.on += Math.max(0, T+s-Math.max(T, S.till)); if (T+s > S.till) { S.till = T+s; S.p = p; } if (o?.me) { S.me++; (this.eg.tome ||= []).length < 7 && this.eg.tome.push(`${T.toFixed(0)}s ${this.who(p)} ${text.slice(0, 50)}`); } }
+    words(p, [text, ms, o]) { if (!text || p.d2 > 81) return; const T = this.T, s = o?.secs || Math.max(.6, (ms ?? 1500+text.length*58)/1000-.5), S = this.sp ||= { on:0, till:0, two:0, me:0, n:0, p:null }; S.n++; if (S.till > T+.35 && S.p !== p) { S.two++; (this.eg.two ||= []).length < 9 && this.eg.two.push(`${T.toFixed(0)}s ${S.p ? this.who(S.p) : ''}${S.p?.co ? '*' : ''} ${S.x} + ${this.who(p)}${p.co ? '*' : ''} ${text.slice(0, 34)}`); } S.on += Math.max(0, T+s-Math.max(T, S.till)); if (T+s > S.till) { S.till = T+s; S.p = p; S.x = text.slice(0, 34); } if (o?.me) { S.me++; (this.eg.tome ||= []).length < 7 && this.eg.tome.push(`${T.toFixed(0)}s ${this.who(p)} ${text.slice(0, 50)}`); } }
     get T() { return this.g.people.time; }
     who(p) { return `${p.sex}${p.id} ${p.state}`; }
     bad(k, p, s) { this.n[k]++; const L = this.eg[k] ||= []; if (L.length < 7) L.push(`${this.T.toFixed(0)}s ${p ? this.who(p) : ''} ${s || ''}`); }

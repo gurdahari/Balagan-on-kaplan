@@ -1,6 +1,6 @@
 // People who are together talk, as long as somebody is there to hear it: threads of data/dialogue/threads_*.js with a beginning, facts, a conclusion and a deed; in between the short talks of data/dialogue and what
 // happened to them today (mind.news). One conversation is loud, the others murmur with their hands. Interrupted is not ended: "where were we". Format: docs/SENSE.md, how it works: docs/MINDS.md
-import { HANDS, ACTS, DUETS, WORDS, PLACES, WAYS, SAW, REL } from '../../data/company.js';
+import { HANDS, SILENT, ACTS, DUETS, WORDS, PLACES, WAYS, SAW, REL } from '../../data/company.js';
 import { counts } from './company.js';
 import { clamp, dist2 } from '../core/util.js';
 import { lang } from '../core/i18n.js';
@@ -21,7 +21,7 @@ export class Converse {
   /** the nearest company is loud until another one is clearly nearer; a mission or a scene that speaks comes first */
   choose() {
     const K = this.g.scape?.talk, g = this.g, P = g.player, T = this.T; let b = null, bd = LOUD*LOUD; const sp = P.car ? Math.abs(P.car.v?.speed || 0) : 0, busy = g.missions?.busy || !P.alive || sp > 4 || g.life?.reach_?.q; if (!busy) for (const C of this.K.L) { if (C.over || C.m.length < 2) continue; const f = this.along(C) > FOLLOW, d = C.near*(C === this.loud ? .35 : f ? .25 : 1); if (d < bd && (C === this.loud || C.conv?.must || f || !K || T > K.rest && K.company(C)) && this.free(C)) { bd = d; b = C; } }
-    const l = this.loud; if (l && !busy && !l.over && l.m.length > 1 && l.near < QUIET*QUIET && (l.conv?.on || l.conv?.must || l.fol > FOLLOW || !K || K.company(l)) && (!b || b === l || l.near < 2.2*b.near && l.conv?.on)) b = l; else if (l && b === l) b = null; if (b !== l) { if (l?.conv?.on) this.stats.left = (this.stats.left || 0)+1; if (l) K?.calm(); this.loud = b; } if (b && g.scape?.talk) g.scape.talk.quiet = T+2.5;
+    const l = this.loud; if (l && !busy && !l.over && l.m.length > 1 && l.near < QUIET*QUIET && (l.conv?.on || l.conv?.must || l.fol > FOLLOW || !K || K.company(l)) && (!b || b === l || l.near < 2.2*b.near && l.conv?.on)) b = l; else if (l && b === l) b = null; if (b !== l) { if (l?.conv?.on) this.stats.left = (this.stats.left || 0)+1; if (l) K?.calm(6, 20); this.loud = b; } if (b && g.scape?.talk) g.scape.talk.quiet = T+2.5;
   }
   /** does the player really follow their talk: seconds he has walked along with them or stood there and looked at them. Then nobody asks whether it is their turn: he hears it to the end, and the next one */
   along(C) {
@@ -37,7 +37,7 @@ export class Converse {
   }
   // ------------------------------------------------------------------ murmur: hands, heads, laughter, no words
   mime(C, T) {
-    C.t_ = T+2.2+R()*3.4; if (C.out || C.care || C.near > 900 || this.g.present?.talking(C)) return; const m = C.m, p = m[C.sp = (C.sp ?? -1)+1+(R()*(m.length-1)|0)&3] || m[C.sp = 0], hot = C.tie === 'couple_cross' && R() < .4, fun = R() < .13; this.act(C, p, fun ? HANDS.warm : hot ? HANDS.hot : HANDS.calm, C.t_-T); for (const q of m) if (q !== p) this.act(C, q, fun ? ['laugh'] : hot ? HANDS.hearhot : HANDS.hear, C.t_-T, true); this.look(C, p, C.t_-T);
+    C.t_ = T+2.2+R()*3.4; if (C.out || C.care || C.near > 900 || this.g.present?.talking(C)) return; const m = C.m, p = m[C.sp = (C.sp ?? -1)+1+(R()*(m.length-1)|0)&3] || m[C.sp = 0], hot = C.tie === 'couple_cross' && R() < .4, fun = R() < .13; if (!fun && C.near < 225 && !p.arms && !p.brain && R() < .3) this.stage(C, null, p, one(hot ? SILENT.hot : SILENT.calm), 2); else this.act(C, p, fun ? HANDS.warm : hot ? HANDS.hot : HANDS.calm, C.t_-T); for (const q of m) if (q !== p) this.act(C, q, fun ? ['laugh'] : hot ? HANDS.hearhot : HANDS.hear, C.t_-T, true); this.look(C, p, C.t_-T);
   }
   /** a motion for somebody who stands, sits or walks */
   act(C, p, L, s, hear) {
@@ -53,6 +53,7 @@ export class Converse {
     const V = C.conv ||= { on:false, G:[], i:0, facts:new Set(), mood:.25, phase:'rest', cast:null, th:null, last:null, end:0, left:0 }; if (V.bye) { if (V.i >= V.G.length) { V.bye(); return; } } else this.see(C, V, T);
     if (C.out || C.care || C.lost?.k || this.g.present?.talking(C) || C.m.some(p => p.join && this.far(C, p) || /flee|fight|down/.test(p.state))) { if (V.on && !V.cut) { V.cut = T; this.stats.cut++; if (this.log.length < 400) this.log.push([T|0, C.id, '#', '', 'cut: '+(C.care ? 'care ' : '')+C.m.map(p => p.state+(p.join ? ' join' : '')+(p.brain ? ' brain '+(p.mindOf?.act?.id || p.mindOf?.act?.k || p.own) : '')+(p.busy > T ? ' busy' : '')).join(', ')]); if (V.end > T-.6 && V.i > 0) V.i--; } C.t_ = T+.4; return; }
     if (C.state === 'crowd' && this.g.present?.noise < .7) { C.t_ = T+.6; return; } // while everybody shouts nobody tells a story
+    const w = C.near < 100 && this.g.scape?.talk?.other?.(C.m); if (w) { C.t_ = w+.2; return; } // somebody else is speaking beside the player
     if (V.pend && !V.bye && this.recall(C, V, T)) return;
     if (V.cut) { const s = T-V.cut; V.cut = 0; if (V.on && V.i < V.G.length) { this.stats.resumed++; if (s > 2.6) { const p = V.last || C.m[0]; const q = this.to(C, p) || p, w = V.cast[V.G[V.i][0][1]]; C.t_ = T+this.kind(C, q, w === q ? 'back_to' : 'back_go')+.35; return; } } }
     if (V.i >= V.G.length) { this.onward(C, V, T); return; }
