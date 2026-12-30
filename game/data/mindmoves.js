@@ -18,7 +18,9 @@ export const MOVES = {
 export const OOPS = { spill:'dm_oops', bump:'dm_oops bump', roll:'dm_roll', topple:'dm_oops', fall:'dm_fall', lost:'', loose:'dm_loose', rain:'rain weather', broken:'dm_roll' };
 /** things of data/minds.js -> [thing of data/life.js, colour] and what somebody visibly holds -> thing */
 export const REAL = { coffee:'coffee', icecoffee:'icecoffee', juice:'icecoffee', water:'water', beer:'beer', sahlab:'coffee', pita:'pita', burekas:'pastry', sufganiya:'pastry', wallet:'wallet', phone:'phone', keys:'keys', bag:'bag', flowers:'bouquet', umbrella:'umbrella', book:'book', books:'book', clementines:'orange', papers:'leaflet', parcel:'bag', seeds:'leaflet', tissue:'leaflet', hat:'bag' };
-export const HOLDS = { cup:'coffee', coffee_cup:'coffee', juice_cup:'juice', water_bottle:'water', beer_bottle:'beer', beer_green:'beer', pita:'pita', bun:'burekas', bag:'clementines', bouquet:'flowers', guitar:'guitar', book:'book', parcel:'parcel', box:'parcel', umbrella_open:'umbrella', umbrella_closed:'umbrella', phone:'phone' };
+export const HOLDS = { cup:'coffee', coffee_cup:'coffee', juice_cup:'juice', water_bottle:'water', beer_bottle:'beer', beer_green:'beer', pita:'pita', bun:'burekas', bag:'clementines', bouquet:'flowers', guitar:'guitar', book:'book', parcel:'parcel', box:'parcel', umbrella_open:'umbrella', umbrella_closed:'umbrella', phone:'phone', tote:'clementines', pastry:'burekas' };
+/** what one sees people carry: thing of data/life.js, share by day, share in the evening */
+export const CARRY = [['coffee', .15, .07], ['icecoffee', .06, .03], ['bag', .09, .06], ['pastry', .03, .02], ['pita', .03, .05], ['water', .04, .02], ['beer', 0, .08], ['bouquet', .025, .03], ['book', .02, .01]];
 /** street objects that can be knocked over -> thing of data/minds.js */
 export const STANDS = { escooters:'scooters', moto:'moped', ebike:'bikes', bikeshare:'bikes', bin:'bin', chairP:'chairs', chairA:'chairs', chairW:'chairs', menu:'board', planter:'plant' };
 
@@ -42,5 +44,8 @@ export const OFFERS = {
   sell:[['לקנות?', 'Buy it?'], [[['לקנות ב־15 ₪', 'Buy it for 15 shekels'], 'pay', 15], [['לא, תודה', 'No, thanks'], 'refuse']]],
   bet:[['מתערבים?', 'Take the bet?'], [[['20 ₪, הולך', '20 shekels, you are on'], 'accept', 20], [['לא נכנסים לזה', 'Stay out of it'], 'refuse']]],
   apology:[['סולחים?', 'Forgive them?'], [[['הכול בסדר', 'It is all right'], 'forgive'], [['ממש לא', 'Not a chance'], 'refuse']]],
+  hug:[['חיבוק?', 'A hug?'], [[['בשמחה', 'Gladly'], '+hug'], [['לא היום', 'Not today'], 'refuse']]],
+  five:[['כיף?', 'High five?'], [[['כיף!', 'Up here!'], '+five'], [['לוותר', 'Pass'], 'refuse']]],
+  truce:[['משלימים?', 'Make peace?'], [[['ללחוץ ידיים', 'Shake hands'], '+shake'], [['עוד לא', 'Not yet'], 'refuse']]],
   accuse:[['זה קרה בגללכם?', 'Was it you?'], [[['להודות', 'Own up'], 'confess'], [['להכחיש', 'Deny it'], 'refuse']]],
 };
