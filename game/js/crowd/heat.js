@@ -86,7 +86,7 @@ export class Heat {
   // ------------------------------------------------------------------ at the barriers
   to_push() {
     const C = this.r.crowd, P = this.g.player.pos; let G = null, bd = 44*44; for (const q of this.r.edge.G) { if (!q.big) continue; const d = dist2(q.x, q.z, P.x, P.z); if (d < bd) { bd = d; G = q; } } if (!G) return false; const s = Math.sin(G.yaw), c = Math.cos(G.yaw), Q = this.Q, n = C.find(G.x-s*4, G.z-c*4, 9, Q), N = Math.min(14, Math.floor(G.w/.62)*2), ids = [];
-    for (let i = 0; i < n && ids.length < N; i++) if (this.calm(Q.i[i]) && !C.old[Q.i[i]]) ids.push(Q.i[i]); if (ids.length < 6) return false; const cops = []; for (let a = C.n0; a < C.n; a++) if (C.camp[a] === CAMP.POLICE && C.st[a] === AT && dist2(C.px(a), C.pz(a), G.x, G.z) < 36) cops.push(a); return this.start({ do:'push', G, ids, cops, s, c, x:G.x-s*2.4, z:G.z-c*2.4 });
+    for (let i = 0; i < n && ids.length < N; i++) if (this.calm(Q.i[i]) && C.old[Q.i[i]] < 2) ids.push(Q.i[i]); if (ids.length < 6) return false; const cops = []; for (let a = C.n0; a < C.n; a++) if (C.camp[a] === CAMP.POLICE && C.st[a] === AT && dist2(C.px(a), C.pz(a), G.x, G.z) < 36) cops.push(a); return this.start({ do:'push', G, ids, cops, s, c, x:G.x-s*2.4, z:G.z-c*2.4 });
   }
   push(e) {
     if (e.t < e.at) return true; const g = this.g, C = this.r.crowd, { G, s, c, ids } = e, n = ids.length, P = g.player; if (e.i++ === 0) { this.r.cops.order('aside', G.x, G.z); this.stare(e.x, e.z, 7, 6, .2); for (const a of e.cops) C.flow.send(a, C.px(a), C.pz(a), G.yaw+Math.PI, MV.line+1, 17, 1); e.at = e.t+3; return true; }
