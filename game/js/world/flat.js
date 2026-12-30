@@ -45,8 +45,8 @@ const skirt = (m, s, a, b, c = '#a99f8e') => { const g = m.g; g.use(c, S.satin);
 /** plate with switches */
 const plate = (m, s, a, y, n = 1) => { const g = m.g; m.on(s, a); g.use('#f2f0ea', S.satin).box(-.045*n, -.045+y, 0, .045*n, .045+y, .009, 'z'); for (let i = 0; i < n; i++) g.use('#dedbd2').box(-.045*n+.09*i+.018, y-.028, .009, -.045*n+.09*i+.072, y+.028, .013, 'z'); m.up(); };
 // ================================================================== the stairwell
-/** Y = heights of the floors, from the entrance hall to the top */
-export function* stairs(m, Y) {
+/** Y = heights of the floors, from the entrance hall to the top; mine = floor whose right door opens into the hero's flat (0 = none) */
+export function* stairs(m, Y, mine = 3) {
   const g = m.g, W = M.SW, E = M.E, ZB = -M.SD, floor = '#bdb6a8', wallC = '#e6e0d0', dado = '#8fa39a', r = m.r; m.lampCol = [1.0,.86,.62]; m.uRW = lin(wallC); m.uRF = lin(floor); m.steps = []; m.zf = -.12; const P = m.tri = { v:[], i:[] }, quad = (...a) => { const o = P.v.length/3; P.v.push(...a.flat()); P.i.push(o, o+1, o+2, o, o+2, o+3); };
   for (let k = 0; k <= 4; k++) {
     const n0 = g.n, y = k ? Y[k] : Y[0], top = k < 4 ? Y[k+1] : m.h, lamps = m.lamps.length; let zM = -4.48;
@@ -68,7 +68,7 @@ export function* stairs(m, Y) {
     // landing at the street side with the doors of the flats
     const z0 = k ? E : -M.SD, zF = k ? 0 : -.95; if (k) { quad([-W,y,E], [-W,y,0], [W,y,0], [W,y,E]); g.use(floor, S.terrazzo).field(-W, y, 0, 2*W, 0, 0, 0, 0, E, .6); g.use('#d9d3c4', S.plaster).face(-W,y-.17,E, W,y-.17,E, W,y-.17,0, -W,y-.17,0, 0,-1,0); g.use(floor, S.terrazzo); if (k < 4) g.face(-W,y-.17,E, W,y-.17,E, W,y,E, -W,y,E, 0,0,-1); else g.face(W,y-.17,E, -W,y-.17,E, -W,y,E, W,y,E, 0,0,-1); }
     else { quad([-W,y,-M.SD], [-W,y,-.2], [W,y,-.2], [W,y,-M.SD]); g.use(floor, S.terrazzo).field(-W, y, -.93, 2*W, 0, 0, 0, 0, .93-M.SD, .6); }
-    const D = 1.36, door = M.DZ, own = k === 3; g.use(dado, S.satin);
+    const D = 1.36, door = M.DZ, own = k === mine; g.use(dado, S.satin);
     if (k) { g.face(-W+.004,y,0, -W+.004,y,E, -W+.004,y+D,E, -W+.004,y+D,0, 1,0,0); if (own) { g.face(W-.004,y,E, W-.004,y,door[0], W-.004,y+D,door[0], W-.004,y+D,E, -1,0,0); g.face(W-.004,y,door[1], W-.004,y,0, W-.004,y+D,0, W-.004,y+D,door[1], -1,0,0); } else g.face(W-.004,y,E, W-.004,y,0, W-.004,y+D,0, W-.004,y+D,E, -1,0,0); }
     else { g.face(-W+.004,y,-.95, -W+.004,y,-2.6, -W+.004,y+D,-2.6, -W+.004,y+D,-.95, 1,0,0); g.face(W-.004,y,-M.SD, W-.004,y,-.95, W-.004,y+D,-.95, W-.004,y+D,-M.SD, -1,0,0); g.field(-W, y, ZB+.004, 2*W, 0, 0, 0, D, 0, .7); }
     // walls of this storey
@@ -77,7 +77,7 @@ export function* stairs(m, Y) {
       const a = .94, u = y+.13, v = Math.min(y+2.67, m.h); side(m, 'F', [[-a, a, u, v]], y, top, .8); cheeks(m, 'F', [-a, a, u, v], .12, true); /* the inner faces of its bars have the light of the stairs */ g.use('#d6cfc0', S.plaster); for (let i = 0; i <= 8; i++) { const x = -a+2*a*i/8; g.box(x-.0185, u, -.124, x+.0185, v, -.108, 'yYZ'); } for (let j = 0; j <= 11; j++) { const q = Math.min(v-.02, y+.14+2.52*j/11); g.box(-a, q-.0185, -.123, a, q+.0185, -.108, 'xXZ'); } m.wins.push(-a, u, a, v); } else { side(m, 'F', [[-1.5, 1.5, 0, 2.62]], y, top, .8); g.use('#c9bfa8', S.tiles); /* back of the entrance: tiles around the door */ g.face(-.28,y,-.952, -W,y,-.952, -W,2.62,-.952, -.28,2.62,-.952, 0,0,-1).face(W,y,-.952, .77,y,-.952, .77,2.62,-.952, W,2.62,-.952, 0,0,-1).face(.77,2.2,-.952, -.28,2.2,-.952, -.28,2.62,-.952, .77,2.62,-.952, 0,0,-1); g.use('#d9d3c4', S.plaster).face(-W,2.62,-.952, W,2.62,-.952, W,2.62,0, -W,2.62,0, 0,-1,0); }
     // lamp under the landing above, doors of the neighbours, small things
     const yl = k < 4 ? Y[k+1]-.17 : m.h, zl = k ? -.95 : -1.75; g.use('#e8e6de', S.satin).post(0, yl-.05, zl, .15, yl, 14, false); g.use('#ffeccb', S.glow, .24).lathe(0, yl-.10, zl, [[.001, -.03], [.10, -.01], [.145, .05]], 14); m.lamps.push(0, yl-.14, zl, .8, 0); if (k < 4) { const s = m.steps[k]; m.lamps.push(0, Y[k+1]+1.0, s.zM-.5, .20, 0); }
-    if (k) for (const s of [-1, 1]) { if (own && s > 0) { m.at(0, y, 0); casing(m, 'R', [door[0], door[1], 0, 2.07], '#7a5a38', .06); m.up(); continue; } neighbour(m, s, y, k*2+(s > 0 ? 1 : 0)); }
+    if (k) for (const s of [-1, 1]) { if (own && s > 0) { m.at(0, y, 0); casing(m, 'R', [door[0], door[1], 0, 2.07], '#7a5a38', .06); m.up(); continue; } neighbour(m, s, y, (k-1)*2+(s > 0 ? 1 : 0)); /* two names per floor from the first floor on, as data/home.js says */ }
     m.g.use('#ffffff', S.matt, 0); if (!k) lobby(m, y); const S0 = SIGNS.stairs.find(q => q.k === k); if (S0 && k < 4) { m.at(S0.at, m.steps[k].ym, ZB, 0); K.notice(m, 0, 1.62, S0.t, { w:S0.w || .34, h:S0.h || .24, col:S0.col || '#f7f3e6', font:'fredoka' }); m.up(); }
     m.at(k ? 1.13 : -.56, y, k ? m.zf : -.953, PI); g.use('#efece2', S.satin).box(-.045, 1.12, 0, .045, 1.23, .010, 'z').box(-.026, 1.135, .010, .026, 1.215, .017, 'z'); g.use('#ff9a2a', S.on, .085).sheet(-.024, 1.140, .024, 1.210, .0175); g.use('#ffb03a', S.on, .42).sheet(-.013, 1.158, .013, 1.192, .018); g.use('#ffffff', S.matt, 0); m.up(); // the switch glows in the dark, ahead of whoever comes up
     yield; g.light(n0, g.n, m.lamps.slice(Math.max(0, lamps-10)), k ? m.wins.slice(-4) : [-.28, y+.6, .77, y+2.2], k ? .16 : .20); yard(m, n0, g.n, [wa, wb], k < 4 ? Y[k+1]+1.4 : undefined); yield;
