@@ -1,11 +1,15 @@
-// The city pack plus everything that needs the terrain: heights, draping lines and quads over the terrain triangles.
+// What stays whole of the city (assets/city/base.pack.json: terrain, street graph, tables) plus everything that needs the terrain: heights, draping lines and quads over the terrain triangles.
 import { THREE, U } from '../render/shared.js';
 export class City {
-  constructor(pack) {
+  /** bare: without textures, for the maker of quarters (world/maker.js) */
+  constructor(pack, bare) {
     this.buf = pack.buf; this.meta = pack.meta; const t = this.t = pack.meta.terrain, n = t.nx * t.ny, g = this.tg = new Float32Array(n); for (let i = 0; i < n; i++) g[i] = pack.buf.tg[i] / 100;
+    if (bare) return;
     // smooth copy for shaders (height above ground for ambient light, fog and lamps)
     const h = new Uint16Array(n); for (let i = 0; i < n; i++) h[i] = THREE.DataUtils.toHalfFloat(g[i]); const tx = new THREE.DataTexture(h, t.nx, t.ny, THREE.RedFormat, THREE.HalfFloatType); tx.minFilter = tx.magFilter = THREE.LinearFilter; tx.needsUpdate = true; U.uTer.value = tx; U.uTerM.value.set(t.x0 - t.cell/2, t.y0 - t.cell/2, 1/(t.cell*t.nx), 1/(t.cell*t.ny));
   }
+  /** does the place lie in the part of the city that can be played, or at most m metres outside? */
+  inPlay(x, z, m = 0) { for (const a of this.meta.areas) if (x > a[0]-m && x < a[2]+m && -z > a[1]-m && -z < a[3]+m) return true; return false; }
   /** terrain height; exactly the height of the ground mesh (triangles split along the falling diagonal) */
   T(x, z) { const t = this.t, g = this.tg; let u = (x-t.x0)/t.cell, v = (-z-t.y0)/t.cell; u = u < 0 ? 0 : u > t.nx-1.001 ? t.nx-1.001 : u; v = v < 0 ? 0 : v > t.ny-1.001 ? t.ny-1.001 : v; const i = u|0, j = v|0, k = j*t.nx+i, fx = u-i, fy = v-j, a = g[k], b = g[k+1], c = g[k+t.nx], d = g[k+t.nx+1]; return fx+fy < 1 ? a+fx*(b-a)+fy*(c-a) : d+(1-fx)*(c-d)+(1-fy)*(b-d); }
   normal(x, z, o = [0,1,0]) { const e = 9, a = (this.T(x-e,z)-this.T(x+e,z))/(2*e), b = (this.T(x,z-e)-this.T(x,z+e))/(2*e), m = Math.hypot(a,1,b); o[0] = a/m; o[1] = 1/m; o[2] = b/m; return o; }

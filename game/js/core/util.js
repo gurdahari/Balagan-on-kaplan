@@ -22,7 +22,8 @@ async function get(url, kind) {
 export const loadJSON = u => get(u, 'json');
 export const loadBuffer = u => get(u, 'arrayBuffer');
 /** geometry pack: plain (one base64 text per buffer) or squeezed by tools/publish/squeeze.py */
-export async function loadPack(url) { const d = await loadJSON(url), out = {}; if (d.z) await unsqueeze(d, out); else for (const k in d.buffers) { const b = d.buffers[k], u = b64(b.b64); out[k] = new DT[b.dtype](u.buffer, u.byteOffset, u.byteLength / DT[b.dtype].BYTES_PER_ELEMENT); out[k].shape = b.shape; } return { meta: d.meta, buf: out }; }
+export async function loadPack(url) { return unpack(await loadJSON(url)); }
+export async function unpack(d) { const out = {}; if (d.z) await unsqueeze(d, out); else for (const k in d.buffers) { const b = d.buffers[k], u = b64(b.b64); out[k] = new DT[b.dtype](u.buffer, u.byteOffset, u.byteLength / DT[b.dtype].BYTES_PER_ELEMENT); out[k].shape = b.shape; } return { meta: d.meta, buf: out }; }
 async function unsqueeze(d, out) {
   const raw = new Uint8Array(await new Response(new Blob([b64(d.z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); let t0 = performance.now();
   for (const k in d.bufs) { const b = d.bufs[k], T = DT[b.t], w = T.BYTES_PER_ELEMENT, n = b.n/w, s = raw.subarray(b.o, b.o+b.n), D = b.d; let a;

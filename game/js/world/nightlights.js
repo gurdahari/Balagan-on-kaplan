@@ -1,25 +1,40 @@
 // Light at night: a map of everything that shines on the street (lamps, shop windows), beams and glows of vehicles.
 import { THREE, U } from '../render/shared.js';
-import { hash, clamp } from '../core/util.js';
+import { hash } from '../core/util.js';
+import { sub } from '../render/multi.js';
 import { KINDS } from '../../data/shops.js';
-const M2 = 2; // metres per pixel of the light map
+const M2 = 2, SIDE = 256, C = SIDE/M2, REACH = 44, STEP = 64;                 // metres per pixel of the maps, side of a quarter in metres and pixels, radius of the widest lamp
+/** how strong a lamp is from its foot to its edge */
+const FALL = Float32Array.from({ length:STEP+1 }, (_, i) => Math.pow(1-i/STEP, 1.6)*.5);
+/** many lamps close together brighten the street less and less, like the eye sees it */
+const EYE = Uint8Array.from({ length:256 }, (_, i) => { const v = i/127.5; return Math.min(255, 255*1.12*v/(v+.74)); });
+const LAMP = { white:[23, [196,180,150]], warm:[20, [190,128,66]], small:[12, [150,116,74]], tall:[44, [205,198,180]], stop:[8, [190,190,180]], shop:[8, [150,122,86]], eat:[8, [92,66,39]], shut:[7, [75,60,42]] };
 export class NightLights {
-  constructor(g) { this.g = g; this.map(); this.glows(); }
-  /** soft pools below every street lamp and in front of shops, added up once */
-  map() {
-    const R = U.uMapR.value, W = Math.round(1/R.z/M2), H = Math.round(1/R.w/M2), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
-    const blob = (r, c, p = 1) => { const n = Math.ceil(r/M2)*2+2, b = document.createElement('canvas'); b.width = b.height = n; const q = b.getContext('2d'), G = q.createRadialGradient(n/2, n/2, 0, n/2, n/2, n/2); for (let i = 0; i <= 8; i++) { const t = i/8, a = Math.pow(1-t, 1.6)*p*.5; G.addColorStop(t, `rgb(${c.map(v => Math.round(v*a)).join(',')})`); } q.fillStyle = G; q.fillRect(0, 0, n, n); return b; };
-    const white = blob(23, [196,180,150]), warm = blob(20, [190,128,66]), small = blob(12, [150,116,74]), tall = blob(44, [205,198,180]), stop = blob(8, [190,190,180]), shop = blob(8, [150,122,86]), K = this.g.props.k, put = (b, px, pz) => x.drawImage(b, (px-R.x)/M2-b.width/2, (pz-R.y)/M2-b.height/2);
-    const G = this.g.graph; for (const [n, f] of [['lamp', t => { const big = t.vv || hash(t.i, 3) < .55; return big ? white : warm; }], ['lamp2', () => small], ['lampH', () => tall], ['busstop', () => stop]]) for (const F of K[n] || []) for (const t of F.items) put(f(t), t.x+(n === 'lamp' ? Math.sin(t.yaw)*1.5 : 0), t.z+(n === 'lamp' ? Math.cos(t.yaw)*1.5 : 0));
-    for (const s of this.g.buildings.shopfronts || []) { const px = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), pz = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(px) && Number.isFinite(pz) && hash(Math.round(px*7), Math.round(pz*3)) < .75) put(shop, px+(s.nx ?? 0)*2.5, pz+(s.nz ?? 0)*2.5); }
-    const eat = blob(8, [128,92,54]), shut = blob(7, [104,84,58]); x.globalCompositeOperation = 'lighten'; for (const u of this.g.buildings.units || []) if (u.u.open) put(KINDS[u.u.kind].dine ? eat : shut, u.x+u.nx*2.2, u.z+u.nz*2.2); x.globalCompositeOperation = 'lighter';
-    // many lamps close together brighten the street less and less, like the eye sees it
-    { const im = x.getImageData(0, 0, W, H), d = im.data, C = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) { const v = i/127.5; C[i] = 255*1.12*v/(v+.74); } for (let i = 0; i < d.length; i += 4) { d[i] = C[d[i]]; d[i+1] = C[d[i+1]]; d[i+2] = C[d[i+2]]; } x.putImageData(im, 0, 0); }
-    this.cv = cv; this.blob = blob;
-    const t = this.t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; U.uLight.value = t;
+  /** r: radius of loaded houses in metres. Two maps wrap around the whole world (what comes takes the place of what lies far behind): U.uLight, light on the street, and U.uAO, open sky over the street */
+  constructor(g, r) { this.g = g; this.maps(r); this.glows(); }
+  maps(r) {
+    const R = this.g.R.r, N = this.N = Math.ceil((2*r+SIDE+2*96+2*REACH)/SIDE), n = this.px = N*C, tex = (d, f) => { const t = new THREE.DataTexture(d, n, n, f, THREE.UnsignedByteType); t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = false; t.needsUpdate = true; R.initTexture(t); t.image = { width:n, height:n, data:null }; return t; };
+    this.sum = new Uint16Array(n*n*3); U.uLight.value = this.t = tex(new Uint8Array(n*n*4), THREE.RGBAFormat); U.uAO.value = this.ao = tex(new Uint8Array(n*n).fill(255), THREE.RedFormat); U.uMapR.value.set(0, 0, 1/(N*SIDE), 1/(N*SIDE));
   }
+  /** adds a round pool of light (s = 1) or takes it away again (s = -1), number by number */
+  pool([x, z, r, c], s) {
+    const n = this.px, S = this.sum, X = x/M2, Z = z/M2, q = r/M2, k = STEP/q; for (let j = Math.floor(Z-q); j <= Z+q; j++) { const dz = j+.5-Z, v = ((j%n)+n)%n*n; for (let i = Math.floor(X-q); i <= X+q; i++) { const d = Math.hypot(i+.5-X, dz)*k; if (d >= STEP) continue; const a = FALL[d|0], o = (v+((i%n)+n)%n)*3; S[o] += s*Math.round(c[0]*a); S[o+1] += s*Math.round(c[1]*a); S[o+2] += s*Math.round(c[2]*a); } }
+  }
+  /** makes the pixels of a square anew; corners in metres */
+  show(x0, z0, x1, z1) {
+    const n = this.px, S = this.sum, r = this.g.R.r, gl = r.getContext(), cut = (a, b) => { const L = []; a = Math.floor(a/M2); b = Math.ceil(b/M2); if (b-a >= n) return [[0, n]]; while (a < b) { const s = ((a%n)+n)%n, l = Math.min(b-a, n-s); L.push([s, l]); a += l; } return L; };
+    for (const [y, h] of cut(z0, z1)) for (const [x, w] of cut(x0, x1)) { const D = new Uint8Array(w*h*4); for (let j = 0, o = 0; j < h; j++) { let q = ((y+j)*n+x)*3; for (let i = 0; i < w; i++, o += 4, q += 3) { D[o] = EYE[Math.min(255, S[q])]; D[o+1] = EYE[Math.min(255, S[q+1])]; D[o+2] = EYE[Math.min(255, S[q+2])]; D[o+3] = 255; } } sub(r, this.t, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, D); }
+  }
+  /** what shines on the street in a quarter: lamps out of the pack, shop windows and terraces out of the houses */
+  *load(q) {
+    const b = q.buf, L = [], put = (k, x, z) => L.push([x, z, ...LAMP[k]]), r = this.g.R.r, gl = r.getContext(), at = v => ((v%this.N)+this.N)%this.N; if (b.ao) sub(r, this.ao, at(q.i)*C, at(-q.j-1)*C, C, C, gl.RED, gl.UNSIGNED_BYTE, b.ao);
+    for (const [n, off, m] of q.meta.props || []) if (n === 'lamp' || n === 'lamp2' || n === 'lampH' || n === 'busstop') for (let i = off; i < off+m; i++) { const x = b.pp[i*2]/20, z = -b.pp[i*2+1]/20, yaw = Math.PI/2+b.pa[i*2]/1000; if (n === 'lamp') put(b.pa[i*2+1] >= 2000 || hash(b.pk[i], 3) < .55 ? 'white' : 'warm', x+Math.sin(yaw)*1.5, z+Math.cos(yaw)*1.5); else put(n === 'lamp2' ? 'small' : n === 'lampH' ? 'tall' : 'stop', x, z); }
+    for (const s of q.built.shopfronts) { const x = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), z = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(x) && Number.isFinite(z) && hash(Math.round(x*7), Math.round(z*3)) < .75) put('shop', x+(s.nx ?? 0)*2.5, z+(s.nz ?? 0)*2.5); } for (const u of q.built.units) if (u.u.open) put(KINDS[u.u.kind].dine ? 'eat' : 'shut', u.x+u.nx*2.2, u.z+u.nz*2.2);
+    yield; for (const l of L) this.pool(l, 1); yield; this.show(q.x0-REACH, q.z0-REACH, q.x1+REACH, q.z1+REACH); return L;
+  }
+  *free(q, L) { for (const l of L) this.pool(l, -1); yield; this.show(q.x0-REACH, q.z0-REACH, q.x1+REACH, q.z1+REACH); }
   /** extra light for an event: [[x, z, radius, [r, g, b]]]; null = back to normal */
-  event(L) { const a = this.cv, R = U.uMapR.value; if (!L) { this.t.image = a; this.t.needsUpdate = true; return; } const b = document.createElement('canvas'); b.width = a.width; b.height = a.height; const x = b.getContext('2d'); x.drawImage(a, 0, 0); x.globalCompositeOperation = 'lighter'; for (const [px, pz, r, c] of L) { const q = this.blob(r, c); x.drawImage(q, (px-R.x)/M2-q.width/2, (pz-R.y)/M2-q.height/2); } this.t.image = b; this.t.needsUpdate = true; }
+  event(L) { for (const [K, s] of [[this.more, -1], [L, 1]]) if (K) for (const l of K) { this.pool(l, s); this.show(l[0]-l[2], l[1]-l[2], l[0]+l[2], l[1]+l[2]); } this.more = L; }
   glows(cap = 420) {
     this.cap = cap; const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]), 3)); q.setIndex([0,1,2,0,2,3]); this.A = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); this.B = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); this.C = new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4).setUsage(THREE.DynamicDrawUsage); q.setAttribute('gA', this.A); q.setAttribute('gB', this.B); q.setAttribute('gC', this.C); q.instanceCount = 0; this.q = q;
     // gA = position, size ; gB = colour, kind (0 glow facing the camera, 1 pool on the road) ; gC = direction, facing power

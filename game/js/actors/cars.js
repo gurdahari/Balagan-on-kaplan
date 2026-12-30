@@ -15,23 +15,22 @@ export class Car { // common record of every vehicle; `v` = physics body when it
 export class Cars {
   constructor(g) {
     this.g = g; this.L = g.look; this.P = g.phys; this.batch = new CarBatch(this.L, g.R.scene); this.active = []; this.traffic = []; this.parked = []; this.loose = []; this.cell = new Map(); this.r = rng(20261228); this.density = 1; this.px = 1e9; this.tmp = {};
-    this.fleet = list => list.filter(([n]) => this.L.has(n)); this.F = { park:this.fleet(FLEET.park), yard:this.fleet(FLEET.yard), road:this.fleet(FLEET.road) }; this.any = Object.keys(this.L.types)[0]; this.lanes(); this.buildParked();
+    this.fleet = list => list.filter(([n]) => this.L.has(n)); this.taken = new Set(); this.F = { park:this.fleet(FLEET.park), yard:this.fleet(FLEET.yard), road:this.fleet(FLEET.road) }; this.any = Object.keys(this.L.types)[0]; this.lanes();
   }
-  /** where the lane data does not fit the surface map the lane stays empty: nobody drives on a pavement. Links that only lead to closed lanes are closed as well */
-  lanes() {
-    const G = this.g.graph, S = this.g.ground, road = c => c < 2 || c === 35; for (const l of G.links) l.open = l.off.map(o => { if (l.low || l.cls === 'motorway' || l.len < 9) return true; let a = 0, n = 0; for (let s = 4; s < l.len-3; s += 3) { const p = G.at(l, s, o); n++; if ([-.75, 0, .75].every(e => road(S.surface(p.x-p.dz*e, p.z+p.dx*e)))) a++; } return !n || a/n > .72; });
-    this.flow();
-  }
+  /** which lanes are open comes with the graph (tools/map/quarters.py): where the lane data does not fit the surface map nobody drives */
+  lanes() { const G = this.g.graph, K = this.g.city.buf.lk; for (const l of G.links) l.open = l.off.map((_, i) => !!(K[l.id]>>i&1)); this.flow(); }
   /** links that only lead to closed lanes are closed as well */
   flow() {
     const G = this.g.graph; for (const l of G.links) l.go = l.open.some(Boolean); for (let k = 0, ch = true; ch && k < 60; k++) { ch = false; for (const l of G.links) if (l.go && l.next.length && !l.next.some(n => n.go) && Math.abs(G.nodes[l.b].x) < 1100 && G.nodes[l.b].z > -1000 && G.nodes[l.b].z < 540) { l.go = false; ch = true; } }
   }
-  buildParked() {
-    const b = this.g.city.buf.park, C = this.g.city, n = [0,0,0]; for (let i = 0; i < b.length; i += 4) { const k = b[i+3]; if (!k) continue; const r = hash(i, 1), type = pick(k === 2 ? this.F.yard : this.F.park, r) || this.any; const x = b[i], z = -b[i+1], c = new Car(type, { x, z, yaw:b[i+2]+Math.PI/2 + (hash(i, 6) < .10 ? Math.PI : 0) + (hash(i, 8)-.5)*.05, c1:pickPaint(hash(i, 3)), c2:[.05,.05,.055], dirt:.12+hash(i, 4)**2*.85, slot:i }); this.ground(c); const key = Math.floor(x/64)*4096+Math.floor(z/64); (this.cell.get(key) || this.cell.set(key, []).get(key)).push(c); this.parked.push(c); this.batch.park(c); }
+  /** the parked cars of a quarter; a car that was moved or taken away belongs to the street from then on and its bay stays empty */
+  *load(q) {
+    const b = q.buf.park, S = q.buf.sk || [], own = []; for (let j = 0; j < S.length; j++) { const i = S[j], k = b[j*4+3]; if (!k || this.taken.has(i)) continue; const r = hash(i, 1), type = pick(k === 2 ? this.F.yard : this.F.park, r) || this.any, x = b[j*4], z = -b[j*4+1], c = new Car(type, { x, z, yaw:b[j*4+2]+Math.PI/2 + (hash(i, 6) < .10 ? Math.PI : 0) + (hash(i, 8)-.5)*.05, c1:pickPaint(hash(i, 3)), c2:[.05,.05,.055], dirt:.12+hash(i, 4)**2*.85, slot:i, bay:k }); this.ground(c); const key = c.sq = Math.floor(x/64)*4096+Math.floor(z/64); (this.cell.get(key) || this.cell.set(key, []).get(key)).push(c); this.parked.push(c); this.batch.park(c); own.push(c); if (own.length%24 === 0) yield; } return own;
   }
+  free(own) { const S = new Set(), me = this.g.player?.car; for (const c of own) { if (c === me || c.v || c.moved || !c.gone && this.loose.includes(c)) { this.taken.add(c.slot); continue; } S.add(c); c.gone = true; this.batch.leave(c); } this.parked = this.parked.filter(c => !S.has(c)); for (const k of new Set(own.map(c => c.sq))) { const L = this.cell.get(k).filter(c => !S.has(c)); if (L.length) this.cell.set(k, L); else this.cell.delete(k); } }
   /** put a standing car on the terrain, tilted with the slope */
   ground(c) { const C = this.g.city, rel = c.rel ?? 0, L = 1.35, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), a = C.T(c.x+fx*L, c.z+fz*L), b = C.T(c.x-fx*L, c.z-fz*L), l = C.T(c.x+fz*.8, c.z-fx*.8), r = C.T(c.x-fz*.8, c.z+fx*.8); c.y = (a+b)/2+rel + this.lift(c); const p = (a-b)/(2*L), s = (l-r)/1.6, m = Math.hypot(p, s, 1); c.nx = (-fx*p-fz*s)/m; c.ny = 1/m; c.nz = (-fz*p+fx*s)/m; }
-  lift(c) { const n = c.slot === undefined ? 0 : this.g.city.buf.park[c.slot+3]; return n === 2 ? .14 : 0; }
+  lift(c) { return c.bay === 2 ? .14 : 0; }
   nearParked(x, z, r, f) { for (let a = Math.floor((x-r)/64); a <= Math.floor((x+r)/64); a++) for (let b = Math.floor((z-r)/64); b <= Math.floor((z+r)/64); b++) for (const c of this.cell.get(a*4096+b) || []) if (!c.gone && (c.x-x)**2+(c.z-z)**2 < r*r) f(c); }
   /** give a vehicle a physics body */
   /** do two vehicles overlap seen from above? (separating axes of two rectangles) */

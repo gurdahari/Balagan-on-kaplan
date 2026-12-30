@@ -36,9 +36,11 @@ export class Person {
 const vis = new THREE.Frustum(), MV = new THREE.Matrix4(), SP = new THREE.Sphere();
 export class People {
   constructor(g, B0) {
-    this.g = g; this.B = B0; this.lib = B0.lib; this.list = []; this.r = rng(4711); this.time = 0; this.density = 1; this.cap = { low:40, medium:84, high:140, ultra:210 }[g.R.preset] || 64; this.E = new Map(); this.onX = []; this.rags = []; this.grid = new Map(); this.near = []; this.benches = (g.props.k.bench || []).flatMap(F => F.items); this.stops = (g.props.k.busstop || []).flatMap(F => F.items); this.st = 0; this.guestCap = { low:16, medium:38, high:72, ultra:110 }[g.R.preset] || 30; this.guests = 0; this.gt = 0; g.crossing = (l, s) => this.crossing(l, s);
+    this.g = g; this.B = B0; this.lib = B0.lib; this.list = []; this.r = rng(4711); this.time = 0; this.density = 1; this.cap = { low:40, medium:84, high:140, ultra:210 }[g.R.preset] || 64; this.E = new Map(); this.onX = []; this.rags = []; this.grid = new Map(); this.near = []; this.st = 0; this.guestCap = { low:16, medium:38, high:72, ultra:110 }[g.R.preset] || 30; this.guests = 0; this.gt = 0; g.crossing = (l, s) => this.crossing(l, s);
     g.on('horn', c => this.stim('horn', c.v?.x ?? c.x, c.v?.z ?? c.z, 26, c)); g.on('crash', (c, e) => { if (e.dv > 1.6) this.stim('crash', e.x, e.z, 34, c, e.dv); }); g.on('carjack', c => this.pullOut(c));
   }
+  get benches() { return this.g.props.all('bench'); }
+  get stops() { return this.g.props.all('busstop'); }
   /** first avatars, enough for a lively street; the rest follows quietly */
   async load() { const w = this.B.idx.map(a => [a.id, MIX.street[a.id] ?? 1]).filter(q => q[1] > 0).sort((a, b) => hash(a[0].length, a[0].charCodeAt(a[0].length-1))-hash(b[0].length, b[0].charCodeAt(b[0].length-1))).map(q => q[0]); await this.B.need(w.slice(0, 8)); this.ok = true; for (let i = 8; i < w.length; i += 4) await this.B.need(w.slice(i, i+4)); await this.B.need(this.B.idx.map(a => a.id)); }
   // ------------------------------------------------------------------ pavement graph

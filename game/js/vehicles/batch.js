@@ -37,6 +37,7 @@ export class CarBatch {
   lean(c, k, rest) { if (c.nx !== undefined) Q.setFromUnitVectors(UP, N.set(c.nx, c.ny, c.nz)).multiply(QL.setFromAxisAngle(UP, c.yaw)); else Q.setFromAxisAngle(UP, c.yaw); if (rest) Q.multiply(QL.setFromAxisAngle(Z, -(k.m.parkLean || 0))); return Q; }
   /** a parked vehicle: written once, and again after it has been moved */
   park(c) { const k = this.k[c.type], W = this.sw; if (!k) return; if (c.si === undefined) c.si = W.add(k.rest, c.x, c.y, c.z); else W.move(c.si, c.x, c.y, c.z); this.write(c.si, k, c, c.x, c.y, c.z, c.q || this.lean(c, k, k.bike), k.bike); W.touch(c.si); W.ON[c.si] = c.v || c.gone ? 0 : 1; }
+  leave(c) { if (c.si !== undefined) this.sw.free(c.si, 1); c.si = undefined; }
   begin() { this.sw.begin(); }
   end() { this.sw.update(); }
 }

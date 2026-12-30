@@ -41,7 +41,7 @@ One more line in `regions.json`: `{"id":1, "name":"beach", "city":…, "dna":…
 | `ar` f32 ·4, `al` i16 ·2 | arrows and the level at their ends |
 | `fn` f32 ·6, `fk` u32 | garden walls, railings, hedges; number |
 | `hf` f32 ·5 | hoardings of building sites: x0 y0 x1 y1 colour |
-| `bn` u16, `bv` local, `be` u8, `bm` f32 ·6 | houses: rings and points per ring, points, kind of each edge (1 party wall, 2 street, 3 yard), measures `h floors style flags mh host` |
+| `bn` u16, `bv` local, `be` u8, `bm` f32 ·6 | houses: rings and points per ring, points, kind of each edge (0 yard, 1 party wall, 2 on the street line, 3 to the street but set back), measures `h floors style flags mh host` |
 | `bk` u32, `bid` u32, `by` u16, `br` u8 ·3 | number, municipal number, year, tint |
 | `dk` u8, `era fl add wear fin bal c1 c2` | is there a record; the record (docs/handover/facade_system.md) |
 | `ad` u16 ·5 | addresses: house, street (`streets` of the base), number, edge, place on it in dm |

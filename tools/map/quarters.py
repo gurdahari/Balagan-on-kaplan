@@ -23,8 +23,8 @@ class Links:
     def __init__(self, m, b):
         self.L = []; self.cell = {}; self.near = {}; ip = io = 0; lp = b['lp'].reshape(-1, 3).astype(float)
         for k, r in enumerate(b['lm'].reshape(-1, 15).astype(float).tolist()):
-            a, bb, np_, no, tw, cls, nm, v, w, mid, ln, sig, ph, stop, nc = r; P = lp[ip:ip+int(np_)]; ip += int(np_); S = np.concatenate([[0], np.cumsum(np.hypot(P[1:, 0]-P[:-1, 0], P[1:, 1]-P[:-1, 1]))]); lanes = int(no)
-            self.L.append(dict(id=k, P=P, S=S, len=float(S[-1]), low=bool((P[:, 2] < -.3).any()), cls=m['classes'][int(cls)], w=w, mid=mid, sig=int(sig), stop=stop, lanes=lanes, two=bool(tw)))
+            a, bb, np_, no, tw, cls, nm, v, w, mid, ln, sig, ph, stop, nc = r; P = lp[ip:ip+int(np_)]; ip += int(np_); S = np.concatenate([[0], np.cumsum(np.hypot(P[1:, 0]-P[:-1, 0], P[1:, 1]-P[:-1, 1]))]); lanes = int(no); off = b['lo'][io:io+lanes].astype(float).tolist(); io += lanes
+            self.L.append(dict(id=k, P=P, S=S, len=float(S[-1]), low=bool((P[:, 2] < -.3).any()), cls=m['classes'][int(cls)], w=w, mid=mid, sig=int(sig), stop=stop, lanes=lanes, off=off, two=bool(tw)))
             for i in range(len(P)-1):
                 n = math.ceil((S[i+1]-S[i])/16)+1
                 for q in range(n+1): x, y = P[i, :2]+(P[i+1, :2]-P[i, :2])*q/n; self.cell.setdefault((math.floor(x/32), math.floor(-y/32)), {})[k] = 1
@@ -118,6 +118,16 @@ def signals(W, L):
         for q, big in ((r, multi), (e, False)):
             if q: x, y, yaw = L.at(l, *q); out.append([x, y, l['P'][-1, 2], yaw+math.pi, int(big), l['id']])
     return out
+def lanes(W, L):
+    """where the lane data does not fit the surface map the lane stays empty, nobody drives on a pavement: a bit per lane of every link"""
+    out = []; road = lambda c: c < 2 or c == 35
+    for l in L.L:
+        k = 0
+        for i, o in enumerate(l['off']):
+            if l['low'] or l['cls'] == 'motorway' or l['len'] < 9: k |= 1 << i; continue
+            S = np.arange(4, l['len']-3, 3).tolist(); a = sum(all(road(W.surf(*L.at(l, s, o+e)[:2])) for e in (-.75, 0, .75)) for s in S); k |= (not S or a/len(S) > .72) << i
+        out.append(k)
+    return out
 def boxes(P, depth=0):
     """a house for the far view: upright boxes with the same area: [x, y, w, d, yaw]"""
     P = Polygon(P) if not isinstance(P, Polygon) else P; P = P if P.is_valid else P.buffer(0); P = max(P.geoms, key=lambda g: g.area) if hasattr(P, 'geoms') and len(P.geoms) else P
@@ -136,6 +146,9 @@ def packs():
 COL = {0:(.36,.38,.41), 1:(.30,.33,.38), 2:(.80,.78,.73), 3:(.83,.80,.72), 4:(.88,.85,.77), 5:(.78,.73,.62), 6:(.50,.64,.40), 7:(.58,.62,.42), 8:(.72,.71,.68), 19:(.55,.52,.47), 25:(.74,.50,.40), 32:(.33,.52,.44), 33:(.42,.62,.42), 34:(.78,.76,.71), 36:(.50,.66,.74)}
 SKIN = {32:(0, 214, 108, 78), 33:(25, 255, 255, 255), 34:(8, 208, 202, 190), 7:(7, 235, 214, 186), 35:(1, 232, 228, 222), 36:(13, 60, 110, 120)}      # as in world/ground.js: texture and tint
 CROWN = {'tree':2.6}
+LAMPS = dict(lamp=(23, 178), lamp2=(12, 119), lampH=(44, 201), busstop=(8, 187))     # radius and brightness on the street, as in world/nightlights.js
+def lamp(A, x, y, r, c):
+    r /= 2; i, j = max(0, int(x-r)), max(0, int(y-r)); W = A[j:int(y+r)+1, i:int(x+r)+1]; Y, X = np.mgrid[j:j+W.shape[0], i:i+W.shape[1]]; W += c*.5*np.clip(1-np.hypot(X+.5-x, Y+.5-y)/r, 0, 1)**1.6
 def palettes():
     a = np.full((256, 3), 204, np.uint8); a[255] = (216, 211, 198); T = np.asarray(Image.open(os.path.join(ROOT, 'game/assets/tex/mat_c.webp')).convert('RGB'), np.float64)/255; w = T.shape[1]//8; b = np.full((256, 3), .5)
     for k, c in COL.items(): a[k] = [round(v*255) for v in c]
@@ -194,8 +207,8 @@ def main(only):
             h['q'] = q
             for i in range(int(h['bb'][0]//32), int(h['bb'][2]//32)+1):
                 for j in range(int(h['bb'][1]//32), int(h['bb'][3]//32)+1): cell[i, j].append(h)
-    order = {n:i for i, n in enumerate(names(lambda R: [p[0] for p in R.m['props']]))}; keys = sorted(k for k in G if any(G[k][n] for n in ('gt', 'houses', 'props'))); lost = [k for k in G if k not in keys]; jobs, Qs, SB, SC = [], [], [], []; f32 = lambda L, n: np.array(L, np.float32).reshape(-1, n); PA, PR = palettes()
-    B0 = [min(k[0] for k in keys)*Q, min(k[1] for k in keys)*Q, (max(k[0] for k in keys)+1)*Q, (max(k[1] for k in keys)+1)*Q]; big = Image.new('RGB', ((B0[2]-B0[0])//2, (B0[3]-B0[1])//2), tuple(int(v) for v in PA[255])); far = np.zeros((big.size[1], big.size[0], 3))+PR[255]
+    order = {n:i for i, n in enumerate(names(lambda R: [p[0] for p in R.m['props']]))}; keys = sorted(k for k in G if any(G[k][n] for n in ('gt', 'houses', 'props'))); lost = [k for k in G if k not in keys]; jobs, Qs, SB, SC, TN, TP, TK, TS = [], [], [], [], [], [], [], []; f32 = lambda L, n: np.array(L, np.float32).reshape(-1, n); PA, PR = palettes()
+    B0 = [min(k[0] for k in keys)*Q, min(k[1] for k in keys)*Q, (max(k[0] for k in keys)+1)*Q, (max(k[1] for k in keys)+1)*Q]; big = Image.new('RGB', ((B0[2]-B0[0])//2, (B0[3]-B0[1])//2), tuple(int(v) for v in PA[255])); far = np.zeros((big.size[1], big.size[0], 3))+PR[255]; glow = np.zeros(far.shape[:2])
     for q in keys:
         g = G[q]; X, Y = q[0]*Q, q[1]*Q; ic = lambda P: (np.asarray(P, float).reshape(-1, 2)*20-[X*20, Y*20]).round().astype(np.int16); o = {}; meta = dict(i=q[0], j=q[1]); T = collections.defaultdict(list); nv = ni = 0
         for R, (i, j, v0, n, i0, m) in g['gt']:
@@ -232,8 +245,9 @@ def main(only):
             for h, D in zip(H, rec):                               # the far view
                 if int(h['bm'][3]) & 512: continue
                 for x, y, w, k, a in boxes(h['R'][0]): SB.append([round((x-X)*20), round((y-Y)*20), round(w*20), round(k*20), round(a*10000), round(float(h['bm'][4])*20), round(float(h['bm'][0])*20), styles.index(h['reg'].m['styles'][int(h['bm'][2])])]); SC.append([*(D['c1'].reshape(-1, 3)[h['d']] if D else (226, 212, 184)), min(255, int(h['bm'][1]))])
-        if g['props']:
-            P = sorted(g['props'], key=lambda p: (order[p[0]], p[3])); o['pp'] = ic([p[1] for p in P]); o['pa'] = np.array([p[2] for p in P], np.int16); o['pk'] = np.array([p[3] for p in P], np.uint32); meta['props'] = []; i = 0
+        TR = sorted((p for p in g['props'] if p[0] == 'tree'), key=lambda p: p[3]); TN.append(len(TR)); TP += [p[1] for p in TR] and ic([p[1] for p in TR]).reshape(-1, 2).tolist(); TK += [round(p[2][0]/1000) for p in TR]; TS += [p[2][1] for p in TR]   # trees are seen from far away: they stay whole
+        if any(p[0] != 'tree' for p in g['props']):
+            P = sorted((p for p in g['props'] if p[0] != 'tree'), key=lambda p: (order[p[0]], p[3])); o['pp'] = ic([p[1] for p in P]); o['pa'] = np.array([p[2] for p in P], np.int16); o['pk'] = np.array([p[3] for p in P], np.uint32); meta['props'] = []; i = 0
             for n, c in collections.Counter(p[0] for p in P).items(): meta['props'].append([n, i, c]); i += c
         if g['park']: o['park'] = f32([w for w, k in g['park']], 4); o['sk'] = np.array([k for w, k in g['park']], np.uint32)
         if g['sig']: o['sg'] = f32(g['sig'], 6)
@@ -246,6 +260,8 @@ def main(only):
         for h in near:
             for r in h['R']: dr.line(xy(r)+xy(r[:1]), fill=(157, 145, 124), width=2)
         im = im.resize((Q*2, Q*2), Image.BOX); im.save(OUT+'q/%d_%d.webp' % q, quality=66, method=6); at = ((X-B0[0])//2, (B0[3]-Y-Q)//2); big.paste(im.resize((Q//2, Q//2), Image.BOX), at)
+        for n, (x, y), a, k in g['props']:
+            if n in LAMPS: lamp(glow, (x-B0[0])/2, (B0[3]-y)/2, *LAMPS[n])
         green = Image.new('L', (Q*2, Q*2), 0); dr = ImageDraw.Draw(green)
         for n, (x, y), a, k in g['props']:
             if n in CROWN: r = CROWN[n]*max(.5, a[1]/1000)*2; dr.ellipse([(x-X)*2-r, (Y+Q-y)*2-r, (x-X)*2+r, (Y+Q-y)*2+r], fill=255)
@@ -259,9 +275,9 @@ def main(only):
         P = np.pad(tg, 1, constant_values=-32768); e = tg.copy()
         for r in (P[1:-1, :-2], P[1:-1, 2:], P[:-2, 1:-1], P[2:, 1:-1]): m = (e == -32768) & (r != -32768); e[m] = r[m]
         tg = e
-    un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], trench=[r for R in RS for r in R.m.get('trench') or []], constr=[r for R in RS for r in R.m.get('constr') or []], quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
-    B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-    big.save(OUT+'map.webp', quality=72, method=6); Image.fromarray((np.clip(far, 0, 1)**(1/2.2)*255).round().astype(np.uint8)).save(OUT+'far.webp', quality=66, method=6)
+    un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], **{k:[r for R in RS for r in R.m.get(k) or []] for k in ('trench', 'constr', 'mil')}, quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
+    B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['lk'] = np.array(lanes(W, L), np.uint8); B['tn'] = np.array(TN, np.uint16); B['tp'] = np.array(TP, np.int16).reshape(-1, 2); B['tk'] = np.array(TK, np.uint8); B['ts'] = np.array(TS, np.uint16); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    big.save(OUT+'map.webp', quality=72, method=6); v = np.minimum(glow, 255)/127.5; Image.fromarray(np.dstack([np.clip(far, 0, 1)**(1/2.2)*255, np.minimum(255, 255*1.12*v/(v+.74))]).round().astype(np.uint8), 'RGBA').save(OUT+'far.webp', quality=66, alpha_quality=40, method=6, exact=True)
     if not only:
         want = {OUT+'q/%d_%d.' % k+e for k in keys for e in ('pack.json', 'webp')}
         for f in glob.glob(OUT+'q/*'):
