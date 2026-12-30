@@ -42,7 +42,7 @@ export class Drivers {
   /** once per tick: takes up the curve of the next crossing (and of the one right behind it), notes how far he is on it */
   track(c) {
     const l = c.link, n = c.nextLink, m = n ? min(c.nextLane, n.off.length-1) : 0; let T = c.tw; if (T && T.n === l) { c.tu = this.along(T, max(0, c.tu), c.x, c.z); if (c.tu > T.len-.6) { T = c.tw = c.t2w; c.t2w = null; c.tu = -1; } } else if (T && T.l !== l) T = c.tw = c.t2w = null;
-    const N = T && T.n === l ? c.t2w : T; if (N && (N.l !== l || N.n !== n || N.i !== c.lane || N.m !== m)) { if (N === T) T = c.tw = null; else c.t2w = null; } if (n && !(T && T.n === l ? c.t2w : T) && l.len-c.s < 32 && this.bent(c, l, n)) { const K = this.turn(l, c.lane, n, m, this.K.extra(c) > 1.2); if (T) c.t2w = K; else { T = c.tw = K; c.tu = -1; } }
+    const N = T && T.n === l ? c.t2w : T; if (N && (N.l !== l || N.n !== n || N.i !== c.lane || N.m !== m)) { if (N === T) T = c.tw = null; else c.t2w = null; } if (n && !(T && T.n === l ? c.t2w : T) && l.len-c.s < 32 && (c.rider || this.bent(c, l, n))) { const K = c.rider ? this.g.town.riders.curve(l, n) : this.turn(l, c.lane, n, m, this.K.extra(c) > 1.2); if (T) c.t2w = K; else { T = c.tw = K; c.tu = -1; } }
     if (T && T.l === l) c.tu = c.s > l.len-T.a ? this.along(T, max(0, c.tu), c.x, c.z) : -1;
   }
   /** does the way bend, or does the lane go on somewhere to the side? asked once per street and lane */
@@ -51,7 +51,7 @@ export class Drivers {
   point(c, d, out) {
     let T = c.tw, l = c.link, s = c.s+d, k = c.lane; if (T && c.tu >= 0) { const u = c.tu+d; if (u < T.len) return this.on(T, u, out); s = T.b+u-T.len; l = T.n; k = T.m; T = c.t2w && c.t2w.l === l ? c.t2w : null; }
     if (T && s > l.len-T.a) { const u = s-l.len+T.a; if (u < T.len) return this.on(T, u, out); s = T.b+u-T.len; l = T.n; k = T.m; } else if (s > l.len && l === c.link && c.nextLink) { s -= l.len; l = c.nextLink; k = min(c.nextLane, l.off.length-1); }
-    s = min(s, l.len); return this.g.graph.at(l, s, l.off[k]+(c.dodge || 0)+(c.lat || 0)+this.swerve(l, k, s, this.wide(c)), out);
+    s = min(s, l.len); return this.g.graph.at(l, s, c.rider ? this.g.town.riders.side(l, s)+(c.rider.out || 0) : l.off[k]+(c.dodge || 0)+(c.lat || 0)+this.swerve(l, k, s, this.wide(c)), out);
   }
   /** bends inside a street: [s, speed there ...]; pin = nothing for a bus */
   slow(l) {
@@ -86,7 +86,7 @@ export class Drivers {
   ahead(c) {
     const H = this.hit, g = this.g, p = g.player; H.d = 1e9; H.v = 0; this.way(c); if (p) { const v = p.car?.v; if (p.car !== c) { if (v) this.body(c, p.car, v); else this.see(c, p.x, p.z, 0, 0, .3); } }
     for (const o of this.K.active) { if (o === c || o.gone || o === p?.car || o.link === c.link && o.lane === c.lane && o.ai || o.slot !== undefined && !o.moved) continue; const v = o.v; if (!v) continue; if ((v.x-c.x)**2+(v.z-c.z)**2 > 2200) continue; if (o.ai && o.link === c.link) { const f = c.s+this.half(c)-o.s-this.half(o); if (f > .3 || f > -.3 && c.id < o.id) continue; } this.body(c, o, v); if (o.piled && !c.whim) this.see(c, v.x-sin(c.yaw)*5, v.z-cos(c.yaw)*5, 0, 0, .85); }
-    this.zip(c, H); g.people?.block?.(c, this.man ||= (x, z, v, r) => this.see(this.now, x, z, 0, 0, r), this.now = c); return H.d < 1e9 ? H : null;
+    g.town?.riders.see(c, this); if (!c.rider) this.zip(c, H); g.people?.block?.(c, this.man ||= (x, z, v, r) => this.see(this.now, x, z, 0, 0, r), this.now = c); return H.d < 1e9 ? H : null;
   }
   /** two lanes become one: whoever is behind lets the other in, the nearer the place the bigger the gap */
   zip(c, H) { const l = c.link, n = c.nextLink, left = l.len-c.s; if (!n || l.off.length < 2 || left > 50) return; const m = min(c.nextLane, n.off.length-1); for (let i = 0; i < l.off.length; i++) if (i !== c.lane) for (const o of l.cars[i]) { if (o.nextLink !== n || min(o.nextLane, n.off.length-1) !== m || o.s < c.s-.01 || abs(o.s-c.s) <= .01 && o.id < c.id) continue; const d = max(.4, o.s-c.s-this.half(o)-this.half(c)+max(0, left-10)*.4); if (d < H.d) { H.d = d; H.v = o.speed || 0; } } }

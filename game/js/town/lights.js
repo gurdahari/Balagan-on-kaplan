@@ -20,7 +20,7 @@ export class Lights {
     if (g.police?.watch(c.x, c.z)) { this.last = T; if (again || g.heat.level || c.v.speed > FINE.fast) { g.heat.add(FINE.heat, 'red', c.x, c.z); return; } this.fine(TEXT.cop, name); return; }
     if (!G.sig[l.sig].cam || /bicycle|ebike|escooter/.test(c.type)) return; g.sound.play('camera_shutter', { vol:.55 }); g.missions?.panel?.flash?.(); g.after(.35, () => g.sound.play('camera_shutter', { vol:.45, rate:1.1 })); this.fine(TEXT.red, name);
   }
-  fine(L, name) { const g = this.g, [he, en] = any(L), f = (s, n) => s.replace('{street}', n || ''); g.after(FINE.wait[0]+R()*(FINE.wait[1]-FINE.wait[0]), () => { g.missions?.pay?.(-FINE.red, TEXT.what); g.missions?.sms?.(TEXT.from, { he:f(he, name?.[0]), en:f(en, name?.[1] || name?.[0]) }); }); }
+  fine(L, name) { const g = this.g, [he, en] = any(L), f = (s, n) => s.replace('{street}', n || ''); g.after(FINE.wait[0]+R()*(FINE.wait[1]-FINE.wait[0]), () => { g.missions?.pay?.(-Math.min(g.player.money || 0, FINE.red), TEXT.what); g.missions?.sms?.(TEXT.from, { he:f(he, name?.[0]), en:f(en, name?.[1] || name?.[0]) }); }); }
   // ------------------------------------------------------------------ at the kerb
   /** who crosses at red? One of those who wait says something, the other one has an answer */
   kerb(c) {

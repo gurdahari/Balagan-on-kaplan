@@ -17,6 +17,7 @@ import { Rhythm } from './rhythm.js';
 import { Ways } from './ways.js';
 import { Goals } from './goals.js';
 import { Lights } from './lights.js';
+import { Riders } from './riders.js';
 const R = Math.random, fr = v => v-Math.floor(v), Q1 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), VP = new THREE.Matrix4(), VF = new THREE.Frustum(), SP = new THREE.Sphere(), PG = 5, CELL = 64, KEY = 4096;
 const list = s => s.split(' ').map(q => { const [a, b] = q.split(':'); return [a, +b || 1]; }), one = L => L[Math.floor(R()*L.length)], pick = L => { let s = 0; for (const q of L) s += q[1]; s *= R(); for (const q of L) if ((s -= q[1]) <= 0) return q[0]; return L[0][0]; };
 const T = Object.fromEntries(Object.entries(TYPES).map(([k, t]) => [k, { ...t, k, fig:list(t.fig), way:t.way ? list(t.way) : [['plain', 1]], tie:t.tie ? list(t.tie) : null, co:t.co || 0, v:t.v || 1 }])), GR = Object.fromEntries(Object.entries(GROUPS).map(([k, s]) => [k, s.split(' ')]));
@@ -26,7 +27,7 @@ const STAND = { text:['phone_text'], call:['phone_talk'], smoke:['smoke'], wait:
 const ROLE = { phone_text:'text', smoke:'smoke', talk_neutral_1:'talk', talk_excited:'talk', listen:'arms', phone_talk:'text', sit:'chair' };
 export class Town {
   constructor(g) {
-    this.g = g; this.lights = new Lights(g); const Rh = g.R.preset; this.on = true; this.t = 0; this.list = []; this.sum = 0; this.nf = 0; this.ms = 0; this.tw = 0; this.tc = 0; this.tg = 0; this.hi = 0; this.free = []; this.cu = crowdSet(); this.cu.uCr2.value.w = 1; this.road = []; this.cells = new Map(); this.near = []; this.px = this.pz = 1e9; this.whole = 30; this.stats = { made:0, up:0, down:0 }; this.wide = 0; this.L = null; this.pages = null;
+    this.g = g; this.lights = new Lights(g); this.riders = new Riders(g); const Rh = g.R.preset; this.on = true; this.t = 0; this.list = []; this.sum = 0; this.nf = 0; this.ms = 0; this.tw = 0; this.tc = 0; this.tg = 0; this.hi = 0; this.free = []; this.cu = crowdSet(); this.cu.uCr2.value.w = 1; this.road = []; this.cells = new Map(); this.near = []; this.px = this.pz = 1e9; this.whole = 30; this.stats = { made:0, up:0, down:0 }; this.wide = 0; this.L = null; this.pages = null;
   }
   /** as soon as the first figures are there */
   begin() {
@@ -172,7 +173,7 @@ export class Town {
   // ------------------------------------------------------------------ frame
   update(dt, force) {
     this.lights.update(dt); if (!this.on) return; if (!this.L && !this.begin()) return; const g = this.g, P = g.player.pos, cam = g.R.cam, t0 = performance.now(), W = this.ways; this.t += dt; if (this.queue.length) this.photos(this.first && this.queue.length > 14 || force); if (this.can.size < 6) return;
-    VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); VF.setFromProjectionMatrix(VP); const jump = this.rhythm.update(dt, force); if (jump || Math.hypot(P.x-(this.lx ?? P.x), P.z-(this.lz ?? P.z)) > 90) this.fresh(); this.lx = P.x; this.lz = P.z;
+    VP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); VF.setFromProjectionMatrix(VP); const jump = this.rhythm.update(dt, force); if (jump || Math.hypot(P.x-(this.lx ?? P.x), P.z-(this.lz ?? P.z)) > 90) { this.fresh(); this.riders.first = true; } this.lx = P.x; this.lz = P.z; this.riders.update(dt);
     const Rh = this.rhythm; if (this.first) { this.px = 1e9; this.goals.refresh(P, this.L.r, true, Rh.day, Rh.hour); W.work(1e9); this.census(P); this.seats(P); this.trade(P, true); this.first = false; } else if (dt > 0) { W.work(700); if ((this.tg -= dt) <= 0) { this.tg = .25; this.goals.refresh(P, this.L.r, false, Rh.day, Rh.hour); } if ((this.tc -= dt) <= 0) { this.tc = .4; this.census(P); } else if ((this.ts = (this.ts || 0)-dt) <= 0) { this.ts = .9; this.seats(P); } if ((this.tw -= dt) <= 0) { this.tw = .15; this.trade(P); } }
     const t = this.t, L = this.list, road = this.road; road.length = 0; if (dt > 0) for (let i = L.length-1; i >= 0; i--) { const c = L[i]; if (c && c.st !== 'whole' && c.t1 <= t) this.step(c, t); }
     // whoever is on the road can be seen by the drivers

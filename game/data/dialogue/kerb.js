@@ -12,6 +12,13 @@ export const LINES = {
     ['jay_09', 'יפה מאוד! כל הכבוד! ועכשיו בעיניים עצומות!', "Very nice! Well done! And now with your eyes closed!", { mood:.7, shout:true }],
     ['jay_10', 'רגע, אם כולם עוברים, גם אני {עובר|עוברת}? ... לא. {אני אדם|אני אישה} של עקרונות. ... עוד שנייה.', "Wait, if everybody crosses, do I cross too? ... No. I'm a person of principles. ... One more second.", { mood:.1 }],
   ],
+  ride_gone: [ // a courier comes back, and what he rode is no longer there
+    ['rdg_01', 'היי! ... היי! זה שלי! יש שם פד תאי חם בתיק!', "Hey! ... Hey! That's mine! There's hot pad thai in the bag!", { mood:.9, shout:true }],
+    ['rdg_02', 'גנב! תפסו! ... לפחות תמסור את ההזמנה! קומה שלוש!', "Thief! Stop him! ... At least deliver the order! Third floor!", { mood:.95, shout:true }],
+    ['rdg_03', 'לא. לא, לא, לא. ... חצי דקה! חצי דקה הייתי למעלה!', "No. No, no, no. ... Half a minute! I was upstairs for half a minute!", { mood:.9, shout:true }],
+    ['rdg_04', 'מה אני {אומר|אומרת} ללקוח עכשיו? שהפיצה ברחה?!', "What do I tell the customer now? That the pizza ran away?!", { mood:.85, shout:true }],
+    ['rdg_05', 'יש לי עוד ארבע שנים תשלומים על זה! ארבע!', "I've got four more years of payments on that! Four!", { mood:.95, shout:true }],
+  ],
   jay_back: [
     ['jab_01', 'אין מכוניות! בשביל מי אני {עומד|עומדת}, בשביל הנורה?', "There are no cars! Who am I standing for, the light bulb?", { mood:.5 }],
     ['jab_02', 'כבר חיכיתי היום! בדואר!', "I've already done my waiting today! At the post office!", { mood:.5 }],

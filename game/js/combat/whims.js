@@ -12,7 +12,7 @@ export class Whims {
   constructor(K) { this.K = K; this.g = K.g; this.now = null; this.try_ = 0; }
   // ------------------------------------------------------------------ looking around
   /** cars with an ordinary driver near the player */
-  cars(bike) { const g = this.g, P = g.player.pos, L = []; for (const c of g.cars.active) { if (!c.ai || !c.v || c.whim || !!c.v.bike !== !!bike || c.duty || c.mission || c.piled || !c.link || c.v.uy < .8) continue; const d = dist2(c.x, c.z, P.x, P.z); if (d < 76*76 && d > 10*10) L.push(c); } return L.sort(() => R()-.5); }
+  cars(bike) { const g = this.g, P = g.player.pos, L = []; for (const c of g.cars.active) { if (!c.ai || !c.v || c.whim || c.rider || !!c.v.bike !== !!bike || c.duty || c.mission || c.piled || !c.link || c.v.uy < .8) continue; const d = dist2(c.x, c.z, P.x, P.z); if (d < 76*76 && d > 10*10) L.push(c); } return L.sort(() => R()-.5); }
   hl(c) { return this.g.look.model(c.type).len/2; }
   /** the next one in the same lane: free distance between the bumpers */
   lead(c) { const l = c.link; let b = null, gap = 1e9; for (const o of l.cars[c.lane]) if (o !== c && o.s > c.s && o.s-c.s < gap) { gap = o.s-c.s; b = o; } if (!b && c.nextLink) { const left = l.len-c.s; for (const o of c.nextLink.cars[c.nextLane] || []) if (o.s+left < gap) { gap = o.s+left; b = o; } } return b ? { o:b, gap:gap-this.hl(c)-this.hl(b) } : null; }
