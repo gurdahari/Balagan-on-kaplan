@@ -42,7 +42,7 @@ export const WHEELS = {
   bus:['נהג האוטובוס|נהגת האוטובוס', 'the bus driver', ''], truck:['נהג המשאית|נהגת המשאית', 'the lorry driver', ''], sherut:['נהג מונית השירות|נהגת מונית השירות', 'the driver of the shared taxi', ''],
   scooter:['הרוכב על הקטנוע|הרוכבת על הקטנוע', 'the rider of the moped', ''], motorbike:['הרוכב על האופנוע|הרוכבת על האופנוע', 'the rider of the motorbike', ''],
 };
-export const PACE = { every:[10, 26], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
+export const PACE = { every:[8, 20], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
 /** what the player is asked when somebody wants something from him: [question, [[answer, kind, price], ...]] */
 export const OFFERS = {
   demand:[['משלמים על הנזק?', 'Pay for the damage?'], [[['לשלם 50 ₪', 'Pay 50 shekels'], 'pay', 50], [['לסרב', 'Refuse'], 'refuse']]],
