@@ -19,6 +19,7 @@ def spell(t, man): t = re.sub(r'(?<=\d)[,.](?=\d{3}\b)', '', t); return re.sub(r
 def refs(t):
     """ways to write down what was asked for: ת׳ is short for את ה"""
     t = re.sub(r'\([^)]*\)|\[[^\]]*\]', ' ', t); out = {t, re.sub('קמ[״"]ש', 'קילומטר לשעה', t)}
+    out |= {re.sub(r'(?<![א-ת])(אמ+מ|אה+ה|המ+מ|אהמ)(?![א-ת])[ ,.!?]*', '', q) for q in out}          # hesitating is no word
     if 'ת׳' in t or "ת'" in t: out |= {re.sub(r"ת[׳']ה?", 'את ה', t), re.sub(r"ת[׳']", 'את ', t), re.sub(r"ת[׳']", 'ת', t)}
     return out
 LIKE = str.maketrans('קטע', 'כתא')      # letters that sound the same today

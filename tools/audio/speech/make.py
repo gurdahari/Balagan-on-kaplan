@@ -227,6 +227,10 @@ def todo(a):
         f.write('heard\tid\tvoice\tsaid to\tmodel\tcharacters\tcredits\tcredits so far\ttext\n')
         for t in T: d = spoken(t, conf); c = len(d)*E.price_of[model(t, a)]; s += c; f.write(f"{t['heard']:.2f}\t{t['id']}\t{t['voice']}\t{t['to'] or ''}\t{model(t, a)}\t{len(d)}\t{c:.1f}\t{s:.0f}\t{d}\n")
     print(len(T), 'recordings still to make,', round(s), 'credits, in still_to_record.tsv; the most heard come first')
+    A, F = collections.Counter(t['u']['file'] for t in chosen(a)), collections.OrderedDict()
+    for t in sorted(T, key=lambda t: t['u']['file']): q = F.setdefault(t['u']['file'], collections.Counter()); q[model(t, a)] += len(spoken(t, conf)); q['n'] += 1
+    for f in A: q = F.get(f, {}); print(f"| {f} | {A[f]-q.get('n', 0)} | {q.get('n', 0)} | {q.get('v4', 0):,} | {q.get('turbo', 0):,} | {sum(q.get(m, 0)*E.price_of[m] for m in ('v4', 'turbo')):,.0f} |")
+    print('| all |', sum(A.values())-len(T), '|', len(T), '|', ' | '.join(f"{sum(q[m] for q in F.values()):,}" for m in ('v4', 'turbo')), '|', f'{s:,.0f} |')
 def fails(a):
     S = load(f'{WORK}/state.json', {}); T = {name(t):t for t in chosen(a)}
     for n, r in S.items():
