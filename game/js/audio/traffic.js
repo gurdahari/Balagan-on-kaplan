@@ -25,7 +25,7 @@ export class Traffic {
     const S = this.sirens; for (let i = S.length-1; i >= 0; i--) { const q = S[i]; if (q.c.siren && !q.c.gone && q.c !== mine && this.moves(q.c)) continue; q.h.stop(.3); S.splice(i, 1); } for (const T of [C.traffic, C.active]) for (const c of T) if (c.siren && c !== mine && S.length < 2 && !c.gone && this.moves(c) && dist2(c.x, c.z, p.x, p.z) < 420*420 && !S.some(q => q.c === c)) S.push({ c, h:A.loop(c.type === 'ambulance' || c.id%3 ? 'siren_wail_loop' : 'siren_yelp_loop', { vol:1, x:c.x, y:c.y+1.6, z:c.z, ref:17, roll:1, bus:'cars', echo:.4, rate:.97+c.id%5*.015 }) });
     const m = mine?.siren ? 1 : 0; if (m && !this.own) this.own = A.loop('siren_wail_loop', { vol:.5, bus:'body' }); else if (!m && this.own) { this.own.stop(.15); this.own = null; }
   }
-  moves(c) { return Math.abs(c.v?.speed ?? c.speed ?? 0) > 1.5 || (c.sirenT || 0) > this.g.time || c.chase; }
+  moves(c) { return !c.hush && (Math.abs(c.v?.speed ?? c.speed ?? 0) > 1.5 || (c.sirenT || 0) > this.g.time || c.chase); }
   /** open windows, bass first, the rest only when it is close */
   tune(dt) {
     const g = this.g, A = this.A, P = A.space, low = g.R.preset === 'low'; if ((this.tt = (this.tt || 0)-dt) <= 0) { this.tt = .5; let b = null, bd = 60*60; for (const c of this.list) if (hash(c.id, 77) < .13 && !BIG.test(c.type) && !TWO.test(c.type) && c.sd < bd) { bd = c.sd; b = c; } if (this.mc && this.mc !== b && (!b || this.mc.sd > 62*62 || this.mc.gone)) { this.mh.stop(.5); this.mc = null; } if (b && !this.mc) { this.mc = b; this.md = {}; this.mh = A.loop(TUNES[b.id%4], { vol:0, x:b.x, y:b.y+1, z:b.z, ref:6, roll:1.35, bus:'cars', echo:low ? 0 : .12 }); } }

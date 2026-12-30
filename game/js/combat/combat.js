@@ -10,13 +10,15 @@ import { Rescue } from './rescue.js';
 import { Status } from './status.js';
 import { Arms } from './arms.js';
 import { Aim } from './aim.js';
+import { Heat } from './heat.js';
+import { Police } from './police.js';
 import { BRK } from '../fx/breakables.js';
 import { MOVES, COMBO, ARMED, ZONE, HOLD, KO, PLAYER, SND } from '../../data/weapons.js';
 const GT = new Float32Array(NB*7), S7 = new Float32Array(7), W0 = new Float32Array(6), W1 = new Float32Array(6), V1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), H1 = new Float32Array(6), H2 = new Float32Array(6), any = L => L[Math.random()*L.length|0], SOLID = groups(0xffff, G.STATIC|G.THIN|G.CAR|G.PROP), STUFF = { metal_clang:'metal', bin_hit:'metal', crash_light:'wood', crash_medium:'metal' };
 /** pieces of the ragdoll by the capsule that was hit */
 const PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
 export class Combat {
-  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.B = {}; }
+  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.heat = new Heat(this); this.police = new Police(this); this.B = {}; }
   rand() { return Math.random(); }
   /** the fighter that belongs to a person */
   of(o) { return o === 'player' ? this.me : o.f ||= new Fighter(this, o); }
@@ -148,7 +150,7 @@ export class Combat {
   /** gets up from a chair without a word */
   unseat(p) { if (p.spot) { p.spot.occ--; p.spot = null; } p.group = null; p.hold(null); p.arms = null; p.pose = null; p.state = 'walk'; p.edge = null; }
   /** the damage itself */
-  hurt(V, d, A, z, how, ko) { if (V.me) V.o.hurt(d*PLAYER.armour, { by:A.o, how, fight:true }); else this.g.people.harm(V.o, d, A.me ? 'player' : A.o, how, { ko, zone:z }); }
+  hurt(V, d, A, z, how, ko) { if (V.me) { d *= PLAYER.armour; const P = V.o, c = A.o?.co; if (c && how !== 'gun' && P.health-d < 4) { d = Math.max(0, P.health-4); if (!P.hero.rag) P.fall([P.vx*.5, .3, P.vz*.5]); this.police.bust = 9; } P.hurt(d, { by:A.o, how, fight:true }); } else this.g.people.harm(V.o, d, A.me ? 'player' : A.o, how, { ko, zone:z }); }
   // ------------------------------------------------------------------ a mark under the one the player has in view
   marker(dt) {
     const g = this.g, f = this.me, F = f.foe, on = !!F && F.up && (f.guard || f.tense > 0 || g.player.aiming) && !g.player.car; this.mv = damp(this.mv || 0, on ? 1 : 0, on ? 14 : 8, dt); if (this.mv < .02) { if (this.mk) this.mk.visible = false; return; }
@@ -158,5 +160,5 @@ export class Combat {
   /** what the hands do beside the legs: throwing, putting on handcuffs */
   handle(dt) { for (const f of this.hands) { const h = f.hand; if (!h || !f.alive || f.lying) { f.hand = null; this.hands.delete(f); continue; } h.t += dt; if (h.fn && h.t >= h.at) { const q = h.fn; h.fn = null; q(); } if (h.t >= h.end) { if (f.hand === h) f.hand = null; if (!f.hand) this.hands.delete(f); } } }
   /** once per frame with the other systems */
-  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.status.update(dt); }
+  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
 }
