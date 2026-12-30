@@ -8,7 +8,7 @@ const FLIGHT = ['slip', [120, -58.9], [215, -58.9]];
 const WAITS = [[['rafi', 'גדי? כן, אני בדרך! לא, לא עומד, מי אמר שאני עומד?', 'Gadi? Yes, I am on my way! No, I am not standing still, who says I am standing still?']], [['rafi', 'רגע, יש הודעה בקבוצה של הבניין...', 'Hang on, there is a message in the house committee group...']], [['rafi', 'אדום זה אדום. גם לגנבים יש רישיון.', 'Red means red. Thieves have a licence too.']]];
 const SPY = [['rafi', 'היי! זה קטנוע מושכר!', 'Hey! This scooter is rented!'], ['rafi', 'לא על הברך! יש לי כמון בכיס!', 'Not the knee! I have cumin in my pocket!'], ['rafi', 'גדי לא משלם לי על זה!', 'Gadi does not pay me for this!']];
 export const FIRST = {
-  id:'first', title:{ he:'משמרת ראשונה', en:'First Shift' }, sub:{ he:'שלוש מנות, קטנוע אחד, אפס סבלנות', en:'Three portions, one scooter, zero patience' }, who:'mazal', at:'counter', host:{ at:'mazal', fixed:1, ground:.28, pose:'work_counter' }, around:{ bike }, pay:250, hours:16.2, weather:'clear',
+  id:'first', title:{ he:'משמרת ראשונה', en:'First Shift' }, sub:{ he:'שלוש מנות, קטנוע אחד, אפס סבלנות', en:'Three portions, one scooter, zero patience' }, who:'mazal', at:'counter', road:[-116,-62.6,1.4], host:{ at:'mazal', fixed:1, ground:.28, pose:'work_counter' }, around:{ bike }, pay:250, hours:16.2, weather:'clear',
   invite:{ he:'נשמה, השליח שלי ברח עם הטחינה. יש לי שלוש הזמנות, קטנוע אחד ואפס סבלנות. בדוכן בקפלן, עכשיו.', en:'Sweetheart, my courier ran off with the tahini. I have three orders, one scooter and zero patience. The kiosk on Kaplan, now.' },
   bump:(m, dv) => m.add('hot', -Math.min(.12, dv*.012)),
   bonus:[{ t:{ he:'בלי אף תאונה', en:'Not a single crash' }, ok:m => m.dents === 0 }, { t:{ he:'הפלאפל הגיע רותח', en:'Delivered piping hot' }, ok:m => m.F.hot > .55 }, { t:{ he:'רפי קיבל דחיפה או שתיים', en:'Rafi got a nudge or two' }, ok:m => m.F.bumps > 0 }],
@@ -55,5 +55,12 @@ export const FIRST = {
         ['rafi', 'אז מה המתכון?', 'So what is the recipe?'],
         ['mazal', 'לטגן טרי, ולהגיש לכולם. בוא, חמוד, לשבת. גם מרגלים צריכים לאכול.', 'Fry it fresh and serve everybody. Come, sweetie, sit down. Even spies have to eat.']] }] },
   ],
+  // afterwards: what strangers tell each other about it (tale), what passers-by say to the player (fame)
+  tale:[['סבתא מזל עצרה גנב של מתכונים עם טחינה גולמית, ו{מישהו|מישהי} על קטנוע {הביא|הביאה} לה אותו עד הדוכן', 'Savta Mazal stopped a recipe thief with raw tahini, and somebody on a scooter drove him right up to her kiosk'], ['המתכון הסודי של סבתא מזל הוא דף ריק. שלושים שנה גונבים לה דף ריק', 'Savta Mazal\'s secret recipe is an empty sheet. For thirty years people have been stealing an empty sheet from her']],
+  fame:[['זה מהפלאפל של סבתא מזל! ראיתי את המרדף מהמרפסת. עשר.', 'From Savta Mazal\'s falafel! I saw the chase from my balcony. Ten out of ten.'], ['סליחה, רק שאלה אחת: שלושה עשר גרם של מה?', 'Excuse me, only one question: thirteen grams of what?'], ['סבתא מזל סיפרה לכל התור. לכל התור! חיכיתי שעה, והיה שווה.', 'Savta Mazal told the whole queue. The whole queue! I waited an hour, and it was worth it.']],
+  later:{ gift:'food', say:[
+    [['mazal', 'נשמה! לשבת, לאכול. אצלי מי שרודף אחרי גנבים לא משלם.', 'Sweetheart! Sit, eat. At my place whoever chases thieves does not pay.'], ['me', 'ומי שלא רודף?', 'And whoever does not?'], ['mazal', 'משלם, אבל עם חיוך.', 'Pays, but with a smile.']],
+    [['mazal', 'גדי פתח דוכן לידי. קוראים לו ״כמעט מזל״.', 'Gadi has opened a stall next to mine. It is called "Almost Mazal".'], ['me', 'והפלאפל?', 'And the falafel?'], ['mazal', 'כמעט פלאפל.', 'Almost falafel.']],
+    [['mazal', 'שני הצדדים עומדים אצלי באותו תור. ביקשו חריף, והסכימו שזה לא מספיק חריף. היסטוריה!', 'Both sides stand in the same queue here. They asked for hot sauce and agreed that it is not hot enough. History!'], ['mazal', 'הנה מנה. ולא להגיד תודה, להגיד עוד.', 'Here, a portion. Do not say thank you, say more.']] ] },
   end:[{ who:'gadi', after:9, t:{ he:'שאלה תאורטית לחלוטין: מה זה ״לטגן טרי״? באיזו טמפרטורה??', en:'A purely theoretical question: what does "fry it fresh" mean? At what temperature??' } }],
 };

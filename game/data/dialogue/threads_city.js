@@ -48,6 +48,9 @@ export const THREADS = [
       ['b16','b','ומילה אחת היא אומרת לא נכון. ״להתראות.״ היא אומרת אותה מהר.','And one word she gets wrong. "Goodbye." She says it quickly.',{ gives:'goodbye', sad:1, mood:.35 }],
       ['a17','a','זה באמת לא <אתה|את>. אצלכם בדלת זה לוקח חצי שעה.','That really is not you. At your door it takes half an hour.',{ do:'laugh', mood:.5 }],
       ['b17','b','כי תמיד מישהו שוכח משהו.','Because somebody always forgets something.',{ mood:.45 }] ],
+    hero:[
+      { id:'1', needs:['voice'], who:'b', say:['סליחה ששמעתי. <אתה יכול|את יכולה> להגיד לי רגע ״שיחתך חשובה לנו״?','Sorry, I could not help hearing. Could you say "your call is important to us" for me?'], ans:['״שיחתך חשובה לנו.״ ... בחיים לא התכוונתי לזה ככה.','"Your call is important to us." ... I have never meant it so much.'], do:'laugh' },
+      { id:'2', needs:['sixty'], who:'b', say:['גם אני {אומר|אומרת} תודה לזאת מהאוטובוס.','I say thank you to the one on the bus, too.'], ans:['אז היא שומעת שניים ביום. זה כבר קהל.','Then she hears two a day. That is an audience.'], do:'heart' } ],
     ends:[
       { id:'letter', if:'a.brave>.5', fact:'letter', say:[
         ['x2','a','מחר בתשע אנחנו מתקשרים. לא אליה. לבן אדם.','Tomorrow at nine we ring them. Not her. A human being.',{ do:'point', mood:.6 }],
@@ -115,6 +118,8 @@ export const THREADS = [
       ['c8','c','לא. אבל כל ערב היא שמה אודם כדי להוריד את הזבל.','No. But every evening she puts on lipstick to take the rubbish down.',{ do:'whisper', at:'b', mood:.5 }],
       ['b10','b','היא יורדת ברגל! מאז שבועות היא לא נכנסת למעלית!','She walks down! Since Shavuot she has not set foot in the lift!',{ gives:'lipstick', do:'big', mood:.6 }],
       ['a12','a','הוא במעלית, היא במדרגות. חצי שנה.','He is in the lift, she is on the stairs. For half a year.',{ do:'sigh', mood:.35 }] ],
+    hero:[
+      { id:'1', needs:['stuck'], who:'c', say:['איזה בניין זה? יש לי תרמוס.','What building is that? I have got a thermos.'], ans:['המקום תפוס. כבר חצי שנה.','The place is taken. For half a year now.'], do:'no' } ],
     ends:[
       { id:'sign', if:'b.lawful>.4', fact:'sign', say:[
         ['x1','b','צריך לקלקל את המעלית.','We have to break the lift.',{ mood:.55 }],
@@ -184,6 +189,9 @@ export const THREADS = [
       ['a14','a','אני {נוסע|נוסעת}.','I am leaving.',{ sad:1, mood:.15 }],
       ['b15','b','ו<אתה נשאר|את נשארת>?','And are you staying?',{ mood:.25 }],
       ['a15','a','... לא.','... No.',{ wait:.8, sad:1, mood:.15 }] ],
+    hero:[
+      { id:'1', needs:['lior'], who:'b', say:['המאוורר הזה עוד למכירה?','Is that fan still for sale?'], ans:['נמכר. לי. ... <תיזהר|תיזהרי>, המוכר לא מספר הכול.','Sold. To me. ... Careful, the seller does not tell you everything.'], do:'point' },
+      { id:'2', needs:['coat'], who:'a', say:['במונטריאול מינוס שלושים זה עוד אביב.','In Montreal minus thirty still counts as spring.'], ans:['תודה. בדיוק מה שהיה חסר לי לשמוע.','Thank you. Just what I needed to hear.'], do:'sigh' } ],
     ends:[
       { id:'mother', if:'a.honest', fact:'mother', say:[
         ['x1','b','אז <תתקשר|תתקשרי> לאמא שלך.','Then ring your mother.',{ mood:.35 }],
@@ -251,6 +259,8 @@ export const THREADS = [
       ['a14','a','מי ייתן לך את הכדורים? מי ילך איתך כל יום?','Who will give you your pills? Who will walk with you every day?',{ do:'count', mood:.3 }],
       ['b15','b','הבן שלי. הוא בן חמישים ושתיים, הגיע הזמן שילמד ללכת.','My son. He is fifty-two, it is time he learned to walk.',{ mood:.55 }],
       ['a15','a','הוא לא יודע אפילו מי זה התאום.','He does not even know who the twin is.',{ do:'laugh', mood:.5 }] ],
+    hero:[
+      { id:'1', needs:['ended'], who:'a', say:['רק רגע. מי זה שעמד בדלת? פספסתי את ההתחלה.','Just a moment. Who was it at the door? I missed the beginning.'], ans:['הבעל הראשון. ... רגע, גם <אתה עוקב|את עוקבת>?','The first husband. ... Wait, do you follow it as well?'], do:'laugh' } ],
     ends:[
       { id:'ticket', if:'b.kind>.45', w:1.3, fact:'ticket', say:[
         ['x1','b','כמה עולה כרטיס?','How much is a ticket?',{ mood:.4 }],
@@ -318,6 +328,8 @@ export const THREADS = [
       ['b12','b','... השתקת אותן.','... You muted them.',{ sad:1, wait:.6, at:'c', mood:.2 }],
       ['c8','c','חשבתי שזאת תקלה.','I thought it was a bug.',{ do:'facepalm', sad:1, at:'b', mood:.1 }],
       ['a10','a','היא אומרת לך בוקר טוב. כבר יותר משנה.','She has been saying good morning to you. For more than a year.',{ gives:'muted', sad:1, at:'c', mood:.15 }] ],
+    hero:[
+      { id:'1', needs:['one'], who:'b', say:['רגע, אז מה האפליקציה שלכם עושה?','Wait, so what does your app do?'], ans:['... <אתה|את> מהמשקיעים?','... Are you one of the investors?'], do:'stop' } ],
     ends:[
       { id:'answered', w:1.3, fact:'answered', say:[
         ['x1','c','... סבתא? אני כאן.','... Grandma? I am here.',{ do:'call', sad:1, wait:1, at:'a', mood:.25 }],
@@ -387,6 +399,9 @@ export const THREADS = [
       ['a14','a','אני מול בניין, <אתה|את> ברכבת. איזו משפחה.','I in front of a building, you on a train. What a family.',{ do:'laugh', mood:.5 }],
       ['b15','b','... מישהו בבית יודע ש<אתה פה|את פה>?','... Does anybody at home know that you are here?',{ mood:.35 }],
       ['a15','a','לא. מישהו בבית יודע ש<אתה לא שוחה|את לא שוחה>?','No. Does anybody at home know that you do not swim?',{ mood:.45 }] ],
+    hero:[
+      { id:'1', needs:['poster'], who:'a', say:['סליחה, אבל מי נענע את השלג?','Sorry, but who was it that shook the snow?'], ans:['חבר. הוא גם עשה את הרוח.','A friend. He did the wind as well.'], do:'shrug' },
+      { id:'2', needs:['rides'], who:'b', say:['אני {מכיר|מכירה} אותך! הקרון השני, ליד החלון!','I know you! Second carriage, by the window!'], ans:['ששש. אני בבריכה.','Shh. I am at the pool.'], do:'whisper' } ],
     ends:[
       { id:'home', if:'b.kind>.4', w:1.3, fact:'home', say:[
         ['x1','b','<בוא|בואי> הביתה. היום.','Come home. Today.',{ do:'come', mood:.4 }],
@@ -457,6 +472,8 @@ export const THREADS = [
       ['a16','a','הוא משלם לפני הזמן, הוא שוטף כלים, והוא לא מדבר.','He pays early, he washes up, and he does not talk.',{ do:'count', mood:.55 }],
       ['b16','b','זה השותף הכי טוב שהיה לנו.','That is the best flatmate we have ever had.',{ mood:.5 }],
       ['a17','a','ואנחנו לא יודעים איך קוראים לו.','And we do not even know his name.',{ mood:.3 }] ],
+    hero:[
+      { id:'1', needs:['dishes'], who:'a', say:['אם הוא עוזב, אני {מחפש|מחפשת} חדר. ואני {שוטף|שוטפת} כלים.','If he leaves, I am looking for a room. And I wash up.'], ans:['ומה <אתה אומר|את אומרת> כשדופקים לך בדלת?','And what do you say when somebody knocks at your door?'], do:'think' } ],
     ends:[
       { id:'daniela', if:'b.curious>.35', w:1.5, fact:'oops', next:'th_ghost2', say:[
         ['x1','b','אני {כותב|כותבת} לדניאלה.','I am writing to Daniela.',{ do:'phone', mood:.45 }],
@@ -525,6 +542,8 @@ export const THREADS = [
       ['b13','b','זה שעוצר מול הבית. ... זה שתמיד מחכה לי כשאני {רץ|רצה}.','The one that stops opposite our house. ... The one that always waits for me when I run.',{ wait:.6, mood:.35 }],
       ['a14','a','הוא מחכה כי הוא יודע מי <אתה|את>.','He waits because he knows who you are.',{ mood:.35 }],
       ['b14','b','הוא אומר לי ״לילה טוב, {שכן|שכנה}״. כל יום חמישי. ואני עם אוזניות.','He says "good night, neighbour" to me. Every Thursday. And I have my headphones in.',{ gives:'waits', sad:1, mood:.2 }] ],
+    hero:[
+      { id:'1', needs:['waits'], who:'b', say:['נעים מקו הלילה? הוא חיכה לי פעם!','Naim of the night line? He waited for me once!'], ans:['גם <אתה שכן|את שכנה>?','Are you a neighbour as well?'], do:'laugh' } ],
     ends:[
       { id:'hello', if:'b.brave>.4', w:1.3, fact:'hello', say:[
         ['x1','a','מתי הוא עובר פה?','When does he come past here?',{ mood:.4 }],
@@ -590,6 +609,8 @@ export const THREADS = [
       ['a14','a','... רציתי להתאמן לפני. ולא היה לי עם מי.','... I wanted to practise first. And I had nobody to do it with.',{ do:'facepalm', sad:1, mood:.15 }],
       ['b14','b','אז התאמנת עליי, איך לפטר אותי.','So you practised on me how to dismiss me.',{ mood:.35 }],
       ['a15','a','<אתה היחיד שאומר|את היחידה שאומרת> לי את האמת.','You are the only one who tells me the truth.',{ sad:1, mood:.25 }] ],
+    hero:[
+      { id:'1', needs:['real'], who:'b', say:['תמסרו לשמוליק שאצלנו מחפשים אנשים.','Tell Shmulik that we are hiring.'], ans:['גם עם ספה?','With a sofa, too?'], do:'laugh' } ],
     ends:[
       { id:'upstairs', if:'a.kind>.45', w:1.2, fact:'upstairs', say:[
         ['x1','b','האמת? השיחה הייתה גרועה.','The truth? It was a bad talk.',{ mood:.4 }],
@@ -661,6 +682,9 @@ export const THREADS = [
       ['b15','b','בצל מביא לי דמעות.','Onions bring tears to my eyes.',{ sad:1, wait:.5, mood:.2 }],
       ['a16','a','... ואם זה סתם נימוס? בקופה משלמים על נימוס.','... And if it is only politeness? At a till they pay you for being polite.',{ mood:.3 }],
       ['b16','b','נימוס זה דקה. <אתה מקבל|את מקבלת> עשרים.','Politeness is one minute. You get twenty.',{ do:'point', mood:.5 }] ],
+    hero:[
+      { id:'1', needs:['twenty'], who:'a', say:['עשרים דקות על לימון? מה יש שם בקופה?','Twenty minutes for one lemon? What have they got at that till?'], ans:['... שירות טוב.','... Good service.'], do:'hair' },
+      { id:'2', needs:['plan'], who:'b', say:['ואולי <תגנוב|תגנבי> משהו גם בשבילי?','And could you perhaps steal something for me as well?'], ans:['כמה זה דחוף?','How urgent is it?'], do:'think' } ],
     ends:[
       { id:'asks', if:'a.brave>.5', fact:'asks', say:[
         ['x1','a','<תן|תני> לי את הלימון.','Give me the lemon.',{ mood:.5 }],
@@ -731,6 +755,8 @@ export const THREADS = [
       ['b15','b','החזיק אותו עוד חודשיים. היו אחלה חודשיים.','Kept it going for two more months. They were a great two months.',{ sad:1, mood:.3 }],
       ['a16','a','ולמה דווקא לי לא אמרת?','And why did you not say so to me, of all people?',{ mood:.25 }],
       ['b16','b','כי <אתה האמנת|את האמנת> בזה יותר ממני.','Because you believed in it more than I did.',{ sad:1, wait:.5, mood:.15 }] ],
+    hero:[
+      { id:'1', needs:['drafts'], who:'a', say:['ואיזה שיר עובד הכי טוב? גם לי חייבים.','And which song works best? Somebody owes me as well.'], ans:['שום שיר. עברתי לדיבורים לפני דקה.','None. I went over to talking a minute ago.'], do:'shrug' } ],
     ends:[
       { id:'weekly', if:'b.proud>.45', fact:'weekly', say:[
         ['x1','b','<תסתכל|תסתכלי> בטלפון. עכשיו.','Look at your phone. Now.',{ do:'phone', mood:.4 }],
@@ -801,6 +827,9 @@ export const THREADS = [
       ['a14','a','ביום ראשון יש פגישה, ואני {הנציג|הנציגה} של שני הצדדים.','There is a meeting on Sunday, and I represent both sides.',{ gives:'sunday', mood:.3 }],
       ['b15','b','<אתה תלחץ|את תלחצי> לעצמך יד!','You will be shaking hands with yourself!',{ do:'laughhard', mood:.75 }],
       ['a15','a','יש להם משרה אחת מיותרת. שלי או של טל. ומי שמחליט זה אני.','They have one job too many. Mine or Tal\'s. And I am the one who decides.',{ do:'sigh', gives:'cut', mood:.3 }] ],
+    hero:[
+      { id:'1', needs:['both'], who:'a', say:['סליחה, ופנסיה? גם פעמיים?','Sorry, and the pension? Twice as well?'], ans:['בזה {טל מטפל|טל מטפלת}.','Tal sees to that.'], do:'wipe' },
+      { id:'2', needs:['typeface'], who:'b', say:['אי אפשר ככה. איזה גופן ניצח?','You cannot leave it at that. Which typeface won?'], ans:['שלי. ... רגע, גם <אתה|את> מהחברה השנייה?','Mine. ... Wait, are you from the other company as well?'], do:'think' } ],
     ends:[
       { id:'stays', if:'a.funny>.4', w:1.2, fact:'stays', say:[
         ['x1','b','אז <תעיף|תעיפי> את טל.','Then throw Tal out.',{ mood:.55 }],
@@ -871,6 +900,8 @@ export const THREADS = [
       ['a14','a','ואני חשבתי שסתם נשאר לכם אורז.','And I thought you simply had some rice left over.',{ mood:.5 }],
       ['b14','b','גם נשאר אורז.','There was rice left over, too.',{ do:'laugh', mood:.6 }],
       ['a15','a','ומחר הוא יורד, וכל אחד חוזר לקיר שלו.','And tomorrow he comes down, and everybody goes back to his own wall.',{ sad:1, mood:.25 }] ],
+    hero:[
+      { id:'1', needs:['cactus'], who:'a', say:['סליחה, ומה שלום גרשון?','Sorry, and how is Gershon?'], ans:['קצת עצוב. תודה ששאלת. אף אחד לא שואל.','A little sad. Thank you for asking. Nobody ever does.'], do:'heart' } ],
     ends:[
       { id:'door', if:'a.brave>.45', fact:'door', say:[
         ['x1','a','לא. מחר בבוקר הוא נכנס דרך הדלת.','No. Tomorrow morning he comes in by the door.',{ mood:.5 }],
@@ -937,6 +968,8 @@ export const THREADS = [
       ['c8','c','ותשמעו את זה: הם אוספים אותך מתחת לבית. שלא <תעבור|תעברי> כביש לבד.','And listen to this: they fetch you from downstairs. So that you do not cross a road alone.',{ at:'a', gives:'escort', mood:.45 }],
       ['a11','a','אז הם יודעים שאני {ישן|ישנה}?','So they know that I am asleep?',{ at:'c', mood:.35 }],
       ['c9','c','כתוב: ״<הוא אמנם ישן|היא אמנם ישנה>, אבל <הוא תמיד מגיע|היא תמיד מגיעה>.״','It says: "Asleep, it is true, but always there."',{ wait:.4, at:'a', mood:.4 }] ],
+    hero:[
+      { id:'1', needs:['job'], who:'a', say:['רגע, <אתה השקט|את השקטה>! עזבתי בגללך עבודה!','Wait, you are the quiet one! I left my job because of you!'], ans:['... זה היה הנהון קטן.','... It was only a small nod.'], do:'hair' } ],
     ends:[
       { id:'awake', if:'a.brave>.5', fact:'awake', say:[
         ['x1','a','הלילה אני {הולך|הולכת} איתם {ער|ערה}.','Tonight I am going with them awake.',{ do:'point', at:'b', mood:.55 }],
@@ -1001,6 +1034,8 @@ export const THREADS = [
       ['b13','b','כל עוד לא פתחת, יש לך הכול. גם מה שאין לך.','As long as you have not opened it, you have everything. Also what you do not have.',{ wait:.4, mood:.25 }],
       ['a13','a','... טוב. <אתה פותח|את פותחת>. אני {סופר|סופרת} חלונות עם אור.','... All right. You open it. I will count lit windows.',{ if:'night', do:'watch', mood:.2 }],
       ['a13','a','... טוב. <אתה פותח|את פותחת>. אני {מסתכל|מסתכלת} על היונה הזאת.','... All right. You open it. I will look at that pigeon.',{ do:'watch', mood:.2 }] ],
+    hero:[
+      { id:'1', needs:['exes'], who:'a', say:['יש עוד מקום בקבוצה? אני {אלוף|אלופה} בבאולינג.','Is there room in that group? I am a champion at bowling.'], ans:['... היינו ביחד?','... Did we use to go out?'], do:'think' } ],
     ends:[
       { id:'sun', w:1.3, fact:'sun', say:[
         ['x1','b','״התקבלה תוצאה. חסר לך ויטמין די.״','"A result has arrived. You are short of vitamin D."',{ wait:1, mood:.45 }],
@@ -1070,6 +1105,8 @@ export const THREADS = [
       ['b14','b','פעם שאלת אותו למה דווקא בשתיים ועשרה?','Did you ever ask him why at ten past two, of all times?',{ mood:.35 }],
       ['a15','a','אשתו הייתה אחות. בשתיים ועשרה היא הייתה חוזרת ממשמרת, מתחת לפנס.','His wife was a nurse. At ten past two she used to come home from her shift, under that lamp.',{ gives:'wife', sad:1, wait:.5, mood:.15 }],
       ['b15','b','... אז הוא לא מתלונן. הוא מחכה.','... So he is not complaining. He is waiting.',{ sad:1, mood:.15 }] ],
+    hero:[
+      { id:'1', needs:['lamp'], who:'a', say:['הפנס מול הבית שלי באמת לא עובד. עם מי מדברים?','The lamp outside my house really does not work. Whom do I talk to?'], ans:['עם משמרת יום. אנחנו רק לפנסים שעובדים.','The day shift. We only do lamps that work.'], do:'shrug' } ],
     ends:[
       { id:'visit', if:'a.brave>.45', w:1.3, fact:'visit', say:[
         ['x1','a','אני {הולך|הולכת} אליו. גם בגשם. עם מרק.','I am going to him. Rain or no rain. With soup.',{ if:'rain', mood:.4 }],
@@ -1138,6 +1175,8 @@ export const THREADS = [
       ['b9','b','מה יש לחתול לחפש אצלך בשלוש בלילה?','What business has a cat at your place at three in the night?',{ at:'c', mood:.35 }],
       ['c8','c','אני {ער|ערה} אז.','That is when I am awake.',{ sad:1, wait:.5, at:'b', mood:.15 }],
       ['a10','a','... הוא לא שמן. הוא עובד במשמרות.','... He is not fat. He works in shifts.',{ wait:.4, at:'b', gives:'shifts', mood:.35 }] ],
+    hero:[
+      { id:'1', needs:['three'], who:'a', say:['אפור, אוזן לבנה? אצלי קוראים לו רמי.','Grey, one white ear? At my place he is called Rami.'], ans:['באיזו שעה הוא אצלך?','At what time is he at your place?'], do:'stop' } ],
     ends:[
       { id:'lawyer', fact:'lawyer', say:[
         ['x1','b','אז צריך לוח. מי מאכיל, ומתי.','Then we need a timetable. Who feeds him, and when.',{ do:'count', at:'a', mood:.45 }],
@@ -1206,6 +1245,8 @@ export const THREADS = [
       ['a9','a','היא פחדה לספר לך. כי <אתה|את> עזבת אחרי סמסטר.','She was afraid to tell you. Because you left after one term.',{ sad:1, at:'c', gives:'afraid', mood:.2 }],
       ['c12','c','... אז היא עושה את זה במקומי?','... So she is doing it in my place?',{ at:'a', mood:.25 }],
       ['b8','b','לא. היא אמרה: ״אתכם כבר גידלתי, עכשיו תורי.״','No. She said: "I have raised you lot, now it is my turn."',{ do:'mimic', wait:.4, at:'c', mood:.45 }] ],
+    hero:[
+      { id:'1', needs:['rent'], who:'c', say:['אפשר לשכור אותה ליום אחד? גם לי יש בעל בית.','Can one hire her for a day? I have a landlord, too.'], ans:['לשלושה ימים. ככה זה מתחיל.','For three days. That is how it starts.'], do:'sigh' } ],
     ends:[
       { id:'group', fact:'group', say:[
         ['x1','c','טוב. אני {עובר|עוברת} לסלון.','All right. I am moving into the living room.',{ do:'sigh', at:'a', mood:.4 }],
@@ -1280,6 +1321,8 @@ export const THREADS = [
       ['b16','b','<אתה מסתובב|את מסתובבת> חודשיים עם מפתח של אוטו גנוב?','You have been walking about for two months with the key of a stolen car?',{ mood:.55 }],
       ['a17','a','אני {לוחץ|לוחצת} עליו ליד כל חניון. אולי משהו יצפצף.','I press it beside every car park. Maybe something will beep.',{ gives:'key', sad:1, mood:.3 }],
       ['b17','b','כמה זה מפה, הרחוב הזה?','How far is it from here, that street?',{ mood:.55 }] ],
+    hero:[
+      { id:'1', needs:['atlas'], who:'a', say:['גם לי יש באוטו אטלס של אבא.','I have an atlas of my father\'s in the car, too.'], ans:['אז <תנעל|תנעלי> טוב.','Then lock it well.'], do:'heart' } ],
     ends:[
       { id:'go', if:'b.brave>.45', w:1.6, fact:'went', next:'th_car2', say:[
         ['x1','a','שמונה דקות. בדקתי.','Eight minutes. I checked.',{ mood:.45 }],
@@ -1353,6 +1396,8 @@ export const THREADS = [
       ['a16','a','זה לא מצחיק. הביטוח שילם לי ארבעים אלף שקל.','It is not funny. The insurance paid me forty thousand shekels.',{ gives:'money', do:'no', mood:.25 }],
       ['b16','b','... זה באמת פחות מצחיק. איפה הכסף?','... That really is less funny. Where is the money?',{ mood:.35 }],
       ['a17','a','במינוס שלי. הוא בלע אותם בלי ללעוס.','In my overdraft. It swallowed them without chewing.',{ mood:.3 }] ],
+    hero:[
+      { id:'1', needs:['parked'], who:'b', say:['גם אני {מחפש|מחפשת} אוטו. משבת.','I am looking for a car as well. Since Saturday.'], ans:['היה שם יין?','Was there wine?'], do:'laugh' } ],
     ends:[
       { id:'told', if:'a.honest', w:1.4, fact:'told', say:[
         ['x1','b','<אתה מתקשר|את מתקשרת> אליהם?','Are you ringing them?',{ mood:.4 }],
@@ -1425,6 +1470,8 @@ export const THREADS = [
       ['b15','b','דיאליזה. שלוש פעמים בשבוע. אבא מסיע אותו ויושב לידו ארבע שעות.','Dialysis. Three times a week. Dad drives him and sits beside him for four hours.',{ gives:'dialysis', sad:1, mood:.3 }],
       ['a16','a','... ומה עם חוג הברידג׳?','... And what about the bridge club?',{ wait:.6, mood:.35 }],
       ['b16','b','הם משחקים שם קלפים. אז זה לא היה שקר.','They play cards there. So it was not a lie.',{ do:'laugh', mood:.5 }] ],
+    hero:[
+      { id:'1', needs:['right'], who:'b', say:['אוטו כסוף, נוסע לאט, מאותת ימינה כל הזמן?','A silver car, going slowly, signalling right all the time?'], ans:['... איפה ראית אותו?!','... Where did you see him?!'], do:'stop' } ],
     ends:[
       { id:'rota', if:'b.kind>.5', fact:'rota', say:[
         ['x1','a','אז מי אומר לו עכשיו?','So who tells him now?',{ mood:.4 }],
@@ -1494,6 +1541,8 @@ export const THREADS = [
       ['a14','a','כן. למה?','Yes. Why?',{ mood:.3 }],
       ['b14','b','אני בימני.','I am in the one on the right.',{ wait:.4, mood:.35 }],
       ['a15','a','... אז לאף אחד לא טוב שם, וכולם מחייכים בשביל השאר.','... So nobody is happy there, and everybody smiles for the sake of the rest.',{ do:'sigh', gives:'pretend', mood:.3 }] ],
+    hero:[
+      { id:'1', needs:['pretend'], who:'b', say:['ובאיזה תא יושבים אורחים?','And which cubicle is for guests?'], ans:['באמצעי. ... הוא תמיד תפוס. עכשיו אני {מבין|מבינה} למה.','The middle one. ... It is always taken. Now I see why.'], do:'think' } ],
     ends:[
       { id:'chairs', if:'a.brave>.45', fact:'chairs', say:[
         ['x1','b','<אתה יודע|את יודעת> מה יש לנו? מחלקה שלמה.','Do you know what we have got? A complete department.',{ do:'think', mood:.5 }],
@@ -1564,6 +1613,8 @@ export const THREADS = [
       ['b14','b','איך הוא יודע את זה?','How does he know that?',{ mood:.45 }],
       ['a15','a','הבאתי לו קערה. לראש השנה.','I gave him a bowl. For the New Year.',{ sad:1, mood:.25 }],
       ['b15','b','... הקערה בתמונה של המטבח.','... The bowl is in the picture of the kitchen.',{ do:'look', wait:.5, mood:.35 }] ],
+    hero:[
+      { id:'1', needs:['cat'], who:'a', say:['והחתול, כמה הוא עולה בנפרד?','And the cat, how much is he separately?'], ans:['הוא לא למכירה. הוא גר שם יותר ממני.','He is not for sale. He has lived there longer than I have.'], do:'laugh' } ],
     ends:[
       { id:'host', if:'a.brave>.5', fact:'host', say:[
         ['x1','a','מחר אין קרמיקה.','There is no pottery tomorrow.',{ mood:.5 }],

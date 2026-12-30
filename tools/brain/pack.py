@@ -1,6 +1,6 @@
 # From the vectors of the sentence model to the small file of the game: python -I pack.py <texts.json> <en.npz> <he.npz or -> <out.bin> [--test]
 # 1024 numbers become 64: the directions in which lines of one kind differ least and all lines differ most (discriminant analysis with shrinkage), facts are turned the same way; then 8 bits each.
-import sys, json, hashlib, struct
+import sys, json, hashlib, struct, base64
 import numpy as np
 src, en, he, out = sys.argv[1:5]; TEST = '--test' in sys.argv; D = 64
 TASK = 'Given a moment in the street, retrieve what somebody there would say about it'; T = json.load(open(src)); key = lambda s: hashlib.md5(s.encode()).hexdigest()
@@ -44,4 +44,4 @@ for v in kinds.values():
 W = np.array([t['w'] for t in TA]); rng = np.random.default_rng(3); Z = []
 for _ in range(400): u = np.zeros(D); [u.__iadd__(W[i]*a[i]*rng.random()) for i in rng.choice(np.flatnonzero(W > 0), 14)]; Z.append(l@(u/np.linalg.norm(u)))
 sd = float(np.std(np.concatenate(Z))); H = json.dumps({'dims': D, 'scale': 1/sd/127, 'ids': ' '.join(t['id'] for t in TL), 'facts': [t['id'] for t in TA], 'w': W.tolist()}, separators=(',', ':')).encode(); H += b' '*(-len(H) % 8)
-open(out, 'wb').write(b'BRN1'+struct.pack('>I', len(H))+H+q(l).tobytes()+q(a).tobytes()+odd.tobytes()); print(len(TL), 'lines,', len(TA), 'facts,', 8+len(H)+len(TL)*(D+1)+len(TA)*D, 'bytes, one step of chance', round(sd, 3))
+raw = b'BRN1'+struct.pack('>I', len(H))+H+q(l).tobytes()+q(a).tobytes()+odd.tobytes(); json.dump({ 'format':'brain-lines-1', 'b64':base64.b64encode(raw).decode() }, open(out, 'w'), separators=(',', ':')); print(len(TL), 'lines,', len(TA), 'facts,', len(raw), 'bytes, one step of chance', round(sd, 3))
