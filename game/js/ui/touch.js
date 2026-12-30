@@ -4,7 +4,7 @@ import { clamp } from '../core/util.js';
 const el = (cls, p, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; p?.appendChild(e); return e; };
 export const coarse = () => matchMedia('(hover:none) and (pointer:coarse)').matches;
 // name, key it presses ('hit' = left mouse button, 'gas'/'brake'/'hand' = pedals), when it shows
-const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both']];
+const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
 const R = 58; // px from the middle of the stick to full deflection
 export class Touch {
   constructor(g) {

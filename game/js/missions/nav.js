@@ -1,0 +1,29 @@
+// Ways through the city for missions: along the lanes for vehicles, along the pavements for people, and smooth speed profiles for computer drivers.
+import { clamp, dist2 } from '../core/util.js';
+/** shortest way for somebody on foot -> [[x,y,z],...]; straight when the goal is close or no pavement is near */
+export function walk(g, x0, z0, x1, z1) {
+  const G = g.graph, T = (x, z) => g.city.T(x, z)+.15, line = [[x0, T(x0, z0), z0], [x1, T(x1, z1), z1]], D = Math.hypot(x1-x0, z1-z0); if (D < 22) return line;
+  const near = (x, z) => { let b = -1, bd = 1e9; for (let r = 1; r < 5 && b < 0; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) for (const n of G.pcell.get(G.key(x+i*32, z+j*32)) || []) { const d = dist2(G.pn[n].x, G.pn[n].z, x, z); if (d < bd && G.pn[n].e.length) { bd = d; b = n; } } return b; };
+  const a = near(x0, z0), b = near(x1, z1); if (a < 0 || b < 0) return line; const N = G.pn, E = N[b], best = new Map([[a, 0]]), prev = new Map(), open = new Heap(); open.push(a, 0); let hit = false, k = 0;
+  while (open.n && k++ < 9000) { const n = open.pop(); if (n === b) { hit = true; break; } const p = N[n], gn = best.get(n); for (const e of p.e) { const q = N[e.to], c = gn+Math.hypot(q.x-p.x, q.z-p.z)*(e.t ? 1.15 : 1); if (c < (best.get(e.to) ?? 1e9)) { best.set(e.to, c); prev.set(e.to, n); open.push(e.to, c+Math.hypot(q.x-E.x, q.z-E.z)); } } }
+  if (!hit) return line; const L = []; for (let n = b; n !== undefined; n = prev.get(n)) L.unshift([N[n].x, T(N[n].x, N[n].z), N[n].z]);
+  // no way back at either end: leave out corners that lie behind
+  while (L.length > 1 && dist2(L[1][0], L[1][2], x0, z0) < dist2(L[1][0], L[1][2], L[0][0], L[0][2])*1.05) L.shift(); while (L.length > 1 && dist2(L.at(-2)[0], L.at(-2)[2], x1, z1) < dist2(L.at(-2)[0], L.at(-2)[2], L.at(-1)[0], L.at(-1)[2])*1.05) L.pop();
+  return [line[0], ...L, line[1]];
+}
+class Heap { constructor() { this.a = []; } get n() { return this.a.length; } push(v, f) { const a = this.a; let i = a.length; a.push([f, v]); while (i) { const p = (i-1) >> 1; if (a[p][0] <= a[i][0]) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } } pop() { const a = this.a, t = a[0], e = a.pop(); if (a.length) { a[0] = e; let i = 0; for (;;) { let c = i*2+1; if (c >= a.length) break; if (c+1 < a.length && a[c+1][0] < a[c][0]) c++; if (a[i][0] <= a[c][0]) break; [a[c], a[i]] = [a[i], a[c]]; i = c; } } return t[1]; } }
+/** way for a vehicle through a list of points [[x,z],...] -> polyline along the lanes */
+export function drive(g, pts, y0, dir) { let out = []; for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i-1], [c, d] = pts[i], L = out.length > 1 ? { x:out.at(-1)[0]-out.at(-2)[0], z:out.at(-1)[2]-out.at(-2)[2] } : dir, m = L ? Math.hypot(L.x, L.z) || 1 : 1, r = g.graph.route(a, b, c, d, i === 1 ? y0 : undefined, L && { x:L.x/m, z:L.z/m }); if (!r) return out.length ? out : null; out = out.concat(out.length ? r.pts.slice(1) : r.pts); } return out; }
+export const length = P => { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0]-P[i-1][0], P[i][2]-P[i-1][2]); return L; };
+/** even spacing, rounded corners and the speed that every bend allows: { P:[[x,y,z,v]], S } */
+export function track(P, o = {}) {
+  const ds = 3, lat = o.lat || 4.2, brake = o.brake || 4.5, top = o.top || 14; let Q = []; for (let i = 0; i < P.length; i++) if (!Q.length || dist2(P[i][0], P[i][2], Q.at(-1)[0], Q.at(-1)[2]) > .25) Q.push(P[i]); if (Q.length < 2) return null;
+  const even = L => { const out = [L[0]]; let left = ds; for (let i = 1; i < L.length; i++) { let a = L[i-1]; const b = L[i]; let d = Math.hypot(b[0]-a[0], b[2]-a[2]); while (d >= left) { const t = left/d; a = [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; out.push(a); d -= left; left = ds; } left -= d; } out.push(L.at(-1)); return out; };
+  Q = even(Q); for (let k = 0; k < 3; k++) { const R = [Q[0]]; for (let i = 1; i < Q.length-1; i++) R.push([0,1,2].map(j => Q[i-1][j]*.25+Q[i][j]*.5+Q[i+1][j]*.25)); R.push(Q.at(-1)); Q = R; }
+  const n = Q.length, V = new Float32Array(n).fill(top); for (let i = 2; i < n-2; i++) { const a = Q[i-2], b = Q[i], c = Q[i+2], x1 = b[0]-a[0], z1 = b[2]-a[2], x2 = c[0]-b[0], z2 = c[2]-b[2], l = (Math.hypot(x1, z1)+Math.hypot(x2, z2))/2 || 1, k = Math.abs(Math.atan2(x1*z2-z1*x2, x1*x2+z1*z2))/l; if (k > .002) V[i] = Math.min(top, Math.max(3.2, Math.sqrt(lat/k))); } V[n-1] = o.end ?? 0;
+  for (let i = n-2; i >= 0; i--) V[i] = Math.min(V[i], Math.sqrt(V[i+1]**2+2*brake*Math.hypot(Q[i+1][0]-Q[i][0], Q[i+1][2]-Q[i][2]))); const S = [0]; for (let i = 1; i < n; i++) S.push(S[i-1]+Math.hypot(Q[i][0]-Q[i-1][0], Q[i][2]-Q[i-1][2])); return { P:Q, V, S, len:S[n-1], n };
+}
+/** nearest index on a track, searching forward from i */
+export function along(K, x, z, i, w = 14) { let b = i, bd = 1e9; for (let k = Math.max(0, i-3); k < Math.min(K.n, i+w); k++) { const d = dist2(K.P[k][0], K.P[k][2], x, z); if (d < bd) { bd = d; b = k; } } return [b, Math.sqrt(bd)]; }
+export const ahead = (K, i, d) => { const s = K.S[i]+d; let k = i; while (k < K.n-1 && K.S[k] < s) k++; return k; };
+
