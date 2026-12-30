@@ -219,7 +219,7 @@ export const THREADS = [
       ['a5','a','ומצאתי שם אותנו. את שלושתנו.','And I found us on it. All three of us.',{ gives:'names', mood:.5 }],
       ['b4','b','מה המספר שלי?','What is my number?',{ at:'a', mood:.6 }],
       ['a6','a','ארבעים ושלוש, אצלך.','Forty-three, next to you.',{ at:'b', if:'b.man', mood:.5 }],
-      ['a6','a','אצלך כתוב שלושים ושמונה.','Next to you it says thirty-eight.',{ at:'b', if:'b.woman', mood:.5 }],
+      ['a6','a','שלושים ותשע, אצלך.','Thirty-nine, next to you.',{ at:'b', if:'b.woman', mood:.5 }],
       ['b5','b','זה טוב? זה לא נשמע טוב.','Is that good? It does not sound good.',{ at:'a', mood:.55 }],
       ['a7','a','ואצלך יש סימן שאלה.','And next to you there is a question mark.',{ at:'c', mood:.5, do:'point' }],
       ['c3','c','אצלי? ... מעניין.','Next to me? ... Interesting.',{ at:'a', mood:.4 }],

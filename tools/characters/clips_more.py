@@ -27,7 +27,7 @@ def chant():
 def shout():
     """calling with cupped hands"""
     T = 2.6; c = Clip('shout', T, 24, True, frame={'lh': 'head', 'rh': 'head', 'lhe': 'chest', 'rhe': 'chest'}); burst = lambda t: smooth(np.mod(t, T / 2), .10, .28) * (1 - smooth(np.mod(t, T / 2), .72, 1.05))
-    both(c, '', (.098, -.055, .070)); both(c, 'f', (-.10, .56, .82)); both(c, 'p', (-1, .05, .12)); both(c, 'e', (.72, -.72, .0))
+    both(c, '', (.098, -.055, .070)); both(c, 'f', (-.10, .56, .82)); both(c, 'p', (-1, .05, .12)); both(c, 'e', (.44, -.90, .0))
     c.k('pel', (0, -.015, 0)); c.add('pel', lambda t: np.stack([0 * t, -.012 * burst(t), .030 * burst(t)], -1)); c.k('chest', (-4, 0, 0)); c.add('chest', lambda t: np.stack([9 * burst(t), 0 * t, 0 * t], -1)); c.k('headref', .8); c.k('head', (-7, 0, 0)); c.add('head', lambda t: np.stack([-5 * burst(t) + .8 * burst(t) * np.sin(TAU * 7 * t), 0 * t, 0 * t], -1)); c.osc('head', (0, 9, 0), 1, .1); c.osc('chest', (0, 5, 0), 1, .08); return c
 @clip
 def film():

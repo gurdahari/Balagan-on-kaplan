@@ -74,7 +74,9 @@ def units(a):
     """all texts; the exporter of the dialogue folder resolves brackets and adds vowel signs; cast.js describes the roles"""
     root = os.path.abspath(a.texts or ROOT); run = lambda *c: json.loads(subprocess.run(['node', *c], capture_output=True, text=True, check=True).stdout)
     X = run(HERE+'/more.mjs') if root == ROOT else dict(units=[], rates={}, scenes=None)
-    return run(root+'/tools/dialogue/spoken.mjs')+X['units']+(__import__('sounds').units() if root == ROOT else []), (X['rates'], X['scenes']), run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
+    U = run(root+'/tools/dialogue/spoken.mjs')+X['units']
+    if root == ROOT: U = __import__('sounds').units()+__import__('short').units(U, {*load(SHIPPED, {}), *(n for n, r in load(f'{WORK}/state.json', {}).items() if r.get('ok'))})
+    return U, (X['rates'], X['scenes']), run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
 name = lambda t: '|'.join([t['id'], t['voice'], t['to'] or ''])
 text = lambda t: t['u'].get('say') or t['u']['he']
 def chosen(a, all=False):
@@ -84,6 +86,7 @@ def chosen(a, all=False):
 def engine(a): m = importlib.import_module('engine_'+a.engine); conf = load(f'{HERE}/voices_{a.engine}.json', {}); return m, m.Engine(conf), conf
 def model(t, a=None): return a.model if a and a.model else t['model']
 def spoken(t, conf): return cast.direct(t['u'], conf['people'][t['voice']])
+def mood(s): m = re.match(r'\[([^\]]*)\] (.*)', s, re.S); return (m[1], m[2]) if m else ('', s)       # "[angry] text" -> direction, text
 def scenes(T):
     """whole conversations (everything one after the other in one request: the answers fit the question) and single lines"""
     S = collections.OrderedDict()
@@ -110,6 +113,12 @@ def speak(a):
         if a.single and k[0] == 'scene': J += [(('line', name(t)), [t]) for t in L if not done(t)]; m += len(L)
         elif not all(done(t) for t in L): J.append((k, L)); m += len(L)
         if m >= a.n: break
+    if a.batch:                                                                          # lines of one voice in one mood are one order of up to a.batch letters, so that the direction is paid once
+        G = collections.OrderedDict(); [G.setdefault((L[0]['voice'], mood(spoken(L[0], conf))[0], model(L[0], a)), []).append(L[0]) for k, L in J if k[0] == 'line']; J = [q for q in J if q[0][0] != 'line']
+        for g, L in G.items():
+            Q = [[]]
+            for t in L: Q[-1] and sum(len(text(q)) for q in Q[-1])+len(text(t)) > a.batch and Q.append([]); Q[-1].append(t)
+            J += [((('batch', ' '.join(g[:2])) if len(q) > 1 else ('line', name(q[0]))), q) for q in Q]
     def keep(t, x, sr, k, cut, md, tries):
         u = t['u']; y = x if cut is None else x[int(cut[0]*sr):int(cut[1]*sr)]; j = ear.judge(y, sr, u['he'], cast.P[t['voice']]['sex'], bool(u.get('shout'))); r = dict(ok=j['ok'], key=k, cut=cut, text=text(t), model=md, tries=tries, **{q:conf['people'][t['voice']][q] for q in ('rate',) if q in conf['people'][t['voice']]}, **{k:j[k] for k in ('why', 'wrong', 'heard', 'secs', 'pace', 'floor', 'hz')})
         with lock:
@@ -132,9 +141,15 @@ def speak(a):
             r = keep(t, x, sr, k, C[i], md, 1) if C else None
             if not r or not r['ok'] and a.tries > 1: r = line(t, 2)
             tell(t, r)
+    def batch(L):
+        import sounds; md = model(L[0], a); H = [mood(spoken(t, conf)) for t in L]; x, sr, k, info = ask(E, P, E.order(L[0]['voice'], (f'[{H[0][0]}] ' if H[0][0] else '')+'\n'.join(h[1] for h in H), md, 1+a.seed), f"{len(L)} lines of {L[0]['voice']}"); C = sounds.pieces(x, sr, info['marks'])
+        for i, t in enumerate(L):
+            r = keep(t, x, sr, k, C[i], md, 1) if len(C) == len(L) else None
+            if not r or not r['ok'] and a.tries > 1: r = line(t, 2)
+            tell(t, r)
     def job(q):
         if halt: return
-        try: scene(q[1]) if q[0][0] == 'scene' else tell(q[1][0], line(q[1][0]))
+        try: scene(q[1]) if q[0][0] == 'scene' else batch(q[1]) if q[0][0] == 'batch' else tell(q[1][0], line(q[1][0]))
         except Empty as e: halt.append(str(e)) if 'second takes' not in str(e) else [tell(t, S[name(t)]) for t in q[1] if name(t) in S and not S[name(t)]['ok']]
         except Exception as e:
             print('!', q[0][1], type(e).__name__, str(e)[:300], flush=True); n['refused'] += 1
@@ -156,7 +171,7 @@ def judge(a):
     print(len(N), 'changed')
 def clip(r):
     """the finished line of a recording. rate = the pace of this person: 0.93 = slower and deeper, as if the tape ran slower; nothing is computed into the voice, so nothing sounds like a machine"""
-    x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); x = tape.rate(tape.declip(x if not c else x[int(c[0]*sr):int(c[1]*sr)]), sr); return tape.trim(tape.rate(x, round(tape.RATE*r['rate']/100)*100, tape.RATE) if r.get('rate') else x, tape.RATE)
+    x, sr = tape.read(f"{WORK}/raw/{r['key']}.flac"); c = r.get('cut'); x = tape.rate(tape.declip(x if not c else x[int(c[0]*sr):int(c[1]*sr)]), sr); return tape.tempo(tape.trim(tape.rate(x, round(tape.RATE*r['rate']/100)*100, tape.RATE) if r.get('rate') else x, tape.RATE), tape.RATE, r.get('tempo') or 1)
 def alike(S, names):
     """which voices sound alike: height and colour of up to 14 calm lines each -> { voice: [others of the same sex, the most similar first] }"""
     import ear, numpy as np; by, F = collections.defaultdict(list), {}
@@ -170,7 +185,7 @@ def alike(S, names):
     d = lambda a, b: float(np.sqrt(((F[a][0]-F[b][0])**2).mean())/3+abs(F[a][1]-F[b][1])/3+(cast.P[a]['age'] != cast.P[b]['age'])*1.2+3*('_' in a+b))          # an accent is never like another voice
     return {v:sorted((w for w in F if w != v and w not in ('hero', 'cop_m', 'cop_f') and cast.P[w]['sex'] == cast.P[v]['sex'] and d(v, w) < 2.6), key=lambda w: d(v, w)) for v in F}
 # in which order the game fetches the packs while it runs; what is not in the list comes last
-FIRST = 'sounds people hero missions road life talk scenes menu fight police protest'.split()
+FIRST = 'sounds short people hero missions road life talk scenes menu fight police protest'.split()
 def pack(a):
     """finished files are not touched again, so that the repository does not grow with every run: new lines go into new files, only the last small file of a kind is filled up"""
     S = load(f'{WORK}/state.json', {}); old = {} if a.all else load(SHIPPED, {}); T = {name(t):t for t in chosen(a, True)}; good = lambda n: S.get(n, {}).get('ok') and S[n]['text'] == text(T[n]) and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")
@@ -187,8 +202,10 @@ def pack(a):
             if size+s > GROUP and G[-1]: G.append([]); size = 0
             G[-1].append(n); size += s
         for i, g in enumerate(G):
-            nm = f'{f}_{k+i}'; os.makedirs(OUT, exist_ok=True); at, d = tape.join([tape.level(clip(S[n]), tape.RATE, T[n]['u'].get('lufs') or (-15.5 if T[n]['u'].get('shout') else -18)) for n in g], f'{OUT}/{nm}.mp3', kbit=a.kbit)
-            for n, (s, l) in zip(g, at): new[n] = dict(group=nm, start=round(s, 3), secs=round(l, 3), text=text(T[n]), key=S[n]['key'], cut=S[n].get('cut'), model=S[n]['model'])
+            one = {}; [one.setdefault((S[n]['key'], str(S[n].get('cut'))), n) for n in g]       # equal words of two kinds are one recording
+            nm = f'{f}_{k+i}'; os.makedirs(OUT, exist_ok=True); at, d = tape.join([tape.level(clip(S[n]), tape.RATE, T[n]['u'].get('lufs') or (-15.5 if T[n]['u'].get('shout') else -18)) for n in one.values()], f'{OUT}/{nm}.mp3', kbit=a.kbit); at = dict(zip(one, at))
+            for n in g:
+                s, l = at[S[n]['key'], str(S[n].get('cut'))]; new[n] = dict(group=nm, start=round(s, 3), secs=round(l, 3), text=text(T[n]), key=S[n]['key'], cut=S[n].get('cut'), model=S[n]['model'])
             print(nm, len(g), 'lines', f"{len(d)/tape.RATE:.0f} s, {os.path.getsize(f'{OUT}/{nm}.mp3')/1e6:.2f} MB, peak {tape.db(abs(d).max()):.1f} dBFS", flush=True)
     near = alike(S, [n for n in new if n in S and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")]); used = sorted({q['group'] for q in new.values()}, key=lambda g: (next((i for i, f in enumerate(FIRST) if g.startswith(f)), 99), g.rsplit('_', 1)[0], int(g.rsplit('_', 1)[1])))
     J = collections.OrderedDict(voices={v:dict(sex=p['sex'], age=p['age'], near=near.get(v, [])[:6]) for v, p in cast.P.items() if any(n.split('|')[1] == v for n in new)}, packs={g:round(os.path.getsize(f'{OUT}/{g}.mp3')/1e6, 2) for g in used})
@@ -206,7 +223,7 @@ def check(a):
     import ear, numpy as np; J = load(OUT+'/voice.json', {}); T = {name(t):t for t in chosen(a, True)}; K = {k for t in T.values() if t['u']['file'] == 'menu' for k in t['u'].get('keys', ())}; L = [(id, q) for id, r in J.items() if id not in ('voices', 'packs') and id not in K for q in r]; random.Random(a.seed).shuffle(L); files, bad, W = {}, 0, []; R = tape.RATE
     for id, q in L:
         d = files[q[0]] if q[0] in files else files.setdefault(q[0], tape.play(f'{OUT}/{q[0]}.mp3')); s, e = int(q[1]*R), int((q[1]+q[2])*R); x = d[s:e]; quiet = max(tape.db(np.abs(d[max(0, s-int(.09*R)):max(1, s-60)]).max()), tape.db(np.abs(d[e+400:e+int(.09*R)]).max(initial=0))); lo, pk = tape.lufs(x), tape.db(np.abs(x).max())
-        t = T.get('|'.join([id, q[3], q[4] if len(q) > 4 else ''])); hot = bool(t and t['u'].get('shout')); w = [n for n, c in (('not silent around it', quiet > -46), ('too loud a peak', pk > -1.5), (f'loudness {lo:.1f}', q[2] > .5 and not -20 < lo < (-14.4 if hot else -17)), ('unknown line', t is None)) if c]; W.append((lo, pk))
+        t = T.get('|'.join([id, q[3], q[4] if len(q) > 4 else ''])); aim = t and t['u'].get('lufs') or (-15.5 if t and t['u'].get('shout') else -18); w = [n for n, c in (('not silent around it', quiet > -46), ('too loud a peak', pk > -1.5), (f'loudness {lo:.1f}', q[2] > .5 and not aim-2.2 < lo < aim+1.1), ('unknown line', t is None)) if c]; W.append((lo, pk))
         if w: bad += 1; print(id, q, w)
     n = 0
     for id, q in L[:a.n]:
@@ -245,5 +262,5 @@ def say(a):
     import ear; M, E, conf = engine(a); P = Purse(conf.get('limit', 0), a.max); o = E.order(a.rest[0], a.rest[1], a.model or 'v4', 1+a.seed); x, sr, k, info = ask(E, P, o, 'say '+a.rest[0]); f = f'{WORK}/say_{a.rest[0]}_{k}.mp3'; tape.mp3(tape.level(tape.trim(tape.rate(x, sr), tape.RATE), tape.RATE), tape.RATE, f, 96); print(f, info.get('cost'), 'credits', ear.judge(x, sr, a.rest[1], cast.P.get(a.rest[0], {}).get('sex'), True))
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('do', choices='plan speak list judge pack check todo budget say'.split()); p.add_argument('rest', nargs='*'); p.add_argument('--engine', default='eleven'); p.add_argument('--model'); p.add_argument('--texts'); p.add_argument('--files', nargs='*'); p.add_argument('--voices', nargs='*'); p.add_argument('--levels', nargs='*', type=int, default=[1, 2, 3, 4])
-    p.add_argument('--n', type=int, default=200); p.add_argument('--tries', type=int, default=2); p.add_argument('--seed', type=int, default=0); p.add_argument('--max', type=float); p.add_argument('--again', action='store_true', help='also what failed before'); p.add_argument('--single', action='store_true', help='conversations line by line'); p.add_argument('--all', action='store_true'); p.add_argument('--kbit', type=int, default=48)
+    p.add_argument('--n', type=int, default=200); p.add_argument('--batch', type=int, default=0, help='letters of one voice in one order'); p.add_argument('--tries', type=int, default=2); p.add_argument('--seed', type=int, default=0); p.add_argument('--max', type=float); p.add_argument('--again', action='store_true', help='also what failed before'); p.add_argument('--single', action='store_true', help='conversations line by line'); p.add_argument('--all', action='store_true'); p.add_argument('--kbit', type=int, default=48)
     a = p.parse_args(); dict(plan=plan, speak=speak, list=fails, judge=judge, pack=pack, check=check, todo=todo, budget=budget, say=say)[a.do](a)

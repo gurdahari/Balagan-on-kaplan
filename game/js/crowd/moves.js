@@ -60,7 +60,7 @@ const VAR = {
   listen:[['listen_2',.35],['think',.10],['look_up',.06]], arms:[['think',.15],['idle_neutral_5',.20]],
   talk:[['talk_neutral_1',.22],['talk_relaxed',.22],['laugh',.14],['talk_neutral_2',.14],['point',.06]],
   film:[['take_picture',.30],['selfie',.14]], text:[['phone_talk',.36]],
-  chant:[['chant_both',.18,null,.25],['shout',.12],['horn_blow',.06,[['vuvuzela','handR']]],['whistle',.06],['bang_pot',.05,[['pot','handL'],['spoon','handR']]]],
+  chant:[['chant_both',.22,null,.25],['shout',.05],['horn_blow',.06,[['vuvuzela','handR']]],['whistle',.06],['bang_pot',.05,[['pot','handL'],['spoon','handR']]]],
   cheer:[['cheer_1',.16],['cheer_3',.14],['cheer_4',.12],['whistle',.12],['wave_1',.10]], clap:[['clap_1',.30,null,.5,.42]], seat:[['sit_relaxed',.40],['sit_phone',.22],['sit_chair',.16]],
 };
 /** looks up the clips: list of { name, n0, n1, b0, b1, top, rate, beat, v, cpm, m:{c,span}, f:{c,span} }; b0/b1 = number of the first picture, v = speed at which the feet do not slide, cpm = cycles per metre for everything that walks. kind = whose pictures: 'r' rally, 's' street */

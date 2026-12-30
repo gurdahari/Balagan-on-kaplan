@@ -199,7 +199,7 @@ export class LiveMinds {
   cleaned(m) { let n = 0; for (const t of [...this.L.loose]) if (!t.keep && !t.held && !t.owner && dist2(t.x, t.z, m.x, m.z) < 16 && n++ < 8) this.L.hands.lose(t); }
   /** somebody was called: he comes on foot from where the player does not look */
   come(role, m, f) {
-    if (m.p?.crowd !== undefined && this.K.C) return this.K.come(role, m, f);
+    if (m.p?.crowd !== undefined && this.K.C && !this.K.C.small) return this.K.come(role, m, f);
     const g = this.g, P = g.people, cop = role === 'police', L = P.B.ready.filter(a => cop ? /^police/.test(a.id) : role === 'mum' ? a.sex === 'f' && a.tags.includes('older') : !/^(police|medical|construction|delivery)/.test(a.id) && !a.tags.includes('older')); if (!L.length || !g.city) { f(null); return null; } const cam = g.R.cam.position; let x = 0, z = 0, ok = false; for (let i = 0; i < 14 && !ok; i++) { const a = R()*6.283, d = 20+R()*9; x = m.x+Math.sin(a)*d; z = m.z+Math.cos(a)*d; const y = g.phys.floor(x, z, g.city.T(x, z)+1.4, 2.6); ok = y !== null && Math.abs(y-g.city.T(x, z)) < .5 && dist2(x, z, cam.x, cam.z) > 12*12 && g.phys.clear?.(x, y+1, z, m.x, (m.p.y || 0)+1, m.z) !== false; }
     if (!ok) { f(null); return null; } const p = P.add(L[R()*L.length|0], { state:'watch', until:1e9 }); p.x = x; p.z = z; p.yaw = Math.atan2(m.x-x, m.z-z); const n = this.of(p); n.role = role; if (!cop) n.name = null; for (const t of role === 'mum' ? ['old'] : []) n.tags.add(t); this.take(n); const A = n.act = { m:n, d:{ id:'come', far:2.2, s:1, run:cop ? 0 : 1, does:[] }, q:['','','x'], to:m, f:0, T:this.M.t, stuck:0, side:0, tries:0, got:f, e:{} }; this.coming.push(A); return null;
   }
