@@ -1,4 +1,5 @@
 // Every vehicle in the city: parked ones, traffic on the lane graph and the ones the player drives.
+import { twoWheels } from '../vehicles/bikes.js';
 import { Drivers } from './drivers.js';
 import { THREE, U } from '../render/shared.js';
 import { Vehicle } from '../phys/vehicle.js';
@@ -85,17 +86,24 @@ export class Cars {
   plan(c) { const l = c.link, o = l.next; if (!o.length) { c.nextLink = null; return; } let best = null, bw = -1; const some = o.some(n => n.go); for (const n of o) { if (some && !n.go) continue; const a = this.g.graph.at(l, l.len, 0), b = this.g.graph.at(n, 0, 0), t = Math.abs(wrap(b.yaw-a.yaw)), w = (this.r()+.15)*(t < .5 ? 2.4 : 1)*(n.cls === 'service' ? .05 : 1)*(this.eyes.dead(n) ? .01 : 1)*(n.v+4)*(t < 3 && (c.v || this.extra(c) > 1.2) && !this.eyes.fits(c, l, n, wrap(b.yaw-a.yaw)) ? .03 : 1); if (w > bw) { bw = w; best = n; c.turn = wrap(b.yaw-a.yaw); } } c.nextLink = best; const k = l.off.length, m = best.off.length; c.nextLane = c.turn < -.6 ? m-1 : c.turn > .6 ? 0 : Math.min(m-1, Math.round(c.lane/(Math.max(1, k-1))*(m-1))); if (!best.open[c.nextLane]) { let d = 99; best.open.forEach((q, i) => { if (q && Math.abs(i-c.nextLane) < d) { d = Math.abs(i-c.nextLane); c.nextLane2 = i; } }); if (d < 99) c.nextLane = c.nextLane2; } }
   // speed the driver wants now: speed limit, bends, red light, the car ahead
   wish(c, dt) {
-    const l = c.link, G = this.g.graph; let v = l.v*c.mood, gap = 1e9, ov = v, oo = null; const left = l.len-c.s, A = l.cars[c.lane]; for (const o of A) if (o !== c && o.s > c.s && o.s-c.s < gap) { gap = o.s-c.s; ov = o.speed || 0; oo = o; }
-    if (gap > 60 && c.nextLink) for (const o of c.nextLink.cars[c.nextLane] || []) if (o.s+left < gap) { gap = o.s+left; ov = o.speed || 0; oo = o; } gap -= 5.4+this.extra(c)+(oo ? this.extra(oo) : 0);
+    const l = c.link, G = this.g.graph; let v = l.v*c.mood, gap = 1e9, ov = v, oo = null; const left = l.len-c.s, A = l.cars[c.lane]; const lt = G.light(l), slip = twoWheels(c) && this.slip(c, l, lt, left, dt); for (const o of A) if (o !== c && o.s > c.s && o.s-c.s < gap && !(slip && !twoWheels(o))) { gap = o.s-c.s; ov = o.speed || 0; oo = o; } if (slip) v = Math.min(v, 4.4);
+    if (gap > 60 && c.nextLink) for (const o of c.nextLink.cars[c.nextLane] || []) if (o.s+left < gap) { gap = o.s+left; ov = o.speed || 0; oo = o; } gap -= 5.1+this.extra(c)+(oo ? this.extra(oo) : 0);
     if (c.nextLink && Math.abs(c.turn) > .5 && left < 34) v = Math.min(v, lerp(5.2, v, clamp((left-5)/29)));
-    const lt = G.light(l); if (l.sig >= 0 && lt > 0 && !c.nolight && !c.escort) { const d = (l.stop || l.len-3)-c.s-2.2-this.extra(c); if (d > -1.5 && (lt === 2 || d > c.speed*c.speed/6.5)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
+    if (l.sig >= 0 && lt > 0 && !c.nolight && !c.escort) { const d = (l.stop || l.len-3)-c.s-(twoWheels(c) ? -.6 : 1.3)-this.extra(c); if (d > -1.5 && (lt === 2 || d > c.speed*c.speed/6.5)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
     if (l.halt?.[c.lane]) { const d = left-1.6-this.extra(c); if (d < gap) { gap = Math.max(.1, d); ov = 0; } } // the road ahead is blocked by people
     for (const cw of l.cw || []) { const d = cw-c.s-3.4-this.extra(c); if (d > -.5 && d < 30 && this.g.crossing?.(l, cw)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
-    if (c.v) { const o = this.eyes.ahead(c), f = this.eyes.first(c, dt); if (o && o.d < gap) { gap = o.d; ov = o.v; } if (f < gap) { gap = Math.max(.1, f); ov = 0; } if (c.tu >= 0 && c.tw) v = Math.min(v, c.tw.v); } v = this.eyes.bend(c, v); c.blocked = gap < 3 && c.speed < 1 ? (c.blocked || 0)+dt : 0;
-    const dvv = c.speed-ov, s0 = 2.1, T = 1.25, am = 2.3, bm = 3.2, ss = s0+Math.max(0, c.speed*T+c.speed*dvv/(2*Math.sqrt(am*bm))); return clamp(am*(1-(c.speed/Math.max(1, v))**4-(ss/Math.max(.3, gap))**2), -8.5, am);
+    if (c.v) { const o = this.eyes.ahead(c), f = this.eyes.first(c, dt); if (o && o.d < gap) { gap = o.d; ov = o.v; } if (f < gap) { gap = Math.max(.1, f); ov = 0; } if (c.tu >= 0 && c.tw) v = Math.min(v, c.tw.v); } v = this.eyes.bend(c, v); c.blocked = gap < 3 && c.speed < 1 && !(l.sig >= 0 && lt > 0 && left < 130) ? (c.blocked || 0)+dt : 0;
+    const dvv = c.speed-ov, s0 = 2.1, T = 1.25, am = twoWheels(c) ? 3.1 : 2.3, bm = 3.2, ss = s0+Math.max(0, c.speed*T+c.speed*dvv/(2*Math.sqrt(am*bm))), a = clamp(am*(1-(c.speed/Math.max(1, v))**4-(ss/Math.max(.3, gap))**2), -8.5, am);
+    // whoever stands needs a moment before he starts, some are looking at their phone: so a row starts one after the other
+    if (c.speed > .4) c.on = 0; else if (a > .05 && !c.whim && !c.escort) { const t = this.g.time; if (!c.on) c.on = t+.25+.65*this.r()+(!twoWheels(c) && this.r() < .07 ? 1.6+2.6*this.r() : 0); if (t < c.on) return Math.min(a, -.4); } else c.on = 0; return a;
+  }
+  /** a scooter does not queue: it rides past those who stand, between the lanes, up to the line. true = the cars of the own lane are no obstacle now */
+  slip(c, l, lt, left, dt) {
+    let on = 0; if (left < 120) for (const o of l.cars[c.lane]) if (o !== c && o.s > c.s-5 && o.s-c.s < 26 && !twoWheels(o) && (o.speed || 0) < 3.2) { on = 1; break; } if (on && c.side === undefined) c.side = c.lane > 0 ? -1 : c.lane < l.off.length-1 ? 1 : c.id%3 ? -1 : 1; if (!on && c.speed > 3) c.side = undefined;
+    const w = on ? c.side*(l.off.length > 1 ? 1.52 : 1.62) : 0; c.lat = damp(c.lat || 0, on || c.speed > 1.5 ? w : c.lat || 0, 2.2, dt); return on && Math.abs(c.lat) > 1.15;
   }
   advance(c, dt) { // on rails, used when far away
-    const G = this.g.graph; const a = this.wish(c, dt); c.speed = Math.max(0, c.speed+a*dt); c.brake = a < -1 ? 1 : c.speed < .3 ? .6 : 0; c.s += c.speed*dt; if (c.s > c.link.len) if (!this.hop(c)) return false; const l = c.link, tgt = (l.off[c.lane] ?? 0)+this.eyes.swerve(l, c.lane, c.s); const p = G.at(l, c.s, tgt, this.tmp); const j = clamp(1-c.s/9); // glide through the junction
+    const G = this.g.graph; const a = this.wish(c, dt); c.speed = Math.max(0, c.speed+a*dt); c.brake = a < -1 ? 1 : c.speed < .3 ? .6 : 0; c.s += c.speed*dt; if (c.s > c.link.len) if (!this.hop(c)) return false; const l = c.link, tgt = (l.off[c.lane] ?? 0)+(c.lat || 0)+this.eyes.swerve(l, c.lane, c.s); const p = G.at(l, c.s, tgt, this.tmp); const j = clamp(1-c.s/9); // glide through the junction
     if (c.from && j > 0) { const e = j*j*(3-2*j); p.x = lerp(p.x, c.from.x+c.from.dx*c.s, e); p.z = lerp(p.z, c.from.z+c.from.dz*c.s, e); p.yaw += wrap(c.from.yaw-p.yaw)*e; } c.x = p.x; c.y = p.y; c.z = p.z; c.yaw = p.yaw; c.spin = (c.spin || 0)+c.speed*dt/.32; return true;
   }
   hop(c) { const l = c.link, A = l.cars[c.lane], j = A.indexOf(c); if (j >= 0) A.splice(j, 1); if (!c.nextLink) return false; c.s = Math.max(0, c.s-l.len); const e = this.g.graph.at(l, l.len, l.off[c.lane]); c.from = { x:e.x, z:e.z, dx:e.dx, dz:e.dz, yaw:e.yaw }; c.link = c.nextLink; c.lane = Math.min(c.nextLane, c.link.off.length-1); c.link.cars[c.lane].push(c); this.plan(c); c.blink = 0; return true; }
