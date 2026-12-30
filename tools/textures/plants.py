@@ -440,15 +440,15 @@ def sp_bougain(q, H):
         P, D, N = alternate(r, p, n, t0=.08)
         L = r.uniform(.034, .056, n)
         q.leaf(P, D, N, L, L * r.uniform(.56, .66, n), tones(r, n, ['#5c7d3c', '#6b8c47', '#4d6c33'], .11), 'ovate', fold=r.uniform(.1, .4, n), curl=r.uniform(0, .3, n))
-        m = max(3, int(ln / .017))
-        PP, T = at(p, r.uniform(.42, 1., m) ** .8)
+        m = max(1, int(ln / .034 * r.uniform(.3, 1.6)))                      # blossoms sit in bunches towards the ends, green shows in between
+        PP, T = at(p, r.uniform(.45, 1., m) ** .7)
         for c in PP + r.normal(0, .020, (m, 3)) + FRONT * .018:
             ax = nz(FRONT * .8 + np.array([0, 0, .35]) + r.normal(0, .55, 3))
             u = nz(np.cross(ax, UP + .01))
             v = np.cross(ax, u)
             a = np.arange(3) * 2 * np.pi / 3 + r.uniform(0, 6)
             R = u * np.cos(a)[:, None] + v * np.sin(a)[:, None]
-            cc = tones(r, 1, ['#c22f82', '#d0408f', '#b32274'] if hue < .75 else ['#d95fa4', '#cf4590'], .10) * np.exp(r.normal(0, .06, (3, 1)))
+            cc = tones(r, 1, ['#b02a78', '#c03a86', '#9c1f66', '#c8508f'], .16) * np.exp(r.normal(0, .06, (3, 1)))
             q.leaf(c + R * .002, R * .75 + ax * .75, ax - R * .6, r.uniform(.030, .042), r.uniform(.024, .031), cc, 'bract', fold=.22, curl=r.uniform(-.1, .25))
 
 
@@ -555,7 +555,7 @@ def _add(kind):
             f(q, h)
         card(f'{kind}_{v}', h * 1.04, h * 1.04, s, sty)(draw)
     w = h * 1.9
-    card(f'{kind}_m', w, w, PX['M'], sty, lod=1)(lambda q: bough(q, w, w, fn, h, nm, M(col, .9), .011))
+    card(f'{kind}_m', w, w, PX['M'], sty, lod=1)(lambda q: bough(q, w, w, plain if kind == 'poinciana' else fn, h, nm, M(col, .9), .011))
 
 
 for _k in KIND:

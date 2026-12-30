@@ -12,7 +12,7 @@ const add = (a, b, k = 1) => [a[0]+b[0]*k, a[1]+b[1]*k, a[2]+b[2]*k], dot = (a, 
 const perp = t => nz(cross(t, Math.abs(t[1]) > .9 ? [1,0,0] : [0,1,0])), bez = (a, b, c, t) => { const u = 1-t; return [0,1,2].map(k => u*u*a[k]+2*u*t*b[k]+t*t*c[k]); }, flat = (N, D) => nz(add(N, D, -dot(N, D)));
 // crown outlines: radius (0..1) over the height of the crown (0..1)
 const ROOF = v => v < .20 ? lerp(.84, 1, Math.sqrt(v/.20)) : Math.sqrt(Math.max(0, 1-((v-.20)/.80)**2.5));
-const DOME = v => v < .32 ? lerp(.80, 1, Math.sqrt(v/.32)) : Math.sqrt(Math.max(0, 1-((v-.32)/.68)**2.1)), OVAL = v => Math.sin(Math.PI*clamp(.10+.86*v))**.72, VASE = v => v < .62 ? .42+.58*(v/.62)**.8 : Math.sqrt(Math.max(0, 1-((v-.62)/.38)**2));
+const BALL = v => Math.sqrt(Math.max(0, 1-(2*v-1)**2)), DOME = v => v < .32 ? lerp(.80, 1, Math.sqrt(v/.32)) : Math.sqrt(Math.max(0, 1-((v-.32)/.68)**2.1)), OVAL = v => Math.sin(Math.PI*clamp(.10+.86*v))**.72, VASE = v => v < .62 ? .42+.58*(v/.62)**.8 : Math.sqrt(Math.max(0, 1-((v-.62)/.38)**2));
 const FLAT = v => v < .48 ? .50+.50*(v/.48)**.6 : Math.sqrt(Math.max(0, 1-((v-.48)/.52)**2.4)), CONE = v => (v < .16 ? .62+.38*v/.16 : 1-.80*((v-.16)/.84)**1.25), PINE = v => v < .30 ? .46+.54*Math.sqrt(v/.30) : Math.sqrt(Math.max(0, 1-((v-.30)/.70)**2.0));
 // ---------------------------------------------------------------- species. R crown radius, y0..H crown from..to; trunk { r radius, h fork height, stems, lean, flute }; limbs { n, el degrees from..to, len share of R, along = all the way up the trunk }
 // pts points that call the twigs, hollow empty middle, rough lumps in the outline, n sprays, size of a spray, out/up where sprays point, face how far they lie flat, droop, floor nothing hangs lower, bark layer of the bark picture, core how closed the dark inside is
@@ -38,6 +38,11 @@ export const SPECIES = {
   bush:      { shrub:1, cards:'ficus', bark:1, R:1.0, y0:.05, H:1.15, prof:DOME, size:.50, stems:7, dull:1, core:1, seeds:[201,202] },
   hibiscus:  { shrub:1, cards:'hibiscus', bark:1, R:1.05, y0:.1, H:1.7, prof:OVAL, size:.62, stems:7, core:1, seeds:[211] },
   bougain:   { shrub:1, cards:'bougain', bark:1, R:1.3, y0:.05, H:1.7, prof:DOME, size:.70, stems:9, arch:1, core:1, seeds:[221,222] },
+  // in pots: std = radius of a single stem; the origin is the soil in the pot
+  pot_ball:  { shrub:1, cards:'ficus', bark:1, R:.36, y0:.46, H:1.14, prof:BALL, size:.30, stems:0, std:.013, core:1, seeds:[241] },
+  pot_tree:  { shrub:1, cards:'ficus', bark:1, R:.50, y0:.42, H:1.50, prof:OVAL, size:.44, stems:0, std:.015, core:.9, seeds:[251,252] },
+  pot_bush:  { shrub:1, cards:'ficus', bark:1, R:.38, y0:.02, H:.62, prof:DOME, size:.34, stems:6, core:1, seeds:[261] },
+  pot_flow:  { shrub:1, cards:'hibiscus', bark:1, R:.36, y0:.02, H:.46, prof:DOME, size:.32, stems:6, core:1, seeds:[271] },
   oleander:  { shrub:1, cards:'oleander', bark:1, R:1.15, y0:.15, H:2.3, prof:VASE, size:.80, stems:10, steep:1, core:1, seeds:[231,232] },
 };
 const tile = n => { const i = CARD.findIndex(c => c.name === n); if (i < 0) throw new Error('no picture '+n); return i; }, has = n => CARD.some(c => c.name === n), wide = t => CARD[t].metres[0];
@@ -94,11 +99,11 @@ const W0 = r => r > .15 ? 10 : r > .07 ? 7 : r > .036 ? 5 : 0;
 // ---------------------------------------------------------------- leaves
 function sprays(S, W, r) {
   const leafy = [], cy = (S.y0+S.H)*.5, thin = has(`${S.cards}_c`) ? tile(`${S.cards}_c`) : -1; let Lt = 0; for (let i = 0; i < W.p.length; i++) { const u = W.up[i]; if (u < 0 || W.r[i] > .034) continue; const l = len(add(W.p[i], W.p[u], -1))*(W.kids[i].length ? 1 : 1.9); leafy.push([i, u, l]); Lt += l; }
-  const out = [], T = [`${S.cards}_a`, has(`${S.cards}_b`) ? `${S.cards}_b` : `${S.cards}_a`].map(tile), st = Lt/S.n; let s = 0, j = 0;
+  const out = [], T = [`${S.cards}_a`, has(`${S.cards}_b`) && S.cards !== 'poinciana' ? `${S.cards}_b` : `${S.cards}_a`].map(tile), red = S.cards === 'poinciana' && S.seed%10 === 2 ? tile('poinciana_b') : -1, st = Lt/S.n; let s = 0, j = 0;
   for (let c = 0; c < S.n; c++) {
     const at = (c+.5+r.range(-.4, .4))*st; while (j < leafy.length-1 && s+leafy[j][2] < at) s += leafy[j++][2]; const [i, u, l] = leafy[j], t = clamp((at-s)/l), end = !W.kids[i].length, p = mixv(W.p[u], W.p[i], end ? Math.min(1, t*1.9) : t), d = nz(add(W.p[i], W.p[u], -1)), tip = end && t > .6;
     const e1 = perp(d), e2 = cross(d, e1), a = c*GA+r.n()*.5, side = [0,1,2].map(k => e1[k]*Math.cos(a)+e2[k]*Math.sin(a)), o = nz([p[0], (p[1]-cy)*.9+.3, p[2]]), k = tip ? 1.1 : .5, D = nz(add(add(add(add(d.map(v => v*k), side, tip ? .25 : .72), o, S.out), [0,1,0], S.up-(S.droop || 0)*r()), [r.n(), r.n(), r.n()], .14));
-    const N = flat([o[0]*(1-S.face*.75)+r.n()*.46, S.face+.22+r.n()*.34, o[2]*(1-S.face*.75)+r.n()*.46], D), rim = Math.hypot(p[0]/S.R, p[2]/S.R, (p[1]-cy)/(S.H-S.y0)*2) > .84, ti = thin >= 0 && end && t > .5 && rim && r() < .45 ? thin : T[r() < .5 ? 0 : 1], w = wide(ti)*S.size*r.range(.80, 1.16); if (S.floor && p[1]+Math.min(0, D[1])*w < S.floor-.1) continue;
+    const N = flat([o[0]*(1-S.face*.75)+r.n()*.46, S.face+.22+r.n()*.34, o[2]*(1-S.face*.75)+r.n()*.46], D), rim = Math.hypot(p[0]/S.R, p[2]/S.R, (p[1]-cy)/(S.H-S.y0)*2) > .84, ti = red >= 0 && rim && o[1] > .25 ? red : thin >= 0 && end && t > .5 && rim && r() < .45 ? thin : T[r() < .5 ? 0 : 1], w = wide(ti)*S.size*r.range(.80, 1.16); if (S.floor && p[1]+Math.min(0, D[1])*w < S.floor-.1) continue;
     out.push({ p, D, N, w, t:ti, tint:clamp(.5+r.n()*.30+(o[1] > .3 ? .12 : -.06)), ph:Math.floor(r()*256), bend:r.range(-.10, .16)+(S.droop || 0)*.10, flip:r() < .5 });
   }
   return out;
@@ -107,8 +112,8 @@ function sprays(S, W, r) {
 function cluster(C, n, size, t, r, it = 7) {
   const X = C.map(c => add(c.p, c.D, c.w*.5)), own = new Int32Array(C.length); let K = []; for (let i = 0; i < n; i++) K.push(X[Math.floor((i+.5)*C.length/n)].slice());
   for (let q = 0; q < it; q++) { for (let i = 0; i < C.length; i++) { let b = 1e9; for (let k = 0; k < n; k++) { const d = (X[i][0]-K[k][0])**2+(X[i][1]-K[k][1])**2+(X[i][2]-K[k][2])**2; if (d < b) { b = d; own[i] = k; } } } const s = K.map(() => [0,0,0,0]); for (let i = 0; i < C.length; i++) { const g = s[own[i]]; g[0] += X[i][0]; g[1] += X[i][1]; g[2] += X[i][2]; g[3]++; } K = K.map((k, i) => s[i][3] ? [s[i][0]/s[i][3], s[i][1]/s[i][3], s[i][2]/s[i][3]] : k); }
-  const G = K.map(() => ({ D:[0,0,0], N:[0,0,0], n:0, a:0, tint:0 })); C.forEach((c, i) => { const g = G[own[i]]; g.D = add(g.D, c.D); g.N = add(g.N, c.N); g.n++; g.tint += c.tint; g.a += c.w*c.w*CARD[c.t].cover; }); const cov = CARD[t].cover;
-  const out = [], map = []; G.forEach((g, k) => { if (!g.n) return; map[k] = out.length; const c = K[k], o = nz([c[0], .4, c[2]]), D = nz(add(add(nz(g.D), o, .35), [r.n(), r.n(), r.n()], .16)), N = flat(add(nz(g.N), [r.n(), r.n(), r.n()], .22), D), w = clamp(Math.sqrt(g.a/cov)*1.04, size*.62, size*1.30); out.push({ p:add(c, D, -w*.52), D, N, w, t, tint:g.tint/g.n, ph:Math.floor(r()*256), bend:r.range(-.05, .15), flip:r() < .5, thr:Math.floor(r()*256) }); });
+  const red = CARD.findIndex(c => c.name === 'poinciana_b'), G = K.map(() => ({ D:[0,0,0], N:[0,0,0], n:0, a:0, tint:0, red:0 })); C.forEach((c, i) => { const g = G[own[i]]; g.D = add(g.D, c.D); g.N = add(g.N, c.N); g.n++; g.tint += c.tint; if (c.t === red) g.red++; g.a += c.w*c.w*CARD[c.t].cover; }); const cov = CARD[t].cover;
+  const out = [], map = []; G.forEach((g, k) => { if (!g.n) return; map[k] = out.length; const c = K[k], o = nz([c[0], .4, c[2]]), D = nz(add(add(nz(g.D), o, .35), [r.n(), r.n(), r.n()], .16)), N = flat(add(nz(g.N), [r.n(), r.n(), r.n()], .22), D), w = clamp(Math.sqrt(g.a/cov)*1.04, size*.62, size*1.30); out.push({ p:add(c, D, -w*.52), D, N, w, t:g.red > g.n*.5 ? red : t, tint:g.tint/g.n, ph:Math.floor(r()*256), bend:r.range(-.05, .15), flip:r() < .5, thr:Math.floor(r()*256) }); });
   C.forEach((c, i) => c.own = map[own[i]]); return out;
 }
 /** boughs for the middle distance and larger ones that only throw shadows; a group and what replaces it change at the same distance */
@@ -143,7 +148,8 @@ function lightField(C, box) {
 function tree(S, r, b) { const W = grow(S, r), B = branches(W), C = sprays(S, W, r), [m, l] = levels(S, C, b, r); return { C, m, l, k:core(S, C, b, r), w0:wood(W, B, b.W0, .022, W0, .0092), w1:wood(W, B, b.W1, .06, () => 0, .018), w2:wood(W, B, b.W2, .16, () => 0, .05), stat:[W.p.length, B.length] }; }
 function shrub(S, r, b) {
   const W = new Wood(), C = [], t = tile(S.cards+'_a'); for (let i = 0; i < S.stems; i++) { const a = i*GA+r.n()*.4, q = Math.sqrt((i+.5)/S.stems), H = S.H*(1-.42*q*q)*r.range(.82, 1.04), R = S.R*q*r.range(.8, 1.05)*(S.steep ? .8 : .72), n = 4, pts = [], rad = []; for (let j = 0; j <= n; j++) { pts.push(bez([Math.cos(a)*q*S.R*.22, -.05, Math.sin(a)*q*S.R*.22], [Math.cos(a)*R*(S.arch ? .45 : .5), H*(S.arch ? 1.0 : .62), Math.sin(a)*R*(S.arch ? .45 : .5)], [Math.cos(a)*R, H*(S.arch ? .62 : .86), Math.sin(a)*R], j/n)); rad.push(lerp(.016, .005, j/n)); } W.line(-1, pts, rad); }
-  for (let g = 0; C.length < b.S && g < 9000; g++) { const y = r.range(S.y0, S.H*.95), a = r()*TAU, v = (y-S.y0)/(S.H-S.y0), R = S.R*S.prof(clamp(v))*r.range(.86, 1.08), q = Math.cbrt(lerp(.10, 1, r())), p = [Math.cos(a)*R*q*.80, y*.86, Math.sin(a)*R*q*.80], o = nz([p[0], (y-S.H*.35)*.8, p[2]]), D = nz(add(add(o, [0,1,0], S.steep ? .95 : .45), [r.n(), r.n(), r.n()], .30)), N = flat([o[0]*.7+r.n()*.5, .45+r.n()*.35, o[2]*.7+r.n()*.5], D), w = wide(t)*S.size*r.range(.75, 1.15); if (p[1]+D[1]*w*.9 > S.H*1.04) continue; p[1] = Math.max(.02, p[1]-w*.35); C.push({ p, D, N, w, t, tint:clamp(.5+r.n()*.3+v*.15), ph:Math.floor(r()*256), bend:r.range(-.1, .2), flip:r() < .5 }); }
+  if (S.std) { const h = S.H-S.y0, top = W.line(-1, [[0,-.04,0],[.012,S.y0*.5,-.008],[0,S.y0,.01],[.01,S.y0+h*.45,0]], [1.25,1,.95,.6].map(v => v*S.std)); for (let i = 0; i < 6; i++) { const a = i*GA+r.n()*.4; W.line(top-(i%2), [[Math.cos(a)*S.R*.55, S.y0+h*r.range(.35, .8), Math.sin(a)*S.R*.55]], [S.std*.3]); } }
+  for (let g = 0; C.length < b.S && g < 9000; g++) { const y = r.range(S.y0, S.H*.95), a = r()*TAU, v = (y-S.y0)/(S.H-S.y0), R = S.R*S.prof(clamp(v))*r.range(.86, 1.08), q = Math.cbrt(lerp(.10, 1, r())), p = [Math.cos(a)*R*q*.80, S.std ? y : y*.86, Math.sin(a)*R*q*.80], o = nz([p[0], (y-(S.std ? (S.y0+S.H)*.5 : S.H*.35))*.8, p[2]]), D = nz(add(add(o, [0,1,0], S.steep ? .95 : .45), [r.n(), r.n(), r.n()], .30)), N = flat([o[0]*.7+r.n()*.5, .45+r.n()*.35, o[2]*.7+r.n()*.5], D), w = wide(t)*S.size*r.range(.75, 1.15); if (p[1]+D[1]*w*.9 > S.H*1.04) continue; p[1] = Math.max(.02, p[1]-w*.35); C.push({ p, D, N, w, t, tint:clamp(.5+r.n()*.3+v*.15), ph:Math.floor(r()*256), bend:r.range(-.1, .2), flip:r() < .5 }); }
   const [m, l] = levels(S, C, b, r), B = branches(W); return { C, m, l, k:core(S, C, b, r), w0:wood(W, B, b.W0, .05, () => 0, .004), w1:wood(W, B, b.W1, .5, () => 0, .004), w2:[], stat:[] };
 }
 function column(S, r, b) { // cypress: a flame of upright sprays round a hidden trunk

@@ -9,7 +9,7 @@ const LV = ['W0','S','M','K','W1','W2','L'], W2 = 2048, D3 = 4.6, DS = 1.6;   //
 const LOD = { low:17, medium:22, high:27, ultra:34 }, TILE = { low:88, medium:128, high:128, ultra:160 };
 // what the map calls a tree: [plants with their crown radius on the map, share]; R0 = crown radius the map means at scale 1
 const R0 = [5.2, 4.6, 5.4, 3.4, 3.2, 1.7, 2.4, 1.0, 1.2, 1.3, 4.2, 3.6], BIG = { ficus:'ficus_y', sissoo:'sissoo_y', poinciana:'poin_y', brachy:'brachy_y' };
-const MIX = [[['ficus',1]], [['sissoo',1]], [['tipuana',1]], [['pine',1]], [['date',1]], [['washi',1]], [['olive',.42],['citrus',.24],['bauhinia',.34]], [['bush',.68],['hibiscus',.32]], [['bougain',.55],['oleander',.30],['hibiscus',.15]], [['cypress',1]], [['jacaranda',.58],['poinciana',.42]], [['brachy',.70],['eucalypt',.18],['bauhinia',.12]]];
+const MIX = [[['ficus',1]], [['sissoo',1]], [['tipuana',1]], [['pine',1]], [['date',1]], [['washi',1]], [['olive',.42],['citrus',.24],['bauhinia',.34]], [['bush',.68],['hibiscus',.32]], [['bougain',.55],['oleander',.30],['hibiscus',.15],['pot_ball',0],['pot_tree',0],['pot_bush',0],['pot_flow',0]], [['cypress',1]], [['jacaranda',.58],['poinciana',.42]], [['brachy',.70],['eucalypt',.18],['bauhinia',.12]]];
 const TRANS = '.34', SCAT = '.045', BEND = '.42';   // light through a leaf, light that wanders on inside the crown, how much a leaf takes the direction of the crown's surface
 const VPARS = GLSL_BASE + GLSL_CSM + /* glsl */`
 float csmV(vec3 w){ vec3 c=(csmM[0]*vec4(w,1.)).xyz,q=abs(c-.5); if(max(q.x,q.y)<.485&&c.z<1.) return texture(csm0,c);
@@ -81,7 +81,11 @@ void main(){
   vec3 ax=vec3(M0.y*1.16,(M0.w-M0.z)*.55+.3,M0.y*1.16),e=(p-vec3(0.,(M0.w+M0.z)*.5,0.))/ax,l=L/ax; float A=dot(l,l),B=dot(e,l),C=dot(e,e)-1.,di=B*B-A*C,far=di>0.?max(0.,(-B+sqrt(di))/A):0.;
   float nd=dot(N,V); if(ty>1&&lv<6) far+=.2; float sh=ty>1||lv>0?csmV(wp+uSun*(far*s+.25)):1.;
   vec3 X=ty==1?D:cross(D,N)*((fl&64)!=0?-1.:1.); vA=vec4(N,tau); vB=vec4(X,mix(1.05,.42,rise(.08,.36,abs(nd)))); if(ty==3) vB.w=.40; vC=vec4(ty==1?R*octD(b2(c.y)*2.-1.):D,ty==1?x:sh);
-  vE.w=skyVis(wp,vD.xyz); vE.xyz=R*cc; vU.z=ty>1?sg.x:mix(1.,sg.x*.8+.2,rise(M0.z-3.,M0.z,p.y)); vU.w=ty>1?exp(-max(f0.x*6.-cc.y,0.)*.6):.5;
+  vE.w=skyVis(wp,vD.xyz);
+ #ifndef USE_INSTANCING
+  if(aQ.w>.5){ vE.w=0.; vD.xyz=uIndoorCol*1.05; sh=0.; } // stands in a room
+ #endif
+  vE.xyz=R*cc; vU.z=ty>1?sg.x:mix(1.,sg.x*.8+.2,rise(M0.z-3.,M0.z,p.y)); vU.w=ty>1?exp(-max(f0.x*6.-cc.y,0.)*.6):.5;
   vD.w=ty>1?(fl&128)!=0?-1.:(.80+.36*mi.x)*mix(.86,1.12,tone):(h<.7?.62+.38*rise(-.1,.6,h):1.)*mix(.9,1.1,tone); if(ty==1) vB.w=sh*exp(-tau*.8);
   vec3 f=fogApply(vec3(0.),wp); vF=vec4(f,fogApply(vec3(1.),wp).g-f.g);
  #endif
@@ -89,10 +93,12 @@ void main(){
 const LEAFLIGHT = /* glsl */`
 #define RECIPROCAL_PI .31830989
 /* light on leaves, the same near and far. a colour; m mean normal, shorter where a pixel holds many leaves; lit share of them in the sun; tau how many lie between here and the sun; k how far a leaf lies on top of its neighbours (mean 1) */
-vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*(.25+.75*vis)*gnd*(.10-.06*n.y)+lamp*(.35+.65*open); return s*mix(vec3(1.),vec3(1.05,1.65,1.25),uNight); } // at night the glow of the city from all sides keeps crowns dark green instead of black
+vec3 ambient(vec3 n,float open,float vis,float gnd,vec3 lamp){ vec3 s=max(uSky[0]+uSky[1]*n.x+uSky[2]*n.y+uSky[3]*n.z,vec3(0.))*vis*open+uGround*uSunCol*min(uSun.y*1.4,1.)*(.25+.75*vis)*gnd*(.10-.06*n.y);
+  return s*mix(vec3(1.),vec3(1.2,1.5,1.2),uNight*step(.001,vis))+lamp*(.16+.84*open)*(.78-.36*n.y)*vec3(.92,1.14,.95); } // night: the glow of the city keeps crowns dark green, lamps light them from below
+// .036: the waxy leaf mirrors some sky, that makes crowns look dusty in the shade
 vec3 leafLight(vec3 a,vec3 m,float lit,float tau,float sh,vec3 amb,float k){
   float d=dot(m,uSun),e=sqrt(d*d+.25*max(1.-dot(m,m),0.)); vec3 tr=a*vec3(1.30,1.32,.55)*smoothstep(.97,1.08,a.g/max(a.r,1e-4)); // bark lets nothing through
-  return uSunCol*(sh*RECIPROCAL_PI)*(lit*(a*(e+d)*.5+tr*(e-d)*${TRANS})+tr*exp(-tau*.55)*${SCAT})+a*amb*k;
+  return uSunCol*(sh*RECIPROCAL_PI)*(lit*(a*(e+d)*.5+tr*(e-d)*${TRANS})+tr*exp(-tau*.55)*${SCAT})+(a+.036-.018*uNight)*amb*k;
 }`;
 const FS = /* glsl */`
 uniform sampler2D tC,tN; uniform highp sampler2DArray tB; uniform float uDep[9]; uniform vec2 uTs;
@@ -156,7 +162,7 @@ void main(){
   float t0=M1.w+float(j0&3),t1=M1.w+float(j1&3); vec2 u0=vec2(j0>3?1.-q.x:q.x,q.y),u1=vec2(j1>3?1.-q.x:q.x,q.y),pad=vec2(.5/TS); u0=mix(pad,1.-pad,u0); u1=mix(pad,1.-pad,u1);
   vT=vec4((vec2(mod(t0,16.),floor(t0/16.))+u0)*uLodF,(vec2(mod(t1,16.),floor(t1/16.))+u1)*uLodF); vK=vec2(j0>3?-1.:1.,j1>3?-1.:1.); vG=vec2(b,1.); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); vW=w; vX=rt; vZ=to;
  #ifndef SHADOW
-  vG.y=rise(${(D3*.80).toFixed(2)},${(D3*.95).toFixed(2)},rho); vec3 o=O+vec3(0.,max(q.y*M1.z-.15,M0.z*.8)*s,0.); vA=vec4(csmV(o+uSun*(M0.y*1.3*s+1.)),skyVis(w,vD.xyz),0.,0.); vD.w=mix(.86,1.12,tone); vec3 f0=fogApply(vec3(0.),w); vF=vec4(f0,fogApply(vec3(1.),w).g-f0.g);
+  vG.y=rise(${(D3*.80).toFixed(2)},${(D3*.95).toFixed(2)},rho); vec3 o=O+vec3(0.,max(q.y*M1.z-.15,M0.z*.8)*s,0.); vA=vec4(csmV(o+uSun*(M0.y*1.3*s+1.)),skyVis(w,vD.xyz),0.,0.); if(aQ.w>.5){ vA.x=vA.y=0.; vD.xyz=uIndoorCol*1.05; } vD.w=mix(.86,1.12,tone); vec3 f0=fogApply(vec3(0.),w); vF=vec4(f0,fogApply(vec3(1.),w).g-f0.g);
  #endif
 }`;
 const FFAR = /* glsl */`
@@ -192,12 +198,12 @@ export class Plants {
   // ---------------------------------------------- which plant stands where
   place(city, lms) {
     const b = city.buf, off = city.meta.props.find(p => p[0] === 'tree'), items = R0.map(() => []), idx = {}; this.models.forEach((m, i) => (idx[m.name.replace(/\d$/, '')] ||= []).push(i));
-    const add = (x, z, k, s0, id, y) => { let n = k; const named = typeof k === 'string', r = rng(Math.round(x*9)*7919+Math.round(z*9)); if (named) k = Math.max(0, MIX.findIndex(q => q.some(e => e[0] === n))); else { if (!MIX[k]) return; let h = hash(Math.floor(x/55), Math.floor(z/55))*.7+r()*.3; n = MIX[k].at(-1)[0]; for (const [q, w] of MIX[k]) if ((h -= w) < 0) { n = q; break; } }
-      const want = R0[k]*s0, S = this.models[idx[n][0]]; if (!named && BIG[n] && want < S.R*.72 && idx[BIG[n]]) n = BIG[n]; const L = idx[n], m = L[Math.floor(r()*L.length)], M = this.models[m], s = named || k === 5 || k === 4 ? s0*r.range(.92, 1.08) : clamp(want/M.R, .55, 1.45)*r.range(.93, 1.07); items[k].push({ x, z, y:y ?? city.T(x, z)+.02, yaw:r()*6.283, s, v:m+.02+r()*.96, m, id }); };
+    const add = (x, z, k, s0, id, y, inside = 0) => { let n = k; const named = typeof k === 'string', r = rng(Math.round(x*9)*7919+Math.round(z*9)); if (named) k = Math.max(0, MIX.findIndex(q => q.some(e => e[0] === n))); else { if (!MIX[k]) return; let h = hash(Math.floor(x/55), Math.floor(z/55))*.7+r()*.3; n = MIX[k][0][0]; for (const [q, w] of MIX[k]) if ((h -= w) < 0) { n = q; break; } }
+      const want = R0[k]*s0, S = this.models[idx[n][0]]; if (!named && BIG[n] && want < S.R*.72 && idx[BIG[n]]) n = BIG[n]; const L = idx[n], m = L[Math.floor(r()*L.length)], M = this.models[m], s = named || k === 5 || k === 4 ? s0*r.range(.92, 1.08) : clamp(want/M.R, .55, 1.45)*r.range(.93, 1.07); items[k].push({ x, z, y:y ?? city.T(x, z)+.02, yaw:r()*6.283, s, v:m+.02+r()*.96, m, id, inside }); };
     if (off) for (let i = off[1]; i < off[1]+off[2]; i++) add(b.pp[i*2]/20, -b.pp[i*2+1]/20, Math.round(b.pa[i*2]/1000), b.pa[i*2+1]/1000, i);
-    for (const { meta:m } of lms) for (const [x, y, z, k, s] of m.trees || []) add(m.origin[0]+x, z-m.origin[1], k, s, -1, m.origin[2]+y);
+    for (const { meta:m } of lms) for (const [x, y, z, k, s, , inside] of m.trees || []) add(m.origin[0]+x, z-m.origin[1], k, s, -1, m.origin[2]+y, inside);
     this.kinds = items.map((it, k) => it.length ? { k, items:it, K:this.fields.add('tree'+k, it, [], { rad:R0[k]*1.2, top:8 }) } : null).filter(Boolean);
-    const n = this.n = this.kinds.reduce((a, q) => a+q.items.length, 0); this.A = new Float32Array(n*8); this.hideOf = []; this.sh = new Uint8Array(n); this.cy = new Float32Array(n); this.ls = new Float32Array(n); this.rr = new Float32Array(n); let o = 0; for (const q of this.kinds) { q.items.forEach((t, i) => { const M = this.models[t.m]; this.A.set([t.x, t.y, t.z, t.s, Math.cos(t.yaw), Math.sin(t.yaw), t.v, 0], o*8); this.sh[o] = M.kind === 'shrub' ? 1 : 0; this.cy[o] = t.y+M.H*t.s*.6; this.ls[o] = 1/((M.kind === 'shrub' ? .62 : 1)*(1+(t.s-1)*.7)); this.rr[o] = M.R*t.s*1.35; o++; }); this.hideOf.push([q.K, o-q.items.length, q.items.length]); }
+    const n = this.n = this.kinds.reduce((a, q) => a+q.items.length, 0); this.A = new Float32Array(n*8); this.hideOf = []; this.sh = new Uint8Array(n); this.cy = new Float32Array(n); this.ls = new Float32Array(n); this.rr = new Float32Array(n); let o = 0; for (const q of this.kinds) { q.items.forEach((t, i) => { const M = this.models[t.m]; this.A.set([t.x, t.y, t.z, t.s, Math.cos(t.yaw), Math.sin(t.yaw), t.v, t.inside], o*8); this.sh[o] = M.kind === 'shrub' ? 1 : 0; this.cy[o] = t.y+M.H*t.s*.6; this.ls[o] = 1/(M.far*(1+(t.s-1)*.7)); this.rr[o] = M.R*t.s*1.35; o++; }); this.hideOf.push([q.K, o-q.items.length, q.items.length]); }
   }
   /** trunks stop cars; only small trees break */
   solid(phys) { for (const { k, items, K } of this.kinds) if (k !== 7 && k !== 8) items.forEach((t, i) => { const M = this.models[t.m], r = Math.max(.07, ...M.solid.map(q => Math.hypot(q[0], q[1])*.8+q[2]))*t.s; phys.prop('cyl', [t.x, t.y+1.1, t.z, Math.min(r, .75), 1.3], 0, { K, i, brk:k === 6 ? 'tree6' : null }); }); }
@@ -260,7 +266,7 @@ export class Plants {
         if (!seg) { for (let j = 0; j < cnt-1; j++) { [[j,0],[j,1],[j+1,1],[j+1,0]].forEach(([e, side], c) => { see(P[e]); put(lv, c, P[e], [Math.round(r[e]*20000), 0, 0], 1|L<<2|(side ? 32 : 0), 0, 0, oct(...T[e]), Math.round((side ? .5 : 0)*rep*4096), Math.round(((V[j]%15)+V[e]-V[j])*2048), M.bark, 0); }); at[lv]++; } continue; }
         let S = Math.abs(T[0][1]) > .9 ? [1,0,0] : [0,1,0]; const ring = P.map((p, j) => { const t = T[j], k = S[0]*t[0]+S[1]*t[1]+S[2]*t[2]; S = S.map((q, l) => q-t[l]*k); const m = Math.hypot(...S) || 1; S = S.map(q => q/m); const Z = [S[1]*t[2]-S[2]*t[1], S[2]*t[0]-S[0]*t[2], S[0]*t[1]-S[1]*t[0]]; return Array.from({ length:seg+1 }, (_, s) => { const a = s/seg*6.28318, n = [0,1,2].map(l => S[l]*Math.cos(a)+Z[l]*Math.sin(a)), foot = root ? Math.exp(-Math.max(p[1], 0)*2.6) : 0, R = r[j]*(1+foot*.42+(root ? M.flute*(.25+foot)*Math.sin(a*3+i*2.1)*Math.sin(a*2+p[1]*.7+i) : 0)); return [[p[0]+n[0]*R, p[1]+n[1]*R, p[2]+n[2]*R], oct(...n)]; }); });
         for (let j = 0; j < cnt-1; j++) for (let s = 0; s < seg; s++) { [[j,s],[j,s+1],[j+1,s+1],[j+1,s]].forEach(([e, q], c) => { const [p, n] = ring[e][q]; see(p); put(lv, c, p, [0,0,0], L<<2, 0, n, oct(...T[e]), Math.round(q/seg*rep*4096), Math.round(((V[j]%15)+V[e]-V[j])*2048), M.bark, 0); }); at[lv]++; } } });
-      const y0 = Math.max(.1, box[1]+.35); mod.push(new THREE.Vector4(base, Math.max(M.R, (box[3]-box[0]+box[5]-box[2])*.21), y0, box[4]-.2), new THREE.Vector4(M.kind === 'shrub' ? .62 : 1, far*1.02, top+.25, mi*4)); base += B.end*4; });
+      const y0 = Math.max(.1, box[1]+.35); mod.push(new THREE.Vector4(base, Math.max(M.R, (box[3]-box[0]+box[5]-box[2])*.21), y0, box[4]-.2), new THREE.Vector4(M.far = M.kind === 'shrub' ? .62 : M.strips[0][1] ? 1.9 : 1, far*1.02, top+.25, mi*4)); base += B.end*4; });
     const t = this.tv = new THREE.DataTexture(D, W2, H, THREE.RGBAIntegerFormat, THREE.UnsignedShortType); t.internalFormat = 'RGBA16UI'; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.unpackAlignment = 2; t.needsUpdate = true;
   }
   /** takes four pictures of every plant, drawn large and averaged down: colour + cover, mean leaf normal + open sky, field of the leaves in the way */

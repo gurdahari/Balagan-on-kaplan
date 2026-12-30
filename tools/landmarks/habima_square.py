@@ -41,7 +41,7 @@ def paving(m):
             for c in polys(P.intersection(p), .02): v, t = triangulate(c); gr.mesh(mat, [(a[0], a[1], gnd(a[0], a[1])+z) for a in v], (0, 0, 1), [tuple(int(i) for i in k) for k in t])
         return False
     for t in terrain_cells(P.bounds):                         # the bed under the slabs shows as the joints between them
-        for c in polys(P.intersection(t), .02): v, k = triangulate(c); g.mesh(plain(0, srgb('#9b8f7a')), [(a[0], a[1], gnd(a[0], a[1])+zo-.014) for a in v], (0, 0, 1), [tuple(int(i) for i in q) for q in k])
+        for c in polys(P.intersection(t), .02): v, k = triangulate(c); g.mesh(plain(0, srgb('#c7bda8')), [(a[0], a[1], gnd(a[0], a[1])+zo-.014) for a in v], (0, 0, 1), [tuple(int(i) for i in q) for q in k])
     J = .009
     for ia in range(-9, 10):
         A0 = 4.5+L0*ia; cell_a = (A0+LW/2, A0+L0-LW/2)
@@ -81,7 +81,7 @@ def riser(g, r, a, b, top):
     for j in range(n): p, e = lerp(a, b, j/n), lerp(a, b, (j+1)/n); g.quad(EDGE.k(.7), (e[0]+nx, e[1]+ny, top(e)-.38), (p[0]+nx, p[1]+ny, top(p)-.38), (p[0]+nx, p[1]+ny, top(p)), (e[0]+nx, e[1]+ny, top(e)))
 def small_tree(m, x, y, z, s):
     """young round evergreen, 4.5 to 5 m; plants.js of the game grows it, here only its place and its trunk for collisions"""
-    m.cprism(circle(x, y, .12, 6), z, z+2.); m.extra.setdefault('trees', []).append([round(x-m.ox, 2), round(z, 2), round(-(y-m.oy), 2), 'citrus', round(s*1.18, 2)])
+    m.cprism(circle(x, y, .12, 6), z, z+2.); m.extra.setdefault('trees', []).append([round(x-m.ox, 2), round(z, 2), round(-(y-m.oy), 2), 'citrus', round(s*1.02, 2)])
 def garden(m):
     """sunken garden: three rows of timber seats all round, flower beds between timber paths, lawn squares, everything 1.2 m below the square"""
     g = m.group('garden', far=230); gl = m.group('glow_lines', far=330, cast=False); r = random.Random(9); [pool_of_light(*lerp(lerp(R4[0], R4[3], t), lerp(R4[1], R4[2], t), q), -.8, 11, (190, 140, 82)) for R4 in [LOW['garden'][0]['inner']] for t in (.06, .28, .5, .72, .94) for q in (.15, .85)]; gf = m.group('flowers', far=190, cast=False); ringo = ring(GO)
