@@ -1,0 +1,80 @@
+# Handover: today (which businesses really stand where)
+
+State of 2026-12-30, about 13:15 UTC. Step 1 (businesses, street by street) is done for the core area only; the real
+tenants of the office buildings, the look of the streets and "what is hot this month" have not been started.
+
+## Files
+
+- `tools/map/places_fix.json`: **the table to edit by hand.** One row per line; the columns are described in `tables`, the
+  pages in `sources` (key -> address, date of the page, what it is). Tables: `closed moved rename new open upper unknown`.
+- `tools/map/places.py`: puts the Overture businesses on their houses, then applies the table. A row that fits nothing is
+  printed with `!`, so read its output. Two such notes are normal (the municipality has no Ibn Gabirol 36 and Carlebach 6).
+- `tools/map/places_list.tsv`: the result as a table to read (state, floor, by whom, when). Generated, do not edit.
+- `tools/map/malls.tsv`: shops of Azrieli mall, Azrieli Sarona, Sarona Market and TLV Mall with floor, for the rooms.
+  The first three come from the malls' own pages, TLV Mall only from search extracts. Kind `food` = exact kind not known.
+- `tools/map/fresh.py [days] [--street NAME] [--n 40] [--all]`: what was never checked or not for 60 days, nearest to
+  Habima first. Start the next round with it.
+
+## Changing a sign
+
+    ["אבן גבירול", 27, "Il Pastaio", "closed on 15 May 2015", "pastaio", "2026-12-30"]          a row in "closed"
+    ["הארבעה", 16, "סורסטו", "Sorsetto", "italian", "2025-01", "sorsetto", "2026-12-30"]         a row in "new"
+
+Street, number and name must be written as in `places_list.tsv` (part of the name is enough). Then, in this order:
+
+    MAPDATA=<folder with place.parquet>/ python tools/map/places.py        # needs pyarrow, shapely, numpy; keep the last slash
+    python tools/map/quarters.py                                            # 25 s, same MAPDATA
+    node tools/rooms/settle.mjs                                             # once fronts.json is in main: keys carry names and numbers
+
+## What the states mean
+
+- `open` (evidence a): a page with a date, or the own list of the mall, market or chain.
+- `listed` (evidence b): a directory, order or booking page without a date shows it at this address. **Weak:** Japanika on
+  HaArbaa is still listed although another restaurant took over its rooms in 2022. Prefer a dated page where there is one.
+- `unknown`: searched for, nothing usable found. The sign stays. No state at all: nobody has looked yet.
+- `upper`: exists, but on a higher floor, so no sign on the street; for the rooms.
+
+Compare every row with the text of its source once more before it is saved. That check found nine wrong or unproved rows.
+
+| Area | open | listed | unknown | not looked at | closed or double | moved, renamed | new |
+|---|---|---|---|---|---|---|---|
+| Habima, 330 m | 5 | 14 | 6 | 24 | 7 | 4 | 1 |
+| Ibn Gabirol 1-80 | 11 | 36 | 26 | 44 | 5 | 6 | 7 |
+| Kaplan | 1 | 2 | 1 | 5 | 0 | 0 | 0 |
+| Sarona | 23 | 5 | 7 | 10 | 14 | 2 | 1 |
+| Azrieli | 37 | 1 | 0 | 5 | 15 | 1 | 0 |
+| HaArbaa, HaHashmonaim, Carlebach, Givon | 19 | 58 | 24 | 51 | 6 | 5 | 14 |
+| Begin 137-150, Shaul HaMelech | 6 | 7 | 3 | 16 | 0 | 0 | 3 |
+| core area together (449 signs, 2 of them `upper`) | 102 | 123 | 67 | 155 | 47 | 18 | 26 |
+| everything else on the map (641 signs) | 14 | 6 | 3 | 618 | 4 | 2 | 0 |
+
+14 of the 51 rows in `closed` are double entries, the other 37 are businesses that are gone.
+
+## Things to know
+
+- A corner house has two addresses and the municipality keeps one: Dizengoff 2 = Ibn Gabirol 23, Lova Eliav 9 = HaArbaa 17,
+  Arnia 27 = HaArbaa 28 and 30, King George 26 = HaHashmonaim 2. The column `address` has the one the business uses.
+- No sign possible from this table: Babka (Tarsat 2, a hand-made house), Cafe Nimrod (David Elazar 12) and HaKnufia
+  (Ibn Gabirol 31, no free bay). They are in the table and need a front in the game.
+- Culture Hall: Landwer has left, both signs are gone. The new operator announced a café there "in the coming weeks" (Time Out,
+  15 December 2026) and a restaurant for 2027. Look again in January.
+- Higher floors for the rooms: Cappella (HaArbaa 28, floor 14), Pop & Pope (HaArbaa 30, floor 14), Qumran (HaArbaa 21,
+  floor 2). Azrieli floor 49: 2C closed early in 2026, a steakhouse is announced, its opening is not confirmed.
+- Announced, not done yet: the Converse shop in Azrieli Sarona closes (ice.co.il, article 1142854).
+- Rooms with an unknown tenant: HaArbaa 10 (Japanika and its successor are gone) and HaArbaa 20 (Angus is gone, the booking
+  page of the brasserie that followed says it closed for good).
+
+## Sources
+
+- Read by machine without trouble: `www.azrielimalls.co.il`, `saronamarket.co.il` (one request per page).
+- Refuse automatic reading, so only extracts of the web search were used: Time Out (403, bot check). Leave it at that.
+- `overpass-api.de` dropped every connection; nothing in this step comes from OpenStreetMap.
+- Never use layer 925 of the municipal map service, nor a saved copy of it (personal data). Layer 964 (registry of businesses
+  with a licence) was not touched either: it may hold names of licence holders. Ask the owner first.
+- No phone numbers, no names of private persons, no adult venues: `places.py` strips numbers, `dropWords` and `drop` do the rest.
+
+## Next round
+
+1. `fresh.py --n 40`: 155 signs in the core area have not been looked at, 67 were searched for without a result.
+2. Dizengoff Center: 66 of 73 signs unchecked; the mall's own shop list would settle most of them.
+3. Read the lists of Azrieli and Sarona Market again after 60 days and compare them with `malls.tsv`.
