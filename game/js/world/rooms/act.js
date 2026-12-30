@@ -1,7 +1,8 @@
 // What the player does in the rooms: take goods from a shelf, pay or walk out without paying, order at a counter, sit down, use whatever stands there. E = the first thing, 1 2 3 = the others.
 // Offers come from the places a kind puts down (kinds.js) and the lists in data/rooms.js. inside.js asks offer(), strip() and use(); acts() is the same for the engine of actions.
 import { lang } from '../../core/i18n.js';
-import { GOODS, DO, TEXTS as X, SAY, HOURS } from '../../../data/rooms.js';
+import { GOODS, DO, TEXTS as X, SAY, HOURS, MUTE } from '../../../data/rooms.js';
+import { hash } from '../../core/util.js';
 import { PURSE } from '../../../data/mall.js';
 import { lines } from './folk.js';
 import { into } from './plan.js';
@@ -27,9 +28,13 @@ export class Acts {
   // ------------------------------------------------------------------ what is offered
   /** see(x, y, z, r, k, o, text) of inside.js chooses the nearest one in front of the player */
   offer(see) {
-    if (this.now) return; const Q = this.Q, R = Q.at; if (!R) { for (const q of Q.list) if (!q.open) { const d = q.at(q.gate(0), .5); see(d[0], this.me.y, d[2], 1.5, 'room', q.shutSpot ||= { shut:q }, `${tr(X.shut)}${clock((HOURS[q.kind] || [9])[0])}`); } return; }
+    if (this.now) return; const Q = this.Q, R = Q.at; if (!R) { for (const q of Q.list) if (!q.open) { const d = q.at(q.gate(0), .5); see(d[0], this.me.y, d[2], 1.5, 'room', q.shutSpot ||= { shut:q }, `${tr(X.shut)}${clock((HOURS[q.kind] || [9])[0])}`); } this.mute(see); return; }
     for (const s of R.m.spots) { const L = this.list(R, s); if (!L.length) continue; const q = s.w ||= R.at(s.x, -s.z); see(q[0], R.y, q[2], s.r || 1.05, 'room', s, L[0].text); }
     for (const tb of R.tables) for (const s of tb.seats) if (!s.occ) see(s.x, R.y, s.z, .85, 'sit', s, tr(DO.sit)); for (const s of R.bar) if (!s.occ) see(s.x, R.y, s.z, .85, 'sit', s, tr(DO.stool));
+  }
+  /** a front without a room behind it is never silent: a note, a shutter, a sentence */
+  mute(see) {
+    const P = this.me, G = P.car ? null : this.g.buildings.gateAt(P.x, P.z, 1.9); if (!G || G.room || !/^shop_/.test(G.o.name)) return; const q = G.mute ||= (() => { const u = G.f.units?.[G.f.unit[G.o.c]], L = MUTE[u?.kind === 'rent' ? 'rent' : G.o.name === 'shop_shutter' ? 'shutter' : 'full']; return { mute:L[Math.floor(hash(G.n, 71)*L.length)] }; })(); if (this.Q.plan.list.length && this.Q.job?.R.p.holes.some(h => h.G === G)) return; see(G.x+G.nx*.4, P.y, G.z+G.nz*.4, 1.3, 'room', q, tr(X.knock));
   }
   /** everything that can be done at a place: [{ id, he, en, text, do }] */
   list(R, s) {
@@ -39,9 +44,9 @@ export class Acts {
     if (s.name === 'look' && G) { const q = G[n%G.length]; add('take', { he:X.take.he+q.he, en:X.take.en+q.en }, () => this.take(R, q), ` · ${nis(q.nis)}`); next(); } return L;
   }
   /** the strip on the screen; the same object as long as nothing changes */
-  strip(o) { const R = this.Q.at; if (!R || o.shut) return null; const L = this.list(R, o), key = L.map(q => q.text).join('|'); if (this.last?.key === key) return this.last.strip; return (this.last = { key, strip:L.slice(0, 4).map((q, i) => [i ? String(i) : 'E', q.text]) }).strip; }
-  acts() { const A = this.g.inside?.at, R = this.Q.at; return A?.k === 'room' && R && !A.o.shut ? this.list(R, A.o) : []; }
-  use(o, i = 0) { const T = this.g.time, R = this.Q.at; if (this.busy > T) return true; this.busy = T+.25; if (o.shut) { this.g.sound.play('hit_glass_1', { vol:.25 }); this.toast(`${tr(X.shut)}${clock((HOURS[o.shut.kind] || [9])[0])}`); return true; } if (!R) return false; const A = this.list(R, o)[i]; if (!A) return false; A.do(); this.g.inside.t = 0; return true; }
+  strip(o) { if (o.mute) return o.s ||= [['E', tr(X.knock)]]; const R = this.Q.at; if (!R || o.shut) return null; const L = this.list(R, o), key = L.map(q => q.text).join('|'); if (this.last?.key === key) return this.last.strip; return (this.last = { key, strip:L.slice(0, 4).map((q, i) => [i ? String(i) : 'E', q.text]) }).strip; }
+  acts() { const A = this.g.inside?.at, R = this.Q.at; return A?.k === 'room' && R && !A.o.shut && !A.o.mute ? this.list(R, A.o) : []; }
+  use(o, i = 0) { const T = this.g.time, R = this.Q.at; if (this.busy > T) return true; this.busy = T+.25; if (o.mute) { this.busy = T+1.2; for (const t of [0, .16, .34]) this.g.after(t, () => this.g.sound.play('hit_glass_1', { vol:.16 })); this.toast(o.mute, 4800); return true; } if (o.shut) { this.g.sound.play('hit_glass_1', { vol:.25 }); this.toast(`${tr(X.shut)}${clock((HOURS[o.shut.kind] || [9])[0])}`); return true; } if (!R) return false; const A = this.list(R, o)[i]; if (!A) return false; A.do(); this.g.inside.t = 0; return true; }
   // ------------------------------------------------------------------ buying
   event(kind, R, k, what, to = R.keeper, tags = []) { this.g.emit('event', { kind, x:this.me.x, z:this.me.z, k, who:'player', to:to || null, what, tags:['room', R.kind, ...tags], r:7 }); }
   take(R, G) { if (this.of !== R) { this.basket.length = 0; this.of = R; } if (this.basket.length >= 8) { this.toast(X.full); return; } this.basket.push(G); this.me.hero.an.play('use', { fade:.12, next:'loco' }); this.g.sound.play(any(['pickup_1','cardboard_1','plastic_drop_1']), { vol:.4 }); this.toast(`${tr(X.basket)}: ${tr(G)}${this.basket.length > 1 ? ` (${this.basket.length})` : ''} · ${nis(this.sum())}`, 2200); }
@@ -62,7 +67,7 @@ export class Acts {
   }
   update(dt) {
     const g = this.g, P = this.me, N = this.now; if (N) { N.d += dt; if (P.sit?.s !== N.seat) this.end(false); else if (N.d > N.t) this.end(true); else if (N.d > 1.2 && !N.said && N.t > 1e8) this.tell(N); }
-    const A = g.inside?.at, I = g.input; if (A?.k === 'room' && !(g.missions?.run?.s?.k === 'beat')) for (let i = 1; i < 4; i++) if (I.press(`act${i}`)) this.use(A.o, i);
+    const A = g.inside?.at, I = g.input; if (A?.k === 'room' && !g.life?.reach_?.w && !(g.missions?.run?.s?.k === 'beat')) for (let i = 1; i < 4; i++) if (I.press(`act${i}`)) this.use(A.o, i);
     if (this.basket.length && this.of) { const R = this.of, a = into(R.p, P.x, R.y, P.z); if (!R.up || a[2] > .35) this.steal(R); } if (this.tried && this.Q.at === null) { this.me.hero.k.tint = this.old; this.tried = null; }
   }
   tell(N) { N.said = true; if (N.D.say) this.toast(any(N.D.say)[lang() === 'en' ? 1 : 0], 5200); }

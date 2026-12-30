@@ -76,7 +76,29 @@ export const DO = {
 };
 /** texts on the screen */
 export const TEXTS = {
-  take:{ he:'לקחת: ', en:'Take: ' }, buy:{ he:'לקנות: ', en:'Buy: ' }, other:{ he:'משהו אחר', en:'Something else' }, pay:{ he:'לשלם', en:'Pay' }, back:{ he:'להחזיר הכול', en:'Put it all back' }, deal:{ he:'לבקש הנחה', en:'Ask for a discount' }, basket:{ he:'בסל', en:'In the basket' }, shut:{ he:'סגור. פתוח מ־', en:'Closed. Open from ' }, up:{ he:'לקום', en:'Get up' }, poor:{ he:'אין מספיק כסף', en:'Not enough money' }, bag:{ he:'בשקית', en:'In the bag' }, stolen:{ he:'יצאת בלי לשלם', en:'You left without paying' }, full:{ he:'הידיים מלאות', en:'Your hands are full' }, free:{ he:'חינם', en:'free' },
+  take:{ he:'לקחת: ', en:'Take: ' }, buy:{ he:'לקנות: ', en:'Buy: ' }, other:{ he:'משהו אחר', en:'Something else' }, pay:{ he:'לשלם', en:'Pay' }, back:{ he:'להחזיר הכול', en:'Put it all back' }, deal:{ he:'לבקש הנחה', en:'Ask for a discount' }, basket:{ he:'בסל', en:'In the basket' }, shut:{ he:'סגור. פתוח מ־', en:'Closed. Open from ' }, up:{ he:'לקום', en:'Get up' }, poor:{ he:'אין מספיק כסף', en:'Not enough money' }, bag:{ he:'בשקית', en:'In the bag' }, stolen:{ he:'יצאת בלי לשלם', en:'You left without paying' }, full:{ he:'הידיים מלאות', en:'Your hands are full' }, free:{ he:'חינם', en:'free' }, knock:{ he:'לדפוק', en:'Knock' },
+};
+/** no door is mute: what one finds out at a front without a room behind it */
+export const MUTE = {
+  shutter:[
+    { he:'התריס למטה. על פתק כתוב ״חוזר בעוד חמש דקות״. הדבק כבר הצהיב.', en:'The shutter is down. A note says "Back in five minutes". The tape has turned yellow.' },
+    { he:'סגור. מבפנים שומעים רדיו, ומישהו שמחליט שהוא לא שם.', en:'Closed. Inside a radio is playing, and somebody has decided not to be there.' },
+    { he:'״עברנו לרמת גן.״ עוד אחד.', en:'"We have moved to Ramat Gan." Another one.' },
+    { he:'סגור לרגל שיפוצים. השיפוצים סגורים לרגל מילואים.', en:'Closed for renovation. The renovation is closed for reserve duty.' },
+    { he:'המפתח אצל הקיוסק. הקיוסק אומר שהמפתח כאן.', en:'The kiosk has the key. The kiosk says the key is here.' },
+    { he:'שלוש מדבקות של מנעולן, אחת על השנייה. כנראה היה כאן לילה ארוך.', en:'Three stickers of a locksmith, one on top of the other. It must have been a long night.' },
+    { he:'מאחורי התריס מישהו מתאמן על קלרינט. לא משתפר, אבל לא מוותר.', en:'Behind the shutter somebody practises the clarinet. No better than yesterday, but not giving up.' },
+  ],
+  rent:[
+    { he:'להשכרה. עונה משיבון: ״אם המחיר מצחיק אותך, נתק. אם לא, השאר הודעה.״', en:'To let. An answering machine says: "If the price makes you laugh, hang up. If not, leave a message."' },
+    { he:'להשכרה, מתאים לבית קפה. היה כאן בית קפה. לפניו היה כאן בית קפה.', en:'To let, suitable for a cafe. It was a cafe. Before that it was a cafe.' },
+    { he:'להשכרה, בלי תיווך. המתווך שענה לטלפון מאוד התעקש על זה.', en:'To let, no agents. The agent who answered the phone insisted on that.' },
+  ],
+  full:[
+    { he:'בפנים ארגזים עד התקרה. גם בעל הבית מחכה בחוץ.', en:'Boxes up to the ceiling. The owner is waiting outside as well.' },
+    { he:'מחכים למנעולן. הוא כבר בדרך, מאשדוד.', en:'They are waiting for the locksmith. He is on his way, from Ashdod.' },
+    { he:'״נכנסים מהצד השני.״ בצד השני כתוב אותו דבר.', en:'"Please use the other side." The other side says the same.' },
+  ],
 };
 /** the people behind the counter. hi = when somebody comes in, sell = handing it over, idle, bye; what is missing comes from "any" and from data/mall.js */
 export const SAY = {
