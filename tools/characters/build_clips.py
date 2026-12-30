@@ -56,7 +56,7 @@ def collect(raw, rawav, log=print, mocap=True, author=True, only=None):
             c['meta'] = {}; c['src'] = 'mocap'; out.append(c)
         order = list(M.LOCO) + list(M.STATIC) + list(M.FIDGET); out.sort(key=lambda c: (order.index(c['name']), 'mf'.index(c['sex'])))
     if author:
-        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily, clips_scene, clips_climb, clips_holds, clips_pairs, clips_small
+        import clips_author as AU, clips_more, clips_fight, clips_protest, clips_guns, clips_hurt, clips_street, clips_daily, clips_scene, clips_climb, clips_holds, clips_pairs, clips_small, clips_habits
         for x in 'mf':
             s = make_solver(body[x], raw, x)
             for n, f in AU.REG.items():

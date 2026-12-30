@@ -27,7 +27,7 @@ export class Ears {
   /** both cars report the same crash within a moment: one happening */
   crash(c, e) { if (e.dv < 1.6 || c.now === undefined && !c.v) return; const Q = this.pile; if (Q && this.t-Q.t < .3 && dist2(Q.x, Q.z, e.x, e.z) < 64) { if (Q.c !== c && !Q.o) Q.o = c; Q.dv = Math.max(Q.dv, e.dv); return; } if (Q) this.piled(); this.pile = { c, o:null, x:e.x, z:e.z, dv:e.dv, t:this.t }; }
   piled() { const Q = this.pile; this.pile = null; if (!Q || !this.once('crash', 3) || !this.once(`crash ${Math.round(Q.x/12)} ${Math.round(Q.z/12)}`, 120)) return; // a car that is stuck at a post is news once
-    const me = this.g.player.car; let a = Q.c, b = Q.o; if (b && (b === me || (b.v?.speed || 0) > (a.v?.speed || 0)) && a !== me) { a = Q.o; b = Q.c; } const who = c => !c ? null : c === me ? 'player' : c.ai ? c : null; this.send('crash', Q.x, Q.z, { k:Math.min(1, .3+Q.dv*.09), who:who(a), to:who(b), acc:true }); }
+    const me = this.g.player.car; let a = Q.c, b = Q.o; if (b && (b === me || (b.v?.speed || 0) > (a.v?.speed || 0)) && a !== me) { a = Q.o; b = Q.c; } const who = c => !c ? null : c === me ? 'player' : c.ai ? c : null; this.send('crash', Q.x, Q.z, { k:Math.min(1, .3+Q.dv*.09), who:who(a), to:who(b), what:b ? 'car' : null, acc:true }); }
   smash(x, z, v) { if (!this.once('smash', 2.5)) return; let c = null, bd = 49; for (const o of this.g.cars.active) { const d = dist2(o.v?.x ?? o.x, o.v?.z ?? o.z, x, z); if (d < bd) { bd = d; c = o; } } this.send('broken', x, z, { k:.6, who:c ? c === this.g.player.car ? 'player' : c.ai ? c : null : null, acc:true }); }
   /** meant is who stands or drives right in front */
   horn(c) {

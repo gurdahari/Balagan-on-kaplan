@@ -19,6 +19,8 @@ export const DEEDS = {
   again:{ he:'', en:'', say:[['החתימה שלך כבר שם. גם בפעם הראשונה ספרו אותה','Your signature is there already. They counted it the first time'],['פעם אחת מספיקה, זאת לא הגרלה','Once is enough, this is not a lottery']] },
   candle:{ he:'לקחת נר ולעמוד איתם', en:'Take a candle and stand with them', say:[['מפנים לך מקום בשורה. אף אחד לא שואל כלום','They make room for you in the row. Nobody asks anything'],['נר אחד מדליק נר אחר','One candle lights the next']] },
   photo:{ he:'לצלם את כולם', en:'Take a picture of everybody', say:[['תמונה של {n} אנשים. חצי מהם מצמצו','A picture of {n} people. Half of them blinked'],['כולם בפריים, חוץ מזה שתמיד מאחורי השלט','Everybody is in it, except the one who is always behind the sign'],['התמונה כבר בשלוש קבוצות וואטסאפ','The picture is in three group chats already']] },
+  walk:{ he:'לצעוד איתם', en:'Walk with them', say:[['מפנים לך מקום בשורה. ארבעה בשורה, זה החוק היחיד פה','They make room for you in the row. Four in a row is the only rule here'],['השורה זזה קצת, ויש לך מקום באמצע הכביש','The row moves over a little, and you have a place in the middle of the road']] },
+  walked:{ he:'', en:'', say:[['{n} מטר באמצע הכביש. הרמזורים עוד לא התאוששו','{n} metres in the middle of the road. The traffic lights have not recovered yet'],['{n} מטר ברגל. מחר גם השרירים יפגינו','{n} metres on foot. Tomorrow the muscles will demonstrate too'],['{n} מטר יחד. עכשיו כולם מחפשים איפה לשבת','{n} metres together. Now everybody is looking for a place to sit down']] },
 };
 /** calls nobody at the big rallies uses; the words are old and belong to everybody */
 export const CHANTS = {
