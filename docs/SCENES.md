@@ -36,7 +36,7 @@ For missions and tests: `g.scenes.force(id, { r:[8, 30], place })`.
 `node tools/test/live.mjs 8816 'manual&q=low'`, then send `tools/test/scripts/scenes.js` to `/js`. `T.report('id,id', { hard:true })` plays every choice, reaction and answer, then a player who leaves and a shot; it names ends never reached and people never given back. `T.play(4)` = the director alone while the player strolls: what came, how it ended, what it cost. `T.show(id, { b:'block', i:3 })` = a camera at eye height for a picture.
 
 ## List
-STATUS
+67 scenes, 1453 lines (30 Dec 2026). Each one was played by script to every end with every choice, reaction and answer, then with a player who leaves in the middle and with a shot: no error, nobody left behind.
 
 | id | name | where and when | the player can | ends |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ STATUS
 | `oat_milk` | The last oat milk | shop (grocery market greens health kiosk); 8-21 h | Suggest sharing it; Mention that there is regular milk | spilled, united, morning |
 | `just_a_question` | Only a question | shop (bakery); 8-19 h | Ask them to let him go first; Claim that you were first | queue, thirty, space |
 | `no_dog` | I have no dog | pavement park; 7-24 h | Call the dog; Hand over a bag | picked, bag |
-| `zuz` | Move | pavement; 8-23 h, 2026 | Move the scooter; Suggest that he rides it | pushed, lifted |
+| `zuz` | Move | ebike; 8-23 h, 2026 | Move the scooter; Suggest that he rides it | pushed, lifted |
 | `rent_rise` | It is the market | door; 9-21 h, not Sa, 2026 | Pretend to be a city inspector; Offer more | mum, city, bid |
 | `bill_split` | Splitting the bill | food cafe bar; 12-1 h | Add the seven shekels; Suggest splitting it equally | week, seven, three |
 | `granny_sofa` | Grandma's sofa | bench; 9-22 h, dry | Offer to carry the sofa | alive, mover |
