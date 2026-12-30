@@ -104,8 +104,12 @@ class Mesh:
                 if q.is_empty: continue
                 for d in [q] if plane else [q.intersection(Polygon([(x, y), (x+z, y), (x, y+z)])), q.intersection(Polygon([(x+z, y+z), (x, y+z), (x+z, y)]))]:
                     for t in polys(d, .002):
-                        v, ix = s.tri(s.knotted(t, x, y, z, K) if K and z > F else t)
-                        if len(ix): s.add(key, v, [hf(a, b) for a, b in v], ix, layer)
+                        k = K and z > F; v, ix = s.tri(s.knotted(t, x, y, z, K) if k else t); h = [hf(a, b) for a, b in v]
+                        if k and len(ix):                      # upright slivers on an edge that close no gap: out
+                            v3 = np.asarray(v)[ix]; on = np.zeros(len(ix), bool)
+                            for a, e in ((0, x), (0, x+z), (1, y), (1, y+z)): on |= (np.abs(v3[:, :, a]-e) < .004).all(1)
+                            if on.any(): P = np.column_stack([v, [q+s.T(a, b) for q, (a, b) in zip(h, v)]])[ix]; c = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); ix = ix[~on | (np.hypot(c[:, 0], c[:, 1]) > .012*np.ptp(v3, axis=1).max(1))]
+                        if len(ix): s.add(key, v, h, ix, layer)
     def bottom(s, g, layer=37):
         """closes hairline gaps: .22 m under the ground, in cells with fine heights a plate every 16 m below the lowest point"""
         t = s.memo.setdefault('tf', None)
@@ -175,7 +179,7 @@ class Mesh:
                         for i, j, o in run:
                             if o is None or not s.inside(x0+(x1-x0)*(i+j)/2/n, y0+(y1-y0)*(i+j)/2/n): continue
                             q = [(x0+(x1-x0)*t/n, y0+(y1-y0)*t/n) for t in (i, j)]; A = lambda x, y: s.at(k, x, y)+LIFT; B = lambda x, y: s.at(o, x, y)+LIFT; d = [A(*e)-B(*e) for e in q]+[A((q[0][0]+q[1][0])/2, (q[0][1]+q[1][1])/2)-B((q[0][0]+q[1][0])/2, (q[0][1]+q[1][1])/2)]
-                            if max(map(abs, d)) < .1: continue
+                            if max(map(abs, d)) < .025: continue                     # also a low edge needs its face: one would look through under it
                             up = sum(d) > 0; hi, lo, a, b = (A, B, k, o) if up else (B, A, o, k); drop = max(map(abs, d)); s.wall(*q[0], *q[1], lo, lambda x, y: max(lo(x, y), hi(x, y)), 0); tot[(a, b)] = tot.get((a, b), 0)+math.dist(*q)
                             h = rail(a, b, drop)
                             if h: e = -.13 if up else .13; r = [(x+nx*e, y+ny*e) for x, y in q]; s.wall(*r[0], *r[1], lambda x, y: hi(x, y)-.06, lambda x, y: hi(x, y)+h, 2, 0.)

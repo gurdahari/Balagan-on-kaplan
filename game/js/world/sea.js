@@ -15,7 +15,10 @@ function waves(n) {
   for (let v = 0; v < n*n; v++) { D[v*4] = b(X[v]/m); D[v*4+1] = b(Z[v]/m); D[v*4+2] = b(H[v]/e); D[v*4+3] = b(1); }
   const t = new THREE.DataTexture(D, n, n, THREE.RGBAFormat, THREE.HalfFloatType); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 }
-const FS = `uniform sampler2D uWav; uniform highp sampler2D uDep; uniform vec4 uDepB; vec2 gS; float gF,gR,gA;
+const FS = `
+#define AO_AT(m) .96
+#define LAMP_AT(m) texture2D(uLight,m).rgb
+uniform sampler2D uWav; uniform highp sampler2D uDep; uniform vec4 uDepB; vec2 gS; float gF,gR,gA;
 vec3 sea(vec3 wp,float L){
  vec2 p=wp.xz,u=(p-uDepB.xy)*uDepB.zw,d=texture2D(uDep,u).rg;
  float t=uTime,dp=max(-d.r,0.),s=d.g;
