@@ -11,7 +11,7 @@ export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBi
 const VS = /* glsl */`
 attribute vec4 color,aK; uniform vec4 uDoor[10]; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
 void main(){ vec3 p=position,n=normal; vL=int(aK.x+.5); vX=aK.w;
- if(vL<50&&vX>.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
+ if(vL<50&&vX>.5&&vX<10.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
  vP=p; vN=n; vC=pow(color.rgb,vec3(2.2)); vA=color.a; vI=vec2(aK.y/128.,aK.z/255.); vT=uv; vE=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 const ROOM = /* glsl */`
 precision mediump sampler2DArray;

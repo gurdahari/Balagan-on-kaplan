@@ -11,6 +11,7 @@ function page() {
   globalThis.document = { createElement:node, getElementById:() => null, body:node(), head:node(), addEventListener() {} };
 }
 const J = f => import(GAME+'js/'+f), info = () => JSON.parse(fs.readFileSync(GAME+'assets/tex/mat.json')), pack = async (i, j) => { const [{ fromFile, unpack }, { packFile }] = await Promise.all([J('core/util.js'), J('world/maker.js')]); return unpack(await fromFile(packFile(i, j), i+'_'+j)); };
+export const kit = { page, pack, info, J };
 export async function houses({ kinds:ready } = {}) {
   page(); const { loadPack, clamp } = await J('core/util.js'), { Maker, frame, whole } = await J('world/maker.js'), { Buildings } = await J('world/buildings.js'), { Plan, FRONT, out, into } = await J('world/rooms/plan.js'), { institutions, READY } = await J('world/rooms/inst.js'); if (ready) READY.splice(0, 99, ...ready);
   const base = await loadPack('assets/city/base.pack.json'); await Maker.ready(); const M = new Maker(base, info(), { name:'low' }), H = M.houses, G = M.ground, Q = [], all = [], by = new Map(), kinds = base.meta.kinds, kind = k => kinds.includes(k) ? kinds.indexOf(k) : kinds.push(k)-1;
