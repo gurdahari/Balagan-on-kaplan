@@ -44,6 +44,10 @@ export const sight = new Sight();
 const MAX = 6000, ST = new Int32Array(MAX), CN = new Int32Array(MAX), GAP = 72;   // byte offsets and lengths of the pieces of one call; small holes are drawn over
 const CELL = 32, SIDE = 4, BIG = CELL*SIDE, DIR = 20;   // directions: 0..7 walls, 8 roofs, 9 undersides, 10 from every side, 11 only seen from above, 12..19 walls without an inner side of their own
 const NX = new Float64Array(16), NZ = new Float64Array(16); for (let i = 0; i < 16; i++) { const a = ((i>>1)+(i&1)-.5)*Math.PI/4; NX[i] = Math.cos(a); NZ[i] = Math.sin(a); }
+/** one more piece for the list of this call: first index, number of indices, pieces so far; returns their number. The caller answers with it to pick() */
+export function piece(s, c, n) { if (n && s-ST[n-1]-CN[n-1] <= GAP && s >= ST[n-1] || n >= MAX) { CN[n-1] = Math.max(CN[n-1], s+c-ST[n-1]); return n; } ST[n] = s; CN[n] = c; return n+1; }
+/** does the box b[i..i+5] touch the square of a sun map? */
+export function lies(cam, b, i) { const m = cam.matrixWorldInverse.elements, h = cam.right, A = Math.abs, x = (b[i]+b[i+3])/2, y = (b[i+1]+b[i+4])/2, z = (b[i+2]+b[i+5])/2, u = b[i+3]-x, v = b[i+4]-y, w = b[i+5]-z; return A(m[0]*x+m[4]*y+m[8]*z+m[12]) < h+A(m[0])*u+A(m[4])*v+A(m[8])*w && A(m[1]*x+m[5]*y+m[9]*z+m[13]) < h+A(m[1])*u+A(m[5])*v+A(m[9])*w; }
 export class Pool {
   /** A: { name:[array, size, normalized] }, I: index, tag: one number per triangle or null: 0 seen from its front, 1 from both sides, 2 only by an eye above it, 3 front, both sides for an eye above it; +4 per class.
    *  o.cls: per class { far: metres, sun:[a,b,c] } what the three sun maps take: 0 nothing, 1 faces towards the sun, 2 faces away from it, 3 undersides */
@@ -73,15 +77,13 @@ export class Pool {
       for (let j = 0; j < X.length; j++) I[i+j] = X[j]+v; tag.fill(cl ? cl(m) : 0, i/3, (i+X.length)/3); v += n; i += X.length; g.dispose(); m.removeFromParent(); }
     return new Pool(name, mat, A, I, tag, o);
   }
-  add(s, c, n) { if (n && s-ST[n-1]/4-CN[n-1] <= GAP && s*4 >= ST[n-1] || n >= MAX) { CN[n-1] = Math.max(CN[n-1], s+c-ST[n-1]/4); return n; } ST[n] = s*4; CN[n] = c; return n+1; }
   /** fills the list of pieces for pass k: 0 picture, 1..3 sun maps, -1 everything */
   pick(k, cam) { if (k < 0) { ST[0] = 0; CN[0] = this.all; return 1; } return k ? this.sun(k-1, cam) : this.view(cam); }
   /** a sun map: everything that stands in its square and throws a shadow */
   sun(k, cam) {
-    const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, see, nc } = this; let n = 0, any = 0; for (const c of cls) any |= c.sun[k]; if (!any) return 0; const m = cam.matrixWorldInverse.elements, h = cam.right, e = cam.matrixWorld.elements, sx = e[8], sz = e[10], A = Math.abs;
-    const inside = (b, i) => { const x = (b[i]+b[i+3])/2, y = (b[i+1]+b[i+4])/2, z = (b[i+2]+b[i+5])/2, u = b[i+3]-x, v = b[i+4]-y, w = b[i+5]-z; return A(m[0]*x+m[4]*y+m[8]*z+m[12]) < h+A(m[0])*u+A(m[4])*v+A(m[8])*w && A(m[1]*x+m[5]*y+m[9]*z+m[13]) < h+A(m[1])*u+A(m[5])*v+A(m[9])*w; };
-    for (let c = 0; c < nc; c++) { if (!inside(cb, c*6)) continue; for (let l = cl[c]; l < cl[c+1]; l++) see[l] = inside(lb, l*6) ? 1 : 0;
-      for (let g = cg[c]; g < cg[c+1]; g++) { const w = cls[gk[g]].sun[k]; if (!w || !see[gl[g]]) continue; const b = gb[g]; if (b < 8 || b > 11) { if (w === 3) continue; const q = (b > 11 ? b-12 : b)*2, s = w === 1 ? 1 : -1; if (s*(sx*NX[q]+sz*NZ[q]) <= 0 && s*(sx*NX[q+1]+sz*NZ[q+1]) <= 0) continue; } else if (b === 9 ? w === 1 : b === 10 ? w === 3 : w !== 1) continue; n = this.add(gs[g], gc[g], n); } }
+    const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, see, nc } = this; let n = 0, any = 0; for (const c of cls) any |= c.sun[k]; if (!any) return 0; const e = cam.matrixWorld.elements, sx = e[8], sz = e[10];
+    for (let c = 0; c < nc; c++) { if (!lies(cam, cb, c*6)) continue; for (let l = cl[c]; l < cl[c+1]; l++) see[l] = lies(cam, lb, l*6) ? 1 : 0;
+      for (let g = cg[c]; g < cg[c+1]; g++) { const w = cls[gk[g]].sun[k]; if (!w || !see[gl[g]]) continue; const b = gb[g]; if (b < 8 || b > 11) { if (w === 3) continue; const q = (b > 11 ? b-12 : b)*2, s = w === 1 ? 1 : -1; if (s*(sx*NX[q]+sz*NZ[q]) <= 0 && s*(sx*NX[q+1]+sz*NZ[q+1]) <= 0) continue; } else if (b === 9 ? w === 1 : b === 10 ? w === 3 : w !== 1) continue; n = piece(gs[g], gc[g], n); } }
     return n;
   }
   view(cam) {
@@ -89,7 +91,7 @@ export class Pool {
     for (let c = 0; c < nc; c++) { const i = c*6, a = Math.max(cb[i]-x, 0, x-cb[i+3]), b = Math.max(cb[i+2]-z, 0, z-cb[i+5]); d[c] = a*a+b*b; } for (let i = 1; i < nc; i++) { const c = ord[i], v = d[c]; let j = i-1; while (j >= 0 && d[ord[j]] > v) { ord[j+1] = ord[j]; j--; } ord[j+1] = c; }
     for (let o = 0; o < nc; o++) { const c = ord[this.back ? nc-1-o : o]; if (d[c] > mf*mf || !s.box(cb, c*6)) continue; let any = false; for (let l = cl[c]; l < cl[c+1]; l++) if (see[l] = s.box(lb, l*6) ? 1 : 0) any = true; if (!any) continue;
       for (let g = cg[c]; g < cg[c+1]; g++) { const l = gl[g]; if (!see[l]) continue; const f = cls[gk[g]].far*this.reach; if (f < 5000) { const i = l*6, a = Math.max(lb[i]-x, 0, x-lb[i+3]), b = Math.max(lb[i+2]-z, 0, z-lb[i+5]); if (a*a+b*b > f*f) continue; }
-        const b = gb[g]; if (b === 8 || b === 11) { if (y <= ga[g*2]) continue; } else if (b === 9) { if (-y <= ga[g*2]) continue; } else if (b !== 10 && (b < 8 || y <= top[g])) { const q = (b > 11 ? b-12 : b)*2; if (x*NX[q]+z*NZ[q] <= ga[g*2] && x*NX[q+1]+z*NZ[q+1] <= ga[g*2+1]) continue; } n = this.add(gs[g], gc[g], n); } }
+        const b = gb[g]; if (b === 8 || b === 11) { if (y <= ga[g*2]) continue; } else if (b === 9) { if (-y <= ga[g*2]) continue; } else if (b !== 10 && (b < 8 || y <= top[g])) { const q = (b > 11 ? b-12 : b)*2; if (x*NX[q]+z*NZ[q] <= ga[g*2] && x*NX[q+1]+z*NZ[q+1] <= ga[g*2+1]) continue; } n = piece(gs[g], gc[g], n); } }
     return n;
   }
 }
@@ -100,7 +102,7 @@ export function multi(R) {
     const M = o.multi; if (!M) { draw(cam, scene, geo, mat, o, group); return; } let k = -1; if (cam === R.cam) k = 0; else for (let i = 0; i < R.sun.length; i++) if (R.sun[i].shadow.camera === cam) k = i+1;
     if (M.S) { const S = M.S, p = S.pass(k, cam, R), n = M.n[p]; if (!n) return; geo.drawRange.count = 0; draw(cam, scene, geo, mat, o, group); geo.drawRange.count = Infinity; info.render.calls--; const u = r.properties.get(mat).currentProgram.getUniforms(), a = M.CN[p], b = M.ST[p], c = M.IN[p]; M.at[0] = p*LR; M.at[1] = M.h0[p]; u.setValue(gl, 'uSw', M.at); let t = 0; for (let i = 0; i < n; i++) t += a[i]*c[i]; R.pieces += n;
       if (ext) ext.multiDrawElementsInstancedWEBGL(gl.TRIANGLES, a, 0, gl.UNSIGNED_INT, b, 0, c, 0, n); else for (let i = 0; i < n; i++) { u.setValue(gl, '_gl_DrawID', i); gl.drawElementsInstanced(gl.TRIANGLES, a[i], gl.UNSIGNED_INT, b[i], c[i]); } info.update(t, gl.TRIANGLES, 1); return; }
-    const n = M.pick(k, cam); if (!n) return; geo.drawRange.count = 0; draw(cam, scene, geo, mat, o, group); geo.drawRange.count = Infinity; info.render.calls--; r.properties.get(mat).currentProgram.getUniforms().setValue(gl, 'uPass', k); let t = 0; for (let i = 0; i < n; i++) t += CN[i]; R.pieces += n;
-    if (ext) ext.multiDrawElementsWEBGL(gl.TRIANGLES, CN, 0, gl.UNSIGNED_INT, ST, 0, n); else for (let i = 0; i < n; i++) gl.drawElements(gl.TRIANGLES, CN[i], gl.UNSIGNED_INT, ST[i]); info.update(t, gl.TRIANGLES, 1);
+    const n = M.pick(k, cam); if (!n) return; geo.drawRange.count = 0; draw(cam, scene, geo, mat, o, group); geo.drawRange.count = Infinity; info.render.calls--; r.properties.get(mat).currentProgram.getUniforms().setValue(gl, 'uPass', k); const w = M.w || 4, ty = w === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT; let t = 0; for (let i = 0; i < n; i++) { t += CN[i]; ST[i] *= w; } R.pieces += n;
+    if (ext) ext.multiDrawElementsWEBGL(gl.TRIANGLES, CN, 0, ty, ST, 0, n); else for (let i = 0; i < n; i++) gl.drawElements(gl.TRIANGLES, CN[i], ty, ST[i]); info.update(t, gl.TRIANGLES, 1);
   };
 }
