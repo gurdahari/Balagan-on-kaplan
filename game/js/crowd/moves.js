@@ -49,10 +49,13 @@ const M = [
   // on a bench or a wall; with something to eat or to drink in the hand
   ['seat',   ['sit_look','sit_chair'],                    1,1, 0, 0, {}, 'r'],
   ['eat',    ['eat'],                                     1,1, 0, 0, {}, 'r'],
+  // the first row of a march with the long banner in both hands; only figures, no pictures
+  ['bar',    ['carry','hold_sign'],                       1,0, 0, 0, {}, 'n'],
+  ['walkbar',['carry_walk','walk_neutral_1'],             4,0, 0, 0, {}, 'n'],
 ];
 /** people flee faster than the calm run of the clip */
 const RATE = { run:1.32 };
-export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 46, AZ = 5;
+export const MV = Object.fromEntries(M.map((m, i) => [m[0], i])), NMV = 48, AZ = 5;
 /** what people nearby do instead of the plain motion: [clip, share, things in the hands, pictures per beat (missing = the clip runs in its own time), part of the clip]. The small pictures far away keep the plain one */
 const VAR = {
   idle:[['idle_pockets',.22],['idle_look_around',.16],['drink_idle',.07,[['water_bottle','handR']]],['idle_neutral_4',.12],['fid_look_1',.10],['fid_neck',.05]],

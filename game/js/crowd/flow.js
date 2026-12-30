@@ -16,7 +16,7 @@ export class Flow {
   pace(a, m = MV.walk) { return this.c.at.mv[m].v*this.own(a); }
   /** how fast somebody walks by nature, about 1; friends divide by it and keep step */
   own(a) { const F = this.c.F, o = a*FS; return (.92+F[o+10]*.16)*F[o+9]; }
-  gait(a) { const r = this.c.role[a]; return (r === MV.flag+1 ? MV.walkflag : r === MV.sign+1 ? MV.walksign : MV.walk)+1; }
+  gait(a) { const r = this.c.role[a]; return (r === MV.flag+1 ? MV.walkflag : r === MV.sign+1 ? MV.walksign : r === MV.bar+1 ? MV.walkbar : MV.walk)+1; }
   // ------------------------------------------------------------------ orders
   /** off to the own place; whoever was on a route goes on along it */
   home(a) { const c = this.c; if (c.st[a] === OFF) return; const r = this.then[a]; if (r) { const R = this.routes[r-1], s = this.metre(R, c.px(a), c.pz(a)); if (s < Math.min(R.len, this.rz[a])-4) { this.path(a, r-1, s, this.rl[a], this.rv[a] || 1, this.rz[a]); return; } this.then[a] = 0; } this.ax[a] = c.hx[a]; this.az[a] = c.hz[a]; this.as[a] = -1; this.fast[a] = 0; this.state(a, GO); this.tick(a); }
@@ -55,7 +55,7 @@ export class Flow {
       if (d < 1.3 || !this.probe(x, z, dx/d*v, dz/d*v)) c.steer(a, x, z, dx/d*v, dz/d*v, r); else c.steer(a, x, z, this.vx, this.vz, r);
     } else if (s === PATH) {
       const R = this.routes[this.rt[a]], k = this.rv[a], fast = k > 2, v = fast ? this.pace(a, MV.run)*(k-2) : this.pace(a)*k, q = this.rs[a] += Math.hypot(F[o+4], F[o+5])*clamp(c.t-F[o+6], 0, 2); if (q >= Math.min(R.len-.3, this.rz[a])) { this.then[a] = 0; R.end(a); return; } if (k < .05) { this.point(R, q+1, this.rl[a]); const dx = this.tx, dz = this.tz; this.point(R, q, this.rl[a]); c.steer(a, x, z, 0, 0, this.ar[a], Math.atan2(dx-this.tx, dz-this.tz)); return; } this.point(R, q+v*.9, this.rl[a]); const dx = this.tx-x, dz = this.tz-z, d = Math.hypot(dx, dz) || 1; F[o+1] = R.y ? this.ty : F[o+1]+(c.level(x, z)-F[o+1])*.6;
-      c.steer(a, x, z, dx/d*v, dz/d*v, fast ? MV.run+1 : this.ar[a] && k < .8 ? MV.pushline+1 : this.gait(a));
+      c.steer(a, x, z, dx/d*v, dz/d*v, fast ? MV.run+1 : this.ar[a] && k < .8 && this.ar[a] !== MV.bar+1 ? MV.pushline+1 : this.gait(a));
     } else if (s === RUN) {
       const v = F[o+4], w = F[o+5]; F[o+1] += (c.level(x, z)-F[o+1])*.5; if (c.t > c.tm[a] || !v && !w) { if (this.lost[a]) { this.seek(a, x-v, z-w); return; } const S = c.grp[a] >= 0 ? c.sets[c.grp[a]] : null, mate = S && S.n > 1 && !S.big, u = (c.tm[a]*7.31)%1; this.hold(a, 3+(mate ? u : rnd())*9, x-v, z-w, mate && u < .5 ? MV.link+1 : rnd() < .16 ? MV.film+1 : 0); return; } if (this.probe(x, z, v, w)) { if (this.vx !== v || c.t-F[o+6] > 1.2) c.steer(a, x, z, this.vx, this.vz, MV.run+1); } else this.hold(a, 2+rnd()*3, x-v, z-w);
     } else if (s === HOLD && c.t > c.tm[a]) { if (this.danger(c.hx[a], c.hz[a])) { c.tm[a] = c.t+2+rnd()*4; return; } if (Math.abs(c.hx[a]-x)+Math.abs(c.hz[a]-z) < .2) c.sit(a); else this.home(a); }
