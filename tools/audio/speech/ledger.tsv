@@ -47,3 +47,471 @@ time	model	request	characters	credits	what
 2026-12-30 07:04:03	turbo	18f5f6201699114d	48	10.6	test tk_spot turbo line
 2026-12-30 07:04:03	turbo	18f5f61ff5ac654a	46	9	test tk_spot turbo line
 2026-12-30 07:04:04	turbo	18f5f6201699114d	48	10	test tk_spot turbo line
+2026-12-30 07:05:00	v4	18f5f62d29f97ec8	58	24.2	test chant
+2026-12-30 07:05:00	v4	18f5f62d2a0a2384	115	47	test chant
+2026-12-30 07:05:00	v4	18f5f62d2a1227d3	58	24.2	test chant
+2026-12-30 07:05:02	v4	18f5f62d29f97ec8	58	23	test chant
+2026-12-30 07:05:02	v4	18f5f62db78f56c1	115	47	test chant
+2026-12-30 07:05:02	v4	18f5f62d2a1227d3	58	23	test chant
+2026-12-30 07:05:02	v4	18f5f62dcaba0cb9	50	21	test chant
+2026-12-30 07:05:04	v4	18f5f62d2a0a2384	115	46	test chant
+2026-12-30 07:05:04	v4	18f5f62e269e4d67	50	21	test chant
+2026-12-30 07:05:04	v4	18f5f62dcaba0cb9	50	20	test chant
+2026-12-30 07:05:06	v4	18f5f62e269e4d67	50	20	test chant
+2026-12-30 07:05:06	v4	18f5f62db78f56c1	115	46	test chant
+2026-12-30 07:06:33	v4	18f5f642e0dc6767	54	22.6	test chant
+2026-12-30 07:06:33	v4	18f5f642e0e37fca	54	22.6	test chant
+2026-12-30 07:06:33	v4	18f5f642e1617946	54	22.6	test chant
+2026-12-30 07:06:36	v4	18f5f642e0dc6767	54	22	test chant
+2026-12-30 07:06:36	v4	18f5f64392592168	43	18.2	test chant
+2026-12-30 07:06:36	v4	18f5f642e0e37fca	54	22	test chant
+2026-12-30 07:06:38	v4	18f5f64392592168	43	17	test chant
+2026-12-30 07:06:39	v4	18f5f642e1617946	54	22	test chant
+2026-12-30 07:06:44	v4	18f5f64581117ba0	31	13.4	hhu_01|hero|
+2026-12-30 07:06:44	v4	18f5f645818ed410	32	13.8	hhu_03|hero|
+2026-12-30 07:06:44	v4	18f5f64581c5f0d9	21	9.4	hhu_04|hero|
+2026-12-30 07:06:45	v4	18f5f64581c5f0d9	21	8	hhu_04|hero|
+2026-12-30 07:06:46	v4	18f5f645818ed410	32	13	hhu_03|hero|
+2026-12-30 07:06:46	v4	18f5f64581117ba0	31	12	hhu_01|hero|
+2026-12-30 07:06:47	v4	18f5f6462e61bb03	35	15	hhu_06|hero|
+2026-12-30 07:06:47	v4	18f5f6463bd20568	39	16.6	hhu_07|hero|
+2026-12-30 07:06:47	v4	18f5f6464b06ad5d	38	16.2	hhu_08|hero|
+2026-12-30 07:06:48	v4	18f5f6462e61bb03	35	14	hhu_06|hero|
+2026-12-30 07:06:48	v4	18f5f64686c40485	48	20.2	hhu_09|hero|
+2026-12-30 07:06:49	v4	18f5f6463bd20568	39	16	hhu_07|hero|
+2026-12-30 07:06:49	v4	18f5f646ac3b86eb	46	19.4	hhu_02|hero|
+2026-12-30 07:06:49	v4	18f5f6464b06ad5d	38	15	hhu_08|hero|
+2026-12-30 07:06:50	v4	18f5f646c852b2f6	48	20.2	hhu_05|hero|
+2026-12-30 07:06:50	v4	18f5f64686c40485	48	19	hhu_09|hero|
+2026-12-30 07:06:51	v4	18f5f6470e02da7e	34	14.6	hcr_01|hero|
+2026-12-30 07:06:51	v4	18f5f646ac3b86eb	46	18	hhu_02|hero|
+2026-12-30 07:06:51	v4	18f5f6472bd0a608	27	11.8	hcr_02|hero|
+2026-12-30 07:06:52	v4	18f5f646c852b2f6	48	19	hhu_05|hero|
+2026-12-30 07:06:52	v4	18f5f6474b594c9d	26	11.4	hcr_03|hero|
+2026-12-30 07:06:52	v4	18f5f6470e02da7e	34	14	hcr_01|hero|
+2026-12-30 07:06:52	v4	18f5f6475af1a6bd	28	12.2	hcr_04|hero|
+2026-12-30 07:06:52	v4	18f5f6472bd0a608	27	11	hcr_02|hero|
+2026-12-30 07:06:53	v4	18f5f64785065060	15	7	hcr_05|hero|
+2026-12-30 07:06:53	v4	18f5f6474b594c9d	26	10	hcr_03|hero|
+2026-12-30 07:06:53	v4	18f5f647a076e8fb	40	17	hcr_06|hero|
+2026-12-30 07:06:53	v4	18f5f6475af1a6bd	28	11	hcr_04|hero|
+2026-12-30 07:06:54	v4	18f5f647b503c5f8	33	14.2	hcr_07|hero|
+2026-12-30 07:06:54	v4	18f5f64785065060	15	6	hcr_05|hero|
+2026-12-30 07:06:54	v4	18f5f647c6fbaa9a	20	9	hcr_08|hero|
+2026-12-30 07:06:55	v4	18f5f647b503c5f8	33	13	hcr_07|hero|
+2026-12-30 07:06:55	v4	18f5f647c6fbaa9a	20	8	hcr_08|hero|
+2026-12-30 07:06:55	v4	18f5f6481492df74	38	16.2	hcr_10|hero|
+2026-12-30 07:06:55	v4	18f5f647a076e8fb	40	16	hcr_06|hero|
+2026-12-30 07:06:55	v4	18f5f64822f78435	36	15.4	hcr_11|hero|
+2026-12-30 07:06:56	v4	18f5f648322b6335	37	15.8	hdr_01|hero|
+2026-12-30 07:06:57	v4	18f5f64822f78435	36	14	hcr_11|hero|
+2026-12-30 07:06:57	v4	18f5f6481492df74	38	15	hcr_10|hero|
+2026-12-30 07:06:57	v4	18f5f64884d17e8c	42	17.8	hdr_02|hero|
+2026-12-30 07:06:57	v4	18f5f648322b6335	37	15	hdr_01|hero|
+2026-12-30 07:06:57	v4	18f5f64899152093	34	14.6	hdr_03|hero|
+2026-12-30 07:06:58	v4	18f5f648a543e349	30	13	hdr_04|hero|
+2026-12-30 07:06:59	v4	18f5f64899152093	34	14	hdr_03|hero|
+2026-12-30 07:06:59	v4	18f5f648f3c1e013	54	22.6	hdr_06|hero|
+2026-12-30 07:06:59	v4	18f5f648a543e349	30	12	hdr_04|hero|
+2026-12-30 07:06:59	v4	18f5f64884d17e8c	42	17	hdr_02|hero|
+2026-12-30 07:06:59	v4	18f5f64900a8ea92	39	16.6	hdr_07|hero|
+2026-12-30 07:06:59	v4	18f5f6490e578aa2	51	21.4	hdr_05|hero|
+2026-12-30 07:07:01	v4	18f5f648f3c1e013	54	22	hdr_06|hero|
+2026-12-30 07:07:01	v4	18f5f64900a8ea92	39	16	hdr_07|hero|
+2026-12-30 07:07:01	v4	18f5f649720c410a	54	22.6	hcr_12|hero|
+2026-12-30 07:07:01	v4	18f5f6490e578aa2	51	20	hdr_05|hero|
+2026-12-30 07:07:01	v4	18f5f649851c579a	58	24.2	hcr_09|hero|
+2026-12-30 07:07:03	v4	18f5f649720c410a	54	22	hcr_12|hero|
+2026-12-30 07:07:03	v4	18f5f649851c579a	58	23	hcr_09|hero|
+2026-12-30 07:07:34	v4	18f5f6512ff007c9	51	21.4	again hdr_05|hero|
+2026-12-30 07:07:35	v4	18f5f65143152ae5	83	34.2	hdr_08|hero|
+2026-12-30 07:07:35	v4	18f5f651595f7a3f	35	15	hst_01|hero|
+2026-12-30 07:07:36	v4	18f5f651595f7a3f	35	14	hst_01|hero|
+2026-12-30 07:07:37	v4	18f5f651bf883ed9	32	13.8	hst_02|hero|
+2026-12-30 07:07:37	v4	18f5f65143152ae5	83	33	hdr_08|hero|
+2026-12-30 07:07:37	v4	18f5f6512ff007c9	51	20	again hdr_05|hero|
+2026-12-30 07:07:37	v4	18f5f651d9ae8b1c	34	14.6	hst_03|hero|
+2026-12-30 07:07:38	v4	18f5f651bf883ed9	32	13	hst_02|hero|
+2026-12-30 07:07:38	v4	18f5f651d9ae8b1c	34	14	hst_03|hero|
+2026-12-30 07:08:15	v4	18f5f65aa2c29cd9	43	18.2	hst_04|hero|
+2026-12-30 07:08:15	v4	18f5f65ac03e188f	33	14.2	hst_07|hero|
+2026-12-30 07:08:16	v4	18f5f65ae36530e7	43	18.2	hst_10|hero|
+2026-12-30 07:08:17	v4	18f5f65aa2c29cd9	43	17	hst_04|hero|
+2026-12-30 07:08:17	v4	18f5f65ac03e188f	33	13	hst_07|hero|
+2026-12-30 07:08:17	v4	18f5f65b352a4c32	45	19	hst_05|hero|
+2026-12-30 07:08:18	v4	18f5f65b48c2dadc	14	6.6	hfl_01|hero|
+2026-12-30 07:08:18	v4	18f5f65ae36530e7	43	17	hst_10|hero|
+2026-12-30 07:08:19	v4	18f5f65b48c2dadc	14	6	hfl_01|hero|
+2026-12-30 07:08:19	v4	18f5f65b872d0940	30	13	hfl_02|hero|
+2026-12-30 07:08:19	v4	18f5f65b352a4c32	45	18	hst_05|hero|
+2026-12-30 07:08:19	v4	18f5f65ba1463d46	19	8.6	hfl_03|hero|
+2026-12-30 07:08:20	v4	18f5f65bba265d83	36	15.4	hfl_05|hero|
+2026-12-30 07:08:20	v4	18f5f65b872d0940	30	12	hfl_02|hero|
+2026-12-30 07:08:20	v4	18f5f65ba1463d46	19	8	hfl_03|hero|
+2026-12-30 07:08:21	v4	18f5f65bba265d83	36	14	hfl_05|hero|
+2026-12-30 07:09:25	v4	18f5f66af0c93c7b	50	21	chant_busha street m1
+2026-12-30 07:09:25	v4	18f5f66af17d571e	43	18.2	chant_kaplan street m1
+2026-12-30 07:09:25	v4	18f5f66af39c5703	40	17	chant_dor street m1
+2026-12-30 07:09:27	v4	18f5f66af39c5703	40	16	chant_dor street m1
+2026-12-30 07:09:27	v4	18f5f66b55bac28f	61	25.4	chant_mefachadim street m1
+2026-12-30 07:09:27	v4	18f5f66af17d571e	43	17	chant_kaplan street m1
+2026-12-30 07:09:27	v4	18f5f66b725f2162	52	21.8	chant_yehudit street m1
+2026-12-30 07:09:27	v4	18f5f66af0c93c7b	50	20	chant_busha street m1
+2026-12-30 07:09:27	v4	18f5f66b85973865	38	16.2	chant_bchirot street m1
+2026-12-30 07:09:29	v4	18f5f66b55bac28f	61	24	chant_mefachadim street m1
+2026-12-30 07:09:29	v4	18f5f66bcb1e7b30	61	25.4	chant_rov street m1
+2026-12-30 07:09:29	v4	18f5f66b85973865	38	15	chant_bchirot street m1
+2026-12-30 07:09:29	v4	18f5f66bd3ff7040	42	17.8	chant_eifo street m1
+2026-12-30 07:09:29	v4	18f5f66b725f2162	52	21	chant_yehudit street m1
+2026-12-30 07:09:29	v4	18f5f66c0082b0d9	55	23	chant_reforma street m1
+2026-12-30 07:09:30	v4	18f5f66bd3ff7040	42	17	chant_eifo street m1
+2026-12-30 07:09:30	v4	18f5f66c39d5e5d9	55	23	chant_pshara street m1
+2026-12-30 07:09:30	v4	18f5f66bcb1e7b30	61	24	chant_rov street m1
+2026-12-30 07:09:30	v4	18f5f66c3f47a151	46	19.4	chant_ayalon street m1
+2026-12-30 07:09:32	v4	18f5f66c0082b0d9	55	22	chant_reforma street m1
+2026-12-30 07:09:32	v4	18f5f66c889603c8	52	21.8	chant_nilachem street m1
+2026-12-30 07:09:32	v4	18f5f66c3f47a151	46	18	chant_ayalon street m1
+2026-12-30 07:09:32	v4	18f5f66ca2eb4d6f	49	20.6	chant_lonevater street m1
+2026-12-30 07:09:32	v4	18f5f66c39d5e5d9	55	22	chant_pshara street m1
+2026-12-30 07:09:32	v4	18f5f66ca9e7e06a	67	27.8	chant_shutafut street m1
+2026-12-30 07:09:34	v4	18f5f66c889603c8	52	21	chant_nilachem street m1
+2026-12-30 07:09:34	v4	18f5f66d15548b5f	54	22.6	chant_tshuva call stage_f
+2026-12-30 07:09:34	v4	18f5f66ca2eb4d6f	49	20	chant_lonevater street m1
+2026-12-30 07:09:34	v4	18f5f66d217a17ab	40	17	chant_dor call f6
+2026-12-30 07:09:35	v4	18f5f66ca9e7e06a	67	27	chant_shutafut street m1
+2026-12-30 07:09:35	v4	18f5f66d379a35c4	34	14.6	chant_bchirot call f4
+2026-12-30 07:09:36	v4	18f5f66d379a35c4	34	14	chant_bchirot call f4
+2026-12-30 07:09:36	v4	18f5f66d77e67f2a	34	14.6	chant_rov call m10
+2026-12-30 07:09:39	v4	18f5f66d15548b5f	54	22	chant_tshuva call stage_f
+2026-12-30 07:09:39	v4	18f5f66e2c5d1c9c	36	15.4	chant_eifo call f4
+2026-12-30 07:09:40	v4	18f5f66e2c5d1c9c	36	14	chant_eifo call f4
+2026-12-30 07:09:40	v4	18f5f66e79e9df7b	30	13	chant_reforma call m5
+2026-12-30 07:09:40	v4	18f5f66d217a17ab	40	16	chant_dor call f6
+2026-12-30 07:09:40	v4	18f5f66e8d52cbf6	38	16.2	chant_nilachem call f2
+2026-12-30 07:09:42	v4	18f5f66d77e67f2a	34	14	chant_rov call m10
+2026-12-30 07:09:42	v4	18f5f66f06d476d3	46	19.4	chant_shutafut call f1
+2026-12-30 07:09:44	v4	18f5f66f06d476d3	46	18	chant_shutafut call f1
+2026-12-30 07:09:44	v4	18f5f66e79e9df7b	30	12	chant_reforma call m5
+2026-12-30 07:09:46	v4	18f5f66e8d52cbf6	38	15	chant_nilachem call f2
+2026-12-30 07:13:46	v4	18f5f6a7b06968cf	54	22.6	chant_demokratya street m3
+2026-12-30 07:13:46	v4	18f5f6a7b0d20aed	54	22.6	chant_demokratya street m5
+2026-12-30 07:13:46	v4	18f5f6a7b1472076	54	22.6	chant_demokratya street m10
+2026-12-30 07:13:49	v4	18f5f6a7b0d20aed	54	22	chant_demokratya street m5
+2026-12-30 07:13:49	v4	18f5f6a8557e89cc	54	22.6	chant_demokratya street f1
+2026-12-30 07:13:49	v4	18f5f6a7b1472076	54	22	chant_demokratya street m10
+2026-12-30 07:13:49	v4	18f5f6a884dda4f1	54	22.6	chant_demokratya street f2
+2026-12-30 07:13:50	v4	18f5f6a7b06968cf	54	22	chant_demokratya street m3
+2026-12-30 07:13:50	v4	18f5f6a8a35294fc	54	22.6	chant_demokratya street f3
+2026-12-30 07:13:52	v4	18f5f6a8557e89cc	54	22	chant_demokratya street f1
+2026-12-30 07:13:52	v4	18f5f6a92173accf	54	22.6	chant_demokratya street f10
+2026-12-30 07:13:53	v4	18f5f6a884dda4f1	54	22	chant_demokratya street f2
+2026-12-30 07:13:53	v4	18f5f6a9437120b0	54	22.6	chant_demokratya street stage_f
+2026-12-30 07:13:53	v4	18f5f6a8a35294fc	54	22	chant_demokratya street f3
+2026-12-30 07:13:53	v4	18f5f6a95d84204a	50	21	chant_busha street m3
+2026-12-30 07:13:55	v4	18f5f6a9437120b0	54	22	chant_demokratya street stage_f
+2026-12-30 07:13:55	v4	18f5f6a9e41781b0	50	21	chant_busha street m5
+2026-12-30 07:13:55	v4	18f5f6a95d84204a	50	20	chant_busha street m3
+2026-12-30 07:13:55	v4	18f5f6a9f341054d	50	21	chant_busha street m9
+2026-12-30 07:13:56	v4	18f5f6a92173accf	54	22	chant_demokratya street f10
+2026-12-30 07:13:56	v4	18f5f6aa22bed50d	50	21	chant_busha street m10
+2026-12-30 07:13:58	v4	18f5f6a9e41781b0	50	20	chant_busha street m5
+2026-12-30 07:13:58	v4	18f5f6aa70c6b0a8	50	21	chant_busha street f1
+2026-12-30 07:13:58	v4	18f5f6a9f341054d	50	20	chant_busha street m9
+2026-12-30 07:13:58	v4	18f5f6aaa0958e14	50	21	chant_busha street f2
+2026-12-30 07:13:59	v4	18f5f6aa22bed50d	50	20	chant_busha street m10
+2026-12-30 07:13:59	v4	18f5f6aaaf3c26cf	50	21	chant_busha street f3
+2026-12-30 07:14:00	v4	18f5f6aa70c6b0a8	50	20	chant_busha street f1
+2026-12-30 07:14:00	v4	18f5f6ab0a291dc0	50	21	chant_busha street f4
+2026-12-30 07:14:01	v4	18f5f6aaaf3c26cf	50	20	chant_busha street f3
+2026-12-30 07:14:01	v4	18f5f6ab2f5eb77a	50	21	chant_busha street f10
+2026-12-30 07:14:01	v4	18f5f6aaa0958e14	50	20	chant_busha street f2
+2026-12-30 07:14:01	v4	18f5f6ab43945ec5	38	16.2	chant_bchirot street m3
+2026-12-30 07:14:02	v4	18f5f6ab0a291dc0	50	20	chant_busha street f4
+2026-12-30 07:14:02	v4	18f5f6ab86b3b1f5	38	16.2	chant_bchirot street m5
+2026-12-30 07:14:02	v4	18f5f6ab43945ec5	38	15	chant_bchirot street m3
+2026-12-30 07:14:02	v4	18f5f6ab8d88fac3	38	16.2	chant_bchirot street m9
+2026-12-30 07:14:03	v4	18f5f6ab2f5eb77a	50	20	chant_busha street f10
+2026-12-30 07:14:03	v4	18f5f6abc24d176e	38	16.2	chant_bchirot street m10
+2026-12-30 07:14:04	v4	18f5f6ab86b3b1f5	38	15	chant_bchirot street m5
+2026-12-30 07:14:04	v4	18f5f6abe287bbe3	38	16.2	chant_bchirot street f1
+2026-12-30 07:14:04	v4	18f5f6ab8d88fac3	38	15	chant_bchirot street m9
+2026-12-30 07:14:04	v4	18f5f6abe6d00294	38	16.2	chant_bchirot street f2
+2026-12-30 07:14:05	v4	18f5f6abc24d176e	38	15	chant_bchirot street m10
+2026-12-30 07:14:05	v4	18f5f6ac22d2c328	38	16.2	chant_bchirot street f3
+2026-12-30 07:14:05	v4	18f5f6abe6d00294	38	15	chant_bchirot street f2
+2026-12-30 07:14:05	v4	18f5f6ac38ef0902	38	16.2	chant_bchirot street f4
+2026-12-30 07:14:05	v4	18f5f6abe287bbe3	38	15	chant_bchirot street f1
+2026-12-30 07:14:05	v4	18f5f6ac3f3510ec	38	16.2	chant_bchirot street f10
+2026-12-30 07:14:07	v4	18f5f6ac22d2c328	38	15	chant_bchirot street f3
+2026-12-30 07:14:07	v4	18f5f6ac84773681	52	21.8	chant_yehudit street m3
+2026-12-30 07:14:07	v4	18f5f6ac3f3510ec	38	15	chant_bchirot street f10
+2026-12-30 07:14:07	v4	18f5f6ac958fedfb	52	21.8	chant_yehudit street m5
+2026-12-30 07:14:07	v4	18f5f6ac38ef0902	38	15	chant_bchirot street f4
+2026-12-30 07:14:07	v4	18f5f6ac9d2176de	52	21.8	chant_yehudit street m9
+2026-12-30 07:14:09	v4	18f5f6ac84773681	52	21	chant_yehudit street m3
+2026-12-30 07:14:09	v4	18f5f6acfad69dea	52	21.8	chant_yehudit street m10
+2026-12-30 07:14:09	v4	18f5f6ac9d2176de	52	21	chant_yehudit street m9
+2026-12-30 07:14:09	v4	18f5f6ad100307c3	52	21.8	chant_yehudit street f1
+2026-12-30 07:14:09	v4	18f5f6ac958fedfb	52	21	chant_yehudit street m5
+2026-12-30 07:14:09	v4	18f5f6ad1a0b7515	52	21.8	chant_yehudit street f2
+2026-12-30 07:14:10	v4	18f5f6ad100307c3	52	21	chant_yehudit street f1
+2026-12-30 07:14:10	v4	18f5f6ad6d114248	52	21.8	chant_yehudit street f3
+2026-12-30 07:14:10	v4	18f5f6acfad69dea	52	21	chant_yehudit street m10
+2026-12-30 07:14:10	v4	18f5f6ad7188baac	52	21.8	chant_yehudit street f4
+2026-12-30 07:14:11	v4	18f5f6ad1a0b7515	52	21	chant_yehudit street f2
+2026-12-30 07:14:11	v4	18f5f6ad86d40b30	52	21.8	chant_yehudit street f10
+2026-12-30 07:14:12	v4	18f5f6ad6d114248	52	21	chant_yehudit street f3
+2026-12-30 07:14:12	v4	18f5f6add68d78d9	43	18.2	chant_kaplan street m3
+2026-12-30 07:14:12	v4	18f5f6ad7188baac	52	21	chant_yehudit street f4
+2026-12-30 07:14:12	v4	18f5f6adde4013ec	43	18.2	chant_kaplan street m5
+2026-12-30 07:14:13	v4	18f5f6ad86d40b30	52	21	chant_yehudit street f10
+2026-12-30 07:14:13	v4	18f5f6adf80dcb3b	43	18.2	chant_kaplan street m10
+2026-12-30 07:14:15	v4	18f5f6add68d78d9	43	17	chant_kaplan street m3
+2026-12-30 07:14:15	v4	18f5f6ae65f728dc	43	18.2	chant_kaplan street f1
+2026-12-30 07:14:15	v4	18f5f6adde4013ec	43	17	chant_kaplan street m5
+2026-12-30 07:14:15	v4	18f5f6ae7b1862b4	43	18.2	chant_kaplan street f2
+2026-12-30 07:14:15	v4	18f5f6adf80dcb3b	43	17	chant_kaplan street m10
+2026-12-30 07:14:15	v4	18f5f6ae8075b5c7	43	18.2	chant_kaplan street f3
+2026-12-30 07:14:17	v4	18f5f6ae65f728dc	43	17	chant_kaplan street f1
+2026-12-30 07:14:17	v4	18f5f6aedc14172d	43	18.2	chant_kaplan street f4
+2026-12-30 07:14:17	v4	18f5f6ae8075b5c7	43	17	chant_kaplan street f3
+2026-12-30 07:14:17	v4	18f5f6af022bb295	43	18.2	chant_kaplan street f10
+2026-12-30 07:14:18	v4	18f5f6ae7b1862b4	43	17	chant_kaplan street f2
+2026-12-30 07:14:18	v4	18f5f6af28819631	40	17	chant_dor street m3
+2026-12-30 07:14:19	v4	18f5f6aedc14172d	43	17	chant_kaplan street f4
+2026-12-30 07:14:19	v4	18f5f6af563f0e78	40	17	chant_dor street m5
+2026-12-30 07:14:19	v4	18f5f6af28819631	40	16	chant_dor street m3
+2026-12-30 07:14:19	v4	18f5f6af80d4440c	40	17	chant_dor street m9
+2026-12-30 07:14:19	v4	18f5f6af022bb295	43	17	chant_kaplan street f10
+2026-12-30 07:14:19	v4	18f5f6af82186e01	40	17	chant_dor street m10
+2026-12-30 07:14:20	v4	18f5f6af563f0e78	40	16	chant_dor street m5
+2026-12-30 07:14:20	v4	18f5f6afc266586b	40	17	chant_dor street f1
+2026-12-30 07:14:21	v4	18f5f6af80d4440c	40	16	chant_dor street m9
+2026-12-30 07:14:21	v4	18f5f6afe1a7cbbf	40	17	chant_dor street f2
+2026-12-30 07:14:21	v4	18f5f6af82186e01	40	16	chant_dor street m10
+2026-12-30 07:14:21	v4	18f5f6aff26cb6e2	40	17	chant_dor street f3
+2026-12-30 07:14:22	v4	18f5f6afe1a7cbbf	40	16	chant_dor street f2
+2026-12-30 07:14:22	v4	18f5f6b031bbefe8	40	17	chant_dor street f4
+2026-12-30 07:14:22	v4	18f5f6afc266586b	40	16	chant_dor street f1
+2026-12-30 07:14:22	v4	18f5f6b034eb5992	40	17	chant_dor street f10
+2026-12-30 07:14:23	v4	18f5f6aff26cb6e2	40	16	chant_dor street f3
+2026-12-30 07:14:23	v4	18f5f6b05e3d397e	61	25.4	chant_rov street m3
+2026-12-30 07:14:24	v4	18f5f6b031bbefe8	40	16	chant_dor street f4
+2026-12-30 07:14:24	v4	18f5f6b090bbb9d4	61	25.4	chant_rov street m5
+2026-12-30 07:14:24	v4	18f5f6b034eb5992	40	16	chant_dor street f10
+2026-12-30 07:14:24	v4	18f5f6b0a308e8f7	61	25.4	chant_rov street m9
+2026-12-30 07:14:25	v4	18f5f6b05e3d397e	61	24	chant_rov street m3
+2026-12-30 07:14:25	v4	18f5f6b0d8d8ce7f	61	25.4	chant_rov street m10
+2026-12-30 07:14:26	v4	18f5f6b0a308e8f7	61	24	chant_rov street m9
+2026-12-30 07:14:26	v4	18f5f6b10cf8c09f	61	25.4	chant_rov street f1
+2026-12-30 07:14:26	v4	18f5f6b090bbb9d4	61	24	chant_rov street m5
+2026-12-30 07:14:26	v4	18f5f6b11fb8ac51	61	25.4	chant_rov street f2
+2026-12-30 07:14:27	v4	18f5f6b0d8d8ce7f	61	24	chant_rov street m10
+2026-12-30 07:14:27	v4	18f5f6b14f7656cb	61	25.4	chant_rov street f3
+2026-12-30 07:14:28	v4	18f5f6b10cf8c09f	61	24	chant_rov street f1
+2026-12-30 07:14:28	v4	18f5f6b189174dc1	61	25.4	chant_rov street f4
+2026-12-30 07:14:28	v4	18f5f6b11fb8ac51	61	24	chant_rov street f2
+2026-12-30 07:14:28	v4	18f5f6b1a27d407c	61	25.4	chant_rov street f10
+2026-12-30 07:14:29	v4	18f5f6b14f7656cb	61	24	chant_rov street f3
+2026-12-30 07:14:29	v4	18f5f6b1c50d58a7	61	25.4	chant_mefachadim street m3
+2026-12-30 07:14:30	v4	18f5f6b189174dc1	61	24	chant_rov street f4
+2026-12-30 07:14:30	v4	18f5f6b1f93c9865	61	25.4	chant_mefachadim street m5
+2026-12-30 07:14:31	v4	18f5f6b1a27d407c	61	24	chant_rov street f10
+2026-12-30 07:14:31	v4	18f5f6b223cdc651	61	25.4	chant_mefachadim street m9
+2026-12-30 07:14:32	v4	18f5f6b1c50d58a7	61	24	chant_mefachadim street m3
+2026-12-30 07:14:32	v4	18f5f6b2660700df	61	25.4	chant_mefachadim street m10
+2026-12-30 07:14:32	v4	18f5f6b1f93c9865	61	24	chant_mefachadim street m5
+2026-12-30 07:14:32	v4	18f5f6b275588bba	61	25.4	chant_mefachadim street f1
+2026-12-30 07:14:33	v4	18f5f6b223cdc651	61	24	chant_mefachadim street m9
+2026-12-30 07:14:33	v4	18f5f6b2aa538d8a	61	25.4	chant_mefachadim street f2
+2026-12-30 07:14:34	v4	18f5f6b2660700df	61	24	chant_mefachadim street m10
+2026-12-30 07:14:34	v4	18f5f6b2eb042343	61	25.4	chant_mefachadim street f3
+2026-12-30 07:14:34	v4	18f5f6b275588bba	61	24	chant_mefachadim street f1
+2026-12-30 07:14:34	v4	18f5f6b2f8be1603	61	25.4	chant_mefachadim street f4
+2026-12-30 07:14:35	v4	18f5f6b2aa538d8a	61	24	chant_mefachadim street f2
+2026-12-30 07:14:35	v4	18f5f6b32f3f20da	61	25.4	chant_mefachadim street f10
+2026-12-30 07:14:36	v4	18f5f6b2eb042343	61	24	chant_mefachadim street f3
+2026-12-30 07:14:36	v4	18f5f6b36ff5a793	42	17.8	chant_eifo street m3
+2026-12-30 07:14:36	v4	18f5f6b2f8be1603	61	24	chant_mefachadim street f4
+2026-12-30 07:14:36	v4	18f5f6b3738de10e	42	17.8	chant_eifo street m5
+2026-12-30 07:14:37	v4	18f5f6b32f3f20da	61	24	chant_mefachadim street f10
+2026-12-30 07:14:37	v4	18f5f6b3af93c125	42	17.8	chant_eifo street m9
+2026-12-30 07:14:38	v4	18f5f6b36ff5a793	42	17	chant_eifo street m3
+2026-12-30 07:14:38	v4	18f5f6b3de60579f	42	17.8	chant_eifo street m10
+2026-12-30 07:14:38	v4	18f5f6b3738de10e	42	17	chant_eifo street m5
+2026-12-30 07:14:38	v4	18f5f6b3e98bb5a5	42	17.8	chant_eifo street f1
+2026-12-30 07:14:39	v4	18f5f6b3af93c125	42	17	chant_eifo street m9
+2026-12-30 07:14:39	v4	18f5f6b42193f1d5	42	17.8	chant_eifo street f2
+2026-12-30 07:14:40	v4	18f5f6b3de60579f	42	17	chant_eifo street m10
+2026-12-30 07:14:40	v4	18f5f6b443b22e9d	42	17.8	chant_eifo street f3
+2026-12-30 07:14:40	v4	18f5f6b3e98bb5a5	42	17	chant_eifo street f1
+2026-12-30 07:14:40	v4	18f5f6b45d3fbbf5	42	17.8	chant_eifo street f4
+2026-12-30 07:14:41	v4	18f5f6b42193f1d5	42	17	chant_eifo street f2
+2026-12-30 07:14:41	v4	18f5f6b49873a0c7	42	17.8	chant_eifo street f10
+2026-12-30 07:14:42	v4	18f5f6b443b22e9d	42	17	chant_eifo street f3
+2026-12-30 07:14:42	v4	18f5f6b4b86a7b1f	55	23	chant_reforma street m3
+2026-12-30 07:14:42	v4	18f5f6b45d3fbbf5	42	17	chant_eifo street f4
+2026-12-30 07:14:42	v4	18f5f6b4ce9f65b9	55	23	chant_reforma street m5
+2026-12-30 07:14:43	v4	18f5f6b49873a0c7	42	17	chant_eifo street f10
+2026-12-30 07:14:43	v4	18f5f6b50aa7a546	55	23	chant_reforma street m9
+2026-12-30 07:14:44	v4	18f5f6b4b86a7b1f	55	22	chant_reforma street m3
+2026-12-30 07:14:44	v4	18f5f6b5307bc7d6	55	23	chant_reforma street m10
+2026-12-30 07:14:44	v4	18f5f6b4ce9f65b9	55	22	chant_reforma street m5
+2026-12-30 07:14:44	v4	18f5f6b54ad0fb02	55	23	chant_reforma street f1
+2026-12-30 07:14:45	v4	18f5f6b50aa7a546	55	22	chant_reforma street m9
+2026-12-30 07:14:45	v4	18f5f6b57b1e60c3	55	23	chant_reforma street f2
+2026-12-30 07:14:46	v4	18f5f6b5307bc7d6	55	22	chant_reforma street m10
+2026-12-30 07:14:46	v4	18f5f6b5b0485b50	55	23	chant_reforma street f3
+2026-12-30 07:14:46	v4	18f5f6b54ad0fb02	55	22	chant_reforma street f1
+2026-12-30 07:14:46	v4	18f5f6b5c52a0882	55	23	chant_reforma street f4
+2026-12-30 07:14:47	v4	18f5f6b57b1e60c3	55	22	chant_reforma street f2
+2026-12-30 07:14:47	v4	18f5f6b6018f5e78	55	23	chant_reforma street f10
+2026-12-30 07:14:48	v4	18f5f6b5b0485b50	55	22	chant_reforma street f3
+2026-12-30 07:14:48	v4	18f5f6b62eda340d	55	23	chant_pshara street m3
+2026-12-30 07:14:48	v4	18f5f6b5c52a0882	55	22	chant_reforma street f4
+2026-12-30 07:14:48	v4	18f5f6b639d8755e	55	23	chant_pshara street m5
+2026-12-30 07:14:49	v4	18f5f6b6018f5e78	55	22	chant_reforma street f10
+2026-12-30 07:14:49	v4	18f5f6b67dd6b2e3	55	23	chant_pshara street m9
+2026-12-30 07:14:50	v4	18f5f6b62eda340d	55	22	chant_pshara street m3
+2026-12-30 07:14:50	v4	18f5f6b69812f177	55	23	chant_pshara street m10
+2026-12-30 07:14:50	v4	18f5f6b639d8755e	55	22	chant_pshara street m5
+2026-12-30 07:14:50	v4	18f5f6b6bac13208	55	23	chant_pshara street f1
+2026-12-30 07:14:51	v4	18f5f6b67dd6b2e3	55	22	chant_pshara street m9
+2026-12-30 07:14:51	v4	18f5f6b6eb38cb68	55	23	chant_pshara street f2
+2026-12-30 07:14:52	v4	18f5f6b69812f177	55	22	chant_pshara street m10
+2026-12-30 07:14:52	v4	18f5f6b70e8e4c4d	55	23	chant_pshara street f3
+2026-12-30 07:14:53	v4	18f5f6b6bac13208	55	22	chant_pshara street f1
+2026-12-30 07:14:53	v4	18f5f6b7436b3ad6	55	23	chant_pshara street f4
+2026-12-30 07:14:53	v4	18f5f6b6eb38cb68	55	22	chant_pshara street f2
+2026-12-30 07:14:53	v4	18f5f6b74c13ffcb	55	23	chant_pshara street f10
+2026-12-30 07:14:54	v4	18f5f6b70e8e4c4d	55	22	chant_pshara street f3
+2026-12-30 07:14:54	v4	18f5f6b7942a31f7	46	19.4	chant_ayalon street m3
+2026-12-30 07:14:55	v4	18f5f6b7436b3ad6	55	22	chant_pshara street f4
+2026-12-30 07:14:55	v4	18f5f6b7bb15b150	46	19.4	chant_ayalon street m5
+2026-12-30 07:14:55	v4	18f5f6b74c13ffcb	55	22	chant_pshara street f10
+2026-12-30 07:14:55	v4	18f5f6b7c501bfd0	46	19.4	chant_ayalon street m9
+2026-12-30 07:14:56	v4	18f5f6b7942a31f7	46	18	chant_ayalon street m3
+2026-12-30 07:14:56	v4	18f5f6b8075eb268	46	19.4	chant_ayalon street m10
+2026-12-30 07:14:56	v4	18f5f6b7bb15b150	46	18	chant_ayalon street m5
+2026-12-30 07:14:56	v4	18f5f6b81a36bf2d	46	19.4	chant_ayalon street f1
+2026-12-30 07:14:57	v4	18f5f6b7c501bfd0	46	18	chant_ayalon street m9
+2026-12-30 07:14:57	v4	18f5f6b835f10a69	46	19.4	chant_ayalon street f2
+2026-12-30 07:14:57	v4	18f5f6b8075eb268	46	18	chant_ayalon street m10
+2026-12-30 07:14:57	v4	18f5f6b85cf5e2a8	46	19.4	chant_ayalon street f3
+2026-12-30 07:14:58	v4	18f5f6b81a36bf2d	46	18	chant_ayalon street f1
+2026-12-30 07:14:58	v4	18f5f6b89bfa5925	46	19.4	chant_ayalon street f4
+2026-12-30 07:14:58	v4	18f5f6b835f10a69	46	18	chant_ayalon street f2
+2026-12-30 07:14:58	v4	18f5f6b89e7ccb25	46	19.4	chant_ayalon street f10
+2026-12-30 07:14:59	v4	18f5f6b85cf5e2a8	46	18	chant_ayalon street f3
+2026-12-30 07:14:59	v4	18f5f6b8c937b130	52	21.8	chant_nilachem street m3
+2026-12-30 07:15:00	v4	18f5f6b89bfa5925	46	18	chant_ayalon street f4
+2026-12-30 07:15:00	v4	18f5f6b8f9c3c31e	52	21.8	chant_nilachem street m5
+2026-12-30 07:15:00	v4	18f5f6b89e7ccb25	46	18	chant_ayalon street f10
+2026-12-30 07:15:00	v4	18f5f6b900baee8e	52	21.8	chant_nilachem street m9
+2026-12-30 07:15:01	v4	18f5f6b8c937b130	52	21	chant_nilachem street m3
+2026-12-30 07:15:01	v4	18f5f6b931131cea	52	21.8	chant_nilachem street m10
+2026-12-30 07:15:02	v4	18f5f6b8f9c3c31e	52	21	chant_nilachem street m5
+2026-12-30 07:15:02	v4	18f5f6b9685b66a1	52	21.8	chant_nilachem street f1
+2026-12-30 07:15:02	v4	18f5f6b900baee8e	52	21	chant_nilachem street m9
+2026-12-30 07:15:02	v4	18f5f6b97ca965af	52	21.8	chant_nilachem street f2
+2026-12-30 07:15:03	v4	18f5f6b931131cea	52	21	chant_nilachem street m10
+2026-12-30 07:15:03	v4	18f5f6b99fcb0e3a	52	21.8	chant_nilachem street f3
+2026-12-30 07:15:04	v4	18f5f6b97ca965af	52	21	chant_nilachem street f2
+2026-12-30 07:15:04	v4	18f5f6b9e38de416	52	21.8	chant_nilachem street f4
+2026-12-30 07:15:04	v4	18f5f6b9685b66a1	52	21	chant_nilachem street f1
+2026-12-30 07:15:04	v4	18f5f6b9e3a7a200	52	21.8	chant_nilachem street f10
+2026-12-30 07:15:05	v4	18f5f6b99fcb0e3a	52	21	chant_nilachem street f3
+2026-12-30 07:15:05	v4	18f5f6ba0d1f632e	49	20.6	chant_lonevater street m3
+2026-12-30 07:15:06	v4	18f5f6b9e38de416	52	21	chant_nilachem street f4
+2026-12-30 07:15:06	v4	18f5f6ba49f63eda	49	20.6	chant_lonevater street m5
+2026-12-30 07:15:06	v4	18f5f6b9e3a7a200	52	21	chant_nilachem street f10
+2026-12-30 07:15:06	v4	18f5f6ba501ff188	49	20.6	chant_lonevater street m9
+2026-12-30 07:15:07	v4	18f5f6ba0d1f632e	49	20	chant_lonevater street m3
+2026-12-30 07:15:07	v4	18f5f6ba96817bd3	49	20.6	chant_lonevater street m10
+2026-12-30 07:15:08	v4	18f5f6ba49f63eda	49	20	chant_lonevater street m5
+2026-12-30 07:15:08	v4	18f5f6bacf667299	49	20.6	chant_lonevater street f1
+2026-12-30 07:15:08	v4	18f5f6ba501ff188	49	20	chant_lonevater street m9
+2026-12-30 07:15:08	v4	18f5f6bad0074541	49	20.6	chant_lonevater street f2
+2026-12-30 07:15:09	v4	18f5f6ba96817bd3	49	20	chant_lonevater street m10
+2026-12-30 07:15:09	v4	18f5f6bb061f604f	49	20.6	chant_lonevater street f3
+2026-12-30 07:15:10	v4	18f5f6bad0074541	49	20	chant_lonevater street f2
+2026-12-30 07:15:10	v4	18f5f6bb531026e2	49	20.6	chant_lonevater street f4
+2026-12-30 07:15:10	v4	18f5f6bacf667299	49	20	chant_lonevater street f1
+2026-12-30 07:15:10	v4	18f5f6bb58b5e1e0	49	20.6	chant_lonevater street f10
+2026-12-30 07:15:11	v4	18f5f6bb061f604f	49	20	chant_lonevater street f3
+2026-12-30 07:15:11	v4	18f5f6bb956ee169	67	27.8	chant_shutafut street m3
+2026-12-30 07:15:12	v4	18f5f6bb531026e2	49	20	chant_lonevater street f4
+2026-12-30 07:15:12	v4	18f5f6bbd1a1e222	67	27.8	chant_shutafut street m5
+2026-12-30 07:15:13	v4	18f5f6bb58b5e1e0	49	20	chant_lonevater street f10
+2026-12-30 07:15:13	v4	18f5f6bbe554b67c	67	27.8	chant_shutafut street m9
+2026-12-30 07:15:13	v4	18f5f6bb956ee169	67	27	chant_shutafut street m3
+2026-12-30 07:15:13	v4	18f5f6bc129ebf12	67	27.8	chant_shutafut street m10
+2026-12-30 07:15:14	v4	18f5f6bbd1a1e222	67	27	chant_shutafut street m5
+2026-12-30 07:15:14	v4	18f5f6bc48b71976	67	27.8	chant_shutafut street f1
+2026-12-30 07:15:15	v4	18f5f6bbe554b67c	67	27	chant_shutafut street m9
+2026-12-30 07:15:15	v4	18f5f6bc642add50	67	27.8	chant_shutafut street f2
+2026-12-30 07:15:15	v4	18f5f6bc129ebf12	67	27	chant_shutafut street m10
+2026-12-30 07:15:15	v4	18f5f6bc91f576c7	67	27.8	chant_shutafut street f3
+2026-12-30 07:15:17	v4	18f5f6bc48b71976	67	27	chant_shutafut street f1
+2026-12-30 07:15:17	v4	18f5f6bcd0038196	67	27.8	chant_shutafut street f4
+2026-12-30 07:15:17	v4	18f5f6bc642add50	67	27	chant_shutafut street f2
+2026-12-30 07:15:17	v4	18f5f6bcdc09af25	67	27.8	chant_shutafut street f10
+2026-12-30 07:15:17	v4	18f5f6bc91f576c7	67	27	chant_shutafut street f3
+2026-12-30 07:15:17	v4	18f5f6bd04d7a5c3	54	22.6	chant_tshuva call m5
+2026-12-30 07:15:18	v4	18f5f6bcd0038196	67	27	chant_shutafut street f4
+2026-12-30 07:15:18	v4	18f5f6bd45491673	40	17	chant_dor call m1
+2026-12-30 07:15:19	v4	18f5f6bcdc09af25	67	27	chant_shutafut street f10
+2026-12-30 07:15:19	v4	18f5f6bd5db12e6a	34	14.6	chant_bchirot call m10
+2026-12-30 07:15:19	v4	18f5f6bd04d7a5c3	54	22	chant_tshuva call m5
+2026-12-30 07:15:19	v4	18f5f6bd73ed7079	34	14.6	chant_rov call f4
+2026-12-30 07:15:20	v4	18f5f6bd5db12e6a	34	14	chant_bchirot call m10
+2026-12-30 07:15:20	v4	18f5f6bd9aabb4fa	36	15.4	chant_eifo call m10
+2026-12-30 07:15:20	v4	18f5f6bd45491673	40	16	chant_dor call m1
+2026-12-30 07:15:20	v4	18f5f6bda74c89a8	30	13	chant_reforma call f3
+2026-12-30 07:15:21	v4	18f5f6bd73ed7079	34	14	chant_rov call f4
+2026-12-30 07:15:21	v4	18f5f6bdc11700cb	38	16.2	chant_nilachem call m9
+2026-12-30 07:15:21	v4	18f5f6bd9aabb4fa	36	14	chant_eifo call m10
+2026-12-30 07:15:21	v4	18f5f6bdde90c566	46	19.4	chant_shutafut call m3
+2026-12-30 07:15:22	v4	18f5f6bda74c89a8	30	12	chant_reforma call f3
+2026-12-30 07:15:22	v4	18f5f6bdc11700cb	38	15	chant_nilachem call m9
+2026-12-30 07:15:23	v4	18f5f6bdde90c566	46	18	chant_shutafut call m3
+2026-12-30 07:19:16	v4	18f5f6f4811e3d23	70	29	chant_ayalon street m1
+2026-12-30 07:19:19	v4	18f5f6f4811e3d23	70	28	chant_ayalon street m1
+2026-12-30 07:19:25	v4	18f5f6f69e56b06f	73	30.2	chant_rov street m1
+2026-12-30 07:19:27	v4	18f5f6f69e56b06f	73	29	chant_rov street m1
+2026-12-30 07:20:37	v4	18f5f70752aee959	73	30.2	chant_rov street m3
+2026-12-30 07:20:37	v4	18f5f70757e4ee43	73	30.2	chant_rov street m9
+2026-12-30 07:20:37	v4	18f5f70759449f8a	73	30.2	chant_rov street m5
+2026-12-30 07:20:39	v4	18f5f70757e4ee43	73	29	chant_rov street m9
+2026-12-30 07:20:39	v4	18f5f707e53f45ff	73	30.2	chant_rov street m10
+2026-12-30 07:20:39	v4	18f5f70759449f8a	73	29	chant_rov street m5
+2026-12-30 07:20:39	v4	18f5f707ec8525f2	73	30.2	chant_rov street f1
+2026-12-30 07:20:40	v4	18f5f70752aee959	73	29	chant_rov street m3
+2026-12-30 07:20:40	v4	18f5f70806c90955	73	30.2	chant_rov street f2
+2026-12-30 07:20:41	v4	18f5f707ec8525f2	73	29	chant_rov street f1
+2026-12-30 07:20:41	v4	18f5f708660b7e53	73	30.2	chant_rov street f3
+2026-12-30 07:20:42	v4	18f5f707e53f45ff	73	29	chant_rov street m10
+2026-12-30 07:20:42	v4	18f5f7088a513a68	73	30.2	chant_rov street f4
+2026-12-30 07:20:42	v4	18f5f70806c90955	73	29	chant_rov street f2
+2026-12-30 07:20:42	v4	18f5f7088eefb38b	73	30.2	chant_rov street f10
+2026-12-30 07:20:43	v4	18f5f708660b7e53	73	29	chant_rov street f3
+2026-12-30 07:20:43	v4	18f5f708efa81911	70	29	chant_ayalon street m3
+2026-12-30 07:20:44	v4	18f5f7088a513a68	73	29	chant_rov street f4
+2026-12-30 07:20:44	v4	18f5f7091fbae075	70	29	chant_ayalon street m5
+2026-12-30 07:20:44	v4	18f5f7088eefb38b	73	29	chant_rov street f10
+2026-12-30 07:20:44	v4	18f5f709231c2b78	70	29	chant_ayalon street m9
+2026-12-30 07:20:46	v4	18f5f708efa81911	70	28	chant_ayalon street m3
+2026-12-30 07:20:46	v4	18f5f7099cdb4a9e	70	29	chant_ayalon street m10
+2026-12-30 07:20:47	v4	18f5f7091fbae075	70	28	chant_ayalon street m5
+2026-12-30 07:20:47	v4	18f5f709ca692671	70	29	chant_ayalon street f1
+2026-12-30 07:20:48	v4	18f5f709231c2b78	70	28	chant_ayalon street m9
+2026-12-30 07:20:48	v4	18f5f709f63e137c	70	29	chant_ayalon street f2
+2026-12-30 07:20:49	v4	18f5f7099cdb4a9e	70	28	chant_ayalon street m10
+2026-12-30 07:20:49	v4	18f5f70a54b33862	70	29	chant_ayalon street f3
+2026-12-30 07:20:50	v4	18f5f709ca692671	70	28	chant_ayalon street f1
+2026-12-30 07:20:50	v4	18f5f70a8b88f723	70	29	chant_ayalon street f4
+2026-12-30 07:20:51	v4	18f5f709f63e137c	70	28	chant_ayalon street f2
+2026-12-30 07:20:51	v4	18f5f70aae99183e	70	29	chant_ayalon street f10
+2026-12-30 07:20:53	v4	18f5f70a8b88f723	70	28	chant_ayalon street f4
+2026-12-30 07:20:54	v4	18f5f70a54b33862	70	28	chant_ayalon street f3
+2026-12-30 07:20:54	v4	18f5f70aae99183e	70	28	chant_ayalon street f10

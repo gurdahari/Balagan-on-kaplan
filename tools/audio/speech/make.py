@@ -13,7 +13,7 @@ what: --files road fight (or kinds, or line ids)   --levels 1 2 (1 = every line 
 
 Nothing is paid for twice: every answer lies in the work folder (SPEECH_WORK) under a key made of the whole order, and takes.json remembers what is shipped.
 The purse (ledger.tsv) is charged before a request goes out; above the limit in voices_eleven.json nothing is sent. Second takes may use a tenth of what was spent."""
-import argparse, collections, concurrent.futures as cf, hashlib, importlib, json, os, random, re, subprocess, sys, threading, time
+import argparse, collections, concurrent.futures as cf, contextlib, fcntl, hashlib, importlib, json, os, random, re, subprocess, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); ROOT = os.path.normpath(HERE+'/../../..')
 import cast, tape
 WORK = os.environ.get('SPEECH_WORK', ROOT+'/.voice'); OUT = os.environ.get('SPEECH_OUT', ROOT+'/game/assets/voice'); LEDGER, SHIPPED = os.environ.get('SPEECH_LEDGER', HERE+'/ledger.tsv'), os.environ.get('SPEECH_TAKES', HERE+'/takes.json')
@@ -25,6 +25,11 @@ def save(p, d, **k):
     os.replace(t, p)
 sha = lambda *a: hashlib.sha1(json.dumps(a, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
 
+@contextlib.contextmanager
+def alone(p):
+    """one program at a time at this file"""
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p+'.lock', 'w') as f: fcntl.flock(f, fcntl.LOCK_EX); yield
 class Empty(Exception): pass
 class Purse:
     """credits paid so far, for all runs ever; a line is written before the request goes out, a later line with the same number replaces it"""
@@ -43,14 +48,14 @@ class Purse:
         new = not os.path.exists(LEDGER)
         with open(LEDGER, 'a') as f: f.write('time\tmodel\trequest\tcharacters\tcredits\twhat\n' if new else ''); f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())}\t{model}\t{no}\t{letters}\t{credits:g}\t{what}\n"); f.flush(); os.fsync(f.fileno())
     def pay(self, credits, letters, model, what):
-        with self.lock:
+        with self.lock, alone(WORK+'/ledger'):
             s = self.spent()
             if s+credits > self.limit: raise Empty(f'{s:g} credits used, {credits:g} more would pass the limit of {self.limit}')
             if self.run is not None and self.used+credits > self.run: raise Empty(f'{self.used:g} credits used in this run, its limit is {self.run}')
             if what.startswith('again ') and self.spent(True)+credits > max(300, .1*s): raise Empty('a tenth of the money is gone on second takes')
             self.used += credits; no = f'{time.time_ns():x}'; self._row(no, model, letters, credits, what); return no
     def settle(self, no, model, letters, before, real, what):
-        with self.lock: self.used += real-before; self._row(no, model, letters, real, what)
+        with self.lock, alone(WORK+'/ledger'): self.used += real-before; self._row(no, model, letters, real, what)
 
 def ask(E, P, o, what):
     """-> samples, rate, key, info. From the work folder if this very order was ever answered, else from the engine, which is paid first"""
@@ -97,7 +102,7 @@ def cuts(x, sr, parts, n):
     return [[B[i], B[i+1]] for i in range(n)]
 
 def speak(a):
-    import ear; T = chosen(a); M, E, conf = engine(a); P = Purse(conf.get('limit', 0), a.max); sp = f'{WORK}/state.json'; S = load(sp, {}); shipped = load(SHIPPED, {}); lock = threading.Lock(); halt = []; t0 = time.time(); n = collections.Counter()
+    import ear; T = chosen(a); M, E, conf = engine(a); P = Purse(conf.get('limit', 0), a.max); sp = f'{WORK}/state.json'; S = load(sp, {}); N = {}; shipped = load(SHIPPED, {}); lock = threading.Lock(); halt = []; t0 = time.time(); n = collections.Counter()
     done = lambda t: shipped.get(name(t), {}).get('text') == text(t) or S.get(name(t), {}).get('text') == text(t) and (S[name(t)]['ok'] or not a.again)
     nobody = sorted({t['voice'] for t in T if t['voice'] not in conf.get('people', {})}); nobody and print('no voice in the table for', nobody); J, m = [], 0
     for k, L in sorted(scenes([t for t in T if t['voice'] in conf['people']]).items(), key=lambda q: -max(t['heard'] for t in q[1])):
@@ -108,8 +113,10 @@ def speak(a):
         u = t['u']; y = x if cut is None else x[int(cut[0]*sr):int(cut[1]*sr)]; j = ear.judge(y, sr, u['he'], cast.P[t['voice']]['sex'], bool(u.get('shout'))); r = dict(ok=j['ok'], key=k, cut=cut, text=text(t), model=md, tries=tries, **{k:j[k] for k in ('why', 'wrong', 'heard', 'secs', 'pace', 'floor', 'hz')})
         with lock:
             old = S.get(name(t)); bad = lambda r: r['wrong']+.25*len(r['why'])
-            if not old or old['text'] != r['text'] or r['ok'] and not old['ok'] or bad(r) < bad(old): S[name(t)] = r
+            if not old or old['text'] != r['text'] or r['ok'] and not old['ok'] or bad(r) < bad(old): S[name(t)] = N[name(t)] = r
         return r
+    def store():
+        with lock, alone(sp): save(sp, {**load(sp, {}), **N})
     def tell(t, r): n['good' if r['ok'] else 'bad'] += 1; n['secs'] += r['secs']; print(('  ' if r['ok'] else 'X ')+name(t), r['model'], r['tries'], r['secs'], '' if r['ok'] else f"{r['why']} | {t['u']['he']} | {r['heard']}", flush=True)
     def line(t, first=1):
         md = model(t, a); r = S.get(name(t)) if first > 1 else None
@@ -131,9 +138,9 @@ def speak(a):
         except Exception as e:
             print('!', q[0][1], type(e).__name__, str(e)[:300], flush=True); n['refused'] += 1
             if type(e).__name__ != 'Refused' or n['refused'] > 12: halt.append(f'{type(e).__name__}: {str(e)[:300]}')
-        with lock: save(sp, S)
+        store()
     with cf.ThreadPoolExecutor(E.lanes) as X: list(X.map(job, J))
-    save(sp, S); print(f"{n['good']} good, {n['bad']} bad, {n['refused']} refused; {n['secs']:.0f} s of speech in {time.time()-t0:.0f} s; {P.used:.0f} credits in this run, {P.spent():.0f} in all of {conf.get('limit', 0)}, {P.spent(True):.0f} on second takes")
+    store(); print(f"{n['good']} good, {n['bad']} bad, {n['refused']} refused; {n['secs']:.0f} s of speech in {time.time()-t0:.0f} s; {P.used:.0f} credits in this run, {P.spent():.0f} in all of {conf.get('limit', 0)}, {P.spent(True):.0f} on second takes")
     if halt: print('stopped:', halt[0])
 
 def clip(r):
