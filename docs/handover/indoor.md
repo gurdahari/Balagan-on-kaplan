@@ -13,7 +13,9 @@ State: every place with tables outside (`g.dining.at`: building unit -> tables) 
 
 **Numbers.** Houses awake at the same time: 2 / 3 / 4 / 6 (low to ultra). A guest's evening takes about 90 to 150 s, the kitchen 10 to 18 s for the player. Table for the player when all are taken: the guests who are nearly done get up (20 to 40 s).
 
-**For others.** `g.eat.feed(hp)`, `drink(strength)`, `togo(kind, person)`, `acts()` and `at()` for a wheel of actions, `house(unit)` with `tabs`, `p` (waiter), `best(n)`, `visit(tab, f)`, `job(k, steps)`. A guest or waiter in use has `p.own = 'life'`. Everything that happens is one `g.emit('event', {kind, ...})`: order, chat, complain, compliment, spill, drunk, stumble, share, toast, argue, quarrel, peace, tip, no_tip, bill_fight, unpaid, dash, paid_debt, bribe, booking, no_show, join. Saved in `save.d.indoor`: bookings, debts, day, meals.
+**The action key.** `g.eat` stands in `g.life.first` (`js/life/reach.js`): `hint()`, `input(I)`, `acts()` (its lines in the wheel), `sits()` = the player sits at a table and the key belongs to it, `modal()` = a menu, a bill or a question is open and takes all keys (Escape closes it).
+
+**For others.** `g.eat.feed(hp)`, `drink(strength)`, `togo(kind, person)`, `house(unit)` with `tabs`, `p` (waiter), `best(n)`, `visit(tab, f)`, `job(k, steps)`. A guest or waiter in use has `p.own = 'life'`. Everything that happens is one `g.emit('event', {kind, how, ...})`: `kind` is a word the minds know (`MEANS` in `table.js`), `how` my own: order, chat, complain, compliment, spill, drunk, stumble, share, toast, argue, quarrel, peace, tip, no_tip, bill_fight, unpaid, dash, paid_debt, bribe, booking, no_show, join. Saved in `save.d.indoor`: bookings, debts, day, meals.
 
 **Tests.** `node tools/test/tables.mjs <kind> <seed> [-v]` plays four evenings (pay, split, wash up, run) without a browser in a few seconds and lists what went wrong. `tools/test/scripts/table.js` does the same with keys in the real game (`EVE.all(place, how)`).
 

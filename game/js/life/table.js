@@ -51,7 +51,7 @@ export class Eating {
   sits() { return !!this.T?.sit; }
   /** a menu, a bill or a question lies open and takes all keys */
   modal() { return !!this.card.on; }
-  hint() { if (this.card.on) return this.card.on.cls === 'pick' ? null : [['↑↓', ''], ['E', tr(this.card.on.cls === 'bill' ? TX.pay : TX.order)]]; const T = this.T; return T?.sit ? T.L || null : this.at0?.L || null; }
+  hint() { if (this.card.on) return this.card.on.cls === 'pick' ? [['↑↓', ''], ['E', tr(TX.choose)]] : [['↑↓', ''], ['E', tr(this.card.on.cls === 'bill' ? TX.pay : TX.order)]]; const T = this.T; return T?.sit ? T.L || null : this.at0?.L || null; }
   at() { const h = this.at0; return this.T?.sit ? this.T.tb : h ? { x:h.x, y:h.y+1, z:h.z } : null; }
   /** the same choices for the wheel of actions */
   acts() { const T = this.T, h = this.at0, A = (id, x, f) => ({ id, he:x.he, en:x.en, do:f }); if (T?.sit) return this.choices().map(([x, f], i) => A('table'+i, x, f)); if (!h) return []; const L = []; if (h.k === 'seat') L.push(A('seat', TX.seat, () => this.seat(h.H, h.o))); if (h.k === 'host') L.push(A('ask', TX.ask, () => this.come(h.H)), A('later', TX.w_door, () => this.bookAt(h.H))); const G = GOODS[TOGO[h.H.kind]]; if (G && !T && h.k !== 'shut') L.push(A('togo', { he:TX.togo.he+G.he, en:TX.togo.en+G.en }, () => this.togo(h.H.kind, h.H.p, h.H))); return L; }
@@ -203,7 +203,7 @@ export class Eating {
   list() { const g = this.g, p = g.player.pos, L = []; for (const q of g.dining.at.keys()) { const d = Math.hypot(q.x-p.x, q.z-p.z); if (d < 420 && KINDS[q.u.kind].dine > 1 && (q.u.he || q.u.en)) L.push([d, q]); } return L.sort((a, b) => a[0]-b[0]).slice(0, 26); }
   pages(F) {
     const near = this.list(), L = this.d.books.map(b => ({ t:tr(b.name), s:this.when(b.h)+' · '+b.n, r:'★', col:'#ffb52e', f:() => F.push({ title:tr(b.name), sub:this.when(b.h)+' · '+b.n, list:[{ t:tr(TX.way), f:() => { this.lead(b); F.close(); } }, { t:tr(TX.cancel), f:() => { this.d.books = this.d.books.filter(q => q !== b); F.back(); F.back(); this.toast('cancelled'); this.ev('cancel', { k:.1, r:0 }); } }] }) }));
-    F.push({ title:tr(TX.phone), sub:tr(TX.phonesub), none:tr(TX.none), list:[...L, ...near.map(([d, q]) => { const H = this.house(q); return { t:tr(H.name), s:tr({ he:KINDS[q.u.kind].w, en:KINDS[q.u.kind].e })+' · '+Math.round(d/10)*10+' m', col:'#b0432c', f:() => this.hours(F, H) }; })] });
+    F.push({ title:tr(TX.phone), sub:tr(TX.phonesub), none:tr(TX.none), list:[...L, ...near.map(([d, q]) => { const H = this.house(q); const w = { he:KINDS[q.u.kind].w, en:KINDS[q.u.kind].e }, st = this.g.graph?.streetAt?.(H.x, H.z), s = st && (lang() === 'en' ? st[1] || st[0] : st[0]); return { t:tr(H.name), s:[tr(w) === tr(H.name) ? '' : tr(w), s || '', Math.round(d/10)*10+tr(TX.metres)].filter(Boolean).join(' · '), col:'#b0432c', f:() => this.hours(F, H) }; })] });
   }
   when(h) { const d = Math.floor(h/24)-this.d.day; return (d <= 0 ? tr(TX.today) : tr(TX.tomorrow))+' '+hm(h); }
   /** free and taken times of the next day */
