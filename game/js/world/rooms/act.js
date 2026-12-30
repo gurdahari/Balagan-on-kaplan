@@ -31,7 +31,7 @@ const FX = {
 const OWN = {
   call:[(A, R) => R.lift && !R.lift.want && !R.lift.due && !A.Q.lifts.ride && !R.lift.at, (A, R) => { A.me.hero.an.play('use', { fade:.12, next:'loco' }); A.Q.lifts.call(R); }],
   floors:[(A, R) => R.lift?.at && !A.Q.lifts.ride && !A.g.life?.reach_?.q, (A, R) => { A.me.hero.an.play('use', { fade:.12, next:'loco' }); A.Q.lifts.choose(R); }],
-  gate:[(A, R) => !A.g.life?.reach_?.q, (A, R) => A.Q.lifts.gate(R)],
+  gate:[(A, R) => !A.g.life?.reach_?.q, (A, R) => A.Q.lifts.gate(R)], reception:[(A, R) => !A.g.life?.reach_?.q, (A, R) => A.Q.lifts.reception(R)],
   hop:[(A, R, s) => { const l = R.m.lanes?.[s.lane], a = l && into(R.p, A.me.x, R.y, A.me.z); return l && !l.want && a[2] > l.z+.3 && !(A.Q.lifts.cards.get(R.B.id) > A.g.time); }, (A, R, s) => A.Q.lifts.hop(R, s)],
 };
 export class Acts {

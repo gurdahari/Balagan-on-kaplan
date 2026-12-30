@@ -6,7 +6,7 @@ import { Dining } from '../dining.js';
 import { SAY, TALK, DO } from '../../../data/rooms.js';
 import * as MALL from '../../../data/mall.js';
 import { gendered } from '../../actors/people.js';
-import { DESK } from '../../../data/desk.js';
+import { DESK, RECEPTION } from '../../../data/desk.js';
 import { into, out } from './plan.js';
 import { share, typeOf } from './firms.js';
 import { fullness, isTown, WALKIN, WHO } from '../../../data/town.js';
@@ -89,7 +89,7 @@ class Home {
     p.v = damp(p.v, 0, 8, dt); if (S === 'stay') { const s = p.at; if (s) { const q = R.at(s.x, -s.z), k = Math.min(1, dt*3); p.x += (q[0]-p.x)*k; p.z += (q[2]-p.z)*k; if (!this.F.turned(p)) p.yaw = dampAngle(p.yaw, R.yaw+s.yaw, 5, dt); } if (p.d2 < 9) this.F.chat(p, this.words(p), .05*dt); if (p.inn) { this.F.Q.lifts.queue(this, p, dt); return; } if (T > p.until) { p.act(null); if (p.job) { this.leave(p); this.post(p); } else if (!this.go(p)) this.drop(p, true); } } else if (S === 'watch') { if (p.face) p.yaw = dampAngle(p.yaw, Math.atan2(p.face[0]-p.x, p.face[1]-p.z), 5, dt); if (T > p.until) { if (p.job) this.post(p); else if (!this.go(p)) this.drop(p, true); } }
   }
   arrive(p) {
-    const R = this.R, T = this.g.people.time, k = this.R.keeper; if (p.job) { if (p.state === 'flee') { p.state = 'watch'; p.until = T+7+Math.random()*6; p.face = [this.g.player.x, this.g.player.z]; } else if (p.goal === 'post') { p.goal = null; p.state = 'post'; p.rest = T+30+Math.random()*120; this.idle(p); } else if (p.goal === 'break' && p.at) this.browse(p, p.at); else this.post(p); return; } if (p.goal === 'lift' || p.goal === 'cabin') { p.inn = p.goal === 'lift' ? 1 : 2; p.state = 'stay'; p.goal = null; p.until = T+40; p.act(p.inn === 1 ? any(IDLE) : null, { fade:.4 }); if (p.inn === 1) this.F.Q.lifts.call(R, true); return; } if (p.state === 'flee' || p.goal === 'out') { this.free(p); return; }
+    const R = this.R, T = this.g.people.time, k = this.R.keeper; if (p.job) { if (p.state === 'flee') { p.state = 'watch'; p.until = T+7+Math.random()*6; p.face = [this.g.player.x, this.g.player.z]; } else if (p.goal === 'post') { p.goal = null; p.state = 'post'; p.rest = T+30+Math.random()*120; this.idle(p); } else if (p.goal === 'break' && p.at) this.browse(p, p.at); else if (p.goal === 'visit') { p.goal = null; p.state = 'watch'; p.until = T+11; p.face = [this.g.player.x, this.g.player.z]; p.act(null); this.F.say(p, RECEPTION.host, 6); } else this.post(p); return; } if (p.goal === 'lift' || p.goal === 'cabin') { p.inn = p.goal === 'lift' ? 1 : 2; p.state = 'stay'; p.goal = null; p.until = T+40; p.act(p.inn === 1 ? any(IDLE) : null, { fade:.4 }); if (p.inn === 1) this.F.Q.lifts.call(R, true); return; } if (p.state === 'flee' || p.goal === 'out') { this.free(p); return; }
     if (p.goal === 'pay') { p.state = 'stay'; p.until = T+4+Math.random()*3; p.paid = true; p.act('use', { once:true, fade:.2 }); if (k && !k.gone && k.state === 'post') { k.swap = T+4; this.g.after(1.3, () => { if (k.gone || p.gone) return; this.hand(k); if (isTown(R.kind)) return; if (p.d2 < 64) { this.g.sound.play('cash_register', { x:k.x, y:R.y+1, z:k.z, vol:.35 }); this.F.chat(k, lines(R.kind, 'sell'), .6); } if (!p.wear.length) p.wear = [['bag','handL',null,any(BAGS)]]; }); } this.g.emit('event', { kind:isTown(R.kind) ? 'ask' : 'buy', x:p.x, z:p.z, k:.05, who:p, to:k || null, what:R.kind, tags:['room'], r:5 }); return; }
     if (p.at) this.browse(p, p.at); else if (!this.go(p)) this.drop(p, true);
   }
