@@ -185,6 +185,16 @@ class Swell(Even):
     """a wave: it starts with a few, then everybody, then it dies away"""
     def __init__(self, sec, room, start=.35, last=.5): super().__init__(room); self.at, self.end, self.last = start, sec, last
     def __call__(self, r): return .03+r.gamma(2., self.at/2) if r.random() < .55 else r.uniform(.15, self.end*(self.last+(1-self.last)*r.random()**2))
+def babble(P, r, sec, n):
+    """n people talk at the same time, each in his own place: near ones clear, far ones soft and dull. No sentence stands out, nobody says the same thing twice at once"""
+    L = int(sec*SR); B = [np.zeros(L) for _ in range(5)]; order = list(r.permutation(len(P))); i = 0
+    for w in range(n):
+        k = w % 5; g = (1, .8, .62, .5, .4)[k]*r.lognormal(0, .18); at = r.uniform(0, sec); end = at+sec
+        while at < end-.8:
+            x = P[order[i % len(P)]][1]; i += 1; q = int(round(100*r.uniform(.93, 1.07))); x = resample_poly(x, 100, q)
+            if at+len(x)/SR > end+.4: x = fade(x[:int((end-at)*SR)], .01, .15)
+            put(B[k], x, int(at*SR), g); at += len(x)/SR+r.exponential(.35)
+    return sum(ringed(lambda s, f=f: lowpass(s, f, 2), b) for b, f in zip(B, (7500, 5200, 3800, 2900, 2200)))
 def old_level(name):
     """how loud the sound of this name has been so far (LUFS momentary after gain)"""
     A = C.HERE+'/../../../game/assets/audio/'; e = json.load(open(A+'audio.json'))[name]; x = tape.play(A+e.get('file', name+'.mp3'), SR); return momentary(x)+20*np.log10(e['gain'])
@@ -195,10 +205,18 @@ def lay(name, x, sec, loop, out, kbit=48, want=None, pre=.13):
     else: f = x[:n]*np.minimum(1, (n-np.arange(n))/(SR*.9))**1.3; f[:120] *= np.linspace(0, 1, 120); f = tape.limit(f*tape.un(-16.-momentary(f)), SR, -2.6)
     tape.mp3(f.astype('f4'), SR, f'{out}/{name}.mp3', kbit); d = tape.play(f'{out}/{name}.mp3', SR); m = momentary(d[p:p+n] if loop else d); want = old_level(name) if want is None else want
     e = dict(file=f'../voice/{name}.mp3', loop=loop, gain=round(tape.un(want-m), 3), kind='crowd'); return {**e, 'loopStart':pre, 'loopEnd':round(pre+sec, 3)} if loop else e
+def speakers(B):
+    """calm recorded lines of everybody but the hero and the police: [(voice, samples)]"""
+    make = B[0]; S = make.load(make.WORK+'/state.json', {}); out = []
+    for n, q in sorted(S.items()):
+        v = n.split('|')[1]
+        if q['ok'] and v not in ('hero', 'cop_m', 'cop_f', 'stage_m', 'stage_f', 'dj') and 1.4 < q['secs'] < 7 and '!' not in q['text'][:60] and '[' not in q['text']: out.append((v, make.clip(q)))
+    return [(v, x/(np.sqrt(np.mean(x**2))+1e-9)) for v, x in out]
 def beds(a):
     B = C.bank(); out = B[0].OUT; J = B[0].load(out+'/crowd.json', {}); yay, boo = shouts(B, 'yay'), shouts(B, 'boo'); r = rng('beds'); print(len(yay), 'cheers,', len(boo), 'boos')
     todo = {'crowd_cheer_1':lambda: (echo(mass(yay, r, 85, Swell(2.8, 7.), tone=14000.), .25, 1.3, 'c1'), 4.4, False), 'crowd_cheer_2':lambda: (echo(mass(yay, r, 130, Swell(4.4, 9.), tone=14000.), .25, 1.5, 'c2'), 6.2, False),
-            'crowd_boo':lambda: (echo(mass(boo, r, 90, Swell(3.2, 8.), tone=9000.), .25, 1.3, 'bo'), 5., False), 'crowd_roar_loop':lambda: (echo(mass(yay, r, 260, Even(12.), tone=7000.), .4, 1.7, 'ro'), 12., True)}
+            'crowd_boo':lambda: (echo(mass(boo, r, 90, Swell(3.2, 8.), tone=9000.), .25, 1.3, 'bo'), 5., False), 'crowd_roar_loop':lambda: (echo(mass(yay, r, 260, Even(12.), tone=7000.), .4, 1.7, 'ro'), 12., True),
+            'crowd_murmur_loop':lambda: (echo(babble(speakers(B), r, 14., 34), .3, 1.1, 'mu', lo=300, hi=3000), 14., True)}
     for k, f in todo.items():
         if a.ids and k not in a.ids: continue
         x, sec, loop = f(); J[k] = lay(k, x, sec, loop, out); print(k, J[k])

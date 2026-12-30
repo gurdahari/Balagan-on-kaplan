@@ -35,7 +35,14 @@ export const FACES = {
 /** which part somebody plays when his looks do not say it: [part, weight] */
 export const PARTS = [['passer', 8],['student', 2.2],['techie', 2.4],['tourist', .9],['lover', 0],['barber', .4],['lawyer', .5],['influencer', .5],['neighbour', .9],['nurse', .3]];
 /** how often a beginning by chance happens near the player, in seconds: [least, most], and how many stories can run at once by quality */
-export const PACE = { every:[14, 38], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
+/** whoever sits at the wheel, by the vehicle: [he man|woman, en]; % = colour, and whether the word is feminine */
+export const WHEELS = {
+  sedan:['הנהג של המכונית %|הנהגת של המכונית %', 'the driver of the % car', 'f'], suv:['הנהג של הג׳יפ %|הנהגת של הג׳יפ %', 'the driver of the % jeep', 'm'], van:['הנהג של המסחרית %|הנהגת של המסחרית %', 'the driver of the % van', 'f'],
+  ev:['הנהג של המכונית החשמלית %|הנהגת של המכונית החשמלית %', 'the driver of the % electric car', 'f'], sport:['הנהג של מכונית הספורט %|הנהגת של מכונית הספורט %', 'the driver of the % sports car', 'f'], pickup:['הנהג של הטנדר %|הנהגת של הטנדר %', 'the driver of the % pickup', 'm'],
+  bus:['נהג האוטובוס|נהגת האוטובוס', 'the bus driver', ''], truck:['נהג המשאית|נהגת המשאית', 'the lorry driver', ''], sherut:['נהג מונית השירות|נהגת מונית השירות', 'the driver of the shared taxi', ''],
+  scooter:['הרוכב על הקטנוע|הרוכבת על הקטנוע', 'the rider of the moped', ''], motorbike:['הרוכב על האופנוע|הרוכבת על האופנוע', 'the rider of the motorbike', ''],
+};
+export const PACE = { every:[10, 26], live:{ low:2, medium:3, high:3, ultra:4 }, far:[70, 160] };
 /** what the player is asked when somebody wants something from him: [question, [[answer, kind, price], ...]] */
 export const OFFERS = {
   demand:[['משלמים על הנזק?', 'Pay for the damage?'], [[['לשלם 50 ₪', 'Pay 50 shekels'], 'pay', 50], [['לסרב', 'Refuse'], 'refuse']]],

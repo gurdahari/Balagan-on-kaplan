@@ -77,7 +77,7 @@ def limit(x, sr, top=-2.4, ms=3):
     if h.min() > .9999: return x.astype('f4')
     for i in range(len(h)): c = min(h[i], c+(1-c)*r); h[i] = c   # falls at once, comes back slowly
     return np.clip(x*uniform_filter1d(h, n), -t, t).astype('f4')
-def level(x, sr, target=-18., top=-2.4):
+def level(x, sr, target=-18., top=-3.):
     """to `target` LUFS; twice, because the limiter takes a little away"""
     for _ in range(2): x = limit(x*un(np.clip(target-lufs(x, sr), -40, 40)), sr, top)
     return x
@@ -92,3 +92,9 @@ def join(clips, path, sr=RATE, gap=.14, kbit=48):
     parts, at, t = [np.zeros(int(.05*sr), 'f4')], [], int(.05*sr)
     for c in clips: at.append((t, len(c))); g = np.zeros(int(gap*sr), 'f4'); parts += [c, g]; t += len(c)+len(g)
     src = np.concatenate(parts); mp3(src, sr, path, kbit); d = play(path, sr); n = min(len(src), len(d)); s0 = max(range(-60, 61), key=lambda k: float(np.dot(src[2000:n-2000:3], d[2000+k:n-2000+k:3]))); return [((s+s0)/sr, k/sr) for s, k in at], d
+
+def colour(x, sr):
+    """the sound of a voice as a few numbers: middle spectrum of its loud moments in 24 bands (dB, own mean removed)"""
+    n = int(.03*sr); m = len(x)//n
+    if m < 8: return None
+    X = np.abs(np.fft.rfft(x[:m*n].reshape(m, n)*np.hanning(n)))**2; e = X.sum(1); X = X[e > np.percentile(e, 60)]; f = np.fft.rfftfreq(n, 1/sr); b = np.geomspace(120, 9000, 25); Y = np.array([X[:, (f >= a) & (f < z)].mean() if ((f >= a) & (f < z)).any() else np.nan for a, z in zip(b, b[1:])]); Y = 10*np.log10(np.where(np.isnan(Y), np.nanmin(Y), Y)+1e-12); return Y-Y.mean()

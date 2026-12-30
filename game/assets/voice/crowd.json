@@ -65,5 +65,6 @@
 "crowd_boo": {"file": "../voice/crowd_boo.mp3", "loop": false, "gain": 0.837, "kind": "crowd"},
 "crowd_cheer_1": {"file": "../voice/crowd_cheer_1.mp3", "loop": false, "gain": 0.944, "kind": "crowd"},
 "crowd_cheer_2": {"file": "../voice/crowd_cheer_2.mp3", "loop": false, "gain": 0.945, "kind": "crowd"},
+"crowd_murmur_loop": {"file": "../voice/crowd_murmur_loop.mp3", "loop": true, "gain": 0.222, "kind": "crowd", "loopStart": 0.13, "loopEnd": 14.13},
 "crowd_roar_loop": {"file": "../voice/crowd_roar_loop.mp3", "loop": true, "gain": 0.307, "kind": "crowd", "loopStart": 0.13, "loopEnd": 12.13}
 }
