@@ -1,3 +1,4 @@
+@import url("missions.css");
 @font-face{font-family:Karantina;font-weight:400;src:url(../assets/fonts/karantina-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
 @font-face{font-family:Karantina;font-weight:400;src:url(../assets/fonts/karantina-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 @font-face{font-family:Karantina;font-weight:700;src:url(../assets/fonts/karantina-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
@@ -43,6 +44,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 .toast{background:rgba(20,17,13,.8);border-radius:.55em;padding:.55em .9em;font-weight:600;line-height:1.35;animation:tin .3s}.toast.go{opacity:0;transition:.4s}
 @keyframes tin{from{transform:translateX(-1.4em);opacity:0}}
 .goal{position:absolute;left:50%;top:1.7em;transform:translateX(-50%);max-width:36em;text-align:center;font-weight:600;font-size:1.12em;line-height:1.35;padding:.45em 1em;background:rgba(20,17,13,.72);border-radius:.55em;opacity:0;transition:opacity .3s}.goal.on{opacity:1}
+.station{position:absolute;left:50%;top:1.5em;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 .06em .35em rgba(0,0,0,.75);opacity:0;transition:opacity .35s}.station.on{opacity:1}.station b{display:block;font:700 2.1em/1.1 Karantina,sans-serif;color:var(--sun)}.station span{font-weight:600}
 .sub{position:absolute;left:50%;bottom:6.6em;transform:translateX(-50%);max-width:44em;text-align:center;font-size:1.28em;line-height:1.4;font-weight:600;text-shadow:0 0 .35em #000,0 .08em .2em #000;opacity:0;transition:opacity .2s}.sub.on{opacity:1}.sub b{color:var(--sun)}
 .big{position:absolute;left:0;right:0;top:34%;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 .06em .3em rgba(0,0,0,.6)}.big.on{opacity:1}.big .a{font:700 6em/1 Karantina,sans-serif;color:var(--sun)}.big .b{font-weight:600;font-size:1.4em;margin-top:.4em}
 .cross{position:absolute;left:50%;top:50%;width:.5em;height:.5em;margin:-.25em;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 .12em rgba(0,0,0,.45);opacity:0}.cross.on{opacity:1}
