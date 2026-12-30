@@ -9,6 +9,7 @@ export class Breakables {
   constructor(g) { this.g = g; this.live = []; this.jets = []; this.max = g.R.q.detail < .7 ? 14 : 34; }
   /** called before every physics step for awake vehicles: breaks what the car is about to hit, before it stops the car */
   sweep(c) {
+    this.g.damage?.sweep(c);
     // leaning on the throttle against a moped or a bin tips it over
     const v = c.v; let sp = v.speed; c.push = sp < 2 && v.input.throttle > .5 ? (c.push || 0)+1/120 : 0; if (c.push > .3) sp = Math.max(sp, Math.min(4.2, v.mass/300)); if (sp < 1.1) return; const m = v.model, L = m.len/2+.05+sp*.022, W = m.wid/2+.04, P = this.g.phys, a0 = Math.floor((v.x-6)/64), a1 = Math.floor((v.x+6)/64), b0 = Math.floor((v.z-6)/64), b1 = Math.floor((v.z+6)/64);
     for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) { const C = P.scells.get(a*4096+b); if (!C) continue; for (const e of C.l) { if (e.off || !e.o.brk) continue; const dx = e.a[0]-v.x, dz = e.a[2]-v.z; if (dx*dx+dz*dz > 36) continue; const r = e.kind === 'cyl' ? e.a[3] : Math.min(e.a[3], e.a[5])+.1, lx = dx*v.rx+dz*v.rz, lz = dx*v.fx+dz*v.fz; if (Math.abs(lx) > W+r || Math.abs(lz) > L+r || Math.abs(e.a[1]-v.y) > 6) continue; const k = BRK[e.o.brk]; if (!k || sp < k[0]) continue; this.smash(e, v, k); } }
