@@ -87,6 +87,10 @@ export const KINDS = {
   road:{ walk:{ w:'110001368544455478653221', t:'110001368544455578654433', f:'221001234444433222222222', s:'111000112222222222233321' }, stand:{ w:'000000112111111122211000', t:'000000112111111122211111', f:'000000001111111000000000', s:'000000000000000000001100' },
     sit:{ w:'000000011111111112211100', t:'000000011111111112211110', f:'100000001111111100000000', s:'000000000111111111111100' }, car:{ w:'632225eknjedcddgkppjec97', t:'632225eknjedcdehmqpmihfd', f:'da6432579dfgfecb87666777', s:'653211123456777778bdca86' } },
 };
+/** share of the tables taken in front of a bar, a cafe (also bakeries and sweets) and every other place to eat, z = all */
+export const TABLES = {
+  bar:{ w:'pg9200000000111126cjqtts', t:'pg9200000000111129govyzz', f:'zxqf400000028cc9768elrvw', s:'vri81000000058889cgmrsql' }, cafe:{ w:'2000004cjoqonnlmoomjihb5', t:'2000004cjoqonnlmoomkllhb', f:'a520003bktyzzyunga8acca6', s:'84100005frxzzxvvwuqnmjc5' }, food:{ w:'510000000138ntkcadkswume', t:'620000000138nuldbfowzzwq', f:'qj93000004ajswtmd9bkstog', s:'g930000005emvxvpihmuxtkb' },
+};
 /** The same everywhere, times the share the place has of it. run, dog = on 1000 m of pavement; bike, scooter, rider (deliveries) = on 1000 m of street; taxi = how many of 35 moving cars are taxis; bus = buses an hour on a big street; line = the free weekend lines (none by day on Friday, none on workdays) */
 export const COMMON = {
   run:{ w:'000024984222112246763200', t:'000024984222112246652100', f:'000013799753211123221000', s:'00001269b875321124653100' },
@@ -172,7 +176,7 @@ export const GOALS = {
 export const MODS = {
   rain:{ walk:.48, stand:.3, sit:.04, run:.3, dog:.55, bike:.35, scooter:.4, rider:1.25, car:1.18, taxi:1.4 }, alarm:{ walk:.06, stand:.02, sit:0, run:0, dog:.1, bike:.1, scooter:.1, rider:.2, car:.25, taxi:1 },
   match:{ walk:.6, stand:1.5, sit:1.3, car:.6, rider:1.6 }, after:{ walk:1.5, stand:1.6, car:1.5 }, holiday:{ walk:.85, stand:.9, sit:1, run:1, dog:1, car:.6, bus:0 }, rally:{ walk:1.7, stand:1.6, car:1.3 },
-  winter:{ walk:[1, .9, .82], stand:[1, .85, .75], sit:[1, .62, .45] }, summer:{ walk:[.88, 1.12, 1.2], stand:[.85, 1.15, 1.25], sit:[.8, 1.2, 1.3] },
+  winter:{ walk:[1, .92, .88], stand:[1, .88, .8], sit:[1, .62, .45], table:[1, .85, .75] }, summer:{ walk:[.88, 1.12, 1.2], stand:[.85, 1.15, 1.25], sit:[.8, 1.2, 1.3], table:[.8, 1.1, 1.15] },
 };
 /** Sunday differs from the other workdays: [hour from, to, factor on walk]: everybody is late, with coffee; soldiers go back; the evening is quiet */
 export const SUNDAY = { walk:[[7, 10, 1.15], [18, 24, .82]], sold:[[6, 11, 5]] }, THURSDAY = { sold:[[13, 20, 4]] };

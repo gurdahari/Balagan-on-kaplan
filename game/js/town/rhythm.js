@@ -1,10 +1,10 @@
 // Reads data/rhythm.js: to which area a place belongs, how many people, cars and wheels there are now, and who they are.
-import { AREAS, PLAIN, KINDS, COMMON, SHARE, WHO, MODS, SUNDAY, THURSDAY, LEVELS } from '../../data/rhythm.js';
+import { AREAS, PLAIN, KINDS, COMMON, SHARE, TABLES, WHO, MODS, SUNDAY, THURSDAY, LEVELS } from '../../data/rhythm.js';
 import { clamp, lerp } from '../core/util.js';
 const V = s => Uint8Array.from(s, c => parseInt(c, 36)), WHAT = ['walk','stand','sit','car'], EXTRA = Object.keys(COMMON), NP = PLAIN.length, C = 32;
 /** what the sign z (35) means, and how much faster than the signs the numbers grow: a quiet street is really empty */
-const GROW = { walk:[35, 1.35], stand:[35, 1.35], car:[28, 1.7] };
-const rows = T => Object.fromEntries(Object.entries(T).map(([k, r]) => [k, V(r)])), KIND = Object.keys(KINDS), ROW = Object.fromEntries(KIND.map(k => [k, Object.fromEntries(WHAT.map(w => [w, rows(KINDS[k][w])]))])), COM = Object.fromEntries(EXTRA.map(k => [k, rows(COMMON[k])]));
+const GROW = { walk:[48, 1.6], stand:[44, 1.5], car:[28, 1.7] };
+const rows = T => Object.fromEntries(Object.entries(T).map(([k, r]) => [k, V(r)])), KIND = Object.keys(KINDS), ROW = Object.fromEntries(KIND.map(k => [k, Object.fromEntries(WHAT.map(w => [w, rows(KINDS[k][w])]))])), COM = Object.fromEntries(EXTRA.map(k => [k, rows(COMMON[k])])), TAB = Object.fromEntries(Object.keys(TABLES).map(k => [k, rows(TABLES[k])]));
 const list = s => s.split(' ').map(q => { const [a, b] = q.split(':'); return [a, +b || 1]; }), WHOS = Object.fromEntries(Object.entries(WHO).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([d, s]) => [d, s.split('|').map(q => { const i = q.indexOf(' '), [a, b] = q.slice(0, i).split('-'); return [+a, +b, list(q.slice(i+1))]; })]))]));
 /** row of a day, 0 = Sunday */
 const dayOf = d => d === 4 ? 't' : d === 5 ? 'f' : d === 6 ? 's' : 'w', segment = (L, x, y) => { let b = 1e9; for (let i = 0; i+3 < L.length; i += 2) { const ax = L[i], ay = L[i+1], dx = L[i+2]-ax, dy = L[i+3]-ay, t = clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)), ex = ax+dx*t-x, ey = ay+dy*t-y, d = ex*ex+ey*ey; if (d < b) b = d; } return Math.sqrt(b); };
@@ -23,13 +23,15 @@ export class Rhythm {
   at(R, day, h) { const i = Math.floor(h)%24, f = h-Math.floor(h), a = R[dayOf(day)][i], b = i < 23 ? R[dayOf(day)][i+1] : R[dayOf((day+1)%7)][0]; return a+(b-a)*f; }
   /** the numbers of this moment for every area; called now and then */
   update(dt, force) {
-    if ((this.t -= dt) > 0 && !force) return false; this.t = 2; const g = this.g, S = g.sky, h = S.hours, L = this.live, hol = L.holiday > 0, day = hol ? 6 : g.life?.day ?? 4, rain = clamp((S.rain-.12)/.6), summer = g.rally?.year === 2023, M = summer ? MODS.summer : MODS.winter, part = h > 6 && h < 17.5 ? 0 : h >= 17.5 && h < 22.5 ? 1 : 2, jump = Math.abs(h-this.hour) > .35 && Math.abs(h-this.hour) < 23.6 || day !== this.day && Math.abs(h-this.hour) < 23; this.hour = h; this.day = day;
+    if ((this.t -= dt) > 0 && !force) return false; this.t = 2; const g = this.g, S = g.sky, h = S.hours, L = this.live, hol = L.holiday > 0, day = hol ? 6 : g.life?.day ?? 4, rain = clamp((S.rain-.12)/.6), summer = g.rally?.year === 2023, M = summer ? MODS.summer : MODS.winter, part = h > 6 && h < 17.5 ? 0 : h >= 17.5 && h < 22.5 ? 1 : 2, jump = Math.abs(h-this.hour) > .35 && Math.abs(h-this.hour) < 23.6 || day !== this.day && Math.abs(h-this.hour) < 23; this.hour = h; this.day = day; this.season = M.table[part];
     const K = k => { let v = rain ? lerp(1, MODS.rain[k] ?? 1, rain) : 1; if (L.alarm) v *= MODS.alarm[k] ?? 1; if (L.match) v *= MODS.match[k] ?? 1; if (L.after) v *= MODS.after[k] ?? 1; if (hol) v *= MODS.holiday[k] ?? 1; if (M[k]) v *= M[k][part]; return v; }, sun = day === 0 ? SUNDAY.walk.find(q => h >= q[0] && h < q[1])?.[2] || 1 : 1;
     for (const w of WHAT) { const m = K(w)*(w === 'walk' ? sun : 1), A = this.v[w]; for (let i = 0; i < this.n; i++) { let s = 0; for (const [k, q] of this.mix[i]) s += this.at(ROW[k][w], day, h)*q; A[i] = w === 'sit' ? s*this.k[i]*m : GROW[w][0]*(Math.min(40, s*this.k[i])/35)**GROW[w][1]*m; } }
     for (const w of EXTRA) { const m = K(w), A = this.v[w], v = this.at(COM[w], day, h); for (let i = 0; i < this.n; i++) { let s = w === 'taxi' ? 1 : 0; if (w !== 'taxi') for (const [k, q] of this.mix[i]) s += (SHARE[k][w === 'line' ? 'bus' : w] ?? 1)*q; A[i] = v*s*m; } }
     const D = day === 5 ? 'f' : day === 6 ? 's' : 'w', sold = (day === 0 ? SUNDAY.sold : day === 4 ? THURSDAY.sold : []).find(q => h >= q[0] && h < q[1])?.[2] || 1; for (let i = 0; i < this.n; i++) { const w = new Map(); for (const [k, q] of this.mix[i]) { const T = WHOS[k][D], r = T.find(e => h >= e[0] && h < e[1]) || T[T.length-1]; for (const [n, v] of r[2]) w.set(n, (w.get(n) || 0)+v*q*(n === 'sold' ? sold : 1)*(n === 'run' || n === 'dog' ? K(n) : 1)); } let s = 0; for (const v of w.values()) s += v; this.who[i] = { s, L:[...w] }; }
     return jump;
   }
+  /** share of the tables taken now in a place of a kind (data/shops.js); out = those outside, which feel the season */
+  tables(kind, h = this.hour, out) { const v = this.at(TAB[kind === 'bar' || kind === 'wine' ? 'bar' : /^(cafe|bakery|sweet)$/.test(kind) ? 'cafe' : 'food'], this.live.holiday ? 6 : this.g.life?.day ?? 4, h)/35; return out ? v*this.season : v; }
   /** a kind of people for this area, r = 0..1 */
   pick(i, r) { const W = this.who[i]; let t = r*W.s; for (const [n, v] of W.L) if ((t -= v) <= 0) return n; return W.L[0][0]; }
 }
