@@ -143,7 +143,7 @@ for s, no, n, s2, no2, src, day in fix.get('moved', []):
     else: keep.remove(p)
 for s, no, n, he, en, kind, src, day in fix.get('rename', []):
     p = who('rename', s, no, n)
-    if p: p.update(he=he or None, en=en or None, kind=kind or p['kind'], c=1, state='open', chk=day, by=src); stat['renamed'] += 1
+    if p: p.update(he=he or None, en=en or None, kind=kind or p['kind'], food=(kind or p['kind']) in set(FOOD.values()), c=max(p['c'], .9), state='listed', chk=day, by=src); stat['renamed'] += 1
 at_ = collections.Counter()
 for s, no, he, en, kind, since, src, day in fix.get('new', []):
     q = spot(s, no); p = next((p for p in keep if q and math.dist((p['x'], p['y']), q[1:]) < 90 and {key(p['he']), key(p['en'])} & {key(he), key(en)} - {''}), None)

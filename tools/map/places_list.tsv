@@ -3,13 +3,13 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 	0	clothes		Bershka	Bershka	0.8				540	143
 	0	electro	באג	Bug	Bug - באג	1	open	2026-12-30	azr	540	143
 	0	clothes		Oysho	Oysho	1	open	2026-12-30	azr+chain	540	143
-	0	rest		Pastel restaurant	Pastel restaurant	0.99				-10	475
+	0	rest		Pastel restaurant	Pastel restaurant	1	open	2026-12-30	to2911+ontopo	-10	475
 	0	clothes		Pull & Bear	Pull & Bear	0.8				540	143
 	0	clothes		Stradivarius	Stradivarius	1	open	2026-12-30	azr+chain	540	143
 	0	sweet		Sweetime	Sweetime	1	open	2026-12-30	azr	594	127
 	0	clothes		Zara	Zara	0.93				540	143
 	0	cafe	קפהקפה		קפהקפה עזריאלי	1	open	2026-12-30	azr	540	143
-אבן גבירול	1	rest		Mr. Marak	Mr. Marak	0.92				-423	-172
+אבן גבירול	1	rest		Mr. Marak	Mr. Marak	0.92	listed	2026-12-30	wolt	-423	-172
 אבן גבירול	1	electro		Player1	Player1	0.87				-422	-164
 אבן גבירול	3	hummus	חומוס חלבּ		חומוס חלבּ	0.47				-421	-154
 אבן גבירול	3	rest	ערוסה	La Arosa	ערוסה ישראלית	0.93				-421	-153
@@ -18,54 +18,55 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 אבן גבירול	5	pets	פטשופטבע		פטשופטבע	0.83				-422	-133
 אבן גבירול	6	gallery		Yair Gallery	Yair Gallery	0.86				-395	-96
 אבן גבירול	6	pizza	פיצריה רודלו	Pizzeria Rodelu	פיצריה רודלו - Pizzeria Rodelu TLV	0.7				-395	-97
-אבן גבירול	8	hummus		The Poet's Hummus	The Poet's Hummus	0.96				-395	-77
+אבן גבירול	8	hummus	חומוס המשורר	The Poet's Hummus	The Poet's Hummus	0.96	listed	2026-12-30	wolt	-395	-77
 אבן גבירול	8	flowers	זר פור יו	zer4u	זר פור יו - zer4u	0.64				-395	-75
 אבן גבירול	8	bakery	מארי אנטואנט		מארי אנטואנט	0.41				-395	-79
 אבן גבירול	9	sweet		Knaffex	Knaffex	0.85				-425	-80
-אבן גבירול	12	rest	האחים	HaAchim	האחים	1.0				-396	-39
-אבן גבירול	12	toys	פינת אהבה חנות צעצועים		פינת אהבה חנות צעצועים סקס	0.61				-396	-33
 אבן גבירול	13	rest	רוזינה	Moroccan kitchen	רוזינה מסעדה מרוקאית כשרה	0.31				-427	-31
-אבן גבירול	14	rest		Madame Bella	Madame Bella TLV	0.32				-397	-8
-אבן גבירול	14	bar	הדיינר		הדיינר	0.87				-398	10
+אבן גבירול	14	grill	מאדאם בלה	Madame Bella	Madame Bella TLV	1	open	2026-12-30	bella+bella2	-397	-8
 אבן גבירול	14	bakery	לחם וחברים		לחם וחברים	0.39				-397	-13
 אבן גבירול	14	grill	מפגש הסטייק		מפגש הסטייק אבן גבירול	0.54				-397	-2
 אבן גבירול	17	wine		Pino Bar	Pino Bar	0.47				-427	1
 אבן גבירול	17	cafe	דיינר 95		דיינר 95	0.69				-427	6
 אבן גבירול	19	gelato	גולדה	Golda	Golda (גולדה)	0.98				-428	47
-אבן גבירול	19	gelato		Golden delights	Golden delights	0.29				-428	43
+אבן גבירול	19	gelato		Golden delights	Golden delights	0.9	listed	2026-12-30	wolt	-428	43
 אבן גבירול	19	pizza		Mucha	Mucha	0.51				-428	50
+אבן גבירול	20	italian	קיוסק דל פסטה	Kiosk del Pasta	קיוסק דל פסטה	1	open	2026-12-30	atly	-395	96
 אבן גבירול	20	shawarma	שווארמה סטריט פתח תקווה		שווארמה סטריט פתח תקווה	0.9				-396	89
 אבן גבירול	21	burger	עד העצם אקספרס	Ad Ha'etzem Express	Ad Ha'etzem Express (עד העצם אקספרס)	0.77				-429	66
-אבן גבירול	21	burger		Holstein Burger	Holstein Burger	0.97				-429	75
-אבן גבירול	21	bakery	בורקס עמיקם		בורקס עמיקם	0.94				-429	72
+אבן גבירול	21	burger		Holstein Burger	Holstein Burger	0.97	listed	2026-12-30	tabit	-429	75
+אבן גבירול	21	bakery	בורקס עמיקם		בורקס עמיקם	0.94	listed	2026-12-30	wolt+atly	-429	72
 אבן גבירול	22	asian		Masala	Masala	0.42				-402	114
 אבן גבירול	22	rest		The Local	The Local	0.26				-403	114
-אבן גבירול	22	burger		GDB	gdburger	1.0				-402	113
+אבן גבירול	22	burger		GDB	gdburger	1	open	2026-12-30	gdb+wolt	-402	113
 אבן גבירול	22	electro	מחסני הסלולר		מחסני הסלולר	0.74				-402	113
 אבן גבירול	23	cafe	טוסט מונטנה		טוסט מונטנה תל אביב	0.91				-432	120
 אבן גבירול	24	juice	ג'אנגל טי	Jungle Tea	Jungle Tea - ג'אנגל טי	0.4				-404	138
 אבן גבירול	24	rest		Melt Room	Melt Room	0.89				-404	142
-אבן גבירול	24	pizza	פיצה סרט	Pizza Seret	Pizza Seret	0.66				-404	143
-אבן גבירול	24	bakery	רולדין	Roladin	Roladin	0.9				-404	144
+אבן גבירול	24	pizza	פיצה סרט	Pizza Seret	Pizza Seret	0.9	listed	2026-12-30	wolt	-404	143
+אבן גבירול	24	bakery	רולדין	Roladin	Roladin	0.9	listed	2026-12-30	wolt	-404	144
 אבן גבירול	24	kiosk	אש טבק		אש טבק סיגרים עישון מתנות ואלכוהול - יורם בן דהן	0.94				-404	136
-אבן גבירול	25	bar		Shuli Lutsi	Shuli Lutsi	0.98				-434	141
-אבן גבירול	25	wine	רוזנבאום	Rosenbaum	רוזנבאום Rosenbaum	0.77				-439	154
+אבן גבירול	25	bar		Shuli Lutsi	Shuli Lutsi	0.98	listed	2026-12-30	ontopo	-434	141
+אבן גבירול	25	cafe	רוזנבאום	Rosenbaum	רוזנבאום Rosenbaum	0.9	listed	2026-12-30	ontopo	-439	154
 אבן גבירול	26	grill		T House Saloon & Garden	T House Saloon & Garden	0.54				-373	179
 אבן גבירול	26	bar	תומא	Toma	Toma - תומא	0.27				-373	179
-אבן גבירול	27	rest		Dok	Dok Restaurant	1.0				-436	196
+אבן גבירול	27	rest		Dok	Dok Restaurant	1	open	2026-12-30	to2911+tabit	-436	196
 אבן גבירול	27	italian		Il Pastaio	Il Pastaio	0.89				-436	196
-אבן גבירול	28	optic		Optical Center	Optical Center TEL AVIV IBN GVIROL - LONDON MINISTORE/ תל אביב אבן גבירול – לונדון מיניסטור	0.8				-399	225
+אבן גבירול	28	optic		Optical Center	Optical Center TEL AVIV IBN GVIROL - LONDON MINISTORE/ תל אביב אבן גבירול – לונדון מיניסטור	1	open	2026-12-30	chain	-399	225
 אבן גבירול	28	rest	ריבר	River	ריבר - River	0.6				-399	228
-אבן גבירול	30	bar		BABU	BABU - Bar. People. Shows	0.98				-401	252
+אבן גבירול	30	bar		BABU	BABU - Bar. People. Shows	0.98	listed	2026-12-30	atly	-401	252
 אבן גבירול	30	market	מגה בעיר	Mega	Mega (מגה בעיר)	0.72				-401	253
 אבן גבירול	30	cafe	ארומה אספרסו בר		ארומה אספרסו בר	0.57				-401	253
 אבן גבירול	30	cafe	ארומה	Aroma	ארומה תל אביב	0.81				-401	252
+אבן גבירול	30	shawarma	הגלגל של שרדר	Shreder's Wheel	הגלגל של שרדר	1	open	2026-12-30	shreder+wolt	-402	274
 אבן גבירול	30	flowers	ירוקים		ירוקים חנות פרחים וצמחים	0.91				-401	249
-אבן גבירול	30	street	מקדונלד'ס		מקדונלד'ס	0.95				-402	274
+אבן גבירול	30	street	מקדונלד'ס		מקדונלד'ס	0.95	listed	2026-12-30	atly	-402	274
 אבן גבירול	30	rest	ניו יורק-ניו יורק		ניו יורק-ניו יורק	0.77				-402	253
+אבן גבירול	30	falafel	פלאפל מיניסטור	Ministore Falafel	פלאפל מיניסטור	1	open	2026-12-30	wolt	-401	252
 אבן גבירול	30	bakery	תחנת לחם		תחנת לחם	0.91				-401	249
 אבן גבירול	32	jewels	ארו-אסיה	Euro-Asia	Euro-Asia ארו-אסיה	0.71				-420	346
-אבן גבירול	37	burger		Benz Brothers	Benz Brothers	0.98				-451	342
+אבן גבירול	35	gelato	גלידת ארי	Ari Ice Cream	גלידת ארי	1	open	2026-12-30	wolt	-451	331
+אבן גבירול	37	burger		Benz Brothers	Benz Brothers	0.98	listed	2026-12-30	wolt	-451	342
 אבן גבירול	37	bikes		Falcon-scooters	Falcon-scooters	0.53				-450	340
 אבן גבירול	37	cafe		Zoti & julia	Zoti & julia	0.39				-450	342
 אבן גבירול	37	asian	טנקה		טנקה	0.81				-451	347
@@ -75,12 +76,11 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 אבן גבירול	40	sweet	דסקלידס	Daskalides	דסקלידס - Daskalides Israel	0.83				-433	428
 אבן גבירול	40	pets	ספייקי		ספייקי	0.95				-431	411
 אבן גבירול	43	bikes		Shikko	Shikko	0.9				-461	417
-אבן גבירול	44	cafe	קפה נונה	Cafe Nona	Cafe Nona	1.0				-438	458
+אבן גבירול	44	cafe	קפה נונה	Cafe Nona	Cafe Nona	1.0	listed	2026-12-30	ontopo+atly	-438	458
 אבן גבירול	46	shoes	שטינר אותופדיקה	Orthopedica Steiner	Orthopedica Steiner (שטינר אותופדיקה)	0.77				-441	475
 אבן גבירול	48	cafe		Cafe Chablis	Cafe Chablis - coffee & wine	0.76				-445	504
 אבן גבירול	48	sweet		Chocolala	Chocolala	0.44				-445	502
 אבן גבירול	48	bags		JOLY	JOLY- Accessories & Hair Boutique	0.54				-446	508
-אבן גבירול	49	asian	ג'ירף	Giraffe	ג'ירף - Giraffe	0.98				-468	459
 אבן גבירול	50	cafe		Amigo Coffee	Amigo Coffee	0.52				-447	516
 אבן גבירול	50	shoes		Ossi Shoes	Ossi Shoes	0.97				-448	532
 אבן גבירול	52	sweet		Bretonne	Bretonne	1.0				-448	546
@@ -91,8 +91,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 אבן גבירול	54	bakery		Bello	Bello	0.72				-448	604
 אבן גבירול	54	cafe		Jera	Jera	1.0				-448	589
 אבן גבירול	54	rest		Mi Cocina	Mi Cocina	0.85				-446	561
-אבן גבירול	54	street	ויטרינה		ויטרינה	0.45				-448	591
-אבן גבירול	54	asian	סו סושי	So Sushi	סו סושי בתל אביב כשר	0.69				-437	561
+אבן גבירול	54	asian	סו סושי	So Sushi	סו סושי בתל אביב כשר	0.9	listed	2026-12-30	wolt	-437	561
 אבן גבירול	54	gelato	סיציליאנה		סיציליאנה	0.61				-448	605
 אבן גבירול	54	flowers	פרח הגפן		פרח הגפן	0.59				-448	604
 אבן גבירול	54	greens	שוקא	Fruit & veg	שוקא פירות וירקות - אבן גבירול	0.8				-448	571
@@ -102,38 +101,40 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 אבן גבירול	61	sweet	בית הפנקייק	Pancake House	בית הפנקייק Tlv כיכר רבין	0.92				-476	658
 אבן גבירול	61	juice	בריאבאלי		בריאבאלי - אומנות הסלט	0.5				-476	666
 אבן גבירול	62	gym	ספייס		ספייס תל אביב - אבן גבירול	0.97				-447	720
-אבן גבירול	63	gelato	גלידריה סיציליאנית	Gelateria Siciliana	גלידריה סיציליאנית Gelateria Siciliana	1.0				-476	674
-אבן גבירול	64	shawarma	דבוש שווארמה	Dabush	Dabush	0.98				-447	770
+אבן גבירול	63	gelato	גלידריה סיציליאנית	Gelateria Siciliana	גלידריה סיציליאנית Gelateria Siciliana	1.0	listed	2026-12-30	wolt	-476	674
+אבן גבירול	64	shawarma	דבוש שווארמה	Dabush	Dabush	0.98	listed	2026-12-30	wolt+tabit	-447	770
 אבן גבירול	64	asian		Wok a way	Wok a way	0.91				-447	758
-אבן גבירול	64	market	טיב טעם		טיב טעם	0.96				-447	760
+אבן גבירול	64	market	טיב טעם		טיב טעם	0.96	listed	2026-12-30	wolt	-447	760
 אבן גבירול	64	burger	מג'יק בורגר		מג'יק בורגר	0.92				-447	761
+אבן גבירול	64	street	סביח פרישמן	Sabich Frishman	סביח פרישמן	1	open	2026-12-30	wolt	-447	761
 אבן גבירול	64	street	רינגו	עוף בגריל	רינגו עוף בגריל - תל אביב	0.31				-447	760
 אבן גבירול	65	sweet	סו בינג	So Bing	סו בינג - אבן גבירול	0.82				-477	698
 אבן גבירול	65	street	סנדוויצ'ים 65		סנדוויצ'ים 65	0.26				-477	698
-אבן גבירול	67	street	המוסד		המוסד	1.0				-477	715
+אבן גבירול	67	street	המוסד		המוסד	1.0	listed	2026-12-30	wolt	-477	715
+אבן גבירול	67	burger	מיטבר בורגר	Meatbar Burger	מיטבר בורגר	1	open	2026-12-30	wolt	-477	715
 אבן גבירול	67	burger	קפטן בורגר		קפטן בורגר	0.66				-477	718
-אבן גבירול	68	bank	בנק דיסקונט		בנק דיסקונט	0.8				-447	801
+אבן גבירול	68	bank	בנק דיסקונט		בנק דיסקונט	1	open	2026-12-30	chain	-447	801
 אבן גבירול	68	kiosk	טבק עבודי		טבק עבודי	0.91				-442	803
 אבן גבירול	70	bakery		BreadClub	BreadClub - גבירול	0.61				-447	865
-אבן גבירול	70	cafe	לנדוור	Landwer	Landver Cafe	0.63				-447	853
-אבן גבירול	70	rest	בראסרי	Brasserie	דליקטסן בראסרי	0.98				-447	865
+אבן גבירול	70	cafe	לנדוור	Landwer	Landver Cafe	0.9	listed	2026-12-30	rest	-447	853
+אבן גבירול	70	rest	בראסרי	Brasserie	דליקטסן בראסרי	0.98	listed	2026-12-30	tabit	-447	865
 אבן גבירול	72	cafe	ארקפה	Arcaffe	Arcaffe	0.9				-447	890
 אבן גבירול	72	cafe	ארומה אספרסו-בר		ארומה אספרסו-בר	0.66				-447	884
-אבן גבירול	72	bakery	ארקפה בייקרי		ארקפה בייקרי כיכר רבין	0.6				-447	884
+אבן גבירול	72	bakery	ארקפה בייקרי		ארקפה בייקרי כיכר רבין	0.9	listed	2026-12-30	wolt	-447	884
 אבן גבירול	72	electro	יויו דיגיטל	YoYo Digital	יויו דיגיטל | YoYo Digital	0.98				-447	882
 אבן גבירול	76	bar	אוטו	Otto	Otto (אוטו)	0.39				-447	925
 אבן גבירול	76	optic	אופטיקה הלפרין		אופטיקה הלפרין	0.56				-447	919
 אבן גבירול	80	sweet	יאלה כנאפה	Yala Knafeh	Yala Knafeh יאלה כנאפה	0.7				-446	990
-אבן גבירול	80	bar	בר גוריון	Bar Gurion	בר גוריון - אבן גבירול	0.97				-446	996
+אבן גבירול	80	bar	בר גוריון	Bar Gurion	בר גוריון - אבן גבירול	0.97	listed	2026-12-30	wolt	-446	996
 אבן גבירול	80	rest	מסעדת אוכל ביתי		מסעדת אוכל ביתי	0.34				-446	990
 אבן גבירול	82	street	נקניקס		נקניקס - טוסט נקניק	0.42				-446	1004
 אבן גבירול	84	sweet		La Goffre	La Goffre	0.46				-446	1026
 אבן גבירול	84	wine		Milis	Milis	0.95				-446	1028
 אבן גבירול	84	rest		Pastavezeu	Pastavezeu TLV	0.27				-446	1028
 אבן גבירול	84	juice		Re:Bar	Re:Bar	0.48				-446	1016
-אבן גבירול	86	juice		Denita	Denita	0.63				-446	1059
+אבן גבירול	86	juice		Denita	Denita	0.9	listed	2026-12-30	wolt	-446	1059
 אבן גבירול	86	sweet		Mr. Donuts	Mr. Donuts	0.77				-446	1060
-אבן גבירול	86	pizza	פיצה עגבניה	Pizza Agvanya	Pizza Agvanya (פיצה עגבניה)	0.77				-446	1062
+אבן גבירול	86	pizza	פיצה עגבניה	Pizza Agvanya	Pizza Agvanya (פיצה עגבניה)	0.9	listed	2026-12-30	wolt	-446	1062
 אבן גבירול	86	books	חדר קריאה		חדר קריאה - חנות לספרים ישנים וחדשים	0.75				-446	1061
 אבן גבירול	86	books	סטימצקי	Steimatzky	סטימצקי גן העיר	0.95				-446	1062
 אבן גבירול	86	books	צומת ספרים		צומת ספרים - גן העיר	0.85				-446	1062
@@ -226,7 +227,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 בגין מנחם	132	rest	גולדה	GOLDA Azrieli	גולדה עזריאלי תל אביב - GOLDA Azrieli	1	open	2026-12-30	azr	467	130
 בגין מנחם	132	pharm	סופר פארם קניון השלום		סופר פארם קניון השלום	1	open	2026-12-30	azr	468	138
 בגין מנחם	132	asian	פיקנסין		פיקנסין - מטבח אסיאתי וסושי בר	1	open	2026-12-30	azr	455	117
-בגין מנחם	132	italian	פסטה בסטה	Pasta Basta	פסטה בר	1	open	2026-12-30	azr	467	130
+בגין מנחם	132	italian	פסטה בסטה	Pasta Basta	פסטה בר	0.9	listed	2026-12-30	azr	467	130
 בגין מנחם	132	cafe	קפה לנדוור		קפה לנדוור	1	open	2026-12-30	azr	457	120
 בגין מנחם	132	jewels	רויאלטי		רויאלטי	1	open	2026-12-30	azr	467	130
 בגין מנחם	132	clothes	רנואר		רנואר	1	open	2026-12-30	azr	457	120
@@ -283,7 +284,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 בן ציון	2	clothes	תחפושות		תחפושות	0.95				-1034	79
 בן ציון	2	jewels	תכשיטי אשר		תכשיטי אשר	0.71				-1034	79
 בן ציון	10	jewels		Gold Corner	Gold Corner	0.88				-961	73
-בן ציון	31	cafe		We like you	We like you, too	0.98				-745	-17
+בן ציון	31	cafe		We like you	We like you, too	1	open	2026-12-30	to2512	-745	-17
 בן שמן	2	gym	סיסטרס	Sisters fitness studio	סיסטרס Sisters fitness studio	0.66				795	304
 בן שמן	3	gym		Iron Core	Iron Core	0.97				806	292
 בן שמן	4	clothes	קוליקו	Coolyco	Coolyco - קוליקו - קוליס - מוצרי תינוקות	0.53				771	279
@@ -325,7 +326,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 גרשון שץ גגה	4	gym		Crossfit White City	Crossfit White City	0.77				183	-414
 גרשון שץ גגה	25	toys	שין שין		שין שין	0.73				371	-426
 דה וינצ'י לאונרדו	9	electro	מעבדה מקצועית לאייפון	Fixphone.co.il	Fixphone.co.il - מעבדה מקצועית לאייפון	0.78				-148	41
-דה וינצ'י לאונרדו	11	rest	עפריט	Afrit	Afrit עפריט	0.42				-150	99
+דה וינצ'י לאונרדו	11	rest	עפריט	Afrit	Afrit עפריט	1	open	2026-12-30	afrit	-150	99
 דה וינצ'י לאונרדו	11	cafe	קפה הסוכנות		קפה הסוכנות	0.53				-166	94
 דה וינצ'י לאונרדו	13	gallery		Leonardo Gallery	Leonardo Gallery Tel Aviv	0.76				-152	146
 דובנוב	2	rest	המזנון בקפלן		המזנון בקפלן	0.91				-230	98
@@ -533,7 +534,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 הארבעה	10	juice	סלטים	salateam	סלטים salateam	0.71				-234	-273
 הארבעה	10	bar	שפרינצק		שפרינצק	0.51				-221	-274
 הארבעה	12	burger		BBB Burgus Burger Bar	BBB Burgus Burger Bar	0.55				-193	-275
-הארבעה	13	asian		Giraffe	Giraffe	0.77				-83	-233
+הארבעה	13	asian		Giraffe	Giraffe	1	open	2026-12-30	giraffe+tabit	-83	-233
 הארבעה	14	bar		Breeze	Breeze tlv	0.71				-146	-278
 הארבעה	14	rest	פורטר אנד סאנס	Porter & Sons	Porter & Sons	0.99				-168	-275
 הארבעה	14	rest		PunchLine	PunchLine	0.98				-165	-275
@@ -553,7 +554,6 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 הארבעה	24	bakery	רביבה וסיליה		רביבה וסיליה	0.7				-37	-279
 הארבעה	28	rest		Messa	Messa	0.81				47	-286
 הבימה	2	clothes		ATA	ATA	0.92				-718	-71
-הבימה	2	cafe	נחמה וחצי		נחמה וחצי	0.98				-721	-69
 ההשכלה	17	rest		ALALI	ALALI	0.65				879	-469
 ההשכלה	17	bar		L'Art Caf'E	L'Art Caf'E	0.49				896	-467
 ההשכלה	17	greens	אסף מהשדה		אסף מהשדה	0.81				879	-469
@@ -703,7 +703,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 המסגר	78	burger	שווארמה		שווארמה	0.88				148	-441
 הנביאים	2	cafe	הסטריטס	The Streets	The Streets (הסטריטס)	0.77				-871	365
 הנביאים	36	pizza		Art Pizza	Art Pizza	0.98				-447	285
-הנביאים	36	asian		Shi Shi	Shi-Shi	1.0				-447	285
+הנביאים	36	asian	שישי	ShiShi	Shi-Shi	1	open	2026-12-30	wolt+tabit	-447	285
 הנצי"ב	5	rest	קזבלנקה	Casablanca	Casablanca קזבלנקה	0.65				328	-554
 הנצי"ב	6	sport	קולמן		קולמן	0.57				354	-520
 הנצי"ב	18	street	פולקלה		פולקלה	0.92				375	-393
@@ -865,12 +865,12 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 מסריק	19	flowers		Yooletta	Yooletta	0.99				-684	713
 מסריק	19	greens	פירות וירקות מסריק		פירות וירקות מסריק	0.78				-684	713
 מסריק	19	gelato	קרלו גלידות		קרלו גלידות	0.53				-693	705
-מרמורק	2	bar		Beerbazaar	Beerbazaar	0.86				-638	-123
-מרמורק	4	rest		Lachmanina	Lachmanina	0.95				-625	-128
-מרמורק	6	bar		Robina	Robina	0.99				-607	-134
+מרמורק	2	bar		Beerbazaar	Beerbazaar	0.9	listed	2026-12-30	ontopo	-638	-123
+מרמורק	4	bakery	לחמנינה	Lachmanina	Lachmanina	0.95	listed	2026-12-30	wolt+tabit	-625	-128
+מרמורק	6	bar		Robina	Robina	0.99	listed	2026-12-30	ontopo	-607	-134
 מרמורק	10	rest		Superfood Boutique	Superfood Boutique	0.75				-588	-140
-מרמורק	12	wine		Gazzetta	Gazzetta	0.98				-570	-145
-מרמורק	14	rest	פיקוק	Peacock	Peacock	1.0				-556	-150
+מרמורק	12	wine		Gazzetta	Gazzetta	0.98	listed	2026-12-30	ontopo	-570	-145
+מרמורק	14	rest	פיקוק	Peacock	Peacock	1	open	2026-12-30	tobars+ontopo	-556	-150
 מרמורק	16	wine		MiniBar	MiniBar	0.68				-539	-156
 נחלת יצחק	4	juice	peppers-דה פפרס אמסטרדם	The peppers-דה	The peppers-דה פפרס אמסטרדם	0.53				944	252
 נחלת יצחק	5	rest	רניז		רניז	0.67				967	270
@@ -940,8 +940,8 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 קניוק יורם	8	pizza	פיצה דומינו רעננה		פיצה דומינו רעננה	0.6				-24	-444
 קניוק יורם	9	home		Sit Down	Sit Down	0.56				-103	-422
 קפלן אליעזר	5	clothes		ROTEM	ROTEM	0.62				-348	91
-קפלן אליעזר	8	rest		Taverrna Romana	Taverrna Romana	0.95				-289	52
-קפלן אליעזר	26	rest	ביגה	Beer Garden Paulaner	ביגה שרונה תל-אביב	0.96				66	37
+קפלן אליעזר	8	rest		Taverrna Romana	Taverrna Romana	1	open	2026-12-30	to1811	-289	52
+קפלן אליעזר	26	rest	ביגה	Beer Garden Paulaner	ביגה שרונה תל-אביב	0.96	listed	2026-12-30	biergarten	66	37
 קפלן אליעזר	34	asian		Akiko Sushi Bar	Akiko Sushi Bar	0.7				146	38
 קפלן אליעזר	36	wine		Tasting Room	Tasting Room	1.0				197	32
 קפלן אליעזר	44	gym		Crossfit White City	Crossfit White City	1.0				279	37
@@ -1003,7 +1003,7 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 רוטשילד	119	bikes	אורבניקו אופניים חשמליים		אורבניקו אופניים חשמליים	0.58				-736	-303
 רוטשילד	130	gym		Barbell	Barbell	0.94				-673	-245
 רוטשילד	140	pizza		Tony Vespa	Tony Vespa	0.99				-645	-143
-רוטשילד	142	rest		Milgo Milbar	Milgo Milbar	1.0				-640	-126
+רוטשילד	142	rest	מלגו ומלבר	Milgo & Milbar	Milgo Milbar	1.0	listed	2026-12-30	ontopo	-640	-126
 ריינס	1	clothes	ביצ' פליז		ביצ' פליז	0.78				-1106	618
 ריינס	1	sport	מסלול	Maslul Store	מסלול - ציוד מטיילים, פנאי ועודפים Maslul Store	0.57				-1098	633
 ריינס	1	flowers	פאפיז	Puffiz	פאפיז - Puffiz	0.91				-1106	618
@@ -1015,9 +1015,11 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 שאול המלך	2	asian		Indira	Indira	0.98				-403	277
 שאול המלך	2	pharm		Super-Pharm	Super-Pharm	0.82				-403	277
 שאול המלך	2	electro	אייבורי מחשבים	ivory	ivory - אייבורי מחשבים	0.77				-403	279
+שאול המלך	2	cafe	בר גוריון אקספרס	Bar Gurion Express	בר גוריון אקספרס	1	open	2026-12-30	wolt	-403	277
+שאול המלך	2	wineshop	היבואן	HaYevuan	היבואן	1	open	2026-12-30	yevuan+wolt	-403	278
 שאול המלך	2	asian	סואי סושי	Sui Sushi	סואי סושי תל אביב Sui Sushi Tlv	0.64				-403	277
 שאול המלך	2	sport	ריקושט		ריקושט	0.77				-403	277
-שאול המלך	21	italian		Olivery	Olivery	1.0				-47	389
+שאול המלך	21	italian		Olivery	Olivery	1.0	listed	2026-12-30	wolt+tabit	-47	389
 שאול המלך	23	rest	חדר האוכל		חדר האוכל	0.66				-54	412
 שאול המלך	23	cafe	קפה תיאטרון		קפה תיאטרון	0.56				-80	447
 שאול המלך	27	cafe		Studio Cafe	Studio Cafe	0.93				35	494
@@ -1081,9 +1083,9 @@ street	no	kind	he	en	name	trust	state	checked	by	x	y
 תוצרת הארץ	1	grill		Dixie	Dixie	1.0				897	88
 תוצרת הארץ	1	street		Philadelphia	Philadelphia	0.95				884	93
 תוצרת הארץ	1	cafe		Quickcafe	Quickcafe	0.92				905	85
+תרס"ט	2	bakery	בבקה	Babka Bakery	בבקה	1	open	2026-12-30	babka	-699	-2
 תרס"ט	4	wine		Aluf	Aluf	0.91				-681	62
-תרס"ט	4	bar		CROÛTE	CROÛTE	0.69				-675	69
-תרס"ט	4	cafe		Loveat	Loveat	0.7				-681	60
-תרס"ט	6	bar		Helena	Helena Tlv	0.98				-667	107
+תרס"ט	4	bar		CROÛTE	CROÛTE	1	open	2026-12-30	to2512	-675	69
+תרס"ט	6	bar		Helena	Helena Tlv	0.98	listed	2026-12-30	ontopo	-667	107
 תרס"ט	6	bakery	המוציא לחם		המוציא לחם - בוטיק לוינסקי	0.95				-670	103
 תרס"ט	7	bakery	ארץ לחם		ארץ לחם	0.89				-718	38
