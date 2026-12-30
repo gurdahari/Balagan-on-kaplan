@@ -103,5 +103,20 @@ export const TYPES = {
   gammon:     { he:'פרלמנט השש־בש', en:'the backgammon parliament', w:2, is:'green:2.4 boule:2 food:2 shops:2 old:3 home:2 park:3', at:'carlebach:2 george:1.6', h:'8-13:2 15-20:2.4', rain:.3, co:[[3,'gammon','gammon'],[1,'gammon','gammon','gammon']], tie:'neighbours', go:[1.4,2,6], like:'old' },
   doorstep:   { he:'הסנובית והשליח', en:'the snob and the courier', w:.9, is:'home:3 night:2 food:2 boule:2 shops:1.4', h:'11-24:2', co:[[1,'snob_f','courier'],[.6,'snob_m','courier']], tie:'met', go:[0,4,0], like:'home' },
 };
+/** fixed places where one always finds them. at: a point on the wall (x east, y north), out: away from the wall, u0: metres beside that point where they begin; who sits, leans and plays there is drawn anew every time, h hours, d weekdays from Sunday (share). The gates of Dizengoff Center are those of docs/CENTER.md */
+export const SPOTS = [
+  { id:'gate5', type:'center', at:[-1021.2,245.7], out:[.805,.594], u0:3.4, n:[5,9], h:'12-17:.7 17-25:1', d:'1 1 1 1 1 .9 1' },
+  { id:'gate4', type:'center', at:[-994.6,260.6], out:[-.805,-.594], u0:3.4, n:[3,6], h:'14-25:.8', d:'.8 .8 .8 .9 1 .9 1' },
+  { id:'gate3', type:'center', at:[-1049.6,280.1], out:[.80,.596], u0:3.6, n:[3,7], h:'13-24:.8', d:'.8 .8 .8 .9 1 .9 .9' },
+  { id:'gate2', type:'center', at:[-1046.2,321.3], out:[-.80,-.596], u0:3.4, n:[3,5], h:'15-25:.6', d:'.7 .7 .7 .8 1 .8 1' },
+  { id:'gate7', type:'center', at:[-999.6,197.5], out:[.862,-.507], u0:3.4, n:[3,7], h:'13-24:.8', d:'.8 .8 .8 .9 1 .8 .9' },
+  { id:'gate6', type:'center', at:[-957.6,277.9], out:[.862,-.507], u0:3.4, n:[2,5], h:'15-24:.6', d:'.7 .7 .7 .8 1 .7 .9' },
+];
+/** places in such a group: metres along the wall, metres away from it, turn in degrees (0 = back to the wall), what (MANNER); the first ones always, of the others as many as there are people */
+export const LAY = { center:[[.2,.40,0,'floor'],[1.05,.40,8,'floor'],[.7,1.75,176,'floor'],[1.95,.30,-4,'lean'],[1.75,1.95,196,'tune'],[2.85,.40,-6,'floor'],[2.8,1.7,214,'floor'],[3.7,.42,4,'phone'],[4.6,1.05,-70,'stand'],[-.75,1.15,64,'stand']] };
+/** ways of being there: pose, what the arms do meanwhile, sits on the ground (then he does not walk off his place) */
+export const MANNER = { floor:{ pose:'sit_ground link_arms_sit', arms:'phone_text drink smoke -:5 -', low:1 }, phone:{ pose:'sit_ground', arms:'phone_text', low:1 }, lean:{ pose:'lean_wall', arms:'- smoke phone_text' }, tune:{ pose:'guitar', bring:'guitar_play:hipL' }, stand:{ pose:'stand_hip idle_pockets smoke phone_text' } };
+/** what lies between them: thing, along the wall, away from it, turn, height */
+export const LITTER = { center:[['skateboard',1.35,1.05,70,.06],['backpack',2.35,.34,10,.0],['beer_can',.55,.95,0,0],['iced_coffee',1.55,.8,0,0]] };
 /** share of the companies that belong to a type, by kind of place: walking, standing, sitting */
 export const PART = { night:[.42,.7,.45], boule:[.42,.7,.5], food:[.38,.65,.42], square:[.40,.75,.45], mall:[.40,.7,.45], shops:[.40,.7,.45], office:[.32,.6,.4], gov:[.25,.5,.4], station:[.28,.5,.6], green:[.34,.7,.4], park:[.28,.7,.4], home:[.30,.7,.4], old:[.32,.65,.4], hosp:[.10,.3,.1], road:[.10,.3,.1] };
