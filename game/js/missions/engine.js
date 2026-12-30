@@ -18,7 +18,7 @@ import { Actor, Ride } from './actors.js';
 import { Run, Thing } from './run.js';
 import { KIND } from './steps.js';
 import { gear } from './props.js';
-import { walk, drive, closed } from './nav.js';
+import { walk, show, closed } from './nav.js';
 import { Phone } from '../ui/phone.js';
 Object.assign(TEXT, MT);
 const css = c => '#'+c.map(v => Math.round(Math.min(1, v)*255).toString(16).padStart(2, '0')).join('');
@@ -145,7 +145,7 @@ export class Missions {
     // an invitation for the next mission, the way to the first one is shown without asking
     const S = this.story; if (this.quiet > 0) this.quiet -= dt; else if (S && !d.seen[S.id] && !g.rally?.on) { d.seen[S.id] = 1; const v = S.invite; if (v) this.sms(S.who, v, { m:S.id }); if (!this.nav) this.lead(this.place(S.at), S.id); }
     this.first(S); this.fame(dt);
-    const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? drive(g, [[p.x, p.z], [n.x, n.z]], v.y, { x:v.fx, z:v.fz }) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:[...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } }
+    const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? show(g, v, n.x, n.z) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:v ? pts : [...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } }
     if ((this.saveT = (this.saveT ?? 40)-dt) < 0) { this.saveT = 40; if (P.alive && !P.hero.rag) this.save.write(); }
   }
   /** the very first way, in one sentence: where to, how, and which key when he is there */

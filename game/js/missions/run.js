@@ -4,7 +4,7 @@ import { clamp, dist2 } from '../core/util.js';
 import { Actor, Ride } from './actors.js';
 import { KIND } from './steps.js';
 import { make } from './props.js';
-import { walk, drive } from './nav.js';
+import { walk, drive, show } from './nav.js';
 import { COL } from './marks.js';
 import { clock } from './panel.js';
 import { PLACES } from '../../data/missions/places.js';
@@ -65,7 +65,7 @@ export class Run {
   arrow(k, col = COL.friend) { const a = this.A[k]; if (a) this.ms.marks.set('a:'+k, { shape:'arrow', x:a.x, y:a.head+.12, z:a.z, col }); }
   sign(k) { this.ms.marks.clear('r:goal'); this.ms.marks.wipe('a:'); this.to = null; if (k) this.arrow(k); }
   /** way on the small map; only calculated anew when it matters */
-  way(r, o = {}) { const g = this.g, a = r && this.at(r), p = g.player.pos, T = g.time; if (!a) { g.route = null; this.wy = null; return; } const w = this.wy; if (w && T < w.t && Math.hypot(w.x-a.x, w.z-a.z) < 12 && w.car === !!g.player.car) { if (Math.hypot(a.x-p.x, a.z-p.z) < 12) g.route = null; return; } const v = g.player.car?.v, pts = v ? drive(g, [[p.x, p.z], [a.x, a.z]], v.y, { x:v.fx, z:v.fz }) : walk(g, p.x, p.z, a.x, a.z); this.wy = { t:T+(o.live ? .9 : 1.7), x:a.x, z:a.z, car:!!v }; g.route = pts ? { pts:[...pts, [a.x, 0, a.z]], col:o.col || '#ffb52e' } : null; }
+  way(r, o = {}) { const g = this.g, a = r && this.at(r), p = g.player.pos, T = g.time; if (!a) { g.route = null; this.wy = null; return; } const w = this.wy; if (w && T < w.t && Math.hypot(w.x-a.x, w.z-a.z) < 12 && w.car === !!g.player.car) { if (Math.hypot(a.x-p.x, a.z-p.z) < 12) g.route = null; return; } const v = g.player.car?.v, pts = v ? show(g, v, a.x, a.z) : walk(g, p.x, p.z, a.x, a.z); this.wy = { t:T+(o.live ? .9 : 1.7), x:a.x, z:a.z, car:!!v }; g.route = pts ? { pts:v ? pts : [...pts, [a.x, 0, a.z]], col:o.col || '#ffb52e' } : null; }
   // ------------------------------------------------------------------ frame
   tick(dt) {
     for (const o of this.sys.values()) o.update?.(dt); if (this.over || !this.s) return; const g = this.g, ms = this.ms, P = g.player, s = this.s; const live = !ms.scene; const away = live && s.in && !this.A[s.in]?.mine; this.homeT = away ? (this.homeT || 0)+dt : 0; const rest = away && this.homeT < 45 || P.hero.rag || P.up > 0; this.t += dt; if (live) this.T += dt; for (const [k, q] of this.X) { if (live && !this.hush && !rest) q.v = clamp(q.v+q.rate*(q.rate < 0 ? this.ease : 1)*dt); if (live && q.tick && !rest) q.tick(this, q, dt); if (q.label) ms.panel.stat(k, { label:q.label, text:q.text?.(q), v:q.v, col:q.col ? typeof q.col === 'function' ? q.col(q.v) : q.col : q.v < .3 ? '#ff6a4d' : '#ffb52e', warn:q.low ? q.v < .18 : false }); if (q.v <= 0 && q.low) { this.fail(q.low); return; } }
