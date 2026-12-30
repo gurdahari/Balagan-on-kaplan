@@ -21,10 +21,10 @@ def polys(g, a=.5): return [] if g is None or g.is_empty else ([g] if g.area > a
 def lines(g): return [] if g.is_empty else [g] if g.geom_type in ('LineString', 'LinearRing') else [l for q in getattr(g, 'geoms', []) for l in lines(q)]
 # ------------------------------------------------------------------ zones
 def zones():
-    J = json.load(open(os.path.join(HERE, 'inputs/coast.json'))); U = lambda k: unary_union([shapely.make_valid(Polygon(p)) for p in J[k]]); D = region.DATA; rock, basin = U('rock').intersection(D), U('basin').buffer(0)
-    land = unary_union([U('land'), rock.buffer(.05), basin.buffer(.05)]).buffer(7).buffer(-7).intersection(D); pier = unary_union([shapely.make_valid(p['g']) if p['g'].geom_type == 'Polygon' else p['g'].buffer(1.35, cap_style='square') for p in infra('pier')]).intersection(basin.buffer(2))
+    J = json.load(open(os.path.join(HERE, 'inputs/coast.json'))); U = lambda k: unary_union([shapely.make_valid(Polygon(p)) for p in J[k]]); D = region.DATA; ALL = box(X0-50, Y0-50, X0+NX*CELL, Y0+NY*CELL); rock, basin = U('rock').intersection(D), U('basin').buffer(0)
+    land = unary_union([U('land'), box(-1100, -2600, 0, 2900), rock.buffer(.05), basin.buffer(.05)]).buffer(7).buffer(-7).intersection(ALL); pier = unary_union([shapely.make_valid(p['g']) if p['g'].geom_type == 'Polygon' else p['g'].buffer(1.35, cap_style='square') for p in infra('pier')]).intersection(basin.buffer(2))
     mole = unary_union([p for p in polys(rock) if p.distance(basin) < 6]); quay = mole.intersection(basin.buffer(9.5)).difference(basin).buffer(-.4).buffer(.4); rock = rock.difference(quay.buffer(.02)); sand = unary_union([U('sand'), Polygon(J['hilton']).intersection(land)]).intersection(land).difference(rock.union(quay).union(basin).buffer(.02)); sand = unary_union(polys(sand, 60))
-    deck = Polygon(J['deck']); dry = land.difference(unary_union([sand, rock, quay, basin])); dry = unary_union(polys(dry, 40)); rest = land.difference(unary_union([sand, rock, quay, basin, dry])); rock = unary_union([rock]+polys(rest, .5)); sea = D.difference(land)
+    deck = Polygon(J['deck']); dry = land.difference(unary_union([sand, rock, quay, basin])); dry = unary_union(polys(dry, 40)); rest = land.difference(unary_union([sand, rock, quay, basin, dry])); rock = unary_union([rock]+polys(rest, .5)); sea = ALL.difference(land)
     Z = dict(land=dry, sand=sand, rock=rock, quay=quay, basin=basin.difference(rock.union(dry)), sea=sea, pier=pier, deck=deck); print({k: round(g.area) for k, g in Z.items()}); return Z
 def infra(k):
     from geo import load
@@ -54,8 +54,8 @@ def within(g, pad=0.):
     q = g.buffer(pad) if pad else g; shapely.prepare(q); return shapely.contains_xy(q, GX, GY)
 def far(M): return nd.distance_transform_edt(~M)*F                                      # metres to the nearest node of a mask
 def dist(g):
-    """metres from every node to a shape (0 inside)"""
-    shapely.prepare(g); return shapely.distance(g, shapely.points(GX, GY))
+    """metres from every node to a shape (0 inside): exact near it, from the raster farther away"""
+    M = within(g); d = far(M).astype(float) if M.any() else np.full(GX.shape, 0.); m = (d < 45) & ~M; shapely.prepare(g); d[m] = shapely.distance(g, shapely.points(GX[m], GY[m])); return d
 # ------------------------------------------------------------------ heights
 def land_field(Z, E, ok):
     """the ground of the land: coarse nodes every 32 m, and the fine raster that follows slopes the coarse one cannot hold"""
@@ -93,7 +93,8 @@ def run():
     Z = zones(); L, z, w = heights(Z); T = z['sea'].copy()                               # one height per node: the zone in which it lies
     for k in ('sea', 'basin', 'land', 'sand', 'rock', 'quay', 'deck', 'pier'):
         m = within(Z[k], 2.6 if k == 'pier' else .01); T[m] = z[k][m]
-    g = T[::N, ::N].copy(); c = T-tri(g, GX, GY); S = np.lib.stride_tricks.sliding_window_view(c, (N+1, N+1))[::N, ::N]; fine = np.abs(S).max((2, 3)) > .03
+    g = T[::N, ::N].copy(); q = smooth(dist(unary_union([Z['land'], Z['sand'], Z['rock'], Z['quay'], Z['basin']])), 40, 64); T += q*(tri(g, GX, GY)-T)                     # the open bed needs no fine heights
+    c = T-tri(g, GX, GY); S = np.lib.stride_tricks.sliding_window_view(c, (N+1, N+1))[::N, ::N]; fine = np.abs(S).max((2, 3)) > .03
     # no correction on the edge towards a cell without a block
     free = np.zeros(c.shape, bool)
     for j, i in zip(*np.nonzero(~fine)): free[j*N:j*N+N+1, i*N:i*N+N+1] = True
