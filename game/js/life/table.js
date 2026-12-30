@@ -49,6 +49,8 @@ export class Eating {
   }
   /** the player sits at a table: the action key belongs to it */
   sits() { return !!this.T?.sit; }
+  /** what stands above the wheel */
+  title() { return this.T.H.name; }
   /** a menu, a bill or a question lies open and takes all keys */
   modal() { return !!this.card.on; }
   hint() { if (this.card.on) return this.card.on.cls === 'pick' ? [['↑↓', ''], ['E', tr(TX.choose)]] : [['↑↓', ''], ['E', tr(this.card.on.cls === 'bill' ? TX.pay : TX.order)]]; const T = this.T; return T?.sit ? T.L || null : this.at0?.L || null; }
@@ -72,7 +74,7 @@ export class Eating {
     if (dist2(p.x, p.z, me.x, me.z) > 6.5 || H.tray) H.job(8, [{ go:'door', v:1.9 }, { s:.2, face:'me', f:go }], { end:() => { H.asked = false; } }); else { H.job(8, [{ s:1.2, face:'me', at:.1, f:go }], { end:() => { H.asked = false; } }); }
   }
   /** a table for the player, also when all are taken: the one that is nearly finished gets up */
-  give(H, n) { const t = H.best(n); if (t) return this.show(H, t, n); const g = this.g; this.wait4 = H; let told = false; g.after(.1, () => { if (this.wait4 === H && !this.T) { told = true; g.after(1.6, () => { if (this.wait4 === H && H.p) { this.say(H.p, 'eat_wait'); this.toast('w_table'); } }); } }); H.make(n, t => { if (this.wait4 !== H) return; this.wait4 = null; void told; if (t && !this.T && dist2(g.player.x, g.player.z, H.x, H.z) < 30*30) this.show(H, t, n); }); }
+  give(H, n) { const g = this.g, t = H.best(n); if (t) return this.show(H, t, n); this.wait4 = H; g.after(1.7, () => { if (this.wait4 === H && !this.T && H.p) { this.say(H.p, 'eat_wait'); this.toast('w_table'); } }); H.make(n, t => { if (this.wait4 !== H) return; this.wait4 = null; const go = () => { if (!this.T && dist2(g.player.x, g.player.z, H.x, H.z) < 30*30) t ? this.show(H, t, n) : this.give(H, n); }; t ? go() : g.after(5, go); }); }
   take(H, tab, n) { const g = this.g; tab.mine = true; tab.tb.shut = 1e9; tab.wake(1); return this.T = { H, tab, tb:tab.tb, n, st:'lead', sit:false, t:g.time, O:[], mood:.6, waits:0, less:0 }; }
   /** the waiter leads to the table */
   show(H, tab, n = 1) { if (!tab) return this.full(H); this.take(H, tab, n); const s = tab.tb.seats[0]; this.g.missions?.marks?.set('table', { shape:'ring', x:s.x, z:s.z, y:s.y, r:.55, h:.7, col:[1,.66,.10] }); H.job(8, [{ s:.9, face:'me' }, { go:tab, v:1.45 }, { act:'point', s:2.4, face:tab.tb }], { tab }); }

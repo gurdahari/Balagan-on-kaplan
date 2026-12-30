@@ -38,7 +38,7 @@ export class Reach {
   // ------------------------------------------------------------------ the wheel
   open(sits) {
     const L = this.L, f = sits ? null : L.focus; let A = []; for (const p of L.first) if (!sits || p.sits?.()) for (const q of p.acts?.() || []) if (!A.some(o => o.id === q.id)) A.push({ ...q, best:q.best ?? 90, run:() => q.do(), who:p }); const t = f || L.target('player'); const O = L.options('player', t); A.push(...O.filter(q => !A.some(o => o.id === q.id))); const w = !sits && this.g.combat?.arms.near; if (w) { const h = this.g.combat.arms.hint(); if (h) A.push({ id:'grab', he:h[0][1], en:h[0][1], best:w.fix ? 27 : 75, run:() => this.g.combat.arms.grab(), who:this }); A.sort((p, q) => (q.w ?? q.best)-(p.w ?? p.best)); }
-    if (f && L.held.has(this.g.player)) for (const q of L.options('player')) if (/consume|drop|toss/.test(q.id)) A.push(Object.assign(Object.create(q), { alone:true })); this.show(f ? L.name(f) : say2(L.held.has(this.g.player) ? L.hand('player').name : UI.alone), t, this.sort(A), sits); if (this.known < 9) store.set('wheel', ++this.known);
+    if (f && L.held.has(this.g.player)) for (const q of L.options('player')) if (/consume|drop|toss/.test(q.id)) A.push(Object.assign(Object.create(q), { alone:true })); const own = sits && L.first.find(p => p.sits?.() && p.title); this.show(f ? L.name(f) : own ? say2(own.title()) : say2(L.held.has(this.g.player) ? L.hand('player').name : UI.alone), t, this.sort(A), sits); if (this.known < 9) store.set('wheel', ++this.known);
   }
   /** at most eight in the ring: the best ones, the rest in groups */
   sort(A) {
