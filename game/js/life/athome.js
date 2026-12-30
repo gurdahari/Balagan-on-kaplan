@@ -3,7 +3,8 @@
 import { U } from '../render/shared.js';
 import { damp, dampAngle, wrap } from '../core/util.js';
 import { lang, t as tr } from '../core/i18n.js';
-import { gendered } from '../actors/people.js'; import { lookOf } from '../actors/looks.js';
+import { gender } from '../audio/lines.js';
+import { lookOf } from '../actors/looks.js';
 import { bar, SONGS, buzz, beep, water } from '../audio/tune.js';
 import { LINES } from '../../data/dialogue/home.js';
 import { TX, HELLO, FACES, LETTERS, OUTFITS, ADS, BOOKS, RING, SMS, SIGNS } from '../../data/home.js';
@@ -35,7 +36,7 @@ export class AtHome {
   say(p, kind, f) { const l = Array.isArray(kind) ? kind : this.line(kind, f); return l ? this.g.eat.say(p, l) : 0; }
   me(kind, f) { return this.say('me', kind, f); }
   /** a voice without a body: behind a door, from below, out of the intercom */
-  voice(kind, name, at, sex, fx) { const g = this.g, l = this.line(kind); if (!l) return 0; const sx = l[3]?.sex || sex || 'f', s = gendered(lang() === 'en' ? l[2] : l[1], sx), ms = 1300+s.length*62, P = g.player, d = at ? Math.hypot(at[0]-P.x, at[2]-P.z) : 0; g.hud.subtitle(name ? tr(name) : '', s, ms); const o = at ? { x:at[0], y:at[1]-1, z:at[2], d2:d*d } : { d2:0 }; g.scape?.say({ ...o, sex:sx, id:sx === 'f' ? 6 : 9, temper:.6, r:.4 }, s, { id:l[0], ...(fx ? { fx:'mega', flat:true, vol:.6 } : null) }); g.eat.hush = g.time+ms/1000+1.2; return ms/1000; }
+  voice(kind, name, at, sex, fx) { const g = this.g, l = this.line(kind); if (!l) return 0; const sx = l[3]?.sex || sex || 'f', s = gender(lang() === 'en' ? l[2] : l[1], sx, 'm'), ms = 1300+s.length*62, P = g.player, d = at ? Math.hypot(at[0]-P.x, at[2]-P.z) : 0; g.hud.subtitle(name ? tr(name) : '', s, ms); const o = at ? { x:at[0], y:at[1]-1, z:at[2], d2:d*d } : { d2:0 }; g.scape?.say({ ...o, sex:sx, id:sx === 'f' ? 6 : 9, temper:.6, r:.4 }, s, { id:l[0], ...(fx ? { fx:'mega', flat:true, vol:.6 } : null) }); g.eat.hush = g.time+ms/1000+1.2; return ms/1000; }
   toast(k, o) { this.g.hud.toast(typeof k === 'string' ? tr(TX[k], o) : tr(k, o)); }
   ask(title, L, sub) { return this.g.eat.ask(title, L, sub); }
   ev(kind, o) { this.g.eat.ev(kind, { tags:'home', ...o }); }
@@ -141,7 +142,7 @@ export class AtHome {
   // ------------------------------------------------------------------ the intercom and whoever comes
   /** somebody rings; k = one of data/home.js RING */
   bell(k) {
-    const g = this.g, d = this.d; if (this.ring || this.vis || g.missions?.run) return false; let L = RING.filter(q => (q.k !== 'scene' || d.scene) && (q.k !== 'soup' || d.soup > 0) && (q.k !== 'friend' || this.hour > 9) && (q.k === 'soup' || !this.night)); if (this.last.ring) L = L.filter(q => q.k !== this.last.ring); if (k) L = RING.filter(q => q.k === k); if (!L.length) return false; let w = L.reduce((s, q) => s+q.w, 0)*R(), Q = L[0]; for (const q of L) if ((w -= q.w) <= 0) { Q = q; break; } this.last.ring = Q.k; const sex = Q.sex || (Q.k === 'scene' ? d.scene.sex : R() < .5 ? 'f' : 'm');
+    const g = this.g, d = this.d; if (this.ring || this.vis || g.missions?.run) return false; let L = RING.filter(q => (q.k !== 'scene' || d.scene) && (q.k !== 'soup' || d.soup > 0) && (q.k !== 'friend' || this.hour > 9) && (q.k === 'soup' || !this.night)); if (this.last.ring) L = L.filter(q => q.k !== this.last.ring); if (k) L = RING.filter(q => q.k === k && (k !== 'scene' || d.scene)); if (!L.length) return false; let w = L.reduce((s, q) => s+q.w, 0)*R(), Q = L[0]; for (const q of L) if ((w -= q.w) <= 0) { Q = q; break; } this.last.ring = Q.k; const sex = Q.sex || (Q.k === 'scene' ? d.scene.sex : R() < .5 ? 'f' : 'm');
     if (Q.door) { this.comes(Q, sex, 0); return true; } this.ring = { Q, sex, st:'ring', t:g.time+24, n:0 }; this.sound(); this.toast('rings'); return true;
   }
   sound() { const r = this.ring; if (!r || r.st !== 'ring') return; buzz(this.g.sound); if (++r.n < 3) this.g.after(7, () => this.ring === r && this.sound()); }

@@ -62,10 +62,11 @@ export const ARCHIVE = {
 };
 /** story of the news = lines (dk_<k>_…, sd_<k>_…) and headline of data/press.js; w = weight, from the event kinds of data/minds.js */
 export const STORY = {
-  rally:{ h:'protest_big', w:9 }, block:{ h:'traffic_jam', w:8 }, death:{ h:'death', w:10, sober:1 }, chase:{ h:'chase', w:7 }, crash:{ h:'crash', w:5 }, fire:{ h:'fire', w:6 }, theft:{ h:'theft', w:4 }, good:{ h:'kindness', w:6 }, jam:{ h:'traffic_jam', w:2 }, power:{ h:'power_cut', w:4 }, arrest:{ h:'arrest', w:5 }, dance:{ h:'dance', w:4 }, shots:{ h:'shots', w:8, sober:1 }, row:{ h:'row', w:3 }, love:{ h:'love', w:5 },
+  rally:{ h:'protest_big', w:9 }, block:{ h:'traffic_jam', w:8 }, death:{ h:'death', w:10, sober:1 }, hit:{ h:'hit', w:8, sober:1 }, chase:{ h:'chase', w:7 }, crash:{ h:'crash', w:5 }, fire:{ h:'fire', w:6 }, theft:{ h:'theft', w:4 }, good:{ h:'kindness', w:6 }, jam:{ h:'traffic_jam', w:2 }, power:{ h:'power_cut', w:4 }, arrest:{ h:'arrest', w:5 }, dance:{ h:'dance', w:4 }, shots:{ h:'shots', w:8, sober:1 }, row:{ h:'row', w:3 }, love:{ h:'love', w:5 },
 };
 /** headlines that data/press.js does not have; same slots */
 export const HEADS = {
+  hit:[L('נפגע אחד בתאונה ב{street}. הנסיבות נבדקות', 'One person hurt in a road accident near {street}. The circumstances are being checked')],
   shots:[L('דיווח על ירי ב{street}. האזור סגור', 'Report of shots near {street}. The area is closed'), L('ירי ב{street}. המשטרה במקום', 'Shots near {street}. Police at the scene')],
   row:[L('ויכוח ב{street} נמשך {count} דקות. הנושא: מי התחיל', 'Argument near {street} lasts {count} minutes. Subject: who started it'), L('צעקות ב{street}. הסיבה נשכחה, העיקרון נשאר', 'Shouting near {street}. The reason is forgotten, the principle remains'), L('ריב ב{street}: {count} צדדים, כולם צודקים', 'Quarrel near {street}: {count} sides, all of them right')],
   love:[L('נשיקה ב{street} עצרה מדרכה שלמה. אף אחד לא התלונן', 'A kiss near {street} stops a whole pavement. Nobody complained'), L('רומנטיקה ב{street}: {count} אנשים צילמו, אחד בכה', 'Romance near {street}: {count} people filmed, one cried')],
@@ -85,4 +86,4 @@ export const TT = {
   live:L('שידור חי', 'LIVE'), rec:L('ארכיון', 'ARCHIVE'), again:L('שידור חוזר', 'REPEAT'), now:L('הרגע', 'NOW'), pic:L('צילום: צופה', 'Picture: a viewer'), police:L('לפי המשטרה', 'according to the police'), people:L('משתתפים', 'participants'), about:L('כ־{n}', 'about {n}'), call:L('חייגו: 1-700-מאוחר', 'Call 1-700-TOO-LATE'), instead:L('במקום', 'instead of'), left:L('נשארו', 'left'), weather:L('תחזית', 'Forecast'), tonight:L('הלילה', 'Tonight'), tomorrow:L('מחר', 'Tomorrow'), wind:L('רוח', 'wind'), humid:L('לחות', 'humidity'), time:L('נותרו', 'time left'), cam:L('מצלמה', 'CAMERA'), day:L('יום 41', 'DAY 41'), booth:L('חדר הווידויים', 'Confession room'), ad:L('פרסומת', 'ADVERTISEMENT'), map:L('מיקום האירוע', 'Where it happened'), film:L('הגשם של אתמול', 'Yesterday\'s Rain'), test:L('השידורים יתחדשו. או שלא', 'Programmes will resume. Or not'),
 };
 /** places on the weather map: name, position 0..1 */
-export const TOWNS = [[L('חיפה', 'Haifa'), .43, .24, -1], [L('תל אביב', 'Tel Aviv'), .36, .47, 0], [L('ירושלים', 'Jerusalem'), .57, .56, -5], [L('באר שבע', 'Beersheba'), .40, .72, 0], [L('אילת', 'Eilat'), .50, .93, 4]];
+export const TOWNS = [[L('חיפה', 'Haifa'), .43, .24, -1], [L('תל אביב', 'Tel Aviv'), .36, .47, 0], [L('ירושלים', 'Jerusalem'), .57, .56, -5], [L('באר שבע', 'Beersheba'), .40, .72, 0], [L('אילת', 'Eilat'), .50, .90, 4]];

@@ -32,6 +32,8 @@ export const LINES = {
     ['dk_power_1a', 'הפסקת חשמל בכמה רחובות. התושבים גילו זה את זה, והתאכזבו קלות.', "A power cut in a few streets. The residents discovered each other and were mildly disappointed.", { ...A }],
     ['dk_arrest_1a', 'מעצר בעיר. החשוד שמר על זכות השתיקה, לראשונה בחייו.', "An arrest in town. The suspect used his right to remain silent, for the first time in his life.", { ...A }],
     ['dk_dance_1a', 'ברחוב פרצו ריקודים. לא נרשמו נפגעים, פרט לקצב.', "Dancing broke out in the street. No casualties were recorded, except the rhythm.", { ...A }],
+    ['dk_hit_1a', 'אדם נפגע היום מרכב בעיר. צוות רפואי טיפל בו במקום.', "A person was hit by a vehicle in the city today. A medical team treated them at the scene.", { ...A }],
+    ['dk_hit_2a', 'המשטרה מזכירה: להולכי הרגל אין פגוש.', "Police remind drivers: people on foot have no bumper.", { ...A }],
     ['dk_death_1a', 'אדם נהרג היום בעיר. המשטרה חוקרת את נסיבות המקרה.', "A person was killed in the city today. Police are investigating the circumstances.", { ...A }],
     ['dk_shots_1a', 'ירי נשמע היום במרכז העיר. המשטרה סגרה את האזור ומבקשת להתרחק ממנו.', "Shots were heard in the city centre today. Police closed the area and ask people to keep away from it.", { ...A }],
     // scenes from the street
@@ -88,6 +90,7 @@ export const LINES = {
     ['sd_power_1a', 'חושך! ... שומעים אותי? ... אז מאיפה יש לי תאורה?!', "Darkness! ... Can you hear me? ... So where do I get my lights from?!", { ...M, mood:.8, to:'any' }],
     ['sd_arrest_1a', 'אזיקים! ניידת! קהל! ומישהו מכר תירס! איזה ערב!', "Handcuffs! Patrol car! Crowd! And somebody sold corn! What an evening!", { ...M, mood:.8 }],
     ['sd_dance_1a', 'רוקדים ברחוב! גם אני רוקד! רק החצי העליון, כי ככה מצלמים אותי!', "They're dancing in the street! I'm dancing too! Only the upper half, because that's how they film me!", { ...M, mood:.8 }],
+    ['sd_hit_1a', 'אדם נפגע היום בתאונה בעיר. לא ניכנס לפרטים. מאחלים החלמה מהירה.', "Somebody was hurt in a road accident in the city today. We will not go into details. We wish a quick recovery.", { ...M, mood:.2 }],
     ['sd_death_1a', 'אדם נהרג היום בעיר. הנסיבות נבדקות. נעדכן כשנדע.', "A person was killed in the city today. The circumstances are being checked. We will report when we know.", { ...M, mood:.2 }],
     ['sd_shots_1a', 'דיווח על ירי במרכז העיר. המשטרה במקום. אנחנו בודקים, ולא מנחשים.', "A report of shots in the city centre. The police are there. We are checking, not guessing.", { ...M, mood:.2 }],
     ['sd_row_1a', 'צעקות ברחוב! יש לנו את מי שהתחיל, ואת מי שהתחיל לפניו!', "Shouting in the street! We have the one who started it, and the one who started before that!", { ...M, mood:.8 }],

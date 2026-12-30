@@ -4,7 +4,8 @@
 import { THREE } from '../render/shared.js';
 import { clamp, damp, wrap, hash, dist2 } from '../core/util.js';
 import { lang, t as tr } from '../core/i18n.js';
-import { gendered } from '../actors/people.js'; import { lookOf } from '../actors/looks.js'; import { FACES } from '../../data/home.js';
+import { gender } from '../audio/lines.js';
+import { lookOf } from '../actors/looks.js'; import { FACES } from '../../data/home.js';
 import { Dining } from '../world/dining.js';
 import { KINDS } from '../../data/shops.js';
 import { GOODS } from '../../data/mall.js';
@@ -33,7 +34,7 @@ export class Eating {
   // ------------------------------------------------------------------ words
   line(kind, f) { let L = LINES[kind] || []; if (f) L = L.filter(f); if (!L.length) return null; let i = Math.random()*L.length|0; if (L.length > 1 && L[i][0] === this.last[kind]) i = (i+1)%L.length; this.last[kind] = L[i][0]; return L[i]; }
   /** somebody (or 'me') says a line of that kind; returns the seconds it takes. aside = not meant for the player */
-  say(p, kind, f, aside) { const l = Array.isArray(kind) ? kind : this.line(kind, f); if (!l || !p || p.gone) return 0; const g = this.g, s = gendered(lang() === 'en' ? l[2] : l[1], p === 'me' ? 'm' : p.sex), ms = 1300+s.length*62; if (p === 'me') { g.bubbles.say(g.player, s, ms, 'me'); g.scape?.say(HERO, s, { id:l[0] }); } else { p.mood = l[3]?.mood ?? .2; p.speak(s, ms, { id:l[0] }); if (!aside) { const P = g.player.pos; p.lookAt(P.x, P.y+(g.player.sit ? 1.15 : 1.55), P.z, ms/1000); } } if (!aside) this.hush = g.time+ms/1000+1.5; return ms/1000; }
+  say(p, kind, f, aside) { const l = Array.isArray(kind) ? kind : this.line(kind, f); if (!l || !p || p.gone) return 0; const g = this.g, s = gender(lang() === 'en' ? l[2] : l[1], p === 'me' ? 'm' : p.sex, 'm'), ms = 1300+s.length*62; if (p === 'me') { g.bubbles.say(g.player, s, ms, 'me'); g.scape?.say(HERO, s, { id:l[0] }); } else { p.mood = l[3]?.mood ?? .2; p.speak(s, ms, { id:l[0] }); if (!aside) { const P = g.player.pos; p.lookAt(P.x, P.y+(g.player.sit ? 1.15 : 1.55), P.z, ms/1000); } } if (!aside) this.hush = g.time+ms/1000+1.5; return ms/1000; }
   ev(kind, o = {}) { const P = this.g.player.pos; this.g.emit('event', { kind:MEANS[kind] || kind, how:kind, x:P.x, y:P.y, z:P.z, k:.3, r:9, who:'player', to:null, what:null, tags:'table', ...o }); }
   toast(k, more = '') { this.g.hud.toast(tr(TX[k] || k)+more); }
   money(v, what) { const g = this.g, p = g.player; if (g.missions?.pay) g.missions.pay(v, what, true); else p.money += v; if (v < 0) g.sound.play('cash_register', { vol:.5 }); }
@@ -214,7 +215,7 @@ export class Eating {
   keep(H, h, n) { this.d.books = this.d.books.filter(b => b.u !== H.q.u.id); this.d.books.push({ u:H.q.u.id, h, n, name:H.name, x:+H.x.toFixed(1), z:+H.z.toFixed(1) }); this.d.books.sort((a, b) => a.h-b.h); this.g.missions?.save?.write?.(false); this.ev('booking', { k:.1, r:0, what:tr(H.name) }); }
   book(F, H, h, n) { F.close(); this.call(H, ['eat_phone', 'eat_phone_yes'], () => { this.keep(H, h, n); this.g.hud.toast(tr(TX.booked)+tr(H.name)+', '+this.when(h), 5000); }); }
   /** the voice of the restaurant on the line */
-  call(H, L, then) { const g = this.g, F = g.missions?.phone; F?.close?.(); if (F?.show) { F.call = { who:H.name, up:true, t:0 }; F.show(tr(H.name), tr(TX.line)); F.pose?.(true); } let t = .5; for (const k of L) { const l = k === 'eat_phone' ? LINES.eat_phone[0] : k === 'eat_phone_yes' ? LINES.eat_phone[1+(Math.random()*2|0)] : this.line(k), s = gendered(lang() === 'en' ? l[2] : l[1], 'f'), ms = 1500+s.length*60; g.after(t, () => { g.hud.subtitle(tr(H.name), s, ms); g.scape?.announce?.(s, 'f', .9); }); t += ms/1000+.2; } g.after(t, () => { F?.hang?.(); then?.(); }); }
+  call(H, L, then) { const g = this.g, F = g.missions?.phone; F?.close?.(); if (F?.show) { F.call = { who:H.name, up:true, t:0 }; F.show(tr(H.name), tr(TX.line)); F.pose?.(true); } let t = .5; for (const k of L) { const l = k === 'eat_phone' ? LINES.eat_phone[0] : k === 'eat_phone_yes' ? LINES.eat_phone[1+(Math.random()*2|0)] : this.line(k), s = gender(lang() === 'en' ? l[2] : l[1], 'f', 'm'), ms = 1500+s.length*60; g.after(t, () => { g.hud.subtitle(tr(H.name), s, ms); g.scape?.announce?.(s, 'f', .9); }); t += ms/1000+.2; } g.after(t, () => { F?.hang?.(); then?.(); }); }
   lead(b) { this.g.missions?.lead?.({ x:b.x, z:b.z }, 'table'); }
   /** the clock and what was booked */
   clock() { const h = this.g.sky.hours, d = this.d; if (this.hh !== undefined && h < this.hh-12) d.day++; this.hh = h; if (!d.books.length) return; const now = this.now; for (const b of [...d.books]) { if (!b.rung && now > b.h-.5) { b.rung = 1; this.g.missions?.phone?.note?.(b.name, { he:TX.near.he+hm(b.h), en:TX.near.en+hm(b.h) }); this.lead(b); } if (now > b.h+1.5) { d.books = d.books.filter(q => q !== b); this.g.hud.toast(tr(TX.late)+tr(b.name)); this.ev('no_show', { k:.1, r:0 }); } } }
