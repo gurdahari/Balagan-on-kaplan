@@ -43,13 +43,16 @@
     },
     act(dt) {
       I.down.clear(); Object.assign(I.touch, { x:0, y:0, gas:0, brake:0, hand:0 }); const m = ms.run; if (!m || ms.dark) return; if (ms.wait4) { if (this.o.retry && ms.wait4.t > 1) { this.fails++; this.log.push('retry'); this.key('KeyE'); this.o.retry = this.o.retry > 1 ? this.o.retry-1 : 0; this.idx = -1; } return; } if (ms.panel.P && !this.o.wait && performance.now()-ms.panel.P.open > 30) { const i = typeof this.pick === 'function' ? this.pick(ms.panel.P) : Math.min(this.pick, ms.panel.P.n-1); this.key('Digit'+(i+1)); return; } if (ms.scene) { if (!this.o.slow && this.f%7 === 0) this.key('KeyN'); return; } if (ms.phone.call && !ms.phone.call.up && ms.phone.call.t > .5) this.key('KeyT'); if (!this.o.slow && ms.talk.busy && this.f%30 === 0) this.key('KeyN');
-      const s = m.s, h = this.o.on?.[m.i] || this.o.k?.[s?.k]; if (!s) return; if (h && h(m, s, this) !== false) return; if (m.home) { this.in(m.A[m.home].c); return; } if (P.hero.rag || !P.alive) return; const at = r => m.at(r);
+      const s = m.s, h = this.o.on?.[m.i] || this.o.k?.[s?.k]; if (!s) return; if (m.offer && !m.tip) { if ((this.offT = (this.offT || 0)+dt) > 3) { this.offT = 0; this.log.push('OFFER'); this.key('KeyE'); return; } } else this.offT = 0; if (h && h(m, s, this) !== false) return; if (m.home) { this.in(m.A[m.home].c); return; } if (P.hero.rag || !P.alive) return; const at = r => m.at(r);
       if (this.o.bad && s.in && (s.k === 'chase' || s.k === 'go' || s.k === 'follow' || s.k === 'lose')) { const r = s.k === 'chase' ? m.A[s.car] : s.k === 'follow' ? m.A[s.who] : s.to && at(s.to); if (r) { this.bad(r, s.k === 'go' ? .1 : 9, this.o.top || 13.5, dt, s.k !== 'go'); if (s.k === 'go' && P.car && Math.hypot(r.x-P.pos.x, r.z-P.pos.z) < (s.r || 4.2)*.7) { I.touch.gas = 0; I.touch.brake = 1; } return; } }
       switch (s.k) {
         case 'go': { const a = at(s.to); if (P.car && s.on !== 'foot') this.drive(a.x, a.z, (s.r || 4.2)*.7); else this.walk(a.x, a.z, .5); break; }
         case 'enter': this.in(m.A[s.car].c); break;
         case 'leave': this.out(); break;
-        case 'talk': case 'rally': case 'wait': { const r = s.who || s.to || m.to; if (!r) break; const a = at(r); this.walk(a.x, a.z, s.who ? 1.7 : .5); break; }
+        case 'wait': { const D = m.get?.('duo'); if (D) { // two loudspeakers: walks towards the quieter one until both are heard alike
+          const p = P.pos, q = D.lean, k = Math.min(1.4, .3+Math.abs(q)*8)*Math.sign(q); if (m.dist([49,-64.4]) > 6) this.walk(48.6, -64.6, .5); else if (Math.abs(q) > .045) this.walk(cl(p.x-k, 44.6, 52.6), cl(p.z+k, -66.6, -62), .05); break; } }
+        // no two loudspeakers: like the others
+        case 'talk': case 'rally': { const r = s.who || s.to || m.to; if (!r) break; const a = at(r); this.walk(a.x, a.z, s.who ? 1.7 : .5); break; }
         case 'collect': { const q = m.left0[0]; if (!q) break; const a = at(q.a); P.car ? this.drive(a.x, a.z, 1.5, 9) : this.walk(a.x, a.z, .4); break; }
         case 'carry': { const a = at(m.ph ? s.to : s.from); if (m.guards.length) { if (this.sneak(a.x, a.z) && this.f%12 === 0) this.key('KeyE'); break; } if (this.walk(a.x, a.z, .9) && this.f%12 === 0) this.key('KeyE'); break; }
         case 'follow': this.tail(m.A[s.who] || at(s.who), Math.max(18, (s.near || 11)+8)); break;

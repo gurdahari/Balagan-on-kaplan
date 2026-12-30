@@ -12,10 +12,14 @@ Files: `game/js/missions/*` (engine), `game/data/missions/*` (stories, people, p
 One object in `data/missions/`, listed in `chapter1.js` (`DRAFT` there = start by name only, offered to nobody, until the test driver has finished it three times): `id title sub who at invite pay hours weather bonus steps end`. Copy `ch1_first.js`. Every step has `k` (kind) and may have `goal say time spawn drop set meter fx after if cp hours weather music cars`. `cp:{ at | in, put }` = checkpoint; after a failure all `spawn drop set meter fx` of the steps before it are done again. Spoken lines are `['mazal', 'עברית', 'English']`, 'me' = the player, who is always addressed without gender. Places by name in `places.js` ([x, z, direction, height], z = -north).
 
 ## Forgiving rules (they hold in every mission)
-* `mercy`: blows cost 38 % (fights 70 %). A vehicle with `need:1` takes two thirds of the damage, none while nobody sits in it; it breaks down twice (`spares`, still running) before the mission fails.
+* `mercy`: blows cost 38 % (fights 70 %). A vehicle with `need:1` takes one third of the damage, none while nobody sits in it or in the five seconds after a breakdown; it breaks down twice (`spares`, still running) before the mission fails.
 * Off the vehicle that a step asks for (`in`): clock and meters rest for up to 45 s, drivers within 30 m wait, F prefers this vehicle (`wants`), a machine that slid far away is set upright beside the player (`care`).
 * Driving steps (`go`, `chase`) remember a good place every 8 s (`Run.remember`, `m.mem`): the next attempt starts there, with the bars at .6 or better.
 * `chase`: the one in front slows down beyond `keep.far` and practically waits at 1.5 times that distance (`waits` = his excuses); it is lost only after 25 s beyond `lose`. When the player is ahead of him he drives on. After `max` seconds he stops waiting and drives to the end (`until`) or, without one, the chase is over; `enough` = what somebody says then, `goal2` = the new objective.
+* Every failed attempt makes the step easier (`ease`, down to .52): more time, slower patrol cars, guards that look less closely, gentler bars.
+* `Run.lookout` looks twice a second whether the goal can still be reached. Somebody or something the step needs is dead or gone: the mission stops at once and offers the last good place (`m_gone`). A rally begins in a mission that has none: the same after two seconds (`m_rally`). The car lies on its roof: put back on the road after three seconds. Gas without moving for five seconds, no way for four, or no progress for one minute (on foot two): the hint "E: back to the last good place" appears, and the mission goes on until it is used (`Missions.back`, costs no attempt).
+* A car of a mission that waits is locked in place, whoever leans against it.
+* Rally missions: the step `evening` may have `keep:[[x, z, half width, half depth, turn], ...]`, places without crowd (a lane to run along, a clear view). `stay(m)` holds the programme at the stage as long as the mission lasts.
 * Nobody is sent through the army base (`nav.closed`).
 
 ## Toolbox `kit.js`
