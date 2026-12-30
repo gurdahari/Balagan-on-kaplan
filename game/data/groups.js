@@ -7,7 +7,8 @@
 //   acts: how often they chat, chant, speak, sing, clap, or somebody comes by (meet). chants = SHOUTS of rally.js or of CHANTS below. quiet = a silence, stay = also in the rain, sign = they collect signatures
 //   meet: [{ who, me:the player can say the words of x too, L:[['x' | 'y', Hebrew, English, { clip }], ...] }], x comes by, y is one of them
 import { SHOUTS } from './rally.js';
-const S = (he, bg, fg, type = 'heavy-sans', shape = 'rect', accent = null) => ({ he:he.replace(/\|/g, ' '), look:{ bg, fg, type, shape, accent, lines:he.split('|') } }), PI = Math.PI;
+/** a sign: the words with | between the lines, what they mean, ground, letters */
+const S = (he, en, bg, fg, type = 'heavy-sans', shape = 'rect', accent = null) => ({ he:he.replace(/\|/g, ' '), en, look:{ bg, fg, type, shape, accent, lines:he.split('|') } }), PI = Math.PI;
 /** who comes when a group says nothing about it */
 export const LOOK = { age:{ young:.3, old:.25 }, kippa:.08, hat:.01, own:0, warm:true };
 export const MEMBER = ['{אחד|אחת} מהקבוצה', 'One of the group'];
@@ -29,7 +30,7 @@ export const GROUPS = {
   /** at Habima, now and then: Jews and Arabs together in purple */
   purple:{ camp:'for', name:['המשמרת הסגולה','The purple shift'], leader:['סמאח עם המגפון','Samah with the megaphone'], member:['{סגול|סגולה} מהמשמרת','One of the purple shift'], n:[14,34], shape:'arc',
     look:{ age:{ young:.48, old:.14 }, kippa:.02, own:.86, shirts:PURPLE, figures:{ female_adult_12:1.6, female_adult_06:1.5, male_adult_18:1.4, business_male_04:0, business_male_06:0, business_female_02:0 } }, hold:.52, fly:.06, flags:[{ bg:'#6a2c91', fg:'#ffffff', text:'ביחד|معًا' }], mix:{ 1:1 },
-    signs:[S('עומדים ביחד|نقف معًا', '#6a2c91', '#ffffff', 'heavy-sans', 'wide'), S('שלום|سلام', '#ffffff', '#6a2c91'), S('שכנים|לא אויבים|جيران لا أعداء', '#f4f1e6', '#3a1a55', 'round-sans'), S('איפה שיש מאבק|יש תקווה', '#6a2c91', '#ffffff', 'condensed-sans', 'wide'), S('הבית של כולנו|بيتنا جميعًا', '#ffffff', '#6a2c91', 'round-sans', 'wide'), S('שוויון|مساواة', '#ffe31a', '#3a1a55'), S('רק שלום|יביא ביטחון', '#ffffff', '#1a1a1a', 'handwritten'), S('ביחד זה|לא סיסמה', '#6a2c91', '#ffe31a', 'condensed-sans')],
+    signs:[S('עומדים ביחד|نقف معًا', 'Standing Together', '#6a2c91', '#ffffff', 'heavy-sans', 'wide'), S('שלום|سلام', 'Peace', '#ffffff', '#6a2c91'), S('שכנים|לא אויבים|جيران لا أعداء', 'Neighbours, not enemies', '#f4f1e6', '#3a1a55', 'round-sans'), S('איפה שיש מאבק|יש תקווה', 'Where there is struggle there is hope', '#6a2c91', '#ffffff', 'condensed-sans', 'wide'), S('הבית של כולנו|بيتنا جميعًا', "Everybody's home", '#ffffff', '#6a2c91', 'round-sans', 'wide'), S('שוויון|مساواة', 'Equality', '#ffe31a', '#3a1a55'), S('רק שלום|יביא ביטחון', 'Only peace brings security', '#ffffff', '#1a1a1a', 'handwritten'), S('ביחד זה|לא סיסמה', 'Together is not a slogan', '#6a2c91', '#ffe31a', 'condensed-sans')],
     say:'s_purple', what:'s_purple_what', speech:'s_purple_mega', chants:['small_neighbours','chant_lonevater'], acts:{ chat:3, chant:3, speak:2, clap:1, meet:2 }, sign:true,
     cast:[
       { id:'samah', lead:true, name:['סמאח עם המגפון','Samah with the megaphone'], at:[0, 1.9, PI, .45, .45], say:'s_purple', who:[['female_adult_12 female_adult_06', 0, 0, 0, 'lead', null, { tint:[112,48,158] }]] },
@@ -43,7 +44,7 @@ export const GROUPS = {
   /** wherever there is a square: a youth movement of the right, eighteen to twenty-five, with flags, a guitar and a list */
   youth:{ camp:'against', name:['המשמרת הצעירה','The young guard'], leader:['אלעד עם המגפון','Elad with the megaphone'], member:['{חבר|חברה} מהתנועה','One of the movement'], n:[14,34], shape:'arc',
     look:{ age:{ young:.78, old:.05 }, kippa:.55, own:.74, shirts:WHITE, figures:{ male_adult_18:1.4, male_adult_20:1.3, female_adult_12:1.3, business_male_04:0, business_male_06:0 } }, hold:.34, fly:.24, flags:[{ bg:'#1b4fc0', fg:'#ffffff', text:'עם ישראל|חי' }], mix:{ 0:.8, 1:.2 },
-    signs:[S('עם ישראל חי', '#1447b8', '#ffffff', 'heavy-sans', 'wide'), S('ארץ ישראל|לעם ישראל', '#ffffff', '#1447b8', 'condensed-sans', 'wide'), S('נצח ישראל|לא ישקר', '#f4f1e6', '#1b2f6b', 'serif'), S('דור|הניצחון', '#1447b8', '#ffe31a'), S('ריבונות|עכשיו', '#ffffff', '#c8202c', 'condensed-sans'), S('לא מתנצלים|שאנחנו פה', '#ffffff', '#111111', 'handwritten'), S('גם אנחנו|תל אביב', '#ffe31a', '#101010', 'round-sans'), S('ביחד|ננצח', '#1447b8', '#ffffff', 'condensed-sans')],
+    signs:[S('עם ישראל חי', 'The people of Israel live', '#1447b8', '#ffffff', 'heavy-sans', 'wide'), S('ארץ ישראל|לעם ישראל', 'The Land of Israel for the people of Israel', '#ffffff', '#1447b8', 'condensed-sans', 'wide'), S('נצח ישראל|לא ישקר', 'The Eternal One of Israel does not lie', '#f4f1e6', '#1b2f6b', 'serif'), S('דור|הניצחון', 'The generation of victory', '#1447b8', '#ffe31a'), S('ריבונות|עכשיו', 'Sovereignty now', '#ffffff', '#c8202c', 'condensed-sans'), S('לא מתנצלים|שאנחנו פה', 'No apology for being here', '#ffffff', '#111111', 'handwritten'), S('גם אנחנו|תל אביב', 'We are Tel Aviv too', '#ffe31a', '#101010', 'round-sans'), S('ביחד|ננצח', 'Together we win', '#1447b8', '#ffffff', 'condensed-sans')],
     say:'s_youth', what:'s_youth_what', speech:'s_youth_mega', chants:['small_amchai','chant_yehudit'], acts:{ chat:3, chant:3, speak:2, sing:2, meet:2 }, sign:true,
     cast:[
       { id:'elad', lead:true, name:['אלעד עם המגפון','Elad with the megaphone'], at:[0, 1.9, PI, .45, .45], say:'s_youth', who:[['male_adult_18 male_adult_20', 0, 0, 0, 'lead', null, { tint:[240,240,238], kip:1 }]] },

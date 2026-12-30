@@ -10,12 +10,12 @@ import { clamp, damp, dist2, hash } from '../core/util.js';
 const R = Math.random, BS = 16, OTHER = { for:'against', against:'for' }, buf = n => ({ i:new Int32Array(n), d:new Float32Array(n) });
 export class Square {
   constructor(L) { this.L = L; this.g = L.g; this.Q = buf(2400); this.N = buf(700); this.minds = new Map(); this.groups = new Map(); this.x = this.spot = this.t = this.ringT = this.lookT = 0; this.k = null; this.way = []; this.crowd = []; this.guests = []; L.g.on('temperature', e => { this.k = e.k; }); }
-  /** the crowd while a rally is on, otherwise null */
-  get C() { const r = this.g.rally; return r?.on && r.crowd?.on ? r.crowd : null; }
+  /** the crowd around the player: the rally, a small gathering (C.small, js/crowd/small.js) or null */
+  get C() { const c = this.g.crowd; return c?.on ? c : null; }
   /** does the player stand among the people? */
   here() { const C = this.C, P = this.g.player.pos; return !!C && !this.g.player.car && C.inside(P.x, P.z, 4) && C.find(P.x, P.z, 7, this.Q) > 5; }
   /** how hot it is here, 0..1: the evening, what has just happened, and where the hotheads or both camps stand close together */
-  heatAt(x, z) { const C = this.C; if (!C || !C.inside(x, z, 6)) return 0; return clamp((this.k ?? (this.g.rally.R.temperature || 0)*.8)+this.x+this.spot, 0, 1); }
+  heatAt(x, z) { const C = this.C; if (!C || !C.inside(x, z, 6)) return 0; return clamp((C.small ? .05 : this.k ?? (this.g.rally.R.temperature || 0)*.8)+this.x+this.spot, 0, 1); }
   // ------------------------------------------------------------------ who
   /** somebody who stands there and has nothing else to do */
   calm(a) { const C = this.C; return C.camp[a] < 2 && (C.st[a] === AT || C.st[a] === HOLD) && !(C.busy[a] > C.t) && (C.up[a] || C.F[a*FS+7] > -.5); }
@@ -28,10 +28,10 @@ export class Square {
     if (H) { const f = 'fig_'+H.F.d.id, o = f+'_old'; return ROLES[o] && C.old[a] === 2 ? o : ROLES[f] ? f : null; } if (C.bi[a] >= 0) return C.ban.A[C.bi[a]*BS+7] === 1 ? 'signer' : 'flagman'; return p.crole-1 === MV.drum ? 'drummer' : p.crole-1 === MV.mega ? 'caller' : null;
   }
   /** all texts of the signs in the order of the picture sheet (crowd/banners.js) */
-  texts() { const q = this.g.rally.R; if (this.year !== q.era) { this.year = q.era; const of = c => SLOGANS.filter(s => s.era === q.era && s.camp === c && s.kind.some(k => k === 'sign' || k === 'banner') && s.len <= 13 && !s.names), own = of(q.camp).slice(0, 32); this.own = own.length; this.said = [...own, ...of(OTHER[q.camp])].slice(0, 56); } return this.said; }
+  texts() { if (this.C?.texts) return this.C.texts; const q = this.g.rally.R; if (this.year !== q.era) { this.year = q.era; const of = c => SLOGANS.filter(s => s.era === q.era && s.camp === c && s.kind.some(k => k === 'sign' || k === 'banner') && s.len <= 13 && !s.names), own = of(q.camp).slice(0, 32); this.own = own.length; this.said = [...own, ...of(OTHER[q.camp])].slice(0, 56); } return this.said; }
   /** whoever holds a sign is called by what it says */
   name(p) {
-    const C = this.C, a = p.crowd, b = C.bi[a]; if (b < 0 || C.fig[a]) return null; const f = p.sex === 'f', old = C.old[a] === 2, he = old ? f ? 'האישה' : 'האיש' : f ? 'הבחורה' : 'הבחור', en = 'the '+(old ? '' : 'young ')+(f ? 'woman' : 'man'), kind = C.ban.A[b*BS+7]; if (kind !== 1) return [he+' עם הדגל', en+' with the flag']; const s = this.texts()[C.ban.A[b*BS+6]-8]; return !s || s.he.length > 30 ? [he+' עם השלט הגדול', en+' with the big sign'] : [`${he} עם השלט ״${s.he.replace(/[.!]+$/, '')}״`, `${en} with the sign "${s.en.replace(/[.!]+$/, '')}"`];
+    const C = this.C, a = p.crowd, b = C ? C.bi[a] : -1; if (!(b >= 0) || C.fig[a]) return null; const f = p.sex === 'f', old = C.old[a] === 2, he = old ? f ? 'האישה' : 'האיש' : f ? 'הבחורה' : 'הבחור', en = 'the '+(old ? '' : 'young ')+(f ? 'woman' : 'man'), kind = C.ban.A[b*BS+7]; if (kind !== 1) return [he+' עם הדגל', en+' with the flag']; const s = this.texts()[C.ban.A[b*BS+6]-8]; return !s || s.he.length > 30 ? [he+' עם השלט הגדול', en+' with the big sign'] : [`${he} עם השלט ״${s.he.replace(/[.!]+$/, '')}״`, `${en} with the sign "${s.en.replace(/[.!]+$/, '')}"`];
   }
   /** the mind belongs to the place in the crowd: whoever becomes a full person again remembers */
   mind(p, make) {
@@ -64,7 +64,7 @@ export class Square {
   call(a, m, ok, no) { const C = this.C, x = C.px(a), z = C.pz(a), d = Math.hypot(x-m.x, z-m.z) || 1, X = m.x+(x-m.x)/d*1.1, Z = m.z+(z-m.z)/d*1.1; C.flow.send(a, X, Z, Math.atan2(m.x-X, m.z-Z), 0, 40, d > 14); this.way.push({ a, x:X, z:Z, t:0, ok, no }); }
   /** somebody of the other camp, sign in the hand, takes the wrong turning */
   stray(s) {
-    const C = this.C, Q = this.Q, P = this.g.player.pos, e = this.g.R.cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8]/l, fz = -e[10]/l, n = C.find(P.x, P.z, 18, Q), T = this.texts(), A = C.ban.A; let b = -1, bd = 1e9; if (this.way.some(w => w.s) || T.length <= this.own) return false;
+    const C = this.C, Q = this.Q, P = this.g.player.pos, e = this.g.R.cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, fx = -e[8]/l, fz = -e[10]/l, n = C.find(P.x, P.z, 18, Q), T = this.texts(), A = C.ban.A; let b = -1, bd = 1e9; if (C.small || this.way.some(w => w.s) || T.length <= this.own) return false;
     for (let i = 0; i < n; i++) { const a = Q.i[i], d = Math.sqrt(Q.d[i]); if (C.bi[a] < 0 || A[C.bi[a]*BS+7] !== 1 || !this.calm(a) || C.fig[a] || this.minds.has(a)) continue; const f = ((C.px(a)-P.x)*fx+(C.pz(a)-P.z)*fz)/d; if (f > -.1 && d < 9) continue; const w = d+(f > .6 ? 6 : 0)+R()*3; if (w < bd) { bd = w; b = a; } } if (b < 0) return false;
     let x, z, k = 0; do { const w = (R()-.5)*1.1, r = 3+R()*1.2; x = P.x+(fx*Math.cos(w)-fz*Math.sin(w))*r; z = P.z+(fx*Math.sin(w)+fz*Math.cos(w))*r; } while (!C.open(x, z) && ++k < 9); if (k > 8) return false;
     const o = C.bi[b]*BS, c = this.own+(R()*(T.length-this.own)|0), [w, h] = C.signs.size[c]; this.guests.push([b, A[o+6], A[o+8], A[o+9], C.t]); A[o+6] = 8+c; A[o+8] = w; A[o+9] = h; C.ban.dirt(C.bi[b]); C.flow.send(b, x, z, Math.atan2(P.x-x, P.z-z), MV.sign+1, 45);
@@ -75,10 +75,10 @@ export class Square {
   // ------------------------------------------------------------------ it spreads
   /** how much of a show it is: heads turn, a ring opens, telephones go up; quarrels heat the evening, songs and hugs cool it */
   spread(e) {
-    const C = this.C; if (!C || !C.inside(e.x, e.z)) return; const v = e.v || KIND[e.kind].v, bad = v[0]*.7+v[2]*.5+v[4]*.5+v[5]*.6, good = v[3]*.4+v[6]*.35+v[9]*.4, s = e.k*(v[7]+v[8]*.4+v[0]*.4+v[5]*.4), T = C.t; this.x = clamp(this.x+e.k*(bad*.05-good*.02), -.12, .3); const H = this.g.rally.heat; if (H && bad*e.k > .3) H.x = Math.min(.4, H.x+.02); if (s < .12) return;
+    const C = this.C; if (!C || !C.inside(e.x, e.z)) return; const v = e.v || KIND[e.kind].v, bad = v[0]*.7+v[2]*.5+v[4]*.5+v[5]*.6, good = v[3]*.4+v[6]*.35+v[9]*.4, s = e.k*(v[7]+v[8]*.4+v[0]*.4+v[5]*.4), T = C.t; this.x = clamp(this.x+e.k*(bad*.05-good*.02), -.12, .3); const H = !C.small && this.g.rally.heat; if (H && bad*e.k > .3) H.x = Math.min(.4, H.x+.02); if (s < .12) return;
     if (s > .3 && T > this.ringT) { this.ringT = T+9; const n = C.find(e.x, e.z, 2, this.Q); for (let i = 0; i < n; i++) { const a = this.Q.i[i]; if (!this.calm(a) || C.fig[a] || this.minds.get(a)?.act) continue; const x = C.px(a), z = C.pz(a), dx = x-e.x, dz = z-e.z, d = Math.hypot(dx, dz) || 1, r = 2+R()*.5, X = e.x+dx/d*r, Z = e.z+dz/d*r; if (C.open(X, Z)) C.flow.send(a, X, Z, Math.atan2(-dx, -dz), R() < .35 ? MV.film+1 : 0, 8+R()*7); } }
     if (T > this.lookT) { this.lookT = T+2.5; const n = C.find(e.x, e.z, 2+s*7, this.Q), role = good > bad ? [MV.clap+1, 0, MV.film+1] : [MV.film+1, 0, MV.arms+1]; for (let i = 0; i < n; i++) { const a = this.Q.i[i]; if (!this.plain(a) || R() > .3+s) continue; const u = R(); C.flow.hold(a, 3+R()*4+s*5, e.x, e.z, u < s*.45 ? role[0] : u < s*.8 ? role[2] : 0); } }
-    if (bad*e.k > .42 && e.v[4] > .1 && R() < .2+this.heatAt(e.x, e.z)*.5) { const c = this.g.rally.cops; c.order('fight', e.x, e.z); if (R() < .5) c.rush(e.x, e.z, { R:3, secs:16 }); }
+    if (!C.small && bad*e.k > .42 && e.v[4] > .1 && R() < .2+this.heatAt(e.x, e.z)*.5) { const c = this.g.rally.cops; c.order('fight', e.x, e.z); if (R() < .5) c.rush(e.x, e.z, { R:3, secs:16 }); }
   }
   /** nobody who holds something or belongs to a chain */
   plain(a) { const C = this.C; return this.calm(a) && !C.fig[a] && C.role[a] < .5 && C.bi[a] < 0; }
