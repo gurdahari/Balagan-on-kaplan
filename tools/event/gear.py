@@ -21,10 +21,8 @@ def movinghead(K, p, d, up=-1, col=(.75, .85, 1.), cone=6., kind='beam', scale=1
     with K.aim(q, d):
         if K.q: K.lathe('plain', 0, 0, 0, [(.05*k, -.20*k), (.122*k, -.12*k), (.122*k, .16*k)], 7, BLK, 1)
         else:
-            K.lathe('plain', 0, 0, 0, [(0, -.20*k), (.085*k, -.195*k), (.118*k, -.15*k), (.125*k, -.02*k), (.118*k, .10*k), (.128*k, .115*k), (.128*k, .165*k), (.108*k, .165*k), (.104*k, .148*k)], 12, BLK, 1, cap=False)
-            if K.q == 0:
-                K.lathe('plain', 0, -.09*k, 0, [(.119*k, 0), (.131*k, .004), (.131*k, .03), (.119*k, .034)], 12, BLK2, 1, cap=False)
-        K.poly3('glow', [(.104*k*math.sin(math.tau*i/n), .150*k, .104*k*math.cos(math.tau*i/n)) for n in (K.L(12, 6, 4),) for i in range(n)], LENS, 0)
+            K.lathe('plain', 0, 0, 0, [(.02*k, -.20*k), (.10*k, -.18*k), (.125*k, -.05*k), (.118*k, .10*k), (.128*k, .115*k), (.128*k, .165*k), (.104*k, .150*k)], 10, BLK, 1, cap=False)
+        K.poly3('glow', [(.104*k*math.sin(math.tau*i/n), .150*k, .104*k*math.cos(math.tau*i/n)) for n in (K.L(10, 6, 4),) for i in range(n)], LENS, 0)
         K.light(kind, (0, .16*k, 0), (0, 1, 0), col, cone)
 def par(K, p, d, up=-1, col=(.9, .92, 1.), cone=34., kind='wash', r=.13, dots=True):
     """LED wash lamp: short can in a stirrup with lenses in a ring"""
@@ -275,18 +273,18 @@ def case(K, x, y, z, w, h, d, yaw=0., col=lin('#22262c'), wheels=True, solid=Tru
                 for yy in (g-.004, g+h-e+.004): K.box('plain', -w/2, yy, sz*(d/2+.004), w/2, yy+e, sz*(d/2-e), ALU, 2, 'zZYy')
             for sx in (1, -1):
                 for sz in (1, -1):
-                    for yy in (g, g+h): K.lathe('plain', sx*(w/2-.008), yy-.026, sz*(d/2-.008), [(0, 0), (.032, .016), (.032, .036), (0, .052)], 5, GAL, 2, cap=False)
+                    for yy in (g, g+h): K.lathe('plain', sx*(w/2-.008), yy-.026, sz*(d/2-.008), [(0, 0), (.034, .026), (0, .052)], 5, GAL, 2, cap=False)
             m = g+h*.70; K.box('plain', -w/2-.006, m-.012, -d/2-.006, w/2+.006, m+.012, d/2+.006, ALU, 2, 'xXzZYy')
             for sx in (-.28, .28):
-                for sz in (1, -1): K.box('plain', sx*w-.055, m-.07, sz*(d/2+.007), sx*w+.055, m+.045, sz*(d/2+.011), GAL2, 2); K.box('plain', sx*w-.022, m-.03, sz*(d/2+.011), sx*w+.022, m+.012, sz*(d/2+.022), STEEL, 3)
+                for sz in (1, -1): K.box('plain', sx*w-.055, m-.07, sz*(d/2+.007), sx*w+.055, m+.045, sz*(d/2+.011), GAL2, 2)
             for sx in (1, -1): K.box('plain', sx*(w/2+.007), g+h*.36, -.09, sx*(w/2+.012), g+h*.52, .09, GAL2, 2); K.tube('plain', (sx*(w/2+.025), g+h*.42, -.06), (sx*(w/2+.025), g+h*.42, .06), .009, BLK, 1, 5)
         if wheels and K.q < 2:
             for sx in (1, -1):
                 for sz in (1, -1):
                     X, Z = sx*(w/2-.10), sz*(d/2-.10)
                     if K.q == 0:
-                        with K.aim((X-.018, .05, Z), (1, 0, 0)): K.lathe('plain', 0, 0, 0, [(.05, 0), (.05, .036)], 9, lin('#2f4f7c'), 1, cap=2)
-                        K.box('plain', X-.035, .095, Z-.045, X+.035, g, Z+.045, STEEL, 2, 'xXzZ'); K.box('plain', X-.026, .045, Z-.012, X-.021, .10, Z+.02, STEEL, 2, 'xzZ'); K.box('plain', X+.021, .045, Z-.012, X+.026, .10, Z+.02, STEEL, 2, 'XzZ')
+                        with K.aim((X-.018, .05, Z), (1, 0, 0)): K.lathe('plain', 0, 0, 0, [(.05, 0), (.05, .036)], 7, lin('#2f4f7c'), 1, cap=2)
+                        K.box('plain', X-.035, .095, Z-.045, X+.035, g, Z+.045, STEEL, 2, 'xXzZ')
                     else: K.box('plain', X-.02, 0, Z-.05, X+.02, g, Z+.05, BLK, 0, 'xXzZ')
         if solid: K.solid(-w/2, 0, -d/2, w/2, g+h, d/2)
 def pitfence(K, a, b, col=lin('#b9bec1')):
@@ -297,18 +295,18 @@ def pitfence(K, a, b, col=lin('#b9bec1')):
         for i in range(n):
             x0, x1 = i*w+.006, (i+1)*w-.006
             if K.q == 0:
-                for x in (x0+.025, x1-.025): K.tube('plain', (x, .02, 0), (x, 1.10, 0), .024, col, 2, 7); K.tube('plain', (x, .72, -.02), (x, .06, -.92), .020, col, 2, 6); K.box('plain', x-.03, .008, -1.0, x+.03, .05, .02, col, 2, 'xXYzZ')
-                K.box('plain', x0+.05, .10, -.006, x1-.05, .98, .010, sh(col, .62), 2, 'xXYyzZ'); [K.box('plain', x0+.09+k*(w-.18)/5, .14, .010, x0+.09+k*(w-.18)/5+.035, .94, .016, sh(col, .74), 2, 'xXYyZ') for k in range(6)]
+                for x in (x0+.025, x1-.025): K.tube('plain', (x, .02, 0), (x, 1.10, 0), .024, col, 2, 5); K.tube('plain', (x, .72, -.02), (x, .06, -.92), .020, col, 2, 4); K.box('plain', x-.03, .008, -1.0, x+.03, .05, .02, col, 2, 'xXYzZ')
+                K.box('plain', x0+.05, .10, -.006, x1-.05, .98, .010, sh(col, .62), 2, 'xXYyzZ'); [K.box('plain', x0+.12+k*(w-.24)/4, .14, .010, x0+.12+k*(w-.24)/4+.035, .94, .016, sh(col, .74), 2, 'xXZ') for k in range(5)]
                 for y in (.36, .66): K.box('plain', x0+.05, y-.014, .010, x1-.05, y+.014, .022, sh(col, .9), 2, 'YyZ')
                 K.box('plain', x0, .0, .03, x1, .018, .95, sh(col, .55), 1, 'xXYZ'); K.box('plain', x0, .018, .02, x1, .06, .035, col, 2, 'YZz'); K.tube('plain', (x0, 1.13, 0), (x1, 1.13, 0), .037, col, 2, 8, cap=True)
-                for y in (.30, .85): K.cyl('plain', x1, y, 0, .016, .10, 6, STEEL, 2)
+                K.cyl('plain', x1, .85, 0, .016, .10, 5, STEEL, 2)
             else: K.box('plain', x0, .08, -.01, x1, .98, .015, sh(col, .95), 1, 'xXYzZ'); K.box('plain', x0, 1.09, -.035, x1, 1.16, .035, col, 2); K.box('plain', x0, 0, .03, x1, .018, .95, sh(col, .7), 1, 'YZ'); K.strip('plain', (x0+.03, .72, -.02), (x0+.03, .06, -.92), .04, (1, 0, 0), col, 2)
         K.solid(0, 0, -.10, L, 1.18, .06)
 def flagpole(K, x, y, z, h, w=1.5, fh=1.05, yaw=0., wave=0., name='flag', base=True, col=OFFW, seed=1):
     """pole with a hanging, softly folded flag; the flags of one item share one print"""
     with K.push(x, y, z, yaw):
-        K.tube('plain', (0, .02, 0), (0, h, 0), .022, col, 1, 8, r1=.016); K.lathe('plain', 0, h, 0, [(0, -.01), (.03, .012), (.034, .035), (.02, .06), (0, .068)], 8, lin('#c9a13a'), 3, cap=False)
-        if base: K.lathe('plain', 0, 0, 0, [(.24, 0), (.24, .02), (.20, .05), (.05, .07), (.035, .16)], 12, BLK2, 1)
+        K.tube('plain', (0, .02, 0), (0, h, 0), .022, col, 1, 8, r1=.016); K.lathe('plain', 0, h, 0, [(0, -.01), (.034, .025), (0, .068)], 6, lin('#c9a13a'), 3, cap=False)
+        if base: K.lathe('plain', 0, 0, 0, [(.24, 0), (.22, .045), (.05, .07), (.035, .16)], 9, BLK2, 1, cap=False)
         r = random.Random(seed); a, b, c = r.uniform(0, 6), r.uniform(.8, 1.2), r.uniform(-.3, .3)
         def f(u, v):                                                                                # hangs from the pole and falls into folds towards the free end
             s_ = u*w; fall = .62*u*u*w*(1-wave); lean = 1-.52*u*(1-wave); return (.02+s_*lean, h-.05-(1-v)*fh-fall*(.9+.1*v), (.10*math.sin(u*9*b+a+v*1.3)+.05*math.sin(u*17+c+v*2))*min(1, u*3)*(1.25-.35*v))

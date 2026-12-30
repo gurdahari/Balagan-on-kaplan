@@ -1,4 +1,5 @@
 """Turns modelled items into game buffers: baked ambient occlusion, welding, quantising."""
+import os, json
 import numpy as np
 from math import pi, sqrt
 import numba as nb
@@ -17,6 +18,12 @@ def item(name, mass, tags='', col='box', **meta):
 def alias(name, of, turn=((1, 0, 0), 0), shift=(0, 0, 0), mass=None, tags=None, **meta):
     """the same model held in another way (costs no space in the pack): turned about an axis by degrees, then shifted. meta overrides fields of the first item"""
     a, d = turn; a = unit(a); q = np.r_[a * sin(radians(d) / 2), cos(radians(d) / 2)]; ALIAS[name] = dict(of=of, turn=q, shift=np.array(shift, float), meta={**({} if mass is None else dict(mass=mass)), **({} if tags is None else dict(tags=tags.split())), **meta})
+
+
+CLIP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clipfit.json')))   # how the motion clips hold their thing, seen from the fixed frame of the hand: turn q, shift d
+def as_in(name, of, clip, **k):
+    """the same model the way a motion clip holds it (upright, front to +Z in the space of the clip)"""
+    c = CLIP[clip]; ALIAS[name] = dict(of=of, turn=np.array(c['q']), shift=np.array(c['d']), meta=dict(clip=clip, **k))
 
 
 def qrot(q, v): v = np.asarray(v, float); t = 2 * np.cross(q[:3], v); return v + q[3] * t + np.cross(q[:3], t)
@@ -44,11 +51,16 @@ class Item:
     def hold(s, at, y=(0, 1, 0), z=(0, 0, 1)):
         """for things modelled as they stand on the floor (y = 0): the hand is at `at`, thumb along y, stretched fingers along z"""
         Y = unit(y); Z = np.array(z, float); Z = unit(Z - Y * (Z @ Y)); s.how = (np.stack([np.cross(Y, Z), Y, Z]), np.array(at, float)); return s
+    def fit(s, clip):
+        """modelled in the space of a motion clip (hand at the origin, +Y up the grip, +Z = forward of the person): turned so that it is right in the fixed frame of the hand"""
+        c = CLIP[clip]; M = qrot(np.array(c['q']), np.eye(3)).T; s.how = (M, -M.T @ np.array(c['d'])); s.meta['clip'] = clip; s.lies = True; return s
     def finish(s):
         if s.how is None: return
         M, a = s.how; f = lambda p: (M @ (np.array(p, float) - a)).tolist(); s.g = [g.tf(M, -M @ a) for g in s.g if g is not None]
         for k, (g, m) in s.parts.items(): s.parts[k] = (g.tf(M, -M @ a), {**m, 'pivot': f(m['pivot']), 'axis': (M @ np.array(m['axis'], float)).tolist()})
         s.tip = f(s.tip) if s.tip is not None else None; s.grip2 = f(s.grip2) if s.grip2 is not None else None
+        if s.box is not None: s.box = (f(s.box[0]), (np.abs(M) @ np.array(s.box[1], float)).tolist())
+        if getattr(s, 'lies', False): return
         w = sqrt(max(0, 1 + np.trace(M))) / 2; R = M.T                             # rotation back to the standing pose
         if w > 1e-3: q = np.array([(R[2, 1] - R[1, 2]) / (4 * w), (R[0, 2] - R[2, 0]) / (4 * w), (R[1, 0] - R[0, 1]) / (4 * w), w])
         else: e, v = np.linalg.eigh((R + R.T) / 2); q = np.r_[v[:, -1], 0]
