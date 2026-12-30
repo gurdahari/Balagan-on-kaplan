@@ -20,3 +20,24 @@ It writes nothing. It chooses from the written lines, and it keeps quiet when no
 **Test.** `node tools/brain/judge.mjs` (table), `--read 0 50 --more` (read them yourself: the rules only find what somebody thought of), `--list 250` (lines worth recording, most used first → `tools/brain/record.txt`; half of what the street says are deeds, how often each: `node tools/test/chains.mjs 3000 2026 --use`). `node tools/test/live.mjs 8824 'manual&q=low'` and then `node tools/brain/live.mjs 8824` record a hundred fresh moments of the running game (4 minutes).
 
 **Whose words.** `data/mindmoves.js` names further kinds for a deed. They must be words of the person who does it: somebody who says sorry must not get the lines of the one who forgives.
+
+## The people remember, and one can write to them
+
+| File | What |
+|---|---|
+| `game/js/life/fame.js` | `g.fame`: what the hero did in which place (shop, floor, 30 m of street), kept over the evenings. Gives the facts `now_<deed>` (he is doing it), `once_<deed>`, `again`, `longago`, `regular`, `told`; lets somebody greet him with it (`again`), tell it elsewhere (`rumor`), and `deal(unit)` at the counter: `no` after a theft or a fight until he has said sorry there, `gift` for somebody who is liked |
+| `game/js/life/ear.js` + `assets/brain/ear.json` | what somebody types → question (47), subject (61), tone, place, 64 numbers. Letters in groups, hashed; well under a millisecond; nothing leaves the computer |
+| `game/js/life/talkback.js` | `g.typed`: the field (Enter while two look at each other), the answer, what the body does and what follows. `DEED`: questions that are deeds of the game go through `life.act(…, { said:seconds })`, so minds and witnesses treat them like any other deed; the rest is answered by the kinds in `ANSWER`, `%` in a line is filled by `put()` (name, job, home, way there, clock, what has happened) |
+| `game/js/life/whims.js` | `g.whims`: queue behind him, taken for the waiter, looking up, running along, dancing at the red light, marks for parking, sharing an umbrella. One at a time; without a line that is true here nothing happens |
+| `game/data/dialogue/talkback.js`, `fame.js`, `whims.js` | the lines. `know` = facts and opinions by subject, `need:'t_rent renter'`; both camps (`pro`, `contra`) have the same number |
+| `tools/brain/ear/` | `intents.txt`, `topics.txt`, `places.txt` (add words here), `samples.mjs` (writes them the way people type), `train.py`, `build.sh`, `test.txt` (508 sentences, every second one is only counted) |
+
+**Switches.** `ON` in `brain.js` (`fame`, `typed`, `whims`), `DO` in `whims.js` for each odd thing.
+
+**State, 30 Dec 22:20 UTC.** 508 sentences: 91.5 % of the questions right; of the 266 that were only counted while working 89.5 %, without those that stand word for word in the lists 87.9 % (`node tools/brain/ear/test.mjs`, `--wrong all` lists the 43 wrong ones). All sentences are written by the same hand as the lists, and since that listing the counted half has been seen too: the next round needs new sentences, best from somebody else. Reading a sentence .18 ms in the browser; everything per frame .001 ms; `ear.json` 2.1 MB (1.6 packed), fetched when the field opens for the first time, 1.5 MB in memory.
+
+Seen in the running game (key events and text put in by a script, picture of the field without the 3D scene behind it): conversations of up to seven sentences in Hebrew, one sentence in English, what has happened here, coming back to an old subject, the queue, the mistaken waiter, looking up. After an insult somebody may walk off, then the field no longer opens. **Not seen yet**: typing on a real keyboard, a touch screen, `run`, `lights`, `park`, `umbrella` (off in `DO`), `again` and `rumor` spoken by somebody, `deal` at a counter, others taking up a slogan, going along after an invitation, calling the police after a confession.
+
+**Open.** (1) `tools/brain/ear/build.sh` once more (one minute): since the last training "קר" no longer hides in "קרה" (a question about what happened was taken for the weather). (2) `tools/brain/build.sh`: the lines that others have added since have no numbers yet; they work by their conditions, without nearness. (3) `judge.mjs` after that. (4) No button for the field on a phone screen. (5) The other one never asks back. (6) About 340 lines of answers are texts without a recording, silent subtitles.
+
+**A new subject**: one row in `topics.txt`, some lines `need:'t_<id>'` in `talkback.js`, then `tools/brain/build.sh` and `tools/brain/ear/build.sh` (3 minutes).
