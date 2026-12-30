@@ -12,6 +12,7 @@ import * as minds from './minds.js';
 import * as citylife from './citylife.js';
 import * as table from './table.js';
 import * as company from './company.js';
+import * as present from './present.js';
 import * as thMinds from './threads_minds.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
@@ -29,6 +30,7 @@ const ALL = [
   citylife,
   table,
   company,
+  present,
   thMinds,
   ...T1,
   ...T2,
