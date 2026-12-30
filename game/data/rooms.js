@@ -1,7 +1,9 @@
 // The rooms behind the shop fronts: size, opening hours, goods and prices of December 2026, what one can do there and what people say. Everything is made up, edit freely.
 // {a|b} = said by a man | by a woman. The player is addressed without gender. How a new kind is added: docs/ROOMS.md
 /** depth of the room in metres from, to, height of the ceiling; what is missing here takes "shop" */
-export const SIZE = { shop:[6.5, 10, 3.2], lobby:[8.6, 10.5, 4.2], kiosk:[3, 5, 2.9], gym:[9, 14, 3.4], bar:[8, 13, 3.3], rest:[9, 13, 3.3], italian:[9, 13, 3.3], asian:[8, 12, 3.2], grill:[8, 12, 3.2], wine:[7, 11, 3.2], bank:[8, 11, 3.2], gallery:[8, 12, 3.6], home:[8, 12, 3.3], jewels:[5, 7.5, 3], optic:[6, 9, 3.1], locks:[3.5, 6, 2.9], tailor:[4, 7, 3], falafel:[4.5, 8, 3.1], shawarma:[5, 9, 3.1], juice:[4, 7, 3.1], gelato:[4.5, 8, 3.1], nuts:[4.5, 8, 3.1], hair:[5.5, 9, 3.1], laundry:[5.5, 9, 3] };
+import { TOWN_DO, TOWN_SAY } from './town.js';
+/** depth from, to, height; a fourth number: a house that belongs to one institution may give it a room that wide */
+export const SIZE = { shop:[6.5, 10, 3.2], synagogue:[10, 14, 4.2, 12], youth:[8, 12, 3.4, 9], school:[11, 14, 3.4, 13], community:[9, 13, 3.4, 10], healthfund:[9, 13, 3.2, 11], post:[8, 11, 3.2, 9], bureau:[7, 10, 3.2, 8], library:[10, 14, 3.4, 12], theatre:[10, 14, 4.2, 13], museum:[10, 14, 4.2, 13], lobby:[8.6, 10.5, 4.2], kiosk:[3, 5, 2.9], gym:[9, 14, 3.4], bar:[8, 13, 3.3], rest:[9, 13, 3.3], italian:[9, 13, 3.3], asian:[8, 12, 3.2], grill:[8, 12, 3.2], wine:[7, 11, 3.2], bank:[8, 11, 3.2], gallery:[8, 12, 3.6], home:[8, 12, 3.3], jewels:[5, 7.5, 3], optic:[6, 9, 3.1], locks:[3.5, 6, 2.9], tailor:[4, 7, 3], falafel:[4.5, 8, 3.1], shawarma:[5, 9, 3.1], juice:[4, 7, 3.1], gelato:[4.5, 8, 3.1], nuts:[4.5, 8, 3.1], hair:[5.5, 9, 3.1], laundry:[5.5, 9, 3] };
 /** open from, to (25.5 = half past one at night); a second pair = Friday; shabbat = open on Saturday before the evening */
 export const HOURS = {
   lobby:[6.5, 22], market:[6.5, 25], kiosk:[0, 24], cafe:[7, 23.5], bakery:[6.5, 22], juice:[8, 23], sweet:[9, 24], gelato:[11, 25], street:[10, 26], falafel:[10, 25], shawarma:[10.5, 26], hummus:[8, 21], pizza:[11, 27], burger:[11.5, 26], rest:[12, 24.5], italian:[12, 24.5], asian:[12, 24], grill:[12, 24.5], bar:[16, 28], wine:[16, 27], nuts:[9, 25], wineshop:[10, 23], greens:[7, 21], deli:[8, 21], butcher:[7.5, 20], fish:[8, 19],
@@ -48,6 +50,7 @@ export const GOODS = {
 };
 /** what one can do at a place. nis = price, s = seconds, clip = motion, top = height one sits or stands at (seats), hp, snd, say = what one gets told or reads, kind = event for the others */
 export const DO = {
+  ...TOWN_DO,
   treadmill:{ he:'לרוץ על ההליכון', en:'Run on the treadmill', clip:'run_neutral_1', s:40, hp:12, up:.17, kind:'train', say:[['עשר דקות בשום מקום. בדיוק כמו באיילון.','Ten minutes going nowhere. Just like the Ayalon.'],['הלוח אומר 5 קילומטר. הבורקס אומר תיקו.','The display says 5 km. The burekas says it is a draw.']] },
   weights:{ he:'להרים משקולות', en:'Lift weights', clip:'crouch_idle', s:18, hp:8, kind:'train', say:[['עוד אחת. לא, באמת אחת.','One more. No, really one.'],['מישהו מצלם. עוד שלוש.','Somebody is filming. Three more.']] },
   mat:{ he:'למתוח על המזרן', en:'Stretch on the mat', clip:'sit_ground', s:20, hp:14, kind:'train', say:[['נשימה. ועוד אחת. הטלפון נשאר בתיק.','Breathe. And again. The phone stays in the bag.']] },
@@ -108,6 +111,7 @@ export const MUTE = {
 };
 /** the people behind the counter. hi = when somebody comes in, sell = handing it over, idle, bye; what is missing comes from "any" and from data/mall.js */
 export const SAY = {
+  ...TOWN_SAY,
   lobby:{ hi:['בוקר טוב. לאן?','{ברוך הבא|ברוכה הבאה} לבניין. תג?','אפשר לעזור? זה מה שכתוב לי לשאול.'], idle:['עוד משמרת. עוד סודוקו.','ראיתי הכול. בעיקר אנשים ששוכחים תג.','המעלית השמאלית עושה קולות. גם אני.','מי הזמין סושי לקומה 12?','שקט היום. לא להגיד את המילה שקט.'] },
   floor:{ yoghurt:['מי לקח לי את היוגורט?!','היה כתוב עליו השם שלי! בטוש!'], outage:['נפלה הרשת! מישהו נגע במשהו!','שמרתי? לא שמרתי. שמרתי? לא שמרתי.','יופי, אפשר ללכת הביתה.'], meeting:['סליחה, מי הזמין אותך? ... טוב, גם אותי לא.','אולי נשמע מה חושב מי שעוד לא דיבר?'], alarm:['זה תרגיל? תגידו שזה תרגיל.','כולם למדרגות! לא במעלית! מי לוקח את העוגה?!'], boss:['זה הכיסא של איציק. איציק לא אוהב שיושבים בכיסא של איציק.','וואו, מתאים לך. אפשר העלאה?'],
     hi:['היי! לפגישה? לישון? לקפה?','אפשר לעזור? באמת, לא סתם.','החדשים? ברוכים הבאים, המקלדת בדרך.'], idle:['אפשר רגע? לא רגע כזה. רגע.','זה באקסל. הכול באקסל.','לא עכשיו, אני בפוקוס.','מישהו נגע במזגן.','זה לא באג, זו החלטה.','יש עוגה במטבח. הייתה.','{אני עובד|אני עובדת} מהבית מחר. גם מחרתיים.','מי קבע ישיבה לשתים עשרה וחצי?','שלחתי לך מייל על המייל.','רק שאלה קטנה. יש לך שעתיים?'] },
