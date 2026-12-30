@@ -1,6 +1,6 @@
 // People who are together talk, as long as somebody is there to hear it: threads of data/dialogue/threads_*.js with a beginning, facts, a conclusion and a deed; in between the short talks of data/dialogue and what
 // happened to them today (mind.news). One conversation is loud, the others murmur with their hands. Interrupted is not ended: "where were we". Format: docs/SENSE.md, how it works: docs/MINDS.md
-import { HANDS, ACTS, DUETS, WORDS } from '../../data/company.js';
+import { HANDS, ACTS, DUETS, WORDS, PLACES } from '../../data/company.js';
 import { counts } from './company.js';
 import { clamp, dist2 } from '../core/util.js';
 import { lang } from '../core/i18n.js';
@@ -54,7 +54,7 @@ export class Converse {
   speak(C, V, p, r) {
     const o = r[4] || {}, to = V.cast[o.at] || this.to(C, p), you = to?.sex || 'm', K = this.g.scape?.talk; V.mood += clamp((o.mood ?? (o.sad ? .2 : .32))-V.mood, -.3, .3); p.mood = clamp(V.mood); let s = 2; if (o.kind) { s = this.kind(C, p, o.kind); this.act(C, p, HANDS.hear, s); this.look(C, p, s); return s; }
     let q = r; if (r[2][0] === '%') { q = this.news(C, V, p) || ['', '', 'היה יום ארוך.', 'It was a long day.', {}]; q = [q[0], q[1], q[2], q[3], {}]; q = [r[0], r[1], q[2], q[3], {}, q[0]]; }
-    const text = [this.id(V, r, q), this.fill(C, V, q[2], 0), this.fill(C, V, q[3], 1), { shout:V.mood > .78 }]; this.stats.lines++; s = K ? K.line(p, text, you, to, { side:C.state === 'walk' || C.state === 'sit', loose:true, loud:'normal', s:K.V.length(gender(text[1], p.sex, you), text[0], p, you) }) || .3 : (p.speak(text[lang() === 'en' ? 2 : 1], 1500+q[2].length*70), 1.5+q[2].length*.07); if (this.log.length < 400) this.log.push([this.T|0, C.id, r[1], p.sex, gender(text[1], p.sex, you), text[0]]);
+    const text = [this.id(V, r, q), this.fill(C, V, q[2], 0), this.fill(C, V, q[3], 1), { shout:V.mood > .78 }]; this.stats.lines++; s = K ? K.line(p, text, you, to, { side:C.state === 'walk' || C.state === 'sit', loose:true, loud:'normal', s:K.V.lasts(text[0]) || .5+gender(text[1], p.sex, you).length*.064 }) || .3 : (p.speak(text[lang() === 'en' ? 2 : 1], 1500+q[2].length*70), 1.5+q[2].length*.07); if (this.log.length < 400) this.log.push([this.T|0, C.id, r[1], p.sex, gender(text[1], p.sex, you), text[0]]);
     const H = o.do && ACTS[o.do]?.[0] ? null : o.sad ? HANDS.sad : V.mood > .7 ? HANDS.hot : V.mood > .45 ? HANDS.warm : HANDS.calm; if (H) this.act(C, p, H, s); for (const m of C.m) if (m !== p) this.act(C, m, o.sad ? HANDS.hearsad : V.mood > .7 ? HANDS.hearhot : V.mood > .45 ? HANDS.hearwarm : HANDS.hear, s, true); this.look(C, p, s); V.last = p; return s;
   }
   id(V, r, q) { return q[5] || `${V.th?.id || 'x'}.${r[0]}${r.n ? '_'+r.n : ''}`; }
@@ -131,11 +131,23 @@ export class Converse {
   /** the deeds of a conclusion, one after the other; seconds */
   deeds(C, V, L) { let t = 0; for (const [w, v, x] of L) { const A = /both|all/.test(w) ? C.m : [V.cast[w]].filter(Boolean); this.stats.deeds++; this.g.after(t, () => { if (!C.over && A.length) this.deed(C, V, A, v, x); }); t += v in LONG ? LONG[v] : 2.4; } return t; }
   deed(C, V, A, v, x) {
-    const p = A[0], q = V.cast[x] || this.to(C, p); switch (v) {
-      case 'go': { const G = this.K.find?.(p, x); if (G) { C.goal = G; C.plan = x; } C.go(); break; } case 'call': p.hold('phone_talk', 'upper'); this.g.after(6, () => { if (!p.gone && p.arms === 'phone_talk') { p.hold(null); p.arms = null; } }); break;
-      case 'transfer': case 'message': p.hold('phone_text', 'arms'); this.g.after(3.4, () => { if (!p.gone && p.arms === 'phone_text') { p.hold(null); p.arms = null; } if (v === 'transfer' && p.d2 < 100) this.g.sound.play('coins', { vol:.35 }); }); break;
-      case 'laugh': for (const m of C.m) this.act(C, m, ['laugh', 'laugh_hard'], 3); break; case 'dance': for (const m of A) this.stage(C, V, m, 'clap', 2); break; case 'part': C.until = 0; break; case 'wait': C.stand(+x || 6); break; case 'run': case 'race': C.slow = 2.6; this.g.after(5, () => { C.slow = 1; }); break;
-      default: if (ACTS[v]) this.stage(C, V, p, v, 2); else if (q && q !== p) C.duet(p, q, v); }
+    const p = A[0], q = V.cast[x] || this.to(C, p), g = this.g, L = g.life, hold = (o, c, s, m = 'upper') => { o.hold(c, m); g.after(s, () => { if (!o.gone && o.arms === c) { o.hold(null); o.arms = null; } }); }, pair = k => q && q !== p ? C.duet(p, q, k) : 0, near = (r, f) => { let b = null, bd = r*r; for (const o of g.people.near) { if (C.m.includes(o) || !o.alive || o.rag || o.brain || o.gone || o.say > this.T || !/^(walk|watch|chat|stand|sit)$/.test(o.state) || f && !f(o)) continue; const d = dist2(o.x, o.z, p.x, p.z); if (d < bd) { bd = d; b = o; } } return b; };
+    switch (v) {
+      case 'go': C.head(x) || C.go(); break; case 'bus': case 'join': C.head(v === 'join' ? 'rally' : 'bus') || C.go(); break; case 'back': C.back(); break; case 'sit': C.head('bench') || C.stand(8); break; case 'buy': C.head(x in PLACES ? x : 'shop', { who:p }) || C.go(); break;
+      case 'part': C.until = 0; break; case 'wait': C.stand(+x || 6); break; case 'run': case 'race': C.go(); C.slow = 2.6; g.after(5, () => { C.slow = 1; }); break; case 'leave': { const S = g.rally?.stage; C.goal = S ? { x:p.x*2-S.x, z:p.z*2-S.z } : null; C.go(); break; }
+      case 'call': case 'ambulance': case 'police': this.phone(C, p, v === 'call' ? 'call_open call_mid call_mid call_end' : v === 'police' ? 'call_police call_end' : 'call_help call_end'); break;
+      case 'transfer': case 'message': hold(p, 'phone_text', 3.4, 'arms'); if (v === 'transfer') g.after(3, () => { if (p.d2 < 100) g.sound.play('coins', { vol:.35 }); if (q && q !== p && !q.gone) { q.lookAt(p.x, (p.y ?? 0)+1.2, p.z, 1); hold(q, 'phone_text', 2, 'arms'); } }); break;
+      case 'photo': C.stand(5); C.talks = p; g.after(.7, () => { if (p.gone || p.rag) return; for (const m of C.m) if (m !== p) { m.lookAt(p.x, (p.y ?? 0)+1.6, p.z, 3); this.act(C, m, ['laugh', 'wave_1', 'hands_up'], 2.4); } p.gesture('take_picture', { mask:'upper', fade:.25, once:true }); g.after(1.7, () => { if (p.d2 < 200) g.sound.play('camera.shutter', { vol:.35 }); }); }); break;
+      case 'film': C.stand(6); hold(p, 'film', 5.5); break; case 'search': this.stage(C, V, p, 'bag', 3); break; case 'lend': case 'giveback': case 'share': pair('give'); break; case 'swap': g.after(pair('give')+.2, () => { if (!C.over && q) C.duet(q, p, 'give'); }); break; case 'bet': pair('shake'); break;
+      case 'apologise': this.stage(C, V, p, 'heart', 1); g.after(1.1, () => { if (!C.over) pair(/boss|colleagues|neighbours|date|met/.test(C.tie) ? 'shake' : 'hug'); }); break; case 'hide': p.gesture('hands_mouth', { mask:'upper', fade:.2, once:true }); p.lookAt(p.x-Math.sin(p.yaw)*4, (p.y ?? 0)+.6, p.z-Math.cos(p.yaw)*4, 3); break;
+      case 'follow': { const o = near(26, o => o.state === 'walk' && !o.co); if (o) { C.goal = { get x() { return o.x; }, get z() { return o.z; }, on:true }; C.slow = 1.2; g.after(22, () => { C.slow = 1; if (C.goal?.on) C.goal = null; }); } C.go(); break; }
+      case 'ring': { let D = null, bd = 1e9; L?.find.entrances(p.x, p.z, 22, t => { const d = dist2(t.x, t.z, p.x, p.z); if (d < bd) { bd = d; D = t; } }); if (D) C.to_({ kind:'ring', x:D.x+Math.sin(D.yaw)*1.4, z:D.z+Math.cos(D.yaw)*1.4, verb:'ring', t:D, eye:D }, { who:p }); break; }
+      case 'ask': case 'confront': case 'argue': { const o = near(v === 'ask' ? 7 : 12, o => !o.co || o.co !== C); if (o) { g.people.stop(o, 6, p.x, p.z); C.to_({ kind:v, x:o.x+(p.x-o.x)*.2, z:o.z+(p.z-o.z)*.2, verb:v === 'ask' ? 'way' : 'complain', t:o, eye:o }, { who:p }); } break; }
+      case 'askhero': if (dist2(p.x, p.z, g.player.x, g.player.z) < 49 && !g.player.car) { C.stand(7); L?.say(p, 'ask_hero', 0, 'player'); } break; case 'taxi': C.stand(4); p.gesture('wave_1', { mask:'upper', fade:.2, once:true }); break; case 'scooter': case 'help': C.go(); break;
+      case 'laugh': for (const m of C.m) this.act(C, m, ['laugh', 'laugh_hard'], 3); break; case 'dance': C.stand(6); g.after(.6, () => { for (const m of A) if (!m.gone && !m.rag && m.state === 'watch') { m.act(one(['dance_cool', 'hora_l', 'clap_1']), { fade:.3 }); g.after(4.6, () => { if (!m.gone && !m.rag && m.pose) m.act(null, { fade:.4 }); }); } }); break;
+      default: if (ACTS[v]) this.stage(C, V, p, v, 2); else pair(v); }
   }
+  /** a call, of which one hears one half: rows of data/dialogue/company.js */
+  phone(C, p, kinds) { const L = words(kinds), next = i => { if (p.gone || p.rag || p.arms !== 'phone_talk') return; if (i >= L.length) { p.hold(null); p.arms = null; return; } const K = this.g.scape?.talk, l = p.d2 < 200 && K?.L.pick([L[i]], p, K.ctx(p), K.V), s = l ? K.line(p, l, 'm', null) : 1.6; this.g.after(s+1+R()*1.4, () => next(i+1)); }; p.hold('phone_talk', 'upper'); this.g.after(.9, () => next(0)); }
 }
-const LONG = { go:.3, call:5, transfer:3.4, hug:3.2, hugs:3.2, long:4.8, kiss:2.8, laugh:3, cry:4, comfort:4, race:4, run:4, part:.2, wait:1 };
+const LONG = { go:.3, call:12, ambulance:7, police:7, photo:4, film:5, search:3.4, swap:3.6, apologise:4.4, ring:.3, ask:.3, confront:.3, argue:.3, buy:.3, bus:.3, join:.3, back:.3, sit:.3, dance:5, transfer:3.4, hug:3.2, hugs:3.2, long:4.8, kiss:2.8, laugh:3, cry:4, comfort:4, race:4, run:4, part:.2, wait:1 };
