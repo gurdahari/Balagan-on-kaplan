@@ -74,7 +74,7 @@ def units(a):
     """all texts; the exporter of the dialogue folder resolves brackets and adds vowel signs; cast.js describes the roles"""
     root = os.path.abspath(a.texts or ROOT); run = lambda *c: json.loads(subprocess.run(['node', *c], capture_output=True, text=True, check=True).stdout)
     X = run(HERE+'/more.mjs') if root == ROOT else dict(units=[], rates={}, scenes=None)
-    return run(root+'/tools/dialogue/spoken.mjs')+X['units'], (X['rates'], X['scenes']), run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
+    return run(root+'/tools/dialogue/spoken.mjs')+X['units']+(__import__('sounds').units() if root == ROOT else []), (X['rates'], X['scenes']), run('--input-type=module', '-e', f"import {{ CAST }} from {json.dumps('file://'+root+'/game/data/dialogue/cast.js')}; console.log(JSON.stringify(CAST))")
 name = lambda t: '|'.join([t['id'], t['voice'], t['to'] or ''])
 text = lambda t: t['u'].get('say') or t['u']['he']
 def chosen(a, all=False):
@@ -169,7 +169,7 @@ def alike(S, names):
     d = lambda a, b: float(np.sqrt(((F[a][0]-F[b][0])**2).mean())/3+abs(F[a][1]-F[b][1])/3+(cast.P[a]['age'] != cast.P[b]['age'])*1.2+3*('_' in a+b))          # an accent is never like another voice
     return {v:sorted((w for w in F if w != v and w not in ('hero', 'cop_m', 'cop_f') and cast.P[w]['sex'] == cast.P[v]['sex'] and d(v, w) < 2.6), key=lambda w: d(v, w)) for v in F}
 # in which order the game fetches the packs while it runs; what is not in the list comes last
-FIRST = 'people hero missions road life talk scenes menu fight police protest'.split()
+FIRST = 'sounds people hero missions road life talk scenes menu fight police protest'.split()
 def pack(a):
     """finished files are not touched again, so that the repository does not grow with every run: new lines go into new files, only the last small file of a kind is filled up"""
     S = load(f'{WORK}/state.json', {}); old = {} if a.all else load(SHIPPED, {}); T = {name(t):t for t in chosen(a, True)}; good = lambda n: S.get(n, {}).get('ok') and S[n]['text'] == text(T[n]) and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")
@@ -186,7 +186,7 @@ def pack(a):
             if size+s > GROUP and G[-1]: G.append([]); size = 0
             G[-1].append(n); size += s
         for i, g in enumerate(G):
-            nm = f'{f}_{k+i}'; os.makedirs(OUT, exist_ok=True); at, d = tape.join([tape.level(clip(S[n]), tape.RATE, -15.5 if T[n]['u'].get('shout') else -18) for n in g], f'{OUT}/{nm}.mp3', kbit=a.kbit)
+            nm = f'{f}_{k+i}'; os.makedirs(OUT, exist_ok=True); at, d = tape.join([tape.level(clip(S[n]), tape.RATE, T[n]['u'].get('lufs') or (-15.5 if T[n]['u'].get('shout') else -18)) for n in g], f'{OUT}/{nm}.mp3', kbit=a.kbit)
             for n, (s, l) in zip(g, at): new[n] = dict(group=nm, start=round(s, 3), secs=round(l, 3), text=text(T[n]), key=S[n]['key'], cut=S[n].get('cut'), model=S[n]['model'])
             print(nm, len(g), 'lines', f"{len(d)/tape.RATE:.0f} s, {os.path.getsize(f'{OUT}/{nm}.mp3')/1e6:.2f} MB, peak {tape.db(abs(d).max()):.1f} dBFS", flush=True)
     near = alike(S, [n for n in new if n in S and os.path.exists(f"{WORK}/raw/{S[n]['key']}.flac")]); used = sorted({q['group'] for q in new.values()}, key=lambda g: (next((i for i, f in enumerate(FIRST) if g.startswith(f)), 99), g.rsplit('_', 1)[0], int(g.rsplit('_', 1)[1])))

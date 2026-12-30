@@ -35,53 +35,30 @@ _p('ru_m', 'm', 'adult', 'from Kharkiv, thirty years here', 'guard driver', w=.4
 _p('ru_f', 'f', 'adult', 'low, flat, nothing surprises her', 'olim_ru cashier', w=.4)
 _p('fr_f', 'f', 'old', 'from Lyon, elegant', 'olim_fr', w=.2)
 _p('en_m', 'm', 'young', 'from Toronto, polite', 'olim_en tourist', w=.2)
-# the second cast: 46 more people of the city. Most of them speak with a voice of another language, so their Hebrew has an accent
-_p('mo_f', 'f', 'old', 'Moroccan grandmother, warm, a little rough', 'grandma neighbour trader customer', w=0.7)
-_p('mo_m', 'm', 'old', 'Moroccan grandfather, gentle', 'grandpa resident neighbour', w=0.7)
+# the rest of the Hebrew voices, and real accents: the voice comes from the same country as the person. Few lines each
 _p('ye_m', 'm', 'old', 'Yemenite grandfather from Kerem HaTeimanim', 'grandpa baker veteran resident', w=0.7)
-_p('po_f', 'f', 'old', 'Polish grandmother, over eighty', 'grandma customer resident', w=0.7)
 _p('po_m', 'm', 'old', 'Polish grandfather, tired, hoarse', 'grandpa pedestrian veteran', w=0.6)
 _p('iq_m', 'm', 'old', 'Iraqi grandfather from Ramat Gan, backgammon', 'grandpa trader kiosk falafel_rival', w=0.7)
 _p('fa_f', 'f', 'old', 'Persian grandmother, cooks for twenty', 'grandma customer seller', w=0.6)
-_p('ro_m', 'm', 'old', 'Romanian pensioner on his bench', 'grandpa resident pedestrian', w=0.6)
-_p('tu_f', 'f', 'old', 'grandmother from Izmir, lives in Jaffa', 'grandma seller trader neighbour', w=0.6)
-_p('de_m', 'm', 'old', 'Yekke, always on time', 'pedestrian resident customer veteran', w=0.6)
-_p('hu_m', 'm', 'old', 'chairman of the house committee, from Budapest', 'neighbour resident inspector', w=0.6)
-_p('es_f', 'f', 'old', 'grandmother from Buenos Aires', 'grandma customer', w=0.5)
 _p('es_m', 'm', 'young', 'from Rosario, grills on the roof', 'waiter busker cyclist musician tourist', w=0.7)
 _p('bb_f', 'f', 'old', 'Russian grandmother', 'grandma neighbour olim_ru', w=0.6)
-_p('en_g', 'm', 'old', 'Russian engineer on pension', 'grandpa guard veteran', w=0.5)
 _p('fr_y', 'f', 'young', 'French, new here', 'olim_fr first_timer waiter customer florist', w=0.6)
-_p('fr_m', 'm', 'adult', 'French baker', 'baker olim_fr waiter', w=0.6)
 _p('us_f', 'f', 'adult', 'American, three years here', 'olim_en dog_walker hitech caller', w=0.6)
 _p('fi_f', 'f', 'adult', 'carer from the Philippines', 'customer passer resident', w=0.5)
-_p('in_f', 'f', 'adult', 'carer from India', 'customer passer resident', w=0.5)
-_p('er_m', 'm', 'adult', 'washes dishes in three kitchens, from Asmara', 'cleaner builder waiter', w=0.6)
 _p('pa_m', 'm', 'adult', 'pharmacist from Jaffa', 'pharmacist driver medic', w=0.7)
-_p('ja_m', 'm', 'young', 'cook of a fish restaurant in Jaffa', 'shawarma waiter arab_israeli falafel', w=0.7)
-_p('dr_f', 'f', 'adult', 'doctor from Nazareth', 'medic ambulance arab_israeli customer', w=0.7)
-_p('ge_m', 'm', 'adult', 'Georgian host', 'kiosk baker trader driver', w=0.7)
-_p('uz_m', 'm', 'adult', 'Bukharian barber', 'barber resident trader', w=0.7)
-_p('yi_m', 'm', 'young', 'religious, sings his sentences', 'haredi passer customer student', w=0.6)
 _p('m14', 'm', 'young', 'young man from Bat Yam', 'scooter_rider delivery fan student')
-_p('m15', 'm', 'young', 'young man from Holon', 'delivery phone_repair student fan')
-_p('m16', 'm', 'young', 'soldier on leave', 'soldier_on_leave student first_timer passenger')
-_p('m17', 'm', 'adult', 'reservist, deep', 'guard organiser builder driver')
-_p('m18', 'm', 'adult', 'taxi driver', 'taxi sherut driver bus_driver')
-_p('m19', 'm', 'adult', 'stall holder of the Carmel market, rough throat', 'trader seller flag_seller corn_seller fan', w=0.7)
-_p('m20', 'm', 'young', 'DJ at five in the morning', 'musician busker tel_aviv_hipster drummer', w=0.7)
-_p('m21', 'm', 'adult', 'bachelor, tipsy', 'customer resident passenger caller', w=0.8)
-_p('m22', 'm', 'adult', 'fan without a voice', 'fan thug driver', w=0.7)
-_p('m23', 'm', 'adult', 'estate agent', 'hitech resident host_shop parking_attendant')
-_p('m24', 'm', 'adult', 'leads a team in hi-tech', 'hitech customer resident')
 _p('m25', 'm', 'old', 'professor of Ramat Aviv', 'veteran customer resident detective', w=0.6, clean=True)
-_p('m26', 'm', 'old', 'old man of a kibbutz', 'veteran grandpa pedestrian', w=0.6)
-_p('f11', 'f', 'adult', 'hairdresser, sharp', 'clothes seller customer resident')
 _p('f12', 'f', 'young', 'law student', 'student reporter activist_for', clean=True)
-_p('f13', 'f', 'young', 'waitress after a double shift', 'waiter barista passenger')
-_p('f14', 'f', 'adult', 'yoga teacher', 'tel_aviv_hipster florist busker', w=0.8)
-_p('f15', 'f', 'adult', 'Pilates teacher without mercy', 'customer organiser inspector resident')
-_p('f16', 'f', 'young', 'student, parents from Gondar', 'student ethiopian_israeli organiser')
+# only laughs, coughs and the like, never a word
+_p('s_m1', 'm', 'young', 'sounds', extra=True)
+_p('s_m2', 'm', 'young', 'sounds', extra=True)
+_p('s_m3', 'm', 'adult', 'sounds', extra=True)
+_p('s_m4', 'm', 'adult', 'sounds', extra=True)
+_p('s_f1', 'f', 'adult', 'sounds', extra=True)
+_p('s_f2', 'f', 'young', 'sounds', extra=True)
+_p('s_f3', 'f', 'adult', 'sounds', extra=True)
+_p('s_f4', 'f', 'old', 'sounds', extra=True)
+_p('s_f5', 'f', 'old', 'sounds', extra=True)
 # one job only
 _p('hero', 'm', 'adult', 'the player: around thirty, dry, quick, tired of everything, likeable', 'hero', extra=True)
 _p('cop_m', 'm', 'adult', 'official on top, tired underneath, gets through a megaphone', 'police yasam dispatcher rider_police', extra=True)
@@ -135,6 +112,7 @@ def takes(units, roles={}, done=(), rates={}, scenes=None):
     """the list of recordings [{ id, voice, to, level, u, heard }]: level 1 = every line once, as said to a man (the player is one); 2 = everyday lines a second time, until every voice of the circle has one of the kind; 9 = as said to a woman.
     Lines of a kind are dealt evenly over all who suit them. done = names of recordings that exist, id|voice|to: those keep their voice"""
     ways, talks, kinds, out, has, weight, old = {}, {}, collections.OrderedDict(), [], collections.Counter(), collections.Counter(), {}
+    noise = [u for u in units if u['type'] == 'sound']; units = [u for u in units if u['type'] != 'sound']
     for u in units: ways.setdefault(u['id'], []).append(u)
     def way(id, sex, to): return next((u for u in ways[id] if u['sex'] in (sex, 'any') and u['to'] in (to, 'any')), None)
     def put(id, v, to, level):
@@ -192,5 +170,6 @@ def takes(units, roles={}, done=(), rates={}, scenes=None):
         for id in ids:
             k = ways[id][0].get('person', 0); others = [v for q, v in cast.items() if q != k]; to = P[others[0]]['sex'] if len(others) == 1 else 'm'; v = cast[k]; u = way(id, P[v]['sex'], to) or way(id, P[v]['sex'], 'm') or way(id, P[v]['sex'], 'f') or ways[id][0]
             out.append(dict(id=id, voice=v, to=None, level=1, u=u, heard=.1+rates.get(kind, .5)**3*.4))
+    out[:0] = [dict(id=u['id'], voice=v, to=None, level=1, u=u, heard=20., model='turbo') for u in noise for v in u['voices']]
     for t in out: t['model'] = t.get('model') or model(t['u'], [ways[i][0] for i in talks.get(t['u']['kind'], ()) if i != t['id']] if t['u']['type'] == 'talk' else ())
     return out
