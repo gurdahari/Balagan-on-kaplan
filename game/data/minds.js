@@ -5,6 +5,7 @@
 //   bad = something about the happening is unpleasant · rival = the target belongs to the other camp
 //   and  heat (how hot a rally is, 0 everywhere else)  tie (what I think of the target, -1..1) tieto (of the one it was done to) mine (it was done to me) did (I did it) close (1 beside it .. 0 far off) crowd old night wet again
 import * as K from './kaplan.js';
+import { TROUBLES, PRIVATE, NEWS } from './citylogic.js';
 export const FEEL = ['anger','fear','joy','sad','guilt','love','wonder'], TRAITS = ['brave','kind','hot','curious','greedy','lawful','proud','funny','shy'], NEEDS = ['hurry','hunger','tired','lonely','broke'];
 export const DIMS = ['pain','loss','rude','good','law','risk','fun','show','noise','warm','need','loot','mess'];
 
@@ -182,7 +183,7 @@ export const DEEDS = {
   callin:{ kind:'call', at:'cousin', on:'insult shove blow threat demand fine theft accuse', if:'!i:called mine has:phone !i:police !i:old', w:'anger .7 fear .5 proud .4 brave -.6 shy .1 loss .3', min:.4, k:.35, s:4, max:1, does:'call:cousin my:anger-.1', he:'{התקשר|התקשרה} לבן דוד', en:"rang a cousin" },
   callmum:{ kind:'call', at:'mum', on:'fall breakup stoodup fine crash theft bump spill cry', if:'!i:called mine has:phone !i:old', w:'sad .9 pain .7 fear .3 loss .3 proud -.6 funny .1', min:.33, k:.3, s:4, max:1, does:'call:mum my:sad-.2', he:'{התקשר|התקשרה} לאמא', en:"rang {his|her} mother" },
   // ---- wishes and profit
-  steal:{ kind:'theft', at:'thing', if:'!did t:loot t:dropped !i:police', w:'loot 1 greedy 1.2 broke .6 lawful -1.3 kind -.7 fear -.4 brave .2', min:1.13, k:.55, s:1.6, far:1.2, max:1, does:'keep', run:.3 },
+  steal:{ kind:'theft', at:'thing', if:'!i:honest !did t:loot t:dropped !i:police', w:'loot 1 greedy 1.2 broke .6 lawful -1.3 kind -.7 fear -.4 brave .2', min:1.13, k:.55, s:1.6, far:1.2, max:1, does:'keep', run:.3 },
   pocket:{ kind:'theft', at:'any', on:'music dance jam blow crash shout insult propose arrest', if:'!mine !did crowd>.4 t:person !t:old t:has:loot !i:police tie<.15', w:'greedy 1.3 broke .8 lawful -1.6 kind -1 show .4 brave .4', min:1.4, k:.5, s:2, far:.9, max:1, does:'take unseen', he:'{שלף|שלפה} ל%t את %W מהכיס', en:"picked %t's pocket and got %W" },
   pickup:{ kind:'found', at:'thing', if:'!did t:dropped', w:'loot .7 curious .4 lawful .3 kind .4 hurry -.3 shy -.1', b:.1, min:.38, k:.3, s:1.6, far:1.2, max:1, does:'keep', say:'pickup', he:'{הרים|הרימה} את %W', en:"picked up %W" },
   chase:{ at:'who', on:'theft snatch loose unpaid wind', if:'!did seen !t:police !i:old', w:'mine .5 loss .6 brave .7 anger .5 lawful .4 tieto .4 fun .3 tired -.6 fear -.7 hurry -.2', b:.15, min:.9, k:.5, s:5, far:25, max:2, does:'catch', run:1 },
@@ -302,11 +303,11 @@ export const PLACES = {
 /** how it begins. The game has a hundred other beginnings (the player, scenes, traffic); this list is for the test and for far away. w = how often */
 export const STARTS = [
   { kind:'spill', who:'person has:drink', to:'person', acc:1, w:3, does:'wet spend' }, { kind:'bump', who:'person', to:'person', acc:1, w:2 }, { kind:'loose', who:'dog leash', w:2, does:'free' }, { kind:'fall', who:'person !old', w:1.4, does:'mydown' }, { kind:'lost', who:'person has:loot', w:2, does:'dropit' },
-  { kind:'theft', who:'person single', to:'person has:loot !old', w:.5, does:'take' }, { kind:'theft', who:'person single', to:'person has:loot !old', w:.5, does:'take unseen' }, { kind:'topple', who:'person', thing:'topple', w:.5, does:'unseen' }, { kind:'compliment', who:'person', to:'person', w:1.6 }, { kind:'music', who:'musician', w:1.6 }, { kind:'horn', who:'driver', to:'person', w:1.2 }, { kind:'topple', who:'person', thing:'topple', acc:1, w:1.6 },
+  { kind:'theft', who:'person single !honest', to:'person has:loot !old', w:.5, does:'take' }, { kind:'theft', who:'person single !honest', to:'person has:loot !old', w:.5, does:'take unseen' }, { kind:'topple', who:'person', thing:'topple', w:.5, does:'unseen' }, { kind:'compliment', who:'person', to:'person', w:1.6 }, { kind:'music', who:'musician', w:1.6 }, { kind:'horn', who:'driver', to:'person', w:1.2 }, { kind:'topple', who:'person', thing:'topple', acc:1, w:1.6 },
   { kind:'snatch', who:'animal', to:'person has:food', w:1.8, does:'take' }, { kind:'insult', who:'person', to:'person', w:1 }, { kind:'propose', who:'date', to:'couple', w:.35, k:.7 }, { kind:'wind', to:'person has:wind', w:1.2, does:'dropit' }, { kind:'cutin', who:'person', to:'person', w:1.5 },
   { kind:'roll', who:'person', to:'person has:roll', acc:1, w:1.4, does:'spend' }, { kind:'jam', who:'driver', w:1 }, { kind:'fine', who:'inspector', to:'driver', w:1.6 }, { kind:'stoodup', who:'date', to:'couple', w:.6 }, { kind:'shout', who:'person', to:'person', w:1 }, { kind:'litter', who:'person has:food', w:.8, does:'spend' },
   { kind:'gift', who:'person has:gift', to:'person', not:'tissue', w:1, does:'give' }, { kind:'pee', who:'dog', thing:'topple', w:.8 }, { kind:'flirt', who:'single', to:'single', w:.9 }, { kind:'rain', w:.6 }, { kind:'crash', who:'driver', to:'driver', acc:1, w:.35, k:.45 }, { kind:'cry', who:'person', w:.8 }, { kind:'weird', who:'person', w:.7 }, { kind:'unpaid', who:'person', to:'shop', w:.7 }, { kind:'chant', who:'camp', w:.8 },
 ];
 // ------------------------------------------------------------------ rows that belong to one place
-for (const [a, b] of [[KINDS, K.KINDS],[DEEDS, K.DEEDS],[GOODS, K.GOODS],[ROLES, K.ROLES],[PLACES, K.PLACES]]) Object.assign(a, b); STARTS.push(...K.STARTS);
+for (const [a, b] of [[KINDS, TROUBLES],[KINDS, PRIVATE],[KINDS, NEWS.KINDS],[DEEDS, NEWS.DEEDS],[KINDS, K.KINDS],[DEEDS, K.DEEDS],[GOODS, K.GOODS],[ROLES, K.ROLES],[PLACES, K.PLACES]]) Object.assign(a, b); STARTS.push(...K.STARTS, ...NEWS.STARTS); for (const d in NEWS.ALSO) DEEDS[d].on += ' '+NEWS.ALSO[d];
 for (const f in K.FIGS) ROLES['fig_'+f] = K.FIGS[f]; for (const f in K.OLD) ROLES['fig_'+f+'_old'] = K.OLD[f]; for (const f in ROLES) if (f.startsWith('fig_')) ROLES[f][2] += ' fig'; for (const d in K.ALSO) DEEDS[d].on += ' '+K.ALSO[d]; for (const d in K.HOT) if (DEEDS[d]) DEEDS[d].w += ' heat '+K.HOT[d];
