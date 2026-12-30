@@ -45,6 +45,13 @@ def ring_box(o):
     a = np.arange(N(12, 6)) / N(12, 6) * 2 * pi; o.add(B(tube(np.stack([.0270 + .0085 * np.cos(a), .0085 * np.sin(a), 0 * a], 1), .0011, 'e8c050', METAL, 4, 3, closed=True)), B(ico(.0042, 0, 'f2f8ff', METAL, 10).mv(.0385, 0, 0))); o.tip = tuple(c + [x0 + .038, 0, 0])
 
 
+@item('milk_carton', 1.0, 'food drink', 'box')
+def milk_carton(o):
+    """a litre of oat milk: square body with a band, gable with its flat ridge, screw cap"""
+    w, h, y0 = .070, .165, -.075; y1 = y0 + h; q = w / 2; B = lambda y, t, e, col: rbox((w + e, t, w + e), .003, col, PLASTIC, c=(0, y, 0)); o.add(B(y0 + h / 2, h, 0, 'e9dfc8'), B(y0 + .070, .060, .0012, '4f8a78'), B(y0 + .106, .008, .0016, 'c98a3a'))
+    o.add(prism([(-q, y1 - .001), (q, y1 - .001), (.0015, y1 + .040), (.0015, y1 + .056), (-.0015, y1 + .056), (-.0015, y1 + .040)], w - .001, 'e9dfc8', PLASTIC, ax='x'), lathe([(.0125, 0), (.0125, .013), (0, .013)], '4f8a78', PLASTIC, N(14, 7), N(14, 7)).rx(48).mv(0, y1 + .020, q * .52)); o.tip = (0, y1 + .05, 0)
+
+
 @item('cake', 1.4, 'food birthday throw', 'cyl')
 def cake(o):
     """birthday cake on its board; part `flames` = the burning candles"""

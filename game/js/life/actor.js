@@ -3,6 +3,8 @@ import { clamp, damp, dampAngle, wrap, dist2, smooth } from '../core/util.js';
 import { walk } from '../missions/nav.js';
 import { heardBy } from './script.js';
 const R = Math.random, any = L => L[Math.floor(R()*L.length)];
+/** value of a track [[t, a, b]..] at the time t */
+const at = (L, t, k) => { let i = 1; while (i < L.length-1 && L[i][0] < t) i++; const a = L[i-1], b = L[i] || a, f = b[0] > a[0] ? clamp((t-a[0])/(b[0]-a[0])) : 0; return a[k]+(b[k]-a[k])*f; };
 /** what is played while a motion does not exist (yet) */
 const ALT = { cry_sit:'sit_hurt', cry_stand:'facepalm', hug_long:'hug', rega:'stop_hand', shrug:'fid_shrug', wave_off:'wave_2', propose:'kneel_help', hands_mouth:'cover_nose', throw_drink:'throw_low', wipe_face:'facepalm', search_pockets:'fid_look_1', look_watch:'fid_scratch', kiss:'hug', hug_lift:'hug', arm_shoulder:null, shake_head:'fid_neck', tug:'push', air_guitar:'dance_cool', sit_down:null, stand_up:null };
 /** motions of the whole body that are made for a seat; everything else only moves the arms of somebody who sits */
@@ -19,12 +21,12 @@ export class Actor {
   info(n) { return this.g.people.lib.get(n, this.p.sex); }
   // ------------------------------------------------------------------ motions
   /** what the body does when nothing else is asked for */
-  pose(n) { this.base = this.clip(n); if (!this.till && !this.moving) this.rest(.35); }
+  pose(n) { this.base = this.clip(n); const d = this.base && !this.seat && !this.moving && this.clip(n+'_down'); if (d) { this.p.act(d, { once:true, next:this.base, fade:.25 }); this.till = this.T+this.info(d).dur; return this.info(d).dur; } if (!this.till && !this.moving) this.rest(.35); return 0; }
   rest(fade = .35) { const p = this.p; if (this.seat) { const b = this.base; if (b && SEAT.test(b)) { p.act(b, { fade }); if (p.arms) this.arms(null); } else { p.act(this.sitting, { fade }); this.arms(b); } } else { p.act(this.base && !this.moving ? this.base : null, { fade }); if (this.lay && !this.moving) this.arms(null); } }
   arms(n, mask = 'arms') { const p = this.p; n = this.clip(n); if (p.arms === n) return; p.hold(n, n ? mask : undefined); if (!n) p.arms = null; this.lay = !!n; }
   /** plays a motion; loops last `s` seconds. Returns the seconds it takes */
   act(n, s) {
-    n = this.clip(n); if (!n) return s || .3; const c = this.info(n), p = this.p, d = c.loop ? s || 3 : c.dur; if (this.seat) { if (SEAT.test(n)) p.act(n, { fade:.35 }); else if (c.loop) this.arms(n); else p.gesture(n, { mask:'upper', w:1, fade:.25 }); } else if (this.moving) { if (c.loop) this.arms(n, 'upper'); else p.gesture(n, { mask:'upper', w:1, fade:.2 }); } else { if (this.lay) this.arms(null); p.act(n, c.loop ? { fade:.35 } : { once:true, next:'loco', fade:.25 }); }
+    n = this.clip(n); if (!n) return s || .3; const c = this.info(n), p = this.p, d = c.loop ? s || 3 : c.dur; if (this.seat) { if (SEAT.test(n)) p.act(n, { fade:.35 }); else if (c.loop) this.arms(n); else p.gesture(n, { mask:'upper', w:1, fade:.25 }); } else if (this.moving) { if (c.loop) this.arms(n, 'upper'); else p.gesture(n, { mask:'upper', w:1, fade:.2 }); } else { if (this.lay) this.arms(null); p.act(n, c.loop ? { fade:.35 } : { once:true, next:'loco', fade:.25 }); if (c.path || c.turn) this.along(c); }
     this.till = this.T+d-(c.loop ? 0 : .22); return d;
   }
   /** a short motion on top of whatever the body does */
@@ -45,15 +47,21 @@ export class Actor {
   lose(n) { const w = this.held(n), L = this.p.wear; if (w) L.splice(L.indexOf(w), 1); return w; }
   // ------------------------------------------------------------------ seats
   sitting = 'sit_chair';
+  /** the body follows the way that belongs to a motion: c.path = [[t, left, ahead]..], c.turn = [[t, degrees to the left]..] */
+  along(c, o = {}) { const p = this.p; this.slide = { c, t:0, d:c.dur, x:p.x, z:p.z, y0:this.y, y1:o.y ?? this.y, yaw:o.yaw ?? p.yaw, k:o.k ?? 1, then:o.then }; }
+  /** to a point within some tenths of a second, then what comes next */
+  shift(b, yaw, d, then, v = 0) { const p = this.p; this.slide = { a:[p.x, this.y, p.z], b, yaw, t:0, d:Math.max(.05, d), v, then }; }
   /** puts the person on a seat at once (nobody looks) or lets them sit down */
   sit(s, now) {
-    const p = this.p, y = s.bench ? s.y : s.y+s.h-.55, at = [s.x+Math.sin(s.yaw)*.03, y, s.z+Math.cos(s.yaw)*.03]; this.seat = s; this.path = this.goal = null; if (s.bench) { s.bench.occ = (s.bench.occ || 0)+1; p.spot = s.bench; } else p.spot = s; s.occ = s.bench ? 1 : (s.occ || 0)+1; this.st = p.state = 'sit'; p.v = 0; this.sitting = s.tb && s.h < .6 ? any(['sit_table','sit_chair']) : 'sit_chair'; this.turn = undefined;
-    if (now) { [p.x, p.y, p.z] = at; p.yaw = s.yaw; this.rest(0); return 0; } const c = this.clip('sit_down'); this.slide = { a:[p.x, p.y ?? this.g.city.T(p.x, p.z)+.14, p.z], b:at, yaw:s.yaw, t:0, d:c ? this.info(c).dur : .75 }; if (c) p.act(c, { once:true, next:this.sitting, fade:.2 }); else p.act(this.sitting, { fade:.6 }); return this.slide.d+.1;
+    const p = this.p, y = s.bench ? s.y : s.y+s.h-.55, f = [Math.sin(s.yaw), Math.cos(s.yaw)], at = [s.x+f[0]*.03, y, s.z+f[1]*.03]; this.seat = s; this.path = this.goal = null; if (s.bench) { s.bench.occ = (s.bench.occ || 0)+1; p.spot = s.bench; } else p.spot = s; s.occ = s.bench ? 1 : (s.occ || 0)+1; this.st = p.state = 'sit'; p.v = 0; this.sitting = s.tb && s.h < .6 ? any(['sit_table','sit_chair']) : 'sit_chair'; this.turn = undefined; const end = () => { [p.x, p.y, p.z] = at; p.yaw = s.yaw; p.v = 0; this.rest(now ? 0 : .3); };
+    if (now) { end(); return 0; } const c = this.clip('sit_down') && this.info('sit_down'), k = s.tb ? .5 : 1; if (!c) { p.act(this.sitting, { fade:.6 }); this.shift(at, s.yaw, .75, end); return .85; }
+    const F = [at[0]+f[0]*.4*k, this.g.city.T(at[0], at[2])+.14, at[2]+f[1]*.4*k], d = Math.hypot(F[0]-p.x, F[2]-p.z), t = Math.max(.3, d/1.05); this.shift(F, s.yaw, t, () => { p.yaw = s.yaw; p.act('sit_down', { once:true, next:this.sitting, fade:.16 }); this.along(c, { k, y, then:end }); }, d/t); return t+c.dur;
   }
   /** a free spot beside the seat where one stands up and sits down */
   side(s) { const S = this.g.scenes.stage, f = [Math.sin(s.yaw), Math.cos(s.yaw)], l = [f[1], -f[0]]; for (const [a, b] of s.bench ? [[0, .55], [.1, .75]] : [[.62, -.08], [-.62, -.08], [0, -.72], [.55, -.6], [-.55, -.6]]) { const x = s.x+l[0]*a+f[0]*b, z = s.z+l[1]*a+f[1]*b; if (S.free(x, z, .24)) return [x, z]; } return [s.x-f[0]*.7, s.z-f[1]*.7]; }
   rise() {
-    const s = this.seat, p = this.p; if (!s) return 0; const [x, z] = this.side(s), y = this.g.city.T(x, z)+.14, c = this.clip('stand_up'); this.leaveSeat(); this.arms(null); this.st = p.state = 'scene'; p.y = p.y ?? y; this.till = 0; this.slide = { a:[p.x, p.y, p.z], b:[x, y, z], yaw:p.yaw, t:0, d:c ? this.info(c).dur : .7, up:true }; if (c) p.act(c, { once:true, next:'loco', fade:.15 }); else p.act(null, { fade:.45 }); return this.slide.d+.05;
+    const s = this.seat, p = this.p; if (!s) return 0; const [x, z] = this.side(s), y = this.g.city.T(x, z)+.14, c = this.clip('stand_up') && this.info('stand_up'); this.leaveSeat(); this.arms(null); this.st = p.state = 'scene'; p.y = p.y ?? y; this.till = 0; const off = () => { if (this.path || this.goal) p.act(null, { fade:.2 }); }; if (!c) { p.act(null, { fade:.45 }); this.shift([x, y, z], p.yaw, .7, off); return .75; }
+    p.act('stand_up', { once:true, next:'loco', fade:.15 }); if (s.bench) { this.along(c, { y, then:off }); return c.dur; } this.along(c, { y, k:.45, then:() => { const d = Math.hypot(x-p.x, z-p.z), t = Math.max(.25, d/1.1); this.shift([x, y, z], p.yaw, t, off, d/t); } }); return c.dur+.55;
   }
   leaveSeat() { const s = this.seat, p = this.p; if (!s) return; if (p.spot) { p.spot.occ = Math.max(0, (p.spot.occ || 1)-1); p.spot = null; } if (s.bench) s.occ = 0; this.seat = null; }
   // ------------------------------------------------------------------ walking
@@ -69,11 +77,16 @@ export class Actor {
   /** thirty small decisions a second: which way, how fast, around what */
   step(dt, near) {
     const p = this.p, T = this.T, g = this.g; if (p.state !== this.st) { if (this.down) { if (p.state !== 'walk') return; this.down = false; p.state = this.st = 'scene'; p.edge = null; this.rest(.3); } else { this.S.lost(this); return; } }
-    const s = this.slide; if (s) { s.t += dt; const k = smooth(0, 1, s.t/s.d); p.x = s.a[0]+(s.b[0]-s.a[0])*k; p.z = s.a[2]+(s.b[2]-s.a[2])*k; p.y = s.a[1]+(s.b[1]-s.a[1])*k; p.yaw = dampAngle(p.yaw, s.yaw, 9, dt); p.v = 0; if (s.t >= s.d) { this.slide = null; if (this.path && s.up) p.act(null, { fade:.2 }); } return; }
+    const s = this.slide; if (s) { this.glide(s, p, dt); return; }
     if (this.till && T > this.till) { this.till = 0; if (!this.moving) this.rest(.4); else if (this.lay) this.arms(null); } if (this.seat) { p.v = 0; return; }
     let tx, tz, want = 0; const w = this.goal; if (w) { const d = Math.hypot(w.x-p.x, w.z-p.z); if (d < this.gap+(this.keepUp ? .1 : 0)) { if (!this.keepUp) { this.arrive(); } } else { if (d > 26 && !(this.pt > T)) { this.pt = T+2.5; this.path = walk(g, p.x, p.z, w.x, w.z).slice(1, -1).map(q => [q[0], q[2]]); } else if (d < 22) this.path = null; if (!this.path?.length) { tx = w.x; tz = w.z; want = Math.min(this.top, (d-this.gap)*1.7+.45); } } }
     if (this.path?.length) { const q = this.path[0], d = Math.hypot(q[0]-p.x, q[1]-p.z), last = this.path.length === 1; if (d < (last ? .16 : .9)) { this.path.shift(); if (!this.path.length && !this.goal) { this.path = null; this.arrive(); } } else { tx = q[0]; tz = q[1]; want = last ? Math.min(this.top, .4+d*1.9) : this.top; } }
     if (tx !== undefined && want > 0) this.walk(p, tx, tz, want, dt, near); else { p.v = damp(p.v, 0, 9, dt); if (p.v < .1) p.v = 0; if (this.turn !== undefined) { p.yaw = dampAngle(p.yaw, this.turn, 6.5, dt); if (Math.abs(wrap(p.yaw-this.turn)) < .03) this.turn = undefined; } }
+  }
+  glide(s, p, dt) {
+    s.t += dt; if (s.c) { const t = Math.min(s.t, s.d), P = s.c.path, A = s.c.turn, sn = Math.sin(s.yaw), cs = Math.cos(s.yaw), l = P ? at(P, t, 1)*s.k : 0, f = P ? at(P, t, 2)*s.k : 0; p.x = s.x+cs*l+sn*f; p.z = s.z-sn*l+cs*f; p.y = s.y0+(s.y1-s.y0)*smooth(.2, .95, t); p.yaw = s.yaw+(A ? at(A, t, 1)*Math.PI/180 : 0); p.v = 0; }
+    else { const k = s.v ? clamp(s.t/s.d) : smooth(0, 1, s.t/s.d); p.x = s.a[0]+(s.b[0]-s.a[0])*k; p.z = s.a[2]+(s.b[2]-s.a[2])*k; p.y = s.a[1]+(s.b[1]-s.a[1])*k; p.yaw = dampAngle(p.yaw, s.yaw, 9, dt); p.v = s.v; }
+    if (s.t >= s.d) { this.slide = null; if (!s.c) { [p.x, p.y, p.z] = s.b; p.v = 0; } s.then?.(); }
   }
   walk(p, tx, tz, want, dt, near) {
     const g = this.g, T = this.T; let a = Math.atan2(tx-p.x, tz-p.z); const d = Math.hypot(tx-p.x, tz-p.z); if (T > this.limit) { this.ghost = T+1; if (T > this.limit+14 && !this.S.D.stage.seen(p.x, p.y, p.z)) { p.x = tx; p.z = tz; } }
@@ -85,6 +98,6 @@ export class Actor {
   /** back to the street: walks on, or stays at the table */
   free(o = {}) {
     if (this.over) return; this.over = true; const p = this.p; p.brain = null; p.own = null; p.scene = null; p.life = undefined; p.keep = false; if (p.gone) return; p.mood = Math.min(.6, this.kept.mood); p.wear = p.wear.filter(w => !w.sc || o.things !== false && w.n !== undefined && !/ring/.test(w.n)); if (/down|up|fight|flee/.test(p.state) && p.state !== this.st) return;
-    if (this.slide) { const s = this.slide; this.slide = null; p.x = s.b[0]; p.y = s.b[1]; p.z = s.b[2]; } if (this.seat) { p.state = 'sit'; p.act(this.sitting, { fade:.4 }); if (!p.arms) p.hold('phone_text', 'arms'); return; } p.from = { x:this.S.x, z:this.S.z }; p.state = 'walk'; p.edge = null; p.nxE = null; p.act(null, { fade:.3 }); if (p.arms) { p.hold(null); p.arms = null; } if (this.q.run) { p.state = 'flee'; p.until = this.T+4; }
+    if (this.slide) { const s = this.slide; this.slide = null; if (this.seat) { const q = this.seat; p.x = q.x; p.z = q.z; p.y = q.bench ? q.y : q.y+q.h-.55; p.yaw = q.yaw; } else if (s.b) [p.x, p.y, p.z] = s.b; } if (this.seat) { p.state = 'sit'; p.act(this.sitting, { fade:.4 }); if (!p.arms) p.hold('phone_text', 'arms'); return; } p.from = { x:this.S.x, z:this.S.z }; p.state = 'walk'; p.edge = null; p.nxE = null; p.act(null, { fade:.3 }); if (p.arms) { p.hold(null); p.arms = null; } if (this.q.run) { p.state = 'flee'; p.until = this.T+4; }
   }
 }
