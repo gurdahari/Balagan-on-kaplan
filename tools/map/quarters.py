@@ -101,9 +101,21 @@ def kerbs(W, R, L, put):
             nx, ny = (y1-y0)/ln, -(x1-x0)/ln; f = (W.surf(mx+nx*.9, my+ny*.9) not in ROAD) < (W.surf(mx-nx*.9, my-ny*.9) not in ROAD); q = key(mx, my)
             if cur is None or cur[0] != q: cur = (q, [(x0, y0)], [], s); put(q, cur)
             cur[1].append((x1, y1)); cur[2].append(int(f) | (0 if ln < 4 else L.paint(mx, my)) << 1); s += ln
+def doorways():
+    """nothing stands in the lane of 1.6 x 2.1 m before a door (inputs/doors*.json: house, x, y, direction to the street), as in world/dining.js"""
+    C = {}
+    for f in sorted(glob.glob(os.path.join(HERE, 'inputs/doors*.json'))):
+        for d in json.load(open(f)): C.setdefault((d[1]//4, d[2]//4), []).append(d[1:5])
+    def free(x, y, r):
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for a, b, nx, ny in C.get((x//4+i, y//4+j), ()):
+                    if -r < (x-a)*nx+(y-b)*ny < 2.1+r and abs((x-a)*ny-(y-b)*nx) < .8+r: return False
+        return True
+    return free
 def signals(W, L):
     """traffic lights at the kerb beside the stop line: [x, y, level of the lane, yaw, 1 = on a mast over the street, link]"""
-    out = []
+    out = []; way = doorways()
     for l in L.L:
         if l['sig'] < 0 or l['len'] < 12: continue
         wd = l['w']/2; s0 = l['stop'] or l['len']-3; free = lambda s, d: W.surf(*L.at(l, s, l['mid']+d)[:2]) not in OFF
@@ -112,7 +124,7 @@ def signals(W, L):
                 s = s0+ds; d = a
                 if s < 3 or s > l['len']: continue
                 while d < b:
-                    if free(s, side*d) and free(s, side*(d+.45)): return s, l['mid']+side*(d+.4)
+                    if free(s, side*d) and free(s, side*(d+.45)) and way(*L.at(l, s, l['mid']+side*(d+.4))[:2], .1): return s, l['mid']+side*(d+.4)
                     d += .3
         r = kerb(1, wd+.3, wd+8.5); multi = l['lanes'] >= 2 and l['cls'] not in ('residential', 'service'); e = kerb(-1, wd+.3, wd+3.2 if r else wd+9) if not r or multi and (not l['two'] or l['lanes'] > 2) else None
         for q, big in ((r, multi), (e, False)):
