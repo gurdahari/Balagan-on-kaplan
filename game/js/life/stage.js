@@ -24,8 +24,10 @@ export class Stage {
   /** the best place of one of these kinds around the player. o: { r0, r1, seats, unit, room, hidden, dir:[x,z] }; null = none now */
   find(kinds, o) {
     const g = this.g, p = g.player.pos, L = this.L = []; this.o = o; this.px = p.x; this.pz = p.z; for (const k of kinds) this[k]?.(o);
-    L.sort((a, b) => b.w-a.w); let n = 0; for (const q of L) { if (++n > 14) break; const P = q.f(); if (!P) continue; if (o.hidden && this.seen(P.x, P.y, P.z)) continue; if (Math.abs(P.y-g.player.pos.y) > 7) continue; return P; } return null;
+    L.sort((a, b) => b.w-a.w); let n = 0; for (const q of L) { if (++n > 14) break; const P = q.f(); if (!P) continue; if (o.hidden && this.seen(P.x, P.y, P.z)) continue; if (Math.abs(P.y-g.player.pos.y) > 7 || o.spots?.length && !/car|kerb|rally/.test(P.kind) && !this.stands(P, o.spots)) continue; return P; } return null;
   }
+  /** everybody stands on something to stand on, and nothing is between them */
+  stands(P, L) { const G = this.g.ground; for (const q of L) { const [x, z] = this.at(P, q); if (ROAD.has(G.surface(x, z)) || Math.abs(this.y(x, z)-P.y) > .5 || Math.hypot(x-P.x, z-P.z) > .5 && !this.clear(P.x+(P.nx*.5), P.z+(P.nz*.5), x, z)) return false; } return true; }
   /** a candidate: near the wanted distance, rather where the player is heading */
   put(x, z, f, k = 0) { const o = this.o, dx = x-this.px, dz = z-this.pz, d = Math.hypot(dx, dz); if (d < o.r0 || d > o.r1) return; const m = (o.r0+o.r1)*.45; this.L.push({ w:k+R()*.7-Math.abs(d-m)/(o.r1-o.r0)+(o.dir ? (dx*o.dir[0]+dz*o.dir[1])/d*.9 : 0), f }); }
   dine(kind, o) { const g = this.g, T = g.people.time, h = g.sky.hours, re = FOOD[kind]; g.dining.near(this.px, this.pz, o.r1, t => { if (!re.test(t.kind) || t.shut > T || t.held > T || t.seats.length < (o.seats || 1) || Dining.busy(t.kind, h) < .04 || t.seats.some(s => s.occ > 0) || o.unit && !o.unit.test(t.kind)) return; this.put(t.x, t.z, () => this.frame(kind, t.x, t.z, t.unit.nx, t.unit.nz, { y:t.y, tb:t, seats:t.seats, unit:t.unit })); }); }
@@ -63,6 +65,6 @@ export class Stage {
   /** which avatars fit a role: sex 'm'|'f'|null, age 'young'|'adult'|'old'|null, look = tags that must be there, 'a|b' = one of them */
   fits(av, q, sex) { const T = av.tags || [], has = t => T.includes(t); if (q.tint && !av.tintable) return false; if (sex && av.sex !== sex) return false; if (q.av) return q.av.split('|').some(n => av.id.includes(n)); const old = has('older'); if (q.age === 'old' && !old || q.age === 'young' && !has('young') || q.age === 'adult' && old) return false; if (!/police|medic|helmet/.test(q.look || '') && (has('police') || has('medic') || has('riot'))) return false; if (!q.look && (has('worker') && has('hivis') || has('modest') && q.plain)) return false; return !q.look || q.look.split(' ').every(w => w.split('|').some(has)); }
   /** somebody who walks by anyway and could take this role */
-  passer(q, sex, x, z, r, used) { let b = null, bd = r*r; const g = this.g, T = g.people.time; for (const p of g.people.near) { if (p.state !== 'walk' || p.keep || p.own || p.brain || p.scene || p.crowd !== undefined || p.edge?.t || p.busy > T || !p.alive || used.has(p) || p.d2 < 9 || p.arms || !this.fits(p.av, q, sex)) continue; const d = dist2(p.x, p.z, x, z); if (d < bd) { bd = d; b = p; } } return b; }
+  passer(q, sex, x, z, r, used) { let b = null, bd = r*r; const g = this.g, T = g.people.time; for (const p of g.people.near) { if (p.state !== 'walk' || p.keep || p.own || p.brain || p.scene || p.crowd !== undefined || p.edge?.t || p.busy > T || !p.alive || used.has(p) || p.d2 < 9 || p.arms || p.wear.some(w => w.sc) || !this.fits(p.av, q, sex)) continue; const d = dist2(p.x, p.z, x, z); if (d < bd) { bd = d; b = p; } } return b; }
   avatar(q, sex, not) { const L = this.g.bodies.ready.filter(a => this.fits(a, q, sex)), M = L.filter(a => !not.has(a)), K = M.length ? M : L; return K.length ? K[Math.floor(R()*K.length)] : null; }
 }
