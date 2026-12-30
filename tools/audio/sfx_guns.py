@@ -485,8 +485,9 @@ def glass_shatter(i):
     return fade(sat(norm(y) * 1.3, 1.8), 0, .3)
 
 
-P['hit_wood'] = dict(d=.40, click=1.0, c_lo=1400, c_hi=11000, th=.22, f0=300, f1=150, tt=.03, ns=.45, fc=1600, nt=.03,
-                     md=1.0, m_lo=340, m_hi=4600, m_n=12, mt=.045, mx=.55, m_tilt=0, db=.7, db_n=50, db_s=.012, db_hi=6300, drive=1.9)
+P['hit_wood'] = dict(d=.4, click=1.59, c_lo=1540, c_hi=8150, c_t=.00231, th=.177, f0=372, f1=111, tt=.0175, sw=.00759, ns=1, fc=1920, lo=6.21, hi=3.55, nt=.0162, nx=1.15,
+                     att=.0004, md=1.44, m_lo=459, m_hi=5030, m_n=7, mt=.0988, mx=.638, m_tilt=0, db=1.28, db_n=105, db_s=.00515, db_lo=519, db_hi=4670, db_t=.00452,
+                     e_t=.00535, g=.0896, rev=.0163, drive=1.58)
 P['hit_dirt'] = dict(d=.50, click=.2, th=.9, f0=190, f1=78, tt=.055, sw=.010, ns=.9, fc=300, hi=3.5, nt=.055, nx=.3, att=.001,
                      db=.5, db_n=120, db_s=.045, db_lo=450, db_hi=3600, db_t=.004, drive=2.0)
 P['hit_body'] = dict(d=.26, click=.35, c_lo=900, c_hi=8000, th=1.0, f0=250, f1=96, tt=.045, ns=.9, fc=700, lo=3, hi=4, nt=.03, e=.25, e_t=.014, drive=2.4)

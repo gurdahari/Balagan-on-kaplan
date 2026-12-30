@@ -7,6 +7,7 @@ A motion is written as a list of (time, {channel: value}) on top of a stance: ev
 Extra facts stored with a clip
   hit     [t0, t1] seconds in which `part` is dangerous (throws: the moment of release twice)
   part    handR handL footR kneeR elbowR head both      cancel   from here on the next attack may start
+  dir     direction of travel in degrees, + = own left, 180 = backwards      hipYaw  how far the pelvis is turned towards it
   path    [[t, x, z], ...] way of the person while the clip runs, in metres along own left / forward; follow it and the feet do not slide
 """
 import numpy as np, os, sys
@@ -374,7 +375,7 @@ def swing2_heavy():
 
 # ================================================================ walking while the chest looks forward (the left foot lands at a quarter of the loop, the right foot at three quarters)
 def moving(name, src, speed, turn=0.0, **g):
-    c = Clip(name, 1.0, 30, True); c.gait = dict(src=src, turn=turn, speed=speed, **g); c.meta.update(dir=round(turn), strike=[.25, .75]); return c
+    c = Clip(name, 1.0, 30, True); c.gait = dict(src=src, turn=turn, speed=speed, **g); c.meta.update(dir=round(turn), strike=[.25, .75], hipYaw=round(.42 * (turn - 180 * np.sign(turn) if g.get('back') else turn), 1)); return c
 @clip
 def strafe_l(): return moving('strafe_l', 'walk_fast_01', 1.5, 90, swing=.45)
 @clip

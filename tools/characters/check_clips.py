@@ -10,11 +10,11 @@ class Pack:
     def get(s, name, sex='m'):
         c = next((c for c in s.clips if c['name'] == name and c['sex'] == sex), None) or next((c for c in s.clips if c['name'] == name and c['sex'] == 'a'), None) or next(c for c in s.clips if c['name'] == name); return c
     def data(s, c, height): a = slice(c['start'], c['start'] + c['frames']); return s.rot[a], s.pos[a] * height / K.REF_H
-def foot_slide(rig, rot, pos, speed, fps):
-    """mean horizontal slip (m/s) of the planted foot of an in-place gait"""
-    wp, _ = K.fk(rig.T, rot, pos); out = []
+def foot_slide(rig, rot, pos, speed, fps, turn=0):
+    """mean horizontal slip (m/s) of the planted foot of an in-place gait that travels in direction `turn` (degrees, + = own left)"""
+    wp, _ = K.fk(rig.T, rot, pos); out = []; a = np.radians(turn); vx, vz = speed * np.sin(a), speed * np.cos(a)
     for S in 'LR':
-        q = wp[:, K.BI['toe'+S]]; v = np.diff(q, axis=0) * fps; h = (q[1:, 1] + q[:-1, 1]) / 2; pl = h < h.min() + .012; out.append(np.hypot(v[pl, 2] + speed, v[pl, 0]).mean() if pl.any() else np.nan)
+        q = wp[:, K.BI['toe'+S]]; v = np.diff(q, axis=0) * fps; h = (q[1:, 1] + q[:-1, 1]) / 2; pl = h < h.min() + .012; out.append(np.hypot(v[pl, 2] + vz, v[pl, 0] + vx).mean() if pl.any() else np.nan)
     return out
 if __name__ == '__main__':
     P = Pack(os.path.join(sys.argv[2], 'clips.pack.json')); pats = sys.argv[3:] or ['*']; body = {x: light_body(sys.argv[1], x) for x in 'mf'}; bad = 0
@@ -27,7 +27,7 @@ if __name__ == '__main__':
         if c['loop']:
             e = np.abs(wp[0] - wp[-1]).max() * 1000; sv = np.linalg.norm(v[0] - v[-1], axis=-1).max(); s += f' close {e:.2f}mm seam {sv:.2f} (inner {a.max():.2f})'
             if e > .05 or sv > max(a.max() * 1.1, .2): s += ' <<< LOOP'
-        if c['speed'] and c['frames'] > 10: s += ' slip %.2f/%.2f m/s' % tuple(foot_slide(b.rig, K.qnorm(r), p, c['speed'], f))
+        if c['speed'] and c['frames'] > 10: s += ' slip %.2f/%.2f m/s' % tuple(foot_slide(b.rig, K.qnorm(r), p, c['speed'], f, c.get('dir', 0)))
         mxv = np.linalg.norm(v, axis=-1).max(); s += f' vmax {mxv:.1f}'
         print(f"{c['sex']}_{c['name']:18s} F{c['frames']:4d} {f:5.2f}fps {(c['frames']-1)/f:5.2f}s sp {c['speed']:.2f}  floor {lo.min()*1000:6.1f}..{lo.max()*1000:6.1f} mm (median {np.median(lo)*1000:5.1f}){s}"); bad += '<<<' in s or 'HEMI' in s
     print('problems:', bad)
