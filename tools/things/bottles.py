@@ -21,9 +21,9 @@ def lip(y, r, ri, h, col, m=GLASS, n=12):
     return [lathe([(r - .0004, y - h - .001), (r + .0010, y - h + .0004), (r + .0010, y - .0008), (r, y), (ri, y), (ri * .96, y - .012)], col, m, n, crease=50), lathe([(ri * .97, y - .010), (0, y - .010)], '120a06', MATTE, n)]
 
 
-@item('beer_bottle', .55, 'bottle glass drink breakable throw melee', 'cyl', neck=[0, .078, 0])
+@item('beer_bottle', .55, 'bottle glass drink breakable throw melee', 'cyl', stand=True, neck=[0, .078, 0])
 def beer_bottle(o): _beer(o, '642f0f', 'beer', 'beer_neck', '35160a')
-@item('beer_green', .55, 'bottle glass drink breakable throw melee', 'cyl', neck=[0, .078, 0])
+@item('beer_green', .55, 'bottle glass drink breakable throw melee', 'cyl', stand=True, neck=[0, .078, 0])
 def beer_green(o): _beer(o, '2c7040', 'green', None, '6b5a12', cap='e9e4d6')
 
 
@@ -35,7 +35,7 @@ def _beer(o, glass, lab, nlab, liq, cap='c9a24a'):
     o.part('cap', crown(.2235, col=cap).mv(0, y0), pivot=(0, .2215 + y0, 0), axis=(0, 1, 0), kind='loose'); o.tip = (0, y0, 0)
 
 
-@item('wine_bottle', 1.25, 'bottle glass drink breakable throw melee', 'cyl', neck=[0, .135, 0])
+@item('wine_bottle', 1.25, 'bottle glass drink breakable throw melee', 'cyl', stand=True, neck=[0, .135, 0])
 def wine_bottle(o):
     n = seg(16, 8); y0 = -.115; gl = '1d3f26'; k = 8 if not Q.lo else 4
     g = [lathe([(0, .012), (.0335, 0), (.0375, .0055), (.0375, .190)] + [tuple(p) for p in spl([(.0362, .201), (.0295, .214), (.0200, .224), (.0158, .235), (.0146, .250)], 6, 2)], gl, GLASS, n, n, 60),
@@ -44,7 +44,7 @@ def wine_bottle(o):
     o.add(*[x.mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('arak_bottle', 1.15, 'bottle glass drink breakable throw melee', 'cyl', neck=[0, .118, 0])
+@item('arak_bottle', 1.15, 'bottle glass drink breakable throw melee', 'cyl', stand=True, neck=[0, .118, 0])
 def arak_bottle(o):
     n = seg(16, 8); y0 = -.110; gl = 'cfe0e6'; k = 10 if not Q.lo else 4
     g = [lathe([(0, .008), (.034, 0), (.0385, .0055), (.0385, .142), (.0365, .156), (.0300, .172), (.0205, .184), (.0150, .192), (.0140, .235)] if not Q.lo else [(0, .004), (.0365, 0), (.0385, .148), (.0150, .192), (.0140, .235)], gl, GLASS, n, n, 60), lathe([(.0158, .2115), (.0165, .2120), (.0165, .2400), (.0148, .2425), (0, .2425)] if not Q.lo else [(.0165, .212), (.0160, .2425), (0, .2425)], '1c4d96', DARK, n, 6, 40), wrap([(.0389, .042), (.0389, .128)], k, n, A.uv('arak'))]
@@ -52,7 +52,7 @@ def arak_bottle(o):
     o.add(*[x.mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('water_bottle', .53, 'bottle plastic drink wet throw', 'cyl')
+@item('water_bottle', .53, 'bottle plastic drink wet throw', 'cyl', stand=True)
 def water_bottle(o):
     n = seg(16, 8); y0 = -.105; tint = 'cfe6f0'; R = .0322; rib = lambda y: [(R, y - .0035), (R - .0022, y), (R, y + .0035)]
     lo = [(0, .008), (.015, .007), (.0245, 0), (R, .009)] + (rib(.030) + rib(.044) if not Q.lo else []) + [(R, .0570), (.0315, .0585)]; hi = [(.0315, .1000), (R, .1015)] + (rib(.113) if not Q.lo else []) + [(R, .128)] + [tuple(p) for p in spl([(.0318, .134), (.0290, .149), (.0215, .167), (.0140, .180), (.0128, .190)], 5, 3)]
@@ -61,7 +61,7 @@ def water_bottle(o):
     o.add(*[x.mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('soda_bottle', 1.58, 'bottle plastic drink wet throw', 'cyl')
+@item('soda_bottle', 1.58, 'bottle plastic drink wet throw', 'cyl', stand=True)
 def soda_bottle(o):
     n = seg(18, 8); y0 = -.150; tint = 'd6e4e4'; shoulder = [(.0425, .218), (.0350, .246), (.0240, .275), (.0160, .295), (.0132, .3105)]
     g = [lathe([(0, .012), (.022, .010), (.034, 0), (.0438, .012), (.0445, .024), (.0445, .098), (.0434, .1005)] if not Q.lo else [(0, .004), (.036, 0), (.0445, .020), (.0445, .1005)], tint, GLASS, n, n, 34), lathe([(.0434, .1675), (.0445, .170), (.0445, .198)] + [tuple(p) for p in spl(shoulder, 6, 3)], tint, GLASS, n, n, 34), wrap([(.0434, .1005), (.0434, .1675)] if not Q.lo else [(.0445, .1005), (.0445, .1675)], n if not Q.lo else 8, n, A.uv('cola_big')),
@@ -70,7 +70,7 @@ def soda_bottle(o):
     o.add(*[x.ry(90).mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('can', .355, 'can metal drink wet throw', 'cyl')
+@item('can', .355, 'can metal drink wet throw', 'cyl', stand=True)
 def can(o):
     n = seg(20, 8); y0 = -.056; al = 'd6d8da'; g = [wrap([(.0331, .0135), (.0331, .1015)], n, n, A.uv('cola_can')).ry(90)]
     if Q.lo: o.add(g[0].mv(0, y0), lathe([(0, .004), (.024, 0), (.0331, .0135)], al, METAL, n, n, 40).mv(0, y0), lathe([(.0331, .1015), (.0286, .1145), (0, .1115)], al, METAL, n, n, 40).mv(0, y0)); return
@@ -78,7 +78,7 @@ def can(o):
     g += [prism(arc(0, .0085, (.0085, .0110), 0, 360, 12)[:-1], .0006, 'a9acb0', METAL, ax='y', c=(0, yy + .0003, 0)), prism([(-.0065, .004, .003), (.0065, .004, .003), (.0078, -.0165, .0065), (-.0078, -.0165, .0065)], .0011, 'c4c7ca', METAL, 0, 'y', holes=[[(-.0042, -.0070, .002), (.0042, -.0070, .002), (.0045, -.0130, .003), (-.0045, -.0130, .003)]], c=(0, yy + .0018, 0), rs=2), lathe([(.0026, 0), (.0022, .0026), (0, .0026)], 'c4c7ca', METAL, 8).mv(0, yy)]; o.add(*[x.mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('coffee_cup', .28, 'cup paper drink hot wet throw', 'cyl')
+@item('coffee_cup', .28, 'cup paper drink hot wet throw', 'cyl', stand=True)
 def coffee_cup(o):
     n = seg(20, 8); y0 = -.060; W = 'f4f1ea'; K_ = '26211e'
     g = [lathe([(0, .004), (.0272, .004), (.0276, 0), (.0290, 0), (.0304, .020)] if not Q.lo else [(0, 0), (.029, 0), (.0304, .020)], W, MATTE, n, n, 40), wrap([(.0304, .020), (.0382, .0905)], n, n, A.uv('coffee')).ry(90), lathe([(.0382, .0905), (.0394, .1010)], W, MATTE, n, n)]
@@ -87,7 +87,7 @@ def coffee_cup(o):
     o.add(*[x.mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('juice_cup', .42, 'cup plastic drink wet throw', 'cyl')
+@item('juice_cup', .42, 'cup plastic drink wet throw', 'cyl', stand=True)
 def juice_cup(o):
     n = seg(18, 8); y0 = -.075; tint = 'e2eef0'; juice = lathe([(0, .004), (.0272, .004), (.0332, .055), (.0388, .100), (0, .101)] if not Q.lo else [(0, .004), (.0272, .004), (.0388, .100), (0, .100)], lambda P: mix('d9690c', 'f8ad2c', smooth(P[:, 1], .0, .1)), FOOD, n if Q.lo else 14, None, 40).ao(.25); o.part('liquid', juice.mv(0, y0), kind='fill', pivot=(0, .004 + y0, 0), axis=(0, 1, 0))
     g = [lathe([(0, .0012), (.0285, 0), (.0410, .1060), (.0425, .1068), (.0425, .1088)] if not Q.lo else [(0, .001), (.0285, 0), (.0425, .108)], tint, GLASS, n, n, 40), lathe([(.0436, .1066), (.0436, .1105)] + [(.0410 * cos(q), .1115 + .033 * sin(q)) for q in np.radians(np.linspace(8, 74, L(5, 3)))], tint, GLASS, n, n, 50), wrap([(.0338, .040), (.0384, .078)], 6 if not Q.lo else 4, n, A.uv('juice')) if not Q.lo else wrap([(.0342, .040), (.0390, .078)], 2, n, A.uv('juice'))]
@@ -97,13 +97,13 @@ def juice_cup(o):
     g.append(tube([b, e], .0034, 'e2483c', PLASTIC, 6, 3, not Q.lo)); o.add(*[x.mv(0, y0) for x in g]); o.tip = (0, y0, 0)
 
 
-@item('tumbler', .33, 'glass cup drink breakable throw', 'cyl')
+@item('tumbler', .33, 'glass cup drink breakable throw', 'cyl', stand=True)
 def tumbler(o):
     n = seg(20, 8); y0 = -.048; tint = 'd6e6e8'
     o.add(lathe([(0, .002), (.0312, 0), (.0342, .004), (.0386, .0905), (.0386, .0922), (.0374, .0925), (.0366, .0890), (.0325, .018), (.0290, .0145), (0, .0135)] if not Q.lo else [(0, 0), (.0335, 0), (.0386, .0925), (.0372, .0925), (.032, .015), (0, .0135)], tint, GLASS, n, n, 40).mv(0, y0)); o.part('liquid', lathe([(0, .0142), (.0300, .0160), (.0345, .052), (0, .052)], 'b8691a', FOOD, n if Q.lo else 14, None, 40).mv(0, y0), kind='fill', pivot=(0, .0142 + y0, 0), axis=(0, 1, 0)); o.tip = (0, y0, 0)
 
 
-@item('mug', .36, 'cup ceramic drink hot breakable throw', 'cyl')
+@item('mug', .36, 'cup ceramic drink hot breakable throw', 'cyl', stand=True)
 def mug(o):
     n = seg(24, 8); y0 = -.050; X = .063; W = 'ece6da'; T_ = '2f7f8c'
     g = [lathe([(0, .003), (.0300, .003), (.0312, 0), (.0345, 0), (.0402, .007), (.0410, .0225)] if not Q.lo else [(0, 0), (.036, 0), (.041, .0225)], W, PLASTIC, n, n, 40), lathe([(.0410, .0225), (.0410, .0755)], T_, PLASTIC, n, n), lathe([(.0410, .0755), (.0412, .0935), (.0400, .0955), (.0385, .0950), (.0374, .0900), (.0372, .0600), (0, .0600)], W, PLASTIC, n, n, 40)]

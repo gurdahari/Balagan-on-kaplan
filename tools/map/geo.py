@@ -3,6 +3,8 @@ from shapely import wkb
 from shapely.ops import transform
 import os
 D=os.environ.get('MAPDATA','/tmp/claude-0/s/565722510795/scratchpad/mapdata/')
+W=os.environ.get('WORK','/tmp/claude-0/s/565722510795/scratchpad/work/')          # intermediate pickles
+OUT=os.environ.get('CITYOUT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../game/assets/city/'))
 LAT0,LON0=32.0728,34.7862
 KX=math.cos(math.radians(LAT0))*111319.49; KY=110902.0
 def proj(x,y,z=None):
