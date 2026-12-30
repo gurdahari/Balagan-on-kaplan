@@ -44,5 +44,8 @@ export const OFFERS = {
   sell:[['לקנות?', 'Buy it?'], [[['לקנות ב־15 ₪', 'Buy it for 15 shekels'], 'pay', 15], [['לא, תודה', 'No, thanks'], 'refuse']]],
   bet:[['מתערבים?', 'Take the bet?'], [[['20 ₪, הולך', '20 shekels, you are on'], 'accept', 20], [['לא נכנסים לזה', 'Stay out of it'], 'refuse']]],
   apology:[['סולחים?', 'Forgive them?'], [[['הכול בסדר', 'It is all right'], 'forgive'], [['ממש לא', 'Not a chance'], 'refuse']]],
+  hug:[['חיבוק?', 'A hug?'], [[['בשמחה', 'Gladly'], '+hug'], [['לא היום', 'Not today'], 'refuse']]],
+  five:[['כיף?', 'High five?'], [[['כיף!', 'Up here!'], '+five'], [['לוותר', 'Pass'], 'refuse']]],
+  truce:[['משלימים?', 'Make peace?'], [[['ללחוץ ידיים', 'Shake hands'], '+shake'], [['עוד לא', 'Not yet'], 'refuse']]],
   accuse:[['זה קרה בגללכם?', 'Was it you?'], [[['להודות', 'Own up'], 'confess'], [['להכחיש', 'Deny it'], 'refuse']]],
 };

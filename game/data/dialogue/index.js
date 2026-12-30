@@ -21,6 +21,7 @@ const ALL = [
   life2,
   scenes,
   deeds,
+  minds,
   ...T1,
   ...T2,
 ], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
