@@ -2,7 +2,7 @@
 // knows the owner), and then the street tells that story too (overheard.js). C.lost belongs to a company (company.js), which asks it five times a second. Rows: LOSE in data/company.js, words: lost_* in data/dialogue/company.js
 import { LOSE } from '../../data/company.js';
 import { dist2 } from '../core/util.js';
-const R = Math.random, NEAR = 32, EVERY = 110;
+const R = Math.random, NEAR = 32, EVERY = 420;
 
 export class Lost {
   /** p leaves something at x, y, z; at most one in EVERY seconds in the whole city, and only where the player can see it */
@@ -27,7 +27,7 @@ export class Lost {
   /** they stand where it was */
   there() {
     const C = this.C, p = this.p, g = this.g, L = g.life, h = this.h; if (!h.owner) return; if (this.lies()) { p.act('pickup', { once:true, next:'loco', fade:.2 }); g.after(.8, () => { if (p.gone || !this.lies()) return; L.take(p, h); this.say(p, 'lost_found'); }); g.after(3.2, () => { if (h.held && h.held.o === p && !/umbrella|book/.test(h.id)) L.hands.lose(h); }); C.stand(5, true); this.over(); return; }
-    this.k = 3; this.t = C.T+15; C.stand(16, true); this.say(p, 'lost_none'); g.after(2.2, () => { if (!C.over && !p.rag) g.converse.stage(C, C.conv, p, 'bag', 3); }); g.after(5.4, () => { const P = g.player; if (C.over || p.gone || p.rag || !h.owner || P.car) return; if (dist2(P.pos.x, P.pos.z, p.x, p.z) < 100) L.say(p, h.held === L.me ? 'lost_mine' : 'lost_ask', 0, 'player'); });
+    this.k = 3; this.t = C.T+15; C.stand(16, true); this.say(p, 'lost_none'); g.after(2.2, () => { if (!C.over && !p.rag) g.converse.stage(C, C.conv, p, 'bag', 3); }); g.after(5.4, () => { const P = g.player; if (C.over || p.gone || p.rag || !h.owner || P.car) return; if (h.held === L.me) g.present.due(p); if (dist2(P.pos.x, P.pos.z, p.x, p.z) < 100 && (h.held === L.me || g.present.may(p))) L.say(p, h.held === L.me ? 'lost_mine' : 'lost_ask', 0, 'player'); });
   }
   /** somebody has given it back */
   back(T) { const C = this.C, p = this.p, g = this.g, n = p.name; this.over(); if (this.done) return; this.done = true; C.stand(8, true); C.visit?.drop(); C.known.add('returned'); C.K.stats.returned = (C.K.stats.returned || 0)+1; const o = C.m.find(q => q !== p); if (o) g.after(4.2, () => { if (!C.over && !o.gone) this.say(o, 'lost_thanks'); }); g.after(5, () => { const h = this.h; if (h.held && h.held.o === p && !/umbrella|book/.test(h.id)) g.life.hands.lose(h); }); if (n) g.overheard?.deed('return', C, p, this.q); }

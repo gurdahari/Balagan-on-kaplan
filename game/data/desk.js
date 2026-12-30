@@ -12,18 +12,28 @@ export const GATE = {
   ways:{
     meet:{ ...L('יש לי פגישה','I have an appointment'), p:.55, yes:b('הם יודעים? טוב. קומה {n}, הכרטיס חוזר אליי.','רגע... כן, מצאתי. קומה {n}. לא לגעת בצמח.','{אני מאמין|אני מאמינה} לך. זה לא קורה לי הרבה. קומה {n}.'), no:b('בדקתי ביומן. ביומן אין כלום. כמו אצלי בשבת.','הם אומרים שאין פגישה. הם גם אומרים שאין להם מושג מי אני.','פגישה עם מי? ״עם ההוא״ זה לא שם.') },
     deliver:{ ...L('משלוח!','Delivery!'), p:.8, food:true, yes:b('סושי שוב? תגיד להם שגם פה יש אנשים. קומה {n}.','ריח טוב. קומה {n}, ואם נשאר משהו, אני פה.'), no:b('משלוח של מה? הידיים ריקות.','אוכל שלא רואים? דיאטה חדשה?') },
-    work:{ ...L('זה המקום עבודה שלי','I work here'), p:.25, yes:b('אה, החדשים! קומה {n}. בהצלחה עם זה.'), no:b('איפה התג? לכולם יש תג. גם לעציץ יש תג.','מעולם לא ראיתי את הפנים האלה, ולי יש זיכרון לפנים. מה אמרת שהשם?') },
+    work:{ ...L('זה מקום העבודה שלי','I work here'), p:.25, yes:b('אה, החדשים! קומה {n}. בהצלחה עם זה.'), no:b('איפה התג? לכולם יש תג. גם לעציץ יש תג.','מעולם לא ראיתי את הפנים האלה, ולי יש זיכרון לפנים. מה אמרת שהשם?') },
     wc:{ ...L('רק שירותים, באמת','Just the toilet, honestly'), p:.4, yes:b('קומה {n}, ישר משם ימינה. שתי דקות!'), no:b('יש בית קפה בפינה. הקוד שם 1234, כמו בכל מקום.') },
     coffee:{ ...L('הבאתי לך קפה · ₪17','I brought you a coffee · ₪17'), nis:17, p:.95, yes:b('סוף סוף מישהו שרואה אותי. קומה {n}. לא היית פה.'), no:b('סויה? {אני אלרגי|אני אלרגית}. לא.') },
   },
   hop:L('לקפוץ מעל','Jump over it'), stop:b('הלו! הלו הלו הלו!','זה לא מסלול מכשולים! לחזור!','יש לזה שער! בשביל זה יש שער!'), out:b('היה נעים. הדלת שם.','בפעם הבאה עם כרטיס. או עם עוגה.','{אני לא כועס|אני לא כועסת}. {אני מאוכזב|אני מאוכזבת}.'),
   noone:L('השומר יצא לקפה. השער לא.','The guard is out for coffee. The gate is not.'),
 };
+/** the desk upstairs: q.p = chance, come = somebody gets up and comes to you, hp = a glass of water */
+export const RECEPTION = {
+  ask:{ he:'קבלה. במה אפשר לעזור?', en:'Reception. What can I do for you?' }, noone:{ he:'אין אף אחד בקבלה. יש צלצול.', en:'Nobody at the desk. There is a bell.' },
+  host:['היי! סוף סוף פרצוף למייל.','אז... אנחנו הזמנו אותך או ההפך?','ברוכים הבאים. סליחה על הריח, זה הטונה של מישהו.','יש לי בדיוק ארבע דקות. שלוש, אם סופרים את זה.'],
+  ways:{
+    meet:{ he:'יש לי פגישה', en:'I have an appointment', p:.6, come:true, yes:['לשבת רגע, כבר יוצאים אליך.','כן, מחכים לך. מאתמול.','מצאתי. ״אורח, עשר דקות״. זה כל מה שכתוב.'], no:['הפגישה בוטלה. גם הפרויקט.','עם יובל? יובל יצא. לפני שנה.','היומן אומר שלא. אני בצד של היומן.'] },
+    cv:{ he:'להשאיר קורות חיים', en:'Leave a CV', p:.5, yes:['תודה, נחזור אליך. ככה אומרים, לא?','יש משרה פנויה. חצי משרה, משרה וחצי עבודה.'], no:['מחפשים מישהו בתחילת הדרך, עם עשר שנות ניסיון.','גיוסים בהקפאה. גם המזגן.'] },
+    wifi:{ he:'מה הסיסמה של הוויי־פיי?', en:'What is the Wi-Fi password?', p:.7, yes:['כתובה על הלוח, ליד ״לא לצלם״.','אחת עד שמונה. אנחנו חברה רצינית.'], no:['לאורחים יש רשת מיוחדת. היא לא עובדת.'] },
+    water:{ he:'אפשר כוס מים?', en:'Could I have a glass of water?', p:.92, hp:6, yes:['בטח. קר, חם או מהצמח?','בבקשה. היוגורט במקרר לא חלק מההצעה.'], no:['יש תור למים. יש פה תור להכול.'] },
+    boss:{ he:'אפשר לדבר עם ההנהלה?', en:'Can I speak to the management?', p:.2, come:true, yes:['וואו. רגע. אף אחד לא ביקש את זה אף פעם.'], no:['גם אני מנסה. יש תור.','ההנהלה בחו״ל. ההנהלה תמיד בחו״ל.'] } } };
 /** what happens in the lift */
 export const RIDE = { talk:b('קומה?','מה נשמע? הכול טוב. מה נשמע?','חם היום. יחסית לדצמבר.','יום ראשון, אה?','עוד רגע ואנחנו שם. נגיד.','{אני תמיד לוחץ|אני תמיד לוחצת} פעמיים. זה לא עוזר.'), stuck:L('המעלית חושבת על החיים. עוד רגע.','The lift is thinking about life. One moment.'), wait:L('המעלית בדרך','The lift is on its way') };
 /** things in lobbies and on office floors: clip = motion of the player, s = seconds, say = what one finds out, hp = health */
 export const DESK = {
-  call:{ ...L('להזמין מעלית','Call the lift'), clip:'use', s:.7 }, floors:{ ...L('לבחור קומה','Choose a floor'), clip:'use', s:.5 }, gate:{ ...L('לדבר עם הכניסה','Talk to the guard'), s:.3 }, hop:{ ...L('לקפוץ מעל השער','Jump over the gate'), s:.6 },
+  call:{ ...L('להזמין מעלית','Call the lift'), clip:'use', s:.7 }, floors:{ ...L('לבחור קומה','Choose a floor'), clip:'use', s:.5 }, reception:{ ...L('לדבר עם הקבלה','Talk to the reception'), s:.3 }, gate:{ ...L('לדבר עם הכניסה','Talk to the guard'), s:.3 }, hop:{ ...L('לקפוץ מעל השער','Jump over the gate'), s:.6 },
   board:{ ...L('לקרוא את הלוח','Read the board'), clip:'idle_look_around', s:2, say:b(['קומה 4: יועץ ארגוני. קומה 5: היועץ של היועץ.','Floor 4: a consultant. Floor 5: the consultant of the consultant.'],['השם של מי שעזב עדיין פה. ככה זוכרים אנשים.','The name of somebody who left is still here. That is how people are remembered.'],['שלוש חברות עם המילה ״סולושנס״. אף אחת עם פתרון.','Three firms called Solutions. None with a solution.']) },
   letters:{ ...L('להציץ בתיבות הדואר','Peek at the letter boxes'), clip:'use', s:2.2, say:b(['חשמל, ארנונה, חשמל, מכתב אהבה, ארנונה.','Electricity, council tax, electricity, a love letter, council tax.'],['מגנט של אינסטלטור. עוד מגנט של אינסטלטור. דליפה מתקרבת.','A magnet of a plumber. Another one. A leak is coming.']) },
   brew:{ ...L('לעשות קפה','Make a coffee'), clip:'use', s:3, fx:'coffee', snd:'coffee_machine', say:b(['המכונה עולה יותר מהמשכורת של מי שמנקה אותה.','The machine costs more than the one who cleans it earns.'],['קפה טוב. חשוד כמה שהוא טוב.','Good coffee. Suspiciously good.'],['חלב שיבולת שועל, חלב סויה, חלב שקדים. חלב, אין.','Oat milk, soy milk, almond milk. No milk.']) },

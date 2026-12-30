@@ -2,6 +2,7 @@
 // feelings, and out of the feelings somebody chooses what to do. What he does is a happening again. Nothing here knows a story; all rules are rows in data/minds.js.
 // This file knows nothing of the picture: the street around is a small interface (W), in the game minds_body.js, for the test and for everything far away street.js.
 import { FEEL, TRAITS, NEEDS, DIMS, KINDS, SAME, DEEDS, WORLD, GOODS, ROLES, TIES } from '../../data/minds.js';
+import { SAW } from '../../data/company.js';
 const EXTRA = ['tie','tieto','mine','did','close','crowd','old','night','wet','again','cleaner','heat'], NAMES = [...FEEL, ...TRAITS, ...NEEDS, ...DIMS, ...EXTRA], AT = Object.fromEntries(NAMES.map((n, i) => [n, i])), NF = FEEL.length, NT = TRAITS.length, NN = NEEDS.length, ND = DIMS.length, OT = NF, ON = OT+NT, OD = ON+NN, OX = OD+ND;
 const [ANGER, FEAR, JOY, SAD, GUILT, LOVE, WONDER] = [0,1,2,3,4,5,6], [BRAVE, SOFT, HOT, CURIOUS, GREEDY, LAWFUL, PROUD, FUNNY, SHY] = [0,1,2,3,4,5,6,7,8], D = Object.fromEntries(DIMS.map((n, i) => [n, i])), LONELY = NEEDS.indexOf('lonely');
 /** how fast a feeling fades, in seconds */
@@ -47,7 +48,7 @@ export class Mind {
   static n = 0;
   /** o: x, z, or p = the Person of the game */
   constructor(role, sex, r = Math.random, o = {}) {
-    this.mind = true; this.id = ++Mind.n; this.role = role; this.sex = sex; this.p = null; this.px = o.x || 0; this.pz = o.z || 0; this.T = new Float32Array(NT); this.N = new Float32Array(NN); this.E = new Float32Array(NF); this.tE = 0; this.ties = new Map(); this.mem = []; this.has = []; this.tags = new Set(); this.no = null; this.partner = null; this.owner = null; this.act = null; this.into = r() < .88 ? sex === 'm' ? 'f' : 'm' : r() < .7 ? sex : 'mf'; this.found = null; this.down = this.wet = this.shut = 0; this.life = this.news = this.low = null; this.cool = 0; this.out = false; this.name = null;
+    this.mind = true; this.id = ++Mind.n; this.role = role; this.sex = sex; this.p = null; this.px = o.x || 0; this.pz = o.z || 0; this.T = new Float32Array(NT); this.N = new Float32Array(NN); this.E = new Float32Array(NF); this.tE = 0; this.ties = new Map(); this.mem = []; this.seen = null; this.seenT = -99; this.seenW = 0; this.has = []; this.tags = new Set(); this.no = null; this.partner = null; this.owner = null; this.act = null; this.into = r() < .88 ? sex === 'm' ? 'f' : 'm' : r() < .7 ? sex : 'mf'; this.found = null; this.down = this.wet = this.shut = 0; this.life = this.news = this.low = null; this.cool = 0; this.out = false; this.name = null;
     for (let i = 0; i < NT; i++) this.T[i] = clamp((r()+r()-1)*.62, -.5, .5); for (let i = 0; i < NN; i++) this.N[i] = r()*r()*.6; const R = ROLES[role]; if (R) this.dress(R, r); if (o.p) this.p = o.p;
   }
   dress(R, r) { for (const t of words(R[2])) this.tags.add(t); const w = words(R[3]); for (let i = 0; i+1 < w.length; i += 2) this.bend(w[i], +w[i+1]); for (let g of words(R[4])) { if (g[0] === '?') { if (r() < .5) continue; g = g.slice(1); } const L = g.split('|'); g = L[r()*L.length|0]; if (GOODS[g]) this.has.push(g); } }
@@ -67,7 +68,7 @@ export class Mind {
   feel(n, v) { const i = FEEL.indexOf(n); if (i >= 0) this.E[i] = clamp(this.E[i]+v, 0, 1.2); }
   /** -1 (awful) .. 1 (wonderful) */
   get mood() { const E = this.E; return clamp(E[JOY]+E[LOVE]*.5-E[ANGER]-E[SAD]*.8-E[FEAR]*.6, -1, 1); }
-  remember(q) { this.mem.push(q); if (this.mem.length > 6) this.mem.shift(); }
+  remember(q) { const l = this.mem[this.mem.length-1]; if (l && l.kind === q.kind && l.who === q.who && l.to === q.to && q.t-l.t < 3) { l.t = q.t; return; } this.mem.push(q); if (this.mem.length > 6) this.mem.shift(); }
 }
 for (const g in GOODS) { GOODS[g].set = new Set(words(GOODS[g][0])); GOODS[g].only = GOODS[g][3] ? new Set(words(GOODS[g][3])) : null; } // only = makes sense after these happenings
 TRAITS.forEach((n, i) => Object.defineProperty(Mind.prototype, n, { get() { return this.T[i]+.5; } })); FEEL.forEach((n, i) => Object.defineProperty(Mind.prototype, n, { get() { return this.E[i]; } })); NEEDS.forEach((n, i) => Object.defineProperty(Mind.prototype, n, { get() { return this.N[i]; } }));
@@ -104,6 +105,7 @@ export class Minds {
     const dS = a*(V[D.loss]*.6+V[D.pain]*.5+V[D.rude]*.2)*pT*(.65-T[HOT]*.4), dL = me && e.who?.mind ? a*(V[D.warm]*(.6+m.N[LONELY]*.6)+good*.3)*m.chem(e.who)*(m.partner && m.partner !== e.who ? .2 : 1)*(sW < 0 ? .2 : 1) : 0, dW = a*V[D.show]*(.72+T[CURIOUS]*.9);
     E[ANGER] = clamp(E[ANGER]+dA, 0, 1.2); E[FEAR] = clamp(E[FEAR]+dF, 0, 1.2); E[JOY] = clamp(E[JOY]+dJ, 0, 1.2); E[SAD] = clamp(E[SAD]+dS, 0, 1.2); E[LOVE] = clamp(E[LOVE]+dL, 0, 1.2); E[WONDER] = clamp(E[WONDER]+dW, 0, 1.2);
     if (e.who?.mind) { const q = (good*pT*.45-harm*pT*will*.42)*a; if (me || Math.abs(q) > .05 || m.ties.has(e.who.id)) m.like(e.who, q); }
+    const saw = me ? 0 : a > .25 && SAW[e.kind]?.w || 0; if (saw && (saw >= m.seenW || this.t-m.seenT > 25)) { m.seen = e; m.seenT = this.t; m.seenW = saw; } /* what one speaks about afterwards */
     s = dA+dF+dJ*.8+dS+dL+dW*.55; if (me || Math.abs(harm*pT)+good*pT > .25) m.remember({ kind:e.kind, who:e.who, to:e.to, what:e.what, t:this.t, v:(good-harm*will)*pT, k:e.k*f }); return s;
   }
   /** everybody who notices it feels something; the most concerned will answer */

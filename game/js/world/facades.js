@@ -6,6 +6,7 @@
 import { THREE, Q, std } from '../render/shared.js';
 import { hash, rng, clamp, loadPack, loadJSON } from '../core/util.js';
 import { Buildings, LAMP, LAMPS } from './buildings.js';
+import { Signs, look } from './signs.js';
 import { sight, piece, lies } from '../render/multi.js';
 const on = Buildings.on, S9 = 10, NONE = { empty:true }, NOPE = 0xffffffff;
 const SHADE = /^(bal_|awning|ac_|laundry|door_|heater|scaffold|pergola|water|roof_|plants|shop_|bins|gas_|electric|bougain|fin_|stair|satdish|pv_|chimney|brise|garage|shutter_wood_open|flowerbox|cornice|ledge|antenna|pipe_drain|louver)/;   // parts that cast shadows
@@ -119,7 +120,7 @@ export class Facades {
     }
     yield;
     // entrance and shop fronts: real rooms behind real openings
-    const S = this.plate(B); for (const o of b.fronts(B, P)) { group(o.f); const n = o.name, col = o.shop ? pack([[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]][Math.floor(hash(o.f.unit ? o.f.units[Math.max(0, o.f.unit[o.c])]?.id ?? B.id : B.id*3+o.c, 88)*5)]) : n === 'door_wood' ? pack([.34,.21,.12]) : wc; if (o.p) put(n, o.p[0], o.dy, o.p[1], Math.atan2(o.p[2], o.p[3]), o.sx, o.sy, 1, col, lamp(o.f, 0, o.c)); else wall(o.f, n, o.t, o.dy, o.sx, o.sy, 1, col, 0, lamp(o.f, 0, o.c)); if (!o.shop) { if (n !== 'door_office') wall(o.f, 'wall_lamp', clamp(o.t-(n === 'door_wood' ? 1.25 : 1.55*o.sx), .2, o.f.L-.2), 2.15); const p = on(o.f, clamp(o.t+(n === 'door_wood' ? 1.25 : n === 'door_bauhaus' ? 1.32 : 1.45*o.sx), .3, o.f.L-.3), n === 'door_block' ? .10 : .02); if (S >= 0) D.plate = [p[0], 2.05+Y0, p[1], Math.atan2(p[2], p[3]), .34, .25, S]; if (B.f > 3 && hash(B.id, 99) < .4) wall(o.f, 'camera_dome', o.t-1.2, 2.72); } }
+    const S = this.plate(B); for (const o of b.fronts(B, P)) { group(o.f); const n = o.name, un = o.shop && o.f.unit && o.f.units[o.f.unit[o.c]], br = un && look(un), col = br?.frame ? pack(Signs.hex(br.frame)) : o.shop ? pack([[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]][Math.floor(hash(o.f.unit ? o.f.units[Math.max(0, o.f.unit[o.c])]?.id ?? B.id : B.id*3+o.c, 88)*5)]) : n === 'door_wood' ? pack([.34,.21,.12]) : wc; if (o.p) put(n, o.p[0], o.dy, o.p[1], Math.atan2(o.p[2], o.p[3]), o.sx, o.sy, 1, col, lamp(o.f, 0, o.c)); else wall(o.f, n, o.t, o.dy, o.sx, o.sy, 1, col, 0, lamp(o.f, 0, o.c)); if (!o.shop) { if (n !== 'door_office') wall(o.f, 'wall_lamp', clamp(o.t-(n === 'door_wood' ? 1.25 : 1.55*o.sx), .2, o.f.L-.2), 2.15); const p = on(o.f, clamp(o.t+(n === 'door_wood' ? 1.25 : n === 'door_bauhaus' ? 1.32 : 1.45*o.sx), .3, o.f.L-.3), n === 'door_block' ? .10 : .02); if (S >= 0) D.plate = [p[0], 2.05+Y0, p[1], Math.atan2(p[2], p[3]), .34, .25, S]; if (B.f > 3 && hash(B.id, 99) < .4) wall(o.f, 'camera_dome', o.t-1.2, 2.72); } }
     const at = lob?.lobby; if (at && door) { group(door.f); const yaw = Math.atan2(at.nx, at.nz), p = at.at; put('door_pilotis', p[0], 0, p[1], yaw, at.sx, at.sy, Math.min(1, (at.d-.06)/3), wc, 12); if (S >= 0) D.plate = [p[0]+at.nz*1.35+at.nx*.09, 1.95+Y0, p[1]-at.nx*1.35+at.nz*.09, yaw, .34, .25, S]; }
     yield;
     // roof
