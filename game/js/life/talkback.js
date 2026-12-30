@@ -23,6 +23,10 @@ const SHOPS = { cafe:'cafe juice', restaurant:'rest sushi grill pizza italian', 
 const POINTS = { azrieli:[540, 185, 'עזריאלי', 'Azrieli'], habima:[-628, 10, 'הבימה', 'Habima'], sarona:[104, 20, 'שרונה', 'Sarona'], sea:[-2400, -500, 'הים', 'the sea'] };
 /** streets: the nearest piece of it */
 const STREETS = { kaplan:[/קפלן/, 'קפלן', 'Kaplan'], dizengoff:[/^דיזנגוף|כיכר דיזנגוף/, 'דיזנגוף', 'Dizengoff'], rothschild:[/רוטשילד/, 'רוטשילד', 'Rothschild'], ibngabirol:[/אבן גבירול/, 'אבן גבירול', 'Ibn Gabirol'] };
+/** slogans of both camps that others take up; nothing else that the hero writes is ever repeated */
+const CHANT = [[/דמוקרטיה|democra/, 'against', 'דמוקרטיה!', 'Democracy!'], [/רפורמה עכשיו|reform now|העמ הצביע|הרוב קובע|majority/, 'for', 'העם הצביע!', 'The people voted!'], [/בושה|shame/, '', 'בושה!', 'Shame!'], [/בחירות|election/, 'against', 'בחירות! עכשיו!', 'Elections! Now!'], [/ביחד|together|אחדות|unity/, '', 'ביחד! ביחד!', 'Together! Together!']];
+/** the storyteller says 'your character', a person says 'you' */
+const YOU = [[/את הדמות שלכם/g, 'אותך'], [/(מאחורי|אחרי|לפני|מול|של|על|אצל) הדמות שלכם/g, (_, w) => ({ מאחורי:'מאחוריך', אחרי:'אחריך', לפני:'לפניך', מול:'מולך', של:'שלך', על:'עליך', אצל:'אצלך' })[w]], [/עם הדמות שלכם/g, 'איתך'], [/(^| )בה?דמות שלכם/g, '$1בך'], [/(^| )לה?דמות שלכם/g, '$1לך'], [/(^| )מהדמות שלכם/g, '$1ממך']];
 const LOOSE = /down|flee|fight|arrest|handsup|dead/, W = s => s.split(' '), cap = s => s && s[0].toUpperCase()+s.slice(1);
 const HOURS = ['שתים עשרה', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר', 'אחת עשרה'], EN = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], FIVES = [['', ''], [' וחמישה', 'five past '], [' ועשרה', 'ten past '], [' ורבע', 'a quarter past '], [' ועשרים', 'twenty past '], [' עשרים וחמש', 'twenty-five past '], [' וחצי', 'half past '], [' שלושים וחמש', 'twenty-five to '], ['עשרים ל', 'twenty to '], ['רבע ל', 'a quarter to '], ['עשרה ל', 'ten to '], ['חמישה ל', 'five to ']];
 /** the clock as people say it */
@@ -51,17 +55,19 @@ export class TalkBack {
   /** returns what was understood */
   say(p, text) {
     const g = this.g, L = this.L, T = g.people.time, q = this.ear.read(text) || { what:'weird', sure:0, about:[], tone:0, v:null }, M = this.mem(p); this.stats.n++; let what = q.what; const about = q.about.length ? q.about : /^(why|more|agree|disagree|laugh)$/.test(what) ? M.about : [];
-    if (what === 'askopinion' && !about.length && q.sure < .5) what = q.second === 'statement' ? 'weird' : q.second; if (what === 'more' && M.about.length) what = 'askopinion'; q.did = what; g.present.bind(p, 9, true); const s = clamp(.6+text.length*.05, .9, 3.6); L.say('player', [text, text], s*1000+700, p); this.X.typed = { p, v:q.sure > .25 ? q.v : null, f:[...about.map(a => ['t_'+a, 1]), ['i_'+what, .35]], until:T+s+7 }; if (q.about.length) M.about = q.about; M.n++; M.t = T;
-    const v = DEED[what]; if (v && L.can('player', v, p) && L.act('player', v, p, { said:s, force:true })) return q; g.after(s+.2, () => { if (p.gone || p.rag || !p.alive || LOOSE.test(p.state)) return; this.answer(p, what, q, about, text); }); const N = NEWS[what]; if (N) g.after(s*.6, () => L.event(N[0], p.x, p.z, { who:'player', to:p, k:N[1], r:9, verb:null })); return q;
+    if (what === 'askopinion' && !about.length && q.sure < .5) what = q.second === 'statement' ? 'weird' : q.second; if (what === 'more' && M.about.length) what = 'askopinion'; q.did = what; g.present.bind(p, 9, true); const s = clamp(.6+text.length*.05, .9, 3.6); L.say('player', [text, text], s*1000+700, p); this.X.typed = { p, v:q.sure > .25 ? q.v : null, f:[...about.map(a => ['t_'+a, 1]), ['i_'+what, .35]], until:T+s+7 }; if (q.about.length && /^(askopinion|statement|like|complain|brag|sad|offer|buy|joke)$/.test(what)) M.about = q.about; M.n++; M.t = T;
+    if (what === 'greet' && M.n > 1 && M.about.length && T-M.t0 > 40) { const old = M.about; g.after(s+3.4, () => { if (!p.gone && p.alive && !p.rag && !LOOSE.test(p.state) && g.present.b?.p === p) { this.X.typed = { p, v:null, f:old.map(a => ['t_'+a, 1]), until:g.people.time+4 }; this.reply(p, ['know'], 'askopinion', old, { pre:['חשבתי על זה עוד. ... ', 'I thought about it some more. ... '] }); } }); } M.t0 = T; const v = DEED[what]; if (v && L.can('player', v, p) && L.act('player', v, p, { said:s, force:true })) return q; g.after(s+.2, () => { if (p.gone || p.rag || !p.alive || LOOSE.test(p.state)) return; this.answer(p, what, q, about, text); }); if (/slogan|statement|curse/.test(what)) this.chant(p, text, s); const N = NEWS[what]; if (N) g.after(s*.6, () => L.event(N[0], p.x, p.z, { who:'player', to:p, k:N[1], r:9, verb:null })); return q;
   }
-  mem(p) { let m = this.told.get(p); if (!m) this.told.set(p, m = { about:[], ids:new Set(), n:0, t:0 }); return m; }
+  /** 'דמוקרטיה!' and whoever thinks the same takes it up */
+  chant(p, text, s) { const g = this.g, K = g.scape?.talk, c = clean(text), q = K && CHANT.find(q => q[0].test(c)); if (!q) return; let n = 0; for (const o of g.people.near) { if (o === p || n > 2 || !o.speak || !o.alive || o.rag || o.animal || LOOSE.test(o.state) || o.say > g.people.time || dist2(o.x, o.z, p.x, p.z) > 200) continue; const camp = o.camp || K.ctx(o).camp; if (q[1] && camp !== q[1]) continue; g.after(s+.15+n*.3, () => { if (!o.gone && o.alive && !o.rag) { K.line(o, ['chant', q[2], q[3], { shout:true }], 'm', null, { loud:'loud' }); g.present.sign(o, 'cheer_2'); } }); n++; } }
+  mem(p) { let m = this.told.get(p); if (!m) this.told.set(p, m = { about:[], ids:new Set(), n:0, t:0, t0:0 }); return m; }
   answer(p, what, q, about, text) {
     const g = this.g, L = this.L, life = g.minds?.live?.(p) || p.mind?.life, put = this.put(p, what, q, text, life); let kinds = put?.k || ANSWER[what] || 'a_weird'; if (kinds === 'know' || kinds.startsWith('know ')) { if (about.length) { const s = this.reply(p, ['know'], what, about); if (s) return s; } kinds = about.length ? 'a_more' : kinds === 'know' ? q.sure < .5 ? 'a_huh' : 'a_why' : kinds.slice(5); } if (q.sure < .3 && what !== 'weird' && !put) kinds = 'a_huh';
     const s = this.reply(p, W(kinds), what, about, put); if (!s) { this.stats.silent++; g.present.sign(p, 'fid_shrug'); } this.after(p, what, q, s, put); return s;
   }
   /** one line of these kinds, not one that he has said to the hero in this talk */
   reply(p, kinds, what, about, put) {
-    const g = this.g, K = g.scape?.talk, M = this.mem(p); if (!K) return 0; const C = K.ctx(p, 'player'); let l = null; for (let i = 0; i < 4; i++) { l = K.L.pick(kinds, p, C, K.V); if (!l || !M.ids.has(l[0])) break; l = null; } if (!l) return 0; M.ids.add(l[0]); if (put?.t && l[1].includes('%')) l = [l[0], l[1].replace(/%/g, () => put.t[0]), l[2].replace(/^%/, cap(put.t[1])).replace(/%/g, () => put.t[1]), l[3]];
+    const g = this.g, K = g.scape?.talk, M = this.mem(p); if (!K) return 0; const C = K.ctx(p, 'player'); let l = null; for (let i = 0; i < 4; i++) { l = K.L.pick(kinds, p, C, K.V); if (!l || !M.ids.has(l[0])) break; l = null; } if (!l) return 0; M.ids.add(l[0]); if (put?.pre) l = [l[0], put.pre[0]+l[1], put.pre[1]+l[2], l[3]]; if (put?.t && l[1].includes('%')) l = [l[0], l[1].replace(/%/g, () => put.t[0]), l[2].replace(/^%/, cap(put.t[1])).replace(/%/g, () => put.t[1]), l[3]];
     const b = BODY[what]; if (b && (what !== 'askway' || put?.at)) g.after(.25, () => { if (put?.at) p.lookAt?.(put.at[0], (p.y ?? 0)+1.6, put.at[1], 1.8); g.present.sign(p, b); }); const d = GLAD[what] ?? 0; if (d) { this.L.like(p, d); const m = g.minds?.of(p); if (m) { if (d > .04) m.feel('joy', d); else if (d < -.1) m.feel('anger', -d); } } this.last = { p, what, id:l[0], he:l[1], en:l[2] }; return K.line(p, l, g.player.sex || 'm', 'player', { why:'typed' });
   }
   /** what the game knows and the line has a place for (%): { t:[he, en], k:kinds, at:[x, z] } */
@@ -71,7 +77,7 @@ export class TalkBack {
     if (what === 'asktime') return / (יומ|תאריכ|day|date|today)/.test(c) ? { k:'a_day', t:DAYS[g.life?.day ?? 4] } : { k:'a_time', t:clock(g.sky.hours) };
     if (what === 'askjob') return L?.J ? { k:'a_job', t:[jobName(L, 0), jobName(L, 1)] } : { k:'a_weird' };
     if (what === 'asklife') { if (/ (בנ|בת|גיל|old|age) /.test(c) && !/בנ אדמ/.test(c)) { const n = old ? 66+Math.floor(seed*17) : 22+Math.floor(seed*26); return { k:'a_age', t:number(n) }; } if (/ילד|נשו|זוג|משפח|kids|child|marr|family|wife|husband/.test(c)) return { k:'a_fam' }; if (/ (לאנ|where).*(הולכ|ממהר|נוסע|head|going|off to)| לאנ /.test(c)) { const w = L && g.minds.city?.to(L); if (w) return { k:'a_to', t:w }; } if (/מה (אתה|את|אתמ) עוש|what.*(doing|do) here/.test(c)) { const w = L && g.minds.city?.to(L); if (w) return { k:'a_to', t:w }; } if (L?.home?.he) return { k:'a_home', t:[/^ה/.test(L.home.he) ? 'ב'+L.home.he.slice(1) : 'ב'+L.home.he, 'in '+L.home.en] }; return { k:'a_howru' }; }
-    if (what === 'askway') return this.way(p, q.place, c); if (what === 'askwhat') { const e = this.seen(p); return e ? { k:'a_what', t:e } : { k:'a_whatnot' }; }
+    if (what === 'askway') return this.way(p, q.place, c); if (what === 'askwhat') { const e = this.seen(p); return !e ? { k:'a_whatnot' } : e === true ? { k:'you_did a_whatnot' } : { k:'a_what', t:e }; }
     if (what === 'offer' && g.life.held?.get(g.player)) return null; return null;
   }
   /** the nearest one there is, with the real direction and time on foot */
@@ -83,8 +89,11 @@ export class TalkBack {
   }
   /** 'Dizengoff Street', the place itself when it has a name */
   here(p) { const g = this.g, W2 = g.rooms?.where?.(p); if (W2) return [W2.he, cap(W2.en)]; const s = g.graph?.streetAt?.(p.x, p.z), a = Array.isArray(s) ? s : s ? [s, s] : null; return a?.[0] ? [String(a[0]), String(a[1] || a[0])] : null; }
-  /** the loudest thing that he has lived through in the last minutes, as a sentence */
-  seen(p) { const m = this.g.minds?.of(p); let b = null, v = .12; const t = this.g.minds?.M?.t ?? 0; for (const q of m?.mem || []) { const e = q.e || q, k = (e.k || .2)*(1-Math.min(1, (t-(e.t ?? t))/240)); if (e.who && e.kind && k > v && !/^(greet|talk|ask)$/.test(e.kind)) { v = k; b = e; } } if (!b) return null; try { const he = sentence(b, 0, {}), en = sentence(b, 1, {}); return he && en ? [he, en] : null; } catch { return null; } }
+  /** the loudest thing that he has lived through in the last minutes, as a sentence; true = the hero did it himself, then the place has its own words (you_did) */
+  seen(p) {
+    const M = this.g.minds, m = M?.of(p), t = M?.M?.t ?? 0; let b = null, v = .12; for (const q of m?.mem || []) { const e = q.e || q, k = (e.k || .2)*(1-Math.min(1, (t-(e.t ?? t))/240)); if (e.kind && k > v && !/^(greet|talk|ask|shout|near)$/.test(e.kind)) { v = k; b = e; } } if (!b || !b.who) return null; if (b.who === M.me) return true;
+    try { const he = YOU.reduce((s, [a, c]) => s.replace(a, c), sentence(b, 0, {})), en = sentence(b, 1, {}); return he && en && !he.includes('הדמות שלכם') ? [he, en] : null; } catch { return null; }
+  }
   // ------------------------------------------------------------------ what follows
   after(p, what, q, s, put) {
     const g = this.g, L = this.L, m = g.minds?.of(p), later = (t, f) => g.after(t, () => { if (!p.gone && p.alive && !p.rag && !LOOSE.test(p.state)) f(); }), fun = m?.funny ?? .5, like = L.like(p), go = t => later(t, () => { g.present.free(); if (p.co) p.co.go?.(); if (!p.brain && p.state !== 'sit') { p.until = 0; p.state = 'walk'; } });
@@ -93,5 +102,5 @@ export class TalkBack {
     else if (what === 'confess' && /הרג|רצח|גנב|שדד|kill|murder|stole|rob/.test(clean(q.text || '')) && (m?.honest ?? .5) > .5 && p.courage > .3) later(s+.5, () => { this.reply(p, ['a_callcops'], 'askhelp', []); L.event('report', p.x, p.z, { who:p, to:'player', k:.4 }); });
   }
   /** goes along with the hero for a while */
-  walk(p, t) { const M = this.g.minds, m = M?.of(p); this.g.present.free(); if (m && M.me) { if (p.co) p.co.go?.(); M.follow(m, M.me, t); } }
+  walk(p, t) { const M = this.g.minds, m = M?.of(p); if (!m || !M.me || !p.act || p.brain || !M.able(m)) return; this.g.present.free(); if (p.co) p.co.go?.(); M.follow(m, M.me, t); }
 }

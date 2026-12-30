@@ -227,4 +227,24 @@ export const LINES = {
     ['rm_21', 'ישבת על הרצפה %? ... מחאה, או ברכיים?', "You sat on the floor %? ... Protest, or knees?", { need:'once_ground', mood:.1 }],
     ['rm_22', 'איזה מחמאות מחלקים %! ... ופה? ... פה עומד בן אדם, עם תסרוקת חדשה!', "The compliments you hand out %! ... And here? ... Here's a human being standing with a new haircut!", { need:'once_charm', mood:.05 }],
   ],
+  deal_no: [
+    ['dn_1', 'לקנות? ... פעם שעברה זה יצא מפה בלי קבלה.', "Buy something? ... Last time it left here without a receipt.", { need:'once_theft', mood:.7 }],
+    ['dn_2', 'קודם תחזור הסחורה שהלכה לבד. ... אחר כך נדבר על מחירים.', "First the goods that walked out by themselves come back. ... Then we'll talk prices.", { need:'once_theft', mood:.7 }],
+    ['dn_3', 'פה מוכרים, לא מתאגרפים. ... והיום, אחרי מה שהיה, גם לא מוכרים.', "We sell here, we don't box. ... And today, after what happened, we don't sell either.", { need:'once_fight', mood:.7 }],
+    ['dn_4', 'סגור! ... פתוח לכולם, סגור לאקדחים!', "Closed! ... Open for everybody, closed for guns!", { need:'once_gun', mood:.8 }],
+    ['dn_5', 'קודם המטאטא, אחר כך הקנייה. ... הוא עומד פה מאז הפעם הקודמת.', "First the broom, then the shopping. ... It's been standing here since last time.", { need:'once_mess', mood:.6 }],
+    ['dn_6', 'יש תמונה שלך ליד הקופה. ... זה לא עובד החודש.', "There's a picture of you by the till. ... It isn't employee of the month.", { need:'once_theft|once_fight', mood:.6 }],
+  ],
+  deal_yes: [
+    ['dy_1', 'בסדר, הסליחה התקבלה. ... גם עליה אין החזר.', "All right, apology accepted. ... No refunds on that either.", { mood:.2 }],
+    ['dy_2', 'כולם עושים שטויות. ... בדרך כלל לא אצלי בחנות. ... מה לתת?', "Everybody does something silly. ... Usually not in my shop. ... What can I get you?", { mood:.2 }],
+  ],
+  deal_gift: [
+    ['dg_1', 'היום זה עליי. ... לא לספר לשכנים, הם באים עם הילדים.', "Today it's on me. ... Don't tell the neighbours, they come with their children.", { need:'regular', mood:.05 }],
+    ['dg_2', 'מי שעזר פה לא משלם פה. ... היום. ... מחר כן.', "Whoever helped here doesn't pay here. ... Today. ... Tomorrow, yes.", { need:'once_help', mood:.05 }],
+    ['dg_3', 'הריקוד ההוא הביא לי שלושה לקוחות. ... זה עליי.', "That dance brought me three customers. ... This one's on me.", { need:'once_dance', mood:.05 }],
+    ['dg_4', 'על השיר ההוא מגיע משהו. ... בעיקר אם הוא לא חוזר.', "You've earned something for that song. ... Mostly if it doesn't come back.", { need:'once_sing', mood:.05 }],
+    ['dg_5', 'פעם שעברה נתת, היום מקבלים. ... ככה זה אמור לעבוד, לא?', "Last time you gave, today you get. ... That's how it's supposed to work, isn't it?", { need:'once_gift', mood:.05 }],
+    ['dg_6', 'פעם אחת מישהו הרים פה נייר בלי שביקשו. ... על זה אני {נותן|נותנת} חינם.', "Somebody once picked up litter here without being asked. ... For that I give things away.", { need:'once_clean', mood:.05 }],
+  ],
 };

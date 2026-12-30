@@ -20,3 +20,16 @@ It writes nothing. It chooses from the written lines, and it keeps quiet when no
 **Test.** `node tools/brain/judge.mjs` (table), `--read 0 50 --more` (read them yourself: the rules only find what somebody thought of), `--list 250` (lines worth recording, most used first → `tools/brain/record.txt`; half of what the street says are deeds, how often each: `node tools/test/chains.mjs 3000 2026 --use`). `node tools/test/live.mjs 8824 'manual&q=low'` and then `node tools/brain/live.mjs 8824` record a hundred fresh moments of the running game (4 minutes).
 
 **Whose words.** `data/mindmoves.js` names further kinds for a deed. They must be words of the person who does it: somebody who says sorry must not get the lines of the one who forgives.
+
+## The people remember, and one can write to them
+
+| File | What |
+|---|---|
+| `game/js/life/fame.js` | `g.fame`: what the hero did in which place (shop, floor, 30 m of street), kept over the evenings. Gives the facts `now_<deed>` (he is doing it), `once_<deed>`, `again`, `longago`, `regular`, `told`; lets somebody greet him with it (`again`), tell it elsewhere (`rumor`), and `deal(unit)` at the counter: `no` after a theft or a fight until he has said sorry there, `gift` for somebody who is liked |
+| `game/js/life/ear.js` + `assets/brain/ear.json` | what somebody types → question (47), subject (61), tone, place, 64 numbers. Letters in groups, hashed; well under a millisecond; nothing leaves the computer |
+| `game/js/life/talkback.js` | `g.typed`: the field (Enter while two look at each other), the answer, what the body does and what follows. `DEED`: questions that are deeds of the game go through `life.act(…, { said:seconds })`, so minds and witnesses treat them like any other deed; the rest is answered by the kinds in `ANSWER`, `%` in a line is filled by `put()` (name, job, home, way there, clock, what has happened) |
+| `game/js/life/whims.js` | `g.whims`: queue behind him, taken for the waiter, looking up, running along, dancing at the red light, marks for parking, sharing an umbrella. One at a time; without a line that is true here nothing happens |
+| `game/data/dialogue/talkback.js`, `fame.js`, `whims.js` | the lines. `know` = facts and opinions by subject, `need:'t_rent renter'`; both camps (`pro`, `contra`) have the same number |
+| `tools/brain/ear/` | `intents.txt`, `topics.txt`, `places.txt` (add words here), `samples.mjs` (writes them the way people type), `train.py`, `build.sh`, `test.txt` (508 sentences, every second one is only counted) |
+
+**A new subject**: one row in `topics.txt`, some lines `need:'t_<id>'` in `talkback.js`, then `tools/brain/build.sh` and `tools/brain/ear/build.sh` (3 minutes).

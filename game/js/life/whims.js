@@ -2,12 +2,14 @@
 // he gets out of a parked car, so they give marks. One such thing at a time, seldom, and only what hangs on this place, this hour, this weather: the words come from data/dialogue/whims.js, the choice from the light AI (no line that is true here = nothing happens).
 import { dist2 } from '../core/util.js';
 const R = Math.random, COOL = { queue:260, staff:170, up:150, run:200, lights:220, park:150, umbrella:200 };
+/** which of them happen: the last four have not been seen in the running game yet */
+export const DO = { staff:true, queue:true, up:true, run:false, lights:false, park:false, umbrella:false };
 export class Whims {
   constructor(g, X) { this.g = g; this.X = X; g.whims = this; this.next = 35; this.cool = {}; this.on = null; this.still = 0; this.up = 0; this.ran = 0; this.car = null; this.drove = 0; this.k = 0; this.n = {}; }
   get L() { return this.g.life; }
   get T() { return this.g.people.time; }
   /** a passer-by who has time; whoever walks alone comes first */
-  free(r, f) { const g = this.g, P = g.player.pos, M = g.minds; let b = null, bd = 1e9; for (const p of g.people.near) { if (!/^(walk|stand|watch)$/.test(p.state) || p.group || p.co && (p.co.m.length > 4 || M.deep?.(p)) || p.brain || p.keep || p.mission || p.duty || p.home || p.rag || !p.alive || p.gone || p.crowd !== undefined || p.say > this.T || Math.abs((p.y ?? P.y)-P.y) > 1.5) continue; const D = dist2(p.x, p.z, P.x, P.z), d = p.co ? D*2+20 : D; if (D > r*r || d > bd || D < 1.2 || f && !f(p)) continue; const m = M?.of(p); if (!m || !M.able(m) || m.act || (m.hurry ?? 0) > .75) continue; b = p; bd = d; } return b; }
+  free(r, f) { const g = this.g, P = g.player.pos, M = g.minds; let b = null, bd = 1e9; for (const p of g.people.near) { if (!/^(walk|stand|watch)$/.test(p.state) || p.group || p.co && (p.co.m.length > 4 || M.deep?.(p)) || p.brain || p.keep || p.mission || p.duty || p.home || p.rag || !p.alive || p.gone || p.crowd !== undefined || p.say > this.T || Math.abs((p.y ?? P.y)-P.y) > 1.5) continue; const D = dist2(p.x, p.z, P.x, P.z), d = p.co ? D*2+20 : D; if (D > r*r || d > bd || D < 1.2 || f && !f(p)) continue; const m = p.act && M?.of(p); if (!m || !M.able(m) || m.act || (m.hurry ?? 0) > .75) continue; b = p; bd = d; } return b; }
   /** sends him to a spot that this.on moves about (minds.follow: he goes beside somebody, here beside a point) */
   send(p, s) { const o = { x:p.x, z:p.z, yaw:p.yaw, v:0, alive:true, gone:false, rag:null, state:'watch' }; this.g.minds.follow(this.g.minds.of(p), { p:o }, s, 0); return o; }
   /** the point walks at the pace of a person who is in no hurry, then stands and looks along yaw */
@@ -15,9 +17,12 @@ export class Whims {
   let(p) { const m = this.g.minds?.of(p); if (m?.follow) this.g.minds.let(m); }
   ok(p) { return !p.gone && p.alive && !p.rag && !/down|flee|fight|arrest/.test(p.state); }
   say(p, kind, to = 'player') { return this.ok(p) ? this.L.say(p, kind, 0, to) : 0; }
+  /** what he would say if he stood where the hero stands; null = nothing here is worth the way */
+  row(p, kind) { const K = this.g.scape?.talk, P = this.g.player.pos, { x, y, z } = p; if (!K) return null; p.x = P.x; p.y = P.y; p.z = P.z; try { return K.L.pick([kind], p, K.ctx(p, 'player'), K.V); } finally { p.x = x; p.y = y; p.z = z; } }
+  line(p, q) { return this.ok(p) ? this.g.scape.talk.line(p, q, this.g.player.sex || 'm', 'player') : 0; }
   start(id, o) { const p = o.who[0], P = this.g.player.pos; this.on = { id, t:0, go:p || null, d0:p ? dist2(p.x, p.z, P.x, P.z) : 0, ...o }; if (this.on.d0 < 9) this.on.go = null; this.cool[id] = this.T+COOL[id]; this.n[id] = (this.n[id] || 0)+1; return true; }
   end(pause = 45+R()*55) { const O = this.on; this.on = null; for (const p of O?.who || []) this.let(p); this.next = this.T+pause; }
-  can(id) { return this.T > (this.cool[id] || 0); }
+  can(id) { return DO[id] && this.T > (this.cool[id] || 0); }
   update(dt) {
     const g = this.g, P = g.player; if (!g.minds?.me || !g.people?.list) return; if (this.on) { const O = this.on; O.t += dt; if (O.who.some(p => !this.ok(p)) || !P.alive || g.missions?.scene) this.end(); else { if (O.go && O.t > 6) { const d = dist2(O.go.x, O.go.z, P.pos.x, P.pos.z); if (d > O.d0*.7) return this.end(8); O.go = null; } O.step(O, dt); } }
     const c = P.car; if (c) { this.car = c; this.drove += dt; this.still = this.ran = this.up = 0; } if ((this.k -= dt) > 0) return; this.k = .25; const v = c ? 9 : Math.hypot(P.vx || 0, P.vz || 0), look = g.rig?.pitch ?? 0;
@@ -30,14 +35,14 @@ export class Whims {
   sky(p) { return p < -.22; }
   // ------------------------------------------------------------------ he stands about
   staff() {
-    const P = this.g.player, p = this.free(25); if (!p) return false; const o = this.send(p, 40); return this.start('staff', { who:[p], s:0, step:(O, dt) => { this.lead(o, P.pos.x+Math.sin(P.yaw)*1.25, P.pos.z+Math.cos(P.yaw)*1.25, P.yaw+Math.PI, dt); const d = dist2(p.x, p.z, P.pos.x, P.pos.z);
-      if (O.s === 0) { if (O.t > 20) return this.end(20); if (d < 3.2) { const s = this.say(p, 'wh_staff'); if (!s) return this.end(15); O.s = 1; O.u = O.t+s+4.5; this.g.present.bind(p, s+4); O.n = this.g.typed?.stats.n; O.d = this.L.me.free; } }
+    const P = this.g.player, p = this.free(25), q = p && this.row(p, 'wh_staff'); if (!q) return false; const o = this.send(p, 40); return this.start('staff', { who:[p], s:0, step:(O, dt) => { this.lead(o, P.pos.x+Math.sin(P.yaw)*1.25, P.pos.z+Math.cos(P.yaw)*1.25, P.yaw+Math.PI, dt); const d = dist2(p.x, p.z, P.pos.x, P.pos.z);
+      if (O.s === 0) { if (O.t > 20) return this.end(20); if (d < 3.2) { const s = this.line(p, q); if (!s) return this.end(15); O.s = 1; O.u = O.t+s+4.5; this.g.present.bind(p, s+4); O.n = this.g.typed?.stats.n; O.d = this.L.me.free; } }
       else if (O.s === 1 && O.t > O.u) { const spoke = this.g.typed?.stats.n !== O.n || this.L.me.free !== O.d; if (!spoke && d < 12) this.say(p, 'wh_staff_no'); O.s = 2; O.u = O.t+2; } else if (O.s === 2 && O.t > O.u) this.end(); } });
   }
   queue() {
-    const P = this.g.player, X = P.pos.x, Z = P.pos.z, p = this.free(25); if (!p) return false; const o = this.send(p, 80); return this.start('queue', { who:[p], s:0, step:(O, dt) => {
+    const P = this.g.player, X = P.pos.x, Z = P.pos.z, p = this.free(25), q0 = p && this.row(p, 'wh_queue'); if (!q0) return false; const o = this.send(p, 80); return this.start('queue', { who:[p], s:0, step:(O, dt) => {
       const sx = Math.sin(P.yaw), cz = Math.cos(P.yaw), gone = dist2(P.pos.x, P.pos.z, X, Z) > 2.2; if (!gone) { this.lead(o, P.pos.x-sx*1.2, P.pos.z-cz*1.2, P.yaw, dt); if (O.o2) this.lead(O.o2, P.pos.x-sx*2.2, P.pos.z-cz*2.2, P.yaw, dt); } const near = o.v === 0 && dist2(p.x, p.z, o.x, o.z) < .5;
-      if (O.s === 0) { if (O.t > 24 || gone) return this.end(20); if (near) { const s = this.say(p, 'wh_queue'); if (!s) return this.end(15); O.s = 1; O.u = O.t+s+7+R()*6; } }
+      if (O.s === 0) { if (O.t > 24 || gone) return this.end(20); if (near) { const s = this.line(p, q0); if (!s) return this.end(15); O.s = 1; O.u = O.t+s+7+R()*6; } }
       else if (O.s < 9 && gone) { this.say(p, 'wh_queue_end'); p.gesture?.('talk_what', { mask:'upper', fade:.2 }); O.s = 9; O.u = O.t+3.2; }
       else if (O.s === 1 && O.t > O.u) { const q = this.free(25); if (q) { O.q = q; O.who.push(q); O.o2 = this.send(q, 50); O.s = 2; O.u = O.t+20; } else O.u = O.t+3; }
       else if (O.s === 2) { if (O.o2.v === 0 && dist2(O.q.x, O.q.z, O.o2.x, O.o2.z) < .5) { const s = this.say(O.q, 'wh_queue2', p); O.s = 3; O.u = O.t+s+.4; } else if (O.t > O.u) O.s = 4; } else if (O.s === 3 && O.t > O.u) { this.say(p, 'wh_queue3', O.q); O.s = 4; } else if (O.s === 9 && O.t > O.u || O.t > 75) this.end(); } });

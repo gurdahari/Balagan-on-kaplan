@@ -28,7 +28,7 @@ export class Fame {
   /** 'in the bank', 'on Dizengoff': how others call the place where it happened */
   word(k) { const g = this.g, P = g.player.pos, W = g.rooms?.where?.('player'), u = W ? null : k[0] === 'u' && this.X.cell(P.x, P.z).find(q => q.u && 'u'+q.u.id === k)?.u, n = W ? [W.he, W.en] : u && PLACE[u.kind]; if (n?.[0]) return ['ב'+n[0], 'at the '+n[1]]; const s = String(g.graph?.streetAt?.(P.x, P.z)?.[0] ?? g.graph?.streetAt?.(P.x, P.z) ?? ''); for (const q of NAMED) if (q[0].test(s)) return [q[1], q[2]]; return ['פה ליד', 'round the corner']; }
   heard(e) {
-    const P = this.g.player; if (e.who !== 'player' && e.who !== P) return; const c = DEEDS[e.verb] || DEEDS[e.kind]; if (!c || e.ok === false && !/theft|fight/.test(c) || P.car && c !== 'crash' && c !== 'horn') return; const k = this.here(), t = this.now; let E = this.B.get(k); if (!E) { if (this.B.size >= MAX) this.B.delete(this.B.keys().next().value); this.B.set(k, E = { n:1, v:t, t, d:{}, x:Math.round(P.pos.x), z:Math.round(P.pos.z), w:this.word(k) }); } else { this.B.delete(k); this.B.set(k, E); }
+    const P = this.g.player; if (e.who !== 'player' && e.who !== P) return; if (e.verb === 'apologise') { const E = this.B.get(this.here()); if (E) { E.sorry = this.now; E.over = 0; this.dirty ||= this.now+.5; } return; } const c = DEEDS[e.verb] || DEEDS[e.kind]; if (!c || e.ok === false && !/theft|fight/.test(c) || P.car && c !== 'crash' && c !== 'horn') return; const k = this.here(), t = this.now; let E = this.B.get(k); if (!E) { if (this.B.size >= MAX) this.B.delete(this.B.keys().next().value); this.B.set(k, E = { n:1, v:t, t, d:{}, x:Math.round(P.pos.x), z:Math.round(P.pos.z), w:this.word(k) }); } else { this.B.delete(k); this.B.set(k, E); }
     const q = E.d[c]; if (q) { if (t-q[1] > .15) q[0]++; q[1] = t; } else E.d[c] = [1, t, t]; E.t = t; this.dirty ||= t+.5;
   }
   /** does p know what the hero did here before today's visit? → [entry, how: 2 belongs here, 1 saw it, 0 heard of it] or null */
@@ -38,9 +38,16 @@ export class Fame {
   }
   /** facts for whoever speaks to the hero */
   facts(S, p) {
-    const q = p.id === undefined ? null : this.far ? [this.far, 0] : this.knows(p, S); if (!q) return; const [E, how] = q, all = !!this.far, t = this.now, L = this.what; L.length = 0; for (const c in E.d) { const d = E.d[c]; if (all || d[2] < E.v-.02) L.push([c, LOUD[c]*(.5+.5*Math.exp(-(t-d[1])/600))*(1+.1*Math.min(4, d[0]))]); } L.sort((a, b) => b[1]-a[1]);
-    for (let i = 0; i < 2 && i < L.length; i++) S.set('once_'+L[i][0], clamp(.35+L[i][1]*.22-i*.15, .3, 1)); if (all) return L[0]?.[0]; S.set('again', .4); if (t-(E.p ?? E.v) > 40) S.set('longago', .4); if (E.n > 3) S.set('regular', .5); if (!how) S.set('told', .5); return L[0]?.[0];
+    const q = this.far ? [this.far, 0] : p.id === undefined ? null : this.knows(p, S); if (!q) return; const [E, how] = q, all = !!this.far, t = this.now, L = this.what; L.length = 0; for (const c in E.d) { const d = E.d[c]; if (all || d[2] < E.v-.02) L.push([c, LOUD[c]*(.5+.5*Math.exp(-(t-d[1])/600))*(1+.1*Math.min(4, d[0]))]); } L.sort((a, b) => b[1]-a[1]);
+    for (let i = 0; i < 2 && i < L.length; i++) S.set('once_'+L[i][0], clamp(.35+L[i][1]*.22-i*.15, .3, 1)); if (E.n > 3) S.set('regular', .5); if (all) return L[0]?.[0]; S.set('again', .4); if (t-(E.p ?? E.v) > 40) S.set('longago', .4); if (!how) S.set('told', .5); return L[0]?.[0];
   }
+  /** at the counter: 'no' = after a theft or a fight nothing is sold until he has said sorry here, 'yes' = that has just been forgiven, 'gift' = on the house, once in half an hour, for somebody who is liked here */
+  deal(u) {
+    const E = this.B.get('u'+u?.id), t = this.now; if (!E) return null; let bad = 0, good = 0; for (const c in E.d) { const a = t-E.d[c][1]; if (/theft|fight|gun|mess/.test(c) && a < 90 && !(E.sorry > E.d[c][1])) bad++; else if (/help|gift|dance|sing|clean/.test(c) && a < 400 && E.d[c][2] < E.v-.02) good++; }
+    if (bad) return 'no'; if (E.sorry && !E.over) { E.over = 1; return 'yes'; } if ((good || E.n > 4) && !(t-E.free < 30) && hash(Math.round(t/6), E.n) < .5) { E.free = t; return 'gift'; } return null;
+  }
+  /** somebody of this place says why: the facts of the place count, whoever speaks */
+  why(p, kind) { const g = this.g, E = this.B.get(this.here()), K = g.scape?.talk; this.far = E || null; const l = K?.L.pick([kind], p, K.ctx(p, 'player'), K.V); this.far = null; return l ? K.line(p, l, g.player.sex || 'm', 'player') : 0; }
   /** once per person: what he did here colours what they think of him */
   colour(p, E) { const M = this.g.minds, m = M?.of?.(p); if (!m || m.fame === E.v) return; m.fame = E.v; let v = 0; for (const c in E.d) v += (GLAD[c] || 0)*Math.min(1.5, .7+.2*E.d[c][0]); if (v) M.tie(p, this.g.player, undefined, clamp(v, -.6, .6)); }
   update(dt) {
@@ -55,5 +62,5 @@ export class Fame {
     for (const p of g.people.near) { if (p.d2 > 20) break; if (!p.alive || p.rag || p.scene || p.brain || p.asleep || p.inCar || p.animal || p.say > T || p.co || hash(p.id ?? 1, 77) > .45 || Math.abs((p.y ?? 0)-P.pos.y) > 2 || Math.sin(p.yaw)*(P.pos.x-p.x)+Math.cos(p.yaw)*(P.pos.z-p.z) < 0) continue;
       this.far = E; const l = K.L.pick(['rumor'], p, K.ctx(p, 'player'), K.V); this.far = null; if (!l) return; const s = K.line(p, [l[0], l[1].replace('%', E.w[0]), l[2].replace('%', E.w[1]), l[3]], 'm', 'player'); if (s) { E.told = 1; this.tale = T+240; this.colour(p, E); } return; }
   }
-  save() { this.dirty = 0; store.set('fame', { t:Math.round(this.now), L:[...this.B].map(([k, E]) => [k, { n:E.n, v:+E.v.toFixed(2), t:+E.t.toFixed(2), d:E.d, x:E.x, z:E.z, w:E.w, told:E.told }]) }); }
+  save() { this.dirty = 0; store.set('fame', { t:Math.round(this.now), L:[...this.B].map(([k, E]) => [k, { n:E.n, v:+E.v.toFixed(2), t:+E.t.toFixed(2), d:E.d, x:E.x, z:E.z, w:E.w, told:E.told, sorry:E.sorry }]) }); }
 }

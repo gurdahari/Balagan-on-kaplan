@@ -8,6 +8,8 @@ import { Senses, fact, MAX, DONE } from './situation.js';
 import { Fame } from './fame.js';
 import { TalkBack } from './talkback.js';
 import { Whims } from './whims.js';
+/** what is switched on: memory of places, writing to people, odd things around the hero (which of them: DO in whims.js). false = the game runs as if it had never been there */
+export const ON = { fame:true, typed:true, whims:true };
 /** talk for its own sake: here silence is better than a sentence that could be said anywhere */
 export const IDLE = new Set('mutter wait table bar rain weather night drunk prices rent date hitech renovation phone_zombie to_you b_table b_bar b_rain b_wait'.split(' '));
 /** called out in passing: rather a sound than the same line again */
@@ -17,7 +19,7 @@ export const K = { tie:1.7, near:.55, mood:1.2, kind:.4, who:.3, wild:1.5, tame:
 const code = c => c.map(c => c.map(s => s[0] === '!' ? -fact(s.slice(1))-1 : fact(s)+1)), SIGHT = {}; for (const k in SEEN) SIGHT[k] = code(cut(SEEN[k])); // as numbers: 5 = fact 4 is true, -5 = it is not
 const VIGIL = fact('vigil'), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export class Brain {
-  constructor(g, L) { this.g = g; this.L = L; this.X = g ? new Senses(g) : null; if (g) { new Fame(g, this.X); new TalkBack(g, this.X); new Whims(g, this.X); } this.row = new Map(); this.ix = new Map(); this.last = new Map(); this.talk = []; this.V = null; this.D = 64; this.U = new Float32Array(64); this.R = Math.random; this.top = []; this.stats = { n:0, none:0, ms:0 }; this.idle = IDLE; }
+  constructor(g, L) { this.g = g; this.L = L; this.X = g ? new Senses(g) : null; if (g) { if (ON.fame) new Fame(g, this.X); if (ON.typed) new TalkBack(g, this.X); if (ON.whims) new Whims(g, this.X); } this.row = new Map(); this.ix = new Map(); this.last = new Map(); this.talk = []; this.V = null; this.D = 64; this.U = new Float32Array(64); this.R = Math.random; this.top = []; this.stats = { n:0, none:0, ms:0 }; this.idle = IDLE; }
   get T() { return this.g?.people?.time ?? 0; }
   /** the numbers come after the first thing somebody says, so no picture waits for them. Bytes as text (base64), because the page service hands out nothing else to people from outside */
   async load(url = new URL('assets/brain/lines.json', base)) { if (this.asked) return; this.asked = true; try { const r = await fetch(url); if (r.ok) this.read(b64((await r.json()).b64).buffer); } catch {} }
