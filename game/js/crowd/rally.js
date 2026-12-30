@@ -15,6 +15,7 @@ import { Heat } from './heat.js';
 import { Smalls } from './small.js';
 import { Calendar } from './calendar.js';
 import { Mates } from './mates.js';
+import { Jam } from './jam.js';
 import { FS } from './far.js';
 import { SHOW } from './light.js';
 import { MV } from './moves.js';
@@ -44,7 +45,7 @@ class Stage {
   clear() { this.G.removeFromParent(); this.G.traverse(o => o.geometry?.dispose()); for (const c of this.cols) this.g.phys.w.removeCollider(c, false); }
 }
 export class Rally {
-  constructor(g) { this.g = g; this.crowd = new Crowd(g); this.edge = new Edge(g); this.join = new Join(this); this.cars = new CarIn(this); this.aid = new Aid(this); this.cops = new Cops(this); this.course = new Course(this); this.cast = this.crowd.cast = new Cast(this); this.heat = new Heat(this); this.small = new Smalls(this); this.cal = new Calendar(this); this.mates = new Mates(g); this.bad = { kind:'', x:0, z:0, k:0, t:-99 }; this.on = false; this.snd = {}; this.id = 0; }
+  constructor(g) { this.g = g; this.crowd = new Crowd(g); this.edge = new Edge(g); this.join = new Join(this); this.cars = new CarIn(this); this.jam = new Jam(g); this.aid = new Aid(this); this.cops = new Cops(this); this.course = new Course(this); this.cast = this.crowd.cast = new Cast(this); this.heat = new Heat(this); this.small = new Smalls(this); this.cal = new Calendar(this); this.mates = new Mates(g); this.bad = { kind:'', x:0, z:0, k:0, t:-99 }; this.on = false; this.snd = {}; this.id = 0; }
   // ------------------------------------------------------------------ building up and taking down
   /** o: phase, size (1 = as many as the preset allows), bare = no stage, no masts, no programme and a clock that runs on slowly: a road that is blocked at short notice, best with phase 'march' */
   async start(year = 2026, o = {}) {
@@ -71,11 +72,11 @@ export class Rally {
   /** the roads that are closed for a rally */
   kaplan() { const G = this.g.graph, In = (x, z) => x > PLACE.x0-4 && x < PLACE.x1+30 && z > PLACE.z0-4 && z < PLACE.z1+4 || onSquare(x, z, 2), L = []; for (const l of G.links) { if (l.low || l.cls === 'motorway') continue; let k = 0; for (const s of [.2, .5, .8]) { const p = G.at(l, l.len*s, l.mid); if (In(p.x, p.z)) k++; } if (k > 1) L.push(l); } return L; }
   /** half an hour before: nobody turns into Kaplan any more, whoever is there drives on; false = open again */
-  drain(shut) { const C = this.g.cars; if (!C || this.on || this.busy) return; if (!shut) { C.lanes(); return; } for (const l of this.kaplan()) l.open = l.open.map(() => false); C.flow(); }
+  drain(shut) { const C = this.g.cars; if (!C || this.on || this.busy) return; if (!shut) { this.jam.end(); C.lanes(); return; } const L = this.kaplan(); for (const l of L) l.open = l.open.map(() => false); C.flow(); this.jam.begin(L); }
   /** no traffic and no parked cars between Ibn Gabirol and the stage */
   street(shut) {
-    const g = this.g, C = g.cars, In = (x, z) => x > PLACE.x0-4 && x < PLACE.x1+30 && z > PLACE.z0-4 && z < PLACE.z1+4 || onSquare(x, z, 2); if (!C) return; if (!shut) { C.lanes(); for (const c of this.hid || []) c.gone = false; this.hid = []; C.px = 1e9; this.closed = null; return; }
-    this.closed = new Set(this.kaplan()); for (const l of this.closed) l.open = l.open.map(() => false); C.flow(); for (const L of [C.traffic, C.active]) for (const c of [...L]) if (c.ai && (this.closed.has(c.link) || In(c.x, c.z))) C.remove(c); this.hid = [...C.parked, ...C.loose].filter(c => !c.gone && In(c.x, c.z) && c !== g.player?.car); for (const c of this.hid) { if (c.v) C.sleep(c); c.gone = true; } C.px = 1e9; for (const p of [...g.people.list]) if (!p.keep && In(p.x, p.z) && !p.inCar) g.people.remove(p);
+    const g = this.g, C = g.cars, In = (x, z) => x > PLACE.x0-4 && x < PLACE.x1+30 && z > PLACE.z0-4 && z < PLACE.z1+4 || onSquare(x, z, 2); if (!C) return; if (!shut) { this.jam.end(); C.lanes(); for (const c of this.hid || []) c.gone = false; this.hid = []; C.px = 1e9; this.closed = null; return; }
+    this.closed = new Set(this.kaplan()); for (const l of this.closed) l.open = l.open.map(() => false); C.flow(); this.jam.begin(this.closed); for (const L of [C.traffic, C.active]) for (const c of [...L]) if (c.ai && (this.closed.has(c.link) || In(c.x, c.z))) C.remove(c); this.hid = [...C.parked, ...C.loose].filter(c => !c.gone && In(c.x, c.z) && c !== g.player?.car); for (const c of this.hid) { if (c.v) C.sleep(c); c.gone = true; } C.px = 1e9; for (const p of [...g.people.list]) if (!p.keep && In(p.x, p.z) && !p.inCar) g.people.remove(p);
   }
   /** free spots for the masts with screens and loudspeakers */
   masts() { const C = this.crowd, L = [], ok = (x, z) => { for (let a = -1.5; a <= 1.5; a += .5) for (let b = -2.5; b <= 2.5; b += .5) if (!C.free(x+a, z+b)) return false; return true; }; for (const x0 of PLACE.towers) { let hit = null; for (const dx of [0, 3, -3, 6, -6, 9, -9, 12, -12]) { for (const z of [-66, -64, -68, -46, -48, -82, -80]) if (ok(x0+dx, z)) { hit = { x:x0+dx, z }; break; } if (hit) break; } if (hit) { hit.y = this.g.city.T(hit.x, hit.z); hit.f = 1; L.push(hit); } } for (const [x0, z0] of PLACE.square.towers) { let hit = null; for (let r = 0; r < 14 && !hit; r += 2) for (let k = 0; k < (r ? 12 : 1) && !hit; k++) { const x = x0+Math.sin(k*.5236)*r, z = z0+Math.cos(k*.5236)*r; if (ok(x, z)) hit = { x, z, y:this.g.city.T(x, z), f:-1 }; } if (hit) L.push(hit); } return L; }
@@ -162,5 +163,5 @@ export class Rally {
   // ------------------------------------------------------------------ frame
   /** full persons that belong to a crowd, here or at a small gathering */
   get full() { return this.crowd.full.length+this.small.full; }
-  update(dt) { this.cal.update(dt); this.small.update(dt); this.mates.update(dt); if (!this.on) return; const g = this.g, c = g.R.cam.position; this.stage.update(c); if (dt > 0) { this.program(dt); this.sound(dt); } g.rig.crowd = damp(g.rig.crowd || 0, g.started && !g.player.car && this.crowd.inside(g.player.pos.x, g.player.pos.z) ? 1 : 0, 2, dt); if (dt > 0) { this.join.update(dt); this.cars.update(dt); this.aid.update(dt); this.cops.update(dt); this.course.update(dt); if (!this.on) return; this.heat.update(dt); } if (dt > 0) this.cast.update(dt); this.crowd.update(dt); this.cast.draw(); this.heat.draw(); this.edge.update(dt); this.shine(dt); if (dt > 0) this.feed.update(this.speaker, dt); }
+  update(dt) { this.cal.update(dt); this.small.update(dt); this.mates.update(dt); if (dt > 0) this.jam.update(dt); if (!this.on) return; const g = this.g, c = g.R.cam.position; this.stage.update(c); if (dt > 0) { this.program(dt); this.sound(dt); } g.rig.crowd = damp(g.rig.crowd || 0, g.started && !g.player.car && this.crowd.inside(g.player.pos.x, g.player.pos.z) ? 1 : 0, 2, dt); if (dt > 0) { this.join.update(dt); this.cars.update(dt); this.aid.update(dt); this.cops.update(dt); this.course.update(dt); if (!this.on) return; this.heat.update(dt); } if (dt > 0) this.cast.update(dt); this.crowd.update(dt); this.cast.draw(); this.heat.draw(); this.edge.update(dt); this.shine(dt); if (dt > 0) this.feed.update(this.speaker, dt); }
 }
