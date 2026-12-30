@@ -87,7 +87,8 @@ class Pic:
 
     def __init__(q, S, r, w, h, lod):
         q.S, q.r, q.w, q.h, q.lod, q.f = S, r, w, h, lod, Fr((w / 2, 0, 0))
-        q.keep = (1, .60, .55)[lod]
+        q.keep = (1, .72)[lod]
+        q.shoot = False
         q.b = {}
 
     def leaf(q, P, D, N, L, W, col, shape='elliptic', **k):
@@ -99,6 +100,12 @@ class Pic:
             n = len(P)
             if not n:
                 return
+        col = np.broadcast_to(np.asarray(col, float), (n, 3)).copy()
+        if shape in ('elliptic', 'ovate', 'rounded', 'lance'):             # a few leaves turn yellow, fewer are dry
+            u = q.r.random(n)
+            col[u < .030] = tones(q.r, int((u < .030).sum()), ['#a9a04a', '#bba84e', '#93984a'], .10)
+            i = (u > .030) & (u < .042)
+            col[i] = tones(q.r, int(i.sum()), ['#8a6a3c', '#9c7c4a'], .12)
         f = lambda v: np.broadcast_to(np.asarray(v, float), (n,)).copy()
         q.b.setdefault(shape, []).append((q.f.p(P), nz(q.f.d(D)), nz(q.f.d(N)), f(L), f(W), np.broadcast_to(np.asarray(col, float), (n, 3)).copy(), {a: f(v) for a, v in dict(dict(fold=.25, curl=.15, sweep=0, twist=0), **k).items()}))
 
@@ -170,6 +177,8 @@ def alternate(r, p, n, t0=0.12, out=0.85, along=0.55, pair=False, nj=0.38, dj=0.
 def twigs(q, H, n, col, r0=0.0045, spread=0.62, bend=0.10, t0=0.06, t1=0.88, depth=0.05, a0=62, a1=30, sway=0.03, lift=0.25, extra=0):
     """leading twig with alternate side twigs that get shorter towards the tip, and some that lie across; returns their polylines"""
     r = q.r
+    if q.shoot:                                                            # a long thin shoot with short side twigs
+        n, spread, extra, sway, a0, r0 = 5, spread * .42, 0, .13, a0 * .9, r0 * .72
     top = np.array([r.normal(0, sway), r.normal(0, depth * 0.5), H])
     main = bez([0, 0, 0], [r.normal(0, sway * 1.4), r.normal(0, depth * 0.4), H * 0.5], top, 14)
     q.wood(main, r0, r0 * 0.35, col, 6)
@@ -202,20 +211,20 @@ def sp_ficus(q, H):
     r = q.r
     for p in twigs(q, H, 11, M('#8d8272', .9), 0.0050, spread=.58, extra=9):
         ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
-        n = max(5, int(ln / 0.0175))
+        n = max(5, int(ln / 0.0155))
         P, D, N = alternate(r, p, n, t0=0.06)
-        L = r.uniform(0.050, 0.084, n)
+        L = r.uniform(0.045, 0.074, n)
         c = tones(r, n, ['#45602e', '#507038', '#3b5327', '#5c7a3e'], 0.13)
         if r.random() < 0.55:
             c[-3:] = tones(r, 3, ['#6f8d42', '#7b984b', '#66843c'], 0.08)
         q.leaf(P, D, N, L, L * r.uniform(0.44, 0.54, n), c, fold=r.uniform(0.10, 0.40, n), curl=r.uniform(0.0, 0.30, n))
 
 
-def sp_citrus(q, H, cols=('#46662f', '#527337', '#3b5828', '#628344'), fruit=True, l0=.070, l1=.105, wr=(.44, .54), shape='elliptic', wood='#7c8658'):
+def sp_citrus(q, H, cols=('#46662f', '#527337', '#3b5828', '#628344'), fruit=True, l0=.060, l1=.088, wr=(.44, .54), shape='elliptic', wood='#7c8658'):
     r = q.r
     for i, p in enumerate(twigs(q, H, 7, M(wood, .8), 0.0050, spread=.56)):
         ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
-        n = max(4, int(ln / 0.024))
+        n = max(4, int(ln / 0.021))
         P, D, N = alternate(r, p, n, t0=0.12, out=.80)
         L = r.uniform(l0, l1, n)
         q.leaf(P, D, N, L, L * r.uniform(*wr, n), tones(r, n, list(cols), 0.11), shape, fold=r.uniform(0.15, 0.5, n), curl=r.uniform(0.0, 0.35, n))
@@ -237,14 +246,14 @@ def sp_sissoo(q, H):
     r = q.r
     for p in twigs(q, H, 7, M('#8a8064', .9), 0.0045, spread=.60, sway=.05):
         ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
-        n = max(3, int(ln / 0.036))
+        n = max(3, int(ln / 0.030))
         P, D, N = alternate(r, p, n, t0=0.14, out=.8, nj=.2)
         for i in range(n):                                                # five round leaflets with a small point, the end one largest
-            R = r.uniform(0.085, 0.115)
+            R = r.uniform(0.074, 0.100)
             a = bez(P[i], P[i] + D[i] * R * .5, P[i] + D[i] * R - UP * 0.01, 6)
             q.wood(a, 0.0011, 0.0007, M('#93a05c', .7), 3)
             PP, DD, NN = alternate(r, a, 5, t0=0.30, out=.95, along=.35, nj=.28, front=N[i])
-            L = r.uniform(0.040, 0.054, 5) * np.array([.85, .9, 1, 1, 1.15])
+            L = r.uniform(0.034, 0.046, 5) * np.array([.85, .9, 1, 1, 1.15])
             c = tones(r, 1, ['#6d8a42', '#7a964a', '#5f7c38', '#8aa556'], 0.09) * np.exp(r.normal(0, .06, (5, 1)))
             q.leaf(PP, DD, NN, L, L * r.uniform(0.80, 0.92, 5), c, 'rounded', fold=r.uniform(0.05, 0.3, 5), curl=r.uniform(0.0, 0.3, 5))
 
@@ -259,9 +268,11 @@ def pinnate(q, a, n, L, wr, cols, nrm, out=.95, along=.40, shape='elliptic', cs=
     q.leaf(P, D, N, ll, ll * r.uniform(*wr, m), c, shape, fold=r.uniform(.05, .3, m), curl=r.uniform(*curl, m))
 
 
-def sp_tipuana(q, H, cols=('#728a3e', '#80974a', '#647c36', '#8fa457'), pairs=8, ll=.056, wr=(.40, .48), n=17, R=(.22, .33), shape='elliptic'):
+def sp_tipuana(q, H, cols=('#728a3e', '#80974a', '#647c36', '#8fa457'), pairs=9, ll=.046, wr=(.40, .48), n=19, R=(.22, .33), shape='elliptic'):
     r = q.r
-    main = bez([0, 0, 0], [r.normal(0, .02), 0, H * .35], [r.normal(0, .03), 0, H * .62], 10)
+    if q.shoot:
+        n, R = 9, (.17, .25)
+    main = bez([0, 0, 0], [r.normal(0, .02), 0, H * .35], [r.normal(0, .03 if not q.shoot else .12), 0, H * (.62 if not q.shoot else .80)], 10)
     q.wood(main, 0.0055, 0.0026, M('#7f755c', .9), 6)
     for k in range(n):
         t = 0.10 + 0.90 * (k / (n - 1)) ** 0.9
@@ -276,13 +287,15 @@ def sp_tipuana(q, H, cols=('#728a3e', '#80974a', '#647c36', '#8fa457'), pairs=8,
         pinnate(q, p, pairs, ll, wr, cols, nz(FRONT + np.array([0, 0, .35]) + r.normal(0, .22, 3)), shape=shape)
 
 
-def sp_fern(q, H, cols, n=12, R=(.30, .42), pin=.085, leaflet=.0125, step=.0205, flowers=None, wr=.60, droop=.10):
+def sp_fern(q, H, cols, n=14, R=(.29, .41), pin=.064, leaflet=.0095, step=.0155, flowers=None, wr=.60, droop=.10):
     """twice-feathered leaves (jacaranda, poinciana, albizia): a rosette of ferns at the end of a thick twig"""
     r = q.r
-    main = bez([0, 0, 0], [r.normal(0, .02), 0, H * .22], [r.normal(0, .02), 0, H * .40], 8)
+    if q.shoot:
+        n, R = 6, (.26, .36)
+    main = bez([0, 0, 0], [r.normal(0, .02), 0, H * .22], [r.normal(0, .02 if not q.shoot else .10), 0, H * (.40 if not q.shoot else .62)], 8)
     q.wood(main, 0.0085, 0.0055, M('#8d8371', .9), 6)
     lod = q.lod
-    step = step * (1, 1.15, 1.45)[lod]
+    step = step * (1, 1.25)[lod]
     for k in range(n):
         t = 0.30 + 0.70 * k / (n - 1)
         P, T = at(main, [t])
@@ -305,14 +318,14 @@ def sp_fern(q, H, cols, n=12, R=(.30, .42), pin=.085, leaflet=.0125, step=.0205,
         for sd in (-1, 1):
             Dp = nz(TT * (.45 + .5 * tt[:, None] ** 3) + side * sd * .9 + r.normal(0, .05, (m, 3)))
             Lp = prof * r.uniform(.9, 1.08, m)
-            cnt = np.maximum(4, (Lp / (leaflet * .46 * (1, 1.3, 1.8)[lod])).astype(int))
+            cnt = np.maximum(4, (Lp / (leaflet * .46 * (1, 1.4)[lod])).astype(int))
             for i in range(m):
                 z = np.linspace(.04, 1, cnt[i])
                 A = PP[i] + Dp[i] * (z * Lp[i])[:, None] - nn[i] * (.14 * z * z * Lp[i])[:, None]
                 w = np.cross(Dp[i], nn[i])
                 A2 = np.repeat(A, 2, 0)
                 sg = np.tile([-1., 1.], len(A))[:, None]
-                ll = leaflet * (1, 1.15, 1.5)[lod] * np.sin(np.pi * (.14 + .78 * np.repeat(z, 2))) ** .4
+                ll = leaflet * (1, 1.25)[lod] * np.sin(np.pi * (.14 + .78 * np.repeat(z, 2))) ** .4
                 q.leaf(A2, nz(Dp[i] * .42 + w * sg * .95 + r.normal(0, .07, A2.shape)), nn[i] + r.normal(0, .18, A2.shape), ll, ll * wr, c0 * np.exp(r.normal(0, .09, (len(A2), 1))), 'leaflet', fold=.1, curl=.05)
     if flowers and r.random() < flowers[1]:
         c = at(main, [1.0])[0][0]
@@ -334,14 +347,14 @@ def f5(q, c, cols, L, W, odd=None, ax=None):
     q.leaf(c + R * .003, R * .92 + ax * .42, ax - R * .3, L * r.uniform(.9, 1.1, 5), W, cc, 'petal', fold=.12, curl=r.uniform(.0, .3, 5))
 
 
-def sp_bauhinia(q, H, flowers=.8):
+def sp_bauhinia(q, H, flowers=.45):
     r = q.r
     tw = twigs(q, H, 6, M('#8b7f6c', .9), .0050, spread=.60, sway=.05)
     for p in tw:
         ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
-        n = max(3, int(ln / .043))
+        n = max(3, int(ln / .036))
         P, D, N = alternate(r, p, n, t0=.14, out=.9, along=.45, nj=.30)
-        L = r.uniform(.062, .092, n)
+        L = r.uniform(.052, .078, n)
         c = tones(r, n, ['#7a9250', '#879e5b', '#6b8344', '#95ab68'], .10)
         X = nz(np.cross(D, N))
         for s in (-1, 1):                                                  # two round lobes that part at the tip: the camel's foot
@@ -349,7 +362,7 @@ def sp_bauhinia(q, H, flowers=.8):
     if flowers:
         for p in tw[:5]:
             if r.random() < flowers:
-                for _k in range(int(r.integers(1, 4))):
+                for _k in range(int(r.integers(1, 3))):
                     f5(q, p[-1] + np.array([r.normal(0, .035), -.05, r.normal(-.01, .03)]), ['#c667a6', '#d184b8', '#b8559a', '#dda0c8'], .048, .022)
 
 
@@ -357,13 +370,13 @@ def sp_brachy(q, H):
     r = q.r
     for p in twigs(q, H, 6, M('#7d8560', .8), .0052, spread=.56):
         ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
-        n = max(3, int(ln / .034))
+        n = max(3, int(ln / .025))
         P, D, N = alternate(r, p, n, t0=.14, out=.85, nj=.34)
-        pet = r.uniform(.030, .060, n)
+        pet = r.uniform(.025, .048, n)
         Q = P + D * pet[:, None]
         for i in range(n):
             q.wood(np.stack([P[i], (P[i] + Q[i]) / 2, Q[i]]), .0009, .0007, M('#a0ad66', .7), 3)
-        L = r.uniform(.070, .105, n)
+        L = r.uniform(.052, .078, n)
         c = tones(r, n, ['#5f8238', '#6d9043', '#51732f', '#7d9f50'], .10)
         X = nz(np.cross(D, N))
         q.leaf(Q, D, N, L, L * .44, c, 'ovate', fold=.1, curl=r.uniform(.0, .3, n))   # three pointed lobes
@@ -389,7 +402,7 @@ def sp_pine(q, H):
     r = q.r
     for p in twigs(q, H, 7, M('#8b7660', .9), .0060, spread=.58, a0=50, a1=30, bend=.16, depth=.08):
         ln = np.linalg.norm(np.diff(p, axis=0), axis=1).sum()
-        n = int(ln / .0021 / (1, 1.3, 1.8)[q.lod])
+        n = int(ln / .0021 / (1, 1.4)[q.lod])
         t = np.clip(r.uniform(.30, 1.0, n) ** .75, 0, 1)
         P, T = at(p, t)
         a = r.uniform(0, 6.283, n)
@@ -398,7 +411,7 @@ def sp_pine(q, H):
         rad = u * np.cos(a)[:, None] + v * np.sin(a)[:, None] * .8
         D = nz(T * r.uniform(.55, 1.25, (n, 1)) + rad * .85)
         N = nz(FRONT + rad * .4 + r.normal(0, .3, (n, 3)))
-        q.leaf(P, D, N, r.uniform(.070, .105, n), .0021 * (1, 1.25, 1.7)[q.lod], tones(r, n, ['#6d8148', '#7a8e52', '#5e723d', '#8a9c60'], .11), 'strap', fold=.3, curl=r.uniform(-.05, .15, n))
+        q.leaf(P, D, N, r.uniform(.070, .105, n), .0021 * (1, 1.35)[q.lod], tones(r, n, ['#6d8148', '#7a8e52', '#5e723d', '#8a9c60'], .11), 'strap', fold=.3, curl=r.uniform(-.05, .15, n))
 
 
 def sp_cypress(q, H):
@@ -516,33 +529,33 @@ OLIVE = dict(STY, lance=dict(seg=5, under=lambda c: c * .35 + np.array([.27, .29
 JAC = ('#7f9a4e', '#8ba65a', '#718b43')
 POI = ('#7a9440', '#87a04b', '#6a8436')
 RED = (['#d6401f', '#e05426', '#c4301c'], .8)
-# name: spray function, height of a spray, twig colour, style, share of the picture taken by sprays in M and L
+# name: spray function, height of a spray, twig colour, style, sprays in a bough, has shoots
 KIND = {
-    'ficus': (sp_ficus, .80, '#8d8272', STY, 9, 26), 'citrus': (sp_citrus, .66, '#7c8658', STY, 9, 0), 'olive': (sp_olive, .60, '#9a9484', OLIVE, 10, 28),
-    'sissoo': (sp_sissoo, .72, '#8a8064', STY, 9, 24), 'tipuana': (sp_tipuana, .74, '#7f755c', STY, 11, 34),
-    'jacaranda': (lambda q, H: sp_fern(q, H, JAC, 12, (.30, .42), .078, .0125), .84, '#8d8371', STY, 10, 28),
-    'poinciana': (lambda q, H: sp_fern(q, H, POI, 12, (.30, .42), .090, .0140, flowers=RED), .84, '#9a9184', STY, 10, 28),
-    'bauhinia': (sp_bauhinia, .70, '#8b7f6c', STY, 8, 22), 'brachy': (sp_brachy, .72, '#7d8560', STY, 9, 24), 'eucalypt': (sp_eucalypt, .84, '#a5785c', STY, 9, 22),
-    'pine': (sp_pine, .62, '#8b7660', STY, 8, 24), 'cypress': (sp_cypress, .62, '#6f5a45', STY, 8, 0),
+    'ficus': (sp_ficus, .80, '#8d8272', STY, 11, 1), 'citrus': (sp_citrus, .66, '#7c8658', STY, 10, 0), 'olive': (sp_olive, .60, '#9a9484', OLIVE, 13, 1),
+    'sissoo': (sp_sissoo, .72, '#8a8064', STY, 11, 1), 'tipuana': (sp_tipuana, .74, '#7f755c', STY, 12, 1),
+    'jacaranda': (lambda q, H: sp_fern(q, H, JAC), .84, '#8d8371', STY, 11, 1),
+    'poinciana': (lambda q, H: sp_fern(q, H, POI, pin=.070, leaflet=.0105, flowers=RED), .84, '#9a9184', STY, 11, 0),
+    'bauhinia': (sp_bauhinia, .70, '#8b7f6c', STY, 10, 0), 'brachy': (sp_brachy, .72, '#7d8560', STY, 11, 1), 'eucalypt': (sp_eucalypt, .84, '#a5785c', STY, 11, 0),
+    'pine': (sp_pine, .62, '#8b7660', STY, 11, 0), 'cypress': (sp_cypress, .62, '#6f5a45', STY, 9, 0),
     'bougain': (sp_bougain, .62, '#86745c', STY, 9, 0), 'oleander': (sp_oleander, .66, '#8d9266', STY, 8, 0), 'hibiscus': (sp_hibiscus, .60, '#8a7f66', STY, 8, 0),
 }
-PX = dict(S=320, M=192, L=192)
+PX = dict(S=320, M=208)
 
 
 def _add(kind):
-    fn, h, col, sty, nm, nl = KIND[kind]
-    plain = lambda q, H: sp_fern(q, H, POI, 12, (.30, .42), .090, .0140)
-    for v in 'ab':
-        if v == 'b' and kind in ('citrus', 'eucalypt', 'cypress', 'bougain', 'oleander', 'hibiscus'):
+    fn, h, col, sty, nm, sh = KIND[kind]
+    plain = lambda q, H: sp_fern(q, H, POI, pin=.070, leaflet=.0105)
+    for v in 'abc':
+        if v == 'b' and kind in ('citrus', 'eucalypt', 'cypress', 'bougain', 'oleander', 'hibiscus') or v == 'c' and not sh:
             continue
-        s = 256 if kind in ('citrus', 'bougain', 'oleander', 'hibiscus', 'cypress', 'eucalypt') else PX['S']
-        f = plain if kind == 'poinciana' and v == 'a' else fn
-        card(f'{kind}_{v}', h * 1.04, h * 1.04, s, sty)(lambda q, f=f: f(q, h))
+        s = 256 if kind in ('citrus', 'bougain', 'oleander', 'hibiscus', 'cypress', 'eucalypt') or v == 'c' else PX['S']
+
+        def draw(q, f=plain if kind == 'poinciana' and v == 'a' else fn, v=v):
+            q.shoot = v == 'c'
+            f(q, h)
+        card(f'{kind}_{v}', h * 1.04, h * 1.04, s, sty)(draw)
     w = h * 1.9
     card(f'{kind}_m', w, w, PX['M'], sty, lod=1)(lambda q: bough(q, w, w, fn, h, nm, M(col, .9), .011))
-    if nl:
-        W = h * 3.4
-        card(f'{kind}_l', W, W, PX['L'], sty, lod=2)(lambda q: bough(q, W, W, fn, h * 1.04, nl, M(col, .9), .024, depth=1.0))
 
 
 for _k in KIND:
