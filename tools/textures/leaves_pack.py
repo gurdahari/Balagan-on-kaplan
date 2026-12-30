@@ -41,19 +41,29 @@ def finish(name):
         q = blur(irr, 1.5)[m] + np.random.default_rng(3).normal(0, 1e-4, int(m.sum()))
         rank[m] = np.argsort(np.argsort(q)) / max(q.size - 1, 1)
     f = lambda q: fit(q, w, h)
-    return f(darker(name, alb) * (.55 + .45 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(rank * a)
+    return f(toned(name, alb, a) * (.55 + .45 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(rank * a)
 
 
-# leaves reflect less than the drawing suggests: 5-9 % of the red, 9-14 % of the green light (blossoms keep their colour)
-TONE = dict(ficus=.85, citrus=.80, sissoo=.52, tipuana=.48, jacaranda=.43, poinciana=.43, bauhinia=.50, brachy=.58, eucalypt=.52, pine=.46, cypress=.66, olive=.60, oleander=.50, hibiscus=.60,
-            bougain=.60, palm=.47, grass=.50, weeds=.50, bed=.55, dry=.72)
+# what leaves really reflect, linear (dusty olive green, as measured in street photos: green/red 1.2-1.35, green/blue 1.8-2.4); blossoms keep their colour
+LEAF = dict(ficus=(.063, .090, .035), citrus=(.061, .090, .031), sissoo=(.084, .119, .046), tipuana=(.084, .117, .045), jacaranda=(.076, .108, .044), poinciana=(.080, .113, .042), bauhinia=(.084, .116, .052),
+            brachy=(.069, .101, .038), eucalypt=(.113, .138, .084), pine=(.063, .083, .039), cypress=(.042, .060, .028), olive=(.105, .131, .080), oleander=(.086, .115, .057), hibiscus=(.071, .105, .037),
+            bougain=(.076, .107, .043), palm=(.100, .131, .061), grass=(.105, .142, .047), weeds=(.097, .131, .047), bed=(.069, .105, .037))
 
 
-def darker(n, c):
-    k = TONE[n.split('_')[0]]
+def toned(n, c, a):
+    """moves the mean leaf colour to the measured one, keeps the differences between leaves"""
+    k = LEAF.get(n.split('_')[0])
+    if k is None:
+        return c * .74
+    if n == 'palm_date':
+        k = (.108, .132, .079)
     r, g, b = [c[..., q] for q in range(3)]
-    leaf = np.ones_like(r) if n.startswith('dry') else np.clip((g - np.maximum(r * .92, b)) / np.maximum(g, 1e-4) * 9, 0, 1)
-    return c * (leaf * k + (1 - leaf) * .92)[..., None]
+    leaf = np.clip((g - np.maximum(r * .93, b * 1.02)) / np.maximum(g, 1e-4) * 9, 0, 1)
+    m = [(c[..., q] * leaf * a).sum() / max((leaf * a).sum(), 1e-6) for q in range(3)]
+    t = c * (np.array(k) / m)
+    y = t @ np.array([.2126, .7152, .0722])
+    t = y[..., None] * np.array(k) / (np.array(k) @ np.array([.2126, .7152, .0722])) * .45 + t * .55      # leaves differ in brightness more than in hue
+    return t * leaf[..., None] + c * (1 - leaf)[..., None] * .80
 
 
 def bleed(c, a):
@@ -84,6 +94,8 @@ def layout():
         w, h = [q // 16 for q in sz[n]]
         free = np.cumsum(np.cumsum(np.pad(used, ((1, 0), (1, 0))).astype(int), 0), 1)
         s = free[h:, w:] - free[:-h, w:] - free[h:, :-w] + free[:-h, :-w]
+        if w * 16 == 320:
+            s[:, 61:] = 1                                                    # four columns of the large ones, three of the 256 beside them: 4 x 320 + 3 x 256 = 2048
         ys, xs = np.nonzero(s == 0)
         if not len(ys):
             raise SystemExit(f'no room for {n}, {int((~used).sum())} of {G * G} cells free')

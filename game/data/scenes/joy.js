@@ -1,7 +1,7 @@
 // Joy: people who got something, found something, came home. Strangers clap, somebody always says what it cost.
 export default [
 { id:'birthday', name:['הפתעה','Surprise'], w:3, at:'cafe pavement square', when:{ hours:[17, 25] }, room:1.6, kind:'cheer', k:.6, 
-  cast:{ a:{ who:'fan', sex:'f', age:'young', at:[-.6, .8], hand:'balloon_heart', mood:.6 }, b:{ who:'fan', sex:'any', age:'young', at:[.5, .7], hand:'cake', pose:'carry', to:'a', mood:.5 }, c:{ who:'passer', sex:'m', age:'young', far:true, to:'a', mood:.3 } },
+  cast:{ a:{ who:'fan', sex:'f', age:'young', at:[-.6, .8], hand:'balloon_heart', pose:'flag_up', mood:.6 }, b:{ who:'fan', sex:'any', age:'young', at:[.5, .7], hand:'cake', pose:'carry', to:'a', mood:.5 }, c:{ who:'passer', sex:'m', age:'young', far:true, to:'a', mood:.3 } },
   play:{
     start:[['a','ששש! הוא בא! כולם להתחבא!',"Shhh! He's coming! Everybody hide!",{ to:'b' }], ['b','מאחורי מה?',"Behind what?"], ['a','מאחורי העוגה!',"Behind the cake!",{ to:'b' }], 'wait 2.2', '?close me_first', '> arrives'],
     me_first:['a+b face me', ['a','הפתעה!',"Surprise!",{ to:'me', shout:true }], ['b','מזל טוב!',"Happy birthday!",{ to:'me', shout:true }], 'a+b do cheer_1 1.5', 'wait .6', ['a','זה לא הוא.',"That's not him.",{ to:'b' }], ['b','הוא נראה מופתע.',"He does look surprised."], 'wait .4'],

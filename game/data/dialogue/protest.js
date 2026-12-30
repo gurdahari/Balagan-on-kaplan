@@ -322,6 +322,233 @@ export const LINES = {
     ['pho_l26_3', 'את השלט {אני שומר|אני שומרת}. אחרי התקציב אולי נצטרך את הצד השני שלו.', "I'm keeping the sign. After the budget we may need the other side of it.", { ...L26, mood:.1 }],
     ['pho_l26_4', 'בתחנה עמדנו ביחד, אנחנו והם, והרמקול אמר ״הרכבת מאחרת״. ... סוף סוף כולנו נגד אותו דבר.', "At the station we stood together, us and them, and the loudspeaker said, 'The train is delayed.' ... At last we were all against the same thing.", { ...L26, mood:0 }],
   ],
+  // ================================================================ well-known faces of the two evenings (data/figures.js): sharp types, equally sharp and equally loved on both sides
+  t_squadron: [ // five friends of seventy, folding chairs, military timing
+    ['tsq_1', 'סיסמה ראשונה: עשרים אפס שלוש. ... אתם מאחרים בארבע שניות.', "First chant: twenty oh three. ... You're four seconds late.", { ...L23, mood:.3, sex:'m', age:'old', who:['veteran'] }],
+    ['tsq_2', 'בטיסה לא צעקנו, דיברנו בקשר. היום אף אחד לא שומע בלי צעקה. גם לא אשתי.', "In the air we never shouted, we had radios. Today nobody hears a thing unless you shout. My wife included.", { ...L23, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+    ['tsq_3', 'מי לקח את התרמוס של המוביל? ... יש תור. לפי ותק.', "Who's taken the leader's thermos? ... There's an order. By seniority.", { ...L23, mood:.2, sex:'m', age:'old', who:['veteran'] }],
+    ['tsq_4', 'הברך שלי בת שבעים ושלוש. אם יהיה בלגן, היא נוטשת ראשונה.', "My knee's seventy-three. If there's trouble, it ejects first.", { ...L23, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+  ],
+  t_ruth: [ // corrects the spelling on other people's signs
+    ['tru_1', 'סליחה, חסרה לך יוד בדמוקרטיה. ... יש לי טוש. להחזיק ישר.', "Excuse me, you're missing an 'e' in 'democracy'. ... I've got a marker. Hold it straight.", { ...L23, mood:.2, sex:'f', age:'old', to:'any', who:['veteran'] }],
+    ['tru_2', 'חוק יסוד השפיטה, סעיף שתיים. ... לא ״בערך״. סעיף שתיים!', "Basic Law on the Judiciary, section two. ... Not 'more or less'. Section two!", { ...L23, mood:.4, sex:'f', age:'old', who:['veteran'] }],
+    ['tru_3', 'שני סימני קריאה זה התלהבות. שלושה זה כבר חום.', "Two exclamation marks are enthusiasm. Three are a temperature.", { ...L23, mood:.1, sex:'f', age:'old', who:['veteran'] }],
+  ],
+  t_kibbutz: [ // a whole bus of them
+    ['tki_1', 'התפוזים מהמטע שלנו. הסנדלים, בערך מאותה שנה.', "The oranges are from our own grove. The sandals are from roughly the same year.", { ...L23, mood:.1, age:'old', who:['veteran'] }],
+    ['tki_2', 'האוטובוס יוצא בעשר! מי שלא שם, נשאר דמוקרט בתל אביב!', "The bus leaves at ten! Whoever's not on it stays a democrat in Tel Aviv!", { ...L23, mood:.3, age:'old', who:['veteran'], shout:true }],
+    ['tki_3', 'הצבענו באסיפה אם לבוא. עשרים הצביעו בעד, שלושים באו.', "We voted at the assembly whether to come. Twenty voted yes, thirty came.", { ...L23, mood:.1, age:'old', who:['veteran'] }],
+  ],
+  t_startup: [ // every week, right after the exit
+    ['tst_1', 'קפה בעשרים וארבעה שקלים. {אני מתייחס|אני מתייחסת} לזה כמו לסבב גיוס.', "Twenty-four shekels for a coffee. I'm treating it as a funding round.", { ...L23, mood:.1, age:'young', who:['hitech'] }],
+    ['tst_2', 'אחרי האקזיט {אני עובר|אני עוברת} לליסבון. ... כן, גם בשבת שעברה אמרתי.', "After the exit I'm moving to Lisbon. ... Yes, I said that last Saturday as well.", { ...L23, mood:.1, age:'young', who:['hitech'] }],
+    ['tst_3', 'למישהו יש מטען? המחאה על שלושה אחוז!', "Has anybody got a charger? The protest's on three per cent!", { ...L23, mood:.4, age:'young', who:['hitech'], shout:true }],
+  ],
+  t_reserve: [ // hoarse, drums instead
+    ['tre_1', 'הקול שלי השתחרר לפניי. אז אני מתופף.', "My voice got discharged before I did. So I drum.", { ...L23, mood:.2, sex:'m', who:['drummer'], act:'very hoarse' }],
+    ['tre_2', 'המשמרות בטבלה. יובל, אתה על מים. ... מי זה יובל? ... אז עכשיו אתה יובל.', "The shifts are in the table. Yuval, you're on water. ... Who's Yuval? ... Then you're Yuval now.", { ...L23, mood:.2, sex:'m', to:'m', who:['drummer'], act:'very hoarse' }],
+    ['tre_3', 'עשרים שנה במילואים, ולא ראיתי כזאת משמעת כמו בתור לשירותים פה.', "Twenty years in the reserves, and I've never seen discipline like the queue for the toilets here.", { ...L23, mood:.1, sex:'m', who:['drummer'], act:'very hoarse' }],
+  ],
+  t_drums: [ // women of fifty to sixty, better than any band
+    ['tdr_1', 'שתיים, שלוש ו... אורנה! את לא לבד בעולם!', "Two, three and... Orna! You're not alone in the world!", { ...L23, mood:.5, sex:'f', to:'f', who:['drummer'], shout:true }],
+    ['tdr_2', 'התחלנו בתור חוג פילאטיס. המורה ברחה, התופים נשארו.', "We started out as a Pilates class. The teacher fled, the drums stayed.", { ...L23, mood:.1, sex:'f', who:['drummer'] }],
+    ['tdr_3', 'בעלי אמר: או אני או התוף. ... הוא אמר את זה בבית. אני פה.', "My husband said: me or the drum. ... He said it at home. I'm here.", { ...L23, mood:.1, sex:'f', who:['drummer'] }],
+  ],
+  t_accountant: [ // from Holon, a home that always voted the other way
+    ['tac_1', 'באתי פעם אחת, רק להסתכל. זה היה לפני שלושים שבתות.', "I came once, only to look. That was thirty Saturdays ago.", { ...L23, mood:.1, sex:'m', who:['organiser'] }],
+    ['tac_2', 'אבא שלי מצביע הפוך ממני כבר ארבעים שנה. הוא התקשר לשאול אם אכלתי.', "My father's voted the opposite of me for forty years. He rang to ask if I'd eaten.", { ...L23, mood:.1, sex:'m', who:['organiser'] }],
+    ['tac_3', 'שומעים אותי מאחורה? ... אז למה אתם צועקים ״לא״?', "Can you hear me at the back? ... Then why are you shouting 'no'?", { ...L23, mood:.3, sex:'m', who:['organiser'], shout:true }],
+  ],
+  t_pink: [ // the student and her grandmother, who is louder
+    ['tpi_1', 'היא הביאה את הדגל. אני הבאתי את הריאות.', "She brought the flag. I brought the lungs.", { ...L23, mood:.2, sex:'f', age:'old', who:['grandma', 'veteran'] }],
+    ['tpi_2', 'בשנות השישים צעקנו בלי מגפון. היה לנו אופי.', "In the sixties we shouted without a megaphone. We had character.", { ...L23, mood:.2, sex:'f', age:'old', who:['grandma', 'veteran'] }],
+    ['tpi_3', 'סבתא, תשמרי על הקול! ... היא לא שומעת. היא צועקת.', "Grandma, save your voice! ... She can't hear me. She's shouting.", { ...L23, mood:.3, sex:'f', age:'young', who:['student'] }],
+    ['tpi_4', 'יש לי מבחן מחר בשמונה. ... אפשר לרשום את זה בתור עבודת שטח?', "I've got an exam tomorrow at eight. ... Can I put this down as fieldwork?", { ...L23, mood:.2, sex:'f', age:'young', who:['student'] }],
+  ],
+  t_neighbour: [ // lives here, hates the noise, agrees with every word
+    ['tne_1', 'אני מסכים עם כל מילה. אבל למה מתחת לחלון שלי?', "I agree with every word. But why under my window?", { ...L23, mood:.4, sex:'m', who:['neighbour', 'resident'] }],
+    ['tne_2', 'שלושים שבתות אני לא ישן. אם זה מציל את המדינה, בסדר. אבל עד עשר.', "Thirty Saturdays without sleep. If it saves the country, fine. But only until ten.", { ...L23, mood:.3, sex:'m', who:['neighbour', 'resident'] }],
+    ['tne_3', 'התוף השלישי משמאל לא בקצב. אני שומע אותו גם באמצע השבוע.', "The third drum from the left is off the beat. I hear it in the middle of the week too.", { ...L23, mood:.2, sex:'m', who:['neighbour', 'resident'] }],
+  ],
+  t_tycoon: [ // equality, and a driver round the corner
+    ['tty_1', 'שוויון! ... איתן, תביא את הרכב לצד השני. לא זה. זה עם המיזוג.', "Equality! ... Eitan, bring the car round the other side. Not that one. The one with the air conditioning.", { ...L23, mood:.2, sex:'m', age:'old', to:'m', who:['neutral'] }],
+    ['tty_2', 'כולם שווים מול החוק. חוץ מעניין קטן אחד, והוא בטיפול.', "Everybody's equal before the law. Except for one small matter, and that's being taken care of.", { ...L23, mood:.1, sex:'m', age:'old', who:['neutral'] }],
+    ['tty_3', 'את המגדל הזה אני בניתי. ... כמה עולה דירה? זאת כבר שאלה לדור הבא.', "I built that tower. ... How much is a flat? That's a question for the next generation.", { ...L23, mood:.1, sex:'m', age:'old', who:['neutral'] }],
+  ],
+  t_flare: [ // twenty-four, wants to be on the news
+    ['tfl_1', 'הערב אני בחדשות! אמא, תקליטי!', "Tonight I'll be on the news! Mum, record it!", { ...L23, mood:.6, sex:'m', age:'young', who:['first_timer'], shout:true }],
+    ['tfl_2', 'זאת לא אבוקה. זה נר ריחני. ... גדול.', "That's not a flare. It's a scented candle. ... A big one.", { ...L23, mood:.2, sex:'m', age:'young', who:['first_timer'] }],
+    ['tfl_3', 'כיסאות מתקפלים! כולם פה עם כיסאות מתקפלים! ככה לא עושים היסטוריה!', "Folding chairs! Everybody's got folding chairs! That's no way to make history!", { ...L23, mood:.6, sex:'m', age:'young', who:['first_timer'] }],
+  ],
+  t_fire: [ // three men, a lighter each
+    ['tfi_1', 'פירמידה. תמיד פירמידה. מי שבונה קוביה לא היה בצופים.', "A pyramid. Always a pyramid. Whoever builds a cube was never a scout.", { ...L23, mood:.3, sex:'m', who:['neutral'] }],
+    ['tfi_2', 'קודם קרשים דקים, אחר כך ויכוח, אחר כך קרשים עבים.', "First thin planks, then an argument, then thick planks.", { ...L23, mood:.1, sex:'m', who:['neutral'] }],
+    ['tfi_3', 'שלושה מציתים ואפס עצים. ככה נראית ועדה.', "Three lighters and no wood. That's what a committee looks like.", { ...L23, mood:.2, sex:'m', who:['neutral'] }],
+  ],
+  t_shalev: [ // twenty-three people, one tribe; the grandmother is chief of staff
+    ['tsh_1', 'לא שאלתי למי <אתה מצביע|את מצביעה>. שאלתי אם אכלת.', "I didn't ask how you vote. I asked if you've eaten.", { ...R26, mood:.2, sex:'f', age:'old', who:['grandma'] }],
+    ['tsh_2', 'עשרים ושלושה באנו, עשרים ושלושה חוזרים. ... איפה אושרי? לספור שוב!', "Twenty-three of us came, twenty-three go home. ... Where's Oshri? Count again!", { ...R26, mood:.5, sex:'f', age:'old', who:['grandma'], shout:true }],
+    ['tsh_3', 'סבתא מנהלת פה הכול. גם את המשטרה. ... תראו, הם כבר עם צלחות.', "Grandma runs everything here. The police as well. ... Look, they're holding plates already.", { ...R26, mood:.1, who:['activist_against'], to:'any' }],
+    ['tsh_4', 'זה לא אוכל, זאת לוגיסטיקה. שלושה סירים, טנדר אחד, אפס שאריות.', "That's not food, that's logistics. Three pots, one pickup, no leftovers.", { ...R26, mood:.1, who:['activist_against'] }],
+  ],
+  t_van: [ // the brothers whose loudspeaker is bigger than the van
+    ['tva_1', 'הרמקול גדול מהאוטו. את הספסל האחורי השארנו אצל אמא.', "The loudspeaker's bigger than the van. We left the back seat at Mum's.", { ...R26, mood:.2, sex:'m', who:['fan'] }],
+    ['tva_2', 'דגל בעשרים! ... אין לך? <קח|קחי>, <תביא|תביאי> בשבת הבאה. ... לא <תביא|תביאי>. <קח|קחי>.', "Flags, twenty! ... Haven't got it? Take one, bring it next Saturday. ... You won't. Take one.", { ...R26, mood:.2, sex:'m', who:['fan'] }],
+    ['tva_3', 'תה עם נענע! הנענע מאמא, הסוכר מהלב, הכוס מהמכולת!', "Mint tea! The mint's from Mum, the sugar's from the heart, the cup's from the corner shop!", { ...R26, mood:.2, sex:'m', who:['fan'], shout:true }],
+  ],
+  t_branch: [ // member number 214, a folder with photographs
+    ['tbr_1', 'חבר מספר מאתיים וארבע עשרה. מאתיים ושלוש עשרה נשאר בבית. הגב.', "Member number two hundred and fourteen. Two hundred and thirteen stayed at home. His back.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+    ['tbr_2', 'הנה אני, בשבעים ושבע. ... זה עם השיער.', "Here I am, in seventy-seven. ... The one with the hair.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+    ['tbr_3', 'פעם צעקנו עד הבוקר. היום יש לי כדור בתשע.', "We used to shout till morning. Now I've got a pill at nine.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+    ['tbr_4', 'התיקייה הזאת ראתה יותר בחירות מהקלפי.', "This folder's seen more elections than the ballot box.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+  ],
+  t_yeshiva: [ // a dance, a guitar, a lost bus
+    ['tye_1', 'האוטובוס שלנו חנה באזור אחר של הארץ. אז רוקדים.', "Our bus has parked in another part of the country. So we dance.", { ...R26, mood:.1, sex:'m', age:'young', who:['religious_zionist'] }],
+    ['tye_2', 'עוד סיבוב! ... מישהו זוכר איפה מתחיל העיגול?', "One more round! ... Does anybody remember where the circle starts?", { ...R26, mood:.2, sex:'m', age:'young', who:['religious_zionist'], shout:true }],
+    ['tye_3', 'גיטרה אחת, ארבעה אקורדים, שלוש שעות. לזה קוראים רפרטואר.', "One guitar, four chords, three hours. That's what you call a repertoire.", { ...R26, mood:.1, sex:'m', age:'young', who:['religious_zionist'] }],
+  ],
+  t_lawyer: [ // from Petah Tikva, live on the internet
+    ['tla_1', 'רבותיי, הכול מתועד! ... רגע, זה היה על מצלמה קדמית.', "Gentlemen, everything's on record! ... Hold on, that was the front camera.", { ...R26, mood:.5, sex:'m', to:'any', who:['activist_against'] }],
+    ['tla_2', 'שלום לשלושים ואחד הצופים! ... שלושים. אמא, תתחברי שוב.', "Hello to all thirty-one viewers! ... Thirty. Mum, log in again.", { ...R26, mood:.2, sex:'m', to:'any', who:['activist_against'] }],
+    ['tla_3', 'זה לא ייעוץ משפטי, אבל <אתה עומד|את עומדת> לי על הרגל.', "This isn't legal advice, but you're standing on my foot.", { ...R26, mood:.2, sex:'m', who:['activist_against'] }],
+  ],
+  t_hill: [ // they organise the rides for four hundred
+    ['thi_1', 'ארבע מאות איש, שמונה אוטובוסים, עגלה אחת. בעגלה יש שניצלים.', "Four hundred people, eight buses, one pram. The pram's full of schnitzel.", { ...R26, mood:.2, sex:'f', who:['religious_zionist'] }],
+    ['thi_2', 'מי חוזר צפונה? יש לי שני מקומות ושעה וחצי של ויכוח על המוזיקה!', "Who's going back north? I've got two seats and an hour and a half of arguing about the music!", { ...R26, mood:.3, sex:'f', who:['religious_zionist'], shout:true }],
+    ['thi_3', 'תרשמי אותו לטרמפ. ... גם אותו? הוא גר פה, מעבר לפינה!', "Put him down for a ride. ... Him too? He lives here, round the corner!", { ...R26, mood:.2, sex:'f', to:'f', who:['religious_zionist'] }],
+  ],
+  t_professor: [ // tweed and footnotes, both evenings
+    ['tpr_1', 'אני פה בתור משקיף. ... כן, אני צועק. משקיף מעורב.', "I'm here as an observer. ... Yes, I'm shouting. A participant observer.", { ...L23, mood:.2, sex:'m', age:'old', who:['veteran'] }],
+    ['tpr_2', 'גם לפני שלוש שנים עמדתי פה, שני מטר שמאלה. ההבדל מוסבר בהערת שוליים שבע.', "I stood here three years ago as well, two metres to the left. The difference is explained in footnote seven.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+    ['tpr_3', 'לא עברתי צד. הרחוב הסתובב.', "I didn't change sides. The street turned round.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+    ['tpr_4', 'מצד אחד ... ומצד שני ... רגע, יש עוד צדדים.', "On the one hand ... and on the other hand ... wait, there are more hands.", { ...R26, mood:.1, sex:'m', age:'old', who:['veteran'] }],
+  ],
+  t_druze: [ // the best coffee of the evening
+    ['tdz_1', 'קודם קפה. אחר כך מדברים. ואז עוד קפה.', "Coffee first. Then we talk. And then more coffee.", { ...R26, mood:.1, sex:'m', who:['neutral'] }],
+    ['tdz_2', 'שעתיים וחצי נסענו מהגליל, ושלוש שעות חיפשנו חניה.', "Two and a half hours' drive from Galilee, and three hours looking for parking.", { ...R26, mood:.2, sex:'m', who:['neutral'] }],
+    ['tdz_3', 'כיסא לאורח! ... הוא לא אורח? עכשיו הוא אורח.', "A chair for the guest! ... He's not a guest? He is now.", { ...R26, mood:.2, sex:'m', who:['neutral'] }],
+  ],
+  t_macher: [ // knows everybody; gets nervous when a policeman says hello
+    ['tma_1', 'אני מכיר פה את כולם. ... לא, אותו לא. הוא מהמשטרה?', "I know everybody here. ... No, not him. Is he police?", { ...R26, mood:.2, sex:'m', who:['neutral'] }],
+    ['tma_2', 'תמונה אחת ליד הבמה וזזים. ... מי צילם עכשיו? למחוק.', "One picture by the stage and we're off. ... Who took that one? Delete it.", { ...R26, mood:.4, sex:'m', to:'any', who:['neutral'] }],
+    ['tma_3', 'חניה? רישיון? מקום בשורה הראשונה? ... לא אמרתי כלום.', "Parking? A permit? A place in the front row? ... I never said a word.", { ...R26, mood:.1, sex:'m', who:['neutral'] }],
+    ['tma_4', 'אלה לא שומרי ראש. אלה בני דודים. רחבים.', "They're not bodyguards. They're cousins. Wide ones.", { ...R26, mood:.1, sex:'m', who:['neutral'] }],
+  ],
+  t_zero: [ // twenty lads, an invented fan club, looking for a fight and running when it comes
+    ['tze_1', 'יציע אפס! ... למה אפס? כי אף פעם לא היו לנו כרטיסים.', "Stand Zero! ... Why zero? Because we never had any tickets.", { ...R26, mood:.5, sex:'m', age:'young', who:['fan'], shout:true }],
+    ['tze_2', 'מה <אתה מסתכל|את מסתכלת> על הצעיף? ... סבתא סרגה. יש לך בעיה עם סבתא?', "What are you looking at the scarf for? ... Gran knitted it. You got a problem with Gran?", { ...R26, mood:.6, sex:'m', age:'young', who:['fan'] }],
+    ['tze_3', 'כשמתחיל בלגן, רצים ביחד. כשהיחידה באה, רצים לחוד.', "When it kicks off, we run together. When the unit turns up, we run separately.", { ...R26, mood:.3, sex:'m', age:'young', who:['fan'] }],
+    ['tze_4', 'מי דחף? ... אני דחפתי? ... טוב, אבל הוא עמד שם.', "Who pushed? ... Did I push? ... Fine, but he was standing there.", { ...R26, mood:.5, sex:'m', age:'young', who:['fan'] }],
+    ['tze_5', 'החצוצרה בתיקון. הערב דובי עושה את זה עם הפה.', "The trumpet's being repaired. Tonight Dubi's doing it with his mouth.", { ...R26, mood:.2, sex:'m', age:'young', who:['fan'] }],
+  ],
+  t_shelo: [ // two debt collectors without an opinion; they stand on Kaplan in both years
+    ['tso_1', 'אנחנו לא בעד ולא נגד. אנחנו לגבי ארבעת אלפים שקל.', "We're not for and we're not against. We're about four thousand shekels.", { mood:.2, sex:'m', who:['thug'] }],
+    ['tso_2', 'קהל גדול, חוב קטן. <תמסור|תמסרי> למוטי שראינו אותו.', "Big crowd, small debt. Tell Moti we've seen him.", { mood:.3, sex:'m', who:['thug'] }],
+    ['tso_3', 'אח שלי חזק, אני נחמד. כדאי להכיר קודם אותי.', "My brother's strong, I'm nice. Best to meet me first.", { mood:.2, sex:'m', who:['thug'] }],
+    ['tso_4', 'מכל האנשים האלה, אף אחד לא מוטי? לא הגיוני.', "All these people, and not one of them's Moti? It makes no sense.", { mood:.3, sex:'m', who:['thug'] }],
+  ],
+  t_chess: [ // plays against both camps and never looks up
+    ['tch_1', 'שמאל, ימין ... אצלי יש שחור, לבן, ותורך.', "Left, right ... I've got black, white, and it's your move.", { mood:.1, sex:'m', age:'old', to:'any', who:['neutral'] }],
+    ['tch_2', 'נאום ארוך. בזמן הזה אפשר להפסיד פעמיים.', "It's a long speech. In that time you can lose twice.", { mood:.1, sex:'m', age:'old', who:['neutral'] }],
+    ['tch_3', 'שח. ... לא להסתכל על הבמה. הבמה לא תעזור.', "Check. ... Don't look at the stage. The stage can't help.", { mood:.1, sex:'m', age:'old', who:['neutral'] }],
+  ],
+  // ---------------------------------------------------------------- what the types answer when the player joins in (data/figures.js: act)
+  r_squadron: [ // saluted
+    ['rsq_1', 'נוח. ... חסר לנו מתנדב אחד לתרמוס.', "At ease. ... We're one volunteer short on the thermos.", { ...L23, mood:.1, sex:'m' }],
+    ['rsq_2', 'יפה. המרפק קצת גבוה, אבל הכוונה נרשמה.', "Nice. Elbow's a bit high, but the intention's been noted.", { ...L23, mood:.1, sex:'m' }],
+  ],
+  r_ruth: [ // how do you spell dictatorship?
+    ['rru_1', 'דיקטטורה. שתי טי״ת ברצף. רוב העם מוותר על אחת.', "'Dictatorship'. Two tets in a row. Most of the nation gives one up.", { ...L23, mood:.1, sex:'f' }],
+    ['rru_2', 'סוף סוף שואלים לפני שכותבים. ... זה עוד יציל את המדינה.', "At last, people ask before they write. ... That may save the country yet.", { ...L23, mood:.1, sex:'f' }],
+  ],
+  r_kibbutz: [ // an orange
+    ['rki_1', 'אחד? ... שניים. אחד לעכשיו ואחד לאחרי הנאום.', "One? ... Two. One for now and one for after the speech.", { ...L23, mood:.1 }],
+    ['rki_2', 'הקליפה בשקית החומה. אנחנו ממיינים עוד מלפני שזה היה באופנה.', "Peel goes in the brown bag. We were sorting before it was fashionable.", { ...L23, mood:.1 }],
+  ],
+  r_startup: [ // a power bank
+    ['rst_1', 'הצלת את המחאה! ... וגם את ההזמנה של הסושי.', "You've saved the protest! ... And my sushi order.", { ...L23, mood:.3 }],
+    ['rst_2', 'מגיע לך אחוז. ... חצי אחוז. נדבר אחרי הסבב.', "You deserve one per cent. ... Half a per cent. Let's talk after the round.", { ...L23, mood:.1 }],
+  ],
+  r_reserve: [ // signs up for a shift
+    ['rre_1', 'רשמתי אותך לשתיים בלילה. ... סתם. לאחת וחצי.', "I've put you down for two in the morning. ... Kidding. Half past one.", { ...L23, mood:.1, sex:'m', act:'very hoarse' }],
+    ['rre_2', 'יופי. את השם לא שמעתי, אז כתבתי ״יובל״.', "Great. I didn't catch the name, so I wrote 'Yuval'.", { ...L23, mood:.1, sex:'m', act:'very hoarse' }],
+  ],
+  r_drums: [ // claps along
+    ['rdr_1', 'יש קצב! ... אורנה, תקשיבי, ככה נשמע שלוש!', "That's rhythm! ... Orna, listen, that's what a three sounds like!", { ...L23, mood:.4, sex:'f' }],
+    ['rdr_2', 'יום שלישי, שבע בערב, אצלי בסלון. להביא סיר.', "Tuesday, seven o'clock, my living room. Bring a pot.", { ...L23, mood:.1, sex:'f' }],
+  ],
+  r_accountant: [ // how did he get here?
+    ['rac_1', 'הבת שלי שאלה אותי משהו בארוחת שישי ולא הייתה לי תשובה. אז באתי לחפש.', "My daughter asked me something at Friday dinner and I had no answer. So I came to look for one.", { ...L23, mood:.1, sex:'m' }],
+    ['rac_2', 'עשיתי חשבון: שעה וחצי כל שבת. זה מתקזז עם הכדורגל.', "I did the sums: an hour and a half every Saturday. It's offset against the football.", { ...L23, mood:.1, sex:'m' }],
+  ],
+  r_pink: [ // shouts together with Grandma
+    ['rpi_1', 'עוד פעם! ... מהבטן, לא מהטלפון!', "Again! ... From the belly, not from the phone!", { ...L23, mood:.4, sex:'f', shout:true }],
+    ['rpi_2', 'היא אימצה אותך. ... מעכשיו יש לך סבתא ברמת גן.', "She's adopted you. ... From now on you've got a grandmother in Ramat Gan.", { ...L23, mood:.1, sex:'f' }],
+  ],
+  r_neighbour: [ // earplugs
+    ['rne_1', 'אטמים? ... יש לי שלושה זוגות. אני ישן עם כולם.', "Earplugs? ... I've got three pairs. I sleep with all of them.", { ...L23, mood:.2, sex:'m' }],
+    ['rne_2', 'תודה. ... מה?', "Thank you. ... What?", { ...L23, mood:.1, sex:'m' }],
+  ],
+  r_tycoon: [ // what does a flat cost?
+    ['rty_1', 'בשבילך? ... כמו בשביל כולם. זה השוויון.', "For you? ... The same as for everybody. That's equality.", { ...L23, mood:.1, sex:'m' }],
+    ['rty_2', 'יש אחת קטנה עם נוף לחניון. שמונה מיליון. ... בלי הנוף.', "There's a small one overlooking the car park. Eight million. ... Without the view.", { ...L23, mood:.1, sex:'m' }],
+  ],
+  r_flare: [ // the flare stays in the pocket
+    ['rfl_1', 'בכיס?! ... טוב. אבל אם יהיה משעמם, אני לא מבטיח כלום.', "In my pocket?! ... Fine. But if it gets boring, I promise nothing.", { ...L23, mood:.4, sex:'m' }],
+    ['rfl_2', 'גם אמא שלי אמרה את זה. ... באותו טון.', "My mum said the same. ... In the same tone.", { ...L23, mood:.2, sex:'m' }],
+  ],
+  r_fire: [ // recommends a cube
+    ['rfi_1', 'קובייה?! ... רגע, גם הוא אמר קובייה. אתם ביחד?', "A cube?! ... Hold on, he said cube as well. Are you two together?", { ...L23, mood:.3, sex:'m' }],
+    ['rfi_2', 'הוועדה שמעה. הוועדה דחתה. הוועדה מחפשת קרש.', "The committee has heard. The committee has rejected. The committee's looking for a plank.", { ...L23, mood:.1, sex:'m' }],
+  ],
+  r_professor: [ // a short explanation
+    ['rpr_1', 'קצר? ... יש גרסה של שעתיים.', "Short? ... There's a two-hour version.", { mood:.1, sex:'m' }],
+    ['rpr_2', 'בשתי מילים: זה מורכב. ... בעצם, בשלוש: זה מורכב מאוד.', "In two words: it's complicated. ... Actually, in three: it's very complicated.", { mood:.1, sex:'m' }],
+  ],
+  r_shelo: [ // Moti went towards Azrieli
+    ['rso_1', 'עזריאלי? ... הוא תמיד הולך לעזריאלי. תודה. יש לך לב.', "Azrieli? ... He always goes to Azrieli. Thanks. You've got a heart.", { mood:.1, sex:'m' }],
+    ['rso_2', 'אם זה לא נכון, אנחנו חוזרים ושואלים יפה. ... בפעם השלישית שואל אח שלי.', "If it isn't true, we come back and ask nicely. ... The third time, my brother asks.", { mood:.3, sex:'m' }],
+  ],
+  r_shalev: [ // a plate of rice
+    ['rsh_1', 'עוד כף. ... לא, זאת עדיין הראשונה.', "One more spoon. ... No, that's still the first one.", { ...R26, mood:.1 }],
+    ['rsh_2', 'אצלנו לא יוצאים עם צלחת ריקה. גם לא עם מלאה. קודם אוכלים.', "Nobody leaves us with an empty plate. Or with a full one. First you eat.", { ...R26, mood:.1 }],
+  ],
+  r_van: [ // mint tea
+    ['rva_1', 'חם! ... לא התה. הבס. לעמוד משמאל.', "Hot! ... Not the tea. The bass. Stand on the left.", { ...R26, mood:.2, sex:'m' }],
+    ['rva_2', 'שלוש סוכר, כמו אצל אמא. ... פחות? לספר לה את זה בעצמך.', "Three sugars, like at Mum's. ... Less? You tell her that yourself.", { ...R26, mood:.1, sex:'m' }],
+  ],
+  r_branch: [ // looks at the photographs
+    ['rbr_1', 'פה אני ליד השולחן, פה על השולחן, ופה זה כבר הנאום השלישי.', "Here I'm next to the table, here I'm on the table, and here it's the third speech already.", { ...R26, mood:.1, sex:'m' }],
+    ['rbr_2', 'לא לגעת בפינות! ... התמונה הזאת שרדה ארבעה מזכירי סניף.', "Don't touch the corners! ... This picture's survived four branch secretaries.", { ...R26, mood:.2, sex:'m' }],
+  ],
+  r_yeshiva: [ // joins the circle
+    ['rye_1', 'יד לפה, יד לשם, ואם נופלים, נופלים ביחד!', "One hand here, one hand there, and if we fall, we fall together!", { ...R26, mood:.2, sex:'m', shout:true }],
+    ['rye_2', 'רגל שמאל! ... השמאלית השנייה!', "Left foot! ... The other left!", { ...R26, mood:.2, sex:'m', shout:true }],
+  ],
+  r_lawyer: [ // waves to the viewers
+    ['rla_1', 'הנה אורח באולפן! ... שלושים ושניים! עברנו את השכן!', "Look, a guest in the studio! ... Thirty-two! We've overtaken the neighbour!", { ...R26, mood:.3, sex:'m' }],
+    ['rla_2', 'מי שמופיע אצלי חותם על ויתור. ... בצחוק. בערך.', "Whoever appears on my stream signs a waiver. ... Joking. Roughly.", { ...R26, mood:.1, sex:'m' }],
+  ],
+  r_hill: [ // asks for a ride
+    ['rhi_1', 'צפונה? ... זה לא כיוון, זה סוף שבוע. רשמתי.', "North? ... That isn't a direction, it's a weekend. You're on the list.", { ...R26, mood:.1, sex:'f' }],
+    ['rhi_2', 'יש מקום ליד השניצלים. החגורה לא עובדת, הריח כן.', "There's a seat next to the schnitzel. The belt doesn't work, the smell does.", { ...R26, mood:.1, sex:'f' }],
+  ],
+  r_druze: [ // sits down for a coffee
+    ['rdz_1', 'הראשונה לאורח, השנייה להנאה, והשלישית כי ממילא אי אפשר לצאת מהחניה.', "The first is for the guest, the second for pleasure, and the third because nobody's getting out of that car park anyway.", { ...R26, mood:.1, sex:'m' }],
+    ['rdz_2', 'מר? ... ככה יודעים שזה קפה ולא קינוח.', "Bitter? ... That's how you know it's coffee and not dessert.", { ...R26, mood:.1, sex:'m' }],
+  ],
+  r_chess: [ // moves a bishop
+    ['rch_1', 'רץ? ... מעניין. לא טוב, אבל מעניין.', "The bishop? ... Interesting. Not good, but interesting.", { mood:.1, sex:'m' }],
+    ['rch_2', 'תודה. עכשיו גם הוא לא מבין מה קורה פה. ... מט בארבעה.', "Thank you. Now he doesn't understand what's going on either. ... Mate in four.", { mood:.1, sex:'m' }],
+  ],
+  r_macher: [ // a place in the front row
+    ['rma_1', 'שורה ראשונה? ... להגיד שם את השם שלי. ... בעצם, לא להגיד.', "Front row? ... Mention my name there. ... On second thoughts, don't.", { ...R26, mood:.1, sex:'m' }],
+    ['rma_2', 'יש מקום. יש גם קבלה. ... סתם. אין קבלה.', "There's a seat. There's a receipt too. ... Kidding. No receipt.", { ...R26, mood:.1, sex:'m' }],
+  ],
+  r_zero: [ // the scarf
+    ['rze_1', 'כן? ... שמעתם? סוף סוף מישהו פה עם טעם!', "Yeah? ... Hear that? Somebody round here with taste at last!", { ...R26, mood:.3, sex:'m' }],
+    ['rze_2', 'סבתא עושה גם כובעים. ... ארבעים שקל. לא סיפרתי לך כלום.', "Gran does hats as well. ... Forty shekels. I never told you a thing.", { ...R26, mood:.2, sex:'m' }],
+  ],
   // ================================================================ people without a camp
   p_watervol: [ // water volunteers
     ['pwv_01', 'מים! בחינם! ... למה <אתה מסתכל|את מסתכלת> על זה ככה? בחינם!', "Water! Free! ... Why are you looking at it like that? It's free!", { mood:.3, who:['water_volunteer'], shout:true }],
