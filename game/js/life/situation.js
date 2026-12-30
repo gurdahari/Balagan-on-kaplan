@@ -1,9 +1,10 @@
 // What is true here and now for somebody who is about to open his mouth: where he stands, what hour it is, what has just happened, who he is and who stands in front of him.
 // A situation is a set of facts (their ids: tools/brain/atoms.mjs) with a weight of 0..1 each: near and new weighs most. It is worked out when somebody speaks, never for each picture.
+import { DEEDS } from './fame.js';
 import { dist2 } from '../core/util.js';
 import { KINDS, DIMS } from '../../data/minds.js';
 
-const IX = new Map(); export const MAX = 700, DONE = new Uint8Array(MAX); // DONE: facts that have just happened
+const IX = new Map(); export const MAX = 900, DONE = new Uint8Array(MAX); // DONE: facts that have just happened
 /** the number of a fact; a new word gets the next one */
 export const fact = s => { let i = IX.get(s); if (i === undefined) { IX.set(s, i = IX.size); if (s.startsWith('e:')) DONE[i] = 1; } return i; };
 export class Situation {
@@ -39,20 +40,23 @@ const DEED = {}; for (const k in KINDS) { const v = num(KINDS[k][0]), g = n => v
 /** so ordinary that nobody would talk about it a minute later */
 for (const k of 'greet talk ask thanks sell call arrive queue compliment advice complain bark pee accept close found'.split(' ')) if (DEED[k]) DEED[k].w *= .35;
 const LAST = 120, FAR = 40;
+/** rooms that are no shops, and what an office floor is about */
+const ROOM = new Set('lobby synagogue post library theatre museum school youth community bureau'.split(' ')), FLOOR = map(`techfloor: office_tech startup cowork; lawfloor: law court; adfloor: agency architects newsroom; cityfloor: ministry cityhall licensing welfare; callfloor: callcentre insurance`);
 
 export class Senses {
-  constructor(g) { this.g = g; this.S = new Situation(); this.ev = []; this.cells = new Map(); this.now = []; this.nowT = -9; this.nowK = ''; g.on('event', e => this.heard(e)); }
+  constructor(g) { this.g = g; this.S = new Situation(); this.ev = []; this.cells = new Map(); this.now = []; this.nowT = -9; this.nowK = ''; /* what the hero has written: life/talkback.js */ this.typed = null; g.on('event', e => this.heard(e)); }
   get T() { return this.g.people?.time ?? 0; }
   /** the last 48 happenings are remembered */
-  heard(e) { const d = DEED[e.kind]; if (!d || e.x === undefined) return; const o = this.ev.length < 48 ? {} : this.ev.shift(); o.d = d; o.x = e.x; o.z = e.z; o.t = this.T; o.k = e.k || .4; o.who = e.who; o.to = e.to; this.ev.push(o); }
+  heard(e) { const d = DEED[e.kind]; if (!d || e.x === undefined) return; const o = this.ev.length < 48 ? {} : this.ev.shift(); o.d = d; o.x = e.x; o.z = e.z; o.t = this.T; o.k = e.k || .4; o.who = e.who; o.to = e.to; o.c = e.who === 'player' || e.who === this.g.player ? DEEDS[e.verb] || DEEDS[e.kind] : undefined; this.ev.push(o); }
   /** has the player done something in the last minute that people remember? */
   deeds(T) { for (const e of this.ev) if (T-e.t < 60 && (e.d.bad > .3 || e.d.good > .3) && (e.who === 'player' || e.who === this.g.player)) return true; return false; }
   /** everything that is true for p now. to = who is meant ('player', a person or null), C = what the caller knows (mood, role) */
   of(p, to, C) {
     const S = this.S.clear(), g = this.g, x = p.x, z = p.z, y = p.y ?? g.player.pos.y; for (const q of this.when(C)) S.set(q[0], q[1]);
     const zone = g.landmarks?.zone?.(x, y+1, z); if (zone?.indoor) { S.set('indoors', .5); if (zone.sound === 'mall' || zone.sound === 'market') S.set('hall'); if (zone.room) { const k = SHOP[zone.room.kind ?? zone.room.p?.kind]; if (k) { S.set(k); S.set('shop'); if (FOOD.has(k)) S.set('food'); } } else if (SHOP[zone.sound]) S.set(SHOP[zone.sound]); }
+    const W = g.rooms?.where?.(p.role === 'hero' ? 'player' : p); if (W) { S.set('indoors', .5); const k = W.n ? 'floor' : ROOM.has(W.kind) ? W.kind : null; if (k) S.set(k, .8); if (W.n && FLOOR[W.work]) S.set(FLOOR[W.work], .7); }
     for (const q of this.cell(x, z)) { if (q.u) { if (zone?.room) continue; const open = g.life ? g.life.open(q.u) : true; S.set(q.i, q.w); if (q.u.kind !== 'rent') { S.set('shop', q.w); if (!open) S.set('shopshut', q.w); } if (FOOD.has(q.n)) S.set('food', q.w); } else if (!zone?.indoor || q.wide) S.set(q.i, q.w); }
-    this.round(S, p, x, y, z, !!zone?.indoor); if (p.c) this.driver(S, p.c, to); else if (p.role === 'hero') this.hero(S, C); else this.self(S, p, C); if (to) this.other(S, p, to); this.past(S, p, to, x, z); return S;
+    this.round(S, p, x, y, z, !!zone?.indoor); if (p.c) this.driver(S, p.c, to); else if (p.role === 'hero') this.hero(S, C); else this.self(S, p, C); if (to) this.other(S, p, to); this.past(S, p, to, x, z); const Y = this.typed; S.typed = Y && Y.p === p && to && this.T < Y.until ? Y : null; if (S.typed) for (const q of Y.f) S.set(q[0], q[1]); return S;
   }
   // ------------------------------------------------------------------ when, and what falls from the sky
   when(C) {
@@ -88,7 +92,7 @@ export class Senses {
     const g = this.g, st = p.state, m = p.av && g.minds?.of ? g.minds.of(p) : null, t = this.T; S.set('alone', 0); const act = st === 'sit' ? 'sitting' : st === 'walk' ? p.v > 2.3 ? 'running' : p.v > .2 ? 'walking' : 'standing' : st === 'flee' ? 'running' : 'standing'; S.set(act, act === 'running' ? .8 : 1); if (st === 'walk' && p.wait > .5 && !p.go) { S.set('waiting', .6); S.set('crossing', .9); if (p.nxE?.src?.s >= 0) S.set('lights'); } if (st === 'walk' && p.edge?.t) S.set('oncrossing', 0);
     const a = p.arms; if (/^phone|^film/.test(a || '')) S.set('phone', .8); else if (a === 'eat') S.set('eating'); for (const w of p.wear || []) for (const [re, k] of WEAR) if (re.test(w[0])) { S.set(k, .8); break; } if (a === 'drink' && !S.has('coffee')) S.set('drink', .8); if (p.hp < 60 || p.limp) S.set('hurt', p.hp < 60 ? .9 : .5);
     const tb = st === 'sit' ? p.group?.tb || p.spot?.tb : null; if (tb && tb.kind !== 'mall') { S.set('attable', 0); const k = SHOP[tb.kind]; if (k) { S.set(k); if (FOOD.has(k)) S.set('food'); S.set('shop'); S.off('shopshut'); } }
-    const old = p.av?.tags?.includes('older'); S.set(old ? 'old' : 'young', old ? 1 : .5); if (!m) return; const L = m.life || (p.d2 < 600 && g.minds.live ? g.minds.live(p) : null), E = m.E, N = m.N, M = g.minds.M; if (m.wet > (M?.t ?? t)) S.set('wet'); if (m.role === 'busker') S.set('instrument'); if (m.role === 'tourist') S.set('tourist');
+    const camp = p.camp || C?.camp; S.set(camp === 'for' ? 'pro' : camp === 'against' ? 'contra' : 'fedup', 0); const old = p.av?.tags?.includes('older'); S.set(old ? 'old' : 'young', old ? 1 : .5); if (!m) return; const L = m.life || (p.d2 < 600 && g.minds.live ? g.minds.live(p) : null), E = m.E, N = m.N, M = g.minds.M; if (m.wet > (M?.t ?? t)) S.set('wet'); if (m.role === 'busker') S.set('instrument'); if (m.role === 'tourist') S.set('tourist');
     if (E) { m.settle?.(M?.t ?? 0); if (E[0] > .42 || (C?.mood ?? p.mood) > .8) S.set('angry', .7); if (E[1] > .4) S.set('afraid', E[1]); if (E[2] > .4) S.set('happy', E[2]); if (E[3] > .4) S.set('sad', E[3]); if (E[4] > .4) S.set('ashamed', E[4]); if (E[5] > .5) S.set('inlove', E[5]); if (E[6] > .4) S.set('curious', E[6]); }
     if (N) { if (N[0] > .55) S.set('hurry', N[0]); if (N[1] > .6) S.set('hungry', N[1]); if (N[2] > .62) S.set('tired', N[2]); if (N[3] > .7) S.set('lonely', N[3]); if (N[4] > .6) S.set('broke', N[4]); }
     const tie = p.co?.tie || ''; if (/^couple|^date/.test(tie)) S.set('partner'); else if (p.co || p.group) S.set('friends', .5); if (p.co?.m.length > 1 || p.group?.m?.length > 1) S.off('alone'); if (/tourist/.test(tie)) S.set('tourist'); if (/flatmates/.test(tie)) S.set('flatmates'); if (m.tags.has('single')) S.set('single', 0);
@@ -112,8 +116,8 @@ export class Senses {
   }
   // ------------------------------------------------------------------ what has just happened here
   past(S, p, to, x, z) {
-    const T = this.T, me = to && (to === 'player' || to === this.g.player || to.role === 'hero' || to === this.g.life?.me?.o); let bad = 0, good = 0; for (const e of this.ev) { const dt = T-e.t; if (dt > LAST || dt < 0) continue; const d = Math.sqrt(dist2(e.x, e.z, x, z)); if (d > FAR) continue; const w = e.d.w*(1-.65*dt/LAST)*(1-.5*d/FAR)*(.6+.4*Math.min(1, e.k)); S.set(e.d.i, w); const o = e.to?.p || e.to, a = e.who?.p || e.who; if (o === p) S.set('mine', 0); if (a === 'player' || a === this.g.player) { S.set('his', 0); if (d < 25) { bad = Math.max(bad, e.d.bad*(1-dt/LAST)); good = Math.max(good, e.d.good*(1-dt/LAST)); } } }
-    if (me) { if (bad > .3) S.set('youbad', Math.min(1, bad)); else if (good > .3) S.set('youkind', Math.min(1, good)); } if (p.robbed) { const t = p.robbed.type || ''; S.set(/taxi/.test(t) ? 'mytaxi' : /bus/.test(t) ? 'mybus' : TWO.test(t) ? 'myscooter' : 'mycar', 0); }
+    const T = this.T, me = to && (to === 'player' || to === this.g.player || to.role === 'hero' || to === this.g.life?.me?.o); let bad = 0, good = 0; for (const e of this.ev) { const dt = T-e.t; if (dt > LAST || dt < 0) continue; const d = Math.sqrt(dist2(e.x, e.z, x, z)); if (d > FAR) continue; const w = e.d.w*(1-.65*dt/LAST)*(1-.5*d/FAR)*(.6+.4*Math.min(1, e.k)); S.set(e.d.i, w); const o = e.to?.p || e.to, a = e.who?.p || e.who; if (o === p) S.set('mine', 0); if (a === 'player' || a === this.g.player) { S.set('his', 0); if (e.c) S.set('now_'+e.c, w); if (d < 25) { bad = Math.max(bad, e.d.bad*(1-dt/LAST)); good = Math.max(good, e.d.good*(1-dt/LAST)); } } }
+    if (me) { this.g.fame?.facts(S, p); if (bad > .3) S.set('youbad', Math.min(1, bad)); else if (good > .3) S.set('youkind', Math.min(1, good)); } if (p.robbed) { const t = p.robbed.type || ''; S.set(/taxi/.test(t) ? 'mytaxi' : /bus/.test(t) ? 'mybus' : TWO.test(t) ? 'myscooter' : 'mycar', 0); }
   }
 }
 /** building sites of the city: x, z, how far they are heard */
