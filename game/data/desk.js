@@ -1,21 +1,14 @@
-// Houses where people work: who sits on which floor, how one gets past the guard, what can be done at a desk and what people say there. All firms are invented. Edit freely.
+// Houses where people work: who sits on which floor, how one gets past the guard, what can be done at a desk and what people say there. All firms are invented (FIRMS in data/citylogic.js). Edit freely.
 // {a|b} = said by a man | by a woman. The player is addressed without gender. The rows of data/citylogic.js decide about roles, hours and troubles; this file is about the insides.
 const b = (...a) => a, L = (he, en) => ({ he, en });
-/** kinds of floors: plan = layout in world/rooms/kinds_desk.js, style = looks, w = how often in a tower | in a smaller office house */
+/** how the floors of a kind of work (WORK in data/citylogic.js) are laid out: plan = layout in world/rooms/kinds_desk.js, people = at work at the same time on a big floor. A kind that is missing here gets a landing, a counter and closed doors */
 export const FLOOR = {
-  office_tech:{ he:'הייטק', en:'High tech', plan:'open', w:[9, 4], people:14 }, startup:{ he:'סטארטאפ', en:'Start-up', plan:'open', w:[1, 2], people:8 }, cowork:{ he:'חלל עבודה', en:'Co-working', plan:'open', w:[1.4, 1.4], people:12 },
-  law:{ he:'משרד עורכי דין', en:'Law office', plan:'rooms', w:[3.4, 3], people:7 }, accountants:{ he:'רואי חשבון', en:'Accountants', plan:'rooms', w:[1.6, 2.4], people:7 }, insurance:{ he:'ביטוח', en:'Insurance', plan:'cubes', w:[2.4, 1], people:12 },
-  agency:{ he:'משרד פרסום', en:'Advertising agency', plan:'open', w:[1.6, 1.2], people:10 }, architects:{ he:'אדריכלים', en:'Architects', plan:'studio', w:[.8, 2], people:8 }, callcentre:{ he:'מוקד טלפוני', en:'Call centre', plan:'cubes', w:[1.6, 1], people:16 },
-};
-/** names when data/citylogic.js has none */
-export const NAMES = {
-  office_tech:b(['קומבינה בענן','Combina in the Cloud'],['סייבר סבתא','Cyber Grandma'],['נודניק חכם','Smart Nudnik'],['חצי אקזיט','Half an Exit'],['באג או פיצ׳ר','Bug or Feature'],['תור לתור','A Queue for the Queue']), startup:b(['גרביים בודדות','Single Socks'],['מגבת חכמה','The Clever Towel'],['פיג׳מה אנד סאנס','Pyjama and Sons']),
-  cowork:b(['ביחד לבד','Together Alone'],['קפה, שקע, חלום','Coffee, Socket, Dream']), law:b(['כהן, כהן, לוי ולא כהן','Cohen, Cohen, Levy and Not Cohen'],['סעיף קטן ושות׳','Small Print and Partners'],['פה לא מודים בכלום','We Admit Nothing']), accountants:b(['עיגול כלפי מעלה','Rounding Up'],['קבלה יש?','Got a Receipt?']),
-  insurance:b(['לא כולל בע״מ','Not Included Ltd'],['זה לא מכוסה',"That's Not Covered"]), agency:b(['אפשר לוגו יותר גדול?','Can the Logo Be Bigger?'],['רעש ורוד','Pink Noise']), architects:b(['קו עקום','Crooked Line'],['בטון עם רגש','Concrete with Feelings']), callcentre:b(['שיחתך חשובה','Your Call Is Important'],['עוד שלושים ושבעה לפניך','Thirty-Seven Before You']),
+  office_tech:{ plan:'open', people:16 }, startup:{ plan:'open', people:8 }, cowork:{ plan:'open', people:14 }, agency:{ plan:'open', people:12 }, newsroom:{ plan:'open', people:14 },
+  insurance:{ plan:'cubes', people:14 }, callcentre:{ plan:'cubes', people:18 }, architects:{ plan:'studio', people:9 }, law:{ plan:'rooms', people:9 }, accountants:{ plan:'rooms', people:9 },
 };
 /** the guard in the lobby and the ways past him */
 export const GATE = {
-  ask:L('לאן, בבקשה?','Where to, please?'), pass:L('כרטיס מבקר, קומה ','Visitor card, floor '), lobby:L('לובי','Lobby'), which:L('לאיזו קומה?','Which floor?'), street:L('למטה, ללובי','Down to the lobby'), closed:L('המעלית לא זזה בלי כרטיס','The lift does not move without a card'),
+  ask:L('לאן, בבקשה?','Where to, please?'), pass:L('כרטיס מבקר, קומה ','Visitor card, floor '), lobby:L('לובי','Lobby'), which:L('לאיזו קומה?','Which floor?'), street:L('למטה, ללובי','Down to the lobby'), doors:L('לפתוח את הדלתות','Open the doors'), hello:b('לאן, בבקשה?','כן? לאן?','בוקר טוב, לאן?'), again:b('יש לך כבר כרטיס. ישר למעלית.','עוד פעם? הכרטיס בכיס.'),
   ways:{
     meet:{ ...L('יש לי פגישה','I have an appointment'), p:.55, yes:b('הם יודעים? טוב. קומה {n}, הכרטיס חוזר אליי.','רגע... כן, מצאתי. קומה {n}. לא לגעת בצמח.','{אני מאמין|אני מאמינה} לך. זה לא קורה לי הרבה. קומה {n}.'), no:b('בדקתי ביומן. ביומן אין כלום. כמו אצלי בשבת.','הם אומרים שאין פגישה. הם גם אומרים שאין להם מושג מי אני.','פגישה עם מי? ״עם ההוא״ זה לא שם.') },
     deliver:{ ...L('משלוח!','Delivery!'), p:.8, food:true, yes:b('סושי שוב? תגיד להם שגם פה יש אנשים. קומה {n}.','ריח טוב. קומה {n}, ואם נשאר משהו, אני פה.'), no:b('משלוח של מה? הידיים ריקות.','אוכל שלא רואים? דיאטה חדשה?') },
@@ -45,11 +38,6 @@ export const DESK = {
   print:{ ...L('לתקן את המדפסת','Mend the printer'), clip:'repair', s:3.4, hp:2, say:b(['נייר תקוע. מתחת לנייר התקוע: עוד נייר תקוע.','Jammed paper. Under the jammed paper: more jammed paper.'],['עובדת! מחיאות כפיים מהקיוביקל.','It works! Applause from the cubicles.']) }, archive:{ ...L('לפתוח קלסר אקראי','Open some file'), clip:'work_mid', s:2.6, say:b(['כהן נגד כהן נגד כהן.','Cohen v. Cohen v. Cohen.'],['קבלה על פלאפל מ־2011. הוכר כהוצאה.','A receipt for falafel from 2011. Accepted as an expense.']) },
   view:{ ...L('להסתכל על העיר','Look at the city'), clip:'arms_crossed', s:4, hp:4, say:b(['מפה למעלה אין פקקים. יש רק אורות אדומים יפים.','From up here there is no traffic. Only pretty red lights.'],['הים. עשרים דקות ברגל, שעה באוטו.','The sea. Twenty minutes on foot, an hour by car.'],['מישהו מתווכח למטה על חניה. מכאן זה נראה כמו ריקוד.','Somebody down there argues about parking. From here it looks like a dance.']) }, boss:{ ...L('לשבת בכיסא של הבוס','Sit in the boss\u2019s chair'), sit:true, s:5, fx:'boss', say:b(['מסתובב. שלוש פעמים. כוח זה דבר מסחרר.','It turns. Three times. Power makes one dizzy.']) },
   draw:{ ...L('להזיז בניין אחד במודל','Move one house in the model'), clip:'work_table', s:2.4, say:b(['הבניין חוסם עכשיו את הים. אישור צפוי תוך שבוע.','The house now blocks the sea. The permit is expected within a week.']) }, headset:{ ...L('לענות לשיחה אחת','Answer one call'), clip:'phone_talk', s:4.5, say:b(['״שלום, אני מעביר אותך״. הועבר. לאן, לא ידוע.','"Hello, I will put you through." Done. Nobody knows where to.'],['הלקוח ה־37 בתור בכה מרוב אושר.','Caller number 37 cried for joy.']) },
-};
-/** what people on office floors say to each other and to a stranger; roles and troubles come from data/citylogic.js */
-export const TALK = {
-  floor:b('אפשר רגע? לא, לא רגע כזה. רגע.','זה באקסל. הכול באקסל.','אני בפוקוס. זה אומר לא.','מישהו נגע במזגן.','זה לא באג, זו החלטה.','יש עוגה במטבח. הייתה.','{אני עובד|אני עובדת} מהבית מחר. גם מחרתיים.','מי קבע ישיבה בשתים עשרה וחצי?','שלחתי לך מייל על המייל.','רק שאלה קטנה. יש לך שעתיים?'), law:b('בלי להודות בכלום: בוקר טוב.','זה תלוי. תמיד זה תלוי.','השעון רץ. מהרגע שאמרת שלום.'), callcentre:b('השיחה מוקלטת. גם האנחה.','אני מבינה אותך לגמרי. לא, עדיין אין החזר.','אפשר לדבר עם המנהל? המנהל זה אני, קול יותר עמוק.'),
-  who:b('סליחה, אפשר לעזור?','לאן הגעת? כלומר, למי?','החדשים יושבים שם. נכון? החדשים?'), guard:b('עוד משמרת. עוד סודוקו.','ראיתי הכול. בעיקר אנשים ששוכחים תג.','המעלית השמאלית עושה קולות. גם אני.'),
 };
 /** lines on boards and glass walls */
 export const BOARD = b(['Q1: לצמוח','Q2: לצמוח יותר','Q3: לנשום?'],['מי לקח את הטוש','קפה!!!','לא למחוק (עד 2024)'],['הבעיה','הפתרון','הבעיה החדשה'],['חזון ← מצגת','מצגת ← כסף','כסף ← ?'],['8 ימים בלי ישיבה','(ההערכה: 0)'],['להוריד עלויות','להעלות עלויות','לשאול את יובל'],['ראשון: המשרד','שני: המשרד','שלישי: ״מהבית״']);

@@ -15,7 +15,7 @@ const LOBBY = {
 };
 /** entrance hall: guard, gate, lift, stairs, who is on which floor */
 function *lobby(m) {
-  const B = m.e.B, W = work(B), r = m.r, s = m.pick(LOBBY[W.type]), zb = m.z0, side = calm(m), opp = other(side), X = back(side), xs = side === 'L' ? m.x0 : m.x1, xo = -xs, wide = m.w > 4.9, F = CAB.F; m.lampCol = [.80,.75,.66];
+  const B = m.e.B, W = work(B), r = m.r, s = m.pick(LOBBY[W.type] || LOBBY.tower), zb = m.z0, side = calm(m), opp = other(side), X = back(side), xs = side === 'L' ? m.x0 : m.x1, xo = -xs, wide = m.w > 4.9, F = CAB.F; m.lampCol = [.80,.75,.66];
   m.shell({ floor:s.floor, wall:s.wall, ceil:s.ceil, skirt:s.dark, sides:{ B:s.back } }); yield; const H = m.h, zd = zb+F, deep = m.d-F;
   // light: a line over the way to the lift, small lamps beside it
   if (W.type === 'tower') { const n = Math.max(2, Math.round((m.d-F-1)/1.5)); for (const x of wide ? [-m.w*.28, 0, m.w*.28] : [0]) { m.g.use('#fff3df', S.glow, .5).box(x-.045, H-.012, zd+.4, x+.045, H, -.5, 'Y'); for (let i = 0; i < n; i++) m.lamp(x, H-.12, -.7-(i+.5)*(deep-1.1)/n, wide ? .72 : .95, 1); } } else rows(m, 2.6, 2.1, (x, z) => { if (z > zd+.2) K.panel(m, x, z, .58); }); yield;
@@ -26,7 +26,7 @@ function *lobby(m) {
   const rowsOf = W.floors.map(f => [f.n, f.firm[0]]).reverse(); if (rowsOf.length) { let ok = wide && put(m, 'B', lx-1.9, m => directory(m, 0, 1.62, rowsOf)); if (!ok) for (const z of [zd+1.0, zd+1.7, -2.2]) { if (z < -.9 && put(m, opp, z, m => directory(m, 0, 1.62, rowsOf))) { ok = true; break; } } } yield;
   if (W.guard && deep > 3.4) {
     const n = m.w < 3.4 ? 1 : m.w < 5.4 ? 2 : 3, zt = zd+1.75, gate = deep > 4.9 && m.put(() => turnstiles(m, m.x0, m.x1, zt, n)), z1 = gate ? zt+.75 : zd+1.5; yield; const L = clamp((wide ? m.w*.34 : 1.7), 1.5, 2.8), o = { col:s.wood, l:s.back[0] === S.veneer ? S.marble : S.veneer, top:'#dcd8ce', tint:[.10,.12,.17], sweets:true, clips:['guard_idle','phone_text','arms_crossed','idle_waiting'] };
-    const zc = clamp((z1-1.3)/2, z1+L/2, -1.25-L/2); if (wide) m.put(() => frontdesk(m, xs+X*(L/2+.55), Math.min(-2.6, z1+1.35), 0, L, o)) || put(m, side, zc, m => frontdesk(m, 0, .95, 0, L, o)); else put(m, side, zc, m => frontdesk(m, 0, .88, 0, L, o)) || put(m, side, Math.min(-1.9, zc), m => frontdesk(m, 0, .84, 0, 1.4, o)); yield;
+    const zc = clamp((z1-1.3)/2, z1+L/2, -1.25-L/2); if (wide) m.put(() => frontdesk(m, xs+X*(L/2+.55), Math.min(-2.6, z1+1.35), 0, L, o)) || put(m, side, zc, m => frontdesk(m, 0, 1.15, 0, L, o)) || put(m, opp, zc, m => frontdesk(m, 0, 1.15, 0, Math.min(L, 1.6), o)); else for (const [z, l] of [[zc, L], [zc, 1.5], [zc+.25, 1.35], [zc-.25, 1.35]]) if (put(m, side, z, m => frontdesk(m, 0, 1.12, 0, l, o))) break; yield;
     if (gate) put(m, opp, zd+.62, m => alarm(m, 0));
   } else {
     for (const z of [-1.9, -2.6, zd+1.2]) if (put(m, side, z, m => letterboxes(m, 0, 5, 4, m.pick(['#8a8d90','#a8a49a','#5a5e62'])))) break; m.spot('till', lx, zd+.9, PI, { do:'board' }); put(m, opp, zd+.7, m => alarm(m, 0));

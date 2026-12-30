@@ -33,7 +33,7 @@ export class Plan {
   near(x, z, r, f) { for (let i = Math.floor((x-r)/32); i <= Math.floor((x+r)/32); i++) for (let j = Math.floor((z-r)/32); j <= Math.floor((z+r)/32); j++) { const L = this.cells.get(i*8192+j); if (L) for (const e of L) { const d = (e.x-x)**2+(e.z-z)**2; if (d < r*r) f(e, d); } } }
   /** size and place of the room of one entry, null when there is none: { x, z, yaw, c, s, w, d, h, y, holes } */
   of(e) { if (!e.house.done) this.house(e.house); return e.plan; }
-  // ------------------------------------------------------------------ one house: all rooms grow at the same time until they touch something
+  // ------------------------------------------------------------------ one house: the rooms grow until they touch something, real shops first to 5 m, then the lobby, then all at the same time
   house(H) {
     H.done = true; const { B, l } = H, P = [], rank = e => e.u.real ? 2 : e.lobby ? 1 : 0; l.sort((a, b) => rank(b)-rank(a) || a.id-b.id);
     for (const e of l) {
@@ -46,8 +46,13 @@ export class Plan {
       const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-own[0].o.dy-.22, z[2] || 3.3), top+.08, 4.4);
       P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
     }
-    for (let go = P.slice(); go.length;) { const keep = []; for (const p of go) { if (p.d >= p.want-.01) continue; const d = p.d; p.d = Math.min(p.want, d+.5); if (P.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; }
-    const ok = []; for (const p of P) { if (ok.some(q => touch(p, q))) continue; ok.push(p); p.e.plan = p; }
+    for (const [who, far] of [[p => p.e.u.real, 5], [p => p.e.lobby, 7.6], [() => true, 99]]) for (let go = P.filter(who); go.length;) { const keep = []; for (const p of go) { const w = Math.min(p.want, far); if (p.d >= w-.01) continue; const d = p.d; p.d = Math.min(w, d+.5); if (P.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; }
+    const ok = []; for (const p of P) { if (p.e.lobby && p.d < 4.4 || ok.some(q => touch(p, q))) continue; ok.push(p); p.e.plan = p; }
+  }
+  /** an upper floor: along the side of the house where it gets largest, windows at z = 0. null when the house is too narrow */
+  floor(B, n) {
+    let best = null; for (const f of this.b.design(B).F) { if (f.bent || f.L < 6) continue; const W = Math.min(f.L-.5, 17), o = on(f, f.L/2), nx = o[2], nz = o[3], L = this.edges(B, o[0], o[1], nx, nz); for (const w of [W, W*.75]) { const d = Math.min(this.reach(L, -w/2, w/2)-.35, 13.5), k = Math.min(w*d, 170)+(d > 8 ? 20 : 0); if (d > 6 && w > 6 && (!best || k > best.k)) best = { k, o, w, d, nx, nz }; } }
+    if (!best) return null; const { o, w, d, nx, nz } = best, yaw = Math.atan2(nx, nz); return { yaw, c:Math.cos(yaw), s:Math.sin(yaw), x:o[0], z:o[1], w, d, want:d, h:clamp(B.fh-.28, 2.6, 3.3), y:B.y0+B.gf+(n-1)*B.fh+.02, holes:[], nx, nz };
   }
   /** edges of the house seen from the middle of a front: [u0, v0, u1, v1], u along the wall, v into the house */
   edges(B, x, z, nx, nz) { const out = []; for (const R of B.rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i+1)%R.length], U = p => (p[0]-x)*nz-(p[1]-z)*nx, V = p => -(p[0]-x)*nx-(p[1]-z)*nz; out.push([U(a), V(a), U(b), V(b)]); } return out; }
