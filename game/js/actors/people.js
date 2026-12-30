@@ -152,7 +152,7 @@ export class People {
     else { p.v = 0; if (p.until && T > p.until && p.state === 'stand' && p.leave) { p.state = 'walk'; p.act(null); } }
     // height of the feet: exact near the camera, from the terrain far away
     const E = p.edge, base = g.city.T(p.x, p.z)+(E?.t ? .012 : .14); if (p.home || p.state === 'carried') {} else if (p.state !== 'sit') { if (near && d2 < 30*30) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .07+p.r*.05; const f = g.phys.floor(p.x, p.z, (p.y ?? base)+1.1, 2.6); p.yT = f !== null && Math.abs(f-base) < 1.4 ? f : base; } } else p.yT = base; p.y = p.y === undefined || Math.abs(p.y-p.yT) > 1.5 ? p.yT : damp(p.y, p.yT, 13, dt); }
-    if (near && !p.edge?.t && p.state !== 'sit' && !p.leap && !p.duty && p.state !== 'carried') { for (const q of this.cell(p)) if (q !== p && q.id > p.id && !q.rag) { const dx = q.x-p.x, dz = q.z-p.z, d = Math.hypot(dx, dz); if (d < .46 && d > .001 && q.state !== 'sit') { const k = (.46-d)*.5/d*Math.min(1, dt*9); p.x -= dx*k; p.z -= dz*k; q.x += dx*k; q.z += dz*k; } } }
+    if (near && !p.edge?.t && p.state !== 'sit' && !p.leap && !p.duty && p.state !== 'carried') { for (const q of this.cell(p)) if (q !== p && q.id > p.id && !q.rag) { const dx = q.x-p.x, dz = q.z-p.z, d = Math.hypot(dx, dz); if (d < .46 && d > .001 && q.state !== 'sit' && !(p.co && p.co === q.co)) { const k = (.46-d)*.5/d*Math.min(1, dt*9); p.x -= dx*k; p.z -= dz*k; q.x += dx*k; q.z += dz*k; } } }
   }
   *cell(p) { const cx = Math.floor(p.x/2), cz = Math.floor(p.z/2); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L = this.grid.get((cx+i)*8192+cz+j); if (L) yield* L; } }
   /** the player walks into people: they give way; running knocks them off balance */
