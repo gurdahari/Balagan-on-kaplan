@@ -28,7 +28,7 @@ class Scene {
   get T() { return this.g.people.time; } get me() { return this.g.scape.talk.me; }
   who(id) { return id === 'me' ? this.me : id === '*' ? this.by[0] || null : this.A[id] || null; }
   // ------------------------------------------------------------------ casting
-  sexes() { const c = this.def.cast; for (const r in c) this.sex[r] = sexOf(this.def, r); for (let k = 0; k < 4; k++) for (const r in c) if (!this.sex[r]) { const s = c[r].sex, o = s && /^[!=]/.test(s) ? this.sex[s.slice(1)] : null; if (o) this.sex[r] = s[0] === '=' ? o : o === 'm' ? 'f' : 'm'; else if (!s || s === 'any') this.sex[r] = R() < .5 ? 'm' : 'f'; } }
+  sexes() { const c = this.def.cast; for (const r in c) this.sex[r] = sexOf(this.def, r); for (let k = 0; k < 4; k++) for (const r in c) if (!this.sex[r]) { const s = c[r].sex, o = s && /^[!=]/.test(s) ? this.sex[s.slice(1)] : null; if (o) this.sex[r] = s[0] === '=' ? o : o === 'm' ? 'f' : 'm'; else if (!s || s === 'any') this.sex[r] = this.g.scape?.voices?.sexOf(this.C.lines.filter(l => l.w === r).map(l => l.q[0])) ?? (R() < .5 ? 'm' : 'f'); } }
   /** everybody who is there from the beginning; false = not possible here */
   cast() { this.sexes(); this.avs = new Set(); this.took = new Set(); for (const r in this.def.cast) if (!this.def.cast[r].far && !this.join(r)) { for (const k in this.A) this.drop(this.A[k]); return false; } return true; }
   /** set: { thing: [side, out, yaw, height] }: stands there from the beginning, still for some minutes afterwards */

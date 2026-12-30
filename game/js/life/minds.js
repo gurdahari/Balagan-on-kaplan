@@ -41,6 +41,8 @@ const effect = s => { const q = /^(my:)?(\w+)([+-][\d.]+)$/.exec(s); return q ? 
 const rule = q => ({ ...q, after:new Set(words(q.after)), to:q.to ? words(q.to) : null });
 
 // ------------------------------------------------------------------ one mind
+/** whoever has done this to somebody does not say no to him afterwards */
+const GAVE = ['pay','apology','accept','forgive','truce','hug','kiss'];
 export class Mind {
   static n = 0;
   /** o: x, z, or p = the Person of the game */
@@ -137,7 +139,7 @@ export class Minds {
     const X = this.see(m, e, c), tired = e.step*.03+c.n*.012; let best = null, bs = 0;
     const beast = m.tags.has('animal'); for (const d of this.deeds) {
       if (d.beast !== beast || d.on && !d.on.has(e.kind) || (c.count[d.id] || 0) >= d.max) continue; let u = d.b; for (const i of d.I) u += d.W[i]*X[i]; if (u+d.W[AT.tie]+.3 < d.min+tired+bs) continue; // even a friend would not change it
-      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
+      const L = this.targets(d.at, m, e, c, d); for (let i = 0; i < L.length; i++) { const t = L[i]; if (t === m && d.at !== 'self') continue; const key = m.id+d.kind+(t && !d.once ? t.id : ''); if (c.done.has(key) || t?.mind && (t.out || ASKS.has(d.id) && t.no?.has(m.id) || d.id === 'refuse' && GAVE.some(k => c.done.has(m.id+k+t.id)))) continue; X[AT.tie] = t?.mind ? m.tie(t) : 0; let ok = true; for (const f of d.if) if (!f(m, e, t, X, this)) { ok = false; break; } if (!ok || this.W.can && !this.W.can(m, d, t)) continue;
         const s = u+d.W[AT.tie]*X[AT.tie]-d.min-tired-(c.count[d.id] || 0)*.1+(this.r()+this.r()-1)*.26; if (s > bs) { bs = s; best = { d, t, s, key }; } break; }
     }
     return best;
@@ -178,7 +180,7 @@ export class Minds {
       case 'unseen': (ev.tags ||= new Set()).add('unseen'); break; case 'no': if (M) (m.no ||= new Set()).add(M.id); break; case 'for': if (e.to?.mind) { e.to.settle(T); e.to.feel('joy', .2); e.to.feel('fear', -.2); e.to.like(m, .3); } break;
       case 'miss': if (M && this.r() < .4) { const q = this.find(M, 3.5, p => p !== m && !p.tags.has('animal') && !p.tags.has('old')); if (q) { ev.to = q; ev.acc = true; A.missed = M; this.enter(c, q); } } break;
       case 'leave': this.exit(m, c); break; case 'out': if (M) this.exit(M, c); break; case 'free': m.tags.delete('leash'); break; case 'close': m.shut = 1; this.W.closed?.(m); break; case 'clean': this.W.cleaned?.(m); break;
-      case 'together': if (M && e.kind !== 'propose') { if (m.chem(M) > .35 && !m.partner && !M.partner && m.tags.has('single') && M.tags.has('single')) { tie(m, M, 'couple', .6); m.fresh = M.fresh = this.r() < .1 ? 0 : T; } else if (!m.partner || m.partner !== M) tie(m, M, 'friend', Math.max(.5, m.tie(M))); this.W.pair?.(m, M, c); if (this.r() < .75) { this.exit(m, c); this.exit(M, c); } } break; case 'catch': { const g = M?.found; if (M && g?.own && this.r() < .55+m.T[BRAVE]*.4) { M.found = null; M.lose(g.what); g.owner.has.push(g.what); ev.caught = true; } if (M?.tags.has('dog')) M.tags.add('leash'); break; }
+      case 'together': if (M && e.kind !== 'propose') { if (m.chem(M) > .35 && !m.partner && !M.partner && m.tags.has('single') && M.tags.has('single')) { tie(m, M, 'couple', .6); m.fresh = M.fresh = this.r() < .1 ? 0 : T; } else if (!m.partner || m.partner !== M) tie(m, M, 'friend', Math.max(.5, m.tie(M))); this.W.pair?.(m, M, c); if (this.r() < .75) { this.exit(m, c); this.exit(M, c); } } break; case 'catch': { const g = M?.found; if (M && g?.own && this.r() < .55+m.T[BRAVE]*.4) { M.found = null; M.lose(g.what); g.owner.has.push(g.what); ev.caught = true; } if (M?.tags.has('dog')) { M.tags.add('leash'); this.W.caught?.(m, M); } break; }
       case 'call': if (!c.come?.has(f.v) && !(m.of && f.v !== 'police')) { (c.come ||= new Set()).add(f.v); this.later(T+(f.v === 'police' ? 14 : 9)+this.r()*14, { come:f.v, m, e, c }); } break; case 'story': { const w = c.peak?.e || c.first; if (M && !c.known.has(M) && w.who !== M && w.to !== M) { c.known.add(M); this.touch(M, 0, w, .55); this.later(T+2+this.r()*3, { m:M, e:this.told(w, e.step+1, M, c), c }); } this.W.story?.(A, ev); break; } case 'clip': case 'money': case 'collect': this.W[f.op]?.(A, ev); break;
     }
   }
