@@ -759,6 +759,78 @@ export const LINES = {
     ['pld_186', 'זה שלי! ... עוד שנים־עשר תשלומים, וזה שלי!', "That's mine! ... Twelve more instalments, and it's mine!", { need:'e:theft|e:snatch', mood:.8, shout:true, to:'any' }],
     ['pld_187', 'זהירות! ... אני לא {רץ|רצה} בשביל הכיף!', "Mind out! ... I'm not running for fun!", { need:'people|!sitting', mood:.8, shout:true, to:'any' }],
   ],
+  dm_defend: [
+    ['pld_192', 'גם בגשם לא מדברים ככה לאנשים!', "You don't talk to people like that, not even in the rain!", { need:'rain', mood:.6, shout:true, to:'any' }],
+    ['pld_193', 'כולם פה ראו! ... גם מי שמסתכל בטלפון!', "Everybody here saw it! ... Even the ones looking at their phones!", { need:'people', mood:.6, shout:true, to:'any' }],
+    ['pld_194', 'ידיים למטה! ... יש לי ביד קפה חם!', "Hands down! ... I've got hot coffee in mine!", { need:'coffee e:blow|e:shove|e:shout', mood:.6, shout:true, to:'any' }],
+  ],
+  do_share: [
+    ['pld_195', 'יש פה מקום, ויש פה אוכל. ... חסר רק סיפור.', "There's room here, and there's food. ... All that's missing is a story.", { need:'bench|sitting !indoors', mood:.1, to:'any' }],
+    ['pld_196', 'אוכל בגשם. ... מהר, לפני שזה מרק.', "Food in the rain. ... Quick, before it's soup.", { need:'rain', mood:.1, to:'any' }],
+    ['pld_197', 'צהריים. ... במשמרת שלי אף אחד לא אוכל לבד.', "Lunchtime. ... Nobody eats alone on my watch.", { need:'noon', mood:.1, to:'any' }],
+  ],
+  do_demand: [
+    ['pld_198', 'זה נשבר! ... עוד לא סיימתי לשלם על זה!', "It's broken! ... I hadn't even finished paying for it!", { need:'e:broken|e:topple|e:roll', mood:.7, to:'any' }],
+    ['pld_199', 'ניקוי יבש, ארבעים שקל. ... הבושה בחינם.', "Dry cleaning, forty shekels. ... The embarrassment's free.", { need:'e:spill|e:splash', mood:.6, to:'any' }],
+    ['pld_200', 'אני לא {כועס|כועסת}. ... אני פשוט במינוס.', "I'm not angry. ... I'm simply overdrawn.", { need:'broke', mood:.5, to:'any' }],
+  ],
+  do_five: [
+    ['pld_201', 'כיף! ... חזק יותר! ... את זה כל הרחוב שמע!', "High five! ... Harder! ... The whole street heard that one!", { need:'people', mood:.05, shout:true, to:'any' }],
+    ['pld_202', 'כיף, בשקט. ... אנשים ישנים.', "A quiet high five. ... People are asleep.", { need:'late|night', mood:.05, shout:true, to:'any' }],
+  ],
+  do_truce: [
+    ['pld_203', 'שלום? ... שבת שלום.', "Peace? ... Shabbat shalom.", { need:'friday|fridayeve', mood:.2, to:'any' }],
+    ['pld_204', 'החניה שלך. ... המילה האחרונה שלי.', "You keep the parking space. ... I'll keep the last word.", { need:'parked', mood:.2, to:'any' }],
+    ['pld_205', 'די. ... אנחנו נרטבים פה בשביל כלום.', "Enough. ... We're getting wet here for nothing.", { need:'rain', mood:.2, to:'any' }],
+  ],
+  do_accuse: [
+    ['pld_206', 'זה <אתה|את>! ... מי עוד? ... אין פה אף אחד אחר!', "It was you! ... Who else? ... There's nobody else here!", { need:'empty', mood:.7, shout:true }],
+    ['pld_207', 'מכל האנשים פה, רק <אתה נראה אשם|את נראית אשמה>!', "Of all the people here, you're the only one who looks guilty!", { need:'people|crowd', mood:.7, shout:true }],
+  ],
+  dm_refuse: [
+    ['pld_208', 'לא, תודה. ... הדבר היחיד שחסר לי עכשיו זה גג.', "No, thank you. ... The only thing I need right now is a roof.", { need:'rain !indoors', mood:.3, to:'any' }],
+    ['pld_209', 'לא עכשיו. ... גם לא אחר כך, אבל עכשיו במיוחד.', "Not now. ... Not later either, but especially not now.", { need:'hurry|towork', mood:.4, to:'any' }],
+    ['pld_210', 'בשעה כזאת אני {אומר|אומרת} לא לכולם. ... גם לעצמי.', "At this hour I say no to everybody. ... Even to myself.", { need:'late', mood:.3, to:'any' }],
+  ],
+  do_flee: [
+    ['pld_211', 'אני לא {בורח|בורחת}! ... אני {הולך|הולכת} מהר מאוד!', "I'm not running away! ... I'm walking very fast!", { need:'e:blow|e:shove|e:weapon|e:shot|e:threat', mood:.8, shout:true, to:'any' }],
+    ['pld_212', 'הברכיים אמרו לא. ... הרגליים כבר ברחו!', "My knees said no. ... My legs had already run off!", { need:'old', mood:.8, shout:true, to:'any' }],
+  ],
+  do_bet: [
+    ['pld_213', 'עשרה שקל שזה נשאר אדום!', "Ten shekels it stays red!", { need:'lights !indoors', mood:.1, to:'any' }],
+    ['pld_214', 'עשרה שקל שבאים שניים ביחד!', "Ten shekels that two of them turn up at once!", { need:'stop !shabbat', mood:.1, to:'any' }],
+    ['pld_215', 'עשרים שקל שזה נפסק עד הפינה!', "Twenty shekels it stops before we reach the corner!", { need:'rain', mood:.1, to:'any' }],
+  ],
+  do_pay: [
+    ['pld_216', 'הנה, לניקוי. ... ותודה שלא צעקת.', "Here, for the cleaning. ... And thank you for not shouting.", { need:'e:spill|e:splash', mood:.3 }],
+    ['pld_217', 'הנה. ... זאת הייתה ארוחת הערב שלי.', "There. ... That was my dinner.", { need:'broke|student', mood:.3 }],
+  ],
+  do_comfort: [
+    ['pld_218', 'בגשם כולם נראים עצובים. ... אצלך רואים את ההבדל.', "In the rain everybody looks sad. ... With you I can tell the difference.", { need:'rain', mood:.1, to:'any' }],
+    ['pld_219', 'יש פה ספסל. ... הוא כבר שמע דברים גרועים יותר.', "There's a bench here. ... It's heard worse.", { need:'bench', mood:.1, to:'any' }],
+    ['pld_220', 'בלילה הכול נראה גדול יותר. ... חוץ מהדירות.', "At night everything looks bigger. ... Except the flats.", { need:'late|night', mood:.1, to:'any' }],
+  ],
+  do_treat: [
+    ['pld_221', 'על חשבון הבית! ... הבית עוד לא יודע!', "On the house! ... The house doesn't know it yet!", { need:'shop !shopshut', mood:.05, shout:true, to:'any' }],
+    ['pld_222', 'לכולם! ... מי שקר לו, ראשון!', "For everybody! ... Whoever's cold goes first!", { need:'rain|cold', mood:.05, shout:true, to:'any' }],
+  ],
+  do_callmum: [
+    ['pld_223', 'אמא? ... כן, עם מעיל. ... כן, סגור.', "Mum? ... Yes, with a coat. ... Yes, buttoned up.", { need:'rain|cold', mood:.3, to:'any' }],
+    ['pld_224', 'אמא, אני בדרך. ... לא, לא אכלתי. ... לא, לא לשלוח אף אחד.', "Mum, I'm on my way. ... No, I haven't eaten. ... No, don't send anybody.", { need:'friday', mood:.3, to:'any' }],
+    ['pld_225', 'אמא, אני בסדר! ... זה לא אני, זה לידי!', "Mum, I'm fine! ... It isn't me, it's next to me!", { need:'e:crash|e:blow', mood:.5, to:'any' }],
+    ['pld_226', 'אמא? ... כן, גם בגיל שבעים אני {מתקשר|מתקשרת}.', "Mum? ... Yes, even at seventy I still ring you.", { need:'old', mood:.3, to:'any' }],
+  ],
+  do_queueup: [
+    ['pld_227', 'מי אחרון? ... יופי, אז אני אחרי האחרון.', "Who's last? ... Fine, then I'm after the last one.", { need:'food !shopshut', mood:.2, to:'any' }],
+    ['pld_228', 'תור בגשם. ... מי שנשאר, באמת רעב.', "A queue in the rain. ... Whoever's still here is really hungry.", { need:'rain', mood:.3, to:'any' }],
+  ],
+  do_boo: [
+    ['pld_229', 'בּוּז! ... בלי שם, שכל אחד ימלא!', "Boo! ... No name, fill in your own!", { need:'rally', mood:.8, shout:true, to:'any' }],
+  ],
+  do_mimic: [
+    ['pld_230', '״אני ממהר, אני ממהר!״ ... ככה זה נשמע, {נשבע|נשבעת} לכם!', "'I'm in a hurry, I'm in a hurry!' ... That's what it sounds like, I swear!", { need:'e:bump|e:shove', mood:.2, to:'any' }],
+    ['pld_231', '״הלו! הלו! הלו!״ ... יצא לי טוב, נכון?', "'Hello! Hello! Hello!' ... I do it well, don't I?", { need:'e:shout', mood:.2, to:'any' }],
+  ],
   do_settle: [
     ['pld_188', 'עוד מעט שבת. ... אני רוצה הביתה. ... גם אתם.', "It's nearly Shabbat. ... I want to go home. ... So do you.", { need:'friday noon|afternoon', mood:.4, to:'any' }],
     ['pld_189', 'לילה. ... כולם הביתה. ... בבית אפשר לריב כמה שרוצים.', "It's night. ... Everybody home. ... At home you can quarrel as much as you like.", { need:'late|night', mood:.4, to:'any' }],
