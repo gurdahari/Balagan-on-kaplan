@@ -34,6 +34,6 @@ if __name__ == '__main__':
         im = trim(unground(load(f))); w = im
         for q, s in ((im, id), (white(im, id), id+'.w')):
             if big: q.save(f'{big}/{s}.png')
-            h = min(320, round(320*q.height/q.width)); w = max(1, round(h*q.width/q.height)); q.resize((w, h), Image.LANCZOS).save(f'{D}png/{s}.png', optimize=True)
+            h = min(320, round(320*q.height/q.width)); w = max(1, round(h*q.width/q.height)); q.resize((w, h), Image.LANCZOS).quantize(16 if s.endswith('.w') else 80, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(f'{D}png/{s}.png', optimize=True)
         n += 1
     print(n, 'marks')
