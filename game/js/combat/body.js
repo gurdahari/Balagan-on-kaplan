@@ -38,6 +38,14 @@ function hopping(an, G, A, go, k) {
   point(G, T1, C1, a+f*.55, k); point(G, C1, F1, a-f*.45, k); point(G, T2, C2, .28-.10*go*fly, k); point(G, C2, F2, -.98+.12*go*fly, k); const I = an.sk.bind, o = F1*7+4, t = O1*7+4; swing(G, F1, G[t]-G[o], G[t+1]-G[o+1], G[t+2]-G[o+2], I[t]-I[o], I[t+1]-I[o+1]-.09*fly*go, I[t+2]-I[o+2]);
   const dy = (I[o+1]+h+.05*fly*go-G[o+1])*k, dx = -G[o]*.72*k; for (let b = 0; b < NB; b++) { G[b*7+4] += dx; G[b*7+5] += dy; }
 }
+/** the feet are `up` metres higher than in the clip, everything else stays: hip and knee bend, the soles stay as they were */
+export function bend(G, up) {
+  if (Math.abs(up) < .004) return; for (let i = 0; i < 2; i++) {
+    const T = (i ? B.thighR : B.thighL)*7+4, C = (i ? B.calfR : B.calfL)*7+4, F = (i ? B.footR : B.footL)*7+4, hx = G[T], hy = G[T+1], hz = G[T+2], kx = G[C]-hx, ky = G[C+1]-hy, kz = G[C+2]-hz, ax = G[F]-hx, ay = G[F+1]-hy, az = G[F+2]-hz, q0 = G[F-4], q1 = G[F-3], q2 = G[F-2], q3 = G[F-1], a = Math.hypot(kx, ky, kz), b = Math.hypot(ax-kx, ay-ky, az-kz), ty = ay+up, D = Math.hypot(ax, ty, az) || 1, d = clamp(D, Math.abs(a-b)+.02, a+b-.004), ux = ax/D, uy = ty/D, uz = az/D;
+    let e = kx*ux+ky*uy+kz*uz, px = kx-ux*e, py = ky-uy*e, pz = kz-uz*e, l = Math.hypot(px, py, pz); if (l < .02) { e = uz; px = -ux*e; py = -uy*e; pz = 1-uz*e; l = Math.hypot(px, py, pz) || 1; } const c = clamp((a*a+d*d-b*b)/(2*a*d), -1, 1), s = Math.sqrt(1-c*c); swing(G, i ? B.thighR : B.thighL, kx, ky, kz, ux*c+px/l*s, uy*c+py/l*s, uz*c+pz/l*s);
+    swing(G, i ? B.calfR : B.calfL, G[F]-G[C], G[F+1]-G[C+1], G[F+2]-G[C+2], hx+ux*d-G[C], hy+uy*d-G[C+1], hz+uz*d-G[C+2]); const x = -G[F-4], y = -G[F-3], z = -G[F-2], w = G[F-1]; turn(G, i ? B.footR : B.footL, q3*x+q0*w+q1*z-q2*y, q3*y-q0*z+q1*w+q2*x, q3*z+q0*y-q1*x+q2*w, q3*w-q0*x-q1*y-q2*z);
+  }
+}
 /** what pain does to a pose: limping, bending over, a hand on the sore place, an arm that hangs or lies in a sling. A = effects from injury.js */
 export function ail(an, G) {
   const A = an.ail, loco = an.mode === 'loco', v = an.v, clip = !loco && an.clip ? an.clip.name : '', up = loco || !LAID.test(clip); if (!up) return; const t = an.at0, go = loco ? smooth(.12, .5, v) : 0, run = smooth(2.6, 4, v);
@@ -86,7 +94,7 @@ export class Puppet extends Animator {
     const A = this.ail, p0 = this.p; super.update(dt); if (A) { this.at0 += dt; this.ldt = dt; let k = 1; if (A.hop > .5 && this.mode === 'loco' && this.v > .15) k = this.p*2%1 < .45 ? 1.34 : .72; else if (A.limp && this.mode === 'loco' && this.v > .15) { const q = A.limp > 0 ? p0 : (p0+.5)%1, l = Math.min(1, Math.abs(A.limp)); k = q < .5 ? 1+.42*l : 1-.23*l; let d = this.p-p0; if (d < 0) d += 1; this.p = (p0+d*k)%1; } this.beat = k; } else this.beat = 1; if (!this.sprung || dt <= 0) return; const s = this.spr, n = dt > .017 ? Math.ceil(dt/.0125) : 1, h = dt/n; let e = 0; for (let i = 0; i < SPR.length; i++) { const K = SPR[i][1], D = SPR[i][2], o = i*6; for (let q = 0; q < 3; q++) { let a = s[o+q], v = s[o+3+q]; for (let j = 0; j < n; j++) { v += (-K*a-D*v)*h; a += v*h; } s[o+q] = clamp(a, -.75, .75); s[o+3+q] = v; e = Math.max(e, Math.abs(a), Math.abs(v)*.05); } } if (e < .003) { s.fill(0); this.sprung = false; }
   }
   solve() {
-    const G = super.solve(); if (this.aim) { if (this.mode === 'clip' && this.clip.name === this.aim.clip) this.aimed(G, this.t); else this.aim = null; } if (this.ail) ail(this, G); if (this.sprung) { const s = this.spr; for (let i = SPR.length-1; i >= 0; i--) { const o = i*6, x = s[o], y = s[o+1], z = s[o+2], a = Math.hypot(x, y, z); if (a < .002) continue; const k = Math.sin(a/2)/a; turn(G, SPR[i][0], x*k, y*k, z*k, Math.cos(a/2)); } } return G;
+    const G = super.solve(); if (this.aim) { if (this.mode === 'clip' && this.clip.name === this.aim.clip) this.aimed(G, this.t); else this.aim = null; } if (this.fix) this.fix(G); if (this.ail) ail(this, G); if (this.sprung) { const s = this.spr; for (let i = SPR.length-1; i >= 0; i--) { const o = i*6, x = s[o], y = s[o+1], z = s[o+2], a = Math.hypot(x, y, z); if (a < .002) continue; const k = Math.sin(a/2)/a; turn(G, SPR[i][0], x*k, y*k, z*k, Math.cos(a/2)); } } return G;
   }
   /** globals of a clip at a moment, aimed like the blow that is running */
   at(clip, t, G) { this.lib.sample(clip, t, T1); OFF[0] = T1[NQ]; OFF[1] = T1[NQ+1]; OFF[2] = T1[NQ+2]; this.sk.fk(T1, OFF, null, G); if (this.aim) this.aimed(G, t); return G; }
