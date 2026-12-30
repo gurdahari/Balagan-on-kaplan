@@ -63,7 +63,7 @@ export const THREADS = [
     ['a1','a','ארבעה שיעורים, ואני {יודע|יודעת} שלושה אקורדים.','Four lessons, and I know three chords.',{ do:'count', mood:.4 }],
     ['b1','b','זה מספיק לכל שיר משנות התשעים.','That is enough for any song of the nineties.',{ mood:.4 }],
     ['a2','a','השכן ביקש שאחליף שיר.','The neighbour asked me to play another song.',{ mood:.4 }],
-    ['b2','b','ומה ענית לו?','And what did you answer him?',{ mood:.4 }],
+    ['b2','b','ואיך יוצאים מזה בכבוד?','And how does one get out of that with dignity?',{ mood:.4 }],
     ['a3','a','שהחלפתי. הוא פשוט לא שם לב.','That I had. He simply had not noticed.',{ do:'shrug', mood:.45 }]],
     [{ id:'play', say:[['x1','b','<תנגן|תנגני> לי משהו בשבת.','Play me something on Saturday.',{ mood:.4 }], ['x2','a','בשמחה. יש לי שלוש אפשרויות.','With pleasure. I have three options.',{ do:'laugh', mood:.5 }]], do:[['a','five','b']] },
      { id:'pain', say:[['x3','b','האצבעות כואבות?','Do your fingers hurt?',{ mood:.3 }], ['x4','a','לי האצבעות. לשכן האוזניים.','With me it is the fingers. With the neighbour it is the ears.',{ mood:.45 }]], do:[['both','laugh']] }]),
@@ -184,7 +184,7 @@ export const THREADS = [
   // ---- health fund, post, office
   t('pl_health', 'הכיסא בתור', 'The chair in the queue', [
     ['a1','a','שעה ועשרים חיכיתי, ואז היא שאלה מה כואב.','I waited an hour and twenty minutes, and then she asked what hurts.',{ mood:.45 }],
-    ['b1','b','ומה אמרת?','And what did you say?',{ mood:.4 }],
+    ['b1','b','ומה כבר כאב לך עד אז?','And what hurt you by then?',{ mood:.4 }],
     ['a2','a','הגב. מהכיסא שלהם.','My back. From their chair.',{ do:'facepalm', mood:.45 }],
     ['b2','b','ובשביל מה באת?','And what did you come for?',{ mood:.4 }],
     ['a3','a','לא {זוכר|זוכרת}. עבר.','I do not remember. It went away.',{ do:'shrug', mood:.4 }]],
@@ -282,7 +282,7 @@ export const THREADS = [
      { id:'legs', say:[['x4','b','<אתה הולך|את הולכת> הביתה ברגל?','Are you walking home?',{ mood:.35 }], ['x5','a','איזה רגל? לא נשארו לי.','On what legs? I have none left.',{ mood:.45 }]], do:[['a','scooter']] }]),
   t('pl_quiz', 'ששש', 'Shhh', [
     ['a1','a','ידעתי את התשובה!','I knew the answer!',{ do:'big', mood:.6 }],
-    ['b1','b','אז למה לא אמרת?','Then why did you not say so?',{ mood:.5 }],
+    ['b1','b','אז למה שתקת כמו דג?','Then why were you as silent as a fish?',{ mood:.5 }],
     ['a2','a','אמרתי! עשית לי ״ששש״.','I did! You said "shhh" to me.',{ mood:.6 }],
     ['b2','b','הייתי {בטוח|בטוחה} שזה סוג של גבינה.','I was sure it was a kind of cheese.',{ do:'facepalm', mood:.45 }],
     ['a3','a','קנברה?! זאת בירת אוסטרליה!','Canberra?! That is the capital of Australia!',{ mood:.65 }]],

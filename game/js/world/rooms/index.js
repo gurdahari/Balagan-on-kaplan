@@ -9,6 +9,7 @@ import { Make, Ways } from './make.js';
 import { roomMaterials, goodsReady, LAMPS, FEET } from './mat.js';
 import { KIND } from './kinds.js';
 import { tiny } from './tiny.js';
+import { programme } from './kinds_town.js';
 import { Folk } from './folk.js';
 import { Acts } from './act.js';
 import { Lifts } from './lift.js';
@@ -17,6 +18,7 @@ import { HOURS, SHABBAT, PLACE } from '../../../data/rooms.js';
 import { WORK } from '../../../data/citylogic.js';
 import { isOpen } from '../../../data/town.js';
 import { Hours } from './hours.js';
+import { EVENTS } from '../../../data/hours.js';
 /** r = distance of the first and last room, n = at once, q = how fine the goods are, ms = time to build per frame */
 const LEVEL = { low:{ r:17, n:4, q:.6, ms:1.6 }, medium:{ r:22, n:6, q:.8, ms:1.8 }, high:{ r:28, n:8, q:1, ms:2 }, ultra:{ r:36, n:12, q:1, ms:2.5 } };
 const SP = new THREE.Sphere(), V = new THREE.Vector3();
@@ -41,11 +43,11 @@ export class Rooms {
     const J = this.job?.R; if (J && !J.hold && !L.includes(J.e)) this.down(J);
     if (!this.job && this.ready) for (let i = 0; i < n; i++) if (L[i].want && !L[i].room && this.list.length < this.lv.n && L[i].plan.holes.every(h => this.g.facades.front(h.G))) { this.start(L[i]); break; }
   }
-  start(e) { const p = e.plan, R = { id:e.id, e, p, kind:e.kind, n:e.n || 0, firm:e.work, unit:e.u, B:e.B, x:p.x, z:p.z, y:p.y, w:p.w, d:p.d, h:p.h, yaw:p.yaw, q:this.lv.q, up:false, open:true, locked:false, lit:1, arm:clamp(Math.min(p.w, p.d)*.62, 1.75, 2.6), pick:{}, tables:[], bar:[], doors:[], names:[e.u.he || e.u.en, e.u.en || e.u.he], at:(u, v, y = 0) => out(p, u, y, -v), in:(x, y, z) => { const a = into(p, x, y, z); return a[2] < -.12 && a[2] > -p.d && Math.abs(a[0]) < p.w/2 && a[1] > -.3 && a[1] < p.h; }, gate:u => { let b = R.m.entry[0], d = 1e9; for (const g of R.m.gaps) { const c = (g[0]+g[1])/2, f = Math.abs(c-u); if (f < d) { d = f; b = c; } } return b; }, walk:(a, b) => this.walk(R, a, b) }; e.room = R; this.job = { R, it:this.build(R) }; }
+  start(e) { const on = this.hours.now(e); e.bare = !!on && EVENTS[on.key].set === 'bare'; e.board = this.hours.board(e); const p = e.plan, R = { id:e.id, e, p, kind:e.kind, n:e.n || 0, firm:e.work, unit:e.u, B:e.B, x:p.x, z:p.z, y:p.y, w:p.w, d:p.d, h:p.h, yaw:p.yaw, q:this.lv.q, up:false, open:true, locked:false, lit:1, arm:clamp(Math.min(p.w, p.d)*.62, 1.75, 2.6), pick:{}, tables:[], bar:[], doors:[], names:[e.u.he || e.u.en, e.u.en || e.u.he], at:(u, v, y = 0) => out(p, u, y, -v), in:(x, y, z) => { const a = into(p, x, y, z); return a[2] < -.12 && a[2] > -p.d && Math.abs(a[0]) < p.w/2 && a[1] > -.3 && a[1] < p.h; }, gate:u => { let b = R.m.entry[0], d = 1e9; for (const g of R.m.gaps) { const c = (g[0]+g[1])/2, f = Math.abs(c-u); if (f < d) { d = f; b = c; } } return b; }, walk:(a, b) => this.walk(R, a, b) }; e.room = R; this.job = { R, it:this.build(R) }; }
   /** makes the room in slices */
   *build(R) {
     const { g } = this, { e, p } = R, L0 = e.try === undefined ? [0,1,2] : [e.try], own = e.lobby || e.kind === 'floor'; let m, best = 1e9, pick = 0;   // e.try = the attempt that fits this room, found the first time
-    for (const k of L0) { m = new Make(p, e, R.q, k); yield* (k === 9 ? tiny : KIND[e.kind])(m); yield; const f = m.flaws(); if (f < best) { best = f; pick = k; } if (!f || L0.length < 2) { best = 0; pick = k; break; } yield; } if (best) { pick = !own && best >= (p.d < 3.6 ? 5 : 8) ? 9 : pick; m = new Make(p, e, R.q, pick); yield* (pick === 9 ? tiny : KIND[e.kind])(m); yield; m.flaws(); } e.try = pick; R.m = m; R.ways = new Ways(m); yield;
+    for (const k of L0) { m = new Make(p, e, R.q, k); yield* (k === 9 ? tiny : KIND[e.kind])(m); if (k !== 9) programme(m, e.board); yield; const f = m.flaws(); if (f < best) { best = f; pick = k; } if (!f || L0.length < 2) { best = 0; pick = k; break; } yield; } if (best) { pick = !own && best >= (p.d < 3.6 ? 5 : 8) ? 9 : pick; m = new Make(p, e, R.q, pick); yield* (pick === 9 ? tiny : KIND[e.kind])(m); if (pick !== 9) programme(m, e.board); yield; m.flaws(); } e.try = pick; R.m = m; R.ways = new Ways(m); yield;
     const G = m.g, L = m.l, n = G.n; for (let i = 0; i < n; i += 1500) { G.light(i, Math.min(n, i+1500), m.lamps, m.wins, m.amb); yield; } L.light(0, L.n, m.lamps, m.wins, m.amb); yield;
     const M = R.mat = this.pool.pop() || roomMaterials(g), u = M.u, o = R.o = new THREE.Group(); o.position.set(p.x, p.y, p.z); o.rotation.y = p.yaw; o.updateMatrixWorld(true); o.matrixWorldAutoUpdate = o.matrixAutoUpdate = false; const add = (geo, mat, order) => { const q = new THREE.Mesh(geo, mat); q.matrixAutoUpdate = false; q.matrixWorld.copy(o.matrixWorld); q.matrixWorldAutoUpdate = false; q.renderOrder = order; geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, p.h/2, -p.d/2), Math.hypot(p.w, p.h, p.d)/2+.3); o.add(q); return q; };
     const S0 = yield* G.build(); R.solid = add(S0.geo, M.solid, 0); R.fix = S0.fix; R.all = G.m; yield; if (L.m) R.glass = add((yield* L.build()).geo, M.glass, 900); R.tris = (G.m+L.m)/3; yield;
@@ -69,7 +71,10 @@ export class Rooms {
   beside(R, t, w) { let b = [w[0], w[2]], d = 1e9; const r = Math.max(t.rx, t.rz)+.45; for (let i = 0; i < 12; i++) { const a = i*Math.PI/6, x = w[0]+Math.sin(a)*r, z = w[2]+Math.cos(a)*r; if (!R.ways.open(x, z)) continue; let e = Math.abs(z); for (const s of t.seats) { const q = into(R.p, s.x, R.y, s.z); e += 2/(.2+Math.hypot(q[0]-x, q[2]-z)); } if (e < d) { d = e; b = [x, z]; } } return b; }
   // ------------------------------------------------------------------ opening hours
   /** open now? Friday until 15 as every day, then only the kinds of SHABBAT until Saturday evening */
-  opens(kind, e) { if (e && this.hours.open(e)) return true; const L = this.g.life, day = L?.day ?? 4, h = this.g.sky.hours, town = isOpen(kind, day, h); if (town !== undefined) return this.always || town; const H = HOURS[kind] || [9, 20], on = h >= H[0] && h < H[1] || H[1] > 24 && h < H[1]-24; return this.always || on && (SHABBAT.includes(kind) || !(day === 5 && h > 15 || day === 6 && h < 19.5)); }
+  opens(kind, e) { return !!this.always || !!e && this.hours.open(e) || this.openAt(kind, this.g.life?.day ?? 4, this.g.sky.hours); }
+  openAt(kind, day, h) { const town = isOpen(kind, day, h); if (town !== undefined) return town; const H = HOURS[kind] || [9, 20], on = h >= H[0] && h < H[1] || H[1] > 24 && h < H[1]-24; return on && (SHABBAT.includes(kind) || !(day === 5 && h > 15 || day === 6 && h < 19.5)); }
+  /** when a closed place opens again: { d: days from now, day, h } */
+  again(e) { const d0 = this.g.life?.day ?? 4, h0 = Math.ceil(this.g.sky.hours*4)/4; for (let k = 0; k < 680; k++) { const t = h0+k/4, d = Math.floor(t/24), day = (d0+d)%7; if (this.openAt(e.kind, day, t%24) || this.hours.open(e, day, t%24)) return { d, day, h:t%24 }; } return { d:0, day:d0, h:9 }; }
   hour(R, now) { const o = R.kind === 'floor' || R.e.lobby && work(R.B).guard || this.opens(R.kind, R.e), k = !o && R !== this.at && !R.home?.list.some(p => p.alive && !p.rag); if (o !== R.open || k !== R.locked || now) { if (R.open && !o && !now) this.folk.close(R); R.open = o; R.locked = k; (R.bolts || []).forEach((b, i) => { if (!R.doors[i].lift && !R.doors[i].flap) b.setEnabled(k); }); if (now) R.lit = o ? 1 : 0; } }
   /** colliders: walls, floor and ceiling stop the camera, furniture only bodies */
   solid(R) { const { phys } = this.g, p = R.p; R.cols = []; for (const q of R.m.hits) { const c = out(p, q.x, q.y, q.z), b = phys.box(c[0], c[1], c[2], q.hx, q.hy, q.hz, p.yaw+q.yaw, { groups:q.shell || q.cam ? GR.static : GR.thin, tag:'room' }); b.room = R; b.mat = q.mat; if (q.shell) b.shell = true; R.cols.push(b); } R.bolts = R.m.doors.map(d => { const c = out(p, (d.a+d.b)/2, d.h/2, d.z), b = phys.box(c[0], c[1], c[2], (d.b-d.a)/2, d.h/2, .03, p.yaw, { groups:GR.thin, tag:'room' }); b.room = R; b.mat = 'glass'; b.setEnabled(false); R.cols.push(b); return b; }); }

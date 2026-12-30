@@ -79,6 +79,7 @@ export const DO = {
 };
 /** texts on the screen */
 export const TEXTS = {
+  tomorrow:{ he:'סגור. פותחים מחר ב־', en:'Closed. Opens tomorrow at ' }, later:{ he:'סגור. פותחים ביום % ב־', en:'Closed. Opens on % at ' }, days:[['ראשון','Sunday'],['שני','Monday'],['שלישי','Tuesday'],['רביעי','Wednesday'],['חמישי','Thursday'],['שישי','Friday'],['שבת','Saturday']],
   take:{ he:'לקחת: ', en:'Take: ' }, buy:{ he:'לקנות: ', en:'Buy: ' }, other:{ he:'משהו אחר', en:'Something else' }, pay:{ he:'לשלם', en:'Pay' }, back:{ he:'להחזיר הכול', en:'Put it all back' }, deal:{ he:'לבקש הנחה', en:'Ask for a discount' }, basket:{ he:'בסל', en:'In the basket' }, shut:{ he:'סגור. פתוח מ־', en:'Closed. Open from ' }, up:{ he:'לקום', en:'Get up' }, poor:{ he:'אין מספיק כסף', en:'Not enough money' }, bag:{ he:'בשקית', en:'In the bag' }, stolen:{ he:'יצאת בלי לשלם', en:'You left without paying' }, full:{ he:'הידיים מלאות', en:'Your hands are full' }, free:{ he:'חינם', en:'free' }, knock:{ he:'לדפוק', en:'Knock' },
 };
 /** no door is mute: what one finds out at a front without a room behind it */

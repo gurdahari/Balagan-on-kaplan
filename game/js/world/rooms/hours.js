@@ -7,7 +7,7 @@ import { WHO } from '../../../data/town.js';
 import { MIX } from '../../../data/people.js';
 import { TIES } from '../../../data/company.js';
 import { out } from './plan.js';
-const any = L => L[Math.random()*L.length|0], lift = s => s.sit ? (s.h || .46)-.55 : s.src?.up || 0, TAU = Math.PI*2, PRAYER = /^(shacharit|mincha|arvit|shabbat)$/, SIT = ['sit_look','sit_relaxed','sit_table_look'];
+const any = L => L[Math.random()*L.length|0], lift = s => s.sit ? (s.h || .46)-.55 : s.src?.up || 0, TAU = Math.PI*2, PRAYER = /^(shacharit|mincha|arvit|shabbat)$/, SIT = ['sit_look','sit_relaxed','sit_table_look'], clock = h => { const m = Math.round(h*12)*5; return `${Math.floor(m/60)}:${String(m%60).padStart(2, '0')}`; };
 /** hours: so long before the beginning the first ones come; the prayer at sunset in December */
 export const BEFORE = .55, SUNSET = 16.3;
 
@@ -86,7 +86,7 @@ class Come {
 // ------------------------------------------------------------------ one happening in one house
 class Event {
   constructor(H, e, q) {
-    this.H = H; this.e = e; this.q = q; this.D = EVENTS[q.key]; this.m = []; this.way = []; this.go = []; this.L = []; this.next = this.word = this.beat = 0; this.over = false; this.a = 0; this.dir = 1; const p = e.plan, h = H.h, g = p.holes[Math.floor((p.holes.length-1)/2)], d = out(p, g.x, 0, 0); this.d = { x:d[0], y:p.y, z:d[2], nx:p.nx, nz:p.nz }; this.r2 = (H.gap(this.d)+2.5)**2;
+    this.H = H; this.e = e; this.q = q; this.D = EVENTS[q.key]; this.m = []; this.way = []; this.go = []; this.L = []; this.next = this.word = this.beat = 0; this.over = false; this.a = 0; this.dir = 1; this.day = H.day; const p = e.plan, h = H.h, g = p.holes[Math.floor((p.holes.length-1)/2)], d = out(p, g.x, 0, 0); this.d = { x:d[0], y:p.y, z:d[2], nx:p.nx, nz:p.nz }; this.r2 = (H.gap(this.d)+2.5)**2;
     this.n = Math.max(2, Math.round(q.n*H.size)); this.inn = Math.round(this.n*(h > q.from+.12 ? 1 : clamp((h-q.from+BEFORE)/BEFORE*.75, 0, 1)));
   }
   get R() { const R = this.e.room; return R?.up && R.home ? R : null; }
@@ -95,7 +95,7 @@ class Event {
   /** a few times a second; false = this happening is over and everybody has gone */
   tick(h) {
     const R = this.R, T = this.H.T, q = this.q; if (R !== this.R0) { this.R0 = R; if (R) this.enter(R); else this.hush(); } this.go = this.go.filter(p => !p.gone && p.brain); for (const c of [...this.way]) if (!c.C) c.check(T); else if (c.C.over || c.C.visit !== c) c.off();
-    if (!this.over && (h >= q.to || h < q.from-BEFORE-.2)) this.finish(h); if (this.over) { if (this.inn > 0 && T > this.next) { this.next = T+2.2+Math.random()*3; this.emerge(R); } return this.inn > 0 || this.m.length > 0; }
+    if (!this.over && (h >= q.to || h < q.from-BEFORE-.2 || this.day !== this.H.day)) this.finish(h); if (this.over) { if (this.inn > 0 && T > this.next) { this.next = T+2.2+Math.random()*3; this.emerge(R); } return this.inn > 0 || this.m.length > 0; }
     if (h < q.from+.25 && T > this.next && this.r2 < 200) { this.next = T+1.2+Math.random()*2.6; if (this.left > 0) this.call(); } else if (h > q.from && h < q.from+.25 && !R && this.left > 0) this.inn += this.left; if (R) this.on(R, h, T); return true;
   }
   /** the room has just been built: everybody who is in the house gets a body and a place */
@@ -165,9 +165,9 @@ export class Hours {
   /** what is on in a room just now (Event), or null */
   of(R) { return this.ev.find(E => E.e === R.e && !E.over) || null; }
   /** does a house open its door because of what is on? also a little longer than that */
-  open(e) { const h = this.h; return this.today(e).some(q => h >= q.from-BEFORE && h < q.to+.3); }
-  /** what comes next today */
-  next(e) { const h = this.h; return this.today(e).find(q => q.from > h) || null; }
+  open(e, day = this.day, h = this.h) { const L = day === this.day ? this.today(e) : HOURS[e.kind] ? today(e.kind, e.id, day, e.u?.inst, e.plan ? e.plan.w*e.plan.d : 0) : []; return L.some(q => h >= q.from-BEFORE && h < q.to+.3); }
+  /** for the board beside the door: ['18:00  Hebrew for beginners', ...], what is still to come first */
+  board(e) { const L = this.today(e).filter(q => q.key !== 'show'); return L.slice(Math.max(0, Math.min(L.length-5, L.findIndex(q => q.to > this.h)))).slice(0, 5).map(q => `${clock(q.from)}  ${EVENTS[q.key].he}`); }
   begin(e, q) { const E = new Event(this, e, q); this.ev.push(E); return E; }
   pick(kind, old) { const M = this.mix[kind] ||= { ...MIX.street, ...(WHO[kind] || {}) }; let a = null; for (let i = 0; i < 9; i++) { a = this.g.people.pick(M); if (!a || !/^(police|medical|construction|delivery|sports)/.test(a.id) && (old === undefined || !!a.tags?.includes?.('older') === old)) return a; } return a; }
   /** the tie of the row when it fits these people */
