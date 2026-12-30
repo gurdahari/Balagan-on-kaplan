@@ -1,6 +1,7 @@
-# Who is at work (30 Dec, 13:02; at most ten at the same time)
-**At work:** speed, protest, minds, rooms, missions, today, people, city, indoor, voices (and `main`).
-**Asleep, woken in this order when a place is free:** pulse (new: scan of the whole city, workshops, classes, groups), life (everyday scenes), town, ride, things, combat, look (walls in the shade, ground, window frames), scenes (balconies, next sixty), talk1, damage, talk2, sea, sound, dialogue. Do not write to them, a message would wake them.
+# Who is at work (30 Dec, 16:35; the owner's limit: at most fifteen jobs at the same time, helpers and browsers together)
+**At work (11):** speed, protest, minds, rooms, missions, today, people, city, indoor, voices, combat (and `main`). Test browsers: 3 for the helpers (`slot web`), 1 for main.
+**Next, as soon as somebody has finished (in this order):** brain (new: reactions that belong to place, hour and moment, light AI, knowledge per character; `docs/orders/brain.md`, port 8824), talk1, talk2, pulse (new: scan of the whole city), town.
+**Asleep:** life (everyday scenes), ride, things, look (walls in the shade, ground, window frames), scenes (balconies, next sixty), damage, sea (after city), sound (missing `bike.scrape`, `bike.stand`, `moto.fall`), dialogue.
 
 # Who is who (address for SendMessage = agent id)
 | name | area | agent id |
@@ -30,8 +31,4 @@
 | town | full streets by hour and weekday, traffic, cars.js, buses | - |
 | today | which shops, restaurants, offices and institutions are really there in December 2026; places_fix.json, tenants.js | - |
 | pulse | the whole of Tel Aviv scanned field by field: workshops, classes, events, groups, posts; docs/PULSE.md, game/data/pulse.js, game/js/life/pulse.js | (new) |
-
-## 30 Dec 13:36 UTC: usage limit about to end, renews 16:00 UTC (18:00 in Israel)
-All ten at work were told to commit, push and write docs/handover/<name>.md. After 16:00 UTC: wake the same ten
-(speed, protest, rooms, missions, today, people, city, indoor, minds, voices) with SendMessage, then the queue:
-1. pulse (new) 2. combat 3. talk1, talk2 4. town 5. life, ride, things, look, scenes, damage, sea, sound, dialogue.
+| brain | which line and which reaction fits place, hour and moment; light AI in the browser, knowledge per character; docs/orders/brain.md, js/life/situation.js, js/life/brain.js | (new) |

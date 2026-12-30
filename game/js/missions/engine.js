@@ -58,7 +58,7 @@ export class Missions {
   lost(why) { const g = this.g; this.wait4 = { why, t:0 }; this.scene = null; this.panel.bars(false); this.panel.shut(); this.talk.stop(); this.camera.close(); this.save.d.stats.failed++; this.music(null); g.sound.play('music_fail', { vol:.7, bus:'music' }); this.panel.result({ ok:false, title:'m_failed', sub:why, ms:1e6 }); g.route = null; g.emit('mission', { id:this.run.M.id, ok:false }); }
   retry() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); m.tries++; const i = m.again; m.restore(i); m.start(i); }); }
   /** to the last good place, without counting it as a failure */
-  back() { const m = this.run; if (!m || this.dark) return; m.offer = false; this.cover(() => { this.panel.over(); const i = m.again; m.restore(i); m.start(i); }); }
+  again() { const m = this.run; if (!m || this.dark) return; m.offer = false; this.cover(() => { this.panel.over(); const i = m.again; m.restore(i); m.start(i); }); }
   giveup() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); const P = this.g.player, at = P.pos, x = at.x, z = at.z; this.alive(); m.clear(); this.leave(m); if (!P.car) this.stand(x, z, P.yaw); this.quiet = 8; }); }
   leave(m) { const g = this.g; m.s && KIND[m.s.k].stop?.(m, m.s); m.s = null; for (const k in m.A) { const a = m.A[k]; if (a instanceof Actor && !a.car) { const p = a.p; if (p.home || p.state === 'sit') this.old.push(a); else { p.mission = p.keep = false; p.own = p.brain = null; p.state = 'walk'; } } else this.old.push(a); if (a instanceof Ride && !a.mine && a.pilot) a.stop(); } m.A = {}; m.clear(); this.run = null; this.scene = null; this.busy = this.hold = false; g.hud.objective(''); if (this.cars0 !== undefined) { g.cars.density = this.cars0; this.cars0 = undefined; } this.refresh(); }
   /** things of the last mission disappear when nobody is near them any more */
@@ -85,7 +85,8 @@ export class Missions {
   bang(c, e) { const m = this.run, P = this.g.player; if (!m || m.over || !P.car) return; if (c === P.car && e?.dv > 2.2) { m.dents++; m.s && m.s.bump?.(m, e.dv); m.M.bump?.(m, e.dv); } const s = m.s; if (s?.k === 'chase') { const a = m.A[s.car]; if ((c === a.c || c === P.car) && e?.dv > 1.4 && dist2(a.x, a.z, P.car.v.x, P.car.v.z) < 64 && this.g.time > (m.hitT || 0)) { m.hitT = this.g.time+1.3; m.hits++; this.g.sound.play('metal_clang', { vol:.5 }); s.on?.(m, m.hits); } } }
   shot(C) { const m = this.run; if (m?.s?.k === 'photo') KIND.photo.shot(m, m.s, C); m?.M.photo?.(m, C); }
   keep(cap) { this.camera.cap = cap ? t(cap) : this.where(); }
-  evening(year, o) { const R = this.g.rally; if (R.on && R.R.era === year && R.phase === (o.phase || 'stage') && R.seg < R.R.program.length-2) return Promise.resolve(); return this.g.evening(year, o); }
+  /** a rally evening for a mission; one that is on already is used when it fits (o.keep = places without crowd: only an evening of the same mission has them) */
+  evening(year, o) { const R = this.g.rally; if (R.on && R.R.era === year && (!o.tag || R.tag === o.tag) && R.phase === (o.phase || 'stage') && R.seg < R.R.program.length-2) { if (o.hours !== undefined) this.g.sky.set(o.hours); return Promise.resolve(); } return this.g.evening(year, o); }
   /** lifts a car onto the bed of the truck */
   hoist(T, a) { const g = this.g, c = a.c, v = g.look.make(c.type), S = { x:0, y:0, z:0, q:{ x:0, y:0, z:0, w:1 }, lights:0, brake:0, blink:0, dirt:c.dirt || .2, c1:c.c1, c2:c.c2 || [.05,.05,.05], siren:c.siren || 0, wheels:null, doorT:[0,0] }; v.sync(S, 0); const m = g.look.model(T.c.type), t2 = /pickup/.test(T.c.type), q = T.put(v.obj, 0, t2 ? .77 : 1.17, t2 ? -1.35 : -1.5); q.view = v; q.car = a; const M0 = g.look.model(c.type); a.seats.forEach((w, i) => { const s = w && M0.seats?.[i]; if (s) T.seats[10+i] = { ...w, clip:w.clip || 'sit_relaxed', at:{ x:s.x, y:s.y+(t2 ? .77 : 1.17), z:s.z-(t2 ? 1.35 : 1.5) } }; }); g.sound.play('metal_clang', { vol:.8 }); T.towed = q; const L = g.cars.loose, i = L.indexOf(c); if (i >= 0) L.splice(i, 1); g.cars.remove(c); c.view?.dispose(); c.view = null; g.cars.redo = true; T.model = m; }
   /** a question or a wheel of the street closes when a mission needs the player */
@@ -108,7 +109,7 @@ export class Missions {
     if (this.talk.busy && I.key('KeyN') && !(P.car && /police/.test(P.car.type))) { this.talk.skip(); I.hit.delete('KeyN'); } if (this.camera.on) this.camera.input(I, dt); if (this.phone.on) { this.phone.input(I, dt); return; } if (this.phone.early(I)) return;
     if (I.press('phone')) { this.phone.open(); I.hit.delete('KeyT'); return; } if (I.press('map')) { this.g.map.show?.(); return; } if (I.press('photo') && (this.camera.on || !P.car)) { this.camera.toggle(); I.hit.delete('KeyV'); }
     const m = this.run; if (m?.s?.k === 'beat') { m.keys = [0, I.press('act1') || I.ph?.cam, I.press('act2') || I.ph?.lights, I.press('act3') || I.ph?.radio, I.press('act4') || I.ph?.phone].map(Boolean); for (let i = 1; i < 5; i++) I.hit.delete('Digit'+i); }
-    if (m?.offer && !m.tip?.length && I.press('use')) { this.back(); this.block(); return; }
+    if (m?.offer && !m.tip?.length && I.press('use')) { this.again(); this.block(); return; }
     const d = this.door; if (!m && d && I.press('use')) { I.hit.delete('KeyE'); if (I.ph) I.ph.use = 0; this.start(d.M); }
   }
   /** the player keeps still in this frame */

@@ -9,6 +9,7 @@ import { DO } from './verbs.js';
 import { answer, witness, will } from './react.js';
 import { Hands } from './hands.js';
 import { Reach } from './reach.js';
+import { Present } from './present.js';
 import { Animals } from './animals.js';
 const ALL = Object.values(VERBS), NONE = [], GROUP = /older|business|delivery|construction|medical|sports|police/;
 /** words for the player: [he, en] or {he, en}; {a|b} = a man | a woman speaks, <a|b> = to a man | to a woman */
@@ -19,7 +20,7 @@ const KIND = [['old','older'], ['business','business'], ['courier','delivery'], 
 const MEAN = new Set(['pocket','shove','trip','hit','insult','tease','threaten','mimic','film','police','throwat','complain','photo']);
 export class Life {
   constructor(g) {
-    this.g = g; this.n = 0; this.first = []; this.spots = new Set(); this.loose = []; this.animals = []; this.tg = new WeakMap(); this.held = new Map(); this.heard = {}; this.focus = null; this.last = null; this.me = new Target('person', g.player, WHO.me, ['person','me','man','self']); this.find = new Finder(this); this.hands = new Hands(this); this.reach_ = new Reach(this); this.pets = new Animals(this);
+    this.g = g; this.n = 0; this.first = []; this.spots = new Set(); this.loose = []; this.animals = []; this.tg = new WeakMap(); this.held = new Map(); this.heard = {}; this.focus = null; this.last = null; this.me = new Target('person', g.player, WHO.me, ['person','me','man','self']); this.find = new Finder(this); this.hands = new Hands(this); this.reach_ = new Reach(this); this.pets = new Animals(this); this.present = new Present(this);
     this.day = store.get('day', 4); this.h0 = g.sky.hours; g.on('event', e => { this.last = e; for (const f of this.heard[e.verb] || NONE) f(e); });
   }
   get time() { return this.g.time; }
@@ -83,9 +84,11 @@ export class Life {
   act(who, verb, target, o = {}) {
     const a = this.target(who), t = target === undefined ? a : this.target(target), T = this.time; if (!a || !t || a.busy > T && !o.force) return 0; t.due = -1; const v = this.verb(verb, t, a), me = a === this.me; if (!v || !this.fits(a, v, t) || this.gap(a, t) > this.span(a, v, t)+.4) return 0;
     if (me) { const D = t.did ||= new Map(); D.set(v.id, (D.get(v.id) || 0)+1); } const e = { kind:v.kind || null, verb:v.id, t, who:me ? 'player' : a.o, to:t.k === 'person' && t !== a ? t === this.me ? 'player' : t.o : t.k === 'animal' ? t.o : null, what:null, k:v.k ?? .15, r:v.r ?? 8, x:t.x, y:t.y, z:t.z, tags:'', ok:true, n:me ? t.did.get(v.id) : 1, by:o.by || null };
-    const p = t.k === 'person' && t !== a ? t : null; if (p && v.ans) e.ok = will(this, t, v, a, e); let s = v.s ?? 1.2; if (t !== a) this.face(a, t); if (p && p !== this.me && v.s) this.stay(t.o, Math.max(2.2, s+1.2), a);
+    const p = t.k === 'person' && t !== a ? t : null; if (p && v.ans) e.ok = will(this, t, v, a, e); let s = v.s ?? 1.2; const G = this.present;
+    if (me && p && v.id === 'greet' && !t.o.life?.on && G.passing(t.o)) { e.pass = e.taken = true; s = G.hello(t, e); a.busy = T+s*.8; a.deed = e; this.send(e, v, t, a, s); return s; } /* a hello in passing */
+    if (t !== a) this.face(a, t); if (p && p !== this.me && v.s) this.stay(t.o, Math.max(2.2, s+1.2), a); if (me && p && (v.say || v.ans)) G.bind(t.o, s+6, true);
     if (v.run) { const q = v.run(this, t, a, e); if (q === false) return 0; if (q > 0) s = q; a.busy = T+s; this.send(e, v, t, a); return s; }
-    const said = v.say ? this.say(a.o, v.say, 0, t) : 0; /* a cat on the roof of a car */ const up = t.k === 'animal' && t.y-a.y > .6 && (v.clip === 'pet' || v.clip === 'pickup'); if (v.clip && !(v.duo && !e.ok)) this.move(a.o, up ? 'give' : v.clip, { arms:up ? 1 : v.arms, s:v.s }); if (v.duo && !e.ok) this.move(a.o, 'give', { arms:1 }); if (v.duo && e.ok && p && p !== this.me) { this.meet(a, t, v.duo); this.move(t.o, v.clip, { arms:v.arms, s:v.s }); } s = Math.max(s, said*.8); a.busy = T+s; a.deed = e;
+    const said = v.say ? me && v.id === 'greet' ? G.brief(a, t, v.say) : this.say(a.o, v.say, 0, t) : 0; /* a cat on the roof of a car */ const up = t.k === 'animal' && t.y-a.y > .6 && (v.clip === 'pet' || v.clip === 'pickup'); if (v.clip && !(v.duo && !e.ok)) this.move(a.o, up ? 'give' : v.clip, { arms:up ? 1 : v.arms, s:v.s }); if (v.duo && !e.ok) this.move(a.o, 'give', { arms:1 }); if (v.duo && e.ok && p && p !== this.me) { this.meet(a, t, v.duo); this.move(t.o, v.clip, { arms:v.arms, s:v.s }); } s = Math.max(s, said*.8); a.busy = T+s; a.deed = e;
     const go = () => { if (e.off) return; if (v.snd) this.sound(v.snd, t); const q = DO[v.id]?.(this, a, t, e, v); if (q === false) e.ok = false; else if (q > 0) a.busy = Math.max(a.busy, this.time+q); if (t.o?.life?.on || t.on) e.taken = !!(t.on || t.o.life.on)(v.id, this, t, a, e) || e.taken; this.send(e, v, t, a, said); }; v.at ? this.g.after(v.at, go) : go(); return s;
   }
   /** the event of a deed goes out once; who does not answer for himself gets a simple answer */
@@ -98,7 +101,8 @@ export class Life {
   /** says a line: kinds of lines in data/dialogue ("l_pet h_animal", best first), [he, en] or {he, en}; to = who is meant; returns seconds */
   say(who, q, ms, to) {
     const K = this.g.scape?.talk, me = who === 'player' || who === this.g.player || who === this.me, p = me ? K?.me : who instanceof Target ? who.o : who; if (!p || p.gone || !me && p.alive === false) return 0; const o = to instanceof Target ? to === this.me ? 'player' : to.o : to, you = o?.sex || (o === 'player' ? 'm' : 'm');
-    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (p.speak) p.speak(text, d, { you }); else { me ? K?.under(p, text, d) : this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } if (me) this.saidT = this.time+s; return s;
+    if (typeof q === 'string') { const l = K?.L.pick(q.split(' '), p, K.ctx(p), K.V); return l ? K.line(p, l, you, o || null) : 0; } const text = say2(q, p.sex, you), s = Math.max(1.3, .7+text.length*.062), d = ms || s*1000+500; if (me) this.saidT = this.time+s;
+    return this.present.word(p, o, s, () => { if (p.speak) p.speak(text, d, { you, me:o === 'player' }); else { me ? K?.under(p, text, d) : this.g.bubbles?.say(p, text, d); this.g.scape?.say(p, text, { you }); } });
   }
   /** a conversation: [[who, he, en, { clip, wait }], ...]; ends by itself when somebody leaves; o.then, o.stop */
   talk(L, o = {}) {
@@ -138,6 +142,6 @@ export class Life {
   update(dt) {
     const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } const P = this.g.player, G = this.glide;
     if (G?.length) for (let i = G.length-1; i >= 0; i--) { const q = G[i], p = q.p; q.t -= dt; if (q.t <= 0 || p.gone || p.rag) { G.splice(i, 1); continue; } const k = Math.min(1, dt*7); p.x += (q.x-p.x)*k; p.z += (q.z-p.z)*k; p.yaw = dampAngle(p.yaw, q.yaw, 9, dt); }
-    if (this.turn && this.turn.t > T && !P.car && !P.sit) P.yaw = dampAngle(P.yaw, this.turn.y, 10, dt); this.reach_.update(dt); this.hands.update(dt); this.pets.update(dt); this.hands.draw();
+    if (this.turn && this.turn.t > T && !P.car && !P.sit) P.yaw = dampAngle(P.yaw, this.turn.y, 10, dt); this.reach_.update(dt); this.present.update(dt); this.hands.update(dt); this.pets.update(dt); this.hands.draw();
   }
 }
