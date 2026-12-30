@@ -159,8 +159,8 @@ export const WARMTH = { arrive:.35, stage:.6, march:.8, sit:1, clear:1.1, home:.
 /** what happens near the player when it gets hot (js/crowd/heat.js): from which heat on, in which parts of the evening, how often against the others (w), seconds until the same may happen again, most times an evening.
  *  2023 never gets above .39, so it stays with quarrels, one flare and a plastic bottle or two; 2026 reaches .88 */
 export const HEAT = {
-  quarrel:{ from:.10, in:'arrive stage march sit home', w:5, rest:34, max:99 }, flare:{ from:.12, in:'stage sit clear', w:2, rest:50, max:8 }, push:{ from:.38, in:'stage march', w:2, rest:110, max:3 },
-  bottle:{ from:.36, in:'stage march sit clear', w:3, rest:34, max:8 }, rocket:{ from:.42, in:'stage march sit clear', w:3, rest:26, max:12 }, stones:{ from:.60, in:'sit clear', w:3, rest:40, max:4 }, burn:{ from:.62, in:'march sit clear', w:9, rest:1e9, max:1 },
+  quarrel:{ from:.10, in:'arrive stage march sit home', w:5, rest:34, max:99 }, flare:{ from:.12, in:'stage sit clear', w:1.6, rest:50, max:8 }, push:{ from:.38, in:'stage march', w:2, rest:110, max:3 },
+  bottle:{ from:.36, in:'stage march sit clear', w:3, rest:34, max:8 }, rocket:{ from:.42, in:'stage march sit clear', w:2.4, rest:30, max:10 }, stones:{ from:.60, in:'sit clear', w:7, rest:34, max:5 }, burn:{ from:.62, in:'march sit clear', w:9, rest:1e9, max:1 },
 };
 /** what the player can do about it, and what is said afterwards by people of every kind */
 export const PEACE = {

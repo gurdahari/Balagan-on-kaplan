@@ -14,7 +14,8 @@ const COL = [[1,.32,.18],[1,.82,.35],[.40,.72,1],[.45,1,.50],[1,1,1],[.92,.42,1]
 export class Heat {
   constructor(r) {
     this.r = r; this.g = r.g; this.L = []; this.fly = []; this.air = []; this.pops = []; this.Q = { i:new Int32Array(2400), d:new Float32Array(2400) }; this.T = 0; this.clear(); const at = (x, z) => r.on && r.crowd.near2(x, z, 14);
-    this.g.on('harm', e => { if (at(e.p.x, e.p.z)) this.x = Math.min(.4, this.x+(e.dead ? .15 : .04)); }); this.g.on('weapon', e => { if (e?.kind && at(e.x, e.z)) this.x = Math.min(.4, this.x+.1); });
+    this.g.on('harm', e => { if (at(e.p.x, e.p.z)) this.x = Math.min(.4, this.x+(e.dead ? .15 : .04)); }); this.g.on('weapon', e => { if (e?.kind && at(e.x, e.z)) this.x = Math.min(.4, this.x+.1); }); // whoever helps in one of the scenes of the evening (data/scenes/kaplan.js) is remembered by the street, too
+    this.g.on('event', e => { if (e.who === 'player' && e.kind === 'help' && e.scene && at(e.x, e.z)) { this.x = Math.max(-.2, this.x-.04); r.join.fame = Math.min(1, r.join.fame+.12); r.join.temper = 0; } });
   }
   begin() { this.clear(); this.T = this.r.R.temperature || 0; }
   clear() { for (const e of this.L) this.done(e); this.L.length = this.fly.length = this.air.length = this.pops.length = 0; this.x = this.k = this.tt = 0; this.n = {}; this.next = {}; this.wait = 14; this.med = null; if (this.wreck) { this.g.emit('fire', { id:'patrol', x:0, y:0, z:0, on:false }); this.wreck = null; } }
@@ -23,7 +24,8 @@ export class Heat {
   calm(a) { const C = this.r.crowd; return C.camp[a] < 2 && C.st[a] === AT && !(C.busy[a] > C.t) && !C.fig[a] && C.role[a] < .5 && C.bi[a] < 0; }
   /** one of the few who look for trouble: the gang, or one in a hundred (2026: three), drawn by the number everybody carries */
   rough(a) { const C = this.r.crowd, H = C.fig[a] ? C.hab.get(a) : null; return C.camp[a] < 2 && C.old[a] < 2 && !(C.busy[a] > C.t) && (C.st[a] === AT || C.st[a] === HOLD) && (H ? H.F.d.trouble === 'gang' : fr(C.F[a*FS+10]*91.3) < this.r.R.trouble); }
-  who(a) { const C = this.r.crowd; return C.up[a] ? C.full.find(p => p.crowd === a) : C.raise(a); }
+  /** somebody gets a part: a full person, and nobody else asks for him until rest() */
+  who(a) { const C = this.r.crowd; C.busy[a] = C.t+30; return C.up[a] ? C.full.find(p => p.crowd === a) : C.raise(a); }
   /** somebody between r0 and r1 metres from the player, in front of the camera if there is one */
   near(r0, r1, ok) {
     const C = this.r.crowd, P = this.g.player.pos, Q = this.Q, n = C.find(P.x, P.z, r1, Q), e = this.g.R.cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; let b = -1, bw = 1e9;
@@ -37,7 +39,7 @@ export class Heat {
   to(p, x, z, dt, v = 1.2) { const dx = x-p.x, dz = z-p.z, d = Math.hypot(dx, dz); if (d < .14) { p.v = 0; return true; } if (p.pose) p.act(null, { fade:.2 }); const s = Math.min(v, d*3+.2); p.v = damp(p.v, s, 8, dt); p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 8, dt); p.x += dx/d*s*dt; p.z += dz/d*s*dt; return false; }
   look(p, x, z, dt) { p.v = 0; p.yaw = dampAngle(p.yaw, Math.atan2(x-p.x, z-p.z), 7, dt); }
   /** back into the crowd */
-  rest(p) { if (!p || p.gone || p.state !== 'crowd') return; p.busy = 0; p.mv = -1; p.v = 0; p.wear = p.wear.filter(HAND); if (p.life?.heat) p.life = null; }
+  rest(p) { if (!p || p.gone || p.state !== 'crowd') return; this.r.crowd.busy[p.crowd] = 0; p.busy = 0; p.mv = -1; p.v = 0; p.wear = p.wear.filter(HAND); if (p.life?.heat) p.life = null; }
   start(e) { e.t = 0; e.i ??= 0; e.at ??= 0; this.L.push(e); return true; }
   done(e) { e.ok = true; for (const p of [e.p, e.q, e.m]) if (p?.brain !== undefined) this.rest(p); for (const w of e.W || []) if (w.p) this.rest(w.p); }
   // ------------------------------------------------------------------ two people quarrel
@@ -59,7 +61,7 @@ export class Heat {
       case 4: { const f = e.f = p.temper > q.temper ? p : q; say(f, 'k_last'); C.flow.avoid(e.x, e.z, 2.3, 15); this.stare(e.x, e.z, 5, 9, .5); g.sound.event?.('crowd.gasp', { x:e.x, y:p.y+1.5, z:e.z, k:.6 }); e.at = e.t+2.9; break; }
       case 5: e.f.act('shove', { once:true, fade:.1 }); e.at = e.t+.34; break;
       case 6: { const f = e.f, o = f === p ? q : p; e.off = true; o.act('stumble', { once:true, fade:.08 }); g.sound.event?.('hit.block', { x:o.x, y:o.y+1.2, z:o.z, k:.6 }); o.x += Math.sin(f.yaw)*.3; o.z += Math.cos(f.yaw)*.3; e.at = e.t+1.1; break; }
-      case 7: { const f = e.f, o = f === p ? q : p; this.rest(p); this.rest(q); P.fight(o, f); P.fight(f, o); this.r.trouble('fight', e.x, e.z, .6); this.x = Math.min(.4, this.x+.03); const a = this.by(e.x, e.z, 5, a => this.calm(a)), s = a >= 0 && this.who(a); if (s) { s.say = 0; s.bark('k_part'); s.act('stop_hand', { fade:.2 }); s.busy = T+17; this.med = { p:s, t:C.t }; } return false; }
+      case 7: { const f = e.f, o = f === p ? q : p, a = this.by(e.x, e.z, 5, a => this.calm(a)), s = a >= 0 && this.who(a); this.rest(p); this.rest(q); P.fight(o, f); P.fight(f, o); this.r.trouble('fight', e.x, e.z, .6); this.x = Math.min(.4, this.x+.03); if (s) { s.say = 0; s.bark('k_part'); s.act('stop_hand', { fade:.2 }); s.busy = T+17; this.med = { p:s, t:C.t }; } return false; }
       case 10: { const a = this.by(e.x, e.z, 5, a => this.calm(a) && C.old[a] > 0); if (a < 0) { e.i = 12; break; } e.m = this.who(a); e.tm = e.t; break; }
       case 11: if (!e.there) { e.i = 11; break; } m.act('stop_hand', { fade:.2 }); say(m, 'k_part'); break;
       case 12: e.ok = true; p.act('idle_neutral_1', { fade:.4 }); q.act('idle_pockets', { fade:.4 }); say(rnd() < .5 ? p : q, 'k_after'); break;
@@ -131,7 +133,7 @@ export class Heat {
     this.air.push({ x:e.x, y:e.y+.5, z:e.z, vx:(rnd()-.5)*5, vy:25+rnd()*5, vz:(rnd()-.5)*5, t:0, T:1.1+rnd()*.35, c:any(COL) }); this.g.sound.event?.('swing.heavy', { x:e.x, y:e.y+1, z:e.z, k:.8 }); P?.emit('smoke', e.x, e.y+.4, e.z, 4, [0, .8, 0], .8, { size:.8, o:.7 }); e.at = e.t+.35+rnd()*.5; return --e.n > 0;
   }
   sky(dt) {
-    const g = this.g, P = g.particles, L = this.air; for (let i = L.length-1; i >= 0; i--) { const q = L[i]; q.t += dt; q.vy -= 9*dt; q.x += q.vx*dt; q.y += q.vy*dt; q.z += q.vz*dt; if (rnd() < dt*60) P?.emit('spark', q.x, q.y, q.z, 1, [0, -3, 0], 1, { size:2.6, life:.9, c:[1,.8,.45], fall:60 }); if (q.t < q.T) continue; L.splice(i, 1); this.pops.push({ x:q.x, y:q.y, z:q.z, c:q.c, t:0 }); const lite = P?.cap < 600; P?.emit('spark', q.x, q.y, q.z, lite ? 46 : 90, [0, 1, 0], 15, { size:9, life:2.7, c:q.c, fall:90 }); P?.emit('smoke', q.x, q.y, q.z, 5, [0, 0, 0], 3, { size:2.6, o:.4, life:1.6 }); g.sound.event?.('firework', { x:q.x, y:q.y, z:q.z, k:.9 }); }
+    const g = this.g, P = g.particles, L = this.air; for (let i = L.length-1; i >= 0; i--) { const q = L[i]; q.t += dt; q.vy -= 9*dt; q.x += q.vx*dt; q.y += q.vy*dt; q.z += q.vz*dt; if (rnd() < dt*60) P?.emit('spark', q.x, q.y, q.z, 1, [0, -3, 0], 1, { size:2.6, life:.9, c:[1,.8,.45], fall:60 }); if (q.t < q.T) continue; L.splice(i, 1); this.pops.push({ x:q.x, y:q.y, z:q.z, c:q.c, t:0 }); const lite = P?.cap < 600; P?.emit('spark', q.x, q.y, q.z, lite ? 46 : 90, [0, 1, 0], 24, { size:8, life:2.9, c:q.c, fall:90 }); P?.emit('smoke', q.x, q.y, q.z, 5, [0, 0, 0], 3, { size:2.6, o:.4, life:1.6 }); g.sound.event?.('firework', { x:q.x, y:q.y, z:q.z, k:.9 }); }
     for (let i = this.pops.length-1; i >= 0; i--) if ((this.pops[i].t += dt) > .9) this.pops.splice(i, 1);
   }
   to_flare() {
@@ -162,7 +164,7 @@ export class Heat {
   update(dt) {
     const r = this.r, g = this.g, C = r.crowd, T = C.t; this.x *= Math.exp(-dt/90); const w = WARMTH[r.phase] || 0, k = this.k = clamp(this.T+this.x)*w; C.heat = damp(C.heat || 0, k*.8, .8, dt); if ((this.tt -= dt) <= 0) { this.tt = 2; g.emit('temperature', { k, T:clamp(this.T+this.x) }); }
     for (let i = this.L.length-1; i >= 0; i--) { const e = this.L[i]; e.t += dt; if (this[e.do](e, dt) === false) { this.done(e); this.L.splice(i, 1); } } this.flying(dt); this.sky(dt);
-    if (!g.started || (this.wait -= dt) > 0) return; if (C.fear > .35 || r.act === 'stop' || r.cops.jail || r.presence < .95 || g.missions?.busy?.()) { this.wait = 3; return; } const A = []; for (const n in HEAT) { const h = HEAT[n]; if (k >= h.from && h.in.includes(r.phase) && (this.n[n] || 0) < h.max && T > (this.next[n] || 0)) A.push(n); }
+    if (!g.started || (this.wait -= dt) > 0) return; if (C.fear > .35 || r.act === 'stop' || r.cops.jail || !C.inside(g.player.pos.x, g.player.pos.z) || !C.near2(g.player.pos.x, g.player.pos.z, 14)) { this.wait = 3; return; } const A = []; for (const n in HEAT) { const h = HEAT[n]; if (k >= h.from && h.in.includes(r.phase) && (this.n[n] || 0) < h.max && T > (this.next[n] || 0)) A.push(n); }
     while (A.length) { let s = 0; for (const n of A) s += HEAT[n].w; let t = rnd()*s, i = 0; while (i < A.length-1 && (t -= HEAT[A[i]].w) > 0) i++; const n = A.splice(i, 1)[0]; if (this.make(n)) return; } this.wait = 3;
   }
   /** lets one of them happen now; also for tests: rally.heat.make('burn') */
