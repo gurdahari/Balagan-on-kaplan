@@ -47,8 +47,13 @@ export function getin(m, k, car, seat = 1, o = {}) {
   a.go(...at(...to).filter((v, i) => i !== 1), { direct:true, v:o.v || 2, then:() => { if (m.A[k] === a && !a.car) a.board(r, seat, o); } }); if (o.at || Math.sign(to[0]) !== sd) a.path.unshift(at(sd*W, B), ...(o.at ? [] : [at(Math.sign(to[0])*W, B)]));
   let t = 0; m.with('in:'+k, { update:dt => { t += dt; if (a.car || m.A[k] !== a) return m.without('in:'+k); if (r.speed > 1.6 || t > (o.max || 12)) { a.board(r, seat, o); m.without('in:'+k); } } });
 }
-export function patrol(m, k, P, o = {}) { const a = m.A[k]; let i = 0; const on = () => m.A[k] === a && !m.over, step = () => { if (!on()) return; const p = P[i = (i+1)%P.length]; a.go(p[0], p[1], { direct:true, v:o.v || 1.35, yaw:p[2], then:() => m.g.after((o.wait ?? 1.8)+(i%2)*.7, step) }); }; m.g.after(o.first ?? .5, step); }
+/** a guard is sure that somebody was there: he walks up to the place, looks round and goes back to where he belongs. Time to hide */
+export function search(m, k, p, line) {
+  const a = m.A[k]; if (!a || a.hunts) return; const home = [a.x, a.z, a.p.yaw], go = (x, z, o) => a.go(x, z, { direct:true, v:1.7, ...o }), d = Math.hypot(p.x-a.x, p.z-a.z) || 1, r = Math.max(0, d-1.8)/d; a.hunts = true; if (line) say(m, line);
+  go(a.x+(p.x-a.x)*r, a.z+(p.z-a.z)*r, { then:() => { a.act('idle_look_around'); m.g.after(2.6, () => { if (m.A[k] !== a || m.over) return; go(home[0], home[1], { v:1.35, yaw:home[2], then:() => { a.hunts = false; a.resume?.(); } }); }); } });
+}
+export function patrol(m, k, P, o = {}) { const a = m.A[k]; let i = 0, tk = 0; const step = n => { if (m.A[k] !== a || m.over || n !== tk || a.hunts) return; const p = P[i = (i+1)%P.length]; a.go(p[0], p[1], { direct:true, v:o.v || 1.35, yaw:p[2], then:() => m.g.after((o.wait ?? 1.8)+(i%2)*.7, () => step(n)) }); }; a.resume = () => step(++tk); m.g.after(o.first ?? .5, () => step(0)); }
 /** a guard who stands still and looks from side to side: yaws, seconds each */
-export function sweep(m, k, Y, s = 3.2) { const a = m.A[k]; let i = 0; const turn = () => { if (m.A[k] !== a || m.over || a.mode !== 'stand') return; a.turn = Y[i++%Y.length]; m.g.after(s, turn); }; turn(); }
+export function sweep(m, k, Y, s = 3.2) { const a = m.A[k]; let i = 0, tk = 0; const turn = n => { if (m.A[k] !== a || m.over || n !== tk || a.hunts || a.mode !== 'stand') return; a.turn = Y[i++%Y.length]; m.g.after(s, () => turn(n)); }; a.resume = () => turn(++tk); turn(0); }
 /** ushers of the rally */
 export const USHER = [.93, .82, .10, 1];
