@@ -84,8 +84,8 @@ def strips(h, S, X, NN, layer, take, wide, segs, seed=5):
     for c in take:
         x, n = X[c][js], NN[c][js]; t = nrm(np.gradient(x, axis=0)); b = nrm(np.cross(t, n)); tl = S['tiles'][r.integers(len(S['tiles']))]; u0, v0, w, hh = TILE[tl]; fl = r.random() < .5; o = len(V); wd = S['w'] * wide * r.uniform(.85, 1.15)
         for i, j in enumerate(js):
-            s = j / M; k = (.80 + .20 * step(s, 0, .22)) * (1 - S.get('thin', .25) * step(s, .7, 1)); nn = nrm(n[i] * .82 + np.array([0, .30, 0])); a = (u0 + 3) / W, (u0 + w - 3) / W; v_ = (v0 + 2 + (hh - 4) * s) / H
-            for e, uu in ((-1, a[1 if fl else 0]), (1, a[0 if fl else 1])): V.append(x[i] + b[i] * wd / 2 * k * e - n[i] * .004 * 0); N.append(nrm(nn + b[i] * e * .35)); U.append((uu, v_))
+            s = j / M; k = (.80 + .20 * step(s, 0, .22)) * (1 - S.get('thin', .25) * step(s, .7, 1)); q = x[i] - h.C; q = q / h.E if q[1] > 0 else q * np.array([1, 0, 1]) / h.E; nn = nrm(nrm(q) * .9 + n[i] * .22 + np.array([0, .22, 0])); a = (u0 + 3) / W, (u0 + w - 3) / W; v_ = (v0 + 2 + (hh - 4) * s) / H
+            for e, uu in ((-1, a[1 if fl else 0]), (1, a[0 if fl else 1])): V.append(x[i] + b[i] * wd / 2 * k * e - n[i] * .004 * 0); N.append(nrm(nn + b[i] * e * .16)); U.append((uu, v_))
         for i in range(segs): a = o + i * 2; I += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
     return V, N, U, I
 def ball(h, at, rad, seed, nu=11, nv=7, bump=.16):
