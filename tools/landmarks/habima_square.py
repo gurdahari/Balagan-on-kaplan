@@ -41,7 +41,7 @@ def paving(m):
             for c in polys(P.intersection(p), .02): v, t = triangulate(c); gr.mesh(mat, [(a[0], a[1], gnd(a[0], a[1])+z) for a in v], (0, 0, 1), [tuple(int(i) for i in k) for k in t])
         return False
     for t in terrain_cells(P.bounds):                         # the bed under the slabs shows as the joints between them
-        for c in polys(P.intersection(t), .02): v, k = triangulate(c); g.mesh(plain(0, srgb('#9b8f7a')), [(a[0], a[1], gnd(a[0], a[1])+zo-.014) for a in v], (0, 0, 1), [tuple(int(i) for i in q) for q in k])
+        for c in polys(P.intersection(t), .02): v, k = triangulate(c); g.mesh(plain(0, srgb('#c7bda8')), [(a[0], a[1], gnd(a[0], a[1])+zo-.014) for a in v], (0, 0, 1), [tuple(int(i) for i in q) for q in k])
     J = .009
     for ia in range(-9, 10):
         A0 = 4.5+L0*ia; cell_a = (A0+LW/2, A0+L0-LW/2)
@@ -79,20 +79,9 @@ def riser(g, r, a, b, top):
         for j in range(n+q % 2):
             p, e = lerp(a, b, max(0, (j-o)/n)), lerp(a, b, min(1, (j+1-o)/n)); g.quad(plain(0, vary(r.choice(BOARD), r.uniform(.70, .86))), (*e, top(e)-.36+.12*q), (*p, top(p)-.36+.12*q), (*p, top(p)-.36+.12*q+.113), (*e, top(e)-.36+.12*q+.113))
     for j in range(n): p, e = lerp(a, b, j/n), lerp(a, b, (j+1)/n); g.quad(EDGE.k(.7), (e[0]+nx, e[1]+ny, top(e)-.38), (p[0]+nx, p[1]+ny, top(p)-.38), (p[0]+nx, p[1]+ny, top(p)), (e[0]+nx, e[1]+ny, top(e)))
-TREES = []
-def small_tree(m, g, x, y, z, s, r):
-    """young round evergreen, 4.5 to 5 m: bent stem, a few branches, crown of leaf tufts around dark cores; every tuft is lit like the round crown it belongs to"""
-    bark = world(22, (196, 184, 168)); h0 = 1.95*s; dx, dy = r.uniform(-.14, .14), r.uniform(-.14, .14); top = (x+dx, y+dy, z+h0+.35); g.pipe(bark, [(x, y, z-.05), (x+dx*.3, y+dy*.3, z+h0*.5), top], .085*s, 8, r2=.05*s); g.cyl(bark, x, y, z-.02, .13*s, .12, 9, r2=.09*s, top=False); m.cprism(circle(x, y, .12, 6), z, z+2.)
-    B = [(x+dx, y+dy, z+h0+1.35*s, 1.12*s, 1.05*s)]
-    for i in range(5): a = 2*pi*i/5+r.uniform(-.4, .4); q = r.uniform(.52, .78)*s; e = r.uniform(.75, 1.75)*s; B.append((x+dx+q*cos(a), y+dy+q*sin(a), z+h0+e, r.uniform(.66, .86)*s, r.uniform(.60, .80)*s)); g.pipe(bark, [(x+dx*.8, y+dy*.8, z+h0*.86), (x+dx+q*.45*cos(a), y+dy+q*.45*sin(a), z+h0+e*.45), (x+dx+q*cos(a), y+dy+q*sin(a), z+h0+e*.9)], .034*s, 5, r2=.016)
-    base = r.choice(['#43582a', '#3c5327', '#4b6130', '#465a2f']); col = np.array(srgb(base), float); lo, hi = z+h0, z+h0+2.6*s
-    for bx, by, bz, R, H_ in B: g.ball(plain(0, tuple(col*.42)), bx, by, bz, R*.74, 9, H_*.74)
-    n = 460
-    for i in range(n):
-        bx, by, bz, R, H_ = B[0] if r.random() < .34 else r.choice(B[1:]); u, t = r.uniform(-.85, 1), r.uniform(0, 2*pi); c = math.sqrt(1-u*u); d = (c*cos(t), c*sin(t), u); f = r.uniform(.80, 1.06); p = (bx+d[0]*R*f, by+d[1]*R*f, bz+d[2]*H_*f)
-        if any(((p[0]-a)/k)**2+((p[1]-b)/k)**2+((p[2]-e)/w)**2 < .52 for a, b, e, k, w in B): continue
-        q = Frame(p, math.atan2(d[1], d[0])+r.uniform(-.7, .7), max(-1.2, min(1.35, math.asin(max(-1, min(1, u)))+r.uniform(-.6, .6)))); w = r.uniform(.085, .15)*s; a = r.uniform(0, pi); ca, sa = cos(a)*w, sin(a)*w; k = (.62+.55*max(0, min(1, (p[2]-lo)/(hi-lo))))*r.uniform(.80, 1.18)*(.72+.28*(f-.8)/.26)
-        g.mesh(plain(0, tuple(np.array([1.04, 1., .92])**(r.random()*2-1)*col*k)), [q.p(-ca*1.5, -sa*1.5), q.p(sa, -ca), q.p(ca*1.5, sa*1.5), q.p(-sa, ca)], (d[0]*.8, d[1]*.8, d[2]*.8+.35), [(0, 1, 2), (0, 2, 3)])
+def small_tree(m, x, y, z, s):
+    """young round evergreen, 4.5 to 5 m; plants.js of the game grows it, here only its place and its trunk for collisions"""
+    m.cprism(circle(x, y, .12, 6), z, z+2.); m.extra.setdefault('trees', []).append([round(x-m.ox, 2), round(z, 2), round(-(y-m.oy), 2), 'citrus', round(s*1.02, 2)])
 def garden(m):
     """sunken garden: three rows of timber seats all round, flower beds between timber paths, lawn squares, everything 1.2 m below the square"""
     g = m.group('garden', far=230); gl = m.group('glow_lines', far=330, cast=False); r = random.Random(9); [pool_of_light(*lerp(lerp(R4[0], R4[3], t), lerp(R4[1], R4[2], t), q), -.8, 11, (190, 140, 82)) for R4 in [LOW['garden'][0]['inner']] for t in (.06, .28, .5, .72, .94) for q in (.15, .85)]; gf = m.group('flowers', far=190, cast=False); ringo = ring(GO)
@@ -122,8 +111,8 @@ def garden(m):
             if k % 3 == 0: s2 = s*1.8; ca, sa = cos(a+1)*s2, sin(a+1)*s2; h -= .05; gf.mesh(plain(0, vary(r.choice(lf), r.uniform(.8, 1.2))), [(x-ca, y-sa, h-.03), (x+sa, y-ca, h+.02), (x+ca, y+sa, h+.05), (x-sa, y+ca, h)], (0, 0, 1), [(0, 1, 2), (0, 2, 3)])
     for p in lawn: g.flat(world(6, (255, 255, 255)), p.buffer(.06), 0, skew=sk(.10), cell=2.5)
     path = fl.buffer(-.02).difference(unary_union([b.buffer(-.10) for b in beds]+[p.buffer(.05) for p in lawn])); strips(g, path, r, sk(.135), fl)
-    rt = random.Random(41); gt = m.group('trees', far=230)          # one small tree on every lawn square; they stand 1.2 m below the ground of the game's own trees
-    for i, p in enumerate(q for q in lawn if q.area < 20): x, y = p.centroid.x+rt.uniform(-.3, .3), p.centroid.y+rt.uniform(-.3, .3); small_tree(m, gt, x, y, gnd(x, y)+z0+.10, rt.uniform(.92, 1.1), rt); TREES.append((x, y))
+    rt = random.Random(41)          # one small tree on every lawn square
+    for i, p in enumerate(q for q in lawn if q.area < 20): x, y = p.centroid.x+rt.uniform(-.3, .3), p.centroid.y+rt.uniform(-.3, .3); small_tree(m, x, y, gnd(x, y)+z0+.10, rt.uniform(.92, 1.1))
     c = GO.centroid
     for t in range(5): a = 3.2+t*7.; p = lerp(ringo[0], ringo[1], .5)
     for (x, y), a in (((-609.5, -30), pi), ((-612.6, -43.5), pi), ((-616., -57), pi), ((-624.3, -27), 0), ((-627.4, -40), 0), ((-630.5, -53), 0), ((-615.5, -19.3), -pi/2), ((-626., -64.3), pi/2)): m.spot('seat', x, y, gnd(x, y)-.40+.02, a+AG if a in (0, pi) else a+AG, h=.40)
@@ -343,7 +332,6 @@ def far(m):
     g = m.group('lod', near=230, far=900, cast=False)
     for o in TR['frame']:
         if abs(o['h']-2.6) < .01: a, b = o['p']; c = lerp(a, b, .5); L = hypot(b[0]-a[0], b[1]-a[1]); an = math.atan2(b[1]-a[1], b[0]-a[0]); z = gnd(*c); h = 3.9 if a[0] > -600 else 3.4; g.box(WSTEEL, c[0], c[1], z+h-.3, L+.3, .16, .3, an, 'nst'); [g.box(WSTEEL, p[0], p[1], z, .3, .16, h-.3, an, 'nsew') for p in (a, b)]
-    for x, y in TREES: z = gnd(x, y)-1.1; g.ball(plain(0, srgb('#43582a')), x, y, z+3.35, 1.45, 8, 1.3); g.box(plain(0, srgb('#54483a')), x, y, z, .14, .14, 2.2, 0, 'nsew')
     for p in SOL('glasshouse'): z = gnd(p.centroid.x, p.centroid.y); g.prism(plain(1, srgb('#9dbdb4')), p, z, z+4, bottom=False)
     for p in SOL('planter'): z = gnd(p.centroid.x, p.centroid.y); g.prism(plain(0, srgb('#c9c5ba')), p, z, z+.45, top=plain(0, srgb('#5d7438')), bottom=False)
     for p in SOL('bench'): z = gnd(p.centroid.x, p.centroid.y); g.prism(plain(0, srgb('#85735f')), p, z, z+.42, bottom=False)
