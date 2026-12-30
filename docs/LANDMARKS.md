@@ -1,6 +1,6 @@
 # Hand-modelled places
 
-Loader: `game/js/world/landmarks.js`. File: `game/assets/landmarks/<id>.pack.json` (written with `tools/pack.py: write_pack(path, meta, buffers)`), listed in `game/assets/landmarks/index.json` (`["azrieli","habima",...]`).
+Loader: `game/js/world/landmarks.js`. File: `game/assets/landmarks/<id>.pack.json` (written with `tools/pack.py: write_pack(path, meta, buffers)`), listed in `game/assets/landmarks/index.json` (`["azrieli","habima",...]`). A place comes when the camera is nearer than its own distance (tall or wide = earlier) and goes again; until then its `far` parts stand there: they and the lists of all parts lie in `far.pack.json`, which `node tools/landmarks/far.mjs` makes out of all packs. Run it after every change of a pack (`tools/publish/stage.sh` does it too), and `tools/map/quarters.py` when `replaces` has changed. Static parts of all places are drawn together (`render/multi.js`); only what turns or belongs to the life inside is a mesh of its own (`L.parts`).
 
 Axes: three.js, metres, **X = east, Y = up, Z = south** (map y north = -Z). `origin` = `[map x, map y, absolute height]` of local (0,0,0).
 Map coordinates and real footprints: `tools/map/sources.py` (`buildings(area)`, `LAND`, `AT`), ground height `tools/map/terrain.py: T(x, y)`, aerial photo crops for reference `tools/map/aerial.py`, plan drawing `tools/map/plan.py`.

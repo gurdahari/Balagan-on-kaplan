@@ -24,6 +24,7 @@ const fresh = () => ({ books:[], debts:{}, day:0, pack:0, meals:0, been:{} });
 export class Eating {
   constructor(g) {
     this.g = g; this.card = new Card(g); this.houses = new Map(); this.awake = []; this.T = null; this.at0 = null; this.tk = 0; this.sk = .3; this.last = {}; this.tipsy = 0; this.hush = 0; this.cap = { low:2, medium:3, high:4, ultra:6 }[g.R.preset] || 3; this.own = fresh();
+    g.on('quarter', (q, there, name) => { if (there || name !== 'dining') return; for (const [u, H] of this.houses) if (u.B.quarter === q) { if (this.T?.H === H) this.release(1); H.sleep(); this.awake = this.awake.filter(h => h !== H); this.houses.delete(u); } });   // the restaurants of a quarter that goes
     const h = g.player.hero; this.hp = { get x() { return h.cx ?? h.x; }, get y() { return h.cy ?? h.y; }, get z() { return h.cz ?? h.z; }, get yaw() { return h.yaw; }, s:1, an:h.an };
     g.missions?.phone?.add?.({ k:'tables', color:'#b0432c', icon:'M5 3v7c0 1 .8 2 2 2v9M9 3v7c0 1-.8 2-2 2M7 3v6M17 3c-2 0-3 3-3 6s1 4 3 4v8', t:TX.phone, f:p => this.pages(p), n:() => this.d.books.length }); g.life?.first.push(this); g.on('wasted', () => this.drop()); g.on('busted', () => this.drop());
   }

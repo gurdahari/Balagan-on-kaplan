@@ -3,6 +3,7 @@
 //   near = wood + sprays + dark core, middle = boughs + core + thin wood, far = pictures of the near model, taken at start-up from four sides.
 // A spray shrinks away at its own distance while the bough that replaces it grows, so nothing pops. Light: how many leaves lie between a place in the crown
 // and the sun is known per corner (t = c0 + c.d); near, middle and far use the same leafLight(), so a tree keeps its colour when one walks up to it.
+import { Rack } from '../render/multi.js';
 import { THREE, U, Q, GLSL_PARS, GLSL_BASE, GLSL_CSM } from '../render/shared.js';
 import { rng, clamp, hash, loadBitmap, loadJSON, loadPack } from '../core/util.js';
 const LV = ['W0','S','M','K','W1','W2','L'], W2 = 2048, D3 = 4.6, DS = 1.6;   // distances where a level ends, as multiples of the first (DS: shadows)
@@ -198,6 +199,7 @@ void main(){
   vec3 o=leafLight(c,m,exp(-tau),tau,vA.x,ambient(m,p.w,vA.y,exp(-max(g.w*6.-e.y,0.)*.6)*mix(.15,1.,vA.x),vD.rgb),1.); gl_FragColor=vec4(o*vF.w+vF.rgb,al);
  #endif
 }`;
+const ROOM = 16384;                                                          // plants that stand at the same time at most
 export class Plants {
   static async load() { const p = new Plants(); [p.bmp, p.nrm, p.bark, p.cards, p.pack] = await Promise.all([loadBitmap('assets/tex/leaves.webp'), loadBitmap('assets/tex/leaves_n.webp'), loadBitmap('assets/tex/bark.webp'), loadJSON('assets/tex/leaves.json'), loadPack('assets/tex/trees.pack.json')]); return p; }
   rect(n) { const r = this.cards.find(q => q.name === n) || this.cards[0]; return [r.x/2048, r.y/2048, (r.x+r.w)/2048, (r.y+r.h)/2048]; }
@@ -211,31 +213,35 @@ export class Plants {
     this.TS = TILE[R.preset] || 128; this.rows = Math.ceil(NM*4/16); const def = { NM, CASCADES:Q.cascades, TS:this.TS.toFixed(1), uLodF:`vec2(1./16.,1./${this.rows.toFixed(1)})` }, mk = (vs, fs, o = {}, d = {}) => new THREE.ShaderMaterial({ uniforms:o.uniforms || u, defines:{ ...def, ...d }, side:THREE.DoubleSide, vertexShader:VPARS+'\n#ifdef USE_INSTANCING\nattribute vec4 aI;\n#endif\n#ifdef BAKE\nattribute float aM;\n#endif\n'+HEAD+vs, fragmentShader:GLSL_PARS+(d.BAKE ? 'layout(location = 1) out highp vec4 gB;\nlayout(location = 2) out highp vec4 gC;\n' : '')+fs, ...o });
     this.mat = mk(VS, FS, { alphaToCoverage:cov }, cov ? { A2C:1 } : {}); this.depth = mk(VS, FS, {}, { SHADOW:1 }); this.shoot(R, mk(VS, FS, {}, { BAKE:1 }));
     const [t0, t1, t2] = this.rt.textures, fu = { ...u, tC:{value:t0}, tN:{value:t1}, tG:{value:t2} }; this.far = mk(VFAR, FFAR, { uniforms:fu, transparent:true }); this.farDepth = mk(VFAR, FFAR, { uniforms:fu }, { SHADOW:1 });
-    this.place(city, lms); this.meshes(R); this.bmp.close?.(); this.pack = null;
+    this.city = city; this.meshes(R); for (const { meta:m } of lms) for (const [x, y, z, k, s, , inside] of m.trees || []) (this.lms ||= []).push([m.origin[0]+x, z-m.origin[1], k, s, -1, m.origin[2]+y, inside]); this.bmp.close?.(); this.pack = null;
   }
   // ---------------------------------------------- which plant stands where
-  place(city, lms) {
-    const b = city.buf, off = city.meta.props.find(p => p[0] === 'tree'), items = R0.map(() => []), idx = {}; this.models.forEach((m, i) => (idx[m.name.replace(/\d$/, '')] ||= []).push(i));
+  /** the plants of a quarter, out of the base pack and out of the hand-made places in it: they are seen from further away than houses, so they do not wait for the quarter's own pack */
+  *load(q) {
+    const city = this.city, b = city.buf, items = R0.map(() => []), idx = this.idx ||= this.models.reduce((o, m, i) => ((o[m.name.replace(/\d$/, '')] ||= []).push(i), o), {});
     const add = (x, z, k, s0, id, y, inside = 0) => { let n = k; const named = typeof k === 'string', r = rng(Math.round(x*9)*7919+Math.round(z*9)); if (named) k = Math.max(0, MIX.findIndex(q => q.some(e => e[0] === n))); else { if (!MIX[k]) return; let h = hash(Math.floor(x/55), Math.floor(z/55))*.7+r()*.3; n = MIX[k][0][0]; for (const [q, w] of MIX[k]) if ((h -= w) < 0) { n = q; break; } }
       const want = R0[k]*s0, S = this.models[idx[n][0]]; if (!named && BIG[n] && want < S.R*.72 && idx[BIG[n]]) n = BIG[n]; const L = idx[n], m = L[Math.floor(r()*L.length)], M = this.models[m], s = named || k === 5 || k === 4 ? s0*r.range(.92, 1.08) : clamp(want/M.R, .55, 1.45)*r.range(.93, 1.07); items[k].push({ x, z, y:y ?? city.T(x, z)+.02, yaw:r()*6.283, s, v:m+.02+r()*.96, m, id, inside }); };
-    if (off) for (let i = off[1]; i < off[1]+off[2]; i++) add(b.pp[i*2]/20, -b.pp[i*2+1]/20, Math.round(b.pa[i*2]/1000), b.pa[i*2+1]/1000, i);
-    for (const { meta:m } of lms) for (const [x, y, z, k, s, , inside] of m.trees || []) add(m.origin[0]+x, z-m.origin[1], k, s, -1, m.origin[2]+y, inside);
-    this.kinds = items.map((it, k) => it.length ? { k, items:it, K:this.fields.add('tree'+k, it, [], { rad:R0[k]*1.2, top:8 }) } : null).filter(Boolean);
-    const n = this.n = this.kinds.reduce((a, q) => a+q.items.length, 0); this.A = new Float32Array(n*8); this.hideOf = []; this.sh = new Uint8Array(n); this.cy = new Float32Array(n); this.ls = new Float32Array(n); this.rr = new Float32Array(n); let o = 0; for (const q of this.kinds) { q.items.forEach((t, i) => { const M = this.models[t.m]; this.A.set([t.x, t.y, t.z, t.s, Math.cos(t.yaw), Math.sin(t.yaw), t.v, t.inside], o*8); this.sh[o] = M.kind === 'shrub' ? 1 : 0; this.cy[o] = t.y+M.H*t.s*.6; this.ls[o] = 1/(M.far*(1+(t.s-1)*.7)); this.rr[o] = M.R*t.s*1.35; o++; }); this.hideOf.push([q.K, o-q.items.length, q.items.length]); }
+    for (let i = q.t0; i < q.t0+q.tn; i++) add(q.x0+b.tp[i*2]/20, q.z1-b.tp[i*2+1]/20, b.tk[i], b.ts[i]/1000, i);
+    for (const t of this.lms || []) if (t[0] >= q.x0 && t[0] < q.x1 && t[1] >= q.z0 && t[1] < q.z1) add(...t);
+    yield; const own = { K:[], S:[], q }; for (let k = 0; k < items.length; k++) {
+      const it = items[k], n = it.length; if (!n) continue; let o = this.rack.take(n); if (o < 0) { console.warn('plants: no room'); continue; } const K = this.fields.add('tree'+k, it, this.lv[k], { rad:R0[k]*1.2, top:8 }); K.sort = k; own.K.push(K); this.kinds.push({ k, K }); own.S.push([o, n]);
+      it.forEach((t, i) => { const M = this.models[t.m], a = o+i; this.A.set([t.x, t.y, t.z, t.s, Math.cos(t.yaw), Math.sin(t.yaw), t.v, t.inside], a*8); this.sh[a] = M.kind === 'shrub' ? 1 : 0; this.cy[a] = t.y+M.H*t.s*.6; this.ls[a] = 1/(M.far*(1+(t.s-1)*.7)); this.rr[a] = M.R*t.s*1.35; });
+      this.hideOf.push([K, o, n]); this.fields.rev = (this.fields.rev || 0)+1; this.fresh = true; yield; } return own;
   }
   /** trunks stop cars; only small trees break */
-  solid(phys) { for (const { k, items, K } of this.kinds) if (k !== 7 && k !== 8) items.forEach((t, i) => { const M = this.models[t.m], r = Math.max(.07, ...M.solid.map(q => Math.hypot(q[0], q[1])*.8+q[2]))*t.s; phys.prop('cyl', [t.x, t.y+1.1, t.z, Math.min(r, .75), 1.3], 0, { K, i, brk:k === 6 ? 'tree6' : null }); }); }
+  trunks(own, phys) { const E = []; for (const K of own.K) if (K.sort !== 7 && K.sort !== 8) K.items.forEach((t, i) => E.push(phys.prop('cyl', [t.x, t.y+1.1, t.z, Math.min(Math.max(.07, ...this.models[t.m].solid.map(q => Math.hypot(q[0], q[1])*.8+q[2]))*t.s, .75), 1.3], 0, { K, i, brk:K.sort === 6 ? 'tree6' : null }))); return E; }
+  free(own) { for (const K of own.K) this.fields.drop(K); for (const [o, n] of own.S) this.rack.give(o, n); this.hideOf = this.hideOf.filter(q => !own.K.includes(q[0])); this.kinds = this.kinds.filter(q => !own.K.includes(q.K)); this.fresh = true; }
   // ---------------------------------------------- draw lists
   meshes(R) {
-    const B = this.bud, n = this.n, idx = new THREE.BufferAttribute(quads(B.tree.end), 1), G = (cap, a, b, own) => { const g = new THREE.InstancedBufferGeometry(); g.setIndex(own || idx); g.setDrawRange(a*6, (b-a)*6); g.instanceCount = 0; const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(cap*8), 8).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', new THREE.InterleavedBufferAttribute(buf, 4, 0)); g.setAttribute('aQ', new THREE.InterleavedBufferAttribute(buf, 4, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return { g, buf, a:buf.array, n:0, cap }; };
+    this.A = new Float32Array(ROOM*8); this.hideOf = []; this.kinds = []; this.sh = new Uint8Array(ROOM); this.cy = new Float32Array(ROOM); this.ls = new Float32Array(ROOM); this.rr = new Float32Array(ROOM); this.rack = new Rack(ROOM); this.lv = R0.map(() => []);
+    const B = this.bud, n = this.n = ROOM, idx = new THREE.BufferAttribute(quads(B.tree.end), 1), G = (cap, a, b, own) => { const g = new THREE.InstancedBufferGeometry(); g.setIndex(own || idx); g.setDrawRange(a*6, (b-a)*6); g.instanceCount = 0; const buf = new THREE.InstancedInterleavedBuffer(new Float32Array(cap*8), 8).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aP', new THREE.InterleavedBufferAttribute(buf, 4, 0)); g.setAttribute('aQ', new THREE.InterleavedBufferAttribute(buf, 4, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); return { g, buf, a:buf.array, n:0, cap }; };
     const M = (L, mat, name) => { const m = new THREE.Mesh(L.g, mat); m.frustumCulled = false; m.name = name; m.matrixAutoUpdate = false; R.scene.add(m); L.m = m; return L; }, t = B.tree, s = B.shrub;
     this.L = { t0:M(G(500, 0, t.W1), this.mat, 'plants near'), t1:M(G(1600, t.M, t.L), this.mat, 'plants middle'), s0:M(G(500, 0, s.W1), this.mat, 'shrubs near'), s1:M(G(1800, s.M, s.L), this.mat, 'shrubs'), far:M(G(n, 0, 1), this.far, 'plants far') }; this.L.far.m.renderOrder = 2; this.fi = new Uint32Array(n); this.fd = new Uint8Array(n); this.fc = new Uint32Array(257);
     // things that only cast a shadow live on layer 1, which the camera opens for the shadow pass alone
     const sm = R.r.shadowMap, all = this; if (!sm.wrapped) { const f = sm.render; sm.wrapped = true; sm.render = function (l, sc, c) { all.casters(); c.layers.enable(1); f.call(this, l, sc, c); c.layers.disable(1); }; } const S = (L, dm, name, cascade) => { M(L, this.shadowOnly ||= new THREE.MeshBasicMaterial({ side:THREE.DoubleSide }), name); L.m.layers.set(1); L.m.castShadow = true; L.m.customDepthMaterial = dm; L.m.onBeforeShadow = (r, o, c, sc, g) => { g.instanceCount = R.sun[cascade]?.shadow.camera === sc ? L.n : 0; }; return L; };
     const two = new THREE.BufferAttribute(quads(2), 1); this.C = { t:S(G(500, t.M, t.L), this.depth, 'plants shadow', 0), u:S(G(900, t.W2, t.end), this.depth, 'plants shadow 2', 0), s:S(G(500, s.M, s.L), this.depth, 'shrubs shadow', 0), v:S(G(900, s.L, s.end), this.depth, 'shrubs shadow 2', 0), b:S(G(n, 0, 2, two), this.farDepth, 'plants far shadow', 1), a:R.sun.length > 2 ? S(G(n, 0, 2, two), this.farDepth, 'plants all shadow', 2) : null };
-    if (this.C.a) { let k = 0; const a = this.C.a; for (let i = 0; i < n; i++) if (!this.sh[i]) { a.a.set(this.A.subarray(i*8, i*8+8), k*8); k++; } a.n = k; a.buf.needsUpdate = true; }
     // a small tree that a car knocks over: breakables.js takes this part and moves it itself
-    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(quads(B.tree.W1), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); const k6 = this.kinds.find(q => q.k === 6); if (k6) k6.K.levels.push({ d2:0, n:0, cap:0, meshes:[{ geometry:g, material:this.mat, castShadow:true, customDepthMaterial:this.depth }], attrM:DUMMY, attrA:DUMMY });
+    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(quads(B.tree.W1), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); this.lv[6].rec = [{ d2:0, n:0, cap:0, meshes:[{ geometry:g, material:this.mat, castShadow:true, customDepthMaterial:this.depth }], attrM:DUMMY, attrA:DUMMY }];
   }
   update(cam, detail = 1, force) {
     const p = cam.position, e = cam.matrixWorld.elements, dx = -e[8], dy = -e[9], dz = -e[10], fov = cam.fov*Math.PI/360, zoom = Math.max(1, .52/Math.tan(fov)); this.u.uEye.value.copy(p); this.u.uLod.value.set(this.lod*zoom, 2*Math.tan(fov)/U.uRes.value.y);
@@ -260,7 +266,8 @@ export class Plants {
         const rho = Math.hypot(x-p.x, y-p.y, z-p.z)*k0*ls[i], mg = 4.5*k0*ls[i]; if (rho < DS+mg) this.put(sh[i] ? C.s : C.t, o); if (rho > DS*.55-mg) this.put(sh[i] ? C.v : C.u, o); } }
       for (const l of [C.t, C.u, C.s, C.v]) this.send(l);
     }
-    if (b && b !== this.c1) {
+    const fr = this.fresh; this.fresh = false; if (C.a && fr) { let k = 0; const a = C.a; for (const [, from, cnt] of hideOf) for (let i = from; i < from+cnt; i++) if (!sh[i]) { a.a.set(A.subarray(i*8, i*8+8), k*8); k++; } a.n = k; this.send(a); }
+    if (b && (b !== this.c1 || fr)) {
       this.c1 = b; const m = U.csmM.value[1].elements, h = R.half[1]*2, l = C.b; l.n = 0;
       for (const [K, from, cnt] of hideOf) { const hide = K.hide; for (let j = 0; j < cnt; j++) { const i = from+j; if (hide[j] || sh[i]) continue; const o = i*8, x = A[o], y = cy[i], z = A[o+2], g = .5+rr[i]/h; if (Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12]-.5) < g && Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13]-.5) < g) this.put(l, o); } }
       this.send(l);

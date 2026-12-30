@@ -22,12 +22,18 @@ export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c
 export const FRAMES = [[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]];
 export class Plan {
   constructor(b) {
-    this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; this.gates = new Map(); const by = new Map(); for (const G of b.gates || []) { let q = this.gates.get(G.B.id); if (!q) this.gates.set(G.B.id, q = []); q.push(G); const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
-    for (const q of b.units) { if (q.u.kind === 'rent' && !q.u.real) q.rent = true; const gates = (by.get(q.B.id*4096+q.f.k*64) || []).filter(G => G.f === q.f && G.o.c >= q.u.a && G.o.c < q.u.b), e = { id:q.u.id, unit:q, u:q.u, kind:q.u.kind, B:q.B, f:q.f, gates, x:q.x, z:q.z, room:null }; let h = this.houses.get(q.B.id); if (!h) this.houses.set(q.B.id, h = { B:q.B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(q.x, q.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
-    for (const G of b.gates || []) if (G.o.name === 'door_office' && G.B.play && !G.B.army && !G.B.lm) this.lobby(G);
+    this.b = b; this.houses = new Map(); this.cells = new Map(); this.list = []; this.gates = new Map(); this.put(b.gates || [], b.units);
+  }
+  /** the shop fronts of a quarter come (openings and units as in buildings.js) */
+  put(gates, units) {
+    const by = new Map(); for (const G of gates) { let q = this.gates.get(G.B.id); if (!q) this.gates.set(G.B.id, q = []); q.push(G); const k = G.B.id*4096+G.f.k*64; let m = by.get(k); if (!m) by.set(k, m = []); m.push(G); }
+    for (const q of units) { if (q.u.kind === 'rent' && !q.u.real) q.rent = true; const gates = (by.get(q.B.id*4096+q.f.k*64) || []).filter(G => G.f === q.f && G.o.c >= q.u.a && G.o.c < q.u.b), e = { id:q.u.id, unit:q, u:q.u, kind:q.u.kind, B:q.B, f:q.f, gates, x:q.x, z:q.z, room:null }; let h = this.houses.get(q.B.id); if (!h) this.houses.set(q.B.id, h = { B:q.B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(q.x, q.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
+    for (const G of gates) if (G.o.name === 'door_office' && G.B.play && !G.B.army && !G.B.lm) this.lobby(G);
   }
   /** the hall behind the glass doors of an office house: as wide as the shops beside it let it be, up to 5 m on each side of the door */
   lobby(G) { const { B, f, o } = G, W = f.W || 3.2, t = (o.a+o.b)/2; let a = Math.max(0, t-5), z = Math.min(f.L, t+5); for (const u of f.units || []) { if (u.b*W <= t+.3) a = Math.max(a, u.b*W); if (u.a*W >= t-.3) z = Math.min(z, u.a*W); } if (z-a < 2.6) return; const u = { id:4e6+B.id, kind:'lobby', he:B.name?.[0] || '', en:B.name?.[1] || '' }, q = { u, B, f, a, b:z, x:G.x, z:G.z, y:G.y }, e = { id:u.id, unit:q, u, kind:'lobby', B, f, gates:[G], x:G.x, z:G.z, room:null, lobby:true }; let h = this.houses.get(B.id); if (!h) this.houses.set(B.id, h = { B, l:[], done:false }); h.l.push(e); e.house = h; this.list.push(e); const k = this.key(G.x, G.z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(e); }
+  /** and go again; S = Set with the numbers of the houses */
+  drop(S) { const K = new Set(); for (const e of this.list) if (S.has(e.B.id)) K.add(this.key(e.x, e.z)); const stay = e => !S.has(e.B.id); this.list = this.list.filter(stay); for (const k of K) { const c = this.cells.get(k).filter(stay); if (c.length) this.cells.set(k, c); else this.cells.delete(k); } for (const id of S) { this.gates.delete(id); this.houses.delete(id); } }
   key(x, z) { return Math.floor(x/32)*8192+Math.floor(z/32); }
   /** calls f(entry, square of the distance) for everything within r metres */
   near(x, z, r, f) { for (let i = Math.floor((x-r)/32); i <= Math.floor((x+r)/32); i++) for (let j = Math.floor((z-r)/32); j <= Math.floor((z+r)/32); j++) { const L = this.cells.get(i*8192+j); if (L) for (const e of L) { const d = (e.x-x)**2+(e.z-z)**2; if (d < r*r) f(e, d); } } }

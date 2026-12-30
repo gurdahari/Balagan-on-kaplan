@@ -1,7 +1,7 @@
 // The hero's home: where it is, what hangs in the stairwell, letters, visitors, what the things say. Everything is made up; no address, no name of the owner.
 // {a|b} = said by a man | by a woman. The player is addressed without gender.
-/** the house, found by its middle; T = metres along its front to the middle of the entrance, BACK = where the rear wall starts seen from there */
-export const HOUSE = { x:-630.65, z:-157.2, T:11.69, BACK:10.37, front:0, rear:10 };
+/** the house, found by its middle; T = metres along its front to the middle of the entrance, BACK = where the rear wall starts seen from there; door = the middle of the entrance [x, height, z, direction x, z], gf, fh = heights of the floors, measured at the house: the home is on the map before its quarter is loaded */
+export const HOUSE = { x:-630.65, z:-157.2, T:11.69, BACK:10.37, front:0, rear:10, door:[-637.0788, 2.0312, -153.7384, -.23196, .97273], gf:3.4, fh:3.0025 };
 /** gap in the hedge of the front garden, so that a straight path leads to the entrance; w = half its width */
 export const WAY = { x:-638.04, z:-149.70, w:1.15 };
 /** heights of the floors from the pavement: entrance hall, first to fourth floor */
@@ -14,9 +14,9 @@ export function openings(B) {
 export const SIGNS = {
   /** next to the stairs, one per floor */
   stairs:[
-    { k:1, at:.0, t:['נא לא להשאיר','אופניים במדרגות.','תודה, ועד הבית'], w:.36, h:.26 },
-    { k:2, at:.35, t:['מי שלוקח לי את העיתון:','לפחות להחזיר','את התשבץ. קומה 2'], w:.38, h:.26, col:'#fff3b8' },
-    { k:3, at:-.3, t:['כאן אין מעלית.','זה לא כושר,','זה שכר דירה.'], w:.34, h:.25, col:'#dff0ea' },
+    { k:1, at:.93, t:['נא לא להשאיר','אופניים במדרגות.','תודה, ועד הבית'], w:.36, h:.26 },
+    { k:2, at:-.93, t:['מי שלוקח לי את העיתון:','לפחות להחזיר','את התשבץ. קומה 2'], w:.38, h:.26, col:'#fff3b8' },
+    { k:3, at:.93, t:['כאן אין מעלית.','זה לא כושר,','זה שכר דירה.'], w:.34, h:.25, col:'#dff0ea' },
   ],
   /** doors of the neighbours: two per floor from the first floor on, left and right */
   doors:[
@@ -61,7 +61,7 @@ export const LETTERS = {
   power:{ k:'bill', n:180, t:x('חשבון חשמל', 'Electricity bill'), s:[x('לתקופה שבה, לפי הנתונים, המזגן גר לבד.', 'For the period in which, according to our data, the air conditioner lived alone.')] },
   town:{ k:'bill', n:240, t:x('ארנונה', 'City rates'), s:[x('תודה על המגורים בעיר שלא ישנה. כמעט ארבעים מטר, כולל המרפסת, כולל העציצים.', 'Thank you for living in the city that never sleeps. Almost forty square metres, balcony included, plants included.')] },
   water:{ k:'bill', n:95, t:x('חשבון מים', 'Water bill'), s:[x('ארבע דקות מקלחת זה מספיק. אנחנו יודעים.', 'Four minutes of shower are enough. We know.')] },
-  house:{ k:'bill', n:120, t:x('ועד הבית', 'House committee'), s:[x('מאה עשרים. בשביל זה יש אור במדרגות, ארבעים שניות.', 'One hundred and twenty. For that there is light on the stairs, for forty seconds.')] },
+  house:{ k:'bill', n:120, t:x('ועד הבית', 'House committee'), s:[x('מאה עשרים. בשביל זה יש אור במדרגות, דקה שלמה.', 'One hundred and twenty. For that there is light on the stairs, for a whole minute.')] },
   fine:{ k:'fine', n:250, t:x('הודעת קנס', 'Notice of a fine'), s:[x('נהיגה שלא תאמה את הרחוב. מצורפת תמונה. הצד הזה פחות מחמיא.', 'Driving that did not suit the street. Photo enclosed. Not the best side.'), x('הפרעה לסדר הציבורי. הסדר הציבורי נפגע ומבקש התנצלות.', 'Disturbing the public order. The public order is hurt and asks for an apology.')] },
   open:{ k:'bill', t:x('תזכורת מהמסעדה', 'Reminder from the restaurant'), s:[x('יצאת מהר, והחשבון נשאר לשבת. הוא עוד פה.', 'You left in a hurry and the bill stayed at the table. It is still here.')] },
   thanks:{ k:'card', t:x('גלויית תודה', 'A thank-you card'), s:[x('עצרת כשכולם המשיכו ללכת. לא ידעתי איך קוראים לך, אז כתבתי ״קומה שלוש״. תודה.', 'You stopped when everybody walked on. I did not know your name, so I wrote "third floor". Thank you.'), x('היה לי יום רע, ואז היה לי יום פחות רע. החלק השני זה בזכותך.', 'I had a bad day, and then a less bad one. The second part is thanks to you.'), x('סבתא שלי אומרת שאנשים טובים יש רק בשכונה שלה. אמרתי לה שיש עוד אחת.', 'My grandmother says good people live only in her neighbourhood. I told her there is one more.')] },
@@ -81,7 +81,7 @@ export const OUTFITS = [
 ];
 /** adverts on the laptop: [title, price a month, small print] */
 export const ADS = [
-  [x('חדר מדרגות מרווח, ליד הבימה', 'Spacious stairwell near Habima'), 4900, x('תאורה: ארבעים שניות. שכנים: כל הזמן.', 'Light: forty seconds. Neighbours: always.')],
+  [x('חדר מדרגות מרווח, ליד הבימה', 'Spacious stairwell near Habima'), 4900, x('תאורה: דקה. שכנים: כל הזמן.', 'Light: one minute. Neighbours: always.')],
   [x('סטודיו 14 מ״ר, ״כמעט ים״', 'Studio, 14 square metres, "almost sea"'), 6200, x('רואים את הים מהגג של השכן ממול, אם הוא מסכים.', 'One sees the sea from the roof of the neighbour opposite, if he agrees.')],
   [x('מרפסת סגורה בפלורנטין', 'Closed balcony in Florentin'), 5400, x('שותפים: שלושה, גיטרה: אחת, כיור: בקרוב.', 'Flatmates: three, guitar: one, sink: soon.')],
   [x('״וינטג׳״. שני חדרים, בלי מעלית', '"Vintage". Two rooms, no lift'), 8100, x('הצנרת מקורית. גם הבעלים.', 'Original pipes. Original owner.')],
