@@ -3,7 +3,7 @@
 //   node tools/dialogue/check.mjs --notes      every note in full (possible slips, close to another line)
 //   node tools/dialogue/check.mjs --read road cutoff [f]   the lines as they are heard (from a man, or f = from a woman), to read aloud
 //   node tools/dialogue/check.mjs --words road             the words a file leans on, to hear what is said too often
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import * as W from './words.mjs';
@@ -19,13 +19,15 @@ const NIKUD = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, HEB = /[\u
 const bare = s => heard(s).replace(/״[^״]*״/g, ' ');
 
 // ---------------------------------------------------------------- read every file into one list of units {file, kind, id, he, en, o, type}
-const units = [], kinds = new Map(), camps = [], talks = [], files = [];
+const units = [], kinds = new Map(), talks = [], files = [], links = [];
 const push = (file, type, kind, id, he, en, o = {}) => units.push({ file, type, kind, id, he, en, o });
 const { SLOGANS, CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js'));
 let TAGS = null;
-for (const file of readdirSync(DIR).filter(f => f.endsWith('.js')).sort()) {
+const index = readFileSync(path.join(DIR, 'index.js'), 'utf8');
+for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'index.js').sort()) {
+  if (!index.includes(`'./${file}'`)) errors.push(`${file} is missing in index.js`);
   let m; try { m = await load(path.join(DIR, file)); } catch (e) { errors.push(`${file}: does not load, ${e.message}`); continue; }
-  files.push(file); if (m.TAGS) TAGS = m.TAGS;
+  files.push(file); if (m.TAGS) TAGS = m.TAGS; for (const [a, b] of Object.entries(m.REPLY || {})) links.push([file, a, b]);
   const F = { file, id:'-' };
   for (const [kind, rows] of Object.entries(m.LINES || {})) {
     if (kinds.has(kind)) err(F, `kind "${kind}" is also in ${kinds.get(kind).file}`); else kinds.set(kind, { file, n:rows.length });
@@ -92,6 +94,7 @@ for (const u of units) {
   if (o.reply && !u.replyOk) u.replyWant = o.reply;
 }
 for (const u of units) if (u.replyWant && !kinds.has(u.replyWant)) err(u, `reply "${u.replyWant}": there is no such kind`);
+for (const [file, a, b] of links) for (const k of [a, b]) if (!kinds.has(k)) (/^re_/.test(k) && !files.includes('replies.js') ? notes : errors).push(`${file} REPLY: there is no kind "${k}"`);
 for (const u of units) if (u.type === 'line' && /^re_/.test(u.kind)) { if (!u.o.who) err(u, 'an answer needs who'); if (!u.o.tags) err(u, 'an answer needs tags'); }
 
 // ---------------------------------------------------------------- close to another line: shared pieces of four letters, by an index so that thousands of lines take a second
