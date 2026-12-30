@@ -19,7 +19,7 @@ function cut(P, I, out, tag, friction, size = 64) {
 const DROP = ['gt', 'gv', 'gh', 'gl', 'gi', 'walls', 'wallk', 'cv', 'cn', 'ck', 'cs', 'marks', 'ml', 'ar', 'al', 'fn', 'fk', 'hf'];   // used up here, the page does not need them
 export class Maker {
   /** base: base pack; info: the list of ground materials (tex/mat.json); quality: the shared switches of the preset (Q) */
-  constructor(base, info, quality) { Object.assign(Q, quality); this.sb = base.buf; this.city = new City({ meta:base.meta, buf:{ tg:base.buf.tg } }, true); this.list = base.meta.quarters; const tex = { info }; this.ground = new Ground(this.city, tex, null, true); this.houses = new Buildings(this.city, tex, null, null, true); }
+  constructor(base, info, quality) { Object.assign(Q, quality); this.sb = base.buf; this.city = new City({ meta:base.meta, buf:{ tg:base.buf.tg, tx:base.buf.tx, tf:base.buf.tf } }, true); this.list = base.meta.quarters; const tex = { info }; this.ground = new Ground(this.city, tex, null, true); this.houses = new Buildings(this.city, tex, null, null, true); }
   static ready() { return Buildings.load(); }
   /** the far view of the whole city (world/afar.js) */
   far() { return farBlocks({ T:(x, z) => this.city.T(x, z), buf:this.sb, meta:this.city.meta }, this.list); }

@@ -63,13 +63,15 @@ export class Rack {
   take(n) { let b = -1; for (let i = 0; i < this.f.length; i++) if (this.f[i][1] >= n && (b < 0 || this.f[i][1] < this.f[b][1])) b = i; if (b < 0) return -1; const q = this.f[b], s = q[0]; q[0] += n; q[1] -= n; if (!q[1]) this.f.splice(b, 1); return s; }
   give(s, n) { if (!n) return; const F = this.f; let i = 0; while (i < F.length && F[i][0] < s) i++; F.splice(i, 0, [s, n]); if (i+1 < F.length && s+n === F[i+1][0]) { F[i][1] += F[i+1][1]; F.splice(i+1, 1); } if (i && F[i-1][0]+F[i-1][1] === s) { F[i-1][1] += F[i][1]; F.splice(i, 1); } }
   grow(n) { const o = this.n; this.n = n; this.give(o, n-o); }
+  /** how long the row must be so that n more fit at its end: an eighth longer, or just what is missing */
+  room(n) { const e = this.f[this.f.length-1]; return Math.ceil(Math.max(this.n*1.125, this.n-(e && e[0]+e[1] === this.n ? e[1] : 0)+n)); }
 }
 const GT = new Map([[Float32Array, 5126], [Int8Array, 5120], [Uint8Array, 5121], [Int16Array, 5122], [Uint16Array, 5123]]), SLICE = 1 << 19;
 export class Pool {
-  /** spec: { name:[Type, size, normalized] }, o.cls: per class { far: metres, sun:[a,b,c] } what the three sun maps take: 0 nothing, 1 faces towards the sun, 2 faces away from it, 3 undersides; nv, ni: room at the start */
+  /** spec: { name:[Type, size, normalized] }, o.cls: per class { far: metres, sun:[a,b,c] } what the three sun maps take: 0 nothing, 1 faces towards the sun, 2 faces away from it, 3 undersides; nv, ni: room at the start; without them the pool gives all its memory back whenever it is empty */
   constructor(R, name, mat, spec, o = {}) {
     this.r = R.r; this.ctx = R.r.getContext(); this.spec = spec; const cls = this.cls = o.cls || [{ far:1e9, sun:[0,0,0] }]; this.V = new Rack(0); this.I = new Rack(0); this.B = {}; this.blocks = []; this.nc = this.ng = this.nl = 0; this.stale = false; this.back = !!o.back; this.reach = 1; this.bytes = 0;
-    const geo = this.geo = new THREE.BufferGeometry(); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); const m = this.mesh = new THREE.Mesh(geo, mat); m.name = name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = cls.some(c => c.sun[0]|c.sun[1]|c.sun[2]); m.receiveShadow = true; m.multi = this; if (o.depth) m.customDepthMaterial = o.depth; if (o.order) m.renderOrder = o.order; this.size(o.nv || 1 << 16, o.ni || 1 << 17);
+    const geo = this.geo = new THREE.BufferGeometry(); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6); const m = this.mesh = new THREE.Mesh(geo, mat); m.name = name; m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = cls.some(c => c.sun[0]|c.sun[1]|c.sun[2]); m.receiveShadow = true; m.multi = this; if (o.depth) m.customDepthMaterial = o.depth; if (o.order) m.renderOrder = o.order; this.bare = !o.nv; this.busy = 0; this.size(o.nv || 0, o.ni || 0);
   }
   /** room for nv corners and ni indices on the graphics card; what is there already is copied over */
   size(nv, ni) {
@@ -108,11 +110,11 @@ export class Pool {
   add(c) { let i = this.cls.findIndex(c => c.idle); if (i < 0) i = this.cls.push(null)-1; this.cls[i] = c; if (c.sun[0]|c.sun[1]|c.sun[2]) this.mesh.castShadow = true; return i; }
   /** brings a block to the graphics card, a slice at a time, and shows it. Its arrays are let go afterwards, only the tables stay */
   *put(b) {
-    const gl = this.ctx; let v0 = this.V.take(b.nv), i0 = this.I.take(b.ni); if (v0 < 0 || i0 < 0) { if (v0 >= 0) this.V.give(v0, b.nv); if (i0 >= 0) this.I.give(i0, b.ni); this.size(v0 < 0 ? Math.ceil(this.V.n*1.5)+b.nv : this.V.n, i0 < 0 ? Math.ceil(this.I.n*1.5)+b.ni : this.I.n); v0 = this.V.take(b.nv); i0 = this.I.take(b.ni); }
+    const gl = this.ctx; let v0 = this.V.take(b.nv), i0 = this.I.take(b.ni); this.busy++; if (v0 < 0 || i0 < 0) { if (v0 >= 0) this.V.give(v0, b.nv); if (i0 >= 0) this.I.give(i0, b.ni); this.size(v0 < 0 ? this.V.room(b.nv) : this.V.n, i0 < 0 ? this.I.room(b.ni) : this.I.n); v0 = this.V.take(b.nv); i0 = this.I.take(b.ni); }
     const h = { v0, i0, nv:b.nv, ni:b.ni, gs:b.gs, gc:b.gc, gl:b.gl, gb:b.gb, gk:b.gk, ga:b.ga, top:b.top, lb:b.lb, cb:b.cb, cg:b.cg, cl:b.cl }, send = function* (to, buf, a, at) { const w = a.BYTES_PER_ELEMENT, n = SLICE/w; for (let o = 0; o < a.length; o += n) { gl.bindBuffer(to, buf); gl.bufferSubData(to, (at+o)*w, a, o, Math.min(n, a.length-o)); gl.bindBuffer(to, null); yield; } };
-    for (const k in this.spec) yield* send(gl.ARRAY_BUFFER, this.B[k], b.A[k], v0*this.spec[k][1]); const J = b.J; for (let i = 0; i < J.length; i++) J[i] += v0; yield; yield* send(gl.COPY_WRITE_BUFFER, this.X, J, i0); b.A = b.J = null; this.blocks.push(h); this.stale = true; return h;
+    for (const k in this.spec) yield* send(gl.ARRAY_BUFFER, this.B[k], b.A[k], v0*this.spec[k][1]); const J = b.J; for (let i = 0; i < J.length; i++) J[i] += v0; yield; yield* send(gl.COPY_WRITE_BUFFER, this.X, J, i0); b.A = b.J = null; this.blocks.push(h); this.busy--; this.stale = true; return h;
   }
-  drop(h) { const i = this.blocks.indexOf(h); if (i < 0) return; this.blocks.splice(i, 1); this.V.give(h.v0, h.nv); this.I.give(h.i0, h.ni); this.stale = true; }
+  drop(h) { const i = this.blocks.indexOf(h); if (i < 0) return; this.blocks.splice(i, 1); this.V.give(h.v0, h.nv); this.I.give(h.i0, h.ni); this.stale = true; if (this.bare && !this.blocks.length && !this.busy) { for (const k in this.B) this.ctx.deleteBuffer(this.B[k]); this.ctx.deleteBuffer(this.X); this.B = {}; this.X = null; this.V = new Rack(0); this.I = new Rack(0); this.bytes = 0; } }
   /** leaves a block out for a while, or takes it in again */
   show(h, on) { const i = this.blocks.indexOf(h); if (on === i >= 0) return; if (on) this.blocks.push(h); else this.blocks.splice(i, 1); this.stale = true; }
   /** the tables of all blocks in one, as pick() reads them */

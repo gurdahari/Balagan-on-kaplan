@@ -12,7 +12,7 @@ export class Quarters {
   /** base: base pack, info: materials of the ground (tex/mat.json); packs: Map with all packs = test mode, everything happens at once on this page */
   constructor(g, pack, info, packs = null) {
     this.g = g; this.users = []; this.holds = new Set(); this.list = pack.meta.quarters.map(([i, j, houses, boxes]) => ({ ...frame(i, j), houses:null, n:houses, boxes, state:0, own:{}, on:new Set(), d:1e9, e:1e9, meta:null, buf:null, made:null })); this.all = this.list.slice(); this.lone = []; this.map = new Map(this.list.map(q => [q.i*4096+q.j, q])); { let t = 0; this.list.forEach((q, n) => { q.t0 = t; q.tn = pack.buf.tn[n]; t += q.tn; }); } this.job = null; this.asked = 0; this.ms = 3; this.last = null; this.vx = this.vz = 0; this.t = 0; this.busy = false; this.packs = packs; this.time = { load:0, long:0, made:0, bytes:0, n:0 };
-    const bare = { meta:{ terrain:pack.meta.terrain, areas:pack.meta.areas, styles:pack.meta.styles, eras:pack.meta.eras, kinds:pack.meta.kinds, quarters:pack.meta.quarters }, buf:{ tg:pack.buf.tg, sb:pack.buf.sb, sc:pack.buf.sc } }, quality = { ...Q };
+    const bare = { meta:{ terrain:pack.meta.terrain, areas:pack.meta.areas, styles:pack.meta.styles, eras:pack.meta.eras, kinds:pack.meta.kinds, quarters:pack.meta.quarters }, buf:{ tg:pack.buf.tg, tx:pack.buf.tx, tf:pack.buf.tf, sb:pack.buf.sb, sc:pack.buf.sc } }, quality = { ...Q };
     if (packs) { this.maker = new Maker(bare, info, quality); this.far = this.maker.far(); this.ready = Promise.resolve(); return; }
     this.ready = new Promise((ok, no) => { const w = this.w = new Worker(new URL('./qworker.js', import.meta.url), { type:'module' }); w.onerror = e => no(new Error('worker '+(e.message || ''))); w.onmessage = e => { const m = e.data; if (m.ready) return ok(); if (m.far) { this.far = m.far; return; } this.came(m); }; w.postMessage({ base:bare, info, quality }); });
   }
@@ -33,9 +33,9 @@ export class Quarters {
   /** asks for what will be needed first, before anybody is there to take it */
   prime(x, z, r) { if (this.packs) return; for (const q of this.all.map(q => [gap(q, x, z), q]).filter(e => e[0] < r).sort((a, b) => a[0]-b[0])) if (q[1].state === 0) this.ask(q[1]); }
   wants(q, u, r = this.reach(u)) { return q.d < r || q.k && q.h < r; }
-  /** the next thing to do: the nearest quarter first, there in the order of the users. Things that are out of reach go when nothing is missing, or when they are far out */
+  /** the next thing to do: the nearest quarter first, there in the order of the users. Things that are out of reach go when nothing is missing; after a jump, when they are far out, they go first and leave their room to what comes */
   next() {
-    const R0 = this.users.map(u => this.reach(u)); let best = null, bd = 1e9, ask = null, ad = 1e9;
+    const R0 = this.users.map(u => this.reach(u)); let best = null, bd = 1e9, ask = null, ad = 1e9; const gone = this.gone(R0, 64); if (gone) return gone;
     for (const q of this.all) {
       const d = Math.min(q.d, q.h), U = this.of(q), R = q.lone ? [U[0].r] : R0; for (let i = 0; i < U.length; i++) {
         const u = U[i]; if (q.on.has(u.name) || !this.wants(q, u, R[i])) continue; if (!u.base) {
@@ -45,7 +45,11 @@ export class Quarters {
       }
     }
     if (ask && this.packs) { this.ask(ask); return this.next(); } if (ask && this.asked < ASK) this.ask(ask); if (best) return best;
-    for (const q of this.all) { if (!q.on.size && q.state !== 2) continue; const U = this.of(q), R = q.lone ? [U[0].r] : R0, out = i => q.e > R[i]+LAG && !(q.k && q.h < R[i]) && q.d > R[i]; if (q.state === 2 && U.every((u, i) => u.base || !q.on.has(u.name) && out(i))) { this.drop(q); continue; } for (let i = U.length-1; i >= 0; i--) if (q.on.has(U[i].name) && out(i)) return { q, u:U[i], free:true }; }
+    return this.gone(R0, 0);
+  }
+  /** the next thing that nobody needs any more; far: metres that it has to lie beyond its reach */
+  gone(R0, far) {
+    for (const q of this.all) { if (!q.on.size && q.state !== 2) continue; const U = this.of(q), R = q.lone ? [U[0].r] : R0, out = i => q.e > R[i]+LAG+far && !(q.k && q.h < R[i]) && q.d > R[i]; if (q.state === 2 && U.every((u, i) => u.base || !q.on.has(u.name) && out(i))) { this.drop(q); continue; } for (let i = U.length-1; i >= 0; i--) if (q.on.has(U[i].name) && out(i)) return { q, u:U[i], free:true }; }
     return null;
   }
   ask(q) { if (this.packs) { const p = this.packs.get(q.key); if (!p) { q.state = 3; return; } const t = performance.now(), m = q.lone ? { key:q.key, ...parts(p, q => !always(q)) } : this.maker.make({ ...frame(q.i, q.j), meta:p.meta, buf:{ ...p.buf } }); m.ms = performance.now()-t; q.state = 1; this.asked++; this.came(m); return; } this.asked++; q.state = 1; this.w.postMessage({ key:q.key, lone:q.lone }); }
