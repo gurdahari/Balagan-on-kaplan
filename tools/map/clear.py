@@ -23,6 +23,19 @@ def entrances(B, doors):
     """zones in front of all doors of houses and shops (inputs/doors.json, read from the running game: house, x, y, direction to the street, 1 = shop) and of the rooms that are open"""
     f = os.path.join(HERE, 'inputs/doors.json'); D = [(d[1], d[2], d[3], d[4], .8) for d in json.load(open(f)) if d[0] < len(B) and not B[d[0]].get('gone')] if os.path.exists(f) else []
     D += [(d['x'], d['y'], math.cos(d['a']), math.sin(d['a']), 1.2) for d in doors]; return D, [Polygon([(x+nx*u-ny*v, y+ny*u+nx*v) for u, v in ((.05, -w), (2.1, -w), (2.1, w), (.05, w))]) for x, y, nx, ny, w in D]
+def apart(P, along=5.6, beside=2.25):
+    """bays do not lie in each other: 5.6 m from middle to middle in one line, 2.25 m side by side; cars win against empty bays"""
+    G = {}; out = {}; n = 0
+    for i in sorted(range(len(P)), key=lambda i: P[i][3] == 0):
+        p = P[i]; c, s = math.cos(p[2]), math.sin(p[2]); k = int(p[0]//6), int(p[1]//6); hit = False
+        for q in (q for a in (-1, 0, 1) for b in (-1, 0, 1) for q in G.get((k[0]+a, k[1]+b), ())):
+            dx, dy = q[0]-p[0], q[1]-p[1]; t = abs(math.cos(p[2]-q[2]))
+            if t > .94: hit = abs(dx*c+dy*s) < along-.02 and abs(dy*c-dx*s) < beside-.02
+            else: hit = car(p, 2.4, 1.).intersects(car(q, 2.4, 1.))
+            if hit: break
+        if hit: n += 1; continue
+        G.setdefault(k, []).append(p); out[i] = p
+    return [out[i] for i in sorted(out)], n
 def run(B, doors, props, park, S, links, shut, holes, bad):
     road = flat(S['road']); rt = STRtree(road); K = [LineString(r.coords) for p in road for r in [p.exterior]+list(p.interiors)]; kt = STRtree(K); pave = STRtree([p for k in ('sidewalk',) for p in flat(S[k])]); H = [b['p'] for b in B if not b.get('gone')]; ht = STRtree(H); C = lane_points(links, shut); lt = STRtree(shapely.points(C)); D, Z = entrances(B, doors); zt = STRtree(Z); n = collections.Counter(); out = collections.defaultdict(list); grid = {}
     def on_road(x, y): return len(rt.query(Point(x, y), predicate='within')) > 0
@@ -68,4 +81,5 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
         c = car(p); q = gt.query(c, predicate='dwithin', distance=.02)
         if p[3] and (len(lt.query(c, predicate='dwithin', distance=.93)) or len(ht.query(c.buffer(-.1), predicate='intersects')) or len(zt.query(c, predicate='intersects')) or len(q) or c.intersects(holes)): n['car away'] += 1; continue
         P.append(p)
+    P, m = apart(P); n['bay too close', 'gone'] = m
     print('nothing in the way:', {(' '.join(k) if isinstance(k, tuple) else k): v for k, v in n.most_common()}); return dict(out), P
