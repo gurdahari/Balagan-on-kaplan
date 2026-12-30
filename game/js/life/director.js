@@ -20,7 +20,7 @@ const LOOSE = { bouquet:'bouquet', rose:'flower', phone:'phone', wallet:'wallet'
 class Off {
   constructor(S, id, q, sex) { this.S = S; this.id = id; this.q = q; this.off = true; this.over = false; this.moving = false; const o = this, v = q.voice, m = typeof v === 'string' ? null : S.D.stage.at(S.P, [v[0], .2]); this.p = { id:9000+Math.floor(R()*900), sex, mood:q.mood ?? .4, temper:.5, role:q.who || 'neutral', say:0, height:m ? .3 : 1.72, gone:false, av:null, get x() { return m ? m[0] : S.A[v]?.x ?? S.x; }, get y() { return m ? S.y+v[1] : (S.A[v]?.y ?? S.y)+.3; }, get z() { return m ? m[1] : S.A[v]?.z ?? S.z; }, get d2() { const P = S.g.player.pos; return dist2(this.x, this.z, P.x, P.z); } }; }
   get x() { return this.p.x; } get y() { return this.p.y; } get z() { return this.p.z; } get sex() { return this.p.sex; } get head() { return this.p.y+this.p.height; }
-  say(q, o = {}, you) { this.p.mood = o.shout ? .9 : o.mood ?? this.q.mood ?? .4; this.p.say = 0; const to = you || this.S.who(o.to || this.q.to || Object.keys(this.S.A)[0]); return this.S.g.scape.talk.line(this.p, o.shout ? [q[0], q[1], q[2], { ...q[3], shout:true }] : q, to?.sex || 'm'); }
+  say(q, o = {}, you) { this.p.mood = o.shout ? .9 : o.mood ?? this.q.mood ?? .4; this.p.say = 0; const to = you || this.S.who(o.to || this.q.to || Object.keys(this.S.A)[0]); const l = this.S.g.scape.talk.line(this.p, o.shout ? [q[0], q[1], q[2], { ...q[3], shout:true }] : q, to?.sex || 'm'); this.S.hush(l); return l; }
   look() {} hear() {} face() {} act() { return 0; } pose() {} arms() {} halt() {} free() { this.over = true; this.p.gone = true; }
 }
 class Scene {
@@ -60,6 +60,8 @@ class Scene {
   verb(r, verb, a, e) { const o = this.def.on, L = this.g.life, id = verb.id ?? verb, to = o && (e?.kind === 'return' && o.back || o[id] || id !== 'greet' && o[GROUP[id]]); if (!to || !this.ready(to) || this.done || this.phase !== 'play' || a && a !== 'player' && a !== L?.me || this.used.has('on:'+to)) return false; this.used.add('on:'+to); this.g.after(.7, () => { if (!this.done) { this.open = false; this.touched = true; this.asked = null; this.jump(to, .1); } }); return true; }
   /** the player takes part */
   choose(q, r) { if (this.done || this.used.has(q[1])) return 0; this.used.add(q[1]); this.touched = true; if (!q[4]?.stay) this.open = false; const A = this.A[r || q[0].split(' ')[0]]; let s = .2; if (A) A.look(this.me, 4); if (q.q) s = this.mine(q.q, A)+.25; if (q[4]?.do) this.hero(q[4].do); this.jump(q[1], s); return s; }
+  /** the talk of others close by waits while somebody speaks in a scene */
+  hush(s = 2) { const K = this.g.scape.talk, T = this.T+(s > 0 ? s : 2); if (this.d > 24) return; K.quiet = Math.max(K.quiet, T+2.5); for (const c of K.S) { const p = c.m[0]; if (p && dist2(p.x, p.z, this.x, this.z) < 144) c.t = Math.max(c.t, T+.8); } }
   mine(q, A) { const t = this.g.scape.talk, P = this.g.player; t.me.say = 0; const s = t.line(t.me, q, A?.sex || 'm'); if (!P.car && !P.sit && !P.f?.busy) P.hero.an.layer?.('gest', 'talk_neutral_1', { once:true, mask:'upper', w:.8, fade:.25 }); return s; }
   hero(clip) { const P = this.g.player, L = this.g.life; if (L?.move) L.move('player', clip); else if (!P.car && !P.sit && !P.f?.busy && !P.seq) { const c = this.g.people.lib.get(clip, 'm'); if (c) P.hero.an.play(clip, { once:!c.loop, next:'loco', fade:.25 }); } }
   // ------------------------------------------------------------------ the clock
