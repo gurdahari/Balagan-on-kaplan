@@ -10,7 +10,7 @@ Channels
   pel   pelvis offset from the idle pose, or from meta `hip` (absolute pelvis position of seated clips)   pelr  pelvis rotation                chest  chest relative to pelvis
   head  head relative to `headref` (0 = chest, 1 = world) neck share is automatic              shl/shr extra shoulder (raise, forward)
   lh/rh hand target position   lhf/rhf finger direction   lhp/rhp palm direction               lhe/rhe elbow pole   lhw/rhw IK weight 0..1
-        frame of lh.. = clip.frame['lh'] : chest | up (chest position, world axes) | pelvis | head | world ; `grip` clips give the grip centre instead of the wrist and
+        frame of lh.. = clip.frame['lh'] : chest | up (chest position, world axes) | pelvis | head | world ; `grip` clips give the grip centre instead of the wrist (hands in `exact`: lhp/rhp = the x axis bodies.js gives to a thing in this hand) and
         lha/rha = axis of the held pole (towards the thumb) instead of the finger direction
         lh2, lh2f, lh2p + lhm: a second track in clip.frame['lh2'], blended in by lhm (0..1); e.g. first track planted in the world, second relative to the chest
         lhs/rhs = elbow freedom in degrees: the elbow is turned around the line shoulder - hand by up to this angle to untwist the forearm
@@ -54,7 +54,7 @@ def pchip(ts, vs, t, period=None):
 class Clip:
     def __init__(s, name, T, fps=24, loop=False, frame=None, speed=0.0, **meta):
         s.name, s.T, s.fps, s.loop, s.speed = name, T, fps, loop, speed; s.ch = {}; s.fn = {}; s.meta = meta
-        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}
+        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.exact = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}
     def k(s, ch, *keys):
         """keys: (t, value) pairs or a single constant value"""
         if len(keys) == 1 and not (isinstance(keys[0], tuple) and len(keys[0]) == 2 and np.ndim(keys[0][1]) > 0): keys = [(0.0, keys[0])]
@@ -235,7 +235,7 @@ class Solver:
                     ps = g(h, res=lambda v: s.home(S, 'grip' if h in c.grip else 'pos', c.frame[h]) / sc); P = o + K.qrot(q, ps * sc) - (trav if c.frame[h] == 'world' else 0) + np.array([0, 1., 0]) * lift[h]
                     palm = K.qrot(qd, unit(g(h+'p', res=lambda v: s.home(S, 'p', fc)))) if c.has(h+'p') else None
                     if h in c.grip:
-                        ax = K.qrot(qd, unit(g(h+'a', res=lambda v: s.home(S, 'a', fc)))); gp, ga = s.grip[S]['p'], s.grip[S]['axis']; lq = frame_from(ga, np.array([0, 1., 0])); hq = K.qmul(frame_from(ax, palm), K.qconj(lq))
+                        ax = K.qrot(qd, unit(g(h+'a', res=lambda v: s.home(S, 'a', fc)))); gp, ga = s.grip[S]['p'], s.grip[S]['axis']; lq = frame_from(ga, np.cross(ga, [1., 0, 0]) if h in c.exact else np.array([0, 1., 0])); hq = K.qmul(frame_from(ax, palm), K.qconj(lq))
                         P0 = P; P = P0 - K.qrot(hq, np.broadcast_to(gp, (F, 3))); aw = g(h+'auto', 0.0)[:, 0]
                         if aw.max() > 0 and c.has(h+'s'):
                             hq0 = hq
