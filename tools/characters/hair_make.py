@@ -33,9 +33,12 @@ def knot(w, h, seed):
     b = np.abs(np.sin((x * 1.5 + y * 1. + .1 * np.sin(y * 12.)) * 3.1416 * 2)); v = np.clip(118 + 26 * a, 20, 235) * (.42 + .58 * b ** .5); return np.stack([v, np.full_like(v, 255)], -1)
 def rings(w, h, seed, n, base):
     """short curls seen from outside: many C and S shaped locks one over the other; base: closed ground behind them"""
-    r = np.random.default_rng(seed); im = Image.new('LA', (w * SS, h * SS), (40, 255 if base else 0)); d = ImageDraw.Draw(im)
+    r = np.random.default_rng(seed); im = Image.new('LA', (w * SS, h * SS), (40, 0)); d = ImageDraw.Draw(im)
+    if base: d.polygon([(0, 0), (w * SS, 0)] + [(i / 16 * w * SS, h * SS * (.80 + .05 * np.sin(i * 2.4) + .04 * np.sin(i * 5.1 + 1))) for i in range(16, -1, -1)], fill=(40, 255))  # closed ground, open towards the hairline
     for i in range(n):
-        x, y = r.uniform(0, w), r.uniform(-6, h + 6); R = r.uniform(8, 15); a0 = r.uniform(0, 6.283); sw = r.choice([-1, 1]); ln = r.uniform(2.6, 5.4); br = r.uniform(.62, 1.05) * (.62 + .38 * i / n)
+        x, y = r.uniform(0, w), r.uniform(-6, h + 6); R = r.uniform(8, 15)
+        if r.uniform(0, 1) < step(y / h, .72, 1.0) * .8: continue
+        a0 = r.uniform(0, 6.283); sw = r.choice([-1, 1]); ln = r.uniform(2.6, 5.4); br = r.uniform(.62, 1.05) * (.62 + .38 * i / n)
         for j in range(9):
             u = (j + .5) / 9 * 2 - 1; t = np.linspace(0, 1, 15); a = a0 + sw * ln * t; q = (R + u * 3.4) * (1 - .42 * t); px, py = x + np.cos(a) * q, y + np.sin(a) * q + 7 * t
             for k in range(14):
