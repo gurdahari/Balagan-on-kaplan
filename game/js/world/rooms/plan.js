@@ -33,6 +33,8 @@ export class Plan {
   near(x, z, r, f) { for (let i = Math.floor((x-r)/32); i <= Math.floor((x+r)/32); i++) for (let j = Math.floor((z-r)/32); j <= Math.floor((z+r)/32); j++) { const L = this.cells.get(i*8192+j); if (L) for (const e of L) { const d = (e.x-x)**2+(e.z-z)**2; if (d < r*r) f(e, d); } } }
   /** size and place of the room of one entry, null when there is none: { x, z, yaw, c, s, w, d, h, y, holes } */
   of(e) { if (!e.house.done) this.house(e.house); return e.plan; }
+  /** the fence of a building site stands in this room or right before its door (the records are older than the house): nobody gets in there */
+  fenced(p) { for (const r of this.b.city.meta.constr || []) for (let i = 1; i < r.length; i++) { const x0 = r[i-1][0], z0 = -r[i-1][1], x1 = r[i][0], z1 = -r[i][1], L = Math.hypot(x1-x0, z1-z0); if (Math.min(x0, x1) > p.x+25 || Math.max(x0, x1) < p.x-25 || Math.min(z0, z1) > p.z+25 || Math.max(z0, z1) < p.z-25) continue; for (let t = .25; t < L; t += .5) { const a = into(p, x0+(x1-x0)*t/L, 0, z0+(z1-z0)*t/L); if (Math.abs(a[0]) < p.w/2 && a[2] < 1.6 && a[2] > -p.d) return true; } } return false; }
   // ------------------------------------------------------------------ one house: the rooms grow until they touch something, real shops first to 5 m, then the lobby, then all at the same time
   house(H) {
     H.done = true; const { B, l } = H, P = [], rank = e => e.u.real ? 2 : e.lobby ? 1 : 0; l.sort((a, b) => rank(b)-rank(a) || a.id-b.id);
@@ -47,7 +49,7 @@ export class Plan {
       P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
     }
     for (const [who, far] of [[p => p.e.u.real, 5], [p => p.e.lobby, 7.6], [() => true, 99]]) for (let go = P.filter(who); go.length;) { const keep = []; for (const p of go) { const w = Math.min(p.want, far); if (p.d >= w-.01) continue; const d = p.d; p.d = Math.min(w, d+.5); if (P.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; }
-    const ok = []; for (const p of P) { if (p.e.lobby && p.d < 4.4 || ok.some(q => touch(p, q))) continue; ok.push(p); p.e.plan = p; }
+    const ok = []; for (const p of P) { if (p.e.lobby && (p.d < 4.4 || this.fenced(p)) || ok.some(q => touch(p, q))) continue; ok.push(p); p.e.plan = p; }
   }
   /** an upper floor: along the side of the house where it gets largest, windows at z = 0. null when the house is too narrow */
   floor(B, n) {

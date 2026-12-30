@@ -58,8 +58,8 @@ export class Acts {
   /** everything that can be done at a place: [{ id, he, en, text, do }] */
   list(R, s) {
     const L = [], add = (id, o, f, more = '') => L.push({ id, he:o.he+more, en:o.en+more, text:tr(o)+more, do:f }), G = s.of && GOODS[s.of], n = G && (R.pick[s.of] ??= Math.floor(R.m.w*97%G.length)), k = R.keeper && R.keeper.state === 'post' && R.keeper.alive ? R.keeper : null, next = () => { if (G.length > 1) add('other', X.other, () => { R.pick[s.of] = n+1; this.g.sound.play('ui_click', { vol:.35 }); }); };
+    if (s.do && OWN[s.do]) { if (OWN[s.do][0](this, R, s)) add(s.do, DESK[s.do], () => OWN[s.do][1](this, R, s)); if (s.name === 'till' && k) add('hello', DO.hello, () => this.talk(R)); return L; }
     if (s.name === 'till') { if (this.basket.length && this.of === R) { add('pay', X.pay, () => this.pay(R), ` · ${nis(this.sum())}`); if (!R.asked) add('deal', X.deal, () => this.deal(R)); add('back', X.back, () => { this.basket.length = 0; this.g.sound.play('plastic_drop_1', { vol:.4 }); }); } else if (k) { if (G) { const q = G[n%G.length]; add('buy', { he:X.buy.he+q.he, en:X.buy.en+q.en }, () => this.buy(R, q), ` · ${nis(cents(q.nis*(R.deal || 1)))}`); next(); } if (!R.asked && G) add('deal', X.deal, () => this.deal(R)); else add('hello', DO.hello, () => this.talk(R)); } return L; }
-    if (s.do && OWN[s.do]) { if (OWN[s.do][0](this, R, s)) add(s.do, DESK[s.do], () => OWN[s.do][1](this, R, s)); return L; }
     if (s.do) { const D = DO[s.do] || DESK[s.do]; if (D && !(s.occ && D.sit)) add(s.do, D, () => this.start(R, s, D), D.nis ? ` · ${nis(D.nis)}` : ''); }
     if (s.name === 'look' && G) { const q = G[n%G.length]; add('take', { he:X.take.he+q.he, en:X.take.en+q.en }, () => this.take(R, q), ` · ${nis(q.nis)}`); next(); } return L;
   }
