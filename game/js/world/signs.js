@@ -4,6 +4,7 @@ import { THREE, U, std } from '../render/shared.js';
 import { hash, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { KINDS, PAL, NEON, LOOK } from '../../data/shops.js';
 import { BRANDS } from '../../data/brands.js';
+import { FRONTS } from '../../data/fronts.js';
 import { PAPER, BIG, WORD, GLOW, CHALK } from '../../data/windows.js';
 import { HOURS, SHABBAT } from '../../data/rooms.js';
 let A = null, tex = null, L = null, texL = null; const M = {};                // L = marks of the real brands: one picture, colour and distance to the edge (tools/signs/mark.py)
@@ -18,7 +19,7 @@ export const marksReady = Promise.all([loadJSON('assets/tex/brands.json'), page 
 }).catch(e => console.warn('brands', e));
 /** the look of a real shop, or null: u = { he, en, real } */
 const looks = new Map();
-export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : null; looks.set(k, r); } return BRANDS.real ? r : null; }
+export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : FRONTS.of(u.he, u.en); looks.set(k, r); } return BRANDS.real ? r : null; }
 /** names on the signs: with BRANDS.real = false a real brand gets its invented name */
 export const names = u => { if (BRANDS.real || !u.real) return u; const p = BRANDS.list[BRANDS.of(u.he, u.en)]?.plain; return p ? { ...u, he:p[0], en:p[1] } : u; };
 const FAT = { bellefair:.10, amatic:.10, gveret:.11, solitreo:.09, assistant:.08, miriam:.05, frank:.03, karantina:.02 };   // thin fonts get thicker letters
@@ -71,7 +72,7 @@ export class Signs {
     const g = hx(b.board), ink = hx(b.ink), k = b.sign, P = [s.x, s.y, s.z, s.yaw, s.z1+.012], dim = k === 'letters' && lum(ink) < .14 && lum(g) > .3, lt = dim ? 5 : LIT[k] ?? 2, W = s.w-.24;   // dark letters on a light ground do not shine themselves: light behind them and lamps over the board
     if (k === 'box') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 0); else if (k === 'panel' || dim) this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 1); else if (k !== 'glass' && k !== 'awning') this.board(s.x, s.y, s.z, s.yaw, s.w, s.h, s.z1, g, 2, k === 'neon' ? ink : k === 'halo' ? [1,.78,.48] : [0,0,0]);
     if (k !== 'glass' && k !== 'awning') this.mark(P, b, s.h, W, lt, ink);
-    if (s.blade) { const [x, y, z, yaw] = s.blade, Y = yaw+Math.PI/2, m = b.sym || b.logo, r = Signs.ratio(m) || 2.2, w = r > 1.6 ? .86 : .62, h = r > 1.6 ? .44 : .62; this.board(x, y, z, Y, w, h, .10, g, 8); for (const [a, o] of [[Y, .102], [Y+Math.PI, .002]]) { const Q = [x, y, z, a, o]; if (!m || !this.logo(Q, m, 0, h*.14, h*.72, w*.84, 0, b.mono ? ink : [1,1,1])) this.text(Q, b.font || 'heebo', b.word, 0, h*.36, h*.34, w*.84, ink, 0); } }
+    if (s.blade) { const [x, y, z, yaw] = s.blade, Y = yaw+Math.PI/2, m = b.sym || b.logo, r = Signs.ratio(m) || 2.2, w = r > 1.6 ? .86 : .62, h = r > 1.6 ? .44 : .62; this.board(x, y, z, Y, w, h, .10, g, 8); for (const [a, o] of [[Y, .102], [Y+Math.PI, .002]]) { const Q = [x, y, z, a, o]; if (!m || !this.logo(Q, m, 0, h*.14, h*.72, w*.84, 0, b.mono ? ink : [1,1,1])) this.text(Q, b.font || 'heebo', b.word, 0, h*.36, h*.34, w*.84, ink, k === 'neon' ? 3 : 0); } }
   }
   /** folding board for a shop without tables outside, at the edge of its front */
   easel(x, y, z, yaw, u) { const T = CHALK[u.kind] || CHALK.any, i = Math.floor(hash(u.id*3+1, 77)*T.length); if (A) this.chalk(x, y, z, yaw, T[i], hash(u.id, 78) < .5 ? undefined : [.03,.03,.035]); }
@@ -84,7 +85,10 @@ export class Signs {
   /** what stands on the board: the mark, the mark with the word beside it (sub), or only the word */
   mark(P, b, h, W, lt, ink) {
     const f = b.font || 'heebo', he = HE.test(b.word || ''), c = b.mono ? ink : [1,1,1]; if (Signs.has(b.logo) && !b.sub) { const H = h*(b.word && Signs.ratio(b.logo) < 2.6 ? .76 : .60), w = Math.min(W, H*Signs.ratio(b.logo)), q = w/Signs.ratio(b.logo); return this.logo(P, b.logo, 0, (h-q)/2, q, W, lt, c); }
-    if (!Signs.has(b.logo)) { if (b.word2) this.text(P, 'assistant', b.word2, 0, h*.13, h*.14, W*.9, b.ink2 && lum(hx(b.ink2)) > .02 ? hx(b.ink2) : ink, lt); return this.text(P, f, b.word || b.he || b.en, 0, h*(b.word2 ? .42 : .29), h*(b.word2 ? .38 : .42), W, ink, lt); } const H = h*.42, a = h*.70*Signs.ratio(b.logo), w = Math.min(line(f, b.word).w*H/(he ? M[f].he : M[f].up), W-a-h*.3), T = a+h*.22+w, side = he ? 1 : -1;
+    if (!Signs.has(b.logo)) {
+      const two = b.word2, a = b.icon ? h*.72 : 0, H = h*(two ? .40 : .44), y = h*(two ? .43 : .28), t = this.text(P, f, b.word || b.he || b.en, -a/2, y, H, W-a, ink, lt); if (a) this.text(P, 'icon', b.icon, Math.min(t, W-a)/2+h*.10, h*.16, h*.68, 9, b.ink2 ? hx(b.ink2) : ink, lt);
+      if (two) this.text(P, 'assistant', two, -a/2, h*.14, h*.15, W*.9, b.ink2 && (b.single || lum(hx(b.ink2)) > .02) ? hx(b.ink2) : ink, lt === 3 ? 4 : lt); return t;
+    } const H = h*.42, a = h*.70*Signs.ratio(b.logo), w = Math.min(line(f, b.word).w*H/(he ? M[f].he : M[f].up), W-a-h*.3), T = a+h*.22+w, side = he ? 1 : -1;
     this.logo(P, b.logo, side*(T-a)/2, h*.15, h*.70, W, lt, c); return this.text(P, f, b.word, -side*(T-w)/2, h*.29, H, w, ink, lt);
   }
   /** a shop sign above a front. s = { x y z (middle, lower edge, wall) yaw w h z1, u:{ kind, he, en, real, id }, kit, off, blade } */
