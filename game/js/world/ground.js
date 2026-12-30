@@ -142,13 +142,13 @@ export class Ground {
     const A = this.city.buf.ar; if (!A || !A.length) return; const g = { p:[], n:[], u:[], k:[], i:[] }, T = (x, z) => this.city.T(x, z)+this.markY(x, z)+.013;
     const shaft = [[-.075,0],[.075,0],[.075,3.0],[-.075,3.0]], head = [[-.30,3.0],[.30,3.0],[0,4.4]], side = s => [[[s*.07,1.35],[s*.75,2.15],[s*.75,2.35],[s*.0,1.62]],[[s*.62,1.80],[s*1.25,2.55],[s*.62,2.75]]], O = [[0,1.0],[.55,2.2],[0,3.4],[-.55,2.2]], N = [[0,1.36],[.385,2.2],[0,3.04],[-.385,2.2]], rim = O.map((p, i) => [p, O[(i+1)%4], N[(i+1)%4], N[i]]);
     for (let k = 0; k < A.length; k += 4) { const x = A[k], z = -A[k+1], d = A[k+2], t = A[k+3]&7, kind = A[k+3] > 7 ? 9 : 8, fx = Math.cos(d), fz = -Math.sin(d), parts = t === 6 ? rim.slice() : [shaft]; if (t === 0 || t === 3 || t === 4) parts.push(head); if (t === 1 || t === 3 || t === 5) parts.push(...side(1)); if (t === 2 || t === 4 || t === 5) parts.push(...side(-1));
-      for (const p of parts) { const o = g.p.length/3, up = p.reduce((a, q, i) => { const r = p[(i+1)%p.length]; return a+q[0]*r[1]-r[0]*q[1]; }, 0) > 0; for (const [u, v] of up ? p : p.slice().reverse()) { const X = x+fx*(v-2.2)+fz*u, Z = z+fz*(v-2.2)-fx*u; g.p.push(X, T(X, Z), Z); g.n.push(0, 0, 0); g.u.push(v, .5); g.k.push(kind, 1, 0); } for (let i = 1; i < p.length-1; i++) g.i.push(o, o+i, o+i+1); } }
+      for (const p of parts) { const o = g.p.length/3, up = p.reduce((a, q, i) => { const r = p[(i+1)%p.length]; return a+q[0]*r[1]-r[0]*q[1]; }, 0) > 0; for (const [u, v] of up ? p.slice().reverse() : p) { const X = x+fx*(v-2.2)+fz*u, Z = z+fz*(v-2.2)-fx*u; g.p.push(X, T(X, Z), Z); g.n.push(0, 0, 0); g.u.push(v, .5); g.k.push(kind, 1, 0); } for (let i = 1; i < p.length-1; i++) g.i.push(o, o+i, o+i+1); } }
     this.paint(g);
   }
   /** the finished meshes become one block per pool (render/multi.js); fences are seen up to 900 m, railings up to 190 m */
   join() {
     const M = new Map(), out = { grid:this.grid }; for (const o of this.group.children) { const at = o.geometry.attributes, k = at.aK ? 'marks' : o.material === this.mat ? 'ground' : o.material === this.matD ? 'solid' : 'kerbs'; (M.get(k) || M.set(k, []).get(k)).push(o); }
-    for (const [k, L] of M) out[k] = Pool.gather(L, SPEC[k], o => o.material === this.matD ? 1 : o.userData.far ? o.userData.far > 500 ? 4 : 8 : 0, 3); return out;
+    for (const [k, L] of M) out[k] = Pool.gather(L, SPEC[k], o => o.material === this.matD ? 1 : o.geometry.attributes.aK ? 2 : o.userData.far ? o.userData.far > 500 ? 4 : 8 : 0, 3); return out;
   }
   update() {}
   /** level of the nearest lane over the terrain (0 on streets, down to -7 on the motorway), taken from the levels that the splitter wrote at the ends of the markings and arrows (tools/map/quarters.py) */

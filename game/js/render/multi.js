@@ -104,6 +104,8 @@ export class Pool {
       for (let j = 0; j < X.length; j++) I[i+j] = X[j]+v; tag.fill(cl ? cl(m) : 0, i/3, (i+X.length)/3); v += n; i += X.length; }
     return Pool.sort(A, I, tag, nk);
   }
+  /** a class for a block that brings its own ones; the caller switches it with `on`. Its number goes into `gk` of the block */
+  add(c) { let i = this.cls.findIndex(c => c.idle); if (i < 0) i = this.cls.push(null)-1; this.cls[i] = c; if (c.sun[0]|c.sun[1]|c.sun[2]) this.mesh.castShadow = true; return i; }
   /** brings a block to the graphics card, a slice at a time, and shows it. Its arrays are let go afterwards, only the tables stay */
   *put(b) {
     const gl = this.ctx; let v0 = this.V.take(b.nv), i0 = this.I.take(b.ni); if (v0 < 0 || i0 < 0) { if (v0 >= 0) this.V.give(v0, b.nv); if (i0 >= 0) this.I.give(i0, b.ni); this.size(v0 < 0 ? Math.ceil(this.V.n*1.5)+b.nv : this.V.n, i0 < 0 ? Math.ceil(this.I.n*1.5)+b.ni : this.I.n); v0 = this.V.take(b.nv); i0 = this.I.take(b.ni); }
@@ -125,14 +127,14 @@ export class Pool {
   sun(k, cam) {
     const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, see, nc } = this; let n = 0, any = 0; for (const c of cls) any |= c.sun[k]; if (!any) return 0; const e = cam.matrixWorld.elements, sx = e[8], sz = e[10];
     for (let c = 0; c < nc; c++) { if (!lies(cam, cb, c*6)) continue; for (let l = cl[c]; l < cl[c+1]; l++) see[l] = lies(cam, lb, l*6) ? 1 : 0;
-      for (let g = cg[c]; g < cg[c+1]; g++) { const w = cls[gk[g]].sun[k]; if (!w || !see[gl[g]]) continue; const b = gb[g]; if (b < 8 || b > 11) { if (w === 3) continue; const q = (b > 11 ? b-12 : b)*2, s = w === 1 ? 1 : -1; if (s*(sx*NX[q]+sz*NZ[q]) <= 0 && s*(sx*NX[q+1]+sz*NZ[q+1]) <= 0) continue; } else if (b === 9 ? w === 1 : b === 10 ? w === 3 : w !== 1) continue; n = piece(gs[g], gc[g], n); } }
+      for (let g = cg[c]; g < cg[c+1]; g++) { const o = cls[gk[g]], w = o.sun[k]; if (!w || o.on === false || !see[gl[g]]) continue; const b = gb[g]; if (b < 8 || b > 11) { if (w === 3) continue; const q = (b > 11 ? b-12 : b)*2, s = w === 1 ? 1 : -1; if (s*(sx*NX[q]+sz*NZ[q]) <= 0 && s*(sx*NX[q+1]+sz*NZ[q+1]) <= 0) continue; } else if (b === 9 ? w === 1 : b === 10 ? w === 3 : w !== 1) continue; n = piece(gs[g], gc[g], n); } }
     return n;
   }
   view(cam) {
     const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, ga, top, see, ord, d, nc } = this, s = sight; s.look(cam); const { x, y, z } = s; let n = 0, mf = 0; for (const c of cls) mf = Math.max(mf, c.far*this.reach);
     for (let c = 0; c < nc; c++) { const i = c*6, a = Math.max(cb[i]-x, 0, x-cb[i+3]), b = Math.max(cb[i+2]-z, 0, z-cb[i+5]); d[c] = a*a+b*b; } for (let i = 1; i < nc; i++) { const c = ord[i], v = d[c]; let j = i-1; while (j >= 0 && d[ord[j]] > v) { ord[j+1] = ord[j]; j--; } ord[j+1] = c; }
     for (let o = 0; o < nc; o++) { const c = ord[this.back ? nc-1-o : o]; if (d[c] > mf*mf || !s.box(cb, c*6)) continue; let any = false; for (let l = cl[c]; l < cl[c+1]; l++) if (see[l] = s.box(lb, l*6) ? 1 : 0) any = true; if (!any) continue;
-      for (let g = cg[c]; g < cg[c+1]; g++) { const l = gl[g]; if (!see[l]) continue; const f = cls[gk[g]].far*this.reach; if (f < 5000) { const i = l*6, a = Math.max(lb[i]-x, 0, x-lb[i+3]), b = Math.max(lb[i+2]-z, 0, z-lb[i+5]); if (a*a+b*b > f*f) continue; }
+      for (let g = cg[c]; g < cg[c+1]; g++) { const l = gl[g], t = cls[gk[g]]; if (!see[l] || t.on === false) continue; const f = t.far*this.reach; if (f < 5000) { const i = l*6, a = Math.max(lb[i]-x, 0, x-lb[i+3]), b = Math.max(lb[i+2]-z, 0, z-lb[i+5]); if (a*a+b*b > f*f) continue; }
         const b = gb[g]; if (b === 8 || b === 11) { if (y <= ga[g*2]) continue; } else if (b === 9) { if (-y <= ga[g*2]) continue; } else if (b !== 10 && (b < 8 || y <= top[g])) { const q = (b > 11 ? b-12 : b)*2; if (x*NX[q]+z*NZ[q] <= ga[g*2] && x*NX[q+1]+z*NZ[q+1] <= ga[g*2+1]) continue; } n = piece(gs[g], gc[g], n); } }
     return n;
   }

@@ -30,9 +30,11 @@ export class NightLights {
     const b = q.buf, L = [], put = (k, x, z) => L.push([x, z, ...LAMP[k]]), r = this.g.R.r, gl = r.getContext(), at = v => ((v%this.N)+this.N)%this.N; if (b.ao) sub(r, this.ao, at(q.i)*C, at(-q.j-1)*C, C, C, gl.RED, gl.UNSIGNED_BYTE, b.ao);
     for (const [n, off, m] of q.meta.props || []) if (n === 'lamp' || n === 'lamp2' || n === 'lampH' || n === 'busstop') for (let i = off; i < off+m; i++) { const x = b.pp[i*2]/20, z = -b.pp[i*2+1]/20, yaw = Math.PI/2+b.pa[i*2]/1000; if (n === 'lamp') put(b.pa[i*2+1] >= 2000 || hash(b.pk[i], 3) < .55 ? 'white' : 'warm', x+Math.sin(yaw)*1.5, z+Math.cos(yaw)*1.5); else put(n === 'lamp2' ? 'small' : n === 'lampH' ? 'tall' : 'stop', x, z); }
     for (const s of q.built.shopfronts) { const x = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), z = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(x) && Number.isFinite(z) && hash(Math.round(x*7), Math.round(z*3)) < .75) put('shop', x+(s.nx ?? 0)*2.5, z+(s.nz ?? 0)*2.5); } for (const u of q.built.units) if (u.u.open) put(KINDS[u.u.kind].dine ? 'eat' : 'shut', u.x+u.nx*2.2, u.z+u.nz*2.2);
-    yield; for (const l of L) this.pool(l, 1); yield; this.show(q.x0-REACH, q.z0-REACH, q.x1+REACH, q.z1+REACH); return L;
+    yield; yield* this.sums(q, L, 1); return L;
   }
-  *free(q, L) { for (const l of L) this.pool(l, -1); yield; this.show(q.x0-REACH, q.z0-REACH, q.x1+REACH, q.z1+REACH); }
+  *free(q, L) { yield* this.sums(q, L, -1); }
+  /** the lamps of a quarter, and the pixels round it, a strip at a time */
+  *sums(q, L, s) { let n = 0; for (const l of L) { this.pool(l, s); if (++n%40 === 0) yield; } const z0 = q.z0-REACH, h = (SIDE+2*REACH)/4; for (let i = 0; i < 4; i++) { yield; this.show(q.x0-REACH, z0+i*h, q.x1+REACH, z0+(i+1)*h); } }
   /** extra light for an event: [[x, z, radius, [r, g, b]]]; null = back to normal */
   event(L) { for (const [K, s] of [[this.more, -1], [L, 1]]) if (K) for (const l of K) { this.pool(l, s); this.show(l[0]-l[2], l[1]-l[2], l[0]+l[2], l[1]+l[2]); } this.more = L; }
   glows(cap = 420) {
