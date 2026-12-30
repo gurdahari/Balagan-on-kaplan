@@ -116,6 +116,12 @@ export const LINES = {
     ['c11_04', 'כן, ברמקול, {אני שומע|אני שומעת}. ... לא להזיז. הבנתי. לא מזיזים.', "Yes, you're on speaker, I can hear. ... Don't move them. Got it. Nobody's moving anybody.", { mood:.4 }],
     ['c11_05', 'כמה זמן? ... שש דקות? יש פה מישהו על הכביש, <אתה מבין|את מבינה>? ... בסדר. בסדר. מחכים.', "How long? ... Six minutes? There's a person on the road, you understand? ... All right. All right. We're waiting.", { mood:.6 }],
   ],
+  c_100: [
+    ['c10_01', 'מאה? יש פה תאונה. ... לא, כולם עומדים. ... כן, וצועקים. כן, אלה הם.', "Police? There's been an accident. ... No, everybody's on their feet. ... Yes, and shouting. Yes, that's them.", { mood:.4 }],
+    ['c10_02', 'שלום, שתי מכוניות, אחת בתוך השנייה. ... לא, אף אחד לא זז. ... גם הפקק לא.', "Hello, two cars, one inside the other. ... No, nobody's moving. ... Neither is the traffic jam.", { mood:.4 }],
+    ['c10_03', 'צריך פה ניידת ומשולש. ... משולש דווקא יש. אז רק ניידת.', "We need a patrol car and a triangle. ... Actually we have a triangle. Just the patrol car, then.", { mood:.3 }],
+    ['c10_04', 'תגידו, תאונה זה אצלכם? ... יופי. אז יש לכם אחת.', "Tell me, do you do accidents? ... Lovely. Then you've got one.", { mood:.3 }],
+  ],
   c_bye: [
     ['cby_01', 'רפואה שלמה. ... ולהסתכל לשני הצדדים.', "Get well. ... And look both ways.", { mood:.1 }],
     ['cby_02', 'טוב, אז... אני אמשיך. ... להרגיש טוב.', "Right, so... I'll be off. Feel better.", { mood:.1 }],

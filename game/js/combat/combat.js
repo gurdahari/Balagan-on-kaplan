@@ -14,13 +14,15 @@ import { Heat } from './heat.js';
 import { Police } from './police.js';
 import { Injuries } from './injury.js';
 import { Help } from './help.js';
+import { Crash } from './crash.js';
+import { Crew } from './crew.js';
 import { BRK } from '../fx/breakables.js';
 import { MOVES, COMBO, ARMED, ZONE, HOLD, KO, PLAYER, SND } from '../../data/weapons.js';
 const GT = new Float32Array(NB*7), S7 = new Float32Array(7), W0 = new Float32Array(6), W1 = new Float32Array(6), V1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), H1 = new Float32Array(6), H2 = new Float32Array(6), any = L => L[Math.random()*L.length|0], SOLID = groups(0xffff, G.STATIC|G.THIN|G.CAR|G.PROP), STUFF = { metal_clang:'metal', bin_hit:'metal', crash_light:'wood', crash_medium:'metal' };
 /** pieces of the ragdoll by the capsule that was hit */
 const hash2 = o => ((o.id || 7)*0.6180339887)%1, PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
 export class Combat {
-  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.heat = new Heat(this); this.police = new Police(this); this.injury = new Injuries(this); this.help = new Help(this); this.B = {}; }
+  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.heat = new Heat(this); this.police = new Police(this); this.injury = new Injuries(this); this.help = new Help(this); this.crash = new Crash(this); this.crew = new Crew(this); this.B = {}; }
   rand() { return Math.random(); }
   /** the fighter that belongs to a person */
   of(o) { return o === 'player' ? this.me : o.f ||= new Fighter(this, o); }
@@ -162,5 +164,7 @@ export class Combat {
   /** what the hands do beside the legs: throwing, putting on handcuffs */
   handle(dt) { for (const f of this.hands) { const h = f.hand; if (!h || !f.alive || f.lying) { f.hand = null; this.hands.delete(f); continue; } h.t += dt; if (h.fn && h.t >= h.at) { const q = h.fn; h.fn = null; q(); } if (h.t >= h.end) { if (f.hand === h) f.hand = null; if (!f.hand) this.hands.delete(f); } } }
   /** once per frame with the other systems */
-  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); this.injury.update(dt); this.help.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
+  /** words that must be said to somebody: he turns to him first (life/present.js) */
+  tell(p, text, loud) { const G = this.g.present; if (!p || p.gone) return; if (G?.text) G.text(p, text, loud ? { must:true, loud:'loud' } : { must:true }); else p.speak(text); }
+  update(dt) { const f = this.me; if (dt > 0) this.handle(dt); this.arms.update(dt); this.injury.update(dt); this.help.update(dt); this.crash.update(dt); this.crew.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
 }

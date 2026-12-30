@@ -19,11 +19,15 @@ export class Help {
     const A = p.ail; if (!A || p.crowd !== undefined || p.mission) return false; const w = this.C.injury.worst(p); if (!w || w.r.lvl < 2 && A.stand && !A.sit) return false; const flat = A.lie || w.r.still; if (flat) { p.wound = true; return p.sore ? true : false; }
     this.C.g.people.rise(p, 'sit_hurt'); p.busy = 0; p.state = 'sore'; p.pose = 'sit_hurt'; p.brain = this.victim; p.own ||= 'scene'; p.sore = { k:'sit', t:0, say:1.2+R()*2, w, x0:p.x, z0:p.z, n:0 }; if (w.r.lvl > 2) p.wound = true; p.onRoad = this.road(p.x, p.z); return true;
   }
+  /** sits down where he stands and waits for help */
+  settle(p) { const w = this.C.injury.worst(p); p.own = 'scene'; p.state = 'sore'; p.brain = this.victim; p.v = 0; p.sore = { k:'sit', t:0, say:1+R()*2, w, x0:p.x, z0:p.z, n:0 }; p.act('sit_hurt', { fade:.7 }); if (p.ail?.lvl > 2) p.wound = true; p.onRoad = this.road(p.x, p.z); }
+  /** whoever walks with him walks as slowly as he does */
+  slow(p) { const C = p.co, A = p.ail; if (!C || !A) return; const v = Math.min(p.v0*A.w, A.top); if (v < C.v0) { C.v0 = v; C.way = 'side'; } }
   /** what somebody hurt does, once per frame */
   victim = (p, dt) => {
     const S = p.sore, A = p.ail; if (!S) { p.brain = null; p.state = 'walk'; return; } S.t += dt; if ((S.say -= dt) <= 0) { S.say = 6+R()*7; const by = p.case?.H.find(h => h.k === 'kneel' && h.down), q = A && this.C.injury.worst(p); if (S.n++ < 7) this.say(p, q && (S.n < 3 || R() < .6) ? WORD(q) : 'i_wait i_fine', by?.p); }
     switch (S.k) {
-      case 'sit': p.v = 0; if (!A) { this.up(p); return; } if (p.aid) return; if (A.lvl < 3 && A.stand) { if (S.t > 4+4*p.r+(A.sit ? 14 : 0) && !p.held2) this.up(p); } else if (p.onRoad && S.t > 7 && !A.lie && !p.case?.H.length) { const q = this.pavement(p.x, p.z, {}); if (q && dist2(q.x, q.z, p.x, p.z) < 8*8) { S.k = A.stand ? 'walk' : 'crawl'; S.t = 0; S.x = q.x; S.z = q.z; p.act(A.stand ? null : 'crawl', { fade:.6 }); } else S.t = 0; } else if (S.t > 260) this.done(p); return;
+      case 'sit': p.v = 0; if (!A) { this.up(p); return; } if (p.aid) return; if (A.lvl < 3 && A.stand) { if (S.t > 4+4*p.r+(A.sit ? 14 : 0) && !p.held2) this.up(p); } else if (p.onRoad && S.t > 7 && !A.lie && !p.tended && !p.case?.H.length) { const q = this.pavement(p.x, p.z, {}); if (q && dist2(q.x, q.z, p.x, p.z) < 8*8) { S.k = A.stand ? 'walk' : 'crawl'; S.t = 0; S.x = q.x; S.z = q.z; p.act(A.stand ? null : 'crawl', { fade:.6 }); } else S.t = 0; } else if (S.t > 260) this.done(p); return;
       case 'crawl': if (goTo(this.C, p, S.x, S.z, .42, dt, .5) || S.t > 24) { S.k = 'sit'; S.t = 0; p.onRoad = this.road(p.x, p.z); p.act('sit_hurt', { fade:.7 }); } return;
       case 'up': p.v = 0; if (S.t > S.d) { S.k = 'walk'; S.t = 0; const q = this.pavement(p.x, p.z, {}); S.x = q ? q.x : p.x; S.z = q ? q.z : p.z; p.act(null); } return;
       case 'walk': if (goTo(this.C, p, S.x, S.z, Math.min(1.25*(A?.w ?? 1)+.1, 1.3), dt, .45) || S.t > 16) { p.onRoad = false; if (A && (A.lvl > 2 || A.sit || p.r < .55 && !S.rested)) { S.k = 'kerb'; S.t = 0; S.rested = true; S.d = 14+22*p.r; p.act(A.nosit ? 'hold_arm' : 'sit_ground', { fade:.5 }); } else this.done(p); } return;
@@ -32,11 +36,11 @@ export class Help {
   };
   up(p) { const S = p.sore; S.k = 'up'; S.t = 0; S.d = p.act('helped_up', { once:true, fade:.45, next:'loco' })*.9 || 1.4; }
   /** back into the ordinary life, limping if need be */
-  done(p) { if (p.gone) return; p.sore = null; p.brain = null; p.wound = false; p.onRoad = false; p.hp = Math.max(p.hp, 46); if (p.own === 'scene') p.own = null; p.act(null); p.state = 'walk'; p.edge = null; p.until = 0; }
+  done(p) { if (p.gone) return; p.sore = null; p.brain = null; p.wound = false; p.onRoad = false; p.hp = Math.max(p.hp, 46); if (p.own === 'scene') p.own = null; p.act(null); p.state = 'walk'; p.edge = null; p.until = 0; this.slow(p); }
   // ------------------------------------------------------------------ those who come
   /** a case for everybody who needs somebody: v = victim */
   open(v) {
-    const g = this.g, c = { v, t:0, H:[], called:false, k:'come', told:0, wait:.8+R()*1.2, ex:0 }; v.case = c; this.L.push(c); for (const q of v.mates || []) if (q !== v && !q.gone && q.alive && !q.rag && !q.own && !q.mission && dist2(q.x, q.z, v.x, v.z) < 26*26) this.join(c, q, true); v.mates = null; return c;
+    const g = this.g, c = { v, t:0, H:[], called:false, k:'come', told:0, wait:.8+R()*1.2, ex:0 }; v.case = c; this.L.push(c); for (const q of v.mates || []) if (q !== v && !q.gone && q.alive && !q.rag && (!q.own || q.own === 'co') && !q.mission && dist2(q.x, q.z, v.x, v.z) < 26*26) this.join(c, q, true); v.mates = null; return c;
   }
   /** role: kneel beside, telephone, or stand by. mate = belongs to the victim */
   join(c, p, mate, role) {
@@ -56,6 +60,9 @@ export class Help {
   }
   /** 101 has been told */
   call(c, p) { if (c.called) return; c.called = true; c.v.called = true; this.g.emit('event', { kind:'call101', x:c.v.x, z:c.v.z, k:.3, who:p, to:c.v, what:'ambulance', tags:['hurt'], r:9, taken:true }); }
+  /** whoever belongs to him goes along in the ambulance; van = Driver */
+  ride(v, van) { const c = v.case, h = c?.H.find(q => q.mate && !q.p.gone && q.p.alive && !q.p.rag && q.p.state === 'help'); if (!h) return null; const p = h.p, q = van.door(1, {}); c.H.splice(c.H.indexOf(h), 1); p.helper = null; p.hold(null); p.arms = null; p.act(null, { fade:.4 }); p.brain = () => {}; p.kx = q.x; p.kz = q.z; if (p.co) p.co.end(); return p; }
+  let(p) { if (p.gone) return; p.brain = null; if (p.own === 'scene') p.own = null; p.state = 'walk'; p.edge = null; }
   /** a helper goes his way again */
   free(c, h) { const p = h.p, i = c.H.indexOf(h); if (i >= 0) c.H.splice(i, 1); p.helper = null; if (p.gone) return; p.brain = null; p.hold(null); p.arms = null; p.act(null, { fade:.4 }); p.helped0 = true; if (p.own === 'scene') p.own = null; if (p.state === 'help') { p.state = 'walk'; p.edge = null; } p.until = 0; }
   close(c) { const v = c.v; for (const h of [...c.H]) { if (R() < .7 && !h.p.gone && !v.gone && v.alive) this.say(h.p, 'c_bye', v); this.free(c, h); } v.case = null; const i = this.L.indexOf(c); if (i >= 0) this.L.splice(i, 1); }
