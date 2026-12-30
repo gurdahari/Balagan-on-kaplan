@@ -22,7 +22,7 @@ export class Converse {
     const g = this.g, P = g.player, T = this.T; let b = null, bd = LOUD*LOUD; const sp = P.car ? Math.abs(P.car.v?.speed || 0) : 0, busy = g.missions?.busy || !P.alive || sp > 4 || g.life?.reach_?.q; if (!busy) for (const C of this.K.L) { if (C.over || C.m.length < 2) continue; const d = C.near*(C === this.loud ? .35 : 1); if (d < bd && this.free(C)) { bd = d; b = C; } }
     const l = this.loud; if (l && !busy && !l.over && l.m.length > 1 && l.near < QUIET*QUIET && (!b || b === l || l.near < 2.2*b.near && l.conv?.on)) b = l; if (b !== l) { if (l?.conv?.on) this.stats.left = (this.stats.left || 0)+1; this.loud = b; } if (b && g.scape?.talk) g.scape.talk.quiet = T+2.5;
   }
-  free(C) { for (const p of C.m) if (p.scene || p.crowd !== undefined && !p.co || !p.alive || p.rag) return false; return true; }
+  free(C) { if (C.lowT > this.T) return false; for (const p of C.m) if (p.scene || p.crowd !== undefined && !p.co || !p.alive || p.rag) return false; return true; }
   update(dt) {
     if (!(dt > 0)) return; const T = this.T; if ((this.pt -= dt) <= 0) { this.pt = .25; this.choose(); } for (const C of this.K.L) { if (C.over || C.m.length < 2 || C.t_ > T) continue; const n = C.near; if (n > 2500) { C.t_ = T+1+R(); continue; } if (C === this.loud || C.conv?.must) this.turn(C, T); else this.mime(C, T); }
   }
@@ -54,12 +54,12 @@ export class Converse {
   speak(C, V, p, r) {
     const o = r[4] || {}, to = V.cast[o.at] || this.to(C, p), you = to?.sex || 'm', K = this.g.scape?.talk; V.mood += clamp((o.mood ?? (o.sad ? .2 : .32))-V.mood, -.3, .3); p.mood = clamp(V.mood); let s = 2; if (o.kind) { s = this.kind(C, p, o.kind); this.act(C, p, HANDS.hear, s); this.look(C, p, s); return s; }
     let q = r; if (r[2][0] === '%') { q = this.news(C, V, p) || ['', '', 'היה יום ארוך.', 'It was a long day.', {}]; q = [q[0], q[1], q[2], q[3], {}]; q = [r[0], r[1], q[2], q[3], {}, q[0]]; }
-    const text = [this.id(V, r, q), this.fill(C, V, q[2], 0), this.fill(C, V, q[3], 1), { shout:V.mood > .78 }]; this.stats.lines++; s = K ? K.line(p, text, you) : (p.speak(text[lang() === 'en' ? 2 : 1], 1500+q[2].length*70), 1.5+q[2].length*.07); if (this.log.length < 400) this.log.push([this.T|0, C.id, r[1], p.sex, gender(text[1], p.sex, you), text[0]]);
+    const text = [this.id(V, r, q), this.fill(C, V, q[2], 0), this.fill(C, V, q[3], 1), { shout:V.mood > .78 }]; this.stats.lines++; s = K ? K.line(p, text, you, to, { side:C.state === 'walk' || C.state === 'sit', loose:true, loud:'normal', s:K.V.length(gender(text[1], p.sex, you), text[0], p, you) }) || .3 : (p.speak(text[lang() === 'en' ? 2 : 1], 1500+q[2].length*70), 1.5+q[2].length*.07); if (this.log.length < 400) this.log.push([this.T|0, C.id, r[1], p.sex, gender(text[1], p.sex, you), text[0]]);
     const H = o.do && ACTS[o.do]?.[0] ? null : o.sad ? HANDS.sad : V.mood > .7 ? HANDS.hot : V.mood > .45 ? HANDS.warm : HANDS.calm; if (H) this.act(C, p, H, s); for (const m of C.m) if (m !== p) this.act(C, m, o.sad ? HANDS.hearsad : V.mood > .7 ? HANDS.hearhot : V.mood > .45 ? HANDS.hearwarm : HANDS.hear, s, true); this.look(C, p, s); V.last = p; return s;
   }
   id(V, r, q) { return q[5] || `${V.th?.id || 'x'}.${r[0]}${r.n ? '_'+r.n : ''}`; }
   /** one line of a kind of data/dialogue; seconds */
-  kind(C, p, k) { const K = this.g.scape?.talk, l = K?.L.pick(words(k), p, K.ctx(p), K.V); if (!l) return .4; const to = this.to(C, p); if (this.log.length < 400) this.log.push([this.T|0, C.id, '-', p.sex, gender(l[1], p.sex, to?.sex || 'm'), l[0]]); C.talks = p; return K.line(p, l, to?.sex || 'm'); }
+  kind(C, p, k) { const K = this.g.scape?.talk, l = K?.L.pick(words(k), p, K.ctx(p), K.V); if (!l) return .4; const to = this.to(C, p); if (this.log.length < 400) this.log.push([this.T|0, C.id, '-', p.sex, gender(l[1], p.sex, to?.sex || 'm'), l[0]]); C.talks = p; return K.line(p, l, to?.sex || 'm', to, { side:C.state === 'walk' || C.state === 'sit', loose:true }) || .3; }
   /** names, work and home of those who talk */
   fill(C, V, s, en) { return s.replace(/\{([abcd]):([^{}|]*)\|([^{}|]*)\}/g, (_, w, m, f) => V.cast?.[w]?.sex === 'f' ? f : m).replace(/\{([abcd])(?:\.(\w+))?\}/g, (_, w, f) => { const p = V.cast?.[w]; if (!p) return ''; const L = this.mind(p)?.life; if (!f) return p.name?.[en] ?? p.name ?? ''; if (!L) return en ? 'work' : 'העבודה'; const W = L.work || L.was?.work; return f === 'work' ? W ? en ? W.en : W.he : en ? 'work' : 'העבודה' : f === 'firm' ? W?.firm?.[en] || (en ? 'work' : 'העבודה') : f === 'home' ? en ? L.home.en : L.home.he : f === 'job' ? (en ? L.J.en : L.J.he).split('|')[L.f && /\|/.test(en ? L.J.en : L.J.he) ? 1 : 0] : ''; }); }
   news(C, V, p) { const m = this.mind(p), n = m?.news; if (!n) return null; const L = this.g.scape?.talk?.L.L['cl_'+n.id]; C.done.add('news'+n.id+p.id); m.tags.delete('news'); if (!L?.length) return null; const l = one(L); return [l[0], '', l[1], l[2]]; }
@@ -86,6 +86,10 @@ export class Converse {
     const g = this.g, p = C.m[R()*C.m.length|0]; let k = null, at = null; for (const a of g.life?.animals || []) if (dist2(a.x, a.z, p.x, p.z) < 36 && !C.m.includes(a.owner)) { k = 'see_dog'; at = a; break; } if (!k) for (const c of g.cars?.active || []) if (/scooter|bike|moped/.test(c.type) && dist2(c.x, c.z, p.x, p.z) < 64 && Math.abs(c.v?.speed || 0) > 3) { k = 'see_scooter'; at = c; break; } if (!k && g.rally?.on && R() < .5) k = 'see_rally'; if (!k && C.state === 'walk') g.life?.find.units(p.x, p.z, 4.2, t => { if (!k && !/bank|office|health/.test(t.o.u?.kind || '')) { k = 'see_price'; at = t; } }); if (!k || (C.seen_ ||= new Set()).has(k)) return; C.seen_.add(k); this.stats.asides++;
     const w = n => Object.keys(V.cast).find(c => V.cast[c] === n) || 'a', q = this.to(C, p); V.G.splice(V.i, 0, [['see', w(p), '', '', { kind:k }]], [['mm', w(q), '', '', { kind:'mm_yes mm_laugh' }]], [['mm', w(V.last === p ? q : p), '', '', { kind:'back_to' }]]); if (at) this.g.after(.6, () => { for (const m of C.m) if (!m.gone) m.lookAt(at.x, (at.y ?? 0)+(k === 'see_dog' ? .4 : 1.3), at.z, 2.6); });
   }
+  /** a word between two rows, for instance because somebody listens; then the row that was cut comes again */
+  aside_(C, p, kind) { const V = C.conv; if (!V?.on) return; C.t_ = this.T+this.kind(C, p, kind)+.6; }
+  /** they do not want to be heard: they go on, and speak low for a while */
+  away(C) { C.lowT = this.T+25; if (C.state === 'stand') C.walkOn(); else if (C.state === 'walk') { C.go(); C.goal = this.K.goal(C.m[0]); } }
   // ------------------------------------------------------------------ one thread after the other
   /** rows with the same name are variants */
   rows(L) { const G = []; let g = null; for (const r of L) { if (g && g[0][0] === r[0]) { r.n = g.length+1; g.push(r); } else G.push(g = [r]); } return G; }
