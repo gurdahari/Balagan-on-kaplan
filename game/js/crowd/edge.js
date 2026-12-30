@@ -6,6 +6,7 @@ import { Car } from '../actors/cars.js';
 import { PropGeo } from '../actors/bodies.js';
 import { PLACE, SELL, LIVE } from '../../data/rally.js';
 import { CHANNELS } from '../../data/press.js';
+import { onSquare } from './crowd.js';
 const PL = 9, ME = 26, STEEL = [.60,.62,.64], DARK = [.05,.05,.055], WHITE = [.93,.93,.91], BLUE = [.05,.14,.42], YEL = [.93,.74,.12], RED = [.72,.08,.07];
 BRK.barrier = [2.4, 42, 'barrier_hit']; BRK.stand = [3.2, 70, 'crash_light', 'splinter'];
 const TXT = { police:['#0e2f86','#ffffff','משטרה'], stop:['#ffffff','#c8202c','הרחוב סגור'], corn:['#ffcf2e','#1b1b1b','תירס חם'], flags:['#1447b8','#ffffff','דגלים'], drinks:['#e8f4fb','#0f4f8c','שתייה קרה'], live:['#c01822','#ffffff','שידור חי'] }, TN = Object.keys(TXT);
@@ -30,7 +31,7 @@ export class Edge {
   // ------------------------------------------------------------------ places
   /** where open streets meet the closed one: { x, z, yaw (looking out), w, big } */
   gates(shut) {
-    const G = this.g.graph, L = [], In = (x, z) => x > PLACE.x0-3 && x < PLACE.x1+26 && z > PLACE.z0-5 && z < PLACE.z1+5, add = (l, out) => { if (shut.has(l) || l.low || l.cls === 'motorway' || l.len < 7) return; let s = out ? 2 : l.len-2; const d = out ? 1.5 : -1.5; let p = G.at(l, s, l.mid); for (let i = 0; i < 24 && In(p.x, p.z); i++) { s += d; if (s < 2 || s > l.len-2) return; p = G.at(l, s, l.mid); } if (Math.abs(p.y-this.g.city.T(p.x, p.z)) > .5) return; const yaw = Math.atan2(p.dx, p.dz)+(out ? 0 : Math.PI); if (L.some(q => dist2(q.x, q.z, p.x, p.z) < 16)) return; L.push({ x:p.x, z:p.z, yaw, w:l.w || 6, big:/primary|secondary|tertiary/.test(l.cls) }); };
+    const G = this.g.graph, L = [], In = (x, z, m) => x > PLACE.x0-3 && x < PLACE.x1+26 && z > PLACE.z0-5-m && z < PLACE.z1+5+m || onSquare(x, z), add = (l, out) => { if (shut.has(l) || l.low || l.cls === 'motorway' || l.len < 7) return; const d = out ? 1.5 : -1.5; let s, p; /* in a side street as far away as it goes: people stand there too */ for (const m of [16, 8, 0]) { s = out ? 2 : l.len-2; p = G.at(l, s, l.mid); for (let i = 0; i < 40 && In(p.x, p.z, m); i++) { s += d; if (s < 2 || s > l.len-2) { p = null; break; } p = G.at(l, s, l.mid); } if (p) break; } if (!p) return; if (Math.abs(p.y-this.g.city.T(p.x, p.z)) > .5) return; const yaw = Math.atan2(p.dx, p.dz)+(out ? 0 : Math.PI); if (L.some(q => dist2(q.x, q.z, p.x, p.z) < 16)) return; L.push({ x:p.x, z:p.z, yaw, w:l.w || 6, big:/primary|secondary|tertiary/.test(l.cls) }); };
     for (const l of G.links) if (!shut.has(l) && l.next.some(n => shut.has(n))) add(l, false); for (const c of shut) for (const n of c.next) add(n, true); return L;
   }
   /** free pavement for stands and crews; crowd = the raster of the crowd engine */
