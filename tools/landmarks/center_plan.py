@@ -42,15 +42,20 @@ class Loop:
         for i in range(n):
             p, q = off[i-1], off[i]; x = meet(p[0], p[1], q[0], q[1]); s.O.append(x if x and hyp(x[0]-s.I[i][0], x[1]-s.I[i][1]) < 11 else q[0])
         s.V = Polygon(s.I); s.P = Polygon(s.O).buffer(0)
-    def z(s, i, k): return s.dz[i % s.n]+F*(k+(i // s.n))          # station i, turn k (0 = starts on floor 1)
+    def top(s, **T):
+        """the highest turn closes in itself instead of climbing on to the roof: other heights for some sides"""
+        s.dt = list(s.dz)
+        for name, (z0, z1) in T.items(): i0, i1 = s.at[name]; Q = s.I[i0:i1]+[s.I[i1 % s.n]]; L = np.cumsum([0]+[hyp(b[0]-a[0], b[1]-a[1]) for a, b in zip(Q[:-1], Q[1:])]); s.dt[i0:i1] = [z0+(z1-z0)*l/L[-1] for l in L[:-1]]
+        return s
+    def z(s, i, k): return s.dt[i % s.n]+F*k if k == 2 else s.dz[i % s.n]+F*(k+(i // s.n))          # station i, turn k (0 = starts on floor 1)
     def edge(s, name, k, out=True):
         i0, i1 = s.at[name]; E = s.O if out else s.I; return [(*E[i % s.n], s.z(i, k)) for i in range(i0, i1+1)]
 def meet(a, b, c, d):
     x1, y1, x2, y2, x3, y3, x4, y4 = *a, *b, *c, *d; q = (x1-x2)*(y3-y4)-(y1-y2)*(x3-x4)
     if abs(q) < 1e-6: return None
     t = ((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/q; return (x1+t*(x2-x1), y1+t*(y2-y1))
-LA = Loop([('ne', A_NE, 4.8, 0., .9), ('se', A_SE, 5.6, .9, 1.5), ('sw', A_SW, 4.8, 1.5, F), ('nw', A_NW, 5.0, F, F)])
-LB = Loop([('o', B_O, 4.5, 0., 1.2), ('se', B_SE, 5.2, 1.2, 1.7), ('i', B_I, 4.5, 1.7, 3.75), ('nw', B_NW, 5.0, 3.75, F)], 2.6)
+LA = Loop([('ne', A_NE, 4.8, 0., .9), ('se', A_SE, 5.6, .9, 1.5), ('sw', A_SW, 4.8, 1.5, F), ('nw', A_NW, 5.0, F, F)]).top(sw=(1.5, 0.), nw=(0., 0.))
+LB = Loop([('o', B_O, 4.5, 0., 1.2), ('se', B_SE, 5.2, 1.2, 1.7), ('i', B_I, 4.5, 1.7, 3.75), ('nw', B_NW, 5.0, 3.75, F)], 2.6).top(i=(1.7, .3), nw=(.3, 0.))
 LOW_A, LOW_B = -4.1, -4.6                                         # floor -1 of both houses; the passages under the street slope a little
 # ------------------------------------------------------------------ corridors off the galleries
 class Way:
