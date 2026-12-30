@@ -403,3 +403,141 @@ def _(c): c.fill('17181b'); c.text(.5, .54, 'MANUL מנול', .46, 'f0b428', 'he
 
 @pic('boreg', 120, 42)
 def _(c): c.fill('16171a'); c.text(.5, .52, 'בורג 18V', .52, 'f4f4f0', 'heebo-900', maxw=.9)
+
+
+# ---------------------------------------------------------------- daily things: paper, cards, screens
+def lines(c, x0, y0, x1, n, dy, col='5a5a5c', w=.006, seed=1, last=.6):
+    """grey rows that read as small print"""
+    r = np.random.default_rng(seed)
+    for i in range(n): c.line([(x1, y0 + i * dy), (x0 + (x1 - x0) * (r.uniform(0, .10) if i < n - 1 else 1 - last), y0 + i * dy)], col, w)
+
+
+@pic('paper', 200, 262)
+def _(c):
+    c.fill('ece8dc'); c.box(0, 0, 1, .115, 'b3241d'); c.text(.5, .058, 'השכונה', .080, 'ffffff', 'secular-one-400', maxw=.7); c.text(.13, .09, '5 ש״ח', .022, 'ffffff', 'heebo-700'); c.text(.5, .180, 'נמצאה חניה', .072, '141414', 'heebo-900', maxw=.92); c.text(.5, .258, 'בדיזנגוף', .072, '141414', 'heebo-900', maxw=.92); c.text(.5, .315, 'השכנים: "עדיין לא מאמינים"', .028, '333333', 'heebo-700', maxw=.9)
+    c.box(.06, .36, .62, .62, '8fb0c4'); c.box(.06, .52, .62, .62, '6d6a63'); c.box(.16, .47, .44, .57, 'd8d4c6', .02); c.box(.20, .43, .38, .49, 'b9cbd6', .02); [lines(c, a, b, d, n, .019, seed=int(b * 90)) for a, b, d, n in ((.66, .37, .94, 13), (.06, .66, .33, 16), (.37, .66, .63, 16), (.67, .66, .94, 9))]; c.box(.67, .85, .94, .97, 'f2c230'); c.text(.805, .91, 'מבצע!', .045, 'b3241d', 'heebo-900', maxw=.24); c.noise(5)
+
+
+@pic('paper_in', 200, 262)
+def _(c):
+    c.fill('ece8dc'); c.text(.5, .045, 'תשבץ, מזג אוויר ותלונות', .034, '141414', 'heebo-900', maxw=.9); c.line([(.05, .08), (.95, .08)], '141414', .004); [lines(c, a, .115, d, 44, .0195, seed=int(a * 50)) for a, d in ((.05, .33), (.37, .63))]; c.box(.67, .11, .95, .36, 'ffffff'); r = np.random.default_rng(3)
+    for i in range(8): c.line([(.67 + i * .04, .11), (.67 + i * .04, .36)], '222222', .003); c.line([(.67, .11 + i * .0357), (.95, .11 + i * .0357)], '222222', .003)
+    for i in range(13): x, y = r.integers(0, 7), r.integers(0, 7); c.box(.67 + x * .04, .11 + y * .0357, .71 + x * .04, .1457 + y * .0357, '222222')
+    c.box(.67, .40, .95, .60, 'f3b52e'); c.text(.81, .47, '34°', .075, 'b3241d', 'heebo-900'); c.text(.81, .55, 'לח מאוד', .030, '3a2a10', 'heebo-700', maxw=.25); lines(c, .67, .64, .95, 17, .0195, seed=9); c.noise(5)
+
+
+@pic('page', 110, 158)
+def _(c): c.fill('f4efe2'); lines(c, .12, .10, .88, 26, .031, '6a665e', .007, 4); c.noise(3)
+
+
+@pic('menu', 150, 210)
+def _(c):
+    c.fill('f5efe0'); c.box(.04, .03, .96, .97, None, .02, '7a5a34', .008); c.text(.5, .095, 'תפריט', .060, '7a2f22', 'secular-one-400')
+    for i, (n, p) in enumerate((('שקשוקה', '58'), ('חומוס פול', '42'), ('סלט קצוץ דק', '46'), ('כרוב בתנור', '54'), ('שניצל בחלה', '49'), ('לימונענע', '18'), ('קפה הפוך', '15'), ('עוגת גבינה', '38'))): y = .19 + i * .088; c.text(.90, y, n, .034, '2a2520', 'heebo-700', a='rm', maxw=.62); c.text(.12, y, p, .034, '7a2f22', 'heebo-700', a='lm'); c.line([(.22, y + .012), (.34, y + .012)], 'b9a888', .004)
+    c.text(.5, .93, 'שירות לא כלול. גם לא מובטח', .022, '6a5a44', 'heebo-500', maxw=.86)
+
+
+@pic('receipt', 56, 130)
+def _(c):
+    c.fill('f7f6f2'); c.text(.5, .08, 'חשבון', .055, '222222', 'heebo-900', maxw=.8); lines(c, .12, .16, .88, 9, .055, '555555', .012, 6); c.text(.5, .72, '186 ש״ח', .060, '111111', 'heebo-900', maxw=.86); c.text(.5, .86, 'טיפ? נשמח', .040, '444444', 'heebo-500', maxw=.86)
+
+
+def note(name, n, a, b):
+    @pic(name, 120, 60)
+    def _(c):
+        c.grad(a, b, True); c.box(.03, .07, .97, .93, None, .03, 'f4f1e6', .012); [c.line([(.30 + .02 * i, .10), (.52 + .02 * i, .90)], 'f4f1e6', .004) for i in range(12)]; c.text(.80, .32, n, .34, 'f8f6ee', 'heebo-900', maxw=.28); c.text(.17, .74, n, .24, 'f8f6ee', 'heebo-900', maxw=.20); c.text(.80, .74, 'שקלים', .16, 'f8f6ee', 'heebo-700', maxw=.26)
+note('note50', '50', '3d7d52', '86b58a'); note('note100', '100', 'b5651f', 'e0a35a')
+
+
+@pic('envelope', 170, 112)
+def _(c): c.fill('efe6d2'); c.text(.62, .50, 'לדירה 7', .13, '26356b', 'playpen-sans-hebrew-700' if os.path.exists(f'{FONTS}/playpen-sans-hebrew-700.ttf') else 'karantina-700', maxw=.5); c.text(.62, .70, 'אישי!', .11, 'a8261c', 'karantina-700', maxw=.4); c.box(.06, .10, .22, .40, 'cf5a3c'); c.box(.085, .14, .195, .36, 'f2dfb2'); c.line([(.16, .20), (.34, .30)], '3a3a3a', .012); c.line([(.15, .27), (.33, .37)], '3a3a3a', .012); c.noise(4)
+
+
+@pic('letter_in', 110, 150)
+def _(c):
+    c.fill('fbf8ef'); [c.line([(.06, .13 + i * .085), (.94, .13 + i * .085)], 'bcd0e0', .004) for i in range(10)]
+    for i, t in enumerate(('זה לא אתה.', 'זו הדירה.', 'ארבעה שותפים', 'וחתול אחד', 'זה יותר מדי.', 'השארתי מפתח', 'אצל הירקן')): c.text(.90, .105 + i * .085, t, .058, '26356b', 'karantina-700', a='rm', maxw=.8)
+    c.text(.25, .86, 'נ.ב. האוזניות אצלי', .045, '26356b', 'karantina-700', a='lm', maxw=.6)
+
+
+@pic('tote', 150, 150)
+def _(c): c.fill('ebe3cf'); c.text(.5, .30, 'עגבניות', .15, 'b8322a', 'secular-one-400', maxw=.84); c.text(.5, .52, 'לחם', .15, '2f5a3a', 'secular-one-400', maxw=.7); c.text(.5, .74, 'ואהבה', .15, '26356b', 'secular-one-400', maxw=.8); c.noise(6)
+
+
+@pic('shopbag', 130, 150)
+def _(c): c.fill('23272e'); c.text(.5, .44, 'מציאה', .19, 'f2c6cc', 'secular-one-400', maxw=.84); c.text(.5, .64, 'בגדים · חרטות', .065, 'f2c6cc', 'heebo-500', maxw=.8)
+
+
+@pic('keyboard', 200, 84)
+def _(c):
+    c.fill('b9bcc0')
+    for j in range(5):
+        for i in range(13): c.box(.012 + i * .0755, .04 + j * .19, .075 + i * .0755, .20 + j * .19, '1e2024', .02)
+    c.box(.24, .80, .70, .96, '1e2024', .02)
+
+
+@pic('laptop', 150, 96)
+def _(c): c.fill('0f1720'); c.box(0, 0, 1, .10, '26323f'); [c.box(.05, .18 + i * .075, .05 + w, .215 + i * .075, k) for i, (w, k) in enumerate(((.42, '7fd0a0'), (.30, 'e8c36a'), (.50, 'c9d6e2'), (.22, 'e88a7a'), (.46, 'c9d6e2'), (.36, '7fb2e8'), (.28, 'c9d6e2'), (.40, '7fd0a0'), (.18, 'e8c36a')))]; c.box(.64, .18, .95, .82, '1c2a38')
+
+
+@pic('phone', 70, 146)
+def _(c):
+    c.fill('e8e2d6'); c.box(0, 0, 1, .11, '1f6f5c'); c.text(.56, .062, 'אמא', .045, 'ffffff', 'heebo-900')
+    for y, h, l, k in ((.15, .07, 0, 'ffffff'), (.24, .10, 0, 'ffffff'), (.37, .06, 1, 'd4f2c4'), (.46, .13, 0, 'ffffff'), (.62, .06, 1, 'd4f2c4'), (.71, .09, 0, 'ffffff')): c.box(.06 if not l else .34, y, .70 if not l else .94, y + h, k, .03)
+    c.box(.04, .90, .84, .97, 'ffffff', .03)
+
+
+@pic('remote', 40, 130)
+def _(c):
+    c.fill('1c1d20'); c.box(.10, .03, .32, .09, 'c02a20', .08)
+    for j in range(4):
+        for i in range(3): c.box(.14 + i * .27, .14 + j * .075, .32 + i * .27, .19 + j * .075, 'd8d8d4', .05)
+    c.box(.22, .47, .78, .66, '3a3d43', .24); c.box(.38, .53, .62, .60, 'd8d8d4', .1); [c.box(.16 + i * .42, .70, .42 + i * .42, .80, '55585e', .1) for i in range(2)]; [c.box(.14 + i * .2, .85, .26 + i * .2, .89, k, .02) for i, k in enumerate(('c02a20', '3f9a4a', 'e0b428', '2f66b8'))]
+
+
+@pic('terminal', 74, 140)
+def _(c):
+    c.fill('2a2d33'); c.box(.10, .06, .90, .36, 'cfe6d6'); c.text(.5, .15, '64 ש״ח', .075, '10241a', 'heebo-900', maxw=.7); c.text(.5, .28, 'הצמידו כרטיס', .045, '10241a', 'heebo-500', maxw=.72)
+    for j in range(4):
+        for i in range(3): c.box(.12 + i * .28, .43 + j * .10, .34 + i * .28, .505 + j * .10, ('c8322a', 'e0b428', '3f9a4a')[i] if j == 3 else 'e6e6e2', .05)
+
+
+@pic('backgammon', 210, 240)
+def _(c):
+    c.fill('6a3d20'); c.box(.03, .025, .97, .975, 'c79a62')
+    for i in range(6):
+        x = .03 + i * .94 / 6; w = .94 / 6; k = ('5b2d17', 'ead2a4'); c.poly([(x, .025), (x + w, .025), (x + w / 2, .44)], k[i % 2]); c.poly([(x, .975), (x + w, .975), (x + w / 2, .56)], k[1 - i % 2])
+    c.noise(5)
+
+
+@pic('cake', 140, 140)
+def _(c):
+    c.fill('f7e7dc'); c.text(.5, .40, 'מזל טוב', .16, 'c23a5a', 'karantina-700', maxw=.66); c.text(.5, .62, 'שורדים עוד שנה', .085, '8a4a2a', 'karantina-700', maxw=.62); r = np.random.default_rng(2)
+    for i in range(40): a = i * 2.4; q = .40 + .04 * r.random(); x, y = .5 + q * np.cos(a), .5 + q * np.sin(a); c.box(x - .012, y - .012, x + .012, y + .012, ('e8542f', '3f9a8a', 'f2c230', '7a4ab0')[i % 4], .012)
+
+
+@pic('spraycan', 170, 90)
+def _(c):
+    c.fill('17181b'); c.box(0, .62, 1, 1, 'd8352a')
+    for x in (.25, .75): c.text(x, .32, 'פסססט', .30, 'f6f2e6', 'secular-one-400', maxw=.42); c.text(x, .80, 'צבע לקירות שלכם', .11, 'f6f2e6', 'heebo-700', maxw=.44)
+
+
+@pic('billbook', 60, 90)
+def _(c): c.fill('3a1f18'); c.text(.5, .5, 'תודה', .14, 'd8b06a', 'secular-one-400', maxw=.7)
+
+
+@pic('piano', 220, 22)
+def _(c):
+    c.fill('f3efe2')
+    for i in range(1, 36): c.line([(i / 36, 0), (i / 36, 1)], '8a867a', .05)
+    for i in range(36):
+        if i % 7 not in (2, 6): c.box((i + .70) / 36, 0, (i + 1.30) / 36, .60, '141416')
+
+
+@pic('gauge', 60, 60)
+def _(c): c.fill('f3f0e6'); [c.line([(.5 + .36 * np.cos(a), .5 + .36 * np.sin(a)), (.5 + .44 * np.cos(a), .5 + .44 * np.sin(a))], '1c1d20', .03) for a in np.linspace(2.4, 7.0, 9)]; c.line([(.5, .5), (.74, .30)], 'c8322a', .05)
+
+
+@pic('delivery', 150, 120)
+def _(c):
+    c.fill('f6f3ea'); c.box(0, .0, 1, .13, 'f0b429'); c.box(0, .87, 1, 1, 'f0b429'); c.text(.5, .39, 'חת שתיים', .30, '141a1c', 'karantina-700', maxw=.88); c.text(.5, .68, 'האוכל בדרך. אולי.', .115, 'c23a2a', 'heebo-800', maxw=.86)
