@@ -13,7 +13,9 @@ export class Flow {
   quick(a, on) { const i = this.qi[a]; if (on) { if (i < 0) { this.qi[a] = this.qn; this.q[this.qn++] = a; } } else if (i >= 0) { const b = this.q[--this.qn]; this.q[i] = b; this.qi[b] = i; this.qi[a] = -1; } }
   state(a, s) { this.c.st[a] = s; this.quick(a, s === RUN); }
   /** walking speed at which the feet of this person do not slide (metres per second) */
-  pace(a, m = MV.walk) { const c = this.c, o = a*FS; return c.at.mv[m].v*(.92+c.F[o+10]*.16)*c.F[o+9]; }
+  pace(a, m = MV.walk) { return this.c.at.mv[m].v*this.own(a); }
+  /** how fast somebody walks by nature, about 1; friends divide by it and keep step */
+  own(a) { const F = this.c.F, o = a*FS; return (.92+F[o+10]*.16)*F[o+9]; }
   gait(a) { const r = this.c.role[a]; return (r === MV.flag+1 ? MV.walkflag : r === MV.sign+1 ? MV.walksign : MV.walk)+1; }
   // ------------------------------------------------------------------ orders
   /** off to the own place; whoever was on a route goes on along it */

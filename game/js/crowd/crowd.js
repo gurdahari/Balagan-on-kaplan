@@ -65,7 +65,7 @@ export class Crowd {
   level(x, z) { if (x > 597 && x < 789 && z < -62 && z > -420) return this.deep(x, z); const f = this.free(x, z); return this.g.city.T(x, z)+(f === 2 || !f && ROAD.has(this.g.ground.surface(x, z)) ? .02 : .13); }
   /** the same down on the Ayalon and its ramp, where the map of the terrain is of no use: floor heights every two metres, looked up once */
   deep(x, z) {
-    const D = this.dp ||= new Float32Array(97*180).fill(1e9), g = this.g, u = (x-596)/2, v = (z+420)/2, i = Math.floor(u), j = Math.floor(v), a = u-i, b = v-j, h = (i, j) => { const k = i*180+j; if (D[k] > 1e8) D[k] = (g.phys.floor(596+i*2, j*2-420, g.city.T(596+i*2, j*2-420)+1.5, 30) ?? g.city.T(596+i*2, j*2-420))+.01; return D[k]; }; return (h(i, j)*(1-a)+h(i+1, j)*a)*(1-b)+(h(i, j+1)*(1-a)+h(i+1, j+1)*a)*b;
+    const g = this.g, D = this.dp || (g.phys.w.step() /* rays see the ground only after a first step, and the evening may be the first thing that is played */, this.dp = new Float32Array(97*180).fill(1e9)), u = (x-596)/2, v = (z+420)/2, i = Math.floor(u), j = Math.floor(v), a = u-i, b = v-j, h = (i, j) => { const k = i*180+j; if (D[k] > 1e8) D[k] = (g.phys.floor(596+i*2, j*2-420, g.city.T(596+i*2, j*2-420)+1.5, 30) ?? g.city.T(596+i*2, j*2-420))+.01; return D[k]; }; return (h(i, j)*(1-a)+h(i+1, j)*a)*(1-b)+(h(i, j+1)*(1-a)+h(i+1, j+1)*a)*b;
   }
   /** finds a place for n people: dense at the stage, looser towards Ibn Gabirol, never closer than two shoulders */
   place(N, seed) {
