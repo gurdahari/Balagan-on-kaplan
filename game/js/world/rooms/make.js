@@ -5,8 +5,9 @@ import { rng, clamp } from '../../core/util.js';
 export const FT = .16, CELL = .25;
 const G0 = new Shape(52000, 120000), L0 = new Shape(6000, 12000);
 export class Make {
-  constructor(p, e, q = 1) {
-    this.p = p; this.e = e; this.q = q; this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.z1 = -FT; this.z0 = -p.d; this.r = rng(e.id*13+5);
+  /** n = which attempt: another number gives another layout of the same shop */
+  constructor(p, e, q = 1, n = 0) {
+    this.p = p; this.e = e; this.q = q; this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.z1 = -FT; this.z0 = -p.d; this.r = rng(e.id*13+5+n*7919);
     this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = k.F.doors.flatMap(d => [k.x+d[0]*k.sx, k.x+d[1]*k.sx]); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D;
   }
   pick(a) { return a[Math.floor(this.r()*a.length)]; }
@@ -39,6 +40,14 @@ export class Make {
     while (h < n) { const k = Q[h++], i = k%nx, j = (k-i)/nx; if (i > 0 && !a[k-1] && !seen[k-1]) { seen[k-1] = 1; Q[n++] = k-1; } if (i < nx-1 && !a[k+1] && !seen[k+1]) { seen[k+1] = 1; Q[n++] = k+1; } if (j > 0 && !a[k-nx] && !seen[k-nx]) { seen[k-nx] = 1; Q[n++] = k-nx; } if (j < nz-1 && !a[k+nx] && !seen[k+nx]) { seen[k+nx] = 1; Q[n++] = k+nx; } }
     const ok = (x, z, R) => { const [i, j] = W.cell(x, z), k = Math.ceil(R/CELL); for (let v = -k; v <= k; v++) for (let u = -k; u <= k; u++) { const I = i+u, J = j+v; if (I < 0 || J < 0 || I >= nx || J >= nz || !seen[J*nx+I]) continue; const p = W.pos(J*nx+I); if ((p[0]-x)**2+(p[1]-z)**2 < R*R) return true; } return false; };
     let c = 0; for (const q of this.gaps) if (!ok((q[0]+q[1])/2, -.5, .5)) c++; for (const q of this.spots) if (q.name !== 'staff' && !q.seat && !ok(q.x, q.z, q.name === 'do' || q.name === 'look' ? .7 : .5)) c++; for (const q of this.tables) if (!ok(q.x, q.z, 1.0)) c++; for (const q of this.bar) if (!ok(q.x, q.z, .75)) c++; return c;
+  }
+  /** how wrong the finished room is: 0 = everything can be reached and nothing stands in a door; closes pockets of the grid that nobody can walk to */
+  flaws() {
+    let c = this.unreached(); const { cells:a, seen, d } = this, W = new Ways(this); for (const n of ['keep','till']) { const q = this.spots.find(q => q.name === n); if (!q) continue; const [i, j] = W.cell(q.x, q.z); let near = false; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i+u >= 0 && i+u < this.nx && j+v >= 0 && j+v < this.nz && seen[(j+v)*this.nx+i+u]) near = true; if (!near || q.z < this.z0) c += 20; }
+    // customers do not have to walk through the place of the person behind the counter
+    const K0 = this.spots.find(q => q.name === 'keep'), T0 = this.spots.find(q => q.name === 'till'); if (K0 && T0) { const P = W.find((this.gaps[0][0]+this.gaps[0][1])/2, -.5, T0.x, T0.z); if (P) for (let i = 1, a = P[0]; i < P.length; a = P[i++]) for (let k = 0; k <= 8; k++) if (Math.hypot(a[0]+(P[i][0]-a[0])*k/8-K0.x, a[1]+(P[i][1]-a[1])*k/8-K0.z) < .42) { c += 8; i = 99; break; } }
+    for (const h of this.hits) { if (h.shell || h.front || h.floor || h.y+h.hy < .2 || h.y-h.hy > 1.6) continue; const k = Math.abs(Math.cos(h.yaw)), s = Math.abs(Math.sin(h.yaw)), X = h.hx*k+h.hz*s, Z = h.hx*s+h.hz*k; if (h.z+Z > (d > 3 ? -.92 : -.74)) for (const [u, v] of this.gaps) if (Math.min(h.x+X, v-.1)-Math.max(h.x-X, u+.1) > .03) c += 5; if (h.x-X < this.x0-.12 || h.x+X > this.x1+.12 || h.z-Z < this.z0-.12) c += 3; }
+    for (let k = 0; k < a.length; k++) if (!seen[k]) a[k] = 1; return c;
   }
   // ------------------------------------------------------------------ shell
   /** o = { floor, wall, ceil:[surface, colour], skirt:colour, dado:[height, surface, colour], sides:{ L|R|B:[surface, colour] } } */
