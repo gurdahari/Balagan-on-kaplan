@@ -86,9 +86,9 @@ export class Cast {
   // ------------------------------------------------------------------ one frame
   update(dt) {
     const g = this.g, C = this.r.crowd, t = C.t, T = g.people.time, P = g.player.pos, cam = g.R.cam.position, live = /stage|arrive/.test(this.r.phase);
-    for (let i = 0; i < this.all.length; i++) { const H = this.all[i], n = H.L.length; if (n < 2 || t < H.till || H.spin) continue; let k = Math.floor(rnd()*n); if (k === H.i) k = (k+1)%n; H.i = k; const q = H.L[k]; q.t0 = t; H.till = t+q.secs; }
+    for (let i = 0; i < this.all.length; i++) { const H = this.all[i], n = H.L.length, y = H.F.d.sync; if (n < 2) continue; if (y) { const k = Math.floor((t+(i%7)*.07)/y)%n; if (k !== H.i) { H.i = k; H.L[k].t0 = t; } continue; } /* a class: everybody the same, a moment apart */ if (t < H.till || H.spin) continue; let k = Math.floor(rnd()*n); if (k === H.i) k = (k+1)%n; H.i = k; const q = H.L[k]; q.t0 = t; H.till = t+q.secs; }
     for (const F of this.L) if (F.d.spin && dist2(F.x, F.z, cam.x, cam.z) < 140*140) this.turn(F, dt); else if (F.way.length > 1 && live && (F.t -= dt) <= 0) { F.t = 15+rnd()*18; if (C.fear < .3) { F.k = (F.k+1+Math.floor(rnd()*(F.way.length-1)))%F.way.length; this.stroll(F); } }
-    if ((this.tt = (this.tt || 0)-dt) > 0) return; this.tt = .5; for (const F of this.L) { let n = 0; for (const a of F.ids) if (C.st[a] === AT && Math.abs(C.hx[a]-F.x)+Math.abs(C.hz[a]-F.z) < 14) n++; if (n) F.up = true; else if (F.up && !this.r.course.seen(F.x, F.z)) F.up = false; }
+    if ((this.tt = (this.tt || 0)-dt) > 0) return; this.tt = .5; for (const F of this.L) { let n = 0; for (const a of F.ids) if (C.st[a] === AT && Math.abs(C.hx[a]-F.x)+Math.abs(C.hz[a]-F.z) < 14) n++; if (n || F.d.alone && live) F.up = true; else if (F.up && !this.r.course.seen(F.x, F.z)) F.up = false; }
     // whoever stands next to one of them hears him first
     if (!g.started || C.chat > T || C.fear > .3) return; let b = null, bd = 5.5*5.5; for (const p of C.full) { if (!p.fig || p.gone || p.say > T || !this.hab.get(p.crowd)?.say) continue; const d = dist2(p.x, p.z, P.x, P.z); if (d < bd && rnd() < .6) { bd = d; b = p; } } if (b && b.bark(this.hab.get(b.crowd).say)) C.chat = T+4.5+rnd()*5;
   }
