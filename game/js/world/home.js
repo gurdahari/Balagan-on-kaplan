@@ -111,7 +111,7 @@ export class Home {
   update(dt) {
     const g = this.g; if (!this.B || !g.facades?.K || !g.player) return; const P = g.player, c = g.R.cam.position, A = this.a ||= [0, 0, 0], was = this.spot; this.spot = P.car ? (into(this.p, P.pos.x, P.pos.y, P.pos.z).forEach((v, i) => { A[i] = v; }), null) : this.where(P.x, P.y+.5, P.z, A); if (was !== this.spot) this.at.cross(was, this.spot);
     this.tv.desk.update(dt); /* the news desk works also when the house is far away */ if (this.at.back) this.at.wake(); if ((this.t -= dt || .016) <= 0) {
-      this.t = .2; this.at.hello(); const on = g.buildings.dressed[this.B.id] === 255; if ((on || this.in) && !this.out) this.front(); if (on && !this.veiled) this.veiled = this.veil(); this.group.visible = on || this.in; const d = Math.hypot(A[0], A[2]), out = !this.in;
+      this.t = .2; this.at.hello(); const on = !!this.B.worn; if ((on || this.in) && !this.out) this.front(); if (on && !this.veiled) this.veiled = this.veil(); this.group.visible = on || this.in; const d = Math.hypot(A[0], A[2]), out = !this.in;
       if (!this.job && this.ready && (on || this.want)) { if (!this.C.stairs && (d < 13 && !P.car || this.want)) this.job = this.build(false); else if (this.C.stairs && !this.C.bath && (this.in && A[1] > this.Y[1]+1.2 || this.want)) this.job = this.build(true); } if (out && !this.job && !this.want) { if (this.C.living && d > 26) this.down(true); if (this.C.stairs && d > 34) this.down(false); }
     }
     if (this.job) { const t0 = performance.now(), lim = this.fast ? 1e9 : this.in ? 5 : 2.2; let r; do r = this.job.next(); while (!r.done && performance.now()-t0 < lim); this.stats.ms = performance.now()-t0; if (r.done) { this.job = null; F.drop(); } }
