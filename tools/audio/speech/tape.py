@@ -76,8 +76,8 @@ def mp3(x, sr, path, kbit=48):
 def play(path, sr=RATE):
     """what a browser gets: decoded with the delay of the encoder taken off"""
     p = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True); return np.frombuffer(p.stdout, 'f4')
-def join(clips, path, sr=RATE, gap=.14):
+def join(clips, path, sr=RATE, gap=.14, kbit=48):
     """clips [array] -> one mp3 and the place of every clip [(start, length)], measured on the decoded file"""
     parts, at, t = [np.zeros(int(.05*sr), 'f4')], [], int(.05*sr)
     for c in clips: at.append((t, len(c))); g = np.zeros(int(gap*sr), 'f4'); parts += [c, g]; t += len(c)+len(g)
-    src = np.concatenate(parts); mp3(src, sr, path); d = play(path, sr); n = min(len(src), len(d)); s0 = max(range(-60, 61), key=lambda k: float(np.dot(src[2000:n-2000:3], d[2000+k:n-2000+k:3]))); return [((s+s0)/sr, k/sr) for s, k in at], d
+    src = np.concatenate(parts); mp3(src, sr, path, kbit); d = play(path, sr); n = min(len(src), len(d)); s0 = max(range(-60, 61), key=lambda k: float(np.dot(src[2000:n-2000:3], d[2000+k:n-2000+k:3]))); return [((s+s0)/sr, k/sr) for s, k in at], d

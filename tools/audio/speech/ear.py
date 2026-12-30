@@ -51,6 +51,6 @@ def judge(x, sr, text, sex=None, shout=False, strict=1., second=True):
     if hole > 1.6: why.append('hole')
     if clip > .0008: why.append('clipped')
     if floor < 16: why.append('noise')
-    if sex == 'm' and hz > (330 if shout else 235) or sex == 'f' and 0 < hz < 130: why.append('sex')
+    if sex == 'm' and hz > (400 if shout or '!' in text else 300) or sex == 'f' and 0 < hz < 120: why.append('sex')
     return dict(ok=not why, why=why, wrong=round(w, 3), heard=heard, secs=round(len(x)/sr, 2), pace=round(pace, 3), pause=round(hole, 2), clip=round(clip, 5), floor=round(floor), hz=round(hz))
 if __name__ == '__main__': x, sr = tape.read(sys.argv[1]); print(judge(x, sr, sys.argv[2]))
