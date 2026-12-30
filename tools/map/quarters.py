@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cuts the finished region packs into quarters of 256 m, the pieces that the game loads and frees round the player. Last step of every map build.
-usage: quarters.py [i_j ...]      reads tools/map/regions.json, writes into game/assets/city/: base.pack.json, biz.json, map.webp, far.webp, q/<i>_<j>.pack.json, q/<i>_<j>.webp
+usage: quarters.py [i_j ...]      reads tools/map/regions.json, writes into game/assets/city/: base.pack.json, biz.json, map.webp, far.webp, q/b*.pack.json (2 x 2 quarters in one file), q/m*.json (4 x 4 pieces of the large map)
 Files, buffers and rules: docs/handover/quarters.md. Needs numpy, pillow, shapely."""
-import collections, glob, json, math, os, sys
+import base64, collections, glob, io, json, math, os, shutil, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
@@ -171,10 +171,16 @@ def paste(D, S, x, y):
     h, w = D.shape; a, b, c, d = max(0, x), max(0, y), min(S.shape[1], x+w), min(S.shape[0], y+h)
     if a < c and b < d: s = S[b:d, a:c]; t = D[b-y:d-y, a-x:c-x]; m = s != 255; t[m] = s[m]
 def one(a): p, meta, bufs = a; write_pack(p, meta, bufs); return squeeze.one(p)[2]
+def shelf(n, things):
+    """many small things in one file, n x n quarters each (the published page may hold 512 files): {(i, j): text of the JSON value} -> {(i, j) of the file: {"i_j": text}}"""
+    S = collections.defaultdict(dict)
+    for (i, j), t in sorted(things.items()): S[i//n, j//n]['%d_%d' % (i, j)] = t
+    return S
+def put_away(path, things): open(path, 'w').write('{'+',\n'.join('"%s":%s' % q for q in things.items())+'}')
 
 def main(only):
     J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
-    names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N = [], [], collections.Counter()
+    names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N, pics, tmp = [], [], collections.Counter(), {}, tempfile.mkdtemp()
     # bays of the shops, chosen so that every real one has a room behind it (tools/rooms/settle.mjs); houses by number
     NO = {}
     for R in RS:
@@ -294,7 +300,7 @@ def main(only):
         im.paste((185, 174, 155), mask=roof); dr = ImageDraw.Draw(im)
         for h in near:
             for r in h['R']: dr.line(xy(r)+xy(r[:1]), fill=(157, 145, 124), width=2)
-        im = im.resize((Q*2, Q*2), Image.BOX); im.save(OUT+'q/%d_%d.webp' % q, quality=66, method=6); at = ((X-B0[0])//2, (B0[3]-Y-Q)//2); big.paste(im.resize((Q//2, Q//2), Image.BOX), at)
+        im = im.resize((Q*2, Q*2), Image.BOX); f = io.BytesIO(); im.save(f, 'webp', quality=66, method=6); pics[q] = json.dumps(base64.b64encode(f.getvalue()).decode()); at = ((X-B0[0])//2, (B0[3]-Y-Q)//2); big.paste(im.resize((Q//2, Q//2), Image.BOX), at)
         for n, (x, y), a, k in g['props']:
             if n in LAMPS: lamp(glow, (x-B0[0])/2, (B0[3]-y)/2, *LAMPS[n])
         green = Image.new('L', (Q*2, Q*2), 0); dr = ImageDraw.Draw(green)
@@ -302,7 +308,7 @@ def main(only):
             if n in CROWN: r = CROWN[n]*max(.5, a[1]/1000)*2; dr.ellipse([(x-X)*2-r, (Y+Q-y)*2-r, (x-X)*2+r, (Y+Q-y)*2+r], fill=255)
         half = lambda A, n: A.reshape(Q//2, n, Q//2, n, -1).mean((1, 3)); v = (o['ao']/255.)[..., None]; far[at[1]:at[1]+Q//2, at[0]:at[0]+Q//2] = (lambda c, t: c*(1-t)*(.35+.65*v)+np.array([.035, .062, .018])*(.5+.5*v)*t)(half(PR[lay], 2*RP), half(np.asarray(green, float)/255, 4))
         Qs.append([q[0], q[1], len(H), len(SB)-box0])
-        if not only or '%d_%d' % q in only: jobs.append((OUT+'q/%d_%d.pack.json' % q, meta, o))
+        if not only or '%d_%d' % q in only: jobs.append((tmp+'/%d_%d' % q, meta, o))
     # what stays whole: the terrain, the street graph, the boxes of all houses
     t0 = [{k:int(v) for k, v in R.m['terrain'].items()} for R in RS]; c = t0[0]['cell']; x0, y0 = min(t['x0'] for t in t0), min(t['y0'] for t in t0); assert all(t['cell'] == c and (t['x0']-x0) % c == 0 and (t['y0']-y0) % c == 0 for t in t0), 'terrain grids must share their raster'; nx, ny = max((t['x0']-x0)//c+t['nx'] for t in t0), max((t['y0']-y0)//c+t['ny'] for t in t0); tg = np.full((ny, nx), -32768, np.int32)
     for R, t in reversed(list(zip(RS, t0))): i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; tg[j:j+t['ny'], i:i+t['nx']] = R.b['tg'].reshape(t['ny'], t['nx'])
@@ -313,10 +319,12 @@ def main(only):
     un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], **{k:[r for R in RS for r in R.m.get(k) or []] for k in ('trench', 'constr', 'mil')}, quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
     B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['lk'] = np.array(lanes(W, L), np.uint8); B['tn'] = np.array(TN, np.uint16); B['tp'] = np.array(TP, np.int16).reshape(-1, 2); B['tk'] = np.array(TK, np.uint8); B['ts'] = np.array(TS, np.uint16); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); B['wn'] = np.array(WN, np.uint16); B['wp'] = np.array(WP, np.int16).reshape(-1, 2); B['wk'] = np.array(WK, np.uint8); B['wi'] = np.array(WI, np.uint32); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     big.save(OUT+'map.webp', quality=72, method=6); v = np.minimum(glow, 255)/127.5; Image.fromarray(np.dstack([np.clip(far, 0, 1)**(1/2.2)*255, np.minimum(255, 255*1.12*v/(v+.74))]).round().astype(np.uint8), 'RGBA').save(OUT+'far.webp', quality=66, alpha_quality=40, method=6, exact=True)
-    if not only:
-        want = {OUT+'q/%d_%d.' % k+e for k in keys for e in ('pack.json', 'webp')}
-        for f in glob.glob(OUT+'q/*'):
-            if f not in want: os.remove(f)
     with ProcessPoolExecutor(3) as X: size = list(X.map(one, jobs))
-    q = sorted(size[:-1]); kb = lambda p: sum(os.path.getsize(f) for f in glob.glob(OUT+p))/1e3; print('%d quarters: %.0f kB in the middle, %.0f at most, %.2f MB together; base %.0f kB, map %.0f + %.0f kB, far view %.0f kB, %d boxes' % (len(keys), (q or [0])[len(q)//2]/1e3, (q or [0])[-1]/1e3, sum(q)/1e6, size[-1]/1e3, kb('map.webp'), kb('q/*.webp'), kb('far.webp'), len(SB))); print(dict(N), 'left out, no ground there:', lost)
+    packs2 = shelf(2, {q:open(tmp+'/%d_%d' % q).read() if os.path.exists(tmp+'/%d_%d' % q) else None for q in keys}); want = set(); shutil.rmtree(tmp)
+    for k, S in packs2.items():                                    # a run for single quarters keeps the others of the file
+        f = OUT+'q/b%d_%d.pack.json' % k; want.add(f); old = json.load(open(f)) if None in S.values() else {}; put_away(f, {n:t or json.dumps(old[n], separators=(',', ':'), ensure_ascii=False) for n, t in S.items()})
+    for k, S in shelf(4, pics).items(): f = OUT+'q/m%d_%d.json' % k; want.add(f); put_away(f, S)
+    for f in glob.glob(OUT+'q/*'):
+        if f not in want: os.remove(f)
+    q = sorted(size[:-1]); kb = lambda p: sum(os.path.getsize(f) for f in glob.glob(OUT+p))/1e3; print('%d quarters in %d files: %.0f kB in the middle, %.0f at most, %.2f MB together; base %.0f kB, map %.0f + %.0f kB, far view %.0f kB, %d boxes' % (len(keys), len(want), (q or [0])[len(q)//2]/1e3, (q or [0])[-1]/1e3, sum(q)/1e6, size[-1]/1e3, kb('map.webp'), kb('q/m*.json'), kb('far.webp'), len(SB))); print(dict(N), 'left out, no ground there:', lost)
 if __name__ == '__main__': main(set(sys.argv[1:]))

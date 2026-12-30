@@ -1,12 +1,13 @@
 // The game object: loads everything, owns all systems and runs the frame loop.
 import { THREE, U } from './render/shared.js';
 import { Renderer, PRESETS } from './render/renderer.js';
-import { loadPack, loadJSON, loadBitmap, progress, clamp, idle, Emitter } from './core/util.js';
+import { loadPack, loadJSON, loadBitmap, fromFile, unpack, progress, clamp, idle, Emitter } from './core/util.js';
 import { store, t } from './core/i18n.js';
 import { loadTextures } from './world/textures.js';
 import { City } from './world/city.js';
 import { Graph } from './world/graph.js';
 import { Quarters, furnish, FAR } from './world/quarters.js';
+import { packFile } from './world/maker.js';
 import { Ground } from './world/ground.js';
 import { Buildings } from './world/buildings.js';
 import { Fields } from './world/field.js';
@@ -59,7 +60,7 @@ export class Game extends Emitter {
     this.menu = new Menu(this); if (!manual) this.menu.loading(); const step = async v => { this.menu.bar?.(v); if (!manual) await idle(); };
     const preset = o.preset || p.get('q') || store.get('q', null) || this.guess(); this.R = new Renderer(this.canvas, PRESETS[preset] ? preset : 'high', o.over); mark('renderer');
     // the city comes in quarters (world/quarters.js): its worker starts on the first ones while everything else is still on the way. Tests (?manual) have all packs at hand and load at once
-    const city = Promise.all([loadPack('assets/city/base.pack.json'), loadJSON('assets/tex/mat.json')]).then(async ([b, info]) => { const all = manual ? new Map(await Promise.all([...b.meta.quarters.map(async ([i, j]) => [i+'_'+j, await loadPack(`assets/city/q/${i}_${j}.pack.json`)]), ...(await loadJSON('assets/landmarks/index.json')).map(async id => ['lm/'+id, await loadPack(`assets/landmarks/${id}.pack.json`)])])) : null; this.far = +p.get('far') || FAR[this.R.preset]; this.quarters = new Quarters(this, b, info, all); this.quarters.prime(...HOME, 260); return b; });
+    const city = Promise.all([loadPack('assets/city/base.pack.json'), loadJSON('assets/tex/mat.json')]).then(async ([b, info]) => { const all = manual ? new Map(await Promise.all([...b.meta.quarters.map(async ([i, j]) => [i+'_'+j, await unpack(await fromFile(packFile(i, j), i+'_'+j))]), ...(await loadJSON('assets/landmarks/index.json')).map(async id => ['lm/'+id, await loadPack(`assets/landmarks/${id}.pack.json`)])])) : null; this.far = +p.get('far') || FAR[this.R.preset]; this.quarters = new Quarters(this, b, info, all); this.quarters.prime(...HOME, 260); return b; });
     const [pack, tex, phys, plants, lms, look, bod, fk, , pic, biz] = await Promise.all([city, loadTextures(this.R.q), Physics.create(), Plants.load(), Landmarks.load(), VehicleLook.load(), Bodies.load(), Facades.load(), Buildings.load(), loadBitmap('assets/city/far.webp'), loadJSON('assets/city/biz.json')]); this.biz = biz; mark('loaded'); await step(84);
     this.phys = phys; this.tex = tex; this.city = new City(pack); this.city.graph = this.graph = new Graph(this.city); mark('graph');
     this.ground = new Ground(this.city, tex, this.R); await step(86); this.buildings = new Buildings(this.city, tex, this.R, this.R.q); this.facades = new Facades(this, fk.dna, fk.kit); this.afar = new Afar(this.R, this.city, pic, this.buildings.uEve); mark('buildings'); await step(88); this.landmarks = new Landmarks(this); for (const l of lms) this.landmarks.add(l); this.landmarks.stream(this.quarters); this.quarters.prime(...HOME, 260); mark('landmarks'); await step(91);

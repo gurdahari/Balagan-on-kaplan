@@ -7,6 +7,8 @@ import { farBlocks } from './afar.js';
 import { Pool } from '../render/multi.js';
 import { Q } from '../render/shared.js';
 export const SIDE = 256;
+/** which file holds the pack of a quarter (2 x 2 in one, by key) and which its piece of the map (4 x 4 in one): tools/map/quarters.py */
+export const packFile = (i, j) => `assets/city/q/b${i>>1}_${j>>1}.pack.json`, mapFile = (i, j) => `assets/city/q/m${i>>2}_${j>>2}.json`;
 /** corners of a quarter; z runs south, j runs north */
 export const frame = (i, j) => ({ key:i+'_'+j, i, j, x0:i*SIDE, x1:(i+1)*SIDE, z0:-(j+1)*SIDE, z1:-j*SIDE, x:(i+.5)*SIDE, z:-(j+.5)*SIDE });
 /** positions that count from the corner of the quarter (1/20 m) count from the middle of the city again */

@@ -32,6 +32,10 @@ async function unsqueeze(d, out) {
     else { a = new Uint32Array(n); const n2 = n*2, n3 = n*3; for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8 | s[n2+i] << 16 | s[n3+i] << 24; if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
     out[k] = new T(a.buffer); out[k].shape = b.s; if (performance.now()-t0 > 24) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } }
 }
-export async function loadBitmap(url, opt) { return createImageBitmap(await get(url, 'blob'), { premultiplyAlpha:'none', colorSpaceConversion:'none', ...opt }); }
+const picture = (b, opt) => createImageBitmap(b, { premultiplyAlpha:'none', colorSpaceConversion:'none', ...opt });
+export async function loadBitmap(url, opt) { return picture(await get(url, 'blob'), opt); }
+/** many small things in one JSON file { name: pack or picture in base64 }, because the published page may hold only 512 files; fetched once, when the first of them is asked for */
+const shelf = new Map(); export const fromFile = async (url, name) => { let f = shelf.get(url); if (!f) { shelf.set(url, f = loadJSON(url)); f.catch(() => shelf.delete(url)); } return (await f)[name]; };
+export const bitmapFrom = async (url, name) => picture(new Blob([b64(await fromFile(url, name))], { type:'image/webp' }));
 export class Emitter { constructor() { this.h = {}; } on(e, f) { (this.h[e] ||= []).push(f); return () => { this.h[e] = this.h[e].filter(x => x !== f); }; } emit(e, ...a) { for (const f of this.h[e] || []) f(...a); } }
 export const idle = () => new Promise(r => setTimeout(r, 0));

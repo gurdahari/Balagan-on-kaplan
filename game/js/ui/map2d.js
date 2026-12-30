@@ -1,6 +1,7 @@
-// The city as a flat map, drawn by tools/map/quarters.py: the whole at 2 m per pixel, and a finer piece for every quarter (assets/city/q/*.webp) that is fetched when it is looked at. Used by the small and the large map.
+// The city as a flat map, drawn by tools/map/quarters.py: the whole at 2 m per pixel, and a finer piece for every quarter (assets/city/q/m*.json, 4 x 4 pieces in one file) that is fetched when it is looked at. Used by the small and the large map.
 import { t, lang } from '../core/i18n.js';
-import { loadBitmap, clamp } from '../core/util.js';
+import { loadBitmap, bitmapFrom, clamp } from '../core/util.js';
+import { mapFile } from '../world/maker.js';
 import { el } from './hud.js';
 import { SPOTS, GROUPS, KINDS } from '../../data/missions/spots.js';
 export const MAPCOL = { bg:'#d8d3c6' };
@@ -13,7 +14,7 @@ export class CityMap {
   /** draws a piece of the map (in map pixels) onto a canvas whose units are map pixels; z: pixels of the screen per map pixel */
   paint(x, sx, sy, sw, sh, z = 1) {
     const b = this.all; if (b) { const k = b.width/this.W; x.drawImage(b, sx*k, sy*k, sw*k, sh*k, sx, sy, sw, sh); } if (z < .3) return; const w = SIDE*S, X = v => Math.floor((v/S+this.x0)/SIDE), Y = v => Math.floor(-(v/S+this.z0)/SIDE);
-    for (let i = X(sx); i <= X(sx+sw); i++) for (let j = Y(sy+sh); j <= Y(sy); j++) { const p = this.P.get(i*4096+j); if (!p) continue; if (!p.im) { if (!p.ask) { p.ask = true; loadBitmap(`assets/city/q/${i}_${j}.webp`).then(b => { p.im = b; p.ask = false; this.fresh(); }, () => { setTimeout(() => { p.ask = false; }, 5000); }); } continue; } x.drawImage(p.im, (i*SIDE-this.x0)*S, (-(j+1)*SIDE-this.z0)*S, w, w); }
+    for (let i = X(sx); i <= X(sx+sw); i++) for (let j = Y(sy+sh); j <= Y(sy); j++) { const p = this.P.get(i*4096+j); if (!p) continue; if (!p.im) { if (!p.ask) { p.ask = true; bitmapFrom(mapFile(i, j), i+'_'+j).then(b => { p.im = b; p.ask = false; this.fresh(); }, () => { setTimeout(() => { p.ask = false; }, 5000); }); } continue; } x.drawImage(p.im, (i*SIDE-this.x0)*S, (-(j+1)*SIDE-this.z0)*S, w, w); }
   }
   /** pieces far from the player are given back */
   tidy(p) { for (const q of this.P.values()) if (q.im && Math.hypot((q.i+.5)*SIDE-p.x, -(q.j+.5)*SIDE-p.z) > 900) { q.im.close?.(); q.im = null; } }

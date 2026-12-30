@@ -9,11 +9,12 @@ A thing belongs to the quarter in which its **middle** lies; lines (kerbs, walls
 | file | content |
 |---|---|
 | `base.pack.json` (0.5 MB) | everything that stays whole: terrain, street graph, trees, tables, list of quarters, a box for every house (far view), who lives and works where |
-| `q/<i>_<j>.pack.json` (42 kB on average, 84 at most) | one quarter |
-| `q/<i>_<j>.webp` | its piece of the large map, 2 px/m, north up |
+| `q/b<I>_<J>.pack.json` | the packs of 2 x 2 quarters by key, `{"-2_0": pack, …}`, `I = floor(i/2)`; one quarter has 42 kB on average, 84 at most |
+| `q/m<I>_<J>.json` | 4 x 4 pieces of the large map by key, webp in base64, 2 px/m, north up; `I = floor(i/4)` |
 | `map.webp`, `far.webp` | the whole map at 2 m/px; the ground from far above at 2 m/px: colours of the materials with trees and dark yards, alpha = lamp light by night. Frame of both: `box` in `base.pack.json` |
 | `biz.json` | all businesses for the large map: `{kinds, list:[[x, y, kind, he, en, trust]]}` |
 
+The published page may hold 512 files, therefore several quarters share one: today's area has 42 files, the strip along the sea adds about 40. `packFile(i, j)` and `mapFile(i, j)` of `world/maker.js` name the file, `fromFile(url, key)` of `core/util.js` reads one thing out of it.
 `quarters.py -2_0 -1_0` writes only these packs (and the base). Region packs (`city.pack.json`, `dna.pack.json`, `places.json`, `ao.webp` of today's area) are input only: not published, not read by the game.
 
 ### A new region
@@ -88,8 +89,8 @@ Beyond `g.far` stands the **far view** (`world/afar.js`): one box per house and 
 `g.city.meta.quarters` all quarters; `g.biz` all businesses (`biz.json`); `g.city.buf.wn wp wk wi` all houses for the lives of the people (`cityOf` in `life/citylogic.js`; never make them from `buildings.list`, or a life changes with the way somebody came); `g.props.all(name)` places of all props of a kind that are loaded; `g.buildings.list` the loaded houses, `g.buildings.rev` counts up whenever houses come or go (keep an index and make it anew when the number differs); `g.plants.kinds`; `g.dining.at` tables by shop; `g.nights.few(list, 1 | -1)` a few more lamps; `g.phys.quarter / free / patch / unpatch / forget` colliders that come and go.
 
 ### How it is made
-- `world/qworker.js` (one worker) fetches a pack and runs `world/maker.js`: triangles of ground and houses, sorted for the pools of `render/multi.js`, and the colliders. The page only copies finished blocks to the graphics card, at most 512 kB per step. So `maker.js` and the `make()` of `ground.js` and `buildings.js` with all they call may use neither the page nor three.js objects that live on the graphics card.
+- `world/qworker.js` (one worker) fetches the packs (the download begins with the request, the work goes in order; files stay in the worker, squeezed) and runs `world/maker.js`: triangles of ground and houses, sorted for the pools of `render/multi.js`, and the colliders. The page only copies finished blocks to the graphics card, at most 512 kB per step. So `maker.js` and the `make()` of `ground.js` and `buildings.js` with all they call may use neither the page nor three.js objects that live on the graphics card.
 - Fixed colliders have no body: a common one makes Rapier go through all of its colliders after each change.
 - Large hand-made places: `node tools/landmarks/far.mjs` (stage.sh runs it) makes `far.pack.json`, the far parts and the list of all parts of every place; the full pack is loaded by distance. Run it and `quarters.py` again after a change of a landmark pack.
 - Pages opened with `?manual` (all test scripts) fetch every pack at the start and do everything at once on the page: `game.shot()` and `game.run()` load what is missing before they go on. To test the real way open the page without it. `?far=2000` sets the radius, `?multi=0` plays a graphics card without `WEBGL_multi_draw`. `?worker=0` makes the quarters on the page, as in a browser that cannot start the worker.
-- Published are 111 packs and 111 pieces of the map: more than 256 files, so publishing takes several calls (first `index.html` with the first files, then the rest).
+- Published the modules lie in a few files (`tools/publish/bundle.mjs`). `world/qworker.js` is a second entry there: it keeps its name beside the file that starts it and shares the common file with the page.
