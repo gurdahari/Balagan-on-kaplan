@@ -1,7 +1,8 @@
 // Spoken lines. Three ways, the first that works: the recorded line (assets/voice), the computer's own Hebrew or English voice, or mumbling at the place where the person stands. The text is always in the bubble above the head.
-import { base, clamp, hash, loadJSON } from '../core/util.js';
+import { base, clamp, hash } from '../core/util.js';
 import { lang, store } from '../core/i18n.js';
 import { gender } from './lines.js';
+import { maybe } from './audio.js';
 const FEMALE = /female|woman|carmit|hila|zira|samantha|jenny|aria|karen|moira|tessa|victoria|susan|hazel|google uk english female/i, MALE = /\bmale|asaf|avri|david|mark|guy|daniel|alex|fred|george|james|ryan/i;
 
 const HORN = Float32Array.from({ length:257 }, (_, i) => Math.tanh((i/128-1)*5)*.6);
@@ -15,21 +16,41 @@ class Reel {
     while (i+4 < b.length) { if (b[i] !== 255 || (b[i+1]&0xE0) !== 0xE0) { i++; continue; } const v = b[i+1]>>3&3, br = BR[v === 3 ? 0 : 1][b[i+2]>>4]*1000, sr = HZ[b[i+2]>>2&3]/(v === 3 ? 1 : v === 2 ? 2 : 4), n = v === 3 ? 1152 : 576, size = Math.floor(n/8*br/sr)+(b[i+2]>>1&1); if (!br || !sr || size < 24) { i++; continue; } if (!F.length && !info) { this.sr = sr; this.n = n; const s = String.fromCharCode(...b.subarray(i+4, i+44)); if (/Xing|Info/.test(s)) { info = true; i += size; continue; } } F.push(i); i += size; } F.push(Math.min(i, b.length)); this.F = F; }
   /** the line from `at` for `len` seconds: a few frames more on both sides, because mp3 frames lean on their neighbours */
   async cut(at, len) {
-    const k = at.toFixed(2); if (this.lines.has(k)) return this.lines.get(k); if (!await this.load() || this.F.length < 8) return null; const { sr, n, F } = this, lag = 1105, f = Math.floor((at*sr+lag)/n), a = Math.max(0, f-4), z = Math.min(F.length-1, Math.ceil(((at+len)*sr+lag)/n)+3), p = this.V.A.ctx.decodeAudioData(this.b.slice(F[a], F[z]).buffer).then(buf => ({ buf, off:Math.max(0, (at*sr+lag-a*n)/sr-.03), len:len+.07 })).catch(() => null); this.lines.set(k, p); if (this.lines.size > 24) this.lines.delete(this.lines.keys().next().value); return p;
+    const k = at.toFixed(2); if (this.lines.has(k)) return this.lines.get(k); if (!await this.load() || this.F.length < 8) return null; const { sr, n, F } = this, lag = 1105, f = Math.floor((at*sr+lag)/n), a = Math.max(0, f-4), z = Math.min(F.length-1, Math.ceil(((at+len)*sr+lag)/n)+3), p = this.V.A.ctx.decodeAudioData(this.b.slice(F[a], F[z]).buffer).then(buf => ({ buf, off:Math.max(0, (at*sr+lag-a*n)/sr-.03), len:len+.07 })).catch(() => null); this.lines.set(k, p); const G = this.V.kept; G.push([this.lines, k]); if (G.length > 18) { const [L, q] = G.shift(); L.delete(q); } return p;
   }
 }
 export class Voices {
-  constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.ids = {}; this.busy = 0; this.duck = 1; loadJSON('assets/voice/voice.json').then(j => this.index(j)).catch(() => {}); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
-  index(j) { this.who = j.voices || {}; this.rec = j; this.ids = { m:[], f:[] }; for (const id in this.who) (this.ids[this.who[id].sex === 'f' ? 'f' : 'm']).push(id); }
-  /** the recorded voice of a person: always the same one, close in age */
-  voice(p) { if (p.vid !== undefined) return p.vid; if (!this.rec) return null; const L = this.ids[p.sex === 'f' ? 'f' : 'm']; if (!L.length) return p.vid = null; const old = p.av?.tags?.includes?.('older') || p.old, A = L.filter(v => /old|senior|6|7/.test(String(this.who[v].age)) === !!old), B = A.length ? A : L; return p.vid = B[Math.floor(hash((p.id ?? 1)|0, 91)*B.length)%B.length]; }
-  /** recording of a line for a person, or null; loose = another voice of the same sex may do it */
-  take(id, p, loose) { const T = id && this.rec?.[id]; if (!T || lang() !== 'he') return null; const v = this.voice(p); for (const t of T) if (t[3] === v) return t; if (!loose) return null; for (const t of T) if ((this.who[t[3]]?.sex === 'f') === (p.sex === 'f')) return t; return null; }
+  constructor(g) { this.g = g; this.A = g.sound; this.on = []; this.q = []; this.reels = {}; this.rec = null; this.who = {}; this.packs = {}; this.kept = []; maybe('assets/voice/voice.json').then(j => { if (j) this.index(j); }); try { window.speechSynthesis?.getVoices(); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { this.list = null; }); } catch {} }
+  index(j) { this.who = j.voices || {}; this.packs = j.packs || {}; this.rec = j; }
+  /** packs come one after the other while the game runs, the most used first; what is not here yet is only shown as text, nobody waits for his voice */
+  next() {
+    const g = this.g, low = g.R.preset === 'low', A = this.A; if (!this.rec || lang() !== 'he' || !A.ready || A.asleep || navigator.connection?.saveData) return; let mb = 0, old = null; for (const n in this.reels) { const r = this.reels[n]; if (r.p && !r.F && !r.bad) return; if (r.F) { mb += this.packs[n] ?? .8; if (!/^(people|hero)/.test(n) && (!old || (r.t || 0) < (old.t || 0))) old = r; } }
+    if (mb > (low ? 10 : 60)) { if (old) delete this.reels[old.name]; return; } if (mb > (low ? 8 : 56)) return; const L = Object.keys(this.packs).filter(n => !this.reels[n]), now = g.rally?.on ? /^(protest|people)/ : g.player.car ? /^(people|road|hero)/ : /^people/, n = L.find(q => now.test(q)) || L[0]; if (n) this.reel(n).load();
+  }
+  here(q) { return !!this.reels[q[0]]?.F; }
+  /** all lines of a conversation are here */
+  have(T) { return T.lines.every((l, i) => { const q = this.rec?.[`${T.id}.${i}`]; return !q || q.some(t => this.here(t)); }); }
+  /** how much one voice sounds like another: 1 = the same, 0 = not at all */
+  alike(v, own) { if (v === own) return 1; const i = this.who[own]?.near?.indexOf(v) ?? -1; return i < 0 ? 0 : .7-i*.1; }
+  /** how well a voice suits somebody who may have spoken before */
+  suits(v, p) { return p.vid === undefined ? this.fit(v, p) : this.alike(v, p.vid)*3; }
+  /** what a recording adds to the choice of a line: most in the person's own voice, a lot in a similar one */
+  worth(id, p) { const t = this.take(id, p, true); if (!t) return 0; const h = this.here(t) ? .8 : 0; if (p.vid === undefined) return .9+h; const a = this.alike(t[3], p.vid); return a === 1 ? 8+h : a > .25 ? 4.5+a+h : h*.2; }
+  /** the sex in which the lines of a part are recorded, null = not recorded */
+  sexOf(ids) { if (!this.rec || lang() !== 'he') return null; for (const id of ids) { const q = this.rec[id]?.[0]; if (q) return this.who[q[3]]?.sex || null; } return null; }
+  /** 0 = another sex, 1 = could be, 2 = the right age too */
+  fit(v, p) { const w = this.who[v]; if (!w || w.sex === 'f' !== (p.sex === 'f')) return 0; return /old|senior|elder|^[6-9]\d/.test(String(w.age)) === !!(p.av?.tags?.includes?.('older') || p.old) ? 2 : 1; }
+  /** recording of a line for a person, or null. Whoever has spoken once keeps that voice; loose = better a similar voice than none */
+  take(id, p, loose, you = 'm') { const T = id && this.rec?.[id]; if (!T || lang() !== 'he') return null; const h = hash((p.id ?? 1)|0, 91)*97; let b = null, bs = 0; for (let i = 0; i < T.length; i++) { const v = T[i][3]; if (T[i][4] && T[i][4] !== you) continue; let s = p.vid === undefined ? this.fit(v, p) : v === p.vid ? 9 : loose && this.fit(v, p) ? this.fit(v, p)*.4+this.alike(v, p.vid)*2 : 0; if (!s) continue; s += (h+i*.37)%1*.5+(this.here(T[i]) ? .8 : 0); if (s > bs) { bs = s; b = T[i]; } } return b; }
+  /** the voices that have recorded all lines of speaker i of a conversation; null = there are no recordings of it */
+  cover(T, i) { if (!this.rec || lang() !== 'he') return null; const M = T.vs ||= []; if (M[i] !== undefined) return M[i]; let S = null; T.lines.forEach((l, k) => { if (typeof l[0] === 'number' && l[0] !== i) return; const V = new Set((this.rec[`${T.id}.${k}`] || []).map(q => q[3])); S = S ? new Set([...S].filter(v => V.has(v))) : V; }); return M[i] = S?.size ? [...S] : null; }
   /** seconds a line takes */
-  length(text, id, p) { const t = this.take(id, p, true); return t ? t[2] : .75+text.length*(lang() === 'en' ? .056 : .072); }
-  /** p: x,y,z, d2 = squared distance to the player, sex, id; o: id of the line, shout, flat = not in space, vol */
+  length(text, id, p, you) { const t = this.take(id, p, true, you); return t ? t[2] : .75+text.length*(lang() === 'en' ? .056 : .072); }
+  /** how long the recording of a line is, 0 = there is none */
+  lasts(id) { const q = lang() === 'he' && this.rec?.[id]?.[0]; return q ? q[2] : 0; }
+  /** p: x,y,z (without: not in space), d2 = squared distance to the player, sex, id; o: id of the line, shout, flat = not in space, vol */
   say(p, text, o = {}) {
-    const A = this.A; if (!A.ready || A.asleep || !text) return; const d = Math.sqrt(p.d2 ?? 0), far = o.shout ? 34 : 17; if (d > far) return; const v = o.vol ?? 1, t = this.take(o.id, p, true); if (t) { this.play(p, t, o, d); return; }
+    const A = this.A; if (!A.ready || A.asleep || !text) return; if (p.x === undefined) o = { ...o, flat:true }; const d = Math.sqrt(p.d2 ?? 0), far = o.shout ? 34 : 17; if (d > far) return; const v = o.vol ?? 1, t = this.take(o.id, p, true, o.you); if (t) { if (p.vid === undefined) p.vid = t[3]; this.play(p, t, o, d); return; }
     const secs = o.secs || this.length(text); if (d < (o.shout ? 20 : 10.5) && this.computer(p, text, o, d, secs)) return; this.mumble(p, secs, v*(d < 7 ? 1 : .8), o);
   }
   room(d) { const max = this.g.R.preset === 'low' ? 2 : 3; for (let i = this.on.length-1; i >= 0; i--) if (this.on[i].dead) this.on.splice(i, 1); if (this.on.length < max) return true; let w = null; for (const q of this.on) if (!w || q.d > w.d) w = q; if (w.d <= d) return false; this.drop(w); return true; }
@@ -38,7 +59,7 @@ export class Voices {
   reel(n) { return this.reels[n] ||= new Reel(this, n); }
   /** recorded line */
   async play(p, t, o, d) {
-    const r = this.reel(t[0]), at = this.A.ctx.currentTime, q = await r.cut(t[1], t[2]), c = this.A.ctx; if (!q) { r.bad && this.mumble(p, t[2], 1, o); return; } if (c.currentTime-at > .9 || p.gone || !this.room(d)) return; const s = this.source(p, q.buf, 0, o), n = c.currentTime+.01, v = (o.vol ?? 1)*1.1; s.g.gain.setValueAtTime(0, n); s.g.gain.linearRampToValueAtTime(v, n+.012); s.g.gain.setValueAtTime(v, n+Math.max(.03, q.len-.03)); s.g.gain.linearRampToValueAtTime(0, n+q.len); s.start(n, q.off, q.len+.02);
+    const r = this.reel(t[0]); r.t = this.A.ctx.currentTime; const at = this.A.ctx.currentTime, q = await r.cut(t[1], t[2]), c = this.A.ctx; if (!q) { r.bad && this.mumble(p, t[2], 1, o); return; } if (c.currentTime-at > .9 || p.gone || !this.room(d)) return; const s = this.source(p, q.buf, 0, o), n = c.currentTime+.01, v = (o.vol ?? 1)*1.1; s.g.gain.setValueAtTime(0, n); s.g.gain.linearRampToValueAtTime(v, n+.012); s.g.gain.setValueAtTime(v, n+Math.max(.03, q.len-.03)); s.g.gain.linearRampToValueAtTime(0, n+q.len); s.start(n, q.off, q.len+.02);
     const e = { p, d, S:[s], dead:false, end:n+q.len, flat:o.flat }; this.on.push(e); s.onended = () => { e.dead = true; this.A.cut(s); };
   }
   /** no words, but a voice from the right place: phrases of an invented language, as long as the line */
@@ -63,7 +84,7 @@ export class Voices {
   hush() { this.q.length = 0; this.uid = (this.uid || 0)+1; this.talking = false; this.now = null; clearTimeout(this.ut); try { window.speechSynthesis?.cancel(); } catch {} if (this.A.ctx) for (const q of this.on) this.drop(q); }
   /** voices move with their owners; music and crowd step back a little while somebody close speaks */
   update(dt) {
-    const A = this.A, now = A.ctx.currentTime; let near = this.talking && (this.now?.d2 ?? 0) < 90 ? 1 : 0; for (let i = this.on.length-1; i >= 0; i--) { const q = this.on[i]; if (q.dead || now > q.end+3) { this.on.splice(i, 1); continue; } const p = q.p; q.d = Math.sqrt(p.d2 ?? 0); if (p.gone || p.state === 'down' || q.d > 40) { this.drop(q); continue; } if (q.d < 9) near = 1; if (!q.flat) for (const s of q.S) if (s.pan) { s.pan.positionX.value = p.x; s.pan.positionY.value = (p.y ?? 0)+1.6; s.pan.positionZ.value = p.z; } }
+    if ((this.lt = (this.lt ?? 5)-dt) < 0) { this.lt = 1; this.next(); } const A = this.A, now = A.ctx.currentTime; let near = this.talking && (this.now?.d2 ?? 0) < 90 ? 1 : 0; for (let i = this.on.length-1; i >= 0; i--) { const q = this.on[i]; if (q.dead || now > q.end+3) { this.on.splice(i, 1); continue; } const p = q.p; q.d = Math.sqrt(p.d2 ?? 0); if (p.gone || p.state === 'down' || q.d > 40) { this.drop(q); continue; } if (q.d < 9) near = 1; if (!q.flat) for (const s of q.S) if (s.pan) { s.pan.positionX.value = p.x; s.pan.positionY.value = (p.y ?? 0)+1.6; s.pan.positionZ.value = p.z; } }
     if (near !== this.near) { this.near = near; A.space.speech = near ? .8 : 1; A.lean('music', near ? .72 : 1, .25); A.lean('radio', near ? .6 : 1, .25); A.lean('amb', near ? .82 : 1, .3); }
   }
 }

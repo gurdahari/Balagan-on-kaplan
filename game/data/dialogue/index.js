@@ -1,5 +1,33 @@
 // Everything people say in the game, in one place: one import per file of this folder (tools/dialogue/check.mjs makes sure that none is missing).
-import * as road from './road.js'; import * as fight from './fight.js'; import * as police from './police.js'; import * as hero from './hero.js';
-const ALL = [road, fight, police, hero], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
+import * as road from './road.js';
+import * as fight from './fight.js';
+import * as police from './police.js';
+import * as hero from './hero.js';
+import * as protest from './protest.js';
+import * as life from './life.js';
+import * as life2 from './life_things.js';
+import * as scenes from './scenes.js';
+import * as deeds from './deeds.js';
+import * as minds from './minds.js';
+import * as citylife from './citylife.js';
+import * as table from './table.js';
+import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
+import { ALL as T2 } from './talk2.js';
+const ALL = [
+  road,
+  fight,
+  police,
+  hero,
+  protest,
+  life,
+  life2,
+  scenes,
+  deeds,
+  minds,
+  citylife,
+  table,
+  ...T1,
+  ...T2,
+], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
 export { CAST, TAGS } from './cast.js';
 export const LINES = map('LINES'), REPLY = map('REPLY'), TALKS = list('TALKS'), PHONE = list('PHONE');

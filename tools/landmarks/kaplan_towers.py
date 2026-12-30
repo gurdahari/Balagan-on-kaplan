@@ -99,7 +99,7 @@ def gindi(cx, cy, yaw, foot, mirror=False):
         for q in ((-12.5, -7., 12.5, -7.+t), (-12.5, zs-t, 12.5, zs), (-12.5, -7.+t, -12.5+t, zs-t), (12.5-t, -7.+t, 12.5, zs-t)): M.box('world', q[0], yb, q[1], q[2], yt, q[3], LST, PL)
         [M.box('world', x, T0, zs-t, x+t, yb, zs, LST, PL, 'xXzZ') for x in (-12.5, 12.5-t)]; machines((-14, 10, 14, 17), T0+fh, 9); [M.box('plain', x, T0+fh, 16.4-1.9, x+6, T0+fh+2.1, 17.3, lin('#c9ccca'), 1, 'xXYzZ') for x in (-14.8, -7., .8, 8.6) if not LOD]
         if not LOD:
-            r = random.Random(int(cx)); [blob(M, r.uniform(-11, 11), T0+.6, -5.6+r.uniform(-.4, .4), .6, .55, 21, lin('#dfe9cc'), r, 6, 3) for _ in range(9)]
+            r = random.Random(int(cx)); [grown(M, r.uniform(-11, 11), T0+.1, -5.6+r.uniform(-.4, .4), 'pot_bush', r.uniform(1.3, 1.7)) for _ in range(9)]
 GINDI = [(41.9, -162., math.radians(-1.8), [(61.4, -158.7), (60.6, -184.7), (22.7, -183.5), (24.1, -139.5), (57.1, -140.6), (56.6, -158.5)]), (89.6, -163.2, math.radians(-1.8), [(106.8, -142.1), (106.2, -160.1), (111.1, -160.2), (110.3, -186.2), (67.8, -184.9), (68.6, -158.9), (73.2, -159.1), (73.8, -141.1)]), (138.0, -164.6, math.radians(-1.8), [(156.5, -143.7), (155.1, -187.7), (117.2, -186.5), (118.1, -160.5), (122.9, -160.6), (123.4, -142.6)])]
 # ------------------------------------------------------------------ three slender towers on the west edge of the park
 def canarit(cx, cy, hx, hz, seed):

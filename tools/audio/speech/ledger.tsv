@@ -1,0 +1,2321 @@
+time	model	request	characters	credits	what
+2026-12-30 07:03:33	v4	18f5f618f1d48c52	251	101.4	test tk_spot v4 scene
+2026-12-30 07:03:47	v4	18f5f618f1d48c52	251	100	test tk_spot v4 scene
+2026-12-30 07:03:49	v4	18f5f61cda82c2dc	21	9.4	test tk_spot v4 line
+2026-12-30 07:03:49	v4	18f5f61cda9cc04e	7	3.8	test tk_spot v4 line
+2026-12-30 07:03:49	v4	18f5f61cdaa83bd7	31	13.4	test tk_spot v4 line
+2026-12-30 07:03:50	v4	18f5f61cda9cc04e	7	3	test tk_spot v4 line
+2026-12-30 07:03:50	v4	18f5f61d06416af6	19	8.6	test tk_spot v4 line
+2026-12-30 07:03:51	v4	18f5f61cdaa83bd7	31	12	test tk_spot v4 line
+2026-12-30 07:03:51	v4	18f5f61d1eff1966	10	5	test tk_spot v4 line
+2026-12-30 07:03:51	v4	18f5f61cda82c2dc	21	8	test tk_spot v4 line
+2026-12-30 07:03:51	v4	18f5f61d204bfb0e	13	6.2	test tk_spot v4 line
+2026-12-30 07:03:51	v4	18f5f61d1eff1966	10	4	test tk_spot v4 line
+2026-12-30 07:03:51	v4	18f5f61d4a44cbe0	7	3.8	test tk_spot v4 line
+2026-12-30 07:03:52	v4	18f5f61d204bfb0e	13	5	test tk_spot v4 line
+2026-12-30 07:03:52	v4	18f5f61d55b34925	33	14.2	test tk_spot v4 line
+2026-12-30 07:03:52	v4	18f5f61d06416af6	19	8	test tk_spot v4 line
+2026-12-30 07:03:52	v4	18f5f61d670f15b2	46	19.4	test tk_spot v4 line
+2026-12-30 07:03:52	v4	18f5f61d4a44cbe0	7	3	test tk_spot v4 line
+2026-12-30 07:03:52	v4	18f5f61d795811d3	16	7.4	test tk_spot v4 line
+2026-12-30 07:03:53	v4	18f5f61d55b34925	33	13	test tk_spot v4 line
+2026-12-30 07:03:53	v4	18f5f61d982dceef	48	20.2	test tk_spot v4 line
+2026-12-30 07:03:53	v4	18f5f61d795811d3	16	6	test tk_spot v4 line
+2026-12-30 07:03:53	v4	18f5f61d670f15b2	46	18	test tk_spot v4 line
+2026-12-30 07:03:55	v4	18f5f61d982dceef	48	19	test tk_spot v4 line
+2026-12-30 07:03:57	turbo	18f5f61e84842362	251	51.2	test tk_spot turbo scene
+2026-12-30 07:04:00	turbo	18f5f61e84842362	251	50	test tk_spot turbo scene
+2026-12-30 07:04:02	turbo	18f5f61fac7edae7	21	5.2	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61fac97bb57	31	7.2	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61faca9b00d	7	2.4	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61faca9b00d	7	1	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61fc180e0cb	19	4.8	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61fac7edae7	21	4	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61fd1923773	10	3	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61fac97bb57	31	6	test tk_spot turbo line
+2026-12-30 07:04:02	turbo	18f5f61fe01703b6	13	3.6	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fc180e0cb	19	4	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fe4b0d256	7	2.4	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fd1923773	10	2	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fe74356ef	33	7.6	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fe01703b6	13	3	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61ff5ac654a	46	10.2	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fe4b0d256	7	1	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61ff9d4ad9e	16	4.2	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61ff9d4ad9e	16	3	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61fe74356ef	33	7	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f6201699114d	48	10.6	test tk_spot turbo line
+2026-12-30 07:04:03	turbo	18f5f61ff5ac654a	46	9	test tk_spot turbo line
+2026-12-30 07:04:04	turbo	18f5f6201699114d	48	10	test tk_spot turbo line
+2026-12-30 07:05:00	v4	18f5f62d29f97ec8	58	24.2	test chant
+2026-12-30 07:05:00	v4	18f5f62d2a0a2384	115	47	test chant
+2026-12-30 07:05:00	v4	18f5f62d2a1227d3	58	24.2	test chant
+2026-12-30 07:05:02	v4	18f5f62d29f97ec8	58	23	test chant
+2026-12-30 07:05:02	v4	18f5f62db78f56c1	115	47	test chant
+2026-12-30 07:05:02	v4	18f5f62d2a1227d3	58	23	test chant
+2026-12-30 07:05:02	v4	18f5f62dcaba0cb9	50	21	test chant
+2026-12-30 07:05:04	v4	18f5f62d2a0a2384	115	46	test chant
+2026-12-30 07:05:04	v4	18f5f62e269e4d67	50	21	test chant
+2026-12-30 07:05:04	v4	18f5f62dcaba0cb9	50	20	test chant
+2026-12-30 07:05:06	v4	18f5f62e269e4d67	50	20	test chant
+2026-12-30 07:05:06	v4	18f5f62db78f56c1	115	46	test chant
+2026-12-30 07:06:33	v4	18f5f642e0dc6767	54	22.6	test chant
+2026-12-30 07:06:33	v4	18f5f642e0e37fca	54	22.6	test chant
+2026-12-30 07:06:33	v4	18f5f642e1617946	54	22.6	test chant
+2026-12-30 07:06:36	v4	18f5f642e0dc6767	54	22	test chant
+2026-12-30 07:06:36	v4	18f5f64392592168	43	18.2	test chant
+2026-12-30 07:06:36	v4	18f5f642e0e37fca	54	22	test chant
+2026-12-30 07:06:38	v4	18f5f64392592168	43	17	test chant
+2026-12-30 07:06:39	v4	18f5f642e1617946	54	22	test chant
+2026-12-30 07:06:44	v4	18f5f64581117ba0	31	13.4	hhu_01|hero|
+2026-12-30 07:06:44	v4	18f5f645818ed410	32	13.8	hhu_03|hero|
+2026-12-30 07:06:44	v4	18f5f64581c5f0d9	21	9.4	hhu_04|hero|
+2026-12-30 07:06:45	v4	18f5f64581c5f0d9	21	8	hhu_04|hero|
+2026-12-30 07:06:46	v4	18f5f645818ed410	32	13	hhu_03|hero|
+2026-12-30 07:06:46	v4	18f5f64581117ba0	31	12	hhu_01|hero|
+2026-12-30 07:06:47	v4	18f5f6462e61bb03	35	15	hhu_06|hero|
+2026-12-30 07:06:47	v4	18f5f6463bd20568	39	16.6	hhu_07|hero|
+2026-12-30 07:06:47	v4	18f5f6464b06ad5d	38	16.2	hhu_08|hero|
+2026-12-30 07:06:48	v4	18f5f6462e61bb03	35	14	hhu_06|hero|
+2026-12-30 07:06:48	v4	18f5f64686c40485	48	20.2	hhu_09|hero|
+2026-12-30 07:06:49	v4	18f5f6463bd20568	39	16	hhu_07|hero|
+2026-12-30 07:06:49	v4	18f5f646ac3b86eb	46	19.4	hhu_02|hero|
+2026-12-30 07:06:49	v4	18f5f6464b06ad5d	38	15	hhu_08|hero|
+2026-12-30 07:06:50	v4	18f5f646c852b2f6	48	20.2	hhu_05|hero|
+2026-12-30 07:06:50	v4	18f5f64686c40485	48	19	hhu_09|hero|
+2026-12-30 07:06:51	v4	18f5f6470e02da7e	34	14.6	hcr_01|hero|
+2026-12-30 07:06:51	v4	18f5f646ac3b86eb	46	18	hhu_02|hero|
+2026-12-30 07:06:51	v4	18f5f6472bd0a608	27	11.8	hcr_02|hero|
+2026-12-30 07:06:52	v4	18f5f646c852b2f6	48	19	hhu_05|hero|
+2026-12-30 07:06:52	v4	18f5f6474b594c9d	26	11.4	hcr_03|hero|
+2026-12-30 07:06:52	v4	18f5f6470e02da7e	34	14	hcr_01|hero|
+2026-12-30 07:06:52	v4	18f5f6475af1a6bd	28	12.2	hcr_04|hero|
+2026-12-30 07:06:52	v4	18f5f6472bd0a608	27	11	hcr_02|hero|
+2026-12-30 07:06:53	v4	18f5f64785065060	15	7	hcr_05|hero|
+2026-12-30 07:06:53	v4	18f5f6474b594c9d	26	10	hcr_03|hero|
+2026-12-30 07:06:53	v4	18f5f647a076e8fb	40	17	hcr_06|hero|
+2026-12-30 07:06:53	v4	18f5f6475af1a6bd	28	11	hcr_04|hero|
+2026-12-30 07:06:54	v4	18f5f647b503c5f8	33	14.2	hcr_07|hero|
+2026-12-30 07:06:54	v4	18f5f64785065060	15	6	hcr_05|hero|
+2026-12-30 07:06:54	v4	18f5f647c6fbaa9a	20	9	hcr_08|hero|
+2026-12-30 07:06:55	v4	18f5f647b503c5f8	33	13	hcr_07|hero|
+2026-12-30 07:06:55	v4	18f5f647c6fbaa9a	20	8	hcr_08|hero|
+2026-12-30 07:06:55	v4	18f5f6481492df74	38	16.2	hcr_10|hero|
+2026-12-30 07:06:55	v4	18f5f647a076e8fb	40	16	hcr_06|hero|
+2026-12-30 07:06:55	v4	18f5f64822f78435	36	15.4	hcr_11|hero|
+2026-12-30 07:06:56	v4	18f5f648322b6335	37	15.8	hdr_01|hero|
+2026-12-30 07:06:57	v4	18f5f64822f78435	36	14	hcr_11|hero|
+2026-12-30 07:06:57	v4	18f5f6481492df74	38	15	hcr_10|hero|
+2026-12-30 07:06:57	v4	18f5f64884d17e8c	42	17.8	hdr_02|hero|
+2026-12-30 07:06:57	v4	18f5f648322b6335	37	15	hdr_01|hero|
+2026-12-30 07:06:57	v4	18f5f64899152093	34	14.6	hdr_03|hero|
+2026-12-30 07:06:58	v4	18f5f648a543e349	30	13	hdr_04|hero|
+2026-12-30 07:06:59	v4	18f5f64899152093	34	14	hdr_03|hero|
+2026-12-30 07:06:59	v4	18f5f648f3c1e013	54	22.6	hdr_06|hero|
+2026-12-30 07:06:59	v4	18f5f648a543e349	30	12	hdr_04|hero|
+2026-12-30 07:06:59	v4	18f5f64884d17e8c	42	17	hdr_02|hero|
+2026-12-30 07:06:59	v4	18f5f64900a8ea92	39	16.6	hdr_07|hero|
+2026-12-30 07:06:59	v4	18f5f6490e578aa2	51	21.4	hdr_05|hero|
+2026-12-30 07:07:01	v4	18f5f648f3c1e013	54	22	hdr_06|hero|
+2026-12-30 07:07:01	v4	18f5f64900a8ea92	39	16	hdr_07|hero|
+2026-12-30 07:07:01	v4	18f5f649720c410a	54	22.6	hcr_12|hero|
+2026-12-30 07:07:01	v4	18f5f6490e578aa2	51	20	hdr_05|hero|
+2026-12-30 07:07:01	v4	18f5f649851c579a	58	24.2	hcr_09|hero|
+2026-12-30 07:07:03	v4	18f5f649720c410a	54	22	hcr_12|hero|
+2026-12-30 07:07:03	v4	18f5f649851c579a	58	23	hcr_09|hero|
+2026-12-30 07:07:34	v4	18f5f6512ff007c9	51	21.4	again hdr_05|hero|
+2026-12-30 07:07:35	v4	18f5f65143152ae5	83	34.2	hdr_08|hero|
+2026-12-30 07:07:35	v4	18f5f651595f7a3f	35	15	hst_01|hero|
+2026-12-30 07:07:36	v4	18f5f651595f7a3f	35	14	hst_01|hero|
+2026-12-30 07:07:37	v4	18f5f651bf883ed9	32	13.8	hst_02|hero|
+2026-12-30 07:07:37	v4	18f5f65143152ae5	83	33	hdr_08|hero|
+2026-12-30 07:07:37	v4	18f5f6512ff007c9	51	20	again hdr_05|hero|
+2026-12-30 07:07:37	v4	18f5f651d9ae8b1c	34	14.6	hst_03|hero|
+2026-12-30 07:07:38	v4	18f5f651bf883ed9	32	13	hst_02|hero|
+2026-12-30 07:07:38	v4	18f5f651d9ae8b1c	34	14	hst_03|hero|
+2026-12-30 07:08:15	v4	18f5f65aa2c29cd9	43	18.2	hst_04|hero|
+2026-12-30 07:08:15	v4	18f5f65ac03e188f	33	14.2	hst_07|hero|
+2026-12-30 07:08:16	v4	18f5f65ae36530e7	43	18.2	hst_10|hero|
+2026-12-30 07:08:17	v4	18f5f65aa2c29cd9	43	17	hst_04|hero|
+2026-12-30 07:08:17	v4	18f5f65ac03e188f	33	13	hst_07|hero|
+2026-12-30 07:08:17	v4	18f5f65b352a4c32	45	19	hst_05|hero|
+2026-12-30 07:08:18	v4	18f5f65b48c2dadc	14	6.6	hfl_01|hero|
+2026-12-30 07:08:18	v4	18f5f65ae36530e7	43	17	hst_10|hero|
+2026-12-30 07:08:19	v4	18f5f65b48c2dadc	14	6	hfl_01|hero|
+2026-12-30 07:08:19	v4	18f5f65b872d0940	30	13	hfl_02|hero|
+2026-12-30 07:08:19	v4	18f5f65b352a4c32	45	18	hst_05|hero|
+2026-12-30 07:08:19	v4	18f5f65ba1463d46	19	8.6	hfl_03|hero|
+2026-12-30 07:08:20	v4	18f5f65bba265d83	36	15.4	hfl_05|hero|
+2026-12-30 07:08:20	v4	18f5f65b872d0940	30	12	hfl_02|hero|
+2026-12-30 07:08:20	v4	18f5f65ba1463d46	19	8	hfl_03|hero|
+2026-12-30 07:08:21	v4	18f5f65bba265d83	36	14	hfl_05|hero|
+2026-12-30 07:09:25	v4	18f5f66af0c93c7b	50	21	chant_busha street m1
+2026-12-30 07:09:25	v4	18f5f66af17d571e	43	18.2	chant_kaplan street m1
+2026-12-30 07:09:25	v4	18f5f66af39c5703	40	17	chant_dor street m1
+2026-12-30 07:09:27	v4	18f5f66af39c5703	40	16	chant_dor street m1
+2026-12-30 07:09:27	v4	18f5f66b55bac28f	61	25.4	chant_mefachadim street m1
+2026-12-30 07:09:27	v4	18f5f66af17d571e	43	17	chant_kaplan street m1
+2026-12-30 07:09:27	v4	18f5f66b725f2162	52	21.8	chant_yehudit street m1
+2026-12-30 07:09:27	v4	18f5f66af0c93c7b	50	20	chant_busha street m1
+2026-12-30 07:09:27	v4	18f5f66b85973865	38	16.2	chant_bchirot street m1
+2026-12-30 07:09:29	v4	18f5f66b55bac28f	61	24	chant_mefachadim street m1
+2026-12-30 07:09:29	v4	18f5f66bcb1e7b30	61	25.4	chant_rov street m1
+2026-12-30 07:09:29	v4	18f5f66b85973865	38	15	chant_bchirot street m1
+2026-12-30 07:09:29	v4	18f5f66bd3ff7040	42	17.8	chant_eifo street m1
+2026-12-30 07:09:29	v4	18f5f66b725f2162	52	21	chant_yehudit street m1
+2026-12-30 07:09:29	v4	18f5f66c0082b0d9	55	23	chant_reforma street m1
+2026-12-30 07:09:30	v4	18f5f66bd3ff7040	42	17	chant_eifo street m1
+2026-12-30 07:09:30	v4	18f5f66c39d5e5d9	55	23	chant_pshara street m1
+2026-12-30 07:09:30	v4	18f5f66bcb1e7b30	61	24	chant_rov street m1
+2026-12-30 07:09:30	v4	18f5f66c3f47a151	46	19.4	chant_ayalon street m1
+2026-12-30 07:09:32	v4	18f5f66c0082b0d9	55	22	chant_reforma street m1
+2026-12-30 07:09:32	v4	18f5f66c889603c8	52	21.8	chant_nilachem street m1
+2026-12-30 07:09:32	v4	18f5f66c3f47a151	46	18	chant_ayalon street m1
+2026-12-30 07:09:32	v4	18f5f66ca2eb4d6f	49	20.6	chant_lonevater street m1
+2026-12-30 07:09:32	v4	18f5f66c39d5e5d9	55	22	chant_pshara street m1
+2026-12-30 07:09:32	v4	18f5f66ca9e7e06a	67	27.8	chant_shutafut street m1
+2026-12-30 07:09:34	v4	18f5f66c889603c8	52	21	chant_nilachem street m1
+2026-12-30 07:09:34	v4	18f5f66d15548b5f	54	22.6	chant_tshuva call stage_f
+2026-12-30 07:09:34	v4	18f5f66ca2eb4d6f	49	20	chant_lonevater street m1
+2026-12-30 07:09:34	v4	18f5f66d217a17ab	40	17	chant_dor call f6
+2026-12-30 07:09:35	v4	18f5f66ca9e7e06a	67	27	chant_shutafut street m1
+2026-12-30 07:09:35	v4	18f5f66d379a35c4	34	14.6	chant_bchirot call f4
+2026-12-30 07:09:36	v4	18f5f66d379a35c4	34	14	chant_bchirot call f4
+2026-12-30 07:09:36	v4	18f5f66d77e67f2a	34	14.6	chant_rov call m10
+2026-12-30 07:09:39	v4	18f5f66d15548b5f	54	22	chant_tshuva call stage_f
+2026-12-30 07:09:39	v4	18f5f66e2c5d1c9c	36	15.4	chant_eifo call f4
+2026-12-30 07:09:40	v4	18f5f66e2c5d1c9c	36	14	chant_eifo call f4
+2026-12-30 07:09:40	v4	18f5f66e79e9df7b	30	13	chant_reforma call m5
+2026-12-30 07:09:40	v4	18f5f66d217a17ab	40	16	chant_dor call f6
+2026-12-30 07:09:40	v4	18f5f66e8d52cbf6	38	16.2	chant_nilachem call f2
+2026-12-30 07:09:42	v4	18f5f66d77e67f2a	34	14	chant_rov call m10
+2026-12-30 07:09:42	v4	18f5f66f06d476d3	46	19.4	chant_shutafut call f1
+2026-12-30 07:09:44	v4	18f5f66f06d476d3	46	18	chant_shutafut call f1
+2026-12-30 07:09:44	v4	18f5f66e79e9df7b	30	12	chant_reforma call m5
+2026-12-30 07:09:46	v4	18f5f66e8d52cbf6	38	15	chant_nilachem call f2
+2026-12-30 07:13:46	v4	18f5f6a7b06968cf	54	22.6	chant_demokratya street m3
+2026-12-30 07:13:46	v4	18f5f6a7b0d20aed	54	22.6	chant_demokratya street m5
+2026-12-30 07:13:46	v4	18f5f6a7b1472076	54	22.6	chant_demokratya street m10
+2026-12-30 07:13:49	v4	18f5f6a7b0d20aed	54	22	chant_demokratya street m5
+2026-12-30 07:13:49	v4	18f5f6a8557e89cc	54	22.6	chant_demokratya street f1
+2026-12-30 07:13:49	v4	18f5f6a7b1472076	54	22	chant_demokratya street m10
+2026-12-30 07:13:49	v4	18f5f6a884dda4f1	54	22.6	chant_demokratya street f2
+2026-12-30 07:13:50	v4	18f5f6a7b06968cf	54	22	chant_demokratya street m3
+2026-12-30 07:13:50	v4	18f5f6a8a35294fc	54	22.6	chant_demokratya street f3
+2026-12-30 07:13:52	v4	18f5f6a8557e89cc	54	22	chant_demokratya street f1
+2026-12-30 07:13:52	v4	18f5f6a92173accf	54	22.6	chant_demokratya street f10
+2026-12-30 07:13:53	v4	18f5f6a884dda4f1	54	22	chant_demokratya street f2
+2026-12-30 07:13:53	v4	18f5f6a9437120b0	54	22.6	chant_demokratya street stage_f
+2026-12-30 07:13:53	v4	18f5f6a8a35294fc	54	22	chant_demokratya street f3
+2026-12-30 07:13:53	v4	18f5f6a95d84204a	50	21	chant_busha street m3
+2026-12-30 07:13:55	v4	18f5f6a9437120b0	54	22	chant_demokratya street stage_f
+2026-12-30 07:13:55	v4	18f5f6a9e41781b0	50	21	chant_busha street m5
+2026-12-30 07:13:55	v4	18f5f6a95d84204a	50	20	chant_busha street m3
+2026-12-30 07:13:55	v4	18f5f6a9f341054d	50	21	chant_busha street m9
+2026-12-30 07:13:56	v4	18f5f6a92173accf	54	22	chant_demokratya street f10
+2026-12-30 07:13:56	v4	18f5f6aa22bed50d	50	21	chant_busha street m10
+2026-12-30 07:13:58	v4	18f5f6a9e41781b0	50	20	chant_busha street m5
+2026-12-30 07:13:58	v4	18f5f6aa70c6b0a8	50	21	chant_busha street f1
+2026-12-30 07:13:58	v4	18f5f6a9f341054d	50	20	chant_busha street m9
+2026-12-30 07:13:58	v4	18f5f6aaa0958e14	50	21	chant_busha street f2
+2026-12-30 07:13:59	v4	18f5f6aa22bed50d	50	20	chant_busha street m10
+2026-12-30 07:13:59	v4	18f5f6aaaf3c26cf	50	21	chant_busha street f3
+2026-12-30 07:14:00	v4	18f5f6aa70c6b0a8	50	20	chant_busha street f1
+2026-12-30 07:14:00	v4	18f5f6ab0a291dc0	50	21	chant_busha street f4
+2026-12-30 07:14:01	v4	18f5f6aaaf3c26cf	50	20	chant_busha street f3
+2026-12-30 07:14:01	v4	18f5f6ab2f5eb77a	50	21	chant_busha street f10
+2026-12-30 07:14:01	v4	18f5f6aaa0958e14	50	20	chant_busha street f2
+2026-12-30 07:14:01	v4	18f5f6ab43945ec5	38	16.2	chant_bchirot street m3
+2026-12-30 07:14:02	v4	18f5f6ab0a291dc0	50	20	chant_busha street f4
+2026-12-30 07:14:02	v4	18f5f6ab86b3b1f5	38	16.2	chant_bchirot street m5
+2026-12-30 07:14:02	v4	18f5f6ab43945ec5	38	15	chant_bchirot street m3
+2026-12-30 07:14:02	v4	18f5f6ab8d88fac3	38	16.2	chant_bchirot street m9
+2026-12-30 07:14:03	v4	18f5f6ab2f5eb77a	50	20	chant_busha street f10
+2026-12-30 07:14:03	v4	18f5f6abc24d176e	38	16.2	chant_bchirot street m10
+2026-12-30 07:14:04	v4	18f5f6ab86b3b1f5	38	15	chant_bchirot street m5
+2026-12-30 07:14:04	v4	18f5f6abe287bbe3	38	16.2	chant_bchirot street f1
+2026-12-30 07:14:04	v4	18f5f6ab8d88fac3	38	15	chant_bchirot street m9
+2026-12-30 07:14:04	v4	18f5f6abe6d00294	38	16.2	chant_bchirot street f2
+2026-12-30 07:14:05	v4	18f5f6abc24d176e	38	15	chant_bchirot street m10
+2026-12-30 07:14:05	v4	18f5f6ac22d2c328	38	16.2	chant_bchirot street f3
+2026-12-30 07:14:05	v4	18f5f6abe6d00294	38	15	chant_bchirot street f2
+2026-12-30 07:14:05	v4	18f5f6ac38ef0902	38	16.2	chant_bchirot street f4
+2026-12-30 07:14:05	v4	18f5f6abe287bbe3	38	15	chant_bchirot street f1
+2026-12-30 07:14:05	v4	18f5f6ac3f3510ec	38	16.2	chant_bchirot street f10
+2026-12-30 07:14:07	v4	18f5f6ac22d2c328	38	15	chant_bchirot street f3
+2026-12-30 07:14:07	v4	18f5f6ac84773681	52	21.8	chant_yehudit street m3
+2026-12-30 07:14:07	v4	18f5f6ac3f3510ec	38	15	chant_bchirot street f10
+2026-12-30 07:14:07	v4	18f5f6ac958fedfb	52	21.8	chant_yehudit street m5
+2026-12-30 07:14:07	v4	18f5f6ac38ef0902	38	15	chant_bchirot street f4
+2026-12-30 07:14:07	v4	18f5f6ac9d2176de	52	21.8	chant_yehudit street m9
+2026-12-30 07:14:09	v4	18f5f6ac84773681	52	21	chant_yehudit street m3
+2026-12-30 07:14:09	v4	18f5f6acfad69dea	52	21.8	chant_yehudit street m10
+2026-12-30 07:14:09	v4	18f5f6ac9d2176de	52	21	chant_yehudit street m9
+2026-12-30 07:14:09	v4	18f5f6ad100307c3	52	21.8	chant_yehudit street f1
+2026-12-30 07:14:09	v4	18f5f6ac958fedfb	52	21	chant_yehudit street m5
+2026-12-30 07:14:09	v4	18f5f6ad1a0b7515	52	21.8	chant_yehudit street f2
+2026-12-30 07:14:10	v4	18f5f6ad100307c3	52	21	chant_yehudit street f1
+2026-12-30 07:14:10	v4	18f5f6ad6d114248	52	21.8	chant_yehudit street f3
+2026-12-30 07:14:10	v4	18f5f6acfad69dea	52	21	chant_yehudit street m10
+2026-12-30 07:14:10	v4	18f5f6ad7188baac	52	21.8	chant_yehudit street f4
+2026-12-30 07:14:11	v4	18f5f6ad1a0b7515	52	21	chant_yehudit street f2
+2026-12-30 07:14:11	v4	18f5f6ad86d40b30	52	21.8	chant_yehudit street f10
+2026-12-30 07:14:12	v4	18f5f6ad6d114248	52	21	chant_yehudit street f3
+2026-12-30 07:14:12	v4	18f5f6add68d78d9	43	18.2	chant_kaplan street m3
+2026-12-30 07:14:12	v4	18f5f6ad7188baac	52	21	chant_yehudit street f4
+2026-12-30 07:14:12	v4	18f5f6adde4013ec	43	18.2	chant_kaplan street m5
+2026-12-30 07:14:13	v4	18f5f6ad86d40b30	52	21	chant_yehudit street f10
+2026-12-30 07:14:13	v4	18f5f6adf80dcb3b	43	18.2	chant_kaplan street m10
+2026-12-30 07:14:15	v4	18f5f6add68d78d9	43	17	chant_kaplan street m3
+2026-12-30 07:14:15	v4	18f5f6ae65f728dc	43	18.2	chant_kaplan street f1
+2026-12-30 07:14:15	v4	18f5f6adde4013ec	43	17	chant_kaplan street m5
+2026-12-30 07:14:15	v4	18f5f6ae7b1862b4	43	18.2	chant_kaplan street f2
+2026-12-30 07:14:15	v4	18f5f6adf80dcb3b	43	17	chant_kaplan street m10
+2026-12-30 07:14:15	v4	18f5f6ae8075b5c7	43	18.2	chant_kaplan street f3
+2026-12-30 07:14:17	v4	18f5f6ae65f728dc	43	17	chant_kaplan street f1
+2026-12-30 07:14:17	v4	18f5f6aedc14172d	43	18.2	chant_kaplan street f4
+2026-12-30 07:14:17	v4	18f5f6ae8075b5c7	43	17	chant_kaplan street f3
+2026-12-30 07:14:17	v4	18f5f6af022bb295	43	18.2	chant_kaplan street f10
+2026-12-30 07:14:18	v4	18f5f6ae7b1862b4	43	17	chant_kaplan street f2
+2026-12-30 07:14:18	v4	18f5f6af28819631	40	17	chant_dor street m3
+2026-12-30 07:14:19	v4	18f5f6aedc14172d	43	17	chant_kaplan street f4
+2026-12-30 07:14:19	v4	18f5f6af563f0e78	40	17	chant_dor street m5
+2026-12-30 07:14:19	v4	18f5f6af28819631	40	16	chant_dor street m3
+2026-12-30 07:14:19	v4	18f5f6af80d4440c	40	17	chant_dor street m9
+2026-12-30 07:14:19	v4	18f5f6af022bb295	43	17	chant_kaplan street f10
+2026-12-30 07:14:19	v4	18f5f6af82186e01	40	17	chant_dor street m10
+2026-12-30 07:14:20	v4	18f5f6af563f0e78	40	16	chant_dor street m5
+2026-12-30 07:14:20	v4	18f5f6afc266586b	40	17	chant_dor street f1
+2026-12-30 07:14:21	v4	18f5f6af80d4440c	40	16	chant_dor street m9
+2026-12-30 07:14:21	v4	18f5f6afe1a7cbbf	40	17	chant_dor street f2
+2026-12-30 07:14:21	v4	18f5f6af82186e01	40	16	chant_dor street m10
+2026-12-30 07:14:21	v4	18f5f6aff26cb6e2	40	17	chant_dor street f3
+2026-12-30 07:14:22	v4	18f5f6afe1a7cbbf	40	16	chant_dor street f2
+2026-12-30 07:14:22	v4	18f5f6b031bbefe8	40	17	chant_dor street f4
+2026-12-30 07:14:22	v4	18f5f6afc266586b	40	16	chant_dor street f1
+2026-12-30 07:14:22	v4	18f5f6b034eb5992	40	17	chant_dor street f10
+2026-12-30 07:14:23	v4	18f5f6aff26cb6e2	40	16	chant_dor street f3
+2026-12-30 07:14:23	v4	18f5f6b05e3d397e	61	25.4	chant_rov street m3
+2026-12-30 07:14:24	v4	18f5f6b031bbefe8	40	16	chant_dor street f4
+2026-12-30 07:14:24	v4	18f5f6b090bbb9d4	61	25.4	chant_rov street m5
+2026-12-30 07:14:24	v4	18f5f6b034eb5992	40	16	chant_dor street f10
+2026-12-30 07:14:24	v4	18f5f6b0a308e8f7	61	25.4	chant_rov street m9
+2026-12-30 07:14:25	v4	18f5f6b05e3d397e	61	24	chant_rov street m3
+2026-12-30 07:14:25	v4	18f5f6b0d8d8ce7f	61	25.4	chant_rov street m10
+2026-12-30 07:14:26	v4	18f5f6b0a308e8f7	61	24	chant_rov street m9
+2026-12-30 07:14:26	v4	18f5f6b10cf8c09f	61	25.4	chant_rov street f1
+2026-12-30 07:14:26	v4	18f5f6b090bbb9d4	61	24	chant_rov street m5
+2026-12-30 07:14:26	v4	18f5f6b11fb8ac51	61	25.4	chant_rov street f2
+2026-12-30 07:14:27	v4	18f5f6b0d8d8ce7f	61	24	chant_rov street m10
+2026-12-30 07:14:27	v4	18f5f6b14f7656cb	61	25.4	chant_rov street f3
+2026-12-30 07:14:28	v4	18f5f6b10cf8c09f	61	24	chant_rov street f1
+2026-12-30 07:14:28	v4	18f5f6b189174dc1	61	25.4	chant_rov street f4
+2026-12-30 07:14:28	v4	18f5f6b11fb8ac51	61	24	chant_rov street f2
+2026-12-30 07:14:28	v4	18f5f6b1a27d407c	61	25.4	chant_rov street f10
+2026-12-30 07:14:29	v4	18f5f6b14f7656cb	61	24	chant_rov street f3
+2026-12-30 07:14:29	v4	18f5f6b1c50d58a7	61	25.4	chant_mefachadim street m3
+2026-12-30 07:14:30	v4	18f5f6b189174dc1	61	24	chant_rov street f4
+2026-12-30 07:14:30	v4	18f5f6b1f93c9865	61	25.4	chant_mefachadim street m5
+2026-12-30 07:14:31	v4	18f5f6b1a27d407c	61	24	chant_rov street f10
+2026-12-30 07:14:31	v4	18f5f6b223cdc651	61	25.4	chant_mefachadim street m9
+2026-12-30 07:14:32	v4	18f5f6b1c50d58a7	61	24	chant_mefachadim street m3
+2026-12-30 07:14:32	v4	18f5f6b2660700df	61	25.4	chant_mefachadim street m10
+2026-12-30 07:14:32	v4	18f5f6b1f93c9865	61	24	chant_mefachadim street m5
+2026-12-30 07:14:32	v4	18f5f6b275588bba	61	25.4	chant_mefachadim street f1
+2026-12-30 07:14:33	v4	18f5f6b223cdc651	61	24	chant_mefachadim street m9
+2026-12-30 07:14:33	v4	18f5f6b2aa538d8a	61	25.4	chant_mefachadim street f2
+2026-12-30 07:14:34	v4	18f5f6b2660700df	61	24	chant_mefachadim street m10
+2026-12-30 07:14:34	v4	18f5f6b2eb042343	61	25.4	chant_mefachadim street f3
+2026-12-30 07:14:34	v4	18f5f6b275588bba	61	24	chant_mefachadim street f1
+2026-12-30 07:14:34	v4	18f5f6b2f8be1603	61	25.4	chant_mefachadim street f4
+2026-12-30 07:14:35	v4	18f5f6b2aa538d8a	61	24	chant_mefachadim street f2
+2026-12-30 07:14:35	v4	18f5f6b32f3f20da	61	25.4	chant_mefachadim street f10
+2026-12-30 07:14:36	v4	18f5f6b2eb042343	61	24	chant_mefachadim street f3
+2026-12-30 07:14:36	v4	18f5f6b36ff5a793	42	17.8	chant_eifo street m3
+2026-12-30 07:14:36	v4	18f5f6b2f8be1603	61	24	chant_mefachadim street f4
+2026-12-30 07:14:36	v4	18f5f6b3738de10e	42	17.8	chant_eifo street m5
+2026-12-30 07:14:37	v4	18f5f6b32f3f20da	61	24	chant_mefachadim street f10
+2026-12-30 07:14:37	v4	18f5f6b3af93c125	42	17.8	chant_eifo street m9
+2026-12-30 07:14:38	v4	18f5f6b36ff5a793	42	17	chant_eifo street m3
+2026-12-30 07:14:38	v4	18f5f6b3de60579f	42	17.8	chant_eifo street m10
+2026-12-30 07:14:38	v4	18f5f6b3738de10e	42	17	chant_eifo street m5
+2026-12-30 07:14:38	v4	18f5f6b3e98bb5a5	42	17.8	chant_eifo street f1
+2026-12-30 07:14:39	v4	18f5f6b3af93c125	42	17	chant_eifo street m9
+2026-12-30 07:14:39	v4	18f5f6b42193f1d5	42	17.8	chant_eifo street f2
+2026-12-30 07:14:40	v4	18f5f6b3de60579f	42	17	chant_eifo street m10
+2026-12-30 07:14:40	v4	18f5f6b443b22e9d	42	17.8	chant_eifo street f3
+2026-12-30 07:14:40	v4	18f5f6b3e98bb5a5	42	17	chant_eifo street f1
+2026-12-30 07:14:40	v4	18f5f6b45d3fbbf5	42	17.8	chant_eifo street f4
+2026-12-30 07:14:41	v4	18f5f6b42193f1d5	42	17	chant_eifo street f2
+2026-12-30 07:14:41	v4	18f5f6b49873a0c7	42	17.8	chant_eifo street f10
+2026-12-30 07:14:42	v4	18f5f6b443b22e9d	42	17	chant_eifo street f3
+2026-12-30 07:14:42	v4	18f5f6b4b86a7b1f	55	23	chant_reforma street m3
+2026-12-30 07:14:42	v4	18f5f6b45d3fbbf5	42	17	chant_eifo street f4
+2026-12-30 07:14:42	v4	18f5f6b4ce9f65b9	55	23	chant_reforma street m5
+2026-12-30 07:14:43	v4	18f5f6b49873a0c7	42	17	chant_eifo street f10
+2026-12-30 07:14:43	v4	18f5f6b50aa7a546	55	23	chant_reforma street m9
+2026-12-30 07:14:44	v4	18f5f6b4b86a7b1f	55	22	chant_reforma street m3
+2026-12-30 07:14:44	v4	18f5f6b5307bc7d6	55	23	chant_reforma street m10
+2026-12-30 07:14:44	v4	18f5f6b4ce9f65b9	55	22	chant_reforma street m5
+2026-12-30 07:14:44	v4	18f5f6b54ad0fb02	55	23	chant_reforma street f1
+2026-12-30 07:14:45	v4	18f5f6b50aa7a546	55	22	chant_reforma street m9
+2026-12-30 07:14:45	v4	18f5f6b57b1e60c3	55	23	chant_reforma street f2
+2026-12-30 07:14:46	v4	18f5f6b5307bc7d6	55	22	chant_reforma street m10
+2026-12-30 07:14:46	v4	18f5f6b5b0485b50	55	23	chant_reforma street f3
+2026-12-30 07:14:46	v4	18f5f6b54ad0fb02	55	22	chant_reforma street f1
+2026-12-30 07:14:46	v4	18f5f6b5c52a0882	55	23	chant_reforma street f4
+2026-12-30 07:14:47	v4	18f5f6b57b1e60c3	55	22	chant_reforma street f2
+2026-12-30 07:14:47	v4	18f5f6b6018f5e78	55	23	chant_reforma street f10
+2026-12-30 07:14:48	v4	18f5f6b5b0485b50	55	22	chant_reforma street f3
+2026-12-30 07:14:48	v4	18f5f6b62eda340d	55	23	chant_pshara street m3
+2026-12-30 07:14:48	v4	18f5f6b5c52a0882	55	22	chant_reforma street f4
+2026-12-30 07:14:48	v4	18f5f6b639d8755e	55	23	chant_pshara street m5
+2026-12-30 07:14:49	v4	18f5f6b6018f5e78	55	22	chant_reforma street f10
+2026-12-30 07:14:49	v4	18f5f6b67dd6b2e3	55	23	chant_pshara street m9
+2026-12-30 07:14:50	v4	18f5f6b62eda340d	55	22	chant_pshara street m3
+2026-12-30 07:14:50	v4	18f5f6b69812f177	55	23	chant_pshara street m10
+2026-12-30 07:14:50	v4	18f5f6b639d8755e	55	22	chant_pshara street m5
+2026-12-30 07:14:50	v4	18f5f6b6bac13208	55	23	chant_pshara street f1
+2026-12-30 07:14:51	v4	18f5f6b67dd6b2e3	55	22	chant_pshara street m9
+2026-12-30 07:14:51	v4	18f5f6b6eb38cb68	55	23	chant_pshara street f2
+2026-12-30 07:14:52	v4	18f5f6b69812f177	55	22	chant_pshara street m10
+2026-12-30 07:14:52	v4	18f5f6b70e8e4c4d	55	23	chant_pshara street f3
+2026-12-30 07:14:53	v4	18f5f6b6bac13208	55	22	chant_pshara street f1
+2026-12-30 07:14:53	v4	18f5f6b7436b3ad6	55	23	chant_pshara street f4
+2026-12-30 07:14:53	v4	18f5f6b6eb38cb68	55	22	chant_pshara street f2
+2026-12-30 07:14:53	v4	18f5f6b74c13ffcb	55	23	chant_pshara street f10
+2026-12-30 07:14:54	v4	18f5f6b70e8e4c4d	55	22	chant_pshara street f3
+2026-12-30 07:14:54	v4	18f5f6b7942a31f7	46	19.4	chant_ayalon street m3
+2026-12-30 07:14:55	v4	18f5f6b7436b3ad6	55	22	chant_pshara street f4
+2026-12-30 07:14:55	v4	18f5f6b7bb15b150	46	19.4	chant_ayalon street m5
+2026-12-30 07:14:55	v4	18f5f6b74c13ffcb	55	22	chant_pshara street f10
+2026-12-30 07:14:55	v4	18f5f6b7c501bfd0	46	19.4	chant_ayalon street m9
+2026-12-30 07:14:56	v4	18f5f6b7942a31f7	46	18	chant_ayalon street m3
+2026-12-30 07:14:56	v4	18f5f6b8075eb268	46	19.4	chant_ayalon street m10
+2026-12-30 07:14:56	v4	18f5f6b7bb15b150	46	18	chant_ayalon street m5
+2026-12-30 07:14:56	v4	18f5f6b81a36bf2d	46	19.4	chant_ayalon street f1
+2026-12-30 07:14:57	v4	18f5f6b7c501bfd0	46	18	chant_ayalon street m9
+2026-12-30 07:14:57	v4	18f5f6b835f10a69	46	19.4	chant_ayalon street f2
+2026-12-30 07:14:57	v4	18f5f6b8075eb268	46	18	chant_ayalon street m10
+2026-12-30 07:14:57	v4	18f5f6b85cf5e2a8	46	19.4	chant_ayalon street f3
+2026-12-30 07:14:58	v4	18f5f6b81a36bf2d	46	18	chant_ayalon street f1
+2026-12-30 07:14:58	v4	18f5f6b89bfa5925	46	19.4	chant_ayalon street f4
+2026-12-30 07:14:58	v4	18f5f6b835f10a69	46	18	chant_ayalon street f2
+2026-12-30 07:14:58	v4	18f5f6b89e7ccb25	46	19.4	chant_ayalon street f10
+2026-12-30 07:14:59	v4	18f5f6b85cf5e2a8	46	18	chant_ayalon street f3
+2026-12-30 07:14:59	v4	18f5f6b8c937b130	52	21.8	chant_nilachem street m3
+2026-12-30 07:15:00	v4	18f5f6b89bfa5925	46	18	chant_ayalon street f4
+2026-12-30 07:15:00	v4	18f5f6b8f9c3c31e	52	21.8	chant_nilachem street m5
+2026-12-30 07:15:00	v4	18f5f6b89e7ccb25	46	18	chant_ayalon street f10
+2026-12-30 07:15:00	v4	18f5f6b900baee8e	52	21.8	chant_nilachem street m9
+2026-12-30 07:15:01	v4	18f5f6b8c937b130	52	21	chant_nilachem street m3
+2026-12-30 07:15:01	v4	18f5f6b931131cea	52	21.8	chant_nilachem street m10
+2026-12-30 07:15:02	v4	18f5f6b8f9c3c31e	52	21	chant_nilachem street m5
+2026-12-30 07:15:02	v4	18f5f6b9685b66a1	52	21.8	chant_nilachem street f1
+2026-12-30 07:15:02	v4	18f5f6b900baee8e	52	21	chant_nilachem street m9
+2026-12-30 07:15:02	v4	18f5f6b97ca965af	52	21.8	chant_nilachem street f2
+2026-12-30 07:15:03	v4	18f5f6b931131cea	52	21	chant_nilachem street m10
+2026-12-30 07:15:03	v4	18f5f6b99fcb0e3a	52	21.8	chant_nilachem street f3
+2026-12-30 07:15:04	v4	18f5f6b97ca965af	52	21	chant_nilachem street f2
+2026-12-30 07:15:04	v4	18f5f6b9e38de416	52	21.8	chant_nilachem street f4
+2026-12-30 07:15:04	v4	18f5f6b9685b66a1	52	21	chant_nilachem street f1
+2026-12-30 07:15:04	v4	18f5f6b9e3a7a200	52	21.8	chant_nilachem street f10
+2026-12-30 07:15:05	v4	18f5f6b99fcb0e3a	52	21	chant_nilachem street f3
+2026-12-30 07:15:05	v4	18f5f6ba0d1f632e	49	20.6	chant_lonevater street m3
+2026-12-30 07:15:06	v4	18f5f6b9e38de416	52	21	chant_nilachem street f4
+2026-12-30 07:15:06	v4	18f5f6ba49f63eda	49	20.6	chant_lonevater street m5
+2026-12-30 07:15:06	v4	18f5f6b9e3a7a200	52	21	chant_nilachem street f10
+2026-12-30 07:15:06	v4	18f5f6ba501ff188	49	20.6	chant_lonevater street m9
+2026-12-30 07:15:07	v4	18f5f6ba0d1f632e	49	20	chant_lonevater street m3
+2026-12-30 07:15:07	v4	18f5f6ba96817bd3	49	20.6	chant_lonevater street m10
+2026-12-30 07:15:08	v4	18f5f6ba49f63eda	49	20	chant_lonevater street m5
+2026-12-30 07:15:08	v4	18f5f6bacf667299	49	20.6	chant_lonevater street f1
+2026-12-30 07:15:08	v4	18f5f6ba501ff188	49	20	chant_lonevater street m9
+2026-12-30 07:15:08	v4	18f5f6bad0074541	49	20.6	chant_lonevater street f2
+2026-12-30 07:15:09	v4	18f5f6ba96817bd3	49	20	chant_lonevater street m10
+2026-12-30 07:15:09	v4	18f5f6bb061f604f	49	20.6	chant_lonevater street f3
+2026-12-30 07:15:10	v4	18f5f6bad0074541	49	20	chant_lonevater street f2
+2026-12-30 07:15:10	v4	18f5f6bb531026e2	49	20.6	chant_lonevater street f4
+2026-12-30 07:15:10	v4	18f5f6bacf667299	49	20	chant_lonevater street f1
+2026-12-30 07:15:10	v4	18f5f6bb58b5e1e0	49	20.6	chant_lonevater street f10
+2026-12-30 07:15:11	v4	18f5f6bb061f604f	49	20	chant_lonevater street f3
+2026-12-30 07:15:11	v4	18f5f6bb956ee169	67	27.8	chant_shutafut street m3
+2026-12-30 07:15:12	v4	18f5f6bb531026e2	49	20	chant_lonevater street f4
+2026-12-30 07:15:12	v4	18f5f6bbd1a1e222	67	27.8	chant_shutafut street m5
+2026-12-30 07:15:13	v4	18f5f6bb58b5e1e0	49	20	chant_lonevater street f10
+2026-12-30 07:15:13	v4	18f5f6bbe554b67c	67	27.8	chant_shutafut street m9
+2026-12-30 07:15:13	v4	18f5f6bb956ee169	67	27	chant_shutafut street m3
+2026-12-30 07:15:13	v4	18f5f6bc129ebf12	67	27.8	chant_shutafut street m10
+2026-12-30 07:15:14	v4	18f5f6bbd1a1e222	67	27	chant_shutafut street m5
+2026-12-30 07:15:14	v4	18f5f6bc48b71976	67	27.8	chant_shutafut street f1
+2026-12-30 07:15:15	v4	18f5f6bbe554b67c	67	27	chant_shutafut street m9
+2026-12-30 07:15:15	v4	18f5f6bc642add50	67	27.8	chant_shutafut street f2
+2026-12-30 07:15:15	v4	18f5f6bc129ebf12	67	27	chant_shutafut street m10
+2026-12-30 07:15:15	v4	18f5f6bc91f576c7	67	27.8	chant_shutafut street f3
+2026-12-30 07:15:17	v4	18f5f6bc48b71976	67	27	chant_shutafut street f1
+2026-12-30 07:15:17	v4	18f5f6bcd0038196	67	27.8	chant_shutafut street f4
+2026-12-30 07:15:17	v4	18f5f6bc642add50	67	27	chant_shutafut street f2
+2026-12-30 07:15:17	v4	18f5f6bcdc09af25	67	27.8	chant_shutafut street f10
+2026-12-30 07:15:17	v4	18f5f6bc91f576c7	67	27	chant_shutafut street f3
+2026-12-30 07:15:17	v4	18f5f6bd04d7a5c3	54	22.6	chant_tshuva call m5
+2026-12-30 07:15:18	v4	18f5f6bcd0038196	67	27	chant_shutafut street f4
+2026-12-30 07:15:18	v4	18f5f6bd45491673	40	17	chant_dor call m1
+2026-12-30 07:15:19	v4	18f5f6bcdc09af25	67	27	chant_shutafut street f10
+2026-12-30 07:15:19	v4	18f5f6bd5db12e6a	34	14.6	chant_bchirot call m10
+2026-12-30 07:15:19	v4	18f5f6bd04d7a5c3	54	22	chant_tshuva call m5
+2026-12-30 07:15:19	v4	18f5f6bd73ed7079	34	14.6	chant_rov call f4
+2026-12-30 07:15:20	v4	18f5f6bd5db12e6a	34	14	chant_bchirot call m10
+2026-12-30 07:15:20	v4	18f5f6bd9aabb4fa	36	15.4	chant_eifo call m10
+2026-12-30 07:15:20	v4	18f5f6bd45491673	40	16	chant_dor call m1
+2026-12-30 07:15:20	v4	18f5f6bda74c89a8	30	13	chant_reforma call f3
+2026-12-30 07:15:21	v4	18f5f6bd73ed7079	34	14	chant_rov call f4
+2026-12-30 07:15:21	v4	18f5f6bdc11700cb	38	16.2	chant_nilachem call m9
+2026-12-30 07:15:21	v4	18f5f6bd9aabb4fa	36	14	chant_eifo call m10
+2026-12-30 07:15:21	v4	18f5f6bdde90c566	46	19.4	chant_shutafut call m3
+2026-12-30 07:15:22	v4	18f5f6bda74c89a8	30	12	chant_reforma call f3
+2026-12-30 07:15:22	v4	18f5f6bdc11700cb	38	15	chant_nilachem call m9
+2026-12-30 07:15:23	v4	18f5f6bdde90c566	46	18	chant_shutafut call m3
+2026-12-30 07:19:16	v4	18f5f6f4811e3d23	70	29	chant_ayalon street m1
+2026-12-30 07:19:19	v4	18f5f6f4811e3d23	70	28	chant_ayalon street m1
+2026-12-30 07:19:25	v4	18f5f6f69e56b06f	73	30.2	chant_rov street m1
+2026-12-30 07:19:27	v4	18f5f6f69e56b06f	73	29	chant_rov street m1
+2026-12-30 07:20:37	v4	18f5f70752aee959	73	30.2	chant_rov street m3
+2026-12-30 07:20:37	v4	18f5f70757e4ee43	73	30.2	chant_rov street m9
+2026-12-30 07:20:37	v4	18f5f70759449f8a	73	30.2	chant_rov street m5
+2026-12-30 07:20:39	v4	18f5f70757e4ee43	73	29	chant_rov street m9
+2026-12-30 07:20:39	v4	18f5f707e53f45ff	73	30.2	chant_rov street m10
+2026-12-30 07:20:39	v4	18f5f70759449f8a	73	29	chant_rov street m5
+2026-12-30 07:20:39	v4	18f5f707ec8525f2	73	30.2	chant_rov street f1
+2026-12-30 07:20:40	v4	18f5f70752aee959	73	29	chant_rov street m3
+2026-12-30 07:20:40	v4	18f5f70806c90955	73	30.2	chant_rov street f2
+2026-12-30 07:20:41	v4	18f5f707ec8525f2	73	29	chant_rov street f1
+2026-12-30 07:20:41	v4	18f5f708660b7e53	73	30.2	chant_rov street f3
+2026-12-30 07:20:42	v4	18f5f707e53f45ff	73	29	chant_rov street m10
+2026-12-30 07:20:42	v4	18f5f7088a513a68	73	30.2	chant_rov street f4
+2026-12-30 07:20:42	v4	18f5f70806c90955	73	29	chant_rov street f2
+2026-12-30 07:20:42	v4	18f5f7088eefb38b	73	30.2	chant_rov street f10
+2026-12-30 07:20:43	v4	18f5f708660b7e53	73	29	chant_rov street f3
+2026-12-30 07:20:43	v4	18f5f708efa81911	70	29	chant_ayalon street m3
+2026-12-30 07:20:44	v4	18f5f7088a513a68	73	29	chant_rov street f4
+2026-12-30 07:20:44	v4	18f5f7091fbae075	70	29	chant_ayalon street m5
+2026-12-30 07:20:44	v4	18f5f7088eefb38b	73	29	chant_rov street f10
+2026-12-30 07:20:44	v4	18f5f709231c2b78	70	29	chant_ayalon street m9
+2026-12-30 07:20:46	v4	18f5f708efa81911	70	28	chant_ayalon street m3
+2026-12-30 07:20:46	v4	18f5f7099cdb4a9e	70	29	chant_ayalon street m10
+2026-12-30 07:20:47	v4	18f5f7091fbae075	70	28	chant_ayalon street m5
+2026-12-30 07:20:47	v4	18f5f709ca692671	70	29	chant_ayalon street f1
+2026-12-30 07:20:48	v4	18f5f709231c2b78	70	28	chant_ayalon street m9
+2026-12-30 07:20:48	v4	18f5f709f63e137c	70	29	chant_ayalon street f2
+2026-12-30 07:20:49	v4	18f5f7099cdb4a9e	70	28	chant_ayalon street m10
+2026-12-30 07:20:49	v4	18f5f70a54b33862	70	29	chant_ayalon street f3
+2026-12-30 07:20:50	v4	18f5f709ca692671	70	28	chant_ayalon street f1
+2026-12-30 07:20:50	v4	18f5f70a8b88f723	70	29	chant_ayalon street f4
+2026-12-30 07:20:51	v4	18f5f709f63e137c	70	28	chant_ayalon street f2
+2026-12-30 07:20:51	v4	18f5f70aae99183e	70	29	chant_ayalon street f10
+2026-12-30 07:20:53	v4	18f5f70a8b88f723	70	28	chant_ayalon street f4
+2026-12-30 07:20:54	v4	18f5f70a54b33862	70	28	chant_ayalon street f3
+2026-12-30 07:20:54	v4	18f5f70aae99183e	70	28	chant_ayalon street f10
+2026-12-30 11:11:52	v4	18f603a5f59abfe7	81	33.4	raw yay m1
+2026-12-30 11:11:55	v4	18f603a5f59abfe7	81	32	raw yay m1
+2026-12-30 11:11:57	v4	18f603a72b45bd71	75	31	raw boo m1
+2026-12-30 11:11:59	v4	18f603a72b45bd71	75	30	raw boo m1
+2026-12-30 11:12:00	v4	18f603a7c41216f3	81	33.4	raw yay f4
+2026-12-30 11:12:03	v4	18f603a7c41216f3	81	32	raw yay f4
+2026-12-30 11:12:03	v4	18f603a897c78413	75	31	raw boo f4
+2026-12-30 11:12:06	v4	18f603a897c78413	75	30	raw boo f4
+2026-12-30 11:12:19	v4	18f603ac5bbe3d3b	81	33.4	raw yay m3
+2026-12-30 11:12:22	v4	18f603ac5bbe3d3b	81	32	raw yay m3
+2026-12-30 11:12:24	v4	18f603ad6d473dd0	75	31	raw boo m3
+2026-12-30 11:12:27	v4	18f603ad6d473dd0	75	30	raw boo m3
+2026-12-30 11:12:27	v4	18f603ae31456e06	81	33.4	raw yay m6
+2026-12-30 11:12:32	v4	18f603ae31456e06	81	32	raw yay m6
+2026-12-30 11:12:32	v4	18f603af56dc438b	75	31	raw boo m6
+2026-12-30 11:12:35	v4	18f603af56dc438b	75	30	raw boo m6
+2026-12-30 11:12:35	v4	18f603b00d99b216	81	33.4	raw yay m9
+2026-12-30 11:12:39	v4	18f603b00d99b216	81	32	raw yay m9
+2026-12-30 11:12:40	v4	18f603b112676cc5	75	31	raw boo m9
+2026-12-30 11:12:42	v4	18f603b112676cc5	75	30	raw boo m9
+2026-12-30 11:12:43	v4	18f603b1cabd777a	81	33.4	raw yay f1
+2026-12-30 11:12:45	v4	18f603b1cabd777a	81	32	raw yay f1
+2026-12-30 11:12:46	v4	18f603b279593082	75	31	raw boo f1
+2026-12-30 11:12:48	v4	18f603b279593082	75	30	raw boo f1
+2026-12-30 11:12:49	v4	18f603b328aedf79	81	33.4	raw yay f2
+2026-12-30 11:12:51	v4	18f603b328aedf79	81	32	raw yay f2
+2026-12-30 11:12:52	v4	18f603b3d29588eb	75	31	raw boo f2
+2026-12-30 11:12:55	v4	18f603b3d29588eb	75	30	raw boo f2
+2026-12-30 11:12:55	v4	18f603b4b05c2e76	81	33.4	raw yay f10
+2026-12-30 11:12:58	v4	18f603b4b05c2e76	81	32	raw yay f10
+2026-12-30 11:12:58	v4	18f603b565cbaa66	75	31	raw boo f10
+2026-12-30 11:13:01	v4	18f603b565cbaa66	75	30	raw boo f10
+2026-12-30 11:21:26	turbo	18f6042ba8b109ad	38	8.6	b_wait_0|m11|
+2026-12-30 11:21:26	turbo	18f6042ba8c759c1	13	3.6	b_wait_1|m10|
+2026-12-30 11:21:26	turbo	18f6042ba8e96153	20	5	b_bump_0|m10|
+2026-12-30 11:21:27	turbo	18f6042ba8c759c1	13	3	b_wait_1|m10|
+2026-12-30 11:21:27	turbo	18f6042ba8e96153	20	4	b_bump_0|m10|
+2026-12-30 11:21:27	turbo	18f6042ba8b109ad	38	8	b_wait_0|m11|
+2026-12-30 11:21:30	turbo	18f6042c91b5aca8	9	2.8	b_bump_1|m9|
+2026-12-30 11:21:30	turbo	18f6042ca6772ef1	15	4	b_bump_2|m11|
+2026-12-30 11:21:31	turbo	18f6042c91b5aca8	9	2	b_bump_1|m9|
+2026-12-30 11:21:31	turbo	18f6042cbed7389e	33	7.6	b_bump_3|f10|
+2026-12-30 11:21:31	turbo	18f6042ca6772ef1	15	3	b_bump_2|m11|
+2026-12-30 11:21:31	turbo	18f6042cce53b45b	9	2.8	again b_bump_1|m9|
+2026-12-30 11:21:31	turbo	18f6042cddfc7d86	16	4.2	b_bump_4|m3|
+2026-12-30 11:21:32	turbo	18f6042cce53b45b	9	2	again b_bump_1|m9|
+2026-12-30 11:21:32	turbo	18f6042cbed7389e	33	7	b_bump_3|f10|
+2026-12-30 11:21:32	turbo	18f6042cfc3ab1ba	24	5.8	b_bump_5|f4|
+2026-12-30 11:21:32	turbo	18f6042cddfc7d86	16	3	b_bump_4|m3|
+2026-12-30 11:21:32	turbo	18f6042d14d9995e	36	8.2	b_hitme_0|m9|m
+2026-12-30 11:21:33	turbo	18f6042d2291cd8e	33	7.6	b_hitme_1|m10|
+2026-12-30 11:21:33	turbo	18f6042cfc3ab1ba	24	5	b_bump_5|f4|
+2026-12-30 11:21:33	turbo	18f6042d309cffdb	35	8	b_hitme_2|m11|
+2026-12-30 11:21:33	turbo	18f6042d14d9995e	36	7	b_hitme_0|m9|m
+2026-12-30 11:21:33	turbo	18f6042d2291cd8e	33	7	b_hitme_1|m10|
+2026-12-30 11:21:33	turbo	18f6042d4125d5f8	43	9.6	b_hitme_3|f5|
+2026-12-30 11:21:33	turbo	18f6042d479e07f0	32	7.4	b_fight_0|m9|
+2026-12-30 11:21:33	turbo	18f6042d309cffdb	35	7	b_hitme_2|m11|
+2026-12-30 11:21:33	turbo	18f6042d5345e8ed	28	6.6	b_fight_1|m10|
+2026-12-30 11:21:34	turbo	18f6042d5345e8ed	28	6	b_fight_1|m10|
+2026-12-30 11:21:34	turbo	18f6042d479e07f0	32	6	b_fight_0|m9|
+2026-12-30 11:21:34	turbo	18f6042d86d760cf	25	6	b_fight_2|m11|
+2026-12-30 11:21:35	turbo	18f6042d966a7757	13	3.6	b_wait_1|m1|
+2026-12-30 11:21:35	turbo	18f6042d86d760cf	25	5	b_fight_2|m11|
+2026-12-30 11:21:35	turbo	18f6042db13b187b	38	8.6	b_wait_0|m3|
+2026-12-30 11:21:35	turbo	18f6042d966a7757	13	3	b_wait_1|m1|
+2026-12-30 11:21:35	turbo	18f6042dbdc0935b	13	3.6	b_wait_1|m5|
+2026-12-30 11:21:36	turbo	18f6042dbdc0935b	13	3	b_wait_1|m5|
+2026-12-30 11:21:36	turbo	18f6042db13b187b	38	8	b_wait_0|m3|
+2026-12-30 11:21:36	turbo	18f6042de42fd718	38	8.6	b_wait_0|m9|
+2026-12-30 11:21:36	turbo	18f6042df251a041	13	3.6	b_wait_1|m2|
+2026-12-30 11:21:36	turbo	18f6042d4125d5f8	43	9	b_hitme_3|f5|
+2026-12-30 11:21:36	turbo	18f6042e05495cc2	38	8.6	b_wait_0|f1|
+2026-12-30 11:21:37	turbo	18f6042de42fd718	38	8	b_wait_0|m9|
+2026-12-30 11:21:37	turbo	18f6042e20e2d599	38	8.6	b_wait_0|f3|
+2026-12-30 11:21:37	turbo	18f6042e05495cc2	38	8	b_wait_0|f1|
+2026-12-30 11:21:37	turbo	18f6042e3dd3c4b4	13	3.6	b_wait_1|f4|
+2026-12-30 11:21:38	turbo	18f6042e20e2d599	38	8	b_wait_0|f3|
+2026-12-30 11:21:38	turbo	18f6042e3dd3c4b4	13	3	b_wait_1|f4|
+2026-12-30 11:21:38	turbo	18f6042e607bfc55	13	3.6	b_wait_1|f2|
+2026-12-30 11:21:38	turbo	18f6042e69130cc2	38	8.6	b_wait_0|f6|
+2026-12-30 11:21:39	turbo	18f6042e607bfc55	13	3	b_wait_1|f2|
+2026-12-30 11:21:39	turbo	18f6042e8ea6eb31	38	8.6	b_wait_0|f10|
+2026-12-30 11:21:39	turbo	18f6042e69130cc2	38	8	b_wait_0|f6|
+2026-12-30 11:21:39	turbo	18f6042ea2976536	51	11.2	b_hurt_0|m10|
+2026-12-30 11:21:39	turbo	18f6042df251a041	13	3	b_wait_1|m2|
+2026-12-30 11:21:39	turbo	18f6042eb0e2b0ae	41	9.2	b_hurt_1|m9|
+2026-12-30 11:21:39	turbo	18f6042e8ea6eb31	38	8	b_wait_0|f10|
+2026-12-30 11:21:40	turbo	18f6042ea2976536	51	10	b_hurt_0|m10|
+2026-12-30 11:21:40	turbo	18f6042ec9f3851c	50	11	b_hurt_2|m11|
+2026-12-30 11:21:40	turbo	18f6042edec8cd29	39	8.8	b_hurt_3|m4|
+2026-12-30 11:21:40	turbo	18f6042eb0e2b0ae	41	8	b_hurt_1|m9|
+2026-12-30 11:21:40	turbo	18f6042eee1a5b16	27	6.4	b_hurt_4|m12|
+2026-12-30 11:21:40	turbo	18f6042ec9f3851c	50	10	b_hurt_2|m11|
+2026-12-30 11:21:41	turbo	18f6042f0760f0e5	49	10.8	b_near_0|m10|
+2026-12-30 11:21:42	turbo	18f6042f0760f0e5	49	10	b_near_0|m10|
+2026-12-30 11:21:42	turbo	18f6042f5aba76d7	40	9	b_near_1|m9|
+2026-12-30 11:21:43	turbo	18f6042edec8cd29	39	8	b_hurt_3|m4|
+2026-12-30 11:21:43	turbo	18f6042f5aba76d7	40	8	b_near_1|m9|
+2026-12-30 11:21:43	turbo	18f6042f844d4bed	39	8.8	again b_hurt_3|m4|
+2026-12-30 11:21:43	turbo	18f6042f93ad699d	45	10	b_near_2|m11|
+2026-12-30 11:21:43	turbo	18f6042f844d4bed	39	8	again b_hurt_3|m4|
+2026-12-30 11:21:44	turbo	18f6042f93ad699d	45	9	b_near_2|m11|
+2026-12-30 11:21:44	turbo	18f6042fbf704bdc	43	9.6	b_near_3|f10|m
+2026-12-30 11:21:44	turbo	18f6042fd01f039e	51	11.2	b_near_4|f4|
+2026-12-30 11:21:44	turbo	18f6042eee1a5b16	27	5	b_hurt_4|m12|
+2026-12-30 11:21:45	turbo	18f6042fbf704bdc	43	9	b_near_3|f10|m
+2026-12-30 11:21:45	turbo	18f6042ff9c94089	40	9	b_near_5|m3|
+2026-12-30 11:21:45	turbo	18f6042fd01f039e	51	10	b_near_4|f4|
+2026-12-30 11:21:45	turbo	18f60430094471f5	50	11	b_near_6|m5|
+2026-12-30 11:21:45	turbo	18f6043018fe3ebf	44	9.8	b_near_7|f3|
+2026-12-30 11:21:45	turbo	18f6042ff9c94089	40	8	b_near_5|m3|
+2026-12-30 11:21:46	turbo	18f6043030c126d3	30	7	b_rain_0|m9|
+2026-12-30 11:21:46	turbo	18f60430094471f5	50	10	b_near_6|m5|
+2026-12-30 11:21:46	turbo	18f6043048e16d45	24	5.8	b_rain_1|m10|
+2026-12-30 11:21:46	turbo	18f6043018fe3ebf	44	9	b_near_7|f3|
+2026-12-30 11:21:47	turbo	18f6043048e16d45	24	5	b_rain_1|m10|
+2026-12-30 11:21:47	turbo	18f6043068411f49	44	9.8	again b_near_7|f3|
+2026-12-30 11:21:47	turbo	18f6043030c126d3	30	6	b_rain_0|m9|
+2026-12-30 11:21:47	turbo	18f6043072dc37a5	34	7.8	b_crash_0|m9|
+2026-12-30 11:21:47	turbo	18f6043087a7bf6d	31	7.2	b_crash_1|m10|
+2026-12-30 11:21:48	turbo	18f6043072dc37a5	34	7	b_crash_0|m9|
+2026-12-30 11:21:48	turbo	18f6043068411f49	44	9	again b_near_7|f3|
+2026-12-30 11:21:48	turbo	18f60430ae964c28	37	8.4	b_crash_2|m11|
+2026-12-30 11:21:48	turbo	18f6043087a7bf6d	31	6	b_crash_1|m10|
+2026-12-30 11:21:48	turbo	18f60430c837d51d	27	6.4	b_crash_3|m12|
+2026-12-30 11:21:48	turbo	18f60430ae964c28	37	7	b_crash_2|m11|
+2026-12-30 11:21:49	turbo	18f60430deff96fe	39	8.8	b_crash_4|m3|
+2026-12-30 11:21:49	turbo	18f60430c837d51d	27	5	b_crash_3|m12|
+2026-12-30 11:21:49	turbo	18f60430ed2e23c8	42	9.4	b_crash_5|f10|
+2026-12-30 11:21:49	turbo	18f60430fa4bac39	51	11.2	b_horn_0|m9|m
+2026-12-30 11:21:49	turbo	18f60430deff96fe	39	8	b_crash_4|m3|
+2026-12-30 11:21:50	turbo	18f6043117c98172	38	8.6	b_horn_1|m10|
+2026-12-30 11:21:50	turbo	18f60430ed2e23c8	42	8	b_crash_5|f10|
+2026-12-30 11:21:50	turbo	18f60430fa4bac39	51	10	b_horn_0|m9|m
+2026-12-30 11:21:50	turbo	18f604313418158c	33	7.6	b_horn_2|m11|
+2026-12-30 11:21:50	turbo	18f6043148cfd053	36	8.2	b_horn_3|f10|
+2026-12-30 11:21:50	turbo	18f6043117c98172	38	8	b_horn_1|m10|
+2026-12-30 11:21:51	turbo	18f604315c71d6f8	42	9.4	b_horn_4|m3|
+2026-12-30 11:21:51	turbo	18f604313418158c	33	7	b_horn_2|m11|
+2026-12-30 11:21:51	turbo	18f6043148cfd053	36	7	b_horn_3|f10|
+2026-12-30 11:21:51	turbo	18f6043174182f3d	39	8.8	b_horn_5|f4|
+2026-12-30 11:21:51	turbo	18f6043182000b96	31	7.2	b_horn_6|m5|
+2026-12-30 11:21:52	turbo	18f604315c71d6f8	42	8	b_horn_4|m3|
+2026-12-30 11:21:52	turbo	18f60431a269201c	15	4	b_bump_2|m1|
+2026-12-30 11:21:52	turbo	18f6043174182f3d	39	8	b_horn_5|f4|
+2026-12-30 11:21:52	turbo	18f6043182000b96	31	6	b_horn_6|m5|
+2026-12-30 11:21:52	turbo	18f60431b549c1ae	9	2.8	b_bump_1|m5|
+2026-12-30 11:21:52	turbo	18f60431a269201c	15	3	b_bump_2|m1|
+2026-12-30 11:21:53	turbo	18f60431c6b6f12c	16	4.2	b_bump_4|m2|
+2026-12-30 11:21:53	turbo	18f60431cfcac79d	33	7.6	b_bump_3|f1|
+2026-12-30 11:21:53	turbo	18f60431b549c1ae	9	2	b_bump_1|m5|
+2026-12-30 11:21:53	turbo	18f60431ea413236	9	2.8	again b_bump_1|m5|
+2026-12-30 11:21:53	turbo	18f60431c6b6f12c	16	3	b_bump_4|m2|
+2026-12-30 11:21:53	turbo	18f60431cfcac79d	33	7	b_bump_3|f1|
+2026-12-30 11:21:53	turbo	18f60431f99ca2f7	20	5	b_bump_0|f3|
+2026-12-30 11:21:54	turbo	18f60431ea413236	9	2	again b_bump_1|m5|
+2026-12-30 11:21:54	turbo	18f604320962a182	24	5.8	b_bump_5|f2|
+2026-12-30 11:21:54	turbo	18f604321295fa37	20	5	b_bump_0|f6|
+2026-12-30 11:21:54	turbo	18f60431f99ca2f7	20	4	b_bump_0|f3|
+2026-12-30 11:21:54	turbo	18f6043223392f0c	43	9.6	b_hitme_3|m1|
+2026-12-30 11:21:54	turbo	18f604320962a182	24	5	b_bump_5|f2|
+2026-12-30 11:21:54	turbo	18f604321295fa37	20	4	b_bump_0|f6|
+2026-12-30 11:21:55	turbo	18f6043242ce5dee	35	8	b_hitme_2|m3|
+2026-12-30 11:21:55	turbo	18f6043223392f0c	43	9	b_hitme_3|m1|
+2026-12-30 11:21:55	turbo	18f604324e1d8cae	33	7.6	b_hitme_1|m5|
+2026-12-30 11:21:55	turbo	18f604325c408313	35	8	b_hitme_2|m2|
+2026-12-30 11:21:55	turbo	18f6043242ce5dee	35	7	b_hitme_2|m3|
+2026-12-30 11:21:55	turbo	18f604324e1d8cae	33	7	b_hitme_1|m5|
+2026-12-30 11:21:55	turbo	18f6043270023aef	43	9.6	b_hitme_3|f1|
+2026-12-30 11:21:56	turbo	18f604327ac014b5	33	7.6	b_hitme_1|f3|
+2026-12-30 11:21:56	turbo	18f604325c408313	35	7	b_hitme_2|m2|
+2026-12-30 11:21:56	turbo	18f6043286332764	35	8	again b_hitme_2|m2|
+2026-12-30 11:21:56	turbo	18f604327ac014b5	33	7	b_hitme_1|f3|
+2026-12-30 11:21:56	turbo	18f6043270023aef	43	9	b_hitme_3|f1|
+2026-12-30 11:21:56	turbo	18f60432a22f015b	36	8.2	b_hitme_0|f4|m
+2026-12-30 11:21:56	turbo	18f6043286332764	35	7	again b_hitme_2|m2|
+2026-12-30 11:21:56	turbo	18f60432b44a9343	36	8.2	b_hitme_0|f2|m
+2026-12-30 11:21:57	turbo	18f60432bf664187	35	8	b_hitme_2|f6|
+2026-12-30 11:21:57	turbo	18f60432a22f015b	36	7	b_hitme_0|f4|m
+2026-12-30 11:21:57	turbo	18f60432d69aefd8	33	7.6	b_hitme_1|f10|
+2026-12-30 11:21:57	turbo	18f60432b44a9343	36	7	b_hitme_0|f2|m
+2026-12-30 11:21:57	turbo	18f60432bf664187	35	7	b_hitme_2|f6|
+2026-12-30 11:21:57	turbo	18f60432eaca0a9d	25	6	b_fight_2|m1|
+2026-12-30 11:21:58	turbo	18f60432d69aefd8	33	7	b_hitme_1|f10|
+2026-12-30 11:21:58	turbo	18f60432f5d6d760	28	6.6	b_fight_1|m3|
+2026-12-30 11:21:58	turbo	18f6043300405809	32	7.4	b_fight_0|m5|
+2026-12-30 11:21:58	turbo	18f60432eaca0a9d	25	5	b_fight_2|m1|
+2026-12-30 11:21:58	turbo	18f6043317436bcd	32	7.4	b_fight_0|m2|
+2026-12-30 11:21:58	turbo	18f60432f5d6d760	28	6	b_fight_1|m3|
+2026-12-30 11:21:58	turbo	18f6043300405809	32	6	b_fight_0|m5|
+2026-12-30 11:21:59	turbo	18f60433364e29d0	28	6.6	b_fight_1|f1|
+2026-12-30 11:21:59	turbo	18f6043317436bcd	32	6	b_fight_0|m2|
+2026-12-30 11:21:59	turbo	18f60433456d03fb	25	6	b_fight_2|f3|
+2026-12-30 11:21:59	turbo	18f6043353e62299	32	7.4	again b_fight_0|m2|
+2026-12-30 11:21:59	turbo	18f60433364e29d0	28	6	b_fight_1|f1|
+2026-12-30 11:22:00	turbo	18f60433456d03fb	25	5	b_fight_2|f3|
+2026-12-30 11:22:00	turbo	18f604336deb4b0c	28	6.6	b_fight_1|f4|
+2026-12-30 11:22:00	turbo	18f60433795f57d7	25	6	b_fight_2|f2|
+2026-12-30 11:22:00	turbo	18f6043353e62299	32	6	again b_fight_0|m2|
+2026-12-30 11:22:00	turbo	18f6043391a9694f	32	7.4	b_fight_0|f6|
+2026-12-30 11:22:00	turbo	18f60433795f57d7	25	5	b_fight_2|f2|
+2026-12-30 11:22:00	turbo	18f604336deb4b0c	28	6	b_fight_1|f4|
+2026-12-30 11:22:01	turbo	18f60433b069ddce	28	6.6	b_fight_1|f10|
+2026-12-30 11:22:01	turbo	18f6043391a9694f	32	6	b_fight_0|f6|
+2026-12-30 11:22:01	turbo	18f60433c78298e7	7	2.4	b_greet_0|m10|
+2026-12-30 11:22:01	turbo	18f60433d6af1ff7	8	2.6	b_greet_1|m9|
+2026-12-30 11:22:01	turbo	18f60433b069ddce	28	6	b_fight_1|f10|
+2026-12-30 11:22:02	turbo	18f60433c78298e7	7	1	b_greet_0|m10|
+2026-12-30 11:22:02	turbo	18f60433f19c1fd6	7	2.4	b_greet_2|m11|
+2026-12-30 11:22:02	turbo	18f60433d6af1ff7	8	2	b_greet_1|m9|
+2026-12-30 11:22:02	turbo	18f60433f9ffb9f6	15	4	b_greet_3|m12|
+2026-12-30 11:22:02	turbo	18f6043401d76cf9	3	1.6	b_greet_4|m4|
+2026-12-30 11:22:02	turbo	18f60433f19c1fd6	7	1	b_greet_2|m11|
+2026-12-30 11:22:02	turbo	18f604340ecc1f4a	53	11.6	b_steal_0|m9|
+2026-12-30 11:22:02	turbo	18f6043401d76cf9	3	1	b_greet_4|m4|
+2026-12-30 11:22:02	turbo	18f60433f9ffb9f6	15	3	b_greet_3|m12|
+2026-12-30 11:22:02	turbo	18f6043417e68180	47	10.4	b_steal_1|m10|
+2026-12-30 11:22:03	turbo	18f60434201ae35f	45	10	b_steal_2|m11|
+2026-12-30 11:22:03	turbo	18f604340ecc1f4a	53	11	b_steal_0|m9|
+2026-12-30 11:22:03	turbo	18f6043417e68180	47	9	b_steal_1|m10|
+2026-12-30 11:22:03	turbo	18f604344b85086a	37	8.4	b_steal_3|m12|
+2026-12-30 11:22:03	turbo	18f60434201ae35f	45	9	b_steal_2|m11|
+2026-12-30 11:22:04	turbo	18f6043456150ca1	38	8.6	b_steal_4|m4|
+2026-12-30 11:22:04	turbo	18f60434640ecd07	27	6.4	b_bar_0|m9|
+2026-12-30 11:22:04	turbo	18f604344b85086a	37	7	b_steal_3|m12|
+2026-12-30 11:22:04	turbo	18f6043477c0fb4c	22	5.4	b_bar_1|m10|
+2026-12-30 11:22:04	turbo	18f6043456150ca1	38	8	b_steal_4|m4|
+2026-12-30 11:22:04	turbo	18f60434640ecd07	27	5	b_bar_0|m9|
+2026-12-30 11:22:04	turbo	18f6043490c9b04f	26	6.2	b_bar_2|m11|
+2026-12-30 11:22:05	turbo	18f6043477c0fb4c	22	4	b_bar_1|m10|
+2026-12-30 11:22:05	turbo	18f604349e9bafbc	26	6.2	b_bar_3|m4|
+2026-12-30 11:22:05	turbo	18f60434aa6beb2c	30	7	b_bar_4|m12|
+2026-12-30 11:22:05	turbo	18f6043490c9b04f	26	5	b_bar_2|m11|
+2026-12-30 11:22:05	turbo	18f604349e9bafbc	26	5	b_bar_3|m4|
+2026-12-30 11:22:06	turbo	18f60434d29b63cc	31	7.2	b_bar_7|f4|
+2026-12-30 11:22:06	turbo	18f60434aa6beb2c	30	6	b_bar_4|m12|
+2026-12-30 11:22:06	turbo	18f60434e29156e4	43	9.6	b_bar_6|m3|
+2026-12-30 11:22:06	turbo	18f60434ef9489b8	50	11	b_hurt_2|m1|
+2026-12-30 11:22:06	turbo	18f60434d29b63cc	31	6	b_bar_7|f4|
+2026-12-30 11:22:07	turbo	18f604350a132d5c	27	6.4	b_hurt_4|m3|
+2026-12-30 11:22:07	turbo	18f60434e29156e4	43	9	b_bar_6|m3|
+2026-12-30 11:22:07	turbo	18f60434ef9489b8	50	10	b_hurt_2|m1|
+2026-12-30 11:22:07	turbo	18f604350a132d5c	27	5	b_hurt_4|m3|
+2026-12-30 11:22:07	turbo	18f604352b5ba3c9	41	9.2	b_hurt_1|m5|
+2026-12-30 11:22:07	turbo	18f604353698bef6	51	11.2	b_hurt_0|m2|
+2026-12-30 11:22:07	turbo	18f6043540389c1b	39	8.8	b_hurt_3|f1|
+2026-12-30 11:22:08	turbo	18f604352b5ba3c9	41	8	b_hurt_1|m5|
+2026-12-30 11:22:08	turbo	18f604355e49ecda	39	8.8	b_hurt_3|f3|
+2026-12-30 11:22:08	turbo	18f6043540389c1b	39	8	b_hurt_3|f1|
+2026-12-30 11:22:08	turbo	18f604353698bef6	51	10	b_hurt_0|m2|
+2026-12-30 11:22:09	turbo	18f604358158b7c2	27	6.4	b_hurt_4|f4|
+2026-12-30 11:22:09	turbo	18f604355e49ecda	39	8	b_hurt_3|f3|
+2026-12-30 11:22:09	turbo	18f604359e83145e	51	11.2	b_hurt_2|f2|
+2026-12-30 11:22:09	turbo	18f604358158b7c2	27	5	b_hurt_4|f4|
+2026-12-30 11:22:09	turbo	18f60435b16a024e	51	11.2	b_hurt_0|f6|
+2026-12-30 11:22:10	turbo	18f60435ca52ba2e	41	9.2	b_hurt_1|f10|
+2026-12-30 11:22:10	turbo	18f604359e83145e	51	10	b_hurt_2|f2|
+2026-12-30 11:22:10	turbo	18f60435b16a024e	51	10	b_hurt_0|f6|
+2026-12-30 11:22:10	turbo	18f60435e8a19fc3	51	11.2	b_near_4|m1|
+2026-12-30 11:22:10	turbo	18f60435ca52ba2e	41	8	b_hurt_1|f10|
+2026-12-30 11:22:11	turbo	18f60435f7d84249	40	9	b_near_5|m2|
+2026-12-30 11:22:11	turbo	18f6043605a00791	44	9.8	b_near_7|f1|
+2026-12-30 11:22:11	turbo	18f60435e8a19fc3	51	10	b_near_4|m1|
+2026-12-30 11:22:11	turbo	18f60435f7d84249	40	8	b_near_5|m2|
+2026-12-30 11:22:11	turbo	18f604362831ef96	40	9	b_near_1|f2|
+2026-12-30 11:22:12	turbo	18f60436366e9087	40	9	again b_near_5|m2|
+2026-12-30 11:22:12	turbo	18f6043605a00791	44	9	b_near_7|f1|
+2026-12-30 11:22:12	turbo	18f604362831ef96	40	8	b_near_1|f2|
+2026-12-30 11:22:12	turbo	18f6043652352f52	44	9.8	again b_near_7|f1|
+2026-12-30 11:22:12	turbo	18f604365d4f1f60	49	10.8	b_near_0|f6|
+2026-12-30 11:22:12	turbo	18f60436366e9087	40	8	again b_near_5|m2|
+2026-12-30 11:22:12	turbo	18f604366c747647	50	11	b_bar_5|f5|
+2026-12-30 11:22:13	turbo	18f604365d4f1f60	49	10	b_near_0|f6|
+2026-12-30 11:22:13	turbo	18f6043652352f52	44	9	again b_near_7|f1|
+2026-12-30 11:22:13	turbo	18f60436a28e9030	37	8.4	b_crash_2|m1|
+2026-12-30 11:22:14	turbo	18f604366c747647	50	10	b_bar_5|f5|
+2026-12-30 11:22:14	turbo	18f60436bbf07222	27	6.4	b_crash_3|m5|
+2026-12-30 11:22:14	turbo	18f60436a28e9030	37	7	b_crash_2|m1|
+2026-12-30 11:22:14	turbo	18f60436d4e20b25	34	7.8	b_crash_0|m2|
+2026-12-30 11:22:14	turbo	18f60436bbf07222	27	5	b_crash_3|m5|
+2026-12-30 11:22:14	turbo	18f60436e4fc7c35	32	7.4	b_crash_1|f1|
+2026-12-30 11:22:15	turbo	18f60436eff51335	42	9.4	b_crash_5|f3|
+2026-12-30 11:22:15	turbo	18f60436d4e20b25	34	7	b_crash_0|m2|
+2026-12-30 11:22:15	turbo	18f60437063824df	34	7.8	again b_crash_0|m2|
+2026-12-30 11:22:15	turbo	18f60436e4fc7c35	32	6	b_crash_1|f1|
+2026-12-30 11:22:15	turbo	18f60436eff51335	42	8	b_crash_5|f3|
+2026-12-30 11:22:15	turbo	18f604371ddac1ac	39	8.8	b_crash_4|f4|
+2026-12-30 11:22:16	turbo	18f6043729eb0fac	34	7.8	b_crash_0|f2|
+2026-12-30 11:22:16	turbo	18f60437063824df	34	7	again b_crash_0|m2|
+2026-12-30 11:22:16	turbo	18f6043738fa7b6b	32	7.4	b_crash_1|f6|
+2026-12-30 11:22:16	turbo	18f604371ddac1ac	39	8	b_crash_4|f4|
+2026-12-30 11:22:16	turbo	18f60437530fa92c	36	8.2	b_horn_3|m1|
+2026-12-30 11:22:16	turbo	18f6043729eb0fac	34	7	b_crash_0|f2|
+2026-12-30 11:22:17	turbo	18f6043738fa7b6b	32	6	b_crash_1|f6|
+2026-12-30 11:22:17	turbo	18f604376b514d2f	38	8.6	b_horn_1|m2|
+2026-12-30 11:22:17	turbo	18f604377a48087c	31	7.2	b_horn_6|f1|
+2026-12-30 11:22:17	turbo	18f60437530fa92c	36	7	b_horn_3|m1|
+2026-12-30 11:22:17	turbo	18f604378aa4389b	42	9.4	b_horn_4|f3|
+2026-12-30 11:22:18	turbo	18f604376b514d2f	38	8	b_horn_1|m2|
+2026-12-30 11:22:18	turbo	18f604377a48087c	31	6	b_horn_6|f1|
+2026-12-30 11:22:18	turbo	18f60437b3f051d9	33	7.6	b_horn_2|f2|
+2026-12-30 11:22:18	turbo	18f604378aa4389b	42	8	b_horn_4|f3|
+2026-12-30 11:22:18	turbo	18f60437c895525c	39	8.8	b_horn_5|f6|
+2026-12-30 11:22:19	turbo	18f60437e101352e	15	4	b_greet_3|m1|
+2026-12-30 11:22:19	turbo	18f60437b3f051d9	33	7	b_horn_2|f2|
+2026-12-30 11:22:19	turbo	18f60437f55e7568	7	2.4	b_greet_0|m3|
+2026-12-30 11:22:19	turbo	18f60437c895525c	39	8	b_horn_5|f6|
+2026-12-30 11:22:19	turbo	18f60437e101352e	15	3	b_greet_3|m1|
+2026-12-30 11:22:19	turbo	18f604380898cc4c	8	2.6	b_greet_1|m5|
+2026-12-30 11:22:19	turbo	18f60437f55e7568	7	1	b_greet_0|m3|
+2026-12-30 11:22:20	turbo	18f60438131a8aac	7	2.4	b_greet_2|m2|
+2026-12-30 11:22:20	turbo	18f604381d2de8ab	3	1.6	b_greet_4|f1|
+2026-12-30 11:22:20	turbo	18f604380898cc4c	8	2	b_greet_1|m5|
+2026-12-30 11:22:20	turbo	18f60438131a8aac	7	1	b_greet_2|m2|
+2026-12-30 11:22:20	turbo	18f604381d2de8ab	3	1	b_greet_4|f1|
+2026-12-30 11:22:20	turbo	18f604383771db2c	15	4	b_greet_3|f3|
+2026-12-30 11:22:20	turbo	18f6043846e72ddd	7	2.4	b_greet_0|f4|
+2026-12-30 11:22:21	turbo	18f60438523fe212	8	2.6	b_greet_1|f2|
+2026-12-30 11:22:21	turbo	18f604383771db2c	15	3	b_greet_3|f3|
+2026-12-30 11:22:21	turbo	18f6043846e72ddd	7	1	b_greet_0|f4|
+2026-12-30 11:22:21	turbo	18f6043860911789	3	1.6	b_greet_4|f6|
+2026-12-30 11:22:21	turbo	18f60438660c7ee0	7	2.4	b_greet_2|f10|
+2026-12-30 11:22:21	turbo	18f60438523fe212	8	2	b_greet_1|f2|
+2026-12-30 11:22:21	turbo	18f6043860911789	3	1	b_greet_4|f6|
+2026-12-30 11:22:21	turbo	18f6043876f6247f	38	8.6	b_steal_4|m1|
+2026-12-30 11:22:21	turbo	18f604387c55b18e	53	11.6	b_steal_0|m3|
+2026-12-30 11:22:21	turbo	18f60438660c7ee0	7	1	b_greet_2|f10|
+2026-12-30 11:22:22	turbo	18f60438899bac85	47	10.4	b_steal_1|m5|
+2026-12-30 11:22:22	turbo	18f6043876f6247f	38	8	b_steal_4|m1|
+2026-12-30 11:22:22	turbo	18f604387c55b18e	53	11	b_steal_0|m3|
+2026-12-30 11:22:22	turbo	18f60438899bac85	47	9	b_steal_1|m5|
+2026-12-30 11:22:22	turbo	18f60438b3671ef6	37	8.4	b_steal_3|m2|
+2026-12-30 11:22:23	turbo	18f60438c5f8a66a	45	10	b_steal_2|f1|
+2026-12-30 11:22:23	turbo	18f60438d05f0129	45	10	b_steal_2|f3|
+2026-12-30 11:22:23	turbo	18f60438b3671ef6	37	7	b_steal_3|m2|
+2026-12-30 11:22:23	turbo	18f60438e7af0088	37	8.4	again b_steal_3|m2|
+2026-12-30 11:22:23	turbo	18f60438c5f8a66a	45	9	b_steal_2|f1|
+2026-12-30 11:22:23	turbo	18f60438d05f0129	45	9	b_steal_2|f3|
+2026-12-30 11:22:24	turbo	18f60438fe0cfe56	48	10.6	b_steal_1|f4|
+2026-12-30 11:22:24	turbo	18f60438e7af0088	37	7	again b_steal_3|m2|
+2026-12-30 11:22:24	turbo	18f6043911d10ee9	53	11.6	b_steal_0|f2|
+2026-12-30 11:22:24	turbo	18f604391d21ea2f	37	8.4	b_steal_3|f6|
+2026-12-30 11:22:24	turbo	18f60438fe0cfe56	48	10	b_steal_1|f4|
+2026-12-30 11:22:24	turbo	18f604393545201f	38	8.6	b_steal_4|f10|
+2026-12-30 11:22:25	turbo	18f6043911d10ee9	53	11	b_steal_0|f2|
+2026-12-30 11:22:25	turbo	18f604391d21ea2f	37	7	b_steal_3|f6|
+2026-12-30 11:22:25	turbo	18f604394e553cb8	30	7	b_bar_7|m1|
+2026-12-30 11:22:27	turbo	18f604394e553cb8	30	6	b_bar_7|m1|
+2026-12-30 11:22:27	turbo	18f604393545201f	38	8	b_steal_4|f10|
+2026-12-30 11:23:44	turbo	18f6044bad6d6b2b	30	7	b_bar_4|m5|
+2026-12-30 11:23:44	turbo	18f6044bd6241793	26	6.2	b_bar_0|f1|
+2026-12-30 11:23:45	turbo	18f6044bad6d6b2b	30	6	b_bar_4|m5|
+2026-12-30 11:23:45	turbo	18f6044bfa08a740	26	6.2	b_bar_2|f3|
+2026-12-30 11:23:45	turbo	18f6044bd6241793	26	5	b_bar_0|f1|
+2026-12-30 11:23:46	turbo	18f6044c173866ba	27	6.4	b_bar_3|f6|
+2026-12-30 11:23:46	turbo	18f6044bfa08a740	26	5	b_bar_2|f3|
+2026-12-30 11:23:46	turbo	18f6044c3c7ad8a5	22	5.4	b_bar_1|f10|
+2026-12-30 11:23:46	turbo	18f6044c173866ba	27	5	b_bar_3|f6|
+2026-12-30 11:23:47	turbo	18f6044c3c7ad8a5	22	4	b_bar_1|f10|
+2026-12-30 11:23:47	turbo	18f6044c6c2f965d	48	10.6	b_terrace_0|m9|
+2026-12-30 11:23:48	turbo	18f6044c95677011	46	10.2	b_terrace_1|m10|
+2026-12-30 11:23:48	turbo	18f6044c6c2f965d	48	10	b_terrace_0|m9|
+2026-12-30 11:23:49	turbo	18f6044c95677011	46	9	b_terrace_1|m10|
+2026-12-30 11:23:49	turbo	18f6044cefcc90ed	42	9.4	b_terrace_2|m11|
+2026-12-30 11:23:50	turbo	18f6044d0f945a5f	52	11.4	b_terrace_3|m4|
+2026-12-30 11:23:50	turbo	18f6044cefcc90ed	42	8	b_terrace_2|m11|
+2026-12-30 11:23:50	turbo	18f6044d0f945a5f	52	10	b_terrace_3|m4|
+2026-12-30 11:24:42	turbo	18f6045947c07a22	47	10.4	b_terrace_4|m12|
+2026-12-30 11:24:43	turbo	18f6045965caac63	43	9.6	b_bar_6|f2|
+2026-12-30 11:24:43	turbo	18f6045947c07a22	47	9	b_terrace_4|m12|
+2026-12-30 11:24:43	turbo	18f6045989863348	28	6.6	b_table_2|m11|
+2026-12-30 11:24:44	turbo	18f6045965caac63	43	9	b_bar_6|f2|
+2026-12-30 11:24:44	turbo	18f60459aaeaa92b	27	6.4	b_table_3|m4|
+2026-12-30 11:24:44	turbo	18f6045989863348	28	6	b_table_2|m11|
+2026-12-30 11:24:45	turbo	18f60459d5e83616	30	7	b_table_4|m12|
+2026-12-30 11:24:45	turbo	18f60459aaeaa92b	27	5	b_table_3|m4|
+2026-12-30 11:24:45	turbo	18f60459f5622382	36	8.2	b_table_5|f5|
+2026-12-30 11:24:45	turbo	18f60459d5e83616	30	6	b_table_4|m12|
+2026-12-30 11:24:46	turbo	18f6045a15bf06f6	35	8	b_table_6|m3|
+2026-12-30 11:24:46	turbo	18f60459f5622382	36	7	b_table_5|f5|
+2026-12-30 11:24:46	turbo	18f6045a36a132d7	26	6.2	b_table_10|f3|
+2026-12-30 11:24:47	turbo	18f6045a15bf06f6	35	7	b_table_6|m3|
+2026-12-30 11:24:47	turbo	18f6045a6306d0e8	26	6.2	b_table_12|f1|
+2026-12-30 11:24:47	turbo	18f6045a36a132d7	26	5	b_table_10|f3|
+2026-12-30 11:24:47	turbo	18f6045a845d3113	25	6	b_table_13|m2|
+2026-12-30 11:24:48	turbo	18f6045a6306d0e8	26	5	b_table_12|f1|
+2026-12-30 11:24:48	turbo	18f6045aabf184ce	39	8.8	b_table_14|f2|
+2026-12-30 11:24:48	turbo	18f6045a845d3113	25	5	b_table_13|m2|
+2026-12-30 11:24:49	turbo	18f6045ad3fa5201	18	4.6	b_table_15|m1|
+2026-12-30 11:24:49	turbo	18f6045af5581a40	33	7.6	b_table_16|m6|
+2026-12-30 11:24:49	turbo	18f6045ad3fa5201	18	4	b_table_15|m1|
+2026-12-30 11:24:50	turbo	18f6045aabf184ce	39	8	b_table_14|f2|
+2026-12-30 11:24:50	turbo	18f6045af5581a40	33	7	b_table_16|m6|
+2026-12-30 11:24:50	turbo	18f6045b23299119	29	6.8	b_table_18|m13|
+2026-12-30 11:24:51	turbo	18f6045b5e4762a5	39	8.8	b_table_19|f7|
+2026-12-30 11:24:52	turbo	18f6045b89d8cb27	50	11	b_table_20|ar_m|
+2026-12-30 11:24:52	turbo	18f6045b5e4762a5	39	8	b_table_19|f7|
+2026-12-30 11:24:53	turbo	18f6045bb8401aea	57	12.4	b_table_17|ar_f|
+2026-12-30 11:24:54	turbo	18f6045b23299119	29	6	b_table_18|m13|
+2026-12-30 11:24:54	turbo	18f6045c1013afa2	42	9.4	b_table_1|m9|
+2026-12-30 11:24:55	turbo	18f6045c1013afa2	42	8	b_table_1|m9|
+2026-12-30 11:24:56	turbo	18f6045c66346fdd	49	10.8	b_bar_5|m2|
+2026-12-30 11:24:56	turbo	18f6045c66346fdd	49	10	b_bar_5|m2|
+2026-12-30 11:24:57	turbo	18f6045b89d8cb27	50	10	b_table_20|ar_m|
+2026-12-30 11:24:57	turbo	18f6045cce32c255	49	10.8	again b_bar_5|m2|
+2026-12-30 11:24:57	turbo	18f6045cd096d3a1	56	12.2	blk_03|m9|
+2026-12-30 11:24:57	turbo	18f6045cd1fa6064	57	12.4	blk_18|ar_f|
+2026-12-30 11:24:57	turbo	18f6045cd2c21609	42	9.4	blk_15|m12|
+2026-12-30 11:24:58	turbo	18f6045cf7266b85	48	10.6	b_table_7|f4|
+2026-12-30 11:24:58	turbo	18f6045cd096d3a1	56	11	blk_03|m9|
+2026-12-30 11:24:58	turbo	18f6045cce32c255	49	10	again b_bar_5|m2|
+2026-12-30 11:24:59	turbo	18f6045d2e549897	50	11	b_table_8|f10|
+2026-12-30 11:24:59	turbo	18f6045cf7266b85	48	10	b_table_7|f4|
+2026-12-30 11:24:59	turbo	18f6045bb8401aea	57	11	b_table_17|ar_f|
+2026-12-30 11:24:59	turbo	18f6045cd1fa6064	57	11	blk_18|ar_f|
+2026-12-30 11:25:00	turbo	18f6045d6781d5db	50	11	b_table_11|f6|
+2026-12-30 11:25:00	turbo	18f6045cd2c21609	42	8	blk_15|m12|
+2026-12-30 11:25:00	turbo	18f6045d2e549897	50	10	b_table_8|f10|
+2026-12-30 11:25:01	turbo	18f6045d97a1def4	57	12.4	b_table_9|m5|m
+2026-12-30 11:25:01	turbo	18f6045d6781d5db	50	10	b_table_11|f6|
+2026-12-30 11:25:02	turbo	18f6045dc7ede460	59	12.8	b_table_0|m10|
+2026-12-30 11:25:02	turbo	18f6045d97a1def4	57	11	b_table_9|m5|m
+2026-12-30 11:25:03	turbo	18f6045dc7ede460	59	12	b_table_0|m10|
+2026-12-30 11:25:05	turbo	18f6045e87f3038a	51	11.2	blk_02|f10|
+2026-12-30 11:25:05	turbo	18f6045e87f3038a	51	10	blk_02|f10|
+2026-12-30 11:25:06	turbo	18f6045eb5eefba6	47	10.4	blk_10|m10|
+2026-12-30 11:25:06	turbo	18f6045edcd5cd86	66	14.2	blk_01|m2|
+2026-12-30 11:25:06	turbo	18f6045eb5eefba6	47	9	blk_10|m10|
+2026-12-30 11:25:07	turbo	18f6045f05e725ac	50	11	blk_09|m1|
+2026-12-30 11:25:07	turbo	18f6045edcd5cd86	66	13	blk_01|m2|
+2026-12-30 11:25:08	turbo	18f6045f344cd98c	67	14.4	blk_11|f6|m
+2026-12-30 11:25:08	turbo	18f6045f05e725ac	50	10	blk_09|m1|
+2026-12-30 11:25:08	turbo	18f6045f5bbaf379	70	15	blk_13|f4|m
+2026-12-30 11:25:09	turbo	18f6045f344cd98c	67	13	blk_11|f6|m
+2026-12-30 11:25:09	turbo	18f6045f75db0eca	54	11.8	blk_12|m5|m
+2026-12-30 11:25:09	turbo	18f6045f90fe0d56	58	12.6	blk_08|f1|
+2026-12-30 11:25:09	turbo	18f6045f5bbaf379	70	14	blk_13|f4|m
+2026-12-30 11:25:10	turbo	18f6045f75db0eca	54	11	blk_12|m5|m
+2026-12-30 11:25:10	turbo	18f6045fc5481d4b	60	13	blk_05|f3|
+2026-12-30 11:25:10	turbo	18f6045f90fe0d56	58	12	blk_08|f1|
+2026-12-30 11:25:11	turbo	18f6045ffd8ef0e5	52	11.4	blk_17|m6|
+2026-12-30 11:25:11	turbo	18f6045fc5481d4b	60	12	blk_05|f3|
+2026-12-30 11:25:12	turbo	18f6046026cc2f3f	72	15.4	blk_07|f2|m
+2026-12-30 11:25:12	turbo	18f6045ffd8ef0e5	52	10	blk_17|m6|
+2026-12-30 11:25:12	turbo	18f604604d1e6b07	65	14	blk_06|m3|
+2026-12-30 11:25:13	turbo	18f6046026cc2f3f	72	14	blk_07|f2|m
+2026-12-30 11:25:13	turbo	18f604608a4f92b2	65	14	blk_16|f5|
+2026-12-30 11:25:13	turbo	18f604604d1e6b07	65	13	blk_06|m3|
+2026-12-30 11:25:14	turbo	18f60460b0b78a87	35	8	cut_04|f10|m
+2026-12-30 11:25:14	turbo	18f604608a4f92b2	65	13	blk_16|f5|
+2026-12-30 11:25:15	turbo	18f60460b0b78a87	35	7	cut_04|f10|m
+2026-12-30 11:25:15	turbo	18f60460e1f34273	62	13.4	cut_10|m1|m
+2026-12-30 11:25:16	turbo	18f604610ffb0697	47	10.4	cut_13|m5|
+2026-12-30 11:25:16	turbo	18f60460e1f34273	62	12	cut_10|m1|m
+2026-12-30 11:25:16	turbo	18f604612ae00a19	60	13	cut_14|m11|m
+2026-12-30 11:25:16	turbo	18f604610ffb0697	47	9	cut_13|m5|
+2026-12-30 11:25:17	turbo	18f6046154e1f2a5	62	13.4	cut_19|ar_f|
+2026-12-30 11:25:17	turbo	18f604612ae00a19	60	12	cut_14|m11|m
+2026-12-30 11:25:17	turbo	18f604617453c7b0	56	12.2	cut_21|ar_m|m
+2026-12-30 11:25:18	turbo	18f6046154e1f2a5	62	12	cut_19|ar_f|
+2026-12-30 11:25:18	turbo	18f60461a7f775b9	73	15.6	cut_22|f7|m
+2026-12-30 11:25:18	turbo	18f604617453c7b0	56	11	cut_21|ar_m|m
+2026-12-30 11:25:19	turbo	18f60461a7f775b9	73	15	cut_22|f7|m
+2026-12-30 11:26:17	turbo	18f6046f732c2582	49	10.8	grn_01|m2|
+2026-12-30 11:26:18	turbo	18f6046f9e3506d8	26	6.2	grn_02|f10|
+2026-12-30 11:26:18	turbo	18f6046f732c2582	49	10	grn_01|m2|
+2026-12-30 11:26:19	turbo	18f6046fc2326b6c	58	12.6	grn_05|f3|m
+2026-12-30 11:26:19	turbo	18f6046f9e3506d8	26	5	grn_02|f10|
+2026-12-30 11:26:19	turbo	18f6046fefc69c39	50	11	grn_08|f2|m
+2026-12-30 11:26:20	turbo	18f6046fc2326b6c	58	12	grn_05|f3|m
+2026-12-30 11:26:20	turbo	18f604700ec3c294	55	12	grn_09|f1|
+2026-12-30 11:26:21	turbo	18f6046fefc69c39	50	10	grn_08|f2|m
+2026-12-30 11:26:21	turbo	18f6047033b25079	46	10.2	grn_10|m1|m
+2026-12-30 11:26:21	turbo	18f604700ec3c294	55	11	grn_09|f1|
+2026-12-30 11:26:22	turbo	18f6047033b25079	46	9	grn_10|m1|m
+2026-12-30 11:26:57	turbo	18f604788f4e7ba3	50	11	again grn_08|f2|m
+2026-12-30 11:26:57	turbo	18f60478ad8f5158	59	12.8	grn_11|f6|
+2026-12-30 11:26:58	turbo	18f60478d1880f6c	56	12.2	grn_13|f4|m
+2026-12-30 11:26:58	turbo	18f604788f4e7ba3	50	10	again grn_08|f2|m
+2026-12-30 11:26:58	turbo	18f60478ad8f5158	59	12	grn_11|f6|
+2026-12-30 11:26:59	turbo	18f60478d1880f6c	56	11	grn_13|f4|m
+2026-12-30 11:26:59	turbo	18f6047919574f1f	58	12.6	grn_14|m11|m
+2026-12-30 11:27:00	turbo	18f6047919574f1f	58	12	grn_14|m11|m
+2026-12-30 11:27:31	v4	18f6048082066a68	166	67.4	scene tk_price
+2026-12-30 11:27:31	v4	18f60480821f3785	232	93.8	scene tk_patience
+2026-12-30 11:27:31	v4	18f6048082b3ac54	420	169	scene t2_scooter_end
+2026-12-30 11:27:33	turbo	18f6048128d17b44	50	11	grn_15|m12|m
+2026-12-30 11:27:34	turbo	18f6048145a62d8e	50	11	hrn_01|m2|m
+2026-12-30 11:27:34	turbo	18f604816176de28	32	7.4	hrn_02|f10|m
+2026-12-30 11:27:36	v4	18f6048082066a68	166	66	scene tk_price
+2026-12-30 11:27:37	turbo	18f6048145a62d8e	50	10	hrn_01|m2|m
+2026-12-30 11:27:37	turbo	18f60481f78571a5	43	9.6	hrn_04|m9|m
+2026-12-30 11:27:37	turbo	18f6048128d17b44	50	10	grn_15|m12|m
+2026-12-30 11:27:38	turbo	18f6048226b71990	37	8.4	hrn_08|f2|
+2026-12-30 11:27:38	turbo	18f60481f78571a5	43	9	hrn_04|m9|m
+2026-12-30 11:27:38	turbo	18f6048251276c57	67	14.4	hrn_10|f7|m
+2026-12-30 11:27:39	turbo	18f604816176de28	32	6	hrn_02|f10|m
+2026-12-30 11:27:39	turbo	18f60482757afe50	44	9.8	hrn_11|f9|m
+2026-12-30 11:27:39	v4	18f60480821f3785	232	93	scene tk_patience
+2026-12-30 11:27:40	turbo	18f6048251276c57	67	13	hrn_10|f7|m
+2026-12-30 11:27:40	v4	18f6048082b3ac54	420	168	scene t2_scooter_end
+2026-12-30 11:27:40	turbo	18f60482afc9154b	41	9.2	hrn_14|f6|m
+2026-12-30 11:27:40	turbo	18f6048226b71990	37	7	hrn_08|f2|
+2026-12-30 11:27:41	turbo	18f60482d64bbdf0	56	12.2	hrn_19|f5|
+2026-12-30 11:27:41	turbo	18f60482afc9154b	41	8	hrn_14|f6|m
+2026-12-30 11:27:41	turbo	18f60482fa36456f	68	14.6	cut_12|f6|m
+2026-12-30 11:27:42	turbo	18f60482d64bbdf0	56	11	hrn_19|f5|
+2026-12-30 11:27:42	turbo	18f6048329e06ef7	64	13.8	cut_20|m13|m
+2026-12-30 11:27:42	turbo	18f60482fa36456f	68	14	cut_12|f6|m
+2026-12-30 11:27:43	turbo	18f60482757afe50	44	9	hrn_11|f9|m
+2026-12-30 11:27:43	turbo	18f6048357176832	63	13.6	cut_11|f4|m
+2026-12-30 11:27:43	turbo	18f6048329e06ef7	64	13	cut_20|m13|m
+2026-12-30 11:27:43	turbo	18f604837828b2df	67	14.4	hrn_13|f1|m
+2026-12-30 11:27:44	turbo	18f6048357176832	63	13	cut_11|f4|m
+2026-12-30 11:27:45	turbo	18f604837828b2df	67	13	hrn_13|f1|m
+2026-12-30 11:27:45	v4	18f60483c65c3353	34	14.6	again t2_scooter_end.7|m2|
+2026-12-30 11:27:46	v4	18f60483c65c3353	34	14	again t2_scooter_end.7|m2|
+2026-12-30 11:28:06	turbo	18f60488c309f95e	63	13.6	cut_16|m12|
+2026-12-30 11:28:07	turbo	18f60488e2e99ec5	63	13.6	cut_23|m8|m
+2026-12-30 11:28:07	turbo	18f60488c309f95e	63	13	cut_16|m12|
+2026-12-30 11:28:07	turbo	18f604890cb5d998	86	18.2	blk_14|m11|
+2026-12-30 11:28:08	turbo	18f60489331ac7a9	71	15.2	cut_01|m2|m
+2026-12-30 11:28:08	turbo	18f604890cb5d998	86	17	blk_14|m11|
+2026-12-30 11:28:09	turbo	18f60489719e847d	77	16.4	cut_02|m4|m
+2026-12-30 11:28:09	turbo	18f60489331ac7a9	71	14	cut_01|m2|m
+2026-12-30 11:28:10	turbo	18f6048992728557	48	10.6	cut_06|m3|m
+2026-12-30 11:28:11	turbo	18f6048992728557	48	10	cut_06|m3|m
+2026-12-30 11:28:11	turbo	18f60489719e847d	77	15	cut_02|m4|m
+2026-12-30 11:28:11	turbo	18f60489f800499e	55	12	hrn_12|m5|
+2026-12-30 11:28:12	turbo	18f6048a0fed43c7	53	11.6	hrn_17|m12|m
+2026-12-30 11:28:12	turbo	18f60489f800499e	55	11	hrn_12|m5|
+2026-12-30 11:28:12	turbo	18f60488e2e99ec5	63	13	cut_23|m8|m
+2026-12-30 11:28:13	turbo	18f6048a47a85efa	88	18.6	blk_04|m4|
+2026-12-30 11:28:13	turbo	18f6048a0fed43c7	53	11	hrn_17|m12|m
+2026-12-30 11:28:13	turbo	18f6048a716356c1	52	11.4	cut_09|f1|m
+2026-12-30 11:28:14	turbo	18f6048a47a85efa	88	18	blk_04|m4|
+2026-12-30 11:28:14	turbo	18f6048a92ba60cc	70	15	hrn_09|m1|m
+2026-12-30 11:28:14	turbo	18f6048a716356c1	52	10	cut_09|f1|m
+2026-12-30 11:28:15	turbo	18f6048a92ba60cc	70	14	hrn_09|m1|m
+2026-12-30 11:28:15	turbo	18f6048ac844fb2f	49	10.8	grn_06|m3|
+2026-12-30 11:28:15	turbo	18f6048ae953b475	49	10.8	grn_12|m5|
+2026-12-30 11:28:16	turbo	18f6048ac844fb2f	49	10	grn_06|m3|
+2026-12-30 11:28:16	turbo	18f6048b0d5238c2	71	15.2	cut_05|m9|
+2026-12-30 11:28:16	turbo	18f6048ae953b475	49	10	grn_12|m5|
+2026-12-30 11:28:17	turbo	18f6048b351f4d2a	34	7.8	ret_01|f3|
+2026-12-30 11:28:17	turbo	18f6048b0d5238c2	71	14	cut_05|m9|
+2026-12-30 11:28:17	turbo	18f6048b55cea197	53	11.6	ret_03|m9|m
+2026-12-30 11:28:17	turbo	18f6048b351f4d2a	34	7	ret_01|f3|
+2026-12-30 11:28:18	turbo	18f6048b7c2d4315	56	12.2	ret_04|m3|m
+2026-12-30 11:28:18	turbo	18f6048b98efbf9c	20	5	ret_05|f4|
+2026-12-30 11:28:18	turbo	18f6048b55cea197	53	11	ret_03|m9|m
+2026-12-30 11:28:19	turbo	18f6048b7c2d4315	56	11	ret_04|m3|m
+2026-12-30 11:28:19	turbo	18f6048bc0e339c5	30	7	ret_08|m2|m
+2026-12-30 11:28:19	turbo	18f6048b98efbf9c	20	4	ret_05|f4|
+2026-12-30 11:28:20	turbo	18f6048be82b7cf7	57	12.4	ret_14|f5|m
+2026-12-30 11:28:20	v4	18f6048bf6001349	36	15.4	hfl_06|hero|
+2026-12-30 11:28:20	v4	18f6048bf6a62e87	45	19	hfl_07|hero|
+2026-12-30 11:28:20	v4	18f6048bf7322b7d	25	11	hfl_08|hero|
+2026-12-30 11:28:20	turbo	18f6048bc0e339c5	30	6	ret_08|m2|m
+2026-12-30 11:28:20	turbo	18f6048c09a32058	60	13	hrn_03|m4|
+2026-12-30 11:28:21	turbo	18f6048c1cdd7dc2	62	13.4	ret_07|f1|m
+2026-12-30 11:28:21	turbo	18f6048be82b7cf7	57	11	ret_14|f5|m
+2026-12-30 11:28:21	turbo	18f6048c383c881f	75	16	grn_16|f5|
+2026-12-30 11:28:21	v4	18f6048bf6001349	36	14	hfl_06|hero|
+2026-12-30 11:28:21	v4	18f6048bf6a62e87	45	18	hfl_07|hero|
+2026-12-30 11:28:22	turbo	18f6048c09a32058	60	12	hrn_03|m4|
+2026-12-30 11:28:22	turbo	18f6048c1cdd7dc2	62	12	ret_07|f1|m
+2026-12-30 11:28:22	v4	18f6048bf7322b7d	25	10	hfl_08|hero|
+2026-12-30 11:28:22	turbo	18f6048c917ad850	64	13.8	ret_13|m12|m
+2026-12-30 11:28:23	turbo	18f6048c383c881f	75	15	grn_16|f5|
+2026-12-30 11:28:23	turbo	18f6048cb94981ee	69	14.8	ret_15|f2|
+2026-12-30 11:28:24	turbo	18f6048c917ad850	64	13	ret_13|m12|m
+2026-12-30 11:28:24	turbo	18f6048ceaa1a976	72	15.4	hrn_18|m8|
+2026-12-30 11:28:24	turbo	18f6048cb94981ee	69	14	ret_15|f2|
+2026-12-30 11:28:25	turbo	18f6048d1659edd2	63	13.6	cut_08|f2|
+2026-12-30 11:28:25	turbo	18f6048ceaa1a976	72	14	hrn_18|m8|
+2026-12-30 11:28:25	turbo	18f6048d438b8a45	74	15.8	grn_03|m4|
+2026-12-30 11:28:26	turbo	18f6048d1659edd2	63	13	cut_08|f2|
+2026-12-30 11:28:26	turbo	18f6048d7ba3a359	68	14.6	cut_17|f5|m
+2026-12-30 11:28:26	v4	18f6048d7d38522e	17	7.8	sgr_01|hero|
+2026-12-30 11:28:27	turbo	18f6048d438b8a45	74	15	grn_03|m4|
+2026-12-30 11:28:27	v4	18f6048d94588aa4	15	7	sgr_02|hero|m
+2026-12-30 11:28:27	turbo	18f6048d9f54df82	51	11.2	crs_11|f6|m
+2026-12-30 11:28:27	v4	18f6048dad2d4b3d	40	17	sgr_03|hero|
+2026-12-30 11:28:27	v4	18f6048d7d38522e	17	7	sgr_01|hero|
+2026-12-30 11:28:28	turbo	18f6048dc2dfb6ef	34	7.8	crs_13|m5|m
+2026-12-30 11:28:28	turbo	18f6048d7ba3a359	68	14	cut_17|f5|m
+2026-12-30 11:28:28	v4	18f6048dcf3d15b2	35	15	sgr_05|hero|
+2026-12-30 11:28:28	v4	18f6048d94588aa4	15	6	sgr_02|hero|m
+2026-12-30 11:28:28	v4	18f6048dec16f24f	23	10.2	sgr_06|hero|
+2026-12-30 11:28:28	turbo	18f6048df4186382	51	11.2	crs_15|m12|m
+2026-12-30 11:28:28	turbo	18f6048dc2dfb6ef	34	7	crs_13|m5|m
+2026-12-30 11:28:29	v4	18f6048dad2d4b3d	40	16	sgr_03|hero|
+2026-12-30 11:28:29	turbo	18f6048e1f3fd034	59	12.8	hrn_05|f3|m
+2026-12-30 11:28:29	v4	18f6048dcf3d15b2	35	14	sgr_05|hero|
+2026-12-30 11:28:29	turbo	18f6048d9f54df82	51	10	crs_11|f6|m
+2026-12-30 11:28:30	v4	18f6048e3a118f4f	41	17.4	sgr_07|hero|
+2026-12-30 11:28:30	v4	18f6048dec16f24f	23	9	sgr_06|hero|
+2026-12-30 11:28:30	turbo	18f6048e489f2cfe	56	12.2	hrn_06|m3|
+2026-12-30 11:28:30	turbo	18f6048df4186382	51	10	crs_15|m12|m
+2026-12-30 11:28:30	v4	18f6048e5a81b7e6	50	21	hst_08|hero|
+2026-12-30 11:28:30	turbo	18f6048e1f3fd034	59	12	hrn_05|f3|m
+2026-12-30 11:28:31	v4	18f6048e75f0f285	44	18.6	hfl_04|hero|
+2026-12-30 11:28:31	turbo	18f6048e7e57efbd	78	16.6	hrn_15|f4|m
+2026-12-30 11:28:31	turbo	18f6048e489f2cfe	56	11	hrn_06|m3|
+2026-12-30 11:28:31	turbo	18f6048e9e8e7494	70	15	cut_07|m10|m
+2026-12-30 11:28:32	v4	18f6048e3a118f4f	41	16	sgr_07|hero|
+2026-12-30 11:28:32	v4	18f6048e5a81b7e6	50	20	hst_08|hero|
+2026-12-30 11:28:32	turbo	18f6048ec58ffdb3	59	12.8	cut_18|m6|
+2026-12-30 11:28:32	v4	18f6048ed147158a	44	18.6	sgr_04|hero|
+2026-12-30 11:28:32	v4	18f6048ee5593ba9	52	21.8	hst_06|hero|
+2026-12-30 11:28:33	v4	18f6048e75f0f285	44	18	hfl_04|hero|
+2026-12-30 11:28:33	turbo	18f6048e7e57efbd	78	16	hrn_15|f4|m
+2026-12-30 11:28:33	turbo	18f6048e9e8e7494	70	14	cut_07|m10|m
+2026-12-30 11:28:33	v4	18f6048f1b2a4c0e	36	15.4	hpo_03|hero|
+2026-12-30 11:28:33	turbo	18f6048f1f31021e	54	11.8	ret_10|m11|m
+2026-12-30 11:28:34	turbo	18f6048f2dfae390	86	18.2	grn_04|m9|m
+2026-12-30 11:28:34	v4	18f6048ee5593ba9	52	21	hst_06|hero|
+2026-12-30 11:28:34	turbo	18f6048ec58ffdb3	59	12	cut_18|m6|
+2026-12-30 11:28:34	v4	18f6048ed147158a	44	18	sgr_04|hero|
+2026-12-30 11:28:34	v4	18f6048f59f13d6c	25	11	hpo_05|hero|
+2026-12-30 11:28:35	turbo	18f6048f6f123990	73	15.6	hrn_07|m10|m
+2026-12-30 11:28:35	v4	18f6048f70166f98	42	17.8	hpo_01|hero|
+2026-12-30 11:28:35	turbo	18f6048f2dfae390	86	17	grn_04|m9|m
+2026-12-30 11:28:35	turbo	18f6048f1f31021e	54	11	ret_10|m11|m
+2026-12-30 11:28:35	v4	18f6048f1b2a4c0e	36	14	hpo_03|hero|
+2026-12-30 11:28:36	v4	18f6048fa9ffcafc	65	27	sgr_08|hero|m
+2026-12-30 11:28:36	turbo	18f6048fae053f05	66	14.2	hrn_16|m11|
+2026-12-30 11:28:36	turbo	18f6048f6f123990	73	15	hrn_07|m10|m
+2026-12-30 11:28:36	v4	18f6048f59f13d6c	25	10	hpo_05|hero|
+2026-12-30 11:28:37	v4	18f6048f70166f98	42	17	hpo_01|hero|
+2026-12-30 11:28:37	v4	18f6048fef379aa2	54	22.6	hpo_04|hero|
+2026-12-30 11:28:37	turbo	18f6048ffe76bc09	251	51.2	scene tk_sorry
+2026-12-30 11:28:37	turbo	18f6048fae053f05	66	13	hrn_16|m11|
+2026-12-30 11:28:38	v4	18f6049016a72b3d	47	19.8	hpo_07|hero|
+2026-12-30 11:28:38	v4	18f6048fa9ffcafc	65	26	sgr_08|hero|m
+2026-12-30 11:28:38	turbo	18f604903a4df200	59	12.8	ret_09|m5|m
+2026-12-30 11:28:38	v4	18f6048fef379aa2	54	22	hpo_04|hero|
+2026-12-30 11:28:39	v4	18f604904fc05242	55	23	hpo_06|hero|
+2026-12-30 11:28:39	v4	18f60490644344c7	72	29.8	hst_09|hero|
+2026-12-30 11:28:40	turbo	18f604908a4ccb72	63	13.6	crs_19|m13|
+2026-12-30 11:28:40	turbo	18f604903a4df200	59	12	ret_09|m5|m
+2026-12-30 11:28:40	turbo	18f60490a44b479a	99	20.8	cut_03|f3|m
+2026-12-30 11:28:40	v4	18f6049016a72b3d	47	19	hpo_07|hero|
+2026-12-30 11:28:40	turbo	18f6048ffe76bc09	251	50	scene tk_sorry
+2026-12-30 11:28:41	v4	18f60490ccb4e863	54	22.6	hpo_09|hero|
+2026-12-30 11:28:41	v4	18f604904fc05242	55	22	hpo_06|hero|
+2026-12-30 11:28:41	turbo	18f60490a44b479a	99	20	cut_03|f3|m
+2026-12-30 11:28:42	turbo	18f604911e1dcd05	87	18.4	cut_24|f7|m
+2026-12-30 11:28:42	v4	18f60490644344c7	72	29	hst_09|hero|
+2026-12-30 11:28:42	turbo	18f604908a4ccb72	63	13	crs_19|m13|
+2026-12-30 11:28:43	turbo	18f604914cdea0f0	66	14.2	cut_15|m7|
+2026-12-30 11:28:43	v4	18f60490ccb4e863	54	22	hpo_09|hero|
+2026-12-30 11:28:43	turbo	18f604916ef74ed6	47	10.4	crs_09|m1|m
+2026-12-30 11:28:44	v4	18f604917f72cd69	57	23.8	hpo_02|hero|
+2026-12-30 11:28:44	turbo	18f604911e1dcd05	87	17	cut_24|f7|m
+2026-12-30 11:28:44	turbo	18f604914cdea0f0	66	13	cut_15|m7|
+2026-12-30 11:28:44	turbo	18f604916ef74ed6	47	9	crs_09|m1|m
+2026-12-30 11:28:45	turbo	18f60491b7b0eeda	67	14.4	grn_07|m10|
+2026-12-30 11:28:45	v4	18f60491bc2b3933	67	27.8	hpo_08|hero|
+2026-12-30 11:28:45	v4	18f60491da03ade6	38	16.2	sin_01|hero|
+2026-12-30 11:28:45	turbo	18f60491e71f8693	53	11.6	crs_05|f3|
+2026-12-30 11:28:46	v4	18f604917f72cd69	57	23	hpo_02|hero|
+2026-12-30 11:28:46	turbo	18f60491b7b0eeda	67	13	grn_07|m10|
+2026-12-30 11:28:46	turbo	18f6049207198571	76	16.2	crs_03|m4|m
+2026-12-30 11:28:46	v4	18f60492223abfe0	33	14.2	sin_02|hero|m
+2026-12-30 11:28:47	turbo	18f604922ba35ac8	61	13.2	crs_17|m6|
+2026-12-30 11:28:47	turbo	18f60491e71f8693	53	11	crs_05|f3|
+2026-12-30 11:28:47	v4	18f60491da03ade6	38	15	sin_01|hero|
+2026-12-30 11:28:47	v4	18f60491bc2b3933	67	27	hpo_08|hero|
+2026-12-30 11:28:47	v4	18f60492539b9d6c	44	18.6	sin_04|hero|
+2026-12-30 11:28:47	turbo	18f604925a59a465	52	11.4	crs_07|f2|
+2026-12-30 11:28:48	v4	18f604926d5af917	45	19	sin_05|hero|m
+2026-12-30 11:28:48	turbo	18f604922ba35ac8	61	12	crs_17|m6|
+2026-12-30 11:28:48	v4	18f60492223abfe0	33	13	sin_02|hero|m
+2026-12-30 11:28:48	turbo	18f6049207198571	76	15	crs_03|m4|m
+2026-12-30 11:28:48	turbo	18f6049299efd485	83	17.6	ret_16|m1|m
+2026-12-30 11:28:48	v4	18f604929bf22131	57	23.8	sin_06|hero|m
+2026-12-30 11:28:49	turbo	18f60492ad7ca2f2	56	12.2	crs_14|m11|
+2026-12-30 11:28:49	turbo	18f604925a59a465	52	10	crs_07|f2|
+2026-12-30 11:28:49	v4	18f60492539b9d6c	44	18	sin_04|hero|
+2026-12-30 11:28:49	v4	18f604926d5af917	45	18	sin_05|hero|m
+2026-12-30 11:28:49	v4	18f60492da754dd6	58	24.2	sin_07|hero|m
+2026-12-30 11:28:50	turbo	18f60492e2d341e7	36	8.2	crb_08|f2|m
+2026-12-30 11:28:50	v4	18f60492e8a2d7b9	57	23.8	sin_08|hero|m
+2026-12-30 11:28:50	turbo	18f6049299efd485	83	17	ret_16|m1|m
+2026-12-30 11:28:50	v4	18f604929bf22131	57	23	sin_06|hero|m
+2026-12-30 11:28:50	turbo	18f60492ad7ca2f2	56	11	crs_14|m11|
+2026-12-30 11:28:51	v4	18f6049326384217	43	18.2	sin_09|hero|m
+2026-12-30 11:28:51	turbo	18f604932cce9a83	22	5.4	crb_11|f6|
+2026-12-30 11:28:51	turbo	18f604934374b685	31	7.2	crb_15|m12|
+2026-12-30 11:28:51	turbo	18f60492e2d341e7	36	7	crb_08|f2|m
+2026-12-30 11:28:52	v4	18f60492da754dd6	58	23	sin_07|hero|m
+2026-12-30 11:28:52	turbo	18f60493639fd4e0	48	10.6	stl_09|f4|m
+2026-12-30 11:28:52	v4	18f60492e8a2d7b9	57	23	sin_08|hero|m
+2026-12-30 11:28:52	v4	18f6049370384bba	44	18.6	sin_10|hero|
+2026-12-30 11:28:52	turbo	18f604934374b685	31	6	crb_15|m12|
+2026-12-30 11:28:52	v4	18f6049383d7543e	60	25	sin_11|hero|m
+2026-12-30 11:28:52	turbo	18f604938af928ca	65	14	crs_01|m2|
+2026-12-30 11:28:52	turbo	18f604932cce9a83	22	4	crb_11|f6|
+2026-12-30 11:28:53	turbo	18f604939c98993c	57	12.4	crs_08|f1|m
+2026-12-30 11:28:53	turbo	18f60493639fd4e0	48	10	stl_09|f4|m
+2026-12-30 11:28:53	v4	18f6049326384217	43	17	sin_09|hero|m
+2026-12-30 11:28:53	turbo	18f60493bccbb960	53	11.6	crb_04|m9|
+2026-12-30 11:28:53	v4	18f60493c4c9934d	60	25	sin_03|hero|m
+2026-12-30 11:28:54	v4	18f6049370384bba	44	18	sin_10|hero|
+2026-12-30 11:28:54	turbo	18f604939c98993c	57	11	crs_08|f1|m
+2026-12-30 11:28:54	v4	18f60493f220e85b	32	13.8	hid_01|hero|
+2026-12-30 11:28:54	turbo	18f60494013a6fc3	63	13.6	crs_04|m9|m
+2026-12-30 11:28:55	turbo	18f60493bccbb960	53	11	crb_04|m9|
+2026-12-30 11:28:55	v4	18f6049383d7543e	60	24	sin_11|hero|m
+2026-12-30 11:28:55	turbo	18f604943d8f0d8f	68	14.6	crs_10|m10|m
+2026-12-30 11:28:56	v4	18f60493c4c9934d	60	24	sin_03|hero|m
+2026-12-30 11:28:56	v4	18f604944d14985b	30	13	hid_04|hero|
+2026-12-30 11:28:56	turbo	18f60494013a6fc3	63	13	crs_04|m9|m
+2026-12-30 11:28:56	v4	18f6049465309f12	32	13.8	hid_05|hero|
+2026-12-30 11:28:56	turbo	18f604938af928ca	65	13	crs_01|m2|
+2026-12-30 11:28:56	turbo	18f604947c7c0735	75	16	ret_06|f6|
+2026-12-30 11:28:57	turbo	18f6049491a4d40b	75	16	crs_06|m3|m
+2026-12-30 11:28:57	v4	18f60493f220e85b	32	13	hid_01|hero|
+2026-12-30 11:28:57	turbo	18f604943d8f0d8f	68	14	crs_10|m10|m
+2026-12-30 11:28:57	v4	18f60494a8182fdc	28	12.2	hid_07|hero|
+2026-12-30 11:28:58	v4	18f6049465309f12	32	13	hid_05|hero|
+2026-12-30 11:28:58	turbo	18f60494c128574f	65	14	stl_15|m12|
+2026-12-30 11:28:58	v4	18f60494ccd4bf8c	29	12.6	hid_09|hero|
+2026-12-30 11:28:58	turbo	18f6049491a4d40b	75	15	crs_06|m3|m
+2026-12-30 11:28:58	turbo	18f604947c7c0735	75	15	ret_06|f6|
+2026-12-30 11:28:59	v4	18f60494a8182fdc	28	11	hid_07|hero|
+2026-12-30 11:28:59	turbo	18f60494f9a44cc9	45	10	crb_05|f3|
+2026-12-30 11:28:59	v4	18f6049504c1200f	13	6.2	hid_11|hero|
+2026-12-30 11:28:59	turbo	18f60495108b3769	78	16.6	ret_02|m10|m
+2026-12-30 11:28:59	v4	18f604944d14985b	30	12	hid_04|hero|
+2026-12-30 11:28:59	v4	18f60494ccd4bf8c	29	12	hid_09|hero|
+2026-12-30 11:28:59	turbo	18f60494c128574f	65	13	stl_15|m12|
+2026-12-30 11:29:00	v4	18f604953c6333a4	37	15.8	scu_01|hero|m
+2026-12-30 11:29:00	turbo	18f6049544cc60e9	46	10.2	crb_02|f10|
+2026-12-30 11:29:00	v4	18f604954d55de4c	33	14.2	scu_02|hero|m
+2026-12-30 11:29:00	v4	18f6049504c1200f	13	5	hid_11|hero|
+2026-12-30 11:29:00	turbo	18f60495108b3769	78	16	ret_02|m10|m
+2026-12-30 11:29:00	turbo	18f60494f9a44cc9	45	9	crb_05|f3|
+2026-12-30 11:29:01	v4	18f6049578a1bf16	33	14.2	scu_03|hero|
+2026-12-30 11:29:01	turbo	18f6049596863c34	67	14.4	crb_06|m3|
+2026-12-30 11:29:01	v4	18f604953c6333a4	37	15	scu_01|hero|m
+2026-12-30 11:29:02	turbo	18f6049544cc60e9	46	9	crb_02|f10|
+2026-12-30 11:29:02	v4	18f60495c0770767	33	14.2	scu_04|hero|
+2026-12-30 11:29:02	v4	18f604954d55de4c	33	13	scu_02|hero|m
+2026-12-30 11:29:02	turbo	18f60495cf0bed7d	82	17.4	crs_18|ar_f|
+2026-12-30 11:29:02	v4	18f6049578a1bf16	33	13	scu_03|hero|
+2026-12-30 11:29:03	turbo	18f6049596863c34	67	13	crb_06|m3|
+2026-12-30 11:29:03	v4	18f60495f5bc5bc0	34	14.6	scu_05|hero|m
+2026-12-30 11:29:03	turbo	18f6049605da0fcd	75	16	crs_02|f10|
+2026-12-30 11:29:03	v4	18f60495c0770767	33	13	scu_04|hero|
+2026-12-30 11:29:03	v4	18f60496118baf9d	31	13.4	scu_06|hero|m
+2026-12-30 11:29:04	turbo	18f60495cf0bed7d	82	16	crs_18|ar_f|
+2026-12-30 11:29:04	v4	18f604962b937340	37	15.8	scu_07|hero|m
+2026-12-30 11:29:04	v4	18f60495f5bc5bc0	34	14	scu_05|hero|m
+2026-12-30 11:29:04	turbo	18f60496430b4cbb	70	15	crs_12|f4|m
+2026-12-30 11:29:05	v4	18f604965f69b52b	40	17	scu_08|hero|m
+2026-12-30 11:29:05	turbo	18f6049605da0fcd	75	15	crs_02|f10|
+2026-12-30 11:29:05	v4	18f604962b937340	37	15	scu_07|hero|m
+2026-12-30 11:29:05	v4	18f60496118baf9d	31	12	scu_06|hero|m
+2026-12-30 11:29:05	v4	18f604968c6bb47b	40	17	scu_09|hero|
+2026-12-30 11:29:06	turbo	18f604969cd7b12a	89	18.8	crs_16|f5|
+2026-12-30 11:29:06	v4	18f604965f69b52b	40	16	scu_08|hero|m
+2026-12-30 11:29:06	v4	18f60496ae43630a	42	17.8	scu_10|hero|m
+2026-12-30 11:29:06	v4	18f60496c3ef9e2d	35	15	scu_11|hero|
+2026-12-30 11:29:06	turbo	18f60496430b4cbb	70	14	crs_12|f4|m
+2026-12-30 11:29:07	turbo	18f60496d81ebb99	49	10.8	crb_10|f1|
+2026-12-30 11:29:07	v4	18f604968c6bb47b	40	16	scu_09|hero|
+2026-12-30 11:29:07	turbo	18f60496f40b3130	75	16	stl_01|f3|m
+2026-12-30 11:29:07	turbo	18f604969cd7b12a	89	18	crs_16|f5|
+2026-12-30 11:29:07	v4	18f6049702f3da6c	32	13.8	scu_12|hero|m
+2026-12-30 11:29:07	v4	18f60496ae43630a	42	17	scu_10|hero|m
+2026-12-30 11:29:08	v4	18f60496c3ef9e2d	35	14	scu_11|hero|
+2026-12-30 11:29:08	v4	18f60497274359a8	41	17.4	hid_02|hero|
+2026-12-30 11:29:08	turbo	18f60497361dda0f	71	15.2	stl_07|m7|
+2026-12-30 11:29:08	v4	18f60497378d3b8a	49	20.6	hid_08|hero|
+2026-12-30 11:29:08	v4	18f6049702f3da6c	32	13	scu_12|hero|m
+2026-12-30 11:29:08	turbo	18f60496f40b3130	75	15	stl_01|f3|m
+2026-12-30 11:29:09	turbo	18f60496d81ebb99	49	10	crb_10|f1|
+2026-12-30 11:29:09	v4	18f604975ad4570e	53	22.2	hid_06|hero|
+2026-12-30 11:29:09	turbo	18f604976f7b1cda	417	84.4	scene tk_jam
+2026-12-30 11:29:10	v4	18f60497274359a8	41	16	hid_02|hero|
+2026-12-30 11:29:10	turbo	18f604979531fd9b	319	64.8	scene tk_spot
+2026-12-30 11:29:10	turbo	18f60497361dda0f	71	14	stl_07|m7|
+2026-12-30 11:29:10	v4	18f60497ab5d6ad0	52	21.8	hid_10|hero|
+2026-12-30 11:29:10	v4	18f60497378d3b8a	49	20	hid_08|hero|
+2026-12-30 11:29:10	turbo	18f60497bb9a36ca	304	61.8	scene tk_lesson
+2026-12-30 11:29:10	v4	18f60497c0588c5a	53	22.2	hid_03|hero|
+2026-12-30 11:29:12	v4	18f604975ad4570e	53	21	hid_06|hero|
+2026-12-30 11:29:12	v4	18f60497ab5d6ad0	52	21	hid_10|hero|
+2026-12-30 11:29:13	v4	18f604983a6d3242	61	25.4	hid_12|hero|
+2026-12-30 11:29:13	v4	18f604985939f16c	46	19.4	sjo_08|hero|
+2026-12-30 11:29:14	v4	18f60497c0588c5a	53	21	hid_03|hero|
+2026-12-30 11:29:14	v4	18f60498a54d2b97	49	20.6	sjo_02|hero|
+2026-12-30 11:29:15	turbo	18f604976f7b1cda	417	83	scene tk_jam
+2026-12-30 11:29:15	turbo	18f604979531fd9b	319	64	scene tk_spot
+2026-12-30 11:29:16	v4	18f60498a54d2b97	49	20	sjo_02|hero|
+2026-12-30 11:29:17	v4	18f6049947a67dc4	50	21	sjo_07|hero|m
+2026-12-30 11:29:17	v4	18f604983a6d3242	61	24	hid_12|hero|
+2026-12-30 11:29:17	turbo	18f60497bb9a36ca	304	61	scene tk_lesson
+2026-12-30 11:29:18	v4	18f6049975e2076c	51	21.4	sjo_03|hero|
+2026-12-30 11:29:18	v4	18f604985939f16c	46	18	sjo_08|hero|
+2026-12-30 11:29:19	v4	18f60499a182b3d4	64	26.6	sjo_05|hero|
+2026-12-30 11:29:19	v4	18f6049947a67dc4	50	20	sjo_07|hero|m
+2026-12-30 11:29:19	v4	18f60499cb193706	58	24.2	sjo_01|hero|
+2026-12-30 11:29:20	v4	18f6049975e2076c	51	20	sjo_03|hero|
+2026-12-30 11:29:20	v4	18f6049a130ce0f9	66	27.4	sjo_06|hero|
+2026-12-30 11:29:21	v4	18f60499cb193706	58	23	sjo_01|hero|
+2026-12-30 11:29:21	v4	18f60499a182b3d4	64	26	sjo_05|hero|
+2026-12-30 11:29:22	v4	18f6049a700064aa	75	31	sjo_04|hero|
+2026-12-30 11:29:23	v4	18f6049a130ce0f9	66	26	sjo_06|hero|
+2026-12-30 11:29:25	turbo	18f6049b0727f0b1	73	15.6	stl_10|m4|m
+2026-12-30 11:29:25	v4	18f6049a700064aa	75	30	sjo_04|hero|
+2026-12-30 11:29:26	turbo	18f6049b0727f0b1	73	15	stl_10|m4|m
+2026-12-30 11:29:26	turbo	18f6049b75f9f191	102	21.4	ret_12|f10|
+2026-12-30 11:29:28	turbo	18f6049bbae9c050	62	13.4	crb_12|f4|
+2026-12-30 11:29:28	turbo	18f6049b75f9f191	102	20	ret_12|f10|
+2026-12-30 11:29:29	turbo	18f6049bbae9c050	62	12	crb_12|f4|
+2026-12-30 11:29:30	turbo	18f6049c2debe5fc	71	15.2	crb_14|m11|
+2026-12-30 11:29:30	turbo	18f6049c45bbfc13	78	16.6	stl_04|m3|m
+2026-12-30 11:29:31	turbo	18f6049c2debe5fc	71	14	crb_14|m11|
+2026-12-30 11:29:31	turbo	18f6049c796dcd5f	54	11.8	srn_06|m12|
+2026-12-30 11:29:31	turbo	18f6049c45bbfc13	78	16	stl_04|m3|m
+2026-12-30 11:29:32	turbo	18f6049ca7ec002f	76	16.2	crb_01|m2|
+2026-12-30 11:29:32	turbo	18f6049c796dcd5f	54	11	srn_06|m12|
+2026-12-30 11:29:32	turbo	18f6049cd1049628	81	17.2	crb_03|m4|
+2026-12-30 11:29:33	turbo	18f6049ca7ec002f	76	15	crb_01|m2|
+2026-12-30 11:29:33	turbo	18f6049d009b84ac	55	12	crb_09|m10|
+2026-12-30 11:29:34	turbo	18f6049cd1049628	81	16	crb_03|m4|
+2026-12-30 11:29:34	turbo	18f6049d37fe47cd	56	12.2	crb_13|m5|
+2026-12-30 11:29:34	turbo	18f6049d009b84ac	55	11	crb_09|m10|
+2026-12-30 11:29:35	turbo	18f6049d78af09a8	66	14.2	stl_14|m11|
+2026-12-30 11:29:35	turbo	18f6049d37fe47cd	56	11	crb_13|m5|
+2026-12-30 11:29:36	turbo	18f6049dab53c2ca	78	16.6	stl_02|m10|m
+2026-12-30 11:29:37	turbo	18f6049ddb52515b	73	15.6	srn_12|f7|
+2026-12-30 11:29:37	turbo	18f6049d78af09a8	66	13	stl_14|m11|
+2026-12-30 11:29:37	turbo	18f6049dab53c2ca	78	16	stl_02|m10|m
+2026-12-30 11:29:38	turbo	18f6049e1fdbad03	82	17.4	stl_05|m2|m
+2026-12-30 11:29:38	turbo	18f6049ddb52515b	73	15	srn_12|f7|
+2026-12-30 11:29:39	turbo	18f6049e52804a2a	83	17.6	stl_06|m5|m
+2026-12-30 11:29:39	turbo	18f6049e1fdbad03	82	16	stl_05|m2|m
+2026-12-30 11:29:39	turbo	18f6049e7a81a4d7	60	13	srn_10|f5|m
+2026-12-30 11:29:40	turbo	18f6049e52804a2a	83	17	stl_06|m5|m
+2026-12-30 11:29:40	turbo	18f6049ea8c31056	50	11	srn_11|f1|
+2026-12-30 11:29:40	turbo	18f6049e7a81a4d7	60	12	srn_10|f5|m
+2026-12-30 11:29:41	turbo	18f6049edee050df	100	21	stl_13|m1|m
+2026-12-30 11:29:41	turbo	18f6049ea8c31056	50	10	srn_11|f1|
+2026-12-30 11:29:42	turbo	18f6049f106a4a01	70	15	srn_03|m9|
+2026-12-30 11:29:42	turbo	18f6049edee050df	100	20	stl_13|m1|m
+2026-12-30 11:29:43	turbo	18f6049f3c36106f	49	10.8	srn_09|f6|
+2026-12-30 11:29:43	turbo	18f6049f106a4a01	70	14	srn_03|m9|
+2026-12-30 11:29:43	turbo	18f6049f61c13c9d	67	14.4	stl_08|f10|
+2026-12-30 11:29:44	turbo	18f6049f3c36106f	49	10	srn_09|f6|
+2026-12-30 11:29:44	turbo	18f6049f8be4270c	87	18.4	stl_11|f6|m
+2026-12-30 11:29:44	turbo	18f6049f61c13c9d	67	13	stl_08|f10|
+2026-12-30 11:29:45	turbo	18f6049fc3a0b142	95	20	stl_03|m9|m
+2026-12-30 11:29:45	turbo	18f6049f8be4270c	87	17	stl_11|f6|m
+2026-12-30 11:29:46	turbo	18f604a001766283	93	19.6	stl_12|f1|
+2026-12-30 11:29:46	turbo	18f6049fc3a0b142	95	19	stl_03|m9|m
+2026-12-30 11:29:47	turbo	18f604a036598b2e	73	15.6	srn_01|f3|
+2026-12-30 11:29:47	turbo	18f604a001766283	93	19	stl_12|f1|
+2026-12-30 11:29:48	turbo	18f604a036598b2e	73	15	srn_01|f3|
+2026-12-30 11:29:48	turbo	18f604a07690cb88	55	12	srn_05|f4|
+2026-12-30 11:29:49	turbo	18f604a0ae1e5390	56	12.2	srn_13|m11|
+2026-12-30 11:29:49	turbo	18f604a07690cb88	55	11	srn_05|f4|
+2026-12-30 11:29:50	turbo	18f604a0e2948dcb	76	16.2	crb_07|m1|
+2026-12-30 11:29:50	turbo	18f604a0ae1e5390	56	11	srn_13|m11|
+2026-12-30 11:29:51	turbo	18f604a11f2726b8	58	12.6	srn_04|m3|
+2026-12-30 11:29:51	turbo	18f604a0e2948dcb	76	15	crb_07|m1|
+2026-12-30 11:29:52	v4	18f604a1625cc3e3	362	145.8	scene tk_wife
+2026-12-30 11:29:52	turbo	18f604a11f2726b8	58	12	srn_04|m3|
+2026-12-30 11:29:53	turbo	18f604a1c08c1928	70	15	srn_08|m5|
+2026-12-30 11:29:55	turbo	18f604a2009885ce	42	9.4	sct_09|m1|
+2026-12-30 11:29:55	turbo	18f604a1c08c1928	70	14	srn_08|m5|
+2026-12-30 11:29:55	turbo	18f604a2009885ce	42	8	sct_09|m1|
+2026-12-30 11:29:56	turbo	18f604a24c43ff24	66	14.2	sct_12|m7|m
+2026-12-30 11:29:56	turbo	18f604a2698ef09a	34	7.8	sct_13|f1|
+2026-12-30 11:29:57	turbo	18f604a24c43ff24	66	13	sct_12|m7|m
+2026-12-30 11:29:57	turbo	18f604a2698ef09a	34	7	sct_13|f1|
+2026-12-30 11:29:57	turbo	18f604a2ab67162c	28	6.6	sct_14|m2|
+2026-12-30 11:29:58	turbo	18f604a2c649cac3	72	15.4	srn_07|m2|
+2026-12-30 11:29:58	turbo	18f604a2ab67162c	28	6	sct_14|m2|
+2026-12-30 11:29:59	turbo	18f604a2f157fdbb	74	15.8	srn_02|m10|
+2026-12-30 11:29:59	turbo	18f604a2c649cac3	72	14	srn_07|m2|
+2026-12-30 11:30:00	turbo	18f604a2f157fdbb	74	15	srn_02|m10|
+2026-12-30 11:30:00	turbo	18f604a360103b9e	71	15.2	sct_04|f7|m
+2026-12-30 11:30:01	turbo	18f604a38f8c1761	48	10.6	sct_05|f8|
+2026-12-30 11:30:01	turbo	18f604a360103b9e	71	14	sct_04|f7|m
+2026-12-30 11:30:02	turbo	18f604a3c8f12075	58	12.6	prk_02|f10|
+2026-12-30 11:30:03	turbo	18f604a3c8f12075	58	12	prk_02|f10|
+2026-12-30 11:30:03	v4	18f604a1625cc3e3	362	145	scene tk_wife
+2026-12-30 11:30:04	turbo	18f604a42cac3a0b	31	7.2	prk_04|f3|
+2026-12-30 11:30:05	turbo	18f604a42cac3a0b	31	6	prk_04|f3|
+2026-12-30 11:30:05	turbo	18f604a48c4994ce	40	9	prk_06|m3|
+2026-12-30 11:30:06	turbo	18f604a38f8c1761	48	10	sct_05|f8|
+2026-12-30 11:30:06	turbo	18f604a48c4994ce	40	8	prk_06|m3|
+2026-12-30 11:30:07	turbo	18f604a4e1e339b6	49	10.8	sct_10|m2|
+2026-12-30 11:30:08	turbo	18f604a4e1e339b6	49	10	sct_10|m2|
+2026-12-30 11:30:08	turbo	18f604a5301b5689	44	9.8	prk_07|f2|m
+2026-12-30 11:30:09	turbo	18f604a5301b5689	44	9	prk_07|f2|m
+2026-12-30 11:30:10	turbo	18f604a584e3edab	50	11	sct_02|m7|
+2026-12-30 11:30:10	turbo	18f604a5a20a3d9c	74	15.8	sct_01|f8|m
+2026-12-30 11:30:11	turbo	18f604a5c661fbee	51	11.2	prk_09|f1|
+2026-12-30 11:30:11	turbo	18f604a584e3edab	50	10	sct_02|m7|
+2026-12-30 11:30:11	turbo	18f604a5a20a3d9c	74	15	sct_01|f8|m
+2026-12-30 11:30:11	turbo	18f604a5f420b62c	52	11.4	prk_10|m10|m
+2026-12-30 11:30:12	turbo	18f604a5c661fbee	51	10	prk_09|f1|
+2026-12-30 11:30:12	turbo	18f604a625719d4d	69	14.8	sct_16|f1|
+2026-12-30 11:30:12	turbo	18f604a5f420b62c	52	10	prk_10|m10|m
+2026-12-30 11:30:13	turbo	18f604a64a242dd7	54	11.8	prk_17|f5|
+2026-12-30 11:30:13	turbo	18f604a625719d4d	69	14	sct_16|f1|
+2026-12-30 11:30:14	turbo	18f604a66ce29923	71	15.2	prk_14|f4|
+2026-12-30 11:30:14	turbo	18f604a68824d6fc	54	11.8	sct_11|m1|
+2026-12-30 11:30:14	turbo	18f604a64a242dd7	54	11	prk_17|f5|
+2026-12-30 11:30:15	turbo	18f604a6b714e432	250	51	scene tk_intercom
+2026-12-30 11:30:15	turbo	18f604a66ce29923	71	14	prk_14|f4|
+2026-12-30 11:30:15	turbo	18f604a68824d6fc	54	11	sct_11|m1|
+2026-12-30 11:30:16	turbo	18f604a6f1164af1	72	15.4	prk_03|m9|
+2026-12-30 11:30:16	turbo	18f604a71cf1a5d2	61	13.2	prk_15|m11|
+2026-12-30 11:30:17	turbo	18f604a6f1164af1	72	14	prk_03|m9|
+2026-12-30 11:30:17	turbo	18f604a7443ca595	64	13.8	sct_03|m3|
+2026-12-30 11:30:17	turbo	18f604a71cf1a5d2	61	12	prk_15|m11|
+2026-12-30 11:30:18	turbo	18f604a6b714e432	250	50	scene tk_intercom
+2026-12-30 11:30:18	turbo	18f604a77cd82433	85	18	sct_07|m2|
+2026-12-30 11:30:18	turbo	18f604a7443ca595	64	13	sct_03|m3|
+2026-12-30 11:30:19	turbo	18f604a7bc57695e	61	13.2	sct_15|m3|
+2026-12-30 11:30:19	turbo	18f604a77cd82433	85	17	sct_07|m2|
+2026-12-30 11:30:20	turbo	18f604a7bc57695e	61	12	sct_15|m3|
+2026-12-30 11:30:20	turbo	18f604a806e18c43	70	15	prk_01|m2|m
+2026-12-30 11:30:22	turbo	18f604a806e18c43	70	14	prk_01|m2|m
+2026-12-30 11:30:48	turbo	18f604ae5ca84f7b	28	6.6	again tk_intercom.3|f7|
+2026-12-30 11:30:48	turbo	18f604ae783e9736	56	12.2	prk_11|m1|
+2026-12-30 11:30:48	turbo	18f604ae5ca84f7b	28	6	again tk_intercom.3|f7|
+2026-12-30 11:30:48	turbo	18f604ae903f5821	61	13.2	prk_12|f6|m
+2026-12-30 11:30:49	turbo	18f604ae783e9736	56	11	prk_11|m1|
+2026-12-30 11:30:50	turbo	18f604ae903f5821	61	12	prk_12|f6|m
+2026-12-30 11:31:12	turbo	18f604b4120c344c	9	2.8	again tk_intercom.4|m1|
+2026-12-30 11:31:13	turbo	18f604b4120c344c	9	2	again tk_intercom.4|m1|
+2026-12-30 11:31:13	turbo	18f604b431a15fa0	58	12.6	prk_18|m6|
+2026-12-30 11:31:13	turbo	18f604b44b6ee994	66	14.2	sct_17|m7|
+2026-12-30 11:31:14	turbo	18f604b431a15fa0	58	12	prk_18|m6|
+2026-12-30 11:31:14	turbo	18f604b44b6ee994	66	13	sct_17|m7|
+2026-12-30 11:31:14	turbo	18f604b49d173285	62	13.4	prk_16|m12|
+2026-12-30 11:31:15	turbo	18f604b4c5c0a88c	73	15.6	sct_08|f1|
+2026-12-30 11:31:16	turbo	18f604b49d173285	62	12	prk_16|m12|
+2026-12-30 11:31:16	turbo	18f604b50172ef2d	67	14.4	prk_05|m4|
+2026-12-30 11:31:16	turbo	18f604b4c5c0a88c	73	15	sct_08|f1|
+2026-12-30 11:31:17	turbo	18f604b51ee799d7	37	8.4	shr_06|m6|
+2026-12-30 11:31:17	turbo	18f604b540c57040	38	8.6	shr_07|m8|m
+2026-12-30 11:31:17	turbo	18f604b50172ef2d	67	13	prk_05|m4|
+2026-12-30 11:31:18	turbo	18f604b51ee799d7	37	7	shr_06|m6|
+2026-12-30 11:31:18	turbo	18f604b5722eed33	52	11.4	wwh_01|f1|
+2026-12-30 11:31:18	turbo	18f604b572b028ed	52	11.4	njx_01|m3|
+2026-12-30 11:31:18	turbo	18f604b5730baee6	63	13.6	wkn_01|f1|
+2026-12-30 11:31:18	turbo	18f604b57b64be22	97	20.4	sct_06|f3|
+2026-12-30 11:31:18	turbo	18f604b540c57040	38	8	shr_07|m8|m
+2026-12-30 11:31:18	turbo	18f604b58dafb24e	75	16	prk_08|m7|
+2026-12-30 11:31:19	turbo	18f604b599f64cf5	76	16.2	prk_13|m5|m
+2026-12-30 11:31:19	turbo	18f604b572b028ed	52	10	njx_01|m3|
+2026-12-30 11:31:19	turbo	18f604b5722eed33	52	10	wwh_01|f1|
+2026-12-30 11:31:19	turbo	18f604b5730baee6	63	13	wkn_01|f1|
+2026-12-30 11:31:21	turbo	18f604b57b64be22	97	19	sct_06|f3|
+2026-12-30 11:31:21	turbo	18f604b599f64cf5	76	15	prk_13|m5|m
+2026-12-30 11:31:21	turbo	18f604b58dafb24e	75	15	prk_08|m7|
+2026-12-30 11:31:21	turbo	18f604b632b63b4c	56	12.2	shr_02|m6|
+2026-12-30 11:31:22	turbo	18f604b641c290f3	62	13.4	epn_01|f1|
+2026-12-30 11:31:22	turbo	18f604b652bdffc4	29	6.8	trk_01|m4|
+2026-12-30 11:31:22	turbo	18f604b658bc3ad6	20	5	wdr_02|m1|
+2026-12-30 11:31:22	turbo	18f604b668365db6	36	8.2	trk_02|m6|
+2026-12-30 11:31:22	turbo	18f604b66a495f1c	40	9	wbl_02|m1|
+2026-12-30 11:31:22	turbo	18f604b632b63b4c	56	11	shr_02|m6|
+2026-12-30 11:31:22	turbo	18f604b652bdffc4	29	6	trk_01|m4|
+2026-12-30 11:31:23	turbo	18f604b67ea71bc2	66	14.2	shr_05|m8|
+2026-12-30 11:31:23	turbo	18f604b688b636e4	49	10.8	shr_10|m8|
+2026-12-30 11:31:23	turbo	18f604b641c290f3	62	12	epn_01|f1|
+2026-12-30 11:31:23	turbo	18f604b668365db6	36	7	trk_02|m6|
+2026-12-30 11:31:23	turbo	18f604b69f14a730	24	5.8	wbl_03|f1|
+2026-12-30 11:31:23	turbo	18f604b6ace13572	48	10.6	trk_09|m4|
+2026-12-30 11:31:23	turbo	18f604b66a495f1c	40	8	wbl_02|m1|
+2026-12-30 11:31:24	turbo	18f604b6c630f9de	42	9.4	wtn_02|m1|
+2026-12-30 11:31:24	turbo	18f604b67ea71bc2	66	13	shr_05|m8|
+2026-12-30 11:31:24	turbo	18f604b69f14a730	24	5	wbl_03|f1|
+2026-12-30 11:31:24	turbo	18f604b6ddc5d7e7	40	9	wtk_01|f1|
+2026-12-30 11:31:24	turbo	18f604b6ec55d3e6	40	9	txi_10|m6|
+2026-12-30 11:31:25	turbo	18f604b6c630f9de	42	8	wtn_02|m1|
+2026-12-30 11:31:25	turbo	18f604b688b636e4	49	10	shr_10|m8|
+2026-12-30 11:31:25	turbo	18f604b6ace13572	48	10	trk_09|m4|
+2026-12-30 11:31:25	turbo	18f604b70c3ce876	38	8.6	wtk_02|m1|
+2026-12-30 11:31:25	turbo	18f604b71afdb547	74	15.8	shr_04|m6|
+2026-12-30 11:31:25	turbo	18f604b658bc3ad6	20	4	wdr_02|m1|
+2026-12-30 11:31:26	turbo	18f604b739f8e6b1	69	14.8	shr_11|m6|
+2026-12-30 11:31:26	turbo	18f604b73cd6b4a5	49	10.8	wtn_01|f1|
+2026-12-30 11:31:26	turbo	18f604b6ddc5d7e7	40	8	wtk_01|f1|
+2026-12-30 11:31:26	turbo	18f604b6ec55d3e6	40	8	txi_10|m6|
+2026-12-30 11:31:26	turbo	18f604b757ac9025	42	9.4	wdr_01|f1|
+2026-12-30 11:31:26	turbo	18f604b76612a192	62	13.4	trk_04|m6|
+2026-12-30 11:31:27	turbo	18f604b71afdb547	74	15	shr_04|m6|
+2026-12-30 11:31:27	turbo	18f604b739f8e6b1	69	14	shr_11|m6|
+2026-12-30 11:31:27	turbo	18f604b73cd6b4a5	49	10	wtn_01|f1|
+2026-12-30 11:31:27	turbo	18f604b78db7d033	74	15.8	trk_10|m6|m
+2026-12-30 11:31:27	turbo	18f604b7a6a50f75	44	9.8	wbl_01|f1|
+2026-12-30 11:31:28	turbo	18f604b7acaef6ed	47	10.4	bus_12|m4|
+2026-12-30 11:31:28	turbo	18f604b76612a192	62	12	trk_04|m6|
+2026-12-30 11:31:28	turbo	18f604b70c3ce876	38	8	wtk_02|m1|
+2026-12-30 11:31:28	turbo	18f604b757ac9025	42	8	wdr_01|f1|
+2026-12-30 11:31:28	turbo	18f604b7cf3c8dd4	38	8.6	bkl_14|m3|
+2026-12-30 11:31:28	turbo	18f604b7dff11338	46	10.2	wck_02|m1|
+2026-12-30 11:31:29	turbo	18f604b78db7d033	74	15	trk_10|m6|m
+2026-12-30 11:31:29	turbo	18f604b7acaef6ed	47	9	bus_12|m4|
+2026-12-30 11:31:29	turbo	18f604b7a6a50f75	44	9	wbl_01|f1|
+2026-12-30 11:31:29	turbo	18f604b80c11e3e7	51	11.2	wck_01|f1|
+2026-12-30 11:31:29	turbo	18f604b815966e62	64	13.8	shr_08|m6|
+2026-12-30 11:31:30	turbo	18f604b7dff11338	46	9	wck_02|m1|
+2026-12-30 11:31:30	turbo	18f604b828e7e583	65	14	shr_01|m8|
+2026-12-30 11:31:30	turbo	18f604b7cf3c8dd4	38	8	bkl_14|m3|
+2026-12-30 11:31:30	turbo	18f604b82e276188	51	11.2	wwa_01|f1|
+2026-12-30 11:31:30	turbo	18f604b84725c47b	52	11.4	bus_04|f10|
+2026-12-30 11:31:30	turbo	18f604b84eb73893	58	12.6	wwa_02|m1|
+2026-12-30 11:31:30	turbo	18f604b80c11e3e7	51	10	wck_01|f1|
+2026-12-30 11:31:31	turbo	18f604b815966e62	64	13	shr_08|m6|
+2026-12-30 11:31:31	turbo	18f604b82e276188	51	10	wwa_01|f1|
+2026-12-30 11:31:31	turbo	18f604b877883c25	30	7	esh_01|f1|
+2026-12-30 11:31:32	turbo	18f604b8963466f4	28	6.6	esh_02|m1|
+2026-12-30 11:31:32	turbo	18f604b896b9aa11	66	14.2	trk_05|m4|
+2026-12-30 11:31:32	turbo	18f604b828e7e583	65	13	shr_01|m8|
+2026-12-30 11:31:32	turbo	18f604b84725c47b	52	10	bus_04|f10|
+2026-12-30 11:31:32	turbo	18f604b84eb73893	58	12	wwa_02|m1|
+2026-12-30 11:31:32	turbo	18f604b8b454dfef	56	12.2	trk_07|m4|
+2026-12-30 11:31:32	turbo	18f604b8c2e5e1b8	57	12.4	trk_12|m6|
+2026-12-30 11:31:32	turbo	18f604b8ccb9a990	36	8.2	elt_01|f1|
+2026-12-30 11:31:33	turbo	18f604b877883c25	30	6	esh_01|f1|
+2026-12-30 11:31:33	turbo	18f604b8963466f4	28	6	esh_02|m1|
+2026-12-30 11:31:33	turbo	18f604b8e65e306d	34	7.8	elt_02|m1|
+2026-12-30 11:31:33	turbo	18f604b8b454dfef	56	11	trk_07|m4|
+2026-12-30 11:31:33	turbo	18f604b8f3ce22a6	39	8.8	wfd_01|f1|m
+2026-12-30 11:31:33	turbo	18f604b90708ab49	43	9.6	bkl_12|m9|
+2026-12-30 11:31:33	turbo	18f604b8ccb9a990	36	7	elt_01|f1|
+2026-12-30 11:31:34	turbo	18f604b91820348f	35	8	wfd_03|f1|
+2026-12-30 11:31:34	turbo	18f604b896b9aa11	66	13	trk_05|m4|
+2026-12-30 11:31:34	turbo	18f604b92cfd218c	62	13.4	bkl_15|f7|
+2026-12-30 11:31:34	turbo	18f604b8c2e5e1b8	57	11	trk_12|m6|
+2026-12-30 11:31:34	turbo	18f604b8e65e306d	34	7	elt_02|m1|
+2026-12-30 11:31:35	turbo	18f604b8f3ce22a6	39	8	wfd_01|f1|m
+2026-12-30 11:31:35	turbo	18f604b95bd39ed4	45	10	bus_02|m4|
+2026-12-30 11:31:35	turbo	18f604b95ded07fb	38	8.6	wfd_04|m1|
+2026-12-30 11:31:35	turbo	18f604b96bdd6de2	35	8	wwt_01|f1|
+2026-12-30 11:31:35	turbo	18f604b92cfd218c	62	12	bkl_15|f7|
+2026-12-30 11:31:35	turbo	18f604b91820348f	35	7	wfd_03|f1|
+2026-12-30 11:31:36	turbo	18f604b90708ab49	43	9	bkl_12|m9|
+2026-12-30 11:31:36	turbo	18f604b9961c9d7e	45	10	bus_10|m4|
+2026-12-30 11:31:36	turbo	18f604b99a2bf0d4	40	9	wwt_02|m1|
+2026-12-30 11:31:36	turbo	18f604b9a47637c7	67	14.4	bkl_01|m9|m
+2026-12-30 11:31:36	turbo	18f604b95ded07fb	38	8	wfd_04|m1|
+2026-12-30 11:31:36	turbo	18f604b96bdd6de2	35	7	wwt_01|f1|
+2026-12-30 11:31:36	turbo	18f604b9bf400b26	24	5.8	wrf_01|f1|m
+2026-12-30 11:31:37	turbo	18f604b95bd39ed4	45	9	bus_02|m4|
+2026-12-30 11:31:37	turbo	18f604b9cf819a9c	40	9	wrf_02|m1|
+2026-12-30 11:31:37	turbo	18f604b9d4ee8397	60	13	trk_13|m4|
+2026-12-30 11:31:37	turbo	18f604b9bf400b26	24	5	wrf_01|f1|m
+2026-12-30 11:31:37	turbo	18f604b99a2bf0d4	40	8	wwt_02|m1|
+2026-12-30 11:31:37	turbo	18f604b9a47637c7	67	13	bkl_01|m9|m
+2026-12-30 11:31:38	turbo	18f604b9fecf5cc3	28	6.6	wct_02|m1|
+2026-12-30 11:31:38	turbo	18f604ba079040dd	44	9.8	dlv_16|m1|
+2026-12-30 11:31:38	turbo	18f604ba0f4ec79d	59	12.8	wls_01|f1|
+2026-12-30 11:31:38	turbo	18f604b9cf819a9c	40	8	wrf_02|m1|
+2026-12-30 11:31:38	turbo	18f604ba256d0996	57	12.4	wls_02|m1|
+2026-12-30 11:31:38	turbo	18f604b9d4ee8397	60	12	trk_13|m4|
+2026-12-30 11:31:38	turbo	18f604b9961c9d7e	45	9	bus_10|m4|
+2026-12-30 11:31:39	turbo	18f604ba48c38227	61	13.2	bkl_04|m9|
+2026-12-30 11:31:39	turbo	18f604ba5ae06ad9	65	14	bkl_09|m9|
+2026-12-30 11:31:39	turbo	18f604ba0f4ec79d	59	12	wls_01|f1|
+2026-12-30 11:31:39	turbo	18f604ba079040dd	44	9	dlv_16|m1|
+2026-12-30 11:31:40	turbo	18f604ba7668c38d	31	7.2	tgo_01|f1|
+2026-12-30 11:31:40	turbo	18f604b9fecf5cc3	28	6	wct_02|m1|
+2026-12-30 11:31:40	turbo	18f604ba7f0072db	74	15.8	shr_09|f6|
+2026-12-30 11:31:40	turbo	18f604ba882acb5e	29	6.8	tgo_02|m1|
+2026-12-30 11:31:40	turbo	18f604ba48c38227	61	12	bkl_04|m9|
+2026-12-30 11:31:40	turbo	18f604ba7668c38d	31	6	tgo_01|f1|
+2026-12-30 11:31:41	turbo	18f604ba5ae06ad9	65	13	bkl_09|m9|
+2026-12-30 11:31:41	turbo	18f604bab9758781	43	9.6	tgo_03|f1|
+2026-12-30 11:31:41	turbo	18f604bac6d405cc	73	15.6	shr_12|m8|
+2026-12-30 11:31:41	turbo	18f604badd40598f	52	11.4	txi_08|m6|
+2026-12-30 11:31:41	turbo	18f604ba256d0996	57	11	wls_02|m1|
+2026-12-30 11:31:41	turbo	18f604ba882acb5e	29	6	tgo_02|m1|
+2026-12-30 11:31:42	turbo	18f604baf755f5dd	33	7.6	tgo_04|m1|
+2026-12-30 11:31:42	turbo	18f604ba7f0072db	74	15	shr_09|f6|
+2026-12-30 11:31:42	turbo	18f604bb09a6cb34	35	8	nts_02|m9|
+2026-12-30 11:31:42	turbo	18f604bab9758781	43	9	tgo_03|f1|
+2026-12-30 11:31:43	turbo	18f604bb2d71809c	47	10.4	bus_06|m4|
+2026-12-30 11:31:43	turbo	18f604bb375a90cc	37	8.4	ntx_01|m10|
+2026-12-30 11:31:43	turbo	18f604bac6d405cc	73	15	shr_12|m8|
+2026-12-30 11:31:43	turbo	18f604badd40598f	52	10	txi_08|m6|
+2026-12-30 11:31:43	turbo	18f604baf755f5dd	33	7	tgo_04|m1|
+2026-12-30 11:31:43	turbo	18f604bb572214fd	77	16.4	shr_03|m8|
+2026-12-30 11:31:44	turbo	18f604bb668c2233	90	19	trk_03|m4|m
+2026-12-30 11:31:44	turbo	18f604bb6a0482fd	35	8	ntx_02|m9|
+2026-12-30 11:31:44	turbo	18f604bb375a90cc	37	7	ntx_01|m10|
+2026-12-30 11:31:44	turbo	18f604bb79534cad	37	8.4	nch_01|m11|
+2026-12-30 11:31:44	turbo	18f604bb2d71809c	47	9	bus_06|m4|
+2026-12-30 11:31:44	turbo	18f604bb8fe03f30	55	12	txi_13|m7|
+2026-12-30 11:31:44	turbo	18f604bb09a6cb34	35	7	nts_02|m9|
+2026-12-30 11:31:45	turbo	18f604bba1ec9219	32	7.4	nch_02|m10|
+2026-12-30 11:31:45	turbo	18f604bb79534cad	37	7	nch_01|m11|
+2026-12-30 11:31:45	turbo	18f604bb668c2233	90	18	trk_03|m4|m
+2026-12-30 11:31:45	turbo	18f604bbc74354c5	34	7.8	nof_02|m11|
+2026-12-30 11:31:45	turbo	18f604bb8fe03f30	55	11	txi_13|m7|
+2026-12-30 11:31:45	turbo	18f604bbcfb55cab	54	11.8	dlv_01|f2|
+2026-12-30 11:31:46	turbo	18f604bbdd2ec68c	56	12.2	txi_14|m6|
+2026-12-30 11:31:46	turbo	18f604bba1ec9219	32	6	nch_02|m10|
+2026-12-30 11:31:46	turbo	18f604bbfa5e7795	39	8.8	njn_02|m10|
+2026-12-30 11:31:46	turbo	18f604bb6a0482fd	35	7	ntx_02|m9|
+2026-12-30 11:31:47	v4	18f604bc1410a134	32	13.8	mag_01|hero|
+2026-12-30 11:31:47	turbo	18f604bbc74354c5	34	7	nof_02|m11|
+2026-12-30 11:31:47	turbo	18f604bb572214fd	77	15	shr_03|m8|
+2026-12-30 11:31:47	v4	18f604bc29ef9f1c	37	15.8	mag_02|hero|
+2026-12-30 11:31:47	turbo	18f604bc39431282	79	16.8	trk_08|m6|
+2026-12-30 11:31:47	turbo	18f604bbcfb55cab	54	11	dlv_01|f2|
+2026-12-30 11:31:48	turbo	18f604bbfa5e7795	39	8	njn_02|m10|
+2026-12-30 11:31:48	turbo	18f604bbdd2ec68c	56	11	txi_14|m6|
+2026-12-30 11:31:48	v4	18f604bc668faf5a	38	16.2	mfo_01|hero|
+2026-12-30 11:31:48	turbo	18f604bc69542792	58	12.6	bus_11|f10|m
+2026-12-30 11:31:48	turbo	18f604bc7b80fcee	47	10.4	dlv_15|f2|
+2026-12-30 11:31:49	v4	18f604bc1410a134	32	13	mag_01|hero|
+2026-12-30 11:31:49	turbo	18f604bc39431282	79	16	trk_08|m6|
+2026-12-30 11:31:49	v4	18f604bc29ef9f1c	37	15	mag_02|hero|
+2026-12-30 11:31:49	turbo	18f604bca5fafc39	34	7.8	frh_02|f4|m
+2026-12-30 11:31:49	turbo	18f604bcb153c74f	73	15.6	bus_09|f10|
+2026-12-30 11:31:49	turbo	18f604bcb2171a69	49	10.8	pht_02|m12|
+2026-12-30 11:31:50	turbo	18f604bc7b80fcee	47	9	dlv_15|f2|
+2026-12-30 11:31:50	turbo	18f604bc69542792	58	12	bus_11|f10|m
+2026-12-30 11:31:50	turbo	18f604bceab5889f	74	15.8	trk_06|m6|m
+2026-12-30 11:31:50	v4	18f604bc668faf5a	38	15	mfo_01|hero|
+2026-12-30 11:31:50	turbo	18f604bcf9be57bd	72	15.4	trk_11|m4|
+2026-12-30 11:31:51	turbo	18f604bd086d67a1	42	9.4	erd_02|m1|
+2026-12-30 11:31:51	turbo	18f604bcb2171a69	49	10	pht_02|m12|
+2026-12-30 11:31:51	turbo	18f604bcb153c74f	73	15	bus_09|f10|
+2026-12-30 11:31:51	turbo	18f604bd28adc9ad	42	9.4	nof_01|m9|
+2026-12-30 11:31:51	turbo	18f604bd35aabbd1	69	14.8	bkl_08|m7|
+2026-12-30 11:31:52	turbo	18f604bcf9be57bd	72	14	trk_11|m4|
+2026-12-30 11:31:52	turbo	18f604bd086d67a1	42	8	erd_02|m1|
+2026-12-30 11:31:52	turbo	18f604bd641abdfe	66	14.2	txi_16|m6|m
+2026-12-30 11:31:52	turbo	18f604bd66188b57	42	9.4	pag_02|m9|
+2026-12-30 11:31:52	turbo	18f604bceab5889f	74	15	trk_06|m6|m
+2026-12-30 11:31:53	turbo	18f604bd8283da69	56	12.2	bkl_06|f2|
+2026-12-30 11:31:53	turbo	18f604bd28adc9ad	42	8	nof_01|m9|
+2026-12-30 11:31:53	turbo	18f604bd9579e0be	43	9.6	wor_02|m1|
+2026-12-30 11:31:53	turbo	18f604bd35aabbd1	69	14	bkl_08|m7|
+2026-12-30 11:31:53	turbo	18f604bdae5f7919	63	13.6	txi_03|m7|
+2026-12-30 11:31:54	turbo	18f604bd641abdfe	66	13	txi_16|m6|m
+2026-12-30 11:31:54	turbo	18f604bd8283da69	56	11	bkl_06|f2|
+2026-12-30 11:31:54	turbo	18f604bdd9af180c	58	12.6	dlv_02|m1|
+2026-12-30 11:31:54	turbo	18f604bd9579e0be	43	9	wor_02|m1|
+2026-12-30 11:31:54	turbo	18f604bded32cb80	60	13	dlv_13|f2|
+2026-12-30 11:31:55	turbo	18f604bdf35e1cbb	43	9.6	wor_04|m1|
+2026-12-30 11:31:55	turbo	18f604bca5fafc39	34	7	frh_02|f4|m
+2026-12-30 11:31:55	turbo	18f604be05532a4d	43	9.6	njn_01|f4|
+2026-12-30 11:31:55	turbo	18f604bd66188b57	42	8	pag_02|m9|
+2026-12-30 11:31:55	v4	18f604be212bb807	43	18.2	mfo_02|hero|
+2026-12-30 11:31:55	turbo	18f604bdae5f7919	63	13	txi_03|m7|
+2026-12-30 11:31:56	turbo	18f604bdd9af180c	58	12	dlv_02|m1|
+2026-12-30 11:31:56	turbo	18f604be3ab5ffd9	71	15.2	bus_08|m4|m
+2026-12-30 11:31:56	turbo	18f604be4b763462	79	16.8	bkl_02|m2|
+2026-12-30 11:31:56	turbo	18f604bded32cb80	60	12	dlv_13|f2|
+2026-12-30 11:31:56	turbo	18f604be61dd2646	70	15	bkl_05|m2|
+2026-12-30 11:31:57	turbo	18f604be05532a4d	43	9	njn_01|f4|
+2026-12-30 11:31:57	turbo	18f604be7a10b365	54	11.8	wct_01|f1|
+2026-12-30 11:31:57	v4	18f604be212bb807	43	17	mfo_02|hero|
+2026-12-30 11:31:57	turbo	18f604be3ab5ffd9	71	14	bus_08|m4|m
+2026-12-30 11:31:57	turbo	18f604be962be719	48	10.6	pag_01|m11|
+2026-12-30 11:31:58	turbo	18f604bea4d8bcf9	58	12.6	dlv_04|m1|
+2026-12-30 11:31:58	turbo	18f604be61dd2646	70	14	bkl_05|m2|
+2026-12-30 11:31:58	turbo	18f604bec117fe9e	62	13.4	dlv_06|f2|
+2026-12-30 11:31:58	turbo	18f604be4b763462	79	16	bkl_02|m2|
+2026-12-30 11:31:58	turbo	18f604bdf35e1cbb	43	9	wor_04|m1|
+2026-12-30 11:31:59	turbo	18f604bee1dee0e9	68	14.6	bkl_11|f2|
+2026-12-30 11:31:59	v4	18f604bee60aafd1	48	20.2	mar_01|hero|
+2026-12-30 11:31:59	turbo	18f604be962be719	48	10	pag_01|m11|
+2026-12-30 11:31:59	turbo	18f604bef870615e	45	10	frh_01|m10|
+2026-12-30 11:31:59	turbo	18f604be7a10b365	54	11	wct_01|f1|
+2026-12-30 11:31:59	turbo	18f604bec117fe9e	62	12	dlv_06|f2|
+2026-12-30 11:32:00	turbo	18f604bf23683985	47	10.4	ebk_01|f1|
+2026-12-30 11:32:00	turbo	18f604bf2c30aa12	76	16.2	txi_07|m7|m
+2026-12-30 11:32:01	v4	18f604bee60aafd1	48	19	mar_01|hero|
+2026-12-30 11:32:01	turbo	18f604bee1dee0e9	68	14	bkl_11|f2|
+2026-12-30 11:32:01	turbo	18f604bf6e5e53bd	47	10.4	wfd_02|m1|
+2026-12-30 11:32:01	turbo	18f604bef870615e	45	9	frh_01|m10|
+2026-12-30 11:32:01	turbo	18f604bf83a4c712	70	15	bus_05|f10|
+2026-12-30 11:32:01	turbo	18f604bf8defd666	47	10.4	wtb_01|f1|
+2026-12-30 11:32:02	turbo	18f604bf23683985	47	9	ebk_01|f1|
+2026-12-30 11:32:02	turbo	18f604bf2c30aa12	76	15	txi_07|m7|m
+2026-12-30 11:32:02	turbo	18f604bfbd69236b	48	10.6	wor_03|f1|
+2026-12-30 11:32:02	turbo	18f604bfbe4ecf48	77	16.4	bkl_03|f2|m
+2026-12-30 11:32:02	turbo	18f604bea4d8bcf9	58	12	dlv_04|m1|
+2026-12-30 11:32:03	turbo	18f604bfde6ea300	55	12	dlv_14|m1|
+2026-12-30 11:32:03	turbo	18f604bf6e5e53bd	47	9	wfd_02|m1|
+2026-12-30 11:32:03	turbo	18f604bf8defd666	47	9	wtb_01|f1|
+2026-12-30 11:32:03	turbo	18f604bff194eca7	49	10.8	ebk_02|m1|
+2026-12-30 11:32:03	turbo	18f604bffee53d26	52	11.4	wtb_02|m1|
+2026-12-30 11:32:03	turbo	18f604bfbd69236b	48	10	wor_03|f1|
+2026-12-30 11:32:04	v4	18f604c0122ab146	58	24.2	mar_02|hero|
+2026-12-30 11:32:04	turbo	18f604bf83a4c712	70	14	bus_05|f10|
+2026-12-30 11:32:04	turbo	18f604bfbe4ecf48	77	15	bkl_03|f2|m
+2026-12-30 11:32:04	turbo	18f604c036d71874	74	15.8	bus_14|m4|
+2026-12-30 11:32:04	turbo	18f604bfde6ea300	55	11	dlv_14|m1|
+2026-12-30 11:32:05	turbo	18f604c04ac5124d	68	14.6	bus_13|f10|
+2026-12-30 11:32:05	turbo	18f604bffee53d26	52	10	wtb_02|m1|
+2026-12-30 11:32:05	turbo	18f604c05fba6c65	57	12.4	dlv_11|f2|
+2026-12-30 11:32:05	turbo	18f604c06d5a06d6	54	11.8	nts_01|m11|
+2026-12-30 11:32:05	turbo	18f604bff194eca7	49	10	ebk_02|m1|
+2026-12-30 11:32:06	turbo	18f604c08c84b9a8	56	12.2	wor_01|f1|
+2026-12-30 11:32:06	v4	18f604c0122ab146	58	23	mar_02|hero|
+2026-12-30 11:32:06	turbo	18f604c04ac5124d	68	14	bus_13|f10|
+2026-12-30 11:32:07	turbo	18f604c0bb81e2fc	58	12.6	erd_01|f1|
+2026-12-30 11:32:07	turbo	18f604c05fba6c65	57	11	dlv_11|f2|
+2026-12-30 11:32:07	turbo	18f604c0cf4d3998	85	18	bus_03|m4|
+2026-12-30 11:32:07	turbo	18f604c0e1bb5271	58	12.6	dlv_07|f2|
+2026-12-30 11:32:07	turbo	18f604c08c84b9a8	56	11	wor_01|f1|
+2026-12-30 11:32:07	turbo	18f604c036d71874	74	15	bus_14|m4|
+2026-12-30 11:32:08	turbo	18f604c0f7725b8d	38	8.6	efr_02|m1|
+2026-12-30 11:32:08	turbo	18f604c06d5a06d6	54	11	nts_01|m11|
+2026-12-30 11:32:08	turbo	18f604c108c7762a	85	18	bus_01|f10|
+2026-12-30 11:32:08	turbo	18f604c11322dfaf	40	9	efr_04|m1|
+2026-12-30 11:32:08	turbo	18f604c0bb81e2fc	58	12	erd_01|f1|
+2026-12-30 11:32:09	turbo	18f604c0f7725b8d	38	8	efr_02|m1|
+2026-12-30 11:32:09	turbo	18f604c13db71348	39	8.8	efr_05|f1|
+2026-12-30 11:32:09	turbo	18f604c14c4b16bc	30	7	wmn_01|f1|
+2026-12-30 11:32:09	turbo	18f604c0cf4d3998	85	17	bus_03|m4|
+2026-12-30 11:32:09	turbo	18f604c0e1bb5271	58	12	dlv_07|f2|
+2026-12-30 11:32:10	turbo	18f604c11322dfaf	40	8	efr_04|m1|
+2026-12-30 11:32:10	turbo	18f604c175b97a61	82	17.4	bkl_10|m2|m
+2026-12-30 11:32:10	turbo	18f604c17f849f4b	35	8	wmn_03|f1|
+2026-12-30 11:32:10	turbo	18f604c14c4b16bc	30	6	wmn_01|f1|
+2026-12-30 11:32:10	turbo	18f604c189cdbc82	74	15.8	txi_17|m7|
+2026-12-30 11:32:10	turbo	18f604c1903b3296	41	9.2	efr_03|f1|
+2026-12-30 11:32:10	turbo	18f604c13db71348	39	8	efr_05|f1|
+2026-12-30 11:32:11	turbo	18f604c1af4cfab1	43	9.6	wmn_04|m1|
+2026-12-30 11:32:11	turbo	18f604c17f849f4b	35	7	wmn_03|f1|
+2026-12-30 11:32:11	turbo	18f604c1c33b62eb	80	17	pht_01|m9|
+2026-12-30 11:32:11	turbo	18f604c108c7762a	85	17	bus_01|f10|
+2026-12-30 11:32:11	turbo	18f604c1e294d98e	78	16.6	txi_01|m7|m
+2026-12-30 11:32:12	turbo	18f604c1903b3296	41	8	efr_03|f1|
+2026-12-30 11:32:12	turbo	18f604c175b97a61	82	16	bkl_10|m2|m
+2026-12-30 11:32:12	turbo	18f604c1f82e741a	51	11.2	wmn_02|m1|
+2026-12-30 11:32:12	turbo	18f604c1af4cfab1	43	9	wmn_04|m1|
+2026-12-30 11:32:12	turbo	18f604c208f4e04f	57	12.4	efr_01|f1|
+2026-12-30 11:32:12	turbo	18f604c211207119	75	16	bus_15|f10|m
+2026-12-30 11:32:13	turbo	18f604c1c33b62eb	80	16	pht_01|m9|
+2026-12-30 11:32:13	turbo	18f604c189cdbc82	74	15	txi_17|m7|
+2026-12-30 11:32:13	turbo	18f604c24584eb16	35	8	esy_02|m1|
+2026-12-30 11:32:13	turbo	18f604c1e294d98e	78	16	txi_01|m7|m
+2026-12-30 11:32:14	turbo	18f604c266542e14	79	16.8	txi_11|m7|
+2026-12-30 11:32:14	turbo	18f604c208f4e04f	57	11	efr_01|f1|
+2026-12-30 11:32:14	turbo	18f604c24584eb16	35	7	esy_02|m1|
+2026-12-30 11:32:14	turbo	18f604c2822eb865	72	15.4	bus_07|f10|
+2026-12-30 11:32:14	turbo	18f604c1f82e741a	51	10	wmn_02|m1|
+2026-12-30 11:32:14	turbo	18f604c28de5b584	40	9	esy_03|f1|
+2026-12-30 11:32:15	turbo	18f604c2a0381948	36	8.2	esn_01|f1|
+2026-12-30 11:32:15	turbo	18f604c2b87a969e	47	10.4	wds_01|f1|
+2026-12-30 11:32:15	turbo	18f604c211207119	75	15	bus_15|f10|m
+2026-12-30 11:32:15	turbo	18f604c2822eb865	72	14	bus_07|f10|
+2026-12-30 11:32:15	turbo	18f604c266542e14	79	16	txi_11|m7|
+2026-12-30 11:32:16	turbo	18f604c2ee2d3bab	77	16.4	bkl_07|f8|
+2026-12-30 11:32:16	turbo	18f604c2a0381948	36	7	esn_01|f1|
+2026-12-30 11:32:16	turbo	18f604c2b87a969e	47	9	wds_01|f1|
+2026-12-30 11:32:16	turbo	18f604c30d00537c	100	21	txi_06|m6|
+2026-12-30 11:32:17	turbo	18f604c28de5b584	40	8	esy_03|f1|
+2026-12-30 11:32:17	turbo	18f604c31cdb65dc	56	12.2	wds_02|m1|
+2026-12-30 11:32:17	turbo	18f604c331f9e89f	61	13.2	wds_03|f1|
+2026-12-30 11:32:17	turbo	18f604c3354883b4	66	14.2	dlv_10|m1|
+2026-12-30 11:32:17	turbo	18f604c344041875	43	9.6	wds_04|m1|
+2026-12-30 11:32:17	turbo	18f604c31cdb65dc	56	11	wds_02|m1|
+2026-12-30 11:32:18	turbo	18f604c2ee2d3bab	77	15	bkl_07|f8|
+2026-12-30 11:32:18	turbo	18f604c35b6a29b9	42	9.4	eph_03|f1|
+2026-12-30 11:32:18	turbo	18f604c37e8248d9	76	16.2	bkl_13|m2|
+2026-12-30 11:32:18	turbo	18f604c331f9e89f	61	12	wds_03|f1|
+2026-12-30 11:32:18	turbo	18f604c30d00537c	100	20	txi_06|m6|
+2026-12-30 11:32:19	turbo	18f604c395216972	43	9.6	wsr_01|f1|
+2026-12-30 11:32:19	turbo	18f604c3354883b4	66	13	dlv_10|m1|
+2026-12-30 11:32:19	turbo	18f604c344041875	43	9	wds_04|m1|
+2026-12-30 11:32:19	turbo	18f604c3b66e1586	80	17	dlv_12|m1|
+2026-12-30 11:32:19	turbo	18f604c3b7e12b42	44	9.8	esn_03|f1|
+2026-12-30 11:32:20	turbo	18f604c3cabfa089	92	19.4	txi_02|m6|
+2026-12-30 11:32:20	turbo	18f604c395216972	43	9	wsr_01|f1|
+2026-12-30 11:32:20	turbo	18f604c37e8248d9	76	15	bkl_13|m2|
+2026-12-30 11:32:20	turbo	18f604c35b6a29b9	42	8	eph_03|f1|
+2026-12-30 11:32:21	turbo	18f604c40164ffdb	44	9.8	wsr_02|m1|
+2026-12-30 11:32:21	turbo	18f604c40d0d52ed	74	15.8	dlv_05|m1|
+2026-12-30 11:32:21	turbo	18f604c41548bea2	45	10	eph_01|f1|
+2026-12-30 11:32:21	turbo	18f604c3b7e12b42	44	9	esn_03|f1|
+2026-12-30 11:32:21	turbo	18f604c3b66e1586	80	16	dlv_12|m1|
+2026-12-30 11:32:22	turbo	18f604c4422a0d2b	72	15.4	dlv_09|f2|
+2026-12-30 11:32:22	turbo	18f604c4467cc3a1	67	14.4	wmn_05|f1|
+2026-12-30 11:32:22	turbo	18f604c3cabfa089	92	18	txi_02|m6|
+2026-12-30 11:32:22	turbo	18f604c41548bea2	45	9	eph_01|f1|
+2026-12-30 11:32:22	turbo	18f604c40164ffdb	44	9	wsr_02|m1|
+2026-12-30 11:32:23	turbo	18f604c47f894b74	91	19.2	txi_04|m6|m
+2026-12-30 11:32:23	turbo	18f604c496dc66ce	47	10.4	wsr_03|f1|
+2026-12-30 11:32:23	turbo	18f604c4422a0d2b	72	14	dlv_09|f2|
+2026-12-30 11:32:24	turbo	18f604c4b4a2cda8	51	11.2	esy_01|f1|
+2026-12-30 11:32:24	turbo	18f604c4467cc3a1	67	13	wmn_05|f1|
+2026-12-30 11:32:24	turbo	18f604c40d0d52ed	74	15	dlv_05|m1|
+2026-12-30 11:32:24	turbo	18f604c4d7eb3ec6	91	19.2	txi_18|m6|
+2026-12-30 11:32:24	turbo	18f604c4e91203a2	53	11.6	esn_02|m1|
+2026-12-30 11:32:25	turbo	18f604c4f5426880	74	15.8	dlv_03|f2|
+2026-12-30 11:32:25	turbo	18f604c4b4a2cda8	51	10	esy_01|f1|
+2026-12-30 11:32:25	turbo	18f604c47f894b74	91	18	txi_04|m6|m
+2026-12-30 11:32:25	turbo	18f604c496dc66ce	47	9	wsr_03|f1|
+2026-12-30 11:32:25	turbo	18f604c51e2931bc	61	13.2	eph_02|m1|
+2026-12-30 11:32:26	turbo	18f604c534295b0e	74	15.8	dlv_08|m1|
+2026-12-30 11:32:26	turbo	18f604c54133f9c6	39	8.8	efu_01|f1|
+2026-12-30 11:32:26	turbo	18f604c4e91203a2	53	11	esn_02|m1|
+2026-12-30 11:32:26	turbo	18f604c4f5426880	74	15	dlv_03|f2|
+2026-12-30 11:32:26	turbo	18f604c4d7eb3ec6	91	18	txi_18|m6|
+2026-12-30 11:32:27	turbo	18f604c5717d1014	42	9.4	efu_05|f1|
+2026-12-30 11:32:27	turbo	18f604c57bf5261b	125	26	txi_15|m7|
+2026-12-30 11:32:27	turbo	18f604c51e2931bc	61	12	eph_02|m1|
+2026-12-30 11:32:27	turbo	18f604c54133f9c6	39	8	efu_01|f1|
+2026-12-30 11:32:28	turbo	18f604c5a15e8d9b	147	30.4	txi_09|m7|
+2026-12-30 11:32:28	turbo	18f604c534295b0e	74	15	dlv_08|m1|
+2026-12-30 11:32:28	turbo	18f604c5b24a0f55	44	9.8	efu_04|m1|
+2026-12-30 11:32:28	turbo	18f604c5d2fc0a16	158	32.6	txi_19|m7|
+2026-12-30 11:32:28	turbo	18f604c5d499602b	34	7.8	ngd_03|m10|
+2026-12-30 11:32:29	turbo	18f604c5717d1014	42	8	efu_05|f1|
+2026-12-30 11:32:29	turbo	18f604c5fd154391	39	8.8	ngd_04|f10|
+2026-12-30 11:32:29	turbo	18f604c57bf5261b	125	25	txi_15|m7|
+2026-12-30 11:32:30	turbo	18f604c5b24a0f55	44	9	efu_04|m1|
+2026-12-30 11:32:30	turbo	18f604c626237267	164	33.8	txi_12|m6|
+2026-12-30 11:32:30	turbo	18f604c5a15e8d9b	147	29	txi_09|m7|
+2026-12-30 11:32:30	turbo	18f604c6353b1b5e	33	7.6	prg_04|m11|
+2026-12-30 11:32:30	turbo	18f604c5fd154391	39	8	ngd_04|f10|
+2026-12-30 11:32:30	turbo	18f604c5d499602b	34	7	ngd_03|m10|
+2026-12-30 11:32:31	v4	18f604c6559d760e	34	14.6	met_02|hero|
+2026-12-30 11:32:31	turbo	18f604c6353b1b5e	33	7	prg_04|m11|
+2026-12-30 11:32:31	turbo	18f604c67a9f8a0a	178	36.6	txi_05|m7|
+2026-12-30 11:32:31	v4	18f604c67e80c021	24	10.6	met_03|hero|
+2026-12-30 11:32:31	v4	18f604c68ce16b16	26	11.4	mdk_01|hero|
+2026-12-30 11:32:32	v4	18f604c6559d760e	34	14	met_02|hero|
+2026-12-30 11:32:32	turbo	18f604c626237267	164	33	txi_12|m6|
+2026-12-30 11:32:32	v4	18f604c6c52eeb38	35	15	mdk_02|hero|
+2026-12-30 11:32:33	turbo	18f604c5d2fc0a16	158	32	txi_19|m7|
+2026-12-30 11:32:33	v4	18f604c67e80c021	24	10	met_03|hero|
+2026-12-30 11:32:34	turbo	18f604c719e1efc5	41	9.2	prg_02|m10|
+2026-12-30 11:32:34	v4	18f604c6c52eeb38	35	14	mdk_02|hero|
+2026-12-30 11:32:34	turbo	18f604c73c122d5d	48	10.6	efu_02|m1|
+2026-12-30 11:32:35	v4	18f604c68ce16b16	26	10	mdk_01|hero|
+2026-12-30 11:32:35	v4	18f604c763b0eebe	48	20.2	mdk_04|hero|
+2026-12-30 11:32:35	turbo	18f604c719e1efc5	41	8	prg_02|m10|
+2026-12-30 11:32:35	turbo	18f604c67a9f8a0a	178	36	txi_05|m7|
+2026-12-30 11:32:36	v4	18f604c791138a15	44	18.6	met_01|hero|
+2026-12-30 11:32:36	turbo	18f604c73c122d5d	48	10	efu_02|m1|
+2026-12-30 11:32:37	v4	18f604c7bcefd9d3	46	19.4	mdk_03|hero|
+2026-12-30 11:32:37	v4	18f604c763b0eebe	48	19	mdk_04|hero|
+2026-12-30 11:32:37	v4	18f604c791138a15	44	18	met_01|hero|
+2026-12-30 11:32:38	turbo	18f604c7f7b54f21	48	10.6	prg_01|f4|
+2026-12-30 11:32:38	turbo	18f604c80cd6ea38	51	11.2	prg_03|f10|
+2026-12-30 11:32:38	v4	18f604c7bcefd9d3	46	18	mdk_03|hero|
+2026-12-30 11:32:39	turbo	18f604c7f7b54f21	48	10	prg_01|f4|
+2026-12-30 11:32:39	v4	18f604c8499448bd	51	21.4	met_04|hero|
+2026-12-30 11:32:39	turbo	18f604c80cd6ea38	51	10	prg_03|f10|
+2026-12-30 11:32:39	turbo	18f604c860ddb890	63	13.6	efu_03|f1|
+2026-12-30 11:32:40	turbo	18f604c872b1de45	56	12.2	ngd_01|m11|
+2026-12-30 11:32:41	v4	18f604c8499448bd	51	20	met_04|hero|
+2026-12-30 11:32:41	turbo	18f604c872b1de45	56	11	ngd_01|m11|
+2026-12-30 11:32:41	turbo	18f604c860ddb890	63	13	efu_03|f1|
+2026-12-30 11:32:41	turbo	18f604c8d237b123	45	10	frc_04|m12|
+2026-12-30 11:32:42	turbo	18f604c8ef4cab4b	72	15.4	ngd_02|m9|
+2026-12-30 11:32:42	turbo	18f604c915395b08	53	11.6	frc_01|m3|
+2026-12-30 11:32:42	turbo	18f604c8d237b123	45	9	frc_04|m12|
+2026-12-30 11:32:43	turbo	18f604c8ef4cab4b	72	14	ngd_02|m9|
+2026-12-30 11:32:43	turbo	18f604c945151a7c	53	11.6	frc_03|f10|
+2026-12-30 11:32:44	turbo	18f604c915395b08	53	11	frc_01|m3|
+2026-12-30 11:32:44	turbo	18f604c969ff64f9	59	12.8	frc_05|f4|
+2026-12-30 11:32:44	turbo	18f604c98290e9f6	82	17.4	frc_02|m11|
+2026-12-30 11:32:44	turbo	18f604c945151a7c	53	11	frc_03|f10|
+2026-12-30 11:32:45	turbo	18f604c9aa60c4fe	38	8.6	pop_12|f5|
+2026-12-30 11:32:45	turbo	18f604c969ff64f9	59	12	frc_05|f4|
+2026-12-30 11:32:45	turbo	18f604c98290e9f6	82	16	frc_02|m11|
+2026-12-30 11:32:45	turbo	18f604c9cc14f95c	41	9.2	pop_05|f4|
+2026-12-30 11:32:46	turbo	18f604c9aa60c4fe	38	8	pop_12|f5|
+2026-12-30 11:32:46	turbo	18f604c9e45b5a48	44	9.8	pop_01|m11|
+2026-12-30 11:32:46	turbo	18f604c9f2085095	47	10.4	pop_02|m9|
+2026-12-30 11:32:46	turbo	18f604c9cc14f95c	41	8	pop_05|f4|
+2026-12-30 11:32:47	turbo	18f604c9e45b5a48	44	9	pop_01|m11|
+2026-12-30 11:32:47	turbo	18f604ca21ee461c	50	11	pop_04|m10|
+2026-12-30 11:32:47	turbo	18f604c9f2085095	47	9	pop_02|m9|
+2026-12-30 11:32:47	turbo	18f604ca321965ac	47	10.4	pop_09|m5|
+2026-12-30 11:32:47	turbo	18f604ca463d222f	47	10.4	pop_10|f3|
+2026-12-30 11:32:48	turbo	18f604ca21ee461c	50	10	pop_04|m10|
+2026-12-30 11:32:48	turbo	18f604ca321965ac	47	9	pop_09|m5|
+2026-12-30 11:32:48	turbo	18f604ca71f0bc1c	57	12.4	pop_07|m12|
+2026-12-30 11:32:48	turbo	18f604ca463d222f	47	9	pop_10|f3|
+2026-12-30 11:32:49	turbo	18f604ca892907b3	57	12.4	pop_11|f6|
+2026-12-30 11:32:49	turbo	18f604ca9a72b612	61	13.2	pop_08|m4|
+2026-12-30 11:32:49	turbo	18f604ca71f0bc1c	57	11	pop_07|m12|
+2026-12-30 11:32:50	turbo	18f604ca892907b3	57	11	pop_11|f6|
+2026-12-30 11:32:50	turbo	18f604cad3b77547	66	14.2	pop_03|f10|
+2026-12-30 11:32:50	turbo	18f604ca9a72b612	61	12	pop_08|m4|
+2026-12-30 11:32:50	turbo	18f604caee48056b	76	16.2	pop_06|m3|
+2026-12-30 11:32:51	turbo	18f604cad3b77547	66	13	pop_03|f10|
+2026-12-30 11:32:52	turbo	18f604caee48056b	76	15	pop_06|m3|
+2026-12-30 11:35:50	turbo	18f604f4c84b5cdd	184	37.8	scene tk_knees
+2026-12-30 11:35:50	turbo	18f604f4c890b244	202	41.4	scene tk_queue
+2026-12-30 11:35:50	turbo	18f604f4c91019f9	136	28.2	scene tk_coat
+2026-12-30 11:35:53	turbo	18f604f4c91019f9	136	27	scene tk_coat
+2026-12-30 11:35:53	turbo	18f604f4c890b244	202	40	scene tk_queue
+2026-12-30 11:35:54	turbo	18f604f4c84b5cdd	184	37	scene tk_knees
+2026-12-30 11:35:58	turbo	18f604f6a54f5c19	181	37.2	scene tk_unit
+2026-12-30 11:35:59	turbo	18f604f6c0d9b6a5	239	48.8	scene tk_spelling
+2026-12-30 11:35:59	turbo	18f604f6d7296ad2	223	45.6	scene tk_inlaws
+2026-12-30 11:36:01	turbo	18f604f6a54f5c19	181	36	scene tk_unit
+2026-12-30 11:36:02	turbo	18f604f6c0d9b6a5	239	48	scene tk_spelling
+2026-12-30 11:36:02	turbo	18f604f6d7296ad2	223	45	scene tk_inlaws
+2026-12-30 11:36:04	turbo	18f604f812ea3538	183	37.6	scene tk_reasonable
+2026-12-30 11:36:07	turbo	18f604f812ea3538	183	37	scene tk_reasonable
+2026-12-30 11:36:26	turbo	18f604fd3e12dd6f	25	6	again tk_inlaws.7|m3|
+2026-12-30 11:36:27	turbo	18f604fd5c3ff9a4	206	42.2	scene tk_thanks
+2026-12-30 11:36:27	turbo	18f604fd3e12dd6f	25	5	again tk_inlaws.7|m3|
+2026-12-30 11:36:28	turbo	18f604fd946ba25f	182	37.4	scene tk_uncles
+2026-12-30 11:36:28	turbo	18f604fdbbc33822	133	27.6	scene tk_oat
+2026-12-30 11:36:30	turbo	18f604fd5c3ff9a4	206	41	scene tk_thanks
+2026-12-30 11:36:31	turbo	18f604fdbbc33822	133	27	scene tk_oat
+2026-12-30 11:36:31	turbo	18f604fd946ba25f	182	36	scene tk_uncles
+2026-12-30 11:36:39	turbo	18f6050015b63148	7	2.4	again tk_thanks.1|m3|
+2026-12-30 11:36:39	turbo	18f6050015b63148	7	1	again tk_thanks.1|m3|
+2026-12-30 11:36:41	turbo	18f60500b29d24a6	33	7.6	again tk_oat.6|m5|
+2026-12-30 11:36:42	turbo	18f60500b29d24a6	33	7	again tk_oat.6|m5|
+2026-12-30 11:36:43	turbo	18f6050101d81dee	236	48.2	scene tk_advice
+2026-12-30 11:36:43	turbo	18f605011e25217f	224	45.8	scene tk_drum
+2026-12-30 11:36:43	turbo	18f6050127d2b5d6	193	39.6	scene tk_song
+2026-12-30 11:36:46	turbo	18f6050101d81dee	236	47	scene tk_advice
+2026-12-30 11:36:46	turbo	18f6050127d2b5d6	193	39	scene tk_song
+2026-12-30 11:36:46	turbo	18f605011e25217f	224	45	scene tk_drum
+2026-12-30 11:37:20	turbo	18f60509bc0a8099	243	49.6	scene tk_date
+2026-12-30 11:37:21	turbo	18f6050a07cb93ff	180	37	scene tk_carpool
+2026-12-30 11:37:22	turbo	18f6050a21c2fb6a	342	69.4	scene tk_plaster
+2026-12-30 11:37:23	turbo	18f60509bc0a8099	243	49	scene tk_date
+2026-12-30 11:37:24	turbo	18f6050a07cb93ff	180	36	scene tk_carpool
+2026-12-30 11:37:26	turbo	18f6050a21c2fb6a	342	68	scene tk_plaster
+2026-12-30 11:38:01	turbo	18f605134635c42e	21	5.2	again tk_date.2|m13|
+2026-12-30 11:38:02	turbo	18f605134635c42e	21	4	again tk_date.2|m13|
+2026-12-30 11:38:08	turbo	18f60514e570271e	216	44.2	scene tk_majority
+2026-12-30 11:38:08	turbo	18f60514fd59ed1f	247	50.4	scene tk_sandwich
+2026-12-30 11:38:10	turbo	18f60515622b92a4	185	38	scene tk_slogan
+2026-12-30 11:38:11	turbo	18f60514e570271e	216	43	scene tk_majority
+2026-12-30 11:38:13	turbo	18f60514fd59ed1f	247	49	scene tk_sandwich
+2026-12-30 11:38:13	turbo	18f60515622b92a4	185	37	scene tk_slogan
+2026-12-30 11:38:42	turbo	18f6051ce315d0dd	200	41	scene tk_atmosphere
+2026-12-30 11:38:45	turbo	18f6051ce315d0dd	200	40	scene tk_atmosphere
+2026-12-30 11:39:17	turbo	18f60525098cf4d3	16	4.2	again tk_sandwich.6|f3|
+2026-12-30 11:39:18	turbo	18f60525098cf4d3	16	3	again tk_sandwich.6|f3|
+2026-12-30 11:39:50	turbo	18f6052c8c13ad5a	253	51.6	scene tk_twolang
+2026-12-30 11:39:53	turbo	18f6052c8c13ad5a	253	51	scene tk_twolang
+2026-12-30 11:40:16	turbo	18f605329f20d206	113	23.6	scene tk_centre
+2026-12-30 11:40:17	turbo	18f60533089fadc5	131	27.2	scene tk_holiday
+2026-12-30 11:40:18	turbo	18f605329f20d206	113	23	scene tk_centre
+2026-12-30 11:40:19	turbo	18f6053366d92ba6	167	34.4	scene tk_phones
+2026-12-30 11:40:20	turbo	18f60533a23afa8a	399	80.8	scene t2_be_noa
+2026-12-30 11:40:20	turbo	18f60533089fadc5	131	26	scene tk_holiday
+2026-12-30 11:40:21	turbo	18f6053366d92ba6	167	33	scene tk_phones
+2026-12-30 11:40:25	turbo	18f60533a23afa8a	399	80	scene t2_be_noa
+2026-12-30 11:41:01	turbo	18f6053d3c137665	12	3.4	again tk_holiday.6|f9|
+2026-12-30 11:41:02	turbo	18f6053d3c137665	12	2	again tk_holiday.6|f9|
+2026-12-30 11:41:03	turbo	18f6053db386d1f7	389	78.8	scene t2_behind_the_flour
+2026-12-30 11:41:04	turbo	18f6053ddef96866	206	42.2	scene t2_a_hint
+2026-12-30 11:41:07	turbo	18f6053ddef96866	206	41	scene t2_a_hint
+2026-12-30 11:41:08	turbo	18f6053ecfbf640b	322	65.4	scene t2_two_tyres
+2026-12-30 11:41:08	turbo	18f6053db386d1f7	389	78	scene t2_behind_the_flour
+2026-12-30 11:41:13	turbo	18f6053ecfbf640b	322	64	scene t2_two_tyres
+2026-12-30 11:41:19	turbo	18f605417b972d56	366	74.2	scene t2_repeat_no
+2026-12-30 11:41:20	turbo	18f60541b6349785	472	95.4	scene t2_hila_writes
+2026-12-30 11:41:24	turbo	18f605428b999507	188	38.6	scene t2_xray_truth
+2026-12-30 11:41:25	turbo	18f60541b6349785	472	94	scene t2_hila_writes
+2026-12-30 11:41:27	turbo	18f605428b999507	188	38	scene t2_xray_truth
+2026-12-30 11:41:28	turbo	18f605417b972d56	366	73	scene t2_repeat_no
+2026-12-30 11:42:04	turbo	18f6054bce76923f	32	7.4	again t2_repeat_no.0|ar_f|
+2026-12-30 11:42:05	turbo	18f6054bce76923f	32	6	again t2_repeat_no.0|ar_f|
+2026-12-30 11:43:19	turbo	18f6055d4999e05f	19	4.8	again t2_repeat_no.1|fr_f|
+2026-12-30 11:43:20	turbo	18f6055d4999e05f	19	4	again t2_repeat_no.1|fr_f|
+2026-12-30 11:43:21	turbo	18f6055de18b4d4d	351	71.2	scene t2_half_a_boat
+2026-12-30 11:43:22	turbo	18f6055e132281e6	391	79.2	scene t2_sit_daniel
+2026-12-30 11:43:24	turbo	18f6055e6b59a1b7	322	65.4	scene t2_say_plant
+2026-12-30 11:43:25	turbo	18f6055de18b4d4d	351	70	scene t2_half_a_boat
+2026-12-30 11:43:27	turbo	18f6055f4851813f	375	76	scene t2_soup_courier
+2026-12-30 11:43:28	turbo	18f6055e6b59a1b7	322	64	scene t2_say_plant
+2026-12-30 11:43:28	turbo	18f6055e132281e6	391	78	scene t2_sit_daniel
+2026-12-30 11:43:32	turbo	18f6055f4851813f	375	75	scene t2_soup_courier
+2026-12-30 11:43:36	turbo	18f6056152c99d30	343	69.6	scene t2_mum_on_a_date
+2026-12-30 11:43:36	turbo	18f6056161f1848f	400	81	scene t2_chewing_gum
+2026-12-30 11:43:38	turbo	18f60561d65aea44	482	97.4	scene t2_wrong_table
+2026-12-30 11:43:40	turbo	18f6056152c99d30	343	69	scene t2_mum_on_a_date
+2026-12-30 11:43:41	turbo	18f6056161f1848f	400	80	scene t2_chewing_gum
+2026-12-30 11:43:45	turbo	18f605634c39d231	408	82.6	scene t2_roses_say
+2026-12-30 11:43:45	turbo	18f60561d65aea44	482	96	scene t2_wrong_table
+2026-12-30 11:43:46	turbo	18f60563844fb84f	271	55.2	scene t2_situationship
+2026-12-30 11:43:49	turbo	18f605634c39d231	408	82	scene t2_roses_say
+2026-12-30 11:43:50	turbo	18f60563844fb84f	271	54	scene t2_situationship
+2026-12-30 11:43:52	turbo	18f60564fdefb9ce	337	68.4	scene t2_tell_him
+2026-12-30 11:43:57	turbo	18f605661110bab0	330	67	scene t2_tortoise
+2026-12-30 11:43:57	turbo	18f60564fdefb9ce	337	67	scene t2_tell_him
+2026-12-30 11:43:57	turbo	18f605664271a931	271	55.2	scene t2_ribs
+2026-12-30 11:44:01	turbo	18f6056711a1f76f	266	54.2	scene t2_fish_photo
+2026-12-30 11:44:01	turbo	18f605661110bab0	330	66	scene t2_tortoise
+2026-12-30 11:44:02	turbo	18f605664271a931	271	54	scene t2_ribs
+2026-12-30 11:44:05	turbo	18f6056711a1f76f	266	53	scene t2_fish_photo
+2026-12-30 11:44:43	turbo	18f60570cb6aa66e	16	4.2	t2p_only_walking.3|m13|
+2026-12-30 11:44:43	turbo	18f60570cb6aa66e	16	3	t2p_only_walking.3|m13|
+2026-12-30 11:44:44	turbo	18f6057137ad5e4b	39	8.8	t2p_already_hurt.0|m1|
+2026-12-30 11:44:45	turbo	18f605716800762c	11	3.2	t2p_already_hurt.3|m1|
+2026-12-30 11:44:45	turbo	18f6057137ad5e4b	39	8	t2p_already_hurt.0|m1|
+2026-12-30 11:44:46	turbo	18f605716800762c	11	2	t2p_already_hurt.3|m1|
+2026-12-30 11:44:46	turbo	18f605719e00f5cb	36	8.2	t2p_already_hurt.4|m1|
+2026-12-30 11:44:47	turbo	18f605719e00f5cb	36	7	t2p_already_hurt.4|m1|
+2026-12-30 11:44:47	turbo	18f60571dfc1ee3a	42	9.4	t2p_only_walking.2|m13|
+2026-12-30 11:44:48	turbo	18f60571dfc1ee3a	42	8	t2p_only_walking.2|m13|
+2026-12-30 11:44:48	turbo	18f6057220ce80b5	48	10.6	t2p_modest_man.3|f3|
+2026-12-30 11:44:50	turbo	18f6057220ce80b5	48	10	t2p_modest_man.3|f3|
+2026-12-30 11:44:50	turbo	18f605728c950557	45	10	t2p_modest_man.1|f3|
+2026-12-30 11:44:50	turbo	18f605729c274ad4	46	10.2	t2p_only_walking.0|m13|
+2026-12-30 11:44:51	turbo	18f60572bc7ab9e1	47	10.4	t2p_only_walking.1|m13|
+2026-12-30 11:44:51	turbo	18f605728c950557	45	9	t2p_modest_man.1|f3|
+2026-12-30 11:44:52	turbo	18f605729c274ad4	46	9	t2p_only_walking.0|m13|
+2026-12-30 11:44:52	turbo	18f60572ebaef966	56	12.2	t2p_already_hurt.2|m1|
+2026-12-30 11:44:52	turbo	18f60572bc7ab9e1	47	9	t2p_only_walking.1|m13|
+2026-12-30 11:44:53	turbo	18f6057315d5215d	51	11.2	t2p_only_walking.4|m13|
+2026-12-30 11:44:53	turbo	18f60572ebaef966	56	11	t2p_already_hurt.2|m1|
+2026-12-30 11:44:53	turbo	18f6057337b8736b	56	12.2	t2p_already_hurt.1|m1|
+2026-12-30 11:44:54	turbo	18f60573529e0948	9	2.8	t2p_do_not_press.1|m5|
+2026-12-30 11:44:54	turbo	18f6057315d5215d	51	10	t2p_only_walking.4|m13|
+2026-12-30 11:44:54	turbo	18f60573529e0948	9	2	t2p_do_not_press.1|m5|
+2026-12-30 11:44:54	turbo	18f6057337b8736b	56	11	t2p_already_hurt.1|m1|
+2026-12-30 11:44:54	turbo	18f6057378c3b4c4	29	6.8	t2p_do_not_press.2|m5|
+2026-12-30 11:44:54	turbo	18f6057389291736	26	6.2	t2p_do_not_press.3|m5|
+2026-12-30 11:44:55	turbo	18f6057378c3b4c4	29	6	t2p_do_not_press.2|m5|
+2026-12-30 11:44:55	turbo	18f60573ab505aca	47	10.4	t2p_do_not_press.5|m5|
+2026-12-30 11:44:55	turbo	18f6057389291736	26	5	t2p_do_not_press.3|m5|
+2026-12-30 11:44:55	turbo	18f60573c0ab3851	13	3.6	t2p_cancelled.0|m1|
+2026-12-30 11:44:56	turbo	18f60573cff1feb9	30	7	t2p_cancelled.5|m1|
+2026-12-30 11:44:56	turbo	18f60573ab505aca	47	9	t2p_do_not_press.5|m5|
+2026-12-30 11:44:56	turbo	18f60573c0ab3851	13	3	t2p_cancelled.0|m1|
+2026-12-30 11:44:56	turbo	18f60573f5db8f1f	40	9	t2p_post_office.4|f1|
+2026-12-30 11:44:57	turbo	18f60573cff1feb9	30	6	t2p_cancelled.5|m1|
+2026-12-30 11:44:57	turbo	18f605740d8ef835	24	5.8	t2p_post_office.5|f1|
+2026-12-30 11:44:57	turbo	18f605741efaebec	58	12.6	t2p_modest_man.4|f3|
+2026-12-30 11:44:57	turbo	18f60573f5db8f1f	40	8	t2p_post_office.4|f1|
+2026-12-30 11:44:58	turbo	18f605744d7b97ff	60	13	t2p_modest_man.0|f3|
+2026-12-30 11:44:58	turbo	18f605740d8ef835	24	5	t2p_post_office.5|f1|
+2026-12-30 11:44:58	turbo	18f605746978c26c	43	9.6	t2p_cancelled.4|m1|
+2026-12-30 11:44:58	turbo	18f605741efaebec	58	12	t2p_modest_man.4|f3|
+2026-12-30 11:44:59	turbo	18f605744d7b97ff	60	12	t2p_modest_man.0|f3|
+2026-12-30 11:44:59	turbo	18f605746978c26c	43	9	t2p_cancelled.4|m1|
+2026-12-30 11:44:59	turbo	18f60574ac27790e	44	9.8	t2p_do_not_press.0|m5|
+2026-12-30 11:45:00	turbo	18f60574ddb1d7a9	54	11.8	t2p_cancelled.1|m1|
+2026-12-30 11:45:00	turbo	18f60574ac27790e	44	9	t2p_do_not_press.0|m5|
+2026-12-30 11:45:01	turbo	18f60574f7111a1d	65	14	t2p_modest_man.2|f3|
+2026-12-30 11:45:01	turbo	18f6057521b859b8	46	10.2	t2p_post_office.3|f1|
+2026-12-30 11:45:01	turbo	18f60574ddb1d7a9	54	11	t2p_cancelled.1|m1|
+2026-12-30 11:45:02	turbo	18f60574f7111a1d	65	13	t2p_modest_man.2|f3|
+2026-12-30 11:45:02	turbo	18f6057556b854ce	50	11	t2p_post_office.1|f1|
+2026-12-30 11:45:02	turbo	18f6057521b859b8	46	9	t2p_post_office.3|f1|
+2026-12-30 11:45:03	turbo	18f60575876e4210	51	11.2	t2p_do_not_press.4|m5|
+2026-12-30 11:45:03	turbo	18f6057556b854ce	50	10	t2p_post_office.1|f1|
+2026-12-30 11:45:04	turbo	18f60575ab69464a	51	11.2	t2p_post_office.2|f1|
+2026-12-30 11:45:04	turbo	18f60575d198c3ae	53	11.6	t2p_cancelled.3|m1|
+2026-12-30 11:45:04	turbo	18f60575876e4210	51	10	t2p_do_not_press.4|m5|
+2026-12-30 11:45:05	turbo	18f60575ab69464a	51	10	t2p_post_office.2|f1|
+2026-12-30 11:45:05	turbo	18f60575fdb6072e	63	13.6	t2p_cancelled.2|m1|
+2026-12-30 11:45:06	turbo	18f60575d198c3ae	53	11	t2p_cancelled.3|m1|
+2026-12-30 11:45:06	turbo	18f605762b913ebd	77	16.4	t2p_post_office.0|f1|
+2026-12-30 11:45:06	turbo	18f60575fdb6072e	63	13	t2p_cancelled.2|m1|
+2026-12-30 11:45:07	turbo	18f605762b913ebd	77	15	t2p_post_office.0|f1|
+2026-12-30 11:45:50	turbo	18f605808b525123	719	144.8	scene sc_stood_up
+2026-12-30 11:45:50	v4	18f605808b8151d3	10	5	sc_stood_up_89xen|hero|f
+2026-12-30 11:45:50	v4	18f605808b9ee292	15	7	sc_stood_up_jp2ct|hero|
+2026-12-30 11:45:51	v4	18f605808b8151d3	10	4	sc_stood_up_89xen|hero|f
+2026-12-30 11:45:52	v4	18f605808b9ee292	15	6	sc_stood_up_jp2ct|hero|
+2026-12-30 11:45:54	v4	18f605815cbcb871	32	13.8	sc_stood_up_8u1ym|hero|f
+2026-12-30 11:45:54	v4	18f6058166c4ac0c	15	7	sc_stood_up_lyjtj|hero|
+2026-12-30 11:45:55	v4	18f6058166c4ac0c	15	6	sc_stood_up_lyjtj|hero|
+2026-12-30 11:45:55	turbo	18f60581b2e72db3	521	105.2	scene sc_two_dates
+2026-12-30 11:45:55	v4	18f605815cbcb871	32	13	sc_stood_up_8u1ym|hero|f
+2026-12-30 11:45:56	v4	18f60581c84084b4	43	18.2	sc_two_dates_d7am4|hero|
+2026-12-30 11:45:58	v4	18f60581c84084b4	43	17	sc_two_dates_d7am4|hero|
+2026-12-30 11:45:58	v4	18f605825116bdb5	28	12.2	sc_two_dates_s0vik|hero|
+2026-12-30 11:45:59	v4	18f605825116bdb5	28	11	sc_two_dates_s0vik|hero|
+2026-12-30 11:46:00	v4	18f60582b0e068a8	26	11.4	sc_two_dates_pqaga|hero|
+2026-12-30 11:46:00	turbo	18f605808b525123	719	144	scene sc_stood_up
+2026-12-30 11:46:01	v4	18f60582b0e068a8	26	10	sc_two_dates_pqaga|hero|
+2026-12-30 11:46:02	turbo	18f605832a39cab4	511	103.2	scene sc_voice_note
+2026-12-30 11:46:03	turbo	18f60581b2e72db3	521	104	scene sc_two_dates
+2026-12-30 11:46:09	turbo	18f605832a39cab4	511	102	scene sc_voice_note
+2026-12-30 11:46:57	v4	18f605902a6aaeba	4	2.6	sc_voice_note_cuymg|hero|
+2026-12-30 11:46:58	v4	18f605902a6aaeba	4	2	sc_voice_note_cuymg|hero|
+2026-12-30 11:47:00	v4	18f60590aad426f7	21	9.4	sc_voice_note_sa2j2|hero|
+2026-12-30 11:47:01	v4	18f60590aad426f7	21	8	sc_voice_note_sa2j2|hero|
+2026-12-30 11:47:02	v4	18f6059141bfe7df	19	8.6	sc_voice_note_4axe1|hero|
+2026-12-30 11:47:03	turbo	18f605915bf16cc7	851	171.2	scene sc_proposal
+2026-12-30 11:47:03	v4	18f6059141bfe7df	19	8	sc_voice_note_4axe1|hero|
+2026-12-30 11:47:04	v4	18f6059199e4f165	9	4.6	sc_proposal_ss0c3|hero|f
+2026-12-30 11:47:04	v4	18f60591a8ba65ec	32	13.8	sc_proposal_vjyi4|hero|m
+2026-12-30 11:47:05	v4	18f6059199e4f165	9	4	sc_proposal_ss0c3|hero|f
+2026-12-30 11:47:05	turbo	18f60591e3712cb0	496	100.2	scene sc_wrong_photo
+2026-12-30 11:47:06	v4	18f60591a8ba65ec	32	13	sc_proposal_vjyi4|hero|m
+2026-12-30 11:47:06	v4	18f60592299577dd	23	10.2	sc_wrong_photo_m5isi|hero|
+2026-12-30 11:47:08	v4	18f60592299577dd	23	9	sc_wrong_photo_m5isi|hero|
+2026-12-30 11:47:08	v4	18f605929f1243a5	22	9.8	sc_wrong_photo_c2hgv|hero|
+2026-12-30 11:47:09	v4	18f605929f1243a5	22	9	sc_wrong_photo_c2hgv|hero|
+2026-12-30 11:47:10	v4	18f60592ff30e46e	35	15	sc_wrong_photo_nibat|hero|f
+2026-12-30 11:47:11	turbo	18f60591e3712cb0	496	99	scene sc_wrong_photo
+2026-12-30 11:47:11	v4	18f60592ff30e46e	35	14	sc_wrong_photo_nibat|hero|f
+2026-12-30 11:47:12	turbo	18f605938056d2ec	492	99.4	scene sc_old_flame
+2026-12-30 11:47:12	turbo	18f605915bf16cc7	851	170	scene sc_proposal
+2026-12-30 11:47:18	turbo	18f605938056d2ec	492	98	scene sc_old_flame
+2026-12-30 11:47:34	turbo	18f60598c38cbc3f	55	12	again sc_proposal_5o6kn|en_m|
+2026-12-30 11:47:35	turbo	18f60598c38cbc3f	55	11	again sc_proposal_5o6kn|en_m|
+2026-12-30 11:48:01	turbo	18f6059efd0b624f	23	5.6	again sc_old_flame_pkpmf|f7|
+2026-12-30 11:48:02	turbo	18f6059efd0b624f	23	5	again sc_old_flame_pkpmf|f7|
+2026-12-30 11:48:36	turbo	18f605a715b7b42a	25	6	again sc_proposal_s6wv9|f1|
+2026-12-30 11:48:37	turbo	18f605a715b7b42a	25	5	again sc_proposal_s6wv9|f1|
+2026-12-30 11:49:01	turbo	18f605ad062a8847	63	13.6	again sc_proposal_jyiou|en_m|
+2026-12-30 11:49:03	turbo	18f605ad062a8847	63	13	again sc_proposal_jyiou|en_m|
+2026-12-30 11:49:43	turbo	18f605b6b89381ac	39	8.8	again sc_proposal_cbkjg|en_m|f
+2026-12-30 11:49:44	turbo	18f605b6b89381ac	39	8	again sc_proposal_cbkjg|en_m|f
+2026-12-30 11:49:46	v4	18f605b778a5330a	15	7	sc_old_flame_puo2j|hero|
+2026-12-30 11:49:47	v4	18f605b778a5330a	15	6	sc_old_flame_puo2j|hero|
+2026-12-30 11:50:30	turbo	18f605c19f2355c8	42	9.4	again sc_proposal_osq3a|ar_f|
+2026-12-30 11:50:31	turbo	18f605c1dc729f6c	820	165	scene sc_parking_guard
+2026-12-30 11:50:31	turbo	18f605c19f2355c8	42	8	again sc_proposal_osq3a|ar_f|
+2026-12-30 11:50:32	v4	18f605c20f878a93	3	2.2	sc_parking_guard_kd7xp|hero|
+2026-12-30 11:50:32	v4	18f605c20f878a93	3	1	sc_parking_guard_kd7xp|hero|
+2026-12-30 11:50:39	turbo	18f605c1dc729f6c	820	164	scene sc_parking_guard
+2026-12-30 11:51:02	v4	18f605c90b434110	28	12.2	sc_parking_guard_2kkr0|hero|
+2026-12-30 11:51:03	v4	18f605c90b434110	28	11	sc_parking_guard_2kkr0|hero|
+2026-12-30 11:51:40	turbo	18f605d1f4a8fd39	17	4.4	again sc_proposal_nxyqw|f1|m
+2026-12-30 11:51:41	turbo	18f605d1f4a8fd39	17	3	again sc_proposal_nxyqw|f1|m
+2026-12-30 11:51:41	v4	18f605d22f16837a	35	15	sc_parking_guard_zsg12|hero|
+2026-12-30 11:51:43	v4	18f605d22f16837a	35	14	sc_parking_guard_zsg12|hero|
+2026-12-30 11:53:46	turbo	18f605ef59c68978	537	108.4	scene sc_one_minute
+2026-12-30 11:53:54	turbo	18f605ef59c68978	537	107	scene sc_one_minute
+2026-12-30 11:54:11	turbo	18f605f523e85b4e	39	8.8	again sc_proposal_dawph|ar_f|
+2026-12-30 11:54:12	turbo	18f605f523e85b4e	39	8	again sc_proposal_dawph|ar_f|
+2026-12-30 11:54:50	turbo	18f605fe43758262	35	8	again sc_proposal_cpc9e|en_m|
+2026-12-30 11:54:51	turbo	18f605fe43758262	35	7	again sc_proposal_cpc9e|en_m|
+2026-12-30 11:55:36	turbo	18f60608f8b4a199	12	3.4	again sc_proposal_h48a6|f1|
+2026-12-30 11:55:37	turbo	18f60608f8b4a199	12	2	again sc_proposal_h48a6|f1|
+2026-12-30 11:56:03	turbo	18f6060f463e882c	59	12.8	again sc_proposal_fr7ao|en_m|
+2026-12-30 11:56:04	turbo	18f6060f463e882c	59	12	again sc_proposal_fr7ao|en_m|
+2026-12-30 11:56:24	turbo	18f60613f77071aa	23	5.6	again sc_proposal_ml0kz|f1|
+2026-12-30 11:56:24	v4	18f6061420963926	34	14.6	sc_one_minute_ic3em|hero|
+2026-12-30 11:56:24	turbo	18f60613f77071aa	23	5	again sc_proposal_ml0kz|f1|
+2026-12-30 11:56:26	v4	18f6061420963926	34	14	sc_one_minute_ic3em|hero|
+2026-12-30 11:56:56	turbo	18f6061b725ef060	43	9.6	again sc_proposal_h6qwd|en_m|
+2026-12-30 11:56:56	v4	18f6061b93dcc479	15	7	sc_one_minute_mjiz4|hero|
+2026-12-30 11:56:57	turbo	18f6061b725ef060	43	9	again sc_proposal_h6qwd|en_m|
+2026-12-30 11:56:57	v4	18f6061bbfd7823a	26	11.4	sc_one_minute_002ra|hero|
+2026-12-30 11:56:57	v4	18f6061b93dcc479	15	6	sc_one_minute_mjiz4|hero|
+2026-12-30 11:56:58	turbo	18f6061bf0ce0301	390	79	scene sc_oat_milk
+2026-12-30 11:56:58	v4	18f6061bbfd7823a	26	10	sc_one_minute_002ra|hero|
+2026-12-30 11:57:03	turbo	18f6061bf0ce0301	390	78	scene sc_oat_milk
+2026-12-30 11:57:15	turbo	18f6061ff94ce3bf	36	8.2	again sc_proposal_vi4dz|f1|m
+2026-12-30 11:57:15	v4	18f6062004641400	26	11.4	sc_oat_milk_o8t0n|hero|
+2026-12-30 11:57:16	turbo	18f6061ff94ce3bf	36	7	again sc_proposal_vi4dz|f1|m
+2026-12-30 11:57:17	v4	18f6062004641400	26	10	sc_oat_milk_o8t0n|hero|
+2026-12-30 11:57:31	turbo	18f60623b79f96e3	57	12.4	again sc_proposal_vrrtt|f1|m
+2026-12-30 11:57:32	v4	18f60623f22613fc	27	11.8	sc_oat_milk_qqkru|hero|
+2026-12-30 11:57:32	turbo	18f60623b79f96e3	57	11	again sc_proposal_vrrtt|f1|m
+2026-12-30 11:57:34	v4	18f60623f22613fc	27	11	sc_oat_milk_qqkru|hero|
+2026-12-30 11:58:02	turbo	18f6062ad74fb7f6	46	10.2	again sc_proposal_a83au|ar_f|
+2026-12-30 11:58:03	turbo	18f6062b04df4e0a	390	79	scene sc_just_a_question
+2026-12-30 11:58:03	turbo	18f6062ad74fb7f6	46	9	again sc_proposal_a83au|ar_f|
+2026-12-30 11:58:09	turbo	18f6062b04df4e0a	390	78	scene sc_just_a_question
+2026-12-30 11:58:35	turbo	18f60632976e5e99	36	8.2	again sc_proposal_k4eau|en_m|
+2026-12-30 11:58:36	turbo	18f60632976e5e99	36	7	again sc_proposal_k4eau|en_m|
+2026-12-30 11:59:13	turbo	18f6063b5e171a93	14	3.8	again sc_proposal_8vklf|f1|
+2026-12-30 11:59:13	turbo	18f6063b5e171a93	14	3	again sc_proposal_8vklf|f1|
+2026-12-30 11:59:14	v4	18f6063bb5a203e3	25	11	sc_just_a_question_4tqio|hero|
+2026-12-30 11:59:15	v4	18f6063bb5a203e3	25	10	sc_just_a_question_4tqio|hero|
+2026-12-30 11:59:16	v4	18f6063c333bd99e	30	13	sc_just_a_question_tsk30|hero|
+2026-12-30 11:59:17	v4	18f6063c333bd99e	30	12	sc_just_a_question_tsk30|hero|
+2026-12-30 11:59:45	turbo	18f60642fa2569e5	37	8.4	again sc_proposal_w49qm|ar_f|
+2026-12-30 11:59:46	turbo	18f60642fa2569e5	37	7	again sc_proposal_w49qm|ar_f|
+2026-12-30 11:59:46	turbo	18f606432c2afc16	437	88.4	scene sc_no_dog
+2026-12-30 11:59:52	turbo	18f606432c2afc16	437	87	scene sc_no_dog
+2026-12-30 12:00:20	turbo	18f6064b1e2273cc	53	11.6	again sc_proposal_nm9ee|en_m|
+2026-12-30 12:00:21	turbo	18f6064b1e2273cc	53	11	again sc_proposal_nm9ee|en_m|
+2026-12-30 12:00:23	v4	18f6064bb2abe7d2	23	10.2	sc_no_dog_dqmgt|hero|
+2026-12-30 12:00:24	v4	18f6064bb2abe7d2	23	9	sc_no_dog_dqmgt|hero|
+2026-12-30 12:00:53	turbo	18f606529fdf4281	38	8.6	again sc_proposal_79ut5|f1|
+2026-12-30 12:00:54	turbo	18f606529fdf4281	38	8	again sc_proposal_79ut5|f1|
+2026-12-30 12:01:19	v4	18f60658d2babd6f	16	7.4	sc_no_dog_f4wk9|hero|
+2026-12-30 12:01:20	v4	18f60658d2babd6f	16	6	sc_no_dog_f4wk9|hero|
+2026-12-30 12:02:04	turbo	18f6066345b4e1ca	82	17.4	again sc_proposal_to7wv|en_m|
+2026-12-30 12:02:05	turbo	18f6066366714061	495	100	scene sc_zuz
+2026-12-30 12:02:06	turbo	18f6066345b4e1ca	82	16	again sc_proposal_to7wv|en_m|
+2026-12-30 12:02:07	v4	18f60663f2313e91	9	4.6	sc_zuz_n8tkf|hero|
+2026-12-30 12:02:09	v4	18f60663f2313e91	9	4	sc_zuz_n8tkf|hero|
+2026-12-30 12:02:09	v4	18f60664637ace2d	24	10.6	sc_zuz_ipuue|hero|
+2026-12-30 12:02:09	turbo	18f60664790554fa	689	138.8	scene sc_rent_rise
+2026-12-30 12:02:10	v4	18f60664637ace2d	24	10	sc_zuz_ipuue|hero|
+2026-12-30 12:02:11	v4	18f60664cc105d71	38	16.2	sc_rent_rise_84put|hero|
+2026-12-30 12:02:12	v4	18f60664cc105d71	38	15	sc_rent_rise_84put|hero|
+2026-12-30 12:02:13	turbo	18f6066366714061	495	99	scene sc_zuz
+2026-12-30 12:02:13	v4	18f606654d6bf818	30	13	sc_rent_rise_pull9|hero|
+2026-12-30 12:02:14	v4	18f606654d6bf818	30	12	sc_rent_rise_pull9|hero|
+2026-12-30 12:02:15	turbo	18f60665bcd64101	476	96.2	scene sc_bill_split
+2026-12-30 12:02:18	v4	18f606667b023b05	27	11.8	sc_bill_split_thu57|hero|
+2026-12-30 12:02:19	v4	18f606667b023b05	27	11	sc_bill_split_thu57|hero|
+2026-12-30 12:02:20	v4	18f60666deaf7c97	23	10.2	sc_bill_split_om2o2|hero|
+2026-12-30 12:02:21	v4	18f60666deaf7c97	23	9	sc_bill_split_om2o2|hero|
+2026-12-30 12:02:21	turbo	18f6066730545499	450	91	scene sc_brothers
+2026-12-30 12:02:21	turbo	18f60664790554fa	689	138	scene sc_rent_rise
+2026-12-30 12:02:22	turbo	18f60665bcd64101	476	95	scene sc_bill_split
+2026-12-30 12:02:29	turbo	18f6066730545499	450	90	scene sc_brothers
+2026-12-30 12:03:08	v4	18f6067227401548	15	7	sc_brothers_dhb2o|hero|
+2026-12-30 12:03:09	v4	18f60672525dfd8d	25	11	sc_brothers_n91wd|hero|
+2026-12-30 12:03:09	v4	18f6067227401548	15	6	sc_brothers_dhb2o|hero|
+2026-12-30 12:03:10	v4	18f60672525dfd8d	25	10	sc_brothers_n91wd|hero|
+2026-12-30 12:03:11	turbo	18f60672bb24019f	534	107.8	scene sc_on_speaker
+2026-12-30 12:03:11	v4	18f60672cc619326	25	11	sc_on_speaker_jvz9s|hero|
+2026-12-30 12:03:11	turbo	18f60672e7285d03	373	75.6	scene sc_taxi_route
+2026-12-30 12:03:12	v4	18f60672cc619326	25	10	sc_on_speaker_jvz9s|hero|
+2026-12-30 12:03:12	v4	18f606731dfc92fc	19	8.6	sc_taxi_route_t8yqv|hero|
+2026-12-30 12:03:13	v4	18f606731dfc92fc	19	8	sc_taxi_route_t8yqv|hero|
+2026-12-30 12:03:18	turbo	18f60672e7285d03	373	75	scene sc_taxi_route
+2026-12-30 12:03:18	turbo	18f60672bb24019f	534	107	scene sc_on_speaker
+2026-12-30 12:03:47	turbo	18f6067b2bcd7555	24	5.8	again sc_on_speaker_pj5qr|f7|
+2026-12-30 12:03:48	turbo	18f6067b2bcd7555	24	5	again sc_on_speaker_pj5qr|f7|
+2026-12-30 12:05:42	turbo	18f606960fe20846	11	3.2	again sc_on_speaker_m92iy|f1|
+2026-12-30 12:05:43	turbo	18f606960fe20846	11	2	again sc_on_speaker_m92iy|f1|
+2026-12-30 12:06:17	turbo	18f6069e21b52eef	36	8.2	lgn_1|f5|
+2026-12-30 12:06:17	turbo	18f6069e238698dc	26	6.2	lgn_2|m12|
+2026-12-30 12:06:17	turbo	18f6069e24b0dad6	13	3.6	lgn_3|m11|
+2026-12-30 12:06:18	turbo	18f6069e24b0dad6	13	3	lgn_3|m11|
+2026-12-30 12:06:18	turbo	18f6069e238698dc	26	5	lgn_2|m12|
+2026-12-30 12:06:18	turbo	18f6069e21b52eef	36	7	lgn_1|f5|
+2026-12-30 12:06:24	turbo	18f6069fe4fef54c	43	9.6	lgn_4|m4|
+2026-12-30 12:06:26	turbo	18f606a02868c3e8	48	10.6	lgn_5|m10|
+2026-12-30 12:06:26	turbo	18f6069fe4fef54c	43	9	lgn_4|m4|
+2026-12-30 12:06:27	turbo	18f606a02868c3e8	48	10	lgn_5|m10|
+2026-12-30 12:06:28	turbo	18f606a0b46242b6	25	6	lgn_6|f10|
+2026-12-30 12:06:29	turbo	18f606a0b46242b6	25	5	lgn_6|f10|
+2026-12-30 12:06:31	turbo	18f606a171789584	22	5.4	lcn_1|f5|
+2026-12-30 12:06:32	turbo	18f606a171789584	22	4	lcn_1|f5|
+2026-12-30 12:06:32	turbo	18f606a1be03844f	28	6.6	lcn_3|m11|
+2026-12-30 12:06:33	turbo	18f606a1be03844f	28	6	lcn_3|m11|
+2026-12-30 12:06:35	turbo	18f606a25f901897	35	8	lcn_4|m4|
+2026-12-30 12:06:36	turbo	18f606a25f901897	35	7	lcn_4|m4|
+2026-12-30 12:06:37	turbo	18f606a2e49298f1	27	6.4	lcn_5|m3|
+2026-12-30 12:06:38	turbo	18f606a2e49298f1	27	5	lcn_5|m3|
+2026-12-30 12:06:40	turbo	18f606a367b0ff92	34	7.8	lcn_6|f4|
+2026-12-30 12:06:41	turbo	18f606a367b0ff92	34	7	lcn_6|f4|
+2026-12-30 12:06:41	turbo	18f606a3b50a6dc9	58	12.6	lcn_2|m12|
+2026-12-30 12:06:42	turbo	18f606a3f5aa890c	29	6.8	lgy_1|f5|
+2026-12-30 12:06:42	turbo	18f606a3b50a6dc9	58	12	lcn_2|m12|
+2026-12-30 12:06:43	turbo	18f606a3f5aa890c	29	6	lgy_1|f5|
+2026-12-30 12:06:44	turbo	18f606a45e957e1b	31	7.2	lgy_2|m12|m
+2026-12-30 12:06:45	turbo	18f606a45e957e1b	31	6	lgy_2|m12|m
+2026-12-30 12:06:45	turbo	18f606a4b283097e	32	7.4	lgy_3|m11|m
+2026-12-30 12:06:46	turbo	18f606a4b283097e	32	6	lgy_3|m11|m
+2026-12-30 12:06:47	turbo	18f606a5082b70e3	22	5.4	lgy_5|m10|
+2026-12-30 12:06:48	turbo	18f606a5082b70e3	22	4	lgy_5|m10|
+2026-12-30 12:06:49	turbo	18f606a5852ea824	36	8.2	lgy_6|m3|m
+2026-12-30 12:06:50	turbo	18f606a5852ea824	36	7	lgy_6|m3|m
+2026-12-30 12:06:51	turbo	18f606a600b1548a	34	7.8	lgy_8|m5|
+2026-12-30 12:06:52	turbo	18f606a6554dbfe8	42	9.4	lgy_4|m4|
+2026-12-30 12:06:52	turbo	18f606a600b1548a	34	7	lgy_8|m5|
+2026-12-30 12:06:54	turbo	18f606a6554dbfe8	42	8	lgy_4|m4|
+2026-12-30 12:06:54	turbo	18f606a6af591d10	45	10	lgy_10|f3|
+2026-12-30 12:06:55	turbo	18f606a6af591d10	45	9	lgy_10|f3|
+2026-12-30 12:06:55	turbo	18f606a70eec82c9	54	11.8	lgy_7|m9|
+2026-12-30 12:06:57	turbo	18f606a75b352064	54	11.8	lgy_9|m2|
+2026-12-30 12:06:57	turbo	18f606a70eec82c9	54	11	lgy_7|m9|
+2026-12-30 12:06:58	turbo	18f606a75b352064	54	11	lgy_9|m2|
+2026-12-30 12:06:58	turbo	18f606a7b8c317b2	37	8.4	lcy_5|m10|m
+2026-12-30 12:06:59	turbo	18f606a7b8c317b2	37	7	lcy_5|m10|m
+2026-12-30 12:07:01	turbo	18f606a84c292983	34	7.8	lcy_12|f6|
+2026-12-30 12:07:02	turbo	18f606a84c292983	34	7	lcy_12|f6|
+2026-12-30 12:07:02	turbo	18f606a8929cb977	42	9.4	lcy_2|m12|m
+2026-12-30 12:07:03	turbo	18f606a8929cb977	42	8	lcy_2|m12|m
+2026-12-30 12:07:03	turbo	18f606a8e106651b	48	10.6	lcy_9|f3|
+2026-12-30 12:07:04	turbo	18f606a92f001726	50	11	lcy_1|f5|
+2026-12-30 12:07:05	turbo	18f606a8e106651b	48	10	lcy_9|f3|
+2026-12-30 12:07:05	turbo	18f606a968350897	57	12.4	lcy_6|m9|
+2026-12-30 12:07:06	turbo	18f606a92f001726	50	10	lcy_1|f5|
+2026-12-30 12:07:07	turbo	18f606a968350897	57	11	lcy_6|m9|
+2026-12-30 12:07:09	turbo	18f606aa28705f18	64	13.8	lcy_3|m11|
+2026-12-30 12:07:10	turbo	18f606aa6d9ac2bf	70	15	lcy_11|m5|m
+2026-12-30 12:07:10	turbo	18f606aa28705f18	64	13	lcy_3|m11|
+2026-12-30 12:07:11	turbo	18f606aa6d9ac2bf	70	14	lcy_11|m5|m
+2026-12-30 12:07:11	turbo	18f606aac1b4fbfb	70	15	lcy_4|m4|
+2026-12-30 12:07:13	turbo	18f606aac1b4fbfb	70	14	lcy_4|m4|
+2026-12-30 12:07:13	turbo	18f606ab27e9b85e	79	16.8	lcy_7|m2|m
+2026-12-30 12:07:15	turbo	18f606ab27e9b85e	79	16	lcy_7|m2|m
+2026-12-30 12:07:15	turbo	18f606abb80d3187	79	16.8	lcy_8|f8|
+2026-12-30 12:07:17	turbo	18f606abb80d3187	79	16	lcy_8|f8|
+2026-12-30 12:07:19	turbo	18f606aca0184286	89	18.8	lcy_10|m8|
+2026-12-30 12:07:21	turbo	18f606aca0184286	89	18	lcy_10|m8|
+2026-12-30 12:07:58	turbo	18f606b5b7a7d06a	42	9.4	scene sc_proposal
+2026-12-30 12:07:58	turbo	18f606b5b8a6c69a	24	5.8	scene sc_on_speaker
+2026-12-30 12:07:59	turbo	18f606b5b8a6c69a	24	5	scene sc_on_speaker
+2026-12-30 12:07:59	turbo	18f606b5b7a7d06a	42	8	scene sc_proposal
+2026-12-30 12:08:48	turbo	18f606c163324bce	24	5.8	again sc_on_speaker_pj5qr|f7|
+2026-12-30 12:08:49	turbo	18f606c163324bce	24	5	again sc_on_speaker_pj5qr|f7|

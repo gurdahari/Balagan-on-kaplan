@@ -79,7 +79,7 @@ def front(m, g, gd):
     W0, W1, bG = 2.6, 56.3, 6.0; n = 44; st = (W1-W0)/n; path = [(W0+st*i, bG) for i in range(n+1)]; D_ = [(8, 10), (17, 21), (23, 27), (29, 33)]; sk = [(a*st, b*st, 2.45) for a, b in D_]; gd.glasswall(path, 0, Z1B-.02, st, [2.45], BLK, PANE, .07, .20, skip=sk)
     for a, b in D_:
         for i in range(a, b): gd.doors(path[i], path[i+1], 0, 2.4, BLK, PANE, 1, 1.35 if (a, i) in ((17, 18), (23, 25), (29, 30)) else 0.)
-    g.wall(BLS, (W1, bG), (59.9, bG), 0, Z1B, .3, inner=False); g.wall(BLS, (59.9, bG), (59.9, 21.0), 0, Z1B, .3, [(4.0, 5.1, 0, 2.3)], inner=False); gd.box(plain(1, (52, 56, 58)), 59.72, bG+4.55, 0, .06, 1.06, 2.28); g.wall(CONC, (59.6, 21.0), (69.5, 21.0), 0, Z1B, .3, inner=False)
+    g.wall(BLS, (W1, bG), (59.9, bG), 0, Z1B, .3, inner=False); g.wall(BLS, (59.9, bG), (59.9, 21.0), 0, Z1B, .3, [(4.0, 5.1, 0, 2.3)], inner=False); gd.box(plain(1, (52, 56, 58)), 59.72, bG+4.55, 0, .06, 1.06, 2.28); m.cwall(59.72, bG+4.55, 0, .2, 1.2, 2.4); g.wall(CONC, (59.6, 21.0), (69.5, 21.0), 0, Z1B, .3, inner=False)
     # ---- first floor: one long glass box between two open terraces, three rows of panes
     a0, a1, bU = 12.0, 61.4, 2.4; n = 27; st = (a1-a0)/n; tr = [Z1+1.35, Z1+3.0]; gd.glasswall([(a0+st*i, bU) for i in range(n+1)], Z1, Z2, st, tr, BLK, PANE, .07, .20)
     for x, s in ((a0, 1), (a1, -1)):
@@ -111,7 +111,7 @@ def sides(m, g, gd):
     for i in range(18): b = 25.9+3.42*i; octo(g, m, LA-.75, b, -1.6, Z1B, .34) if i % 2 == 0 else None; octo(g, m, LA-.75, b, Z1, Z2+.05, .30) if i % 2 == 0 else None
     lo = [(3.0+6.84*i, 3.0+6.84*i+4.2, 1.9, 2.75) for i in range(8)]+[(59.2, 61.0, -.65, 2.3)]; g.wall(CONC, (x, 21.0), (x, 83.9), -1.6, Z1B, .3, lo, inner=False, reveal=CONCD); up = [(27.0, 83.9)]
     for u0, u1, z0, z1 in lo: gd.quad(NAVY, (x-.22, 21+u0, z0), (x-.22, 21+u1, z0), (x-.22, 21+u1, z1), (x-.22, 21+u0, z1), (1, 0, 0))
-    g.wall(CONC, (x, 48.0), (x, 83.9), Z1, Z2+.05, .3, [(2+3.42*i, 2+3.42*i+2.6, Z1+.9, Z2-.5) for i in range(10)], inner=False, reveal=CONCD)
+    m.cwall(x-.2, 81.1, -.65, .2, 2., 3.); g.wall(CONC, (x, 48.0), (x, 83.9), Z1, Z2+.05, .3, [(2+3.42*i, 2+3.42*i+2.6, Z1+.9, Z2-.5) for i in range(10)], inner=False, reveal=CONCD)
     for i in range(10): y = 50+3.42*i; gd.glazing((x-.2, y), (x-.2, y+2.6), Z1+.9, Z2-.5, 2, 2, BLK, PANE, .05, .08, solid=False); gd.quad(NAVY.k(1.2), (x-.5, y, Z1+.9), (x-.5, y+2.6, Z1+.9), (x-.5, y+2.6, Z2-.5), (x-.5, y, Z2-.5), (1, 0, 0))
     gd.glasswall([(x, 27.0+1.75*i) for i in range(13)], Z1, Z2, 1.75, [Z1+1.35, Z1+3.0], BLK, PANE, .07, .18); gd.glasswall([(61.4+i*2.03, 27.0) for i in range(5)], Z1, Z2, 2.03, [Z1+1.35, Z1+3.0], BLK, PANE, .07, .18); fins(gd, (x+.32, 27.0), (x+.32, 83.6), Z1, Z2, 1.71, .11, .42, WPS)
     g.flat(SOFF, sbox(x-.1, 27.0, LA-.5, LB-.5), Z2+.08, up=False); ribs(gd, x, 27.4, LA-.5, LB-.6, Z2+.08, 1.71, .28, 'a'); g.flat(SOFF, sbox(x-.1, 21, LA-.5, LB-.5), Z1B-.001, up=False)
@@ -142,7 +142,7 @@ def rear(m, g, gd):
     for h in sl+lo: gd.quad(NAVY, (q(h[0]), y-.22, h[2]), (q(h[1]), y-.22, h[2]), (q(h[1]), y-.22, h[3]), (q(h[0]), y-.22, h[3]), (0, 1, 0))
     gd.glazing((q(6.0), y-.2), (q(9.2), y-.2), -.45, 2.4, 3, 1, BLK, PANE, .06, .10, trans=[-.42, 1.75, 2.37]); gd.quad(DARK, (q(6.0), y-.9, -.45), (q(9.2), y-.9, -.45), (q(9.2), y-.9, 2.4), (q(6.0), y-.9, 2.4), (0, 1, 0)); gd.box(CONC, q(7.6), y+.9, 2.75, 4.6, 2.2, .16); gd.lamps([(q(6.6), y+.9), (q(8.6), y+.9)], 2.75, .09)
     for i in range(7): c = q(30.5+.6*(i+.5)); gd.box(plain(1, (110, 114, 116)), c, y-.18, -.35, .57, .06, 3.33)
-    m.cwall(q(32.6), y-.15, -.35, 4.2, .2, 3.4); gd.box(plain(1, (92, 96, 98)), q(48.1), y-.2, .1, 2.16, .06, 2.38); m.cwall(q(48.1), y-.15, .1, 2.2, .2, 2.4); m.spot('door', q(7.6), y+1.2, ground(q(7.6), y+1.2), -pi/2, what='artists entrance')
+    m.cwall(q(7.6), y-.2, -.45, 3.3, .2, 2.9); m.cwall(q(32.6), y-.15, -.35, 4.2, .2, 3.4); gd.box(plain(1, (92, 96, 98)), q(48.1), y-.2, .1, 2.16, .06, 2.38); m.cwall(q(48.1), y-.15, .1, 2.2, .2, 2.4); m.spot('door', q(7.6), y+1.2, ground(q(7.6), y+1.2), -pi/2, what='artists entrance')
     g.flat(SOFF, sbox(11, 82.9, LA-.5, LB-.05), Z2+.02, up=False) if False else None
 def roofplant(m, g, gd):
     r = random.Random(3); grey = plain(1, (196, 198, 196)); z = Z2T-.2
@@ -163,6 +163,7 @@ def light_panels(g, x0, y0, x1, y1, z, sx=2.1, sy=1.5, w=1.15, d=.26):
 def inside(m, g):
     """both foyers, first simple version (furniture in the next round)"""
     lo = Polygon([(1.6, 6.05), (56.2, 6.05), (56.2, 21.0), (1.6, 21.0)]); hl = holes(); g.flat(FLOOR, lo, .0, cell=2.4); m.cflat(lo, 0.); g.flat(SOFF, lo.difference(unary_union(hl)), Z1B-.02, up=False, cell=2.4)
+    hall = Polygon([(1.6, 21.0), (59.7, 21.0), (59.7, 6.2), (56.3, 6.2), (56.3, 20.9), (69.3, 20.9), (69.3, 83.7), (11.8, 83.7), (3.65, 37.8), (1.6, 26.8)]).buffer(0); g.flat(FLOOR.k(.8), hall, 0., cell=4.8); m.cflat(hall, 0.)      # the hall itself is not built: closed doors, but a floor instead of the dark layer below the houses
     BK = world(9, (224, 214, 198)); g.quad(BK, (56.2, 21, 0), (1.6, 21, 0), (1.6, 21, Z1B), (56.2, 21, Z1B), (0, -1, 0), 2.); m.cwall(29, 21.1, 0, 55, .2, Z1B); g.quad(BK, (1.6, 21, 0), (1.6, 6.1, 0), (1.6, 6.1, Z1B), (1.6, 21, Z1B), (1, 0, 0), 2.); g.quad(OAK, (56.2, 6.1, 0), (56.2, 21, 0), (56.2, 21, Z1B), (56.2, 6.1, Z1B), (-1, 0, 0), 2.); m.cwall(1.5, 13.5, 0, .2, 15, Z1B); m.cwall(56.3, 13.5, 0, .2, 15, Z1B)
     up = sbox(12.05, 2.45, 61.35, 27.0).union(sbox(1.6, 27.0, 12.05, 46)).union(sbox(61.35, 27, 69.3, 46)).difference(fan.buffer(.02)); carp = CARPET.tint(150, 70, 60); g.flat(FLOOR, up.difference(unary_union(hl)), Z1+.005, cell=2.4); g.flat(plain(0, (206, 200, 188)), up, Z2-.03, up=False, cell=2.4)
     for i in range(5): a, b = SCOR[i], SCOR[i+1]; g.quad(OAK, (*a, Z1), (*b, Z1), (*b, Z2), (*a, Z2), None, 2.); m.cwall((a[0]+b[0])/2, (a[1]+b[1])/2, Z1, hypot(b[0]-a[0], b[1]-a[1]), .3, Z2-Z1, math.atan2(b[1]-a[1], b[0]-a[0]))

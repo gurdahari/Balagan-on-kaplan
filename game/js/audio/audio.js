@@ -11,6 +11,8 @@ export { KIND };
 /** outside things are dulled in a closed car and indoors; the rest belongs to the player */
 export const OUTSIDE = ['world', 'cars', 'crowd', 'voice', 'amb'], INSIDE = ['body', 'ui', 'music', 'radio'];
 const GROUP = { world:'sfx', cars:'sfx', body:'sfx', ui:'sfx', crowd:'town', amb:'town', voice:'voice', music:'music', radio:'music' }, ALIAS = { out:'world', sfx:'body' }, WORLD = [...OUTSIDE, 'body', 'radio'];
+/** a file that need not exist: asked for once, null if it is not there */
+export const maybe = u => fetch(new URL(u, base)).then(r => r.ok ? r.json() : null).catch(() => null);
 const SMALL = 3e6;                                                  // decoded sounds above this many bytes may be thrown away again
 
 /** a running sound that can be moved and changed; while it is silent it costs nothing */
@@ -40,7 +42,7 @@ export class Sound {
   /** must be called from a click or key press */
   async start() {
     if (this.ctx) { if (!this.asleep) this.ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.build(new C({ latencyHint:'interactive' }));
-    try { this.idx = await loadJSON('assets/audio/audio.json'); this.pack = await loadJSON('assets/audio/sfx.pack.json').catch(() => null); this.ready = true; this.onready?.(); for (const f of this.wait || []) f(); this.wait = null; } catch (e) { console.warn('audio', e); }
+    try { const [idx, pack, crowd] = await Promise.all([loadJSON('assets/audio/audio.json'), maybe('assets/audio/sfx.pack.json'), maybe('assets/voice/crowd.json')]); this.idx = { ...idx, ...crowd }; this.pack = pack; this.ready = true; this.onready?.(); for (const f of this.wait || []) f(); this.wait = null; } catch (e) { console.warn('audio', e); }
   }
   /** calls f now or as soon as the sounds can be played */
   when(f) { if (this.ready) f(); else (this.wait ||= []).push(f); }
@@ -72,7 +74,7 @@ export class Sound {
   // ------------------------------------------------------------------ files
   get(name) {
     if (this.buf[name]) return this.buf[name]; const e = this.idx[name]; if (!e || !this.ctx) return Promise.resolve(null); const keep = b => { if (b && b.length*b.numberOfChannels*4 > SMALL) this.big.set(name, performance.now()); return b; };
-    if (this.pack?.[name]) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
+    if (this.pack?.[name] && !/voice\//.test(this.idx[name]?.file)) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
     return this.buf[name] = fetch(new URL('assets/audio/' + e.file, base)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(keep).catch(() => { this.buf[name] = null; return null; });
   }
   preload(list) { if (!this.ready) { this.when(() => this.preload(list)); return; } let i = 0; const f = () => { for (let k = 0; k < 3 && i < list.length; k++) this.get(list[i++]); if (i < list.length) setTimeout(f, 60); }; f(); }
@@ -86,7 +88,7 @@ export class Sound {
   chain(s, g, o) {
     const c = this.ctx, bus = this.bus[ALIAS[o.bus] || o.bus || 'world'] || this.bus.world; let out = g; if (o.x === undefined) { out.connect(bus); if (o.echo > 0) { const w = s.w = c.createGain(); w.gain.value = o.echo*.5; g.connect(w); w.connect(this.space.in); } return s; }
     const q = this.space.look(o.x, o.y, o.z, o.clear); if (o.move || q.cut < 14000) { const f = s.lp = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = .3; f.frequency.value = q.cut; g.connect(f); out = f; } if (o.echo > 0) { const w = s.w = c.createGain(); w.gain.value = this.space.send(o.echo, q, o); out.connect(w); w.connect(this.space.in); }
-    const p = s.pan = c.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 5; p.rolloffFactor = o.roll || 1.1; p.maxDistance = 1500; p.positionX.value = o.x; p.positionY.value = o.y; p.positionZ.value = o.z; out.connect(p); p.connect(bus); return s;
+    const p = s.pan = c.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = o.ref || 5; p.rolloffFactor = o.roll || 1.1; p.maxDistance = 1500; p.positionX.value = o.x; p.positionY.value = o.y; p.positionZ.value = o.z; if (o.cone) { p.coneInnerAngle = 130; p.coneOuterAngle = 260; p.coneOuterGain = .3; p.orientationX.value = o.cone.dirx; p.orientationY.value = -.1; p.orientationZ.value = o.cone.dirz; } out.connect(p); p.connect(bus); return s;
   }
   /** takes a finished source out of the graph */
   cut(s) { s.onended = null; try { s.disconnect(); s.g.disconnect(); s.lp?.disconnect(); s.pan?.disconnect(); s.w?.disconnect(); s.hp?.disconnect(); s.fx?.forEach(q => q.disconnect()); } catch {} }

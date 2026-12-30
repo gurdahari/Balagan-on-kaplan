@@ -1,80 +1,149 @@
-"""The people of the game who are heard, and who of them says which line. Knows nothing about speech programs: how a program makes the
-voice `m3` stands in voices_<engine>.json. Lines come from tools/dialogue/spoken.mjs (one entry per id and way of saying it)."""
-import hashlib, math
+"""The people of the game who are heard, who of them says which line, how it is meant, and how often it is heard. Knows nothing about speech programs:
+which voice of the library speaks for `m3` stands in voices_eleven.json and can be changed there at any time.
+Lines come from tools/dialogue/spoken.mjs (one entry per id and way of saying it)."""
+import collections, hashlib, math, re
 
-P = {}   # id -> sex, age, what to look for in a voice, the roles it suits (names of game/data/dialogue/cast.js), loud = can shout, w = how often it says lines that anybody can say
-def _p(id, sex, age, sound, roles='', loud=1, w=1., extra=False): P[id] = dict(id=id, sex=sex, age=age, sound=sound, roles=set(roles.split()), loud=loud, w=w, extra=extra)
-_p('m1', 'm', 'young', 'quick, light, a grin in it', 'student delivery scooter_rider waiter barista tel_aviv_hipster first_timer cyclist passenger olim_en influencer')
-_p('m2', 'm', 'young', 'hoarse, cocky, from the chest', 'thug delivery scooter_rider soldier_on_leave drummer rider_police activist_for')
-_p('m3', 'm', 'adult', 'sharp, nervous, high for a man', 'driver hitech resident neighbour cyclist customer photographer passer haredi wheelchair')
-_p('m4', 'm', 'adult', 'deep, broad, never in a hurry', 'driver truck guard bus_driver yasam medic garage passer ethiopian_israeli ambulance stage_hand')
-_p('m5', 'm', 'adult', 'dry, clear, ironic', 'driver hitech detective inspector reporter pharmacist cashier organiser passer activist_against customer')
-_p('m6', 'm', 'adult', 'gravel, cigarettes, market', 'taxi truck sherut garage shawarma falafel trader seller flag_seller thug parking_attendant builder')
-_p('m7', 'm', 'old', 'warm, slow, dry, a tractor man from a kibbutz', 'grandpa veteran resident neighbour pedestrian dog_walker homeless', w=.5)
-_p('m8', 'm', 'old', 'hoarse, short of breath, impatient', 'taxi sherut kiosk falafel_rival phone_repair bus_driver barber', w=.5)
-_p('f1', 'f', 'young', 'bright, fast, going up at the end', 'student influencer waiter barista first_timer passenger scooter_rider tourist clothes')
-_p('f2', 'f', 'young', 'low, cool, a little bored', 'tel_aviv_hipster delivery cyclist busker rider_police soldier_on_leave dog_walker drummer olim_ru')
-_p('f3', 'f', 'adult', 'sharp, cutting, very awake', 'driver neighbour hitech inspector resident customer reporter passer arab_israeli activist_against wheelchair')
-_p('f4', 'f', 'adult', 'low and hoarse, smokes, laughs easily', 'driver bus_driver kiosk seller corn_seller thug passer sabich olim_ru')
-_p('f5', 'f', 'adult', 'calm, dry, clear', 'driver medic pharmacist detective dispatcher organiser cashier water_volunteer passer guard ethiopian_israeli')
-_p('f6', 'f', 'adult', 'big, loud, from the balcony to the street', 'driver truck neighbour trader seller baker resident yasam passer activist_for religious_zionist cleaner')
-_p('f7', 'f', 'old', 'warm and deadly, every word an order', 'grandma baker neighbour', w=.5)
-_p('f8', 'f', 'old', 'thin, precise, never raises her voice', 'homeless olim_fr veteran customer pedestrian', loud=0, w=.4)
-# people with one job: only for lines of these roles
+P = {}   # id -> sex, age, sound, roles it suits (names of game/data/dialogue/cast.js), w = how often it says what anybody can say, clean = its owner wants no curses, extra = only for its roles
+def _p(id, sex, age, sound, roles='', w=1., clean=False, extra=False): P[id] = dict(id=id, sex=sex, age=age, sound=sound, roles=set(roles.split()), w=w, clean=clean, extra=extra)
+_p('m1', 'm', 'young', 'quick, warm, sure of himself', 'student delivery scooter_rider waiter barista first_timer passenger influencer drummer phone_repair')
+_p('m2', 'm', 'young', 'friendly, open, a little lazy', 'tel_aviv_hipster soldier_on_leave cyclist busker dog_walker clothes water_volunteer scooter_rider')
+_p('m3', 'm', 'adult', 'an ordinary man from the street', 'driver neighbour resident customer passer pedestrian wheelchair barber activist_for')
+_p('m4', 'm', 'adult', 'deep, in no hurry', 'driver truck guard bus_driver yasam garage passer stage_hand thug')
+_p('m5', 'm', 'adult', 'strong, a man who hosts his own podcast', 'driver hitech detective reporter customer passer organiser activist_against')
+_p('m6', 'm', 'adult', 'dark, from the market', 'taxi sherut truck shawarma falafel trader seller flag_seller builder thug kiosk')
+_p('m7', 'm', 'old', 'old, calm, dry', 'grandpa taxi veteran homeless resident pedestrian', w=.5, clean=True)
+_p('m8', 'm', 'old', 'old and cranky', 'falafel_rival kiosk homeless sherut veteran neighbour', w=.5)
+_p('m9', 'm', 'adult', 'middle voice, talks as in the lift', 'driver passenger neighbour parking_attendant customer passer resident cyclist sabich')
+_p('m10', 'm', 'adult', 'polished, sells', 'driver hitech trader seller corn_seller phone_repair host_shop influencer passer')
+_p('m11', 'm', 'adult', 'crisp, exact', 'inspector pharmacist cashier dispatcher reporter photographer driver passer haredi')
+_p('m12', 'm', 'adult', 'calm, helpful', 'medic ambulance guard cleaner ethiopian_israeli organiser passer water_volunteer')
+_p('m13', 'm', 'adult', 'kind', 'religious_zionist dog_walker baker tourist passer', w=.5)
+_p('f1', 'f', 'young', 'warm, fast', 'student influencer waiter barista passenger scooter_rider driver first_timer')
+_p('f2', 'f', 'young', 'natural, talks to everybody', 'delivery cyclist dog_walker drummer clothes water_volunteer soldier_on_leave passer')
+_p('f3', 'f', 'adult', 'charming, cutting', 'driver neighbour resident customer cashier passer wheelchair activist_against pharmacist')
+_p('f4', 'f', 'adult', 'grown-up, lively, loud from the balcony', 'driver neighbour trader seller baker resident corn_seller kiosk passer activist_for sabich thug truck')
+_p('f5', 'f', 'adult', 'calm, caring', 'medic ambulance dispatcher organiser cleaner passer ethiopian_israeli guard')
+_p('f6', 'f', 'young', 'light, exact', 'hitech reporter inspector photographer passenger customer detective passer')
+_p('f7', 'f', 'old', 'warm old lady, every word an order', 'grandma neighbour baker', w=.5, clean=True)
+_p('f8', 'f', 'old', 'old, thin, awake', 'homeless veteran customer pedestrian kiosk', w=.5)
+_p('f9', 'f', 'young', 'soft, everything matters', 'tel_aviv_hipster busker', w=.4)
+_p('f10', 'f', 'adult', 'clear, friendly', 'driver parking_attendant bus_driver garage stage_hand religious_zionist passer yasam rider_police')
+# people who grew up with another language: any job, any opinion
+_p('ar_m', 'm', 'adult', 'from Jaffa', 'shawarma garage barber builder pharmacist', w=.5)
+_p('ar_f', 'f', 'adult', 'from Haifa, quick, ironic, warm', 'arab_israeli pharmacist', w=.5)
+_p('ru_m', 'm', 'adult', 'from Kharkiv, thirty years here', 'guard driver', w=.4)
+_p('ru_f', 'f', 'adult', 'low, flat, nothing surprises her', 'olim_ru cashier', w=.4)
+_p('fr_f', 'f', 'old', 'from Lyon, elegant', 'olim_fr', w=.2)
+_p('en_m', 'm', 'young', 'from Toronto, polite', 'olim_en tourist', w=.2)
+# one job only
 _p('hero', 'm', 'adult', 'the player: around thirty, dry, quick, tired of everything, likeable', 'hero', extra=True)
-_p('cop_m', 'm', 'adult', 'officer: official on top, tired underneath, gets through a megaphone', 'police yasam dispatcher inspector', extra=True)
-_p('cop_f', 'f', 'adult', 'officer: firm, quick, dry', 'police dispatcher inspector rider_police', extra=True)
-_p('stage_f', 'f', 'adult', 'host and speaker on a big stage, carries a street', 'host speaker', extra=True)
-_p('stage_m', 'm', 'adult', 'host and speaker on a big stage, warm and big', 'host speaker', extra=True)
-_p('dj', 'm', 'adult', 'late-night radio: deep, close to the microphone, amused', 'dj radio_host', extra=True)
+_p('cop_m', 'm', 'adult', 'official on top, tired underneath, gets through a megaphone', 'police yasam dispatcher rider_police', extra=True)
+_p('cop_f', 'f', 'adult', 'firm, clear, calms people', 'police dispatcher rider_police', extra=True)
+_p('stage_f', 'f', 'adult', 'carries a street', 'host speaker', extra=True)
+_p('stage_m', 'm', 'adult', 'carries a street, warm', 'host speaker', extra=True)
+_p('dj', 'm', 'adult', 'late-night radio, amused', 'dj radio_host', extra=True)
 
-# how often a line of this kind is heard = in how many voices it is wanted: 4 all the time ... 1 rarely. A kind that is not here: 2 for anybody's lines, 1 for lines of a role
-OFTEN = dict(cutoff=4, horn=3, green=3, crash_small=3, retort=3, steal=3, bump=4, near=4, greet=3, fight_before=3, fight_during=4, fight_lose=3, fight_watch=4, fight_weapon=3, fight_gun=3,
-  pol_stop=2, pol_chase=2, pol_mega=2, pol_barrier=2, scooter=2)
+# how often a line of this kind is heard in an hour of play, roughly; it is shared by all lines of the kind. Not here: 1.5. b_ = short remarks of data/people.js, wt_ eat_ nb_ pol_ fr_ me_ = in restaurants (data/menu.js)
+HEARD = dict(near=12, bump=12, horn_foot=9, witness=8, hurt_seen=8, hit_me=8, b_near=12, b_bump=12, b_horn=9, b_crash=8, b_hurt=8, b_hitme=8, b_fight=6, b_greet=6, b_table=12, b_bar=8, b_wait=6, b_steal=5, b_terrace=3, b_rain=3,
+  fight_watch=7, fight_during=7, cutoff=9, horn=7, blocked=8, green=6, crash_small=6, crash_big=4, retort=5, steal=4, parking=3, siren=3, scooter=3, taxi=2, greet=5, p_tease=5, p_chat=6, h_crash=6, h_hurt=5, re_greet=5, re_insult=5,
+  fight_before=5, fight_lose=3, fight_weapon=3, fight_gun=3, pol_stop=4, pol_chase=5, pol_arrest=3, pol_mega=3, pol_radio=3, h_steal=4, h_drive=4, h_idle=3, h_fall=3, h_police=3, say_greet=3, say_insult=3, say_curse=3,
+  wt_menu=3, wt_order=3, wt_food=3, wt_drink=2, wt_check=2, wt_bill=3, wt_tip_ok=2, wt_tip_none=2, wt_dash=2, wt_wait=2, eat_free=3, eat_full=2, togo=3)
+CIRCLE = 'm1 m3 m5 m9 m10 m2 f1 f3 f4 f2 f6 f10'.split()   # the voices most people in the street get. Whoever has spoken keeps his voice, so each of these needs something to say at every everyday moment
+DAILY = 5                                   # heard this often = everyday: every voice of the circle gets a line of the kind
+RARE = {'pmg_07', 'pmg_13', 'pmg_14'}       # long, once in an evening
+SHY = 40                                    # a line longer than this many letters counts less
 
 def h(*a): return (int.from_bytes(hashlib.sha1('|'.join(map(str, a)).encode()).digest()[:7], 'big')+.5)/2**56
 def anybody(u): return not [w for w in u['who'] if w != 'neutral']
-def wanted(u): return 1 if u['file'] == 'hero' else OFTEN.get(u['kind'], 2 if anybody(u) and u['type'] == 'line' else 1)
+def hot(u): return bool(u.get('shout')) or (u.get('mood') or 0) >= .6
+CALM = {'road', 'people', 'menu'}          # drivers, passers-by, waiters
+def model(u, crowd=()):
+    """v4 for what carries the game: hero, missions, stage, fights, whatever is shouted or cried; Turbo, half the price, for passers-by, drivers, shops, phones and announcements. crowd = the other lines of a conversation, it gets one model as a whole"""
+    L = [u, *crowd]; mood = sum(q.get('mood') or 0 for q in L)/len(L); loud = sum(bool(q.get('shout')) for q in L)/len(L)
+    if u['type'] in ('phone', 'ad'): return 'turbo'
+    if u['type'] == 'talk': return 'v4' if any('hero' in q['who'] for q in L) or mood >= .6 or loud >= .34 or any(re.search('cry|sob|scream', q.get('act') or '') for q in L) else 'turbo'
+    return 'v4' if u['file'] in ('hero', 'missions', 'fight', 'speeches', 'songs') or 'hero' in u['who'] or u['type'] == 'speech' or u['file'] not in CALM and u['kind'] != 'pol_mega' and loud and mood >= .5 else 'turbo'
+def direct(u, v):
+    """the text with its stage directions. The writer's own word (act) wins; else mood and shout. v = entry of the voice table"""
+    m, a = u.get('mood') or 0, u.get('act')
+    how = a or ('shouting furiously' if u.get('shout') and m >= .8 else 'shouting angrily' if u.get('shout') and m >= .5 else 'shouting' if u.get('shout') else 'furious' if m >= .8 else 'angry' if m >= .6 else 'annoyed' if m >= .45 else '')
+    tag = ', '.join(w for w in (v.get('tag'), how) if w); return (f'[{tag}] ' if tag else '')+(u.get('say') or u['he'])
 
-def fit(p, who, sex, age, shout, roles):
+def fit(p, who, sex, age, hot_, roles):
     """how well a person suits a line, 0 = not at all. roles = cast.js, for roles that nobody in P has"""
-    if sex and p['sex'] != sex or shout and not p['loud']: return 0
+    if sex and p['sex'] != sex or hot_ and p['clean']: return 0
     who = [w for w in who if w != 'neutral']
-    if not who: return 0 if p['extra'] or age == 'old' and p['age'] != 'old' or age == 'young' and p['age'] != 'young' else p['w']
+    if not who: return 0 if p['extra'] or age and p['age'] != age or not age and p['age'] == 'old' and p['w'] < .5 else p['w']
     if p['roles'] & set(who): return (3 if p['extra'] else 1)*(1 if not age or p['age'] == age else .3)
     return 0 if p['extra'] or any(set(who) & q['roles'] for q in P.values()) else .5 if any(roles.get(w, {}).get('age', p['age']) == p['age'] for w in who) else .05
-def rank(key, who, sex=None, age=None, shout=False, roles={}, taken=()):
+def rank(key, who, sex=None, age=None, hot_=False, roles={}, taken=()):
     """everybody who could say it, best first. The order hangs only on the line and the person: new lines never move old ones"""
-    C = [(fit(p, who, sex, age, shout, roles), p) for p in P.values() if p['id'] not in taken]
-    if not any(k for k, _ in C): C = [(1 if not p['extra'] and (not sex or p['sex'] == sex) else 0, p) for p in P.values() if p['id'] not in taken]
+    C = [(fit(p, who, sex, age, hot_, roles), p) for p in P.values() if p['id'] not in taken]
+    if not any(k for k, _ in C): C = [(1 if not p['extra'] and not (hot_ and p['clean']) and (not sex or p['sex'] == sex) else 0, p) for p in P.values() if p['id'] not in taken]
     return [p for _, p in sorted(((math.log(h(key, p['id']))/k, p) for k, p in C if k), key=lambda q: -q[0])]
 
-def takes(units, roles={}, files=None):
-    """the list of recordings [{ id, voice, to, level, u }]: level 1 = every line once, 2 = the other sex and the other person addressed, 3 and 4 = more voices for what is heard often"""
-    ways, talks, out = {}, {}, []
-    for u in units:
-        if not files or u['file'] in files or u['kind'] in files: ways.setdefault(u['id'], []).append(u)
+# the people of the missions: one voice for each, the same in every chapter (names of game/data/missions/cast.js; me = hero). radio = the woman who reads the news, blue and white = calls from the crowd
+PART = dict(me='hero', mazal='f7', dubi='m7', rita='f4', gabi='m5', moti='m6', tal='m4', tomer='m9', nati='m1', shira='f1', yair='m2', gadi='m8', rafi='m3', hana='f3', shimon='m13', roni='f5', ofer='ru_m', sigal='f6', dor='m12', noa='f2', boaz='m10', zvika='m11', radio='f10', stage='stage_m', blue='f9', white='ar_m', cop='cop_m', extra='m3', samira='ar_f', doc='dj', cop2='cop_f')
+def takes(units, roles={}, done=(), rates={}, scenes=None):
+    """the list of recordings [{ id, voice, to, level, u, heard }]: level 1 = every line once, as said to a man (the player is one); 2 = everyday lines a second time, until every voice of the circle has one of the kind; 9 = as said to a woman.
+    Lines of a kind are dealt evenly over all who suit them. done = names of recordings that exist, id|voice|to: those keep their voice"""
+    ways, talks, kinds, out, has, weight, old = {}, {}, collections.OrderedDict(), [], collections.Counter(), collections.Counter(), {}
+    for u in units: ways.setdefault(u['id'], []).append(u)
     def way(id, sex, to): return next((u for u in ways[id] if u['sex'] in (sex, 'any') and u['to'] in (to, 'any')), None)
-    def put(id, p, to, level):
-        u = way(id, p['sex'], to); two = u and u['to'] != 'any' and any(q['to'] not in ('any', to) and q['sex'] in (p['sex'], 'any') for q in ways[id])
-        if u: out.append(dict(id=id, voice=p['id'], to=to if two else None, level=level, u=u))
-        return two
+    def put(id, v, to, level):
+        u = way(id, P[v]['sex'], to)
+        if not u: return False
+        two = u['to'] != 'any' and any(q['to'] not in ('any', to) and q['sex'] in (P[v]['sex'], 'any') for q in ways[id]); talk = u['type'] == 'talk' and u.get('people', 2) > 1
+        f = HEARD.get(u['kind'], 1.5)/len(kinds[u['kind']])*(.15 if id in RARE else 1)*min(1, (SHY/max(1, len(u['he'])))**.5) if not talk else .1+rates.get(u['kind'], .5)**3*.4
+        out.append(dict(id=id, voice=v, to=to if two else None, level=level, u=u, heard=f*{1:1, 2:.6, 9:.03}[level])); return two
+    scenes = scenes or dict(cast={}, lines={}); part = {i:q for i, q in scenes['lines'].items() if i in ways}
     for id, L in ways.items():
-        u = L[0]
-        if u['type'] in ('talk', 'ad') and u.get('people', 2) > 1: talks.setdefault(u['kind'], []).append(id); continue
-        sexes = {q['sex'] for q in L}; sex = None if len(sexes) > 1 or 'any' in sexes else u['sex']; age = u['age'] if u['age'] != 'adult' else None; n = wanted(u)
-        R = [P['hero']] if u['file'] == 'hero' else rank(u['kind'] if u['type'] in ('phone', 'speech') else id, u['who'], sex, age, u.get('shout'), roles); j = 0; last = None
-        while R and j < n:
-            p = R.pop(next((i for i, q in enumerate(R) if not last or q['sex'] != last), 0)); j += 1; last = p['sex']; to = 'm' if way(id, p['sex'], 'm') else 'f'
-            if put(id, p, to, j) and j < 3: put(id, p, 'f', j+1)
+        if id not in part: (talks if L[0]['type'] in ('talk', 'ad') and L[0].get('people', 2) > 1 else kinds).setdefault(L[0]['kind'], []).append(id)
+    for n in sorted(done):
+        id, v, to = n.split('|')
+        if id in ways and v in P and not to == 'f' and v not in old.setdefault(id, []): old[id].append(v); k = ways[id][0]['kind']; has[k, v] += 1; weight[v] += len(ways[id][0]['he'])
+    for kind, ids in kinds.items():
+        one = ways[ids[0]][0]['type'] in ('phone', 'speech')                          # one voice for all of it
+        for id in ids:
+            L = ways[id]; u = L[0]; sexes = {q['sex'] for q in L}; sex = None if len(sexes) > 1 or 'any' in sexes else u['sex']; age = u['age'] if u['age'] != 'adult' else None; loud = hot(u) and u['file'] not in CALM
+            if u.get('part') in PART: V = [PART[u['part']]]
+            elif u['file'] == 'hero' or 'hero' in u['who']: V = ['hero']
+            elif one: V = old.get(ids[0]) or [rank(kind, u['who'], sex, age, any(hot(ways[i][0]) for i in ids), roles)[0]['id']]
+            elif id in old: V = old[id]
+            else:
+                C = [(fit(p, u['who'], sex, age, loud, roles), v) for v, p in P.items()]; C = [q for q in C if q[0]] or [(1, p['id']) for p in rank(id, u['who'], sex, age, loud, roles)]; top = max(k for k, _ in C); C = [q for q in C if q[0] > top*.12]
+                V = [min(C, key=lambda q: ((has[kind, q[1]]+1)/q[0], weight[q[1]]/q[0], h(id, q[1])))[1]]
+            for j, v in enumerate(V):
+                if id not in old: has[kind, v] += 1; weight[v] += len(u['he'])
+                to = 'm' if way(id, P[v]['sex'], 'm') else 'f'
+                if put(id, v, to, 1 if j == 0 else 2) and j == 0 and to == 'm': put(id, v, 'f', 9)
+        if one or HEARD.get(kind, 0) < DAILY or not all(anybody(ways[i][0]) for i in ids[:3]) or ways[ids[0]][0]['file'] in ('hero', 'protest'): continue
+        n = collections.Counter(t['id'] for t in out if t['u']['kind'] == kind)
+        for v in CIRCLE:
+            if has[kind, v]: continue
+            C = [i for i in ids if anybody(ways[i][0]) and way(i, P[v]['sex'], 'm') and ways[i][0]['age'] in ('adult', P[v]['age'])]
+            if C: i = min(C, key=lambda i: (n[i], len(ways[i][0]['he']) > 60, h(i, v))); n[i] += 1; has[kind, v] += 1; weight[v] += len(ways[i][0]['he']); put(i, v, 'm', 2)
+    parts = collections.Counter()
+    def choose(key, who, sex, age, loud, taken, letters, part=False):
+        """of the nine who suit best the one with the least to say so far; part = in a street scene: whoever has had one steps back"""
+        L = rank(key, who, sex, age, loud, roles, taken)[:9]; v = min(L, key=lambda p: ((weight[p['id']]+(3000 if part else 400))*(1+parts[p['id']]*part)/((fit(p, who, sex, age, loud, roles) or .02)**(.5 if part else 1)), p['id']))['id']; weight[v] += letters; parts[v] += part; return v
+    for sc, C in scenes['cast'].items():                                                # street scenes: every part has one voice of its own
+        mine = [i for i, q in part.items() if q[0] == sc]; V = {'me':'hero'}; words = {r:sum(len(ways[i][0]['he']) for i in mine if part[i][1] == r) for r in C}; heat = sum(ways[i][0].get('mood') or 0 for i in mine)/max(1, len(mine)); loud = sum(bool(ways[i][0].get('shout')) for i in mine)/max(1, len(mine)); md = 'v4' if heat >= .42 or loud >= .2 else 'turbo'
+        for r in sorted(C, key=lambda r: C[r]['sex'][0] in '!='):
+            c = C[r]; s = c['sex']; o = P[V[s[1:]]]['sex'] if s[0] in '!=' and s[1:] in V else None; sex = s if s in ('m', 'f') else o if o and s[0] == '=' else {'m':'f', 'f':'m'}.get(o); own = [i for i in mine if part[i][1] == r]
+            was = next((v for i in own for v in old.get(i, [])), None); parts[was] += 1; V[r] = was or choose(f'{sc}/{r}', [c['who']] if c.get('who') else ['neutral'], sex, c.get('age') if c.get('age') != 'adult' else None, any(hot(ways[i][0]) for i in own), V.values(), words[r], True)
+        for n, i in enumerate(mine):
+            r, t = part[i][1:]; v = V.get(r) or V.setdefault('*', None) or choose(f'{sc}/*', ['neutral'], None, None, False, [x for x in V.values() if x], 40); V[r] = v; to = P[V[t]]['sex'] if V.get(t) else 'm'; u = way(i, P[v]['sex'], to) or ways[i][0]
+            two = u['to'] != 'any' and len({q['to'] for q in ways[i] if q['sex'] in (P[v]['sex'], 'any')}) > 1; out.append(dict(id=i, voice=v, to=u['to'] if two else None, level=1, u=u, heard=.45, scene=None if v == 'hero' else sc, n=n, model='v4' if v == 'hero' else md))
     for kind, ids in talks.items():
         cast = {}
         for id in ids:
             u = ways[id][0]; k = u.get('person', 0)
             if k in cast: continue
-            sexes = {q['sex'] for i in ids for q in ways[i] if q.get('person', 0) == k and q['sex'] != 'any'}; sex = sexes.pop() if len(sexes) == 1 else None
-            cast[k] = P['hero'] if 'hero' in u['who'] else rank(f'{kind}/{k}', u['who'], sex, u['age'] if u['age'] != 'adult' else None, any(ways[i][0].get('shout') for i in ids), roles, [p['id'] for p in cast.values()])[0]
+            mine = [i for i in ids if ways[i][0].get('person', 0) == k]; sexes = {q['sex'] for i in mine for q in ways[i] if q['sex'] != 'any'}; sex = sexes.pop() if len(sexes) == 1 else None; was = next((v for i in mine for v in old.get(i, []) if v not in cast.values()), None)
+            cast[k] = 'hero' if 'hero' in u['who'] else was or choose(f'{kind}/{k}', u['who'], sex, u['age'] if u['age'] != 'adult' else None, any((ways[i][0].get('mood') or 0) >= .6 for i in mine), cast.values(), sum(len(ways[i][0]['he']) for i in mine))
         for id in ids:
-            k = ways[id][0].get('person', 0); others = [p for q, p in cast.items() if q != k]; to = others[0]['sex'] if len(others) == 1 else 'm'
-            u = way(id, cast[k]['sex'], to) or way(id, cast[k]['sex'], 'm') or way(id, cast[k]['sex'], 'f') or ways[id][0]; out.append(dict(id=id, voice=cast[k]['id'], to=None, level=1, u=u))
+            k = ways[id][0].get('person', 0); others = [v for q, v in cast.items() if q != k]; to = P[others[0]]['sex'] if len(others) == 1 else 'm'; v = cast[k]; u = way(id, P[v]['sex'], to) or way(id, P[v]['sex'], 'm') or way(id, P[v]['sex'], 'f') or ways[id][0]
+            out.append(dict(id=id, voice=v, to=None, level=1, u=u, heard=.1+rates.get(kind, .5)**3*.4))
+    for t in out: t['model'] = t.get('model') or model(t['u'], [ways[i][0] for i in talks.get(t['u']['kind'], ()) if i != t['id']] if t['u']['type'] == 'talk' else ())
     return out

@@ -18,12 +18,12 @@ export const SPEC = {
   watercannon:{ mass:18500, kw:300, nm:1800, idle:600, red:2200, peak:1200, gears:[6.6,4.1,2.6,1.7,1.2,.85], final:5.1, drive:.4, mu:.8, cg:1.35, front:.48, cda:7.4, fF:1.35, fR:1.4, arbF:26e4, arbR:26e4, top:92, steer:42, toughness:9, geo:{len:8.6,wid:2.55,hei:3.6,wb:4.6,track:2.1,r:.56} },
   kiosk_truck:{ base:'van', mass:3300, kw:95, top:120 },
   cart:    { mass:28, kw:0, nm:0, gears:[1], final:1, drive:1, mu:.4, cg:.45, front:.5, cda:.3, fF:4, fR:4, arbF:0, arbR:0, top:20, geo:{len:.95,wid:.58,hei:1.02,wb:.6,track:.45,r:.06} },
-  // two wheels
-  scooter: { bike:1, mass:125, rider:75, kw:9.5, nm:12, ev:1, gears:[7.5], final:1, red:9000, drive:1, mu:.95, cg:.55, front:.46, cda:.6, fF:1.9, fR:2.0, top:98, steer:38, geo:{len:1.95,wid:.7,hei:1.15,wb:1.35,track:0,r:.25} },
-  motorbike:{ bike:1, mass:198, rider:75, kw:70, nm:87, idle:1200, red:10500, peak:7500, gears:[2.9,2.05,1.65,1.4,1.23,1.1], final:4.9, shift:.1, drive:1, mu:1.12, cg:.6, front:.5, cda:.5, fF:2.0, fR:2.1, top:218, steer:32, geo:{len:2.1,wid:.78,hei:1.12,wb:1.44,track:0,r:.31} },
-  policebike:{ base:'motorbike', mass:235, kw:78 },
-  escooter:{ bike:1, mass:19, rider:72, kw:.75, nm:18, ev:1, gears:[1.5], final:1, red:2000, drive:1, mu:.8, cg:.75, front:.45, cda:.55, fF:3, fR:3, top:27, steer:45, geo:{len:1.2,wid:.5,hei:1.2,wb:.92,track:0,r:.125} },
-  bicycle: { bike:1, mass:14, rider:72, kw:.42, nm:42, ev:1, gears:[1.05], final:1, red:900, drive:1, mu:.85, cg:.85, front:.45, cda:.5, fF:4, fR:4, top:34, steer:45, geo:{len:1.75,wid:.6,hei:1.05,wb:1.05,track:0,r:.34} },
+  // two wheels: lat .. toss belong to js/phys/bike.js (what they mean stands there)
+  scooter: { bike:1, mass:125, rider:75, kw:9.5, nm:14, ev:1, gears:[7.5], final:1, red:9000, drive:1, mu:1.02, cg:.55, front:.46, cda:.6, fF:2.1, fR:2.2, top:98, steer:41, lat:13.4, tilt:.86, flick:4, stop:12, lift:[0, .24], tail:[.06, .18], toss:6.2, geo:{len:1.95,wid:.7,hei:1.15,wb:1.35,track:0,r:.25} },
+  motorbike:{ bike:1, mass:198, rider:75, kw:70, nm:87, idle:1200, red:10500, peak:7500, gears:[2.9,2.05,1.65,1.4,1.23,1.1], final:4.9, shift:.1, drive:1, mu:1.18, cg:.6, front:.5, cda:.5, fF:2.1, fR:2.2, top:218, steer:38, lat:15.2, tilt:.87, flick:3.7, stop:14.6, pull:10, lift:[.16, .62], tail:[.13, .42], toss:7.2, geo:{len:2.1,wid:.78,hei:1.12,wb:1.44,track:0,r:.31} },
+  policebike:{ base:'motorbike', mass:235, kw:78, lift:[.08, .4], flick:3.4 },
+  escooter:{ bike:1, mass:19, rider:72, kw:.7, nm:22, ev:1, gears:[1.5], final:1, red:2000, drive:1, mu:.9, cg:.85, front:.45, cda:.55, fF:2.6, fR:2.6, top:25, steer:45, lat:6.4, tilt:.9, flick:3.4, stop:6.8, lift:[0, .12], tail:[.05, .1], toss:4.8, geo:{len:1.2,wid:.5,hei:1.2,wb:.92,track:0,r:.125} },
+  bicycle: { bike:1, mass:14, rider:72, kw:.42, nm:42, ev:1, gears:[1.05], final:1, red:900, drive:1, mu:.95, cg:.9, front:.45, cda:.5, fF:2.8, fR:2.8, top:27, sprint:1.45, man:[380, 900], push:3.4, steer:48, lat:8.4, tilt:.9, flick:3.8, stop:8.4, lift:[0, .5], tail:[.08, .3], toss:5.2, geo:{len:1.75,wid:.6,hei:1.05,wb:1.05,track:0,r:.34} },
 };
 export function spec(type) {
   let s = SPEC[type] || SPEC.sedan;

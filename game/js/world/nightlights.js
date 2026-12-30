@@ -12,7 +12,7 @@ export class NightLights {
     const white = blob(23, [196,180,150]), warm = blob(20, [190,128,66]), small = blob(12, [150,116,74]), tall = blob(44, [205,198,180]), stop = blob(8, [190,190,180]), shop = blob(8, [150,122,86]), K = this.g.props.k, put = (b, px, pz) => x.drawImage(b, (px-R.x)/M2-b.width/2, (pz-R.y)/M2-b.height/2);
     const G = this.g.graph; for (const [n, f] of [['lamp', t => { const big = t.vv || hash(t.i, 3) < .55; return big ? white : warm; }], ['lamp2', () => small], ['lampH', () => tall], ['busstop', () => stop]]) for (const F of K[n] || []) for (const t of F.items) put(f(t), t.x+(n === 'lamp' ? Math.sin(t.yaw)*1.5 : 0), t.z+(n === 'lamp' ? Math.cos(t.yaw)*1.5 : 0));
     for (const s of this.g.buildings.shopfronts || []) { const px = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), pz = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(px) && Number.isFinite(pz) && hash(Math.round(px*7), Math.round(pz*3)) < .75) put(shop, px+(s.nx ?? 0)*2.5, pz+(s.nz ?? 0)*2.5); }
-    const eat = blob(8, [128,92,54]), shut = blob(7, [104,84,58]); x.globalCompositeOperation = 'lighten'; for (const u of this.g.buildings.units || []) if (u.u.open) put(KINDS[u.u.kind].dine ? eat : shut, u.x+u.nx*2.2, u.z+u.nz*2.2); x.globalCompositeOperation = 'lighter';
+    const eat = blob(8, [128,92,54]), shut = blob(7, [104,84,58]); x.globalCompositeOperation = 'lighten'; for (const u of this.g.buildings.units || []) if (u.u.open) put(KINDS[u.u.kind].dine ? eat : shut, u.x+u.nx*2.2, u.z+u.nz*2.2); const terrace = blob(11, [226,164,92]); for (const q of this.g.dining?.at.keys() || []) put(terrace, q.x+q.nx*2.9, q.z+q.nz*2.9); /* lamps under the awnings of restaurants with tables outside */ x.globalCompositeOperation = 'lighter';
     // many lamps close together brighten the street less and less, like the eye sees it
     { const im = x.getImageData(0, 0, W, H), d = im.data, C = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) { const v = i/127.5; C[i] = 255*1.12*v/(v+.74); } for (let i = 0; i < d.length; i += 4) { d[i] = C[d[i]]; d[i+1] = C[d[i+1]]; d[i+2] = C[d[i+2]]; } x.putImageData(im, 0, 0); }
     this.cv = cv; this.blob = blob;
@@ -35,6 +35,7 @@ export class NightLights {
   }
   update() {
     const g = this.g, R = g.R, cam = R.cam.position, night = U.uNight.value; this.n = 0; const C = g.cars, d2 = c => (c.x-cam.x)**2+(c.z-cam.z)**2; if (C) { for (const c of C.active) if (c.lights || c.brake || c.siren) this.car(c, night > .3 && d2(c) < 90*90); for (const c of C.traffic) if (!c.v && c.lights && d2(c) < 380*380) this.car(c, night > .3 && d2(c) < 90*90); for (const c of C.loose) if (!c.v && !c.gone && c.siren && d2(c) < 460*460) this.car(c, false); }
+    g.rally?.glow?.(this);
     this.q.instanceCount = this.n; if (this.n) for (const a of [this.A, this.B, this.C]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n*4); a.needsUpdate = true; }
     // the player's own beams are a real light
     const pc = g.player?.car, s = R.spot; if (pc?.lights && pc.v) { const v = pc.v, m = g.look.model(pc.type), l = m.len*.5; s.position.set((v.ix ?? v.x)+v.fx*l+v.ux*.75, (v.iy ?? v.y)+v.fy*l+v.uy*.75, (v.iz ?? v.z)+v.fz*l+v.uz*.75); s.target.position.copy(s.position).add(new THREE.Vector3(v.fx*20, v.fy*20-1.7, v.fz*20)); s.target.updateMatrixWorld(); s.intensity = 40+night*120; } else s.intensity = 0;

@@ -2,21 +2,22 @@
 import { THREE } from '../render/shared.js';
 import { clamp, damp } from '../core/util.js';
 import { lang } from '../core/i18n.js';
-import { JOIN } from '../../data/rally.js';
+import { JOIN, word } from '../../data/rally.js';
 import { MV } from './moves.js';
-const fr = v => v-Math.floor(v), any = L => L[Math.floor(Math.random()*L.length)], ACTS = ['chant','clap','jump','light','flag','heckle'], CLIP = { chant:'chant_fist', clap:'clap_1', jump:'jump_chant', light:'phone_light', flag:'flag_big' }, SEED = .37, DS = -1;
+const fr = v => v-Math.floor(v), any = L => L[Math.floor(Math.random()*L.length)], ACTS = ['chant','clap','jump','light','flag','heckle'], CLIP = { chant:'chant_fist', clap:'clap_1', jump:'jump_chant', light:'phone_light', flag:'flag_big' }, SEED = .37, DS = -1, ORDER = [0, 2, 4, 1, 3, 5]; // the order of the chips: chant, jump, flag; then clap, light, heckle
 export class Join {
-  constructor(r) { this.r = r; this.g = r.g; this.fame = 0; this.temper = 0; this.k = null; this.t = 0; this.tip = 0; }
+  constructor(r) { this.r = r; this.g = r.g; this.fame = 0; this.temper = 0; this.k = null; this.t = 0; this.tip = 0; this.all = 0; this.page = 0; this.room = 3; }
   /** the player stands in the crowd and has the hands free */
   get in() { const P = this.g.player, p = P.pos; return this.r.on && this.g.state === 'play' && !P.car && P.alive && !P.seq && !P.up && !P.hero.rag && this.r.crowd.inside(p.x, p.z, 4); }
-  hint() { return this.in && (this.tip > 0 || this.g.touch?.on) ? JOIN.keys.map((q, i) => [String(i+1), q[lang() === 'en' ? 1 : 0]]) : null; }
+  /** at most four chips together with the n that stand there already (enter, action key): the usual ones and "more", which shows the others for some seconds */
+  hint(n = 0) { if (!this.in || !(this.tip > 0 || this.g.touch?.on)) return null; const e = lang() === 'en' ? 1 : 0, m = this.room = Math.max(1, 3-n), p = this.all > 0 ? this.page : 0; return [...ORDER.slice(p*m, p*m+m).map(i => [String(i+1), JOIN.keys[i][e]]), ['7', ((p+1)*m < 6 ? JOIN.more : JOIN.back)[e]]]; }
   stop() { const a = this.g.player.hero.an; a.layer('join', null); if (this.k === 'flag') this.r.crowd.mine(false); if (this.lamp) this.lamp.visible = false; this.k = null; this.wave = null; }
   clear() { this.stop(); this.lamp?.removeFromParent(); this.lamp = null; this.tip = 0; this.seen = false; }
   // ------------------------------------------------------------------ the six keys
   do(k) {
     const g = this.g, C = this.r.crowd, hero = g.player.hero; this.tip = Math.max(this.tip, 6); if (this.k === k && (k === 'light' || k === 'flag')) { this.stop(); return; } if (g.time < (this.busy || 0)) return; this.stop(); this.busy = g.time+.5;
     if (k === 'heckle') { this.heckle(); return; } if (k === 'jump' && g.player.speed < .5) hero.an.play(CLIP.jump, { fade:.12, restart:true }); else hero.an.layer('join', CLIP[k], { mask:'upper', once:false, restart:true, fade:.18 }); this.k = k; this.t = 0; this.end = k === 'light' || k === 'flag' ? 1e9 : k === 'chant' ? 5.2 : 3.4; this.name = null; if (k === 'flag') { C.mine(true); g.sound.play('whoosh_1', { vol:.3 }); }
-    if (k === 'chant') { const L = this.r.R.chants.filter(n => n !== 'chant_oh' && n !== this.last); this.name = this.last = any(L); this.shout(this.r.R.words[this.name], 2600); }
+    if (k === 'chant') { const L = this.r.heard().filter(n => n !== this.last); this.name = this.last = any(L); this.shout(word(this.name), 2600); }
     // who joins: more people when nobody is speaking, and more for somebody who has started something before
     const busy = this.r.act === 'answer' || this.r.act === 'line'; if (k === 'chant' && busy && this.r.presence > .5) { this.shush(); return; } const p0 = { chant:.42, clap:.55, jump:.40, light:.30, flag:0 }[k]+this.fame*.35; this.wave = { k, got:0, need:7, p:p0, at:g.time+.55, n:0 };
   }
@@ -33,14 +34,14 @@ export class Join {
   // ------------------------------------------------------------------ one frame
   update(dt) {
     const g = this.g, R = this.r, C = R.crowd, P = g.player, I = g.input; this.temper = Math.max(0, this.temper-dt*.02); this.tip = Math.max(0, this.tip-dt); if (!this.in) { if (this.k) this.stop(); this.wave = null; return; } if (!this.seen) { this.seen = true; this.tip = 16; }
-    ACTS.forEach((k, i) => { if (I.press('act'+(i+1))) this.do(k); }); const k = this.k; if (!k) return; this.t += dt; const an = P.hero.an, l = an.layers.find(q => q.slot === 'join'); if (this.t > this.end) { this.stop(); if (an.mode === 'clip' && an.clip.name === CLIP.jump) an.loco(.25); return; }
+    this.all = Math.max(0, this.all-dt); if (I.press('act7')) { const p = this.all > 0 ? this.page+1 : 1; this.page = p*this.room < 6 ? p : 0; this.all = this.page ? 7 : 0; this.tip = Math.max(this.tip, 7); } ACTS.forEach((k, i) => { if (I.press('act'+(i+1))) { this.all = 0; this.do(k); } }); const k = this.k; if (!k) return; this.t += dt; const an = P.hero.an, l = an.layers.find(q => q.slot === 'join'); if (this.t > this.end) { this.stop(); if (an.mode === 'clip' && an.clip.name === CLIP.jump) an.loco(.25); return; }
     // on the beat of the crowd, and the flag in the hands that swing it
     const m = MV[k === 'light' ? 'light' : k], c = l || an.mode === 'clip' && an.clip.name === CLIP[k] ? fr(C.cyc(m, SEED, DS)) : 0; if (l && l.to) l.t = c*l.c.dur-dt; else if (k === 'jump' && an.mode === 'clip') { an.t = c*an.clip.dur-dt; if (P.speed > .6) { an.loco(.2); an.layer('join', 'chant_fist', { mask:'upper', once:false }); } }
     if (k === 'flag') C.wield(P.hero.x, P.hero.y, P.hero.z, P.hero.yaw); if (k === 'light') this.shine(P.hero, c); if (this.wave) this.spread(dt);
   }
   /** one after the other the people around do the same; from a certain number on the street takes it over */
   spread() {
-    const w = this.wave, g = this.g, T = g.people.time, R = this.r; if (g.time < w.at) return; w.at = g.time+.16+Math.random()*.2; w.n++; const L = this.near().filter(q => !q.join || q.join.t < T); if (w.n < 16 && L.length) { const q = L[Math.min(L.length-1, Math.floor(Math.random()*Math.min(L.length, 4+w.n)))]; if (Math.random() < w.p+w.got*.03) { q.join = { m:MV[w.k], t:T+(w.k === 'light' ? 9 : 4.5) }; w.got++; if (w.k === 'chant' && w.got%3 === 1) q.speak(this.r.R.words[this.name], 1900); } } if (w.k === 'flag') { this.wave = null; return; }
+    const w = this.wave, g = this.g, T = g.people.time, R = this.r; if (g.time < w.at) return; w.at = g.time+.16+Math.random()*.2; w.n++; const L = this.near().filter(q => !q.join || q.join.t < T); if (w.n < 16 && L.length) { const q = L[Math.min(L.length-1, Math.floor(Math.random()*Math.min(L.length, 4+w.n)))]; if (Math.random() < w.p+w.got*.03) { q.join = { m:MV[w.k], t:T+(w.k === 'light' ? 9 : 4.5) }; w.got++; if (w.k === 'chant' && w.got%3 === 1) q.speak(word(this.name), 1900); } } if (w.k === 'flag') { this.wave = null; return; }
     if (w.got >= w.need && R.raise(w.k, this.name)) { this.wave = null; this.fame = Math.min(1, this.fame+.18); g.hud.toast(any(w.k === 'light' ? JOIN.lights : JOIN.all).replace('{n}', R.crowd.n.toLocaleString('he-IL')), 4200, 'good'); g.emit('leadcrowd', { k:w.k, n:R.crowd.n }); return; } if (w.n >= 16 || !this.k) { this.wave = null; g.hud.toast(w.got < 2 ? any(JOIN.none) : JOIN.some.replace('{n}', w.got), 3400); }
   }
   /** the lamp of the phone */
