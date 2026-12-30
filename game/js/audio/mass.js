@@ -67,9 +67,7 @@ export class Mass {
   say(q) { this.want = q; this.wt = 0; }
   speech() {
     const g = this.g, q = this.want; if (!q) { if (this.play && !g.event?.speech && this.play.end < this.A.ctx.currentTime) this.pa(null); return; } this.want = null; const V = this.V, p = { id:q.sex === 'f' ? 4001 : 4002, sex:q.sex, d2:0, temper:.3 }, t = V.take(q.id, p, true), pres = g.rally?.presence ?? 1; if (pres < .04) return;
-    if (t) { V.reel(t[0]).cut(t[1], t[2]).then(b => { if (b && g.event) this.pa({ buf:b.buf, off:b.off, len:b.len }, 1); }); return; } if (pres > .35 && lang() && V.computer(p, q.text, { flat:true, vol:.35+.65*pres, rate:.92 }, 0, q.length)) return;
-    // no voice at all: one hears that somebody speaks, but not what
-    const n = `mumble_${q.sex === 'f' ? 'f' : 'm'}_${1+(R()*4|0)}`; this.A.get(n).then(b => { if (b && g.event) this.pa({ buf:b, off:0, len:Math.min(b.duration, q.length), next:q.length }, (this.A.idx[n]?.gain ?? .3)*2.2, q); });
+    if (t) { V.reel(t[0]).cut(t[1], t[2]).then(b => { if (b && g.event) this.pa({ buf:b.buf, off:b.off, len:b.len }, 1); }); return; }
   }
   /** the loudspeakers that are loudest here (they point down the street, behind them it is quiet); late = seconds after the first of them */
   towers() {
