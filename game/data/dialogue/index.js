@@ -1,5 +1,6 @@
 // Everything people say in the game, in one place: one import per file of this folder (tools/dialogue/check.mjs makes sure that none is missing).
 import * as road from './road.js'; import * as fight from './fight.js'; import * as police from './police.js'; import * as hero from './hero.js';
-const ALL = [road, fight, police, hero], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
+import * as talk2_love from './talk2_love.js';
+const ALL = [road, fight, police, hero, talk2_love], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);
 export { CAST, TAGS } from './cast.js';
 export const LINES = map('LINES'), REPLY = map('REPLY'), TALKS = list('TALKS'), PHONE = list('PHONE');
