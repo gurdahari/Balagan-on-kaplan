@@ -1,8 +1,8 @@
 // The light AI of the street: which of the written lines belongs to this moment. It writes nothing, it chooses.
-// Every line and every fact of a situation has a place in a space of 64 numbers (assets/brain/lines.bin, made by tools/brain/build.sh with a sentence model); what belongs together lies near each other.
+// Every line and every fact of a situation has a place in a space of 64 numbers (assets/brain/lines.json, made by tools/brain/build.sh with a sentence model); what belongs together lies near each other.
 // score = is tied to something that is true here (data/brain/truth.js) + nearness of meaning + fits the character + not heard lately + is recorded. What is not true here and now is out, whatever its score.
 // Whoever has nothing to say to the place, the hour or what has just happened keeps his mouth shut: null. Until the numbers are loaded the old choice of audio/lines.js works.
-import { base } from '../core/util.js';
+import { base, b64 } from '../core/util.js';
 import { needs, cut, SEEN } from '../../data/brain/truth.js';
 import { Senses, fact, MAX, DONE } from './situation.js';
 /** talk for its own sake: here silence is better than a sentence that could be said anywhere */
@@ -16,8 +16,8 @@ const VIGIL = fact('vigil'), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export class Brain {
   constructor(g, L) { this.g = g; this.L = L; this.X = g ? new Senses(g) : null; this.row = new Map(); this.ix = new Map(); this.last = new Map(); this.talk = []; this.V = null; this.D = 64; this.U = new Float32Array(64); this.R = Math.random; this.top = []; this.stats = { n:0, none:0, ms:0 }; this.idle = IDLE; }
   get T() { return this.g?.people?.time ?? 0; }
-  /** the numbers come after the first thing somebody says, so no picture waits for them */
-  async load(url = new URL('assets/brain/lines.bin', base)) { if (this.asked) return; this.asked = true; try { const r = await fetch(url); if (r.ok) this.read(await r.arrayBuffer()); } catch {} }
+  /** the numbers come after the first thing somebody says, so no picture waits for them. Bytes as text (base64), because the page service hands out nothing else to people from outside */
+  async load(url = new URL('assets/brain/lines.json', base)) { if (this.asked) return; this.asked = true; try { const r = await fetch(url); if (r.ok) this.read(b64((await r.json()).b64).buffer); } catch {} }
   /** 'BRN1', length of the header, header (JSON), vectors of the lines, vectors of the facts, how odd each line is among its kind */
   read(buf) {
     const d = new DataView(buf); if (d.getUint32(0) !== 0x42524e31) return; const h = d.getUint32(4), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, h))), D = this.D = H.dims, ids = H.ids.split(' '), n = ids.length, m = H.facts.length; let o = 8+h; const lines = new Int8Array(buf, o, n*D); o += n*D; const facts = new Int8Array(buf, o, m*D); o += m*D; this.odd = new Uint8Array(buf, o, n); ids.forEach((s, i) => this.ix.set(s, i));
