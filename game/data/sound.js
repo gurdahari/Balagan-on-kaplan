@@ -176,6 +176,7 @@ export const EVENTS = {
   'crowd.whistle':     { s:['whistle_1','whistle_2'], v:.6, p:.10, d:12, pri:3, gap:.2, max:3, bus:'crowd', echo:.4 },
   'crowd.airhorn':     { s:['air_horn'], v:.55, p:.08, d:14, pri:4, gap:.6, max:2, bus:'crowd', echo:.45 },
   'crowd.cheer':       { s:['crowd_cheer_1','crowd_cheer_2'], v:.9, p:.05, d:18, pri:5, gap:.6, max:3, bus:'crowd', echo:.35 },
+  'crowd.laugh':       { s:['crowd_laugh_1','crowd_laugh_2'], v:.8, p:.05, d:18, pri:5, gap:.6, max:3, bus:'crowd', echo:.3 },
   'crowd.boo':         { s:['crowd_boo'], v:.9, p:.05, d:18, pri:5, gap:.8, max:3, bus:'crowd', echo:.35 },
   'crowd.gasp':        { s:['gasp_crowd_1','gasp_crowd_2'], v:.9, p:.05, d:12, pri:5, gap:1, max:2, bus:'crowd', echo:.25 },
   'crowd.clap':        { s:['clap_group_1','clap_group_2'], v:.8, p:.06, d:10, pri:4, gap:.4, max:3, bus:'crowd', echo:.3 },

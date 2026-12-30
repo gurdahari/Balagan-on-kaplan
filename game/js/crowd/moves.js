@@ -52,6 +52,8 @@ const M = [
   // the first row of a march with the long banner in both hands; only figures, no pictures
   ['bar',    ['carry','hold_sign'],                       1,0, 0, 0, {}, 'n'],
   ['walkbar',['carry_walk','walk_neutral_1'],             4,0, 0, 0, {}, 'n'],
+  // somebody on the stage has made a joke
+  ['laugh',  ['laugh','talk_excited'],                    1,1, 0, 0, {}, 'r'],
 ];
 /** people flee faster than the calm run of the clip */
 const RATE = { run:1.32 };
@@ -62,7 +64,7 @@ const VAR = {
   idle2:[['idle_neutral_3',.25],['idle_backhands',.15],['idle_breathe',.10],['drink',.06,[['coffee_cup','handR']]],['fid_stretch',.04]],
   listen:[['listen_2',.35],['think',.10],['look_up',.06]], arms:[['think',.15],['idle_neutral_5',.20]],
   talk:[['talk_neutral_1',.22],['talk_relaxed',.22],['laugh',.14],['talk_neutral_2',.14],['point',.06]],
-  film:[['take_picture',.30],['selfie',.14]], text:[['phone_talk',.36]],
+  laugh:[['laugh_hard',.18],['clap_1',.16],['point',.08],['talk_excited',.14]], film:[['take_picture',.30],['selfie',.14]], text:[['phone_talk',.36]],
   chant:[['chant_both',.22,null,.25],['shout',.05],['horn_blow',.06,[['vuvuzela','handR']]],['whistle',.06],['bang_pot',.05,[['pot','handL'],['spoon','handR']]]],
   cheer:[['cheer_1',.16],['cheer_3',.14],['cheer_4',.12],['whistle',.12],['wave_1',.10]], clap:[['clap_1',.30,null,.5,.42]], seat:[['sit_relaxed',.40],['sit_phone',.22],['sit_chair',.16]],
 };

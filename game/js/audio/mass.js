@@ -6,6 +6,7 @@ const R = Math.random, AIR = 340, SING = /chant|sing/;
 const MIX = {
   talk:   { talk:1,   roar:.22, clap:0,   app:0,   horn:.05, drum:.55, wh:.12 },
   listen: { talk:.30, roar:.07, clap:0,   app:0,   horn:0,   drum:0,   wh:.02 },
+  laugh:  { talk:.95, roar:.26, clap:0,   app:.35, horn:0,   drum:0,   wh:.25 },
   clap:   { talk:.35, roar:.30, clap:0,   app:1,   horn:.05, drum:.2,  wh:.35 },
   cheer:  { talk:.40, roar:1,   clap:0,   app:.8,  horn:.45, drum:.6,  wh:.9 },
   chant:  { talk:.30, roar:.35, clap:.55, app:0,   horn:.25, drum:1,   wh:.4 },
@@ -58,7 +59,7 @@ export class Mass {
   /** the mood changes: that starts in one corner and runs through the street */
   turn(m, was) {
     if (!was) return; const A = this.A, P = A.space, wave = (n, k, v, r0 = .12) => { for (let i = 0; i < k; i++) { const s = this.S[this.O[i%this.n]], r = 12+i*16+R()*10; if (s.d < .06) continue; A.event(n, { x:P.x+s.sx*Math.min(r, 34), y:P.y+1, z:P.z+s.cz*Math.min(r, 34), vol:v*s.d*(1-i*.12), delay:r0+R()*.35+r/AIR+i*.13, rate:.94+R()*.12 }); } };
-    if (m === 'cheer') { wave('crowd.cheer', 4, 1); } else if (m === 'boo') wave('crowd.boo', 4, 1); else if (m === 'clap') wave('crowd.cheer', 1, .5, .3); else if (m === 'panic') wave('crowd.gasp', 2, 1, .05);
+    if (m === 'cheer') { wave('crowd.cheer', 4, 1); } else if (m === 'boo') wave('crowd.boo', 4, 1); else if (m === 'clap') wave('crowd.cheer', 1, .5, .3); else if (m === 'laugh') wave('crowd.laugh', 3, 1); else if (m === 'panic') wave('crowd.gasp', 2, 1, .05);
   }
   fright(e) { const g = this.g, A = this.A, k = clamp((e.n || 1)/12, .3, 1); for (let i = 0; i < 1+k*2; i++) A.event('voice.scream', { x:e.x+(R()-.5)*6, y:A.space.y, z:e.z+(R()-.5)*6, sex:R() < .6 ? 'f' : 'm', id:R()*99|0, delay:i*.25+R()*.2, k }); }
   // ------------------------------------------------------------------ loudspeakers
