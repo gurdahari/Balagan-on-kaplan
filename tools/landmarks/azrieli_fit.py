@@ -33,6 +33,7 @@ def flock(m):
             g.box(plain(1, (150, 150, 150)), 0, 0, .05, .008, .008, min(6., 20.9-z), faces='ns')
 def kiosk(m, x, y, ang, id, he, en, kind, l=1, bg='#1f8a4c', fg='#ffffff', wood=None, goods='boxes', w=3.4, d=2.2):
     """free-standing sales stand with counters on four sides and a sign board on the two long sides"""
+    he, en, kind, o = real(AZRIELI, id, he, en, kind, {}); q = o.get('brand') or {}; br = dict(brand=q['id']) if q.get('id') else {}; bg, fg = q.get('board', bg), q.get('ink', fg)
     g = gat(m, x, y, l); r = rng(id); wd = wood or WOODM; n0 = len(m.spots); A = P(bg)
     with m.at(x, y, Z[l], ang):
         for yy, dy in ((-d/2+.24, 0), (d/2-.24, 0)): L = w if yy < 0 else w; g.box(wd, 0, yy, .06, L, .46, .92, faces='nsew'); g.box(BLK, 0, yy, 0, L-.1, .38, .06, faces='nsew'); g.box(P('#f3f1ec', 4), 0, yy, .98, L+.04, .50, .04)
@@ -41,7 +42,7 @@ def kiosk(m, x, y, ang, id, he, en, kind, l=1, bg='#1f8a4c', fg='#ffffff', wood=
             for b in (-1, 1): g.box(INOX, a*(w/2-.06), b*(d/2-.06), 1.02, .06, .06, 1.48, faces='nsew')
         g.box(A, 0, 0, 2.5, w+.2, d+.2, .52, faces='nsew'); g.box(P('#f0efea'), 0, 0, 2.5, w+.2, d+.2, .52, faces='tb'); g.quad(WARM, (-w/2+.1, d/2-.1, 2.49), (w/2-.1, d/2-.1, 2.49), (w/2-.1, d/2-.2, 2.49), (-w/2+.1, d/2-.2, 2.49), (0, 0, -1)); g.quad(WARM, (-w/2+.1, -d/2+.2, 2.49), (w/2-.1, -d/2+.2, 2.49), (w/2-.1, -d/2+.1, 2.49), (-w/2+.1, -d/2+.1, 2.49), (0, 0, -1)); [m.light(q, e, 2.45, C_WARM, .7) for q in (-w/4, w/4) for e in (-.7, .7)]
         rgb = lambda h: tuple(int(h.lstrip('#')[i:i+2], 16) for i in (0, 2, 4))
-        for s in (-1, 1): m.sign(id, 0, s*(d/2+.112), 2.76, s*pi/2, w-.3, .40, rgb(bg), rgb(fg))
+        for s in (-1, 1): m.sign(id, 0, s*(d/2+.112), 2.76, s*pi/2, w-.3, .40, rgb(bg), rgb(fg), **br)
         m.cbox(0, -d/2+.24, 0, w, .5, 1.04); m.cbox(0, d/2-.24, 0, w, .5, 1.04); m.cbox(-w/2+.24, 0, 0, .5, d-.9, 1.04)
         for s in (0, 1):
             with m.at(0, 0, 0, pi*s):                       # goods in glass boxes towards the customers
@@ -118,7 +119,7 @@ def cinema(m):
         for i in range(4): x = 4.+3.2*i; [(g.cyl(CHROME, x, y, 0, .16, .03, 10), g.cyl(CHROME, x, y, .03, .025, .92, 6)) for y in (21.5, 23.5)]; g.pipe(BELT, [(x, 21.5, .90), (x, 22.5, .74), (x, 23.5, .90)], .025, 5)
         for x, y in ((4., 4.), (8.2, 3.2), (13., 4.4)): pouf(g, x, y, 1.6, .75, '#7a1c24', .3); m.spot('seat', x, y, .42, pi/2)
         n0 = [k for k in m.spots if k.get('shop') == 'migdalor' and k['kind'] == 'keeper'][0]; q = m.tp(sbox(0, 0, W, D)); b = q.bounds; d_ = m.pt((.5, 13.25, 0))
-    m.shops.append(dict(id='migdalor', he='סינמה מגדלור', en='Migdalor Cinema', kind='cinema', level=3, keeper=[*m.loc(n0['p']), m.yaw(n0['a'])], door=m.loc(d_), box=[round(b[0]-m.ox, 2), L3, round(-(b[3]-m.oy), 2), round(b[2]-m.ox, 2), L3+4.4, round(-(b[1]-m.oy), 2)], poly=[[round(c[0]-m.ox, 2), round(-(c[1]-m.oy), 2)] for c in ring(q)]))
+    m.shops.append(dict(id='migdalor', he='קולנוע', en='Cinema', kind='cinema', level=3, keeper=[*m.loc(n0['p']), m.yaw(n0['a'])], door=m.loc(d_), box=[round(b[0]-m.ox, 2), L3, round(-(b[3]-m.oy), 2), round(b[2]-m.ox, 2), L3+4.4, round(-(b[1]-m.oy), 2)], poly=[[round(c[0]-m.ox, 2), round(-(c[1]-m.oy), 2)] for c in ring(q)]))
 def security(m, g, x, y, z, ang, name, belts=True):
     """check at an entrance: arch, table with trays, guard, belts. ang = direction of the people coming in"""
     BODY = P('#8f969c'); DK = P('#2a2d31')
