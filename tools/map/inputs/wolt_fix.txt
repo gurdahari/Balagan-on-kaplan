@@ -1,0 +1,207 @@
+# corrections by hand for wolt.py: slug | column=value | ...      use=no: not a shop one can walk to (warehouse of the delivery service, second listing of the same place, adult shop); same=<name in places_list.tsv>, same=- : no partner there
+123-alcohol | use=no | note=warehouse of the delivery service
+beer-bazar-tlv | use=no | note=warehouse of the delivery service
+jiggeria-cocktails-tel-aviv | use=no | note=warehouse of the delivery service
+nestle-ice-cream-tel-aviv | use=no | note=warehouse of the delivery service
+food-terminal-tel-aviv | use=no | note=warehouse of the delivery service
+nespresso-tel-aviv | use=no | note=HaShoftim 30 is a warehouse of the delivery service
+123-flowers | use=no | note=HaShoftim 30 is a warehouse of the delivery service
+player1-werehouse | use=no | note=warehouse
+hashmal-neto-warehouse | use=no | note=warehouse
+hashmal-neto-tel-aviv | use=no | note=same address as its warehouse, no shop known there
+story-phone-warehouse | use=no | note=warehouse
+plego-warehouse | use=no | note=warehouse
+delicatessen-tel-aviv | use=no | note=second listing of Brasserie
+lehamim-magashei-iroach | use=no | note=second listing of Lehamim
+babka-bakery-magashei-iruach | use=no | note=second listing of Babka Bakery
+siciliana-desserts | use=no | note=second listing of Siciliana
+pasta-via-deli | use=no | note=second listing of Pasta Via
+nio-cocktails-tlv | use=no | note=drinks of a deli
+ben-ami-salad-bar-midtown | use=no | note=second listing of Ben Ami
+mashbir-v-day-pop-up-tel-aviv | use=no | note=second listing of Hamashbir
+olio-italian-bograshov | use=no | note=second listing of Olio
+earth-rated | use=no | note=brand of a pet shop
+summer-market-mendelson | use=no | note=three trades at one flat address
+eye-glow | use=no | note=three trades at one flat address
+luca-1 | use=no | note=three trades at one flat address
+sex-style | use=no | note=adult shop
+sisters-adult-toys | use=no | note=adult shop
+leonidas-tel-aviv | kind=sweet | en=Leonidas
+seven-express-migdaley-alon | he=7 אקספרס | en=7 Express | same=-
+seven-express-givatayim | he=7 אקספרס | en=7 Express | same=-
+palais-des-ths | en=Palais des Thés | same=Palais des Thes
+market-seasonal-kitchen | kind=rest | en=Seasonal Kitchen Market
+greener | kind=health | he=גרינר | en=Greener
+anise-weizmann | kind=health | en=Anise
+bar-gurion-express-london-ministore | kind=street
+jach-jach | he=ג'חנון ג'אק ג'אק | en=Jachnun Jack Jack
+dabush-ibn-gvirol | kind=shawarma | en=Dabush
+salat-cal | kind=rest | en=Salat Kal
+hinnawi-bepita | kind=grill | en=Hinawi Grill
+ish-blin | en=Munch
+8515 | en=85/15
+carnebar | kind=grill | en=Carne Bar
+hakosem | kind=falafel | en=HaKosem
+luzz-nuts-tel-aviv | kind=deli | en=Luz Nuts
+pasta-mia-tlv | kind=italian
+olivery | kind=italian
+rwzynh | en=Rosina
+barisraeli | en=Bariabali
+chicken-station-yigal-alon | kind=street | en=Chicken Station
+chicken-station-hahashmonayim | en=Chicken Station
+turk-lahmajoun-yigal-alon-08166 | kind=street | en=Turk Lahmajoun
+torta-loca | en=Torta Loca
+teabar-dizengoff | kind=juice | en=Tea Bar
+hamarakyia | en=Doctor Soup
+hjachnun-shel-orli | kind=street | en=Orly's Jachnun
+shipudei-zipora-food-truck | kind=grill | en=Shipudei Zipora
+mr-corn-tlv-mall | kind=street | he=מיסטר קורן | en=Mr. Corn
+byswlym | en=Bishulim
+champion-mom-tlv | en=Ima Alufa
+buti-co | en=Buti & Co. | same=-
+buti-co-sarona | en=Buti & Co. | same=-
+rothschilda | en=Cafe Lu | same=קפה
+moshs-kitchen | kind=rest
+pop-pope-lunch-box | he=לאנצ'בוקס | en=Lunch Box by Pop & Pope
+asian-by-haim-cohen | he=אינוצ'י | en=Inochi
+tabak-abudi-iban-gabirol | kind=kiosk | en=Tabak Abudi
+golf-kids-gan-hair | kind=clothes
+puff-roll | kind=kiosk
+4-twenty-co-dizengoff | kind=kiosk | en=Four Twenty & Co
+kiosk-kundel | kind=kiosk
+natan-greenbuim | he=טמבוריה גרינבוים | en=Greenbaum Hardware
+guyo | kind=kiosk | he=גאיו | en=Guyo
+hillula | kind=toys | en=Hillula
+d-hry-hzwt | kind=wineshop | en=After Midnight
+the-bakery-allenby | en=The Bakery
+porter-sons | he=פורטר אנד סאנס | en=Porter & Sons | same=פורטר אנד סאנס
+schnitt | kind=bar | en=Schnitt
+silon | kind=bar | he=סילון בר | en=Silon Bar
+winemore-alcohol-and-butchers-carlebach | he=חינאווי | en=Hinawi Wine & More
+freshop-weizman-tel-aviv | kind=juice
+juicery | kind=juice | en=Juicery
+q-sh-qtrynh | kind=sweet | en=Casa Katrina
+isreali-salad | kind=rest | he=בריא | en=Bari
+gela-lucci | kind=gelato
+pinoli-gelato | kind=gelato
+bar-gurion | kind=cafe
+frenchie | en=Frenchie
+fix-phone | he=פיקספון | en=Fixphone
+hummus-bahadunas | he=מוזה חומוס בר | en=Muza Hummus Bar | same=בהדונס
+optica-halperin-tel-aviv | kind=optic
+jungle-tea-tel-aviv | kind=juice
+the-owl | kind=kiosk
+benedict-sarona | kind=cafe
+denita-shake | kind=juice | same=-
+tipoftheiceberg | kind=sweet | en=Joya
+romi-basade | kind=greens
+maison-kayser-midtown | kind=bakery | en=Maison Kayser
+maison-kayser-dizengoff | kind=bakery | en=Maison Kayser
+mashbir-tel-aviv | kind=clothes | he=המשביר | en=Hamashbir
+shin-shin-kids | he=שין שין | en=Shin Shin
+temi-by-rotem-sabag | en=TEMI
+dubnov-8 | kind=cafe | en=Dubnov 8
+rainbow | he=ריינבו | en=Rainbow | same=-
+pizza-agvania-ibn-gabirol | he=פיצה עגבנייה | en=Pizza Agvania
+agvania-sheinkin | he=פיצה עגבנייה | en=Pizza Agvania
+hpina-shel-zahi | he=הפינה של צחי | en=Hapina shel Tzachi
+falafel-frishman | he=פלאפל פרישמן | en=Falafel Frishman
+mcdsarona | he=מקדונלד'ס | en=McDonald's | same=McDonald's
+mcdonalds-london-ministore | he=מקדונלד'ס | en=McDonald's
+mcdonalds-tlv-mall-kosher | he=מקדונלד'ס | en=McDonald's | same=-
+bbb-btw-tel-aviv-ichilov | he= | en=BBB By The Way | same=-
+jamil-meir-tel-aviv | he=ג'מיל | en=Jamil
+burgerim-carlebach | en=Burgerim
+burekas-frishman | same=-
+flowers-in-shenkin | same=-
+meat-os | en=Meatos
+joseph-n-sons | kind=street | en=Joseph & Sons
+golden-delights-tlv | same=Golden delights
+beatrice-dutch-deli | same=ביאטריס מעדניה הולנדית
+amapola-alfajores | same=Amapola Alfajores
+green-kitchen1 | same=Green kitchen
+teva-castel | same=Teva Castel
+bretonne-ibn-gvirol | kind=street | same=Bretonne
+minna-tomei-tel-aviv | same=Minna Tomei Market
+gela-lucci | same=Gelalucci
+night-cookie | kind=bakery | same=Night Cookie
+boulangerie96 | same=Boulangerie 96
+petshopsale | same=פטשופטבע
+arale-pizza | same=Arale Pizza
+onami | same=Onami
+onauma | same=Onauma
+pate-and-puff | same=Pâte & Puff
+benz-brothers-ibn-gabirol | same=Benz Brothers
+zer4u-tlv | en=Zer4U
+omb-burger-tel-aviv | he= | en=OMB
+nechama-vahetzi | en=Nechama Vahetzi
+habibi-tel-aviv-2 | en=Habibi
+player1 | he= | en=Player1
+hummus-abu-dubi | he=חומוס אבו דאבי | en=Hummus Abu Dabi
+hummus-abu-dubi-ibn-gabirol | he=חומוס אבו דאבי | en=Hummus Abu Dabi
+# partners in the register that the rule does not see
+buti-co | en=Buti & Co. | same=Buti and Co
+art-pizza | same=Art Pizza
+chocolala1 | en=Chocolala | same=Chocolala
+denita-shake | en=Denita Shake | same=Denita
+pizza-agvania-ibn-gabirol | same=פיצה עגבניה
+cafe-bucke-ehad-haam | en=Bucke Cafe | same=Bucke Cafe
+jusa | kind=juice | en=Jusa | same=Jusa
+yashka-dizengoff | en=Yashka | same=Yashka
+wok-to-walk-hahashmonain | en=Wok to Walk | same=Wok to Walk
+oh-mam | en=Oh Mama | same=Oh Mama
+hummus-abu-dubi | same=Hummus Abu Dhabi
+nam-king-george | en=Nam | same=Nam
+matteo | en=Matteo | same=Matteo
+alibi-sushi-bar | en=Alibi | same=Alibi asian kitchen
+pinoli-gelato | en=Pinoli Gelato | same=Pinoli Gelato
+delicatessen-bakery | he=בייקרי | en=Bakery TLV | same=בייקרי צינה
+b-12 | he= | en=B12 | same=B12 Karlibach Station
+b-side-butchery-tel-aviv | he=בי-סייד | en=B-Side | same=B-Side
+papi-pizza | en=Papi Pizza | same=Papi Pizza
+papi-pasta | use=no | note=second brand of Papi Pizza's kitchen
+market-seasonal-kitchen | same=Market Vegan Restaurant
+olivery | en=Olivery | same=Olivery
+guga | en=Guga | same=Guga
+gazzetta | kind=wine | en=Gazzetta | same=Gazzetta
+masaryk-wine-flower | en=Masaryk Wine & Flowers | same=MASARYK Wine & Flower
+frenchie | same=Frenchie
+frenchytelaviv | en=Frenchy | same=Frenchy
+maison-kayser-midtown | same=Maison Kayser
+river-weizmann | en=River | same=River
+chooka-tlv | en=Chooka | same=Chooka
+fix-phone | same=מעבדה מקצועית לאייפון
+emek-haprachim | en=White Lotus | same=עמק הפרחים
+shawarma-nahalat-yizhak | en=Nahala | same=שווארמה נחלת יצחק
+anastasia-deli | use=no | note=second listing of Anastasia
+# second look: the same business under another name in the register
+petshopsale | same=Pet Shop Sale
+tomi-flower-shop | same=Tomi Flower Shop
+giraffe-ibn-gabirol | en=Giraffe | same=Giraffe
+ning-thai-food-king-george | en=Ning | same=Ning
+aperitif-1 | kind=wineshop | same=Aperitif Wine Shop
+chicken-station-hahashmonayim | same=Chicken Station
+ninnyo | en=Ninnyo | same=ג'ויה
+anise-weizmann | same=Anise מרכז ויצמן
+joseph-n-sons | same=Joseph 'n Sons
+mac-box | he=מאק | en=M·A·C | same=TLV Mall
+# shops inside the TLV Mall: no front on the street
+adidas-originals-tlv-mall | use=tlv_mall
+aqua-bell | use=tlv_mall
+cafe-greg-gindi-tlv | use=tlv_mall
+fox-home | use=tlv_mall
+magnolia-tlv | use=tlv_mall
+mr-corn-tlv-mall | use=tlv_mall
+my-phone-tlv-mall | use=tlv_mall
+sam-edelman | use=tlv_mall
+temi-by-rotem-sabag | use=tlv_mall
+vilebrequin | use=tlv_mall
+clinique-fashion-mall | use=tlv_mall
+mcdonalds-tlv-mall-kosher | use=tlv_mall
+naaman-vardinon-tlv | use=tlv_mall
+tzomet-sfarim | use=tlv_mall
+bonita-de-mass | use=tlv_mall
+chicken-station-yigal-alon | same=Chicken Station
+falafel-frishman | use=no | note=one shop with Sabich Frishman since 2026, one sign for both
+q-sh-qtrynh | kind=gelato | en=Casa Caterina
+golda-frishman | en=Golda Dizengoff
