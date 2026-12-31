@@ -21,6 +21,10 @@ export const PARTS = { awning:[250,1800,28,'metal'], shutter:[2500,75e3,60,'shut
 export const FENCES = [{ need:45e3, m:230, mat:'block', value:900 }, { need:48e3, m:240, mat:'block', value:1000 }, { need:30e3, m:95, mat:'metal', value:1100 }, { need:5e3, m:35, mat:'leaf', value:300 }, { need:9e3, m:28, mat:'metal', value:350 }];
 /** radius of the hit when nobody gives one (m), and which share of a broad one the wall gets: the rest folds the car */
 export const HOW = { fist:[.04,0], foot:[.06,0], body:[.2,0], thing:[.04,.7], bullet:[.005,0], car:[.55,.25], lorry:[.9,.35], blast:[.9,.30] }, WIDE = .25;
+/** a pressure wave (fx/blast.js), joules per square metre at the place: ears ring, light things fly, cars are pushed, plaster comes off, people are thrown over. behind = share that comes round a wall, glass = share a pane has to take, max = panes that break at once (weak computers less) */
+export const WAVE = { ears:160, thing:400, car:1500, wall:2000, knock:3000, behind:.12, glass:.1, max:[60, 25] };
+/** what can go up by an accident, joules of its wave: the vapour in the tank of a burning car, a gas bottle of 12 kg */
+export const GAS = { tank:5e5, bottle:2e7 };
 /** panes. hard / soft = joules of a hard thing or of a fist that break it, crack = share of that which leaves the first cracks; mm thick; how: 0 long shards, 1 crumbles at once, 2 stays in its frame as a web */
 export const GLASS = {
   old:{ hard:12, soft:60, crack:.55, mm:4, how:0 }, safe:{ hard:120, soft:420, crack:.9, mm:10, how:1 }, web:{ hard:900, soft:2600, crack:.05, mm:9, how:2 }, tower:{ hard:320, soft:1500, crack:.5, mm:16, how:1 }, car:{ hard:22, soft:170, crack:.8, mm:4, how:1 }, wind:{ hard:260, soft:900, crack:.05, mm:6, how:2 }, stop:{ hard:90, soft:330, crack:.9, mm:8, how:1 },

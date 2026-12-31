@@ -3,6 +3,7 @@ import { THREE } from '../render/shared.js';
 import { clamp, damp, dist2, lerp, wrap } from '../core/util.js';
 import { HARD } from './aim.js';
 import { BULLET, FIRE, WET } from '../../data/weapons.js';
+import { GAS } from '../../data/materials.js';
 import { DEED } from '../../data/law.js';
 import { water } from '../audio/tune.js';
 import { tr } from './status.js';
@@ -134,8 +135,9 @@ export class Guns {
     // cars that were driven to pieces catch fire by themselves
     if ((this.ft = (this.ft || 0)-dt) <= 0) { this.ft = .5; for (const c of g.cars.active) if (!c.fire && c.v && c.v.health <= .055 && !c.dead0) { c.sick = (c.sick || 0)+.5; if (c.sick > 4) { c.dead0 = true; if (Math.random() < .6) this.burn(c, null); } } }
   }
-  /** burnt out: black, on its rims, the engine is dead. Nothing goes up in the air */
-  wreck(c) { const g = this.g, v = c.v; c.c1 = [.035,.033,.03]; c.dirt = 1; c.siren = 0; c.lights = 0; c.brake = 0; v.health = 0; v.power = 0; v.engineOn = false; for (const w of v.wheels) w.burst = 1; if (c.duty) c.duty = null; c.mate = null; this.C.play('tyre.burst', { x:v.x, y:v.y, z:v.z }, .8); g.particles.emit('dark', v.x, v.y+1, v.z, 12, [0, 2.4, 0], 1.6, { size:1.8, w:1.6 }); }
+  /** burnt out: black, on its rims, the engine is dead. The vapour in its tank goes off with one dull thud: panes right beside it break, nothing goes up in the air */
+  wreck(c) { const g = this.g, v = c.v; c.c1 = [.035,.033,.03]; c.dirt = 1; c.siren = 0; c.lights = 0; c.brake = 0; v.health = 0; v.power = 0; v.engineOn = false; for (const w of v.wheels) w.burst = 1; if (c.duty) c.duty = null; c.mate = null; this.C.play('tyre.burst', { x:v.x, y:v.y, z:v.z }, .8); g.particles.emit('dark', v.x, v.y+1, v.z, 12, [0, 2.4, 0], 1.6, { size:1.8, w:1.6 }); this.boom(c); }
+  boom(c) { const v = c.v, f = c.fire?.by, l = v.model.len*.3; this.g.damage?.blast(v.x-v.fx*l, v.y+.6, v.z-v.fz*l, GAS.tank, { by:f ? f.me ? 'player' : f.o : null, not:c }); }
   // ------------------------------------------------------------------ others who shoot
   /** somebody aims at F and fires short bursts; skill 0..1. Returns true as long as he can see him */
   npc(p, F, dt, skill = .5) {
