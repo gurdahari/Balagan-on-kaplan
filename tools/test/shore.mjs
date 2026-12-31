@@ -1,5 +1,6 @@
 // The people of the beach in the real game without a picture (js/life/shore*.js): every kind of group plays for a minute (--secs=240: as long as you like), a day with its hours and its rain, the player in the middle of it.
-//   node tools/test/shore.mjs [-v] [--only=all,day,join,harm,gun] [--secs=60]      ends with an error when something is missing; under a minute
+//   node tools/test/shore.mjs [-v] [--only=built,all,day,join,harm,gun] [--secs=60]      ends with an error when something is missing; under a minute
+// built every quarter of the strip loads and goes
 // all   one group of every kind at the same time, each with its own duty: rallies, points, change of the serve, rides, songs, casts, bars
 // day   who comes and goes by itself: Saturday 16:06, sunset, night, rain, Friday with drums, the Hilton
 // join  the player in the circle and with a paddle: plays, lets it fall, walks off while the ball is in the air
@@ -24,13 +25,18 @@ const choose = S.choose; let press = false; const p0 = I.press; I.press = functi
 /** plays along: strikes when the rings meet; until = true ends it */
 const play = (s, until, miss) => run(s, () => { const r = S.join?.r; press = !miss && !!(r && r.hit === null && r.t+DT > r.T-.02); return !S.join || until?.(); });
 
+// ------------------------------------------------------------------ what is built: every quarter of the strip loads and goes, no number that is none
+await part('built', async () => {
+  const b = g.beach, M = b.index(); let n = 0, tri = 0, wrong = 0; for (const q of g.quarters.all) if (M.get(q.key)) { const it = b.load(q); let r; do r = it.next(); while (!r.done); n++; for (const m of r.value.m) m.traverse(e => { const a = e.geometry?.attributes.position?.array; if (!a) return; tri += (e.geometry.index?.count || 0)/3; for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) wrong++; }); b.free(r.value); }
+  ok(`${n} quarters of the strip, ${Math.round(tri/1e3)}k triangles in their own meshes, ${wrong} numbers that are none`, n > 20 && !wrong);
+});
 // ------------------------------------------------------------------ every kind at the same time
 await part('all', async () => {
   S.choose = () => {}; const max = S.max; S.max = 500; time(6, 16.1); const L = {}; for (const id of ['keep_gordon','mat_gordon','court2','court14','court5','dance','gym_gordon','sun_gordon','dusk_gordon','surf_hilton','fish','dogs','yoga','drums','guard2_12']) L[id] = await make(id); await go(L.keep_gordon.x+4, L.keep_gordon.z+7, .1);
   const C = {}, see = (id, k, q) => { if (q) (C[id] ||= {})[k] = (C[id]?.[k] || 0)+1; }, last = {}, change = (id, k, v) => { const o = last[id+k]; last[id+k] = v; if (o !== undefined && o !== v) see(id, k, 1); }; let top = 0; const t = performance.now();
   run(SECS, i => { for (const id in L) { const q = L[id]; if (!q || q.over) continue; if (q.row !== undefined) { change(id, 'touches', q.row); see(id, 'long', q.row >= 5); } if (q.pts) { change(id, 'points', q.pts[0]+q.pts[1]); change(id, 'serves', q.server); change(id, 'sides', q.sv); } for (const p of q.m) { const h = p.sh || {}; if (id === 'surf_hilton') { if (h.st === 'ride' && last[p.id+'r'] !== 'ride') see(id, 'rides', 1); last[p.id+'r'] = h.st; } else change(id+(p.sh?.i ?? ''), 'x', 0); if (id === 'gym_gordon') see(id, 'at the bar', p.pose === 'gym_pull' || p.pose === 'gym_dip'); if (id === 'fish') see(id, 'casts', p.pose === 'fish_cast'); if (id === 'guard2_12') see(id, 'calls', p.pose === 'megaphone'); } if (id === 'yoga') change(id, 'poses', q.m[0]?.pose); if (id === 'dance') change(id, 'steps', q.k); } top = Math.max(top, S.n); }, 1/20);
-  const ms = (performance.now()-t)/(SECS*20), who = q => q && !q.over ? q.m.length : 0; const need = { keep_gordon:['touches','long'], mat_gordon:['touches','long'], court2:['points','serves','sides'], court14:['points','serves','sides'], court5:['points'], dance:['steps'], gym_gordon:['at the bar'], surf_hilton:['rides'], fish:['casts'], yoga:['poses'], guard2_12:['calls'] };
-  for (const id in L) ok(`${id.padEnd(12)} ${who(L[id])} people  ${Object.entries(C[id] || {}).filter(([k]) => k !== 'x').map(([k, n]) => k+' '+n).join(', ')}`, who(L[id]) && (need[id] || []).every(k => C[id]?.[k])); out(`     ${top} people, ${SECS} s of play, ${ms.toFixed(1)} ms per frame of the whole game`);
+  const ms = (performance.now()-t)/(SECS*20), who = q => q && !q.over ? q.m.length : 0; const need = { keep_gordon:['touches','long'], mat_gordon:['touches','long'], court2:['points','serves'], court14:['points','serves'], court5:['points'], dance:['steps'], gym_gordon:['at the bar'], surf_hilton:['rides'], fish:['casts'], yoga:['poses'], guard2_12:['calls'] };
+  for (const id in L) ok(`${id.padEnd(12)} ${who(L[id])} people  ${Object.entries(C[id] || {}).filter(([k]) => k !== 'x').map(([k, n]) => k+' '+n).join(', ')}`, who(L[id]) && (need[id] || []).every(k => C[id]?.[k])); ok('the serve goes to the other side on one of the courts', ['court2','court14','court5'].some(id => C[id]?.sides)); out(`     ${top} people, ${SECS} s of play, ${ms.toFixed(1)} ms per frame of the whole game`);
   for (const q of Object.values(L)) q?.end(); const n0 = S.n, h = run(150, () => !S.n, 1/8); ok(`all ${n0} go home, the last one after ${h.toFixed(0)} s, groups left ${[...S.live.values()].filter(q => !q.over).length}`, h >= 0); S.live.clear(); S.max = max; S.choose = choose;
 });
 // ------------------------------------------------------------------ who comes by himself

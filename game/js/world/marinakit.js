@@ -102,4 +102,4 @@ export const KIT = {
   /** small sailing boat on a trolley under its cover, mast up: 4.2 m */
   dinghy(g, q) { const F = [[-2.1,.66,.36,.56],[0,.74,.38,.60],[1.3,.50,.42,.30],[2.1,.03,.46,0,1.9]], o = g.count; hull(g, F, q ? 7 : 4, q, {}); for (let i = o; i < g.count; i++) g.p[i*3+1] += .38; cloth(g, [[-2.12,.72,.66,.05],[0,.74,.75,.26],[1.2,.80,.52,.16],[2.05,.84,.05,.02]], q ? 7 : 4); g.cyl(0, .9, .65, .035, .025, 5.3, q ? 6 : 3, ALU, ME); if (q) { for (const s of [-1, 1]) g.bar([s*.70,.78,.4], [0,4.8,.65], .006, ALU, ME, 3); g.bar([0,.86,2.0], [0,4.8,.65], .006, ALU, ME, 3); g.bar([-.7,.22,-.2], [.7,.22,-.2], .025, ALU, ME, 4); g.bar([0,.30,-1.8], [0,.24,2.7], .025, ALU, ME, 4); } },
 };
-export const SHAPES = { boat:8 }, REACH = { cradle:[40,200], boat:[30,105,900], post:[24,150], bollard:[20,110], boards:[28,190], dinghy:[28,260] }, SOLID = { post:[.13,.5,.1], bollard:[.17,.2], boards:[.62,1,1.6], dinghy:[.7,.55,2.1] };
+export const SHAPES = { boat:8 }, REACH = { cradle:[40,200], boat:[30,105,315], post:[24,150], bollard:[20,110], boards:[28,190], dinghy:[28,260] }, SOLID = { post:[.13,.5,.1], bollard:[.17,.2], boards:[.62,1,1.6], dinghy:[.7,.55,2.1] };
