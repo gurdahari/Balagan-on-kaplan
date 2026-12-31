@@ -1,3 +1,5 @@
 // The second strand: stories of the city that open beside the main story (engine.js, get city()).
 import { TODOOR } from './city1_door.js';
-export const CITY = [TODOOR];
+import { FLAT } from './city2_flat.js';
+import { CENTER } from './city3_center.js';
+export const CITY = [TODOOR, FLAT, CENTER];

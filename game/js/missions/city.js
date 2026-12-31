@@ -12,7 +12,7 @@ export function kerb(g, x, z) { const G = g.graph, n = G.nearest(x, z, undefined
 /** the room behind the front of a real shop, when it stands and is open */
 export const shop = (g, s) => g.rooms?.list.find(R => !R.n && R.open && R.till && R.unit && (R.unit.en === s.shop || R.unit.he === s.shop) && dist2(R.x, R.z, s.at[0], s.at[1]) < 1600);
 /** ways up the stairs of a stairwell (H: a Home): half landing, landing, half landing ... */
-export function flights(H, n) { const Y = H.Y, W = [[.25, Y[0], -1.9, 0]]; for (let k = 0; k < n; k++) { const y1 = Y[k+1], N = [20,18,18,18][k], ym = Y[k]+9*(y1-Y[k])/N; W.push([0, ym, -5.2, k+.5], [.2, y1, -1.35, k+1]); } return W.map(([x, y, z, k]) => { const q = H.pt(x, y, z); return { x:q[0], y:q[1], z:q[2], k }; }); }
+export function flights(H, n, from = 0) { const Y = H.Y, W = from ? [] : [[.25, Y[0], -1.9, 0]]; for (let k = from; k < n; k++) { const y1 = Y[k+1], N = [20,18,18,18][k], ym = Y[k]+9*(y1-Y[k])/N; W.push([0, ym, -5.2, k+.5], [.2, y1, -1.35, k+1]); } return W.map(([x, y, z, k]) => { const q = H.pt(x, y, z); return { x:q[0], y:q[1], z:q[2], k }; }); }
 Object.assign(KIND, {
   /** names on a plate, the customer's note says which bell it is. names: [{ t, lines, ok, f }], note, head, wrong(m, n) */
   buzz:{
@@ -40,7 +40,7 @@ Object.assign(KIND, {
   },
   /** up the stairs of a house without a lift. home: the stairwell (function, else the hero's own house), floor, on: { floor: m => ... } */
   climb:{
-    start(m, s) { const H = m.stair = s.home ? s.home(m) : m.g.home; if (H === m.g.home) { H.want = true; H.door('gate', true); H.at.auto.gate = m.g.time+25; H.at.stairs(m.g.player); } m.W = flights(H, s.floor); m.wi = 0; }, stop(m) { if (m.stair === m.g.home) m.stair.want = false; m.stair = m.W = null; },
-    tick(m, s) { const w = m.W[m.wi]; m.ring([w.x, w.z, 0, w.y], { r:.6, h:.9 }); if (m.dist(w) > (m.wi ? 1.25 : .8) || m.level(w) > 1.2) { if (m.dist(w) > 9) m.way(w); return false; } m.g.route = null; s.on?.[w.k]?.(m); return ++m.wi >= m.W.length; },
+    start(m, s) { const H = m.stair = s.home ? s.home(m) : m.g.home; if (H === m.g.home) { H.want = true; H.door('gate', true); H.at.auto.gate = m.g.time+25; H.at.stairs(m.g.player); } m.W = flights(H, s.floor, s.from); m.wi = 0; }, stop(m) { if (m.stair === m.g.home) m.stair.want = !!m.get('home'); m.stair = m.W = null; },
+    tick(m, s) { const w = m.W[m.wi]; m.ring([w.x, w.z, 0, w.y], { r:.6, h:.9 }); if (m.dist(w) > (m.wi || s.from ? 1.25 : .8) || m.level(w) > 1.2) { if (m.dist(w) > 9) m.way(w); return false; } m.g.route = null; s.on?.[w.k]?.(m); return ++m.wi >= m.W.length; },
   },
 });
