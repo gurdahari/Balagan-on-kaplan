@@ -365,12 +365,12 @@ class House:
             m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
             for sg in (-1, 1): c = m.pt((0, sg*(D/2+.055), 0)); s.stalls.append(dict(key=key, p=[round(c[0]-m.ox, 2), round(z+2.36, 2), round(m.oy-c[1], 2)], a=m.yaw(a if sg < 0 else a+pi), w=L, h=.32))
     def roofdoor(s):
-        """building B, floor 3, bare outer wall of the gallery: door to the stairs up to the roof garden (gate 14); the hut on the roof stands right above it (center_garden.py)"""
+        """building B, floor 3, bare outer wall of the gallery: door to the stairs up to the roof garden (gate 10); the hut on the roof stands right above it (center_garden.py)"""
         m = s.m; e = C.edges('B', 2)['o']; L = LineString([p[:2] for p in e]); u = L.project(Point(-1001.26, 324.19)); p, q = L.interpolate(u-.3), L.interpolate(u+.3); a = math.atan2(-(q.x-p.x), q.y-p.y); x, y = L.interpolate(u).coords[0]; z = s.zat(2, x+cos(a)*.8, y+sin(a)*.8); g = s.th; GA = rad(-17.5); up = (-996.5-1.5*cos(GA)+2.2*sin(GA), 325.-1.5*sin(GA)-2.2*cos(GA), 13.22)
         with m.at(x, y, z, a):
             g.box(DARKSTEEL, .03, 0, 0, .06, 1.75, 2.28); g.box(glow((90, 235, 120)), .08, 0, 2.34, .03, .55, .2, 0, 'nsewtb'); g.box(BADGE, .03, 0, 2.62, .05, 2.3, .55)
             for k in (-1, 1): g.box(POST, .065, k*.41, .03, .04, .79, 2.18); g.box(DARKSTEEL, .10, k*.12, .95, .03, .04, .30)
-            c = m.pt((.062, 0, 2.62)); m.extra['labels'] = [dict(he='לגינה שעל הגג · שער 14', en='ROOF GARDEN · GATE 14', p=[round(c[0]-m.ox, 2), round(c[2], 2), round(m.oy-c[1], 2)], a=m.yaw(a), w=2.2, h=.55)]; m.spot('lift', .95, 0, 0, pi, to=up, he='לגינה שעל הגג', en='To the roof garden'); dn = m.pt((1.0, 0, .02))
+            c = m.pt((.062, 0, 2.62)); m.extra['labels'] = [dict(he='לגינה שעל הגג · שער 10', en='ROOF GARDEN · GATE 10', p=[round(c[0]-m.ox, 2), round(c[2], 2), round(m.oy-c[1], 2)], a=m.yaw(a), w=2.2, h=.55)]; m.spot('lift', .95, 0, 0, pi, to=up, he='לגינה שעל הגג', en='To the roof garden'); dn = m.pt((1.0, 0, .02))
         with m.at(up[0], up[1], 13.2, GA): m.spot('lift', 0, 0, 0, pi, to=dn, he='חזרה לסנטר, קומה 3', en='Back to the mall, floor 3')
     def fair(s):
         """food market of Thursday and Friday: stands in the hall, a part of its own that world/centerin.js shows only in those hours. Made after the light is baked, so it leaves no shadow on the empty floor"""

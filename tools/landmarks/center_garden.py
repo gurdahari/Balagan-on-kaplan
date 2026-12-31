@@ -1,5 +1,5 @@
 # third part of center.py (run by center_top.py): the ecological garden on the roof of building B, behind the round roof over the spiral. Place, eight beds, greenhouse and hedge after the aerial photograph 2026;
-# beehives, insect hotel, compost, young trees and the learning farm in water after the pages of the Center. Their exact place in the garden, the stair hut (gate 14) and the signs are ours
+# beehives, insect hotel, compost, young trees and the learning farm in water after the pages of the Center. Their exact place in the garden, the stair hut (gate 10) and the signs are ours
 import furniture as fu
 gd = m.group('garden', far=150); g_ = fu.rng('garden'); GA = rad(-17.5); GO = (-996.5, 325.0, DECK_B)          # frame: x along the hedge to the east, y away from the beds to the north, z 0 = roof deck
 def pl(h, k=1., l=0): return plain(l, tuple(v*k for v in srgb(h)))
@@ -59,8 +59,8 @@ with m.at(*GO, GA):
     for i in range(9): x = 9.0+i*1.25; (fu.plant(gd, g_, x, -7.0, 0, h=1.5+.25*(i % 3), pot='#2e2e2c', rad=.19, kind='ficus', n=14) if room.contains(Point(x, -7.0).buffer(.35)) else None)
     for x in (11.2, 16.4): fu.bench(gd, x, -5.75, pi/2, L=1.8)
     text(-.35, -5.6, 1.15, pi, 'הגינה האקולוגית', 'ECOLOGICAL GARDEN', 1.9, .50, '#2f5a34')
-    # stair hut, gate 14: down to floor 3 of the house (the door below is made by center_in.py, the way between by world/inside.js)
+    # stair hut, gate 10: down to floor 3 of the house (the door below is made by center_in.py, the way between by world/inside.js)
     cx, cy, w, d, h = -4.3, -2.2, 3.2, 2.7, 2.75; gd.box(world(9, srgb('#efe0c4')), cx, cy, 0, w, d, h); gd.box(COPE, cx, cy, h, w+.24, d+.24, .16); m.cbox(cx, cy, 0, w, d, h); gd.box(DARKSTEEL, cx+w/2+.02, cy, 0, .06, 1.75, 2.28); gd.box(glow((90, 235, 120)), cx+w/2+.06, cy, 2.34, .03, .55, .2, 0, 'nsewtb')
     for s_ in (-1, 1): gd.box(plain(2, srgb('#a9adb0')), cx+w/2+.05, cy+s_*.41, .03, .04, .79, 2.18); gd.box(DARKSTEEL, cx+w/2+.09, cy+s_*.12, .95, .03, .04, .30)
-    text(cx, cy-d/2-.03, 1.6, -pi/2, 'שער 14 · לסנטר', 'GATE 14 · TO THE MALL', 2.3, .55, '#6a1b4a', posts=False); text(cx+w/2+.05, cy, 2.58, 0., 'שער 14', 'GATE 14', 1.3, .30, '#6a1b4a', posts=False)
+    text(cx, cy-d/2-.03, 1.6, -pi/2, 'שער 10 · לסנטר', 'GATE 10 · TO THE MALL', 2.3, .55, '#6a1b4a', posts=False); text(cx+w/2+.05, cy, 2.58, 0., 'שער 10', 'GATE 10', 1.3, .30, '#6a1b4a', posts=False)
 print('garden', round(yard.area), 'm2', sum(len(p.I) for p in gd.parts.values()), 'triangles')
