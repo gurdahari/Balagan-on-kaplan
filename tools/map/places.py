@@ -186,8 +186,8 @@ def lay(p, s, no, x, y):      # on the house of the address, as near to the metr
     else: return False
     p.update(k=k, mid=B[k]['mid'], x=X, y=Y, src='hand'); return True
 def ours(x, y, s, no):      # beside the seam and at the rim: only what stands on a house that has fronts in this region
-    if (x < region.SEAM-25) if region.ID else (region.SEAM+25 < x < region.OWN[2]): return True
-    q = spot(s, no) if s else None; return bool(BYK[q[0]]) if q else float(TR.query_nearest(Point(x, y), return_distance=True, all_matches=False)[1][0]) < (14 if region.ID else 8)
+    if (x < region.SEAM-25) if region.ID == 1 else (region.SEAM+25 < x < region.OWN[2]): return True
+    q = spot(s, no) if s else None; return bool(BYK[q[0]]) if q else float(TR.query_nearest(Point(x, y), return_distance=True, all_matches=False)[1][0]) < (14 if region.ID == 1 else 8)
 for r in csv.DictReader(open(wf, encoding='utf8'), delimiter='\t') if os.path.exists(wf) else []:
     x, y, no = float(r['x']), float(r['y']), int(r['no'])
     if r['use'] != 'street': continue
@@ -213,9 +213,10 @@ for s, no, n, x, y, src, day in fix.get('pos', []):      # the exact place of a 
     if p: j = int(TR.query_nearest(Point(x, y), all_matches=False)[0]); q = EDG[j].interpolate(EDG[j].project(Point(x, y))); p.update(k=EK[j][0], mid=B[EK[j][0]]['mid'], x=q.x, y=q.y, pos=1); stat['exact place'] += 1
 for p in keep:      # the branch list of the chain itself inside the map data: as good as a check by hand, on the day of that list
     if p.get('chain') and not p.get('state'): p.update(state='open', chk=p['chain'], by='chain'); stat['open by list of the chain'] += 1
-if region.ID:          # houses at the seam are in both maps: what the list of the centre has already is left out here
-    L = [(q['he'], q['en'], (float(q['x']), float(q['y']))) for q in csv.DictReader(open(os.path.join(region.HERE, 'places_list.tsv'), encoding='utf8'), delimiter='\t')]; n = len(keep)
-    keep = [p for p in keep if not any(math.dist(q[2], (p['x'], p['y'])) < 60 and {key(p['he']), key(p['en'])} & {key(q[0]), key(q[1])} - {''} for q in L)]; stat['in the list of the centre'] = n-len(keep)
+if region.ID:          # houses at a seam are in both maps: what a list before this one has already (the centre, then the bands) is left out here; the bands keep only what stands on a house of theirs
+    L = [(q['he'], q['en'], (float(q['x']), float(q['y']))) for f in [os.path.join(region.HERE, 'places_list.tsv')]+([region.ALL[2]['out']+'places_list.tsv'] if region.ID == 1 else []) if os.path.exists(f) for q in csv.DictReader(open(f, encoding='utf8'), delimiter='\t')]; n = len(keep)
+    if region.ID == 2: body = lambda p: ((min(q[0] for q in B[p['k']]['p'])+max(q[0] for q in B[p['k']]['p']))/2, (min(q[1] for q in B[p['k']]['p'])+max(q[1] for q in B[p['k']]['p']))/2); keep = [p for p in keep if region.owner(*body(p)) == 2]
+    m = len(keep); keep = [p for p in keep if not any(math.dist(q[2], (p['x'], p['y'])) < 60 and {key(p['he']), key(p['en'])} & {key(q[0]), key(q[1])} - {''} for q in L)]; stat['in the list of another region'] = m-len(keep); stat['on a house of another region'] = n-m
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
 KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor') and stays(p['mid'], p['kind'], p['c'])]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
 # --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unseen = looked for in vain, empty = never checked: the whole strip along the sea), day of the check; fresh.py and the next audit work from it
