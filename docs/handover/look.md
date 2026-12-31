@@ -1,5 +1,11 @@
 # Trees, light, ground marks (helper `look`)
 
+## Picture on low and medium (`renderer.js`, `mTaa`)
+The world is drawn at .72 / .9 of the size, every frame shifted by a part of a pixel (`shift()`, Halton row, `V.uJit`), and gathered in `hist` at full size: smooth edges, no specks along frames and boards, no flicker, for about the price of the old edge smoothing (some 24 reads per pixel instead of 17). Where a point was before comes from its depth; within 14 m also the same place on the screen is tried (hero, own car), the better one wins. What does not fit the colours around it is cut (box 1.15 times the spread, 2.2 when nothing moves). `uN` = how many frames count (12, 4 in rain). A cut (`R.first`) starts anew.
+Test pictures (`game.shot`, `game.see`) draw 5 frames (`R.stills`), so they take about three times as long as before. High and ultra keep MSAA.
+Walk of 14 frames, low: change from frame to frame 8.2 -> 3.4 of 255 by day, 6.0 -> 2.5 at night.
+Not checked: real graphics cards, rain in motion, long drives at 20 frames per second.
+
 ## Plants: from leaf to picture
 1. `tools/textures/plants.py` (Blender's `bpy`) models twigs leaf by leaf and renders each as a picture card: `_a`, `_b` ordinary twigs, `_c` long thin shoots for the edge of the crown, `_m` whole bough for the middle distance; colour, mean normal, cover. One name re-renders one species: `TEX_WORK=<dir> python plants.py ficus`.
 2. `leaves_pack.py` puts all cards into one atlas (`game/assets/tex/leaves.webp`, normals in `leaves_n.webp`). `LEAF` = measured mean colour of a leaf per species (linear): change the green here, not in the shader.
@@ -21,7 +27,7 @@ Layer codes 207/208 (bar and pane of `stair_glass`) and 41/209 (bar and dark bac
 ## Open, in this order
 1. Light: the bounce from the ground in `shared.js` (`vec3 bounce=...`) ignores the height of the sun (plants already use `min(uSun.y*1.4,1.)`) and is about twice too strong, the sky light counts the lower half of the sphere too: walls in the shade are flat, and warm in the late afternoon; white walls burn out at noon in high; shade in Sarona at 17 h is too dark.
 2. Ground: bare brown soil in medians and corner beds (corner of Ibn Gabirol and Kaplan), grass is a flat carpet, stone paving without dirt at the edges.
-3. Picture faults: dotted dark lines along window frames and joints on low, little crosses around small lamps (last pass `mOut` in `renderer.js`: edge smoothing and sharpening read the same picture, sharpening should be weaker where contrast is high).
+3. Rain on low and medium: short streaks are averaged; `sky.js` sets `R.rain`, so fewer frames count when it rains. Look at it in motion.
 4. Walls at two metres.
 
 ## Cost on low
