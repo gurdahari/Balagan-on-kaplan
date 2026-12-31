@@ -1,14 +1,14 @@
 // Everybody on light wheels: couriers of Wolt and 10bis, people on hired kick scooters, sometimes two on one, people on bicycles. They ride on the cycle path where there is one and at the edge of the road elsewhere. A courier stops at a real restaurant, waits with his phone, fetches the bag, rides on, runs up to the door of a house and comes back.
 // They are vehicles of actors/cars.js with ai:true and c.rider; away from the player they glide along their line without a body (move), close to him they are bodies like all others, so one can run into them. Numbers and colours: data/riders.js, how many now: data/rhythm.js.
 import { THREE } from '../render/shared.js';
-import { RIDERS, MOTOR, PAINT, STOP } from '../../data/riders.js';
+import { RIDERS, MOTOR, PAINT, HIRE, STOP } from '../../data/riders.js';
 import { Car } from '../actors/cars.js';
 import { goTo } from '../combat/brains.js';
 import { clamp, wrap, damp, dampAngle, dist2, lerp } from '../core/util.js';
 const R = Math.random, STEP = 4, any = L => L[Math.floor(R()*L.length)], of = ([a, b]) => a+R()*(b-a), A = {}, B = {}, P = {}, Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), FW = new THREE.Vector3(0, 0, 1), { sin, cos, hypot, abs, min, max, atan2 } = Math;
 const BAN = /motorway|trunk/, BODY = 13, FAR = 210, ATM = 5, pickW = L => { let s = 0; for (const q of L) s += q[1]; s *= R(); for (const q of L) if ((s -= q[1]) <= 0) return q[0]; return L[0][0]; }, KINDS = Object.keys(RIDERS);
 export class Riders {
-  constructor(g) { this.g = g; this.L = []; this.C = new Map(); this.st = this.nt = 0; this.want = 0; this.foot = []; this.first = true; }
+  constructor(g) { this.g = g; this.L = []; this.C = new Map(); this.st = this.nt = 0; this.want = 0; this.foot = []; this.first = true; this.S = Object.fromEntries(KINDS.map(k => [k, { n:0, w:0, L:[] }])); this.sum = 0; }
   // ------------------------------------------------------------------ the line they ride on
   /** metres to the right of the middle of the street l at s */
   side(l, s) { const E = l.ride || this.edge(l), u = clamp(s/STEP, 0, E.length-1.001), i = u|0; return E[i]+(E[i+1]-E[i])*(u-i); }
@@ -29,8 +29,8 @@ export class Riders {
     const O = []; let px = p.x, pz = p.z, over = 0; O.push(px, pz); for (let j = 1; j <= 60; j++) { const v = j/60, c = 1-v, c0 = c*c*c, c1 = 3*c*c*v, c2 = 3*c*v*v, c3 = v*v*v, x = c0*p.x+c1*(p.x+p.dx*u*.6)+c2*(q.x+q.dx*w*.6)+c3*q.x, z = c0*p.z+c1*(p.z+p.dz*u*.6)+c2*(q.z+q.dz*w*.6)+c3*q.z, d = hypot(x-px, z-pz); let s = .5-over; while (s <= d) { O.push(px+(x-px)*s/d, pz+(z-pz)*s/d); s += .5; } over = (over+d)%.5; px = x; pz = z; }
     if (O.length < 6) O.push(q.x, q.z, q.x+q.dx*.5, q.z+q.dz*.5); const r = abs(t); T = { l, n, i:l.off.length-1, m:n.off.length-1, a, b, P:new Float32Array(O), len:O.length/4-.5, big:false, c:0, v:r > 1.1 ? 3.4 : r > .6 ? 4.4 : r > .3 ? 6 : 12, y0:p.y, y1:q.y }; T.len = O.length/2*.5-.5; if (l.ride && n.ride) this.C.set(k, T); return T;
   }
-  /** next street: straight on more often than not, never up to a motorway */
-  plan(c) { const l = c.link, G = this.g.graph, y = G.at(l, l.len, 0, A).yaw; let b = null, bw = -1; for (const n of l.next) { if (BAN.test(n.cls)) continue; const t = wrap(G.at(n, 0, 0, B).yaw-y), w = (R()+.2)*(abs(t) < .5 ? 2 : 1)*(abs(t) > 2.7 ? .02 : 1)*(n.cls === 'service' ? .05 : 1)*(this.g.cars.eyes.dead(n) ? .03 : 1); if (w > bw) { bw = w; b = n; c.turn = t; } } c.nextLink = b; c.nextLane = b ? b.off.length-1 : 0; this.look(c); }
+  /** next street: straight on more often than not, never up to a motorway; a courier with an empty bag goes where the restaurants are */
+  plan(c) { const l = c.link, G = this.g.graph, y = G.at(l, l.len, 0, A).yaw, job = c.rider.k === 'courier' && !c.rider.has; let b = null, bw = -1; for (const n of l.next) { if (BAN.test(n.cls)) continue; const t = wrap(G.at(n, 0, 0, B).yaw-y), w = (R()+.2)*(abs(t) < .5 ? 2 : 1)*(abs(t) > 2.7 ? .02 : 1)*(n.cls === 'service' ? .05 : 1)*(this.g.cars.eyes.dead(n) ? .03 : 1)*(job ? 1+.5*min(5, this.doors(n)?.food.length || 0) : 1); if (w > bw) { bw = w; b = n; c.turn = t; } } c.nextLink = b; c.nextLane = b ? b.off.length-1 : 0; this.look(c); }
   put(c, l) { const O = c.on2; if (O) { const i = O.indexOf(c); if (i >= 0) O.splice(i, 1); } c.on2 = l ? l.riders ||= [] : null; if (l) l.riders.push(c); }
   hop(c) { const n = c.nextLink; if (!n) return false; const l = c.link; c.s = max(0, c.s-l.len); c.link = n; c.lane = n.off.length-1; this.put(c, n); this.plan(c); c.blink = 0; return true; }
   // ------------------------------------------------------------------ how he rides
@@ -55,14 +55,16 @@ export class Riders {
     if (c.tw && c.tu >= 0) { E.on(c.tw, c.tu, P); y = lerp(c.tw.y0, c.tw.y1, clamp(c.tu/c.tw.len)); } else { const r = c.rider; G.at(c.link, c.s, this.side(c.link, c.s)+(r.out || 0), P); y = P.y; }
     if (c.fresh) { c.ex = c.x-P.x; c.ez = c.z-P.z; if (hypot(c.ex, c.ez) > 6) c.ex = c.ez = 0; c.fresh = false; } if (c.ex || c.ez) { const k = Math.exp(-1.6*dt); c.ex *= k; c.ez *= k; P.x += c.ex; P.z += c.ez; if (abs(c.ex)+abs(c.ez) < .02) c.ex = c.ez = 0; }
     if ((c.ft = (c.ft || 0)-dt) <= 0) { c.ft = c.pd < 60*60 ? .07 : .5; c.fy = c.pd < 60*60 ? g.phys.floor(P.x, P.z, y+1.3, 2.4) ?? y : g.ground.surface(P.x, P.z) >= 2 ? y+.12 : y; } c.y = abs(c.fy-c.y) > 1.5 ? c.fy : damp(c.y, c.fy ?? y, 13, dt);
-    const dx = P.x-c.x, dz = P.z-c.z, m = hypot(dx, dz); let w = 0; if (m > .004) { const y0 = c.yaw; c.yaw = dampAngle(c.yaw, atan2(dx, dz), 10, dt); w = wrap(c.yaw-y0)/dt; } c.lean = damp(c.lean || 0, clamp(w*c.speed/9.8, -.42, .42), 6, dt); c.x = P.x; c.z = P.z; c.spin = (c.spin || 0)+d/.32; const q = c.rq ||= new THREE.Quaternion(); q.setFromAxisAngle(UP, c.yaw).multiply(Q.setFromAxisAngle(FW, -c.lean)); c.q = q; return true;
+    const dx = P.x-c.x, dz = P.z-c.z, m = hypot(dx, dz); let w = 0; if (m > .004) { const y0 = c.yaw; c.yaw = dampAngle(c.yaw, atan2(dx, dz), 10, dt); w = wrap(c.yaw-y0)/dt; } c.lean = damp(c.lean || 0, clamp(w*c.speed/9.8, -.42, .42), 6, dt); c.x = P.x; c.z = P.z; c.spin = (c.spin || 0)+d/.32; this.pose(c); return true;
   }
+  /** how he sits there while he has no body: upright, leaning into the bend */
+  pose(c) { c.q = (c.rq ||= new THREE.Quaternion()).setFromAxisAngle(UP, c.yaw).multiply(Q.setFromAxisAngle(FW, -(c.lean || 0))); }
   /** once per frame for each of them, from Cars.update; d = square of the distance to the player */
   step(c, d, dt, night) {
     const K = this.g.cars, r = c.rider; c.pd = d; c.lights = night ? 1 : 0; if (d > FAR*FAR || c.gone2 || c.lost > 4) { K.remove(c); return; }
     if (r.at && r.at.l === c.link && c.speed < .5 && abs(r.at.s-c.s) < 2.4 && !(r.hold > 0)) { this.arrive(c, d); if (!c.ai) return; } if (r.hold > 0) { c.speed = 0; if ((r.hold -= dt) <= 0) this.done(c); else return; }
     const to = r.at && r.at.l === c.link && r.at.s-c.s < 9 && !c.link.cyc ? 1.5 : 0; r.out = damp(r.out || 0, to, 1.3, dt);
-    if (c.v) { if (d > (BODY+5)**2) { K.sleep(c); c.q = null; c.fresh = true; } return; } if (d < BODY*BODY && K.active.length < 44 && !K.active.some(o => K.overlap(c, o, .35)) && !(this.g.player?.car && K.overlap(c, this.g.player.car, .35))) { const q = c.q; c.q = null; if (K.wake(c)) { c.v.setSpeed(c.speed); return; } if (c.gone) return; c.q = q; } if (!this.move(c, dt)) K.remove(c);
+    if (c.v) { if (d > (BODY+5)**2) { K.sleep(c); c.fresh = true; c.lean = 0; this.pose(c); } return; } if (d < BODY*BODY && K.active.length < 44 && !K.active.some(o => K.overlap(c, o, .35)) && !(this.g.player?.car && K.overlap(c, this.g.player.car, .35))) { const q = c.q; c.q = null; if (K.wake(c)) { c.v.setSpeed(c.speed); return; } if (c.gone) return; c.q = q; } if (!this.move(c, dt)) K.remove(c);
   }
   /** cars that come up from behind or cross see those without a body, too; called by Drivers.ahead */
   see(c, E) { for (const o of this.L) if (!o.v && o.ai && (o.x-c.x)**2+(o.z-c.z)**2 < 34*34) E.see(c, o.x, o.z, sin(o.yaw)*o.speed, cos(o.yaw)*o.speed, .34); }
@@ -73,15 +75,17 @@ export class Riders {
     if (l.doors) return l.doors; const g = this.g, C = g.town.city; if (!C) return null; if (!this.H) { const H = this.H = new Map(), add = (x, z, k) => { const i = Math.floor(x/64)*4096+Math.floor(z/64); let L = H.get(i); if (!L) H.set(i, L = []); L.push([x, z, k]); }, F = new Set(STOP.food.split(' ')), W = new Set(STOP.house.split(' ')); for (const s of C.shops) if (F.has(s.kind)) add(s.x, s.z, 'food'); for (const h of C.houses) if (W.has(h[3])) add(h[0], h[1], 'house'); }
     const G = g.graph, m = G.at(l, l.len/2, 0, A), r = l.len/2+16, D = l.doors = { food:[], house:[] }; for (let i = Math.floor((m.x-r)/64); i <= Math.floor((m.x+r)/64); i++) for (let j = Math.floor((m.z-r)/64); j <= Math.floor((m.z+r)/64); j++) for (const [x, z, k] of this.H.get(i*4096+j) || []) { const q = G.project(l, x, z); if (q.o > l.mid+l.w/2+.6 && q.o < l.mid+l.w/2+13 && q.d < q.o+1 && q.s > 12 && q.s < (l.stop || l.len)-9) D[k].push([q.s, x, z]); } return D;
   }
+  /** a door on this street behind s where he can stop: { l, s, x, z, k }, not where three are waiting already */
+  door(l, s, k) { const L = (this.doors(l)?.[k] || []).filter(q => q[0] > s+14 && (k !== 'food' || this.L.filter(o => o.rider.at && dist2(o.rider.at.x, o.rider.at.z, q[1], q[2]) < 9).length < STOP.most)); if (!L.length) return null; const q = any(L); return { l, s:q[0]-1.5-R()*2.5, x:q[1], z:q[2], k }; }
   /** is there something for him on this street? */
-  look(c) { const r = c.rider; if (r.k !== 'courier' || r.at) return; const l = c.link, D = this.doors(l), k = r.has ? 'house' : 'food'; if (!D || r.has && r.way > 0) { r.way -= l.len; return; } const L = D[k].filter(q => q[0] > c.s+14 && (k !== 'food' || this.L.filter(o => o.rider.at && dist2(o.rider.at.x, o.rider.at.z, q[1], q[2]) < 9).length < STOP.most)); if (!L.length) return; const q = any(L); r.at = { l, s:q[0]-1.5-R()*2.5, x:q[1], z:q[2], k }; }
+  look(c) { const r = c.rider; if (r.k !== 'courier' || r.at) return; if (r.has && r.way > 0) { r.way -= c.link.len; return; } r.at = this.door(c.link, c.s, r.has ? 'house' : 'food'); }
   /** done here: with the food to a house, or back to the restaurants */
   done(c) { const r = c.rider; r.has = r.at?.k === 'food'; r.way = of(STOP.way); r.at = null; r.hold = 0; }
   arrive(c, d) { const r = c.rider; if (d > 60*60 || !this.g.combat || this.foot.length > 5) { r.hold = of(STOP.far); return; } this.off(c); }
   /** he gets off, the machine stands there like any other, and could be taken by somebody */
   off(c) {
     const g = this.g, K = g.cars, w = c.drv || g.people.newDriver(c), r = c.rider; if (!w) { r.hold = of(STOP.far); return; } const X = -cos(c.yaw), Z = sin(c.yaw), p = g.people.add(w.av, { state:'watch' }), l = c.link, s = c.s; p.k = w.k; p.wear = (w.wear || []).filter(q => q); p.x = c.x+X*.62; p.z = c.z+Z*.62; p.y = g.phys.floor(p.x, p.z, c.y+1.4, 3) ?? c.y; p.yaw = c.yaw-.6; p.keep = true; p.own = 'scene'; p.state = 'scene'; p.onRoad = true; p.brain = this.brain;
-    this.put(c, null); const i = this.L.indexOf(c); if (i >= 0) this.L.splice(i, 1); c.link = null; c.speed = 0; K.release(c, true); if (c.v) { c.v.parked = true; c.v.input.hand = 1; } c.rider = r; p.job = { c, w, r, l, s, st:0, t:0, x0:c.x, z0:c.z, far:hypot(r.at.x-p.x, r.at.z-p.z) }; this.foot.push(p);
+    this.put(c, null); const i = this.L.indexOf(c); if (i >= 0) this.L.splice(i, 1); c.link = null; c.speed = 0; K.release(c, true); if (c.v) { c.v.parked = true; c.v.input.hand = 1; } c.rider = r; p.job = { c, drv:w, r, l, s, st:0, t:0, x0:c.x, z0:c.z, far:hypot(r.at.x-p.x, r.at.z-p.z) }; this.foot.push(p);
   }
   /** the way to the door and back; food: waits outside with the phone, goes in, comes out with the bag. House: runs, rings, runs back */
   brain = (p, dt) => {
@@ -97,23 +101,30 @@ export class Riders {
   };
   /** back in the saddle and into the street */
   on(p) {
-    const J = p.job, c = J.c, g = this.g, K = g.cars; this.leave(p); g.people.remove(p); if (c.gone || c === g.player.car) return; const i = K.loose.indexOf(c); if (i >= 0) K.loose.splice(i, 1); if (c.v) K.sleep(c); c.q = null; Object.assign(c, { ai:true, link:J.l, lane:J.l.off.length-1, s:J.s, speed:0, held:0, blink:0, lost:0, gone2:false, whim:null, tw:null, tu:-1, drv:J.w, fresh:true, slot:undefined }); if (!K.traffic.includes(c)) K.traffic.push(c); this.L.push(c); this.put(c, J.l); this.done(c); this.plan(c);
+    const J = p.job, c = J.c, g = this.g, K = g.cars; this.leave(p); g.people.remove(p); if (c.gone || c === g.player.car) return; const i = K.loose.indexOf(c); if (i >= 0) K.loose.splice(i, 1); if (c.v) K.sleep(c); this.pose(c); Object.assign(c, { ai:true, link:J.l, lane:J.l.off.length-1, s:J.s, speed:0, held:0, blink:0, lost:0, gone2:false, whim:null, tw:null, tu:-1, drv:J.drv, fresh:true, slot:undefined }); if (!K.traffic.includes(c)) K.traffic.push(c); this.L.push(c); this.put(c, J.l); this.done(c); this.plan(c);
   }
   leave(p) { const i = this.foot.indexOf(p); if (i >= 0) this.foot.splice(i, 1); }
   /** somebody took it. He runs after it, shouts, and then he is one of the people in the street with a bad day */
   gone(p) { const J = p.job, me = J.c === this.g.player.car; J.st = 5; J.t = 0; p.mood = 1; p.bark('ride_gone', 1); if (me) this.g.emit('crime', { kind:'theft', x:p.x, z:p.z, by:'player', p }); this.g.emit('event', { kind:'theft', x:p.x, z:p.z, who:me ? 'player' : null, to:p, k:.6, r:25, tags:['work','trouble'] }); }
   free(p) { this.leave(p); p.job = null; p.brain = null; p.own = null; p.keep = false; p.onRoad = false; p.state = 'walk'; p.edge = null; p.until = 0; }
   // ------------------------------------------------------------------ how many
+  /** how many of each kind belong on the streets round the player now (n), and on which: couriers where the restaurants are, near streets first when there cannot be enough */
+  shares(W, T) {
+    const V = T.rhythm.v, S = this.S; let s = 0; for (const k of KINDS) { const q = S[k]; q.n = q.w = q.L.length = 0; if (W) for (const { l, a } of W.L) if (!BAN.test(l.cls)) q.n += l.len/1000*V[RIDERS[k].curve][a]*(l.two ? .5 : 1); s += q.n; }
+    this.sum = s; this.want = min(T.L.wheels, Math.round(s*(this.g.sky.rain > .4 ? .7 : 1))); if (!W || !s) return; const o = clamp(this.want/s); for (const k of KINDS) { const q = S[k]; for (const { l, a, d } of W.L) { if (BAN.test(l.cls) || d > 190) continue; const w = l.len*V[RIDERS[k].curve][a]*(l.two ? .5 : 1)*(k === 'courier' ? .5+.5*min(6, this.doors(l)?.food.length || 0) : 1)*(o+(1-o)*Math.exp(-((d/110)**2))); if (w > 0) { q.L.push([l, w]); q.w += w; } } }
+  }
   update(dt) {
     const g = this.g, K = g.cars, T = g.town, P = g.player?.pos || g.R.cam.position; if (!K || !T.L || !T.city || !g.graph) return; for (let i = this.L.length-1; i >= 0; i--) { const c = this.L[i]; if (c.gone || !c.ai) { this.put(c, null); this.L.splice(i, 1); if (!c.gone && !this.foot.some(p => p.job.c === c)) c.rider = null; } } K.nr = this.L.length;
     for (const p of [...this.foot]) { if (p.gone || !p.alive || p.rag || p.state !== 'scene') { this.leave(p); if (!p.gone && p.brain === this.brain) { p.brain = null; p.job = null; p.keep = false; if (p.own === 'scene') p.own = null; } continue; } if (dist2(p.x, p.z, P.x, P.z) > 85*85) this.on(p); }
-    if ((this.nt -= dt) <= 0) { this.nt = 1; const W = T.lanes(P); this.W = []; let s = 0; if (W) for (const q of W.L) { if (BAN.test(q.l.cls) || q.d > 190) continue; const V = T.rhythm.v; KINDS.forEach((k, i) => { const n = q.l.len/1000*V[RIDERS[k].curve][q.a]*(q.l.two ? .5 : 1); s += n; this.W.push({ l:q.l, k, n }); }); } this.sum = s; const wet = g.sky.rain > .4 ? .7 : 1; this.want = min(T.L.wheels, Math.round(s*wet)); }
+    if ((this.nt -= dt) <= 0) { this.nt = 1; this.shares(T.lanes(P), T); }
     if (this.L.length > this.want+2 && (this.ot = (this.ot || 0)-dt) <= 0) { this.ot = .5; const c = this.L.find(c => !c.v && c.pd > 90*90 && !T.seen(c.x, c.y, c.z, 2, 240)); if (c) K.remove(c); } if ((this.st -= dt) > 0 || this.L.length >= this.want) return; this.st = this.first ? 0 : .3; for (let i = 0; i < (this.first ? 14 : 2) && this.L.length < this.want; i++) this.add(P); if (this.L.length >= this.want*.8) this.first = false;
   }
   add(P) {
-    let t = R()*this.sum, q = null; for (const w of this.W) if ((t -= w.n) <= 0) { q = w; break; } if (!q) return null; const g = this.g, G = g.graph, l = q.l, s = 6+R()*(l.len-12), a = { ...G.at(l, s, this.side(l, s), A) }, d = hypot(a.x-P.x, a.z-P.z); if (d > 185 || !this.first && (d < 45 || d < 170 && g.town.seen(a.x, a.y, a.z, 2, 170)) || (l.riders || []).some(o => abs(o.s-s) < 5) || !g.quarters.at(a.x, a.z)) return null;
-    const k = q.k, D = RIDERS[k], type = pickW(D.on), motor = type === 'scooter', lime = R() < .56, p = k === 'rent' ? PAINT[lime ? 'lime' : 'bird'] : k === 'courier' && motor ? null : any(PAINT[k]), c = new Car(type, { x:a.x, y:a.y, z:a.z, yaw:a.yaw, c1:p ? p[0] : [.80,.81,.82], dirt:.05+R()*.3, ai:true, link:l, lane:l.off.length-1, s, speed:motor ? 6 : 4, mood:.9, blink:0 }); if (p) c.c2 = p[1]; c.tu = -1;
-    const r = c.rider = { k, v:motor ? of(MOTOR) : of(D.v), brand:k === 'rent' ? lime ? 'lime' : 'bird' : null, way:0, has:k === 'courier' && R() < .5 }; if (r.has) r.way = R()*200; const N = g.people; if (N?.ok) { c.drv = N.newDriver(c); if (k === 'courier' && c.drv && g.dress?.courier) { r.ten = R() < .28; const o = g.dress.courier(c.drv.av, r.ten); c.drv.k = o.k; c.drv.wear = o.wear; } if (R() < D.two) c.mate = N.newDriver(c); }
-    g.cars.traffic.push(c); this.L.push(c); this.put(c, l); this.plan(c); c.pd = d*d; return c;
+    let t = R()*this.sum, k = null, l = null; for (const q of KINDS) if ((t -= this.S[q].n) <= 0) { k = q; break; } if (!k) return null; t = R()*this.S[k].w; for (const [q, w] of this.S[k].L) if ((t -= w) <= 0) { l = q; break; } if (!l) return null;
+    const g = this.g, G = g.graph, at = this.first && k === 'courier' && R() < .5 ? this.door(l, 0, 'food') : null, s = at ? at.s : 6+R()*(l.len-12), a = { ...G.at(l, s, this.side(l, s), A) }, d = hypot(a.x-P.x, a.z-P.z); if (d > 185 || !this.first && (d < 45 || d < 170 && g.town.seen(a.x, a.y, a.z, 2, 170)) || (l.riders || []).some(o => abs(o.s-s) < 5) || !g.quarters.at(a.x, a.z)) return null;
+    const D = RIDERS[k], motor = pickW(D.on) === 'scooter' && k === 'courier', type = motor ? 'scooter' : pickW(D.on.filter(q => q[0] !== 'scooter')), ten = R() < .28, firm = k === 'rent' ? pickW(HIRE[type]) : motor ? ten ? '10bis' : 'wolt' : null, p = PAINT[firm] || any(PAINT[k]); // without the pictures of the companies (js/vehicles/livery.js) at least their colours
+    const c = new Car(type, { x:a.x, y:a.y, z:a.z, yaw:a.yaw, c1:p[0], c2:p[1], firm, dirt:.05+R()*.3, ai:true, link:l, lane:l.off.length-1, s, speed:at ? 0 : motor ? 6 : 4, mood:.9, blink:0 }), r = c.rider = { k, v:motor ? of(MOTOR) : of(D.v), ten, way:0, has:k === 'courier' && !at && R() < .5, at }; c.tu = -1; if (r.has) r.way = R()*200;
+    const N = g.people; if (N?.ok) { const w = c.drv = N.newDriver(c); if (k === 'courier' && w && !w.wear && g.dress?.courier) { const o = g.dress.courier(w.av, ten); w.k = o.k; w.wear = o.wear; } if (R() < D.two) c.mate = N.newDriver(c); }
+    g.cars.traffic.push(c); this.L.push(c); this.put(c, l); this.plan(c); this.pose(c); c.pd = d*d; return c;
   }
 }
