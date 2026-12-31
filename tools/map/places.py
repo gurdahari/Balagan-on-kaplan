@@ -11,7 +11,7 @@ from shapely.geometry import box, Point, LineString
 from geo import load, name
 from place_kinds import FOOD, SHOP
 import region
-from yards import FULL        # houses that belong to one institution have no shops
+from yards import stays       # houses that belong to one institution have no shops, only their restaurants
 ROOT = os.environ.get('CITYOUT', region.R['out'])
 WORDS = [(r'חומוס|hummus|humus', 'hummus'), (r'פלאפל|falafel', 'falafel'), (r'שווארמה|shawarma|שוורמה', 'shawarma'), (r'סושי|sushi|ramen|ראמן|noodle|נודלס|wok|ווק|poke|פוקה', 'asian'), (r'פיצ|pizz', 'pizza'), (r'בורגר|burger', 'burger'), (r'גלידה|גלידר|gelat|ice ?cream', 'gelato'), (r'בורקס|bourek', 'bakery'), (r'כנאפה|knaf', 'sweet'), (r'מאפי|bakery|לחם', 'bakery'), (r'קפה|cafe|caffe|coffee|espresso|אספרסו|ארומה|aroma', 'cafe'), (r'\bbar\b|(?<![א-ת])בר(?![א-ת])|pub|פאב', 'bar')]
 SWORDS = [(r'ספרים|books|steimat|סטימצקי', 'books'), (r'פארם|pharm|מרקחת', 'pharm'), (r'שופרסל|מינימרקט|מרקט(?!ינג)|סופר(?!-| ?פארם)|ampm|am:pm|טיב טעם|מכולת', 'market'), (r'בנק|bank', 'bank'), (r'אופטיק|optic', 'optic'), (r'פרחים|flower', 'flowers'), (r'נעלי|shoes', 'shoes'), (r'אופניים|bike', 'bikes'), (r'צעצוע|toys', 'toys'), (r'קרביץ|kravitz', 'print')]
@@ -176,7 +176,7 @@ for s, no, n, x, y, src, day in fix.get('pos', []):      # the exact place of a 
 for p in keep:      # the branch list of the chain itself inside the map data: as good as a check by hand, on the day of that list
     if p.get('chain') and not p.get('state'): p.update(state='open', chk=p['chain'], by='chain'); stat['open by list of the chain'] += 1
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
-KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor') and p['mid'] not in FULL]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
+KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor') and stays(p['mid'], p['kind'], p['c'])]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
 # --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unknown, empty = never checked), day of the check; fresh.py and the next audit work from it
 PT = [(s, no, q) for (s, no), L in AD.items() for q in L]; TA = STRtree([Point(q[1:]) for _, _, q in PT]); L = []
 for p in keep:

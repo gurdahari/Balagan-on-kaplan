@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); OUT = os.path.join(ROOT, 'game/assets/city/'); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools/publish')]
 from pack import read_pack, write_pack
 import squeeze
-from yards import FULL
+from yards import stays
 Q = 256; RP = 4                                                     # side of a quarter; pixels per metre of the raster that answers "what lies here"
 HOUSES, PROPS, PARK, FENCES = 20000, 1000000, 400000, 100000        # numbers per region: house = region*HOUSES+index and so on; they seed every random look, so they never change
 ROAD, OFF = {0, 1}, {0, 1, 32, 255}
@@ -229,7 +229,7 @@ def main(only):
         for r in b['bo'].reshape(-1, 5).tolist(): R.H[int(r[0])]['rooms'].append(r[1:])
         times = collections.Counter()
         for m, x, y, k, he, en, c in R.pl['list']:                 # a business belongs to the body whose street front is nearest
-            if m in FULL: N['in a house of an institution'] += 1; continue      # museum, school, court: no shop fronts, their name comes from world/yards.js
+            if not stays(m, R.pl['kinds'][k], c/100): N['in a house of an institution'] += 1; continue      # museum, school, court: no shop fronts, their name comes from world/yards.js
             best = None; biz.append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c]); nk = f'{m} {js(x)} {js(y)}'; times[nk] += 1; at1 = fr['at'].get(nk+str(times[nk])); h = at1 and NO.get(at1[0])
             if h and not int(h['bm'][3]) & 512: h['biz'].append([*biz[-1], *at1[1:]]); N['businesses'] += 1; N['with a bay of their own'] += 1; continue
             for h in own.get(m, []):

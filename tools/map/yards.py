@@ -2,6 +2,7 @@
 walks through one); `python yards.py` then writes game/data/yards.js for all regions, which game/js/world/yards.js draws.
 Input: game/data/institutions.js (outline, gate, kind: tools/map/institutions.py) and inputs/yards.json (courts, shade roofs and things, read from the aerial view by hand)."""
 import os, re, sys, json, math, random, subprocess
+from place_kinds import FOOD
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]; GAME = os.path.join(HERE, '../../game/')
 import shapely, region
 from shapely.geometry import Polygon, Point, LineString, box
@@ -12,6 +13,10 @@ W = os.environ.get('WORK', region.R['work'])
 KIND = dict(school=('bars', 2.4, 1.6, 'leaf', 1, 1, .5), kindergarten=('bars', 1.8, 1.3, 'shut', 0, 0, .7), youth=('mesh', 2., 1.9, 'logs', 0, 0, 0), community=('bars', 1.6, 2.4, 'open', 0, 1, .5),
             hospital=('low', .75, 5., 'bar', 1, 0, .25), seniorshome=('hedge', .7, 3., 'open', 0, 0, .8), fire=('low', .6, 9., 'open', 0, 1, 0))
 FULL = {int(i) for l in open(os.path.join(GAME, 'data/institutions.js'), encoding='utf-8') if '"full":1' in l or 'full:1' in l for i in json.loads('['+re.search(r'"?b"?:\[([\d,]*)\]', l).group(1)+']')}   # houses that belong to one institution alone
+EAT = set(FOOD.values())
+def stays(mid, kind, trust):
+    """a business in a house that belongs to one institution: only places to eat that are surely there (Pastel at the museum, Olivery at the opera)"""
+    return mid not in FULL or kind in EAT and trust >= .9
 def flat(g): return [g] if g.geom_type == 'Polygon' else [p for q in getattr(g, 'geoms', []) for p in flat(q)]
 def lines(g): return [g] if g.geom_type == 'LineString' else [l for q in getattr(g, 'geoms', []) for l in lines(q)]
 def rect(x, y, l, w, a): return affinity.translate(affinity.rotate(box(-l/2, -w/2, l/2, w/2), a, origin=(0, 0)), x, y)
