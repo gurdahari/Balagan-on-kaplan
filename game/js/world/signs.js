@@ -119,7 +119,7 @@ export class Signs {
   }
   /** what is stuck on the glass of one front of the kit: opening hours beside the door, a sheet of paper, large words, the mark of the brand. P = its foot in the middle and the plane of the glass, sx sy = its scale, i = bay of the shop */
   window(P, front, sx, sy, u, br, i) {
-    const G = PANES[front]; if (!A || !G || u.kind === 'rent') return; const own = this.t; this.t = this.p; const r = k => hash(u.id*17+k, 60+i), white = [.90,.90,.88], q = (p, k) => (p[0]+(p[2]-p[0])*k)*sx, wide = p => (p[2]-p[0])*sx, D = G.door, he = s => HE.test(s) ? 'heebo' : 'assistant'; let line = (s, x, y, H, max, col = white, st = 1) => this.text(P, he(s), s, x, y*sy, H, max, col, st);
+    const G = typeof front === 'string' ? PANES[front] : front; if (!A || !G?.panes.length || u.kind === 'rent') return; const own = this.t; this.t = this.p; const r = k => hash(u.id*17+k, 60+i), white = [.90,.90,.88], q = (p, k) => (p[0]+(p[2]-p[0])*k)*sx, wide = p => (p[2]-p[0])*sx, D = G.door, he = s => HE.test(s) ? 'heebo' : 'assistant'; let line = (s, x, y, H, max, col = white, st = 1) => this.text(P, he(s), s, x, y*sy, H, max, col, st);
     if (i === 0) {   // opening hours, true ones: the doors of the rooms keep them too
       const H = HOURS[u.kind] || [9, 20], t = h => { h %= 24; return String(Math.floor(h)).padStart(2, '0')+':'+String(Math.round(h%1*60)).padStart(2, '0'); }, T = (a, b) => t(a)+'-'+t(b), x = q(D, .5), m = Math.min(.44, wide(D)*.8); let y = 1.66;
       const L = H[1]-H[0] >= 24 ? [WORD.always] : SHABBAT.includes(u.kind) ? [WORD.all, T(...H)] : [WORD.week+' '+T(...H), WORD.fri+' '+T(H[0], 15), H[1] > 20 ? WORD.eve+' '+T(19.5, H[1]) : WORD.sat+' '+WORD.closed];
