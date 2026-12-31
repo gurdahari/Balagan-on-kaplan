@@ -705,7 +705,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 הארבעה	18	cafe	כרמי ורנר קפה		כרמי ורנר קפה	0.89	unseen		2026-12-31	nothing found	-91	-277		קינג גורג', המלך ג'ורג' 26
 הארבעה	20	grill	אנגוס	Angus	אנגוס	1	open		2026-12-31	wolt31	-74	-278	+angus-tlv	הארבעה 20
 הארבעה	21	wine	יין בשוק	Winewise	Winewise יין בשוק שרונה	1	open		2026-12-30	sar	125	-257		Aluf Kalmen Magen St 7
-הארבעה	21	rest	קומראן	Qumran TLV	קומראן	1	open		2026-12-31	onto31	108	-267		
+הארבעה	21	rest	קומראן	Qumran TLV	קומראן	1	upper	2	2026-12-31	onto31	108	-267		
 הארבעה	23	rest	מסעדת קלארו במתחם	claro	claro	1	open		2026-12-30	to1811+claro	149	-264		Ha'arbaa st 23
 הארבעה	24	bar		Boy	Boy.Tlv	0.73	unseen		2026-12-31	nothing found	-37	-279		.
 הארבעה	24	cafe	ארומה אספרסו בר		ארומה אספרסו בר	0.9	listed		2026-12-31	https://www.rest.co.il/rest/80298233/	-37	-279		הארבעה 24
@@ -743,38 +743,35 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 החשמונאים	95	grill	פורט 19	Port Meat Shack	Port 19 Meat Shack פורט 19	1	open		2026-12-31	wolt31	-231	-352	port-19-hahashmonaim	החשמונאים 95
 החשמונאים	95	cafe	קליית בראשית	Kilyat Bereshit Deal	בראשית	1	open		2026-12-31	wolt31	-230	-352	kilyat-bereshit-deal	החשמונאים 95
 החשמונאים	95	butcher	קצביית סוד הבשר	Sod Habasar Butcher Shop	קצביית סוד הבשר	1	open		2026-12-31	wolt31	-224	-347	+sod-habasar-butcher-shop-tel-aviv	החשמונאים 95
-החשמונאים	96	cafe		Biga	Biga	0.94	unseen		2026-12-31	nothing found	-64	-396		HaHashmonaim St 96
 החשמונאים	96	clothes		COS	COS	1	open		2026-12-30	chain+tlvx	-63	-396		TLV shopping Centre, Tel Aviv
-החשמונאים	96	clothes		Calvin Klein	Calvin Klein	0.9	listed		2026-12-30	tlvx	-63	-396		HaHashmonaim St 96
+החשמונאים	96	clothes		Calvin Klein	Calvin Klein	1	open		2026-12-31	tlvmall	-63	-396		HaHashmonaim St 96
 החשמונאים	96	street	צ'יקן סטיישן	Chicken Station	Chicken Station	1	open		2026-12-31	wolt31	-34	-398	chicken-station-hahashmonayim	החשמונאים 96
-החשמונאים	96	clothes		FACTORY 54	FACTORY 54	0.92	listed		2026-12-30	tlvx	-64	-396		HaHashmonaim St 96
-החשמונאים	96	jewels		Hublot Boutique	Hublot Tel Aviv Boutique	0.9	listed		2026-12-30	tlvx	-64	-396		Ha'chashmonaim st 96
-החשמונאים	96	jewels		Impress	Impress	0.9	listed		2026-12-30	tlvx	-63	-396		HaHashmonaim St 96
-החשמונאים	96	shoes		Nine West	Nine West	0.7	unseen		2026-12-31	nothing found	-94	-394		HaHashmonaim St 96
+החשמונאים	96	clothes		FACTORY 54	FACTORY 54	1	open		2026-12-31	tlvmall	-64	-396		HaHashmonaim St 96
+החשמונאים	96	jewels		Hublot Boutique	Hublot Tel Aviv Boutique	1	open		2026-12-31	tlvmall	-64	-396		Ha'chashmonaim st 96
+החשמונאים	96	jewels		Impress	Impress	1	open		2026-12-31	tlvmall	-63	-396		HaHashmonaim St 96
 החשמונאים	96	italian	פסטה בסטה	Pasta Basta	Pasta Basta - Tlv	1	open		2026-12-31	wolt31	-63	-396	pasta-basta-hahashmonaim	החשמונאים 96
 החשמונאים	96	cosmetics	מאק	MAC	TLV Mall	1	open		2026-12-31	wolt31	-63	-396	mac-box	החשמונאים 96
 החשמונאים	96	asian	זוזוברה	Zozobra	Zozobra	1	open		2026-12-31	wolt31	-63	-396	zozobra	החשמונאים 96
-החשמונאים	96	electro	א.ל.מ		א.ל.מ	0.9	unseen		2026-12-31	nothing found	-68	-396		החשמונאים 96
-החשמונאים	96	gelato	לה גופרה		לה גופרה	0.77	listed		2026-12-31	https://www.rest.co.il/rest/80280229/	-57	-397		החשמונאים 96
+החשמונאים	96	electro	א.ל.מ		א.ל.מ	1	open		2026-12-31	tlvmall	-68	-396		החשמונאים 96
 החשמונאים	96	street	נורמן	Nurman	נורמן	1	open		2026-12-31	wolt31	-36	-403	nurman	החשמונאים 96
 החשמונאים	96	pharm	סופר-פארם	Super-Pharm	סופר-פארם	1	open		2026-12-30	pharm	-60	-396		
-החשמונאים	96	books	צומת ספרים		צומת ספרים	0.9	listed		2026-12-30	wolt	-94	-394		HaHashmonaim Street 96
+החשמונאים	96	books	צומת ספרים		צומת ספרים	1	open		2026-12-31	tlvmall	-94	-394		HaHashmonaim Street 96
 החשמונאים	97	optic		Optical Center	Optical Center TLV	1	open		2026-12-30	chain	-209	-349		Hashmonahim 105
 החשמונאים	97	fish	מסעדת שקד		מסעדת שקד	0.77	unseen		2026-12-31	nothing found	-207	-352		חשמונים 90
 החשמונאים	98	home	מירזה	Mirza	מירזה	1	open		2026-12-31	wolt31	22	-401	+mirza	החשמונאים 98
 החשמונאים	99	pharm	גוד פארם	Good Pharm	גוד פארם	1	open		2026-12-31	wolt31	-192	-353	+good-pharm-hashmonaim	החשמונאים 99
 החשמונאים	100	sport	נעלי אוריג'ינלס	Adidas Originals	Adidas Originals	1	open		2026-12-30	chain	58	-403		Heshmonaim 100, 1
-החשמונאים	100	clothes		American Vintage	American Vintage	0.9	listed		2026-12-30	tlvx	63	-405		TLV Fashion Mall, 94 HaHashmonaim st
-החשמונאים	100	clothes		BOSS Store	BOSS Store	0.97	listed		2026-12-31	https://www.hugoboss.com/storedetail?storeid=1028077	52	-401		100 Hachashmonaim
+החשמונאים	100	clothes		American Vintage	American Vintage	1	open		2026-12-31	tlvmall	63	-405		TLV Fashion Mall, 94 HaHashmonaim st
+החשמונאים	100	clothes		BOSS Store	BOSS Store	1	open		2026-12-31	tlvmall	52	-401		100 Hachashmonaim
 החשמונאים	100	clothes		Bershka	Bershka	1	open		2026-12-30	azr	53	-401		HaHashmonaim St 100
-החשמונאים	100	clothes		Diesel Fashion Mall	Diesel TLV Fashion Mall	0.9	listed		2026-12-30	tlvx	53	-401		HaHashmonaim St 100
+החשמונאים	100	clothes		Diesel Fashion Mall	Diesel TLV Fashion Mall	1	open		2026-12-31	tlvmall	53	-401		HaHashmonaim St 100
 החשמונאים	100	clothes		H&M	H&M	1	open		2026-12-30	chain+tlvx	58	-403		HaHashmonaim St 100
-החשמונאים	100	clothes		Massimo Dutti	Massimo Dutti	0.99	listed		2026-12-31	https://www.massimodutti.com/	58	-403		HaHashmonaim St 100
+החשמונאים	100	clothes		Massimo Dutti	Massimo Dutti	1	open		2026-12-31	tlvmall	58	-403		HaHashmonaim St 100
 החשמונאים	100	jewels		Tous Jewelry	Tous Jewelry	1	open		2026-12-30	chain+tlvx	58	-403		100 HaHashmonaim Street
 החשמונאים	100	clothes		Zara	Zara	1	open		2026-12-30	azr+chain	54	-402		100, Hahashmonaim St.
 החשמונאים	100	street	מקדונלד'ס		מקדונלד'ס	1	open		2026-12-30	mcd	55	-402		החשמונאים 94, תל אביב-יפו
 החשמונאים	103	cafe		Wissotzky Tea House	Wissotzky Tea House	0.92	listed		2026-12-30	easy	-151	-356		HaHashmonaim St 103
-החשמונאים	103	juice	החשמונאים	T Lab	החשמונאים T Lab	1	open		2026-12-31	wolt31	-151	-356	t-lab	החשמונאים 103
+החשמונאים	103	bar		T Lab	החשמונאים T Lab	1	open		2026-12-31	wolt31	-151	-356	t-lab	החשמונאים 103
 החשמונאים	107	print	דיסידי מקסימום	DCD Maximum	DCD Maximum Ltd דיסידי מקסימום בע"מ	0.52	unseen		2026-12-31	nothing found	-141	-358		החשמונאים 105
 החשמונאים	107	asian	מא פאו	Ma pau	Ma pau מא פאו	0.93	listed		2026-12-31	https://www.mapau.co.il/	-125	-359		שירות איסוף עצמי ומשלוחים בלבד
 החשמונאים	107	cafe		Sapore	Sapore	0.62	unseen		2026-12-31	nothing found	-139	-358		
@@ -1220,15 +1217,13 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 קפלן שלמה המנצח	2	shawarma	שווארמה מוג'ו	Mojo	שווארמה מוג'ו	1	open		2026-12-31	wolt31	754	-357	+mojo-85711	אלון יגאל 96
 קרית ספר	9	cafe	חשמונאים קפה		חשמונאים קפה	0.77	listed		2026-12-31	https://hashmonaim.co.il	-418	-352		חשמונאים 78
 קרית ספר	22	bakery		Chen&Dol	Chen&Dol	0.56	unseen		2026-12-31	nothing found	-348	-281		קרליבך 4א
-קרליבך	4	bakery		Chen&Dol	Chen&Dol	0.56	unseen		2026-12-31	nothing found	-250	-591		קרליבך 4א
-קרליבך	4	clothes		Diesel	Diesel	0.9	listed		2026-12-30	tlvx	-256	-563		Carlebach St 6 Tel Aviv-Yafo
-קרליבך	4	shoes		Foot Locker	Foot Locker	0.9	listed		2026-12-30	tlvx	-259	-547		TLV Fashion, Carlebach St 6
+קרליבך	4	shoes		Foot Locker	Foot Locker	1	open		2026-12-31	tlvmall	-259	-547		TLV Fashion, Carlebach St 6
 קרליבך	4	clothes		H&M Fashion Mall	H&M Tlv Fashion Mall	1	open		2026-12-30	chain+tlvx	-258	-552		קרליבך 4
-קרליבך	4	clothes		Pinko Boutique	Pinko Boutique	0.9	listed		2026-12-31	https://www.pinko.com/it-it/	-258	-552		Carlebach St 4, TLV Mall
+קרליבך	4	clothes		Pinko Boutique	Pinko Boutique	1	open		2026-12-31	tlvmall	-258	-552		Carlebach St 4, TLV Mall
 קרליבך	4	gelato	אוקברי אסאי	Oakberry Acai	אוקברי אסאי	1	open		2026-12-31	wolt31	-258	-553	+oakberry-acai-tlv-mall	
-קרליבך	4	market	קרפור	Carrefour	אקסטרה מרקט	0.9	listed		2026-12-30	tlvx	-258	-552		קרליבך 4
+קרליבך	4	cafe	אילנ'ס	Ilan's	אילנ'ס	1	open		2026-12-31	tlvmall	-252	-583		
+קרליבך	4	market	קרפור	Carrefour	אקסטרה מרקט	1	open		2026-12-31	tlvmall	-258	-552		קרליבך 4
 קרליבך	4	cosmetics	ללין	Laline	ללין	1	open		2026-12-31	wolt31	-260	-543	laline	
-קרליבך	4	print	קרביץ קניון העיר		קרביץ קניון העיר תל אביב	0.85	unseen		2026-12-31	nothing found	-259	-548		Carlebach St 6
 קרליבך	10	clothes		Mia My	Mia My	0.72	listed		2026-12-31	https://mia-my.com/	-289	-420		Carlebach St 10
 קרליבך	10	street	שניצליה קרליבך	Hashnizelia	השניצליה קרליבך	1	open		2026-12-31	wolt31	-292	-398	hashnizelia	קרליבך 10
 קרליבך	12	cafe	ארומה	Aroma	Aroma (ארומה)	0.77	listed		2026-12-31	https://www.aromatlv.com	-311	-324		12 Karlibach St.
