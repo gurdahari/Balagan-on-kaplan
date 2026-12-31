@@ -82,7 +82,7 @@ export class People {
   tableTalk(p, d2) {
     const G = p.group; if (G.live || this.time < G.t) return; const L = G.m.filter(q => q.state === 'sit' && !q.gone && !q.rag); if (L[0] !== p) return; G.t = this.time+2.4+Math.random()*4.2; if (L.length < 2) { p.group = null; p.hold('phone_text', 'arms'); return; } G.k = (G.k+1+(Math.random()*(L.length-1)|0))%L.length; const a = L[G.k];
     L.forEach((q, i) => { const o = q === a ? L[(i+1)%L.length] : a, r = Math.random(); q.hold(q === a ? ['talk_neutral_1','talk_neutral_2','talk_excited'][r*3|0] : r < .24 ? 'drink' : r < .46 ? 'eat' : r < .54 ? 'laugh' : r < .62 ? 'phone_text' : null, 'arms'); q.lookAt(o.x, o.y+1.28, o.z, 5); });
-    if (d2 < 9*9 && Math.random() < .42) G.lines && Math.random() < .7 ? (this.g.inside.quiet < this.time && (this.g.inside.quiet = this.time+4, a.speak(gendered(G.lines[Math.random()*G.lines.length|0], a.sex)))) : a.bark(/^(bar|wine)$/.test(G.tb.kind) && Math.random() < .6 ? 'bar' : 'table');
+    if (d2 < 9*9 && Math.random() < .42) G.lines && Math.random() < .7 ? (this.g.inside.quiet < this.time && (this.g.inside.quiet = this.time+4, a.speak(gendered(G.lines[Math.random()*G.lines.length|0], a.sex)))) : a.bark(/^(bar|wine)$/.test(G.tb?.kind) && Math.random() < .6 ? 'bar' : 'table');
   }
   /** something crashed into the furniture next to these people */
   upset(x, z) { for (const p of this.near) if (p.state === 'sit' && p.alive && !p.rag && dist2(p.x, p.z, x, z) < 2.3*2.3) { p.mood = 1; this.flee(p, { x, z }, 6+Math.random()*7); p.bark('terrace', .5); } }

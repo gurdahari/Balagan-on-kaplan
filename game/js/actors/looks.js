@@ -11,7 +11,8 @@ export const CLOTH = { own:0, denim:1, light:2, black:3, coal:4, grey:5, beige:6
 const CLOTHS = [[0,0,0], [54,65,86], [108,126,146], [20,20,23], [50,52,57], [112,114,117], [168,148,118], [136,121,94], [72,75,54], [27,33,48], [84,60,42], [214,212,204], [104,28,40], [96,112,130], [38,60,46], [150,78,48]].map(c => [...c.map(lin), 0]);
 /** skins, by number (K.look): 0 = as in the picture. The middle of this city is olive */
 export const SKIN = { own:0, fair:1, light:2, olive:3, tan:4, brown:5, dark:6, deep:7 };
-const SKINS = [[0,0,0], [226,184,160], [208,165,134], [187,145,113], [160,117,87], [130,91,68], [97,65,49], [70,47,38]].map(c => [...c.map(lin), 0]);
+// as measured under white light (the light and the dark skin of a colour card lie at 194,150,130 and 115,82,68): brighter ones burn out in the sun of Tel Aviv
+const SKINS = [[0,0,0], [210,166,143], [198,153,125], [180,137,106], [155,112,83], [128,89,66], [96,64,48], [70,47,38]].map(c => [...c.map(lin), 0]);
 /** how the legs are dressed; whatever is cut off shows the skin. pads: warm-up trousers with a cuff */
 export const LEGS = { own:0, slim:1, leggings:2, pads:3, wide:4, shorts:5, short:6, crop:7 };
 /** shoes: sock = a white one that shows, slides and flops are bare feet */
@@ -159,7 +160,7 @@ export class Faces {
   like(f, x, z) { let s = 0; for (const e of this.near(x, z)) if (e.f[0] === f[0]) s += e.f[1] === f[1] ? 100 : x === undefined ? 1 : 4/(1+Math.hypot(e.x-x, e.z-z)); return s; }
   /** figures that always keep their own head (dreadlocks, a hood, a scarf): how many of them stand around */
   same(B, av, x, z) { if (!SAME.test(av.id)) return 0; const h = ownHead(B, av); let n = 0; for (const e of this.near(x, z)) if (e.f[0] === h) n++; return n; }
-  add(f, x, z) { const e = { f, x, z }, k = x === undefined ? 0 : Math.floor(x/this.r)*8192+Math.floor(z/this.r); (this.m.get(k) || this.m.set(k, []).get(k)).push(e); return e; }
+  add(f, x, z) { const e = { f, x, z }, k = x === undefined ? 0 : Math.floor(x/this.r)*8192+Math.floor(z/this.r), L = this.m.get(k) || this.m.set(k, []).get(k); L.push(e); if (x === undefined && L.length > 64) L.shift(); return e; } // in the street only the last ones count: light figures come and go without a word, and a list that grows makes every new one slower
   drop(e) { const L = this.m.get(0), i = L ? L.indexOf(e) : -1; if (i >= 0) L.splice(i, 1); }
   /** of up to twelve looks the one that is least like the neighbours */
   look(B, av, age, r, o, x, z) { const w = o?.wig ? wigOf({}, av, age, o, o.hat ? [['cap','head']] : [], r) : null; if (w) o = { ...o, ...bareHead(av) }; let b = null, bs = 1e9, bf; for (let k = 0; k < 12 && bs > .5; k++) { const q = lookFor(B, av, age, r, o), f = face(B, av, q), s = this.like(f, x, z); if (s < bs) { bs = s; b = q; bf = f; } } b.seen = this.add(bf, x, z); if (w) { b.wig = w; b.hair ||= av.hairOwn || 2; } return b; }
