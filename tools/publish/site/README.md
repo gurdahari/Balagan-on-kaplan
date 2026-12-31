@@ -4,7 +4,7 @@
 
 <div dir="rtl">
 
-משחק מעריצים לא רשמי ולא מסחרי: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, אבן גבירול, דיזנגוף, שרונה ועזריאלי. בעברית ובאנגלית.
+משחק מעריצים לא רשמי ולא מסחרי: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, אבן גבירול, דיזנגוף, שרונה ועזריאלי, וחוף הים מהילטון עד פארק צ'ארלס קלור. בעברית ובאנגלית.
 
 ## לשחק בדפדפן: https://gurdahari.github.io/gta-tel-aviv/
 
@@ -14,9 +14,9 @@
 
 | מחשב | קובץ להורדה | גודל |
 |---|---|---|
-| Windows 10 ומעלה | [GTA-TEL-AVIV-Windows.exe](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Windows.exe) | @WIN@ MB |
-| Mac עם שבב Apple (M1 ומעלה), macOS 13 ומעלה | [GTA-TEL-AVIV-Mac-Apple.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg) | @ARM@ MB |
-| Mac עם מעבד Intel, macOS 13 ומעלה | [GTA-TEL-AVIV-Mac-Intel.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg) | @X64@ MB |
+| Windows 10 ומעלה | [GTA-TEL-AVIV-Windows.exe](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Windows.exe) | 98 MB |
+| Mac עם שבב Apple (M1 ומעלה), macOS 13 ומעלה | [GTA-TEL-AVIV-Mac-Apple.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg) | 91 MB |
+| Mac עם מעבד Intel, macOS 13 ומעלה | [GTA-TEL-AVIV-Mac-Intel.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg) | 101 MB |
 
 - בהפעלה הראשונה המשחק עצמו יורד, עוד כ-140 MB. אחר כך משחקים גם בלי אינטרנט, וכשיש חיבור המשחק מתעדכן לבד.
 - **Windows** מזהיר, כי לתוכנה אין חתימה בתשלום: אם הדפדפן שואל, לשמור את הקובץ (Keep), ואחרי הפתיחה לבחור "מידע נוסף" (More info) ואז "הפעל בכל זאת" (Run anyway).
@@ -30,7 +30,7 @@
 
 ---
 
-An unofficial, non-commercial fan game: an open world on the real streets around Kaplan Street, Habima Square, Ibn Gabirol, Dizengoff, Sarona and the Azrieli Center in Tel Aviv. Hebrew and English. This repository holds only the finished game.
+An unofficial, non-commercial fan game: an open world on the real streets around Kaplan Street, Habima Square, Ibn Gabirol, Dizengoff, Sarona and the Azrieli Center in Tel Aviv, and the beach from the Hilton to Charles Clore Park. Hebrew and English. This repository holds only the finished game.
 
 ## Play in the browser: https://gurdahari.github.io/gta-tel-aviv/
 
@@ -40,9 +40,9 @@ A computer with a current Chrome, Edge or Firefox is best. Phones and tablets ha
 
 | Computer | Download | Size |
 |---|---|---|
-| Windows 10 or newer | [GTA-TEL-AVIV-Windows.exe](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Windows.exe) | @WIN@ MB |
-| Mac with an Apple chip (M1 or newer), macOS 13 or newer | [GTA-TEL-AVIV-Mac-Apple.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg) | @ARM@ MB |
-| Mac with an Intel processor, macOS 13 or newer | [GTA-TEL-AVIV-Mac-Intel.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg) | @X64@ MB |
+| Windows 10 or newer | [GTA-TEL-AVIV-Windows.exe](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Windows.exe) | 98 MB |
+| Mac with an Apple chip (M1 or newer), macOS 13 or newer | [GTA-TEL-AVIV-Mac-Apple.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg) | 91 MB |
+| Mac with an Intel processor, macOS 13 or newer | [GTA-TEL-AVIV-Mac-Intel.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg) | 101 MB |
 
 - The first start loads the game itself, about 140 MB more. After that it plays without internet, and renews itself when there is a connection.
 - **Windows** warns, because the program has no paid signature: if the browser asks, choose "Keep", and after opening the file "More info", then "Run anyway".

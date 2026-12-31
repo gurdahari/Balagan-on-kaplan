@@ -14,7 +14,7 @@ node tools/desktop/build.mjs <folder of stage.sh> <work folder> 0.3.0 win       
 ```
 Result in `<work folder>/dist`. What the work folder must hold (Electron, packager, rcodesign, icon, libdmg-hfsplus) is written at the top of `build.mjs`. Packing takes about eight minutes for Windows and one and a half for each Mac. `linux` as a target gives a folder for tests on this machine.
 
-They lie in the repository gurdahari/gta-tel-aviv on their own branch `downloads` (one file may have 100 MiB there), links in the README of the site (`tools/publish/site/README.md`).
+They lie in the repository gurdahari/gta-tel-aviv on their own branch `downloads` (one file may have 100 MiB there), links in the README of the site (`tools/publish/site/README.md`). Every new set adds about 290 MB to that repository, so do it rarely.
 
 ## How the game is loaded and renewed
 - `files.json` = `{ v:1, version:"<UTC time>", bytes, files:{ path:[size, sha256] } }`, if wanted also `need:"<oldest program that can run it>"`. Nothing in it is trusted: strange paths, sizes or hashes are refused.
@@ -41,7 +41,7 @@ They lie in the repository gurdahari/gta-tel-aviv on their own branch `downloads
 - The disk images were opened with 7-Zip (another program than the one that wrote them): every file, link and right as signed, every seal and every page hash fits.
 
 ## Not done
-- **Never started on a real Windows or Mac.** The first person with one should look at: the warning, the loading window, full screen, sound, a second start without internet.
+- **Never started on a real Windows or Mac.** Under Wine 9 the Windows program starts, but Wine does not get as far as its first window, so that window was never seen. The first person with one should look at: the warning, the loading window, full screen, sound, a second start without internet.
 - **No certificates**, so Windows says "Windows protected your PC" (More info, Run anyway) and the Mac refuses the first start (System Settings, Privacy & Security, Open Anyway). A Windows certificate and an Apple developer account cost money every year: the owner decides.
 - The program does not renew itself, only the game. Electron gets security fixes every few weeks; the page of the game sees no foreign content, so new programs every few months are enough.
-- Room up to the 100 MiB of GitHub: @ROOM@. If a later Electron does not fit: `resources.pak` holds about 10 MB of developer tools that nobody here opens, and the Windows installer could carry its files as 7z (the plug-in Nsis7z), some 7 MB less.
+- Room up to the 100 MiB of GitHub: Windows 6.5 MB, Mac Intel 3.4 MB, Mac Apple 14.3 MB. If a later Electron does not fit: `resources.pak` holds about 10 MB of developer tools that nobody here opens, and the Windows installer could carry its files as 7z (the plug-in Nsis7z), some 7 MB less.
