@@ -34,7 +34,7 @@ main.js (creates it), breakables.js `sweep` (first line) and `BRK`, props.js (th
 
 ## Test
 `node tools/test/damage.mjs [-v] [--only=blows,cars,low,kept,street,corners,rooms,days]`: hits by numbers and with real cars at ten kinds of fronts, low houses with corrected heights, institutions, street furniture and fences, shops at corners and behind pillars, a room that is open, five days. About 100 s in all. `node tools/test/guns.mjs --only=things` for shots.
-When nothing breaks a frame costs 0.0002 ms; the frame of a crash about 5-15 ms in Node on this computer.
+When nothing breaks a frame costs 0.0002 ms. In the worst frame of a crash the breaking itself takes 0.6 ms (pillar) to 4.3 ms (shop front from a photo), measured in Node on this computer, without the graphics card; not measured on a weak computer.
 
 ## Not done, ideas for step 2
 * `fx/breach.js`: one material and one mesh per damaged house for holes over storeys (rim, slab edges, bent bars, dark rooms, heap), `Cut` on walls, trim and rails, kit parts away with `facades.hide(B, g, i, 1)`. The drawn roller doors can become real openings with the same code.
