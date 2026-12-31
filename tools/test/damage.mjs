@@ -1,7 +1,7 @@
 // Everything can break, it only depends on the energy: hits ten kinds of fronts by numbers and with real cars, without a browser, and prints what broke.
-//   node tools/test/damage.mjs [-v] [--only=blows,cars,low,street,corners,rooms,days]      each part takes less than two minutes; ends with an error when a rule does not hold
+//   node tools/test/damage.mjs [-v] [--only=blows,cars,low,kept,street,corners,rooms,days]      each part takes less than two minutes; ends with an error when a rule does not hold
 globalThis.BUFFERS = 1;   // the cutting of walls reads the buffers back (fx/cut.js)
-const { boot } = await import('./nogl.mjs'), { Car } = await import('../../game/js/actors/cars.js'), { Buildings } = await import('../../game/js/world/buildings.js'), { MAT, DAYS } = await import('../../game/data/materials.js');
+const { boot } = await import('./nogl.mjs'), { Car } = await import('../../game/js/actors/cars.js'), { Buildings } = await import('../../game/js/world/buildings.js'), { MAT, DAYS } = await import('../../game/data/materials.js'), { safe } = await import('../../game/js/fx/spot.js');
 const V = process.argv.includes('-v'), only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(','), out = console.log.bind(console), errs = []; console.warn = () => {}; console.error = (...a) => errs.push(a.map(q => q?.stack || String(q)).join(' ').slice(0, 300));
 const g = globalThis.game = await boot('manual&q=low&worker=0'), d = g.damage, P = g.phys, A = d.after, on = Buildings.on; let bad = 0; const fault = s => { bad++; out('BAD  '+s); }, ok = (s, q) => { if (q) out('ok   '+s); else fault(s); return q; }, T = {}, kmh = v => v/3.6;
 const part = async (n, q) => { if (only && !only.includes(n)) return; const t = performance.now(); try { await q(); } catch (e) { fault(`${n}: ${e.stack?.slice(0, 700)}`); } T[n] = ((performance.now()-t)/1000).toFixed(1)+' s'; };
@@ -60,6 +60,16 @@ await part('low', () => {
   }
   A.heal(); run(2); if (V) for (const o of R) out(`     ${o.k} ${o.B.id}, ${o.B.h.toFixed(1)} m, ${o.B.f} floors: ${o.r.s}, marks up to ${o.top.toFixed(1)} m, nose ${o.r.deep} m`);
   ok(`${R.length} low houses with corrected heights (${Object.entries(n).map(e => e.join(' ')).join(', ')}): a lorry breaks the wall`, R.length > 5 && R.every(o => level(o.r.s) >= 3)); ok('no mark above the roof', R.every(o => o.top < o.B.h)); ok('collider and floors fit the height', R.every(o => o.wall && !o.over && (o.B.f < 2 || o.up === 1)));
+});
+// ------------------------------------------------------------------ synagogue, school, hospital, embassy: marks and broken glass, nothing more
+await part('kept', () => {
+  const p = { ...g.player.pos }, near = (a, b) => Math.hypot(a.x-p.x, a.z-p.z)-Math.hypot(b.x-p.x, b.z-p.z), R = [], n = { front:0, wall:0 }, add = o => { n[o.what]++; go(o); A.heal(); run(2); const s = []; for (const b of BLOWS.filter(b => /90|lorry|ball/.test(b[0]))) { blow(o, b); run(2); s.push(tell()); } A.heal(); run(2); o.r = crash(o, 'truck', 70); o.worst = Math.max(...[...s, o.r.s].map(level)); A.heal(); run(2); R.push(o); };
+  for (const B of [...g.buildings.list].sort(near)) {
+    if (n.front > 4 && n.wall > 4 || Math.hypot(B.x-p.x, B.z-p.z) > 900) break; if (!B.edges || !g.buildings.stands(B)) continue; const k = safe(B), what = B.full?.k || (k ? 'in the house' : 'one front');
+    if (n.front < 5) { const G = (d.gates.get(B.id) || []).find(G => d.kept(B, G.x, G.z) && !G.open && (P.focus([{ x:G.x, y:G.y, z:G.z }]), free(G.x, G.y, G.z, G.nx, G.nz, 9.4, 1))); if (G) add({ what:'front', k:d.shopAt(B, G.x, G.z)?.u?.inst?.k || what, B, G, x:G.x, y:G.y, z:G.z, nx:G.nx, nz:G.nz }); } if (!k || n.wall > 4) continue;
+    let o = null; for (const f of d.spot.plan(B).F) { if (f.bent || f.arc || f.L < 3) continue; for (let i = 1; i < 6 && !o; i++) { const q = on(f, f.L*i/6), y = P.floor(q[0]+q[2]*1.5, q[1]+q[3]*1.5, B.y0+2, 4); if (y === null || Math.abs(y-B.y0) > .5 || g.buildings.at(q[0]+q[2]*.7, q[1]+q[3]*.7) || ![-.8, 0, .8].every(u => d.bare(B, q[0]+q[3]*u, y+.8, q[1]-q[2]*u, q[2], q[3]))) continue; P.focus([{ x:q[0], y, z:q[1] }]); if (free(q[0], y, q[1], q[2], q[3], 9.4, 1)) o = { what:'wall', k:what, B, x:q[0], y, z:q[1], nx:q[2], nz:q[3] }; } if (o) break; } if (o) add(o);
+  }
+  if (V) for (const o of R) out(`     ${o.what} ${o.k} ${o.B.id} (${o.x.toFixed(0)}, ${o.z.toFixed(0)}) ${o.G?.o.name || ''}: ${o.r.s}, worst ${o.worst}, nose ${o.r.deep} m`); ok(`${n.front} fronts and ${n.wall} walls of institutions hold against lorry and steel ball: marks and glass only`, n.front > 1 && n.wall > 2 && R.every(o => o.worst < 4 && !o.G?.hurt && o.r.deep > -1));
 });
 // ------------------------------------------------------------------ what stands in the street and at the edge of a plot
 await part('street', () => {

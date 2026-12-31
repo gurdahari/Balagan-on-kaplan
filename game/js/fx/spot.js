@@ -1,11 +1,15 @@
 // What is it that was hit? The house, the side, the bay, the pane of the window, the real part (cooler, awning, shop pane ...) and the material of a point on a wall. Only asks, changes nothing.
 import { Buildings } from '../world/buildings.js';
 import { clamp, hash } from '../core/util.js';
-import { MAT, coreOf } from '../../data/materials.js';
+import { MAT, KEEP, coreOf } from '../../data/materials.js';
+import { LIST } from '../../data/institutions.js';
 const on = Buildings.on, S9 = 10;
 // walls of the facade atlas that are not plaster, and what fills an opening that has no pane at that spot
 const WALLS = {}, FILL = { 4:'plastic', 12:'plastic', 18:'wood', 21:'metal', 37:'wood', 38:'wood', 45:'shutter', 46:'shutter', 49:'shutter' }; [['concrete', 22,26,33,34,39,40,56,61], ['stone', 23,24,35,36,37,38,54,60], ['metal', 25,27,28,29,30,31,32,41,42,43,44,51,53,57,58,59]].forEach(([m, ...l]) => l.forEach(i => WALLS[i] = m));
 export const FINISH = ['', 'plaster', 'stone', 'tiles', 'concrete', 'plaster'];
+const SAFE = new Map(); for (const q of LIST) if (KEEP.test(q.k)) for (const m of q.b || []) SAFE.set(m, Math.max(SAFE.get(m) || 0, q.full ? 2 : 1));
+/** does a house belong to a synagogue, a school, a hospital, an embassy ... (2), or is one of them in it (1)? */
+export const safe = B => !B ? 0 : KEEP.test(B.full?.k || '') ? 2 : SAFE.get(B.mid) || 0;
 /** the same number as hash12 in the wall shader: which shutters are down */
 const hash12 = (x, y) => { const f = v => v-Math.floor(v); let a = f(x*.1031), b = f(y*.1031), c = a; const d = a*(b+33.33)+b*(c+33.33)+c*(a+33.33); a += d; b += d; c += d; return f((a+b)*c); };
 export class Spot {

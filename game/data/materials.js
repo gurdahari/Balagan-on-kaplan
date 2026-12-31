@@ -34,6 +34,8 @@ export const crater = (m, w) => { const V = w/m.S; return Math.max(Math.min(Math
 export const NOSE = .52;
 /** what a broad hit does: 0 nothing, 1 scratched, 2 flakes and cracks, 3 bare core, 4 blocks knocked out, 5 a hole right through */
 export const stage = (m, j) => { let s = 0; for (const e of m.nose) if (j >= e) s++; return s; };
+/** public and real houses (kinds in data/institutions.js): their glass breaks and their plaster gets marks, nobody drives in and no wall opens */
+export const KEEP = /^(synagogue|mosque|religious|mikveh|school|kindergarten|youth|hospital|clinic|babyclinic|seniorshome|embassy|court|gov|cityhall|party|org|memorial|shelter)$/;
 /** days of the game until something is done about it: [tape or boards, patched, whole again] */
 export const DAYS = { pane:[1, 3, 3], crack:[9, 5, 5], front:[1, 4, 4], dent:[9, 6, 6], tear:[9, 2, 5], pillar:[1, 3, 6], part:[9, 4, 4], fence:[1, 3, 3], kiosk:[1, 4, 4], hole:[1, 4, 7], fall:[1, 9, 14] };
 /** what it costs in shekels: pane per square metre, wall per square metre, things */

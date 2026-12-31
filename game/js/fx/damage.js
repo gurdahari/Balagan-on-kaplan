@@ -8,11 +8,11 @@ import { Q as QU } from '../render/shared.js';
 import { sub } from '../render/multi.js';
 import { Buildings } from '../world/buildings.js';
 import { clamp, dist2, hash } from '../core/util.js';
-import { MAT, GLASS, CORE, PRICE, PARTS, HOW, WIDE, NOSE, crater, stage } from '../../data/materials.js';
+import { MAT, GLASS, CORE, PRICE, PARTS, HOW, WIDE, NOSE, KEEP, crater, stage } from '../../data/materials.js';
 import { FRONT } from '../world/rooms/plan.js';
 import { front } from '../world/places.js';
 import { Marks, Bits, MK, LAYER } from './marks.js';
-import { Spot, FINISH } from './spot.js';
+import { Spot, FINISH, safe } from './spot.js';
 import { Fences } from './fence.js';
 import { Aftermath } from './aftermath.js';
 const on = Buildings.on, R = Math.random, pick = a => a[Math.floor(R()*a.length)], rnd = (a, b) => a+(b-a)*R(), S9 = 10;
@@ -161,8 +161,10 @@ export class Damage {
     const v = c.v, m = v.model; if (v.mass < 500) return; for (const G of L) { const dx = v.x-G.x, dz = v.z-G.z, R1 = G.w/2+5; if (dx*dx+dz*dz > R1*R1) continue; if (G.open && !G.room && !G.hurt) continue; const vn = -(v.vx*G.nx+v.vz*G.nz); if (vn < 3.2) continue; const d = dx*G.nx+dz*G.nz, a = Math.abs(v.fx*G.nx+v.fz*G.nz), s = Math.abs(v.rx*G.nx+v.rz*G.nz), u = dx*G.nz-dz*G.nx, gap = d-(a*m.len/2+s*m.wid/2), hw = (a*m.wid+s*m.len)/2; if (gap > vn*.018+.05 || gap < -m.len || Math.abs(u) > G.w/2+hw*.5 || Math.abs(v.y-G.y) > 1.6) continue; if (G.hurt && !G.hurt.state && u > G.hurt.x0*(G.o.sx || 1) && u < G.hurt.x1*(G.o.sx || 1)) continue;
       const E = .5*v.mass*vn*vn, need = this.need(G); if (E < need) continue; const v2 = Math.sqrt(vn*vn-need*.9/v.mass), J = v.mass*(vn-v2); v.body.applyImpulse({ x:G.nx*J, y:0, z:G.nz*J }, true); c.hurt = (c.hurt || 0)+Math.max(1.2, vn-v2); (this.g.cars.ev ||= []).push({ c, dv:Math.max(1.2, vn-v2), x:v.x, y:v.y+.5, z:v.z, px:v.x-G.nx*m.len*.5, py:v.y+.6, pz:v.z-G.nz*m.len*.5, l:[0, .55, (v.fx*G.nx+v.fz*G.nz < 0 ? 1 : -1)*m.len/2] }); this.burst(G, u, hw, { E, how:v.mass > 3500 ? 'lorry' : 'car', vx:v.vx*.35, vz:v.vz*.35, deep:clamp(.7+v2*.15, .8, 3), by:c === this.g.player.car ? 'player' : c }); if (G.room?.up) v.body.applyImpulse({ x:G.nx*v2*.25*v.mass, y:0, z:G.nz*v2*.25*v.mass }, true); }
   }
+  /** is this part of the house a synagogue, a school, an embassy ...? */
+  kept(B, x, z) { return safe(B) > 1 || KEEP.test(this.shopAt(B, x, z)?.u?.inst?.k || ''); }
   /** joules that go through this front */
-  need(G) { const n = G.o.name; return PARTS[/shutter|garage/.test(n) ? 'shutter' : FRONT[n]?.wood || n === 'shop_wood' ? 'wood' : 'front'][1]; }
+  need(G) { if (this.kept(G.B, G.x, G.z)) return Infinity; const n = G.o.name; return PARTS[/shutter|garage/.test(n) ? 'shutter' : FRONT[n]?.wood || n === 'shop_wood' ? 'wood' : 'front'][1]; }
   /** which piece of a front comes out when something of half width hw goes in at u: whole openings, metres of the module */
   span(G, u, hw) { const F = FRONT[G.o.name], W = G.w/2/(G.o.sx || 1); if (!F?.place) return [-W, W]; const q = front(G.o.name), a = u/G.o.sx-hw-.14, b = u/G.o.sx+hw+.14; let x0 = Math.max(-W, a), x1 = Math.min(W, b); for (const o of q.open) if (o.x1 > a+.12 && o.x0 < b-.12) { x0 = Math.min(x0, o.x0-.01); x1 = Math.max(x1, o.x1+.01); } for (const w of F.walls) if (w[2] > a && w[0] < b && w[2]-w[0] < .95) { x0 = Math.min(x0, w[0]-.01); x1 = Math.max(x1, w[2]+.01); } if (x0+W < .45) x0 = -W; if (W-x1 < .45) x1 = W; return [Math.max(-W-.03, x0), Math.min(W+.03, x1)]; }
   /** something goes through a shop front at u metres from its middle (seen from the street to the right). h = { E, how, by, vx, vz }; quiet: only put back what was broken before */
@@ -237,7 +239,7 @@ export class Damage {
   /** plaster off, core bare, blocks out. Returns { name, st }, null when nothing is to be seen */
   tear(o, h) {
     const { B, f } = o, { q, wide, lim, base, vt, dv } = h, spot = this.spot; let name; if (o.tile < 0 || o.v > 3) name = spot.matter(o); else { const y = o.y; o.y = Math.max(.02, base+.3); spot.bay(o); name = spot.pane(o) ? FINISH[B.fin] || 'plaster' : spot.matter(o); o.y = y; spot.bay(o); }
-    const M = MAT[name] || MAT.plaster, st = stage(M, q); if (!st) return null; const col = spot.body(M, o), hh = Math.min(h.lorry ? 1 : .72, lim*.56), y = B.y0+base+Math.min(h.lorry ? .95 : .60, lim*.5), F = this.g.particles, soft = name === 'metal' || name === 'shutter'; let t = o.t, hw = clamp(wide/2, .3, 1.25); if (!soft) { const [l, r] = this.clear(B, f, t, y, hw*1.12); if (l+r > .3) t += (r-l)/2; hw = clamp((l+r)/2.24, .2, hw); } const p = on(f, t), nx = p[2], nz = p[3];
+    const M = MAT[name] || MAT.plaster, st = Math.min(stage(M, q), safe(B) || this.kept(B, h.x, h.z) ? 3 : 5); if (!st) return null; const col = spot.body(M, o), hh = Math.min(h.lorry ? 1 : .72, lim*.56), y = B.y0+base+Math.min(h.lorry ? .95 : .60, lim*.5), F = this.g.particles, soft = name === 'metal' || name === 'shutter'; let t = o.t, hw = clamp(wide/2, .3, 1.25); if (!soft) { const [l, r] = this.clear(B, f, t, y, hw*1.12); if (l+r > .3) t += (r-l)/2; hw = clamp((l+r)/2.24, .2, hw); } const p = on(f, t), nx = p[2], nz = p[3];
     // it scrapes along: paint of the car on the wall
     if (h.c && (vt > 1.5 || st < 3)) { const L = clamp(vt*.12+hw*.8, .5, 2.2), c = h.c, last = c.scr; if (!last || dist2(last[0], last[1], p[0], p[1]) > .5 || this.g.time-last[2] > 2) { c.scr = [p[0], p[1], this.g.time]; this.marks.add(MK.scrape, { x:p[0], y:y-.05, z:p[1], nx, ny:0, nz, w:L, h:.17, col:h.paint || [.5,.5,.5], level:clamp(.45+st*.12), layer:LAYER.scrape, p:[...col, 0], house:B }); } }
     const dust = M.dust; let T = this.tears.find(T => T.B === B && T.f === f.k && Math.abs(T.t-t) < .9 && Math.abs(T.y-y) < 1.4); if (T && !T.state && T.st >= st) { if (dv > 2) { this.bits.burst(M.bit, 5, p[0], y, p[1], nx, 0, nz, hw, .5, 1.4, col); if (dust) F.emit('dust', p[0]+nx*.2, y, p[1]+nz*.2, 5, [nx, .4, nz], .9, { c:dust, size:.6, w:.8 }); } return { name, st:1 }; }
