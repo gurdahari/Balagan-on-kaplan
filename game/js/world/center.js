@@ -7,6 +7,7 @@ import { goodsReady, GOODS, goodsPicture } from './rooms/mat.js';
 import { BRANDS } from '../../data/brands.js';
 import { PLACE } from '../../data/rooms.js';
 import { ORIGIN, SHOPS } from '../../data/center.js';
+import { CenterIn } from './centerin.js';
 export const H = 3;                                                          // height of the opening of a shop
 /** what stands in the painted room: 0 racks and dolls, 1 shelves, 2 counter with kitchen, 3 tables, 4 glass cases, 5 chairs and mirrors, 6 frosted glass */
 const LOOKS = { clothes:0, shoes:0, bags:0, sport:0, market:1, kiosk:1, nuts:1, sweet:1, wineshop:1, greens:1, pharm:1, health:1, books:1, toys:1, music:1, home:1, electro:1, print:1, pets:1, flowers:1, gallery:1, bikes:1, deli:1, falafel:2, shawarma:2, hummus:2, pizza:2, burger:2, asian:2, juice:2, gelato:2, bakery:2, street:2, cafe:3, rest:3, italian:3, grill:3, bar:3, wine:3, jewels:4, optic:4, cosmetics:4, locks:4 };
@@ -88,7 +89,7 @@ export class Center {
     const N = this.units.length, a = k => new THREE.InstancedBufferAttribute(new Float32Array(N*4), k), A = Array.from({ length:7 }, () => a(4)), sets = [], S = new Map(), rect = name => { const c = GOODS.cells, r = c[name+'0'], q = c[name+'1']; if (!r) return null; let n = 1; while (c[name+n] && c[name+n][1] === r[1] && Math.abs(c[name+n][0]-r[0]-n*(q[0]-r[0])) < 2) n++; return [[r[0]/2048, r[1]/2048, r[2]/2048, r[3]/2048], [q ? (q[0]-r[0])/2048 : 0, n, 0, 0]]; };
     const set = name => { if (!name) return 0; if (S.has(name)) return S.get(name); const r = rect(name); if (!r || sets.length > 18) return 0; sets.push(...r); S.set(name, sets.length/2-1); return sets.length/2-1; }; sets.push([0,0,0,0], [0,0,0,0]);
     this.units.forEach((u, i) => {
-      const c = u.look?.in, r = k => hash(i, k), v = (n, ...q) => A[n].setXYZW(i, ...q), k = u.open ? LOOKS[u.kind] ?? 5 : 6, fl = hx(c?.floor?.[1] || FLOORS[Math.floor(r(1)*FLOORS.length)]), wa = hx(c?.wall || WALLS[Math.floor(r(2)*WALLS.length)]), fr = hx(u.look?.frame || (r(3) < .6 ? '#1c1c1e' : r(3) < .8 ? '#c9c9c6' : u.bg)), sh = hx(c?.shelf || (r(4) < .4 ? '#d9cdb8' : r(4) < .7 ? '#f0eee9' : '#3a3632')), G = u.street ? [0, u.W > 5 ? .92 : .5] : gapOf(u);
+      const c = u.look?.in, r = k => hash(i, k), v = (n, ...q) => A[n].setXYZW(i, ...q), k = u.open ? LOOKS[u.kind] ?? 5 : 6, fl = hx(c?.floor?.[1] || FLOORS[Math.floor(r(1)*FLOORS.length)]), wa = hx(c?.wall || WALLS[Math.floor(r(2)*WALLS.length)]), fr = hx(this.frame(u)), sh = hx(c?.shelf || (r(4) < .4 ? '#d9cdb8' : r(4) < .7 ? '#f0eee9' : '#3a3632')), G = u.street ? [0, u.W > 5 ? .92 : .5] : gapOf(u);
       v(0, u.x, u.y, u.z, u.yaw); v(1, u.W, u.w, Math.max(u.d, 1.4), H); v(2, ...fl, k); v(3, ...wa, r(5)); v(4, ...fr, 0); v(5, ...sh, 1); v(6, G[0], G[1], u.street ? 1 : 0, set(GOOD[u.kind]));
     });
     const cells = [...sets]; while (cells.length < 22) cells.push([0,0,0,0]); cells.push(...(rect('pos') || [[0,0,0,0], [0,0,0,0]]));
@@ -96,12 +97,14 @@ export class Center {
     const m = new THREE.ShaderMaterial({ uniforms:{ tG:{value:goodsPicture()}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, uIn:{value:.55}, uSet:{value:cells.map(c => new THREE.Vector4(...c))} }, vertexShader:VS, fragmentShader:FS }); m.name = 'mallroom';
     const o = this.mesh = new THREE.Mesh(g, m); o.name = 'center shops'; o.frustumCulled = false; o.matrixAutoUpdate = false; this.group.add(o); this.hour(true);
   }
+  /** colour of the frame of a shop front, the same for the painted and the real room */
+  frame(u) { const r = k => hash(u.i, k); return u.look?.frame || (r(3) < .6 ? '#1c1c1e' : r(3) < .8 ? '#c9c9c6' : u.bg); }
   /** light of the shops by the hour */
   hour(now) { const h = this.g.sky?.hours ?? 12, d = this.g.life?.day ?? 4; if (!this.A) return; let ch = false; for (const u of this.units) { const on = this.open(u, d, h) ? 1 : .10; if (this.A[5].getW(u.i) !== on) { this.A[5].setW(u.i, on); ch = true; } } if (ch) this.A[5].needsUpdate = true; }
   /** open now? The house keeps Sunday to Thursday 10-22, Friday 9-15, Saturday evening until 1; shops with a door to the street and the food keep longer */
   open(u, d, h) { const late = /cafe|bar|rest|burger|pizza|asian|street|falafel|shawarma|hummus|juice|gelato|kiosk/.test(u.kind) && u.street, x = d === 6 ? h >= 19.5 : d === 5 ? h >= 9 && h < 15 : h >= (u.kind === 'cafe' || u.kind === 'bakery' ? 8 : 10) && h < 22; return x || d === 0 && h < 1 || late && (d < 5 && h < 24 && h >= 9 || d === 5 && h < 16); }
   update(dt) {
-    if (!this.L) return; const c = this.g.R.cam.position, d = Math.hypot(c.x-this.L.x, c.z-this.L.z); this.group.visible = d < 520; if (d > 520) return; if ((this.t -= dt || 0) <= 0) { this.t = 2; this.hour(); }
+    if (!this.L) return; const c = this.g.R.cam.position, d = Math.hypot(c.x-this.L.x, c.z-this.L.z); this.group.visible = d < 520; if (d > 520) return; if ((this.t -= dt || 0) <= 0) { this.t = 2; this.hour(); } if (dt > 0) { if (!this.within && this.g.rooms?.plan && this.g.inside) this.within = new CenterIn(this); this.within?.update(dt); }
     if (this.mesh) this.mesh.visible = d < 420; if (this.in) { this.in.A.visible = Math.hypot(c.x+1066, c.z+270) < 110; this.in.B.visible = Math.hypot(c.x+1004, c.z+292) < 95; }
   }
 }
