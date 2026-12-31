@@ -40,7 +40,9 @@ export class Course {
   entry(phase = 'stage') { const c = COURSE[phase] || COURSE.stage; return { hours:c.from, at:c.at }; }
   get len() { return COURSE[this.phase]?.s || 1e9; }
   // ------------------------------------------------------------------ building up
-  begin(phase = 'stage') {
+  /** soft = the player has been here all the time: nobody appears out of the air, the first ones come on foot */
+  begin(phase = 'stage', soft = false) {
+    this.soft = soft;
     const C = this.r.crowd, W = C.flow; this.n = C.n0; this.t = this.tk = this.k = 0; this.trip = []; this.tl = 0; this.in = {}; this.out = {}; for (const k in WAYS) { this.in[k] = W.route(WAYS[k], a => W.home(a)); this.out[k] = W.route(WAYS[k].map(([x, z, w]) => [x, z, w === 1 ? 4 : w]).reverse(), a => this.gone(a)); } this.bus = this.free ? undefined : W.route(BUS, a => C.off(a)); C.folk.ways = [NORTH, SOUTH].flatMap(L => [L, [...L].reverse()]).map(L => W.route(L, a => W.home(a)));
     // everybody by distance from the stage, a little mixed: the front fills first and marches first. Whoever came together stays together
     const K = new Float32Array(this.n), G = C.grp, S = C.sets || []; this.ord = new Int32Array(this.n); for (const q of S) q.k = 1e9; for (let a = 0; a < this.n; a++) { this.ord[a] = a; K[a] = C.ds[a]+C.F[a*FS+10]*110-(C.hx[a] > 356 && onWay(C.hx[a], C.hz[a], 49) ? 500 : 0); const q = S[G[a]]; if (q) q.k = Math.min(q.k, K[a]); } for (let a = 0; a < this.n; a++) { const q = S[G[a]]; if (q) K[a] = q.big ? C.ds[q.a]+C.F[q.a*FS+10]*110-(q.k < 0 ? 500 : 0) : q.k; } this.ord.sort((a, b) => K[a]-K[b] || G[a]-G[b] || a-b); this.w0 = { g:-1 }; this.lo = 0; this.hi = this.n; this.due = false; this.mark = new Uint8Array(C.N); this.M = []; this.row = []; this.mi = this.gi = 0; this.blocked = this.done = false; this.dt = this.ht = this.gn = this.gh = this.sm = 0; this.phase = null; this.O2 = null; this.gtime = 0; this.bangs = 0; C.own2 = new Map(); this.ayalon();
@@ -63,7 +65,7 @@ export class Course {
   // ------------------------------------------------------------------ the next part
   to(phase) {
     const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (this.free) g.sky.speed = SPEED/4; else if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); if (phase === 'arrive') { this.t = clamp((g.sky.hours-Q.from)/(Q.to-Q.from))*Q.s; g.sky.speed = (Q.to-Q.from)/Q.s; } } const say = L => { C.lines = L.map(tr); };
-    if (phase === 'arrive') { this.due = true; for (let a = 0; a < this.n; a++) C.off(a); this.fill(this.n*this.share(), true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
+    if (phase === 'arrive') { this.due = true; for (let a = 0; a < this.n; a++) C.off(a); if (!this.soft) this.fill(this.n*this.share(), true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
     else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = (k => r.pa(MARCH.host[k], 'march'+k))(Math.floor(rnd()*MARCH.host.length))+1; }
     else if (phase === 'sit') { say(SIT.say); this.litter(); this.bonfire(); this.drivers(); this.title(SIT); r.bring(null); r.wait = 2; }
     else if (phase === 'clear') { say(RETORT); this.litter(); this.bonfire(); this.drivers(); this.police(); }
@@ -76,12 +78,14 @@ export class Course {
   gone(a) { const C = this.r.crowd; if (this.seen(C.px(a), C.pz(a), 60)) C.flow.hold(a, 2+rnd()*3); else C.off(a); }
   // ------------------------------------------------------------------ people arrive
   /** how many of all are there by the clock: the first ones at six, a third at half past, most of them at seven, everybody shortly before eight */
-  share() { const k = clamp(this.t/(this.len*.9)); return .05+.95*k**1.5*(2.5-1.5*k); }
+  share() { const k = clamp(this.t/(this.len*.9)); return (this.soft ? Math.min(.05, k*.6) : .05)+.95*k**1.5*(2.5-1.5*k); }
+  /** how far away somebody is noticed who has not been there a moment ago: in an empty street further than in a full one */
+  get far1() { return this.soft && this.phase === 'arrive' ? 78+150*clamp(1-this.share()*2.2) : 78; }
   /** as many people as should be there by now; out of sight they appear close to their place, in sight they come along the street */
   fill(want, first) {
-    const C = this.r.crowd, W = C.flow; let b = first ? 1e9 : 220; while (this.lo+this.n-this.hi < want && this.lo < this.hi && b-- > 0) { const a = this.ord[this.lo++], x = C.hx[a], z = C.hz[a]; if (first) { C.back(a, x, z); C.sit(a); continue; }
-      if (!this.seen(x, z)) { const w = rnd()*6.283, d = 2+rnd()*10, X = x+Math.sin(w)*d, Z = z+Math.cos(w)*d, k = C.open(X, Z); C.back(a, k ? X : x, k ? Z : z); W.home(a); continue; }
-      const id = this.in[x > 356 ? z < -60 ? rnd() < .5 ? 'T' : 'B' : 'G' : x > 120 && rnd() < .45 ? any(['B','G','T']) : z < -64 ? rnd() < .8 ? 'W' : 'N' : rnd() < .8 ? 'S' : 'I'], R = W.routes[id], s1 = this.where(R, x, z), lat = rnd()*2-1; let s0 = Math.max(0, s1-14); for (let i = 0; i < 9 && s0 > 0; i++) { W.point(R, s0, lat); if (!this.seen(W.tx, W.tz)) break; s0 = Math.max(0, s0-12); } this.walk(a, id, s0, lat); }
+    const C = this.r.crowd, W = C.flow, D = first ? 0 : this.far1; let b = first ? 1e9 : 220; while (this.lo+this.n-this.hi < want && this.lo < this.hi && b-- > 0) { const a = this.ord[this.lo++], x = C.hx[a], z = C.hz[a]; if (first) { C.back(a, x, z); C.sit(a); continue; }
+      if (!this.seen(x, z, D)) { const w = rnd()*6.283, d = 2+rnd()*10, X = x+Math.sin(w)*d, Z = z+Math.cos(w)*d, k = C.open(X, Z); C.back(a, k ? X : x, k ? Z : z); W.home(a); continue; }
+      const id = this.in[x > 356 ? z < -60 ? rnd() < .5 ? 'T' : 'B' : 'G' : x > 120 && rnd() < .45 ? any(['B','G','T']) : z < -64 ? rnd() < .8 ? 'W' : 'N' : rnd() < .8 ? 'S' : 'I'], R = W.routes[id], s1 = this.where(R, x, z), lat = rnd()*2-1; let s0 = Math.max(0, s1-14); for (let i = 0; i < 22 && s0 > 0; i++) { W.point(R, s0, lat); if (!this.seen(W.tx, W.tz, D)) break; s0 = Math.max(0, s0-12); } this.walk(a, id, s0, lat); }
   }
   /** somebody sets off at metre s of a way; those who came together walk next to and behind each other, as fast as the slowest */
   walk(a, id, s, lat) {
@@ -95,7 +99,7 @@ export class Course {
   /** whoever comes by train has his place near the stage */
   train(s) { const C = this.r.crowd, g = C.grp[this.ord[this.lo]], lat = rnd()*2-1; let n = 0; do { this.walk(this.ord[this.lo++], this.in.T, s, lat); n++; } while (g >= 0 && this.hi > this.lo && C.grp[this.ord[this.lo]] === g); return n; }
   /** people who come on foot from outside: a steady stream; first = the ways are full of people already */
-  streams(first) { if (first) { for (const [k, n, l] of [['W',150,420],['S',140,420],['N',80,200],['I',50,150],['B',70,260],['G',50,170],['T',110,190],['L',30,120],['M',30,130],['P',16,130],['Q',16,120]]) for (let i = 0; i < n;) i += this.enter(k, rnd()*l); return 0; } let u = rnd(), i = 0; while (i < COME.length-1 && (u -= COME[i][1]) > 0) i++; return this.enter(COME[i][0], rnd()*3); }
+  streams(first) { if (first) { for (const [k, n, l] of [['W',150,420],['S',140,420],['N',80,200],['I',50,150],['B',70,260],['G',50,170],['T',110,190],['L',30,120],['M',30,130],['P',16,130],['Q',16,120]]) for (let i = 0; i < n;) { const s = rnd()*l; if (this.soft) { const W = this.r.crowd.flow; W.point(W.routes[this.in[k]], s, 0); if (this.seen(W.tx, W.tz, 200)) { i++; continue; } } i += this.enter(k, s); } return 0; } let u = rnd(), i = 0; while (i < COME.length-1 && (u -= COME[i][1]) > 0) i++; return this.enter(COME[i][0], rnd()*3); }
   /** while the programme runs companies come late, go for a breath of air and come back, through the side streets next to the player */
   mill(h) {
     const C = this.r.crowd, W = C.flow, P = this.g.player.pos, T = C.t; for (let i = this.trip.length-1; i >= 0; i--) { const q = this.trip[i]; if (T < q.t) continue; if (q.L.some(e => C.st[e[0]] !== OFF)) { q.t = T+3; continue; } this.trip.splice(i, 1); this.w0.g = -1; const k = q.k, s = this.gate(k)*rnd()*.4, lat = rnd()*2-1; for (const [a, x, z] of q.L) { C.hx[a] = x; C.hz[a] = z; this.walk(a, this.in[k], s, lat); } }
