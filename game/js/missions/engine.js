@@ -25,6 +25,7 @@ import { KIND } from './steps.js';
 import './city.js';
 import { app } from './shift.js';
 import './town.js';
+import './street.js';
 import { gear } from './props.js';
 import { walk, show, closed } from './nav.js';
 import { Phone } from '../ui/phone.js';

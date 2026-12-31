@@ -2,4 +2,5 @@
 import { TODOOR } from './city1_door.js';
 import { FLAT } from './city2_flat.js';
 import { CENTER } from './city3_center.js';
-export const CITY = [TODOOR, FLAT, CENTER];
+import { SOFA4 } from './city4_sofa.js';
+export const CITY = [TODOOR, FLAT, CENTER, SOFA4];
