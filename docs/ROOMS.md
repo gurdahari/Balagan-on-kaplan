@@ -63,7 +63,7 @@ Rows in `data/hours.js`, people moved by `rooms/hours.js`. `HOURS[kind] = [days,
 - `g.life.first` gets the deeds of the nearest place in the room for the wheel.
 
 ## Real names inside (`rooms/brand.js`, `kit_brand.js`, `data/goods_real.js`)
-- `room.br` = what `look(unit)` of `world/signs.js` knows about the shop. Two sorts: a **chain** (`data/brands.js`, has `in` = floor, wall, counter, shelf, uniform, accent) and a **single place** (`data/fronts.js`, only its sign; `br.one`). `chain(m)` tells which.
+- `room.br` = what `look(unit)` of `world/signs.js` knows about the shop. Two sorts: a **chain** (`data/brands.js`, has `in` = floor, wall, counter, shelf, uniform, accent) and a **single place** (its own logo from a street sheet, only the sign; `br.one`). `chain(m)` tells which.
 - A chain takes everything from its row: floor and walls (`walls`), counter (`bench`: wood, steel when the colour is a grey, else paint), shelves (`shelves`), heads of the shelves and lamps (`strong`), clothes of the staff (`clothes`). A single place keeps the look of its trade and gets its own letters over the counter, its own colour on aprons, lamps and boards.
 - A chain inside a landmark (Azrieli, Sarona, Sarona market) has no room of ours, but its seller sells the first thing of the chain's row (`first()` in `goods_real.js`, used by `world/inside.js`).
 - The mark: `mark(m, x, y, w, h)` in the kind of light of the front (box, neon, lit letters, paint); `crest` over a counter, `finish` on the back wall when nothing else in the room shows it (`m.crests`).
