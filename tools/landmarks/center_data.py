@@ -1,5 +1,5 @@
 """Writes game/data/center.js: every shop of Dizengoff Center with its front, its room and its look, from center_plan.py and center_shops.py."""
-import json, math, os, sys
+import json, math, os, re, sys
 import center_plan as C
 def grilles():
     """at every gate, and in building A on both sides of the way from gate 5 to gate 7, which stays open on Shabbat"""
@@ -13,6 +13,9 @@ def grilles():
     for i in (n, A.at['sw'][0]+1): bar('A', A.I[i], A.O[i], A.z(i, 0))
     return L
 HERE = os.path.dirname(os.path.abspath(__file__)); U, _ = C.place(); R = []
+def logo(d):
+    """number of the logo in the Center's own list (column item of center_shops.py), 0 = none there"""
+    m = re.match(r'(\d+)(?:=(\d+))?', d['item']); return int(m[2] or m[1])
 def hash_(a, b):
     """the hash of js/core/util.js"""
     M = 0xffffffff; h = (a*374761393+b*668265263) & M; h = ((h ^ (h >> 13))*1274126177) & M; return (h ^ (h >> 16))/2**32
@@ -35,11 +38,11 @@ def gap(i, u):
     top = u.w/2-hw-.2; best = max((min(room(k*.1), .95)-abs(k*.1)*.02, k*.1) for k in range(-int(top*10), int(top*10)+1)); print('opening beside a post:', u.key, u.b, u.k, 'from', round(g, 2), 'to', round(best[1], 2), 'free', round(room(best[1]), 2)); return round(best[1], 2)
 for i, u in enumerate(U):
     x, y = (u.a[0]+u.c[0])/2, (u.a[1]+u.c[1])/2; s = u.s; yaw = math.atan2(u.n[0], -u.n[1])
-    R.append([u.key, u.b, u.k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], int(s['open']), round(x-C.OX, 2), round(u.z, 2), round(C.OY-y, 2), round(yaw, 4), round(u.W, 2), round(u.w, 2), round(u.d, 2), int(u.street), 'street' if u.street else u.edge]+([gap(i, u)] if u.s['open'] and gap(i, u) is not None else []))
+    R.append([u.key, u.b, u.k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], int(s['open']), round(x-C.OX, 2), round(u.z, 2), round(C.OY-y, 2), round(yaw, 4), round(u.W, 2), round(u.w, 2), round(u.d, 2), int(u.street), 'street' if u.street else u.edge, logo(u.s)]+([gap(i, u)] if u.s['open'] and gap(i, u) is not None else []))
 for b, v in C.STALLS.items():
     for k, w in v.items():
-        for q in w.split(): s = C.SHOPS[q]; R.append([q, b, k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], 2])
-f = os.path.join(HERE, '..', '..', 'game', 'data', 'center.js'); open(f, 'w', encoding='utf8').write('// The shops of Dizengoff Center, December 2026. Made by tools/landmarks/center_data.py, do not edit by hand.\n// key, building, floor (-1 0 1 2), kind of room, name he, en, what stands on the sign, board, letters, open (0 lit window, 1 yes, 2 stall in the open), middle of the front x h z from the origin of the place, yaw, width of the front, width and depth of the room, own door to the street, edge of the plan, shift of the opening if a column stands before it\nexport const ORIGIN = '+json.dumps([C.OX, C.OY, C.H0])+';\n// outlines of the houses [x, z]\nexport const OUT = '+json.dumps({b: [[round(x, 1), round(-y, 1)] for x, y in P] for b, P in (('A', C.A_OUT), ('B', C.B_OUT))}, separators=(',', ':'))+';\n// grilles that close the galleries: building, x h z in the world, yaw, width, 0 = whenever the house is shut, 1 = only when gate 5 is shut, too\nexport const GRILLES = '+json.dumps(grilles(), separators=(',', ':'))+';\nexport const SHOPS = [\n'+',\n'.join('  '+json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in R)+'\n];\n')
+        for q in w.split(): s = C.SHOPS[q]; R.append([q, b, k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], 2, logo(s)])
+f = os.path.join(HERE, '..', '..', 'game', 'data', 'center.js'); open(f, 'w', encoding='utf8').write('// The shops of Dizengoff Center, December 2026. Made by tools/landmarks/center_data.py, do not edit by hand.\n// key, building, floor (-1 0 1 2), kind of room, name he, en, what stands on the sign, board, letters, open (0 lit window, 1 yes, 2 stall in the open), middle of the front x h z from the origin of the place, yaw, width of the front, width and depth of the room, own door to the street, edge of the plan, number in the list of the Center itself (its logo is cell c<number> of assets/tex/logos.json), shift of the opening if a column stands before it\nexport const ORIGIN = '+json.dumps([C.OX, C.OY, C.H0])+';\n// outlines of the houses [x, z]\nexport const OUT = '+json.dumps({b: [[round(x, 1), round(-y, 1)] for x, y in P] for b, P in (('A', C.A_OUT), ('B', C.B_OUT))}, separators=(',', ':'))+';\n// grilles that close the galleries: building, x h z in the world, yaw, width, 0 = whenever the house is shut, 1 = only when gate 5 is shut, too\nexport const GRILLES = '+json.dumps(grilles(), separators=(',', ':'))+';\nexport const SHOPS = [\n'+',\n'.join('  '+json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in R)+'\n];\n')
 print(len(R), 'shops', os.path.getsize(f)//1024, 'kB')
 # ------------------------------------------------------------------ the ground that stays open over floor -1 (game/js/world/ground.js cuts it out)
 from shapely.geometry import Polygon
