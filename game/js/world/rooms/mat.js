@@ -6,6 +6,7 @@ import { loadJSON, loadBitmap } from '../../core/util.js';
 export const LAMPS = 8, FEET = 8;
 export let GOODS = { cells:{}, sets:{} };
 let pic = null;
+export const goodsPicture = () => pic || white();
 /** pictures of goods, posters and screens (tools/rooms/goods.py) */
 export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBitmap('assets/tex/goods.webp')]).then(([j, b]) => { GOODS = j; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close?.(); pic = new THREE.CanvasTexture(c); pic.flipY = false; pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 4; pic.generateMipmaps = true; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.onUpdate = () => { c.width = c.height = 1; pic.onUpdate = null; }; }).catch(e => console.warn('goods', e.message));
 const VS = /* glsl */`

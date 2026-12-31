@@ -5,7 +5,7 @@ import { loadPack, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { Clips, NB, TW, FRAMES_PER_ROW, B } from './anim.js';
 import { SHOW, SIDE_FS, side } from '../crowd/light.js';
 import { LOOK_VS, LOOK_FS, HAIR, CLOTH, nearest, uniforms, hairOf as hairs, stoopOff } from './looks.js';
-const AT = ['aP','aQ','aR','aK','aT','aU'], NONE = [0,0,0,0], PRINTS = 3, DYN_ROWS = 10; export const DYN = DYN_ROWS*FRAMES_PER_ROW;
+const AT = ['aP','aQ','aR','aK','aT','aU'], NONE = [0,0,0,0], PRINTS = 4, DYN_ROWS = 10; export const DYN = DYN_ROWS*FRAMES_PER_ROW;
 export const SK = /* glsl */`
 attribute vec4 aP,aQ,aR,aK,aT; uniform highp sampler2D uBake,uDyn; flat varying vec4 vT; flat varying vec4 vK; flat varying float vPt; varying vec2 vBu;
 vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
@@ -92,7 +92,7 @@ export class Bodies {
     this.heads = { m:[], f:[] }; this.more = H.map((e, i) => ({ ...e, i, layer:base+(i >> 1), dx:i%2 ? 0 : -.5 })).filter(e => e.sex); this.hn = 0; this.layers = h.meta.layers;
   }
   know(a, C) { const A = this.lyA, o = a.i*4, L = C.lum, sk = C.skin.map(v => srgbLin(v/255)); A.set([...sk, L?.scalp || 0], o); A.set([L?.card || 0, L?.bottom || 0, (C.headwear || C.shoes || [60,60,60]).reduce((s, v, k) => s+srgbLin(v/255)*[.2126,.7152,.0722][k], 0), a.sex === 'f' ? 1 : 0], 512+o); this.lyT.needsUpdate = true; a.hair = !!L; if (L) { a.hairOwn = nearest(HAIR, C.hair); a.pantsOwn = nearest(CLOTH, C.bottom); } if (L && !NOHEAD.test(a.id)) this.head({ id:a.id, sex:a.sex, skin:sk, scalp:L.scalp, layer:a.i, dx:0, old:+a.tags.includes('older'), bald:+/bald|_14|_03/.test(a.tags.join()+a.id), beard:+/_04|_05|police_male_07|_20/.test(a.id) }); }
-  head(e) { const n = ++this.hn; if (n > 63) return; const o = (63+n)*4; this.lyA.set([...e.skin, e.scalp], o); this.lyA.set([e.layer, e.dx, 0, e.sex === 'f' ? 1 : 0], 512+o); this.heads[e.sex].push({ n, id:e.id, old:e.old, bald:e.bald, beard:e.beard, y:e.skin[1] }); }
+  head(e) { const n = ++this.hn; if (n > 63) return; const o = (63+n)*4; this.lyA.set([...e.skin, e.scalp], o); this.lyA.set([e.layer, e.dx, 0, e.sex === 'f' ? 1 : 0], 512+o); this.heads[e.sex].push({ n, id:e.id, old:e.old, bald:e.bald, beard:e.beard, nw:e.new, y:e.skin[1] }); }
   /** the heads that belong to no figure, and folds and beards; after the first figures are there */
   async needHeads() { if (this.hs) return this.hs; return this.hs = (async () => { const L = await Promise.all(Array.from({ length:this.layers+PRINTS+1 }, (_, i) => loadBitmap(`assets/chars/${i < this.layers ? 'heads_'+i : i < this.layers+PRINTS ? 'prints_'+(i-this.layers) : 'hair_0'}.webp`, this.aw === 1024 ? {} : { resizeWidth:this.aw, resizeHeight:this.ah, resizeQuality:'high' }).catch(() => null))); this.upload(L.map((im, i) => [im, this.list.length+i]).filter(e => e[0])); for (const e of this.more) if (L[e.i >> 1]) this.head(e); this.lyT.needsUpdate = true; this.full = L.every(Boolean); })(); }
   upload(L) { const r = this.R.r, gl = r.getContext(), T = r.properties.get(this.atlas).__webglTexture; r.state.activeTexture(gl.TEXTURE0); r.state.bindTexture(gl.TEXTURE_2D_ARRAY, T); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); for (const [im, i] of L) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, this.aw, this.ah, 1, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); r.state.unbindTexture?.(); }

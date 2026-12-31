@@ -8,7 +8,7 @@ pizzahut	פיצה האט	Pizza Hut		pizza	box	#1b1b1b	#ffffff	#ee3124		#1b1b1b	1
 subway	סאבווי	Subway		street	box	#ffffff	#008c15	#ffc600		#0b6b30	1	tile #c9c2b2	#e9f0dc	#e8e2d4	#0b6b30	#111111,#008c15	#ffc600	-	-	2026-12-30
 aroma	ארומה	Aroma	ארומה אספרסו בר;aroma espresso bar;ארומה תל אביב;aroma tel aviv	cafe	box	#141313	#ffffff	#e31b23		#1a1919	1	tile #6d655c	#efe8dc	#5a3a24	#2a211b	#141313,#e31b23	#e31b23	-	-	2026-12-30
 landwer	קפה לנדוור	Landwer	לנדוור;landwer cafe;cafe landwer;landver	cafe	panel	#f5efe8	#a8705c	#a8705c		#7b4b3b	1	tile #cbb79c	#f5efe8	#a8705c	#7b4b3b	#ffffff,#7b4b3b	#a8705c	-	-	2026-12-30
-greg	קפה גרג	Greg	גרג;cafe greg;greg cafe	cafe	box	#1b1b1b	#ffffff	#c8a165	גרג קפה	#1b1b1b	1	wood #8d6b48	#efe9df	#5c4330	#2a241f	#1b1b1b,#5c4330	#c8a165	-	-	2026-12-30
+greg	קפה גרג	Greg	גרג;cafe greg;greg cafe	cafe	box	#1b1b1b	#ffffff	#c8a165		#1b1b1b	1	wood #8d6b48	#efe9df	#5c4330	#2a241f	#1b1b1b,#5c4330	#c8a165	-	-	2026-12-30
 cafecafe	קפה קפה	Cafe Cafe	קפהקפה;cafecafe	cafe	panel	#ffffff	#f47321	#f47321		#f47321	1	wood #a47b50	#fbf4ea	#f47321	#6a4b33	#222222,#f47321	#f47321	-	-	2026-12-30
 arcaffe	ארקפה	Arcaffe	arcafe;ארקפה בר	cafe	panel	#12100d	#b39a5b	#b39a5b		#12100d	1	wood #6e4c33	#e8dfcf	#2a1d14	#2a1d14	#111111,#111111	#b39a5b	-	-	2026-12-30
 cofix	קופיקס	Cofix		cafe	box	#e2231a	#ffffff	#ffffff	cofix	#e2231a	1	tile #b9b4aa	#ffffff	#e2231a	#333333	#e2231a,#333333	#e2231a	-	-	2026-12-30
@@ -25,8 +25,8 @@ japanika	ג'פניקה	Japanika	גפניקה	asian	box	#111111	#ffffff	#e4002b	J
 moses	מוזס	Moses	moses burger	burger	panel	#141414	#ffffff	#c8102e	MOSES	#141414	1	wood #6a4a32	#d9cfbf	#2a2522	#141414	#141414,#c8102e	#c8102e	-	-	2026-12-30
 hummuseliyahu	חומוס אליהו	Hummus Eliyahu	eliyahu hummus;חומוס אליהו	hummus	panel	#ffffff	#0d7a3f	#0d7a3f		#0d7a3f	0	tile #d7d0c2	#ffffff	#0d7a3f	#c8b48e	#0d7a3f,#ffffff	#0d7a3f	-	-	2026-12-30
 superpharm	סופר-פארם	Super-Pharm	סופר פארם;superpharm;super pharm	pharm	box	#ffffff	#1d3f8f	#d81e2a		#c9ccd1	1	tile #e9e9e7	#f7f7f5	#d81e2a	#f2f2f2	#ffffff,#1d3f8f	#d81e2a	-	-	2026-12-30
-be	Be	Be	be pharm;בי פארם;be pharmacy	pharm	box	#ffffff	#00a3a1	#e6007e	Be	#d5d8da	1	tile #ececea	#ffffff	#00a3a1	#f4f4f4	#ffffff,#00a3a1	#e6007e	-	-	2026-12-30
-goodpharm	גוד פארם	Good Pharm	goodpharm	pharm	box	#ffffff	#00833e	#e4002b	GOOD PHARM	#00833e	1	tile #e4e4e0	#ffffff	#00833e	#f2f2f2	#ffffff,#00833e	#e4002b	-	-	2026-12-30
+be	Be	Be	be pharm;בי פארם;be pharmacy	pharm	box	#00a3a1	#ffffff	#e6007e	Be	#d5d8da	1	tile #ececea	#ffffff	#00a3a1	#f4f4f4	#ffffff,#00a3a1	#e6007e	-	-	2026-12-30
+goodpharm	גוד פארם	Good Pharm	goodpharm	pharm	box	#00833e	#ffffff	#e4002b	GOOD PHARM	#00833e	1	tile #e4e4e0	#ffffff	#00833e	#f2f2f2	#ffffff,#00833e	#e4002b	-	-	2026-12-30
 fox	פוקס	Fox	fox men;פוקס מן	clothes	box	#d2202b	#ffffff	#ffffff		#d2202b	0	wood #c9b79c	#ffffff	#ffffff	#e9e6e0	#111111	#d2202b	-	-	2026-12-30
 foxhome	פוקס הום	Fox Home	foxhome	home	letters	#f4f2ee	#111111	#d2202b		#dcd8d0	0	wood #c4ae8e	#f7f5f1	#ffffff	#d6c7b0	#111111	#d2202b	-	-	2026-12-30
 castro	קסטרו	Castro	castro men;קסטרו מן	clothes	letters	#141414	#ffffff	#ffffff		#141414	0	concrete #a9a6a1	#f3f1ed	#1c1c1c	#cfc9be	#111111	#c9a77a	-	-	2026-12-30
@@ -47,7 +47,7 @@ femina	פמינה	Femina		bags	letters	#f3efe9	#111111	#111111		#d9d2c7	0	tile #
 aldo	אלדו	Aldo	aldo shoes	shoes	letters	#ffffff	#1c3f66	#1c3f66		#e0e0e0	0	wood #c8b08c	#ffffff	#ffffff	#e4e0d8	#111111	#1c3f66	-	-	2026-12-30
 weshoes	וויי שוז	We Shoes	weshoes	shoes	letters	#0d0d0d	#ffffff	#ffffff		#0d0d0d	0	concrete #9b9995	#f2f2f0	#1a1a1a	#d9d7d2	#111111	#ffd400	-	-	2026-12-30
 naot	טבע נאות	Teva Naot	נאות;naot	shoes	letters	#f3ead9	#111111	#7a5a37		#8b6a45	0	wood #b08a5c	#f3ead9	#8b6a45	#b08a5c	#7a5a37	#7a5a37	-	-	2026-12-30
-footlocker	פוט לוקר	Foot Locker	footlocker	shoes	letters	#111111	#ffffff	#e4002b	Foot Locker	#111111	0	concrete #8f8d8a	#e9e9e9	#111111	#cfcfcf	#111111,#ffffff	#e4002b	-	-	2026-12-30
+footlocker	פוט לוקר	Foot Locker	footlocker	shoes	letters	#111111	#ffffff	#e4002b	Foot Locker.	#111111	0	concrete #8f8d8a	#e9e9e9	#111111	#cfcfcf	#111111,#ffffff	#e4002b	-	-	2026-12-30
 nike	נייקי	Nike		sport	letters	#111111	#ffffff	#ffffff		#111111	0	concrete #a19f9b	#eeeeee	#111111	#d2d2d2	#111111	#fa5400	-	-	2026-12-30
 adidas	אדידס	adidas		sport	letters	#111111	#ffffff	#ffffff		#111111	0	concrete #a8a6a2	#f0f0f0	#111111	#d6d6d6	#111111	#ffffff	-	-	2026-12-30
 megasport	מגה ספורט	Mega Sport	megasport	sport	box	#ffffff	#1c4c9c	#3aa648		#1c4c9c	0	rubber #8a8c8f	#ffffff	#1c4c9c	#e6e6e6	#1c4c9c	#f07d1c	-	-	2026-12-30
@@ -74,17 +74,75 @@ lego	לגו	Lego	lego store	toys	letters	#ffd500	#111111	#e3000b		#ffd500	0	tile
 shilav	שילב	Shilav		toys	box	#ffffff	#c4203a	#c4203a		#c4203a	0	wood #d9c19c	#ffffff	#c4203a	#f2ece2	#c4203a	#c4203a	-	-	2026-12-30
 leonidas	לאונידס	Leonidas	לאונידס שוקולד;leonidas chocolate	sweet	panel	#ffffff	#1c2f6b	#c7a14a		#1c2f6b	1	tile #e4ddd0	#ffffff	#1c2f6b	#c7a14a	#1c2f6b	#c7a14a	-	-	2026-12-30
 holmesplace	הולמס פלייס	Holmes Place	הולמס פלייס;go active;holmes place go active	gym	box	#d3302f	#ffffff	#ffffff		#d3302f	0	rubber #55585c	#efefef	#d3302f	#2a2a2a	#d3302f,#111111	#d3302f	-	-	2026-12-30
-ampm	AM:PM	AM:PM	am pm;ampm;אם פי אם;איי אם פי אם	market	box	#1b1b1b	#ffffff	#e4002b	am:pm	#1b1b1b	1	tile #cfcdc8	#f2f2f0	#e4002b	#e8e8e8	#e4002b,#1b1b1b	#e4002b	-	-	2026-12-30
+ampm	AM:PM	AM:PM	am pm;ampm;אם פי אם;איי אם פי אם	market	box	#1a9ad6	#ffffff	#ffffff	am:pm	#1a9ad6	1	tile #cfcdc8	#f2f2f0	#1a9ad6	#e8e8e8	#1a9ad6,#1b1b1b	#1a9ad6	-	cerulean and white: algemeiner.com 16 Jun 2019	2026-12-30
 shufersal	שופרסל	Shufersal	שופרסל דיל;שופרסל שלי;shufersal sheli;shufersal deal;שופרסל אקספרס	market	box	#e4002b	#ffffff	#ffffff	שופרסל	#e4002b	1	tile #dcdad5	#ffffff	#e4002b	#eeeeee	#e4002b,#333333	#e4002b	-	-	2026-12-30
-tivtaam	טיב טעם	Tiv Taam	tivtaam;tiv ta'am;טיב טעם בעיר	market	box	#ffffff	#e4002b	#00843d	טיב טעם	#e4002b	1	tile #d9d4ca	#ffffff	#8a1d22	#e9e4da	#8a1d22,#111111	#e4002b	-	-	2026-12-30
+tivtaam	טיב טעם	Tiv Taam	tivtaam;tiv ta'am;טיב טעם בעיר	market	box	#8a1d22	#ffffff	#00843d	טיב טעם	#8a1d22	1	tile #d9d4ca	#ffffff	#8a1d22	#e9e4da	#8a1d22,#111111	#e4002b	-	-	2026-12-30
 victory	ויקטורי	Victory		market	box	#e4002b	#ffffff	#ffd400	ויקטורי	#e4002b	1	tile #dad8d2	#ffffff	#e4002b	#eeeeee	#e4002b,#333333	#ffd400	-	-	2026-12-30
 ramilevy	רמי לוי	Rami Levy	רמי לוי בשכונה;רמי לוי שיווק השקמה	market	box	#e4002b	#ffffff	#ffd400	רמי לוי	#e4002b	1	tile #dad8d2	#ffffff	#e4002b	#eeeeee	#e4002b,#333333	#ffd400	-	-	2026-12-30
-carrefour	קרפור	Carrefour	carrefour city;carrefour market;קרפור סיטי;קרפור מרקט	market	box	#ffffff	#004e9f	#e4002b	Carrefour	#004e9f	1	tile #dcdad5	#ffffff	#004e9f	#eeeeee	#004e9f,#e4002b	#e4002b	-	-	2026-12-30
+carrefour	קרפור	Carrefour	carrefour market;קרפור מרקט	market	box	#ffffff	#004e9f	#e4002b		#004e9f	1	tile #dcdad5	#ffffff	#004e9f	#eeeeee	#004e9f,#e4002b	#e4002b	-	-	2026-12-30
 yellow	יילו	Yellow	yellow כיכר	kiosk	box	#ffd400	#111111	#111111	yellow	#ffd400	1	tile #d0cdc6	#ffffff	#ffd400	#eeeeee	#ffd400,#111111	#ffd400	-	-	2026-12-30
-hapoalim	בנק הפועלים	Bank Hapoalim	הפועלים;hapoalim;poalim	bank	box	#e4002b	#ffffff	#ffffff	בנק הפועלים	#e4002b	1	stone #cfcac0	#ffffff	#e4002b	#ececec	#1a1a1a	#e4002b	-	-	2026-12-30
-leumi	בנק לאומי	Bank Leumi	לאומי;leumi	bank	box	#ffffff	#0a6fc2	#78be20	לאומי	#0a6fc2	1	stone #cfcac0	#ffffff	#0a6fc2	#ececec	#1a1a1a	#78be20	-	-	2026-12-30
-discount	בנק דיסקונט	Discount Bank	דיסקונט;israel discount bank;bank discount	bank	box	#ffffff	#00a651	#00a651	דיסקונט	#00a651	1	stone #cfcac0	#ffffff	#00a651	#ececec	#1a1a1a	#00a651	-	-	2026-12-30
-mizrahi	מזרחי טפחות	Mizrahi-Tefahot	בנק מזרחי טפחות;mizrahi tefahot bank;בנק מזרחי	bank	box	#ffffff	#f58220	#1d4f91	מזרחי טפחות	#f58220	1	stone #cfcac0	#ffffff	#f58220	#ececec	#1a1a1a	#f58220	-	-	2026-12-30
-fibi	הבנק הבינלאומי	First International Bank	הבינלאומי;fibi;beinleumi;first international bank of israel	bank	box	#ffffff	#004a8f	#f58220	הבינלאומי	#004a8f	1	stone #cfcac0	#ffffff	#004a8f	#ececec	#1a1a1a	#f58220	-	-	2026-12-30
-mercantile	בנק מרכנתיל	Mercantile Bank	מרכנתיל;mercantile	bank	box	#ffffff	#0067b1	#00a651	מרכנתיל	#0067b1	1	stone #cfcac0	#ffffff	#0067b1	#ececec	#1a1a1a	#0067b1	-	-	2026-12-30
-gdb	GDB	GDB	gdb burger;ג'י די בי;georges dry aged burger	burger	letters	#15130f	#f4efe4	#e9b949	GDB	#15130f	0	concrete #8c8983	#2a2825	#9c9a95	#15130f	#111111,#111111	#e9b949	-	-	2026-12-30
+hapoalim	בנק הפועלים	Bank Hapoalim	הפועלים;hapoalim;poalim	bank	box	#ffffff	#1a1a1a	#e4002b	בנק הפועלים	#e4002b	1	stone #cfcac0	#ffffff	#e4002b	#ececec	#1a1a1a	#e4002b	-	-	2026-12-30
+leumi	בנק לאומי	Bank Leumi	לאומי;leumi	bank	box	#ffffff	#0a6fc2	#35a8ff	לאומי	#0a6fc2	1	stone #cfcac0	#ffffff	#0a6fc2	#ececec	#1a1a1a	#78be20	-	-	2026-12-30
+discount	בנק דיסקונט	Discount Bank	דיסקונט;israel discount bank;bank discount	bank	box	#2ab673	#ffffff	#ffffff	דיסקונט	#2ab673	1	stone #cfcac0	#ffffff	#2ab673	#ececec	#1a1a1a	#00a651	-	-	2026-12-30
+mizrahi	מזרחי טפחות	Mizrahi-Tefahot	בנק מזרחי טפחות;mizrahi tefahot bank;בנק מזרחי	bank	box	#f58220	#ffffff	#6d6e71	מזרחי טפחות	#f58220	1	stone #cfcac0	#ffffff	#f58220	#ececec	#1a1a1a	#f58220	-	-	2026-12-30
+fibi	הבנק הבינלאומי	First International Bank	הבינלאומי;fibi;beinleumi;first international bank of israel	bank	box	#1b2c5e	#ffffff	#fdb913	הבינלאומי	#1b2c5e	1	stone #cfcac0	#ffffff	#1b2c5e	#ececec	#1a1a1a	#f58220	-	-	2026-12-30
+mercantile	בנק מרכנתיל	Mercantile Bank	מרכנתיל;mercantile	bank	box	#2ab673	#ffffff	#ffffff	מרכנתיל	#2ab673	1	stone #cfcac0	#ffffff	#2ab673	#ececec	#1a1a1a	#0067b1	-	-	2026-12-30
+gdb	GDB	GDB	gdb burger;ג'י די בי;georges dry aged burger	burger	letters	#15130f	#f4efe4	#e9b949		#15130f	0	concrete #8c8983	#2a2825	#9c9a95	#15130f	#111111,#111111	#e9b949	-	-	2026-12-30
+pandora	פנדורה	Pandora		jewels	letters	#ffffff	#111111	#111111		#efe6e2	0	tile #e6e0da	#ffffff	#f0dcd6	#ffffff	#111111	#e3bcb2	-	-	2026-12-30
+mac	מאק	MAC	m a c;mac cosmetics	cosmetics	letters	#0d0d0d	#ffffff	#ffffff		#0d0d0d	0	tile #2a2a2a	#141414	#0d0d0d	#1c1c1c	#111111	#ffffff	-	-	2026-12-30
+aerie	איירי	Aerie	offline by aerie	clothes	letters	#ffffff	#4a9a3c	#4a9a3c		#ffffff	0	wood #d9c4a0	#ffffff	#ffffff	#ede4d6	#111111	#4a9a3c	-	-	2026-12-30
+bathbodyworks	באת אנד בודי וורקס	Bath & Body Works	bath body works;bath and body works	cosmetics	box	#ffffff	#1b2f6b	#d9218c		#1b2f6b	0	tile #e9e6e0	#ffffff	#1b2f6b	#ffffff	#1b2f6b	#d9218c	-	-	2026-12-30
+change	צ'יינג'	Change	change lingerie	clothes	letters	#ffffff	#e4201b	#e4201b		#ffffff	0	wood #cdb594	#ffffff	#ffffff	#eee6dc	#111111	#e4201b	-	-	2026-12-30
+cinnabon	סינבון	Cinnabon		bakery	box	#ffffff	#12355f	#7fc6e6		#12355f	0	tile #d7cdbb	#ffffff	#12355f	#ffffff	#12355f	#7fc6e6	-	-	2026-12-30
+danon	דנון	Danon		clothes	letters	#f3efe8	#111111	#111111		#ddd5c8	0	wood #b79f7c	#f3efe8	#2a2420	#cbb898	#111111	#b99b6b	-	-	2026-12-30
+flyingtiger	פליינג טייגר	Flying Tiger Copenhagen	flying tiger;tiger	toys	letters	#ffffff	#111111	#111111		#ffffff	0	wood #c9ae86	#ffffff	#c9ae86	#d9c39c	#111111	#ffcc00	-	-	2026-12-30
+ilmakiage	איל מקיאג'	il Makiage	il makiage store	cosmetics	letters	#ffffff	#111111	#e4002b		#111111	0	tile #1c1c1c	#ffffff	#111111	#ffffff	#111111	#e4002b	-	-	2026-12-30
+sacara	סקארה	Sacara		cosmetics	letters	#111111	#ffffff	#ffffff		#111111	0	tile #dcd9d4	#ffffff	#111111	#ffffff	#111111	#f3b6c4	-	-	2026-12-30
+sunglasshut	סאנגלס האט	Sunglass Hut		optic	letters	#ffffff	#111111	#111111		#1a1a1a	0	tile #dcd9d4	#ffffff	#1a1a1a	#ffffff	#111111	#f28c1c	-	-	2026-12-30
+topten	טופ טן	TOPTEN	top ten	jewels	letters	#ffffff	#111111	#111111		#ffffff	0	tile #e6e2dc	#ffffff	#111111	#ffffff	#111111	#c9a24b	-	-	2026-12-30
+yvesrocher	איב רושה	Yves Rocher		cosmetics	box	#1c4a2c	#ffffff	#a8c84a		#1c4a2c	0	wood #c7aa7c	#f3f5ec	#1c4a2c	#ffffff	#1c4a2c	#a8c84a	-	-	2026-12-30
+burgersbar	בורגרס בר	Burgers Bar		burger	box	#ffffff	#111111	#111111		#111111	1	tile #a8a196	#efe6d6	#3a2a20	#111111	#111111,#c8102e	#c8102e	-	-	2026-12-30
+bbb	BBB	BBB	בורגוס בורגר בר;burgus burger bar	burger	box	#111111	#ffffff	#c8102e		#111111	1	wood #6d4b33	#d9cdbb	#2a211b	#111111	#111111,#c8102e	#c8102e	-	-	2026-12-30
+dynamica	דינמיקה	Dynamica	dynamica cellular	electro	box	#1a1a1a	#ffffff	#ffffff		#1a1a1a	0	tile #c9c9c9	#ffffff	#1a1a1a	#ededed	#1a1a1a	#00a4e0	-	-	2026-12-30
+magnolia	מגנוליה	Magnolia		jewels	letters	#ffffff	#111111	#111111		#efe7e0	0	wood #d8c4a4	#ffffff	#ffffff	#f3ece2	#111111	#c9a24b	-	-	2026-12-30
+machsanei	מחסני חשמל	Mahsanei Hashmal	מחסני חשמל דיגיטל	electro	box	#111111	#ffe000	#ffffff		#111111	0	tile #c9c9c9	#ffffff	#111111	#ededed	#111111,#ffe000	#ffe000	-	-	2026-12-30
+kiko	קיקו מילאנו	Kiko Milano	kiko	cosmetics	letters	#ffffff	#111111	#111111		#111111	0	tile #e6e2dc	#ffffff	#111111	#ffffff	#111111	#d9218c	-	-	2026-12-30
+soho	סוהו	SOHO	soho center;soho design	home	letters	#ffffff	#111111	#f0841f		#ffffff	0	concrete #bdb9b2	#ffffff	#ffffff	#ececec	#111111	#f0841f	-	-	2026-12-30
+laline	ללין	Laline		cosmetics	panel	#ffffff	#111111	#111111		#ffffff	0	wood #e6dcc8	#ffffff	#ffffff	#ffffff	#ffffff,#111111	#cfc4b0	-	-	2026-12-30
+northface	דה נורת' פייס	The North Face	north face	sport	letters	#111111	#ffffff	#e4002b		#111111	0	wood #7d6147	#e6e2da	#111111	#9b8060	#111111	#e4002b	-	-	2026-12-30
+zalmans	זלמנ'ס	Zalman's	zalmans	street	box	#ffd800	#d3202b	#d3202b		#d3202b	1	tile #b8b0a2	#ffd800	#d3202b	#1a1a1a	#d3202b,#ffd800	#ffd800	-	-	2026-12-30
+minimax	מינימקס	Minimax	mini max	home	box	#d8121c	#ffffff	#ffd800		#d8121c	0	tile #cfcfcf	#ffffff	#d8121c	#ededed	#d8121c	#ffd800	-	-	2026-12-30
+levis	ליוויי'ס	Levi's	levis;levi s	clothes	letters	#ffffff	#c41230	#c41230		#c41230	0	wood #9a744d	#efe8dc	#5a3a24	#a98658	#2c4a73	#c41230	-	-	2026-12-30
+lacoste	לקוסט	Lacoste		clothes	letters	#ffffff	#0b4d32	#0b4d32		#0b4d32	0	wood #c9ae86	#ffffff	#ffffff	#e9e0cf	#0b4d32	#0b4d32	-	-	2026-12-30
+timberland	טימברלנד	Timberland		shoes	letters	#2a2118	#e3a13a	#e3a13a		#2a2118	0	wood #8a6340	#e9dfcd	#5a4028	#8a6340	#3a2a1c	#e3a13a	-	-	2026-12-30
+samsonite	סמסונייט	Samsonite		bags	letters	#ffffff	#1a2f7c	#1a2f7c		#1a2f7c	0	tile #dcdad5	#ffffff	#1a2f7c	#ffffff	#111111	#1a2f7c	-	-	2026-12-30
+tommy	טומי הילפיגר	Tommy Hilfiger		clothes	letters	#0f1f42	#ffffff	#c8102e	TOMMY HILFIGER	#0f1f42	0	wood #b08a5c	#ffffff	#0f1f42	#d9c4a0	#0f1f42	#c8102e	-	-	2026-12-30
+calvinklein	קלווין קליין	Calvin Klein		clothes	letters	#ffffff	#111111	#111111		#ffffff	0	concrete #c4c1bc	#ffffff	#111111	#e6e4e0	#111111	#111111	-	-	2026-12-30
+swarovski	סברובסקי	Swarovski		jewels	letters	#1a1a1a	#ffffff	#ffffff		#1a1a1a	0	tile #dfe3e8	#ffffff	#c9d4de	#ffffff	#111111	#8fb4cf	-	-	2026-12-30
+swatch	סווטש	Swatch		jewels	letters	#ffffff	#111111	#e4002b		#ffffff	0	tile #e6e6e6	#ffffff	#ffffff	#ffffff	#111111	#e4002b	-	-	2026-12-30
+crocs	קרוקס	Crocs		shoes	box	#ffffff	#0c8a43	#0c8a43		#0c8a43	0	tile #e0ded9	#ffffff	#0c8a43	#ffffff	#0c8a43	#0c8a43	-	-	2026-12-30
+vans	ואנס	Vans		shoes	letters	#ffffff	#c8102e	#111111		#111111	0	concrete #a5a39f	#ffffff	#111111	#d8d6d2	#111111	#c8102e	-	-	2026-12-30
+converse	קונברס	Converse		shoes	letters	#ffffff	#1a1a1a	#1d2f8c		#1a1a1a	0	wood #a98658	#ffffff	#1a1a1a	#dcd6cc	#111111	#c8102e	-	-	2026-12-30
+newbalance	ניו באלאנס	New Balance	ניו בלאנס	shoes	letters	#ffffff	#cf0a2c	#cf0a2c		#1a1a1a	0	concrete #b0ada8	#ffffff	#1a1a1a	#dedcd8	#111111	#cf0a2c	-	-	2026-12-30
+skechers	סקצ'רס	Skechers		shoes	box	#ffffff	#0a2a66	#0a2a66		#0a2a66	0	tile #d8d6d2	#ffffff	#0a2a66	#ededed	#0a2a66	#0a6fc2	-	-	2026-12-30
+puma	פומה	Puma		sport	letters	#111111	#ffffff	#ffffff		#111111	0	concrete #a5a39f	#f0f0f0	#111111	#d6d4d0	#111111	#c8102e	-	-	2026-12-30
+reebok	ריבוק	Reebok		sport	letters	#ffffff	#c8102e	#0a2a66		#ffffff	0	concrete #b0ada8	#ffffff	#0a2a66	#e2e0dc	#111111	#c8102e	-	-	2026-12-30
+asics	אסיקס	Asics		sport	letters	#001e62	#ffffff	#ffffff		#001e62	0	concrete #b0ada8	#ffffff	#001e62	#e2e0dc	#001e62	#e4002b	-	-	2026-12-30
+billabong	בילבונג	Billabong	billabong quiksilver	sport	letters	#111111	#ffffff	#ffffff		#111111	0	wood #b0916a	#efe9de	#2a2420	#c9ae86	#111111	#00a4b0	-	-	2026-12-30
+speedo	ספידו	Speedo		sport	letters	#ffffff	#d3202b	#d3202b		#d3202b	0	tile #dfe6ea	#ffffff	#d3202b	#ffffff	#111111	#d3202b	-	-	2026-12-30
+kiehls	קיל'ס	Kiehl's	kiehls;kiehl s	cosmetics	panel	#ffffff	#1a1a1a	#8a1d22		#2a2420	0	tile #cfc6b6	#efe6d6	#3a2a20	#6d4b33	#ffffff,#1a1a1a	#8a1d22	-	-	2026-12-30
+loccitane	לאוקסיטן	L'Occitane	l occitane;לוקסיטן;loccitane en provence	cosmetics	box	#ffb81c	#1c2f5a	#1c2f5a		#ffb81c	0	tile #d9b98a	#fdf3dc	#c98a3a	#e6c48a	#1c2f5a	#ffb81c	-	-	2026-12-30
+oysho	אוישו	Oysho		clothes	letters	#efe9e0	#111111	#111111		#ddd3c4	0	wood #d2bc98	#f6f1e8	#ffffff	#e6dac6	#111111	#cbb08a	-	-	2026-12-30
+massimodutti	מאסימו דוטי	Massimo Dutti		clothes	letters	#f1ece2	#111111	#111111		#d8cbb6	0	wood #8a6a48	#f1ece2	#3a2c20	#a98a62	#111111	#a98a62	-	-	2026-12-30
+carters	קרטרס	Carter's	carters;carter s	toys	letters	#ffffff	#1a1a1a	#35a8e0		#ffffff	0	wood #d9c4a0	#ffffff	#ffffff	#eee4d2	#35a8e0	#35a8e0	-	-	2026-12-30
+celio	סליו	Celio		clothes	letters	#ffffff	#111111	#c8102e	celio	#111111	0	wood #b79f7c	#ffffff	#1a1a1a	#d8c8ac	#111111	#c8102e	-	-	2026-12-30
+garmin	גרמין	Garmin		electro	letters	#111111	#ffffff	#ffffff		#111111	0	concrete #a5a39f	#f0f0f0	#111111	#e0deda	#111111	#0a6fc2	-	-	2026-12-30
+carrefourcity	קרפור סיטי	Carrefour City	carrefour express;קרפור אקספרס	market	box	#ffffff	#004e9f	#00833e	Carrefour city	#00833e	1	tile #dcdad5	#ffffff	#00833e	#eeeeee	#00833e	#e4002b	-	-	2026-12-30
+yochananof	יוחננוף	Yochananof		market	box	#e4002b	#ffffff	#ffffff		#e4002b	1	tile #dcdad5	#ffffff	#e4002b	#eeeeee	#e4002b	#ffd400	-	-	2026-12-30
+cellcom	סלקום	Cellcom		electro	box	#ffffff	#5b2a8c	#8a4fc0		#5b2a8c	0	tile #d2d2d2	#ffffff	#5b2a8c	#f2f2f2	#5b2a8c	#8a4fc0	-	-	2026-12-30
+hot	הוט	HOT	hot mobile;הוט מובייל	electro	box	#e4002b	#ffffff	#ffffff		#e4002b	0	tile #d2d2d2	#ffffff	#e4002b	#f2f2f2	#e4002b	#e4002b	-	-	2026-12-30
+bezeq	בזק	Bezeq	בזקסטור;bezeqstore	electro	box	#ffffff	#3a4a72	#f2b61c		#3a4a72	0	tile #d2d2d2	#ffffff	#3a4a72	#f2f2f2	#3a4a72	#f2b61c	-	-	2026-12-30
+israelpost	דואר ישראל	Israel Post	סניף דואר;post office;דואר	print	box	#e2001a	#ffffff	#ffffff		#e2001a	1	tile #cfccc6	#ffffff	#e2001a	#e6e6e6	#e2001a,#1a1a1a	#e2001a	-	-	2026-12-30
+pais	מפעל הפיס	Mifal HaPais	דוכן מפעל הפיס;לוטו;lotto	kiosk	box	#1d4fa3	#ffffff	#ffd400		#1d4fa3	0	tile #cfccc6	#ffffff	#1d4fa3	#e6e6e6	#1d4fa3	#ffd400	-	-	2026-12-30
+yahav	בנק יהב	Bank Yahav	יהב	bank	box	#ffffff	#1b2f86	#1f9a4a		#1b2f86	1	stone #cfcac0	#ffffff	#1b2f86	#ececec	#1a1a1a	#1f9a4a	-	-	2026-12-30
+ikea	איקאה	IKEA		home	box	#0058a3	#ffdb00	#ffdb00		#0058a3	0	concrete #c4c1bc	#ffffff	#0058a3	#dcc79c	#ffdb00,#0058a3	#ffdb00	-	-	2026-12-30
