@@ -28,6 +28,7 @@ cafe_nona | crop=0,0,1,.74      # address and number below the name
 same: agvania = pizza_agvania
 # logos the game does not show, 31 Dec 2026: tobacco, vape and cannabis goods | lottery
 ban: tabac_center tabak_abudi four_twenty_co puffiz puff_roll ash_tbk tbk_br htbkiih smoking
+ban: 4twenty_co the_smoke_shop churchill_cigar_bar_and_loun churchill_cigar_bar tbk_avz htbkih mlk_hmtzitim cubar_fine_cigar_bar
 ban: pais
 # the first pictures of these pages are sister brands or goods
 same: bonita_de_mas = bonita_de_mass

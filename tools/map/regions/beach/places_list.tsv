@@ -123,7 +123,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 אלנבי	33	pets	אנימלי		אנימלי	0.6					-1590	-80		Allenby St 33
 אלנבי	33	jewels	תכשיטי מיכאל	Michael Jewelry	תכשיטי מיכאל תל אביב, Michael Jewelry	0.6					-1595	-71		אלנבי
 אלנבי	35	clothes	שפירית	Shapirit	Shapirit שפירית - בוטיק ליד שנייה	0.78					-1560	-130		אלנבי 35
-אלנבי	35	bar		Temptation	Temptation	0.9					-1554	-140		Allenby St 35
 אלנבי	35	cafe	בוטיק וינטג' יד שניה	Victoria	Victoria בוטיק וינטג' יד שניה -אלנבי 35	0.53					-1564	-123		אלנבי 35
 אלנבי	36	cafe		Norish Cafe	Norish Cafe	0.78					-1676	-16		אלנבי 36
 אלנבי	37	books		Teleo	Teleo	0.73					-1539	-171		Allenby St 37
@@ -1253,7 +1252,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 נחלת בנימין	52	pizza		Pizza badash	Pizza badash	0.62					-1383	-1034		נחלת בנימין 52
 נחלת בנימין	52	gelato		Tamara	Tamara	0.99					-1376	-1056		שדרות רוטשילד פינת, Nahalat Binyamin St 19
 נחלת בנימין	52	asian		Wok to Walk	Wok to Walk	0.96					-1385	-1028		נחלת בנימין 52
-נחלת בנימין	52	bar	בורדל		בורדל	0.84					-1379	-1044		Nahalat Binyamin St 52
 נחלת בנימין	52	rest	סמוקי		סמוקי	0.79					-1383	-1034		נחלת בנימין 52
 נחלת בנימין	53	cafe		La Cortado	La Cortado	0.99					-1404	-931		Nahalat Binyamin St 53
 נחלת בנימין	53	jewels		Mann Jewellery	Mann Jewellery	0.77					-1405	-930		שדרת המוזות

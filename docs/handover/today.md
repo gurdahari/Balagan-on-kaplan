@@ -1,6 +1,6 @@
 # Handover: today (which businesses really stand where)
 
-State of 2026-12-31, about 08:00 UTC. Done: the 1,393 businesses of the centre against today's lists, their logos, the institutions,
+State of 2026-12-31, about 08:00 UTC. Done: the 1,392 businesses of the centre against today's lists, their logos, the institutions,
 the tenants of the office towers, real brands, **the Azrieli mall and Sarona Market with their real shops, boards on the houses
 of Sarona and at Habima, no invented shop names in the streets any more**. "What is hot this month" has not been started.
 
@@ -20,7 +20,7 @@ of Sarona and at Habima, no invented shop names in the streets any more**. "What
 
 **Where a business is written down.** `tools/map/places_list.tsv` (generated) is the register of the streets: street, number, kind, name in
 Hebrew and English, state, day and source of the last check, metres, `slug` (page at Wolt; `+` in front = the row exists only because of
-that list). The strip along the sea has its own in `tools/map/regions/beach/places_list.tsv`: 31 of its names are open, 3 listed, **1,549 come from
+that list). The strip along the sea has its own in `tools/map/regions/beach/places_list.tsv`: 31 of its names are open, 3 listed, **1,547 come from
 the open map data and nobody has checked them** (state empty). `tools/map/malls.tsv` is the same for the malls, `tools/signs/logos.tsv` (generated) has one row per business name with the
 address of the picture its logo comes from.
 
@@ -57,7 +57,7 @@ old, so it must not get a look of its own · `upper` = on a higher floor, no sig
 | Dizengoff Square | צינה דיזנגוף | 21 | 5 | 8 | 8 | 12 | 9 |
 | Shaul HaMelech | שאול המלך | 21 | 11 | 4 | 6 | 13 | 8 |
 | Sarona: Kalman Magen | מגן קלמן אלוף | 18 | 18 | 0 | 0 | 15 | 3 |
-| Yehudit | יהודית | 17 | 7 | 5 | 5 | 9 | 8 |
+| Yehudit | יהודית | 16 | 7 | 5 | 4 | 9 | 7 |
 | Sarona: David Elazar | אלעזר דוד | 13 | 4 | 5 | 4 | 7 | 6 |
 | Masaryk | מסריק | 13 | 2 | 3 | 8 | 5 | 8 |
 | Lova Eliav | אליאב אריה לובה | 12 | 4 | 2 | 6 | 7 | 5 |
@@ -69,7 +69,7 @@ old, so it must not get a look of its own · `upper` = on a higher floor, no sig
 | Shlomo HaMelech | שלמה המלך | 12 | 4 | 2 | 6 | 3 | 9 |
 | Ben Shemen | בן שמן | 11 | 2 | 2 | 7 | 2 | 9 |
 | 94 other streets | | 320 | 127 | 68 | 123 | 162 | 158 |
-| **all** | | 1393 | 600 | 297 | 490 | 726 | 667 |
+| **all** | | 1392 | 600 | 297 | 489 | 726 | 666 |
 
 | House | shops | with logo |
 |---|---|---|
@@ -82,8 +82,15 @@ Chains with a mark in `tools/map/brands.tsv` count as with logo. Dizengoff Cente
 
 **Names without their logo on purpose** (`ban:`; plain letters, no sheet may hold them): tobacco, vape and cannabis goods Tabac Center (King George 61, gate 6 of the
 Center), Tabak Abudi (Ibn Gabirol 68), Four Twenty & Co (Dizengoff 106), Puffiz (Reines 1), Puff Roll, Esh Tabak, Tabak-Bar, HaTabakiya, Smoking; lottery: Mifal HaPais
-(`pais`, stalls in the Azrieli mall and in the Center). No party and no adult shop is among the logos. Esther (Zamenhof 1) has plain letters because the
+(`pais`, stalls in the Azrieli mall and in the Center). No party is among the logos. Esther (Zamenhof 1) has plain letters because the
 address of its old site belongs to a gambling page today and no other source shows its logo.
+
+**Adult shops: read what a shop says of itself.** Two stood in the game as toy shops until 31 December, with harmless names and the harmless kind "toys" in the map
+data: Fun Toys (Center, building B, floor 2; the Center's own page: "חנות למגוון אביזרי מין") and Sisters (Yehudit 7, never confirmed at that address). Both are out, Sisters
+through `drop` in `places_fix.json`. Also left out, **not proven**, because of their names: Temptation (Allenby 35) and בורדל (Nahalat Binyamin 52). Searched for adult,
+smoking and gambling goods: what the Center writes about its 282 shops, the list of the Azrieli mall, the text of 646 shop sites; read by eye: the names of Sarona Market and
+the TLV Mall. Of the 1,547 unchecked names of the strip only name and category were looked at, so one more may hide there. 19 smoking shops and hookah bars stay in the
+streets with plain letters.
 
 **Traps.** Many addresses of shops that closed were bought by gambling and spam sites (`bad:` line): open the picture before you believe the name
 (Esther carried the sign of a slot site in the sheets until 31 December). On sites with several brands the first pictures are the sister brands or the goods.
@@ -210,8 +217,8 @@ the other 45 are businesses that are gone.
 
 ## Next round
 
-1. The strip along the sea: 1,549 names from the open map data that nobody checked. First the public list of Wolt for its streets (the way of `wolt.py`), then own sites and directories.
-2. The 490 `unseen` of the centre: look at the own sites once more (moved?), take out who is gone.
+1. The strip along the sea: 1,547 names from the open map data that nobody checked. First the public list of Wolt for its streets (the way of `wolt.py`), then own sites and directories.
+2. The 489 `unseen` of the centre: look at the own sites once more (moved?), take out who is gone.
 3. Read the lists of the malls again after 60 days and compare them with `malls.tsv`.
 
 ## Institutions (schools, scouts, synagogues, embassies ...), state 30 Dec 2026

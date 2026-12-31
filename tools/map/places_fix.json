@@ -1,6 +1,9 @@
 {
  "about": "Hand corrections for places.py. drop = left out (doubles, wrong type, offices, names of private people, adult venues). name = raw name -> [he, en, kind or null]. at = raw name -> [house number on Ibn Gabirol]. Below: what was checked by hand, one row per line; columns in \"tables\", pages in \"sources\" (key -> [address, date of the page, what it is]). A row needs a source and the day of the check, then run places.py and quarters.py; fresh.py lists what was never checked or not for 60 days.",
  "drop": [
+  "סיסטרס",
+  "Temptation",
+  "בורדל",
   "The Internets",
   "לה ערוסה אבן גבירול",
   "Pizza and",
