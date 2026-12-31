@@ -26,6 +26,8 @@ export class Surf extends Group {
     const m = std({ transparent:true, depthWrite:false, side:THREE.DoubleSide, roughness:.2 }, { key:'swell', uniforms:this.un, vs:VS, vnormal:'vec3 swP,swN; swell(position,swP,swN); objectNormal=swN;', vmain:'transformed=swP;', fs:FS, map:'{ vec3 wp=cameraPosition-vViewPosition*mat3(viewMatrix); vec4 c=swellCol(wp); if(c.a<.01) discard; diffuseColor=c; }', rough:'roughnessFactor=mix(.17,.85,gFo);' });
     const e = this.mesh = new THREE.Mesh(g, m); e.name = 'swell'; e.frustumCulled = false; e.renderOrder = -4; e.receiveShadow = false; e.matrixAutoUpdate = false; this.g.R.scene.add(e);
   }
+  /** their time is over: they paddle in, one after the other, and walk away over the sand */
+  end() { if (this.over) return; if (!this.m.length) { this.drop(); return; } if (this.bye) return; this.bye = true; for (const p of this.m) if (p.sh) p.sh.late = R()*9; }
   rise() { this.W.push({ c:FROM, a:0, v:0, A:.75+R()*.55, q0:(R()-.5)*22, w:0, n:0 }); }
   /** height of the water here, over the level of the sea */
   height(c, q) { let y = 0; for (const w of this.W) { const s = c-w.c; if (s < -14 || s > 6) continue; const k = s < 0 ? BACK : FRONT; y += w.a*Math.exp(-s*s/(k*k))*(1-smooth(14, HALF, Math.abs(q-w.q0*.35))); } return y; }
@@ -39,8 +41,9 @@ export class Surf extends Group {
   /** looks and moves along the way (dc inland, dq along the shore) */
   yaw(dc, dq) { return Math.atan2(this.I[0]*dc+this.N[0]*dq, this.I[1]*dc+this.N[1]*dq); }
   step(p, dt) {
-    const h = p.sh, t = this.S.time; p.v = 0; h.t -= dt; let dc = 0, dq = 0, face = null;
-    if (h.st === 'wait') { face = this.yaw(-1, Math.sin(h.i*2.1)*.5); dq = Math.sin(t*.3+h.i)*.12; const w = this.W.find(w => w.c < h.c-9 && w.c > h.c-15 && w.n < 2); if (w && h.t < 0) { if (R() < .62) { w.n++; h.w = w; h.st = 'paddle'; h.sp = .4; p.act('surf_paddle', { fade:.5 }); } else h.t = 3; } }
+    const h = p.sh, t = this.S.time; p.v = 0; h.t -= dt; let dc = 0, dq = 0, face = null; if (this.bye && h.st !== 'in' && !/up|ride|fall|under|paddle/.test(h.st) && (h.late -= dt) < 0) { h.st = 'in'; p.act('surf_paddle', { fade:.6 }); }
+    if (h.st === 'in') { dc = 2.1; face = this.yaw(1, 0); if (h.c > -2.5) { this.m.splice(this.m.indexOf(p), 1); this.S.home(p); if (!this.m.length) { this.over = true; this.done(); } return; } }
+    else if (h.st === 'wait') { face = this.yaw(-1, Math.sin(h.i*2.1)*.5); dq = Math.sin(t*.3+h.i)*.12; const w = this.W.find(w => w.c < h.c-9 && w.c > h.c-15 && w.n < 2); if (w && h.t < 0) { if (R() < .62) { w.n++; h.w = w; h.st = 'paddle'; h.sp = .4; p.act('surf_paddle', { fade:.5 }); } else h.t = 3; } }
     else if (h.st === 'paddle') { const w = h.w; h.sp = Math.min(3.6, h.sp+1.5*dt); dc = h.sp; face = this.yaw(1, 0); if (w.c > h.c-1.4) { h.st = 'up'; h.t = 1; h.dir = h.q > w.q0 ? 1 : -1; h.vq = 0; this.S.play(p, 'surf_up', 'surf_ride', .1); } }
     else if (h.st === 'up' || h.st === 'ride') {
       const w = h.w, L = this.W.includes(w); if (!L) { h.st = 'out'; p.act('surf_paddle', { fade:.4 }); return; } if (h.st === 'up' && h.t < 0) { h.st = 'ride'; h.t = 4+R()*5; if (this.near) this.say(p, 'sea_surf', .2); }

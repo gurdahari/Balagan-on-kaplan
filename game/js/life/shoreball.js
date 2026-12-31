@@ -65,8 +65,11 @@ export class Game extends Group {
   /** who is nearest to the ball */
   nearest(L = this.m) { const b = this.ball; let q = null, bd = 1e9; for (const p of L) { if (p.isMe) continue; const d = (p.x-b.x)**2+(p.z-b.z)**2; if (d < bd) { bd = d; q = p; } } return q; }
   left(p) { if (this.fetch === p) this.fetch = null; if (this.who === p) { this.who = null; this.ph = 'dead'; } }
+  /** the game stops: the ball falls where it is */
+  hurt(p, by) { if (this.over || this.halt) return; super.hurt(p, by); const b = this.ball, f = b.f; if (f) { b.v = [(f.x-f.a)/f.T, (f.y-f.b)/f.T+.5*G*(f.T-2*f.t), (f.z-f.c)/f.T]; b.f = null; } else b.v ||= [0, 0, 0]; this.who = this.fetch = null; this.ph = 'dead'; this.row = 0; this.wait = 0; for (const q of this.m) { q.sh.got = 0; q.sh.due = undefined; } if (this.S.join?.group === this && by !== 'player') this.S.join.down(0); }
+  on() { this.wait = .5; }
   update(dt) {
-    const b = this.ball; const came = b.step(dt); if (came) this.arrive(); else if (b.kicked(this.g)) { this.S.g.life?.event('kick', b.x, b.z, { who:'player', what:'ball', tags:'beach play', k:.2 }); this.say(this.nearest(), 'sea_ball_kicked', .7, 'player'); }
+    const b = this.ball, came = b.step(dt); if (this.halt) { if (this.near) b.draw(); return; } if (came) this.arrive(); else if (b.kicked(this.g)) { this.S.g.life?.event('kick', b.x, b.z, { who:'player', what:'ball', tags:'beach play', k:.2 }); this.say(this.nearest(), 'sea_ball_kicked', .7, 'player'); }
     if (this.wait > 0 && (this.wait -= dt) <= 0 && this.m.length) this.start(); if (this.near) b.draw();
     if (b.f || this.fetch || this.wait > 0) this.idle = 0; else if ((this.idle = (this.idle || 0)+dt) > 2.5) { this.idle = 0; this.who = null; this.ph = 'dead'; this.start(); }     // nobody has the ball: somebody begins again
   }
@@ -159,7 +162,7 @@ export class Volley extends Game {
     const p = this.m[i], s = i > 1 ? -1 : 1, clip = this.foot ? 'ball_foot' : 'vol_serve', m = HIT[clip], S = Math.sin(yaw), C = Math.cos(yaw), q = p.s; p.sh.clip = clip; p.sh.due = undefined; this.who = null; this.ph = 'toss'; this.play(p, clip, this.ready, .12); const T = this.foot ? m[0] : .44; this.held = this.foot ? 0 : m[0]-T; this.tossT = T; this.sp = p; this.st = this.t; this.spots = null; if (p.d2 < 16*16 && R() < .5) { const a = this.pts[this.sv], b = this.pts[1-this.sv]; this.g.bubbles?.say(p, `${a} : ${b}`, 1400); } this.hitAt = [p.x+(m[2]*C+m[4]*S)*q, this.S.floor(p.x, p.z)+m[3]*q, p.z+(-m[2]*S+m[4]*C)*q]; if (!this.held) { this.ball.fly(...this.hitAt, T); }
   }
   update(dt) {
-    if (this.ph === 'toss' && this.held && this.sp) { const u = this.t-this.st, b = this.ball; if (u < this.held) { const q = this.S.bone(this.sp, 'vol_serve', u, 'handL', AX); if (q) { b.at(q.x, q.y+.12, q.z); } } else if (!b.f) { b.fly(...this.hitAt, this.tossT); this.held = 0; } } super.update(dt); if (this.near && this.ph === 'rest') this.wait ||= .5;
+    if (!this.halt && this.ph === 'toss' && this.held && this.sp) { const u = this.t-this.st, b = this.ball; if (u < this.held) { const q = this.S.bone(this.sp, 'vol_serve', u, 'handL', AX); if (q) { b.at(q.x, q.y+.12, q.z); } } else if (!b.f) { b.fly(...this.hitAt, this.tossT); this.held = 0; } } super.update(dt); if (this.near && this.ph === 'rest') this.wait ||= .5;
   }
   knock(p, hard) { const b = this.ball; this.S.sound(this.foot ? 'kick_2' : hard ? 'punch_1' : 'kick_1', b.x, b.y, b.z, hard ? .5 : .26, hard ? 1.35 : 1.5); }
   arrive() {
