@@ -7,6 +7,7 @@ import { start } from '../combat/brains.js';
 import { KO } from '../../data/weapons.js';
 import { Ragdoll, toPose, room, places } from '../phys/ragdoll.js';
 import { CLOTHES, MIX, NAMES, BARKS } from '../../data/people.js';
+import { Livery } from '../vehicles/livery.js';
 import { ridePose } from '../player/hero.js';
 import { lang } from '../core/i18n.js';
 import { manner, freeHands } from './ways.js';
@@ -200,6 +201,9 @@ export class People {
   // ------------------------------------------------------------------ people inside vehicles
   /** d = interpolated transform of the car */
   driver(c, d) { if (c.out) return; const cam = this.g.R.cam.position, D = dist2(d.x, d.z, cam.x, cam.z); if (D > 48*48 || !this.ok) return; const w = c.drv ||= this.newDriver(c); if (!w) return; const M = this.g.look.model(c.type), R = M.rider?.hip, s = R ? { x:R[0], y:R[1], z:R[2] } : M.seats?.[0]; if (!s) return; const cl = this.lib.get(ridePose(M), w.av.sex), t = (this.time+w.t)%cl.dur, f = t*cl.fps, i = Math.min(f|0, cl.frames-2); this.seat(w, d, s, cl, cl.start+i, cl.start+i+1, f-i, D < 9*9 ? 1 : 2, R ? 1 : .93); const m = c.mate, q = M.seats?.[1]; if (m && q) { const e = this.lib.get('sit_chair', m.av.sex), h = (this.time+m.t)%e.dur*e.fps, j = Math.min(h|0, e.frames-2); this.seat(m, d, q, e, e.start+j, e.start+j+1, h-j, D < 9*9 ? 1 : 2); } }
-  newDriver(c) { const av = this.pick(); return av ? { av, t:this.r()*5, k:{ tone:.8+this.r()*.34, girth:0, tint:av.tintable ? cloth(this.r()) : null, seed:this.r() } } : null; }
-  seat(w, d, s, cl, fa, fb, m, lod, k = .93) { const h = cl.hip, q = d.q; V1.set(s.x-h[0]*k, s.y-h[1]*k, s.z-h[2]*k).applyQuaternion(q); this.B.push(w.av.slots[lod], d.x+V1.x, d.y+V1.y, d.z+V1.z, k, q, fa, fb, m, w.av.i, w.av.lum, w.k); }
+  newDriver(c) {
+    const av = this.pick(); if (!av) return null; const w = { av, t:this.r()*5, k:{ tone:.8+this.r()*.34, girth:0, tint:av.tintable ? cloth(this.r()) : null, seed:this.r() } }, ten = Livery.courier(c), hat = Livery.helmet(c);
+    if (ten !== null && this.g.dress?.courier) { const q = this.g.dress.courier(av, ten); w.k = q.k; w.wear = q.wear.filter(e => e[1] !== 'back' && e[1] !== 'head'); w.wear.push(hat); } else if (hat) w.wear = [hat]; return w;      // the food is in the box, not on his back
+  }
+  seat(w, d, s, cl, fa, fb, m, lod, k = .93) { const h = cl.hip, q = d.q; V1.set(s.x-h[0]*k, s.y-h[1]*k, s.z-h[2]*k).applyQuaternion(q); this.B.push(w.av.slots[lod], d.x+V1.x, d.y+V1.y, d.z+V1.z, k, q, fa, fb, m, w.av.i, w.av.lum, w.k); if (w.wear) for (const e of w.wear) this.B.attach(e[0], w.av.sex, e[1], d.x+V1.x, d.y+V1.y, d.z+V1.z, k, q, fa, fb, m, e[2], e[3], e[4] || 0, w.k.seed); }
 }
