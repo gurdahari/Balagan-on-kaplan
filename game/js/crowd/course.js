@@ -80,12 +80,12 @@ export class Course {
   /** how many of all are there by the clock: the first ones at six, a third at half past, most of them at seven, everybody shortly before eight */
   share() { const k = clamp(this.t/(this.len*.9)); return (this.soft ? Math.min(.05, k*.6) : .05)+.95*k**1.5*(2.5-1.5*k); }
   /** how far away somebody is noticed who has not been there a moment ago: in an empty street further than in a full one */
-  get far1() { return this.soft && this.phase === 'arrive' ? 78+150*clamp(1-this.share()*2.2) : 78; }
+  get far1() { return this.soft && this.phase === 'arrive' ? 78+62*clamp(1-this.share()*4) : 78; }
   /** as many people as should be there by now; out of sight they appear close to their place, in sight they come along the street */
   fill(want, first) {
     const C = this.r.crowd, W = C.flow, D = first ? 0 : this.far1; let b = first ? 1e9 : 220; while (this.lo+this.n-this.hi < want && this.lo < this.hi && b-- > 0) { const a = this.ord[this.lo++], x = C.hx[a], z = C.hz[a]; if (first) { C.back(a, x, z); C.sit(a); continue; }
       if (!this.seen(x, z, D)) { const w = rnd()*6.283, d = 2+rnd()*10, X = x+Math.sin(w)*d, Z = z+Math.cos(w)*d, k = C.open(X, Z); C.back(a, k ? X : x, k ? Z : z); W.home(a); continue; }
-      const id = this.in[x > 356 ? z < -60 ? rnd() < .5 ? 'T' : 'B' : 'G' : x > 120 && rnd() < .45 ? any(['B','G','T']) : z < -64 ? rnd() < .8 ? 'W' : 'N' : rnd() < .8 ? 'S' : 'I'], R = W.routes[id], s1 = this.where(R, x, z), lat = rnd()*2-1; let s0 = Math.max(0, s1-14); for (let i = 0; i < 22 && s0 > 0; i++) { W.point(R, s0, lat); if (!this.seen(W.tx, W.tz, D)) break; s0 = Math.max(0, s0-12); } this.walk(a, id, s0, lat); }
+      const id = this.in[x > 356 ? z < -60 ? rnd() < .5 ? 'T' : 'B' : 'G' : x > 120 && rnd() < (this.soft && x > 200 ? .75 : .45) ? any(['B','G','T']) : z < -64 ? rnd() < .8 ? 'W' : 'N' : rnd() < .8 ? 'S' : 'I'], R = W.routes[id], s1 = this.where(R, x, z), lat = rnd()*2-1; let s0 = Math.max(0, s1-14); for (let i = 0; i < 9 && s0 > 0; i++) { W.point(R, s0, lat); if (!this.seen(W.tx, W.tz, first ? 0 : 78)) break; s0 = Math.max(0, s0-12); } this.walk(a, id, s0, lat); }
   }
   /** somebody sets off at metre s of a way; those who came together walk next to and behind each other, as fast as the slowest */
   walk(a, id, s, lat) {

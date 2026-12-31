@@ -137,6 +137,8 @@ export class Rally {
   }
   /** 0 outside, 1 in the middle of it: on Kaplan or, later, down on the Ayalon */
   get presence() { return Math.max(this.street0, this.course.presence); }
+  /** the player is at the rally, or on the street while the stage goes up: nothing on the road or the map leads him elsewhere */
+  get around() { return (this.on || this.setup.on) && this.presence > .05; }
   /** the same for the street with the stage alone */
   get street0() { const p = this.g.player.pos, c = this.g.started ? p : this.g.R.cam.position, dx = Math.max(PLACE.x0-c.x, 0, c.x-PLACE.x1), dz = Math.max(PLACE.z0-c.z, 0, c.z-PLACE.z1); return clamp(1-Math.hypot(dx, dz)/90); }
   /** the player has started something and the street takes it over, but only while nobody is speaking */

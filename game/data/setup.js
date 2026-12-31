@@ -1,6 +1,6 @@
 // The Saturday afternoon on Kaplan (js/crowd/setup.js): when each part of the stage stands, who works where, what the crew says. Hours are parts of the time between SATURDAY.build (0) and SATURDAY.from (1), so .5 is about a quarter past four.
 export const SITE = {
-  at:{ yard:[.08, .66], floor:[.03, .20], frame:[.18, .56], mast:[.26, .74, .07], lamps:.58, screen:.60, skirt:.55, wingL:.62, wingR:.65, header:.69, lectern:.90, cloth:.66, glass:.80, test:.66, light:.62, check:.80, title:.86, edge:.80 },
+  at:{ yard:[.08, .66], floor:[.03, .20], frame:[.18, .52], cover:[.53, .66], mast:[.26, .74, .07], lamps:.50, screen:.56, skirt:.68, wingL:.70, wingR:.715, header:.73, lectern:.90, cloth:.66, glass:.80, test:.66, light:.62, check:.80, title:.86, edge:.80 },
   /** cases, drums and truss are unloaded here; cones with tape round the site */
   yard:{ at:[326.5,-57.6], cases:16, truss:9 },
   cones:[[318.5,-50.2],[318.5,-60],[318.5,-69],[327,-72.4],[336,-73.4],[343,-73.4]],
