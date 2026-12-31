@@ -14,6 +14,8 @@ export class Panel {
   unstat(key) { const q = this.S.get(key); if (q) { q.e.remove(); this.S.delete(key); } }
   wipe() { for (const k of [...this.S.keys()]) this.unstat(k); }
   // ---- choosing an answer
+  /** lights up one answer of the open list as a help */
+  light(i) { const P = this.P; if (!P || P.hot === i) return; P.hot = i; this.pick.querySelectorAll('button')[i]?.classList.add('hot'); }
   /** list of texts; f gets the number; o.hot = number of the answer that is lit up as a help */
   choose(list, f, head, o = {}) { this.shut(); this.P = { n:list.length, i:0, f, t:o.time || 0, T:o.time || 0, free:o.free, open:performance.now() }; this.pick.className = 'mpick'+(o.free ? ' free' : '')+(o.cls ? ' '+o.cls : ''); const at = o.free && !this.ms.g.touch?.on ? this.list : this.root; /* below the meters and a message, however many there are */ if (this.pick.parentNode !== at) at.append(this.pick); if (head) el('h', this.pick).textContent = head; if (o.sub) el('d', this.pick).textContent = o.sub; list.forEach((x, i) => { const b = el(i ? '' : 'on', this.pick, 'button'); if (o.hot === i) b.classList.add('hot'); if (o.used?.[i]) b.classList.add('used'); b.type = 'button'; b.dir = 'auto'; el('', b, 'b').textContent = i+1; el('', b, 'span').textContent = x; b.onclick = () => this.take(i); }); if (o.time) this.P.bar = el('', el('bar', this.pick), 'i'); this.pick.classList.add('on'); }
   take(i) { const P = this.P; if (!P || i >= P.n) return; this.ms.g.sound.play('ui_confirm', { vol:.5 }); this.shut(); P.f(i); }

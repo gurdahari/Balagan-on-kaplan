@@ -28,7 +28,7 @@ export class Folk {
   }
   /** circles of friends outside the barriers, each a company of its own */
   corners(r) {
-    const c = this.c, one = (x, z, yaw, g, i, k) => { const av = c.pick(r()), a = c.add(av, x, z, yaw, { zone:3, camp:0, seed:r(), role:i === k ? MV.talk+1 : r() < .25 ? MV.arms+1 : r() < .15 ? MV.text+1 : 0, tint:c.cloth(av, true), tone:.8+r()*.34, girth:0 }); if (a < 0) return; this.used[a] = 1; c.grp[a] = g; c.sets[g].n++; if (c.sets[g].a === undefined) c.sets[g].a = a; this.about.set(a, 'p_corner'); };
+    const c = this.c, one = (x, z, yaw, g, i, k) => { const av = c.pick(r()), a = c.add(av, x, z, yaw, { zone:3, camp:0, seed:r(), role:i === k ? MV.talk+1 : r() < .25 ? MV.arms+1 : r() < .15 ? MV.text+1 : 0, ...c.dressed(av, x, z), tone:.8+r()*.34, girth:0 }); if (a < 0) return; this.used[a] = 1; c.grp[a] = g; c.sets[g].n++; if (c.sets[g].a === undefined) c.sets[g].a = a; this.about.set(a, 'p_corner'); };
     for (const [x, z, n] of CORNERS) { const g = c.sets.length, k = Math.floor(r()*n), R = .34+.095*n, w0 = r()*6.28; c.sets.push({ n:0, a:undefined, big:false, rel:0 }); for (let i = 0; i < n; i++) { const w = w0+i*6.2832/n+(r()-.5)*.3; one(x+Math.sin(w)*R, z+Math.cos(w)*R, w+Math.PI+(r()-.5)*.5, g, i, k); } }
   }
   /** the nearest who is free walks up to x, z before anybody looks */
@@ -42,7 +42,7 @@ export class Folk {
   /** benches, planters, electric cabinets and concrete blocks: up there one sees more */
   perch(S, r) {
     const c = this.c, K = this.g.props.k, T = PL => { const L = []; for (const k in PL) for (const F of K[k] || []) for (const t of F.items) if (c.inside(t.x, t.z, 8)) L.push([t, ...PL[k]]); return L; }, st = c.stage;
-    const up = (x, z, y, yaw, sit) => { const av = c.pick(r()), t = c.cloth(av, true), a = c.add(av, x, z, yaw, { zone:3, camp:0, y, seed:r(), role:sit ? MV.seat+1 : r() < .3 ? MV.film+1 : 0, tint:t, tone:.8+r()*.34, girth:0 }); if (a >= 0) this.used[a] = 1; };
+    const up = (x, z, y, yaw, sit) => { const av = c.pick(r()), a = c.add(av, x, z, yaw, { zone:3, camp:0, y, seed:r(), role:sit ? MV.seat+1 : r() < .3 ? MV.film+1 : 0, ...c.dressed(av, x, z), tone:.8+r()*.34, girth:0 }); if (a >= 0) this.used[a] = 1; };
     // [height of the seat, places next to each other, distance, share that sits]
     for (const [t, h, n, d, sit] of T({ bench:[.44, 3, .52, .3], planter:[.72, 2, .7, .7] })) { const y = (t.y0 ?? this.g.city.T(t.x, t.z))+.13+h, face = Math.atan2(st.x-t.x, st.z-t.z), k0 = r() < .8 ? 0 : 1; for (let i = k0; i < n; i++) { const o = (i-(n-1)/2)*d, s = r() < sit; up(t.x+Math.cos(t.yaw)*o, t.z-Math.sin(t.yaw)*o, s ? y-.45 : y, s ? t.yaw : face+(r()-.5)*.5, s); } }
     for (const q of S) if (q.kind === 'block') { const y = q.y+.80, n = 1+Math.floor(r()*2.6), face = Math.atan2(st.x-q.x, st.z-q.z); let o = -(n-1)*.36; for (let i = 0; i < n; i++, o += .72) { const s = r() < .6; up(q.x+Math.cos(q.yaw)*o, q.z-Math.sin(q.yaw)*o, s ? y-.45 : y, s ? q.yaw+(Math.abs(Math.sin(q.yaw-face)) > .9 || Math.cos(q.yaw-face) > 0 ? 0 : Math.PI) : face, s); } }

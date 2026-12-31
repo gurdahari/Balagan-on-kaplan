@@ -4,7 +4,7 @@
 import { THREE, Q, std, Geo } from '../render/shared.js';
 import { Pool, Rack, sight, sub } from '../render/multi.js';
 import { hash, rng, clamp, loadJSON } from '../core/util.js';
-import { KINDS, MADE } from '../../data/shops.js';
+import { KINDS, MADE, VACANT, SHUTTERED } from '../../data/shops.js';
 import { Signs, signsReady, marksReady, look } from './signs.js';
 import { WALLS } from '../../data/wallsigns.js';
 import { HOUSE as HERO, openings } from '../../data/home.js';
@@ -191,7 +191,7 @@ export class Buildings {
     const B = P.B, n = f.cols, U = f.units = [], at = f.unit = new Int16Array(n).fill(-1), door = P.door?.f === f && n > 1 ? P.door.c : -1, Z = f.biz || [], wide = k => KINDS[k].big || (KINDS[k].dine > 1 ? 2 : 1), tight = Z.reduce((s, z) => s+wide(z.kind), 0) > n-1;
     const free = (a, w) => { for (let i = a; i < a+w; i++) if (i < 0 || i >= n || i === door || at[i] >= 0) return false; return true; }, take = (a, w, o) => { const i = U.length, K = KINDS[o.kind], id = B.id*61+f.k*17+a; at.fill(i, a, a+w); U.push({ ...o, a, b:a+w, id, tile:!K.dine && !o.real && hash(id, 34) < .09 ? 46 : BRANDED[o.kind] && look(o) ? woody(look(o)) ? 44 : BRANDED[o.kind] === 'shop_glass_b' ? 42 : 43 : K.t[Math.floor(hash(id, 33)*K.t.length)], open:hash(id, 85) < K.late }); };
     for (const z of Z) if (z.at && free(z.at[2], z.at[3])) take(z.at[2], z.at[3], z); for (const z of Z) { let ok = !!U.some(u => u.at && u.at === z.at); for (let w = z.inst ? wide(z.kind) : tight ? 1 : wide(z.kind); w > 0 && !ok; w--) { const c = Math.round(z.t/f.W-w/2); for (let d = 0; d <= n && !ok; d++) for (const s of [c+d, c-d]) if (!ok && free(s, w)) { take(s, w, z); ok = true; } } }
-    for (let c = 0; c < n;) { if (!free(c, 1)) { c++; continue; } const h = hash(B.id*19+f.k, c), w = h < .5 && free(c, 2) ? 2 : 1, q = hash(B.id*23+f.k*5, c+3); let o; const no = B.full && !Buildings.trial ? 2 : B.shut?.get(f.k*512+c); if (no === 2) { c += w; continue; } if (q < .07) o = { kind:'rent', he:'להשכרה', en:'' }; else { o = MADE[Math.floor(hash(B.id*29+f.k*7, c+11)*MADE.length)]; if (q < .30) o = { ...o, he:KINDS[o.kind].w, en:KINDS[o.kind].e }; } take(c, w, o); if (no) U[U.length-1].tile = 46; c += w; }
+    for (let c = 0; c < n;) { if (!free(c, 1)) { c++; continue; } const h = hash(B.id*19+f.k, c), w = h < .5 && free(c, 2) ? 2 : 1, q = hash(B.id*23+f.k*5, c+3); let o; const no = B.full && !Buildings.trial ? 2 : B.shut?.get(f.k*512+c) ?? (!Buildings.trial && q > 1-SHUTTERED ? 1 : 0); if (no === 2) { c += w; continue; } o = q < VACANT ? { kind:'rent', he:'להשכרה', en:'' } : MADE[Math.floor(hash(B.id*29+f.k*7, c+11)*MADE.length)]; take(c, w, o); if (no) U[U.length-1].tile = 46; c += w; }
   }
   /** light state of one bay of a flat; t = column type */
   home(fk, h, t, p = .66) { const u = hash(fk, 81); if (u > p) return u > .94 && t !== 'u' ? 6 : 0; const v = hash(h, 83), w = hash(fk, 82); if (t === 'u') return v < .28 ? 3 : 0; if (w < .11) return t === 'b' || t === 'W' ? 4 : v < .25 ? 6 : 0; if (t === 'b' || t === 'f') return v < .47 ? 1 : v < .64 ? 15 : v < .74 ? 2 : v < .86 ? 5 : v < .92 ? 4 : 0; return v < .34 ? 1 : v < .50 ? 2 : v < .60 ? 3 : v < .80 ? 5 : v < .86 ? 6 : 0; }

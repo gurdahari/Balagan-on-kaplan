@@ -334,7 +334,7 @@ center	1	Flying Tiger Copenhagen	home	פליינג טייגר; gate 3	dizengof-c
 center	1	VANS	shoes	ואנס	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
 center	1	Foot Locker	shoes	פוט לוקר	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
 center	1	aerie	clothes	ארי	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
-center	1	Laline	cosmetics	ללין	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	1	Laline	cosmetics	ללין	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	counter
 center	1	Kiehl's	cosmetics	קילס	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	counter
 center	1	xiaomi	electro	שיאומי; gate 7	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
 center	1	Chase	toys	צ׳ייס; gate 7	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
@@ -347,7 +347,7 @@ center	1	carter's	toys	קרטרס	dizengof-center.co.il	2026-12-30	A	square by t
 center	1	Ruthie Shop Seamstress	tailor	מתפרת רותי שופ	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	counter
 center	1	Tailor Express	tailor	חייט אקספרס; gate 1	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	yes
 center	1	Adi's Pizza	pizza	עדיז פיצה; gate 1	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	yes
-center	1	B Fresh	juice	בי פרש	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	counter
+center	1	B Fresh	juice	בי פרש	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	yes
 center	1	Sunglass Hut	optic	סאנגלאס האט	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
 center	1	IL MAKIAGE	cosmetics	איל מקיאג׳	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
 center	1	OPATRA	cosmetics	אופטרה	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
@@ -422,11 +422,11 @@ center	3	CHANGE	bank	צ׳יינג׳	dizengof-center.co.il	2026-12-30	A	curved ga
 center	3	Parcel Home	kiosk	פרסל הום; by SOHO	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
 center	3	SOHO	home	סוהו	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
 center	3	McDonald's	burger	מקדונלד׳ס	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
-center	3	Gali	shoes	גלי	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
-center	3	Tzomet Sfarim	books	צומת ספרים	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
 center	3	LaMetayel	sport	למטייל	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
 center	3	YakYak	sport	יאקיאק	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
 center	3	Decada Center	electro	דקדה סנטר	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	Tzomet Sfarim	books	צומת ספרים	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	Gali	shoes	גלי	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
 center	3	Nintendo	toys	נינטנדו	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
 center	3	Kitan	home	כיתן	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
 center	3	Dr Gav	home	דוקטור גב	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
