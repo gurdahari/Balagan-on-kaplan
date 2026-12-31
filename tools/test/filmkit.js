@@ -12,17 +12,22 @@
   const seen = new WeakMap(), css = () => { for (const a of document.getAnimations()) { let s = seen.get(a); if (s === undefined) { a.pause(); seen.set(a, s = F.gt); } a.currentTime = (F.gt-s)*1000; } };
   /** one picture of the film; draw = false only runs the game */
   F.step = draw => {
-    const g = window.game, dt = 1/F.fps; F.gt += dt; if (F.rec) F.t += dt; for (const q of F.timers.filter(q => q.at <= F.gt)) { F.timers.splice(F.timers.indexOf(q), 1); q.f(); }
+    const g = window.game, dt = 1/F.fps; F.gt += dt; if (F.rec) F.t += dt; if (F.rec && F.t < .5 && !F.scene.guide) g.hud.toastBox.innerHTML = '';   // no phone message from the start of the game in the first pictures
+    for (const q of F.timers.filter(q => q.at <= F.gt)) { F.timers.splice(F.timers.indexOf(q), 1); q.f(); }
     F.act?.(dt); g.R.render = draw ? F.render : () => {}; if (draw && !F.drawn) g.R.first = true; F.drawn = draw; g.frame(dt); css(); if (draw) { const gl = g.R.r.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
   };
   F.start = async scene => {
-    const g = window.game; F.scene = scene; F.len = scene.len; F.render = g.R.render.bind(g.R); g.input.lock = () => {}; g.input.free = true; g.saved = null; g.sound.vol.music = 0; for (let i = 0; i < 400 && !g.people.ok; i++) await F.wait(50); g.begin(); g.hints = 0; g.hud.big.classList.remove('on');
+    const g = window.game; F.scene = scene; F.len = scene.len; F.render = g.R.render.bind(g.R); g.input.lock = () => {}; g.input.free = true; g.saved = null; g.sound.vol.music = 0; for (let i = 0; i < 400 && !g.people.ok; i++) await F.wait(50); F.seed(scene.seed || 7); g.begin(); g.hints = 0; if (!scene.guide) { const M = g.missions; Object.defineProperty(M, 'fresh', { configurable:true, get:() => false, set() {} }); M.lead = () => {}; } if (!scene.mishap && g.combat.crash) { const K = g.combat.crash; K.next = 1e9; K.whims.next = 1e9; K.whims.now = null; } /* no arrows to the first story in a film */ g.hud.big.classList.remove('on');
     for (let i = 0; i < 400 && !g.sound.ready; i++) await F.wait(25); const A = g.sound; await Promise.all(Object.keys(A.idx).filter(n => !/^(radio|music|chant|drums|dj_en)/.test(n) || scene.music?.includes(n)).map(n => A.get(n))); A.ready = false; F.clock(); g.player.eng?.stop(); g.player.eng = null; await scene.setup?.(g, F);
-    F.act = dt => scene.warmUp?.(dt, g, F); for (let i = 0; i < (scene.warm ?? 8)*F.fps; i++) F.step(false); A.ready = true; g.player.eng = null; g.hud.toastBox.innerHTML = ''; g.bubbles.clear(); F.rec = true; F.t = 0; await scene.begin?.(g, F); F.act = dt => scene.play(F.t, dt, g, F); return Math.round(scene.len*F.fps);
+    F.act = dt => scene.warmUp?.(dt, g, F); for (let i = 0; i < (scene.warm ?? 8)*F.fps; i++) { if (i%15 === 0) await F.near(); F.step(false); } A.ready = true; g.player.eng = null; g.hud.toastBox.innerHTML = ''; g.bubbles.clear(); F.rec = true; F.t = 0; F.seed((scene.seed || 7)*31); await scene.begin?.(g, F); F.act = dt => scene.play(F.t, dt, g, F); return Math.round(scene.len*F.fps);
   };
   /** the finished sound as 16-bit stereo */
   F.sound = async () => { F.rec = false; const b = await OA.prototype.startRendering.call(F.ctx), n = Math.round(F.len*48000), L = b.getChannelData(0), R = b.getChannelData(1), o = new Int16Array(n*2); let pk = 0; for (let i = 0; i < n; i++) { pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); o[i*2] = clamp(L[i], -1, 1)*32767; o[i*2+1] = clamp(R[i], -1, 1)*32767; } F.pcm = new Uint8Array(o.buffer); return { bytes:F.pcm.length, peak:+pk.toFixed(3) }; };
   F.piece = (a, n) => { let s = ''; const u = F.pcm.subarray(a, a+n); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i+8192)); return btoa(s); };
+  /** the same chance in every run: a quick look shows what the finished scene will be */
+  let sd = 1; const rnd = () => { sd = sd+0x6D2B79F5|0; let t = Math.imul(sd^sd>>>15, 1|sd); t = t+Math.imul(t^t>>>7, 61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; F.seed = n => { sd = n; Math.random = rnd; };
+  /** room for a scene: whoever strolls within r metres goes on r+2..r+6 metres away */
+  F.clear = (x, z, r, keep = []) => { for (const p of window.game.people.list) { if (keep.includes(p) || p.keep || p.own || p.room || p.inCar) continue; const dx = p.x-x, dz = p.z-z, d = Math.hypot(dx, dz) || 1; if (d > r) continue; const e = r+2+4*Math.random(); p.x = x+dx/d*e; p.z = z+dz/d*e; } };
   // ---- the automatic player
   F.key = (c, on) => { const D = window.game.input.down; if (on) { if (!D.has(c)) window.game.input.hit.add(c); D.add(c); } else D.delete(c); };
   F.tap = c => window.game.input.hit.add(c);
@@ -35,8 +40,10 @@
   F.go = (L, dt, o = {}) => { const P = window.game.player; L.i ??= 0; const p = L[Math.min(L.i, L.length-1)], d = F.walk(p[0], p[1], p[2]); if (d < (L.i < L.length-1 ? .55 : .3)) { if (L.i < L.length-1) L.i++; else { F.stand(); L.end = true; } } if (!o.free) { let k = Math.min(L.i, L.length-1), x = L[k][0], z = L[k][1], q = Math.hypot(x-P.x, z-P.z); while (q < 2.6 && k < L.length-1) { k++; q += Math.hypot(L[k][0]-x, L[k][1]-z); x = L[k][0]; z = L[k][1]; } if (Math.hypot(x-P.x, z-P.z) > .8) L.yaw = Math.atan2(x-P.x, z-P.z); F.view((L.yaw ?? window.game.rig.yaw)+(o.turn || 0), o.pitch ?? .06, dt, o.w ?? 2.4); } return !!L.end; };
   /** put the player into a place one can enter: local coordinates of its pack */
   F.in = (id, x, y, z, yaw) => { const g = window.game, o = g.landmarks.list.find(l => l.id === id); g.player.place(o.x+x, o.z+z, yaw, o.h+y+.02); g.rig.yaw = yaw; g.rig.cut(); return o; };
+  /** the film runs faster or slower than the clock, the worker that builds the quarters does not: waits until everything within r metres is there */
+  F.near = async (r = 170) => { const g = window.game, Q = g.quarters, P = g.player.pos; for (let i = 0; i < 6000; i++) { Q.look(Q.focus()); if (!Q.missing(P.x, P.z, r)) break; if (!Q.step(80) || i%6 === 5) await F.wait(Q.asked ? 12 : 0); } Q.settle(); };
   /** the hero on foot at a place of the large map; waits until its quarters are there and the street has filled */
-  F.there = async (x, z, yaw, hour, weather = 'clear', n = 60) => { const g = window.game; g.sky.set(hour, weather); await F.put(null, x, z, yaw); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) F.step(false); await F.wait(30); if (i > 20 && !g.quarters.blind?.(x, z) && !g.quarters.job && i > n*.6) break; } await F.put(null, x, z, yaw); for (let i = 0; i < 12; i++) { F.step(false); await F.wait(30); } };
+  F.there = async (x, z, yaw, hour, weather = 'clear', n = 60) => { const g = window.game; g.sky.set(hour, weather); await F.put(null, x, z, yaw); F.step(false); await F.near(430); await F.put(null, x, z, yaw); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) F.step(false); await F.wait(8); } await F.put(null, x, z, yaw); for (let i = 0; i < 12; i++) F.step(false); };
   F.way = (o, P) => P.map(p => [o.x+p[0], o.z+p[1], p[2]]);
   F.stand = () => { const I = window.game.input; I.touch.x = I.touch.y = 0; F.key('ShiftLeft', false); };
   F.path = P => { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1])); return { P, S, len:S[S.length-1], i:0 }; };
@@ -59,5 +66,5 @@
   /** lane graph route as a path of points [x, z] */
   F.route = (x0, z0, x1, z1, lane = 0) => { const G = window.game.graph, r = G.route(x0, z0, x1, z1); if (!r) return null; const o = []; r.links.forEach((l, i) => { const A = i ? 0 : G.project(l, x0, z0).s, B = i === r.links.length-1 ? G.project(l, x1, z1).s : l.len, k = l.off[Math.min(l.off.length-1, lane)]; for (let s = A+(i ? 4 : 0); s < B-(i === r.links.length-1 ? 0 : 4); s += 3) { const p = G.at(l, s, k); o.push([p.x, p.z]); } }); return { P:o, links:r.links }; };
   /** the traffic light of a lane: 0 = green, 2 = red */
-  F.light = (l, want) => { const G = window.game.graph, s = G.sig[l.sig]; if (!s) return; for (let k = 0; k < 60; k++) { G.time -= 0; const two = s.phases.size > 1, g = two ? [22, 15] : [26, 12], cyc = g[0]+g[1]+12, t = (G.time+s.t)%cyc, u = t-g[0]-6, st = l.ph === 0 ? (t < g[0]-4 ? 0 : t < g[0]+3 ? 1 : 2) : (u >= 0 && u < g[1]-4 ? 0 : u >= g[1] && u < g[1]+3 ? 1 : 2); if (st === want) return; s.t += 1; } };
+  F.light = (l, want) => { const G = window.game.graph, s = G.sig[l.sig]; if (!s) return; s.dark = s.fault = 0; s.off = s.nt = false; const [A, B] = s.G, cyc = A+B+12, t = (((G.time+s.t)%cyc)+cyc)%cyc, W = l.ph ? [.5, A+2] : [A+6, cyc-3], red = t >= W[0] && t < W[1]; if (want === 2) { if (!red) s.t += W[0]+.1-t; } else if (red) s.t += (l.ph ? A+4.4 : cyc-1.6)-t; };   // red as long as wanted, then red and amber, then green; a junction that went dark after a crash works again
 })();

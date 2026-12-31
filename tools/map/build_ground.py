@@ -116,7 +116,8 @@ for nm,sel,cl,ex in(('hashalom',hash_,14,1.8),('moses',moz,9,1.2),('navon',nav,3
     g=deck(sel,cl,ex).intersection(T.buffer(1.0)); g=unary_union(polys(g,25)); decks.append((nm,g)); print('deck',nm,len(sel),round(g.area),[round(v) for v in g.bounds])
 DK=unary_union([g for _,g in decks])
 # ---------------------------------------------------------------- Begin underpass
-Uall=unary_union([strip(r['g'],3.9,3.9,'flat') for r in under]).buffer(2.4).buffer(-2.4)
+HW=3.9 if CITY else 4.7                    # at Kikar Atarim the outer lane runs 3 m beside the axis: with 3.9 every car scraped along the wall
+Uall=unary_union([strip(r['g'],HW,HW,'flat') for r in under]).buffer(2.4).buffer(-2.4)
 if CITY: Ucut=pj(Uall.intersection(unary_union([box(200,-60,600,31),box(200,97,600,185)]))); Ucov=pj(Uall.intersection(box(200,31,600,97))); R.append(pj(Uall.difference(box(200,-60,600,185))))
 else: Ucov=pj(Uall.intersection(SHORE['deck'])); Ucut=pj(Uall.difference(SHORE['deck'].buffer(.05)))
 # ---------------------------------------------------------------- asphalt

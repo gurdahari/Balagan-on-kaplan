@@ -71,6 +71,14 @@ Rows in `data/hours.js`, people moved by `rooms/hours.js`. `HOURS[kind] = [days,
 - Goods and prices: `REAL` by brand, `SHELF` by kind of shelf; `~` = usual price, no source of the chain. Everything goes back to invented names with `BRANDS.real = false`.
 - Bars: `TAP` in `kit_eat.js` = beers with label and colour, `barside(..., { taps:[...], pints:true })`, `K.beersign`. `rooms/noise.js` = what a full place sounds like: number of guests and the hour (`life(room)`), a song in bars (files of the radio), muffled in front of the door.
 
+## Real places by recipe (`rooms/real.js`, `rooms/kit_real.js`)
+- A business with a recipe (`e.u.pl` = its key in `data/places/*.js`) builds its room from the recipe's `in: { floor, wall, counter, light, what:[...] }`: `m.in` = these settings (`inside(e)`), null for everybody else. It goes before the brand: `chain(m)` is null then, only mark, goods and prices of the brand stay. Off with `PLACES.real = false`.
+- Tables to extend in `real.js`: `COL` colours by word, `FLOOR`, `COUNTER`, `LIGHT` (colour of the lamps, share of light from everywhere, how far it goes down in the evening), `WORDS` = `[/words/, (I, phrase, colour) => ...]` (every line that fits a phrase is used), `ON` = things on a counter, `PUT` = what lies in the glass case, `STAND` = things on the floor that look for a place along the walls, `walls()` = things on a wall. The thing itself is built once in `kit_real.js` and every place may use it.
+- What the recipe does not name is not added: no pictures, lamps over tables, strings of lights. Tables and benches come from the kind of the shop and the size of the room.
+- Two recipes may have the same key in two files (two branches): the later one becomes `key2` (`index.js`).
+- `node tools/rooms/draw.mjs out.png [-cols 3] [-back] [-dark] [-size 640x400] gdb miznon@x,y,z,yaw,tilt ...` draws rooms without a browser (same geometry and baked light, letters are bars) and names the words that nothing answers to ("no thing for"). Three seconds a room.
+- A front with only a hatch (Cafe Habima) has no room; what one sees through it is painted by `inside()` in `world/places.js`, which knows urns, a steel espresso machine and juice in the glass case.
+
 ## A new kind of shop
 1. `game/data/shops.js`: the kind with the fronts it may have. `game/data/rooms.js`: `SIZE`, `HOURS`, `GOODS` (name, price, group of the picture), sentences in `SAY`.
 2. A generator in `kinds_*.js`: `KIND.x = function *(m) { const s = dress(m, [...]), ...; yield; ... }`. First back door and till (`yard`, `till`), then the pieces with `m.put(() => ...)`, which takes a piece back when it stands in something or closes a way. Needed: the spots `keep` and `till`, and at least one place with something to do (`m.spot('do', x, z, yaw, { do:'haircut' })`).

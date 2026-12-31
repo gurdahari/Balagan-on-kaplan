@@ -48,9 +48,9 @@ export class Plan {
   taken(p) { return Math.hypot(p.x-261, p.z-110) < 3; }
   /** the fence of a building site stands in this room or right before its door (the records are older than the house): nobody gets in there */
   fenced(p) { for (const r of this.b.city.meta.constr || []) for (let i = 1; i < r.length; i++) { const x0 = r[i-1][0], z0 = -r[i-1][1], x1 = r[i][0], z1 = -r[i][1], L = Math.hypot(x1-x0, z1-z0); if (Math.min(x0, x1) > p.x+25 || Math.max(x0, x1) < p.x-25 || Math.min(z0, z1) > p.z+25 || Math.max(z0, z1) < p.z-25) continue; for (let t = .25; t < L; t += .5) { const a = into(p, x0+(x1-x0)*t/L, 0, z0+(z1-z0)*t/L); if (Math.abs(a[0]) < p.w/2 && a[2] < 1.6 && a[2] > -p.d) return true; } } return false; }
-  // ------------------------------------------------------------------ one house: the rooms grow until they touch something, real shops first to 5 m, then the lobby, then all at the same time
+  // ------------------------------------------------------------------ one house: the rooms grow until they touch something, places with a recipe first to 9 m, real shops to 5 m, then the lobby, then all at the same time
   house(H) {
-    H.done = true; const { B, l } = H, P = [], rank = e => e.u.real ? 2 : e.lobby ? 1 : 0; l.sort((a, b) => rank(b)-rank(a) || a.id-b.id);
+    H.done = true; const { B, l } = H, P = [], rank = e => e.u.pl ? 3 : e.u.real ? 2 : e.lobby ? 1 : 0; l.sort((a, b) => rank(b)-rank(a) || a.id-b.id);
     for (const e of l) {
       e.plan = null; if (e.unit.rent || !e.gates.length || e.gates.every(G => !FRONT[G.o.name])) continue; const q = e.unit, f = q.f, C = (q.a+q.b)/2, own = e.gates.filter(G => FRONT[G.o.name]), one = f.bent ? own.reduce((a, b) => Math.abs(a.o.t-C) < Math.abs(b.o.t-C) ? a : b) : null, mid = one ? one.o.t : C, o = one ? [one.x, one.z, one.nx, one.nz] : on(f, mid), nx = o[2], nz = o[3], yaw = Math.atan2(nx, nz), E = on(f, mid+.5), dir = Math.sign((E[0]-o[0])*nz-(E[1]-o[1])*nx) || 1, W = (one ? 2*Math.min(mid-q.a, q.b-mid) : q.b-q.a)-.14;
       const holes = (one ? [one] : own).map(G => ({ G, F:FRONT[G.o.name], x:dir*(G.o.t-mid), sx:G.o.sx, sy:G.o.sy })), must = holes.map(h => { const D = h.F.doors.flatMap(d => [d[0], d[1]]); return [h.x+Math.min(...D)*h.sx-.03, h.x+Math.max(...D)*h.sx+.03]; });
@@ -62,11 +62,22 @@ export class Plan {
       // the ground of a slope must not come up through the floor, and the step at the door stays one that can be climbed
       const c = Math.cos(yaw), s = Math.sin(yaw), cx = (best.x0+best.x1)/2, y = own[0].y+.035, T = (u, v) => this.b.city.T(o[0]+u*c-v*s, o[1]-u*s-v*c); if (holes.some((h, i) => { const drop = y-T((must[i][0]+must[i][1])/2, -.3)-.145; return drop > .36 || drop < -.09 || h.F.doors[0][2]*h.sy < 1.86; })) continue; for (let v = .8; v < best.d; v += .8) if (Math.max(T(best.x0, v), T(cx, v), T(best.x1, v)) > y+.19) { best.d = v-.4; break; } if (best.d < 1.95) continue;
       const top = Math.max(...holes.map(h => h.F.H*h.sy)), h = clamp(Math.min(B.gf-own[0].o.dy-.22, z[2] || 3.3), top+.08, 4.4);
-      P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz });
+      P.push({ e, yaw, c, s, x:o[0]+cx*c, z:o[1]-cx*s, w:best.x1-best.x0, want:best.d, d:2, h, y, holes:holes.map(h => ({ ...h, x:h.x-cx })), nx, nz, lo:lo-cx, hi:hi-cx });
     }
     // who has no place even for the smallest room leaves first: he must not stop the others. After the lobbies that came out too small once more
-    const grow = () => { for (const [who, far] of [[p => p.e.u.real, 5], [p => p.e.lobby, 7.6], [() => true, 99]]) for (let go = ok.filter(who); go.length;) { const keep = []; for (const p of go) { const w = Math.min(p.want, far); if (p.d >= w-.01) continue; const d = p.d; p.d = Math.min(w, d+.5); if (ok.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; } };
-    let ok = []; for (const p of P) if (!ok.some(q => touch(p, q))) ok.push(p); grow(); const n = ok.length; ok = ok.filter(p => !(p.e.lobby && (p.d < 4.4 || this.fenced(p))) && !this.taken(p)); if (ok.length < n) grow(); for (const p of ok) p.e.plan = p;
+    const grow = () => { for (const [who, far] of [[p => p.e.u.pl, 9], [p => p.e.u.real, 5], [p => p.e.lobby, 7.6], [() => true, 99]]) for (let go = ok.filter(who); go.length;) { const keep = []; for (const p of go) { const w = Math.min(p.want, far); if (p.d >= w-.01) continue; const d = p.d; p.d = Math.min(w, d+.5); if (ok.some(q => q !== p && touch(p, q))) p.d = d; else keep.push(p); } go = keep; } };
+    let ok = []; for (const p of P) if (!ok.some(q => touch(p, q))) ok.push(p); grow(); const n = ok.length; ok = ok.filter(p => !(p.e.lobby && (p.d < 4.4 || this.fenced(p))) && !this.taken(p)); if (ok.length < n) grow();
+    // a place with a recipe is not a hole in the wall: up to 7 m, neighbours give back what they do not need
+    let more = false; for (const p of ok) if (p.e.u.pl) while (p.d < Math.min(p.want, 7)-.01) { const d = p.d, B = []; p.d = Math.min(p.want, d+.5); const good = ok.every(q => { if (q === p || !touch(p, q)) return true; const D = q.d, lo = q.e.u.pl ? 6 : q.e.lobby ? 4.4 : q.e.u.real ? 4.2 : 2; B.push([q, D]); while (q.d > lo && touch(p, q)) q.d -= .25; return !touch(p, q); }); if (!good) { p.d = d; for (const [q, D] of B) q.d = D; break; } if (B.length) more = true; } for (const p of ok) if (p.e.u.pl && p.d < 4.6 && this.deepen(p, ok)) more = true; if (more) grow(); for (const p of ok) p.e.plan = p;
+  }
+  /** a place with a recipe that came out flat at the corner of a house: it or its neighbour gets narrower, the doors stay in; false = no way */
+  deepen(p, ok) {
+    const save = q => ({ q, o:{ x:q.x, z:q.z, w:q.w, d:q.d, lo:q.lo, hi:q.hi, holes:q.holes } }), undo = s => Object.assign(s.q, s.o), cut = (q, a, b) => { const m = (a+b)/2; q.x += m*q.c; q.z -= m*q.s; q.w = b-a; q.lo -= m; q.hi -= m; q.holes = q.holes.map(h => ({ ...h, x:h.x-m })); }, L = [], w = p.w/2, max = Math.min(p.want, 7); if (max < 4.6) return false;
+    for (let a = -w; a <= p.lo; a += .25) for (let b = w; b >= p.hi && b-a >= 2.6; b -= .25) for (let d = max; d >= 4.6; d -= .6) L.push([a, b, d, (b-a)*d]); L.sort((a, b) => b[3]-a[3]);
+    for (const [a, b, d] of L.slice(0, 400)) {
+      const S = [save(p)]; cut(p, a, b); p.d = d; const good = ok.every(q => { if (q === p || !touch(p, q)) return true; const s = save(q), D = q.d, low = q.e.u.pl ? 5 : q.e.lobby ? 4.4 : q.e.u.real ? 4.2 : 2, less = () => { while (q.d > low && touch(p, q)) q.d -= .25; return !touch(p, q); }; S.push(s); if (less()) return true; if (q.e.lobby) return false; for (let t = .25; t <= 1.5; t += .25) for (const k of [0, 1]) { undo(s); const a = -q.w/2+(k ? t : 0), b = q.w/2-(k ? 0 : t); if (a > q.lo || b < q.hi || b-a < 2.2) continue; cut(q, a, b); q.d = D; if (less()) return true; } return false; });
+      if (good) return true; S.reverse().forEach(undo);
+    } return false;
   }
   /** an upper floor: along the side of the house where it gets largest, windows at z = 0. null when the house is too narrow */
   floor(B, n) {

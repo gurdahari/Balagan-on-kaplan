@@ -8,6 +8,7 @@ import os, pickle
 import gis, lanes
 def heading(g, s): a = g.interpolate(max(0, s-1.5)); b = g.interpolate(min(g.length, s+1.5)); return math.atan2(b.y-a.y, b.x-a.x)
 def turn(a, b): return abs((math.degrees(a-b)+180) % 360-180)
+def alike(a, b): a, b = (''.join(c for c in n or '' if c.isalnum()) for n in (a, b)); return a in b or b in a
 def fix(roads, TR, area):
     """sets fw / bw of every drivable street; prints what changed"""
     MS = [a for a in gis.layer(507) if a['g'].length > 6]; mt = STRtree([a['g'] for a in MS]); LN = TR['lane']; lt = STRtree([l['g'] for l in LN]) if LN else None; REG = TR['REG']
@@ -24,6 +25,7 @@ def fix(roads, TR, area):
             s = g.length*f; p = g.interpolate(s); h = heading(g, s); best = None
             for j in mt.query(p.buffer(12)):
                 m = MS[j]['g']; d = m.distance(p); a = turn(heading(m, m.project(p)), h)
+                if g.length < 15 and not alike(MS[j]['t_rechov'], r['name']): continue          # the few metres between two carriageways are not the side street that begins there
                 if d < 12 and min(a, 180-a) < 25 and (best is None or d < best[0]): best = (d, MS[j]['k_kivun'], a < 90)
             if best: votes[best[1:]] += 1
             if lt is not None and REG.contains(p):

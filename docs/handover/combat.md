@@ -27,6 +27,25 @@ What GTA 6 and Red Dead 2 have and what is missing here: docs/orders/combat.md, 
 ## How an accident goes
 `Whims.start` makes a driver blind, late or rash for some seconds; the crash itself is physics. The message `crash` of cars.js opens a pile (`bang`), a car that hits somebody on foot does it through `knock` (also when it is the player). Drivers get out, injuries come from the impact, somebody calls (`calls`), the units drive in from out of sight, cars that can drive leave first, lanes with something on them are closed (`flow`: traffic changes over in time; `pass` lets cars through one by one when there is no other lane), the tow truck takes the rest, `close` tidies up.
 
+## Guns
+Order: docs/orders/guns.md. All designs are invented; no gore, nobody under 18, no reward for shooting anybody, no mission may put a gun into a rally. Data: things and prices `data/weapons.js` (rows with `gun`), `data/deal.js`, fear of the street `data/alarm.js`, police steps `data/law.js` (`FORCE`, `SHOUT`).
+
+| file | does |
+|---|---|
+| `guns.js` (`C.guns`) | raise, aim, spread, recoil, magazine, reload, the way of a bullet (people by zone, car, pane, lamp, wall), water, flare. `level(f, w, x, y, z, dt)`, `shoot(f, w, T)`, `lower(f)` also serve other people. A wall, sign or front first asks `g.damage?.hit(x, y, z, nx, ny, nz, { E, r, how:'bullet', by, ... })`; without `g.damage` it draws its own dust and hole |
+| `deal.js` (`C.deals`) | what the player owns (`save.d.arms`), two sellers: Nir with a table of toys (14-20 h), "Nobody" in a yard (22-4 h). `calm` = nothing of all this now (mission, heat, rally) |
+| `holdup.js` (`C.holdup`) | a robbery at night `rob('me'|'other')`, the case a guard forgets `forget()` |
+| `alarm.js` (`C.alarm`) | the street: `notice` (gun in the hand), `shot(e)` (cover behind cars, into open shops, shutters, traffic, soldiers and guards), `evening()` (rally) |
+| `force.js` (`C.police.force`) | the police against a gun, one clock `k`: 1 call, 2 shot into the air, 3 legs, 4 body (only after he has shot); `surrender()`, `near`, `out` |
+
+Keys: H draws and puts away, right mouse aims, left fires, R reloads, G drops it, with police near G = drop it and hands up; Tab wheel. On the glass: pads for fire, aim (a switch), reload, away, hands up (only with police near). Pad: see `KEYS.pad`.
+A person who is frightened has `p.scare` (cover, back, in) and `state 'scene'`; `Alarm.free` gives him back. A closed front has `e.scare` (rooms/index.js `hour` bolts the door). Closed roads: `Alarm.links`, back to normal after `FEAR.road[1]` seconds. People run by `Alarm.ways(x, z)`: metres on foot to safety for every corner of the pavements, reckoned once per place; `people.next` follows it when `p.from.out` is there. `Alarm.shut` keeps new walkers away for 25 s.
+Events: `shot` (`p` undefined = the player), `weapon` (`kind:null` for toys), `event` with `deal`, `giveup`, `car_fire`.
+Test: `tools/test/guns.mjs [-v] [--short] [--only=new,hits,things,toys,deal,rob,case,street,police,rally]`.
+Switch off: a seller or a case with `after:1e9` in `data/deal.js` (`SELLERS`, `HOLDUP`, `CASE`); without a gun in the game nothing of alarm and police steps ever starts (test part `new`).
+Open: seen in a browser only as four still pictures (gun in both hands, crosshair, key line, pads), not in motion and not on a phone; in a street of 40 people groups of friends are still running after 14 s; the shutters rattle with the sound `impact.metal`.
+For missions: a mission that must not see any of this needs nothing, `C.deals.calm` is false while it runs; to give a gun use `C.arms.give(C.arms.thing(name, { mag, am }), quiet)` (quiet = into the pocket; otherwise into the hand, on foot only), to take everything away `C.arms.lose()`.
+
 ## Rules worth keeping
 - Words to somebody always through `C.line(p, kind, to, {must, loud})` (recorded kinds) or `C.tell(p, text)`; `C.remark(kind, x, z, r)` lets somebody nearby comment.
 - Nothing is chosen from a list by chance: cause, impulse, part, kind. No gore, no open wounds.

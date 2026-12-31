@@ -19,7 +19,7 @@ const button = (a, z) => { a.box(0, 1.0, z, .10, .21, .07, YE, PL); a.box(0, 1.0
 const LIT = [1, 2, 4, 1, 6];
 export class Signals {
   constructor(g) {
-    const G = g.graph; this.g = g; this.lamps = []; this.near = []; this.px = 1e9; this.cap = 520; const mat = worldMaterial(g.tex, { inst:1, key:'prop' }), mk = f => { const a = new Geo(); f(a); return a.build(); }, kind = (f, far) => [{ far:62, parts:[{ geo:mk(a => f(a, 1)), mat, cast:true }] }, { far, parts:[{ geo:mk(a => f(a, 0)), mat, cast:false }] }], post = (a, h, r, n) => { a.cyl(0, 0, 0, r*1.12, r, h, n, GR, ME); a.box(0, 0, 0, r*4, .05, r*4, GR, ME); a.cyl(0, .05, 0, r*1.5, r*1.35, .62, n, GR, ME); };
+    const G = g.graph; this.g = g; this.lamps = []; this.near = []; this.px = this.pz = 1e9; this.cap = 520; const mat = worldMaterial(g.tex, { inst:1, key:'prop' }), mk = f => { const a = new Geo(); f(a); return a.build(); }, kind = (f, far) => [{ far:62, parts:[{ geo:mk(a => f(a, 1)), mat, cast:true }] }, { far, parts:[{ geo:mk(a => f(a, 0)), mat, cast:false }] }], post = (a, h, r, n) => { a.cyl(0, 0, 0, r*1.12, r, h, n, GR, ME); a.box(0, 0, 0, r*4, .05, r*4, GR, ME); a.cyl(0, .05, 0, r*1.5, r*1.35, .62, n, GR, ME); };
     this.kinds = {
       siglight:kind((a, f) => { post(a, LOW+1.12, .056, f ? 9 : 5); head(a, 0, LOW, .15, 1, f); }, 330), sigmast:kind((a, f) => { post(a, ARM+.12, .095, f ? 10 : 5); head(a, 0, LOW, .2, 1, f); }, 360),
       sigarm:kind((a, f) => a.bar([0, 0, 0], [-1, .16, 0], .052, GR, ME, f ? 7 : 4), 360), sighang:kind((a, f) => { a.bar([0, .02, 0], [0, -.34, 0], .036, GR, ME, 5); head(a, 0, -.3-HANG, .03, HANG, f); }, 360),

@@ -6,10 +6,13 @@ import base64, collections, glob, io, json, math, os, shutil, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
-from shapely.geometry import Point, Polygon
+import shapely
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); OUT = os.path.join(ROOT, 'game/assets/city/'); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools/publish')]
 from pack import read_pack, write_pack
-import squeeze
+import region, squeeze
 from yards import stays
 Q = 256; RP = 4                                                     # side of a quarter; pixels per metre of the raster that answers "what lies here"
 HOUSES, PROPS, PARK, FENCES = 20000, 1000000, 400000, 100000        # numbers per region: house = region*HOUSES+index and so on; they seed every random look, so they never change
@@ -80,17 +83,15 @@ class Region:
         hi = np.array(hi); self.g = np.where(hi == 255, np.array(lo), hi)
     def inside(self, box, x, y): return box[0] <= x < box[2] and box[1] <= y < box[3]
 def claim(RS):
-    """every region forgets its ground where another one is responsible: the raster answers for the neighbour's streets there"""
+    """every region forgets its ground, and the shade on it, where another one is responsible (region.owner): there the raster answers for the neighbour's streets"""
     for R in RS:
-        for O in RS:
-            if O is R: continue
-            a, b, p = R.box, O.m['play'], R.m['play']; at = lambda x0, y0, x1, y1: np.s_[max(0, round((a[3]-y1)*RP)):max(0, round((a[3]-y0)*RP)), max(0, round((x0-a[0])*RP)):max(0, round((x1-a[0])*RP))]
-            own = R.g[at(*p)].copy(); R.g = R.g.copy(); R.g[at(*b)] = 255; R.g[at(*p)] = own
+        for n, b, k in (('g', R.box, RP), ('ao', R.m['data'], .5)):
+            g = getattr(R, n); X, Y = b[0]+(np.arange(g.shape[1])+.5)/k, b[3]-(np.arange(g.shape[0])+.5)/k; W = np.full(g.shape, 2 if any(O.id == 2 for O in RS) else 0, np.uint8); W[:, X < region.SEAM] = 1; c = region.PARTS[0][1]; W[np.ix_((Y > c[1]) & (Y < c[3]), X >= region.SEAM)] = 0; setattr(R, n, np.where(W == R.id, g, 255).astype(np.uint8))
 class World:
-    """all regions together. A thing belongs to the first region whose `play` holds it, outside of these to the first whose `data` does"""
-    def __init__(self, RS): self.RS = RS
-    def owner(self, x, y): return next((R for k in ('play', 'data') for R in self.RS if R.inside(R.m[k], x, y)), None)
-    def mine(self, R, x, y): o = self.owner(x, y); return o is R or o is None
+    """all regions together: a thing belongs to the region that is responsible for its place"""
+    def __init__(self, RS): self.RS = RS; self.by = {R.id:R for R in RS}; self.by.setdefault(2, self.by[0])
+    def owner(self, x, y): return self.by[region.owner(x, y)]
+    def mine(self, R, x, y): return self.owner(x, y) is R
     def surf(self, x, y):
         for R in self.RS:
             if R.inside(R.box, x, y):
@@ -139,6 +140,14 @@ def signals(W, L):
         for q, big in ((r, multi), (e, False)):
             if q: x, y, yaw = L.at(l, *q); out.append([x, y, l['P'][-1, 2], yaw+math.pi, int(big), l['id']])
     return out
+LONG = dict(bikeshare=(.16, 2.3), bikerack=(.4, 1.3), shelter=(1.35, 1.85), busstop=(1.95, .7), greenbin=(1.4, .5), recycling=(1.3, .6), news=(1.08, .7), planter=(.95, .4), cage=(.95, .6), bench=(.9, .24))         # half sizes as in props.js (COL): beside and along the direction of the thing
+def across(L):
+    """does a long thing reach into a lane? clear.py knows only a circle round its middle: test(name, x, y, angle)"""
+    P = [L.at(l, s, o)[:2] for l in L.L if l['cls'] != 'motorway' and not l['low'] for o in l['off'] for s in np.arange(.5, l['len'], 1.).tolist()]; tree = STRtree(shapely.points(np.array(P, float)))
+    def test(k, x, y, a):
+        if k not in LONG: return False
+        v, u = LONG[k]; c, s = math.cos(a), math.sin(a); return len(tree.query(Polygon([(x+c*p-s*q, y+s*p+c*q) for p, q in ((-u, -v), (u, -v), (u, v), (-u, v))]), predicate='dwithin', distance=.95)) > 0
+    return test
 NOCAR = [(-1684, 1590.6), (-1494, 2031),                      # service lanes up the cliff by the marina and by the Hilton: the ground climbs 3.5 m in one go
          (-2153.6, -1300.2), (-2132.7, -1456.7), (-2130.2, -1092.7), (-1849.9, -1356.8), (-1909.4, -1150), (-1743.1, -1659.9), (-1699.3, -1578.6), (-1810.8, -275.2), (-1778.6, -363)]   # alleys of Neve Tzedek and Kerem HaTeimanim where the corner of a house stands in the lane
 def lanes(W, L):
@@ -151,6 +160,19 @@ def lanes(W, L):
             if l['low'] or l['cls'] == 'motorway' or l['len'] < 9: k |= 1 << i; continue
             S = np.arange(4, l['len']-3, 3).tolist(); a = sum(all(road(W.surf(*L.at(l, s, o+e)[:2])) for e in (-.75, 0, .75)) for s in S); k |= (not S or a/len(S) > .72) << i
         out.append(k)
+    return out
+def rim(W, inset=1.2, step=8.):
+    """[(p, q)...] pieces of a hoarding along the edge of the ground of all regions together, so that nobody falls off the map; not in deep water, not through houses, but under those on columns (64) and where a house is only an outline (512)"""
+    U = unary_union([region.ground(R.id).intersection(box(-1e5, -1e5, region.SEAM, 1e5) if R.id == 1 else box(region.SEAM, -1e5, 1e5, 1e5)) for R in W.RS]).buffer(.05).buffer(-.05-inset, join_style='mitre'); L = U.exterior; near = L.buffer(4); out = []
+    H = unary_union([p for R in W.RS for h in R.H if W.mine(R, h['x'], h['y']) and not int(h['bm'][3]) & (64 | 512) for p in [Polygon(h['R'][0]).buffer(0)] if near.intersects(p)]); H = H.union(unary_union([Polygon(r).buffer(0) for r in W.by[0].m.get('trench') or []])); R = W.by.get(1); t = R and R.m['terrain']         # nothing hangs over the motorway either
+    def T(x, y):
+        tg = R.b['tg'].reshape(t['ny'], t['nx'])/100.; tx, tf = R.b['tx'], R.b['tf']; u, v = (x-t['x0'])/t['cell'], (y-t['y0'])/t['cell']; i, j = int(u), int(v); u -= i; v -= j; k = int(tx[j*t['nx']+i]); return tg[j, i]*(1-u)*(1-v)+tg[j, i+1]*u*(1-v)+tg[j+1, i]*(1-u)*v+tg[j+1, i+1]*u*v+(tf[(k-1)*81+int(v*8)*9+int(u*8)]/100. if k else 0)
+    for a, b in zip(L.coords, L.coords[1:]):
+        m = int(math.dist(a, b)//step)+1
+        for i in range(m):
+            p, q = [tuple(a[c]+(b[c]-a[c])*f/m for c in (0, 1)) for f in (i, i+1)]; c = (p[0]+q[0])/2, (p[1]+q[1])/2
+            if c[0] < region.SEAM and T(*c) < -21.6: continue
+            g = LineString([p, q]).difference(H); out += [(s.coords[0], s.coords[-1]) for s in getattr(g, 'geoms', [g]) if s.geom_type == 'LineString' and s.length > .5]
     return out
 def boxes(P, depth=0):
     """a house for the far view: upright boxes with the same area: [x, y, w, d, yaw]"""
@@ -192,7 +214,7 @@ def shelf(n, things):
 def put_away(path, things): open(path, 'w').write('{'+',\n'.join('"%s":%s' % q for q in things.items())+'}')
 
 def main(only):
-    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; claim(RS); W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
+    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; claim(RS); W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); over, way = across(L), doorways(); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
     names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N, pics, tmp = [], [], collections.Counter(), {}, tempfile.mkdtemp()
     # bays of the shops, chosen so that every real one has a room behind it (tools/rooms/settle.mjs); houses by number
     NO = {}
@@ -210,8 +232,11 @@ def main(only):
     def put(n, R, x, y, v):
         if W.mine(R, x, y): G[key(x, y)][n].append(v); N[n] += 1
         else: N['of another region'] += 1
+    for p, q in rim(W): x, y = (p[0]+q[0])/2, (p[1]+q[1])/2; put('hf', W.owner(x, y), x, y, [*p, *q, 1]); N['hoarding at the edge'] += 1
+    names_ = {}; line = lambda y: min(abs(y-region.PARTS[0][1][1]), abs(y-region.PARTS[0][1][3])) < 8; seam = {'park':[], 'props':[]}      # what stands beside the lines between the regions 0 and 2: cars and trees of both sides must not grow into each other
     for R in RS:
-        b, d, F, st0 = R.b, R.d, R.id, len(streets); streets += R.dm['streets']
+        b, d, F = R.b, R.d, R.id; st = []                          # one list of street names for all regions
+        for s in R.dm['streets']: k = json.dumps(s, ensure_ascii=False); st.append(names_.setdefault(k, len(streets))); streets += [s] if st[-1] == len(streets) else []
         for t in R.gt.tolist(): G[t[0] >> 1, t[1] >> 1]['gt'].append((R, t))
         for i, w in enumerate(b['walls'].reshape(-1, 8)): put('walls', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, b['wallk'][i]))
         kerbs(W, R, L, lambda q, c: G[q]['kerbs'].append(c))
@@ -224,7 +249,7 @@ def main(only):
             for p, q in zip(ring, ring[1:]): put('hf', R, (p[0]+q[0])/2, (p[1]+q[1])/2, [*p, *q, len(ring) % 4])
         # houses: their records, addresses, roofs, businesses
         ids = d['id'].tolist(); same = len(ids) == len(R.H); by = {v:i for i, v in enumerate(ids) if v and v != 4294967295} if not same else {}; ad = collections.defaultdict(list); lm = {v:k for k, v in R.m['landmarks'].items()}; at = [tuple(float(v) for v in s[3:].split(',')) for s in gone if s.startswith('at:')]; own = collections.defaultdict(list)
-        for r in d['ad'].reshape(-1, 5).tolist(): ad[r[0]].append([r[1]+st0, *r[2:]])
+        for r in d['ad'].reshape(-1, 5).tolist(): ad[r[0]].append([st[r[1]], *r[2:]])
         for h in R.H:
             k, fl = h['k'], int(h['bm'][3]); h['d'] = k if same and ids[k] == h['mid'] else by.get(h['mid'], -1); h['ad'] = ad.get(h['d'], []); h['lm'] = lm.get(k); h['rooms'] = []; hit = h['lm'] in gone or h['mid'] and str(h['mid']) in gone or any(R.inside(h['bb'], x, y) and Polygon(h['R'][0]).buffer(0).contains(Point(x, y)) for x, y in at); N['without record'] += h['d'] < 0
             if hit: h['bm'][3] = fl | 512; N['replaced by hand-made places'] += 1
@@ -242,14 +267,24 @@ def main(only):
                     if e == 2: a, u = P[i], P[(i+1) % len(P)]-P[i]; t = min(max(((x-a[0])*u[0]+(y-a[1])*u[1])/(float(u@u) or 1), 0), 1); q = min(q, math.hypot(x-a[0]-u[0]*t, y-a[1]-u[1]*t))
                 if best is None or q < best[0]: best = (q, h)
             if best: best[1]['biz'].append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c]); N['businesses'] += 1
-        P = R.xy('pp').tolist(); A = b['pa'].reshape(-1, 2); K = b['pk'].tolist() if 'pk' in b else range(F*PROPS, F*PROPS+len(P))
+        P = R.xy('pp').tolist(); A = b['pa'].reshape(-1, 2).copy(); K = b['pk'].tolist() if 'pk' in b else range(F*PROPS, F*PROPS+len(P))
         for name, off, cnt in R.m['props']:
             for i in range(off, off+cnt):
                 to = aside.get(K[i], P[i]); N['moved out of a doorway'] += to is not P[i]
-                if W.mine(R, *P[i]): G[key(*to)]['props'].append((name, to, A[i], K[i])); N['props'] += 1
+                if W.mine(R, *P[i]):
+                    if over(name, *to, A[i][0]/1000):          # a long thing across a lane: along the kerb instead of across it, if there is room, else it goes
+                        a = A[i][0]/1000+math.pi/2; v, u = LONG[name]; c, s = math.cos(a), math.sin(a); foot = Polygon([(to[0]+c*p-s*q, to[1]+s*p+c*q) for p, q in ((-u, -v), (u, -v), (u, v), (-u, v))]).buffer(.35)
+                        if over(name, *to, a) or any(n != i and math.dist(to, q) < 4 and foot.contains(Point(q)) for n, q in enumerate(P)) or any(W.surf(to[0]+c*p, to[1]+s*p) in OFF or not way(to[0]+c*p, to[1]+s*p, .3) for p in (-u, 0, u)): N['across a lane, gone'] += 1; continue
+                        A[i] = [round(math.atan2(s, c)*1000), A[i][1]]; N['across a lane, turned'] += 1
+                    if line(P[i][1]) and F != 1:
+                        if F == 2 and any(math.dist(P[i], q) < 1.6 for q in seam['props']): N['too close at the line'] += 1; continue
+                        if not F: seam['props'].append(P[i])
+                    G[key(*to)]['props'].append((name, to, A[i], K[i])); N['props'] += 1
                 else: N['of another region'] += 1
         for i, w in enumerate(b['park'].reshape(-1, 4)):
-            if w[3]: put('park', R, float(w[0]), float(w[1]), (w, (F*PARK+i)*4))
+            x, y = float(w[0]), float(w[1])
+            if line(y) and F == 2 and any(math.dist((x, y), q) < 5.4 for q in seam['park']): N['too close at the line'] += 1; continue
+            if w[3]: put('park', R, x, y, (w, (F*PARK+i)*4)); seam['park'] += [(x, y)] if not F and line(y) and W.mine(R, x, y) else []
     for no, x, y, k, he, en, c, at, r in fr.get('inst', []): h = NO[at[0] if at else no]; h['biz'].append([x, y, kinds.index(k), he, en, c, *(at[1:] if at else []), r]); N['institutions'] += 1; N['with a bay of their own'] += bool(at)
     for s in signals(W, L): G[key(s[0], s[1])]['sig'].append(s); N['sig'] += 1
     cell = collections.defaultdict(list)                           # the houses round a quarter: no balcony may stick into them
@@ -328,12 +363,12 @@ def main(only):
     t0 = [{k:int(v) for k, v in R.m['terrain'].items()} for R in RS]; c = t0[0]['cell']; x0, y0 = min(t['x0'] for t in t0), min(t['y0'] for t in t0); assert all(t['cell'] == c and (t['x0']-x0) % c == 0 and (t['y0']-y0) % c == 0 for t in t0), 'terrain grids must share their raster'; nx, ny = max((t['x0']-x0)//c+t['nx'] for t in t0), max((t['y0']-y0)//c+t['ny'] for t in t0); tg = np.full((ny, nx), -32768, np.int32)
     for R, t in reversed(list(zip(RS, t0))): i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; tg[j:j+t['ny'], i:i+t['nx']] = R.b['tg'].reshape(t['ny'], t['nx'])
     for R, t in reversed(list(zip(RS, t0))):                       # a node counts for the region that is responsible for its place
-        i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; g = R.b['tg'].reshape(t['ny'], t['nx']); X, Y = np.meshgrid(t['x0']+np.arange(t['nx'])*c, t['y0']+np.arange(t['ny'])*c); a = R.m['play']; m = (X >= a[0]) & (X <= a[2]) & (Y >= a[1]) & (Y <= a[3]); tg[j:j+t['ny'], i:i+t['nx']][m] = g[m]
+        i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; g = R.b['tg'].reshape(t['ny'], t['nx']); m = np.array([[W.mine(R, t['x0']+a*c, t['y0']+b*c) for a in range(t['nx'])] for b in range(t['ny'])]); tg[j:j+t['ny'], i:i+t['nx']][m] = g[m]
     while (tg == -32768).any():                                    # corners that no region covers go on level
         P = np.pad(tg, 1, constant_values=-32768); e = tg.copy()
         for r in (P[1:-1, :-2], P[1:-1, 2:], P[:-2, 1:-1], P[2:, 1:-1]): m = (e == -32768) & (r != -32768); e[m] = r[m]
         tg = e
-    un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], **{k:[r for R in RS for r in R.m.get(k) or []] for k in ('trench', 'constr', 'mil')}, quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
+    un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], **{k:[r for R in RS if R.id != 2 for r in R.m.get(k) or []] for k in ('trench', 'constr', 'mil')}, quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
     B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['lk'] = np.array(lanes(W, L), np.uint8); B['tn'] = np.array(TN, np.uint16); B['tp'] = np.array(TP, np.int16).reshape(-1, 2); B['tk'] = np.array(TK, np.uint8); B['ts'] = np.array(TS, np.uint16); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); B['wn'] = np.array(WN, np.uint16); B['wp'] = np.array(WP, np.int16).reshape(-1, 2); B['wk'] = np.array(WK, np.uint8); B['wi'] = np.array(WI, np.uint32); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     big.save(OUT+'map.webp', quality=72, method=6); v = np.minimum(glow, 255)/127.5; Image.fromarray(np.dstack([np.clip(far, 0, 1)**(1/2.2)*255, np.minimum(255, 255*1.12*v/(v+.74))]).round().astype(np.uint8), 'RGBA').save(OUT+'far.webp', quality=66, alpha_quality=40, method=6, exact=True)
     TX, TF = np.zeros((ny, nx), np.uint16), []                     # finer heights near the sea: per cell the number of its block of 9 x 9 corrections in cm

@@ -11,4 +11,5 @@ import sys,re
 p,h=sys.argv[1:]; s=open(p,encoding='utf8').read(); s,n=re.subn(r'<meta name="claude:search"[^>]*>\n','',s); a='<link rel="stylesheet" href="css/game.css">'; assert n==1 and s.count(a)==1
 open(p,'w',encoding='utf8').write(s.replace(a,open(h,encoding='utf8').read()+a))
 P
+python3 "$D/tools/publish/files.py" "$C" # last: the list by which the programs for Windows and Mac load the game (tools/desktop)
 echo "$(find "$C" -path "$C/.git" -prune -o -type f -print | wc -l) files in $C"

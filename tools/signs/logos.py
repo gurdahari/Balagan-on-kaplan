@@ -7,7 +7,7 @@
   logos.py table <work> <folder>                  -> logos.tsv
 columns: key · he · en (spellings separated by ;) · source · picture · date · state (logo; plain = real name, no logo found: plain letters on a plain board; unseen = the business itself was found nowhere, same treatment) · file (in the folder, without ending)
   · kind (mark = logo on an even or transparent ground, field = the picture fills the board, photo = not a logo) · mark (id in tools/map/brands.tsv: the chain has its mark already) · area (ibn, diz, east, rest, malls or several) · n (branches)
-logos_fix.txt: what was decided by eye.   photo|field|mark|drop: key key ...      key | column=value | ...      same: key = key (two names of one business)      bad: host (the page belongs to somebody else today)"""
+logos_fix.txt: what was decided by eye.   photo|field|mark|drop|ban: key key ... (ban = its own logo, but the game does not show it: tobacco, vape, cannabis, gambling, adult shop, party)      key | column=value | ...      same: key = key (two names of one business)      bad: host (the page belongs to somebody else today)"""
 import collections, concurrent.futures as cf, csv, glob, io, json, math, os, re, subprocess, sys, unicodedata, urllib.parse
 D = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(D, '../map/'); UA = 'Mozilla/5.0 (compatible; map-research/1.0)'; DAY = '2026-12-31'
 tsv = lambda f: list(csv.DictReader(open(f, encoding='utf8'), delimiter='\t')); plain = lambda s: re.sub(r'[^a-z0-9א-ת]', '', unicodedata.normalize('NFKD', s or '').lower())
@@ -18,10 +18,10 @@ def fixes():
     for l in open(os.path.join(D, 'logos_fix.txt'), encoding='utf8') if os.path.exists(os.path.join(D, 'logos_fix.txt')) else []:
         l = l.split('#')[0].strip()
         if not l: continue
-        m = re.match(r'(photo|field|mark|drop|same|bad):\s*(.*)', l)
+        m = re.match(r'(photo|field|mark|drop|ban|same|bad):\s*(.*)', l)
         if not m: k, *c = [q.strip() for q in l.split('|')]; F['col'].setdefault(k, {}).update(dict(q.split('=', 1) for q in c if '=' in q))
         elif m[1] == 'same': F['same'].append([q.strip() for q in m[2].split('=')])
-        elif m[1] in ('drop', 'bad'): F[m[1]] |= set(m[2].split())
+        elif m[1] in ('drop', 'ban', 'bad'): F['bad' if m[1] == 'bad' else 'drop'] |= set(m[2].split())
         else: F['kind'].update({k:m[1] for k in m[2].split()})
     return F
 def brand(names):      # the lookup of the game itself
@@ -38,7 +38,7 @@ def rows(work, sites='', lst=''):
         t = ' '.join([s.get('title', ''), s.get('text', '')])
         return [[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), q[1], q[0]] for q in o[:2]]+([[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), s['svg'], 'svg']] if s.get('svg') and P is not None and not s.get('skip') and s.get('code') == '200' else [])+[[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), q[1], q[0]] for q in P if q[0] in ('touch', 'og')][:2]
     wl = lambda w: [['wolt.com', 'https://imageproxy.wolt.com/'+w['logo'], 'wolt']] if w and w['logo'] else []
-    for p in tsv(M+'places_list.tsv'):
+    for p in tsv(M+'places_list.tsv')+[q for q in tsv(M+'regions/beach/places_list.tsv') if q['state'] in ('open', 'listed')]:          # of the strip along the sea only what was checked
         w = W.get(p['slug'].lstrip('+')); R.append(dict(he=p['he'], en=p['en'], raw=p['name'], area=area(p), at='%s %s' % (p['street'], p['no']), state=p['state'], kind=p['kind'], cand=wl(w)+[c for u in U.get((p['street'], p['no'], p['name']), [])[:1] for c in own(u)]))
     for w in W.values():
         if w['use'] in ('azrieli', 'azrieli_sarona', 'sarona_market', 'tlv_mall'): R.append(dict(he=w['he'], en=w['en'], raw='', area='malls', at=w['use'], state='open', kind=w['kind'], cand=wl(w)))
@@ -129,7 +129,7 @@ def look(work, folder, *keys):
 def table(work, folder):
     C = json.load(open(os.path.join(work, 'cand.json'), encoding='utf8')); T = json.load(open(os.path.join(work, 'got.json'), encoding='utf8')); F = fixes(); have = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(folder, '*'))}; out = []
     for k, o in C.items():
-        t = T.get(k, {}); f = k in have and k not in F['drop']; kd = F['kind'].get(k, 'mark') if f else ''; st = 'logo' if o['mark'] or f and kd != 'photo' else 'unseen' if o['state'] == 'unseen' else 'plain'
+        t = T.get(k, {}); f = k in have and k not in F['drop']; kd = F['kind'].get(k, 'mark') if f else ''; o['mark'] = '' if k in F['drop'] else o['mark']; st = 'logo' if o['mark'] or f and kd != 'photo' else 'unseen' if o['state'] == 'unseen' else 'plain'
         r = dict(key=k, he=';'.join(o['he']), en=';'.join(o['en']), source='tools/map/brands.tsv' if o['mark'] else t.get('source', '') if f else '', picture=t.get('picture', '') if f and not o['mark'] else '', date=DAY, state=st, file=k if f and not o['mark'] else '', kind=kd, mark=o['mark'], area=o['area'], n=o['n']); r.update({a:b for a, b in F['col'].get(k, {}).items() if a in r}); out.append(r)
     out.sort(key=lambda r: r['key'])
     with open(os.path.join(D, 'logos.tsv'), 'w', encoding='utf8', newline='') as f: w = csv.DictWriter(f, list(out[0]), delimiter='\t', lineterminator='\n', quoting=csv.QUOTE_NONE, quotechar=None, escapechar='\\'); w.writeheader(); w.writerows(out)

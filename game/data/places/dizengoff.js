@@ -121,7 +121,7 @@ export default {
     out:[ ['bench', .2, .5, 0, '#e8e6e0'], ['bench', 1.9, .5, 0, '#e8e6e0'], ...set(white, C('#e8e6e0'), 3.0, 1.5), ...set(white, C('#e8e6e0'), 1.0, 1.7) ],
     in:{ floor:['tile', '#4a4644'], wall:'#c9b596', counter:'wood', light:'warm', what:['croissants, cheesecake, quiches and macarons behind glass'] } },
   // 2021 (the old Esther cinema): white house with a round corner on round pillars, black letters of the thirties over the entrance, cream stone, glass doors in brass, old film posters in show cases
-  hotelcinema:{ he:['מלון סינמה', 'סינמה', 'מלון סינמה תל אביב'], en:['Cinema Hotel', 'Hotel Cinema', 'Cinema Hotel Tel Aviv'], at:[-1165, 590, 90], addr:'Zamenhof 1', src:[P+'287159/voyages/tel-aviv-les-nuits-de-lhotel-cinema'], seen, sure, w:11,
+  hotelcinema:{ he:['מלון סינמה', 'סינמה', 'מלון סינמה תל אביב'], en:['Cinema Hotel', 'Hotel Cinema', 'Cinema Hotel Tel Aviv'], at:[-1074, 574, 45], addr:'Zamenhof 1', src:[P+'287159/voyages/tel-aviv-les-nuits-de-lhotel-cinema'], seen, sure, w:11,
     skin:['stone', '#e9d9b4', { s:.6 }], base:['#3c4038', .14],
     open:[ { t:'window', x:-2.2, w:1.5, y:.1, h:2.6, frame:'#1f1d1a', grid:[1, 1] }, { t:'door', x:-.1, w:2.3, h:2.75, frame:'#8a6a34', leaf:'glass', double:1 }, { t:'window', x:-4.6, w:1.5, y:.1, h:2.6, frame:'#1f1d1a', grid:[1, 1] } ],
     sign:{ t:'letters', x:0, y:2.95, w:10.8, h:.62, board:'#f4f1ea', ink:'#17171a', text:'HOTEL CINEMA', font:'bellefair' }, wall:[ ['poster', 2.6, 1.15, 1.6, .5, '#7f8f86'], ['poster', 4.4, 1.15, .9, .5, '#8c7a5c'] ],
@@ -192,7 +192,7 @@ export default {
     out:[ ...set(white, cB, -2.1, 1.4), ...set(white, cB, 2.1, 1.4) ],
     in:{ floor:['terrazzo', '#d6cfc0'], wall:'#f2efe8', counter:'wood', light:'white', what:['racks on wheels with trays of bread', 'wooden tables with pastries', 'flour sieves on the wall', 'thin line of light in the ceiling'] } },
   // August 2026: hotel in a white house of the thirties, black letters on the wall over a recessed door between pale tiles, dark double door with brass, round bushes in pots, low wall of blue tiles
-  backstage:{ he:['בקסטייג', 'מלון בקסטייג\''], en:['The Backstage', 'Backstage Hotel', 'The Backstage Hotel'], at:[-1075, 470, 120], addr:'Beilinson 6', src:[P+'433333/voyages/tel-aviv-the-backstage-le-boutique-hotel-qui-joue-les-vedettes-discretes'], seen, sure, w:8.0,
+  backstage:{ he:['בקסטייג', 'מלון בקסטייג\''], en:['The Backstage', 'Backstage Hotel', 'The Backstage Hotel'], at:[-1232, 558, 45], addr:'Beilinson 6', src:[P+'433333/voyages/tel-aviv-the-backstage-le-boutique-hotel-qui-joue-les-vedettes-discretes'], seen, sure, w:8.0,
     skin:['plaster', '#eee5d5'],
     open:[ { t:'door', x:0, w:2.0, h:2.5, frame:'#2b241b', leaf:'glass', double:1, grid:[3, 1] } ], wall:[ ['tiles', -1.35, .02, .6, 2.6, '#dddbd3'], ['tiles', 1.35, .02, .6, 2.6, '#dddbd3'] ],
     sign:{ t:'letters', x:0, y:2.95, w:2.8, h:.68, board:null, ink:'#1a1a1c', text:['THE BACKSTAGE', 'by Atlas Hotels'], font:'rubik' }, lamps:[ ['globe', -1.35, 2.7], ['globe', 1.35, 2.7] ],
@@ -264,7 +264,7 @@ export default {
 
   // ---------------------------------------------------------------- Bograshov, Masaryk, Sheinkin
   // June 2026: green striped awning with a wavy edge, black front with golden letters, black steel panes open to the street, round marble tables on iron feet, wooden folding chairs
-  moulin:{ he:['לה מולן', 'לה מולאן'], en:['Le Moulin', 'Le Moulin Boulangerie'], at:[-1175, 30, 120], addr:'Bograshov 72', src:[P+'426899/rendez-vous/tel-aviv-pains-sourires-et-viennoiserieses-avec-le-sourire'], seen, sure, w:7.0,
+  moulin:{ he:['לה מולן', 'לה מולאן'], en:['Le Moulin', 'Le Moulin Boulangerie'], at:[-1254, 266, 45], addr:'Bograshov 72', src:[P+'426899/rendez-vous/tel-aviv-pains-sourires-et-viennoiserieses-avec-le-sourire'], seen, sure, w:7.0,
     skin:['paint', '#1f1f1d'],
     open:[ { t:'window', x:-2.0, w:2.4, y:.4, h:2.1, frame:'#141413', grid:[2, 1] }, { t:'door', x:.1, w:1.5, h:2.5, frame:'#141413', leaf:'none' }, { t:'window', x:2.15, w:2.3, y:.4, h:2.1, frame:'#141413', fold:1 } ],
     sign:{ t:'letters', x:-.6, y:2.6, w:4.4, h:.5, board:'#1f1f1d', ink:'#e3c882', text:'LE MOULIN', font:'bellefair' }, awning:{ t:'drop', x:0, w:6.8, y:3.4, d:1.5, c:'#a3bd3d', stripes:1 }, lamps:[ ['spot', .9, 3.12], ['spot', 2.6, 3.12] ],

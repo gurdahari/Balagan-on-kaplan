@@ -44,7 +44,7 @@ const IL = 0, PRIDE = 1, PINK = 2, BLACK = 3, BLUE = 4, WHITE = 5;
 export const FLAGS = { IL, PRIDE, PINK, BLACK, BLUE, WHITE };
 export const RALLIES = {
   2023:{
-    era:2023, camp:'against', year:'2023', he:'מוצ״ש בקפלן, 2023', en:'Saturday night on Kaplan, 2023', sub:{ he:'ההפגנה נגד המהפכה המשפטית', en:'The protest against the judicial overhaul' },
+    era:2023, camp:'against', year:'2023', he:'מחאת השמאל בקפלן', en:'The left on Kaplan', sub:{ he:'מוצאי שבת, ההפגנה נגד המהפכה המשפטית', en:'Saturday night, the protest against the judicial overhaul' },
     stage:{ bg:'#12357e', fg:'#ffffff', header:{ he:'שומרים על הדמוקרטיה', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'ביחד' },
     // who comes (docs/PROTEST_PEOPLE.md): share who look 55 or older and up to 25; how they come (share of the people who come with friends or in a big group, the others alone or as a couple); how hot the evening is, 0 calm to 1 riot; share who ever take part in trouble
     age:{ old:.45, young:.12 }, come:{ friends:.45, big:.10 }, temperature:.35, trouble:.01,
@@ -62,7 +62,7 @@ export const RALLIES = {
     ],
   },
   2026:{
-    era:2026, camp:'against', year:'2026', he:'מוצ״ש בקפלן, דצמבר 2026', en:'Saturday night on Kaplan, December 2026', sub:{ he:'ההפגנה נגד ממשלת איזנקוט', en:'The protest against the Eisenkot government' },
+    era:2026, camp:'against', year:'2026', he:'מחאת הימין בקפלן', en:'The right on Kaplan', sub:{ he:'מוצאי שבת, ההפגנה נגד ממשלת איזנקוט', en:'Saturday night, the protest against the Eisenkot government' },
     stage:{ bg:'#0c1f57', fg:'#ffffff', header:{ he:'נלחמים על הבית', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'עם ישראל חי' },
     age:{ old:.20, young:.38 }, come:{ friends:.45, big:.30 }, temperature:.80, trouble:.03,
     flags:.18, signs:.075, film:.06, mix:{ [IL]:.88, [BLUE]:.07, [WHITE]:.05 }, kippa:.46, hat:.11,
@@ -124,7 +124,8 @@ export const CARS = {
 /** those who kneel down beside somebody who has fallen */
 export const AID = [['חובש! צריך פה חובש!','Medic! We need a medic here!'],['לתת אוויר! לתת אוויר!','Give us some air! Some air!'],['לא להזיז! מחכים לחובש.','Do not move anybody! We wait for the medic.'],['אנחנו פה איתך. לנשום לאט.','We are here with you. Breathe slowly.'],['מים! מי הביא מים?','Water! Who has water?'],['העזרה בדרך. עוד רגע.','Help is on the way. Just a moment.']];
 /** what the host says from the stage when something bad has happened, and when it is over */
-export const CALM = { stop:[['חברים, רגע, לעצור הכול. לפנות מקום, יש שם אדם על הכביש.','Friends, stop everything for a moment. Make room, somebody is lying on the road.'],['לא לרוץ! לעמוד במקום ולעזור למי שנפל.','Do not run! Stay where you are and help whoever has fallen.'],['החובשים בדרך. לפתוח להם מעבר, בבקשה.','The medics are on their way. Open a lane for them, please.']], go:[['תודה. ככה נראים אנשים טובים. ממשיכים.','Thank you. That is what good people look like. We go on.'],['הכול בטיפול. לשתות מים, לנשום, וממשיכים.','Everything is taken care of. Drink some water, breathe, and we go on.']] };
+export const CALM = { stop:[['חברים, רגע, לעצור הכול. לפנות מקום, יש שם אדם על הכביש.','Friends, stop everything for a moment. Make room, somebody is lying on the road.'],['לא לרוץ! לעמוד במקום ולעזור למי שנפל.','Do not run! Stay where you are and help whoever has fallen.'],['החובשים בדרך. לפתוח להם מעבר, בבקשה.','The medics are on their way. Open a lane for them, please.']], go:[['תודה. ככה נראים אנשים טובים. ממשיכים.','Thank you. That is what good people look like. We go on.'],['הכול בטיפול. לשתות מים, לנשום, וממשיכים.','Everything is taken care of. Drink some water, breathe, and we go on.']],
+  /* somebody has a gun: nothing goes on after that */ gun:[['עוצרים הכול. יש פה נשק. כולם לרחובות הצדדיים, עכשיו. לא לדחוף.','Everything stops. There is a weapon here. Everybody into the side streets, now. No pushing.'],['לתת יד למי שלידכם וללכת הביתה. הערב נגמר.','Take the hand of whoever is next to you and go home. The evening is over.']] };
 /** what the police say through the megaphone. The same words for every camp and every year ([Hebrew, English]) */
 export const ORDERS = {
   aside:[['כאן המשטרה. לפנות מעבר בבקשה. לאט, בלי לדחוף.','This is the police. Please open a lane. Slowly, no pushing.'],['לפנות מעבר לכוחות. תודה על הסבלנות.','Make way for the officers. Thank you for your patience.']],
