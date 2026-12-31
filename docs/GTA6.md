@@ -44,8 +44,8 @@ State: **yes** = one can play it here, **part** = something is there, **no** = n
 | Greet, tease, calm, provoke; answer fits the person | yes, plus free typing in Hebrew | voice for the free answers | brain |
 | They remember what one did, and who one helped | yes | rumours through the quarter | brain |
 | Weather, hour, smell, blood and number of bodies change what they say | part (weather, hour, blood, wounds) | smell, sweat, rubbish | brain |
-| Everybody films, posts, the clip runs on the net | part (they film) | feed in the phone with clips of what the player did | missions |
-| Partner and friends: call, go out, they help in a fight | part (friends after missions) | going out: bar, bowling, matkot, sea | missions |
+| Everybody films, posts, the clip runs on the net | yes (feed "Balcony": six seconds of what the player did, comments of the neighbours, passers-by have seen it) | posts about others, a clip seen from the window | missions |
+| Partner and friends: call, go out, they help in a fight | part (friends after missions; a bench and sunflower seeds with any contact) | going out: bar, bowling, matkot, sea | missions |
 | Relation with the partner changes the story | no | needs the owner's characters | missions |
 | Strangers with stories of their own, more than 25 | part (sixty small scenes) | ten strangers with three visits each | missions |
 | Animals: about 170 kinds, dogs to pat, cats, birds | part (cats, dogs, pigeons, crows) | mynas, bats, parakeets, jellyfish, dog on a lead that pulls | life |
@@ -59,7 +59,7 @@ State: **yes** = one can play it here, **part** = something is there, **no** = n
 | Music on stage, clubs with dancing, strip club | part (stage at the rally) | clubs with queue and selector, dancing; no strip club here | indoor |
 | Shops: clothes, haircut, tattoo, food, tools, phones | part (food, goods) | changing clothes, barber, tattoo | rooms, people |
 | Robbing a kiosk, a shop, a van, a bank with a plan | part (till of a shop) | planned robbery with a crew in the story | missions |
-| Jobs: courier, taxi, tow truck, ambulance, bounty, delivery of cars | part (nine side jobs) | Wolt courier tonight; ambulance, tow truck | missions |
+| Jobs: courier, taxi, tow truck, ambulance, bounty, delivery of cars | part (nine side jobs) | ambulance, tow truck (courier is in, endless) | missions |
 | Buying flats, garages, businesses that earn | no | first a flat, then a kiosk | indoor |
 | Collecting things all over the map, sights to photograph | no | sixty stickers and street art to find | pulse |
 
@@ -72,8 +72,8 @@ State: **yes** = one can play it here, **part** = something is there, **no** = n
 | Day and night with other people, shops shut on Shabbat | yes | | town |
 | Real crowds on the beach, in the clubs, in the traffic | part (rally of 25,000; streets by hour) | beach | sea |
 | Radio with many stations, news on what the player did | part (nine stations, news of the rally) | news of the player's deeds | sound |
-| Phone with fourteen apps: messages, feed with live streams, ride, bank, scanner of cars, flats, contacts, camera, gallery, news, weather, sport, settings | part (messages, jobs, map, camera, settings) | feed, bank, ride app, flats, gallery | missions |
-| Photo mode, film of what one did | part (photo mode) | the last thirty seconds as a clip | missions |
+| Phone with fourteen apps: messages, feed with live streams, ride, bank, scanner of cars, flats, contacts, camera, gallery, news, weather, sport, settings | part (messages, contacts, jobs, map, camera, album, bank, archive, tables, courier, feed) | ride app, flats, weather, sport | missions |
+| Photo mode, film of what one did | part (photo mode; the last six seconds as a clip in the feed) | longer clips, choosing the cut | missions |
 | Pictures: light through leaves, wet skin, hair in the wind, liquids in glasses | part | limits of a browser on a weak computer: docs/REALISM.md | look |
 | Two people one plays in turns | no | needs the owner's characters | missions |
 | Playing with others over the net | no | large work of its own; ask the owner first | |
