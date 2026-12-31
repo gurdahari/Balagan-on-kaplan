@@ -4,6 +4,7 @@ import { rng, hash } from '../core/util.js';
 import { worldMaterial } from './ground.js';
 import { GR } from '../phys/world.js';
 import { BRK } from '../fx/breakables.js';
+import { SCULPT, REAL } from './sculptures.js';
 import { Street } from './street.js';
 import { Buildings } from './buildings.js';
 import { FRONT as SHOPFRONT } from './rooms/plan.js';
@@ -68,7 +69,7 @@ export const FAR = { lamp:[34,520], lampH:[80,1600], pole:[34,420], lamp2:[26,30
 // collision: [kind, half sizes / radius] ; cylinder when one number
 export const COL = { lamp:[.15,4], lamp2:[.1,2], lampH:[.35,8], pole:[.14,4], hydrant:[.14,.38], bollard:[.08,.44], fountain:[.17,.48], busflag:[.06,1.3], sign:[.05,1.2], motopark:[.05,1], wc:[1.25,1.3], bin:[.26,.5], bench:[.9,.42,.24], planter:[.95,.31,.40], cabinet:[.53,.68,.2], news:[1.08,1.2,.7], atm:0, shelter:[1.35,1.2,1.85], recycling:[1.3,.8,.6], greenbin:[1.4,.62,.5], cage:[.95,.88,.6], board:[.6,1.2,.1], artwork:[.55,1.1,.55], cooler:[.36,1,.33], busstop:'stop', bikerack:[.4,.42,1.3], bikeshare:[.16,.5,2.2], playground:[1.2,1.5,1.2] };
 export class Props {
-  constructor(city, tex, R, fields, phys) {
+  constructor(city, tex, R, fields, phys) { Object.assign(M, SCULPT); for (const k in REAL) { FAR[k] = [70,420]; COL[k] = [REAL[k].rad-.4,.5]; }
     this.city = city; this.fields = fields; this.phys = phys; this.k = {}; this.lv = {}; this.own = null; this.rev = 0; this.mat = worldMaterial(tex, { inst:1, key:'prop' });
     // glowing parts: off in daylight (white glass), bright at night
     this.glow = std({ vertexColors:true, roughness:.35 }, { key:'glow', emissive:`totalEmissiveRadiance+=vColor.rgb*(uNight*5.5+.05);` });
@@ -76,7 +77,7 @@ export class Props {
   /** what `kind` makes from here on belongs to `own`, until begin(null) */
   begin(own) { this.own = own; }
   /** what stands on the street in a quarter, from its pack */
-  *load(q, pick = () => true) { const own = { K:[], E:[] }, b = q.buf; for (const [name, off, n] of q.meta.props || []) { if (!M[name] || FRONT.has(name) || !pick(name)) continue; this.begin(own); const it = []; for (let i = off; i < off+n; i++) it.push({ x:b.pp[i*2]/20, z:-b.pp[i*2+1]/20, a:b.pa[i*2]/1000, s:b.pa[i*2+1]/1000, i:b.pk[i] }); this.kind(name, it); this.begin(null); yield; } return own; }
+  *load(q, pick = () => true) { const own = { K:[], E:[] }, b = q.buf; for (const [name, off, n] of q.meta.props || []) { if (!M[name] || FRONT.has(name) || !pick(name)) continue; this.begin(own); const it = []; for (let i = off; i < off+n; i++) it.push({ x:b.pp[i*2]/20, z:-b.pp[i*2+1]/20, a:b.pa[i*2]/1000, s:b.pa[i*2+1]/1000, i:b.pk[i] }); if (name === 'artwork') for (const k in REAL) { const [x, y] = REAL[k].at, i = it.findIndex(t => Math.hypot(t.x-x, t.z+y) < 3); if (i >= 0) this.kind(k, it.splice(i, 1)); } this.kind(name, it); this.begin(null); yield; } return own; }
   /** cash machines at the banks and where the map has one, fridges and ice cream chests at kiosks and cheap kitchens: beside the door, against the wall */
   *fronts(q) {
     const own = { K:[], E:[] }, b = q.buf, doors = new Map(), at = { atm:[], cooler:[], cabinet:[], cage:[] }, U = q.built.units.filter(o => o.u.open && o.b-o.a > 2.2);
@@ -94,7 +95,7 @@ export class Props {
   kind(name, it) {
     this.rev++;     const C = this.city, vs = VARS[name] || 1;
     for (const t of it) { t.y = C.T(t.x, t.z) + (this.level ? this.level(t.x, t.z) : .14); t.yaw = Math.PI/2 - 0 + t.a; Street.choose(name, t); const j = hash(t.i, 5)*.2-.1; t.c = (t.col || [1,1,1]).map(v => v*(1+j)); const h = Math.floor(hash(t.i, 9)*vs); t.vv = name === 'lamp' ? (t.s >= 2 ? 1 : 0) : t.vv ?? h; t.s = 1; }
-    const K = []; for (let v = 0; v < vs; v++) { const items = it.filter(t => vs === 1 || t.vv === v); if (!items.length) continue; const F = this.fields.add(name, items, this.shapes(name, v), { rad:name === 'lamp' || name === 'pole' ? 5 : 3, top:name === 'lampH' ? 21 : name === 'lamp' || name === 'pole' ? 9 : 2 }); K.push(F); (this.k[name] ||= []).push(F); this.own?.K.push(F); }
+    const K = []; for (let v = 0; v < vs; v++) { const items = it.filter(t => vs === 1 || t.vv === v); if (!items.length) continue; const F = this.fields.add(name, items, this.shapes(name, v), { rad:REAL[name] ? REAL[name].rad : name === 'lamp' || name === 'pole' ? 5 : 3, top:REAL[name] ? REAL[name].top : name === 'lampH' ? 21 : name === 'lamp' || name === 'pole' ? 9 : 2 }); K.push(F); (this.k[name] ||= []).push(F); this.own?.K.push(F); }
     const c = COL[name]; if (!c || !this.phys) return K; const E = this.own?.E || [], P = { prop:(...a) => { const e = this.phys.prop(...a); E.push(e); return e; } }, idx = new Map(); K.forEach(F => F.items.forEach((t, i) => idx.set(t, [F, i])));
     for (const t of it) { const [F, i] = idx.get(t), o = { K:F, i, brk:BRK[name] ? name : null }; if (c === 'stop') { const s = Math.sin(t.yaw), k = Math.cos(t.yaw), W = (x, z) => [t.x+x*k+z*s, t.z-x*s+z*k], [ax, az] = W(0, -.66), [bx, bz] = W(1.9, -.05), [dx, dz] = W(-1.93, -.1); P.prop('box', [ax, t.y+1.2, az, 1.9, 1.2, .05], t.yaw); P.prop('box', [bx, t.y+1.1, bz, .1, 1.1, .58], t.yaw); P.prop('box', [dx, t.y+1.2, dz, .03, 1.2, .5], t.yaw); } else if (c.length === 2) P.prop('cyl', [t.x, t.y+c[1], t.z, c[0], c[1]], 0, o); else P.prop('box', [t.x, t.y+c[1], t.z, c[0], c[1], c[2]], t.yaw, o); } return K;
   }

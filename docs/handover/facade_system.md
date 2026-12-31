@@ -17,6 +17,8 @@ Houses come and go with their quarter (docs/handover/quarters.md): `tools/map/qu
 * Night: light states (flats, TV, curtain, stairs, tenants on whole floors, lift core, entrance hall, open/closed shop, balcony lamp). GLSL `lampOf` (`LAMP` in buildings.js) is shared by walls and kit; landmark packs get the same tenant logic from floor, bay and part seed. `uEve` = share of lamps on, by hour (`evening(h)`, called from facades.js). `LAMPS` lets street light fade above 4 m on walls. Towers of the city list can have a light line on the roof edge (`plinth()`).
 * `replaces` of landmark packs works with names, municipal ids and `at:x,y` (map metres): 56 buildings were left out at the last load.
 
+* Coolers (31 December): tile 26 (old offices with two coolers beside each window): which of the two are missing stands in the second byte of the bay (1 upper, 2 lower, share by house); the wall shader puts bare wall there (`gCo` in `rm()`), the kit hangs the rest. `cooler()` in `facades.js` chooses the part: the more worn the house, the more often `ac_split_c` (rusty, stains on the wall, loose pipes).
+
 ## Open
 1. Budget. Goal: Kaplan x -420..440 at medium 60 draw calls and 250 k triangles for buildings + facades, low half of that. Not started in code. Measured at medium, 20:00, before that work:
    main pass 93-132 calls and 152-625 k triangles; sun shadow passes 22-37 calls and 24-195 k on top. Kit houses are only 7-13 calls and 8-40 k of it.
@@ -25,7 +27,13 @@ Houses come and go with their quarter (docs/handover/quarters.md): `tools/map/qu
 2. Night: the last tuning (more lit flats, brighter rooms, softer balcony glow) was loaded without errors but not judged in several streets. Not looked at: lit balcony ceilings from below, closed shops, 23:00 and later, low preset at night. Red lamps on tower tops are not made.
 3. Another helper corrects tower heights and rebuilds `city.pack.json`: afterwards run `dna.py pack`. Also run it when `tools/facades/survey/*.json` has grown, and `dna.py openings` when the kit pack or the facade tiles change.
 4. Never checked: high and ultra presets, walking and collision under pilotis, scaffold sites, Sarona stone houses close up, dev/model.html after the last changes.
-5. Not made: fences and gates, arcades (`B.arcade`), corner balconies round the edge, survey fields `edges.bays`, `crown`, `shutters`.
+5. **Arcades of Ibn Gabirol** (houses of 1950 to 1975 between Kaplan and Arlozorov stand on pillars over the pavement; the most visible thing still missing on this street). `B.arcade` is read from the photo survey, nothing is built. Worked out, not written:
+   * One street front per house (the one on Ibn Gabirol), depth D = 3.4 m, only houses with `B.shops`, no `B.open`, at least 9 m deep. Where the faces get their role: `f.arc = { ...f, S:` every segment moved by -D along its normal `}`; the two faces beside it get `o0` / `o1` = D (no ground floor on this piece, no shop in these bays).
+   * `fronts()`: `p: f.arc ? on(f.arc, t) : ch?.p`. Kit parts, steps, gates (so also rooms and doors) and the print on the glass already follow `o.p`.
+   * `shell()`: from `B.gf-.42` up wall and `solid` on `f`, below that `plain()` and `hard()` on `f.arc` with `B.gf-.3` as top (no `lid`). `shopSigns()`: all `Buildings.on(f, ...)` on `f.arc`, no awnings, no `around()`, boards at most up to the ceiling.
+   * Ceiling, beam, floor (terrain + .145, with `cq`) and columns as in `pilotis()`; a closing wall where the neighbour has no arcade.
+   * `facades.js`, `wall()`: everything below `B.gf-.6` on `f.arc`; pipes start at `B.gf` as with `pil`. `multi.js`, `sight.put`: leave these houses out like `pil`. `dining.js`: the floor under the arcade counts as paved.
+6. Not made: fences and gates, corner balconies round the edge, survey fields `edges.bays`, `crown`, `shutters`.
 
 ## Commands
 * Python with shapely, numpy, scipy, PIL: `python tools/map/dna.py openings | roofs | pack` (`pack` is the default, about 4 s).
