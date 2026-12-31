@@ -41,14 +41,14 @@ export default {
     lamps:[ ['string', -4.7, 2.75, 4.7, 1.4], ['globe', -2.6, 2.0], ['globe', 2.6, 2.0] ], wall:[ ['poster', -3.7, 1.3, 1.1, 1.0, '#f7f2e6'] ],
     deck:{ w:9.8, d:3.4, c:'#8a4a35' }, rail:{ w:9.8, d:3.4, h:.95, t:'bars', c:'#1b1b1c' },
     out:[ ...set(T('#1f2a50'), cB, -3.8, 1.4, 1), ...set(T('#1f2a50'), cB, -1.7, 1.4, 1), ...set(T('#1f2a50'), cB, 3.7, 1.5, 1), ...set(T('#1f2a50'), cB, -2.8, 2.9), ...set(T('#1f2a50'), cB, 3.0, 2.9) ],
-    in:{ floor:['tile', '#8a4a35'], wall:'#efe2c4', counter:'marble', light:'warm', what:['bar with bottles', 'white tablecloths', 'plates from Calabria'] } },
+    in:{ floor:['tile', '#8a4a35'], wall:'#efe2c4', counter:'marble', light:'warm', what:['kitchen behind panes in black steel'] } },
   // 2017 and 2022: black steel with a rounded upper corner, white tiles and glass lamps behind it, low wooden sill to sit on, small black tables
   gaterie:{ he:['לה גאטרי', 'לה גטרי'], en:['La Gaterie', 'La Gaterie King George'], at:[-825, 487], addr:'King George 97', src:[P+'318074/rendez-vous/tel-aviv-un-cafe-et-plus-chez-gaterie', E+'la-gaterie-king-george/'], seen, sure, w:5.0,
     skin:['paint', '#1a1a1a'],
     open:[ { t:'window', x:.85, w:2.9, y:.5, h:2.3, frame:'#121212', grid:[2, 1], arch:.5 }, { t:'door', x:-1.6, w:1.15, h:2.7, frame:'#121212', leaf:'none', arch:.4 } ],
     sign:{ t:'painted', x:.85, y:2.95, w:1.9, h:.36, board:'#f1e7cf', ink:'#3a3228', text:'La Gaterie', font:'bellefair' },
     out:[ ['bench', .9, .35, 0, '#a9743f'], ...set(black, cB, -.6, 2.0), ...set(black, cB, 1.6, 2.1), ['planter', -2.35, .6, 0, '#2a2a28'] ],
-    in:{ floor:['mosaic', '#8f8c86'], wall:'#f2f0ea', counter:'#1d1c1b', light:'warm', what:['white tiles up to the ceiling', 'glass lamps and round globes', 'crates of croissants', 'cream plate La Gaterie'] } },
+    in:{ floor:['mosaic', '#8f8c86'], wall:'#f2f0ea', counter:'#1d1c1b', light:'warm', what:['white tiles up to the ceiling', 'glass lamps and round globes', 'dark cupboards', 'cream plate La Gaterie'] } },
   // about 2017: wide awning in green, yellow and red with the name in green on its white edge and again on a cream board, everything dark behind it, white tables
   abudabi:{ he:['חומוס אבו דאבי', 'חומוס אבו-דאבי'], en:['Hummus Abu Dhabi', 'Hummus Abu Dabi'], at:[-914, 352], addr:'King George 81', src:[E+'hummus-abu-dhabi/'], seen, sure, w:6.6,
     skin:['paint', '#26211d'], base:['#1b1816', .12],
@@ -57,7 +57,7 @@ export default {
     awning:[ { t:'drop', x:-2.17, w:2.17, y:3.35, d:2.6, c:'#2c9447' }, { t:'drop', x:0, w:2.17, y:3.35, d:2.6, c:'#f0a02c', text:'חומוס אבו-דאבי', ink:'#1f7a3d' }, { t:'drop', x:2.17, w:2.17, y:3.35, d:2.6, c:'#d8352c' } ],
     lamps:[ ['string', .2, 2.5, 2.6] ], rail:{ w:2.4, d:2.8, h:.95, t:'bars', c:'#e8e8e4', x:-2.0 },
     out:[ ...set(white, cB, -2.4, 1.8), ...set(white, cB, -.4, 1.9), ['planter', 2.7, 1.6, 0, '#3c3a36'], ['planter', -3.1, 2.8, 0, '#3c3a36'] ],
-    in:{ floor:['tile', '#6f665a'], wall:'#2a2420', counter:'wood', light:'dim', what:['a big old fan on the wall', 'reggae colours', 'photographs on the walls'] } },
+    in:{ floor:['tile', '#6f665a'], wall:'#2a2420', counter:'wood', light:'dim', what:['small warm lamps', 'reggae and African music'] } },
   // night of 2018: dark concrete, two wide openings folded away, light tubes over them, vines hanging down, the name in black on a green light at the top right, chairs of pale wood
   miznonkg:{ he:['המזנון', 'מזנון', 'המזנון קינג ג\'ורג\''], en:['Miznon', 'HaMiznon', 'Miznon King George'], at:[-1147, -60], addr:'King George 30', src:['https://www.timeout.com/israel/restaurants/miznon-king-george', E+'miznon-king-george/'], seen, sure, w:9.4,
     skin:['concrete', '#4c4a45'],
@@ -73,14 +73,14 @@ export default {
     sign:{ t:'painted', x:.2, y:1.6, w:1.5, h:.62, board:'#141414', ink:'#f2f0ea', text:['OZENBAR', 'אוזןבר Café'], font:'frank' },
     awning:{ t:'drop', x:0, w:5.9, y:3.05, d:2.4, c:'#e6dcc2' }, lamps:[ ['string', -2.9, 2.75, 2.9] ], deck:{ w:5.9, d:3.4, c:'#77756f' }, rail:{ w:5.9, d:3.3, h:.95, t:'bars', c:'#1a1a1a' },
     out:[ ['chalk', -2.6, 3.0, 0], ...set(black, cB, -.6, 2.4), ...high(1.4, 2.7, '#2a2725', '#9a6a3c'), ['stool', -2.1, .75, 0, '#b4552c'], ['stool', -1.3, .75, 0, '#b4552c'] ],
-    in:{ floor:['wood', '#7a5a3c'], wall:'#2a1f22', counter:'wood', light:'dim', what:['bar with hexagon shelves of bottles', 'chandelier', 'posters of concerts', 'stage in the back'] } },
+    in:{ floor:['wood', '#7a5a3c'], wall:'#2a1f22', counter:'wood', light:'dim', what:['bar with hexagon shelves of bottles', 'chandelier', 'television over the bar', 'stage on the upper floor'] } },
   ozenshop:{ he:['האוזן השלישית'], en:['Third Ear', 'The Third Ear'], at:[-988, 163], addr:'King George 48', src:[E+'ozen-bar/'], seen, sure, w:4.4,
     skin:['paint', '#1d1c1c'], base:['#6a6966', .16, 'stone'],
     open:[ { t:'door', x:-.9, w:1.7, h:2.35, frame:'#8a8c8c', leaf:'glass', double:1 }, { t:'window', x:1.15, w:1.8, y:.7, h:1.7, frame:'#161515', grid:[2, 1] } ],
     sign:{ t:'panel', x:-.9, y:2.5, w:2.1, h:.46, board:'#c9cac6', ink:'#141414', text:'האוזן השלישית', font:'heebo' }, awning:{ t:'drop', x:0, w:4.3, y:3.05, d:2.4, c:'#e6dcc2' }, lamps:[ ['string', -2.1, 2.75, 2.1] ],
     wall:[ ['poster', -1.95, .9, .3, .42, '#e3b51e'], ['poster', -1.95, 1.4, .3, .42, '#d6452a'], ['poster', .1, .9, .26, .42, '#2f8f5a'] ], deck:{ w:4.3, d:3.4, c:'#77756f' },
     out:[ ...set(black, cB, 1.2, 1.7) ],
-    in:{ floor:['wood', '#7a5a3c'], wall:'#c9c2b4', counter:'wood', light:'warm', what:['crates of records', 'shelves of discs up to the ceiling', 'posters'] } },
+    in:{ floor:['wood', '#7a5a3c'], wall:'#c9c2b4', counter:'wood', light:'warm', what:['records'] } },
 
   // ---------------------------------------------------------------- Dizengoff and the square
   // June 2026: black band over the whole front with big golden letters, dark awning with a white bar, black steel, the name in white on the big pane, white wall below it, globe lamps and shelves of bread
@@ -118,27 +118,27 @@ export default {
     open:[ { t:'door', x:-2.2, w:1.2, h:2.6, frame:'#1b1b1c', leaf:'glass' }, { t:'window', x:1.35, w:4.6, y:.4, h:2.3, frame:'#1b1b1c', grid:[4, 1] } ],
     sign:{ t:'none' }, awning:{ t:'drop', x:.5, w:6.4, y:3.1, d:2.2, c:'#e4581f', text:'MAISON KAYSER  PARIS', ink:'#17110e', font:'frank' },
     out:[ ['bench', .2, .5, 0, '#e8e6e0'], ['bench', 1.9, .5, 0, '#e8e6e0'], ...set(white, C('#e8e6e0'), 3.0, 1.5), ...set(white, C('#e8e6e0'), 1.0, 1.7) ],
-    in:{ floor:['tile', '#4a4644'], wall:'#c9b596', counter:'wood', light:'warm', what:['baskets with baguettes', 'glass counter with croissants', 'team in white shirts'] } },
-  // 2021, still so in 2026 by the hotel's own page: white house with a round corner on round pillars, black letters of the thirties over the entrance, cream stone, glass doors in brass, old film posters in show cases
+    in:{ floor:['tile', '#4a4644'], wall:'#c9b596', counter:'wood', light:'warm', what:['croissants, cheesecake, quiches and macarons behind glass'] } },
+  // 2021 (the old Esther cinema): white house with a round corner on round pillars, black letters of the thirties over the entrance, cream stone, glass doors in brass, old film posters in show cases
   hotelcinema:{ he:['מלון סינמה', 'סינמה', 'מלון סינמה תל אביב'], en:['Cinema Hotel', 'Hotel Cinema', 'Cinema Hotel Tel Aviv'], at:[-1165, 590, 90], addr:'Zamenhof 1', src:[P+'287159/voyages/tel-aviv-les-nuits-de-lhotel-cinema'], seen, sure, w:11,
     skin:['stone', '#e9d9b4', { s:.6 }], base:['#3c4038', .14],
     open:[ { t:'window', x:-2.2, w:1.5, y:.1, h:2.6, frame:'#1f1d1a', grid:[1, 1] }, { t:'door', x:-.1, w:2.3, h:2.75, frame:'#8a6a34', leaf:'glass', double:1 }, { t:'window', x:-4.6, w:1.5, y:.1, h:2.6, frame:'#1f1d1a', grid:[1, 1] } ],
     sign:{ t:'letters', x:0, y:2.95, w:10.8, h:.62, board:'#f4f1ea', ink:'#17171a', text:'HOTEL CINEMA', font:'bellefair' }, wall:[ ['poster', 2.6, 1.15, 1.6, .5, '#7f8f86'], ['poster', 4.4, 1.15, .9, .5, '#8c7a5c'] ],
-    in:{ floor:['terrazzo', '#cdbf9e'], wall:'#efe4c8', counter:'wood', light:'warm', what:['old film projectors', 'curved stairs with brass rail', 'film posters', 'popcorn'] } },
+    in:{ floor:['terrazzo', '#cdbf9e'], wall:'#efe4c8', counter:'wood', light:'warm', what:['old film projectors and cameras', 'film posters and photographs', 'popcorn at the desk'] } },
   // the branch at Dizengoff 107 itself was not found; this is the look of the chain as built at Dizengoff 245 (2021): cream front, white steel panes with half circles, golden light round the entrance, golden name on a glowing pill, white bentwood chairs, marble tables, white boxes with big leaves
   golda:{ he:['גולדה | דיזינגוף', 'גולדה דיזנגוף'], en:['Golda Dizengoff'], at:[-1180, 808], addr:'Dizengoff 107', src:[P+'287193/produits/tel-aviv-une-glace-chez-gloria'], seen, sure:'text', w:7.0,
     skin:['paint', '#f0eadb'],
     open:[ { t:'window', x:-2.3, w:1.9, y:.35, h:2.3, frame:'#f6f3ea', grid:[2, 2] }, { t:'door', x:-.45, w:1.5, h:2.6, frame:'#d2a35c', leaf:'none' }, { t:'window', x:1.95, w:2.7, y:.35, h:2.3, frame:'#f6f3ea', grid:[3, 2] } ],
     sign:{ t:'halo', x:-.45, y:2.85, w:2.0, h:.5, board:'#f3cfa4', ink:'#b98737', text:'GOLDA', font:'bellefair' },
     out:[ ...set(marble, C('#f1f0ec'), -2.2, 1.5, 1), ...set(marble, C('#f1f0ec'), 1.6, 1.5, 1), ...set(marble, C('#f1f0ec'), 2.9, 1.6), ['planter', -2.6, 3.0, 0, '#f1f0ec'], ['planter', 0, 3.0, 0, '#f1f0ec'], ['planter', 2.6, 3.0, 0, '#f1f0ec'] ],
-    in:{ floor:['terrazzo', '#e2dccf'], wall:'#f3ecdd', counter:'marble', light:'warm', what:['long counter with steel lids', 'golden lines on the walls'] } },
+    in:{ floor:['terrazzo', '#e2dccf'], wall:'#f3ecdd', counter:'marble', light:'warm', what:['pistachio, limoncello, praline with pretzel, malabi, lotus cheesecake'] } },
   // December 2026: ground floor of the new hotel: glass from floor to ceiling behind wooden blinds, a row of small globe lamps on a wooden bar, dark stone above, black parasols, white cloths, steel chairs with wooden slats
   diz99:{ he:['דיזנגוף 99', 'מלון דיזנגוף 99', 'קפה דיזנגוף 99'], en:['Dizengoff 99', 'Dizengoff 99 Hotel', 'Haim Cohen Dizengoff 99'], at:[-1186, 696, 45], addr:'Dizengoff 99', src:[P+'444963/restaurants/tel-aviv-dizengoff-99-breakfast-chez-haim', P+'444979/voyages/tel-aviv-dizengoff-99-le-nouvel-hotel-dans-le-vent'], seen, sure, w:12,
     skin:['marble', '#4a4540'],
     open:[ { t:'window', x:-3.3, w:4.9, y:.12, h:2.75, frame:'#8f9296', grid:[3, 1], film:['#c39a5c', .72, 1] }, { t:'door', x:.35, w:1.5, h:2.85, frame:'#8f9296', leaf:'glass' }, { t:'window', x:3.7, w:4.3, y:.12, h:2.75, frame:'#8f9296', grid:[3, 1], film:['#c39a5c', .72, 1] } ],
     sign:{ t:'letters', x:0, y:3.0, w:5.2, h:.42, board:null, ink:'#f1eee6', text:'DIZENGOFF 99 דיזנגוף', font:'heebo' }, lamps:[ ['globe', -5.2, 1.15], ['globe', -4.2, 1.15], ['globe', -3.2, 1.15], ['globe', -2.2, 1.15], ['globe', -1.2, 1.15], ['globe', 2.0, 1.15], ['globe', 3.2, 1.15], ['globe', 4.4, 1.15] ],
     out:[ ...set(linen, cW, -4.3, 1.8, 1), ...set(linen, cW, -2.2, 1.8, 1), ...set(linen, cW, 2.6, 1.8, 1), ...set(linen, cW, 4.6, 1.8, 1), ...set(linen, cW, -3.2, 3.6, 1), ...set(linen, cW, 3.6, 3.6, 1), ['umbrella', -3.2, 2.7, 0, '#3b3b3d'], ['umbrella', 3.6, 2.7, 0, '#3b3b3d'] ],
-    in:{ floor:['terrazzo', '#cfcabf'], wall:'#4a4038', counter:'steel', light:'warm', what:['long bar with bottles on glass shelves', 'wooden high table behind the pane with a row of globe lamps', 'steel stools', 'glass cupboards'] } },
+    in:{ floor:['terrazzo', '#cfcabf'], wall:'#4a4038', counter:'steel', light:'warm', what:['long bar with bottles on glass shelves', 'wooden high table behind the pane with a row of globe lamps', 'steel stools', 'glass cupboard with bottles'] } },
   // June 2026: wide green band, dark green square with the name in white, "nature reserve in the heart of the city" below it, black sliding doors between panes with a list in turquoise
   tevacastel:{ he:['טבע קסטל'], en:['Teva Castel'], at:[-1178, 773], addr:'Dizengoff 101', src:[P+'426844/produits/tel-aviv-teva-castel-lepicerie-modele'], seen, sure, w:6.6,
     skin:['metal', '#2a2b2b'],
@@ -152,7 +152,7 @@ export default {
     sign:[ { t:'letters', x:-.95, y:2.85, w:6.5, h:1.0, board:'#e8e6e0', ink:'#20242a', text:'YASHKA', font:'heebo' }, { t:'letters', x:3.25, y:2.85, w:1.9, h:1.0, board:'#e8e6e0', ink:'#20242a', text:['', 'Shawarma', '& Grill', ''], font:'frank' } ],
     lamps:[ ['tube', -2.55, 2.74, 2.6], ['tube', 1.9, 2.74, 2.8], ['spot', -.42, 2.1] ],
     out:[ ...set(oak, cB, -3.0, 1.5, 1), ...set(oak, cB, -1.0, 1.6, 1), ...set(oak, cB, 1.9, 1.9), ...set(oak, cB, 3.6, 1.9), ...set(oak, cB, -2.0, 3.2, 1), ...set(oak, cB, 2.8, 3.4, 1) ],
-    in:{ floor:['tile', '#5a5854'], wall:'#ddd9cf', counter:'steel', light:'white', what:['shawarma spit', 'long grill with skewers', 'steel trays of salads'] } },
+    in:{ floor:['tile', '#5a5854'], wall:'#ddd9cf', counter:'steel', light:'white', what:['shawarma spit', 'grill'] } },
   // pictures 2021 and 2024: awning in broad stripes of white and yellow-orange with a wavy edge, cream parasols, round wooden tables, light green wooden chairs, boxes with plants, brick and a wooden bar inside
   lashuk:{ he:['לה שוק'], en:['La Shuk'], at:[-1107, 513], addr:'Dizengoff 92', src:[P+'371403/restaurants/tel-aviv-la-belle-decontraction-de-la-shuk', P+'287067/restaurants/tel-aviv-en-terrasse-a-la-shuk'], seen, sure, w:9.0,
     skin:['brick', '#a0674a'],
@@ -169,14 +169,14 @@ export default {
     sign:[ { t:'box', x:-.3, y:3.05, w:2.9, h:.78, board:'#f5f5f3', ink:'#141414', text:'פרישמן', font:'heebo' }, { t:'box', x:-2.4, y:3.05, w:1.3, h:.78, board:'#f5f5f3', ink:'#141414', text:thin('פלאפל'), font:'heebo' }, { t:'box', x:1.75, y:3.05, w:1.2, h:.78, board:'#f5f5f3', ink:'#141414', text:thin('סביח'), font:'heebo' }, { t:'painted', x:2.15, y:1.45, w:1.35, h:.5, board:null, ink:'#141414', text:['SABICH', 'FRISHMAN', 'FALAFEL'], font:'heebo' } ],
     awning:{ t:'drop', x:-.35, w:5.6, y:2.95, d:1.6, c:'#3b3a39', text:'סביח    פרישמן    פלאפל', ink:'#ffffff' }, lamps:[ ['spot', 1.8, 2.35], ['spot', 2.5, 2.35] ],
     out:[ ...high(-2.4, 1.6, '#2b2a29', '#22201e') ],
-    in:{ floor:['tile', '#4a4845'], wall:'#2e2d2c', counter:'steel', light:'white', what:['counter of white corrugated metal', 'trays of aubergine, eggs and salads', 'yellow and red notes on the pane'] } },
+    in:{ floor:['tile', '#4a4845'], wall:'#2e2d2c', counter:'steel', light:'white', what:['counter of white corrugated metal', 'yellow and red notes on the pane'] } },
   // August 2026: big pane over a wall of upright wooden boards, thin red frame, oval cream sign with the name in handwriting hanging at the side, white tables with dots, black chairs, boxes of light wood with green
   zomer:{ he:['זומר בייקרי', 'זומר'], en:['Zomer Bakery'], at:[-1190, 776, 90], addr:'Frishman 39', src:[P+'433000/rendez-vous/tel-aviv-zomer-bakery-le-bon-reveil-de-frishman'], seen, sure, w:5.6,
     skin:['wood', '#97774f', { s:.14 }],
     open:[ { t:'window', x:-.95, w:3.3, y:.95, h:1.85, frame:'#b0453f' }, { t:'door', x:1.75, w:1.1, h:2.8, frame:'#b0453f', leaf:'glass' } ],
     sign:{ t:'painted', x:0, y:2.95, w:5.5, h:.42, board:'#e6e6e3', ink:'#e6e6e3', text:' ' }, blade:{ x:-2.6, y:2.15, w:.92, h:.5, board:'#ecd6a4', text:'זומר', font:'solitreo', ink:'#2a1f18' },
     out:[ ...set(marble, cB, -1.7, 1.3), ...set(marble, cB, .2, 1.3), ...set(marble, cB, -.8, 2.8), ['planter', -2.6, 2.3, 0, '#c79a5c'], ['planter', 1.6, 2.9, 0, '#c79a5c'] ],
-    in:{ floor:['tile', '#b9b0a0'], wall:'#d9c9a8', counter:'wood', light:'warm', what:['trays of pizza and rolls behind the pane', 'paper bags', 'shelves of bread'] } },
+    in:{ floor:['tile', '#b9b0a0'], wall:'#d9c9a8', counter:'wood', light:'warm', what:['pizza and rolls behind the pane', 'paper bags'] } },
   // 2017 and 2020: white corner with the name in thin black letters (Latin left, Hebrew with a green leaf right), tall panes with thin white bars over dark panels, terrace behind a fence of light wood with grasses, grey parasols
   anastasia:{ he:['אנסטסיה', 'המעדניה של אנסטסיה'], en:['Anastasia', 'Cafe Anastasia'], at:[-1060, 751], addr:'Frishman 54', src:[P+'249338/restaurants/tel-aviv-vegan-comme-anastasia', E+'anastasia/'], seen, sure, w:9.6,
     skin:['plaster', '#f1efe9'], base:['#3b4046', .84],
@@ -184,7 +184,7 @@ export default {
     sign:[ { t:'letters', x:-2.9, y:3.15, w:2.1, h:.42, board:null, ink:'#1b1b1b', text:'anastasia', font:'gveret' }, { t:'letters', x:2.9, y:3.1, w:2.0, h:.55, board:null, ink:'#1b1b1b', text:'אנסטסיה', font:'gveret' } ],
     deck:{ w:9.4, d:4.2, c:'#8d6a45' }, rail:{ w:9.4, d:4.2, h:.85, t:'boards', c:'#b98a52', green:1 },
     out:[ ...set(white, cB, -3.6, 1.6, 1), ...set(white, cB, -1.2, 1.7, 1), ...set(white, cB, 1.2, 1.6, 1), ...set(white, cB, -2.4, 3.2), ...set(white, cB, .2, 3.2), ['umbrella', -2.4, 2.4, 0, '#8f8a80'], ['umbrella', 1.0, 2.5, 0, '#8f8a80'], ['heater', 2.6, 3.3, 0] ],
-    in:{ floor:['wood', '#a27c52'], wall:'#efece4', counter:'wood', light:'warm', what:['open shelves with jars', 'wooden counter along the panes', 'deli fridge with plant cheeses'] } },
+    in:{ floor:['wood', '#a27c52'], wall:'#efece4', counter:'wood', light:'warm', what:[] } },
 
   // ---------------------------------------------------------------- Bograshov, Masaryk, Sheinkin
   // June 2026: green striped awning with a wavy edge, black front with golden letters, black steel panes open to the street, round marble tables on iron feet, wooden folding chairs
@@ -193,7 +193,7 @@ export default {
     open:[ { t:'window', x:-2.0, w:2.4, y:.4, h:2.1, frame:'#141413', grid:[2, 1] }, { t:'door', x:.1, w:1.5, h:2.5, frame:'#141413', leaf:'none' }, { t:'window', x:2.15, w:2.3, y:.4, h:2.1, frame:'#141413', fold:1 } ],
     sign:{ t:'letters', x:-.6, y:2.6, w:4.4, h:.5, board:'#1f1f1d', ink:'#e3c882', text:'LE MOULIN', font:'bellefair' }, awning:{ t:'drop', x:0, w:6.8, y:3.4, d:1.5, c:'#a3bd3d', stripes:1 }, lamps:[ ['spot', .9, 3.12], ['spot', 2.6, 3.12] ],
     out:[ ...set(marble, C('#8a5a34'), -2.3, 1.4), ...set(marble, C('#8a5a34'), 1.6, 1.5, 1), ...set(marble, C('#8a5a34'), -.9, 2.8) ],
-    in:{ floor:['tile', '#6a5a48'], wall:'#d8c9ab', counter:'wood', light:'warm', what:['wicker lamps', 'baskets of baguettes', 'glass counter with croissants', 'high wooden chairs at the window'] } },
+    in:{ floor:['tile', '#6a5a48'], wall:'#d8c9ab', counter:'wood', light:'warm', what:['wicker lamps', 'high wooden chairs at the counter', 'loaves, croissants, muffins, bagels and sandwiches'] } },
   // August 2026: foot of a white round house, wooden doors and windows, yellow letters on a wooden board bent round the corner, tiles in a pattern of flowers, round cream tables, dark bentwood chairs, brown parasols
   gelalucci:{ he:['ג\'לאלוצ\'י', 'גלאלוצ\'י'], en:['Gelalucci'], at:[-783, 585], addr:'Masaryk Square 1', src:[P+'433138/produits/tel-aviv-gelalucci-le-gout-de-litalie-glacee'], seen, sure, w:5.2,
     skin:['plaster', '#f1efe9'],
