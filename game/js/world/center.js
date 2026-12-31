@@ -82,6 +82,10 @@ export class Center {
       this.name(S, bg ? [x, y, z, b.a, .092] : [x, y, z, b.a, .05], u, w, h, b.st ?? 0, b.en !== undefined || b.he !== undefined ? { he:b.he, en:b.en, fg:b.fg, font:b.font, sign:b.he && b.en ? 'both' : b.he ? 'he' : 'en', row:b.row, plain:b.key !== 'zara' && b.key !== 'castrow' || !b.key } : {});
     }
     for (const u of this.units) { if (u.street) continue; const s = I[u.b], c = u.look, bg = c?.board || u.bg, w = Math.min(u.W-.3, 6.5), h = .60, x = u.x+Math.sin(u.yaw)*.06, z = u.z+Math.cos(u.yaw)*.06; s.board(x, u.y+H+.10, z, u.yaw, w, h, .07, hx(bg), 0); this.name(s, [x, u.y+H+.10, z, u.yaw, .082], u, w, h, 0); }
+    for (const b of ['A', 'B']) {                                // names of the stands in the open and the round signs on the railings
+      const l = this.g.landmarks.list.find(l => l.id === 'center_'+b.toLowerCase()); if (!l) continue; const at = (q, o) => [q.p[0]+l.x, q.p[1]+l.h, q.p[2]+l.z, q.a, o];
+      for (const q of l.meta.stalls || []) { const u = this.by.get(q.key); if (u) this.name(I[b], at(q, .012), u, q.w, q.h, 0); } for (const q of l.meta.badges || []) I[b].text(at(q, .008), 'assistant', q.t, 0, -.075, .15, .26, [1,1,1], 0);
+    }
     const put = (s, room, name, far) => { const G = new THREE.Group(); G.name = name; for (const m of s.build(room).filter(Boolean)) G.add(m); G.userData.far = far; this.group.add(G); return G; }; this.out = put(S, 0, 'center boards', 520); this.in = { A:put(I.A, 1, 'center A', 95), B:put(I.B, 1, 'center B', 95) };
   }
   heart(S, P, c) { for (let i = 0; i < 9; i++) { const t = (i-4)/4, y = .52+.30*Math.abs(t)**1.2, top = 1.14+.10*Math.cos((Math.abs(t)-.5)*Math.PI)-.10*(Math.abs(t) > .9 ? 1 : 0); S.rect(P, t*.44, y, .115, top-y, c, 4); } }

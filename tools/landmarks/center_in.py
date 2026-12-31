@@ -361,7 +361,7 @@ class House:
                 elif kind == 'jewels': g.box(plain(1, srgb('#1d1d22')), x, y, z+.96, .2, .26, .05, 0); g.box(plain(3, srgb('#e6c25a')), x, y, z+1.012, .06, .06, .012, .4)
                 elif kind == 'toys': g.box(plain(1, srgb(r.choice(['#e0483a', '#3a7ad0', '#f2c230', '#5aae52']))), x, y, z+.96, .17, .2, r.choice([.14, .2, .26]), 0)
                 else: g.box(plain(1, srgb(r.choice(['#f4f1e8', '#f0c040', '#d8433a', '#3a7ad0']))), x, y, z+.96, .16, .22, .012, 0)
-            c = m.pt((0, .12, z)); m.spot('keeper', c[0], c[1], z, a, shop=key); c = m.pt((.1, -D/2-.55, z)); m.spot('customer', c[0], c[1], z, a+pi, shop=key)
+            m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
             for sg in (-1, 1): c = m.pt((0, sg*(D/2+.055), 0)); s.stalls.append(dict(key=key, p=[round(c[0]-m.ox, 2), round(z+2.36, 2), round(m.oy-c[1], 2)], a=m.yaw(a if sg < 0 else a+pi), w=L, h=.32))
 def dens3(P, step):
     o = []
