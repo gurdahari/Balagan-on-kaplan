@@ -6,6 +6,7 @@ import { Car } from '../actors/cars.js';
 import { PropGeo } from '../actors/bodies.js';
 import { PLACE, SELL, LIVE, CABINS, STALLS, COACH } from '../../data/rally.js';
 import { CHANNELS } from '../../data/press.js';
+import { SITE } from '../../data/setup.js';
 import { onSquare } from './crowd.js';
 const PL = 9, ME = 26, STEEL = [.60,.62,.64], DARK = [.05,.05,.055], WHITE = [.93,.93,.91], BLUE = [.05,.14,.42], YEL = [.93,.74,.12], RED = [.72,.08,.07];
 BRK.barrier = [2.4, 42, 'barrier_hit']; BRK.stand = [3.2, 70, 'crash_light', 'splinter'];
@@ -44,20 +45,24 @@ export class Edge {
   }
   // ------------------------------------------------------------------ building up
   field(kind, items) { const g = this.g, [make, sign, h, brk] = MAKE[kind], lv = [[46, 1], [230, 0]].map(([far, q]) => { const a = new Geo(), b = new Geo(); make(a, q); sign(b, q); return { far, parts:[{ geo:a.build(), mat:g.props.mat, cast:q > 0 }, { geo:b.build(), mat:this.sm ||= std({ map:boards(), roughness:.6 }, { key:'evboard' }), cast:false }] }; }), K = g.fields.add('ev_'+kind, items, lv, { rad:2, top:1.4 }), E = items.map((t, i) => g.phys.prop('box', [t.x, t.y+h[1], t.z, ...h], t.yaw, { K, i, brk })); this.K[kind] = { K, E, n:items.length }; }
-  build(shut, spots) {
+  /** slow = one after the other while the player looks somewhere else (the last hour of the afternoon) */
+  build(shut, spots, slow) {
     const g = this.g, T = (x, z) => g.phys.floor(x, z, g.city.T(x, z)+1.2, 2) ?? g.city.T(x, z)+.02; this.G = this.gates(shut); this.S = spots; for (const q of spots) q.y = T(q.x, q.z);
     if (!Object.keys(this.K).length) { // the first time: everything is made once and only hidden afterwards
       const B = []; for (const q of this.G) { const n = Math.max(1, Math.round((q.w+.6)/3.35)), c = Math.cos(q.yaw), s = Math.sin(q.yaw); for (let i = 0; i < n; i++) { const o = (i-(n-1)/2)*3.3, x = q.x+c*o, z = q.z-s*o, j = hash(B.length, 7)-.5; B.push({ x, z, y:T(x, z), yaw:q.yaw+j*.16 }); } } if (B.length) this.field('barrier', B); for (const k of ['corn','flags','drinks','block','toilet']) { const L = spots.filter(q => q.kind === k).map(q => ({ x:q.x, z:q.z, y:T(q.x, q.z), yaw:q.yaw })); if (L.length) this.field(k, L); } this.gear();
-    } else for (const k in this.K) { const { K, E } = this.K[k]; E.forEach((e, i) => { g.fields.hide(K, i, 0); e.off = false; const c = g.phys.scells.get(Math.floor(e.a[0]/64)*4096+Math.floor(e.a[2]/64)); if (c?.on && !e.col) g.phys.make(e); }); }
-    this.vehicles(); this.posts(); this.on = true;
+    } else for (const k in this.K) { const { K, E } = this.K[k]; E.forEach((e, i) => this.show(K, e, i)); }
+    this.P = []; this.todo = []; this.tw = 0; if (slow) { const E0 = []; for (const k in this.K) { const { K, E } = this.K[k]; E.forEach((e, i) => { g.fields.hide(K, i); e.off = true; g.phys.drop(e); E0.push({ x:e.a[0], z:e.a[2], f:() => { this.show(K, e, i); g.sound?.play('barrier_hit', { x:e.a[0], y:e.a[1], z:e.a[2], vol:.25, ref:7 }); } }); }); } this.todo = E0; for (const q of spots) this.todo.push({ x:q.x, z:q.z, f:() => this.posts([q]) }); } else this.posts(spots); this.vehicles(slow); this.on = true;
   }
+  show(K, e, i) { const g = this.g; g.fields.hide(K, i, 0); e.off = false; const c = g.phys.scells.get(Math.floor(e.a[0]/64)*4096+Math.floor(e.a[2]/64)); if (c?.on && !e.col) g.phys.make(e); }
+  /** whatever is still missing, at once */
+  rest() { for (const q of this.todo || []) q.f(); this.todo = []; }
   clear() {
-    if (!this.on) return; this.on = false; const g = this.g, C = g.cars; for (const k in this.K) { const { K, E } = this.K[k]; E.forEach((e, i) => { g.fields.hide(K, i); g.phys.drop(e); }); } for (const c of this.cars) { if (c === g.player.car || c.moved) { c.siren = 0; continue; } if (c.v) C.sleep(c); c.gone = true; const i = C.loose.indexOf(c); if (i >= 0) C.loose.splice(i, 1); } this.cars = []; for (const q of this.P) for (const p of q.on || []) if (!p.gone) g.people.remove(p); this.P = [];
+    if (!this.on) return; this.on = false; const g = this.g, C = g.cars; for (const k in this.K) { const { K, E } = this.K[k]; E.forEach((e, i) => { g.fields.hide(K, i); g.phys.drop(e); }); } for (const c of this.cars) { if (c === g.player.car || c.moved) { c.siren = 0; continue; } if (c.v) C.sleep(c); c.gone = true; const i = C.loose.indexOf(c); if (i >= 0) C.loose.splice(i, 1); } this.cars = []; this.todo = []; for (const q of this.P) for (const p of q.on || []) if (!p.gone) g.people.remove(p); this.P = [];
   }
   /** patrol cars across the bigger streets, an ambulance, police motorbikes, vans of the news channels */
-  vehicles() {
-    const g = this.g, C = g.cars, L = this.G.filter(q => q.big).sort((a, b) => b.w-a.w), put = (type, x, z, yaw, o = {}) => { if (!g.look.has(type)) return; const c = new Car(type, { x, z, yaw, c1:[.94,.94,.94], dirt:.06, ...o }); C.ground(c); C.loose.push(c); this.cars.push(c); return c; };
-    const at = (q, f, r) => [q.x+Math.sin(q.yaw)*f+Math.cos(q.yaw)*r, q.z+Math.cos(q.yaw)*f-Math.sin(q.yaw)*r]; L.slice(0, 7).forEach((q, i) => { const [x, z] = at(q, 5.2, (i&1 ? .8 : -.8)); put('police', x, z, q.yaw+Math.PI/2+(hash(i, 3)-.5)*.5, { siren:1, siren0:i }); }); if (L[0]) { const [x, z] = at(L[0], 11.5, 2.2); put('ambulance', x, z, L[0].yaw+.12, { siren:1 }); } if (L[1]) for (const k of [0, 1]) { const [x, z] = at(L[1], 9.5, -1.6+k*1.3); put('policebike', x, z, L[1].yaw+.4); } put('bus', COACH.x, COACH.z, COACH.yaw, { c1:[.90,.91,.93] }); if (L[2]) { const [x, z] = at(L[2], 13.5, -.4); put('watercannon', x, z, L[2].yaw+Math.PI, {}); }
+  vehicles(slow) {
+    const g = this.g, C = g.cars, L = this.G.filter(q => q.big).sort((a, b) => b.w-a.w), put = (type, x, z, yaw, o = {}) => { if (!g.look.has(type)) return; if (slow) { this.todo.push({ x, z, f:() => make(type, x, z, yaw, o) }); return; } return make(type, x, z, yaw, o); }, make = (type, x, z, yaw, o) => { const c = new Car(type, { x, z, yaw, c1:[.94,.94,.94], dirt:.06, ...o }); C.ground(c); C.loose.push(c); this.cars.push(c); return c; };
+    const at = (q, f, r) => [q.x+Math.sin(q.yaw)*f+Math.cos(q.yaw)*r, q.z+Math.cos(q.yaw)*f-Math.sin(q.yaw)*r]; L.slice(0, 7).forEach((q, i) => { const [x, z] = at(q, 5.2, (i&1 ? .8 : -.8)); put('police', x, z, q.yaw+Math.PI/2+(hash(i, 3)-.5)*.5, { siren:1, siren0:i }); }); if (L[0]) { const [x, z] = at(L[0], 11.5, 2.2); put('ambulance', x, z, L[0].yaw+.12, { siren:1 }); } if (L[1]) for (const k of [0, 1]) { const [x, z] = at(L[1], 9.5, -1.6+k*1.3); put('policebike', x, z, L[1].yaw+.4); } put('bus', COACH.x, COACH.z, COACH.yaw, { c1:[.90,.91,.93] }); for (const q of SITE.cars) if (q.stay && !g.rally?.setup?.cars.some(c => c.spot === q)) put(q.type, ...q.at, q.yaw, { c1:q.c }); if (L[2]) { const [x, z] = at(L[2], 13.5, -.4); put('watercannon', x, z, L[2].yaw+Math.PI, {}); }
   }
   /** the way is opened for a march: barriers go, patrol cars roll aside; on(x, z) = this spot has to be free */
   open(on) {
@@ -65,9 +70,9 @@ export class Edge {
     for (const c of this.cars) if (on(c.x, c.z)) { let b = null; for (let r = 4; r < 34 && !b; r += 2) for (let k = 0; k < 16; k++) { const w = k*.3927, x = c.x+Math.sin(w)*r, z = c.z+Math.cos(w)*r; if (!on(x, z) && !on(x+2, z) && !on(x-2, z) && /^(0|1|2|4)$/.test(g.ground.surface(x, z)) && !this.cars.some(q => q !== c && dist2(q.x, q.z, x, z) < 36)) { b = [x, z]; break; } } if (b) c.roll = b; else c.gone = true; }
   }
   // ------------------------------------------------------------------ people
-  posts() {
-    const P = this.P = [];
-    for (const q of this.S) { if (/block|toilet/.test(q.kind)) continue; const c = Math.cos(q.yaw), s = Math.sin(q.yaw), W = (a, b) => [q.x+a*c+b*s, q.z-a*s+b*c]; if (q.kind === 'press') { const ch = CHANNELS[P.length&1], [rx, rz] = W(-.2, .9), [cx, cz] = W(.1, -1.15), yw = Math.atan2(cx-rx, cz-rz); P.push({ kind:'reporter', ch, x:rx, z:rz, yaw:yw, i:P.length }, { kind:'camera', ch, x:cx, z:cz, yaw:yw+Math.PI, i:P.length+1 }); } else { const [x, z] = W(0, q.kind === 'corn' ? -.78 : -.72); P.push({ kind:q.kind, x, z, yaw:q.yaw, i:P.length }); } }
+  posts(S) {
+    const P = this.P;
+    for (const q of S) { if (/block|toilet/.test(q.kind)) continue; const c = Math.cos(q.yaw), s = Math.sin(q.yaw), W = (a, b) => [q.x+a*c+b*s, q.z-a*s+b*c]; if (q.kind === 'press') { const ch = CHANNELS[P.length&1], [rx, rz] = W(-.2, .9), [cx, cz] = W(.1, -1.15), yw = Math.atan2(cx-rx, cz-rz); P.push({ kind:'reporter', ch, x:rx, z:rz, yaw:yw, i:P.length }, { kind:'camera', ch, x:cx, z:cz, yaw:yw+Math.PI, i:P.length+1 }); } else { const [x, z] = W(0, q.kind === 'corn' ? -.78 : -.72); P.push({ kind:q.kind, x, z, yaw:q.yaw, i:P.length }); } }
   }
   /** microphone cube and shoulder camera */
   gear() {
@@ -84,7 +89,7 @@ export class Edge {
     if (P.time > p.next && p.say < P.time) { const L = q.kind === 'reporter' ? (p.d2 < 160 ? LIVE : null) : p.d2 < 150 ? SELL[q.kind] : null; p.next = P.time+4.5+Math.random()*6; if (L) { let i; do i = Math.floor(Math.random()*L.length); while (i === q.li && L.length > 1); q.li = i; p.speak(L[i]); } }
   }
   update(dt) {
-    if (!this.on || !(dt > 0)) return; for (const c of this.cars) if (c.roll) { const dx = c.roll[0]-c.x, dz = c.roll[1]-c.z, d = Math.hypot(dx, dz); if (d < .3 || c === this.g.player.car) { c.roll = null; continue; } if (c.v) this.g.cars.sleep(c); const w = Math.atan2(dx, dz); c.yaw += clamp(wrap(w-c.yaw), -dt*.7, dt*.7); const v = Math.min(d, 2.4)*dt; c.x += dx/d*v; c.z += dz/d*v; c.nx = undefined; this.g.cars.ground(c); } const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }
+    if (!this.on || !(dt > 0)) return; if (this.todo.length && (this.td = (this.td || 0)-dt) < 0) { this.td = .12; const see = this.g.rally.course, i = this.todo.findIndex(q => !see.seen(q.x, q.z, 110)); if (i >= 0 || (this.tw += .12) > 1.2) { this.tw = i >= 0 ? this.tw : 0; this.todo.splice(Math.max(0, i), 1)[0].f(); } } for (const c of this.cars) if (c.roll) { const dx = c.roll[0]-c.x, dz = c.roll[1]-c.z, d = Math.hypot(dx, dz); if (d < .3 || c === this.g.player.car) { c.roll = null; continue; } if (c.v) this.g.cars.sleep(c); const w = Math.atan2(dx, dz); c.yaw += clamp(wrap(w-c.yaw), -dt*.7, dt*.7); const v = Math.min(d, 2.4)*dt; c.x += dx/d*v; c.z += dz/d*v; c.nx = undefined; this.g.cars.ground(c); } const g = this.g, me = g.started ? g.player.pos : g.R.cam.position; if ((this.t -= dt) < 0) { this.t = .5; for (const q of this.P) { const d = dist2(q.x, q.z, me.x, me.z); if (q.on) { if (q.on[0].gone) q.on = null, q.off = g.time+60; else if (d > 150*150 && q.on[0].state === 'sit') { for (const p of q.on) g.people.remove(p); q.on = null; } } else if (d < 125*125 && !(q.off > g.time) && g.people.ok) this.spawn(q); } }
     // steam over the corn
     if (Math.random() < dt*9) for (const q of this.S) if (q.kind === 'corn' && dist2(q.x, q.z, me.x, me.z) < 40*40) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); g.particles?.emit('mist', q.x-.22*c, g.city.T(q.x, q.z)+1.45, q.z+.22*s, 1, [0, .7, 0], .25, { o:.5 }); }
   }

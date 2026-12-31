@@ -28,6 +28,7 @@ import * as thPlaces from './threads_places.js';
 import * as pulse from './pulse.js';
 import * as types from './types.js';
 import * as thSaw from './threads_saw.js';
+import * as sea from './sea.js';
 import { ALL as T1 } from './talk1.js'; // the writers keep their own lists there
 import { ALL as T2 } from './talk2.js';
 const ALL = [
@@ -55,7 +56,7 @@ const ALL = [
   thPlaces,
   pulse,
   types,
-  thSaw,
+  thSaw, sea,
   ...T1,
   ...T2,
 ], map = k => Object.assign({}, ...ALL.map(m => m[k] || {})), list = k => ALL.flatMap(m => m[k] || []);

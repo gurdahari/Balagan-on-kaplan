@@ -139,6 +139,8 @@ export class Life {
   // ------------------------------------------------------------------ every frame
   hint() { return this.reach_.hint(); }
   input(dt, sits) { return this.reach_.input(dt, sits && this.first.some(p => p.sits?.())); } // sits: only where a table or the sofa owns the key
+  /** somebody has slept: n midnights have gone by, now it is h */
+  leap(n, h) { if (n) { this.day = (this.day+n)%7; store.set('day', this.day); } this.h0 = h; }
   update(dt) {
     const T = this.time, h = this.hour; if (h < this.h0-12) { this.day = (this.day+1)%7; store.set('day', this.day); } this.h0 = h; if (dt <= 0) { this.hands.draw(); return; } this.g.fame?.update(dt); this.g.typed?.update(); this.g.whims?.update(dt); const P = this.g.player, G = this.glide;
     if (G?.length) for (let i = G.length-1; i >= 0; i--) { const q = G[i], p = q.p; q.t -= dt; if (q.t <= 0 || p.gone || p.rag) { G.splice(i, 1); continue; } const k = Math.min(1, dt*7); p.x += (q.x-p.x)*k; p.z += (q.z-p.z)*k; p.yaw = dampAngle(p.yaw, q.yaw, 9, dt); }

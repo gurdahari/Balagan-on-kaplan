@@ -12,6 +12,7 @@ import { front as placeFront, nameOf as placeName, kindName, kindOf, dress as dr
 import { TURN } from '../../data/places/kinds.js';
 import { HOUSE as HERO, openings } from '../../data/home.js';
 import { ARCADES } from '../../data/arcades.js';
+import { GONE } from '../../data/beach.js';
 const SHORE = MADE.filter(o => ['cafe','rest','juice','kiosk','gelato','bar','falafel','street'].includes(o.kind));      // what stands on the promenade by the sea
 // facade recipes of the styles that are not houses: 8 column types x 2 variants for street side, side walls and ground floor
 const r2 = a => a.flatMap(x => Array.isArray(x) ? x : [x, x]);
@@ -36,7 +37,7 @@ R('resi', [31,19,31,31,19,31,31,31], [31,31,32,31,31,32,31,31], [51,51,32,51,51,
 R('grid', [33,33,33,33,33,33,33,33], [33,33,33,33,33,33,33,33], [51,51,51,51,51,51,51,51], 32);
 R('grid', [34,34,34,34,34,34,34,34], [34,34,34,34,34,34,34,34], [51,51,51,51,51,51,51,51], 32);
 R('stone', [[36,37],35,[36,37],35,[36,37],[36,37],35,[36,37]], [[36,37],35,35,[36,37],35,[36,37],35,35], [[36,37],38,[36,37],35,[36,37],35,[36,37],[37,36]], 35);
-R('public', [40,40,39,41,41,39,40,39], [39,40,39,39,40,39,39,39], [41,41,41,39,41,41,39,41], 39);
+R('public', [40,40,39,41,41,40,40,39], [40,40,39,41,40,40,39,40], [41,41,41,39,41,41,39,41], 39);
 R('shed', [8,15,8,8,15,8,8,15], [8,8,8,8,8,8,8,8], [49,8,45,8,55,49,8,45], 8);
 R('concrete', [22,[9,12],22,23,[9,12],22,23,14], [22,24,[9,12],24,22,24,14,22], [51,8,52,48,51,8,49,55], 24);
 R('bronze', [25,25,25,25,25,25,25,25], [25,25,25,25,25,25,25,25], [51,51,42,51,51,42,51,51], 24, { metal:1 });
@@ -126,7 +127,7 @@ export class Buildings {
   /** the houses of a quarter out of its pack: id = number in the whole city (seed of every look), n = place in the quarter, slot = place in the textures (add) */
   decode(q) {
     const b = q.buf, m = this.city.meta, F = 6, out = []; let iv = 0, ie = 0, ir = 0; const n = b.bm ? b.bm.length/F : 0, st = m.styles;
-    for (let k = 0; k < n; k++) { const nr = b.bn[ir++], rings = [], edges = []; for (let r = 0; r < nr; r++) { const c = b.bn[ir++], ring = []; for (let i = 0; i < c; i++, iv++) ring.push([b.bv[iv*2]/20, -b.bv[iv*2+1]/20]); rings.push(ring); edges.push(b.be.subarray(ie, ie+c)); ie += c; } const M = b.bm.subarray(k*F, k*F+F), fl = M[3], B = { id:b.bk[k], n:k, slot:k, quarter:q, rings, edges, h:M[0], f:M[1], style:st[M[2]], play:!!(fl&1), shops:!!(fl&2), tiles:!!(fl&4), on:!!(fl&8), com:!!(fl&32), mh:M[4], host:M[5], open:[], pil:!!(fl&64), pv:!!(fl&128), site:!!(fl&256), skip:!!(fl&512), deck:!!(fl&2048), mid:b.bid[k], year:b.by[k], tint:[b.br[k*3]/255, b.br[k*3+1]/255, b.br[k*3+2]/255] }; let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9; for (const [x,z] of rings[0]) { x0=Math.min(x0,x); x1=Math.max(x1,x); z0=Math.min(z0,z); z1=Math.max(z1,z); } B.x = (x0+x1)/2; B.z = (z0+z1)/2; B.bb = [x0,z0,x1,z1]; out.push(B); }
+    for (let k = 0; k < n; k++) { const nr = b.bn[ir++], rings = [], edges = []; for (let r = 0; r < nr; r++) { const c = b.bn[ir++], ring = []; for (let i = 0; i < c; i++, iv++) ring.push([b.bv[iv*2]/20, -b.bv[iv*2+1]/20]); rings.push(ring); edges.push(b.be.subarray(ie, ie+c)); ie += c; } const M = b.bm.subarray(k*F, k*F+F), fl = M[3], B = { id:b.bk[k], n:k, slot:k, quarter:q, rings, edges, h:M[0], f:M[1], style:st[M[2]], play:!!(fl&1), shops:!!(fl&2), tiles:!!(fl&4), on:!!(fl&8), com:!!(fl&32), mh:M[4], host:M[5], open:[], pil:!!(fl&64), pv:!!(fl&128), site:!!(fl&256), skip:!!(fl&512), deck:!!(fl&2048), mid:b.bid[k], year:b.by[k], tint:[b.br[k*3]/255, b.br[k*3+1]/255, b.br[k*3+2]/255] }; let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9; for (const [x,z] of rings[0]) { x0=Math.min(x0,x); x1=Math.max(x1,x); z0=Math.min(z0,z); z1=Math.max(z1,z); } B.x = (x0+x1)/2; B.z = (z0+z1)/2; B.bb = [x0,z0,x1,z1]; if (x0 < -1190 && GONE.some(([x, y]) => x > x0 && x < x1 && -y > z0 && -y < z1 && Buildings.inside(rings[0], x, -y))) B.skip = true; out.push(B); }
     if (b.bo) for (let i = 0; i < b.bo.length; i += 5) { const [k, e, t, w, d] = b.bo.subarray(i, i+5); (out[k].rooms ||= []).push({ e, t, w, d }); }   // places for interiors; the wall stays closed until one is built (then: B.open)
     // ground level of every building: at its door, else the higher part of its street side; `low` is where the plinth has to start
     for (const B of out) { const r = B.rings[0], H = r.map(p => this.city.T(p[0], p[1])).sort((a, b) => a-b); B.low = H[0]; let y = H[Math.floor((H.length-1)*.75)]; const st = []; B.edges[0].forEach((e, i) => { if (e === 2) { const a = r[i], c = r[(i+1)%r.length]; st.push([this.city.T((a[0]+c[0])/2, (a[1]+c[1])/2), Math.hypot(c[0]-a[0], c[1]-a[1])]); } }); if (st.length) { let w = 0, q = 0; for (const [h, l] of st) { w += l; q += h*l; } y = q/w; }
@@ -146,6 +147,8 @@ export class Buildings {
       if (d.dk[k]) { B.era = this.city.meta.eras[d.era[k]]; const fl = d.fl[k]; B.pres = !!(fl&1); B.reno = !!(fl&4); B.scaf = !!(fl&8); B.arcade = !!(fl&16); B.army = !!(fl&32); B.hotel = !!(fl&128); if (fl&256) B.pil = true; if (fl&512) B.pil = false; B.add = d.add[k]; B.wear = d.wear[k]/255; B.fin = d.fin[k]; B.col = lin([d.c1[k*3], d.c1[k*3+1], d.c1[k*3+2]], K); B.col2 = lin([d.c2[k*3], d.c2[k*3+1], d.c2[k*3+2]], K); B.balHint = d.bal[k]; B.adr = adr[k] || []; const a = d.ro[k], e = d.ro[k+1]; B.ri = e > a ? d.ri.subarray(a*7, e*7) : null; }
       else { B.era = { bauhaus:'international', block:'b50', modern:'new', stone:'stone', public:'public', shed:'shed', office:'office', concrete:'office' }[B.style] || (B.f >= 14 ? 'tower' : 'office_new'); B.add = 0; B.wear = .2+.7*hash(B.id, 5); B.fin = 0; B.col = lin(pal[Math.floor(hash(B.id, 2)*5)], K); B.col2 = B.col; B.balHint = 0; B.adr = []; B.ri = null; }
       if (B.year > 2005 && B.era !== 'shed') B.wear = Math.min(B.wear, .15);
+      // the city's list knows many low houses with one floor and a height of 7.5 m (its value for "not measured"): sheds get the height of a shed, the others the floors that fit under their roof, so no blind wall stands over the ground floor
+      if (B.f === 1 && B.h > 6.2 && !B.lm && !B.deck && !B.skip) { if (B.era === 'shed' && !B.shops && Math.abs(B.h-7.5) < .02) B.h = 3.1+1.1*hash(B.id, 9); else B.f = 1+Math.max(1, Math.round((B.h-.95-3.7)/3.15)); }
       const ar = B.f > 1 && !B.skip && !B.lm && B.play && ARCADES[B.mid], pa = ar && this.passage(B, ar) || null; B.arc = pa; if (pa) { B.shops = true; B.pil = false; }
       const tower = B.tower = B.f >= 14, par = B.par = tower ? 3.4 : pa ? .6 : B.f > 1 ? .95 : .4, top = B.h, f = Math.max(1, B.f), gf = B.gf = pa ? pa.h || clamp(top-par-(f-1)*2.85, 3.8, 4.6) : f === 1 ? Math.max(2.6, top-par) : (B.shops || tower || B.com) ? Math.min(4.2, Math.max(3.4, top-par-(f-1)*3.2)) : clamp(top-par-(f-1)*3.05, 2.75, 3.4); B.fh = f > 1 ? (top-par-gf)/(f-1) : 3.2;
       // which grammar: a house, or a repeating row recipe
@@ -381,7 +384,8 @@ export class Buildings {
       emissive:`totalEmissiveRadiance+=gEm;`,
       // glass mirrors the sky above a soft skyline of blocks and the darker street below it
       final:`if(gM.r>.02){ float gR=max(gM.r,smoothstep(.15,.24,gM.r)); vec3 rv=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix); float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.); float az=atan(rv.z,rv.x)*7.6394,i=floor(az),q=az-i,aw=clamp(fwidth(az)*1.5,.06,.9); aw=aw>.89?.5:aw; vec2 h=vec2(hash11(mod(i,48.)*1.73+2.1),hash11(mod(i+1.,48.)*1.73+2.1)); float hb=mix(h.x,h.y,smoothstep(1.-aw,1.,q)),sk=(.015+.26*hb*hb)*exp(-gWP.y*.011),sw=.012+.05*(1.-hb)+min(fwidth(rv.y)*2.,.12); float up=smoothstep(sk-sw,sk+sw,rv.y); vec3 cityC=uFogCol*mix(vec3(.62,.61,.60),vec3(.24,.235,.23),smoothstep(0.,.42,sk-rv.y))*(.86+.28*hb)*mix(vec3(1.05,1.,.93),vec3(.95,1.,1.05),h.x);
-        float bs=gR*(.05+.20*gCw+.80*fr); vec3 R0=reflectedLight.indirectSpecular; outgoingLight-=R0*gR; outgoingLight+=mix(cityC*bs,mix(uFogCol*1.08,R0/max(material.specularColor.g+fr*.8,.05),.55)*bs,up)*mix(vec3(1.),vec3(.86,.95,1.04),gCw); }` });
+        float bs=gR*(.05+.17*gCw+.80*fr); vec3 R0=reflectedLight.indirectSpecular,sC=mix(uFogCol*1.08,R0/max(material.specularColor.g+fr*.8,.05),.55); outgoingLight-=R0*smoothstep(.04,.45,gM.r); /* the mirrored sky: paler than the sky itself, with soft clouds, so a big pane is never one flat blue */ sC=mix(sC,vec3(dot(sC,vec3(.25,.60,.15))),.52); if(uNight<.6){ vec2 cp=rv.xz/(max(rv.y,0.)+.32)*.23; float cn=texture(uNs,cp).r*.62+texture(uNs,cp*2.7+.37).r*.38; sC*=mix(1.,mix(.74,1.42,smoothstep(.40,.64,cn)),1.-uNight/.6); }
+        outgoingLight+=mix(cityC*bs,sC*bs,up)*mix(vec3(1.),vec3(.93,.98,1.01),gCw); }` });
   }
   /** balconies, parapets, columns, roofs. Layers 0..31 of the surface atlas, 200 matt, 201 satin, 202 metal; transparent variant: 240 bars, 241 glass, 242 net */
   trimMat(tr) {

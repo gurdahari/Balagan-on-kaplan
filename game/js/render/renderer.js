@@ -13,7 +13,7 @@ const pass = (fs, uniforms, defines) => new THREE.RawShaderMaterial({ glslVersio
 const DEPTH = `uniform sampler2D tDepth; uniform vec4 uProj; uniform vec2 uNF; float lin(vec2 u){ float z=texture(tDepth,u).r; return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); } vec3 vpos(vec2 u){ float z=lin(u); return vec3((u*2.-1.)*uProj.xy*z,-z); }`;
 export class Renderer {
   constructor(canvas, preset, over = {}) {
-    this.canvas = canvas; this.q = { ...PRESETS[preset], ...over }; this.preset = preset; Q.cascades = this.q.cascades; Q.interiors = this.q.interiors; Q.relief = this.q.relief; Q.crisp = !this.q.msaa;
+    this.canvas = canvas; this.q = { ...PRESETS[preset], ...over }; this.preset = preset; Q.cascades = this.q.cascades; Q.interiors = this.q.interiors; Q.relief = this.q.relief; Q.crisp = !this.q.msaa; Q.fine = preset === 'low' ? 0 : 1;
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance', stencil:false, alpha:false }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.BasicShadowMap; r.shadowMap.autoUpdate = true; r.info.autoReset = false; r.setPixelRatio(1);
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(60, 1, .12, 5200); this.scene.add(this.cam); this.scene.fog = new THREE.FogExp2(0xaabbcc, .0004);
     this.dyn = 1; this.fsCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2)); this.quad.frustumCulled = false; this.fsScene = new THREE.Scene(); this.fsScene.add(this.quad);
