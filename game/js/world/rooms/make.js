@@ -9,7 +9,7 @@ export class Make {
   /** n = which attempt: another number gives another layout of the same shop */
   constructor(p, e, q = 1, n = 0) {
     this.p = p; this.e = e; this.q = q; this.br = brand(e); this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.ft = Math.max(FT, ...p.holes.map(k => k.F.ft || 0)); this.z1 = -this.ft; this.z0 = -p.d; this.r = rng(e.id*13+5+n*7919);
-    this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = (k.F.gap || k.F.doors.flatMap(d => [d[0], d[1]])).map(v => k.x+v*k.sx); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
+    this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.halos = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = (k.F.gap || k.F.doors.flatMap(d => [d[0], d[1]])).map(v => k.x+v*k.sx); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
   }
   pick(a) { return a[Math.floor(this.r()*a.length)]; }
   range(a, b) { return a+(b-a)*this.r(); }
@@ -19,6 +19,8 @@ export class Make {
   on(side, c, out = 0, y = 0) { return side === 'L' ? this.at(this.x0+out, y, c, Math.PI/2) : side === 'R' ? this.at(this.x1-out, y, c, -Math.PI/2) : side === 'B' ? this.at(c, y, this.z0+out, 0) : this.at(c, y, this.z1-out, Math.PI); }
   /** solid box in the present place; mat for damage and steps; thin = the camera looks through */
   hit(x0, y0, z0, x1, y1, z1, mat = 'wood', o = {}) { const c = this.g.world((x0+x1)/2, (y0+y1)/2, (z0+z1)/2); this.hits.push({ x:c[0], y:c[1], z:c[2], hx:(x1-x0)/2, hy:(y1-y0)/2, hz:(z1-z0)/2, yaw:this.yaw, mat, ...o }); return this; }
+  /** soft light around a lamp: size in metres, colour, strength */
+  halo(x, y, z, size, col, k) { const c = this.g.world(x, y, z), q = lin(col); this.halos.push(c[0], c[1], c[2], size, q[0]*k, q[1]*k, q[2]*k); return this; }
   lamp(x, y, z, k = 1, narrow = 1) { const c = this.g.world(x, y, z); this.lamps.push(c[0], c[1], c[2], k, narrow); return this; }
   /** place where somebody stands or does something, seen in the present place; yaw 0 = looks along +z */
   spot(name, x, z, yaw = 0, o = {}) { const c = this.g.world(x, o.y || 0, z), s = { name, x:c[0], y:c[1], z:c[2], yaw:this.yaw+yaw, ...o }; this.spots.push(s); return s; }
@@ -29,7 +31,7 @@ export class Make {
   // ------------------------------------------------------------------ trying out
   /** builds a piece and keeps it only when it stands in nothing else and everything stays within reach of the doors; returns whether it stayed */
   put(f) {
-    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost; }
+    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.halos, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost; }
     if (ok) { this.lost = q; return true; } L.forEach((a, i) => { a.length = n[i]; }); g.n = k[0]; g.m = k[1]; l.n = k[2]; l.m = k[3]; return false;
   }
   /** does something from number k on stand in something that was there before? */
