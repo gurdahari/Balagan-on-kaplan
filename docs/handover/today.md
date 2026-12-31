@@ -1,7 +1,8 @@
 # Handover: today (which businesses really stand where)
 
-State of 2026-12-30, about 16:45 UTC. Step 1 is done: businesses of the core area (451 signs, 304 of them looked at), the
-institutions and the tenants of the office towers. The look of the streets and "what is hot this month" have not been started.
+State of 2026-12-31, about 04:00 UTC. Done: businesses of the core area (451 signs, 304 of them looked at), the institutions,
+the tenants of the office towers, real brands, **the Azrieli mall and Sarona Market with their real shops, boards on the houses
+of Sarona and at Habima, no invented shop names in the streets any more**. "What is hot this month" has not been started.
 
 ## Files
 
@@ -14,6 +15,24 @@ institutions and the tenants of the office towers. The look of the streets and "
   The first three come from the malls' own pages, TLV Mall only from search extracts. Kind `food` = exact kind not known.
 - `tools/map/fresh.py [days] [--street NAME] [--n 40] [--all]`: what was never checked or not for 60 days, nearest to
   Habima first. Start the next round with it.
+
+## Real shops in the houses made by hand (31 Dec)
+
+- `tools/landmarks/real_shops.py`: `AZRIELI` (unit of the mall -> brand or name), `MARKET` (stall of Sarona Market), `ROOMS` (the six
+  rooms of the Sarona houses and the kiosk), `TENANTS` (boards on the houses of Sarona that stay shut: door number and name).
+  After a change: `python azrieli.py` (36 s) | `sarona_market.py` (12 s) | `sarona.py` (6 s) in `tools/landmarks`, then **always**
+  `node tools/landmarks/far.mjs`: the game reads names, doors and signs of all places from `far.pack.json`.
+- `game/data/wallsigns.js`: boards without a model: `WALLS` on houses of the city, `LM` on hand-made ones (Babka at Habima,
+  CROÛTE at Tarsat 4). World: `inside.js` (constructor of `Inside`).
+- Sarona, not certain: who sits in Kaplan 22, 24, 30 and Mendler 3 (only what the room is stands there: restaurant, visitor centre,
+  Heritage Sites Council, design studio); the visitor centre is really at Mendler 14, a house without a room.
+
+## Fronts of which nobody knows who is there
+
+`MADE` in `game/data/shops.js` holds plain trades only (barber, grocery, laundry, keys cut ...), no invented names, no bars and
+restaurants; `VACANT` (12 %) stands for rent, `SHUTTERED` (12 %) has the shutter down. Table `take` in `places_fix.json`: hairdressers,
+beauty, tattoo, yoga, dance, vets, music schools, clubs of the open map data, chosen by eye (no single doctors, no adult venues).
+`python places.py --lost` lists businesses that find no house front (most sit inside Azrieli, Dizengoff Center, Gan HaIr).
 
 ## Changing a sign
 

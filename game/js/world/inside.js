@@ -9,6 +9,7 @@ import { gendered } from '../actors/people.js';
 import { Signs, signsReady, marksReady } from './signs.js';
 import { BRANDS } from '../../data/brands.js';
 import * as D from '../../data/mall.js';
+import { LM } from '../../data/wallsigns.js';
 const any = L => L[Math.floor(Math.random()*L.length)], tr = o => o[lang() === 'en' ? 'en' : 'he'], rgb = h => [1,3,5].map(i => (parseInt(h.slice(i, i+2), 16)/255)**2.2);
 const CAP = { low:70, medium:150, high:230, ultra:310 }, FAR = { low:46, medium:60, high:76, ultra:92 }, VS = .5, UB = { value:0 };
 const BAGS = [[.92,.90,.86],[.10,.10,.12],[.72,.12,.12],[.12,.30,.52],[.86,.62,.18],[.55,.70,.62],[.86,.52,.62]];
@@ -168,7 +169,9 @@ class Place {
 // ------------------------------------------------------------------ all places
 export class Inside {
   constructor(g) {
-    this.g = g; this.clock = 0; this.k = 0; this.quiet = 0; this.cry = 0; this.t = 0; this.gear(); this.places = g.landmarks.list.filter(L => D.PLACES[L.id] && L.meta.spots?.length).map(L => new Place(this, L)); for (const L of g.landmarks.list) if (!D.PLACES[L.id] && L.meta.stairs?.length) { const o = belts(L.meta.stairs.map(r => new Stair(r, L))); g.R.scene.add(o); L.parts.push({ o, near:0, far:135 }); }
+    this.g = g; this.clock = 0; this.k = 0; this.quiet = 0; this.cry = 0; this.t = 0; this.gear(); this.places = g.landmarks.list.filter(L => D.PLACES[L.id] && L.meta.spots?.length).map(L => new Place(this, L));
+    Promise.all([signsReady, marksReady]).then(() => { for (const L of g.landmarks.list) if (LM[L.id] && Signs.ok) { const S = new Signs(); for (const w of LM[L.id]) S.wall(w.x+w.n[0]*.03, L.h+w.h, -w.y-w.n[1]*.03, Math.atan2(w.n[0], -w.n[1]), w); for (const o of S.build()) { g.R.scene.add(o); L.parts.push({ o, near:0, far:160 }); } } });
+    for (const L of g.landmarks.list) if (!D.PLACES[L.id] && L.meta.stairs?.length) { const o = belts(L.meta.stairs.map(r => new Stair(r, L))); g.R.scene.add(o); L.parts.push({ o, near:0, far:135 }); }
     g.on('harm', e => { if (e.by !== 'player') return; const q = this.of(e.p); if (q) q.alarm(e.p.x, e.p.y ?? g.player.pos.y, e.p.z); }); g.on('bump', (p, a) => { if (p.home && Math.random() < .6) p.speak(any(D.BUMPED), 2000); });
   }
   get n() { let n = 0; for (const q of this.places) n += q.list.length; return n; }

@@ -40,7 +40,7 @@ from PIL import Image
 from mark import cell, save, PAD
 from brands_png import sources, load, trim, unground
 src = sources(); mono = set(); things = [r for r in csv.DictReader(open(D+'/brands_things.tsv', encoding='utf8'), delimiter='\t', quoting=csv.QUOTE_NONE)]
-STICK = {'wolt', 'tenbis', 'cibus', 'visa', 'mastercard'}                     # stickers on the doors: small, in the atlas of the shops too
+STICK = {'wolt', 'tenbis', 'cibus', 'visa', 'mastercard', 'isracard', 'max', 'amex', 'bit', 'googlepay', 'applepay'}                     # stickers on the doors: small, in the atlas of the shops too
 def pack(ids, name, W, big, mid, low, small=()):
     """marks of `ids` (and their symbols id.s) into one atlas: width big for words, mid for short ones, height low for symbols; `small` = 64 px high"""
     cells = {}; at = {}; x = y = h = 0
