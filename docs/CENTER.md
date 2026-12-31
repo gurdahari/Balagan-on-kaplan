@@ -37,7 +37,11 @@ Shops Sun-Thu 10-22, Fri 9-15, Saturday night till 01. Shabbat shut, only the pa
 - **Hours** (`CenterIn.busy/shut/night/duty`): people by the hour, 0 on Shabbat; grilles (`GRILLES`) close the galleries behind the gates when the house is shut, a second set closes gate 5 and the way to gate 7 at night only. Friday the house stays open until 17:24 because the food market runs until 17.
 - **Guards** at gates 1, 3, 5, 7 of A and at the gates of B; at gates 3 and 5 a detector arch and a table: `E` = open the bag.
 - **Food market** (`House.fair`, `CenterIn.market`): eight stands in the hall of building B, floor -1, Thursday 12-20 and Friday 10-17, with sellers and food one can buy. A mesh of its own, hidden and without colliders on other days.
-- **Roof garden** (`center_garden.py`): eight beds, greenhouse with the learning farm in water, five beehives behind a fence, insect hotel, compost, young trees. Way up: door in the outer gallery of B on floor 3, or by car over the ramp and the north bridge.
+- **Roof garden** (`center_garden.py`): eight beds, greenhouse with the learning farm in water, five beehives behind a fence, insect hotel, compost, young trees, two benches. Way up: door in the outer gallery of B on floor 3, or by car over the ramp and the north bridge.
+
+- **Elephant bridge** (end of `center_garden.py`): elephant with a slide as its trunk on the upper gallery of the south bridge.
+- **Cinema:** foyer of Lev (building A, floor 3) is the room kind `cinema` in `world/rooms/kinds_eat.js`: popcorn, what runs tonight, doors to the halls. The halls themselves are not built.
+- **Needle triangles:** the borders of the plan carry points closer together than a finger; cut into triangles they gave 16,000 triangles without area on which a body got caught. `House.__init__` smooths every floor first (`clean`), `tidy()` throws away the rest, `sweep()` takes ways for people out of walls and from under moving stairs.
 
 ### Build and test
 ```
@@ -48,7 +52,7 @@ python center_in.py A B          # inside with baked light, 13 s (-dark without 
 python center_plan.py -write     # shop table of this file
 node far.mjs                     # after every new pack
 node center_flood.mjs [A|B] -v   # 20 s without the game: does water find a hole, a fall, a place out of reach?
-node ../test/center.mjs [A|B] -v -shops    # with the real player: all ways, all gates, the hours, every shop
+node ../test/center.mjs [A|B] -v -shops    # with the real player: all ways, bridges, passages, all gates, the hours, every shop (100 s)
 ```
 A step of 0.8 m down from a planter in the hall is the only fall that may be reported.
 

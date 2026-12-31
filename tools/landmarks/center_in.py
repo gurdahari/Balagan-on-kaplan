@@ -394,6 +394,7 @@ class House:
             for k in (-1, 1): g.box(POST, .065, k*.41, .03, .04, .79, 2.18); g.box(DARKSTEEL, .10, k*.12, .95, .03, .04, .30)
             c = m.pt((.062, 0, 2.62)); m.extra['labels'] = [dict(he='לגינה שעל הגג · שער 10', en='ROOF GARDEN · GATE 10', p=[round(c[0]-m.ox, 2), round(c[2], 2), round(m.oy-c[1], 2)], a=m.yaw(a), w=2.2, h=.55)]; m.spot('lift', .95, 0, 0, pi, to=up, he='לגינה שעל הגג', en='To the roof garden'); dn = m.pt((1.0, 0, .02))
         with m.at(up[0], up[1], 13.2, GA): m.spot('lift', 0, 0, 0, pi, to=dn, he='חזרה לסנטר, קומה 3', en='Back to the mall, floor 3')
+        with m.at(-996.5, 325., 13.2, GA): [m.spot('seat', x+e, -5.75, .45, pi/2) for x in (11.2, 16.4) for e in (-.45, .45)]          # the benches of the garden
     def fair(s):
         """food market of Thursday and Friday: stands in the hall, a part of its own that world/centerin.js shows only in those hours. Made after the light is baked, so it leaves no shadow on the empty floor"""
         import furniture as fu
