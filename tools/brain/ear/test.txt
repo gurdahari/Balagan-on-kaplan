@@ -1,0 +1,47 @@
+greet|היייי;שלוםם;אהלן מה העניינים;הי מותק;ערב טוב לכולם;יו מה קורה;בוקר טובב;שלום שלום;heyyy;hello sir;good evning;howdy;hii
+howru|מה נש;מה שלומך היום;נו איך מרגישים;הכל בסדר אצלך;למה הפרצוף הזה;איך עובר היום;את נראית עצובה;how are u;hows life;u ok?;you look sad;how you doin
+bye|טוב ביי;יאללה זזתי;אני הולך הביתה ביי;נדבר;צריך לזוז להתראות;לילה טוב ותודה;bye bye;ok gotta go;cya;good bye friend
+thanks|תודהה;תודה נשמה;וואו תודה ענקית;איזה מלאך תודה;תודה שעזרת לי;ממש מעריך;thx;thanks a lot man;thank u so much;ty
+sorry|סליחהה;מצטער אחי;לא היתה כוונה;אני כל כך מצטערת;תסלחי לי בבקשה;פישלתי סליחה;טעות שלי;sry;im so sorry;sorry about that;my mistake
+praise|אתה גבר;איזה תותחית;מגניב הז'קט שלך;את פשוט מהממת;אתה בנאדם טוב;וואו אתה חכם;החולצה שלך יפה;כל הכבוד;you are awesome;nice jacket;ur cool;you did great;great hair
+flirt|בא לך לשתות משהו איתי הערב רק שנינו;יש מצב למספר;את ממש יפה;אתה פנוי הערב;אפשר להכיר;יש לך בן זוג;התאהבתי;wanna go on a date;ur so hot;can i have ur number;are you seeing anyone;kiss me
+askjoke|בדיחה;ספר בדיחה אחי;תגיד משהו שיצחיק אותי;יש לך איזה בדיחה טובה;joke please;tell me something funny;make me laff
+joke|אתה מכיר את הבדיחה על החומוס;סתם צוחק;נכנס כלב לבר;מה ההבדל בין פיל לפסנתר;two guys walk into a bar;im just kidding bro;knock knock
+laugh|חחחחח;חחח אתה קורע;מת עליך חחח;צחקתי בקול;hahahah;lol good one;rofl
+insult|יא מטומטם;איזה אידיוט אתה;סתום;אתה סתם אפס;יא טמבל;מכוערת;חתיכת דביל;אתה טיפש;לך לעזאזל;יא חמור;אתה מסריח מזיעה;איזה לוזר;fuck you;you stupid idiot;ur ugly;shut your mouth;what a moron;you are trash;dumbass
+threat|אני אהרוג אותך;אני יפרק אותך;תיזהר יש לי סכין;עוד מילה ואני מפוצץ אותך;בא לך מכות;אתה תשלם על זה;אני אשבור לך ת'עצמות;תן לי את הכסף עכשיו או שאני יורה;i will kill u;ill smash your face;give me your money or i shoot;you want to fight me;youre gonna regret this
+askway|איפה יש פה בית קפה;איך מגיעים לקפלן;איפה השירותים;יש פה סופר קרוב;איפה עזריאלי;הלכתי לאיבוד תעזור לי;לאיזה כיוון הים;איפה יש כספומט;איך הולכים לדיזנגוף מפה;where is the bank;how do i get to azrieli;is there a toilet here;im lost;which way to habima;wheres the nearest pharmacy
+asktime|מה השעהה;יש לך את השעה;איזה יום;מה התאריך היום;whats the time;what day is today;do u know what time it is
+askname|מה השם;איך קוראים לך אחי;מי אתה בכלל;ומה שמך;ur name?;who r u;whats ur name;may i know your name
+askjob|במה אתה עובד אחי;מה אתה עושה בחיים שלך;איפה את עובדת;אתה עובד במשהו;מה העבודה שלך;what do u do for work;whats your job;you work around here?;where do u work
+asklife|איפה אתה גר;מאיפה הגעת;לאן ממהרים;בן כמה אתה;יש לך ילדים;אתה נשוי;מה את עושה כאן;ספר קצת על עצמך;לאן את הולכת עכשיו;where u from;where are you headed;how old r u;are u married;tell me about your life;what are u doing here
+askopinion|מה דעתך על הממשלה;מה אתה חושב על יוקר המחיה;אתה אוהב חומוס;מה עם הרכבת הקלה;איך הפקקים היום;אתה בעד הרפורמה;מה אתה אומר על ההפגנות;בוא נדבר על כדורגל;מה הקטע עם הקורקינטים;מה את חושבת על תל אביב;what do you think of the protest;do u like coffee;what about the rent here;your opinion about dogs;lets talk about music;do you like living in tel aviv;what do you think about ai
+why|למהה;אבל למה;מה הכוונה;לא מבין;תסביר לי;מה אתה רוצה להגיד;why tho;what does that mean;i dont understand;but why
+more|תמשיך לדבר;נו ומה קרה;ספר עוד;ואז;ומה עוד;עוד אחד;tell me more pls;and then?;go on im listening;keep talking
+askwhat|מה הולך כאן;מה קרה;מה כל המהומה;ראית מה קרה שם;מה עושים כולם פה;למה השוטרים פה;מי צרח;what happend;whats going on here;what is this crowd;did u see what happened;why are people running
+askhelp|תעזרו לי;אני צריך עזרה דחוף;אפשר להשתמש בטלפון שלך;תקרא לאמבולנס;אני פצוע תעזור לי;אפשר טובה;מישהו יכול לעזור לי;help;pls help me;can u do me a favor;i need a doctor;call 911
+askmoney|יש לך חמש שקל;תן לי קצת כסף;אפשר עשרה שקלים לאוטובוס;יש סיגריה;תלווה לי כסף;חסר לי שקל;got any change;can u give me some money;lend me 50;can i bum a smoke
+offer|קח את זה;הנה כסף;אני מזמין אותך לבירה;קחי מתנה ממני;רוצה קצת מהסנדוויץ שלי;זה בשבילך אחי;take this;here is 20 shekels;let me buy you a drink;want some of my food;this is a present for you
+offerhelp|אתה צריך עזרה;אפשר לעזור במשהו;בוא אעזור לך עם השקיות;כואב לך איפשהו;את בסדר צריכה משהו;do u need any help;let me help you with that;should i call a doctor;can i do something for you
+buy|כמה עולה;כמה זה;אפשר לקבל תפריט;תן לי קפה אחד;אפשר לשלם;יש לכם משהו קר;אני רוצה לקנות את זה;how much;can i get a coffee;the menu please;i want to buy this;do you take cards
+agree|כןן;צודקת;נכון מאוד;סבבה אחי;ברור שכן;מסכים איתך;בדיוק מה שחשבתי;yeah;yes sure;u r right;exactly;ok fine
+disagree|ממש לא;מה פתאוםם;אתה טועה לגמרי;שטויות במיץ;לא מסכימה;זה לא נכון בכלל;לא לא ולא;nah;thats not true;no way man;i dont think so;youre wrong
+calm|תירגע אחי;הכל בסדר אל תפחד;רגע רגע תנשום;די נו לא נורא;אל תדאגי יהיה טוב;בלי עצבים;chill;calm down man;its all good dont worry;take it easy
+complain|נמאס לי מהפקקים;אין לי כוח לעיר הזאת;הכל יקר פה נמאס;איזה סיוט;מעצבן אותי הרעש;החיים קשים והכל יקר;אני שונא את העבודה שלי;so expensive here;i hate this traffic;im so tired of this city;this is awful;ugh i hate mondays
+like|אני מת על פלאפל;אני אוהבת כלבים;אין כמו הים;בא לי קפה;חומוס זה החיים;i love hummus;music is the best;i really love this city;cats are the best
+brag|אני המלך של העיר;אתה בכלל יודע מי אני;אני הכי חזק פה;יש לי הרבה כסף;אני כוכב;i own this town;im a legend;im the richest guy here;everyone knows me
+sad|אני עצוב;אין לי אף אחד;הלב שלי שבור;החברה שלי עזבה אותי;אני ממש בודדה;קשה לי בחיים;בא לי למות מרוב עצב;im so lonely;i feel sad today;my wife left me;im depressed;i have nobody
+confess|גנבתי את האוטו הזה;אני חייב לספר לך סוד;הרגתי מישהו;המשטרה מחפשת אותי;זה אני שברתי את זה;עשיתי טעות נוראית;i stole this car;the cops are after me;can you keep a secret;it was me who did it;i killed somebody
+warn|תיזהר אוטו;משטרה מגיעה תברחו;זהירות מאחור;לא כדאי ללכת לשם;יש פה מישהו עם אקדח;watch ur back;careful with the car;cops are coming run;dont go in there
+goaway|תעזוב אותי בשקט;לך מכאן;עופי ממני;זוז הצידה;תתרחק ממני;אל תיגע בי;די כבר תפסיק;leave me alone dude;get away from me;move it;get out of my way;stop following me
+invite|בוא נלך לשתות;רוצה לבוא איתי;בואי נטייל;בוא תראה משהו;בוא נשב על ספסל;נלך ביחד;come on lets go;wanna hang out;come with me to the protest;let's go get food;join me
+perform|תרקוד לי;תשירי שיר;תן לי חיבוק;בוא נרקוד ביחד;תעשה פעלול;dance for me;sing a song;gimme a hug;dance with me now;high 5
+photo|אפשר להצטלם איתך;בוא סלפי;אני יכול לצלם אותך;תחייכו למצלמה;selfie?;can i take a picture with you;smile for the camera;take a photo of me
+whatlook|מה אתה מסתכל עליי;מה אתה בוהה;יש לך בעיה;מה יש לך;מה אתה רוצה ממני יא;what are u looking at;what do u want from me;you got a problem?;why do you stare at me
+askreal|אתה בוט;זה משחק מחשב נכון;אתה בן אדם או מחשב;אתה מבין שאתה דמות במשחק;אתה בכלל קיים;are you a robot;u r an npc;is this gta;are you human;do you know youre in a game
+askme|אתה זוכר אותי מאתמול;מה אתה חושב עלי;איך אני נראית היום;אתה מכיר אותי מאיפשהו;אתה כועס עלי;do u remember me;what do u think about me;how do i look today;do we know each other;are you mad at me
+wish|שבת שלוםם;חג חנוכה שמח;מזל טוב לך;המון בהצלחה;בתאבון;happy new year;good luck man;happy bday;have a nice weekend;congrats
+curse|שיט;פאקק;איזה באסהה;אוף נו;לכל הרוחות;damn it;oh shit;wtf;holy crap
+slogan|דמוקרטיה או מרד;ביבי מלך ישראל;בושה בושה בושה;בחירות עכשיווו;די לכיבושש;העם דורש צדק;freedom now;shame on the government;we want elections;democracy forever
+weird|אני עגבנייה;הפיל שלי טס לירח;אני רוח רפאים;שוקולד על הראש;גגגג;בלבלבל;im a pineapple;the moon is watching us;i have a dinosaur at home;asdfgh;i am the ghost of a sandwich
+statement|היה פקק באיילון היום;השכירות עלתה שוב;יש הרבה חתולים ברחוב הזה;הלכתי להפגנה אתמול;אכלתי פלאפל עכשיו;התחלתי עבודה חדשה;there was a huge traffic jam;i got a new dog;it rains a lot today;i saw a good movie yesterday;my landlord raised the rent

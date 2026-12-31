@@ -1,0 +1,174 @@
+# pu_ulpan
+למדתי עברית מהאפליקציה. ידעתי להגיד ״הדוב שותה חלב״. לא היה לי דוב. // I learned Hebrew from an app. I could say "the bear drinks milk". I had no bear. // .3
+המילה הכי קשה היא ״תכלס״. אומרים אותה, ואז לא אומרים כלום. // The hardest word is "tachles", getting to the point. They say it, and then they say nothing. // .3
+בבנק הבינו אותי! הם אמרו לא, אבל הבינו! // At the bank they understood me! They said no, but they understood! // .5
+בעלי צרפתי, אני מאודסה, אנחנו רבים בעברית. זה הוגן. // My husband is French, I'm from Odessa, we quarrel in Hebrew. It's fair. // .3 f
+שולה אומרת: אל תגידו תודה על כל דבר, ידעו שאתם חדשים. // Shula says: don't say thank you for everything, they'll know you're new. // .2
+# pu_flat
+שש־עשרה איש על שלושים ושניים מטר. זה כבר מפלגה. // Sixteen people for thirty-two metres. That's practically a political party. // .4
+״מושקעת״ זה אומר שיש ברז. ״פוטנציאל״ זה אומר שאין. // "Well kept" means there's a tap. "Potential" means there isn't. // .3
+אני {מוכן|מוכנה} להציע מעל המחיר. ההורים שלי פחות. // I'm ready to offer above the price. My parents less so. // .4
+יש פה מישהו מקומה ראשונה? יש אצלכם עובש? תגידו לי בלחש. // Is there anybody here from the first floor? Have you got mould? Whisper it to me. // .3
+ראיתי היום שלוש דירות. באחת גר מישהו, והוא לא ידע שבאנו. // I saw three flats today. Somebody lived in one of them, and nobody had told him. // .4
+אנחנו לא זוג, אנחנו רק מנסים להיראות כמו שתי משכורות. // We're not a couple, we're only trying to look like two salaries. // .3
+המרפסת סגורה, הנוף פתוח, הארנק גמור. // The balcony is closed in, the view is open, the wallet is done for. // .3
+# pu_house
+אני לא {משתמש|משתמשת} במעלית, למה שאשלם? אני {משתמש|משתמשת} בה רק כשיש לי שקיות. // I don't use the lift, why should I pay? I only use it when I've got bags. // .6
+מי שם אופניים בחדר מדרגות? אני {שואל|שואלת} בפעם השלישית, ובפעם הרביעית אני כבר {רוכב|רוכבת}. // Who keeps a bicycle on the stairs? I'm asking for the third time, and the fourth time I'll ride it. // .7
+ההצעה הזאת לצבוע בתכלת. תכלת! אנחנו לא בריכה! // This idea of painting it light blue. Light blue! We're not a swimming pool! // .7
+בואו נצביע. מי בעד שנצביע? לא על זה! // Let's vote. Who's in favour of voting? Not on that! // .6
+שבע שנים אנחנו שכנים, והיום גיליתי שיש לו שם פרטי. // Seven years we've been neighbours, and today I found out he has a first name. // .4
+הדוד מטפטף אצלי, אבל הוא שלו. מי מטפטף פה בעצם? // The boiler drips in my flat, but it belongs to him. So who's dripping here, really? // .5
+# pu_queue
+מי האחרון? אני. לא, הוא. הוא רק הלך להביא את אחותו. // Who's last? I am. No, he is. He only went to fetch his sister. // .4
+התור לא ארוך, הוא רק עומד הרבה זמן באותו מקום. // The queue isn't long, it just stands in the same place for a long time. // .3
+שמרתי מקום לארבעה. הם שלושה, הרביעי זה התיק. // I'm keeping four places. They're three, the fourth is the bag. // .3
+מי שיוצא לא מסתכל לנו בעיניים. זה סימן טוב, האוכל טוב. // Those who come out don't look us in the eye. That's a good sign, the food is good. // .3
+אני בתור הזה כל כך הרבה זמן שכבר יש לי פה מועמד לראש ועד. // I've been in this queue so long that we've got a candidate for chairman. // .4
+עוד אחד כזה ש״רק להחזיר כוס״, ואני {פותח|פותחת} ועדת חקירה. // One more who's "just returning a cup" and I'm opening an inquiry. // .6
+# pu_party
+בפנים אי אפשר לדבר, בחוץ אסור לדבר. אז אנחנו לוחשים בצעקות. // Inside you can't talk, outside you mustn't. So we whisper at the top of our voices. // .4
+לא התכוונו לצאת הערב. אנחנו אף פעם לא מתכוונים. // We didn't mean to go out tonight. We never do. // .4
+בגילי יוצאים באחת־עשרה וחוזרים באחת־עשרה ורבע. // At my age you go out at eleven and come home at a quarter past. // .3
+המעיל שלי בפנים, התיק שלי אצל נועה, ונועה אצל האקס. // My coat's inside, my bag's with Noa, and Noa's with her ex. // .5
+אמרו לי שהמוזיקה פה טובה. לא אמרו לי שהיא בתוך השיניים. // They told me the music's good here. They didn't tell me I'd feel it in my teeth. // .4
+מי עובד מחר בשמונה? כולם. ומי הולך הביתה? אף אחד. // Who's working tomorrow at eight? Everybody. And who's going home? Nobody. // .5
+# pu_work
+אני בין שתי שיחות. האמת, אני בשתיהן. // I'm between two calls. To be honest, I'm in both. // .4
+המשרד זה מצב רוח. המצב רוח שלי צריך שקע. // The office is a state of mind. My state of mind needs a socket. // .3
+שלושה קפה, ארבע פגישות, אפס עבודה. יום מצוין. // Three coffees, four meetings, no work. An excellent day. // .3
+פיטרו חצי צוות, והחצי השני קיבל את העוגה. // They fired half the team, and the other half got the cake. // .4
+הבוס כתב ״מתי שנוח לך״. זה אומר אתמול. // The boss wrote "whenever suits you". That means yesterday. // .4
+אם אני {סוגר|סוגרת} את המחשב, אני {מובטל|מובטלת}. אם הוא פתוח, אני {יזם|יזמית}. // If I close the laptop I'm unemployed. As long as it's open I'm an entrepreneur. // .3
+# pu_coffee
+הפוך קטן, חלב שיבולת, וכל הרכילות של הרחוב. להשאיר עודף. // Small latte, oat milk, and all the gossip of the street. Keep the change. // .3
+מי שיושב פה מספיק זמן, רואה את כל האקסים שלו. // Sit here long enough and you'll see all your exes. // .3
+הקיוסק הזה ראה שמונה ראשי עירייה. אחד מהם היה חייב כסף. // This kiosk has seen eight mayors. One of them owed it money. // .3
+לא באתי לקפה, באתי שיראו אותי שותה קפה. // I didn't come for coffee, I came to be seen drinking it. // .3
+מאז שהעלו לשמונה־עשרה שקל, אני {לוגם|לוגמת} לאט יותר. // Since they raised it to eighteen shekels I sip more slowly. // .3
+# pu_market
+תן לי שתי עגבניות שמחות. לא, זאת בדיכאון. // Give me two happy tomatoes. No, that one's depressed. // .4
+אמרתי שאני רק {מסתכל|מסתכלת}. עכשיו יש לי סלק. למה יש לי סלק? // I said I was just looking. Now I've got beetroot. Why have I got beetroot? // .4
+הקונה הזאת מריחה כל מלון כאילו הוא חתן. // That customer smells every melon as if it were a bridegroom. // .3
+״אורגני״ זה עם בוץ. ״מהמשק״ זה עם בוץ וסיפור. // "Organic" is with mud. "Farm fresh" is with mud and a story. // .3
+הבאתי עגלה. בשבוע שעבר הבאתי גאווה, וחזרתי עם כאב גב. // I brought a trolley. Last week I brought my pride and went home with a bad back. // .3
+# pu_art
+אני לא {מבין|מבינה} את זה, אבל אני {מהנהן|מהנהנת} מצוין. // I don't understand it, but I'm an excellent nodder. // .3
+קראתי חצי. את החצי השני אני {משאיר|משאירה} לזקנה. // I've read half of it. I'm saving the other half for my old age. // .2
+יש פה הקדשה: ״לנורית, בתקווה״. הייתי {נותן|נותנת} הכול לדעת אם הצליח. // There's a dedication: "To Nurit, in hope". I'd give anything to know whether it worked. // .3
+ספר טוב מוצאים ברחוב. ספר רע מקבלים במתנה. // A good book you find in the street. A bad one you get as a present. // .2
+המוכר אמר שזה נדיר. יש פה שמונה כאלה. // The seller said it's rare. There are eight of them here. // .3
+# pu_silent
+מה? אני עם אוזניות! מה? // What? I've got headphones on! What? // .8
+אתה על כחול? עבור לאדום! עבור לאדום עכשיו! // Are you on blue? Switch to red! Switch to red now! // .8 to:m
+הורדתי את האוזניות רגע. זה נראה כמו פינוי. // I took the headphones off for a second. It looks like an evacuation. // .4
+הכי יפה זה כששלושים איש שרים פזמון וכל אחד פזמון אחר. // The best part is thirty people singing a chorus, each of them a different one. // .5
+# pu_sing
+אני לא {שר|שרה}. אני {מזיז|מזיזה} שפתיים בביטחון. // I don't sing. I move my lips with confidence. // .3
+השיר הזה! אבא שלי שר אותו בכל נסיעה, ואנחנו ביקשנו שיפסיק. // This song! My father sang it on every drive, and we begged him to stop. // .5
+תתחיל נמוך! אם תתחיל גבוה, נגמור אצל הווטרינר! // Start low! If you start high we'll end up at the vet's! // .6 to:m
+שרנו על ים, על חורשה ועל פלאפל. עכשיו כולם רעבים. // We sang about the sea, a grove and falafel. Now everybody's hungry. // .4
+יש פה מישהי עם קול כזה, שהחתולים הפסיקו לריב. // There's a woman here with such a voice that the cats stopped fighting. // .4
+# pu_bus
+האפליקציה אומרת שלוש דקות. היא אמרה את זה גם בסוכות. // The app says three minutes. It said so in the autumn as well. // .4
+ראיתי אותו! זה היה הוא! הוא היה ״לא בשירות״. // I saw it! That was it! It was "not in service". // .6
+אם אני {מדליק|מדליקה} סיגריה, הוא יבוא. זה חוק טבע, ואני לא {מעשן|מעשנת}. // If I light a cigarette it'll come. It's a law of nature, and I don't smoke. // .4
+ברגל כבר הייתי שם. אמרתי את זה גם אתמול, מפה, בעמידה. // On foot I'd be there by now. I said that yesterday too, standing right here. // .4
+שלושה יבואו ביחד. הם מפחדים לנסוע לבד. // Three will come together. They're afraid to drive alone. // .4
+הרכבת הקלה תפתור הכול. בגרסה שלי היא כבר פתרה. // The light rail will solve everything. In my head it already has. // .3
+# pu_courier
+קומה חמישית בלי מעלית, והטיפ היה ״תודה גבר״. // Fifth floor, no lift, and the tip was "thanks, man". // .5 m
+האפליקציה אומרת שאני כבר שם. האפליקציה אופטימית. // The app says I'm already there. The app is an optimist. // .3
+אני {מביא|מביאה} סושי למישהו שגר מעל סושי. לא {שופט|שופטת}. // I'm bringing sushi to somebody who lives above a sushi place. I'm not judging. // .3
+הכלב של שדרות חן שונא אותי אישית. // The dog on Chen Boulevard hates me personally. // .5
+לא חתמתי על גשם. חתמתי על ״שעות גמישות״. // I didn't sign up for rain. I signed up for "flexible hours". // .4
+הלקוח כתב ״כניסה מאחור״. מאחורי מה, אחי? מאחורי מה? // The customer wrote "entrance at the back". At the back of what, bro? Of what? // .6
+# pu_dogs
+הוא לא נושך, הוא רק מביע דעה. // He doesn't bite, he only expresses an opinion. // .4
+שנתיים אנחנו נפגשים פה, ואני {מכיר|מכירה} רק את השם של הכלב. // Two years we've been meeting here, and the only name I know is the dog's. // .3
+היא מעורבת: חצי בורדר קולי, חצי דודה שלי. // She's a mix: half border collie, half my aunt. // .3
+תראו אותם, מתחתנים. ואנחנו עוד לא החלפנו טלפונים. // Look at them, practically married. And we haven't even swapped phone numbers. // .4
+הוא אוכל יותר טוב ממני, וישן עליי, תרתי משמע. // He eats better than I do, and he sleeps on me, in every sense. // .3
+שחררתי אותו לשנייה! ״לשנייה״ זה הכינוי שלו עכשיו. // I let him off the lead for a second! "For a second" is his nickname now. // .5
+# pu_cats
+פסס־פסס… בואי, ג׳ינג׳ית. לא אתה, אתה כבר אכלת. // Psst, psst… come on, ginger girl. Not you, you've eaten. // .1
+זאת סימה, זה הרצל, וזה פקיד השומה. הוא תמיד מגיע אחרון. // That's Sima, that's Herzl, and that's the tax inspector. He always comes last. // .2
+השכן ״נגד״. שיהיה נגד. בחורף הוא מביא לי שאריות עוף, בשקט. // The neighbour is "against". Let him be. In winter he brings me leftover chicken, quietly. // .2
+שמונה־עשרה שנה אני {מאכיל|מאכילה} פה. הם לא אמרו תודה, אבל הם באים. // Eighteen years I've been feeding here. They've never said thank you, but they come. // .2 old
+# pu_faith
+אני לא דתי. אני רק תשיעי. // I'm not religious. I'm only the ninth. // .2 m
+נכנסתי לשאול איפה השירותים, ויצאתי אחרי מנחה. // I went in to ask for the toilet and came out after the afternoon prayer. // .3 m
+הגבאי סופר אותנו עם פסוק. זה יפה, וזה גם מתמטיקה. // The gabbai counts us with a verse. It's beautiful, and it's arithmetic. // .2 m
+התה פה טוב יותר מבית קפה, והוא בלי חלב שיבולת. // The tea here is better than in a cafe, and there's no oat milk. // .3 m
+אבא שלי עמד פה. עכשיו אני עומד פה. הרצפה מכירה. // My father stood here. Now I stand here. The floor knows us. // .1 m
+# pu_petition
+חתמתי על הכול: בעד העץ, נגד המגדל, ובעד שיהיה איפה לגור. // I've signed everything: for the tree, against the tower, and for having somewhere to live. // .4
+אני {גר|גרה} פה מול. מהחלון שלי רואים רק אותו, תודה לאל. // I live opposite. From my window you see nothing but this tree, thank God. // .3
+העירייה אמרה ״נבחן״. סבתא שלי אמרה ״נבחן״ כשהתכוונה ללא. // The city said "we'll look into it". My grandmother said that when she meant no. // .4
+אם כל מי שאמר ״כל הכבוד״ היה חותם, היינו כבר מפלגה. // If everybody who said "good for you" had signed, we'd be a party by now. // .4
+מי בעד שביל אופניים? ומי בעד הולכי רגל? ומי סתם בעד צעקות? // Who's for the cycle lane? Who's for pedestrians? And who's just for shouting? // .6
+# pu_camps
+אנחנו לא מסכימים על כלום, חוץ מזה שהקפה פה שרוף. // We don't agree on anything, except that the coffee here is burnt. // .3
+אמרתי מה שאני {חושב|חושבת}, ואף אחד לא קם. זה חדש. // I said what I think, and nobody got up and left. That's new. // .3
+בפעם הראשונה לא דיברנו. בפעם השנייה רבנו. עכשיו יש לנו תורנות עוגות. // The first time we didn't speak. The second time we quarrelled. Now we've got a cake rota. // .3
+הוא טועה, אבל הוא מוזג לי תה. קשה לשנוא מישהו שמוזג לך תה. // He's wrong, but he pours my tea. It's hard to hate somebody who pours your tea. // .3
+# pu_city
+חפרו פה בקיץ, סגרו בסתיו, ועכשיו מחפשים מה שכחו. // They dug here in summer, closed it in autumn, and now they're looking for what they forgot. // .4
+אחד חופר, שלושה מסתכלים. מי שעומד בצד, זה בהתנדבות. // One digs, three look on. Those of us at the side are volunteers. // .3
+על השלט כתוב ״בקרוב״. השלט פה כבר חמש שנים, יש לו זכויות. // The sign says "soon". It has been here for five years, it has rights by now. // .3
+אומרים צינור. אצלנו בבניין אומרים מנהרה לבית של מישהו. // They say it's a pipe. In our house they say it's a tunnel to somebody's home. // .3
+הרעש מתחיל בשבע. הפועלים מגיעים בשמונה. מה מרעיש בשבע? // The noise starts at seven. The workers come at eight. What makes the noise at seven? // .5
+# pu_shift
+אנחנו מנקים לפני שהעיר מתעוררת, והיא חושבת שהיא קמה נקייה. // We clean before the city wakes up, and it thinks it gets up clean. // .2
+אתמול מצאתי נעל אחת, כתר, ומכתב אהבה. את המכתב שמתי בחזרה. // Yesterday I found one shoe, a crown and a love letter. I put the letter back. // .2
+בשש בבוקר תל אביב שקטה. חבל שאף אחד לא מכיר אותה. // At six in the morning Tel Aviv is quiet. Pity nobody knows her like that. // .1
+אשתי קמה כשאני חוזר. אנחנו נפגשים על הקפה, כמו מאהבים. // My wife gets up when I come home. We meet over coffee, like lovers. // .2 m
+תגידו בוקר טוב. זה הכול. זה עולה פחות מקפה. // Say good morning. That's all. It costs less than a coffee. // .2
+# pu_chess
+שקט. הוא חושב. הוא חושב מאז ארוחת הבוקר. // Quiet. He's thinking. He's been thinking since breakfast. // .1 old
+ברוסיה היינו משחקים בשלג. הכלים קפאו, אז חשבנו יותר. // In Russia we played in the snow. The pieces froze, so we thought more. // .2 old
+אתה מקריב צריח? בשביל מה? אהה. בשביל זה. // You're sacrificing a rook? What for? Aha. For that. // .3 old to:m
+תיקו זה כמו נשיקה על הלחי. מנומס, ולא הולכים בגללו הביתה. // A draw is like a kiss on the cheek. Polite, and nobody goes home for it. // .2 old
+הבן שלי מתכנת. המחשב שלו משחק טוב, אבל לא שותה איתי תה. // My son is a programmer. His computer plays well, but it doesn't drink tea with me. // .2 old
+# pu_rain
+זה יפסיק עוד רגע. גם קודם אמרתי רגע, וגם קודם צדקתי. // It'll stop in a moment. I said a moment before too, and I was right then too. // .3
+יומיים גשם בשנה, ובשניהם אני עם נעלי בד. // Two days of rain a year, and on both of them I'm in canvas shoes. // .4
+יש לי מטרייה בבית, במשרד, ובאוטו של מישהי. לא פה. // I've got an umbrella at home, one at the office and one in somebody's car. Not here. // .3
+ככה מכירים שכנים: סוכך אחד, שבעה אנשים, עשר דקות. // That's how you meet neighbours: one awning, seven people, ten minutes. // .2
+איילון בטח הצף. אנחנו פה, עם בורקס. ניצחנו. // The Ayalon must be flooded. We're here, with burekas. We won. // .3
+# pu_visit
+הוא אמר ״העיר הלבנה״, ואני {מחפש|מחפשת} את הלבן כבר שעה. // He said "the White City", and I've been looking for the white for an hour. // .3
+שאלנו שלושה אנשים. כל אחד שלח אותנו לדודה שלו. // We asked three people. Each of them sent us to his aunt. // .4
+בספר כתוב שהישראלים ישירים. הנהג אמר לי שאני {נראה|נראית} {עייף|עייפה}. // The guidebook says Israelis are direct. The driver told me I look tired. // .3
+אכלנו חומוס שלוש פעמים היום. זה עוד מותר? // We've had hummus three times today. Is that still allowed? // .3
+יש פה חתול בכל תמונה שלנו. הוא תמיד אותו חתול. // There's a cat in every one of our pictures. It's always the same cat. // .3
+# pu_nye
+חצות לפי מי? לפי הרדיו או לפי הדוד שלי? // Midnight by whose clock? By the radio or by my uncle? // .5
+השנה אני {מפסיק|מפסיקה} עם הבטחות. זאת ההבטחה. // This year I'm giving up resolutions. That's the resolution. // .4
+מאתיים שקל כניסה, ובפנים אותם אנשים מיום שלישי. // Two hundred shekels to get in, and inside are the same people as on Tuesday. // .5
+מחר יום עבודה רגיל. ברוכים הבאים לישראל. // Tomorrow is an ordinary working day. Welcome to Israel. // .4
+יש לי נצנצים על הפנים, וישיבה בתשע. // I've got glitter on my face and a meeting at nine. // .5
+אמא, שנה טובה! לא, לא ההיא, השנייה! // Mum, happy new year! No, not that one, the other one! // .6
+# pu_circle
+אמרתי משפט אחד, והוא לקח לי שנה. // I said one sentence, and it took me a year. // .1
+פה לא מתקנים אותי. זה מה שתיקן אותי. // Here nobody fixes me. That's what fixed me. // .1
+שרפתי את הפתק. עכשיו אני {רעב|רעבה}, זה סימן טוב. // I burned the note. Now I'm hungry, that's a good sign. // .2
+שתקנו יחד. תנסו את זה פעם, זה לא משעמם. // We were silent together. Try it some time, it isn't boring. // .1
+# pu_screen
+זה הטייק האחרון. זה היה גם הטייק האחרון לפני עשרים טייקים. // This is the last take. It was the last take twenty takes ago as well. // .5
+אל תסתכלו למצלמה! לא, אתם כן, אנחנו לא! // Don't look at the camera! No, you do, we don't! // .6
+שלושת אלפים עוקבים, ואף אחד לא מחזיק לי את התיק. // Three thousand followers, and nobody holds my bag. // .4
+אם זה עולה חזק, אני {עוזב|עוזבת} את העבודה. אם לא, אני {עוזב|עוזבת} את האפליקציה. // If this takes off I quit my job. If not, I quit the app. // .4
+המונית הזאת נכנסה לפריים בדיוק בזמן. מישהו יש לו את הטלפון שלה? // That taxi drove into the frame at exactly the right moment. Has anybody got its number? // .4
+# pu_kitchen
+שולחן שמונה ביקש ״משהו קליל״, ואז הזמין אסאדו. // Table eight asked for "something light" and then ordered asado. // .5
+עמדתי ארבע־עשרה שעות. הרגליים שלי הגישו התפטרות. // I've stood for fourteen hours. My feet have handed in their notice. // .4
+מי שחותך בצל לא צריך פסיכולוג. // Whoever chops onions doesn't need a therapist. // .3
+השף צועק כי אכפת לו. השוטף צוחק כי הוא יודע הכול. // The chef shouts because he cares. The dishwasher laughs because he knows everything. // .4
+אחרי משמרת כזאת אוכלים טוסט. תמיד טוסט. // After a shift like this you eat toast. Always toast. // .3
+# pu_dice
+שש־בש! מה אמרתי? מה אמרתי לך? // Six and five! What did I say? What did I tell you? // .8 m
+הוא לא משחק, הוא מתפלל לקוביות. // He doesn't play, he prays to the dice. // .5
+אצלנו במשפחה מי שהפסיד שוטף כלים. הידיים שלי רכות מאוד. // In our family whoever loses washes up. My hands are very soft. // .4
+תזיז כבר! ההיסטוריה לא תחכה לך! // Move already! History won't wait for you! // .7 to:m
+שלוש פעמים דובל, ואז הוא אומר ״מזל זה לא הכול״. // Three doubles in a row, and then he says "luck isn't everything". // .5

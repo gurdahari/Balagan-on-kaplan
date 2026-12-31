@@ -176,7 +176,7 @@ class Pet {
   }
   /** beside whoever holds the leash */
   heel(dt, T) {
-    const o = this.owner; if (o.gone) { this.owner = null; this.home = null; this.rest('sit', 4); return; } const s = sin(o.yaw), c = cos(o.yaw), v = o.state === 'walk' || o.state === 'flee' ? o.v ?? o.speed ?? 1.3 : 0, a = v > .2 ? .55 : .35, sd = this.side ?? .62, tx = o.x-c*sd+s*a, tz = o.z+s*sd+c*a, dx = tx-this.x, dz = tz-this.z, d = hypot(dx, dz); if (d > 7) { this.x = tx; this.z = tz; this.y = this.ty = o.y ?? o.y0; return; }
+    const o = this.owner; if (o.gone) { this.owner = null; this.home = null; this.rest('sit', 4); return; } const s = sin(o.yaw), c = cos(o.yaw), v = o.state === 'walk' || o.state === 'flee' ? o.v ?? o.speed ?? 1.3 : 0, a = this.lead ?? (v > .2 ? .55 : .35), sd = this.side ?? .62, tx = o.x-c*sd+s*a, tz = o.z+s*sd+c*a, dx = tx-this.x, dz = tz-this.z, d = hypot(dx, dz); if (d > 7) { this.x = tx; this.z = tz; this.y = this.ty = o.y ?? o.y0; return; }
     if (d > .32 || v > .3) { const w = wrap((d > .5 ? atan2(dx, dz) : o.yaw)-this.yaw); this.yaw = wrap(this.yaw+clamp(w, -dt*5, dt*5)); this.v = damp(this.v, clamp(v+(dx*sin(this.yaw)+dz*cos(this.yaw))*1.6, 0, 6), 6, dt); this.x += sin(this.yaw)*this.v*dt+dx*dt*.6; this.z += cos(this.yaw)*this.v*dt+dz*dt*.6; this.still = 0; if (!(this.poseT > T)) this.pose = 'stand'; }
     else { this.v = damp(this.v, 0, 8, dt); this.still = (this.still || 0)+dt; if (this.still > 2.5 && this.pose === 'stand' && !(this.poseT > T)) this.pose = any(['sit', 'sit', 'lie', 'stand']); else if (this.still > .4 && this.still < 2.4 && !(this.poseT > T) && hash(Math.floor(T/6), this.row) < .5) this.pose = 'eat'; }
   }

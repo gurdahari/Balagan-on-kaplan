@@ -81,7 +81,7 @@ export const DO = {
   clean(L, a, t) { for (const k of ['painted', 'wet', 'dirty']) L.unmark(t, k); if (t.k === 'vehicle') { t.o.dirt = 0; L.g.cars.redo = true; t.due = -1; } },
   rummage(L, a, t) { if (t.emptied > L.time) { L.say(a.o, 'l_rummage_none'); return; } t.emptied = L.time+240; let r = R(), n = 0; for (const [w, id] of LOOT) if ((r -= w) < 0) { if (id) L.take(a, id); n = id; break; } L.say(a.o, n ? 'l_rummage_yes' : 'l_rummage_none'); },
   bin(L, a, t, e) { const h = inHand(L, a); if (!h) return false; e.what = h.id; L.hands.lose(h); }, drink(L, a) { if (a === L.me) L.g.player.health = Math.min(100, L.g.player.health+4); },
-  read(L, a, t) { const k = t.o.kind || t.id, T = READ[k] || READ[t.k] || READ.board; if (a === L.me) card(L, T[(t.page = ((t.page ?? Math.floor(hash(Math.round(t.x*7), Math.round(t.z*7))*T.length))+1)%T.length)]); },
+  read(L, a, t) { const own = L.g.lying?.text(t.o.kind, t.o.it, hash(Math.round(t.x*7), Math.round(t.z*7))); if (own) { if (a === L.me) card(L, own); return; } const k = t.o.kind || t.id, T = READ[k] || READ[t.k] || READ.board; if (a === L.me) card(L, T[(t.page = ((t.page ?? Math.floor(hash(Math.round(t.x*7), Math.round(t.z*7))*T.length))+1)%T.length)]); },
   tear(L, a, t) { L.take(a, 'paper'); if (a === L.me) card(L, any(READ.strip)); },
   ring(L, a, t, e) { const D = INTERCOM[Math.floor(R()*INTERCOM.length)], n = t.did?.get('ring') || 1; if (R() < .2 && n < 3) { later(L, 2, () => a === L.me && L.say('player', 'l_nobody')); return 2.4; } if (a !== L.me) return 2; const q = voice(t, n); t.voice = null; e.taken = true; L.talk(D.map(([w, he, en], i) => [w ? 'me' : q, he, en, { wait:i ? .3 : .1 }])); return 2.6; },
   names(L, a, t) { if (a === L.me) card(L, any(READ.names)); },
@@ -89,6 +89,7 @@ export const DO = {
   /** something small from the front of a shop: the player chooses, everybody else just takes something */
   buy(L, a, t, e) {
     const G = GOODS[t.o.u.kind].split(' '), got = id => { e.what = id; L.take(a, id); L.sound('coins', t); const q = voice(t, 4); q.y = t.y; later(L, .8, () => L.say(q, 'l_sold', 0, a)); const h = inHand(L, a); if (h) use(L, a, h); }; if (a !== L.me) { got(any(G)); return; }
+    const F = L.g.fame?.deal(t.o.u); if (F) { const q = voice(t, 4); q.y = t.y; L.g.fame.why(q, 'deal_'+F); if (F === 'no') { e.none = true; return; } if (F === 'gift') { got(any(G)); return; } } /* what the shop remembers of him: life/fame.js */
     e.none = true; L.ask([t.o.u.he, t.o.u.en || t.o.u.he], [...G.map(id => ({ he:`${ITEMS[id].he}, ${ITEMS[id].nis} ₪`, en:`${ITEMS[id].en}, ₪${ITEMS[id].nis}`, run:() => { if (!L.pay(ITEMS[id].nis)) return; got(id); e.none = false; L.g.emit('event', e); } })), { he:'לא, תודה', en:'No, thank you', run:() => {} }], { s:9 });
   },
   steal(L, a, t, e) { const id = any(GOODS[t.o.u.kind].split(' ')), seen = R() < .55+(a === L.me && L.g.player.speed > 1.5 ? .2 : 0); e.what = id; L.take(a, L.thing(id, { from:t })); if (!seen) { e.k = .12; e.r = 3; e.ok = true; return; } e.caught = true; const q = voice(t, 4); q.y = t.y; later(L, .7, () => L.say(q, 'l_shop_thief', 0, a)); L.g.emit('crime', { kind:'theft', x:t.x, z:t.z, caught:true }); },

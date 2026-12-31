@@ -58,7 +58,7 @@ export class Make {
     g.use(o.floor[1], o.floor[0]).field(x0, 0, 0, w, 0, 0, 0, 0, -d, C); g.use(o.ceil[1], o.ceil[0]).field(x0, h, -d, w, 0, 0, 0, 0, d, C*1.25);
     wall('L', (a, b) => g.field(x0, a, 0, 0, 0, -d, 0, b-a, 0, C)); wall('R', (a, b) => g.field(x1, a, -d, 0, 0, d, 0, b-a, 0, C)); wall('B', (a, b) => g.field(x0, a, -d, w, 0, 0, 0, b-a, 0, C));
     if (o.skirt) { g.use(o.skirt, S.satin); g.box(x0, 0, z0, x0+.012, .085, 0, 'xyzZ').box(x1-.012, 0, z0, x1, .085, 0, 'XyzZ').box(x0, 0, z0, x1, .085, z0+.012, 'xXyz'); }
-    this.uRW = lin(o.wall[1]); this.uRF = lin(o.floor[1]); this.uRC = lin(o.ceil[1]); this.front(o); const T = .3; this.hit(x0-T, -T, z0-T, x1+T, 0, 0, 'stone', { shell:true, floor:true }).hit(x0-T, h, z0-T, x1+T, h+T, 0, 'stone', { shell:true }).hit(x0-T, 0, z0-T, x0, h, 0, 'stone', { shell:true }).hit(x1, 0, z0-T, x1+T, h, 0, 'stone', { shell:true }).hit(x0-T, 0, z0-T, x1+T, h, z0, 'stone', { shell:true }); return this;
+    this.uRW = lin(o.wall[1]); this.uRF = lin(o.floor[1]); this.uRC = lin(o.ceil[1]); this.front(o); const T = .3; /* the side walls are thin: the next shop begins 14 cm further */ this.hit(x0-T, -T, z0-T, x1+T, 0, 0, 'stone', { shell:true, floor:true }).hit(x0-T, h, z0-T, x1+T, h+T, 0, 'stone', { shell:true }).hit(x0-.08, 0, z0-T, x0, h, 0, 'stone', { shell:true }).hit(x1, 0, z0-T, x1+.08, h, 0, 'stone', { shell:true }).hit(x0-T, 0, z0-T, x1+T, h, z0, 'stone', { shell:true }); return this;
   }
   /** the shop front from inside: wall around the openings, back of the frame, door leaves with panes and handles, colliders of the panes */
   front(o) {

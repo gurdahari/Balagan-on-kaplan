@@ -72,7 +72,7 @@ Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); th
 - One repo with the game and all build tools, easy to edit.
 
 ## Fixed limits
-- Original characters, brands, music and art; only the name refers to the GTA series (owner's wish, see top). No real people as characters. No copyrighted songs or voices of real singers; the owner's own music files can be played by the player ("My Radio").
+- Original characters, music and art; real names and marks of shops, companies and products (wish of the owner, 30 Dec 2026; one switch, `BRANDS.real` in `game/data/brands.js`, order `docs/orders/brands.md`), never tied to a political, shameful, sexual or criminal scene; only the name of the game refers to the GTA series (owner's wish, see top). No real people as characters. No copyrighted songs or voices of real singers; the owner's own music files can be played by the player ("My Radio").
 - Politically neutral, both camps equal, no hate slogans, no children, no reward for hurting somebody for an opinion, 7 October with respect and never as gameplay, no memorial or hostage stickers as decoration, rough sleepers and animals never mission targets, no political content on ordinary house fronts. A drawn weapon in a crowd brings panic and police within seconds.
 - Aerial photos and street photos are only looked at, never stored in the repo or the game. Municipal layer 925 holds personal data: never request it. Attribution: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, Tel Aviv-Yafo municipality, Microsoft Rocketbox avatars (MIT); full list in `CREDITS.md`.
 
@@ -122,3 +122,15 @@ Cast (invented): Savta Mazal (falafel kiosk), Dubi Flash (old press photographer
 ## Notes on traffic lights
 
 `link.stop` is the place of the stop line measured from the START of the lane. Until 2026-12-28 drivers and lamp posts read it as the distance from the end: cars waited at the start of the street and ran the red light at the junction. Fixed in `actors/cars.js` (`wish`) and `world/signals.js` (`kerb` looks for the pavement beside the stop line). 11 short lanes inside big junctions (ids 361, 365, 402, 875, 998, 1027, 1028, 1138, 1279, 1289, 1344) have no pavement near and therefore no lamp; drivers obey there all the same.
+
+## Updates of the link, evening of 30 December
+- **22:14 UTC**, version 1798668834-08d7, 304 files, bundle of dd736d7: robot voice out, hero silent, few people speak and by chance, hero runs again after 2 to 4 s, keys J K L U, nobody in walls.
+
+## Wishes of 30 December, 21:45 to 22:40 UTC (owner, in his own words shortened)
+1. No robot voice; the hero does not talk by himself; not everybody one passes talks: chance, as in GTA 6. A ceiling for words in the street stands in `audio/talk.js` (`FULL`).
+2. Quick recovery; nobody stuck in walls; fighting with the keyboard too, easier, with physics of blows.
+3. Dizengoff Center and everything round it, most shops open, one to one inside.
+4. People must look like Israelis from Tel Aviv.
+5. Real companies everywhere instead of invented ones: bars, restaurants, shops, couriers, products, vehicles, with their real marks.
+6. Tel Aviv has to be felt: snobs of the cafes, kids of the Center, people who come to see a flat, all types; witty talk in the tone of anonymous confessions; these things go into the story too (Wolt courier).
+7. Traffic lights one notices. All features of GTA 6: `docs/GTA6.md`.
