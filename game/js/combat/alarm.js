@@ -81,7 +81,7 @@ export class Alarm {
     p.brain = (_, dt) => { own.t += dt; if (own.t > 6) { done(); this.free(p, own); this.run(p, x, z); return; } if (goTo(this.C, p, X, Z, 4.6, dt, .4)) { done(); const o = G.room; if (o?.up && o.home && !o.home.shut) { this.free(p, own); o.home.take(p); p.todo = 3; p.paid = true; if (!o.home.go(p)) o.home.drop(p, true); return; } b.n = (b.n || 0)+1; g.people.remove(p); } }; return true;
   }
   /** the noise of the slats, only of the three nearest */
-  rattle(q, dt) { const P = this.g.player, d = dist2(q.x, q.z, P.x, P.z); if (d > 24*24 || (q.r = (q.r ?? R()*.2)-dt) > 0) return; q.r = .15+R()*.06; const at = { x:q.x, y:q.y-q.h*q.k, z:q.z }; if (q.k >= 1) this.C.play('shutter.end', at, .3); else if ((this.rat = (this.rat || 0)+1)%3 === 0 || d < 100) this.C.play('shutter.run', at, .05, { rate:.8+R()*.3 }); }
+  rattle(q, dt) { const P = this.g.player, d = dist2(q.x, q.z, P.x, P.z); if (d > 24*24 || (q.r = (q.r ?? R()*.2)-dt) > 0) return; q.r = .15+R()*.06; const at = { x:q.x, y:q.y-q.h*q.k, z:q.z }; if (q.k >= 1) this.C.play('impact.metal.metal', at, .3); else if ((this.rat = (this.rat || 0)+1)%3 === 0 || d < 100) this.C.play('impact.metal', at, .05, { rate:.8+R()*.3 }); }
   /** those who hid in there come out again */
   out(q) { const g = this.g, G = q.G; for (let i = 0; i < Math.min(3, q.n); i++) { const av = g.people.pick(); if (!av) return; const p = g.people.add(av, { state:'walk' }), w = (i-1)*.7; p.x = G.x+G.nx*(.6+i*.3)+G.nz*w; p.z = G.z+G.nz*(.6+i*.3)-G.nx*w; p.y = g.phys.floor(p.x, p.z, G.y+1, 2.5) ?? G.y; p.yaw = Math.atan2(G.nx, G.nz); p.edge = null; g.people.attach(p); if (!i) this.C.tell(p, tr(any(CRY.after))); } }
   shutters(dt) {

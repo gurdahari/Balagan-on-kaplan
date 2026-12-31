@@ -43,8 +43,8 @@ A person who is frightened has `p.scare` (cover, back, in) and `state 'scene'`; 
 Events: `shot` (`p` undefined = the player), `weapon` (`kind:null` for toys), `event` with `deal`, `giveup`, `car_fire`.
 Test: `tools/test/guns.mjs [-v] [--short] [--only=new,hits,things,toys,deal,rob,case,street,police,rally]`.
 Switch off: a seller or a case with `after:1e9` in `data/deal.js` (`SELLERS`, `HOLDUP`, `CASE`); without a gun in the game nothing of alarm and police steps ever starts (test part `new`).
-Open: nobody has looked at it on a real screen or phone yet (gun in the hand, crosshair, pads); the street of Ibn Gabirol still has groups of friends running after 14 s; no sounds of its own for the shutters beyond the two in `SND`.
-For missions: a mission that must not see any of this needs nothing, `C.deals.calm` is false while it runs; to give or take a gun use `C.arms.give(C.arms.thing(name, { mag, am }), true)` and `C.arms.lose()`.
+Open: seen in a browser only as four still pictures (gun in both hands, crosshair, key line, pads), not in motion and not on a phone; in a street of 40 people groups of friends are still running after 14 s; the shutters rattle with the sound `impact.metal`.
+For missions: a mission that must not see any of this needs nothing, `C.deals.calm` is false while it runs; to give a gun use `C.arms.give(C.arms.thing(name, { mag, am }), quiet)` (quiet = into the pocket; otherwise into the hand, on foot only), to take everything away `C.arms.lose()`.
 
 ## Rules worth keeping
 - Words to somebody always through `C.line(p, kind, to, {must, loud})` (recorded kinds) or `C.tell(p, text)`; `C.remark(kind, x, z, r)` lets somebody nearby comment.

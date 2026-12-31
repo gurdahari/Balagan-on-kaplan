@@ -68,7 +68,7 @@ export const STREET = [
   { w:1, L:['shove','hook_r'], brave:.6 }, { w:1.3, L:['grab'], brave:.45 }, { w:.35, L:['tackle'], brave:.8 }, { w:.7, L:['headbutt'], brave:.75, near:1 }, { w:.8, L:['jab_l','hook_r','uppercut_r'], brave:.8 },
 ];
 /** sounds as long as the sound system has no events of its own: event -> names in the pack */
-export const SND = { 'shutter.run':['hit_metal_1','hit_metal_2','hit_metal_3'], 'shutter.end':['metal_clang'], 'hit.fist.body':['punch_1','punch_2','punch_3'], 'hit.heavy.body':['punch_2','punch_3'], 'hit.kick.body':['punch_3'], 'hit.block':['punch_1'], 'hit.slam':['body_fall'], 'swing.light':['whoosh_1','whoosh_2'], 'swing.heavy':['whoosh_1','whoosh_2'] };
+export const SND = { 'hit.fist.body':['punch_1','punch_2','punch_3'], 'hit.heavy.body':['punch_2','punch_3'], 'hit.kick.body':['punch_3'], 'hit.block':['punch_1'], 'hit.slam':['body_fall'], 'swing.light':['whoosh_1','whoosh_2'], 'swing.heavy':['whoosh_1','whoosh_2'] };
 /** Things for the hand. slot of the weapon wheel; hand 1 = one hand, 2 = both on the grip, b = between both palms, h = hangs from the hand; d = how hard it hits, k = added force, life = hits it stands (into = what is left);
  *  mat = material (sound of falling), snd = sound of hitting; keep = goes into the bag or on the back when the hand takes something else, all others are put down; fly = metres per second when thrown; blade = cuts */
 export const ITEMS = {
