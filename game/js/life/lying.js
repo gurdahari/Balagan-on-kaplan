@@ -85,6 +85,9 @@ export class Lying {
   }
   free(own) { const S = new Set(own.L); for (const k of new Set(own.L.map(t => floor(t.x/32)*8192+floor(t.z/32)))) { const L = (this.cells.get(k) || []).filter(t => !S.has(t)); if (L.length) this.cells.set(k, L); else this.cells.delete(k); } this.g.props.free(own); }
   // ------------------------------------------------------------------------------------------ for the others
+  /** a sheet of a kind (rent, room, gig ...) on a wall for as long as somebody needs it; unpin takes it down */
+  pin(kind, x, y, z, yaw, w = .21) { const L = CELLS[kind]; if (!L) return null; const n = L[floor(Math.random()*L.length)], K = this.g.fields.add('sheet', [{ x, y, z, yaw, s:1, sx:w, sy:w*1.43, sz:1, v:n, c:W, i:0, n }], this.sheet(), { rad:.4, top:.4 }); (this.g.props.k.sheet ||= []).push(K); this.g.props.rev++; return K; }
+  unpin(L) { if (L?.length) this.g.props.free({ K:L, E:[] }); }
   near(x, z, r, f) { if (!this.on) return; for (let i = floor((x-r)/32); i <= floor((x+r)/32); i++) for (let j = floor((z-r)/32); j <= floor((z+r)/32); j++) for (const t of this.cells.get(i*8192+j) || []) if ((t.x-x)**2+(t.z-z)**2 < r*r) f(t); }
   /** what a paper says (it = its item), or what one sees on a thing */
   text(kind, it, u = 0) { if (kind === 'sheet') { const p = PAPERS[it?.n]; if (!p) return null; const en = p[4]; return p[0] === 'sticker' ? [p[2] || en[0]+'. '+en[1], en[0]+(en[1] ? '. '+en[1] : '')] : [p[2]+(/[!?.]$/.test(p[2]) ? ' ' : ': ')+p[3], en[0]+(/[!?.]$/.test(en[0]) ? ' ' : ': ')+en[1]]; } const L = NOTED[kind]; return L ? L[floor(u*L.length)] : null; }
