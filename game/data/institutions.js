@@ -468,7 +468,7 @@ export const LIST = [
 {"id":"synagogue-zerubavel-19","k":"synagogue","he":"שבזי","en":"Synagogue, Zerubavel 19","a":"זרובבל 19","ae":"Zerubavel 19","x":-1904.0,"y":-275.2,"b":[52445],"g":[-1906.3,-277.5,-0.31,-0.95],"h":"Shabbat: שחרית-7:30, מנחה-בזמן","sea":1},
 {"id":"synagogue-zvulun-16","k":"synagogue","he":"הדר קודש","en":"Synagogue, Zvulun 16","a":"זבולון 16","ae":"Zvulun 16","x":-1273.4,"y":-1478.4,"b":[2441],"g":[-1271.4,-1485.2,0.97,-0.25],"sea":1},
 {"id":"synagogue-zvulun-21","k":"synagogue","he":"כוג'הינוף - היכל מהריך","en":"Synagogue, Zvulun 21","a":"זבולון 21","ae":"Zvulun 21","x":-1266.0,"y":-1519.9,"b":[2374],"g":[-1266.5,-1512.6,-0.97,0.25],"h":"weekday: שחרית-6:15, מנחה-13:15-בזמן; Shabbat: שחרית-8:00","sea":1},
-{"id":"mosque-hayarkon-2","k":"mosque","he":"מסגד חסן בק","en":"Mosque, Hayarkon 2","a":"הירקון 2","ae":"Hayarkon 2","x":-2152.9,"y":-721.2,"b":[19232],"g":[-2170.6,-721.2,-0.93,0.36],"sea":1},
+{"id":"mosque-hayarkon-2","k":"mosque","he":"מסגד חסן בק","en":"Hassan Bek Mosque","a":"הירקון 2","ae":"Hayarkon 2","x":-2152.9,"y":-721.2,"b":[19232],"g":[-2170.6,-721.2,-0.93,0.36],"sea":1},
 {"id":"mikveh-ben-yehuda-86","k":"mikveh","he":"עין מרים (איחוד שיבת ציון)","en":"Mikveh, Ben-Yehuda 86","a":"בן יהודה 86","ae":"Ben-Yehuda 86","x":-1451.6,"y":933.3,"in":"school-ben-yehuda-86","sea":1},
 {"id":"mikveh-pines-24","k":"mikveh","he":"נוה צדק","en":"Mikveh, Pines 24","a":"פינס 24","ae":"Pines 24","x":-1845.9,"y":-1172.7,"b":[14000],"g":[-1833.8,-1194.0,0.93,0.36],"sea":1},
 {"id":"mikveh-yavne-10","k":"mikveh","he":"יבנה","en":"Mikveh, Yavne 10","a":"יבנה 10","ae":"Yavne 10","x":-1290.7,"y":-715.2,"b":[32225],"g":[-1281.8,-709.5,0.92,0.39],"sea":1},

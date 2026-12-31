@@ -199,7 +199,7 @@ void main(){
   vec3 o=leafLight(c,m,exp(-tau),tau,vA.x,ambient(m,p.w,vA.y,exp(-max(g.w*6.-e.y,0.)*.6)*mix(.15,1.,vA.x),vD.rgb),1.); gl_FragColor=vec4(o*vF.w+vF.rgb,al);
  #endif
 }`;
-const ROOM = 16384;                                                          // plants that stand at the same time at most
+const ROOM = 24576;                                                          // plants that stand at the same time at most
 export class Plants {
   static async load() { const p = new Plants(); [p.bmp, p.nrm, p.bark, p.cards, p.pack] = await Promise.all([loadBitmap('assets/tex/leaves.webp'), loadBitmap('assets/tex/leaves_n.webp'), loadBitmap('assets/tex/bark.webp'), loadJSON('assets/tex/leaves.json'), loadPack('assets/tex/trees.pack.json')]); return p; }
   rect(n) { const r = this.cards.find(q => q.name === n) || this.cards[0]; return [r.x/2048, r.y/2048, (r.x+r.w)/2048, (r.y+r.h)/2048]; }

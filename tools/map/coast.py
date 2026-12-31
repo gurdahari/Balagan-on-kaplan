@@ -107,7 +107,10 @@ def run():
 # ------------------------------------------------------------------ for the later steps
 class Shore:
     """heights of the zones in game levels, triangles as in terrain.T"""
-    def __init__(self): K = pickle.load(open(W+'coast.pkl', 'rb')); self.Z, self.z, self.tx, self.detail = K['Z'], K['z'], K['tx'], K['detail']
+    def __init__(self):
+        K = pickle.load(open(W+'coast.pkl', 'rb')); self.Z, self.z, self.tx, self.detail = K['Z'], K['z'], K['tx'], K['detail']; self.T = tri(pickle.load(open(W+'terrain.pkl', 'rb')), GX, GY); c = np.zeros_like(self.T)
+        for j, i in zip(*np.nonzero(self.tx)): c[j*N:j*N+N+1, i*N:i*N+N+1] = K['tf'][self.tx[j, i]-1]/100
+        self.T += c                                          # T of the game on the raster of 4 m
     def at(self, k, x, y):
         g = self.z[k]; u = min(max((x-X0)/F, 0), g.shape[1]-1.001); v = min(max((y-Y0)/F, 0), g.shape[0]-1.001); i, j = int(u), int(v); u -= i; v -= j; a, b, c, d = g[j, i], g[j, i+1], g[j+1, i], g[j+1, i+1]; return float(a+u*(b-a)+v*(c-a) if u+v < 1 else d+(1-u)*(c-d)+(1-v)*(b-d))
     def cell(self, x, y): i, j = int((x-X0)//CELL), int((y-Y0)//CELL); return (bool(self.tx[j, i]), bool(self.detail[j, i])) if 0 <= j < NY-1 and 0 <= i < NX-1 else (False, False)

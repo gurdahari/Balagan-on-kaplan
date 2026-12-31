@@ -1,6 +1,6 @@
 """Nothing stands in the way: the last pass over street furniture, trees and parked cars. Lamps, poles, trees and boxes stand in a strip along the kerb (that is where they are in Tel Aviv; the survey
 points are a metre off here and there), nothing stands on the asphalt, in a lane, in front of an entrance or inside a parked car."""
-import os, json, math, collections
+import region, os, json, math, collections
 import numpy as np, shapely
 from shapely import STRtree
 from shapely.geometry import Point, LineString, Polygon
@@ -21,7 +21,7 @@ def lane_points(links, shut, step=1.):
     return np.concatenate(C)
 def entrances(B, doors):
     """zones in front of all doors of houses and shops (inputs/doors.json, read from the running game: house, x, y, direction to the street, 1 = shop) and of the rooms that are open"""
-    f = os.path.join(HERE, 'inputs/doors.json'); D = [(d[1], d[2], d[3], d[4], .8) for d in json.load(open(f)) if d[0] < len(B) and not B[d[0]].get('gone')] if os.path.exists(f) else []
+    f = os.path.join(HERE, 'inputs/doors%s.json' % (region.ID or '')); D = [(d[1], d[2], d[3], d[4], .8) for d in json.load(open(f)) if d[0] < len(B) and not B[d[0]].get('gone')] if os.path.exists(f) else []
     D += [(d['x'], d['y'], math.cos(d['a']), math.sin(d['a']), 1.2) for d in doors]; return D, [Polygon([(x+nx*u-ny*v, y+ny*u+nx*v) for u, v in ((.05, -w), (2.1, -w), (2.1, w), (.05, w))]) for x, y, nx, ny, w in D]
 def apart(P, along=5.6, beside=2.25):
     """bays do not lie in each other: 5.6 m from middle to middle in one line, 2.25 m side by side; cars win against empty bays"""
@@ -82,4 +82,6 @@ def run(B, doors, props, park, S, links, shut, holes, bad):
         if p[3] and (len(lt.query(c, predicate='dwithin', distance=.93)) or len(ht.query(c.buffer(-.1), predicate='intersects')) or len(zt.query(c, predicate='intersects')) or len(q) or c.intersects(holes)): n['car away'] += 1; continue
         P.append(p)
     P, m = apart(P); n['bay too close', 'gone'] = m
+    for k in out:                                            # whatever is still in a lane goes (a tree of the inventory in a street that was rebuilt)
+        q = [t for t in out[k] if not lane(t[0], t[1], SIZE.get(k, .3))]; n['still in a lane'] += len(out[k])-len(q); out[k] = q
     print('nothing in the way:', {(' '.join(k) if isinstance(k, tuple) else k): v for k, v in n.most_common()}); return dict(out), P

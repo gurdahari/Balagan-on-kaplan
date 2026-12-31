@@ -2,7 +2,7 @@
 import sys, os, pickle, math, random, collections, json, re, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.path.insert(0,os.path.join(HERE,'..'))
 from geo import *
-import gis, photo, terrain, time
+import gis, photo, terrain, time, region
 from pack import write_pack
 import shapely
 from shapely.geometry import *
@@ -92,7 +92,10 @@ BUS={'בתי קפה ומסעדות':'cafe|rest|rest','מזנונים':'falafel',
  'מסחר במזון':'market','סופר מרקט':'market','חנות מכולת':'market','מסחר בפירות וירקות':'market','מסחר במשקאות':'market','מספרה':'barber','מכוני יופי':'barber','מסחר במוצרי קוסמטיקה':'barber|pharm','בית מרקחת':'pharm','מסחר באופטיקה':'pharm','מסחר במחשבים וטלפונים':'electro','מסחר במוצרי וצרכי חשמל':'electro',
  'סניף בנק':'bank','"שרותי מט"ח"':'bank','מכוני כושר ואולמות ספורט':'gym','אולמות התעמלות':'gym','מסחר בספרים':'books','מסחר בצורכי משרד':'books','מסחר בפרחים':'flowers','מסחר בדברי אומנות':'gallery','מסחר בדברי מאפה':'juice','גלידריה':'juice','הכנה וממכר מיצים':'juice','מסחר בצרכי פנאי וספורט':'sport','מסחר בכלי תחבורה':'sport',
  'מסחר בצעצועים ומתנות':'home','מסחר וציוד לבעלי חיים':'pets','מרפאות לבעלי חיים':'pets','משרד תיווך':'office','סוכנויות נסיעות':'office','מקומות לבילוי ופנאי':'bar','אולם ארועים':'bar','מסחר בצרכי בניין וציוד טכני':'home'}
-SHOPS=[(a['g'],rnd.choice(BUS[a['shimush']].split('|'))) for a in gis.layer(925) if a['shimush'] in BUS and PB.contains(a['g'])]; print('real shops in the area',len(SHOPS))
+# the municipal list of businesses (layer 925) holds personal data: only the old copy of the centre is read, nothing of it is ever asked for again; the strip along the sea knows its shops from Overture
+if region.CENTRE: SHOPS=[(a['g'],rnd.choice(BUS[a['shimush']].split('|'))) for a in gis.layer(925) if a['shimush'] in BUS and PB.contains(a['g'])]
+else: import place_kinds; SHOPS=[(r['g'],k) for r in PL if PB.contains(r['g']) and r['confidence']>.45 for k in [place_kinds.room(((r.get('taxonomy') or {}).get('hierarchy') or [''])[-1])] if k]
+print('real shops in the area',len(SHOPS))
 for g,k in SHOPS:
     j,d=bt.query_nearest(g,return_distance=True)
     if len(j) and d[0]<16: B[int(min(j,key=lambda i:B[int(i)]['p'].area))].setdefault('retail',[]).append(k)
@@ -127,7 +130,7 @@ def fit(b,i,w,d):
             s=abs(t-L_/2)
             if best is None or s<best[0]: best=(s,x,y,t,q)
     return best and (best[1],best[2],math.atan2(ny,nx),best[3],best[4])
-cen=Point(-120,20); order=sorted([b for b in B if b['shops'] and not b['lm'] and not b['on'] and not KIRYA.buffer(5).contains(b['p'])],key=lambda b:b['p'].centroid.distance(cen)+rnd.random()*420)
+cen=Point(*region.R['centre']); order=sorted([b for b in B if b['shops'] and not b['lm'] and not b['on'] and not KIRYA.buffer(5).contains(b['p'])],key=lambda b:b['p'].centroid.distance(cen)+rnd.random()*420)
 for b in order:
     st2=[i for i,e in enumerate(b['e'][:len(b['rings'][0])]) if e==2]; rs=[r for r in b['retail'] if have[r]<TARGET.get(r,0)] or [k for k in TARGET if have[k]<TARGET[k]]
     if not rs: break
@@ -319,7 +322,7 @@ def scatter(poly,dens,kinds,wts,smin,smax,r,cap=400,margin=1.2):
             x,y=rnd.uniform(x0,x1),rnd.uniform(y0,y1)
             if q.contains(Point(x,y)) and okp(x,y,.3) and put('tree',x,y,rnd.choices(kinds,wts)[0],round(rnd.uniform(smin,smax),2),r=r): n-=1
 scatter(med.intersection(PB),1/16.,[7,8],[.6,.4],.6,1.1,1.5,cap=40,margin=.7)
-scatter(unary_union([g for g in polys(S['yard_green']) if g.intersects(PB)]).difference(G['mil']),1/70.,[7,8,6],[.55,.3,.15],.6,1.1,1.7,cap=9,margin=.9)
+scatter(unary_union([g for g in polys(S['yard_green']) if g.intersects(PB)]).difference(G['mil'] or Polygon()),1/70.,[7,8,6],[.55,.3,.15],.6,1.1,1.7,cap=9,margin=.9)
 scatter(unary_union([g for g in polys(S['grass']) if g.intersects(PB)]),1/160.,[7,8],[.6,.4],.7,1.2,1.8,cap=40,margin=.9)
 print({k:len(v) for k,v in props.items()},collections.Counter(int(t[2]) for t in props['tree']).most_common(),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ parking
@@ -355,7 +358,7 @@ for p in polys(unary_union([g for g in polys(S['yard_asphalt']) if g.intersects(
 print('street slots',nst,'yard slots',len(park)-nst,'filled',sum(p[3]>0 for p in park))
 print('parking slots',len(park),round(time.time()-t0,1),'s')
 # ------------------------------------------------------------------ corrections, after everything random (see fixes.py)
-import fixes, landcut, keep
+import fixes, landcut, keep, yards
 doors,props,park=keep.take(G,B,doors,dict(props),park); doors=fixes.apply(B,doors); solid=STRtree([b['p'] for b in B])
 for b in B:
     if b.get('cut'): b['e']=[edge_info(b,*r[i],*r[(i+1)%len(r)]) if k==0 and b['inplay'] else 0 for k,r in enumerate(b['rings']) for i in range(len(r))]
@@ -363,8 +366,16 @@ LC=landcut.cuts(); LCb=LC.buffer(.35); prepare(LCb); nc=collections.Counter()
 for k in list(props): q=[t for t in props[k] if not LCb.contains(Point(t[0],t[1]))]; nc[k]=len(props[k])-len(q); props[k]=q
 park=[p for p in park if not LCb.contains(Point(p[0],p[1]))]
 print('taken out of the landmark holes',{k:v for k,v in nc.items() if v})
+if 'sand' in S:                                          # small houses on the beach are kiosks, changing rooms and lifeguards, no dwellings
+    q_=STRtree(polys(S['sand']))
+    for b in B:
+        if b['p'].area<260 and b['f']<=2 and len(q_.query(b['p'],predicate='dwithin',distance=1.5)): b['st']='shed'; b['shops']=0; b['pil']=False
+for b in B:                                              # houses of schools, museums, courts, synagogues: no shops in their walls
+    if b['id'] in yards.FULL: b['shops']=0; b.pop('open',None)
+doors=[d for d in doors if d['b']['id'] not in yards.FULL]
 import clear, walk, lanes
-shut={(k,j) for k,j,_ in lanes.shut(A['links'],S,PB)}; deep=unary_union([T.difference(decks),Ucut]).buffer(.3); prepare(deep); prepare(LCb)
+shut={(k,j) for k,j,r in lanes.shut(A['links'],S,PB) if r<.35}; deep=unary_union([T.difference(decks),Ucut]).buffer(.3); deep=unary_union([deep,A['off']]) if 'off' in A else deep; prepare(deep); prepare(LCb)
+props,park,fence=yards.run(B,S,props,park); deep=unary_union([deep,fence]); prepare(deep)
 props,park=clear.run(B,doors,props,park,S,A['links'],shut,LCb,deep)
-pn,pe=walk.build(S,B,props,A['curbs'],G['paths'],XW,A['links'],A['NX'],LCb,deep,PB)
+pn,pe=walk.build(S,B,props,A['curbs'],G['paths'],XW,A['links'],A['NX'],LCb,unary_union([deep,A['steep']]) if 'steep' in A else deep,PB)
 pickle.dump(dict(B=B,doors=doors,props=dict(props),park=park,pn=pn,pe=pe,KINDS=KINDS,STY=STY),open(W+'city_b.pkl','wb'))

@@ -10,6 +10,7 @@ from shapely.geometry import Point, Polygon
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); OUT = os.path.join(ROOT, 'game/assets/city/'); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools/publish')]
 from pack import read_pack, write_pack
 import squeeze
+from yards import stays
 Q = 256; RP = 4                                                     # side of a quarter; pixels per metre of the raster that answers "what lies here"
 HOUSES, PROPS, PARK, FENCES = 20000, 1000000, 400000, 100000        # numbers per region: house = region*HOUSES+index and so on; they seed every random look, so they never change
 ROAD, OFF = {0, 1}, {0, 1, 32, 255}
@@ -41,16 +42,17 @@ class Links:
         d = N['q']-N['p']; L = np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-6); u = d/L[:, None]; v = np.array([x, y])-N['p']; t = np.clip((v*u).sum(1), 0, L); e = v-u*t[:, None]; q = (e*e).sum(1)
         for j, k in enumerate(N['ids']):
             a, b = N['at'][j], N['at'][j+1]
-            if a < b: i = a+int(np.argmin(q[a:b])); yield self.L[k], math.sqrt(q[i]), float(N['s'][i]+t[i]), float(e[i, 0]*u[i, 1]-e[i, 1]*u[i, 0]), float(N['r'][i]+(N['r1'][i]-N['r'][i])*t[i]/L[i])
-    def level(self, x, y):
+            if a < b: i = a+int(np.argmin(q[a:b])); yield self.L[k], math.sqrt(q[i]), float(N['s'][i]+t[i]), float(e[i, 0]*u[i, 1]-e[i, 1]*u[i, 0]), float(N['r'][i]+(N['r1'][i]-N['r'][i])*t[i]/L[i]), u[i]
+    def level(self, x, y, D=None):
+        """height above the ground of the street at a point; D = direction of travel: a line of the motorway under a bridge does not climb on the bridge"""
         best, r = 1e9, 0.
-        for l, d, s, o, rel in self.project(x, y):
-            e = abs(o-l['mid'])-l['w']/2-(.3 if l['low'] else 0)
+        for l, d, s, o, rel, u in self.project(x, y):
+            e = abs(o-l['mid'])-l['w']/2-(.3 if l['low'] else 0)+(12 if D is not None and abs(u[0]*D[0]+u[1]*D[1]) < .8 else 0)
             if e < best: best, r = e, rel
         return r
     def paint(self, x, y):
         k, bd = 0, 1e9
-        for l, d, s, o, rel in self.project(x, y):
+        for l, d, s, o, rel, _ in self.project(x, y):
             if d < bd and d < 22: bd = d; c = l['cls']; k = (2 if hash2(l['id'], 5) < .7 else 0) if c in ('primary', 'secondary') else (2 if hash2(l['id'], 7) < .6 else 0) if s < 18 or s > l['len']-18 else (1 if hash2(l['id'], 9) < .72 else 0) if c in ('residential', 'tertiary', 'unclassified') else 0
         return k
     @staticmethod
@@ -77,6 +79,13 @@ class Region:
                 if l[a] != 37: D[(h[a]+h[c]+h[e])/3 < -300].polygon([*P[a], *P[c], *P[e]], fill=l[a])
         hi = np.array(hi); self.g = np.where(hi == 255, np.array(lo), hi)
     def inside(self, box, x, y): return box[0] <= x < box[2] and box[1] <= y < box[3]
+def claim(RS):
+    """every region forgets its ground where another one is responsible: the raster answers for the neighbour's streets there"""
+    for R in RS:
+        for O in RS:
+            if O is R: continue
+            a, b, p = R.box, O.m['play'], R.m['play']; at = lambda x0, y0, x1, y1: np.s_[max(0, round((a[3]-y1)*RP)):max(0, round((a[3]-y0)*RP)), max(0, round((x0-a[0])*RP)):max(0, round((x1-a[0])*RP))]
+            own = R.g[at(*p)].copy(); R.g = R.g.copy(); R.g[at(*b)] = 255; R.g[at(*p)] = own
 class World:
     """all regions together. A thing belongs to the first region whose `play` holds it, outside of these to the first whose `data` does"""
     def __init__(self, RS): self.RS = RS
@@ -130,11 +139,14 @@ def signals(W, L):
         for q, big in ((r, multi), (e, False)):
             if q: x, y, yaw = L.at(l, *q); out.append([x, y, l['P'][-1, 2], yaw+math.pi, int(big), l['id']])
     return out
+NOCAR = [(-1684, 1590.6), (-1494, 2031),                      # service lanes up the cliff by the marina and by the Hilton: the ground climbs 3.5 m in one go
+         (-2153.6, -1300.2), (-2132.7, -1456.7), (-2130.2, -1092.7), (-1849.9, -1356.8), (-1909.4, -1150), (-1743.1, -1659.9), (-1699.3, -1578.6), (-1810.8, -275.2), (-1778.6, -363)]   # alleys of Neve Tzedek and Kerem HaTeimanim where the corner of a house stands in the lane
 def lanes(W, L):
     """where the lane data does not fit the surface map the lane stays empty, nobody drives on a pavement: a bit per lane of every link"""
-    out = []; road = lambda c: c < 2 or c == 35
+    out = []; road = lambda c: c < 2 or c == 35; nocar = lambda l: any(math.hypot(p[0]-x, p[1]-y) < 3.5 for x, y in NOCAR for p in (L.at(l, s, 0) for s in np.arange(0, l['len'], 2).tolist()))
     for l in L.L:
         k = 0
+        if l['cls'] in ('living_street', 'service', 'residential') and nocar(l): out.append(0); continue
         for i, o in enumerate(l['off']):
             if l['low'] or l['cls'] == 'motorway' or l['len'] < 9: k |= 1 << i; continue
             S = np.arange(4, l['len']-3, 3).tolist(); a = sum(all(road(W.surf(*L.at(l, s, o+e)[:2])) for e in (-.75, 0, .75)) for s in S); k |= (not S or a/len(S) > .72) << i
@@ -155,8 +167,8 @@ def packs():
         m = json.load(open(f)).get('meta') or {}
         if 'origin' in m and 'parts' in m: yield m
 # ---------------------------------------------------------------- pictures: the map (its own colours) and the ground as seen from far above (colours of the materials, trees, less light in the yards)
-COL = {0:(.36,.38,.41), 1:(.30,.33,.38), 2:(.80,.78,.73), 3:(.83,.80,.72), 4:(.88,.85,.77), 5:(.78,.73,.62), 6:(.50,.64,.40), 7:(.58,.62,.42), 8:(.72,.71,.68), 19:(.55,.52,.47), 25:(.74,.50,.40), 32:(.33,.52,.44), 33:(.42,.62,.42), 34:(.78,.76,.71), 36:(.50,.66,.74)}
-SKIN = {32:(0, 214, 108, 78), 33:(25, 255, 255, 255), 34:(8, 208, 202, 190), 7:(7, 235, 214, 186), 35:(1, 232, 228, 222), 36:(13, 60, 110, 120)}      # as in world/ground.js: texture and tint
+COL = {0:(.36,.38,.41), 1:(.30,.33,.38), 2:(.80,.78,.73), 3:(.83,.80,.72), 4:(.88,.85,.77), 5:(.78,.73,.62), 6:(.50,.64,.40), 7:(.58,.62,.42), 8:(.72,.71,.68), 19:(.55,.52,.47), 25:(.74,.50,.40), 32:(.33,.52,.44), 33:(.42,.62,.42), 34:(.78,.76,.71), 36:(.50,.66,.74), 38:(.93,.86,.69), 39:(.52,.70,.79), 40:(.66,.63,.57)}
+SKIN = {32:(0, 214, 108, 78), 33:(25, 255, 255, 255), 34:(8, 208, 202, 190), 7:(7, 235, 214, 186), 35:(1, 232, 228, 222), 36:(13, 60, 110, 120), 38:(5, 255, 238, 204), 39:(13, 58, 118, 132), 40:(18, 226, 216, 198)}      # as in world/ground.js: texture and tint
 CROWN = {'tree':2.6}
 LAMPS = dict(lamp=(23, 178), lamp2=(12, 119), lampH=(44, 201), busstop=(8, 187))     # radius and brightness on the street, as in world/nightlights.js
 def lamp(A, x, y, r, c):
@@ -164,13 +176,14 @@ def lamp(A, x, y, r, c):
 def palettes():
     a = np.full((256, 3), 204, np.uint8); a[255] = (216, 211, 198); T = np.asarray(Image.open(os.path.join(ROOT, 'game/assets/tex/mat_c.webp')).convert('RGB'), np.float64)/255; w = T.shape[1]//8; b = np.full((256, 3), .5)
     for k, c in COL.items(): a[k] = [round(v*255) for v in c]
-    for k in range(37): t, *c = SKIN.get(k, (k, 255, 255, 255)); b[k] = (T[t//8*w:(t//8+1)*w, t % 8*w:(t % 8+1)*w]**2.2).mean((0, 1))*np.array(c)/255*(1.4 if t < 2 else 1) if t < 32 else .4
+    for k in range(41): t, *c = SKIN.get(k, (k, 255, 255, 255)); b[k] = (T[t//8*w:(t//8+1)*w, t % 8*w:(t % 8+1)*w]**2.2).mean((0, 1))*np.array(c)/255*(1.4 if t < 2 else 1) if t < 32 else .4
     b[255] = b[34]; return a, b
 def paste(D, S, x, y):
     """the part of S that starts at column x, row y"""
     h, w = D.shape; a, b, c, d = max(0, x), max(0, y), min(S.shape[1], x+w), min(S.shape[0], y+h)
     if a < c and b < d: s = S[b:d, a:c]; t = D[b-y:d-y, a-x:c-x]; m = s != 255; t[m] = s[m]
-def one(a): p, meta, bufs = a; write_pack(p, meta, bufs); return squeeze.one(p)[2]
+def mm(v): return (np.round(v.astype('f8')*1000)/1000).astype('f4') if v.dtype.kind == 'f' else v      # whole millimetres: half the size after squeezing
+def one(a): p, meta, bufs = a; write_pack(p, meta, {k:mm(np.asarray(v)) for k, v in bufs.items()}); return squeeze.one(p)[2]
 def shelf(n, things):
     """many small things in one file, n x n quarters each (the published page may hold 512 files): {(i, j): text of the JSON value} -> {(i, j) of the file: {"i_j": text}}"""
     S = collections.defaultdict(dict)
@@ -179,7 +192,7 @@ def shelf(n, things):
 def put_away(path, things): open(path, 'w').write('{'+',\n'.join('"%s":%s' % q for q in things.items())+'}')
 
 def main(only):
-    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
+    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; claim(RS); W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
     names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N, pics, tmp = [], [], collections.Counter(), {}, tempfile.mkdtemp()
     # bays of the shops, chosen so that every real one has a room behind it (tools/rooms/settle.mjs); houses by number
     NO = {}
@@ -204,8 +217,8 @@ def main(only):
         kerbs(W, R, L, lambda q, c: G[q]['kerbs'].append(c))
         for w in b['marks'].reshape(-1, 7).astype(float).tolist():
             ln = math.hypot(w[2]-w[0], w[3]-w[1])
-            if ln >= .05: la = L.level(w[0], w[1]); put('marks', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, la, la if abs(la) < .05 and ln < 14 else L.level(w[2], w[3])))
-        for w in b['ar'].reshape(-1, 4).astype(float).tolist(): c, s = math.cos(w[2])*2.2, math.sin(w[2])*2.2; put('ar', R, w[0], w[1], (w, L.level(w[0]-c, w[1]-s), L.level(w[0]+c, w[1]+s)))
+            if ln >= .05: t = (w[2]-w[0])/ln, (w[3]-w[1])/ln; t = (-t[1], t[0]) if w[5] in (3, 4) else t; la = L.level(w[0], w[1], t); put('marks', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, la, la if abs(la) < .05 and ln < 14 else L.level(w[2], w[3], t)))
+        for w in b['ar'].reshape(-1, 4).astype(float).tolist(): c, s = math.cos(w[2])*2.2, math.sin(w[2])*2.2; put('ar', R, w[0], w[1], (w, L.level(w[0]-c, w[1]-s, (c/2.2, s/2.2)), L.level(w[0]+c, w[1]+s, (c/2.2, s/2.2))))
         for i, w in enumerate(b['fn'].reshape(-1, 6).tolist()): put('fn', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, F*FENCES+i))
         for ring in R.m.get('constr') or []:
             for p, q in zip(ring, ring[1:]): put('hf', R, (p[0]+q[0])/2, (p[1]+q[1])/2, [*p, *q, len(ring) % 4])
@@ -220,6 +233,7 @@ def main(only):
         for r in b['bo'].reshape(-1, 5).tolist(): R.H[int(r[0])]['rooms'].append(r[1:])
         times = collections.Counter()
         for m, x, y, k, he, en, c in R.pl['list']:                 # a business belongs to the body whose street front is nearest
+            if not stays(m, R.pl['kinds'][k], c/100): N['in a house of an institution'] += 1; continue      # museum, school, court: no shop fronts, their name comes from world/yards.js
             best = None; biz.append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c]); nk = f'{m} {js(x)} {js(y)}'; times[nk] += 1; at1 = fr['at'].get(nk+str(times[nk])); h = at1 and NO.get(at1[0])
             if h and not int(h['bm'][3]) & 512: h['biz'].append([*biz[-1], *at1[1:]]); N['businesses'] += 1; N['with a bay of their own'] += 1; continue
             for h in own.get(m, []):
@@ -313,6 +327,8 @@ def main(only):
     # what stays whole: the terrain, the street graph, the boxes of all houses
     t0 = [{k:int(v) for k, v in R.m['terrain'].items()} for R in RS]; c = t0[0]['cell']; x0, y0 = min(t['x0'] for t in t0), min(t['y0'] for t in t0); assert all(t['cell'] == c and (t['x0']-x0) % c == 0 and (t['y0']-y0) % c == 0 for t in t0), 'terrain grids must share their raster'; nx, ny = max((t['x0']-x0)//c+t['nx'] for t in t0), max((t['y0']-y0)//c+t['ny'] for t in t0); tg = np.full((ny, nx), -32768, np.int32)
     for R, t in reversed(list(zip(RS, t0))): i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; tg[j:j+t['ny'], i:i+t['nx']] = R.b['tg'].reshape(t['ny'], t['nx'])
+    for R, t in reversed(list(zip(RS, t0))):                       # a node counts for the region that is responsible for its place
+        i, j = (t['x0']-x0)//c, (t['y0']-y0)//c; g = R.b['tg'].reshape(t['ny'], t['nx']); X, Y = np.meshgrid(t['x0']+np.arange(t['nx'])*c, t['y0']+np.arange(t['ny'])*c); a = R.m['play']; m = (X >= a[0]) & (X <= a[2]) & (Y >= a[1]) & (Y <= a[3]); tg[j:j+t['ny'], i:i+t['nx']][m] = g[m]
     while (tg == -32768).any():                                    # corners that no region covers go on level
         P = np.pad(tg, 1, constant_values=-32768); e = tg.copy()
         for r in (P[1:-1, :-2], P[1:-1, 2:], P[:-2, 1:-1], P[2:, 1:-1]): m = (e == -32768) & (r != -32768); e[m] = r[m]
@@ -320,6 +336,12 @@ def main(only):
     un = lambda k: [f(R.m[k][i] for R in RS) for i, f in enumerate((min, min, max, max))]; base = dict(q=Q, play=un('play'), areas=[R.m['play'] for R in RS], data=un('data'), box=B0, terrain=dict(x0=x0, y0=y0, cell=c, nx=nx, ny=ny, h0=t0[0].get('h0', 0)), styles=styles, eras=eras, kinds=kinds, streets=streets, names=gm['names'], classes=gm['classes'], nsig=gm['nsig'], **{k:[r for R in RS for r in R.m.get(k) or []] for k in ('trench', 'constr', 'mil')}, quarters=Qs, attribution=' '.join(dict.fromkeys(v for R in RS for v in (R.m.get('attribution'), R.dm.get('attribution')) if v)))
     B = {n:gb[n] for n in ('lm', 'lp', 'lo', 'lc', 'nx', 'xw', 'pe')}; B['pn'] = np.asarray(gb['pn'], np.float32).reshape(-1, 2)+np.array(gm.get('org', [0, 0]), np.float32)*20; B['tg'] = tg.astype(np.int16).reshape(-1); B['lk'] = np.array(lanes(W, L), np.uint8); B['tn'] = np.array(TN, np.uint16); B['tp'] = np.array(TP, np.int16).reshape(-1, 2); B['tk'] = np.array(TK, np.uint8); B['ts'] = np.array(TS, np.uint16); B['sb'] = np.array(SB, np.int16).reshape(-1, 8); B['sc'] = np.array(SC, np.uint8).reshape(-1, 4); B['wn'] = np.array(WN, np.uint16); B['wp'] = np.array(WP, np.int16).reshape(-1, 2); B['wk'] = np.array(WK, np.uint8); B['wi'] = np.array(WI, np.uint32); jobs.append((OUT+'base.pack.json', base, B)); json.dump(dict(kinds=kinds, list=biz), open(OUT+'biz.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     big.save(OUT+'map.webp', quality=72, method=6); v = np.minimum(glow, 255)/127.5; Image.fromarray(np.dstack([np.clip(far, 0, 1)**(1/2.2)*255, np.minimum(255, 255*1.12*v/(v+.74))]).round().astype(np.uint8), 'RGBA').save(OUT+'far.webp', quality=66, alpha_quality=40, method=6, exact=True)
+    TX, TF = np.zeros((ny, nx), np.uint16), []                     # finer heights near the sea: per cell the number of its block of 9 x 9 corrections in cm
+    for R, t in zip(RS, t0):
+        if 'tx' not in R.b: continue
+        have = R.b['tx'].reshape(t['ny'], t['nx'])
+        for j, i in zip(*np.nonzero(have)): TF.append(R.b['tf'].reshape(-1, 81)[have[j, i]-1]); TX[j+(t['y0']-y0)//c, i+(t['x0']-x0)//c] = len(TF)
+    if TF: jobs[-1][2].update(tx=TX.reshape(-1), tf=np.array(TF, np.int16).reshape(-1))
     with ProcessPoolExecutor(3) as X: size = list(X.map(one, jobs))
     packs2 = shelf(2, {q:open(tmp+'/%d_%d' % q).read() if os.path.exists(tmp+'/%d_%d' % q) else None for q in keys}); want = set(); shutil.rmtree(tmp)
     for k, S in packs2.items():                                    # a run for single quarters keeps the others of the file
