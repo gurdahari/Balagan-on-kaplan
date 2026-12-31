@@ -6,7 +6,7 @@
 //   open  door { x, w, h, leaf:glass wood metal none, double:1, grid:[columns, rows] } · window { x, w, y, h, grid, arch:rise in metres, film:colour, fold:1 } · hatch { x, w, y, h, bar:[material, depth, colour] }
 //   sign  { t:box letters halo panel neon painted none, x, y, w, h, board:null = letters on the wall, ink, logo, text or [lines], font, repeat }; left out = the sign the business has anyway
 //   blade { x, y, w, h, board, logo, text } · awning { t:drop box round, x, w, y, d, c, stripes, text, ink } · deck { w, d, c } · base [colour, height]
-//   lamps [string x0 y x1] [goose x y] [globe x y] [spot x y] [tube x y length] [lantern x y] · wall [menu poster mirror shelf clock pipe vine tiles bottles, x, y, w, h, colour]
+//   lamps [string x0 y x1] [goose x y] [globe x y] [spot x y] [tube x y length] [lantern x y] [paper x y height colour] · wall [menu poster mirror shelf clock pipe vine tiles bottles, x, y, w, h, colour]
 //   out   [thing, x, metres from the wall, turn, colour]: table hightable chair stool umbrella heater menu planter (dining.js) · bench sofa crate barrel fridge rack rope tree chalk (here)
 import { PLACES } from '../../data/places/index.js';
 import { hash, clamp } from '../core/util.js';
@@ -112,6 +112,7 @@ function lamp(g, l, q, far) {
   if (l[0] === 'tube') { const w = (l[3] || 1.2)*k/2; g.box(x-w, y, ZS, x+w, y+.05, ZS+.06, B, 'z'); g.box(x-w+.02, y-.02, ZS+.01, x+w-.02, y, ZS+.05, LAMP, 'zY'); return; }
   if (l[0] === 'goose') { const c = l[3]?.[0] === '#' ? mat('paint', l[3]) : B; g.rod([x,y,ZS], [x,y+.16,.22], .010, c, 5); g.rod([x,y+.16,.22], [x,y+.06,.40], .010, c, 5); g.box(x-.07, y-.05, .34, x+.07, y+.06, .48, c, 'zy'); g.box(x-.06, y-.055, .35, x+.06, y-.045, .47, LAMP, 'zY'); return; }
   if (l[0] === 'globe') { g.box(x-.05, y, ZS, x+.05, y+.10, ZS+.03, B, 'z'); g.rod([x,y+.05,ZS], [x,y+.05,.14], .010, B, 5); g.ball(x, y+.05, .22, .09, LAMP, far ? 6 : 9); return; }
+  if (l[0] === 'paper') { const s = l[3] || .34, z = .30, c = [205, ...lin(l[4] || '#fff0cf').map(v => Math.round(v*255))]; g.rod([x,y+s,z], [x,y+s+.10,z], .006, B, 3); for (const [a, b, r] of [[0,.16,.30],[.16,.34,.38],[.34,.66,.42],[.66,.84,.38],[.84,1,.30]]) g.rod([x,y+a*s,z], [x,y+b*s,z], r*s, c, far ? 6 : 10); for (const v of [-.05, .98]) g.rod([x,y+v*s,z], [x,y+(v+.07)*s,z], .24*s, B, far ? 5 : 8); return; }   // paper lantern on a string
   if (l[0] === 'spot') { g.rod([x,y,ZS], [x,y-.02,.16], .008, B, 4); g.rod([x,y+.02,.14], [x,y-.08,.22], .032, B, 6); g.ball(x, y-.085, .222, .026, LAMP, 5); return; }
   g.box(x-.07, y, ZS+.02, x+.07, y+.03, .17, B, 'z'); g.box(x-.055, y+.03, ZS+.035, x+.055, y+.22, .155, LAMP, 'z'); g.box(x-.08, y+.22, ZS+.01, x+.08, y+.26, .18, B, 'z');   // lantern
 }
