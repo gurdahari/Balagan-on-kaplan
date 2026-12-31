@@ -80,6 +80,21 @@ Object.assign(STALL, { mobicell:'phones', partner:'phones', allmobile:'phones', 
 // the food market in the hall of building B, Thursday 12-20 and Friday 10-17
 Object.assign(GOODS, { homefood:{ he:'צלחת מהסיר', en:'A plate from the pot', nis:42, hp:40, how:'eat', hold:'box' }, druze:{ he:'פיתה דרוזית עם לבנה', en:'Druze pita with labaneh', nis:28, hp:28, how:'eat', hold:'pita' }, dimsum:{ he:'סלסלת דים סאם', en:'Basket of dim sum', nis:39, hp:28, how:'eat', hold:'box' }, empanada:{ he:'שתי אמפנדס', en:'Two empanadas', nis:30, hp:25, how:'eat', hold:'bun' } });
 Object.assign(HI, { homefood:['הסיר הזה על האש מאתמול. ככה צריך.','טעימה? כף אחת, ואז מדברים.','המתכון של אמא שלי. היא עדיין לא מרוצה.'], druze:['פיתה דקה, לבנה, זעתר. דקה על הסאג׳ וזהו.','הסאג׳ חם. לא לגעת, רק להריח.'], dimsum:['סלסלת במבוק, שישה כיסונים. עוד מעלים אדים!','מה בפנים? הפתעה. טובה.'], empanada:['אמפנדס! בשר, תירס, גבינה. כל קיפול אומר מה בפנים.','הקיפול הזה זה תירס. נראה לי.'] });
-TEXTS.bag = { he:'לפתוח את התיק', en:'Open the bag' };
+TEXTS.bag = { he:'לפתוח את התיק', en:'Open the bag' }; TEXTS.way = { he:'להראות את הדרך', en:'Show the way' };
+/** who is always somewhere in the Center (world/centerfolk.js): b house; at = point of the floor (map x, y, height over floor 1) and out = direction away from the wall, there they sit and stand like at the gates (LAY in data/types.js), or steps = on the big stair; n from .. to, h hours, who = roles of data/types.js, how = everybody does this */
+export const CORNERS = [
+  { id:'steps', b:'B', steps:true, n:[4,8], h:[12,22.2], who:'kid_f kid_m kid_g kid_f kid_m kid_g exkid kid_f' },
+  { id:'lift', b:'B', at:[-1013.6,312.4,-4.6], out:[-.14,.99], n:[3,5], h:[13,22.2], who:'kid_m kid_f kid_g kid_f kid_m' },
+  { id:'tattoo', b:'B', at:[-989.2,310.2,5.1], out:[-.62,-.78], n:[2,5], h:[14,22.2], who:'kid_f kid_m exkid exkid_f kid_g' },
+  { id:'balcony', b:'B', at:[-1003.2,327.2,13.2], out:[-.5,.86], n:[2,4], h:[9,22.2], who:'kid_m exkid_f kid_f exkid', how:'smoke' },
+];
+/** the kids of the Center among themselves */
+export const KIDS = ['אנחנו פה מאחת בצהריים. לא קנינו כלום.','קבענו במדרגות. באיזה מדרגות? במדרגות.','השומר כבר מכיר אותי. הוא שאל מה נשמע.','הפירסינג לא כאב. תפסיק לגעת לי באוזן.','יש לי ארבעים שקל. זה או פיצה או מדבקה.','הגיטרה לא מכוונת. גם אנחנו לא.','תכלס, מי גר פה? אנחנו גרים פה.','בחוץ יש שמש. עזוב, נשארים.','ירדתי לקומה אחת ויצאתי בקומה שלוש. לא שאלתי שאלות.','זה לא שחור. זה שחור כהה.','הזמנתי קעקוע קטן. הוא ציור גדול של משהו קטן.'];
+/** those who stood here in 1999 */
+export const OLDKIDS = ['ישבנו פה באלף תשע מאות תשעים ותשע. על המדרגה הזאת. היא הייתה קרה גם אז.','פעם הייתה פה חנות דיסקים. עכשיו אני החנות דיסקים.','באתי לתקן משקפיים. ונשארתי לשבת. כמו פעם.'];
+/** people who are lost in the spiral: they ask, they thank, and there they are again */
+export const LOST = { ask:['סליחה, איפה שער חמש? כבר עברתי פה פעמיים.','איך יורדים לקומה אחת? זאת קומה אחת? אז מה רואים שם למטה?','קבעתי ליד חנות הבגדים. ספרתי ארבעים ותשע חנויות בגדים.','החניון. היה פה חניון. האוטו שלי בתוכו.','המפה אומרת ״אתם כאן״. איפה זה כאן?'], thanks:['ימינה ואז שוב ימינה? ככה בדיוק הגעתי לפה.','תודה! רגע, זה לא אותו מקום?','תודה. אם לא חזרתי עד שש, תגידו בבית.','ישר? פה אין ישר. אבל תודה.'], again:['אהלן. שוב אני.','שוב אתם? אז גם אתם הלכתם לאיבוד.','הלכתי ישר. הגעתי הנה. זה לא יכול להיות.','טוב, אני גר פה עכשיו.'] };
+/** what somebody says who comes out of a shop: by its key or its kind */
+export const OUTOF = { tlvpiercing:['לא כאב. בכלל. אוי.','עוד אחד ודי. ככה אמרתי גם בחמישי.'], caligo:['לא כאב. בכלל. אוי.','הוא שאל אם אני רגיש. עכשיו אני יודע.'], psycho:['זה בסך הכול קטן. שלוש שעות.'], books:['נכנסתי לרגע. יצאתי עם שלושה ספרים על סדר.'], toys:['זה לאחיין. אולי. עוד לא החלטתי.','זה לא צעצוע, זה פריט אספנות.'], cinema:['מה היה הסוף? נרדמתי בפרסומות.'], home:['נכנסתי לקנות נורה. יצאתי עם שלושה סלים ובלי נורה.'], optic:['אז ככה נראה הסנטר! עדיין לא רואים את היציאה.'], clothes:['עוד שקית. אין לי איפה לשים את השקיות.','זה היה במבצע. כל השנה זה במבצע.'], shoes:['הן לוחצות. אבל יפה.'], hair:['ביקשתי קצת. זה קצת?'] };
 /** the guard has looked into the bag: nothing, something that was bought, a weapon */
 export const BAG = { none:['ריק. כמו הארנק שלי בסוף החודש. עבור.','מטען, מטען, עוד מטען. תודה.','קבלה מאלפיים ותשע־עשרה. לזרוק. תודה.','סבבה. יום טוב, ולזכור איפה נכנסים.'], full:['כבר קניות? ועוד לא נכנסת. מכבד.','שקית? יפה. יש פה עוד מאתיים שמונים חנויות.'], arm:['לא נכנסים עם זה לסנטר. בחוץ, עכשיו.','זה לא נכנס לפה. לא בתיק ולא ביד.'] };

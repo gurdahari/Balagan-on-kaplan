@@ -13,13 +13,33 @@ def grilles():
     for i in (n, A.at['sw'][0]+1): bar('A', A.I[i], A.O[i], A.z(i, 0))
     return L
 HERE = os.path.dirname(os.path.abspath(__file__)); U, _ = C.place(); R = []
+def hash_(a, b):
+    """the hash of js/core/util.js"""
+    M = 0xffffffff; h = (a*374761393+b*668265263) & M; h = ((h ^ (h >> 13))*1274126177) & M; return (h ^ (h >> 16))/2**32
+def posts():
+    """columns and posts of the houses towards the street: x, y, z of the middle, half sizes, angle in the plan"""
+    L = []
+    for id in ('center', 'center_a', 'center_b'):
+        f = os.path.join(HERE, '..', '..', 'game', 'assets', 'landmarks', id+'.pack.json')
+        if os.path.exists(f): m = json.load(open(f))['meta']; L += [(c['c'][0]+m['origin'][0], m['origin'][1]-c['c'][2], c['c'][1], c['h'], c.get('yaw') or 0) for c in m.get('colliders', []) if max(c['h'][0], c['h'][2]) < 1.3]
+    return L
+POSTS = posts()
+def gap(i, u):
+    """shift of the opening when something stands right in front of the place where gapOf (js/world/center.js) puts it, else None"""
+    g, hw = (0., 1.7 if u.W > 10 else 1.25) if u.W > 6.4 else ((-1 if hash_(i, 21) < .5 else 1)*(u.w/2-1.12), .92); x, y = (u.a[0]+u.c[0])/2, (u.a[1]+u.c[1])/2; ex = (-u.n[1], u.n[0]); S = []
+    for px, py, pz, h, a in POSTS:
+        dx, dy = px-x, py-y; lx, lz = dx*ex[0]+dy*ex[1], dx*u.n[0]+dy*u.n[1]; q = a-math.atan2(ex[1], ex[0]); wx = abs(h[0]*math.cos(q))+abs(h[2]*math.sin(q))
+        if .1 < lz < 2.4 and abs(lx) < u.W/2+1 and pz-h[1] < u.z+1.6 and pz+h[1] > u.z+.4: S.append((lx, wx))
+    room = lambda t: min([abs(t-lx)-wx for lx, wx in S], default=9.)
+    if room(g) >= .6: return None
+    top = u.w/2-hw-.2; best = max((min(room(k*.1), .95)-abs(k*.1)*.02, k*.1) for k in range(-int(top*10), int(top*10)+1)); print('opening beside a post:', u.key, u.b, u.k, 'from', round(g, 2), 'to', round(best[1], 2), 'free', round(room(best[1]), 2)); return round(best[1], 2)
 for i, u in enumerate(U):
     x, y = (u.a[0]+u.c[0])/2, (u.a[1]+u.c[1])/2; s = u.s; yaw = math.atan2(u.n[0], -u.n[1])
-    R.append([u.key, u.b, u.k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], int(s['open']), round(x-C.OX, 2), round(u.z, 2), round(C.OY-y, 2), round(yaw, 4), round(u.W, 2), round(u.w, 2), round(u.d, 2), int(u.street), 'street' if u.street else u.edge])
+    R.append([u.key, u.b, u.k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], int(s['open']), round(x-C.OX, 2), round(u.z, 2), round(C.OY-y, 2), round(yaw, 4), round(u.W, 2), round(u.w, 2), round(u.d, 2), int(u.street), 'street' if u.street else u.edge]+([gap(i, u)] if u.s['open'] and gap(i, u) is not None else []))
 for b, v in C.STALLS.items():
     for k, w in v.items():
         for q in w.split(): s = C.SHOPS[q]; R.append([q, b, k, s['kind'], s['he'], s['en'], s['sign'], s['bg'], s['fg'], 2])
-f = os.path.join(HERE, '..', '..', 'game', 'data', 'center.js'); open(f, 'w', encoding='utf8').write('// The shops of Dizengoff Center, December 2026. Made by tools/landmarks/center_data.py, do not edit by hand.\n// key, building, floor (-1 0 1 2), kind of room, name he, en, what stands on the sign, board, letters, open (0 lit window, 1 yes, 2 stall in the open), middle of the front x h z from the origin of the place, yaw, width of the front, width and depth of the room, own door to the street, edge of the plan\nexport const ORIGIN = '+json.dumps([C.OX, C.OY, C.H0])+';\n// outlines of the houses [x, z]\nexport const OUT = '+json.dumps({b: [[round(x, 1), round(-y, 1)] for x, y in P] for b, P in (('A', C.A_OUT), ('B', C.B_OUT))}, separators=(',', ':'))+';\n// grilles that close the galleries: building, x h z in the world, yaw, width, 0 = whenever the house is shut, 1 = only when gate 5 is shut, too\nexport const GRILLES = '+json.dumps(grilles(), separators=(',', ':'))+';\nexport const SHOPS = [\n'+',\n'.join('  '+json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in R)+'\n];\n')
+f = os.path.join(HERE, '..', '..', 'game', 'data', 'center.js'); open(f, 'w', encoding='utf8').write('// The shops of Dizengoff Center, December 2026. Made by tools/landmarks/center_data.py, do not edit by hand.\n// key, building, floor (-1 0 1 2), kind of room, name he, en, what stands on the sign, board, letters, open (0 lit window, 1 yes, 2 stall in the open), middle of the front x h z from the origin of the place, yaw, width of the front, width and depth of the room, own door to the street, edge of the plan, shift of the opening if a column stands before it\nexport const ORIGIN = '+json.dumps([C.OX, C.OY, C.H0])+';\n// outlines of the houses [x, z]\nexport const OUT = '+json.dumps({b: [[round(x, 1), round(-y, 1)] for x, y in P] for b, P in (('A', C.A_OUT), ('B', C.B_OUT))}, separators=(',', ':'))+';\n// grilles that close the galleries: building, x h z in the world, yaw, width, 0 = whenever the house is shut, 1 = only when gate 5 is shut, too\nexport const GRILLES = '+json.dumps(grilles(), separators=(',', ':'))+';\nexport const SHOPS = [\n'+',\n'.join('  '+json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in R)+'\n];\n')
 print(len(R), 'shops', os.path.getsize(f)//1024, 'kB')
 # ------------------------------------------------------------------ the ground that stays open over floor -1 (game/js/world/ground.js cuts it out)
 from shapely.geometry import Polygon
