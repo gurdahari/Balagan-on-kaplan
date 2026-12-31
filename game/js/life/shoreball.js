@@ -1,11 +1,12 @@
 // Ball games of the beach: a football that must not fall (Circle), two against two over the net with hands or with feet (Volley), matkot (Matkot).
 // Every flight is a real parabola; the motion of a player starts so early that hand, foot or paddle is there when the ball arrives. The player can join the circle and take over a paddle: two rings close, press when they meet.
 import { clamp, damp, dampAngle } from '../core/util.js';
-import { lang, t as tr } from '../core/i18n.js';
+import { lang } from '../core/i18n.js';
 import { el } from '../ui/hud.js';
 import { WORDS, COUNT } from '../../data/beach_people.js';
 import { THREE } from '../render/shared.js';
 import { Group } from './shorebase.js';
+const tr = a => lang() === 'he' ? a[0] : a[1];
 const R = Math.random, PI = Math.PI, TAU = PI*2, G = 9.81, AX = new THREE.Vector3(), QS = new THREE.Quaternion();
 /** motion: [moment of the hit, length, where the ball is then: left, up, ahead (metres of a person of size 1)] */
 export const HIT = {
@@ -52,7 +53,7 @@ export class Game extends Group {
       if (h.run) { h.run = false; p.act(this.ready, { fade:.15 }); } p.v = 0; const k = left > dt ? dt/left : 1; p.x += dx*k; p.z += dz*k; p.yaw = dampAngle(p.yaw, h.yaw, 13, dt); return; }
     const [x, z, yaw] = this.home(p), dx = x-p.x, dz = z-p.z, d = Math.hypot(dx, dz); if (h.end > this.S.time && !h.run) { p.v = 0; const k = Math.min(1, dt*.9); p.x += dx*k*.4; p.z += dz*k*.4; return; }
     if (d > (h.run ? .2 : 1.1)) { h.run = true; if (p.pose) p.act(null, { fade:.2 }); const v = Math.min(2.6, d*1.6+.5); p.v = damp(p.v, v, 7, dt); const k = Math.min(1, p.v*dt/d); p.x += dx*k; p.z += dz*k; p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 9, dt); return; }
-    if (h.run || !p.pose) { h.run = false; p.act(this.ready, { fade:.25, at:R() }); } p.v = 0; if (d > .02) { const k = Math.min(1, .75*dt/d); p.x += dx*k; p.z += dz*k; } const f = this.v.length && Math.hypot(b.x-p.x, b.z-p.z) > 1 ? Math.atan2(b.x-p.x, b.z-p.z) : yaw; p.yaw = dampAngle(p.yaw, yaw === null ? f : yaw, 5, dt);
+    if (h.run || !p.pose) { h.run = false; p.act(p === this.rest ? 'idle_look_around' : this.ready, { fade:.25, at:R() }); } p.v = 0; if (d > .02) { const k = Math.min(1, .75*dt/d); p.x += dx*k; p.z += dz*k; } const f = this.v.length && Math.hypot(b.x-p.x, b.z-p.z) > 1 ? Math.atan2(b.x-p.x, b.z-p.z) : yaw; p.yaw = dampAngle(p.yaw, yaw === null ? f : yaw, 5, dt);
   }
   /** goes for the ball, picks it up and brings it into play again */
   bring(p, dt) {
@@ -67,6 +68,7 @@ export class Game extends Group {
   update(dt) {
     const b = this.ball; const came = b.step(dt); if (came) this.arrive(); else if (b.kicked(this.g)) { this.S.g.life?.event('kick', b.x, b.z, { who:'player', what:'ball', tags:'beach play', k:.2 }); this.say(this.nearest(), 'sea_ball_kicked', .7, 'player'); }
     if (this.wait > 0 && (this.wait -= dt) <= 0 && this.m.length) this.start(); if (this.near) b.draw();
+    if (b.f || this.fetch || this.wait > 0) this.idle = 0; else if ((this.idle = (this.idle || 0)+dt) > 2.5) { this.idle = 0; this.who = null; this.ph = 'dead'; this.start(); }     // nobody has the ball: somebody begins again
   }
 }
 /** a football in the air; whoever lets it fall fetches it */
@@ -81,11 +83,11 @@ export class Circle extends Game {
     if (!o.isMe && R() < .055) { const s = R() < .5 ? .55 : -.55; this.lose(ax+(az-this.z)*s*.5+(ax-this.x)*.3, az-(ax-this.x)*s*.5+(az-this.z)*.3, T); this.missed = o; return; } this.send(o, clip, ax, az, T, b.x, b.z); if (o.isMe) this.S.join?.ring(T-HIT[clip][0]);
   }
   /** the same one again: a small one straight up */
-  again(o) { const clip = pick([['ball_knee', .4], ['ball_foot', .4], ['ball_inside', .1], ['ball_head', .1]]), b = this.ball; this.send(o, clip, b.x+(R()-.5)*.16, b.z+(R()-.5)*.16, .82+R()*.2, this.x, this.z); }
+  again(o) { const clip = pick([['ball_knee', .4], ['ball_foot', .4], ['ball_inside', .1], ['ball_head', .1]]), b = this.ball; const T = o.isMe ? 1.08 : .82+R()*.2; this.send(o, clip, b.x+(R()-.5)*.16, b.z+(R()-.5)*.16, T, this.x, this.z); if (o.isMe) this.S.join?.ring(T-HIT[clip][0]); }
   arrive() {
     const o = this.who, b = this.ball; if (!o) { this.S.sound('hit_dirt_1', b.x, b.y, b.z, .16); if (this.ph === 'dead') this.fell(); return; } if (o.isMe && !this.S.join?.met()) { this.who = null; b.v[1] *= .3; b.v[0] = (R()-.5)*3; b.v[2] = (R()-.5)*3; this.fell(true); return; }
     this.row++; o.sh.due = undefined; this.S.sound(R() < .5 ? 'kick_1' : 'kick_2', b.x, b.y, b.z, .30, 1.25); const c = COUNT.find(q => q[0] === this.row); if (c) this.count(c); else if (o.isMe && this.row > 2 && R() < .12) this.say(this.other(o), 'sea_good', 1, 'player');
-    if (o.isMe ? false : R() < .34 && (o.sh.n = (o.sh.n || 0)+1) < 4) { this.again(o); return; } o.sh.n = 0; const L = this.all.filter(q => q !== o && !q.gone), w = this.S.join?.group === this && !o.isMe && R() < .45 ? L.find(q => q.isMe) : null; this.pass(w || L[R()*L.length|0]);
+    if (o.isMe ? this.S.join?.fine && R() < .5 && (o.sh.n = (o.sh.n || 0)+1) < 3 : R() < (this.S.join?.group === this ? .16 : .34) && (o.sh.n = (o.sh.n || 0)+1) < 4) { this.again(o); return; } o.sh.n = 0; const L = this.all.filter(q => q !== o && !q.gone), w = this.S.join?.group === this && !o.isMe && R() < .6 ? L.find(q => q.isMe) : null; this.pass(w || L[R()*L.length|0]);
   }
   other(o) { const L = this.m.filter(q => q !== o); return L[R()*L.length|0]; }
   count([n, he, en]) { const p = this.other(this.who); if (p && (this.near || this.S.join?.group === this) && p.d2 < 30*30) { this.g.life?.say(p, [he, en]); if (n > 9) for (const q of this.m) if (q !== this.who && R() < .4) q.gesture?.('clap_high', { mask:'upper' }); } }
@@ -126,8 +128,8 @@ export class Matkot extends Game {
   left(p) { super.left(p); this.end(); }
   offer() { if (this.g.life) this.door = this.g.life.spot({ x:this.x, z:this.z, y:this.S.floor(this.x, this.z), r:3.9, name:WORDS.matkot, tags:'play', pull:1, acts:[{ id:'join', he:WORDS.join_matkot[0], en:WORDS.join_matkot[1], best:70, kind:'play', k:.2, if:() => !this.S.join, run:() => { this.S.enter(this); return 1; } }] }); }
   /** the nearer of the two hands his paddle over and watches */
-  enter(me) { const i = Math.hypot(this.pair[0].x-me.x, this.pair[0].z-me.z) < Math.hypot(this.pair[1].x-me.x, this.pair[1].z-me.z) ? 0 : 1, p = this.pair[i], [x, z] = this.home(i); this.rest = p; p.sh.side = [x+this.dir[1]*2.4+this.dir[0]*(i ? .8 : -.8), z-this.dir[0]*2.4+this.dir[1]*(i ? .8 : -.8)]; p.wear = p.wear.filter(w => w[0] !== 'matkot'); if (this.fetch === p) this.fetch = this.pair[1-i]; this.pair[i] = me; if (this.who === p) this.who = null; this.ball.at(this.pair[1-i].x, this.S.floor(this.x, this.z)+1, this.pair[1-i].z); this.row = 0; this.wait = 2.6; this.fetch = null; this.say(p, 'sea_mat_join', 1, 'player'); this.paddle = ['matkot', 'handR', null, this.tint[i]]; }
-  leave(me) { const i = this.pair.indexOf(me), p = this.rest; if (i >= 0 && p && !p.gone) { this.pair[i] = p; p.sh.side = null; p.wear.push(['matkot', 'handR', null, this.tint[i]]); this.rest = null; if (this.who === me) this.who = null; this.ball.at(this.pair[1-i].x, this.S.floor(this.x, this.z)+1, this.pair[1-i].z); this.row = 0; this.wait = 2.4; this.say(p, 'sea_left', 1, 'player'); } }
+  enter(me) { const i = Math.hypot(this.pair[0].x-me.x, this.pair[0].z-me.z) < Math.hypot(this.pair[1].x-me.x, this.pair[1].z-me.z) ? 0 : 1, p = this.pair[i], [x, z] = this.home(i); this.rest = p; p.sh.side = [x+this.dir[1]*2.4+this.dir[0]*(i ? .8 : -.8), z-this.dir[0]*2.4+this.dir[1]*(i ? .8 : -.8)]; p.wear = p.wear.filter(w => w[0] !== 'matkot'); if (this.fetch === p) this.fetch = this.pair[1-i]; this.pair[i] = me; this.who = null; this.ball.at(this.pair[1-i].x, this.S.floor(this.x, this.z)+1, this.pair[1-i].z); this.row = 0; this.wait = 2.6; this.fetch = null; this.say(p, 'sea_mat_join', 1, 'player'); this.paddle = ['matkot', 'handR', null, this.tint[i]]; }
+  leave(me) { const i = this.pair.indexOf(me), p = this.rest; if (i >= 0 && p && !p.gone) { this.pair[i] = p; p.sh.side = null; p.wear.push(['matkot', 'handR', null, this.tint[i]]); this.rest = null; this.who = null; this.ball.at(this.pair[1-i].x, this.S.floor(this.x, this.z)+1, this.pair[1-i].z); this.row = 0; this.wait = 2.4; this.say(p, 'sea_left', 1, 'player'); } }
   done() { this.door?.end(); this.S.quit(this); }
 }
 /** two against two; foot = the ball goes over the net with feet, chest and head */
@@ -185,18 +187,19 @@ export class Join {
   constructor(S, group) {
     const g = this.g = S.g, P = g.player; this.S = S; this.group = group; this.me = new Me(g); this.best = S.best?.[group.d.kind] || 0; this.r = null; this.ok = false; this.walk = 0; this.t = 0; P.vx = P.vz = 0; P.held = dt => this.held(dt); group.enter(this.me); if (group.paddle) (P.hero.wear ||= []).push(this.paddle = group.paddle);
     const b = this.box = el('shring', document.getElementById('hud')); b.innerHTML = '<i></i><b></b>'; b.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:6'; const [i, k] = [b.children?.[0], b.children?.[1]]; this.a = i; this.b = k; if (i?.style) { i.style.cssText = 'position:absolute;box-sizing:border-box;width:46px;height:46px;margin:-23px;border:4px solid #f6b93b;border-radius:50%;opacity:0'; k.style.cssText = 'position:absolute;box-sizing:border-box;width:46px;height:46px;margin:-23px;border:3px solid #f4ead8;border-radius:50%;opacity:0'; }
-    const n = this.num = el('shnum', document.getElementById('hud')); n.style.cssText = 'position:absolute;left:50%;bottom:13%;transform:translateX(-50%);text-align:center;font:700 30px Karantina,sans-serif;color:#f4ead8;text-shadow:0 1px 5px rgba(0,0,0,.75);pointer-events:none;white-space:nowrap'; this.text(tr(g.touch?.on ? WORDS.touch : WORDS.how)); g.life?.event('join', P.x, P.z, { who:'player', what:group.d.kind, tags:'beach play friendly', k:.3 });
+    const n = this.num = el('shnum', document.getElementById('hud')); n.dir = lang() === 'he' ? 'rtl' : 'ltr'; n.style.cssText = 'position:absolute;left:50%;bottom:13%;transform:translateX(-50%);text-align:center;font:700 clamp(20px,3.2vh,32px) Karantina,sans-serif;color:#f4ead8;text-shadow:0 1px 5px rgba(0,0,0,.75);pointer-events:none;white-space:nowrap'; this.text(g.touch?.on ? tr(WORDS.touch) : tr(WORDS.how).replace('E', (g.input.map?.use?.[0] || 'KeyE').replace(/^Key|^Digit/, ''))); g.life?.event('join', P.x, P.z, { who:'player', what:group.d.kind, tags:'beach play friendly', k:.3 });
   }
   text(s) { this.num.textContent = s; }
   /** the ball comes: the rings meet in T seconds */
   ring(T) { this.r = { t:0, T:Math.max(.12, T), hit:null }; this.ok = false; }
   /** did he press in time? asked when the ball arrives */
-  met() { return this.ok; }
+  met() { this.fine = this.r?.hit === 2; return this.ok; }
   down(row) { this.r = null; if (row > this.best) { this.best = row; (this.S.best ||= {})[this.group.d.kind] = row; } this.text(`${row} ${tr(WORDS.row)} · ${tr(WORDS.best)} ${this.best}`); }
   /** one frame of the player in the game */
   held(dt) {
     const g = this.g, P = g.player, I = g.input, G = this.group, me = this.me, h = me.sh; this.t += dt; const m = I.move(); this.walk = Math.hypot(m[0], m[1]) > .5 ? this.walk+dt : 0; if (this.t > .5 && (this.walk > .28 || I.press('enter') || I.mbHit?.[2]) || G.over || !P.alive || P.hero.rag || g.missions?.scene) { this.S.quit(G); return; }
-    const mine = G.who === me && h.due !== undefined, [x, z, yaw] = mine ? [h.x, h.z, h.yaw] : G.home(me), left = mine ? Math.max(.12, h.due-G.t) : .45, dx = x-P.x, dz = z-P.z, d = Math.hypot(dx, dz), v = Math.min(d > 1.2 ? 2.6 : 3.4, d/left); P.vx = d > .03 ? dx/d*v : 0; P.vz = d > .03 ? dz/d*v : 0; P.yaw = dampAngle(P.yaw, yaw, 9, dt);
+    const mine = G.who === me && h.due !== undefined, [x, z, yaw] = mine ? [h.x, h.z, h.yaw] : G.home(me), left = mine ? Math.max(.12, h.due-G.t) : .45, dx = x-P.x, dz = z-P.z, d = Math.hypot(dx, dz), v = Math.min(d > 1.2 ? 2.6 : 3.4, d/left); P.vx = d > .03 ? dx/d*v : 0; P.vz = d > .03 ? dz/d*v : 0; P.yaw = dampAngle(P.yaw, yaw, 9, dt); if (this.t < 1.4) { g.rig.yaw = dampAngle(g.rig.yaw, yaw+.34, 5, dt); g.rig.pitch = damp(g.rig.pitch, .16, 4, dt); }
+    if (h.end < G.t) { const an = P.hero.an, on = an.mode === 'clip' && an.clip?.name === G.ready, run = Math.hypot(P.vx, P.vz) > .7; if (run && on) an.loco(.18); else if (!run && !on && (this.pt = (this.pt || 0)-dt) <= 0) { this.pt = .4; an.play(G.ready, { fade:.22 }); } }
     const r = this.r; if (!r) return; r.t += dt; const e = r.t-r.T; if (r.hit === null && (I.press('use') || I.press('jump') || I.mbHit?.[0]) && this.t > .3) { const q = Math.abs(e); if (q < .24) { r.hit = q < .11 ? 2 : 1; this.ok = true; g.sound.play('ui_click', { vol:.25, rate:r.hit > 1 ? 1.3 : .95 }); G.play(me, h.clip, 'loco', .08, clamp(HIT[h.clip][0]-(h.due-G.t), 0, .2)); } else if (e < 0 && q < .6) r.hit = -1; } if (r.hit === null && e > .24) r.hit = -1;
   }
   /** the rings on the screen, over the place where the ball will be met */
