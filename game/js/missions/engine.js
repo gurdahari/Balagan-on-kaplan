@@ -24,6 +24,8 @@ import { Run, Thing } from './run.js';
 import { KIND } from './steps.js';
 import './city.js';
 import { app } from './shift.js';
+import { Feed } from './feed.js';
+import { BENCH } from './outing.js';
 import './town.js';
 import './street.js';
 import { gear } from './props.js';
@@ -33,7 +35,7 @@ Object.assign(TEXT, MT); for (const k in AFTER) { LETTERS['ms_'+k] = { k:'card',
 const css = c => '#'+c.map(v => Math.round(Math.min(1, v)*255).toString(16).padStart(2, '0')).join('');
 export class Missions {
   constructor(g) {
-    this.g = g; closed(g); this.save = new Save(g); gear(g.bodies); this.marks = new Marks(g); this.trail = new Trail(g); this.panel = new Panel(this); this.talk = new Talk(this); this.camera = new Camera(this); this.phone = new Phone(this); this.phone.add(app(this)); this.run = null; this.scene = null; this.busy = false; this.hold = false; this.old = []; this.sets = new Map(); this.wait4 = null; this.doors = []; this.roamT = 0; this.loneT = 0; this.B = []; this.moment = { kind:null, n:0, t:99, phase:null }; this.nav = null;
+    this.g = g; closed(g); this.save = new Save(g); gear(g.bodies); this.marks = new Marks(g); this.trail = new Trail(g); this.panel = new Panel(this); this.talk = new Talk(this); this.camera = new Camera(this); this.phone = new Phone(this); this.phone.add(app(this)); this.feed = new Feed(this); this.run = null; this.scene = null; this.busy = false; this.hold = false; this.old = []; this.sets = new Map(); this.wait4 = null; this.doors = []; this.roamT = 0; this.loneT = 0; this.B = []; this.moment = { kind:null, n:0, t:99, phase:null }; this.nav = null;
     this.me = { get x() { return g.player.pos.x; }, get y() { return g.player.pos.y; }, get z() { return g.player.pos.z; }, get speed() { const P = g.player; return P.car ? P.car.v.speed : P.speed || 0; } };
     g.on('rally', e => { if (e?.step) Object.assign(this.moment, { kind:e.step, n:this.moment.n+1, t:0, phase:e.phase, text:e.text, who:e.who }); });
     g.on('spawn', () => { this.going = !!this.save.d.run; }); g.on('crash', (c, e) => this.bang(c, e)); g.on('wasted', () => { if (!g.heat) g.after(2.6, () => this.onDown('wasted')); }); addEventListener('pagehide', () => this.auto()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.auto(); });
@@ -45,10 +47,10 @@ export class Missions {
   get green() { return Object.keys(this.save.d.done).length < 3; }
   get story() { return CHAPTER1.find(M => !this.save.d.done[M.id]) || null; }
   /** the second strand, beside the main story: things that happen in this city every day */
-  get city() { const D = this.save.d.done, S = this.story; return CITY.find(M => !D[M.id] && (!M.after || D[M.after]) && M.who !== S?.who) || null; }
+  get city() { const D = this.save.d.done, S = this.story; return CITY.find(M => !M.draft && !D[M.id] && (!M.after || D[M.after]) && M.who !== S?.who) || null; }
   get jobs() { const D = this.save.d.done; return JOBS.filter(J => !J.after || D[J.after]); }
   get all() { return [...CHAPTER1, ...CITY]; }
-  mission(id) { return this.all.find(M => M.id === id) || DRAFT.find(M => M.id === id) || JOBS.find(J => J.id === id); }
+  mission(id) { return this.all.find(M => M.id === id) || DRAFT.find(M => M.id === id) || JOBS.find(J => J.id === id) || (id === BENCH.id ? BENCH : undefined); }
   place(at) { const p = typeof at === 'string' ? PLACES[at] : at; return { x:p[0], z:p[1], yaw:p[2] || 0, y:p[3] }; }
   /** the open world: who waits where. Called after every change */
   refresh() {
@@ -83,6 +85,7 @@ export class Missions {
   saved() { const r = this.run; if (r && !r.M.job && r.cp) this.save.d.run = { id:r.M.id, i:r.cp, T:Math.round(r.T), n:r.tries }; this.save.write(false); }
   goOn() { const q = this.save.d.run, M = q && this.all.find(M => M.id === q.id); delete this.save.d.run; if (!M?.steps[q.i]?.cp || this.run || this.dark) return; this.start(M, { cp:q.i, T:q.T, n:q.n }); this.g.hud.toast(t('m_goon', { job:t(M.title) }), 5200); }
   win() {
+    if (this.run.M.soft) { this.run.over = true; this.leave(this.run); this.quiet = Math.max(this.quiet || 0, 6); this.save.write(); return; } // an outing: nothing was won, nothing is counted
     const g = this.g, m = this.run, M = m.M, d = this.save.d, book = M.job ? d.jobs : d.done; M.rest?.(m); const old = book[M.id], T = m.T; m.over = true; const medals = (M.bonus || []).map(b => [b.t, !!b.ok(m)]), n = medals.filter(q => q[1]).length, pay = Math.round(m.bonus+n*(M.star || 60)), rec = M.score ? M.score(m) : null, best = rec !== null && (old?.s === undefined || (M.low ? rec < old.s : rec > old.s));
     book[M.id] = { n:(old?.n || 0)+1, t:Math.round(Math.min(old?.t || 1e9, T)), m:Math.max(old?.m || 0, n), s:rec === null ? old?.s : best ? rec : old.s }; d.stats.passed++; if (pay) this.pay(pay, M.title); this.music(null); g.sound.play('music_success', { vol:.8, bus:'music' });
     this.panel.result({ ok:true, title:M.job ? 'm_done' : 'm_passed', sub:M.title, rows:[...(pay ? [['m_pay', '₪'+pay]] : []), ['m_took', clock(T)], ...m.rows, ...(best && old && M.job ? [['m_record', '★']] : [])], medals, ms:8.5 }); this.leave(m); if (M.end) for (const q of M.end) if (!q.if || q.if(m)) g.after(q.after || 7, () => this.sms(q.who, q.t, q)); this.quiet = M.job ? 6 : 26; if (M.fame) { d.fame = { id:M.id, i:0 }; this.fameT = 40; } this.tale(M); if (!old) this.home(M); if (!old && M.id === 'first') this.callT = 12; if (!old && !this.story && CHAPTER1.includes(M)) g.after(18, () => this.sms('mazal', LAST)); this.save.write(); g.emit('mission', { id:M.id, ok:true });
@@ -100,7 +103,7 @@ export class Missions {
   tale(M) { const O = this.g.overheard, me = this.g.scape?.talk?.me; if (!M.tale || !O?.pool || !me) return; M.tale.forEach(([he, en], i) => O.pool.push({ id:'ms_'+M.id+i, he:gender(he, me.sex, 'm'), en, t:O.T-30, C:-1, m:[], about:me, me:true, good:1, heard:true, n:0 })); while (O.pool.length > 24) O.pool.shift(); }
   /** after a mission somebody who comes towards the player in the street knows about it and says so, a few times, minutes apart */
   fame(dt) {
-    const f = this.save.d.fame; if (!f || (this.fameT = (this.fameT ?? 60)-dt) > 0) return; this.fameT = 1; const g = this.g, P = g.player, W = g.present, L = this.mission(f.id)?.fame; if (!L || !(f.i < L.length)) { delete this.save.d.fame; return; } if (!W?.text || P.car || !P.alive || P.seq || P.sit || P.hero.rag || this.talk.busy || this.phone.on || g.life?.reach_?.q || g.rally?.busy || g.inside?.zone) return;
+    const f = this.save.d.fame; if (!f || (this.fameT = (this.fameT ?? 60)-dt) > 0) return; this.fameT = 1; const g = this.g, P = g.player, W = g.present, L = f.L || this.mission(f.id)?.fame; if (!L || !(f.i < L.length)) { delete this.save.d.fame; return; } if (!W?.text || P.car || !P.alive || P.seq || P.sit || P.hero.rag || this.talk.busy || this.phone.on || g.life?.reach_?.q || g.rally?.busy || g.inside?.zone) return;
     for (const p of g.people.near) { if (p.d2 > 36 || p.d2 < 1.2 || p.brain || p.rag || p.alive === false || p.gone || p.scene || p.mission || p.own || p.crowd !== undefined || p.co?.conv || !/^(walk|watch|stand|chat)$/.test(p.state) || W.face(p, W.me) > 1.7) continue; const [he, en] = L[f.i]; if (!W.text(p, t({ he, en }))) continue; f.i++; this.fameT = 150; W.bind?.(p, 5, false); g.life?.like?.(p, .3); this.save.write(false); return; }
   }
   giveup() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); const P = this.g.player, at = P.pos, x = at.x, z = at.z; this.alive(); m.clear(); this.leave(m); if (!P.car) this.stand(x, z, P.yaw); this.quiet = 8; this.save.write(false); }); }
@@ -157,6 +160,7 @@ export class Missions {
     if (this.talk.busy && I.key('KeyN') && !(P.car && /police/.test(P.car.type))) { this.talk.skip(); I.hit.delete('KeyN'); } if (this.camera.on) this.camera.input(I, dt); if (this.phone.on) { this.phone.input(I, dt); return; } if (this.phone.early(I)) return;
     if (I.press('phone')) { this.phone.open(); I.hit.delete('KeyT'); return; } if (I.press('map')) { this.g.map.show?.(); return; } if (I.press('photo') && (this.camera.on || !P.car)) { this.camera.toggle(); I.hit.delete('KeyV'); }
     const m = this.run; if (m?.s?.k === 'beat') { m.keys = [0, I.press('act1') || I.ph?.cam, I.press('act2') || I.ph?.lights, I.press('act3') || I.ph?.radio, I.press('act4') || I.ph?.phone].map(Boolean); for (let i = 1; i < 5; i++) I.hit.delete('Digit'+i); }
+    if (m?.s?.k === 'sitby' && P.sit) { m.key = I.press('use') ? 'E' : I.press('enter') ? 'F' : ''; I.hit.delete('KeyE'); I.hit.delete('KeyF'); if (I.ph) I.ph.use = I.ph.enter = 0; } // on the bench E is a sunflower seed, not getting up
     if (m?.offer && !m.tip?.length && I.press('use')) { this.again(); this.block(); return; }
     const d = this.door; if (!m && d && I.press('use')) { I.hit.delete('KeyE'); if (I.ph) I.ph.use = 0; if (d.pal) this.greet(d); else this.start(d.M); }
   }
@@ -180,7 +184,7 @@ export class Missions {
     // an invitation for the next mission, the way to the first one is shown without asking
     if (this.callT > 0 && !this.run && (this.callT -= dt) <= 0) this.friend(); const S = this.story; if (this.quiet > 0) this.quiet -= dt; else if (S && !d.seen[S.id] && !g.rally?.on) { d.seen[S.id] = 1; const v = S.invite; if (v) this.sms(S.who, v, { m:S.id }); if (!this.nav) this.lead(this.place(S.at), S.id); this.cityT = 45; }
     const C = this.city; if (C && !d.seen[C.id] && !(this.quiet > 0) && !g.rally?.on && !this.fresh && (this.cityT = (this.cityT ?? 45)-dt) <= 0) { d.seen[C.id] = 1; this.sms(C.from || C.who, C.invite, { m:C.id }); this.cityT = 45; }
-    this.first(S, dt); this.fame(dt);
+    this.first(S, dt); this.fame(dt); this.feed.update(dt);
     const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? show(g, v, n.x, n.z) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:v ? pts : [...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } if (n.key === 'home') { if (D < 3 || g.inside?.zone && D < 25) { this.marks.clear('home'); this.lead(null); } else if (D < 90) this.marks.set('home', { shape:'ring', x:n.x, z:n.z, r:1.2, h:1.6, col:COL.home }); } else this.marks.clear('home'); }
     if (n || !S || !this.green || g.inside?.zone || g.rally?.on) this.loneT = 0; else if ((this.loneT += dt) > 20) this.lead(this.place(S.at), S.id);
     if ((this.saveT = (this.saveT ?? 40)-dt) < 0) { this.saveT = 40; if (P.alive && !P.hero.rag) this.save.write(); }
@@ -193,7 +197,7 @@ export class Missions {
   letter(d) { return d.M.ch || t(CAST[d.who] || d.M.title)[0]; }
   blips() { const B = this.B; B.length = 0; const m = this.run; if (m) { if (m.to) B.push({ x:m.to.x, z:m.to.z, r:9, col:css(m.tc || COL.goal), edge:1 }); for (const [k, q] of this.marks.L) if (k.startsWith('a:') && q.shape === 'arrow') B.push({ x:q.x, z:q.z, r:8, col:css([q.u.c.value.r, q.u.c.value.g, q.u.c.value.b]), edge:1 }); else if (k.startsWith('r:it') || k === 'r:next') B.push({ x:q.x, z:q.z, r:6, col:'#ffb52e' }); } else for (const d of this.doors) B.push({ x:d.x, z:d.z, r:11, col:d.job ? '#4fd36b' : '#ffb52e', ch:this.letter(d), ink:'#14110d', edge:!d.job }); const H = !m && (this.H0 ||= this.g.home?.at?.door); if (H) B.push({ x:H.x, z:H.z, r:10, col:'#5ad1b4', ch:'⌂', ink:'#14110d', edge:this.nav?.key === 'home' ? 1 : 0 }); const k = this.save.d.mark; if (k) B.push({ x:k.x, z:k.z, r:9, col:'#c76bff', edge:1 }); return B; }
   /** after drawing: photo album, keys back to the player */
-  done() { this.camera.grab(); if (this.mine) { this.mine = false; this.g.input.enabled = true; } }
+  done() { this.camera.grab(); this.feed.draw(); if (this.mine) { this.mine = false; this.g.input.enabled = true; } }
   /** places where physics must exist although the player is somewhere else */
   focus(L) { const m = this.run; if (m) for (const k in m.A) { const a = m.A[k]; if (a instanceof Ride && a.pilot && a.c.v) L.push(a.c.v); } return L; }
 }
