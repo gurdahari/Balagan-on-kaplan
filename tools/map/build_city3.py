@@ -70,10 +70,11 @@ bufs['cv']=near(np.array(cv)*20); bufs['cn']=np.array(cn,np.uint16); bufs['cr']=
 bufs['marks']=np.array(A['marks'],np.float32)
 # ---------------------------------------------------------------- buildings
 bv=[];bn=[];bm=[];be=[];opens=[];lm={}
+DECK_=G['shore']['deck'] if G.get('shore') else None                    # 2048: stands on the deck of Kikar Atarim, its walls must not reach down into the street under it
 for k,b in enumerate(B):
     rs=b['rings']; bn+= [len(rs)]+[len(r) for r in rs]
     for r in rs: bv+=r
-    be+=b['e']; fl=(1 if b['inplay'] else 0)|(2 if b['shops'] else 0)|(4 if b['roof'] else 0)|(8 if b['on'] else 0)|(16 if b['parts'] else 0)|(32 if b['sub'] in('commercial','civic') else 0)|(64 if b['pil'] else 0)|(128 if b['pv'] else 0)|(256 if b['site'] else 0)|(512 if b.get('gone') else 0)
+    be+=b['e']; fl=(1 if b['inplay'] else 0)|(2 if b['shops'] else 0)|(4 if b['roof'] else 0)|(8 if b['on'] else 0)|(16 if b['parts'] else 0)|(32 if b['sub'] in('commercial','civic') else 0)|(64 if b['pil'] else 0)|(128 if b['pv'] else 0)|(256 if b['site'] else 0)|(512 if b.get('gone') else 0)|(2048 if DECK_ and b['p'].intersection(DECK_).area>.9*b['p'].area else 0)
     bm.append([b['h'],b['f'],STY.index(b['st']),fl,b['mh'],B[b['host']]['h'] if b['on'] and 'host' in b else 0])
     b['k']=k
     if b['lm']: lm[b['lm']]=k
