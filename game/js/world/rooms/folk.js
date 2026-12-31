@@ -4,6 +4,7 @@ import { PropGeo } from '../../actors/bodies.js';
 import { GR } from '../../phys/world.js';
 import { Dining } from '../dining.js';
 import { SAY, TALK, DO } from '../../../data/rooms.js';
+import { clothes } from './brand.js';
 import * as MALL from '../../../data/mall.js';
 import { gendered } from '../../actors/people.js';
 import { DESK, RECEPTION } from '../../../data/desk.js';
@@ -24,7 +25,7 @@ const SIT = ['sit_chair','sit_chair','sit_relaxed','sit_look'], IDLE = ['idle_wa
 export const lift = s => s ? (s.seat || s.sit ? (s.h || .46)-.55 : s.up || 0) : 0;
 /** trades that wear an apron, and its colours */
 const APRON = /^(cafe|bakery|sweet|gelato|juice|street|falafel|shawarma|hummus|pizza|burger|rest|italian|asian|grill|bar|wine|greens|deli|butcher|fish|nuts|flowers|hair|print|bikes|locks)$/, CLOTH = [[.10,.10,.11],[.84,.82,.77],[.13,.20,.30],[.34,.10,.11],[.16,.25,.17],[.45,.33,.20]];
-const apron = (R, cook) => { const c = cook ? [.88,.87,.83] : R.apron ||= CLOTH[Math.floor(hash(R.id, 77)*CLOTH.length)]; return [['apron','hip',null,c], ['bib','chest',null,c]]; };
+const apron = (R, cook) => { const c = cook ? [.88,.87,.83] : R.apron ||= R.br && clothes(R.br).apron || CLOTH[Math.floor(hash(R.id, 77)*CLOTH.length)]; return [['apron','hip',null,c], ['bib','chest',null,c]]; };
 class Home {
   constructor(F, R) { this.F = F; this.R = R; this.g = F.g; this.list = []; this.keep = []; this.t = Math.random()*2; this.brain = (p, dt, near) => this.mind(p, dt, near); }
   // ------------------------------------------------------------------ who is here
@@ -36,7 +37,7 @@ class Home {
   clear() { this.shut = true; for (const p of [...this.list]) { const a = into(this.R.p, p.x, this.R.y, p.z); if (a[2] > .4 && !p.job && p.alive && !p.rag) this.free(p); else if (p.rag || !p.alive || p.state === 'down') { this.drop(p); p.home = null; p.brain = null; p.keep = false; } else this.drop(p, true); } }
   /** staff at their places */
   staff() {
-    const { R, g } = this, A = g.bodies.ready; if (!A?.length) return; let n = 0; for (const p of this.list) if (p.job && p.job !== 'lead') n++; const fl = R.n > 0, part = fl ? share(R.firm.kind, g.life?.day ?? 4, g.sky.hours) : 1, max = fl ? Math.ceil(Math.min(R.m.staff || 4, this.F.cap[5])*part) : this.F.cap[R === this.F.next ? 3 : 4]; for (const s of R.m.spots) { if (s.name !== 'keep' && s.name !== 'staff' || s.p || s.off > g.people.time || fl && s.name === 'keep' && part < .4) continue; if (s.name === 'staff' && n >= max) continue; n++; let L = s.cast ? A.filter(a => s.cast.test(a.id) && (!s.sex || a.sex === s.sex)) : []; if (!L.length) L = A.filter(a => a.tintable && !/police|medical|construction|sports|adult_18/.test(a.id) && (!s.sex || a.sex === s.sex)); const av = L[Math.floor((s.u ??= Math.random())*L.length)]; if (!av) return; const p = this.add(av, { state:'post', job:'keeper', post:s, next:0, swap:0 }), q = R.at(s.x, -s.z); p.x = q[0]; p.y = R.y+lift(s); p.z = q[2]; p.yaw = R.yaw+s.yaw; s.p = p; if (s.tint) p.k.tint = s.tint; if (Array.isArray(s.wear)) p.wear = s.wear.map(w => [...w]); else if (!s.seat && (s.wear === 'cook' || APRON.test(R.kind))) p.wear = apron(R, s.wear === 'cook'); this.idle(p); if (s.name === 'keep' && !R.keeper) R.keeper = p; if (fl) { p.rest = g.people.time+8+Math.random()*110; g.minds?.live?.(p, { at:{ key:typeOf(R.B)[0]+R.B.id+'.'+R.n, kind:R.firm.kind, x:p.x, z:p.z } }); } }
+    const { R, g } = this, A = g.bodies.ready; if (!A?.length) return; let n = 0; for (const p of this.list) if (p.job && p.job !== 'lead') n++; const fl = R.n > 0, part = fl ? share(R.firm.kind, g.life?.day ?? 4, g.sky.hours) : 1, max = fl ? Math.ceil(Math.min(R.m.staff || 4, this.F.cap[5])*part) : this.F.cap[R === this.F.next ? 3 : 4]; for (const s of R.m.spots) { if (s.name !== 'keep' && s.name !== 'staff' || s.p || s.off > g.people.time || fl && s.name === 'keep' && part < .4) continue; if (s.name === 'staff' && n >= max) continue; n++; let L = s.cast ? A.filter(a => s.cast.test(a.id) && (!s.sex || a.sex === s.sex)) : []; if (!L.length) L = A.filter(a => a.tintable && !/police|medical|construction|sports|adult_18/.test(a.id) && (!s.sex || a.sex === s.sex)); const av = L[Math.floor((s.u ??= Math.random())*L.length)]; if (!av) return; const p = this.add(av, { state:'post', job:'keeper', post:s, next:0, swap:0 }), q = R.at(s.x, -s.z); p.x = q[0]; p.y = R.y+lift(s); p.z = q[2]; p.yaw = R.yaw+s.yaw; s.p = p; const C = R.br && (R.cloth ??= clothes(R.br)); if (s.tint) p.k.tint = s.tint; else if (C?.shirt && av.tintable) p.k.tint = [...C.shirt, 1]; if (Array.isArray(s.wear)) p.wear = s.wear.map(w => [...w]); else if (!s.seat && (s.wear === 'cook' || APRON.test(R.kind))) p.wear = apron(R, s.wear === 'cook'); this.idle(p); if (s.name === 'keep' && !R.keeper) R.keeper = p; if (fl) { p.rest = g.people.time+8+Math.random()*110; g.minds?.live?.(p, { at:{ key:typeOf(R.B)[0]+R.B.id+'.'+R.n, kind:R.firm.kind, x:p.x, z:p.z } }); } }
   }
   idle(p) { const s = p.post, c = s.serve && (s.of2 ??= this.R.m.spots.find(q => q.id === s.serve) || 0), busy = !c || c.occ || this.F.Q.acts.now?.s === c; p.act(s.seat ? any(s.clips || ['sit_table']) : any(busy ? s.clips || ['work_counter','work_counter','idle_waiting','phone_text','arms_crossed'] : IDLE), { fade:.4 }); }
   /** hands something over, sitting or standing */
@@ -53,7 +54,7 @@ class Home {
     p.v = damp(p.v, k, 6, dt); const m = Math.min(d, p.v*dt); p.x += dx/d*m; p.z += dz/d*m; if (p.v > .1) p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 8, dt); if ((p.stuck = p.v < .12 ? p.stuck+dt : 0) > 3.5) { p.stuck = 0; const n = W[1] || q, e = Math.min(1, .5/d); p.x += dx*e; p.z += dz*e; if (n !== q) W.shift(); } return false;
   }
   /** height of the feet: floor of the room, step at the door, pavement */
-  ground(p, dt) { const R = this.R, a = into(R.p, p.x, R.y, p.z); let y = R.y; if (a[2] > -.05) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .1; const b = this.g.city.T(p.x, p.z)+.14, f = this.g.phys.floor(p.x, p.z, Math.max(b, R.y)+1, 2.8); p.yT = f !== null && Math.abs(f-b) < 1.5 ? f : b; } y = p.yT ?? R.y; } p.k.room = a[2] < 0 ? 1 : 0; p.y = p.y === undefined || Math.abs(p.y-y) > 2 ? y : damp(p.y, y, 13, dt); }
+  ground(p, dt) { const R = this.R, a = into(R.p, p.x, R.y, p.z); let y = R.y; if (a[2] > -.05) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .1; const b = this.g.city.T(p.x, p.z)+.14, f = this.g.phys.feet(p.x, p.z, Math.max(b, R.y)+1, 2.8); p.yT = f !== null && Math.abs(f-b) < 1.5 ? f : b; } y = p.yT ?? R.y; } p.k.room = a[2] < 0 ? 1 : 0; p.y = p.y === undefined || Math.abs(p.y-y) > 2 ? y : damp(p.y, y, 13, dt); }
   /** the mixture of people for this kind of place */
   who() { const w = WHO[this.R.kind]; return w && (this.R.mix ||= { ...MIX.street, ...w }); }
   /** what somebody says in here who is not at his post */
