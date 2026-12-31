@@ -14,6 +14,12 @@ const SOFT = (() => {
   for (let i = 0; i < 2; i++) { quad(i ? 2 : 1, V(0,i,0,0), V(0,i,1,0), V(0,i,1,1), V(0,i,0,1)); quad(i ? 8 : 4, V(1,0,i,0), V(1,1,i,0), V(1,1,i,1), V(1,0,i,1)); quad(i ? 32 : 16, V(2,0,0,i), V(2,1,0,i), V(2,1,1,i), V(2,0,1,i)); for (let j = 0; j < 2; j++) { quad(0, V(1,0,i,j), V(1,1,i,j), V(2,1,i,j), V(2,0,i,j)); quad(0, V(0,i,0,j), V(0,i,1,j), V(2,i,1,j), V(2,i,0,j)); quad(0, V(0,i,j,0), V(0,i,j,1), V(1,i,j,1), V(1,i,j,0)); for (let k = 0; k < 2; k++) tri(0, V(0,i,j,k), V(1,i,j,k), V(2,i,j,k)); } }
   return new Uint8Array(out);
 })();
+/** light of the lamps on one point: lamps = x, y, z, strength, how narrow, .. */
+export function lux(lamps, amb, x, y, z, nx, ny, nz) {
+  let e = amb*(ny < -.5 ? 1.35 : .74+.26*ny); for (let l = 0; l < lamps.length; l += 5) { const dx = lamps[l]-x, dy = lamps[l+1]-y, dz = lamps[l+2]-z, r2 = dx*dx+dy*dy+dz*dz, r = Math.sqrt(r2)+1e-4, c = (dx*nx+dy*ny+dz*nz)/r, s = c > -.2 ? (c+.2)/1.2 : 0; if (s <= 0) continue; const t = dy/r, k = lamps[l+4], f = k > 0 ? t <= 0 ? .10 : .10+.90*(k > 1 ? t*t*t*t : t*t) : 1; e += lamps[l+3]*s*f/(.55+r2*.42); } return e;
+}
+/** how bright a room is on the whole: floor and side walls */
+export function level(m) { let s = 0; for (let j = 0; j < 5; j++) { const z = m.z0*(j+.5)/5; for (let i = 0; i < 4; i++) s += lux(m.lamps, m.amb, m.x0+(i+.5)*(m.x1-m.x0)/4, 0, z, 0, 1, 0); s += lux(m.lamps, m.amb, m.x0, 1.4, z, 1, 0, 0)+lux(m.lamps, m.amb, m.x1, 1.4, z, -1, 0, 0); } return s/30; }
 export class Shape {
   constructor(v = 48000, i = 110000) { this.P = new Float32Array(v*3); this.N = new Int8Array(v*4); this.C = new Uint8Array(v*4); this.K = new Uint8Array(v*4); this.U = new Uint16Array(v*2); this.I = new Uint32Array(i); this.T = new Uint8Array(Math.ceil(i/3)); this.X = new Float64Array(12*24); this.reset(); }
   reset() { this.n = this.m = 0; this.c = 0; this.d = 0; this.X.fill(0, 0, 12); this.X[0] = this.X[4] = this.X[8] = 1; this.r = this.g = this.b = 255; this.l = S.matt; this.e = 0; this.a = 255; this.u0 = this.v0 = this.u1 = this.v1 = 0; return this; }
@@ -85,10 +91,9 @@ export class Shape {
   // ------------------------------------------------------------------ light
   /** lamps = [x, y, z, strength, narrow] ..., wins = [x0, y0, x1, y1] ... openings to the street in the plane z = 0. Fills K.y (lamps, 128 = 1) and K.z (daylight) from corner i0 to i1 */
   light(i0, i1, lamps, wins, amb) {
-    const { P, N, C, K } = this, L = lamps.length, W = wins.length;
+    const { P, N, C, K } = this, W = wins.length;
     for (let i = i0; i < i1; i++) {
-      const p = i*3, q = i*4, x = P[p], y = P[p+1], z = P[p+2], nx = N[q]/127, ny = N[q+1]/127, nz = N[q+2]/127; let e = amb*(ny < -.5 ? 1.35 : .74+.26*ny), d = .012;
-      for (let l = 0; l < L; l += 5) { const dx = lamps[l]-x, dy = lamps[l+1]-y, dz = lamps[l+2]-z, r2 = dx*dx+dy*dy+dz*dz, r = Math.sqrt(r2)+1e-4, c = (dx*nx+dy*ny+dz*nz)/r, s = c > -.2 ? (c+.2)/1.2 : 0; if (s <= 0) continue; const t = dy/r, k = lamps[l+4], f = k > 0 ? t <= 0 ? .10 : .10+.90*(k > 1 ? t*t*t*t : t*t) : 1; e += lamps[l+3]*s*f/(.55+r2*.42); }
+      const p = i*3, q = i*4, x = P[p], y = P[p+1], z = P[p+2], nx = N[q]/127, ny = N[q+1]/127, nz = N[q+2]/127; const e = lux(lamps, amb, x, y, z, nx, ny, nz); let d = .012;
       for (let w = 0; w < W; w += 4) { const h = wins[w+3]-wins[w+1], b = wins[w+2]-wins[w], y1 = wins[w+1]+h*.55; for (let s = 0; s < 2; s++) { const dx = wins[w]+b*(.25+.5*s)-x, dy = y1-y, dz = .05-z; if (dz <= 0) continue; const r2 = dx*dx+dy*dy+dz*dz, r = Math.sqrt(r2), c = (dx*nx+dy*ny+dz*nz)/r; d += (c > -.35 ? (c+.35)/1.35 : 0)*(.25+.75*dz/r)*b*h*.5/(2.2+r2*1.15); } }
       const a = C[q+3]/255; K[q+1] = Math.min(255, e*a*128); K[q+2] = Math.min(255, d*a*255);
     }
