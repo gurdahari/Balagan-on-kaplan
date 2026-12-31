@@ -6,7 +6,7 @@
 
 ![Kaplan Street on a Saturday evening](docs/img/protest_2026.jpg)
 
-An unofficial, non-commercial fan game in the browser: an open world on the real streets around **Kaplan Street, Habima Square, Sarona and the Azrieli Center** in Tel Aviv. Drive, ride a scooter, walk, get into trouble, buy falafel in the mall, watch a comedy at the theatre, and stand among tens of thousands of people at the Saturday evening protests of 2023 and 2026. Hebrew and English.
+An unofficial, non-commercial fan game in the browser: an open world on the real streets around **Kaplan Street, Habima Square, Sarona and the Azrieli Center** in Tel Aviv. Drive, ride a scooter, walk, get into trouble, buy falafel in the mall, watch a comedy at the theatre, and stand among tens of thousands of people at a demonstration. On Saturday evenings from 19:00 the demonstration happens by itself on Kaplan Street, usually the left, now and then the right. Hebrew and English.
 
 **Developer: Gur Dahari** (מפתח: גור דהרי). It is not made by, supported by or connected to Rockstar Games or Take-Two Interactive. All characters, brands, music and art are original; both political camps are treated alike.
 
@@ -14,7 +14,7 @@ An unofficial, non-commercial fan game in the browser: an open world on the real
 
 ## בעברית
 
-משחק מעריצים לא רשמי ולא מסחרי בדפדפן: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, שרונה ועזריאלי. נוהגים, רוכבים על קורקינט, הולכים, מסתבכים, קונים פלאפל בקניון, נכנסים להצגה ועומדים בתוך עשרות אלפי אנשים בהפגנות מוצאי שבת של 2023 ושל 2026.
+משחק מעריצים לא רשמי ולא מסחרי בדפדפן: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, שרונה ועזריאלי. נוהגים, רוכבים על קורקינט, הולכים, מסתבכים, קונים פלאפל בקניון, נכנסים להצגה ועומדים בתוך עשרות אלפי אנשים בהפגנה. במוצאי שבת, החל מ-19:00, ההפגנה בקפלן מתחילה לבד: בדרך כלל של השמאל, ומדי פעם של הימין.
 
 </div>
 
