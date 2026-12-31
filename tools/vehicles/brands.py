@@ -6,7 +6,7 @@ import os, sys, math, json, random
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import decals
-TTF = os.path.join(HERE, '../things/ttf'); OUT = os.path.join(HERE, '../../game/assets/vehicles'); W, H = 2048, 1344; Q = 3
+TTF = os.path.join(HERE, '../things/ttf'); OUT = os.path.join(HERE, '../../game/assets/vehicles'); W, H = 2048, 1680; Q = 3
 F = {'heebo': 'heebo-900', 'heebo8': 'heebo-800', 'heebo7': 'heebo-700', 'secular': 'secular-one-400', 'mont': 'montserrat-800', 'monti': 'montserrat-800i', 'mont5': 'montserrat-500', 'titan': 'titan-one-400', 'archivo': 'archivo-black-400', 'rokkitt': 'rokkitt-700', 'cinzel': 'cinzel-800', 'pacifico': 'pacifico-400', 'karantina': 'karantina-700', 'anton': 'anton-400', 'playfair': 'playfair-display-900i'}
 rgb = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)); heb = lambda t: any('\u0590' <= k <= '\u05ff' for k in t)
 
@@ -51,6 +51,9 @@ class C:
 
 def tinted(m, c): q = Image.new('RGBA', m.size, (*rgb(c), 255)); q.putalpha(m); return q
 def egg(c, x, y, a, b, col, edge, t, f, size, ink='#ffffff', turn=0): c.oval(x, y, a + 2, b + 2, edge); c.oval(x, y, a, b, col); c.word(x, y, t, f, size, ink, maxw=a * 1.62, turn=turn)
+def star(c, x, y, r, col):
+    """star of life: six arms"""
+    for q in (0, 1.0472, 2.0944): c.poly([(x + a * r * math.cos(q) - b * r * .30 * math.sin(q), y + a * r * math.sin(q) + b * r * .30 * math.cos(q)) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], col)
 def swoosh(c, x0, x1, y, h, col): n = 30; f = lambda t: math.sin(t * 3.1416); c.poly([(x0 + (x1 - x0) * i / n, y + 1.5 * h * f(i / n) - h * .9 * i / n) for i in range(n + 1)] + [(x0 + (x1 - x0) * i / n, y + 1.5 * h * f(i / n) - h * .9 * i / n + h * .9 * f(i / n)) for i in range(n, -1, -1)], col)
 def deer(c, x, y, r, col):
     """a leaping gazelle"""
@@ -87,6 +90,12 @@ def van(w, h):
     add(lambda c: (c.mark('sano', X, 52, 280, 74), c.word(X, 108, 'ניקיון לכל הבית', 'heebo7', 21, '#5a5d62')))
     add(lambda c: (c.mark('tadiran', X, 56, 300, 70), c.word(X, 110, 'מיזוג אוויר', 'heebo8', 24, '#3a3d42')))
     add(lambda c: (c.box(60, 16, 220, 80, '#111111', 8), c.word(X, 56, 'KSP', 'monti', 66, '#ffd200'), c.word(X, 116, 'מחשבים · סלולר', 'heebo8', 21, '#ffffff', out=(2, '#111111'))))
+    add(lambda c: (c.mark('hfd', X, 54, 250, 76) or c.word(X, 54, 'HFD', 'monti', 78, '#1b4f9c'), c.word(X, 114, 'שליחויות עד הבית', 'heebo8', 21, '#e4002b')))
+    add(lambda c: (c.box(18, 6, 304, 96, '#d2141e', 12), c.mark('ramilevy', X, 54, 270, 80), c.word(X, 119, 'הזמנות עד הבית', 'heebo8', 20, '#d2141e')))
+    add(lambda c: (c.box(18, 6, 304, 96, '#8a1d22', 12), c.mark('tivtaam', X, 54, 260, 78, '#ffffff'), c.word(X, 118, 'משלוחים בכל העיר', 'heebo8', 19, '#3a3d42')))
+    add(lambda c: (c.mark('tami4', X, 56, 260, 86), c.word(X, 118, 'טכנאי בדרך אליכם', 'heebo8', 19, '#4a4a4c')))
+    add(lambda c: (c.poly([(58, 24), (74, 56), (76, 72), (66, 86), (50, 86), (40, 72), (42, 56)], '#1c86c8'), c.oval(58, 72, 18, 16, '#1c86c8'), c.word(206, 52, 'מי אביבים', 'heebo', 44, '#12508a', maxw=236), c.word(206, 92, 'המים של תל-אביב-יפו', 'heebo7', 19, '#1c86c8', maxw=236)))
+    add(lambda c: (c.mark('yes', X, 54, 200, 84) or c.word(X, 54, 'yes', 'mont', 80, '#2b2f8f'), c.word(X, 116, 'התקנות ושירות', 'heebo8', 20, '#3a3d42')))
     return L
 
 
@@ -103,6 +112,9 @@ def truck(w, h):
     add('#1d6fc0', lambda c: (c.grad(0, 0, w, h, '#58b4ea', '#0b4a9a'), wave(c, 126, 30, '#bfe6fa'), c.word(X, 74, 'נביעות', 'secular', 104, '#ffffff', maxw=400), [c.oval(R.uniform(10, w - 10), R.uniform(8, h - 8), k, k, '#d6f0fc', 1.4) for k in [R.uniform(3, 8) for _ in range(18)]]))
     add('#ffffff', lambda c: (c.box(0, 146, w, 34, '#d2122e'), deer(c, 90, 96, 52, '#d2122e'), c.word(324, 74, 'דואר ישראל', 'heebo', 76, '#d2122e', maxw=330)))
     add('#2f7d46', lambda c: (c.word(X, 62, 'עיריית תל-אביב-יפו', 'heebo', 50, '#ffffff', maxw=460), c.word(X, 118, 'תברואה · מוקד 106', 'heebo7', 32, '#e6f2d0', maxw=400)))
+    add(None, lambda c: ([(c.box(X + k * 162 - 75, 52, 150, 94, '#a9afb4'), [c.box(X + k * 162 - 75, 52 + i * 8, 150, 2, '#7d8388') for i in range(12)]) for k in (-1, 0, 1)], c.box(0, 154, w, 15, '#f2d21a'), c.box(0, 169, w, 5, '#f4f4f2'), c.word(X, 27, 'כבאות והצלה לישראל', 'heebo', 37, '#ffffff', maxw=330), c.word(50, 27, '102', 'rubik', 38, '#f2d21a'), c.word(w - 50, 27, '102', 'rubik', 38, '#f2d21a')))
+    add('#d2141e', lambda c: (c.mark('ramilevy', X, 78, 420, 132), c.box(0, 162, w, 18, '#ffd21f')))
+    add('#0a6b34', lambda c: (c.word(X, 108, 'Heineken', 'rokkitt', 104, '#ffffff', maxw=440), c.poly([(X + (30 if i % 2 == 0 else 12) * math.sin(i * .6283), 36 - (30 if i % 2 == 0 else 12) * math.cos(i * .6283)) for i in range(10)], '#e2231a')))
     return L
 
 
@@ -120,8 +132,8 @@ def bus(w, h):
 
 LINES = [('4', 'מסוף רידינג'), ('5', 'תחנה מרכזית'), ('18', 'בת ים'), ('25', 'אוניברסיטה'), ('26', 'אוניברסיטה'), ('61', 'רמת גן'), ('63', 'רמת גן'), ('66', 'פתח תקווה'), ('72', 'בת ים'), ('82', 'פתח תקווה'), ('19', 'תל אביב'), ('38', 'תל אביב'), ('55', 'קריית אונו'), ('501', 'רעננה'), ('480', 'ירושלים'), ('705', 'נעים בסופ״ש'), ('707', 'נעים בסופ״ש')]
 # names of the cells of every slot, in the order in which they are drawn below; game/data/liveries.js uses them
-NAMES = {k: v.split() for k, v in dict(van='post dhl ups fedex shufersal tnuva bezeq hot partner iec cheetah city angel berman strauss sano tadiran ksp', truck='cola tnuva shufersal osem strauss goldstar neviot post city', bus_logo='dan egged superbus kavim metropoline',
-    ad='wolt superpharm castro ikea zero samsung lotto yellow', zuz_box='wolt 10bis mishloha haat dominos pizzahut mcdonalds japanika', zuz_he='lime bird dott', bike='metrofun lime plain', car='gett yango autotel school inspector shagrir', sherut='4 5 16 L 51 66').items()}
+NAMES = {k: v.split() for k, v in dict(van='post dhl ups fedex shufersal tnuva bezeq hot partner iec cheetah city angel berman strauss sano tadiran ksp hfd ramilevy tivtaam tami4 meiavivim yes', truck='cola tnuva shufersal osem strauss goldstar neviot post city fire ramilevy heineken', bus_logo='dan egged superbus kavim metropoline',
+    ad='wolt superpharm castro ikea zero samsung lotto yellow', zuz_box='wolt 10bis mishloha haat dominos pizzahut mcdonalds japanika hatzala mda kfc bbb', zuz_he='lime bird dott', bike='metrofun lime plain', car='gett yango autotel school inspector shagrir remax anglosaxon sixt fire', sherut='4 5 16 L 51 66').items()}
 def led(t, num, w, h, p=2):
     """amber dots: the text is drawn small, every pixel of it becomes a dot"""
     k = 6; a, b = w // p, h // p; im = Image.new('L', (a * k, b * k)); d = ImageDraw.Draw(im); X = a * k - k * 2
@@ -164,6 +176,10 @@ def crate(w, h):
     add('#ffffff', lambda c: (c.box(0, 0, w, h, '#1c1c1e'), c.mark('pizzahut', X, Y, 144, 62)))
     add('#c8102e', lambda c: c.mark('mcdonalds.s', X, Y, 100, 78))
     add('#161616', lambda c: (c.word(X, Y - 8, 'ג׳פניקה', 'rubik', 40, '#ffffff', maxw=140), c.oval(X, Y + 30, 7, 7, '#e2141e')))
+    add('#f26a1b', lambda c: (star(c, X, Y - 16, 30, '#ffffff'), c.word(X, Y + 32, 'איחוד הצלה', 'heebo', 24, '#ffffff', maxw=140)))
+    add('#ffffff', lambda c: (star(c, X, Y - 14, 30, '#d2141e'), c.word(X, Y + 34, 'מד״א  101', 'heebo', 24, '#d2141e', maxw=140)))
+    add('#e4002b', lambda c: c.word(X, Y, 'KFC', 'monti', 58, '#ffffff', maxw=136))
+    add('#17191c', lambda c: c.mark('bbb', X, Y, 136, 76, '#ffffff') or c.word(X, Y, 'BBB', 'mont', 50, '#ffffff'))
     return L
 
 
@@ -197,6 +213,10 @@ def door(w, h):
     add(lambda c: (c.word(X, 26, 'לימוד נהיגה', 'heebo', 38, '#d2141e', maxw=226), c.word(X, 62, 'סבלנות, גם אתם למדתם', 'heebo7', 18, '#22252a', maxw=210)))
     add(lambda c: (c.box(0, 12, w, 56, '#17386e'), c.word(X, 31, 'פיקוח עירוני', 'heebo', 30, '#ffffff', maxw=224), c.word(X, 56, 'עיריית תל-אביב-יפו', 'heebo7', 15, '#ffffff', maxw=200)))
     add(lambda c: (c.box(0, 2, w, 76, '#ffffff', 8), c.word(X, 30, 'שגריר', 'rubik', 44, '#e8641c'), c.word(X, 63, 'גרר ושירותי דרך', 'heebo7', 19, '#22252a')))
+    add(lambda c: (c.box(4, 6, w - 8, 68, '#ffffff', 8), c.word(X, 33, 'RE/MAX', 'monti', 44, '#d2141e', maxw=214), c.box(16, 57, w - 32, 6, '#1d4fa3'), c.box(16, 64, w - 32, 4, '#d2141e')))
+    add(lambda c: (c.word(X, 28, 'אנגלו סכסון', 'heebo', 36, '#0b2f6b', maxw=224), c.word(X, 60, 'נדל״ן · תל אביב', 'heebo7', 19, '#0b2f6b')))
+    add(lambda c: (c.box(6, 8, w - 12, 64, '#ff5f00', 8), c.word(X - 44, 40, 'שלמה', 'heebo', 36, '#ffffff', maxw=100), c.word(X + 56, 40, 'SIXT', 'monti', 36, '#111111', maxw=96)))
+    add(lambda c: (c.word(X, 27, 'כבאות והצלה', 'heebo', 37, '#ffffff', maxw=224), c.word(X, 61, 'לישראל · 102', 'heebo8', 22, '#f2d21a')))
     return L
 
 
@@ -218,12 +238,11 @@ def main(preview=None):
     def put(slot, L, w, h, cols, x, y, div=1, mod=0):
         for i, q in enumerate(L): im.paste(P(q), (x + i % cols * w, y + i // cols * h))
         assert slot not in NAMES or len(L) == len(NAMES[slot]), slot; slots.append({'slot': slot, 'from': list(decals.R[slot]), 'at': [x, y, w, h], 'cols': cols, 'n': len(L), 'div': div, 'mod': mod}); assert x + cols * w <= W and y + -(-len(L) // cols) * h <= H, slot
-    put('truck', truck(512, 180), 512, 180, 4, 0, 0)                                                                   # 3 rows of 4: 0..540, the last three places of the third row are free
-    put('van', van(340, 136), 340, 136, 6, 0, 540)                                                                     # 540..948
-    put('bus_logo', bus(240, 40), 240, 40, 5, 512, 360, 1, BUSES); put('ad', advert(300, 60), 300, 60, 4, 512, 400, BUSES * LN, AD)                      # beside the ninth truck
-    put('bus_front', [led(t, n, 256, 36) for n, t in LINES], 256, 36, 8, 0, 948, BUSES, LN); put('bus_side', [led(t, n, 146, 26) for n, t in LINES], 146, 26, 9, 256, 1020, BUSES, LN); put('bus_num', [led('', n, 92, 46) for n, t in LINES], 92, 46, 17, 256, 1072, BUSES, LN)
-    y = 1118; put('zuz_box', crate(160, 104), 160, 104, 8, 0, y); put('zuz_he', scoot(240, 60), 240, 60, 3, 1290, y); put('bike', cycle(180, 60), 180, 60, 3, 1290, y + 60); put('bike2', cycle(180, 60), 180, 60, 3, 1290, y + 60); slots.append({**slots[-3], 'slot': 'zuz_en', 'from': list(decals.R['zuz_en'])})
-    y = 1222; put('car', door(240, 80), 240, 80, 6, 0, y); put('sherut', roof(92, 30), 92, 30, 6, 1450, y + 20)
+    put('truck', truck(512, 180), 512, 180, 4, 0, 0); put('van', van(340, 136), 340, 136, 6, 0, 540)                       # 3 rows: 0..540; 4 rows: 540..1084
+    y = 1084; put('bus_logo', bus(240, 40), 240, 40, 5, 0, y, 1, BUSES); put('ad', advert(300, 60), 300, 60, 4, 0, y + 40, BUSES * LN, AD)               # 1084..1244
+    put('zuz_he', scoot(240, 60), 240, 60, 3, 1210, y); slots.append({**slots[-1], 'slot': 'zuz_en', 'from': list(decals.R['zuz_en'])}); put('bike', cycle(180, 60), 180, 60, 3, 1210, y + 64); put('bike2', cycle(180, 60), 180, 60, 3, 1210, y + 64)
+    y = 1244; put('bus_front', [led(t, n, 256, 36) for n, t in LINES], 256, 36, 8, 0, y, BUSES, LN); put('bus_side', [led(t, n, 146, 26) for n, t in LINES], 146, 26, 9, 256, y + 72, BUSES, LN); put('bus_num', [led('', n, 92, 46) for n, t in LINES], 92, 46, 17, 256, y + 124, BUSES, LN)
+    y = 1414; put('zuz_box', crate(160, 104), 160, 104, 12, 0, y); y = 1518; put('car', door(240, 80), 240, 80, 8, 0, y); put('sherut', roof(92, 30), 92, 30, 6, 500, y + 100)
     im.save(f'{OUT}/veh_brands.webp', 'WEBP', quality=92, method=6, exact=True); json.dump({'size': [W, H], 'atlas': decals.SIZE, 'slots': slots, 'names': NAMES, 'lines': [n for n, _ in LINES]}, open(f'{OUT}/veh_brands.json', 'w'), separators=(',', ':')); print('veh_brands.webp', os.path.getsize(f'{OUT}/veh_brands.webp') // 1024, 'KB,', sum(s['n'] for s in slots), 'cells')
     if preview: b = Image.new('RGBA', im.size, (120, 140, 150, 255)); b.alpha_composite(im); b.convert('RGB').save(preview)
 

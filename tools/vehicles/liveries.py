@@ -98,7 +98,37 @@ def truck(d, G):
     box((0, y + .56, zr - 1.36), (1.9, .06, .12), IND, .01, mesh=X); s = Mesh(); panel(s, hw + .0285, y + 1.02, (zf + zr) / 2, 3.30, 1.160, 'truck'); X.addm(s); add(d, G, 'refuse', X)
     def rf(m):
         crate(m, (zf + zr) / 2, zf - zr, y, 2.08, 2 * hw, PAINT2, 0); box((0, y + .75, zr - .62), (2 * hw - .04, 1.95, 1.22), PAINT2, 0, mesh=m); box((0, y + .56, zr - 1.26), (1.9, .80, .06), INTER, 0, mesh=m); panel(m, hw + .012, y + 1.02, (zf + zr) / 2, 3.30, 1.160, 'truck'); return finish_ao(m, .75)
-    far(d, G, 'refuse', rf)
+    far(d, G, 'refuse', rf); fire(d, G)
+
+
+def shutters(m, x, zc, w, y0, y1, n):
+    """a roller shutter on the side x (or, with zc = None, on the back at z = x): slats as a saw of flat strips"""
+    s = np.sign(x); K = []
+    for i in range(n): h = (y1 - y0) / n; K += [(y0 + i * h, .006), (y0 + i * h + h * .16, .026)]
+    K.append((y1, .006)); G = np.array([[(x + s * o, y, zc - s * w / 2 * q) if zc is not None else (q * w / 2 * -1, y, x - o) for q in (1, -1)] for y, o in K]); e = Mesh(); grid(G, METAL + LOCK, mesh=e, hard=True); N = e.arrays()[1]
+    if (N[:, 0].mean() * s if zc is not None else -N[:, 2].mean()) < 0: e.T = [T[:, ::-1] for T in e.T]; e.N = [-n_ for n_ in e.N]
+    m.addm(e)
+
+
+def fire(d, G):
+    """fire engine: red body with three roller shutters on each side, ladders and water cannon on the roof, red lamps"""
+    bed = d['meta']['bed']; z0, z1 = bed['z0'] - .06, bed['z1'] - .06; zm, l = (z0 + z1) / 2, z1 - z0; y0, y1, hw = 1.02, 2.70, 1.18; top = float(G['body'].arrays()[0][:, 1].max()); X = Mesh()
+    box((0, (y0 + y1) / 2, zm), (2 * hw, y1 - y0, l), PAINT, .03, mesh=X); box((0, y1 + .02, zm), (2 * hw - .14, .04, l - .14), METAL, 0, mesh=X, faces='xXYzZ'); s = Mesh(); panel(s, hw + .003, (y0 + y1) / 2, zm, 5.70, y1 - y0 - .01, 'truck'); panel(s, None, 2.50, z0 - .004, .90, .30, 'car')
+    for sd, q in ((1, 'doorL'), (-1, 'doorR')): overlay(G[q], rect((2.55, 1.24), .84, .28), DECAL, 'side', uv('car'), side=sd, mesh=s, off=.004, nmin=.6)
+    X.addm(s)
+    for sx in (1, -1):
+        for k in (-1, 0, 1): shutters(X, sx * (hw + .003), zm + k * 1.803, 1.66, 1.345, 2.21, 11); box((sx * (hw + .034), 1.375, zm + k * 1.803), (.03, .035, .50), DARK, 0, mesh=X, faces='xXyYzZ')
+        box((sx * 1.10, y1 - .10, z0 - .02), (.16, .13, .07), SRED, .015, mesh=X); box((sx * .92, .86, zm + .1), (.40, .30, 1.5), PAINT, .02, mesh=X)
+    shutters(X, z0 - .004, None, 1.42, 1.24, 2.26, 13); box((0, 1.27, z0 - .035), (.45, .035, .03), DARK, 0, mesh=X)
+    for sx in (1, -1): tube([(sx * .20 + .52, y1 + .20, z0 + .25), (sx * .20 + .52, y1 + .20, z1 - .5)], .026, METAL + LOCK, 5, mesh=X)
+    for z in np.arange(z0 + .45, z1 - .6, .34): tube([(.32, y1 + .20, z), (.72, y1 + .20, z)], .014, METAL + LOCK, 4, mesh=X, caps=False)
+    for z in (z0 + .8, zm, z1 - .9): box((.52, y1 + .10, z), (.50, .12, .05), DARK, 0, mesh=X)
+    box((-.52, y1 + .17, zm - .7), (.66, .26, 2.3), PAINT, .02, mesh=X); revolve([(-.05, .16), (.05, .16), (.05, .04), (-.05, .04)], DARK, 12, 'y', (-.40, y1 + .10, z1 - .55), mesh=X); tube([(-.40, y1 + .10, z1 - .55), (-.40, y1 + .34, z1 - .55), (-.40, y1 + .46, z1 + .05)], .045, METAL + LOCK, 7, mesh=X)
+    box((0, top + .045, 2.60), (1.50, .035, .24), DARK, .01, mesh=X); [box((sx * .50, top + .120, 2.60), (.46, .13, .23), SRED, .03, mesh=X) for sx in (1, -1)]; box((0, top + .105, 2.60), (.44, .10, .20), WHITE, .02, mesh=X); add(d, G, 'fire', X)
+    def ff(m):
+        crate(m, zm, l, y0, y1 - y0, 2 * hw, PAINT, 0); panel(m, hw + .012, (y0 + y1) / 2, zm, 5.70, y1 - y0 - .01, 'truck'); box((0, 1.75, z0 - .01), (1.42, 1.02, .03), METAL, 0, mesh=m, faces='xXyYz'); box((.52, y1 + .16, zm), (.46, .10, l - .7), METAL, 0, mesh=m); box((-.52, y1 + .15, zm - .7), (.66, .26, 2.3), PAINT, 0, mesh=m)
+        box((0, top + .11, 2.60), (1.46, .15, .22), SRED, 0, mesh=m); return finish_ao(m, .85)
+    far(d, G, 'fire', ff)
 
 
 def finish_ao(m, a):

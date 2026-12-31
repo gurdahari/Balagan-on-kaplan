@@ -6,6 +6,8 @@ import { BRANDS } from '../../data/brands.js';
 const HEAD = [[.03,.03,.035],[.03,.03,.035],[.85,.85,.84],[.45,.05,.05],[.10,.17,.32],[.35,.36,.38]];
 const lin = v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4, MEM = {}, paint = h => MEM[h] ||= [1, 3, 5].map(i => lin(parseInt(h.slice(i, i+2), 16)/255));
 const SLOT = { van:'van', truck:'truck', taxi:'car', hatch:'car', sherut:'sherut', scooter:'zuz_box', escooter:'zuz_he', bicycle:'bike' };
+/** these stay when the game falls back to invented names: city, fire brigade, lines of the shared taxis */
+const PUBLIC = /^(city|fire|hatzala|mda|inspector|school|\d+)$/;
 export const pick = (L, r) => { let s = 0; for (const q of L) s += q[0]; let t = r*s; for (const q of L) if ((t -= q[0]) <= 0) return q; return L[0]; };
 export const Livery = {
   S:null, sabbath:null,                                                          // veh_brands.json; main can give a function that says whether it is the sabbath
@@ -14,7 +16,7 @@ export const Livery = {
   /** dress a vehicle; seed decides, firm (a name from the list) can be asked for, null = a private one */
   dress(c, seed = c.id, firm) {
     if (c.type === 'bus') return this.bus(c, seed); const L = FIRMS[c.type]; c.fit = null; c.lv = 0; if (!L || firm === null) { this.own(c, seed); return c; }
-    const Q = firm ? L.find(q => q[1] === firm) : pick(L, hash(seed, 41)); if (!Q || !Q[2] || BRANDS.real === false) { this.own(c, seed); return c; }
+    const Q = firm ? L.find(q => q[1] === firm) : pick(L, hash(seed, 41)); if (!Q || !Q[2] || BRANDS.real === false && Q[1] && !PUBLIC.test(Q[1])) { this.own(c, seed); return c; }
     c.firm = Q[1]; c.fit = Q[2]; if (Q[1]) c.lv = this.n(c.type === 'truck' && Q[1] === 'shagrir' ? 'car' : SLOT[c.type], Q[1]); if (Q[3]) c.c1 = paint(Q[3]).slice(); if (Q[4]) c.c2 = paint(Q[4]).slice(); return c;
   },
   /** two-wheelers without a firm have colours of their own, not those of cars */

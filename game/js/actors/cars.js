@@ -6,6 +6,7 @@ import { Vehicle } from '../phys/vehicle.js';
 import { GR, G, H } from '../phys/world.js';
 import { CarBatch } from '../vehicles/batch.js';
 import { Livery } from '../vehicles/livery.js';
+import { STRIPE } from '../../data/liveries.js';
 import { clamp, lerp, damp, wrap, rng, hash, dist2, smooth } from '../core/util.js';
 import { FLEET, PAINTS } from '../../data/traffic.js';
 const srgb = c => c.map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4);
@@ -13,7 +14,7 @@ const PA = PAINTS.map(([w, c]) => [w, srgb(c)]), PW = PA.reduce((a, p) => a+p[0]
 export const pickPaint = r => { let t = r*PW; for (const [w, c] of PA) if ((t -= w) <= 0) return c; return PA[0][1]; };
 const pick = (list, r) => { let s = 0; for (const [, w] of list) s += w; let t = r*s; for (const [n, w] of list) if ((t -= w) <= 0) return n; return list[0][0]; };
 export class Car { // common record of every vehicle; `v` = physics body when it has one
-  constructor(type, o = {}) { this.type = type; this.id = Car.n = (Car.n || 0)+1; this.quiet = 0; this.x = this.y = this.z = this.yaw = 0; this.c1 = [.6,.6,.6]; this.c2 = [.02,.02,.02]; this.lights = 0; this.brake = 0; this.blink = 0; this.dirt = .2; this.siren = 0; this.doorA = [0,0]; this.doorT = [0,0]; this.v = null; this.wheels = null; Object.assign(this, o); if (this.ai || this.slot !== undefined || this.firm) Livery.dress(this, this.slot ?? this.id, this.firm); }
+  constructor(type, o = {}) { this.type = type; this.id = Car.n = (Car.n || 0)+1; this.quiet = 0; this.x = this.y = this.z = this.yaw = 0; this.c1 = [.6,.6,.6]; this.c2 = STRIPE[type] || [.02,.02,.02]; this.lights = 0; this.brake = 0; this.blink = 0; this.dirt = .2; this.siren = 0; this.doorA = [0,0]; this.doorT = [0,0]; this.v = null; this.wheels = null; Object.assign(this, o); if (this.ai || this.slot !== undefined || this.firm) Livery.dress(this, this.slot ?? this.id, this.firm); }
 }
 export class Cars {
   constructor(g) {

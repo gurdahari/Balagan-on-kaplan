@@ -187,19 +187,25 @@ def valances(w=224, h=42):
     return L
 
 
+def mails(w=224, h=98):
+    """front of a mail box, and the sheet with the hours"""
+    a = C(w, h, '#ce2834'); deer(a, 46, 52, 22, '#ffffff'); a.word(146, 38, 'דואר', 'heebo', 38, '#ffffff'); a.word(146, 72, 'ישראל', 'heebo', 26, '#ffffff'); b = C(w, h, '#ffffff'); b.word(w / 2, 24, 'שעות איסוף', 'heebo8', 24, '#ce2834'); b.word(w / 2, 54, 'א׳-ה׳ 17:00', 'heebo7', 22, '#22252a', maxw=200); b.word(w / 2, 80, 'ו׳ וערבי חג 11:00', 'heebo7', 18, '#22252a', maxw=200)
+    return [a, b]
+
+
 PLAIN = dict(poster=8, atm=5, para=-1, fridge=-1, locker=-1, paisF=-1, paisH=-1, paisS=-1, pressF=-1)   # what stays when real brands are switched off (-1: nothing)
 
 
 def main(preview=None):
     im = Image.new('RGB', (W, H), (128, 128, 128)); S = {}
-    def put(slot, L, cols, x, y, w=None, h=None):
+    def put(slot, L, cols, x, y, w=None, h=None, over=None):                             # over: a slot whose last row is not full, the empty places are used
         w, h = w or L[0].w, h or L[0].h; rows = -(-len(L) // cols); assert x + min(cols, len(L)) * w <= W and y + rows * h <= H, slot
-        for a in S: X, Y, A, B, n, m = S[a]; assert x >= X + min(n, m) * A or X >= x + min(cols, len(L)) * w or y >= Y + -(-m // n) * B or Y >= y + rows * h, (slot, a)
+        for a in S: X, Y, A, B, n, m = S[a]; assert a == over or x >= X + min(n, m) * A or X >= x + min(cols, len(L)) * w or y >= Y + -(-m // n) * B or Y >= y + rows * h, (slot, a)
         for i, c in enumerate(L): q = c.done().convert('RGB'); im.paste(q if q.size == (w, h) else q.resize((w, h), Image.LANCZOS), (x + i % cols * w, y + i // cols * h))
         S[slot] = [x, y, w, h, cols, len(L)]
     a, b, s = kiosk(); p, q = press()
     put('poster', posters(), 9, 0, 0); put('atm', atms(), 6, 0, 652, 180, 315); put('fridge', fridges(), 5, 1080, 652); put('locker', lockers(), 2, 0, 967); put('paisF', [b], 1, 896, 1072); put('paisH', [a], 1, 896, 1328); put('pressF', [q], 1, 1408, 1072); put('pressH', [p], 1, 1408, 1328); put('info', info(), 1, 1920, 1072)
-    put('label', labels(), 4, 0, 1367); put('para', valances(), 4, 0, 1661); put('paisS', s, 3, 896, 1424); put('totem', totems(), 4, 1664, 1424); put('sign', signs(), 4, 896, 1568); put('led', leds(), 2, 1408, 1568); put('flag', flags(), 16, 0, 1752)
+    put('label', labels(), 4, 0, 1367); put('mail', mails(), 2, 224, 1563, over='label'); put('para', valances(), 4, 0, 1661); put('paisS', s, 3, 896, 1424); put('totem', totems(), 4, 1664, 1424); put('sign', signs(), 4, 896, 1568); put('led', leds(), 2, 1408, 1568); put('flag', flags(), 16, 0, 1752)
     im.save(f'{OUT}/street.webp', 'WEBP', quality=88, method=6); json.dump({'size': W, 'slots': S, 'plain': PLAIN, 'streets': STREETS, 'paras': ['#8a1018', '#0f5a34', '#1f7a3a', '#d8101c', '#c8a04a', '#f2efe6', '#1f5f3a'], 'fridges': ['#d8101c', '#1f7fd0', '#14357a', '#1f4fa3', '#ffffff']}, open(f'{OUT}/street.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('street.webp', os.path.getsize(f'{OUT}/street.webp') // 1024, 'KB', {k: v[5] for k, v in S.items()})
     if preview: im.save(preview)
 

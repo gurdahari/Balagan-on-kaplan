@@ -143,7 +143,7 @@ def wheel(c, x, y, r, col, w=.02, spokes=10, hub=.22):
 def _(c):
     """Goldstar: red with gold, the star above the word"""
     c.fill('e9d9b0'); c.box(0, 0, 1, .09, '7d0f16'); c.box(0, .91, 1, 1, '7d0f16'); c.box(0, .105, 1, .125, 'd2a23a'); c.box(0, .875, 1, .895, 'd2a23a'); c.box(.31, 0, .69, 1, 'a0141c'); c.box(.316, .03, .684, .97, None, .03, 'e6bd58', .014)
-    c.star(.5, .27, .20, 'f1c64e'); c.sign('goldstar', .5, .59, .33, 'ffffff', 'GOLDSTAR', .21, 'cinzel-800'); c.box(.36, .725, .64, .737, 'e6bd58'); c.text(.5, .83, 'גולדסטאר', .125, 'f1c64e', 'secular-one-400', maxw=.27)
+    c.sign('goldstar', .5, .42, .31, 'ffffff', 'GOLDSTAR', .21, 'cinzel-800'); c.box(.36, .725, .64, .737, 'e6bd58'); c.text(.5, .83, 'גולדסטאר', .125, 'f1c64e', 'secular-one-400', maxw=.27)
     c.text(.155, .26, 'בירה כהה', .13, '7d0f16', 'heebo-900', maxw=.27); c.text(.155, .45, 'DARK LAGER BEER', .068, '5a2a12', 'heebo-800', maxw=.27); c.text(.155, .61, '4.9% אלכוהול · 330 מ״ל', .066, '5a2a12', 'heebo-500', maxw=.27); c.text(.155, .76, 'מאז 1950', .075, '5a2a12', 'heebo-800', maxw=.27)
     c.box(.735, .18, .945, .70, 'fffaf0', .01); c.bars(.75, .22, .93, .58, 5, '221100'); c.text(.84, .64, '7 290000 000000', .05, '221100', 'heebo-500', maxw=.17); c.text(.84, .79, 'פיקדון 30 אג׳', .06, '5a2a12', 'heebo-700', maxw=.2)
 
@@ -167,7 +167,7 @@ def _(c):
     for s_ in (-1, 1):
         c.line([(.5, .13), (.5 + s_ * .10, .19), (.5 + s_ * .17, .30)], 'b08d3e', .009)
         for k in (.25, .45, .65, .85): c.disc(.5 + s_ * (.02 + .16 * k), .125 + .17 * k ** 1.3 + (.035 if k < .5 else -.03), .022, 'b08d3e')
-    c.sign('barkan', .5, .47, .70, '4a1020', 'BARKAN', .17, 'cinzel-800'); c.text(.5, .62, 'ברקן', .12, '4a1020', 'secular-one-400', maxw=.5); c.text(.5, .77, 'מרלו · קלאסיק · 2024', .06, '444033', 'heebo-500', maxw=.8); c.text(.5, .87, 'WINE OF ISRAEL   750 ml   13.5%', .042, '6a6250', 'heebo-500', maxw=.8)
+    c.sign('barkan', .5, .47, .70, '4a1020', 'BARKAN', .17, 'cinzel-800'); c.text(.5, .77, 'מרלו · קלאסיק · 2024', .06, '444033', 'heebo-500', maxw=.8); c.text(.5, .87, 'WINE OF ISRAEL   750 ml   13.5%', .042, '6a6250', 'heebo-500', maxw=.8)
 
 
 @pic('arak', 420, 260)
@@ -583,3 +583,17 @@ def _(c): c.fill('00c2e8'); c.logo('wolt', .5, .47, .80)
 
 @pic('b_10bis', 142, 142, (142, 1906))
 def _(c): c.fill('ff8000'); c.logo('10bis', .5, .47, .86)
+
+# shopping bags of the shops around: cell 200+i of a held bag (js/actors/things.js moves the print of `shopbag` there); 0 = plain paper for BRANDS.real = false
+BAGS = (('', 'c9a46c'), ('hm', 'f7f6f3'), ('castro', '111214', 'ffffff'), ('fox', 'f7f6f3', '111214'), ('superpharm', 'ffffff'), ('nike', '111214', 'ffffff'), ('adidas', 'f7f6f3'), ('steimatzky', 'f7f6f3'), ('laline', 'f6efe6'), ('delta', 'f7f6f3', '2d6b3c'), ('lego', 'ffd400'), ('renuar', 'f7f6f3', '111214'))
+
+
+def bag(i, name, ground, ink=None):
+    def _(c):
+        c.fill(ground)
+        if name: c.logo(name, .5, .47, .74, ink)
+        else: c.text(.5, .47, 'תודה', .15, '6b4a22', 'secular-one-400', maxw=.7)
+    pic(f'bag{i}', 142, 142, (284 + 142 * i, 1906))(_)
+
+
+for i, b in enumerate(BAGS): bag(i, *b)
