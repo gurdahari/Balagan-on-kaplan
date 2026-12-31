@@ -1,6 +1,6 @@
 // The people of the beach: who plays, dances, trains or lies in the sun where, on which day, at which hour and in which weather (data/beach_people.js).
 // One group = one object with its people. They are there when the player comes near, go home on foot when their time is over, run when there is danger, and answer when somebody walks through their game.
-//   shore.js the engine and everything that needs no ball · shoreball.js football, volleyball, matkot (the player may join) · shoresea.js surfers and their waves
+//   shore.js the engine and everything that needs no ball · shoreball.js football, volleyball, matkot (the player may join) · shoresea.js surfers and their waves · shorepool.js the Gordon pool
 import { THREE } from '../render/shared.js';
 import { clamp, damp, dampAngle, hash, loadPack } from '../core/util.js';
 import { B, NQ, PN } from '../actors/anim.js';
@@ -11,9 +11,10 @@ import { gear } from './gear.js';
 import { Group, place, sea, edge, LV } from './shorebase.js';
 import { Circle, Volley, Matkot, Join } from './shoreball.js';
 import { Surf } from './shoresea.js';
+import { Pool } from './shorepool.js';
 const R = Math.random, PI = Math.PI, TAU = PI*2, UP = new THREE.Vector3(0, 1, 0), T0 = new Float32Array(PN);
 /** no kind takes more than this share of the people there can be */
-const SHARE = { dance:.38, drums:.38, sun:.2, dusk:.2, yoga:.25, circle:.3 };
+const SHARE = { dance:.38, drums:.38, sun:.2, dusk:.2, yoga:.25, circle:.3, pool:.34 };
 const CLOTH = [.86,.84,.78], DARK = [.09,.09,.10], STEEL = [.7,.71,.73];
 /** how far the things of the beach reach: a game keeps away from them */
 const WIDE = { bed:1, para:.7, tent:2.4, hex:3.3, hut:5, roof:8, vpost:8.6, light:.3, cloth:0, hasake:2, swing:3.5, climb:4.5, ship:4.5, sign:.8, cabana:2, pile:1.4, lounge:1.2 };
@@ -24,6 +25,7 @@ const THING = {
   board(p) { const W = [.93,.92,.87]; p.dome(0, -.035, 0, .265, .036, 1.12, 0, PI, W, 0, 20, 8); p.dome(0, -.0345, 0, .035, .037, 1.08, 0, PI, [1,1,1], 1, 14, 6); p.dome(0, -.034, .52, .20, .0365, .34, 0, PI, [1,1,1], 1, 14, 6); for (const x of [-.09, 0, .09]) p.box(x, -.11, -.86, .006, .10, .10, DARK); },
   rod(p) { p.tube([0,-.50,0], [0,.20,0], .013, .011, [.13,.12,.12], 0, 7); p.tube([0,.20,0], [0,2.9,.10], .008, .0025, [.22,.10,.08], 0, 5); p.dome(.02, .14, .05, .025, .032, .032, 0, PI, STEEL, 3, 9, 6); p.box(.055, .14, .05, .05, .008, .008, STEEL); },
   seatowel(p) { p.box(0, .012, 0, .78, .014, 1.72, [1,1,1], 1); for (const z of [-.70, -.62, .62, .70]) p.box(0, .0195, z, .78, .0022, .045, CLOTH); },
+  swimcap(p) { p.dome(0, .120, .002, .0995, .124, .1235, 0, 1.92, [1,1,1], 1, 18, 9); },
   speaker(p) { p.box(0, .33, 0, .38, .64, .34, DARK); for (const [y, r] of [[.20, .145], [.50, .075]]) { p.dome(0, y, .160, r, r, .022, 0, PI, [.16,.16,.17], 0, 14, 6); p.dome(0, y, .176, r*.36, r*.36, .014, 0, PI, [.05,.05,.05], 0, 9, 4); } p.box(0, .665, 0, .16, .03, .04, [.2,.2,.21]); },
 };
 /** folk dancing on the floor of Gordon: a ring that goes left and right in step, a smaller one, some by themselves, a loudspeaker, people on the low wall who watch and clap */
@@ -99,7 +101,7 @@ class Dogs extends Group {
   update(dt) { for (const q of this.dogs) if (!q.gone && (q.shT = (q.shT || R()*3)-dt) < 0) { q.shT = 2+R()*5; const a = R()*TAU, r = R()*13, x = this.x+Math.sin(a)*r, z = this.z+Math.cos(a)*r; if (this.g.city.T(x, z) > LV-.25) try { q.go?.(x, z, 2+R()*4.5); } catch { q.gone = true; } } }
   done() { for (const q of this.dogs) if (!q.gone) try { this.g.life.pets.drop(q); } catch { /* gone already */ } this.dogs.length = 0; }
 }
-const KIND = { circle:Circle, volley:Volley, matkot:Matkot, dance:Dance, gym:Gym, sun:Sun, dusk:Sun, surf:Surf, fish:Still, yoga:Still, drums:Still, guard:Still, dogs:Dogs };
+const KIND = { circle:Circle, volley:Volley, matkot:Matkot, dance:Dance, gym:Gym, sun:Sun, dusk:Sun, surf:Surf, pool:Pool, fish:Still, yoga:Still, drums:Still, guard:Still, dogs:Dogs };
 // ------------------------------------------------------------------ the engine
 export class Shore {
   constructor(g) {
