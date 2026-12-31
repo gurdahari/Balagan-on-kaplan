@@ -7,8 +7,8 @@
 //   open  door { x, w, h, leaf:glass wood metal none, lc:its colour, double:1, grid:[columns, rows] } · window { x, w, y, h, grid, arch:rise in metres, film:colour or [colour, from, to] (0..1 of the pane), fold:1, cur:short curtain, tr:light above a bar, bars:1 iron grille }
 //         hatch { x, w, y, h, bar:[material, depth, colour] } · all: frame:colour, fm:its material, roll:share of a rolled grille, rc:its colour · trim [[x0, y0, x1, y1, depth, material, colour]] pilasters, beams, panels
 //   side  { w, open, sign, ... } = the same business around the corner, on the other street · rail { w, d, h, c, t:bars glass planter, gap:[x0, x1] } round the terrace
-//   sign  { t:box letters halo panel neon painted none, x, y, w, h, board:null = letters on the wall, ink, logo, text or [lines], font, repeat:1 = over the whole board in rows of 17 cm (.24 = rows of 24 cm), glass:1 = painted on the pane behind the frame }; left out = the sign the business has anyway
-//   blade { x, y, w, h, board, logo, text } · awning { t:drop box round, x, w, y, d, c, stripes, text, ink, rows:words written over the whole canvas } · deck { w, d, c } · base [colour, height]
+//   sign  { t:box letters halo panel neon painted none, x, y, w, h, board:null = letters on the wall, ink, logo, text or [lines], font, repeat:1 = over the whole board in rows of 17 cm (.24 = rows of 24 cm), glass:1 = painted on the pane behind the frame, z:metres before the wall }; left out = the sign the business has anyway
+//   blade { x, y, w, h, board, logo, text } · awning { t:drop box round slope (fall, val, c2, wave: see slope()), x, w, y, d, c, stripes, text, ink, rows:words written over the whole canvas } · deck { w, d, c } · base [colour, height]
 //   lamps [string x0 y x1] [goose x y] [globe x y] [spot x y] [tube x y length] [lantern x y] [pendant x y colour z] (wire basket under a ceiling) · wall [menu poster mirror shelf clock pipe vine tiles bottles, x, y, w, h, colour]
 //   out   [thing, x, metres from the wall, turn, colour]: table hightable chair stool umbrella heater menu planter (dining.js) · bench sofa crate barrel fridge rack rope tree chalk (here)
 import { PLACES } from '../../data/places/index.js';
@@ -157,7 +157,14 @@ function lamp(g, l, q, far) {
   if (l[0] === 'spot') { g.rod([x,y,ZS], [x,y-.02,.16], .008, B, 4); g.rod([x,y+.02,.14], [x,y-.08,.22], .032, B, 6); g.ball(x, y-.085, .222, .026, LAMP, 5); return; }
   g.box(x-.07, y, ZS+.02, x+.07, y+.03, .17, B, 'z'); g.box(x-.055, y+.03, ZS+.035, x+.055, y+.22, .155, LAMP, 'z'); g.box(x-.08, y+.22, ZS+.01, x+.08, y+.26, .18, B, 'z');   // lantern
 }
+/** a canvas that comes down far, on two arms: fall = metres from the wall to its outer edge, val = height of the edge that hangs, c2 = second colour of its stripes, wave:1 = scalloped edge */
+function slope(g, a, q) {
+  const w = a.w*q.k, x = (a.x || 0)*q.k-w/2, y = Math.min(q.T-.05, q.Y(a.y)), d = a.d || 1.4, f = y-(a.fall || .8), v = a.val ?? .22, n = a.c2 || a.wave ? Math.max(4, Math.round(w/.17)) : 1, M = [mat('canvas', a.c || '#efece2'), mat('canvas', a.c2 || a.c || '#efece2')], S = mat('paint', '#d9d9d4');
+  for (let i = 0; i < n; i++) { const a0 = x+w*i/n, a1 = x+w*(i+1)/n, m = M[i%2], b = f-v; g.quad([a0,f,d], [a1,f,d], [a1,y,ZS], [a0,y,ZS], m); g.quad([a1,f-.004,d], [a0,f-.004,d], [a0,y-.004,ZS], [a1,y-.004,ZS], m, 175); g.quad([a0,b,d+.004], [a1,b,d+.004], [a1,f,d+.004], [a0,f,d+.004], m); g.quad([a1,b,d-.004], [a0,b,d-.004], [a0,f,d-.004], [a1,f,d-.004], m, 185); if (a.wave) { const e = [(a0+a1)/2, b-.055, d], A = [a0,b,d+.004], B = [a1,b,d-.004]; g.quad(A, e, [a1,b,d+.004], A, m); g.quad(B, e, [a0,b,d-.004], B, m, 185); } }
+  g.rod([x,f+.01,d-.02], [x+w,f+.01,d-.02], .028, S, 6); g.rod([x,y,ZS+.05], [x+w,y,ZS+.05], .045, S, 6); for (const u of [x+.12, x+w-.12]) { const m = [u, (y+f)/2-.10, d*.52]; g.rod([u,y-.12,ZS], m, .017, S, 5); g.rod(m, [u,f-.01,d-.03], .017, S, 5); }
+}
 function awning(g, a, q) {
+  if (a.t === 'slope') return slope(g, a, q);
   const w = a.w*q.k/2, x = (a.x || 0)*q.k, y = Math.min(q.T-.05, q.Y(a.y)), d = a.d || 1.1, m = mat(a.t === 'box' ? a.m || 'metal' : 'canvas', a.c || '#333333'); if (a.t === 'box') { g.box(x-w, y, ZS, x+w, y+(a.h || .16), d, m, 'z'); return; }
   const n = 8, h = a.h || d*.8; for (let i = 0; i < n; i++) { const p = i/n*1.5708, t = (i+1)/n*1.5708, A = [Math.cos(p)*d, y+Math.sin(p)*h], B = [Math.cos(t)*d, y+Math.sin(t)*h]; g.quad([x-w,A[1],A[0]], [x+w,A[1],A[0]], [x+w,B[1],B[0]], [x-w,B[1],B[0]], m); g.quad([x+w,A[1],A[0]], [x-w,A[1],A[0]], [x-w,B[1],B[0]], [x+w,B[1],B[0]], m, 150); for (const s of [-1, 1]) { const c = [x+s*w, y, ZS], e = [x+s*w, A[1], A[0]], f = [x+s*w, B[1], B[0]]; if (s > 0) g.quad(c, f, e, c, m); else g.quad(c, e, f, c, m); } }
 }
@@ -184,7 +191,8 @@ const ST = { box:[0, 0, .16], letters:[2, 4, .07], halo:[2, 5, .06], panel:[1, 1
 export function dress(c, B, f, u, o, P, br) {
   const q = front(o.name), { R, W, T, H } = q, y0 = B.y0+o.dy, yaw = Math.atan2(P[2], P[3]), at = (x, z = 0) => [P[0]+x*P[3]+z*P[2], P[1]-x*P[2]+z*P[3]], D = c.D, sk = lin(R.skin?.[1] || '#d8d0c0'), Z = .02;
   D.own = f.bent ? 0 : B.slot+1; if (!f.bent) for (const [a, b, u0, v] of cells(-W/2, W/2, 0, T, q.holes)) { const p = at(a, Z), r = at(b, Z); D.quad([p[0],o.dy+u0,p[1]], [r[0],o.dy+u0,r[1]], [r[0],o.dy+v,r[1]], [p[0],o.dy+v,p[1]], sk, 9|128); }
-  for (const a of [].concat(R.awning || [])) { const x = (a.x || 0)*q.k, w = a.w*q.k, y = Math.min(T-.05, q.Y(a.y)), p = at(x), d = a.d || 1.2; if (!a.t || a.t === 'drop') { c.awn.push({ x:p[0], z:p[1], nx:P[2], nz:P[3], yaw, w, y:y0+y, col:0, rgb:lin(a.c || '#333333'), d, st:a.stripes ? 1 : 0 }); if (a.rows && Signs.ok) lines(c.signs, a, at(x, d+.04), y0+y-.27, w, d, yaw); } if (Signs.ok && (a.text || a.logo)) { const box = a.t === 'box', t = at(x, d+(box ? .012 : .045)), S = [t[0], y0+y-(box ? 0 : .415), t[1], yaw, .012]; if (!a.logo || !c.signs.logo(S, a.logo, 0, .02, .14, w*.8, 1)) c.signs.text(S, a.font || 'heebo', a.text || '', 0, .035, .10, w*.8, lin(a.ink || '#ffffff'), 1); } }
+  for (const a of [].concat(R.awning || [])) { const x = (a.x || 0)*q.k, w = a.w*q.k, y = Math.min(T-.05, q.Y(a.y)), p = at(x), d = a.d || 1.2; if (!a.t || a.t === 'drop') { c.awn.push({ x:p[0], z:p[1], nx:P[2], nz:P[3], yaw, w, y:y0+y, col:0, rgb:lin(a.c || '#333333'), d, st:a.stripes ? 1 : 0 }); }
+    const fall = a.t === 'slope' ? a.fall || .8 : .27, val = a.t === 'slope' ? a.val ?? .22 : .16; if (a.rows && Signs.ok && a.t !== 'box' && a.t !== 'round') lines(c.signs, a, at(x, d+.04), y0+y-fall, w, d, yaw, fall); if (Signs.ok && (a.text || a.logo)) { const box = a.t === 'box', t = at(x, d+(box ? .012 : .045)), S = [t[0], y0+y-(box ? 0 : fall+val-.015), t[1], yaw, .012], big = box ? 1 : val/.16; if (!a.logo || !c.signs.logo(S, a.logo, 0, .02*big, .14*Math.min(big, 4), w*.8, 1)) c.signs.text(S, a.font || 'heebo', a.text || '', 0, .035*big, .10*big, w*.8, lin(a.ink || '#ffffff'), 1); } }
   if (!Signs.ok) return null; const g = c.signs, kind = R.kind; let S = null;
   // an ordinary front: the mark of a chain, the invented board of an invented shop, or the plain name of a real one in the way the front has
   if (R.sign === undefined || kind && (br || !u.real)) { const s0 = q.sign[0], z = s0?.z || 0, h = clamp(T-H-.05, .28, br ? .9 : .62), p = at(0, .03+z); S = { x:p[0], y:y0+Math.min(H+.03, T-h), z:p[1], yaw, br, w:Math.min(13, W*(br || !s0 ? .985 : Math.max(.7, s0.w/W))), h, z1:z ? .06 : .16, u, off:!u.open, blade:null }; g.shop(S); }
@@ -200,12 +208,12 @@ function blade(g, br, u, q, R, y0, yaw, at) {
   for (const [a, z] of [[A, .082], [A+Math.PI, .002]]) { const S = [p[0], y, p[1], a, z], m = br?.sym || br?.logo; if (m && g.logo(S, m, 0, sq*.14, sq*.72, sq*.84, 0, br.mono ? ink : [1,1,1])) continue; const w = n.split(/\s+/), l = n.length > 11 && w.length > 1 ? [w.slice(0, Math.ceil(w.length/2)).join(' '), w.slice(Math.ceil(w.length/2)).join(' ')] : [n]; l.forEach((t, i) => g.text(S, s?.font || 'heebo', t, 0, sq*(l.length > 1 ? .56-i*.28 : .40), sq*.18, sq*.86, ink, 0)); }
 }
 /** rows of hand lettering over the canvas of a drop awning, above and below: a.rows = the words, again and again. e = middle of its outer edge, y = height there */
-function lines(g, a, e, y, w, d, yaw) {
-  const l = Math.hypot(d, .27), t = Math.atan2(d, .27), ink = lin(a.ink || '#f4f2ea'), n = Math.max(2, Math.round(l/.20)), H = l/n*.60, s = a.rows, b = H*(s.length*.62+1), m = Math.max(1, Math.round(w/b));
+function lines(g, a, e, y, w, d, yaw, fall = .27) {
+  const l = Math.hypot(d, fall), t = Math.atan2(d, fall), ink = lin(a.ink || '#f4f2ea'), n = Math.max(2, Math.round(l/.20)), H = l/n*.60, s = a.rows, b = H*(s.length*.62+1), m = Math.max(1, Math.round(w/b));
   for (const u of [0, 1]) { const P = [e[0], y, e[1], u ? yaw+Math.PI : yaw, .014, u ? -t : t]; for (let j = 0; j < n; j++) { const o = (hash(j, 41+u)-.5)*b*.5; for (let k = 0; k < m; k++) { const x = (k+.5)/m*w-w/2+o*(k === 0 || k === m-1 ? .3 : 1); g.text(P, j%3 === 1 ? 'amatic' : 'gveret', s, x, (j+.20)/n*l, H*(.92+hash(j*7+k, 43)*.16), w/m*.97, ink, 1); } } }
 }
 function sign(g, s, R, y0, yaw, at) {
-  const [st, lt, d] = ST[s.t] || ST.panel, ink = lin(s.ink || '#ffffff'), p = at(s.x, s.glass ? -.118 : .022), D = s.board ? d : .02, P = [p[0], y0+s.y, p[1], yaw, D+.012], L = Array.isArray(s.text) ? s.text : null, i = g.t.length;
+  const [st, lt, d] = ST[s.t] || ST.panel, ink = lin(s.ink || '#ffffff'), p = at(s.x, s.glass ? -.118 : s.z ?? .022), D = s.board ? d : .02, P = [p[0], y0+s.y, p[1], yaw, D+.012], L = Array.isArray(s.text) ? s.text : null, i = g.t.length;
   if (s.board) g.board(p[0], y0+s.y, p[1], yaw, s.w, s.h, D, lin(s.board), st, s.t === 'neon' ? ink : s.t === 'halo' ? [1,.78,.48] : [0,0,0]);
   if (s.repeat) { const n = Math.max(1, Math.round(s.h/(s.repeat < 1 ? s.repeat : .17))), h = s.h/n; for (let j = 0; j < n; j++) { const m = Math.max(1, Math.round(s.w/(h*.62*(s.text.length*.55+1)))), odd = m > 1 ? j%2 : 0; for (let k = 0; k < m-odd; k++) g.text(P, s.font || 'gveret', s.text, (k+.5+odd/2)/m*s.w-s.w/2, j*h+h*.26, h*(.58+hash(j*7+k, 44)*.10), s.w/m*.94, ink, lt); } return; }
   if (L) { const h = s.h/L.length; L.forEach((t, j) => g.text(P, s.font || 'heebo', t, 0, s.h-(j+1)*h+h*.24, h*.6, s.w*.92, ink, lt)); return; }
