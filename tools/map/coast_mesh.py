@@ -197,7 +197,7 @@ class Mesh:
         p = Point(x, y); r, z = min(s.under, key=lambda q: q[0]['g'].distance(p)); return z(r['g'].project(p))
     def lower(s, cut_, cov, road, slab, dark):
         """asphalt of the lower street on its own level, walls beside it, ceiling under the deck. cut_ = open ramp, cov = under the deck"""
-        A = unary_union([cut_, cov]).buffer(.02)
+        A = unary_union([cut_, cov]).buffer(.06).buffer(-.04)                                 # the two parts lie 5 cm apart: closed here, or both edges of the slit get a wall right across the street
         for key, X, Y, c in s.cells(A):
             for y in np.arange(Y, Y+CELL, 4):
                 for t in polys(cut(c, X, y, X+CELL, y+4), .004):

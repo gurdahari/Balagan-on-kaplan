@@ -139,11 +139,13 @@ def signals(W, L):
         for q, big in ((r, multi), (e, False)):
             if q: x, y, yaw = L.at(l, *q); out.append([x, y, l['P'][-1, 2], yaw+math.pi, int(big), l['id']])
     return out
+STEEP = [(-1684, 1590.6), (-1494, 2031)]                     # service lanes up the cliff by the marina and by the Hilton: the ground climbs 3.5 m in one go, no car can use them
 def lanes(W, L):
     """where the lane data does not fit the surface map the lane stays empty, nobody drives on a pavement: a bit per lane of every link"""
-    out = []; road = lambda c: c < 2 or c == 35
+    out = []; road = lambda c: c < 2 or c == 35; steep = lambda l: any(math.hypot(p[0]-x, p[1]-y) < 4 for x, y in STEEP for p in (L.at(l, s, 0) for s in np.arange(0, l['len'], 2).tolist()))
     for l in L.L:
         k = 0
+        if l['cls'] in ('living_street', 'service') and steep(l): out.append(0); continue
         for i, o in enumerate(l['off']):
             if l['low'] or l['cls'] == 'motorway' or l['len'] < 9: k |= 1 << i; continue
             S = np.arange(4, l['len']-3, 3).tolist(); a = sum(all(road(W.surf(*L.at(l, s, o+e)[:2])) for e in (-.75, 0, .75)) for s in S); k |= (not S or a/len(S) > .72) << i
@@ -179,7 +181,8 @@ def paste(D, S, x, y):
     """the part of S that starts at column x, row y"""
     h, w = D.shape; a, b, c, d = max(0, x), max(0, y), min(S.shape[1], x+w), min(S.shape[0], y+h)
     if a < c and b < d: s = S[b:d, a:c]; t = D[b-y:d-y, a-x:c-x]; m = s != 255; t[m] = s[m]
-def one(a): p, meta, bufs = a; write_pack(p, meta, bufs); return squeeze.one(p)[2]
+def mm(v): return (np.round(v.astype('f8')*1000)/1000).astype('f4') if v.dtype.kind == 'f' else v      # whole millimetres: half the size after squeezing
+def one(a): p, meta, bufs = a; write_pack(p, meta, {k:mm(np.asarray(v)) for k, v in bufs.items()}); return squeeze.one(p)[2]
 def shelf(n, things):
     """many small things in one file, n x n quarters each (the published page may hold 512 files): {(i, j): text of the JSON value} -> {(i, j) of the file: {"i_j": text}}"""
     S = collections.defaultdict(dict)

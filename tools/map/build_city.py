@@ -212,8 +212,8 @@ if MESH:
         if zone!='land': Z_[zone]=g
         print('  ',k,nv,round(time.time()-t0,1),'s')
     SH=G['shore']; MESH.bottom(OWNB.intersection(unary_union([SH[k] for k in('land','sand','rock','quay')])).difference(Uall.buffer(.4)).difference(LC)); Z_['low']=Ucut
-    MESH.lower(Ucut,Ucov,LAY['road'],LAY['slab'],LAY['trench']); MESH.flights(G['flights'],LAY['slab'])
-    ORD=['pool','pier','deck','low',0,1,2,3,4,'sand','quay','rock','basin','sea']; OFF=MESH.off(Z_,ORD); MESH.edges(Z_,ORD,lambda hi,lo,d:{'deck':1.05 if d>.8 else 0,'land':.95 if d>1.2 and lo not in(0,1,2,3,4) else 0}.get(hi,0),lambda a,b,x,y:'low' in(a,b) or MESH.open(a,b,x,y))
+    DKI=SH['deck'].buffer(-.3); shapely.prepare(DKI); MESH.lower(Ucut,Ucov,LAY['road'],LAY['slab'],LAY['trench']); MESH.flights(G['flights'],LAY['slab'])
+    ORD=['pool','pier','deck','low',0,1,2,3,4,'sand','quay','rock','basin','sea']; OFF=MESH.off(Z_,ORD); MESH.edges(Z_,ORD,lambda hi,lo,d:{'deck':1.05 if d>.8 else 0,'land':.95 if d>1.2 and lo not in(0,1,2,3,4) else 0}.get(hi,0),lambda a,b,x,y:'low' in(a,b) or MESH.open(a,b,x,y) or a=='deck' and b=='land' and DKI.contains(Point(x,y)))      # DKI: a house on the deck has no ground of its own; without this the edge of the deck around it goes down as a wall into the street below and gets a railing in front of the house
     for k in[k for k in S if '@' in k]: g=S.pop(k); n=k.split('@')[0]; S[n]=unary_union([S[n],g]) if n in S else g      # the later steps know kinds only
 else:
     for k,g in S.items(): h=0. if k=='road' else .14; tiled(minus(g,LC),LAY[k],lambda x,y,h=h:h)

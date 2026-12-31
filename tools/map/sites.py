@@ -11,7 +11,8 @@ OPEN = [('beach_hilton', 'חוף הילטון', 'Hilton Beach', 'beach'), ('beac
         ('marina', 'מרינה תל אביב', 'Tel Aviv Marina', 'marina'), ('independence_park', 'גן העצמאות', 'Independence Park', 'park'), ('atarim', 'כיכר אתרים', 'Atarim Square', 'square'), ('knesset_square', 'כיכר הכנסת', 'Knesset Square', 'square'), ('clore_park', "פארק צ'ארלס קלור", 'Charles Clore Park', 'park')]
 HOUSES = [('hilton', 28887, 'מלון הילטון', 'Hilton Hotel'), ('carlton', 23911, 'מלון קרלטון', 'Carlton Hotel'), ('leonardo', 29165, 'מלון לאונרדו', 'Leonardo Hotel'), ('herods', 25232, 'מלון הרודס', 'Herods Hotel'), ('crowne', 22844, 'מלון קראון פלאזה', 'Crowne Plaza Hotel'),
           ('renaissance', 29500, 'מלון רנסנס', 'Renaissance Hotel'), ('sheraton', 25471, 'מלון שרתון', 'Sheraton Hotel'), ('dan', 29525, 'מלון דן', 'Dan Hotel'), ('king_david_tower', 70634, 'מגדל המלך דוד', 'King David Tower'), ('orchid', 29686, 'מלון אורכידאה', 'Orchid Hotel'),
-          ('old_embassy', 25680, 'שגרירות ארצות הברית לשעבר', 'former US embassy', ), ('sea_tower', 29701, 'סי טאואר', 'Sea Tower'), ('kempinski', 63205, 'מלון קמפינסקי', 'Kempinski Hotel'), ('opera_tower', 70620, 'מגדל האופרה', 'Opera Tower'), ('royal_beach', 43247, 'מלון רויאל ביץ׳', 'Royal Beach Hotel')]
+          ('old_embassy', 25680, 'שגרירות ארצות הברית לשעבר', 'former US embassy', ), ('sea_tower', 29701, 'סי טאואר', 'Sea Tower'), ('kempinski', 63205, 'מלון קמפינסקי', 'Kempinski Hotel'), ('opera_tower', 70620, 'מגדל האופרה', 'Opera Tower'), ('royal_beach', 43247, 'מלון רויאל ביץ׳', 'Royal Beach Hotel'),
+          ('intercontinental', 52517, 'מלון אינטרקונטיננטל', 'InterContinental Hotel'), ('dan_panorama', 52522, 'מלון דן פנורמה', 'Dan Panorama Hotel')]
 if __name__ == '__main__':
     F = [KX, 0, 0, KY, -LON0*KX, -LAT0*KY]; S = {}; out = []; C = pickle.load(open(W+'city_b.pkl', 'rb')); Bs = {b['id']: b for b in C['B']}; Z = coast.zones(); Sh = coast.Shore()
     for t in ('land', 'land_use'):
