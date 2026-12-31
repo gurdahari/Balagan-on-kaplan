@@ -87,16 +87,21 @@ export class Cars {
   // speed the driver wants now: speed limit, bends, red light, the car ahead
   wish(c, dt) {
     if (c.rider) return this.g.town.riders.wish(c, dt); // light wheels: js/town/riders.js
-    const l = c.link, G = this.g.graph; let v = l.v*c.mood, gap = 1e9, ov = v, oo = null; const left = l.len-c.s, A = l.cars[c.lane]; const lt = G.light(l), slip = twoWheels(c) && this.slip(c, l, lt, left, dt); for (const o of A) if (o !== c && o.s > c.s && o.s-c.s < gap && !(slip && !twoWheels(o))) { gap = o.s-c.s; ov = o.speed || 0; oo = o; } if (slip) v = Math.min(v, 4.4); if ((l.riders?.length || c.lat) && !twoWheels(c)) c.lat = damp(c.lat || 0, -this.g.town.riders.pass(c, l), 1.8, dt);
+    const l = c.link, G = this.g.graph; let v = l.v*c.mood, gap = 1e9, ov = v, oo = null; const left = l.len-c.s, A = l.cars[c.lane]; const lt = G.light(l), slip = twoWheels(c) && this.slip(c, l, lt, left, dt); for (const o of A) if (o !== c && o.s > c.s && o.s-c.s < gap && !(slip && !twoWheels(o))) { gap = o.s-c.s; ov = o.speed || 0; oo = o; } if (slip) v = Math.min(v, 4.4); const st = c.stopAt?.l === l ? c.stopAt : null; if ((l.riders?.length || c.lat || st) && !twoWheels(c)) c.lat = damp(c.lat || 0, st && st.s-c.s < 26 ? st.lat : -this.g.town.riders.pass(c, l), st ? 1.1 : 1.8, dt); if (oo && gap < 42 && l.off.length > 1 && !st && !c.whim && this.round(c, l, oo, left)) return this.wish(c, dt);
     if (gap > 60 && c.nextLink) for (const o of c.nextLink.cars[c.nextLane] || []) if (o.s+left < gap) { gap = o.s+left; ov = o.speed || 0; oo = o; } gap -= 5.1+this.extra(c)+(oo ? this.extra(oo) : 0);
     if (c.nextLink && Math.abs(c.turn) > .5 && left < 34) v = Math.min(v, lerp(5.2, v, clamp((left-5)/29)));
     if (l.sig >= 0 && lt > 0 && !c.nolight && !c.escort) { const d = (l.stop || l.len-3)-c.s-(twoWheels(c) ? -.6 : 1.3)-this.extra(c); if (d > -1.5 && (lt === 2 || d > c.speed*c.speed/6.5)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
+    if (st) { const d = st.s-c.s+2.1; if (d < gap) { gap = Math.max(.1, d); ov = 0; } } // he stops for somebody: js/town/service.js
     if (l.halt?.[c.lane]) { const d = left-1.6-this.extra(c); if (d < gap) { gap = Math.max(.1, d); ov = 0; } } // the road ahead is blocked by people
     for (const cw of l.cw || []) { const d = cw-c.s-3.4-this.extra(c); if (d > -.5 && d < 30 && this.g.crossing?.(l, cw)) { if (d < gap) { gap = Math.max(.1, d); ov = 0; } } }
     if (c.v) { const o = this.eyes.ahead(c), f = this.eyes.first(c, dt); if (o && o.d < gap) { gap = o.d; ov = o.v; } if (f < gap) { gap = Math.max(.1, f); ov = 0; } if (c.tu >= 0 && c.tw) v = Math.min(v, c.tw.v); } v = this.eyes.bend(c, v); c.blocked = gap < 3 && c.speed < 1 && !(l.sig >= 0 && lt > 0 && left < 130) ? (c.blocked || 0)+dt : 0;
     const dvv = c.speed-ov, s0 = 2.1, T = 1.25, am = twoWheels(c) ? 3.1 : 2.3, bm = 3.2, ss = s0+Math.max(0, c.speed*T+c.speed*dvv/(2*Math.sqrt(am*bm))), a = clamp(am*(1-(c.speed/Math.max(1, v))**4-(ss/Math.max(.3, gap))**2), -8.5, am);
     // whoever stands needs a moment before he starts, some are looking at their phone: so a row starts one after the other
     if (c.speed > .4) c.on = 0; else if (a > .05 && !c.whim && !c.escort) { const t = this.g.time; if (!c.on) c.on = t+.25+.65*this.r()+(!twoWheels(c) && this.r() < .07 ? 1.6+2.6*this.r() : 0); if (t < c.on) return Math.min(a, -.4); } else c.on = 0; return a;
+  }
+  /** somebody stands in the lane with hazard lights, or a bus at its stop: into the lane beside it if there is room */
+  round(c, l, o, left) {
+    if (!o.stopAt || left < 30 || (c.rt = (c.rt || 0)-.05) > 0) return false; c.rt = .4; for (const j of [c.lane-1, c.lane+1]) { if (j < 0 || j >= l.off.length || !l.open[j] || l.cars[j].some(q => q.s > c.s-9-(q.speed || 0)*.8 && q.s < c.s+9+this.extra(c))) continue; const A = l.cars[c.lane], i = A.indexOf(c); if (i >= 0) A.splice(i, 1); l.cars[j].push(c); c.lat = (c.lat || 0)+l.off[c.lane]-l.off[j]; c.lane = j; this.plan(c); c.tw = c.t2w = null; return true; } return false;
   }
   /** a scooter does not queue: it rides past those who stand, between the lanes, up to the line. true = the cars of the own lane are no obstacle now */
   slip(c, l, lt, left, dt) {

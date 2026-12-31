@@ -6,3 +6,5 @@ export const FLEET = {
 };
 // colours of cars in the streets of Tel Aviv: mostly white, silver, grey
 export const PAINTS = [[34,[.93,.93,.92]],[15,[.66,.68,.70]],[13,[.33,.35,.37]],[12,[.06,.065,.07]],[6,[.14,.23,.42]],[5,[.52,.08,.08]],[4,[.74,.70,.62]],[3,[.22,.38,.55]],[2,[.12,.28,.22]],[2,[.80,.42,.12]],[2,[.36,.24,.18]],[1,[.86,.76,.22]]];
+/** who stops for somebody, in seconds: bus = at a stop, taxi = from one that is waved down or lets somebody out to the next, pay = until he has got out, van = from one delivery to the next, unload = with hazard lights in the second row, only between these hours, never on Shabbat; vans = at the same time */
+export const SERVICE = { bus:[9, 17], taxi:[7, 22], pay:[5, 11], van:[12, 34], unload:[45, 150], hours:[6.5, 18.5], vans:3 };

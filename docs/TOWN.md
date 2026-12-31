@@ -37,3 +37,20 @@ Measured or published:
 - Ibn Gabirol near the square is one of the most crowded stretches: [Time Out](https://timeout.co.il/%D7%90%D7%91%D7%9F-%D7%92%D7%91%D7%99%D7%A8%D7%95%D7%9C-%D7%94%D7%95%D7%9C%D7%9B%D7%99-%D7%A8%D7%92%D7%9C/).
 
 Estimated: every curve of people on foot. No counts by hour were found; the site of the municipality and the traffic index could not be reached from here. The numbers follow from flows that are usual for such streets (a full evening on a street of bars: about 1,500 people an hour on each side at 1.2 m/s = 35 on 100 m).
+
+## Traffic lights
+| File | What |
+|---|---|
+| `game/data/signals.js` | seconds of green, green waves (street, speed, direction before and after 13:00), when small junctions sleep, repair times, cameras, fines and their messages |
+| `game/js/world/graph.js` `tick`, `signal(l)`, `light(l)`, `man(sig, kind)`, `canWalk(e)` | the controller: what the lamps show, what a driver obeys, what the red and green man show |
+| `game/js/world/junctions.js` | from the street net: which crossing obeys which junction and phase (also where the map does not say it), where a second light stands across the junction, offsets of the green waves, junctions with a camera |
+| `game/js/world/signals.js` | posts, arms, heads, men, camera boxes; lenses, glow and colour on the road (three draw calls for all lamps); ticking for the blind; `fault(x, z)` after a crash |
+| `game/js/town/lights.js` | the player drives through red or much too fast, somebody crosses at red and is told off (`data/dialogue/kerb.js`), light of the next junction on the small map |
+
+A driver stops a metre behind the line, starts a moment after the one before him (seven in a hundred are looking at their phone), scooters pass between the lanes up to the line (`Cars.slip`). `Car.blocked` counts only while the light is green, so the horn comes about two seconds after it.
+
+## Light wheels
+`game/js/town/riders.js` with `game/data/riders.js`: couriers of Wolt and 10bis on e-bikes, motor scooters and kick scooters, hired scooters of Lime and Bird (one in six with two on it), bicycles. They are vehicles of `Cars` with `ai:true` and `c.rider`; how many there are says `COMMON` in `data/rhythm.js`, the most by quality `LEVELS.wheels`.
+- `side(l, s)`: where one rides on a street, worked out from the ground: cycle path (surface 32) beside it or in the middle of a boulevard, else the edge of the road clear of parked cars.
+- Beyond 13 m from the player they glide along the line without a body, nearer they are bodies of the physics like every other vehicle.
+- A courier looks for a restaurant on the right side of the street he rides on (`doors`), gets off (`off`: he is a person with `p.job`, the machine stands there and can be taken), waits with his phone, goes in, comes out with the bag, rides on (`on`) and runs up to a house. If the machine is gone he shouts and runs after it (`gone`).

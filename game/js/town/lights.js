@@ -3,7 +3,7 @@ import { FINE, TEXT, NEXT } from '../../data/signals.js';
 import { dist2 } from '../core/util.js';
 const R = Math.random, any = L => L[Math.floor(R()*L.length)], A = {}, COL = ['#23d16a', '#ffae1f', '#ff3b30'];
 export class Lights {
-  constructor(g) { this.g = g; this.t = this.tp = 0; this.l = null; this.s = 0; this.red = 0; this.done = 0; this.last = -999; this.told = 0; this.foot = 0; this.next = null; }
+  constructor(g) { this.g = g; this.t = this.tp = 0; this.l = null; this.s = 0; this.red = 0; this.done = 0; this.last = -999; this.told = 0; this.foot = 0; this.fast = 0; this.next = null; }
   /** the street the player drives on, in his direction, and the next light straight ahead */
   find(c) {
     const G = this.g.graph, v = c.v; let b = null, bd = 9, bs = 0; for (const l of G.near(c.x, c.z, 24)) { const p = G.project(l, c.x, c.z); if (p.d > l.w/2+Math.abs(l.mid)+1.5 || Math.abs(p.y-c.y) > 3) continue; const a = G.at(l, p.s, 0, A), al = a.dx*v.fx+a.dz*v.fz; if (al < .5) continue; const d = Math.abs(p.o-l.mid)+(1-al)*8; if (d < bd) { bd = d; b = l; bs = p.s; } }
@@ -12,12 +12,13 @@ export class Lights {
   update(dt) {
     const g = this.g, P = g.player, c = P?.car, G = g.graph; if (!P || dt <= 0) return; if ((this.tp -= dt) <= 0) { this.tp = .35; this.kerb(c); }
     if (!c?.v) { this.l = this.next = null; return; } if ((this.t -= dt) <= 0) { this.t = .2; this.find(c); } const l = this.l; if (!l || l.sig < 0) return;
+    if (c.v.speed > l.v+FINE.over && !c.siren && !/bicycle/.test(c.type)) { if ((this.fast += dt) > 1.2) { this.fast = -20; if (g.police?.watch(c.x, c.z)) this.offence(l, c, true); } } else this.fast = Math.min(0, this.fast+dt);
     this.red = G.light(l) === 2 ? this.red+dt : 0; const line = (l.stop || l.len-3)+2.5, s = G.project(l, c.x, c.z).s+c.v.model.len/2, was = this.s; this.s = s; if (was < line && s >= line && was > line-6 && this.red > .8 && c.v.speed > 1.5 && !c.siren) this.offence(l, c);
   }
-  /** through red. A camera takes a picture, a patrol car writes a fine; whoever does it again under their eyes is followed */
-  offence(l, c) {
-    const g = this.g, G = g.graph, T = g.time, name = G.names[l.name], again = T-this.last < FINE.again; if (T-this.done < 6 || g.missions?.quiet) return; this.done = T; g.emit('event', { kind:'redlight', x:c.x, z:c.z, who:'player', k:.5, r:24, tags:['traffic'] });
-    if (g.police?.watch(c.x, c.z)) { this.last = T; if (again || g.heat.level || c.v.speed > FINE.fast) { g.heat.add(FINE.heat, 'red', c.x, c.z); return; } this.fine(TEXT.cop, name); return; }
+  /** through red, or much too fast. A camera takes a picture, a patrol car writes a fine; whoever does it again under their eyes is followed */
+  offence(l, c, speed) {
+    const g = this.g, G = g.graph, T = g.time, name = G.names[l.name], again = T-this.last < FINE.again; if (T-this.done < 6 || g.missions?.quiet) return; this.done = T; g.emit('event', { kind:speed ? 'speeding' : 'redlight', x:c.x, z:c.z, who:'player', k:.5, r:24, tags:['traffic'] });
+    if (g.police?.watch(c.x, c.z)) { this.last = T; if (again || g.heat.level || c.v.speed > FINE.fast) { g.heat.add(FINE.heat, speed ? 'speed' : 'red', c.x, c.z); return; } this.fine(speed ? TEXT.speed : TEXT.cop, name); return; }
     if (!G.sig[l.sig].cam || /bicycle|ebike|escooter/.test(c.type)) return; g.sound.play('camera_shutter', { vol:.55 }); g.missions?.panel?.flash?.(); g.after(.35, () => g.sound.play('camera_shutter', { vol:.45, rate:1.1 })); this.fine(TEXT.red, name);
   }
   fine(L, name) { const g = this.g, [he, en] = any(L), f = (s, n) => s.replace('{street}', n || ''); g.after(FINE.wait[0]+R()*(FINE.wait[1]-FINE.wait[0]), () => { g.missions?.pay?.(-Math.min(g.player.money || 0, FINE.red), TEXT.what); g.missions?.sms?.(TEXT.from, { he:f(he, name?.[0]), en:f(en, name?.[1] || name?.[0]) }); }); }
