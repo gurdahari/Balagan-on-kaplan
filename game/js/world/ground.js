@@ -5,7 +5,10 @@ import { Pool } from '../render/multi.js';
 import { hash } from '../core/util.js';
 import { WAY } from '../../data/home.js';
 import { LAWN } from './grass.js';
+import { park, clear } from './park.js';
+import { WAVES } from '../../data/park.js';
 import { SOIL, around, fill } from './feet.js';
+import { bare, feet as mine } from './beachtrees.js';
 const ONE = [[0, 1]];
 const CH = 256, SIDE = 256;                                                  // render chunk, side of a quarter in metres
 export const ORIGIN = 0;
@@ -20,7 +23,7 @@ export function worldMaterial(tex, opt = {}) {
       w4=instanceMatrix*w4; wn=mat3(instanceMatrix)*wn;
      #endif
      vW=(modelMatrix*w4).xyz; vWn=normalize(mat3(modelMatrix)*wn); } ${opt.uvLocal ? 'vUvL=uv;' : ''}`,
-    fs:`${LAWN} uniform mediump sampler2DArray mC,mN; uniform sampler2D mRd; uniform float mS[32]; flat varying int vL; varying vec3 vW; varying vec3 vWn; vec4 gNm; vec3 gT,gB; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}
+    fs:`${LAWN} const int WN=${WAVES.length}; const vec2 WV[${WAVES.length}]=vec2[${WAVES.length}](${WAVES.map(w => `vec2(${w[0].toFixed(1)},${w[1].toFixed(1)})`).join(',')}); uniform mediump sampler2DArray mC,mN; uniform sampler2D mRd; uniform float mS[32]; flat varying int vL; varying vec3 vW; varying vec3 vWn; vec4 gNm; vec3 gT,gB; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}
      vec2 wuv(out vec3 T,out vec3 B){ vec3 a=abs(vWn); 
       #ifdef UVL
        vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 d1=dFdx(vUvL),d2=dFdy(vUvL); vec3 q2=cross(dp2,vWn),q1=cross(vWn,dp1); T=normalize(q2*d1.x+q1*d2.x+vec3(1e-6,0.,0.)); B=normalize(q2*d1.y+q1*d2.y+vec3(0.,1e-6,0.)); return vUvL;
@@ -29,6 +32,7 @@ export function worldMaterial(tex, opt = {}) {
     map:`{ vec2 uvw=wuv(gT,gB); int L=vL; int T=L==64?2:L==65?8:L; float s=mS[min(T,31)]*(L==64?1.7:1.); vec2 u1=vec2(uvw.x,-uvw.y)*s; /* row 0 of the pictures is their top */ vec4 c=texture(mC,vec3(u1,float(T))); vec4 n=texture(mN,vec3(u1,float(T))); if(L==62){ c=vec4(.73,.73,.72,1.); n=vec4(.5,.5,.42,1.); } else if(L==63){ c=vec4(.30,.33,.34,1.); n=vec4(.5,.5,.07,1.); } /* 62: smooth paint, plastic; 63: glass one cannot see through; 65: the stone of a step, clean concrete */
       float far=smoothstep(14.,60.,length(vViewPosition)); float ma=fbm(uvw*.043),mb=vnoise(uvw*.31);
       if(L==64){ /* the promenade by the sea: small dark stones with light curves */ vec2 p=vec2(uvw.x+2166.,uvw.y),q=vec2(p.x*.95186-p.y*.30650,p.x*.30650+p.y*.95186); float g=dot(c.rgb,vec3(.3,.59,.11)),w=0.,fx=fwidth(q.x)+fwidth(q.y); for(int i=0;i<6;i++){ float f=float(i),o=91.+f*6.6+3.4*sin(q.y/(13.+2.3*f)+f*2.1)+1.6*sin(q.y/5.7+f*4.); w=max(w,(1.-smoothstep(.15,.17+fx,abs(q.x-o)))*(.2+.8*smoothstep(-.4,.5,sin(q.y/(21.+f*3.)+f)))); } c.rgb=g*mix(vec3(.62,.625,.64),vec3(1.42,1.40,1.36),w)*(.90+.20*ma); }
+      if(L==64&&uvw.x*.30650+uvw.y*.95186<-1260.){ /* Charles Clore: grey waves three metres wide that run from circle to circle (data/park.js) */ vec2 p=vec2(uvw.x+2166.,uvw.y),q=vec2(p.x*.95186-p.y*.30650,p.x*.30650+p.y*.95186); float s0=0.; for(int i=0;i<WN;i++){ vec2 d=q-WV[i]; float r=length(d); s0+=exp(-r*.42); } float f=-log(s0+1e-9)/.42+.9*sin(q.y*.11+q.x*.05),fx=fwidth(f)*.6+.03,m=abs(fract(f/5.4+.22)*2.-1.),dk=smoothstep(.5-fx*.5,.5+fx*.5,m),g=dot(texture(mC,vec3(u1,2.)).rgb,vec3(.3,.59,.11)); c.rgb=g*mix(vec3(1.62,1.50,1.32),vec3(.80,.82,.84),dk)*(.90+.20*ma); }
       if(L<8||L==19||L==32){ vec2 u2=mat2(.788,-.616,.616,.788)*uvw*s*.37+.37; vec3 c2=texture(mC,vec3(u2,float(L))).rgb; if(L<2||L>4) c.rgb=mix(c.rgb,c2,.42+.2*far); }
       if(vW.y<-19.4) c.rgb*=mix(.56,1.,smoothstep(-19.95,-19.45,vW.y));      // wet sand
       #ifdef USE_COLOR_ALPHA
@@ -75,7 +79,7 @@ function carve(t, C) {
   const n = L.length, p = new Float32Array((n+V.length)*3), h = new Float32Array(n+V.length), l = new Uint8Array(n+V.length); p.set(P); h.set(H); l.set(L); V.forEach((q, i) => { p.set(q.slice(0, 3), (n+i)*3); h[n+i] = q[3]; l[n+i] = N[i]; }); return { ...t, P:p, H:h, L:l, ix:new Uint32Array(I) };
 }
 /** the promenade between Aviv beach and Gordon, in the frame of data/beach.js: small dark stones with light curves instead of slabs */
-const prom = (x, z) => { const u = (x+2166)*.95186+z*.30650, v = (x+2166)*.30650-z*.95186; return u > 84 && u < 134 && v > -560 && v < 1420; };
+const prom = (x, z) => { const u = (x+2166)*.95186+z*.30650, v = (x+2166)*.30650-z*.95186; return u > 84 && u < 134 && v > -560 && v < 1420 || u < 130 && v > -1700 && v < -696; };
 /** the part of a tile that is shore (sand, sea bed, breakwater: kinds 38 to 40) or the part that is not; null when there is none */
 function shore(t, sea) {
   const { P, H, L, ix } = t; let n = 0; for (let k = 0; k < ix.length; k += 3) if (L[ix[k]] > 37 && L[ix[k]] < 41) n++; if (!n) return sea ? null : t; if (n*3 === ix.length) return sea ? t : null;
@@ -93,21 +97,22 @@ export class Ground {
   }
   /** a quarter as blocks for the pools, its raster of surface kinds and the triangles that carry weight */
   make(q) {
-    this.q = q; this.city.buf = { ar:[], marks:[], cn:[], cv:[], walls:[], wallk:[], fn:[], hf:[], gt:[], ...q.buf }; this.group.clear(); this.level(); this.tiles = this.decode(); this.raster(); this.meshes(); this.walls(); this.kerbs(); this.marks(); this.fences(); this.arrows(); const o = this.join(); this.group.clear(); return o;
+    clear(q); this.q = q; this.city.buf = { ar:[], marks:[], cn:[], cv:[], walls:[], wallk:[], fn:[], hf:[], gt:[], ...q.buf }; this.group.clear(); this.level(); this.tiles = this.decode(); this.raster(); this.meshes(); this.walls(); this.kerbs(); this.marks(); this.fences(); this.arrows(); const o = this.join(); this.group.clear(); return o;
   }
   /** a quarter comes, a quarter goes */
   *add(q, m) { this.grids.set(q.i*4096+q.j, m.grid); this.li = 1e9; const own = q.ground = {}; for (const k in this.pools) if (m[k]) own[k] = yield* this.pools[k].put(m[k]); }
   drop(q) { this.grids.delete(q.i*4096+q.j); this.li = 1e9; for (const k in q.ground) this.pools[k].drop(q.ground[k]); q.ground = null; }
   decode() {
-    const b = this.city.buf, out = [], gt = b.gt, feet = this.trees ? around(this.trees.list, this.trees.b, this.q) : []; for (let k = 0; k < gt.length; k += 6) { const [i, j, v0, nv, i0, ni] = gt.subarray(k, k + 6), P = new Float32Array(nv*3), Hr = new Float32Array(nv), L = new Uint8Array(nv), ix = new Uint32Array(ni); for (let v = 0; v < nv; v++) { const x = P[v*3] = i*128 + (b.gv[(v0+v)*2] - 400) / 200, z = P[v*3+2] = -(j*128 + (b.gv[(v0+v)*2+1] - 400) / 200); Hr[v] = b.gh[v0+v] / 1000; P[v*3+1] = Hr[v] + this.city.T(x, z); L[v] = b.gl[v0+v]; } for (let t = 0; t < ni; t++) ix[t] = b.gi[i0+t]; let t = dig({ i, j, P, H:Hr, L, ix }); const X = i*128, Z = -j*128, F = feet.filter(o => o.x1 > X-2 && o.x0 < X+130 && o.z0 < Z+2 && o.z1 > Z-130); if (F.length) t = fill(carve(t, F), F, (x, z) => this.city.T(x, z)); out.push(t); }
+    const b = this.city.buf, out = [], gt = b.gt, feet = this.trees ? around(this.trees.list, this.trees.b, this.q).filter(o => !bare(o.x, o.z)) : []; for (let k = 0; k < gt.length; k += 6) { const [i, j, v0, nv, i0, ni] = gt.subarray(k, k + 6), P = new Float32Array(nv*3), Hr = new Float32Array(nv), L = new Uint8Array(nv), ix = new Uint32Array(ni); for (let v = 0; v < nv; v++) { const x = P[v*3] = i*128 + (b.gv[(v0+v)*2] - 400) / 200, z = P[v*3+2] = -(j*128 + (b.gv[(v0+v)*2+1] - 400) / 200); Hr[v] = b.gh[v0+v] / 1000; P[v*3+1] = Hr[v] + this.city.T0(x, z); L[v] = b.gl[v0+v]; } for (let t = 0; t < ni; t++) ix[t] = b.gi[i0+t]; let t = park(dig({ i, j, P, H:Hr, L, ix }), this.city); const X = i*128, Z = -j*128, F = feet.filter(o => o.x1 > X-2 && o.x0 < X+130 && o.z0 < Z+2 && o.z1 > Z-130).concat(this.trees ? mine(t) : []); if (F.length) t = fill(carve(t, F), F, (x, z) => this.city.T(x, z)); out.push(t); }
     return out;
   }
   // 1 m grid of surface kinds of the quarter: 255 = nothing (building)
   raster() {
     const W = this.gw = SIDE, H = this.gh = SIDE; this.gx = this.q.x0; this.gz = this.q.z0; const g = this.grid = new Uint8Array(W*H).fill(255);
-    for (const pass of [0, 1]) for (const t of this.tiles) for (let k = 0; k < t.ix.length; k += 3) { if (t.L[t.ix[k]] === 37) continue; const a = t.ix[k]*3, b = t.ix[k+1]*3, c = t.ix[k+2]*3, P = t.P, low = (t.H[a/3]+t.H[b/3]+t.H[c/3])/3 < -.3; if (low !== !!pass) continue;
+    for (const pass of [0, 1]) for (const t of this.tiles) for (let k = 0; k < t.ix.length; k += 3) { if (t.L[t.ix[k]] === 37 || t.L[t.ix[k]] === 52) continue; const a = t.ix[k]*3, b = t.ix[k+1]*3, c = t.ix[k+2]*3, P = t.P, low = (t.H[a/3]+t.H[b/3]+t.H[c/3])/3 < -.3; if (low !== !!pass) continue;
       const ax = P[a]-this.gx, az = P[a+2]-this.gz, bx = P[b]-this.gx, bz = P[b+2]-this.gz, cx = P[c]-this.gx, cz = P[c+2]-this.gz, mz = Math.max(0, Math.ceil(Math.min(az,bz,cz)-.5)), Mz = Math.min(H-1, Math.floor(Math.max(az,bz,cz)-.5)), d = (bz-cz)*(ax-cx)+(cx-bx)*(az-cz); if (Math.abs(d) < 1e-6) continue;
       for (let z = mz; z <= Mz; z++) { const pz = z+.5; let lo = 1e9, hi = -1e9; for (const [px,pz0,qx,qz] of [[ax,az,bx,bz],[bx,bz,cx,cz],[cx,cz,ax,az]]) if ((pz0<=pz&&qz>pz)||(qz<=pz&&pz0>pz)) { const x = px+(pz-pz0)/(qz-pz0)*(qx-px); lo = Math.min(lo,x); hi = Math.max(hi,x); } for (let x = Math.max(0, Math.ceil(lo-.5)); x < Math.min(W, hi-.5); x++) { const o = z*W+x; if (pass === 0 && low) continue; if (pass === 1 && !low) continue; g[o] = pass ? (g[o] === 255 ? t.L[t.ix[k]] : g[o]) : t.L[t.ix[k]]; } } }
+    for (let i = 0; i < g.length; i++) if (g[i] === 53) g[i] = 7;   // light earth of world/park.js
   }
   /** surface type under a wheel or foot (index of SURFACE in data/vehicles.js) */
   /** what wheels roll on: sand, sea bed and breakwaters (38 to 40) are like loose earth */
@@ -122,7 +127,7 @@ export class Ground {
       const HH = new Float32Array(nv); { let o = 0; for (const t of ts) { HH.set(t.H, o); o += t.L.length; } }
       for (let a = 0; a < ni; a += 3) { const i0 = I[a], i1 = I[a+1], i2 = I[a+2], q = i0*3, r = i1*3, s = i2*3; if (Math.abs(HH[i0]-HH[i1]) + Math.abs(HH[i0]-HH[i2]) < .004) { if (P[q+2]*0 === 0) { const a2 = (P[r+2]-P[q+2])*(P[s]-P[q])-(P[r]-P[q])*(P[s+2]-P[q+2]), f = Math.sign(a2)*Math.min(1, Math.abs(a2)*4+1e-4);        /* slivers count little */ for (const e of [q,r,s]) { const n = this.city.normal(P[e], P[e+2]); N[e] += n[0]*f; N[e+1] += n[1]*f; N[e+2] += n[2]*f; } } continue; }
         const ux = P[r]-P[q], uy = P[r+1]-P[q+1], uz = P[r+2]-P[q+2], vx = P[s]-P[q], vy = P[s+1]-P[q+1], vz = P[s+2]-P[q+2]; let x = uy*vz-uz*vy, y = uz*vx-ux*vz, z = ux*vy-uy*vx; const m = Math.hypot(x,y,z)||1, w = Math.abs(y) < m*.02 ? 1e-6/m : Math.min(1/m, 4); x *= w; y *= w; z *= w; for (const e of [q,r,s]) { N[e] += x; N[e+1] += y; N[e+2] += z; } }
-      for (let v = 0; v < nv; v++) { const m = Math.hypot(N[v*3], N[v*3+1], N[v*3+2]) || 1; N[v*3] /= m; N[v*3+1] /= m; N[v*3+2] /= m; const l = L[v]; let c = [255,255,255]; if (l === 32) { L[v] = 0; c = [214,108,78]; } else if (l === 33) { L[v] = 25; c = [255,255,255]; } else if (l === 34) { L[v] = 8; c = [208,202,190]; } else if (l === 7) c = [235,214,186]; else if (l === 35) { L[v] = 1; c = [232,228,222]; } else if (l === 36) { L[v] = 13; c = [60,110,120]; } else if (l === 37) { L[v] = 8; c = [96,92,84]; } else if (l > 37 && l < 41) { L[v] = l-38; c = [255,255,255]; } else if (l === 4 && prom(P[v*3], P[v*3+2])) L[v] = 64; else if (l > 40 && l < 48) { c = SOIL[l][1]; L[v] = SOIL[l][0]; } C.set(c, v*4); }
+      for (let v = 0; v < nv; v++) { const m = Math.hypot(N[v*3], N[v*3+1], N[v*3+2]) || 1; N[v*3] /= m; N[v*3+1] /= m; N[v*3+2] /= m; const l = L[v]; let c = [255,255,255]; if (l === 32) { L[v] = 0; c = [214,108,78]; } else if (l === 33) { L[v] = 25; c = [255,255,255]; } else if (l === 34) { L[v] = 8; c = [208,202,190]; } else if (l === 7) c = [235,214,186]; else if (l === 35) { L[v] = 1; c = [232,228,222]; } else if (l === 36) { L[v] = 13; c = [60,110,120]; } else if (l === 37) { L[v] = 8; c = [96,92,84]; } else if (l > 37 && l < 41) { L[v] = l-38; c = [255,255,255]; } else if (l === 4 && prom(P[v*3], P[v*3+2])) L[v] = 64; else if (l === 52) { L[v] = 18; c = [236,222,196]; } else if (l === 53) { L[v] = 5; c = [226,164,118]; } else if (l > 40 && l < 48) { c = SOIL[l][1]; L[v] = SOIL[l][0]; } C.set(c, v*4); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 4, true)); g.setAttribute('aL', new THREE.BufferAttribute(L, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, sea ? this.matS : this.mat); m.receiveShadow = true; m.matrixAutoUpdate = false; this.group.add(m);
     }
