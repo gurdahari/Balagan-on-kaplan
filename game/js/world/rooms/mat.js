@@ -10,11 +10,12 @@ export const goodsPicture = () => pic || white();
 /** pictures of goods, posters and screens (tools/rooms/goods.py) */
 export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBitmap('assets/tex/goods.webp')]).then(([j, b]) => { GOODS = j; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close?.(); pic = new THREE.CanvasTexture(c); pic.flipY = false; pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 4; pic.generateMipmaps = true; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.onUpdate = () => { c.width = c.height = 1; pic.onUpdate = null; }; }).catch(e => console.warn('goods', e.message));
 const VS = /* glsl */`
-attribute vec4 color,aK; uniform vec4 uDoor[10],uCr; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
+attribute vec4 color,aK; uniform vec4 uDoor[10],uCr,uR; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
 void main(){ vec3 p=position,n=normal; vL=int(aK.x+.5); vX=aK.w;
  if(vL<50&&vX>.5&&vX<10.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
- // what a car has flattened behind the front (fx/damage.js): from x to y along the street, z metres deep; piers and sills of the front are gone up to w
- if(uCr.w>.5&&p.z<-.02&&p.z>-uCr.z&&p.x>uCr.x&&p.x<uCr.y){ if(p.z>-.17) p.y=max(p.y,uCr.w); else if(p.y>.05&&p.y<2.2){ vec3 h=fract(sin(vec3(dot(floor(p*5.),vec3(12.99,78.23,37.72)),dot(floor(p*5.),vec3(39.35,11.13,83.16)),dot(floor(p*5.),vec3(73.16,52.24,9.15))))*43758.55); p.y=.02+p.y*.09+h.x*h.x*.30; p.x+=(h.y-.5)*.5; p.z-=h.z*.3; n=normalize(n+(h-.5)*1.4); } }
+ // what a car has flattened behind the front (fx/damage.js): from x to y along the street, z metres deep; piers, sills, frame and glass of the front are gone. w = how deep the front itself is in cm*10 + height up to which it is gone
+ if(uCr.w>.5&&p.z<-.02){ float kx=min(p.x-uCr.x,uCr.y-p.x),kz=p.z+uCr.z; if(kx>0.&&p.z>-floor(uCr.w*.1)*.01&&vL!=45&&vL<60&&max(max(abs(n.x),abs(n.y)),abs(n.z))>.99) p.y=max(p.y,mod(uCr.w,10.));
+  else if(kx>-.4&&kz>-.4&&p.y>.05&&p.y<2.2&&abs(p.x)<uR.x-.14){ float k=smoothstep(-.4,0.,kx)*smoothstep(-.4,0.,kz); vec3 h=fract(sin(vec3(dot(floor(p*5.),vec3(12.99,78.23,37.72)),dot(floor(p*5.),vec3(39.35,11.13,83.16)),dot(floor(p*5.),vec3(73.16,52.24,9.15))))*43758.55); p.y=mix(p.y,.02+p.y*.09+h.x*h.x*.30,k); p.x+=(h.y-.5)*.34*k; p.z-=h.z*.2*k; n=normalize(n+(h-.5)*1.4*k); } }
  vP=p; vN=n; vC=pow(color.rgb,vec3(2.2)); vA=color.a; vI=vec2(aK.y/128.,aK.z/255.); vT=uv; vE=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 const ROOM = /* glsl */`
 precision mediump sampler2DArray;
