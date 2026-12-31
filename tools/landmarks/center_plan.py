@@ -109,7 +109,7 @@ def reach(b, w):
     return Polygon([u[:2], (u[0]+e[0]*r, u[1]+e[1]*r), (v[0]+e[0]*r, v[1]+e[1]*r), v[:2]]).buffer(.01).intersection((PA if b == 'A' else PB).buffer(.45, join_style=2))
 def square(k):
     """the open space between the ring and the hall of A"""
-    a = [pol(CA, RING[1]-.4, x) for x in range(-86, -25, 5)]; i0, i1 = LA.at['nw']; o = [LA.O[i % LA.n] for i in range(i0, i1+1)]; return Polygon(a+o[::-1]).buffer(0)
+    a = [pol(CA, RING[1]-.4, x) for x in [*range(-86, -25, 5), -25]]; i0, i1 = LA.at['nw']; o = [LA.O[i % LA.n] for i in range(i0, i1+1)]; return Polygon(a+o[::-1]).buffer(0)
 SQ = square(0)
 def dock(b, k, w):
     """a corridor begins so far back that its whole width lies on the gallery"""
@@ -147,7 +147,7 @@ def edges(b, k):
     return E
 ORDER = {
  ('A', 0): {'ring.e': 'tailordavid hafif zara brownies', 'sq.e': 'aroma', 'ne': 'softcookies hoodies tiger vans footlocker aerie laline kiehls', 's.l': 'erroca grass triumph castrow -2.5', 's.r': '-2 xiaomi chase dickies quiksilver newera cookandbake bathbody', 'se': '',
-            'sw': 'halperin lemke halperiny fox adidas americaneagle topten celio beverly billabong boarderline', 'sq.w': 'carters', 'ring.w': 'traffic femina nike fix intima swear afrodita candyworld', 'g1.l': 'ruthie tailorexpress adis', 'g1.r': 'bfresh',
+            'sw': 'halperin lemke halperiny fox adidas americaneagle topten celio beverly billabong boarderline', 'sq.w': 'carters', 'ring.w': 'traffic femina nike fix intima swear afrodita candyworld', 'g1.l': 'ruthie tailorexpress adis', 'g1.r': '-6 bfresh',
             'ring.i': 'sunglasshut ilmakiage opatra joya yifrat sgi assaftomer rubybay alice eyeconic gentleman tikhatikim xray werubel grassshoes franco itay'},
  ('A', 1): {'ring.e': 'pullbear lagalleria', 'sq.e': 'lego', 'ne': 'yves dimsum weshoes idigital ahava alto temi uniqa', 's.l': 'castrom daisy', 's.r': 'ninetofive mizrahi discount', 'sw': 'camera purplebeard agvania lemkeopt brurya laryna tonyvespa discenter bigsize bentime',
             'sq.w': '', 'ring.w': 'mashbir foxhome', 'ring.i': 'nimrod sweettime michaels mishkafashim newlab tomer fixmobile fetish freakshow nailscollege thai vet'},
@@ -196,7 +196,8 @@ def place():
             if solid.contains(Polygon([(q[0][0]+v[0]*l, q[0][1]+v[1]*l), (q[1][0]+v[0]*l, q[1][1]+v[1]*l), q[2], q[3]])): return d
         return 2.
     def put(key, b, k, a, c, z, dmax, solid, edge, taper=0., sag=0.):
-        s = SHOPS[key]; W0 = hyp(c[0]-a[0], c[1]-a[1]); want = min(dmax, max(4.5, .72*DEP[s['size']])); best = None
+        dmax = min(dmax, {'zara': 8.4}.get(key, 99)); s = SHOPS[key]; W0 = hyp(c[0]-a[0], c[1]-a[1]);          # a gate of the outer house cuts off the corner
+        want = min(dmax, max(4.5, .72*DEP[s['size']])); best = None
         for cut in (0, .08, .16, .24, .32, .4, .48):              # narrower rather than too shallow
             for t in ((0,) if not cut else (0., .5, 1.)):
                 p, q = lerp(a, c, cut*t), lerp(a, c, 1-cut*(1-t))
@@ -214,7 +215,7 @@ def place():
             for q in K:
                 w = WID[SHOPS[q]['size']]*f; l0, l1 = s+.12, s+w-.12; s += w; p0 = snap(P, (a[0]+(c[0]-a[0])*l0/L, a[1]+(c[1]-a[1])*l0/L)); p1 = snap(P, (a[0]+(c[0]-a[0])*l1/L, a[1]+(c[1]-a[1])*l1/L))
                 t = ((p1[0]-p0[0])/hyp(p1[0]-p0[0], p1[1]-p0[1]), (p1[1]-p0[1])/hyp(p1[0]-p0[0], p1[1]-p0[1])); n = (-t[1], t[0]); g = SET; p0, p1 = (p0[0]+n[0]*g, p0[1]+n[1]*g), (p1[0]+n[0]*g, p1[1]+n[1]*g)      # the windows stand back under the upper floors
-                sol = P.buffer(-.3).difference(unary_union([public(b, 0).buffer(.3), core]+busy[0])); m = ((p0[0]+p1[0])/2, (p0[1]+p1[1])/2); z = max(st(m[0]-n[0]*2, m[1]-n[1]*2), st(m[0]-n[0]*1.2, m[1]-n[1]*1.2))+.06; u = put(q, b, 0, p0, p1, z, deep, sol, 'street '+name, 1/36.); busy[0].append(u.poly.buffer(.12))
+                sol = P.buffer(-.3).difference(unary_union([public(b, 0).buffer(.3), core]+busy[0])); m = ((p0[0]+p1[0])/2, (p0[1]+p1[1])/2); z = max(st(m[0]-n[0]*2, m[1]-n[1]*2), st(m[0]-n[0]*1.2, m[1]-n[1]*1.2))+.06; u = put(q, b, 0, p0, p1, z, deep, sol, 'street '+name, 1/36. if q != 'be' else 1/20.); busy[0].append(u.poly.buffer(.12))
         for k in (0, 1, 2, -1):
             pub = public(b, k); E = edges(b, k); todo = []
             for name, keys in ORDER[(b, k)].items():

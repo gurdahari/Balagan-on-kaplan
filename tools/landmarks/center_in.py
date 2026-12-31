@@ -189,7 +189,10 @@ class House:
         return best[1]
     def closing(s, k, pub):
         """walls along everything of the border that has none yet, floor in the slits between the pieces: nobody can fall or look out of the house"""
-        L = s.L; P = shapely.geometry.polygon.orient(max(pub.geoms, key=lambda q: q.area) if pub.geom_type != 'Polygon' else pub, 1.); skip = [q.buffer(.17) for q in s.lines[k]]+[LineString([u.a, u.c]).buffer(.42) for u in UN if u.b == s.b and u.k == k and not u.street]
+        L = s.L; P = shapely.geometry.polygon.orient(max(pub.geoms, key=lambda q: q.area) if pub.geom_type != 'Polygon' else pub, 1.); EG = C.edges(s.b, k)
+        def sag(u):                                              # how far the line of the corridor runs behind a straight front
+            ln = LineString([p[:2] for p in EG[u.edge]]); t0, t1 = sorted((ln.project(Point(u.a)), ln.project(Point(u.c)))); f = LineString([u.a, u.c]); return max([f.distance(ln.interpolate(t0+(t1-t0)*i/12)) for i in range(13)])
+        skip = [q.buffer(.17) for q in s.lines[k]]+[LineString([(u.a[0]-u.t[0]*.1, u.a[1]-u.t[1]*.1), (u.c[0]+u.t[0]*.1, u.c[1]+u.t[1]*.1)]).buffer(.45+sag(u), cap_style=2) for u in UN if u.b == s.b and u.k == k and not u.street]
         for w in s.W[k]:
             if k == 0: skip.append(LineString([w.L[-1][:2], w.R[-1][:2]]).buffer(.5, cap_style=2))
             elif k > 0 and w.name in ('nb', 'sb'):               # the wall of the house at the end of a bridge: open only as wide as the corridor
