@@ -34,16 +34,23 @@ const unpack = A => {
 };
 const Q0 = new Float32Array(NQ), O8 = new Float32Array(NB*8);
 export const FRAMES_PER_ROW = 22, TW = FRAMES_PER_ROW*NB*2;    // layout of the frame table: 2 texels per bone
+const SPARE = 2200;                                              // frames kept free for packs that come later (Clips.more)
 export class Clips {
   static async load(hero, some) { const p = await loadPack('assets/chars/clips.pack.json'); return new Clips(p, hero, some); }
   /** m, f = meta records with the rest pose of a man and a woman */
   constructor(p, m, f) {
     const M = p.meta; this.R = unpack(p.buf.rot3); this.P = p.buf.pos; this.skel = { m:new Skel(m, M.parents), f:new Skel(f, M.parents) }; this.by = {}; this.list = M.clips; const R = this.R;
-    for (const c of M.clips) { c.dur = (c.frames-1)/c.fps; c.sk = c.sex === 'f' ? this.skel.f : this.skel.m; (this.by[c.name] ||= {})[c.sex] = c; for (let i = c.start+1; i < c.start+c.frames; i++) for (let b = 0; b < NB; b++) { const k = (i*NB+b)*4, j = k-NQ; if (R[k]*R[j]+R[k+1]*R[j+1]+R[k+2]*R[j+2]+R[k+3]*R[j+3] < 0) for (let n = 0; n < 4; n++) R[k+n] = Math.max(-32767, -R[k+n]); } }
-    const g = { m:m.grip, f:f.grip }; this.grip = (s, j) => g[s][j ? 'R' : 'L'].axis; const n = this.P.length/3, N = plan(this, n), R1 = new Int16Array(N*NQ), P1 = new Int16Array(N*3); R1.set(R); P1.set(this.P); this.R = R1; this.P = P1; // room for the motions that grow here
+    for (const c of M.clips) this.own(c);
+    const g = { m:m.grip, f:f.grip }; this.grip = (s, j) => g[s][j ? 'R' : 'L'].axis; const n = this.P.length/3, N = (this.room = plan(this, n))+SPARE, R1 = new Int16Array(N*NQ), P1 = new Int16Array(N*3); R1.set(R); P1.set(this.P); this.R = R1; this.P = P1; // room for the motions that grow here
     this.bake();
   }
-  get(name, sex) { const e = this.by[name], c = e ? e[sex] || e.a || e.m || e.f : null; if (c && c.row && !c.ready) this.grow(c); return c; }
+  /** one motion of a pack: its length, its body, no jumps of sign between two frames */
+  own(c) {
+    const R = this.R; c.dur = (c.frames-1)/c.fps; c.sk = c.sex === 'f' ? this.skel.f : this.skel.m; (this.by[c.name] ||= {})[c.sex] = c; for (let i = c.start+1; i < c.start+c.frames; i++) for (let b = 0; b < NB; b++) { const k = (i*NB+b)*4, j = k-NQ; if (R[k]*R[j]+R[k+1]*R[j+1]+R[k+2]*R[j+2]+R[k+3]*R[j+3] < 0) for (let n = 0; n < 4; n++) R[k+n] = Math.max(-32767, -R[k+n]); }
+  }
+  /** a further pack of motions, fetched when its place comes near (the beach): it goes into the spare frames, each clip reaches the graphics card when it is asked for; false = no room */
+  more(p) { const at = this.room, n = p.buf.pos.length/3; if (at+n > this.P.length/3) return false; this.R.set(unpack(p.buf.rot3), at*NQ); this.P.set(p.buf.pos, at*3); this.room += n; for (const c of p.meta.clips) { c.start += at; c.late = true; this.own(c); } return true; }
+  get(name, sex) { const e = this.by[name], c = e ? e[sex] || e.a || e.m || e.f : null; if (c && (c.row || c.late) && !c.ready) this.grow(c); return c; }
   has(name) { return !!this.by[name]; }
   /** table of all frames for the vertex shader + facts per clip: foot phase, hip height, lowest point */
   bake() {
@@ -55,7 +62,7 @@ export class Clips {
   }
   /** a motion that grows out of another one is made when somebody asks for it for the first time (a few milliseconds); only its part of the table goes to the graphics card */
   grow(c) {
-    c.ready = true; if (c.base.row && !c.base.ready) this.grow(c.base); make(this, c); this.write(c); if (!this.up) return; const F = FRAMES_PER_ROW, w = NB*8; for (let f = c.start, e = c.start+c.frames; f < e;) { const m = Math.min(e, (Math.floor(f/F)+1)*F); this.tex.addUpdateRange(((f/F|0)*TW+(f%F)*NB*2)*4, (m-f)*w); f = m; } this.tex.needsUpdate = true;
+    c.ready = true; if (c.row) { if (c.base.row && !c.base.ready) this.grow(c.base); make(this, c); } this.write(c); if (!this.up) return; const F = FRAMES_PER_ROW, w = NB*8; for (let f = c.start, e = c.start+c.frames; f < e;) { const m = Math.min(e, (Math.floor(f/F)+1)*F); this.tex.addUpdateRange(((f/F|0)*TW+(f%F)*NB*2)*4, (m-f)*w); f = m; } this.tex.needsUpdate = true;
   }
   /** local pose of a clip at time t (seconds) */
   sample(c, t, out) {
