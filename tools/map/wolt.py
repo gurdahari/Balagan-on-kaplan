@@ -48,7 +48,7 @@ def alike(a, b):
     x, y = bones(a), bones(b); return max(r, .86 if x == y else R_(x, y)*.8 if min(len(x), len(y)) > 3 else 0) if len(x) > 2 and len(y) > 2 else r
 def partner(w, he):      # rows that came from this very list (slug with a +) do not count
     L = [(max(alike(he, q) for q in (p['he'], p['en'], p['name']) if q)-d/1500, p['name']) for p in REG if not (p.get('slug') or '').startswith('+') for d in [math.dist((w['x'], w['y']), (float(p['x'] or 0), float(p['y'] or 0)))] if d < 150 and (p['he'] or p['en'] or p['name'])]; b = max(L, default=(0, '')); return b[1] if b[0] >= .75 else ''
-REG = list(csv.DictReader(open('places_list.tsv', encoding='utf8'), delimiter='\t')); W = json.load(open(SRC, encoding='utf8')); out = []; bad = []
+REG = [r for f in ('places_list.tsv', 'regions/beach/places_list.tsv') for r in csv.DictReader(open(f, encoding='utf8'), delimiter='\t')]; W = json.load(open(SRC, encoding='utf8')); out = []; bad = []
 for w in W:
     f = FIX.get(w['slug'], {}); a = fixaddr(f.get('addr') or w['addr']); n = nfc(w['name']); he = re.split(r'\s*\|\s*|\s+[-–]\s+', n)[0].strip(' !'); L = len(re.findall('[A-Za-z]', he)) > len(re.findall('[א-ת]', he)); u = f.get('use') or site(w, a)
     ss, no = address(a); at = None

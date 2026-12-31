@@ -7,6 +7,15 @@ street	no	name	state	source	what	day
 		Stradivarius	listed	https://www.stradivarius.com/il	own site answers under this name	2026-12-31
 		Zara	listed	https://www.zara.com/il/en/stores-locator/zara-tel-aviv-azrieli-center-s3947	own site answers under this name	2026-12-31
 		קפהקפה עזריאלי	listed	https://www.rest.co.il/rest/80277019/	directory of restaurants	2026-12-31
+"ב""ק ישראל"	16	"דיו פלוס בע""מ"	open	https://www.dioplus.co.il/	own site, with this address	2026-12-31
+"ב""ק ישראל"	34	כרטא פרינט	open	https://www.kartaprint.co.il/	own site, with this address	2026-12-31
+"ביל""ו"	31	היידי Hi.D	open	https://www.hi-d.co.il/	own site, with this address	2026-12-31
+"הנצי""ב"	5	Casablanca קזבלנקה	listed	https://www.casablanca.co.il/	own site answers under this name	2026-12-31
+"הנצי""ב"	6	קולמן	listed	https://colemangrills.co.il/	own site answers under this name	2026-12-31
+"ח""ן"	52	Meatbar	listed	https://www.rest.co.il/rest/28575710/	directory of restaurants	2026-12-31
+"שירן ויקי ד""ר"	2	קימונו תל אביב	listed	https://www.rest.co.il/rest/80374170/	directory of restaurants	2026-12-31
+"תרס""ט"	2	בבקה	listed	https://www.secrettelaviv.com/best/tags/best-restaurants/babka-bakery/	city guide	2026-12-31
+"תרס""ט"	6	Helena Tlv	listed	https://www.secrettelaviv.com/best/tags/best-restaurants/helena/	city guide	2026-12-31
 אבן גבירול	3	ערוסה ישראלית	listed	https://arusa.co.il/	own site answers under this name	2026-12-31
 אבן גבירול	6	Yair Gallery	open	https://yairgallery.net/	own site, with this address	2026-12-31
 אבן גבירול	6	פיצריה רודלו - Pizzeria Rodelu TLV	listed	https://www.rest.co.il/rest/80330469/	directory of restaurants	2026-12-31
@@ -16,7 +25,6 @@ street	no	name	state	source	what	day
 אבן גבירול	15	וטרינר במרכז	open	https://www.24-7vet.co.il/	own site, with this address	2026-12-31
 אבן גבירול	17	Pino Bar	listed	https://www.rest.co.il/rest/80333474/	directory of restaurants	2026-12-31
 אבן גבירול	19	Mucha	listed	https://www.rest.co.il/rest/80298898/	directory of restaurants	2026-12-31
-אבן גבירול	22	The Local	listed	https://www.secrettelaviv.com/best/tags/best-restaurants/the-local/	city guide	2026-12-31
 אבן גבירול	22	gdburger	listed	https://www.rest.co.il/rest/80331704/	directory of restaurants	2026-12-31
 אבן גבירול	24	אש טבק סיגרים עישון מתנות ואלכוהול - יורם בן דהן	open	https://www.ash4u.co.il/	own site, with this address	2026-12-31
 אבן גבירול	26	T House Saloon & Garden	listed	https://www.rest.co.il/rest/80314336/	directory of restaurants	2026-12-31
@@ -56,6 +64,7 @@ street	no	name	state	source	what	day
 אלון יגאל	94	מסעדת פפר	listed	https://www.rest.co.il/rest/80104714/	directory of restaurants	2026-12-31
 אלון יגאל	96	Burgus Burger Bar	listed	https://www.rest.co.il/rest/80289143/	directory of restaurants	2026-12-31
 אלון יגאל	98	Yaffo Tel Aviv	open	https://yaffotelaviv.com/	own site, with this address	2026-12-31
+אלון יגאל	98	ויין האוס	listed	https://www.secrettelaviv.com/best/tags/shops/wine-house/	city guide	2026-12-31
 אלון יגאל	120	Pilates Club	open	https://pilatesclub.studio/	own site, with this address	2026-12-31
 אלון יגאל	121	FreeBike	open	https://www.free-bike.co.il/	own site, with this address	2026-12-31
 אלון יגאל	126	Havana Music Club	open	https://www.havanaclub.co.il/	own site, with this address	2026-12-31
@@ -75,8 +84,6 @@ street	no	name	state	source	what	day
 ארניה אוסוולדו	27	Cappella	listed	https://www.rest.co.il/rest/80339241/	directory of restaurants	2026-12-31
 ארניה אוסוולדו	27	LIVEWELL	listed	https://livewell.com	own site answers under this name	2026-12-31
 ארניה אוסוולדו	27	Pop and Pope	listed	https://www.popandpope.com/	own site answers under this name	2026-12-31
-"ב""ק ישראל"	16	"דיו פלוס בע""מ"	open	https://www.dioplus.co.il/	own site, with this address	2026-12-31
-"ב""ק ישראל"	34	כרטא פרינט	open	https://www.kartaprint.co.il/	own site, with this address	2026-12-31
 בגין מנחם	80	שטורעם - בית נכסים	listed	https://shturem.co.il/	own site answers under this name	2026-12-31
 בגין מנחם	114	מצמן תל אביב	listed	https://www.matzman-merutz.co.il/	own site answers under this name	2026-12-31
 בגין מנחם	121	AllSaints	listed	https://www.allsaints.com/us/stores/isreal/tel-aviv-yafo/allsaints-sarona-mall	own site answers under this name	2026-12-31
@@ -100,18 +107,15 @@ street	no	name	state	source	what	day
 בגין מנחם	156	Beauty Hub	listed	https://beautyhubtlv.com/	own site answers under this name	2026-12-31
 בגין מנחם	156	קנובלר נכסים	open	https://knobler-realty.com/	own site, with this address	2026-12-31
 בגין מנחם	160	בית היופי ג'יזל	listed	https://www.gisele.co.il/	own site answers under this name	2026-12-31
-בוגרשוב	69	לה מולן	listed	https://www.secrettelaviv.com/best/tags/shops/le-moulin/	city guide	2026-12-31
 בוגרשוב	106	סו בינג - So Bing	listed	https://sobing.co.il/	own site answers under this name	2026-12-31
 בוקי בן יגלי	17	Vans	listed	https://locations.vans.com/Tel%20Aviv/Tel%20Aviv/98	own site answers under this name	2026-12-31
 בורוכוב	1	קפה מאיר	listed	https://www.rest.co.il/rest/80026909/	directory of restaurants	2026-12-31
 בורוכוב	2	גאלה גלידה Gala Gelateria	listed	https://www.rest.co.il/rest/80188071/	directory of restaurants	2026-12-31
-"ביל""ו"	31	היידי Hi.D	open	https://www.hi-d.co.il/	own site, with this address	2026-12-31
 בית הלל	23	Humus Eliyahoo (חומוס אליהו)	listed	https://www.humus-eli-yahoo.com	own site answers under this name	2026-12-31
 בית שמאי	1	טק נוקס | TECH NOXE | שירותי מחשוב ואבטחה לעסקים	listed	https://www.technoxe.com/	own site answers under this name	2026-12-31
 בלוך דוד	2	Crossfit Tel Aviv - Kikar Rabin	listed	https://www.crossfittelaviv.com/	own site answers under this name	2026-12-31
 בלפור	16	Cafe Balfour	listed	https://cafebalfour.com/	own site answers under this name	2026-12-31
 בלפור	37	דותן ספרים	listed	https://dotansfarim.co.il/	own site answers under this name	2026-12-31
-בן עמי	13	ג'ניה	listed	https://www.rest.co.il/rest/80288826/	directory of restaurants	2026-12-31
 בן ציון	2	תחפושות	listed	https://www.brurya.co.il/	own site answers under this name	2026-12-31
 בן ציון	8	Studio Happylates	open	https://www.happylates.co.il/	own site, with this address	2026-12-31
 בן שמן	3	Iron Core	listed	https://www.ironcoretlv.com/	own site answers under this name	2026-12-31
@@ -136,6 +140,7 @@ street	no	name	state	source	what	day
 דיזנגוף	45	Roladin	listed	https://www.roladin.co.il	own site answers under this name	2026-12-31
 דיזנגוף	45	אנימה שופ - חנות אנימה לאוטאקו	listed	https://animeshop.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	48	בית מרקחת שור טבצ'ניק	listed	https://www.shor.co.il/	own site answers under this name	2026-12-31
+דיזנגוף	50	"גומובייל GoMobile סניף דיזינגוף סנטר ת""א"	listed	https://www.gomobile.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	50	American Eagle Store	listed	https://storelocations.ae.com/il/tel-aviv-district/tel-aviv/dizingoff-50.html	own site answers under this name	2026-12-31
 דיזנגוף	50	Bigsize-men.com	listed	https://bigsize-men.com/	own site answers under this name	2026-12-31
 דיזנגוף	50	Castro	listed	https://www.castro.com	own site answers under this name	2026-12-31
@@ -163,7 +168,6 @@ street	no	name	state	source	what	day
 דיזנגוף	50	kravitz קרביץ	listed	https://www.kravitz.co.il	own site answers under this name	2026-12-31
 דיזנגוף	50	ארומה אספרסו בר	listed	https://www.rest.co.il/rest/80014602/	directory of restaurants	2026-12-31
 דיזנגוף	50	ארט סנטר - חנות אומנות ויצירה	open	https://www.art-center.co.il/	own site, with this address	2026-12-31
-דיזנגוף	50	"גומובייל GoMobile סניף דיזינגוף סנטר ת""א"	listed	https://www.gomobile.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	50	חומוס אליהו דיזנגוף סנטר	listed	https://www.humus-eli-yahoo.com/	own site answers under this name	2026-12-31
 דיזנגוף	50	טרייבל טאטו	listed	https://www.rest.co.il/rest/80251882/	directory of restaurants	2026-12-31
 דיזנגוף	50	מקדונלד'ס	listed	https://order.mcdonalds.co.il/restaurant/13	own site answers under this name	2026-12-31
@@ -192,15 +196,13 @@ street	no	name	state	source	what	day
 דיזנגוף	100	NewFit	listed	https://www.newfit.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	105	פלאפל פרישמן	listed	https://www.rest.co.il/rest/80068756/	directory of restaurants	2026-12-31
 דיזנגוף	106	One O Six	listed	https://ONEOSIXTLV.COM/	own site answers under this name	2026-12-31
-דיזנגוף	107	סטימצקי	listed	https://www.steimatzky.co.il/Steimatzky/pages/default.aspx	own site answers under this name	2026-12-31
 דיזנגוף	110	Isabella	listed	https://marci.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	110	Studio 110 - סטודיו 110	listed	https://studio110.co.il/	own site answers under this name	2026-12-31
+דיזנגוף	111	סטימצקי	listed	https://www.steimatzky.co.il/Steimatzky/pages/default.aspx	own site answers under this name	2026-12-31
 דיזנגוף	112	ימאהה בית ספר למוסיקה	listed	https://www.yamaha-music-tlv.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	114	Barberia Dizengoff 76	listed	https://www.barberia.co.il/	own site answers under this name	2026-12-31
 דיזנגוף	116	Tzina Bar	listed	https://www.rest.co.il/rest/80302954/	directory of restaurants	2026-12-31
-דיזנגוף	119	ספייסהאוס	listed	https://www.rest.co.il/rest/80198994/	directory of restaurants	2026-12-31
 דיזנגוף	121	Coffeestation - קופיסטיישן	listed	https://www.rest.co.il/rest/80220997/	directory of restaurants	2026-12-31
-דיזנגוף	121	דיזי פרישדון	listed	https://www.secrettelaviv.com/best/tags/bars-and-clubs/dizzy-frishdon/	city guide	2026-12-31
 דיזנגוף	122	Mi Va	listed	https://www.rest.co.il/rest/80373832/	directory of restaurants	2026-12-31
 דיזנגוף	124	Shoofra | שופרא	open	https://blog.shoofra.co.il/branches/	own site, with this address	2026-12-31
 דיזנגוף	127	Melnik Pianos	listed	https://melnikpianos.co.il/	own site answers under this name	2026-12-31
@@ -227,15 +229,15 @@ street	no	name	state	source	what	day
 החשמונאים	88	שוק העליה	open	https://WWW.shuk-haaliya.co.il/	own site, with this address	2026-12-31
 החשמונאים	90	Carte Blanche - קארט בלאנש	open	https://www.crtblnch.com/	own site, with this address	2026-12-31
 החשמונאים	93	בלינדה out-let	open	https://www.belinda.co.il/	own site, with this address	2026-12-31
-החשמונאים	96	לה גופרה	listed	https://www.rest.co.il/rest/80280229/	directory of restaurants	2026-12-31
+החשמונאים	96	צומת ספרים	listed	https://www.booknet.co.il/	own site answers under this name	2026-12-31
 החשמונאים	97	Optical Center TLV	listed	https://optician.optical-center.co.uk/1009-optical-center-tlv	own site answers under this name	2026-12-31
 החשמונאים	100	BOSS Store	listed	https://www.hugoboss.com/storedetail?storeid=1028077	own site answers under this name	2026-12-31
 החשמונאים	100	Bershka	listed	https://www.bershka.com/	own site answers under this name	2026-12-31
 החשמונאים	100	Massimo Dutti	listed	https://www.massimodutti.com/	own site answers under this name	2026-12-31
 החשמונאים	100	Zara	listed	https://www.zara.com/il	own site answers under this name	2026-12-31
 החשמונאים	100	מקדונלד'ס	listed	https://order.mcdonalds.co.il/restaurant/233	own site answers under this name	2026-12-31
-החשמונאים	107	Ma pau מא פאו	listed	https://www.mapau.co.il/	own site answers under this name	2026-12-31
 החשמונאים	107	"אדר סוכנויות אודיו שיווק בע""מ"	open	https://www.adar-ltd.co.il/	own site, with this address	2026-12-31
+החשמונאים	107	Ma pau מא פאו	listed	https://www.mapau.co.il/	own site answers under this name	2026-12-31
 החשמונאים	113	מושלמת האוס אוף ביוטי	open	https://www.xn--9dboec7ci.co.il/	own site, with this address	2026-12-31
 החשמונאים	115	Hype Escape	listed	https://www.hypeesc.co.il/	own site answers under this name	2026-12-31
 החשמונאים	125	TLAB	listed	https://tlab.co.il/	own site answers under this name	2026-12-31
@@ -267,8 +269,6 @@ street	no	name	state	source	what	day
 המסגר	64	שיא קופי	listed	https://www.ccopy.co.il/	own site answers under this name	2026-12-31
 המסגר	78	שווארמה	listed	https://food.walla.co.il/item/3161134	own site answers under this name	2026-12-31
 הנביאים	2	The Streets (הסטריטס)	listed	https://www.rest.co.il/rest/80153133/	directory of restaurants	2026-12-31
-"הנצי""ב"	5	Casablanca קזבלנקה	listed	https://www.casablanca.co.il/	own site answers under this name	2026-12-31
-"הנצי""ב"	6	קולמן	listed	https://colemangrills.co.il/	own site answers under this name	2026-12-31
 הסוללים	7	חומוסיית חמודי	listed	https://www.rest.co.il/rest/80123453/	directory of restaurants	2026-12-31
 הסוללים	7	קפה לנדוור - סניף סנטרל-פארק	listed	https://www.rest.co.il/rest/80161465/	directory of restaurants	2026-12-31
 השופטים	1	Yoga Rama	open	https://www.yogarama.co.il/	own site, with this address	2026-12-31
@@ -284,8 +284,8 @@ street	no	name	state	source	what	day
 ויצמן	14	מתוקה	listed	https://www.metuka.co.il	own site answers under this name	2026-12-31
 ויצמן	14	קרביץ סניף איכילוב	listed	https://www.kravitz.co.il/	own site answers under this name	2026-12-31
 ויצמן	14	רולדין איכילוב	listed	https://www.rest.co.il/rest/80181324/	directory of restaurants	2026-12-31
+זמנהוף	1	מלון סינמה	listed	https://www.secrettelaviv.com/best/tags/tourism/cinema-hotel/	city guide	2026-12-31
 זמנהוף	18	Cafelix Shlomo Hamelech	listed	https://www.cafelix.co.il	own site answers under this name	2026-12-31
-"ח""ן"	52	Meatbar	listed	https://www.rest.co.il/rest/28575710/	directory of restaurants	2026-12-31
 טשרניחובסקי	59	סלע ספרים	open	https://sela-sfarim.co.il/	own site, with this address	2026-12-31
 יהודה הלוי	123	גרציאני	listed	https://www.rest.co.il/rest/80165564/	directory of restaurants	2026-12-31
 יהודית	7	קונדיטוריה עוזי	listed	https://www.rest.co.il/rest/10566960/	directory of restaurants	2026-12-31
@@ -295,7 +295,7 @@ street	no	name	state	source	what	day
 יהודית	21	cafetish.coffee	listed	https://www.rest.co.il/rest/80328988/	directory of restaurants	2026-12-31
 יהודית	21	קפה ג׳ודית- Judith Coffee	listed	https://www.rest.co.il/rest/80295961/	directory of restaurants	2026-12-31
 יהודית	24	שף דיפו ציוד וכלים למקצוענים| Chefdepot	listed	https://www.chefdepot.co.il/	own site answers under this name	2026-12-31
-יוחנן הסנדלר	30	WayCup Coffee	listed	https://www.rest.co.il/rest/80204449/	directory of restaurants	2026-12-31
+יוחנן הסנדלר	23	WayCup Coffee	listed	https://www.rest.co.il/rest/80204449/	directory of restaurants	2026-12-31
 יוסף אליהו	11	חמניה הוצאה לאור	listed	https://www.hamaniya-pub.co.il/	own site answers under this name	2026-12-31
 ילין מור נתן	21	Studio24	open	https://studio24fitness.netlify.app/	own site, with this address	2026-12-31
 כהן הרמן	2	אטליז גדעון etlizgidon	listed	https://www.etlizgidon.co.il/	own site answers under this name	2026-12-31
@@ -303,8 +303,8 @@ street	no	name	state	source	what	day
 לטריס	6	Sivananda Yoga	open	https://www.sivananda.co.il/	own site, with this address	2026-12-31
 לסקוב חיים	2	Philippe (פיליפ)	listed	https://www.rol.co.il/sites/philippe/	own site answers under this name	2026-12-31
 לסר אורי	12	בריסטה בייקרי	listed	https://www.rest.co.il/rest/80327611/	directory of restaurants	2026-12-31
-מאנה	1	Cafe Masaryk	listed	https://www.rest.co.il/rest/39327530/	directory of restaurants	2026-12-31
 מאנה	1	"בית קפה ""תוצרת הארץ"""	listed	https://www.rest.co.il/rest/10037480/	directory of restaurants	2026-12-31
+מאנה	1	Cafe Masaryk	listed	https://www.rest.co.il/rest/39327530/	directory of restaurants	2026-12-31
 מגן קלמן אלוף	3	Fishop	listed	https://www.fishoptlv.co.il/	own site answers under this name	2026-12-31
 מגן קלמן אלוף	3	Max Brenner	open	https://www.rest.co.il/rest/80215919/	directory of restaurants, hours of today	2026-12-31
 מגן קלמן אלוף	3	ג'ונאם	listed	https://www.rest.co.il/rest/80324772/	directory of restaurants	2026-12-31
@@ -344,7 +344,6 @@ street	no	name	state	source	what	day
 פינסקר	66	STIKA Beauty TLV	listed	https://stika.co.il/	own site answers under this name	2026-12-31
 פינסקר	72	Jekyll and Hyde	listed	https://www.rest.co.il/rest/80222014/	directory of restaurants	2026-12-31
 פריש דניאל	1	קומדי בר	open	https://www.comedybar.net/	own site, with this address	2026-12-31
-פרישמן	72	שיין	listed	https://www.rest.co.il/rest/70202410/	directory of restaurants	2026-12-31
 פרישמן	73	לביץ נדל״ן	open	https://lavitz-real.co.il/	own site, with this address	2026-12-31
 פרישמן	77	Frett Knitwear	listed	https://www.frett-knitwear.com/	own site answers under this name	2026-12-31
 פרישמן	77	MooShoo	listed	https://www.rest.co.il/rest/80322775/	directory of restaurants	2026-12-31
@@ -371,6 +370,7 @@ street	no	name	state	source	what	day
 קפלן שלמה המנצח	2	צפרה	listed	https://www.rest.co.il/rest/80032848/	directory of restaurants	2026-12-31
 קרית ספר	9	חשמונאים קפה	listed	https://hashmonaim.co.il	own site answers under this name	2026-12-31
 קרליבך	4	Pinko Boutique	listed	https://www.pinko.com/it-it/	own site answers under this name	2026-12-31
+קרליבך	4	אילנ'ס	listed	https://www.rest.co.il/rest/80315536/	directory of restaurants	2026-12-31
 קרליבך	10	Mia My	listed	https://mia-my.com/	own site answers under this name	2026-12-31
 קרליבך	12	Aroma (ארומה)	listed	https://www.aromatlv.com	own site answers under this name	2026-12-31
 קרליבך	13	אולימפוס	listed	https://www.rest.co.il/rest/19773470/	directory of restaurants	2026-12-31
@@ -409,8 +409,6 @@ street	no	name	state	source	what	day
 שינקין מנחם	57	KIXBOX	open	https://www.kixbox.co.il/	own site, with this address	2026-12-31
 שינקין מנחם	57	Weekends at	listed	https://www.weekendsat.com/	own site answers under this name	2026-12-31
 שינקין מנחם	73	תפארתא יודאיקה	listed	https://tifarta.com/	own site answers under this name	2026-12-31
-"שירן ויקי ד""ר"	2	קימונו תל אביב	listed	https://www.rest.co.il/rest/80374170/	directory of restaurants	2026-12-31
-שלמה המלך	2	Port 19	listed	https://port-19.co.il/	own site answers under this name	2026-12-31
 שלמה המלך	38	Foster Bar	listed	https://www.rest.co.il/rest/80328379/	directory of restaurants	2026-12-31
 שלמה המלך	61	Layou	listed	https://layoudesign.com/	own site answers under this name	2026-12-31
 שפע טל	2	איגל קורקינט מנחם בגין 126 תל אביב	listed	https://eagleisrael.co.il/	own site answers under this name	2026-12-31
@@ -418,5 +416,3 @@ street	no	name	state	source	what	day
 תובל	2	Pepper	listed	https://www.rest.co.il/rest/80104714/	directory of restaurants	2026-12-31
 תוצרת הארץ	1	Dixie	listed	https://www.dixie.co.il/	own site answers under this name	2026-12-31
 תוצרת הארץ	1	Quickcafe	open	https://www.quickcafe.co.il/	own site, with this address	2026-12-31
-"תרס""ט"	2	בבקה	listed	https://www.secrettelaviv.com/best/tags/best-restaurants/babka-bakery/	city guide	2026-12-31
-"תרס""ט"	6	Helena Tlv	listed	https://www.secrettelaviv.com/best/tags/best-restaurants/helena/	city guide	2026-12-31

@@ -1,6 +1,6 @@
 # Handover: today (which businesses really stand where)
 
-State of 2026-12-31, about 04:15 UTC. Done: businesses of the core area (451 signs, 304 of them looked at), the institutions,
+State of 2026-12-31, about 08:00 UTC. Done: the 1,393 businesses of the centre against today's lists, their logos, the institutions,
 the tenants of the office towers, real brands, **the Azrieli mall and Sarona Market with their real shops, boards on the houses
 of Sarona and at Habima, no invented shop names in the streets any more**. "What is hot this month" has not been started.
 
@@ -12,9 +12,101 @@ of Sarona and at Habima, no invented shop names in the streets any more**. "What
   printed with `!`, so read its output. Two such notes are normal (the municipality has no HaHashmonaim 94 and Carlebach 6).
 - `tools/map/places_list.tsv`: the result as a table to read (state, floor, by whom, when). Generated, do not edit.
 - `tools/map/malls.tsv`: shops of Azrieli mall, Azrieli Sarona, Sarona Market and TLV Mall with floor, for the rooms.
-  The first three come from the malls' own pages, TLV Mall only from search extracts. Kind `food` = exact kind not known.
+  All four come from the malls' own pages. Kind `food` = exact kind not known.
 - `tools/map/fresh.py [days] [--street NAME] [--n 40] [--all]`: what was never checked or not for 60 days, nearest to
   Habima first. Start the next round with it.
+
+## The register against today's lists, and the real logos (31 Dec, order `docs/orders/real.md`)
+
+**Where a business is written down.** `tools/map/places_list.tsv` (generated) is the register of the streets: street, number, kind, name in
+Hebrew and English, state, day and source of the last check, metres, `slug` (page at Wolt; `+` in front = the row exists only because of
+that list). The strip along the sea has its own in `tools/map/regions/beach/places_list.tsv`: 31 of its names are open, 3 listed, **1,549 come from
+the open map data and nobody has checked them** (state empty). `tools/map/malls.tsv` is the same for the malls, `tools/signs/logos.tsv` (generated) has one row per business name with the
+address of the picture its logo comes from.
+
+| File | What it does |
+|---|---|
+| `tools/map/wolt.py` + `inputs/wolt_fix.txt` | the 604 public records of Wolt -> `inputs/wolt.tsv`: which row of the register each one is, which are kitchens and stores without a shop (`use=no`), which stand in a mall |
+| `tools/map/inputs/seen.tsv` | what the other businesses show of themselves: own site, directory, city guide, with the day. Whoever is in none of them gets the state `unseen` |
+| `tools/map/places.py` | lays both over the map data; a business of the Wolt list gets that address and those metres. Run it for the centre, then with `REGION=1` for the strip: at the seam (x = -1184, west side of Dizengoff) the house of the address decides, and what the list of the centre has is left out of the other |
+| `tools/map/malls.py <stores.html> <day>` | the 120 shops of the TLV Mall with floor and logo, from the mall's own page |
+| `tools/signs/logos.py rows / get / next / look / table` | names -> places where a logo may be -> pictures -> contact sheets -> `logos.tsv` |
+| `tools/signs/logos_fix.txt` | what was decided by eye: `photo:` (not a logo) `field:` (fills the board) `drop:` (belongs to somebody else) `ban:` (its own logo, but the game does not show it) `same: a = b` `bad:` (address sold to somebody else) and `key \| picture=... \| crop=...` |
+
+The pictures lie outside the repo (`$S/agents/logos/street/<key>.<ext>`); `tools/signs/street.py` makes the sheets of the game from them.
+**Every picture was looked at on a contact sheet, all of them once more on 31 December, 07:40 UTC.** New ones: `rows`, `get`, `look` with the new keys, write what is wrong into `logos_fix.txt`, `table`.
+
+**States now:** `open` = a dated page, the list of the mall or chain, Wolt or a booking page of this week · `listed` = directory or guide without a date ·
+`unseen` = looked for at Wolt, on its own site, at rest.co.il, secrettelaviv.com and eatintlv.com, found nowhere: the name comes from the open map data alone and may be years
+old, so it must not get a look of its own · `upper` = on a higher floor, no sign on the street.
+
+| Street | | businesses | open | listed | unseen | with their real logo | name in plain letters |
+|---|---|---|---|---|---|---|---|
+| Dizengoff | דיזנגוף | 220 | 52 | 62 | 105 | 109 | 111 |
+| Ibn Gabirol | אבן גבירול | 145 | 70 | 39 | 36 | 78 | 67 |
+| King George | המלך ג'ורג' | 86 | 35 | 20 | 31 | 37 | 49 |
+| Menachem Begin | בגין מנחם | 81 | 58 | 11 | 12 | 55 | 26 |
+| HaHashmonaim | החשמונאים | 74 | 48 | 8 | 17 | 44 | 30 |
+| Sheinkin | שינקין מנחם | 60 | 26 | 10 | 24 | 29 | 31 |
+| Carlebach | קרליבך | 52 | 33 | 9 | 10 | 38 | 14 |
+| HaArbaa | הארבעה | 38 | 13 | 9 | 15 | 15 | 23 |
+| Weizmann | ויצמן | 35 | 21 | 7 | 7 | 27 | 8 |
+| Yigal Alon | אלון יגאל | 33 | 18 | 4 | 10 | 15 | 18 |
+| Frishman | פרישמן | 29 | 9 | 3 | 17 | 8 | 21 |
+| Malkhei Israel, Rabin Square | מלכי ישראל | 22 | 10 | 5 | 7 | 9 | 13 |
+| Dizengoff Square | צינה דיזנגוף | 21 | 5 | 8 | 8 | 12 | 9 |
+| Shaul HaMelech | שאול המלך | 21 | 11 | 4 | 6 | 13 | 8 |
+| Sarona: Kalman Magen | מגן קלמן אלוף | 18 | 18 | 0 | 0 | 15 | 3 |
+| Yehudit | יהודית | 17 | 7 | 5 | 5 | 9 | 8 |
+| Sarona: David Elazar | אלעזר דוד | 13 | 4 | 5 | 4 | 7 | 6 |
+| Masaryk | מסריק | 13 | 2 | 3 | 8 | 5 | 8 |
+| Lova Eliav | אליאב אריה לובה | 12 | 4 | 2 | 6 | 7 | 5 |
+| Ben Zion | בן ציון | 12 | 5 | 1 | 6 | 6 | 6 |
+| Givon | גבעון | 12 | 4 | 3 | 5 | 4 | 8 |
+| HaShalom | השלום | 12 | 2 | 1 | 9 | 5 | 7 |
+| Dahlia Ravikovitch | רביקוביץ' דליה | 12 | 8 | 1 | 3 | 9 | 3 |
+| Reines | ריינס | 12 | 4 | 5 | 3 | 3 | 9 |
+| Shlomo HaMelech | שלמה המלך | 12 | 4 | 2 | 6 | 3 | 9 |
+| Ben Shemen | בן שמן | 11 | 2 | 2 | 7 | 2 | 9 |
+| 94 other streets | | 320 | 127 | 68 | 123 | 162 | 158 |
+| **all** | | 1393 | 600 | 297 | 490 | 726 | 667 |
+
+| House | shops | with logo |
+|---|---|---|
+| Azrieli mall | 156 | 153 |
+| Azrieli Sarona | 18 | 18 |
+| Sarona Market | 53 | 37 |
+| TLV Mall | 120 | 119 |
+
+Chains with a mark in `tools/map/brands.tsv` count as with logo. Dizengoff Center has its own list (post `center`).
+
+**Names without their logo on purpose** (`ban:`; plain letters, no sheet may hold them): tobacco, vape and cannabis goods Tabac Center (King George 61, gate 6 of the
+Center), Tabak Abudi (Ibn Gabirol 68), Four Twenty & Co (Dizengoff 106), Puffiz (Reines 1), Puff Roll, Esh Tabak, Tabak-Bar, HaTabakiya, Smoking; lottery: Mifal HaPais
+(`pais`, stalls in the Azrieli mall and in the Center). No party and no adult shop is among the logos. Esther (Zamenhof 1) has plain letters because the
+address of its old site belongs to a gambling page today and no other source shows its logo.
+
+**Traps.** Many addresses of shops that closed were bought by gambling and spam sites (`bad:` line): open the picture before you believe the name
+(Esther carried the sign of a slot site in the sheets until 31 December). On sites with several brands the first pictures are the sister brands or the goods.
+`unseen` is not `closed`: some have only moved, and their own page says where to. The same for names that are common words
+(Bello, Light, Diesel): the site belongs to somebody else more often than not. A logo on a booking page is square and clean, a picture at Wolt may be a dish.
+
+## Places from articles: where they stand, may they be shown
+
+| Place | Address | metres | shown | Source |
+|---|---|---|---|---|
+| Bakery | Dizengoff Square 6 | -1090, 546 | yes | Wolt; pudlo 427254, June 2026 |
+| Le Moulin | Bograshov 72 | -1254, 266 (strip) | yes, since the strip is in the map | pudlo 426899, 7 June 2026 |
+| Adina | Sheinkin 43 | -998, -444 | yes | pudlo 445613, December 2026 |
+| Casa Caterina | Sheinkin 52 | -975, -464 | yes | Wolt; pudlo 445604, December 2026 |
+| Dizengoff 99, hotel with Haim Cohen's kitchen | Dizengoff 99 | -1172, 726 | yes, as Inochi: that is its page at Wolt (`asian-by-haim-cohen`) | Wolt; pudlo 444963 and 444979, 6 December 2026 |
+| Cinema Hotel | Zamenhof 1 | -1074, 574 | yes, beside Esther | atlas.co.il, read on 31 December; pudlo 287159 |
+| Golda | Dizengoff 107 | -1180, 808 | yes | Wolt |
+| The Backstage | Beilinson 6 | -1232, 558 (strip) | yes | atlas.co.il, hours of its cafe, read on 31 December |
+| Dabush, Carlebach | Carlebach 1 | -272, -720 | **no**, 70 m beyond the southern border | dabush.co.il, degrees of the branch |
+| Masala, The Local | Ibn Gabirol 22 | -402, 109 | **no**, gone | masala.co.il has Ramat Gan only; no dated page for The Local |
+
+pudlo = `www.gillespudlowski.com/<number>`. In `game/data/places/dizengoff.js` the `at` of `hotelcinema`, `backstage` and `moulin` missed the house by 92 to 249 m (corrected).
+The front `dabush` in `east.js` has no business any more.
 
 ## Real shops in the houses made by hand (31 Dec)
 
@@ -58,7 +150,9 @@ beauty, tattoo, yoga, dance, vets, music schools, clubs of the open map data, ch
 
 Count of 31 Dec: 4,182 fronts, 1,052 with their real tenant, 3,130 without (426 of them for rent; `SHUTTERED` closes another 12 %, not counted).
 
-## Marks: only with a licence
+## Marks of the chains and of the offices: only with a licence
+
+(The logos of the shops follow `docs/orders/real.md`: small cells of a sheet, see `CREDITS.md`.)
 
 Take files only from collections with a licence (`src.json` names each one, `CREDITS.md` too). `zenmoney/banks` and `home-assistant/brands`
 have none, so Hapoalim, Leumi, Mizrahi, First International, Israel Railways, Pazgas and Tami4 are now drawn by hand (`marks.py`). The label
@@ -85,18 +179,6 @@ Street, number and name must be written as in `places_list.tsv` (part of the nam
 
 Compare every row with the text of its source once more before it is saved. That check found nine wrong or unproved rows.
 
-| Area | open | listed | unknown | not looked at | closed or double | moved, renamed | new |
-|---|---|---|---|---|---|---|---|
-| Habima, 330 m | 5 | 15 | 8 | 21 | 7 | 5 | 1 |
-| Ibn Gabirol 1-80 | 12 | 36 | 25 | 44 | 7 | 5 | 8 |
-| Kaplan | 1 | 3 | 1 | 4 | 0 | 0 | 0 |
-| Sarona | 24 | 5 | 7 | 9 | 15 | 2 | 2 |
-| Azrieli | 37 | 1 | 0 | 5 | 15 | 1 | 0 |
-| HaArbaa, HaHashmonaim, Carlebach, Givon | 20 | 58 | 25 | 49 | 7 | 5 | 16 |
-| Begin 137-150, Shaul HaMelech | 8 | 7 | 3 | 15 | 1 | 0 | 5 |
-| core area together (451 signs, 3 of them `upper`) | 107 | 125 | 69 | 147 | 52 | 18 | 32 |
-| everything else on the map (641 signs) | 20 | 17 | 8 | 596 | 9 | 5 | 6 |
-
 14 of the 61 rows in `closed` are double entries, 2 were never a shop (Apple Store on Bograshov, the hotel Play Midtown),
 the other 45 are businesses that are gone.
 
@@ -110,28 +192,27 @@ the other 45 are businesses that are gone.
   15 December 2026) and a restaurant for 2027. Look again in January.
 - Higher floors for the rooms: Cappella (HaArbaa 28, floor 14), Pop & Pope (HaArbaa 30, floor 14), Qumran (HaArbaa 21,
   floor 2). Azrieli floor 49: 2C closed early in 2026, a steakhouse is announced, its opening is not confirmed.
-- Announced, not done yet: the Converse shop in Azrieli Sarona closes (ice.co.il, article 1142854).
+- Announced, not done yet: Third Ear (King George 48) is said to move at the end of 2026, not confirmed; the Converse shop in Azrieli Sarona closes (ice.co.il, article 1142854).
 - Rooms with an unknown tenant: HaArbaa 10 (Japanika and its successor are gone) and HaArbaa 20 (Angus is gone, the booking
   page of the brasserie that followed says it closed for good).
 
 ## Sources
 
-- Read by machine without trouble: `www.azrielimalls.co.il`, `saronamarket.co.il` (one request per page).
-- Refuse automatic reading, so only extracts of the web search were used: Time Out (403, bot check). Leave it at that.
+- The network is open to public sites since 31 December, 04:02 UTC. Which ones are good and which are closed for programs stands in
+  `docs/orders/real.md` ("Sources"); that list goes before anything written here. A refusal (403, bot check) is final.
+- Good for whole lists in one go: `www.tlvmall.com/stores/`, `www.azrielimalls.co.il`, `saronamarket.co.il` (shops with logos), `ontopo.com/he/il/tel-aviv`
+  (booking pages: name, address, degrees, square logo; not `/api/`), `eatintlv.com/recently-opened/` (new places, each checked before it was added; its
+  older pages keep places that closed long ago), `www.rest.co.il` (directory, no dates).
 - `overpass-api.de` dropped every connection, on 30 and on 31 December; nothing here comes from OpenStreetMap.
-- **Ask only hosts the owner has allowed:** the two above, `dizengof-center.co.il`, `tlvmall.com`, `secrettelaviv.com`, `overpass-api.de`, the
-  web search, npm and GitHub for marks. Never try the sites of single restaurants or newspapers, not even once. Worth asking the owner
-  for: `timeout.co.il` (guide with 43 bars, updated 15 October 2026, lists of openings): most bars on Dizengoff and King George come
-  from the open map data and were not checked one by one.
 - Never use layer 925 of the municipal map service, nor a saved copy of it (personal data). Layer 964 (registry of businesses
   with a licence) was not touched either: it may hold names of licence holders. Ask the owner first.
 - No phone numbers, no names of private persons, no adult venues: `places.py` strips numbers, `dropWords` and `drop` do the rest.
 
 ## Next round
 
-1. `fresh.py --n 40`: 155 signs in the core area have not been looked at, 67 were searched for without a result.
-2. Dizengoff Center: 66 of 73 signs unchecked; the mall's own shop list would settle most of them.
-3. Read the lists of Azrieli and Sarona Market again after 60 days and compare them with `malls.tsv`.
+1. The strip along the sea: 1,549 names from the open map data that nobody checked. First the public list of Wolt for its streets (the way of `wolt.py`), then own sites and directories.
+2. The 490 `unseen` of the centre: look at the own sites once more (moved?), take out who is gone.
+3. Read the lists of the malls again after 60 days and compare them with `malls.tsv`.
 
 ## Institutions (schools, scouts, synagogues, embassies ...), state 30 Dec 2026
 **Files.** `game/data/institutions.js` (for the game: `LIST`, `KINDS`, `WHO`) and `tools/map/institutions.tsv` (the same for people, with "our map shows" and "for") are made by `tools/map/institutions.py build` from `inputs/institutions.json.xz` (29 public lists of the city, fetched 30 Dec 2026) and `inputs/institutions_fix.txt` (by hand: names on the sign in both languages, what the lists lack, corrections). Never edit the two results.

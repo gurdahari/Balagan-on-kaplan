@@ -105,6 +105,9 @@
   "סקס"
  ],
  "name": {
+  "ויקטורי סניף תל אביב CITY אלנבי": ["ויקטורי", "Victory", "market"],
+  "ויקטורי סניף תל אביב CITY יהודה הלוי": ["ויקטורי", "Victory", "market"],
+  "ויקטורי סניף תל אביב CITY רוטשילד": ["ויקטורי", "Victory", "market"],
   "ערוסה ישראלית": ["ערוסה", "La Arosa", "rest"],
   "פיצריה רודלו - Pizzeria Rodelu TLV": ["פיצריה רודלו", "Pizzeria Rodelu", null],
   "רוזינה מסעדה מרוקאית כשרה": ["רוזינה", "Moroccan kitchen", "rest"],
@@ -160,10 +163,12 @@
   "front": "house (id_binyan), x, y, why: the wall nearest to this point carries shop fronts although it stands back from the street line"
  },
  "sources": {
+  "dabush": ["https://www.dabush.co.il/", "2026-12-31", "own list of branches with degrees: Ibn Gabirol 64, Carlebach 1"],
+  "eat": ["https://eatintlv.com/", "2026-12-31", "guide of the city, older page of a single place with opening hours, no date"],
   "port19": ["https://port19.co.il/branches", "2026-12-31", "own list of branches"],
   "masala": ["https://www.masala.co.il/", "2026-12-31", "own page, read on this day"],
   "eat31": ["https://eatintlv.com/recently-opened/", "2026-12-31", "guide of the city, page of new places: each was checked and found open before it was added; pages of the single places"],
-  "atlas": ["https://www.atlas.co.il/", "2026-12-31", "page of the hotel company"],
+  "atlas": ["https://www.atlas.co.il/", "2026-12-31", "pages of the hotel company: Cinema Hotel, Dizengoff Square 10, corner of Zamenhof; The Backstage with its cafe, Beilinson 6"],
   "lighthouse": ["https://www.lighthouse-re.co.il/", "2026-12-31", "own page: estate agents"],
   "puffiz": ["https://puffiz.co.il/", "2026-12-31", "own page: smoking goods, not flowers"],
   "tlvmall": ["https://www.tlvmall.com/stores/", "2026-12-31", "list of the TLV Mall itself, read on this day: 120 shops with floor, street door and logo"],
@@ -418,6 +423,7 @@
   ["תפארתא יודאיקה", "gallery", "תפארתא יודאיקה", "JUDAICA"]
 ],
  "closed": [
+  ["הארבעה", 2, "דבוש שווארמה", "its own page has this branch at Carlebach 1 (-272, -720), beyond the southern border of the map", "dabush", "2026-12-31"],
   ["שלמה המלך", 2, "Port 19", "its own list of branches has Herzl 20 and HaHashmonaim 95 only; Robin is on this corner now", "port19", "2026-12-31"],
   ["אבן גבירול", 22, "Masala", "its own page gives one address only: Jabotinsky 99, Ramat Gan", "masala", "2026-12-31"],
   ["אבן גבירול", 22, "The Local", "no dated source for it; the burger place of number 22 is GDB today (page of the group)", "wlyt", "2026-12-31"],
@@ -510,6 +516,7 @@
   ["תרס\"ט", 4, "Loveat", "closed for good", "loveat", "2026-12-30"]
  ],
  "moved": [
+  ["דה וינצ'י לאונרדו", 11, "Afrit עפריט", "דה וינצ'י לאונרדו", 12, "onto31", "2026-12-31"],
   ["רביקוביץ' דליה", 1, "פסאדור - Passador", "אלון יגאל", 94, "onto31", "2026-12-31"],
   ["פרישמן", 72, "קפה 38", "שלמה המלך", 38, "pudlo", "2026-12-31"],
   ["דיזנגוף", 76, "Barberia Dizengoff 76", "דיזנגוף", 114, "barberia", "2026-12-31"],
@@ -545,6 +552,8 @@
   ["ריינס", 20, "Lisselota (ליזלוטה)", "נחת", "Cafe Nahat", "cafe", "war42+sat46", "2026-12-30"]
  ],
  "new": [
+  ["בילינסון", 6, "בקסטייג'", "The Backstage", "cafe", "", "atlas", "2026-12-31"],
+  ["בוגרשוב", 72, "לה מולן", "Le Moulin", "bakery", "", "pudlo", "2026-12-31"],
   ["שלמה המלך", 2, "רובין", "Robin", "bar", "2026", "eat31", "2026-12-31"],
   ["זמנהוף", 1, "מלון סינמה", "Cinema Hotel", "cafe", "", "atlas", "2026-12-31"],
   ["אלון יגאל", 98, "ויין האוס", "Wine House", "wine", "2026", "eat31", "2026-12-31"],
@@ -599,6 +608,7 @@
   ["תרס\"ט", 2, "בבקה", "Babka Bakery", "bakery", "", "babka", "2026-12-30"]
  ],
  "open": [
+  ["אבן גבירול", 30, "תחנת לחם", "b", "eat", "2026-12-31"],
   ["החשמונאים", 95, "Port 19 Meat Shack פורט 19", "a", "port19", "2026-12-31"],
   ["החשמונאים", 96, "Calvin Klein", "a", "tlvmall", "2026-12-31"],
   ["החשמונאים", 96, "FACTORY 54", "a", "tlvmall", "2026-12-31"],
@@ -857,7 +867,6 @@
   ["דיזנגוף", 1, "Bonsai", "a directory has a sushi place of this name at Dizengoff Square 1", "2026-12-30"],
   ["דיזנגוף", 99, "Jusa", "the house is the hotel Dizengoff 99 since July 2026, not known whether the shop is still there", "2026-12-30"],
   ["דיזנגוף", 99, "לב ישראלי T-shirt.", "the house is the hotel Dizengoff 99 since July 2026, not known whether the shop is still there", "2026-12-30"],
-  ["הארבעה", 2, "דבוש שווארמה", "nothing found at this address", "2026-12-30"],
   ["הארבעה", 2, "רפאל בר לחמים הארבעה", "only undated mentions", "2026-12-30"],
   ["הארבעה", 8, "פייק ניוז", "only undated mentions", "2026-12-30"],
   ["הארבעה", 10, "Lala bar ללה בר ישראלי", "nothing found", "2026-12-30"],
@@ -900,6 +909,7 @@
   ["תרס\"ט", 7, "ארץ לחם", "HaMotzi Lechem is listed at this address", "2026-12-30"]
  ],
  "pos": [
+  ["דיזנגוף", 99, "אינוצ'י", -1172.1, 725.5, "pudlo", "2026-12-31"],
   ["אלון יגאל", 94, "פסאדור - Passador", 749.0, -475.0, "onto31", "2026-12-31"],
   ["אבן גבירול", 30, "ארומה תל אביב", -407.8, 259.0, "raw", "2026-12-30"],
   ["אבן גבירול", 30, "הגלגל של שרדר", -408.7, 271.5, "raw", "2026-12-30"],
