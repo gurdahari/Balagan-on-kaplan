@@ -24,7 +24,7 @@ class Sight {
   }
   /** new frame or new camera; free when nothing has changed */
   look(cam) {
-    if (this.stale) this.join(); const a = cam.matrixWorld.elements, b = cam.projectionMatrix.elements, o = this.old; let same = this.was === this.off; for (let i = 0; i < 16 && same; i++) if (o[i] !== a[i] || o[i+16] !== b[i]) same = false; if (same) return; for (let i = 0; i < 16; i++) { o[i] = a[i]; o[i+16] = b[i]; } this.was = this.off;
+    if (this.stale) this.join(); const a = cam.matrixWorld.elements, b = cam.projectionMatrix.elements, o = this.old; let same = this.was === this.off; for (let i = 0; i < 16 && same; i++) if (o[i] !== a[i] || o[i+16] !== b[i] && i !== 8 && i !== 9) same = false; if (same) return; for (let i = 0; i < 16; i++) { o[i] = a[i]; o[i+16] = b[i]; } this.was = this.off;
     const m = this.M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, P = this.P; for (let i = 0; i < 6; i++) { const s = i&1 ? -1 : 1, r = i>>1, q = i*4; for (let j = 0; j < 4; j++) P[q+j] = m[j*4+3]+s*m[j*4+r]; const l = 1/Math.hypot(P[q], P[q+1], P[q+2]); for (let j = 0; j < 4; j++) P[q+j] *= l; }
     this.x = a[12]; this.y = a[13]; this.z = a[14]; const h = Math.hypot(a[8], a[10]), sp = Math.abs(a[9]); this.on = false; if (h < .05 || !this.Q || this.off) return; this.fx = -a[8]/h; this.fz = -a[10]/h; const sx = 1/b[0], sy = 1/b[5]; this.um = Math.min(5, sx/Math.max(.1, h-sp*sy))*1.01; this.k = N/(2*this.um); this.on = true; this.H.fill(-1e9); this.raise();
   }
