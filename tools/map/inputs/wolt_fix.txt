@@ -205,3 +205,14 @@ chicken-station-yigal-alon | same=Chicken Station
 falafel-frishman | use=no | note=one shop with Sabich Frishman since 2026, one sign for both
 q-sh-qtrynh | kind=gelato | en=Casa Caterina
 golda-frishman | en=Golda Dizengoff
+# Dizengoff 101 = the long house on the corner of Frishman; the point of the list lies in the middle of the street
+teva-castel | x=-1176.5 | y=752
+# at the seam of the two regions: always the same partner, whichever list knows it at the moment
+sabichfrishmantelaviv | same=סביח פרישמן
+itzik-and-ruti | same=הסנדוויץ' של איציק ורותי
+zomer-bakery | same=זומר בייקרי
+juicery | same=Juicery
+alcohome | same=Alcohome
+hillula | same=הילולה
+agvania-sheinkin | same=פיצה עגבניה רחוב שנקין תל אביב
+ampm-king-george | same=AM:PM
