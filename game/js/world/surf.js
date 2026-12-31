@@ -38,11 +38,13 @@ const FS = /* glsl */`
 precision highp float; precision highp sampler2DShadow; varying vec3 vW; varying vec2 vQ; uniform vec3 zen,hor,sunc,glow,moon; uniform float cl,nightK,cyc; uniform vec3 uTown;
 vec3 skyR(vec3 d){ float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(1.-exp(-h*3.4),.72)); float s=max(dot(d,uSun),0.); c+=sunc*(pow(s,8.)*.055+pow(s,60.)*.16)*(1.-cl*.6); c=mix(c,hor*vec3(1.02,1.,.97),exp(-h*16.)*.65);
  #ifdef CLOUDS
- { vec2 p=d.xz/(d.y+.10)*1.35+vec2(cyc*.8,cyc*.3); float n=fbm(p*1.25),dn=smoothstep(.72-cl*.62,1.02-cl*.40,n+.12); c=mix(c,hor*.62+sunc*.12,dn*smoothstep(.02,.2,d.y)*.8); }
+ { vec2 p=d.xz/(d.y+.10)*1.35+vec2(cyc*.8,cyc*.3); float n=fbm(p*.95),dn=smoothstep(.50-cl*.60,1.16-cl*.36,n+.12); c=mix(c,vec3(dot(c,vec3(.24,.60,.16))),.26); c=mix(c,hor*.62+sunc*.12,dn*smoothstep(.02,.2,d.y)*.8); } // waves blur what they mirror: soft clouds, paler blue
  #else
  c=mix(c,hor*.72+sunc*.08,smoothstep(.25,.95,cl)*.7*smoothstep(.0,.25,d.y));
  #endif
  return c+glow*exp(-abs(d.y)*7.)*1.2; }
+/** rings of rain drops: slope of the water */
+vec2 drops(vec2 x,float t){ vec2 c=floor(x),o=vec2(0.); vec3 r=hash32(c); float k=t*.9+r.z*7.,n=floor(k),f=k-n; r=hash32(c+n*3.7); vec2 d=fract(x)-(.28+.44*r.xy); float l=length(d)+1e-4,w=(l-f*.30)*46.; if(r.z>.75) return o; return d/l*sin(w)*exp(-w*w*.10)*(1.-f)*.55; }
 vec2 det(vec2 u){return (texture2D(sT,u).rg-.5)*1.6;}
 void main(){
  vec2 q=vQ; vec4 F=seaF(q); float P=seaP(F,q),px=fwidth(P); vec4 W=seaWave(F,q,P); vec3 V=cameraPosition-vW; float D=length(V); V/=D;
@@ -61,7 +63,7 @@ void main(){
  S+=det(x*.031+vec2(.019,.006)*t)*.42*ch+det(x*.93+vec2(.11,-.16)*t)*.30*ch*exp(-D*.05);
  #endif
  #ifdef RAIN
- S+=(hash32(floor(x*9.)+floor(t*13.)).xy-.5)*.55*sC.z*exp(-D*.06);
+ if(sC.z>.02&&D<60.) S+=(drops(x*2.6,t)+drops(x*4.1+17.3,t*1.1+3.))*sC.z*(1.-smoothstep(25.,60.,D));
  #endif
  float lost=smoothstep(4.,170.,D),v2=.0016+ch*ch*mix(.003,.034,lost); vec3 N=normalize(vec3(-S.x,1.,-S.y)); float nv=max(dot(N,V),.0);
  float sg=sqrt(v2),fr=.02+.98*pow(1.-max(nv,.03),5.*exp(-1.6*sg))/(1.+16.*v2); vec3 R=reflect(-V,N); R.y=abs(R.y)+sg*.55*(1.-nv); R=normalize(R);
@@ -73,8 +75,8 @@ void main(){
  // light of the town on the water close to the shore
  float in_=exp(-max(F.w+35.,0.)*.016)*step(-80.,F.w); vec3 town=uTown*uLampK*in_; lit+=town*.05;
  // water: sand near the shore, green over the bar, blue outside; clearer on calm days
- float dep=max(e,0.),tur=mix(.10,.95,smoothstep(.1,1.5,F.z*sW.x))*exp(-max(F.w,0.)*.010)+.05; vec3 k=vec3(.42,.115,.10)+tur*vec3(.42,.46,.66); vec3 Tc=exp(-k*dep*2.25);
- float dw=smoothstep(1.2,8.5,-F.x+max(-430.-q.x,0.)*.004); vec3 body=mix(mix(vec3(.030,.098,.090),vec3(.135,.135,.092),clamp(tur*1.15,0.,1.)),vec3(.0055,.036,.060),dw); vec3 scat=body*lit;
+ float dep=max(e,0.),tur=mix(.05,.66,smoothstep(.15,1.7,F.z*sW.x))*exp(-max(F.w,0.)*.012)+.03; vec3 k=vec3(.42,.115,.10)+tur*vec3(.42,.46,.66); vec3 Tc=exp(-k*dep*2.25);
+ float dw=smoothstep(1.2,8.5,-F.x+max(-430.-q.x,0.)*.004); vec3 body=mix(mix(vec3(.016,.112,.110),vec3(.088,.140,.108),clamp(tur*1.15,0.,1.)),vec3(.0045,.040,.068),dw); vec3 scat=body*lit+vec3(.010,.105,.092)*uSunCol*.30*sh*clamp(W.x*.9,0.,.8)*(.35+.65*max(dot(V.xz,-normalize(uSun.xz+1e-4)),0.));
  vec3 bed=vec3(.36,.29,.19)*lit*(.72+.28*exp(-dep*2.));
  // the sun on the waves, spread like the slopes of a real sea
  vec3 Hv=normalize(uSun+V); vec2 ds=Hv.xz/max(Hv.y,.05)+S; float sv=max(v2,.0022),pd=exp(-.5*dot(ds,ds)/sv)/(6.2832*sv),vh=max(dot(V,Hv),0.); vec3 spec=uSunCol*sh*min((.02+.98*pow(1.-vh,5.))*pd/(4.*max(nv,.12)*pow(max(Hv.y,.2),4.)),32.);
@@ -82,8 +84,13 @@ void main(){
  if(uNight>.03){ // lamps of the promenade: long streaks towards whoever looks along the shore or back to it
   vec2 r2=normalize(vec2(dot(vec2(R.x,-R.z),sE.xy),dot(vec2(R.x,-R.z),sE.zw))+1e-4); float w=95.-q.x; if(r2.x>.04&&w>0.){ float l=w/r2.x,s=q.y+r2.y*l,id=floor(s/23.),c=(fract(s/23.)-.5)*23.,h=R.y*l; vec3 col=mix(vec3(1.,.66,.36),vec3(.95,.95,1.),step(.62,hash11(id*.71))); spec+=col*uLampK*(.4+hash11(id))*exp(-c*c/(3.+l*l*v2*.9))*exp(-pow((h-14.)/(9.+l*sg*.8),2.))*exp(-l*.0016)*fr*1.6; } }
  #endif
- float fo=W.z*sC.w; { vec2 u=x*.19+vec2(.012,.02)*t+S*.02; float a=texture2D(sT,u).b,b=texture2D(sT,u*3.3+.31).b; float tx=mix(a,b,.36); float wc=smoothstep(.80,.97,vnoise(x*.09+vec2(t*.35,0.))*.65+vnoise(x*vec2(.31,.23)-t*.12)*.42)*smoothstep(.45,1.,sC.y)*F.z*smoothstep(-6.,30.,F.w); fo=clamp(max(fo,wc*.8),0.,1.); float am=1.-fo*1.06; fo=smoothstep(am,am+.30,tx)*(.35+.65*fo)+smoothstep(.72,1.,fo)*.5; fo=clamp(fo,0.,1.); }
- vec3 white=vec3(.80,.83,.83)*(uSunCol*sh*max(dot(N,uSun)*.8+.2*su,0.)*.318+amb+town*.10);
+ float fo=W.z*sC.w,bump=1.; { vec2 u=x*.19+vec2(.012,.02)*t+S*.02; float tx=mix(texture2D(sT,u).b,texture2D(sT,u*3.3+.31).b,.40); float wc=smoothstep(.80,.97,vnoise(x*.09+vec2(t*.35,0.))*.65+vnoise(x*vec2(.31,.23)-t*.12)*.42)*smoothstep(.45,1.,sC.y)*F.z*smoothstep(-6.,30.,F.w); fo=clamp(max(fo,wc*.8),0.,1.); float am=1.-fo*1.08,cov=smoothstep(am,am+.40,tx);
+ #ifdef FINE
+ // small bubbles fray the edges; light from the side gives the foam a body
+ if(fo>.01&&D<160.){ float c3=texture2D(sT,u*8.7+vec2(.2,.7)-S*.05).b,k=1.-smoothstep(30.,160.,D); cov=clamp(cov-(1.-cov)*cov*2.2*(1.-c3)*k,0.,1.); vec2 l2=normalize(uSun.xz+1e-4)*.013; float ts=mix(texture2D(sT,u+l2).b,texture2D(sT,(u+l2)*3.3+.31).b,.40); bump=mix(1.,clamp(1.+(tx-ts)*2.6-.20*(1.-c3),.50,1.22),k); }
+ #endif
+ fo=clamp(cov*(.30+.70*fo)+smoothstep(.75,1.,fo)*.40*(.5+.5*tx),0.,1.); }
+ vec3 white=mix(vec3(.50,.56,.57),vec3(.78,.81,.82),fo)*bump*(uSunCol*sh*max(dot(N,uSun)*.8+.2*su,0.)*.318+amb+town*.10);
  #ifdef CLEAR
  float Ta=dot(Tc,vec3(.30,.55,.15)),al=1.-Ta*(1.-fr); vec3 col=(1.-fr)*(scat*(1.-Tc)+(Tc-Ta)*bed)+fr*sky+spec; al=max(al,smoothstep(3.2,4.4,dep)); float th=smoothstep(.0,.035,e); col*=th; al*=th; fo*=smoothstep(.0,.014,e); col=mix(col,white,fo); al=mix(al,1.,fo);
  #else
@@ -104,10 +111,16 @@ export class Field {
     this.b = up(b.b, m.kb); this.t = up(b.t, m.kt); this.d = up(b.d, m.kd); this.a = up(b.a, 255);
     const n = NU*NV, H = new Uint16Array(n*4), f = THREE.DataUtils.toHalfFloat; for (let i = 0; i < n; i++) { H[i*4] = f(this.b[i]); H[i*4+1] = f(this.t[i]); H[i*4+2] = f(clamp(this.a[i])); H[i*4+3] = f(this.d[i]); }
     const t = this.tex = new THREE.DataTexture(H, NU, NV, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
-    // lowest and highest bed of squares of 16 m and up, to know where there is water
+    this.squares();
+  }
+  /** lowest and highest bed of squares of 16 m and up, to know where there is water */
+  squares() {
+    const NU = this.nu, NV = this.nv;
     this.pyr = []; const k0 = 16; let w = Math.ceil((this.u1-this.u0)/k0)+1, h = Math.ceil((this.v1-this.v0)/k0)+1, lo = new Float32Array(w*h).fill(1e9), hi = new Float32Array(w*h).fill(-1e9); this.pu = Math.floor(this.u0/k0)*k0; this.pv = Math.floor(this.v0/k0)*k0; w++; h++; lo = new Float32Array(w*h).fill(1e9); hi = new Float32Array(w*h).fill(-1e9);
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const u = this.u0+i*this.s-this.pu, v = this.v0+j*this.s-this.pv, z = this.b[j*NU+i]; for (const a of [Math.floor(u/k0), Math.floor((u-.01)/k0)]) for (const c of [Math.floor(v/k0), Math.floor((v-.01)/k0)]) { const o = Math.max(0, c)*w+Math.max(0, a); if (z < lo[o]) lo[o] = z; if (z > hi[o]) hi[o] = z; } } this.pw = w; this.ph = h; this.lo = lo; this.hi = hi;
   }
+  /** the bed is the ground of the game (city.T; sand, bed and stones lie 14 cm over it) wherever there is one; a few rows per step */
+  *settle(city) { const { nu, nv, s, b, tex } = this, H = tex.image.data, f = THREE.DataUtils.toHalfFloat, p = [0, 0]; for (let j = 0; j < nv; j++) { for (let i = 0; i < nu; i++) { this.xz(this.u0+i*s, this.v0+j*s, p); if (!city.inPlay(p[0], p[1], -6)) continue; const k = j*nu+i, h = city.T(p[0], p[1])+.14-LEVEL; b[k] = h; H[k*4] = f(h); } if (j%48 === 47) yield; } tex.needsUpdate = true; this.squares(); }
   uv(x, z, o = [0, 0]) { const p = x-this.o[0], q = -z-this.o[1]; o[0] = p*this.eu[0]+q*this.eu[1]; o[1] = p*this.ev[0]+q*this.ev[1]; return o; }
   xz(u, v, o = [0, 0]) { o[0] = this.o[0]+u*this.eu[0]+v*this.ev[0]; o[1] = -(this.o[1]+u*this.eu[1]+v*this.ev[1]); return o; }
   get(A, u, v) { let i = (u-this.u0)/this.s, j = (v-this.v0)/this.s; i = i < 0 ? 0 : i > this.nu-1.001 ? this.nu-1.001 : i; j = j < 0 ? 0 : j > this.nv-1.001 ? this.nv-1.001 : j; const a = i|0, c = j|0, k = c*this.nu+a, f = i-a, g = j-c; return (A[k]*(1-f)+A[k+1]*f)*(1-g)+(A[k+this.nu]*(1-f)+A[k+this.nu+1]*f)*g; }
@@ -119,6 +132,7 @@ export class Field {
 const QQ = [0, 0], RG = [0, 0];
 export class Sea {
   static async load() { const [f, w, s] = await Promise.all([loadPack(FILES+'field.pack.json'), loadBitmap(FILES+'water.webp'), loadBitmap(FILES+'sand.webp')]); return { f, w, s }; }
+  static uniforms = SU;
   constructor(g, a) {
     this.g = g; const R = g.R, q = R.preset, F = this.f = new Field(a.f), T = b => { const t = new THREE.Texture(b); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = R.q.aniso; t.needsUpdate = true; return t; };
     SU.sF.value = F.tex; SU.sT.value = T(a.w); SU.sS.value = T(a.s); SU.sG.value.set(F.u0, F.v0, 1/F.s, 0); SU.sZ.value.set(1/F.nu, 1/F.nv); SU.sE.value.set(...F.eu, ...F.ev); SU.sO.value.set(F.o[0], F.o[1], F.r0);
@@ -129,6 +143,7 @@ export class Sea {
       const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms:uni, defines:{ ...defs, ...(clear ? { CLEAR:1 } : {}) }, vertexShader:VS.replace('precision highp float;', 'precision highp float; uniform float uTime;\n'+HASH+SEA_GLSL), fragmentShader:FS.replace('uniform vec3 zen', pars+'\nuniform vec3 zen'), side:THREE.DoubleSide, transparent:clear, premultipliedAlpha:clear, blending:clear ? THREE.CustomBlending : THREE.NormalBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor, polygonOffset:clear, polygonOffsetFactor:-1, polygonOffsetUnits:-2, extensions:{ derivatives:true } })); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = clear ? 2 : 0; m.at = at; m.max = max; m.name = clear ? 'sea shallow' : 'sea'; group.add(m); return m; };
     this.deep = sheet(false, 420); this.clear = sheet(true, 260); R.scene.add(group); this.fr = new THREE.Frustum(); this.pm = new THREE.Matrix4(); this.sp = new THREE.Sphere();
   }
+  settle(city) { return this.f.settle(city); }
   /** fits the pieces of the sheet to what the eye sees */
   pick(cam) {
     const F = this.f, p = cam.position, e = F.uv(p.x, p.z), D = this.deep, C = this.clear; this.eye.value.set(e[0], e[1], p.y-LEVEL); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.pm); let nd = 0, nc = 0; const h = p.y-LEVEL, K = this.k, sp = this.sp, pl = this.fr.planes, c = sp.center, xz = [0, 0], dA = D.at.array, cA = C.at.array;

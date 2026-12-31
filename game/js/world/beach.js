@@ -85,7 +85,7 @@ export class Build {
   }
   /** strip on the ground from line a to line b, both [[u, v], ...] of the same length */
   band(a, b, col, l, h = .03) { for (let i = 1; i < a.length; i++) { const q = [a[i-1], b[i-1], b[i], a[i]].map(p => this.y(p[0], p[1], h)), up = (q[1][2]-q[0][2])*(q[3][0]-q[0][0])-(q[1][0]-q[0][0])*(q[3][2]-q[0][2]) > 0; if (!up) q.reverse(); this.C.quad(...q, col, l, [0,0,1,1], [0,1,0]); } }
-  ring([u, v, r]) { const n = Math.max(20, Math.round(r*7)), P = R => Array.from({ length:n+1 }, (_, i) => [u+Math.cos(i/n*6.28318)*R, v+Math.sin(i/n*6.28318)*R]); const w = Math.min(1.15, r*.28); this.band(P(r-w), P(r), [.36,.355,.35], PV, .022); this.band(P(r-w-.10), P(r-w), [.60,.59,.57], PV, .024); }
+  ring([u, v, r]) { const n = Math.max(20, Math.round(r*7)), P = R => Array.from({ length:n+1 }, (_, i) => [u+Math.cos(i/n*6.28318)*R, v+Math.sin(i/n*6.28318)*R]); const w = Math.min(1.15, r*.28); this.band(P(r-w), P(r), [.80,.79,.77], PV, .022); this.band(P(r-w-.10), P(r-w), [.60,.59,.57], PV, .024); }
   /** the dancing floor of Gordon: light slabs, rings of paint, a low wall to sit on towards the sea */
   dance({ u, v, rings, wall }) {
     const n = 7; for (let i = 0; i < n; i++) { const a = v[0]+(v[1]-v[0])*i/n, b = v[0]+(v[1]-v[0])*(i+1)/n; for (let j = 0; j < 3; j++) { const p = u[0]+(u[1]-u[0])*j/3, q = u[0]+(u[1]-u[0])*(j+1)/3, s = .94+.10*hash(i, j, 5); this.band([[p, a], [q, a]], [[p, b], [q, b]], [.86*s,.85*s,.81*s], CO, .016); } }
