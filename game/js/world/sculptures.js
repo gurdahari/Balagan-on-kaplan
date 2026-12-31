@@ -11,8 +11,8 @@ export const SCULPT = {
     g.cyl(0, .1, 0, 3.4, 3.4, .5, q ? 24 : 12, DARK, 26, false);
     [[4.4,32],[3.5,26],[2.6,20],[1.75,14],[.95,8]].forEach(([R, N], k) => { const y = .55+k*.82, r = R-.44+k*.04, H = .70;
       g.cyl(0, y+H-.05, 0, r, r, .04, q ? N : 12, DARK, 26); g.cyl(0, y-.12, 0, r-.25, r-.25, .14, q ? N : 12, DARK, 26, false);
-      for (let i = 0; i < N; i++) { const a = i/N*T, m = (i+.5)/N*T, b = (i+1)/N*T, h = (i/N*9*(k%2 ? 2 : 1)+k*2)%9|0, B = q ? 2 : 1; g.tri(P(b, r, y+H), P(m, R, y+H), P(a, r, y+H), HUE[(h+4)%9], 9);
-        for (let j = 0; j < B; j++) { const u = y+j*H/B, w = u+H/B, e = R-(q ? .16*(1-j) : 0); g.quad(P(m, e, u), P(a, r, u), P(a, r, w), P(m, e+(q && !j ? .16 : 0), w), HUE[(h+j)%9], 9, [0,0,.3,.35]); g.quad(P(b, r, u), P(m, e, u), P(m, e+(q && !j ? .16 : 0), w), P(b, r, w), (i+j)%2 ? INK[0] : INK[1+(k%2)*(i%4 === 0)], 9, [0,0,.3,.35]); } } });
+      for (let i = 0; i < N; i++) { const a = i/N*T, m = (i+.5)/N*T, b = (i+1)/N*T, h = (i/N*9*(k%2 ? 2 : 1)+k*2)%9|0, B = q ? 2 : 1; g.tri(P(b, r, y+H), P(m, R, y+H), P(a, r, y+H), HUE[(h+4)%9], 62);
+        for (let j = 0; j < B; j++) { const u = y+j*H/B, w = u+H/B, e = R-(q ? .16*(1-j) : 0); g.quad(P(m, e, u), P(a, r, u), P(a, r, w), P(m, e+(q && !j ? .16 : 0), w), HUE[(h+j)%9], 62, [0,0,.3,.35]); g.quad(P(b, r, u), P(m, e, u), P(m, e+(q && !j ? .16 : 0), w), P(b, r, w), (i+j)%2 ? INK[0] : INK[1+(k%2)*(i%4 === 0)], 62, [0,0,.3,.35]); } } });
     g.cyl(0, 4.5, 0, .34, .24, .5, 12, DARK, 26); if (q) for (let i = 0; i < 12; i++) lm.cyl(Math.cos(i/12*T)*5.5, .29, Math.sin(i/12*T)*5.5, .10, .10, .04, 8, [.75,.90,1], 0);
   }
 };
