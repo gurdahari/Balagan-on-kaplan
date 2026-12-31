@@ -2,9 +2,9 @@
 const w = s => s.trim().split(/\s+/);
 
 // ---------------------------------------------------------------- options a row may carry
-export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say act');
+export const OPTIONS = w('mood who sex age to camp era hour place shout reply tags say act need rec');
 /** options of a single line inside a conversation, and of the conversation itself */
-export const TURN = w('mood shout say act'), TALK = w('id who sex age camp era where hour place rate tags lines');
+export const TURN = w('mood shout say act rec'), TALK = w('id who sex age camp era where hour place rate tags rel lines');
 export const PLACES = w('kaplan ayalon habima azrieli sarona boulevard mall cafe bus beach stage');
 export const AGES = w('young adult old');
 export const WHERE = w('street car taxi bus shop cafe bench queue rally stage radio bar kiosk restaurant theatre window home');
@@ -29,7 +29,7 @@ export const BAD_HE = {
     אייפון סמסונג אפל מיקרוסופט רב־קו אגד מטרופולין כתר נייקי אדידס זארה קסטרו פוקס גולף לוטו פיס טוטו`).filter(x => !['גט', 'כתר', 'אפל', 'פיס', 'פוקס', 'גולף', 'מכבי', 'הפועל', 'עלית'].includes(x)),
 };
 /** harmless words that only look like one of the above with a prefix */
-export const FINE_HE = w('לחטוף מבזק המבזק');
+export const FINE_HE = w('שגוי שגויה שגויים שגויות לחטוף מבזק המבזק');
 /** the same as pieces of text, for things of more than one word */
 export const BAD_HE_TEXT = {
   'hate slogan': ['מוות ל', 'שייצאו מהארץ', 'לכו לעזה', 'שמאלנים בוגדים'], 'war, terror, the fallen': ['שבעה באוקטובר', 'שביעי באוקטובר'], 'death or illness wish': ['לך תמות', 'לכי תמותי', 'שתחטוף מחלה', 'הלוואי עליך סרטן', 'חולה נפש'],

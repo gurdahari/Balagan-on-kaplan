@@ -4,7 +4,7 @@ import { THREE, std, U, Q, atlasArray } from '../render/shared.js';
 import { GR } from '../phys/world.js';
 import { loadBitmap } from '../core/util.js';
 export const MK = { wall:0, glass:1, stain:2, scrape:3, crack:4, dent:5, hole:6, soot:7, board:8, plate:9, tape:10, spill:11 };
-/** layers of assets/tex/marks.webp (tools/textures/marks.py) */
+/** layers of assets/tex/damage.webp (tools/textures/marks.py) */
 export const LAYER = { flake:[0,1,2,3], breach:[4,5], star:6, long:7, bullet:[8,9], splash:[10,11], scrape:12, soot:13, wood:14, dent:15 };
 const S = 24, W = 16, TMP = new THREE.Vector3();
 export class Marks {
@@ -13,7 +13,7 @@ export class Marks {
     const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0]), 3)); q.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]), 3)); q.setIndex([0,1,2,0,2,3]); q.instanceCount = 0;
     const b = this.buf = new THREE.InstancedInterleavedBuffer(this.a, S, 1).setUsage(THREE.DynamicDrawUsage); 'ABCDEF'.split('').forEach((c, i) => q.setAttribute('i'+c, new THREE.InterleavedBufferAttribute(b, 4, i*4)));
     this.tex = { value:null }; const o = this.mesh = new THREE.Mesh(q, this.material()); o.name = 'marks'; o.frustumCulled = false; o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = 3; g.R.scene.add(o);
-    const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; this.tex.value = t; loadBitmap('assets/tex/marks.webp').then(m => { this.tex.value = atlasArray(m, 4, 4, low ? 128 : 256, false, 2); m.close?.(); }, () => null);
+    const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; this.tex.value = t; loadBitmap('assets/tex/damage.webp').then(m => { this.tex.value = atlasArray(m, 4, 4, low ? 128 : 256, false, 2); m.close?.(); }, () => null);
   }
   /** iA: x y z roll | iB: normal, kind | iC: half width, half height, birth, seed | iD: colour, level | iE: four numbers of the kind | iF: fades from this time on, layer, building + 1 (its real parts are shown: then a hole is a hole), one more number.
    *  wall: iE = depth where the core begins, where the hole begins, metres along the wall of a concrete column (999 none), kind of core (CORE in data/materials.js). glass: iE = point of the blow, depth of the pane behind the wall (-1: nothing behind it but the world), how it breaks (GLASS.how); iF.w = rim of the quad, with a building: how far it lies behind the wall */

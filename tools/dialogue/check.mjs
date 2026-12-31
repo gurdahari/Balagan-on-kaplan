@@ -7,9 +7,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import * as W from './words.mjs';
+import { threads } from './threads.mjs';
+import { ATOMS, events } from '../brain/atoms.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'game/data/dialogue');
+const FACTS = new Set([...ATOMS, ...events((await import('../../game/data/minds.js')).KINDS)].map(a => a.id));
 const arg = process.argv.slice(2), load = f => import(pathToFileURL(f).href), errors = [], notes = [];
-const err = (u, t) => errors.push(`${u.file} ${u.id}: ${t}`), note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
+const err = (u, t) => (/: real brand$/.test(t) ? notes : errors).push(`${u.file} ${u.id}: ${t}`) /* the owner wants real brands (docs/orders/brands.md): only a note, never in a shameful or criminal scene */, note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
 
 /** how far two texts are apart, 0 = the same, 1 = nothing in common */
 const apart = (a, b) => { let p = [...Array(b.length+1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j]+1, q[j-1]+1, p[j-1]+(a[i-1] !== b[j-1])); p = q; } return p[b.length]/Math.max(a.length, b.length, 1); };
@@ -23,8 +26,8 @@ const units = [], kinds = new Map(), talks = [], files = [], links = [];
 const tagged = (u, l) => { if (!Array.isArray(l) || l.length < 1 || l.length > 5) err(u, 'one to five tags'); else for (const x of l) if (!TAGS[x]) err(u, `unknown tag "${x}"`); };
 const push = (file, type, kind, id, he, en, o = {}) => units.push({ file, type, kind, id, he, en, o });
 const { CHANTS } = await load(path.join(ROOT, 'game/data/slogans.js')), { CAST, TAGS } = await load(path.join(DIR, 'cast.js'));
-const index = readFileSync(path.join(DIR, 'index.js'), 'utf8');
-for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'index.js').sort()) {
+const LISTS = readdirSync(DIR).filter(f => /^(index|talk\d+)\.js$/.test(f)), index = LISTS.map(f => readFileSync(path.join(DIR, f), 'utf8')).join('\n'); // talk1.js, talk2.js ... = lists of the writers
+for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && !LISTS.includes(f)).sort()) {
   if (!index.includes(`'./${file}'`)) errors.push(`${file} is missing in index.js`);
   let m; try { m = await load(path.join(DIR, file)); } catch (e) { errors.push(`${file}: does not load, ${e.message}`); continue; }
   files.push(file); for (const [a, b] of Object.entries(m.REPLY || {})) links.push([file, a, b]);
@@ -41,6 +44,7 @@ for (const file of readdirSync(DIR).filter(f => f.endsWith('.js') && f !== 'inde
     if (type === 'talk') { if (t.who.length < 2 || t.who.length > 4) err(T, 'a talk has 2 to 4 people'); for (const k of ['sex', 'age', 'camp']) if (t[k] && t[k].length !== t.who.length) err(T, `${k} needs one entry per person`); if (t.camp && !t.era) err(T, 'camp without era'); if (t.where && !W.WHERE.includes(t.where)) err(T, `where "${t.where}"`); if (t.lines.length < 3) err(T, 'too short for a talk'); if (t.rate !== undefined && !(t.rate >= 0 && t.rate <= 1)) err(T, 'rate is 0..1'); }
     t.lines.forEach((l, i) => { const solo = type === 'phone'; const [k, he, en, x = {}] = solo ? [0, ...l] : l; for (const y of Object.keys(x)) if (!W.TURN.includes(y)) err(T, `line ${i+1}: unknown option "${y}"`); if (!solo && !(k >= 0 && k < t.who.length)) err(T, `line ${i+1}: there is no person ${k}`); const other = solo ? 1 : t.who.length === 2 ? 1-k : -1; push(file, type, t.id, `${t.id}/${i+1}`, he, en, { who:[t.who[k]], sex:t.sex?.[k] || undefined, to:solo ? 'any' : other >= 0 ? t.sex?.[other] || undefined : 'any', age:t.age?.[k] || undefined, camp:t.camp?.[k] || undefined, era:t.era, ...x }); });
   }
+  threads(file, m.THREADS, err, push, note);
   for (const s of m.SPEECHES || []) {
     const S = { file, id:s.id }; if (!s.id || !s.who?.he || !s.who?.en || !s.sex) err(S, 'a speech needs id, who {he,en} and sex'); if (!s.camp || !s.era) err(S, 'a speech needs camp and era');
     const L = s.lines.filter(Array.isArray); if (L.length < 14 || L.length > 22) err(S, `${L.length} sentences, wanted are 14 to 22`); if (s.lines.length-L.length < 3) err(S, 'too few reactions of the crowd');
@@ -63,7 +67,7 @@ const strip = (x, set) => { if (set.has(x)) return x; for (let i = 1; i < 4 && i
 for (const u of units) {
   const { he, en, o, id } = u;
   if (ids.has(id)) err(u, `id is also used in ${ids.get(id)}`); ids.set(id, u.file);
-  if (typeof id !== 'string' || !/^[a-z0-9_]+(\/\d+)?$/.test(id)) err(u, 'id: small letters, digits and _');
+  if (typeof id !== 'string' || !/^[a-z0-9_]+([./]\w+)?$/.test(id)) err(u, 'id: small letters, digits and _');
   if (!o.song && !he) err(u, 'no Hebrew'); if (!en) err(u, 'no English'); if (!en || (!he && !o.song)) continue;
   if (he) {
     if (/["']/.test(he)) err(u, 'straight quote in the Hebrew, use ״ and ׳'); if (/\d/.test(he)) err(u, 'digits in the Hebrew, write the number as a word'); if (/[a-z]/i.test(he)) err(u, 'Latin letters in the Hebrew'); if (/ {2}|^ | $| [,!?]| \.(?!\.\.)/.test(heard(he)) || / {2}/.test(he)) err(u, 'stray space in the Hebrew');
@@ -91,6 +95,7 @@ for (const u of units) {
   if (o.mood !== undefined && !(o.mood >= 0 && o.mood <= 1)) err(u, 'mood is 0..1'); if (o.sex && !/^[mf]$/.test(o.sex)) err(u, 'sex is m or f'); if (o.to && !/^(m|f|any)$/.test(o.to)) err(u, 'to is m, f or any');
   if (o.camp && !/^(for|against)$/.test(o.camp)) err(u, 'camp is for or against'); if (o.camp && !o.era) err(u, 'camp without era'); if (o.era && ![2023, 2026].includes(o.era)) err(u, 'era is 2023 or 2026'); if (o.hour && !/^(day|night)$/.test(o.hour)) err(u, 'hour is day or night'); if (o.place && !W.PLACES.includes(o.place)) err(u, `place "${o.place}"`);
   if (o.who) { if (!Array.isArray(o.who)) err(u, 'who is a list'); else for (const x of o.who) if (!known.has(x)) err(u, `nobody is called "${x}"`); }
+  if (o.need !== undefined) for (const x of o.need.split(/[ |]/)) if (!FACTS.has(x.replace(/^!/, ''))) err(u, `need "${x}": there is no such fact in tools/brain/atoms.mjs`);
   if (o.tags) tagged(u, o.tags);
   if (o.reply && !u.replyOk) u.replyWant = o.reply;
 }
@@ -102,7 +107,7 @@ for (const u of units) if (u.type === 'line' && /^re_/.test(u.kind)) { if (!u.o.
 const norm = s => bare(s).replace(NIKUD, '').replace(/[^\u05D0-\u05EA]+/g, ' ').trim(), grams = s => { const g = new Set(), t = ` ${s} `; for (let i = 0; i+4 <= t.length; i++) g.add(t.slice(i, i+4)); return g; };
 const old = []; for (const [f, pick] of [['people.js', m => Object.values(m.BARKS).flat().map(x => x[0])], ['rally.js', m => [m.SHOVES, m.LIVE, m.COPS, m.JOIN.heckle, m.JOIN.answer, m.JOIN.angry, Object.values(m.SELL), Object.values(m.RALLIES).map(r => r.say)].flat(3)], ['mall.js', m => [Object.values(m.HI), Object.values(m.BUY), Object.values(m.GUARD), m.STROLL, m.TABLE, m.BUMPED, m.CALLS].flat(3)]]) pick(await load(path.join(ROOT, 'game/data', f))).forEach((he, i) => typeof he === 'string' && old.push({ file:f, id:String(i+1), he, type:'old', o:{} }));
 { const all = [...units.filter(u => u.he && u.type !== 'song'), ...old], G = all.map(u => grams(norm(u.he))), index = new Map();
-  G.forEach((g, i) => { if (g.size < 9) return; const hit = new Map(); for (const x of g) { const l = index.get(x); if (l) for (const j of l) hit.set(j, (hit.get(j) || 0)+1); } for (const [j, n] of hit) { const k = n/Math.min(g.size, G[j].size), J = n/(g.size+G[j].size-n); if (all[i].type === 'old' && all[j].type === 'old') continue; if (J > .62) err(all[j], `almost the same as ${all[i].file} ${all[i].id}: ${heard(all[i].he)}`); else if (J > .33 || (k > .72 && Math.min(g.size, G[j].size) > 14)) note(all[j], `close to ${all[i].file} ${all[i].id} (${J.toFixed(2)}): ${heard(all[j].he)}  //  ${heard(all[i].he)}`); } for (const x of g) (index.get(x) || index.set(x, []).get(x)).push(i); });
+  G.forEach((g, i) => { if (g.size < 9) return; const hit = new Map(); for (const x of g) { const l = index.get(x); if (l) for (const j of l) hit.set(j, (hit.get(j) || 0)+1); } for (const [j, n] of hit) { const k = n/Math.min(g.size, G[j].size), J = n/(g.size+G[j].size-n); if (all[i].type === 'old' && all[j].type === 'old' || all[i].type !== 'line' && all[i].kind === all[j].kind && all[i].file === all[j].file) continue; if (J > .62) err(all[j], `almost the same as ${all[i].file} ${all[i].id}: ${heard(all[i].he)}`); else if (J > .33 || (k > .72 && Math.min(g.size, G[j].size) > 14)) note(all[j], `close to ${all[i].file} ${all[i].id} (${J.toFixed(2)}): ${heard(all[j].he)}  //  ${heard(all[i].he)}`); } for (const x of g) (index.get(x) || index.set(x, []).get(x)).push(i); });
   const E = new Map(); for (const u of units) { if (!u.en || u.type === 'song') continue; const k = u.en.toLowerCase().replace(/[^a-z ]/g, '').trim(); if (k.length > 14 && E.has(k)) err(u, `same English as ${E.get(k)}`); E.set(k, u.id); } }
 
 // ---------------------------------------------------------------- the two camps: rows, turns and words, by political side

@@ -1,0 +1,73 @@
+; Windows installer: for the signed-in user only (no administrator needed), Hebrew and English. Called by build.mjs with SRC, OUT, VER, ICON, LIST, MB
+Unicode true
+SetCompressor /SOLID lzma
+SetCompressorDictSize 64
+!include "MUI2.nsh"
+!define NAME "GTA TEL AVIV"
+!define EXE "GTA TEL AVIV.exe"
+!define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\GTA TEL AVIV"
+Name "${NAME}"
+OutFile "${OUT}"
+InstallDir "$LOCALAPPDATA\Programs\GTA TEL AVIV"
+InstallDirRegKey HKCU "Software\GTA TEL AVIV" "dir"
+RequestExecutionLevel user
+ManifestDPIAware true
+VIProductVersion "${VER}.0"
+VIAddVersionKey "ProductName" "${NAME}"
+VIAddVersionKey "FileDescription" "${NAME} Setup"
+VIAddVersionKey "FileVersion" "${VER}"
+VIAddVersionKey "ProductVersion" "${VER}"
+VIAddVersionKey "LegalCopyright" "Unofficial fan game"
+!define MUI_ICON "${ICON}"
+!define MUI_UNICON "${ICON}"
+!define MUI_ABORTWARNING
+!define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "Hebrew"
+!insertmacro MUI_LANGUAGE "English"
+LangString RUNNING ${LANG_HEBREW} "המשחק פתוח. יש לסגור אותו ואז ללחוץ על ניסיון חוזר."
+LangString RUNNING ${LANG_ENGLISH} "The game is running. Close it, then press Retry."
+Section "Game"
+  again:
+  ClearErrors
+  Delete "$INSTDIR\${EXE}"
+  IfErrors 0 free
+  IfFileExists "$INSTDIR\${EXE}" 0 free
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(RUNNING)" IDRETRY again
+  Abort
+  free:
+  !define PUT
+  !include "${LIST}"
+  !undef PUT
+  WriteUninstaller "$INSTDIR\uninstall.exe"
+  WriteRegStr HKCU "Software\GTA TEL AVIV" "dir" "$INSTDIR"
+  CreateShortCut "$SMPROGRAMS\GTA TEL AVIV.lnk" "$INSTDIR\${EXE}"
+  CreateShortCut "$DESKTOP\GTA TEL AVIV.lnk" "$INSTDIR\${EXE}"
+  WriteRegStr HKCU "${UNKEY}" "DisplayName" "${NAME}"
+  WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VER}"
+  WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\${EXE}"
+  WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"
+  WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
+  IntOp $0 ${MB} * 1024
+  WriteRegDWORD HKCU "${UNKEY}" "EstimatedSize" $0
+SectionEnd
+; only what the installer wrote is deleted, folder by folder; saved games stay in %APPDATA%\GTA TEL AVIV
+Section "Uninstall"
+  !define CUT
+  !include "${LIST}"
+  !undef CUT
+  Delete "$INSTDIR\uninstall.exe"
+  SetOutPath "$TEMP"
+  RMDir "$INSTDIR"
+  Delete "$SMPROGRAMS\GTA TEL AVIV.lnk"
+  Delete "$DESKTOP\GTA TEL AVIV.lnk"
+  DeleteRegKey HKCU "${UNKEY}"
+  DeleteRegKey HKCU "Software\GTA TEL AVIV"
+SectionEnd

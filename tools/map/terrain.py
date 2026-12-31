@@ -2,17 +2,25 @@
 Every ground triangle is later cut along this grid, so T(x,y) is exactly the height of the ground mesh. Game level 0 = 20 m above sea level."""
 import os, sys, pickle, collections, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gis
+import gis, region
 from PIL import Image
-W = os.environ.get('WORK', '/tmp/claude-0/s/565722510795/scratchpad/work/'); CELL = 32.; H0 = 20.; X0, Y0 = -1440., -960.; NX, NY = 86, 73        # nodes; covers x..1280 y..1344
-_t = None
+W = os.environ.get('WORK', region.R['work']); CELL = 32.; H0 = 20.; X0, Y0, NX, NY = region.R['grid']        # nodes
+_t = _c = None
+def coast():
+    """zones and fine heights along the sea (coast.py), None where there are none"""
+    global _c
+    if _c is None: p = W+'coast.pkl'; _c = pickle.load(open(p, 'rb')) if not region.CENTRE and os.path.exists(p) else {}
+    return _c or None
 def grid():
     global _t
     if _t is None: _t = pickle.load(open(W+'terrain.pkl', 'rb'))
     return _t
 def T(x, y):
     g = grid(); fx = min(max((x-X0)/CELL, 0), NX-1.001); fy = min(max((y-Y0)/CELL, 0), NY-1.001); i, j = int(fx), int(fy); fx -= i; fy -= j; a, b, c, d = g[j, i], g[j, i+1], g[j+1, i], g[j+1, i+1]
-    return float(a+fx*(b-a)+fy*(c-a)) if fx+fy < 1 else float(d+(1-fx)*(c-d)+(1-fy)*(b-d))
+    h = float(a+fx*(b-a)+fy*(c-a)) if fx+fy < 1 else float(d+(1-fx)*(c-d)+(1-fy)*(b-d)); K = coast()
+    if K and K['tx'][j, i]:                              # the finer heights of the coast, as in City.fine
+        q = K['tf'][K['tx'][j, i]-1]; u, v = fx*8, fy*8; i, j = int(u), int(v); u -= i; v -= j; a, b, c, d = int(q[j, i]), int(q[j, i+1]), int(q[j+1, i]), int(q[j+1, i+1]); h += (a+u*(b-a)+v*(c-a) if u+v < 1 else d+(1-u)*(c-d)+(1-v)*(b-d))/100
+    return h
 def build():
     im = np.array(Image.open(gis.G+'topo_all.png').convert('RGB')).astype(int); B = gis.layer(513); S = []; bands = collections.defaultdict(list)
     def col(x, y):

@@ -29,7 +29,7 @@ export class Events {
 
   // ------------------------------------------------------------------ the game
   attach(g) {
-    this.g = g; const on = (e, f) => g.on(e, f), at = (n, x, z, y = 1, k, o) => this.fire(n, { x, y:g.city.T(x, z)+y, z, k, ...o });
+    this.g = g; g.phys.heard = h => this.heard(h); const on = (e, f) => g.on(e, f), at = (n, x, z, y = 1, k, o) => this.fire(n, { x, y:g.city.T(x, z)+y, z, k, ...o });
     on('crash', (c, e) => this.crash(c, e)); on('smash', (kind, x, z, v) => { this.last = { x, z, t:g.time }; });
     on('stun', e => this.fire('boom.stun', { ...e, y:e.y ?? g.city.T(e.x, e.z)+.3 })); on('jet', e => this.fire('jet', { ...e, key:e.id ?? 'jet' })); on('fire', e => this.fire('fire', { ...e, key:e.id ?? 'fire' })); on('bang', e => this.fire('bang', e));
     on('hurt', d => { if (d > 6) this.fire('voice.pain', { sex:'m', id:3, k:clamp(d/40), vol:.7 }); });
@@ -42,7 +42,7 @@ export class Events {
   }
   /** parked cars cry for a while */
   alarm(c, s = 14) { c.alarmT = this.g.time+s; this.fire('alarm', { key:c, on:true, x:c.x, y:c.y+.8, z:c.z }); this.g.after(s, () => this.fire('alarm', { key:c, on:false })); }
-  stuff(it) { const n = String(it?.kind || it?.o?.brk || it?.brk || it?.name || it || ''); if (MADE[n]) return MADE[n]; for (const k in MADE) if (n.toLowerCase().includes(k)) return MADE[k]; return 'stone'; }
+  stuff(it) { const n = String(typeof it === 'string' ? it : it?.o?.brk || it?.o?.K?.name || it?.brk || it?.name || it?.kind || ''); if (MADE[n]) return MADE[n]; for (const k in MADE) if (n.toLowerCase().includes(k)) return MADE[k]; return 'stone'; }
   /** contacts of loose things and falling bodies; vehicles come through crash(). Bodies say what they are made of in userData.mat */
   heard(hits) {
     if (!hits.length || !this.A.ready) return; const now = this.A.ctx.currentTime; let n = 0;

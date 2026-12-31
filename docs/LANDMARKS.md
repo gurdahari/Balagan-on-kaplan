@@ -1,6 +1,6 @@
 # Hand-modelled places
 
-Loader: `game/js/world/landmarks.js`. File: `game/assets/landmarks/<id>.pack.json` (written with `tools/pack.py: write_pack(path, meta, buffers)`), listed in `game/assets/landmarks/index.json` (`["azrieli","habima",...]`).
+Loader: `game/js/world/landmarks.js`. File: `game/assets/landmarks/<id>.pack.json` (written with `tools/pack.py: write_pack(path, meta, buffers)`), listed in `game/assets/landmarks/index.json` (`["azrieli","habima",...]`). A place comes when the camera is nearer than its own distance (tall or wide = earlier) and goes again; until then its `far` parts stand there: they and the lists of all parts lie in `far.pack.json`, which `node tools/landmarks/far.mjs` makes out of all packs. Run it after every change of a pack (`tools/publish/stage.sh` does it too), and `tools/map/quarters.py` when `replaces` has changed. Static parts of all places are drawn together (`render/multi.js`); only what turns or belongs to the life inside is a mesh of its own (`L.parts`).
 
 Axes: three.js, metres, **X = east, Y = up, Z = south** (map y north = -Z). `origin` = `[map x, map y, absolute height]` of local (0,0,0).
 Map coordinates and real footprints: `tools/map/sources.py` (`buildings(area)`, `LAND`, `AT`), ground height `tools/map/terrain.py: T(x, y)`, aerial photo crops for reference `tools/map/aerial.py`, plan drawing `tools/map/plan.py`.
@@ -20,7 +20,7 @@ buffers (indices of a part are relative to its `v0`)
 * kind `plain`: `l` = 0 matt, 1 satin, 2 metal, 3 chrome, 4 polished stone/gloss.   kind `glass`: transparent, tinted by colour.   kind `glow`: lamps and lit signs (bright at night, indoors always).
 
 Quality bar: recognisable at first sight to someone who lives there, correct proportions, crisp edges with small bevels or trims, enough depth (columns, mullions, ledges, soffits, railings, light strips), no flicker (no coplanar faces, at least 2 cm apart), counter-clockwise faces seen from outside, max ~250k triangles near + ~8k far per place.
-No logos and no advertising of real companies; shop names inside places are invented unless `places.json` knows them. No portrait of a real person. No copy of a protected artwork: put an original sculpture in its place.
+Real shops with their real names and marks (`game/data/brands.js`, switch `BRANDS.real`); an invented name only where nothing is known. No portrait of a real person. No copy of a protected artwork: put an original sculpture in its place.
 
 Look at it: `node tools/test/live.mjs 8790 'manual&id=<id>'`, then `curl 'localhost:8790/reload?page=dev/model.html'` and `curl 'localhost:8790/shot?out=/abs/file.png&cam=x,y,z,tx,ty,tz,fov,hour,clear'` (local coordinates of the first id). Use your own port; stop it with `/quit`. The computer is shared by several people: one browser each, no loops of pictures, every command under a minute.
 

@@ -2,7 +2,7 @@
 //
 //   source -> gain -> (low-pass) -> panner -> bus [ in -> low-pass -> duck -> level ] -> master -> ears -> glue -> limiter
 //                 \-> echo of the place (space.js) ----------------------------------/
-import { base, loadJSON, clamp } from '../core/util.js';
+import { base, loadJSON, b64, clamp } from '../core/util.js';
 import { MIX, VOICES } from '../../data/sound.js';
 import { Space } from './space.js';
 import { Events } from './events.js';
@@ -11,6 +11,8 @@ export { KIND };
 /** outside things are dulled in a closed car and indoors; the rest belongs to the player */
 export const OUTSIDE = ['world', 'cars', 'crowd', 'voice', 'amb'], INSIDE = ['body', 'ui', 'music', 'radio'];
 const GROUP = { world:'sfx', cars:'sfx', body:'sfx', ui:'sfx', crowd:'town', amb:'town', voice:'voice', music:'music', radio:'music' }, ALIAS = { out:'world', sfx:'body' }, WORLD = [...OUTSIDE, 'body', 'radio'];
+/** a file that need not exist: asked for once, null if it is not there */
+export const maybe = u => fetch(new URL(u, base)).then(r => r.ok ? r.json() : null).catch(() => null);
 const SMALL = 3e6;                                                  // decoded sounds above this many bytes may be thrown away again
 
 /** a running sound that can be moved and changed; while it is silent it costs nothing */
@@ -40,7 +42,7 @@ export class Sound {
   /** must be called from a click or key press */
   async start() {
     if (this.ctx) { if (!this.asleep) this.ctx.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.build(new C({ latencyHint:'interactive' }));
-    try { this.idx = await loadJSON('assets/audio/audio.json'); this.pack = await loadJSON('assets/audio/sfx.pack.json').catch(() => null); Object.assign(this.idx, await loadJSON('assets/voice/crowd.json').catch(() => null)); this.ready = true; this.onready?.(); for (const f of this.wait || []) f(); this.wait = null; } catch (e) { console.warn('audio', e); }
+    try { const [idx, pack, crowd] = await Promise.all([loadJSON('assets/audio/audio.json'), maybe('assets/audio/sfx.pack.json'), maybe('assets/voice/crowd.json')]); this.idx = { ...idx, ...crowd }; this.pack = pack; this.ready = true; this.onready?.(); for (const f of this.wait || []) f(); this.wait = null; } catch (e) { console.warn('audio', e); }
   }
   /** calls f now or as soon as the sounds can be played */
   when(f) { if (this.ready) f(); else (this.wait ||= []).push(f); }
@@ -70,10 +72,12 @@ export class Sound {
   sleep(on) { this.asleep = on; try { on ? this.ctx?.suspend?.() : this.ctx?.resume?.(); } catch {} }
 
   // ------------------------------------------------------------------ files
+  /** in the published game what is always heard together (all voices of one chant) lies in one file: tools/publish/pack_sounds.py */
+  shelf(url) { const S = this.files ||= {}; return S[url] ||= loadJSON(url).finally(() => setTimeout(() => { delete S[url]; }, 20000)); }
   get(name) {
     if (this.buf[name]) return this.buf[name]; const e = this.idx[name]; if (!e || !this.ctx) return Promise.resolve(null); const keep = b => { if (b && b.length*b.numberOfChannels*4 > SMALL) this.big.set(name, performance.now()); return b; };
-    if (this.pack?.[name]) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
-    return this.buf[name] = fetch(new URL('assets/audio/' + e.file, base)).then(r => r.arrayBuffer()).then(b => this.ctx.decodeAudioData(b)).then(keep).catch(() => { this.buf[name] = null; return null; });
+    if (this.pack?.[name] && !/voice\//.test(this.idx[name]?.file)) { const s = atob(this.pack[name]), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return this.buf[name] = this.ctx.decodeAudioData(u.buffer).then(keep).catch(() => null); }
+    return this.buf[name] = (e.pack ? this.shelf('assets/'+e.pack).then(d => b64(d[name]).buffer) : fetch(new URL('assets/audio/' + e.file, base)).then(r => r.arrayBuffer())).then(b => this.ctx.decodeAudioData(b)).then(keep).catch(() => { this.buf[name] = null; return null; });
   }
   preload(list) { if (!this.ready) { this.when(() => this.preload(list)); return; } let i = 0; const f = () => { for (let k = 0; k < 3 && i < list.length; k++) this.get(list[i++]); if (i < list.length) setTimeout(f, 60); }; f(); }
 

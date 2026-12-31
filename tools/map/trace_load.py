@@ -1,5 +1,5 @@
 """Hand-traced streets (trace/*.json, see docs/TRACE_FORMAT.md) as shapely objects."""
-import os, json, glob, shapely
+import os, json, glob, shapely, region
 from shapely.geometry import Polygon, LineString
 from shapely.ops import unary_union
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trace')
@@ -8,7 +8,7 @@ def pl(o):
     return p if p.geom_type in ('Polygon', 'MultiPolygon') else unary_union([g for g in getattr(p, 'geoms', []) if g.geom_type in ('Polygon', 'MultiPolygon')])
 def load():
     R = dict(region=[], road=[], area=[], xw=[], line=[], lane=[], arrow=[], bay=[], wall=[], obj=[], low=[], lowlane=[], files=[])
-    for f in sorted(glob.glob(D+'/*.json')):
+    for f in sorted(glob.glob(D+'/*.json')) if region.CENTRE else []:
         try: j = json.load(open(f))
         except Exception as e: print('skipping', f, e); continue
         R['files'].append(j.get('name', f)); R['region'] += [pl({'r': r}) for r in ([j['region']] if j.get('region') else [])+j.get('regions', []) if len(r) > 2]

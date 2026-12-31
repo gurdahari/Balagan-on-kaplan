@@ -1,0 +1,25 @@
+cafe|בית קפה,הקפה הקרוב,קפה|a cafe,the coffee shop
+restaurant|מסעדה,מקום לאכול,מסעדה טובה|a restaurant,somewhere to eat
+falafel|פלאפל,חומוס,שווארמה|falafel,a hummus place
+bar|בר,פאב|a bar,a pub
+kiosk|קיוסק,פיצוצייה|a kiosk
+market|סופר,מכולת,סופרמרקט|a supermarket,a grocery shop
+pharm|בית מרקחת,סופר פארם|a pharmacy,a drugstore
+bakery|מאפייה|a bakery
+hair|ספר,מספרה|a barber,a hairdresser
+clothes|חנות בגדים|a clothes shop
+books|חנות ספרים|a bookshop
+bank|בנק,כספומט|a bank,an atm,a cash machine
+wc|שירותים,השירותים|a toilet,the restroom,the bathroom
+stop|תחנת אוטובוס,התחנה,אוטובוס|a bus stop,the bus stop
+police|תחנת משטרה,המשטרה|the police station
+hospital|בית חולים,מיון|the hospital,the emergency room
+kaplan|קפלן,ההפגנה|kaplan,the protest
+azrieli|עזריאלי,מגדלי עזריאלי,הקניון|azrieli,the mall
+habima|הבימה,התיאטרון|habima,the theatre
+dizengoff|דיזנגוף,כיכר דיזנגוף|dizengoff,dizengoff square
+rothschild|רוטשילד,שדרות רוטשילד|rothschild,rothschild boulevard
+sarona|שרונה|sarona
+ibngabirol|אבן גבירול|ibn gabirol
+home|הבית שלי,הביתה|my home,home
+sea|הים,החוף|the sea,the beach

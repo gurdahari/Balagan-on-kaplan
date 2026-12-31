@@ -1,22 +1,25 @@
-# Handover: things (what people hold, wear, throw, fight with)
+# Handover: things (what people hold, wear, throw; what stands in the street; real names)
 
-State: work stopped in the middle because the usage limit was near. The pack is valid and usable, but holds **25 of 160** items.
+State 31 Dec 2026. The pack holds 238 items (`game/assets/things/things.pack.json`, labels `things.webp`), drawn by `js/actors/things.js`.
+Vehicles in company colours: see [vehicles.md](vehicles.md). List of the real brands: `game/data/brands.js` (`list` = shops, `things` = brands of things), signs in `tools/map/logos/png`.
 
-## Done (in `game/assets/things/things.pack.json`, 1.0 MB, and `things.webp`, 136 kB)
-- Guns: pistol revolver smg shotgun rifle marksman taser flaregun paintgun gas_launcher; loose: mag_pistol mag_rifle shell_box casing.
-- Bottles and cups: beer_bottle beer_green wine_bottle arak_bottle water_bottle soda_bottle can coffee_cup juice_cup tumbler mug.
-- Every one was looked at from two sides; only pistol, smg and paintgun were looked at with the hero's hands.
+## Things of the street (`js/world/street.js`, `js/world/props.js`, pictures `assets/tex/street.webp` + `street.json`)
+One sheet of 2048 x 2048 with all printed faces, one material (`Street.mat`), one draw call per kind of thing. Made by `tools/street/sheet.py [preview.png]`; the slots and their cells are in `street.json`.
+- **What there is:** 17 posters + a plain one at bus stops and billboards, line boards with the real street name, cash machines (Leumi, Hapoalim, Mizrahi-Tefahot, FIBI, Discount, general), fridges (Coca-Cola, Neviot, Pepsi), ice cream chests (Nestle, Strauss),
+  booths of Mifal HaPais and newspaper kiosks, red mail boxes and parcel lockers of Israel Post, BoxIt lockers, cabinets of the electricity company and Bezeq, bins and cages with their labels, parking signs, totems of Metrofun and of the scooter bays, parasols with seven beer and cola brands, red Coca-Cola napkin holders.
+- `pic(p, slot, x, y, z, w, h, yaw, { k, lit, on })` puts a cell on a model (5th parameter of the models in `props.js`). `choose(name, thing)` picks picture and shape by the place, `t.vv` = shape, `t.v` = picture.
+- **Beside the doors of shops** (`Props.fronts`): cash machines at every bank and where the map has one, fridges and ice cream chests at kiosks, markets and cheap kitchens (`COLD` = share per kind of shop), mail box and locker at the post office. They keep clear of the doors; the terraces plan around them.
+- Surfaces 62 and 63 of the world material (`ground.js`) are smooth paint and dark glass without a picture; the props used the plaster picture before and looked like stone.
+- **Parasols and napkin holders:** `js/world/dining.js`. **Shopping bags:** cells `BAGS` in `tools/things/labels.py`, `bagOf()` in `js/actors/ways.js` (cell 200 + i of a held `shopping_bag`).
+- **Switch:** `BRANDS.real = false` hides every picture with a brand (`plain` in `street.json`: -1 = nothing, else the neutral cell) and gives plain bags. The labels on bottles, cans and boxes of `things.webp` and names in texts have no plain version.
 
-## Open (nothing modelled yet)
-The complete list with the exact names is `WANT` in `tools/things/build.py`; `build.py list` prints what is missing.
-Whole groups are open: police, hitting, street, protest and media, everyday, food, memory, worn on the head, worn on the body.
-`docs/THINGS.md` (the document the task asked for) is not written. Not done either: red back-face render, a look at LOD 1, loading the pack in the real game, hats tried on avatars.
+## Real names in texts
+Commercials on television (Wolt, Coca-Cola, Leumi, Gett, Neviot, with their marks), menus (Coca-Cola, Goldstar, Elite Arak), the bank on the phone, the letters at home (Israel Electric, municipality, Mei Avivim), the football match on television, the volunteer medics at an accident (United Hatzalah), the Wolt scooters of the missions, and the firms on office floors, lobby boards and in talk about work (`FIRMS` in `data/citylogic.js`).
+Invented on purpose stay: law firms, architects, dentists, clinics, massage, driving schools (surnames, bodies), the channels and radio stations of the game (they bring invented and political news), the towing firm of chapter 1 and everything else in missions, the goofy goods of the shopping channel.
+**Left because they are recorded** (`assets/voice/voice.json`): the scene about the hired scooter called "Move": `sc_zuz_ejeil h7kns zi3d1 3k9kz lmwh5 u7i6o tisjq zy6k6 i64dj` (`data/scenes/quarrels.js`).
 
-## Known faults (`build.py check` reports 6 problems)
-- pistol, taser, flaregun: about 1 % of the LOD 0 triangles look against their normals (not investigated; probably small bevels). May show as dark specks.
-- LOD 1 over the budget of 300 triangles: marksman 493, revolver 334, rifle 333.
-- LOD 0 over the budget of 2200: rifle 2596, marksman 2686, paintgun 2410, gas_launcher 2256, shotgun 2212. water_bottle 994 (budget 900).
-- Black guns look rather dark in the preview light. Wood on the revolver grip had dark blotches from baked shade; not looked at again after the last change.
+## Rules
+Real names only where nothing shameful, criminal or political happens. New marks only from public repositories, npm packages or the brand's own page, otherwise drawn by hand and noted as `drawn`; Wikimedia is closed for programs.
 
 ## Format (`balagan-pack-1`, read with `loadPack`)
 Buffers shared by all items: `p` i16x3, `n` i8x3, `c` u8x3 (sRGB, ambient occlusion multiplied in), `m` u8 material id, `uv` u16x2 (/65535), `ix` u16.
@@ -36,7 +39,7 @@ Item space: origin = centre of the right hand's grip, +Y towards the thumb, +Z w
 Python with numpy, scipy, shapely, numba, mapbox_earcut, pillow with raqm (was `$S/work/venv/bin/python`, S = the session scratch folder). No Blender needed.
 ```
 cd tools/things
-python build.py make [names]    # model into the cache; all 25 take about a minute
+python build.py make [names]    # model into the cache
 python build.py labels          # things.webp
 python build.py pack            # collects EVERYTHING that is in the cache, so run make for all items first
 python build.py check           # exit code 1 while there are problems
@@ -49,9 +52,3 @@ python prof.py names            # triangles per piece
 ## Files
 `kit.py` modelling kit, `bake.py` shade, welding, item class, `labels.py` pictures, `guns.py`, `bottles.py`, `build.py`, `view.py`, `prof.py`, `hand.py`, `fonts.py`.
 New item: a function with `@item(name, mass, 'tags', 'box|cyl|ball')` in one of the modules listed in `build.py` (`police melee street protest daily food head body` are loaded as soon as the files exist).
-
-## Worked out for the next items (from the clips in `tools/characters`)
-- Two-handed hitting (`two` in clips_fight.py): left hand .145 below the right one, shaft from y -.24 to +.62. One hand (`stick`): -.10 to +.60.
-- broom: brush at y -1.305, wide along X, top at +.10, grip2 (0,-.22,0). Signs: grip2 (0,-.33,0), pole -.58 to +1.02. Big flag: pole -.25 to +1.35.
-- Long guns: bore about +.10 above the grip, left hand near (0, .05, .33). Drum: origin = centre of the skin, radius .20. Phone and book: screen or pages face -Z.
-- Plan: guitar held by the neck (body at y +.52), pan with its bottom to +Z, matkot and golf club face along X, shield with its normal along +Z at z +.07.

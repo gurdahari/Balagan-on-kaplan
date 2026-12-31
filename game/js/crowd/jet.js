@@ -32,6 +32,8 @@ export class Cannon {
   clear() { this.fire(null); const c = this.car; if (c?.view && c !== this.g.player.car) { c.view.dispose(); c.view = null; } this.car = null; this.go = null; this.wet?.clear(); if (this.beam) this.beam.o.visible = false; this.off = 9; }
   /** opens the jet at a spot, null closes it; the aim wanders around the spot by itself */
   fire(at) { if (at) { this.at = at; if (!this.on) { this.on = true; this.t = 0; this.beam ||= new Beam(this.g); this.wet ||= new Wet(this.g); this.ax = at.x; this.az = at.z; } } else if (this.on) { this.on = false; this.off = 0; this.g.emit('jet', { id:'cannon', x:this.ix, y:this.iy, z:this.iz, on:false }); } }
+  /** does the water come down within r metres of a point? */
+  wets(x, z, r) { return this.on && this.t > this.T && dist2(this.ix, this.iz, x, z) < r*r; }
   /** muzzle in the world for the present turn of the turret */
   muzzle(c) { const v = c.v, yaw = c.yaw = v ? Math.atan2(v.fx, v.fz) : c.yaw, X = v?.ix ?? c.ix ?? c.x, Y = v?.iy ?? c.iy ?? c.y, Z = v?.iz ?? c.iz ?? c.z, a = c.aimYaw || 0, mz = PIV[2]+Math.cos(a)*(MUZ[2]-PIV[2]), mx = Math.sin(a)*(MUZ[2]-PIV[2]), s = Math.sin(yaw), k = Math.cos(yaw); this.mx = X+k*mx+s*mz; this.my = Y+MUZ[1]; this.mz = Z-s*mx+k*mz; }
   update(dt) {
@@ -45,13 +47,13 @@ export class Cannon {
   /** those whom the water hits turn their backs, are pushed away or lose their footing */
   hits(X, Y, Z) {
     const g = this.g, C = this.r.crowd, W = C.flow, T = C.t, Q = this.Q, dx = this.dx, dz = this.dz, n = C.find(X+dx, Z+dz, 2.6, Q); let down = 0; this.fell -= .1; for (let i = 0; i < n; i++) { const a = Q.i[i], s = C.st[a]; if (s === OFF || C.camp[a] > 1) continue; C.busy[a] = 0; const px = C.px(a), pz = C.pz(a), ex = px-X, ez = pz-Z, d = Math.hypot(ex, ez); if (d < 1.3 && this.fell <= 0 && !down && rnd() < .10) { down = 1; this.fell = 2.2; const p = C.up[a] ? C.full.find(q => q.crowd === a) : C.raise(a); if (p) { C.leave(p); p.keep = false; g.people.down(p, [dx*3.4, 1.1, dz*3.4], [dz*1.6, 0, -dx*1.6]); } continue; }
-      if (s === RUN && C.tm[a] > T+.6) continue; if (rnd() < .3 && C.role[a] < .5 && d > .8) { W.hold(a, 1.2+rnd(), px+dx, pz+dz, MV.shield+1); continue; } W.run(a, X, Z, 1.4+rnd()*2.2, dx+ex*.25+(rnd()-.5)*.5, dz+ez*.25+(rnd()-.5)*.5); }
+      if (s === RUN && C.tm[a] > T+.6) continue; if (rnd() < .3 && C.role[a] < .5 && d > .8) { W.hold(a, 1.2+rnd(), px+dx, pz+dz, MV.wet+1); continue; } W.run(a, X, Z, 1.4+rnd()*2.2, dx+ex*.25+(rnd()-.5)*.5, dz+ez*.25+(rnd()-.5)*.5); }
     if (n && T > (this.w2 || 0)) { this.w2 = T+1.1; W.wave(X+dx*2, Z+dz*2, 7, .75); } const p = g.player, px = p.pos.x-X, pz = p.pos.z-Z, d = Math.hypot(px, pz); if (p.alive && !p.hero.rag && d < 3.4) { if (p.car) g.rig.kick(.04); else { g.rig.kick(.07); if (d < 1.5 && this.fell < 1.6 && rnd() < .16) { this.fell = 3; p.fall([dx*3.6, 1.2, dz*3.6], 0, [dz*1.5, 0, -dx*1.5]); } else { p.vx += dx*1.5; p.vz += dz*1.5; } } }
   }
   /** slowly along: this.go = { x, z, v } */
   drive(dt) {
     const c = this.car, v = c.v, o = this.go; if (!o) { if (v && !v.parked) { v.input.throttle = 0; v.input.brake = 1; } return; } const x = v ? v.x : c.x, z = v ? v.z : c.z, yaw = v ? Math.atan2(v.fx, v.fz) : c.yaw, dx = o.x-x, dz = o.z-z, d = Math.hypot(dx, dz), e = wrap(Math.atan2(dx, dz)-yaw), sp = d < 1 ? 0 : o.v;
-    if (!v) { if (sp) { c.yaw = yaw+clamp(e, -dt*.5, dt*.5); c.x += Math.sin(c.yaw)*sp*dt; c.z += Math.cos(c.yaw)*sp*dt; this.g.cars.ground(c); } return; }
+    if (!v) { if (sp) { c.yaw = yaw+clamp(e, -dt*.5, dt*.5); c.x += Math.sin(c.yaw)*sp*dt; c.z += Math.cos(c.yaw)*sp*dt; if (c.x > 597 && c.z < -62) { c.y = this.r.crowd.level(c.x, c.z); c.nx = c.nz = 0; c.ny = 1; } else this.g.cars.ground(c); } return; }
     v.parked = false; v.engineOn = true; const I = v.input, err = sp-v.vlong; I.steer = clamp(e*1.6, -1, 1); I.throttle = sp ? clamp(err*.5, 0, .7) : 0; I.brake = !sp || err < -.4 ? clamp(sp ? -err*.6 : 1, 0, 1) : 0; I.hand = sp ? 0 : 1; v.body.wakeUp?.(); c.moved = true;
   }
 }

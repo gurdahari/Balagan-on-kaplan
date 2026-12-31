@@ -1,40 +1,69 @@
-"""Pack the rendered plant cards into leaves.webp + leaves.json.
+"""Pack the rendered foliage pictures: leaves.webp (colour + cut-out), leaves_n.webp (leaf normals + rank in the light), leaves.json (where each picture lies).
 
-  python leaves_pack.py preview [names..]    cards over a neutral backdrop
-  python leaves_pack.py pack
+  python leaves_pack.py preview OUT.png [names..]    pictures over a sky-coloured backdrop
+  python leaves_pack.py
 """
 import json, os, sys
 sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from texlib import *
-from plants import CARDS, ORDER, RECT
+from plants import CARDS
 
 WORK = os.environ.get('TEX_WORK', '/tmp/claude-0/s/565722510795/scratchpad/tex')
 OUT = os.environ.get('TEX_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/assets/tex'))
-GLOSS = dict(ficus_a=0.030, ficus_b=0.030, ficus_c=0.030, hibiscus=0.028, potted_ficus=0.045, strelitzia=0.022, palm_date=0.02, palm_fan=0.02)
+R = 2048
+
+
+def fit(q, w, h):
+    from PIL import Image
+    g = lambda c: np.asarray(Image.fromarray(c.astype(np.float32)).resize((w, h), Image.BOX))
+    return g(q) if q.ndim == 2 else np.stack([g(q[..., i]) for i in range(q.shape[2])], -1)
 
 
 def finish(name):
-    """-> premultiplied linear colour, alpha at the final size"""
+    """-> linear colour * alpha, alpha, normal * alpha, rank * alpha at the final size. Rank: 0 = the leaf lies deepest in the shade of the others, 1 = on top;
+    evenly spread, so the game can put any share of the leaves into the sun"""
     z = np.load(f'{WORK}/leaf/{name}.npz')
+    c = CARDS[name]
+    w, h = c['px'] if isinstance(c['px'], tuple) else (c['px'], c['px'])
     a = np.clip(z['a'].astype(np.float32), 0, 1)
     ia = 1 / np.maximum(a, 1e-3)[..., None]
     alb = z['alb'].astype(np.float32) * ia
-    irr = z['irr'].astype(np.float32) * ia[..., 0]
+    irr = np.clip(z['irr'].astype(np.float32) * ia[..., 0], 0, 1.6)
     n = z['nrm'].astype(np.float32)
     n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-4)
-    L = np.array([-0.30, 0.78, 0.55]) / np.linalg.norm([0.30, 0.78, 0.55])
-    d = np.clip(n @ L.astype(np.float32), 0, 1)
-    H = L + np.array([0, 0, 1.0])
-    H /= np.linalg.norm(H)
-    sp = np.clip(n @ H.astype(np.float32), 0, 1) ** 14
-    ao = np.clip(irr / 1.12, 0, 1.15) ** 1.15
-    c = alb * (ao * (0.80 + 0.34 * d))[..., None] + (GLOSS.get(name, 0.012) * sp * ao)[..., None] * np.array((0.95, 1.0, 1.0), np.float32)
-    c = np.clip(c, 0, 1) * a[..., None]
-    x, y, w, h = RECT[name]
-    k = max(1, a.shape[0] // h)
-    a, c = a[:h * k, :w * k], c[:h * k, :w * k]
-    return down(c, k), down(a, k)
+    n *= np.sign(n[..., 2:3] + 1e-6)                                      # the side one sees
+    ao = np.clip(irr / 1.15, 0, 1.05) ** 1.1
+    rank = np.zeros_like(a)
+    m = a > .5
+    if m.any():
+        q = blur(irr, 1.5)[m] + np.random.default_rng(3).normal(0, 1e-4, int(m.sum()))
+        rank[m] = np.argsort(np.argsort(q)) / max(q.size - 1, 1)
+    f = lambda q: fit(q, w, h)
+    return f(toned(name, alb, a) * (.55 + .45 * ao[..., None]) * a[..., None]), f(a), f(n * a[..., None]), f(rank * a)
+
+
+# what leaves really reflect, linear (dusty olive green, as measured in street photos: green/red 1.2-1.35, green/blue 1.8-2.4); blossoms keep their colour
+LEAF = dict(ficus=(.063, .090, .035), citrus=(.061, .090, .031), sissoo=(.084, .119, .046), tipuana=(.084, .117, .045), jacaranda=(.076, .108, .044), poinciana=(.080, .113, .042), bauhinia=(.084, .116, .052),
+            brachy=(.069, .101, .038), eucalypt=(.113, .138, .084), pine=(.063, .083, .039), cypress=(.042, .060, .028), olive=(.105, .131, .080), oleander=(.086, .115, .057), hibiscus=(.071, .105, .037),
+            bougain=(.076, .107, .043), palm=(.100, .131, .061), grass=(.105, .142, .047), weeds=(.097, .131, .047), bed=(.069, .105, .037))
+
+
+def toned(n, c, a):
+    """moves the mean leaf colour to the measured one, keeps the differences between leaves"""
+    k = LEAF.get(n.split('_')[0])
+    if k is None:
+        return c * .74
+    if n == 'palm_date':
+        k = (.108, .132, .079)
+    r, g, b = [c[..., q] for q in range(3)]
+    leaf = np.clip((g - np.maximum(r * .93, b * 1.02)) / np.maximum(g, 1e-4) * 9, 0, 1)
+    m = [(c[..., q] * leaf * a).sum() / max((leaf * a).sum(), 1e-6) for q in range(3)]
+    t = c * (np.array(k) / m)
+    y = t @ np.array([.2126, .7152, .0722])
+    t = y[..., None] * np.array(k) / (np.array(k) @ np.array([.2126, .7152, .0722])) * .45 + t * .55      # leaves differ in brightness more than in hue
+    return t * leaf[..., None] + c * (1 - leaf)[..., None] * .80
 
 
 def bleed(c, a):
@@ -50,62 +79,82 @@ def bleed(c, a):
     for c1, a1 in lv[-2::-1]:
         f = np.repeat(np.repeat(f, 2, 0), 2, 1)
         f = np.stack([blur(f[..., q], 0.7) for q in range(3)], -1) if min(a1.shape) > 8 else f
-        f = c1 + f * (1 - a1)[..., None]
-        f = np.where(a1[..., None] > 0.02, (c1 / np.maximum(a1, 1e-4)[..., None]) * np.clip(a1 * 4, 0, 1)[..., None] + f * (1 - np.clip(a1 * 4, 0, 1))[..., None], f)
+        q = np.clip(a1 * 4, 0, 1)[..., None]
+        f = (c1 / np.maximum(a1, 1e-4)[..., None]) * q + f * (1 - q)
     return f
 
 
+def layout():
+    """places the pictures in columns of a square: largest first, on a grid of 16 px"""
+    G = R // 16
+    used = np.zeros((G, G), bool)
+    out = {}
+    sz = {n: (c['px'] if isinstance(c['px'], tuple) else (c['px'], c['px'])) for n, c in CARDS.items()}
+    for n in sorted(sz, key=lambda n: (-sz[n][1], -sz[n][0], n)):
+        w, h = [q // 16 for q in sz[n]]
+        free = np.cumsum(np.cumsum(np.pad(used, ((1, 0), (1, 0))).astype(int), 0), 1)
+        s = free[h:, w:] - free[:-h, w:] - free[h:, :-w] + free[:-h, :-w]
+        if w * 16 == 320:
+            s[:, 61:] = 1                                                    # four columns of the large ones, three of the 256 beside them: 4 x 320 + 3 x 256 = 2048
+        ys, xs = np.nonzero(s == 0)
+        if not len(ys):
+            raise SystemExit(f'no room for {n}, {int((~used).sum())} of {G * G} cells free')
+        i = np.lexsort((xs, ys))[0]
+        used[ys[i]:ys[i] + h, xs[i]:xs[i] + w] = True
+        out[n] = (int(xs[i]) * 16, int(ys[i]) * 16, w * 16, h * 16)
+    print(f'atlas {used.mean() * 100:.0f} % used')
+    return out
+
+
 def pack():
-    R = 2048
-    C = np.zeros((R, R, 3), np.float32)
-    A = np.zeros((R, R), np.float32)
+    from PIL import Image
+    L = layout()
+    C, A, N, S = np.zeros((R, R, 3), np.float32), np.zeros((R, R), np.float32), np.zeros((R, R, 3), np.float32), np.zeros((R, R), np.float32)
     js = []
-    for i, name in enumerate(ORDER):
-        x, y, w, h = RECT[name]
-        c, a = finish(name)
-        a[[0, -1]], a[:, [0, -1]] = 0, 0
-        c = c * (a > 0)[..., None]
-        C[y:y + h, x:x + w] = bleed(c, a)
-        A[y:y + h, x:x + w] = a
-        d = CARDS[name]
-        sc = 1 + 8 / min(w, h)
-        js.append(dict(i=i, name=name, kind=d['kind'], x=x, y=y, w=w, h=h, metres=[round(d['w'] * sc, 3), round(d['h'] * sc, 3)], anchor=d['anchor'], cover=round(float((a > 0.5).mean()), 2)))
-    im = np.concatenate([enc_c(np.clip(C, 0, 1)), np.round(A * 255).astype(np.uint8)[..., None]], -1)
-    os.makedirs(OUT, exist_ok=True)
-    f = f'{OUT}/leaves.webp'
-    Image.fromarray(im, 'RGBA').save(f + '.tmp', 'WEBP', quality=int(os.environ.get('QL', 90)), alpha_quality=int(os.environ.get('QA', 92)), method=6, exact=True)
-    os.replace(f + '.tmp', f)
+    for n, (x, y, w, h) in L.items():
+        c, a, nn, s = finish(n)
+        C[y:y + h, x:x + w], A[y:y + h, x:x + w], N[y:y + h, x:x + w], S[y:y + h, x:x + w] = c, a, nn, s
+        m = c.sum((0, 1)) / max(a.sum(), 1)
+        js.append(dict(name=n, x=x, y=y, w=w, h=h, metres=[round(CARDS[n]['w'], 3), round(CARDS[n]['h'], 3)], cover=round(float((a > .45).mean()), 3), col=[round(float(q), 4) for q in m]))
+    c = bleed(C, A)
+    a8 = np.round(np.clip(A, 0, 1) * 255).astype(np.uint8)
+    im = Image.fromarray(np.dstack([enc_c(np.clip(c, 0, 1)), a8]), 'RGBA')
+    im.save(f'{OUT}/leaves.webp', quality=82, method=6, exact=True, alpha_quality=80)
+    q = down(np.dstack([N * .5 + .5 * A[..., None], S]), 2)
+    a2 = down(A, 2)
+    f = bleed(q[..., [0, 3, 1]], a2)                                        # red: normal to the right, green: rank, blue: normal upwards
+    Image.fromarray(np.round(np.clip(f, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/leaves_n.webp', quality=90, method=6, use_sharp_yuv=True)
     with open(f'{OUT}/leaves.json', 'w') as o:
         o.write('[\n' + ',\n'.join(json.dumps(q) for q in js) + '\n]\n')
-    print('leaves %.2f MB' % (os.path.getsize(f) / 1e6))
+    for f in ('leaves.webp', 'leaves_n.webp'):
+        print(f, os.path.getsize(f'{OUT}/{f}') // 1024, 'kB')
 
 
-def preview(names):
-    cells = []
-    for q in names:
-        c, a = finish(q)
-        g = np.linspace(0, 1, a.shape[0])[:, None, None]
-        bg = np.array((0.42, 0.52, 0.62)) * (1 - g) + np.array((0.50, 0.47, 0.42)) * g
-        p = l2s(c * 2.3 + bg * (1 - a)[..., None])
-        cells.append(np.clip(p, 0, 1).astype(np.float32))
-    H = 512
-    cols = [np.pad(p, ((0, H - p.shape[0]), (0, 6), (0, 0)), constant_values=1) for p in cells]
-    rows, cur, wd = [], [], 0
-    for p in cols:
-        if wd + p.shape[1] > 1600 and cur:
-            rows.append(cur)
-            cur, wd = [], 0
-        cur.append(p)
-        wd += p.shape[1]
-    rows.append(cur)
-    mw = max(sum(p.shape[1] for p in q) for q in rows)
-    im = [np.pad(np.concatenate(q, 1), ((0, 6), (0, mw - sum(p.shape[1] for p in q)), (0, 0)), constant_values=1) for q in rows]
-    save_png(f'{WORK}/prev/leaves.png', np.concatenate(im, 0))
+def preview(out, names):
+    from PIL import Image
+    T = 360
+    todo = [n for n in CARDS if not names or any(n == q or n.startswith(q + '_') for q in names)]
+    col = min(4, len(todo))
+    W = np.zeros((((len(todo) + col - 1) // col) * T, col * T, 3), np.float32) + np.array([.30, .47, .75], np.float32)
+    L = np.array([-.35, .62, .70], np.float32)
+    L /= np.linalg.norm(L)
+    for i, n in enumerate(todo):
+        if not os.path.exists(f'{WORK}/leaf/{n}.npz'):
+            continue
+        c, a, nn, s = finish(n)
+        nn = nn / np.maximum(np.linalg.norm(nn, axis=-1, keepdims=True), 1e-4)
+        d = np.clip(nn @ L, 0, 1)
+        c = c * (.35 + 2.6 * d[..., None])
+        a = (a > .42).astype(np.float32) if '--hard' in sys.argv else a
+        k = T / max(a.shape)
+        h, w = int(a.shape[0] * k), int(a.shape[1] * k)
+        g = lambda q: np.asarray(Image.fromarray(q.astype(np.float32)).resize((w, h), Image.BILINEAR))
+        y, x = (i // col) * T, (i % col) * T
+        al = g(a)[..., None]
+        W[y:y + h, x:x + w] = W[y:y + h, x:x + w] * (1 - al) + np.stack([g(c[..., q]) for q in range(3)], -1)
+    Image.fromarray(enc_c(np.clip(W, 0, 1))).save(out)
 
 
 if __name__ == '__main__':
-    a = sys.argv[2:]
-    if sys.argv[1] == 'pack':
-        pack()
-    else:
-        preview(a or [q for q in ORDER if os.path.exists(f'{WORK}/leaf/{q}.npz')])
+    a = [q for q in sys.argv[1:] if not q.startswith('--')]
+    preview(a[1], a[2:]) if a and a[0] == 'preview' else pack()

@@ -1,0 +1,630 @@
+mall	floor	name	kind	note	source	checked	building	place	open
+azrieli	0	ALTITO	food		azr	2026-12-30
+azrieli	0	B-Fresh	juice		azr	2026-12-30
+azrieli	0	MINIMAX			azr	2026-12-30
+azrieli	0	oomai	food		azr	2026-12-30
+azrieli	0	Sogood	market		azr	2026-12-30
+azrieli	0	SON RON	food		azr	2026-12-30
+azrieli	0	אבולעפיה	bakery		azr	2026-12-30
+azrieli	0	אורבניקה	clothes		azr	2026-12-30
+azrieli	0	בנק מרכנתיל	bank		azr	2026-12-30
+azrieli	0	גולדה	gelato		azr	2026-12-30
+azrieli	0	הסמטה	food		azr	2026-12-30
+azrieli	0	מלון קראון פלאזה	hotel		azr	2026-12-30
+azrieli	0	מתחם הפודטראקים	street		azr	2026-12-30
+azrieli	0	פיתה בשר	street		azr	2026-12-30
+azrieli	0	פלאפל בריבוע	falafel		azr	2026-12-30
+azrieli	0	פרח נוחות	flowers		azr	2026-12-30
+azrieli	0	קוויק עזריאלי			azr	2026-12-30
+azrieli	1	adidas	sport		azr	2026-12-30
+azrieli	1	aerie	clothes		azr	2026-12-30
+azrieli	1	ALDO	shoes		azr	2026-12-30
+azrieli	1	Bershka	clothes		azr	2026-12-30
+azrieli	1	BLACK & WHITE	shoes		azr	2026-12-30
+azrieli	1	BROASTER CHICKEN	street		azr	2026-12-30
+azrieli	1	CAROLINA LEMKE	optic		azr	2026-12-30
+azrieli	1	CHANGE			azr	2026-12-30
+azrieli	1	Foot Locker	sport		azr	2026-12-30
+azrieli	1	FOX	clothes		azr	2026-12-30
+azrieli	1	FOX HOME	home		azr	2026-12-30
+azrieli	1	GARMIN	jewels		azr	2026-12-30
+azrieli	1	HOODIES	sport		azr	2026-12-30
+azrieli	1	il makiage	cosmetics		azr	2026-12-30
+azrieli	1	ing			azr	2026-12-30
+azrieli	1	LEGO	toys	pop up	azr	2026-12-30
+azrieli	1	Leonidas	sweet		azr	2026-12-30
+azrieli	1	MAC	cosmetics		azr	2026-12-30
+azrieli	1	MANGO	clothes		azr	2026-12-30
+azrieli	1	MANIA	clothes		azr	2026-12-30
+azrieli	1	minimelts	gelato		azr	2026-12-30
+azrieli	1	OFFLINE by aerie	clothes		azr	2026-12-30
+azrieli	1	OYSHO	sport		azr	2026-12-30
+azrieli	1	PANDORA	jewels		azr	2026-12-30
+azrieli	1	PARFOIS	clothes		azr	2026-12-30
+azrieli	1	pastito	italian		azr	2026-12-30
+azrieli	1	POP STATION			azr	2026-12-30
+azrieli	1	PURPLE	clothes		azr	2026-12-30
+azrieli	1	puzzle burger	burger		azr	2026-12-30
+azrieli	1	rebar	juice		azr	2026-12-30
+azrieli	1	RED	electro		azr	2026-12-30
+azrieli	1	RENUAR	clothes		azr	2026-12-30
+azrieli	1	RENUAR גברים	clothes		azr	2026-12-30
+azrieli	1	ROBERTO	clothes		azr	2026-12-30
+azrieli	1	ROYALTY	jewels		azr	2026-12-30
+azrieli	1	RUBY BAY	clothes		azr	2026-12-30
+azrieli	1	S. WEAR	sport		azr	2026-12-30
+azrieli	1	SACARA	cosmetics	closed for renovation	azr	2026-12-30
+azrieli	1	Samsonite	bags		azr	2026-12-30
+azrieli	1	Shugis			azr	2026-12-30
+azrieli	1	SOFT COOKIES	bakery	stand	azr	2026-12-30
+azrieli	1	T LAB	juice		azr	2026-12-30
+azrieli	1	The North Face	sport		azr	2026-12-30
+azrieli	1	TOPTEN	bags		azr	2026-12-30
+azrieli	1	TWENTY FOUR SEVEN	clothes		azr	2026-12-30
+azrieli	1	VANIGLIA	gelato		azr	2026-12-30
+azrieli	1	VANS	shoes		azr	2026-12-30
+azrieli	1	yullia	cosmetics		azr	2026-12-30
+azrieli	1	YVES ROCHER	cosmetics		azr	2026-12-30
+azrieli	1	אוריג'ינלס	sport		azr	2026-12-30
+azrieli	1	אירוקה	optic		azr	2026-12-30
+azrieli	1	אמריקן איגל	clothes		azr	2026-12-30
+azrieli	1	באג	electro		azr	2026-12-30
+azrieli	1	בובי בראון	cosmetics		azr	2026-12-30
+azrieli	1	בורגר קינג	burger		azr	2026-12-30
+azrieli	1	בורגר ראנץ	burger		azr	2026-12-30
+azrieli	1	בילבונג	sport		azr	2026-12-30
+azrieli	1	ג'נטלמן			azr	2026-12-30
+azrieli	1	דוכן מפעל הפיס			azr	2026-12-30
+azrieli	1	דיאנה בעיר	grill		azr	2026-12-30
+azrieli	1	דינמיקה	electro		azr	2026-12-30
+azrieli	1	דלתא	clothes		azr	2026-12-30
+azrieli	1	הפנינג	toys		azr	2026-12-30
+azrieli	1	חומוס אליהו	hummus		azr	2026-12-30
+azrieli	1	ללין	cosmetics		azr	2026-12-30
+azrieli	1	מאפיית לחמים	bakery		azr	2026-12-30
+azrieli	1	מגה ספורט	sport		azr	2026-12-30
+azrieli	1	מגנוליה	jewels		azr	2026-12-30
+azrieli	1	מחסני חשמל דיגיטל	electro		azr	2026-12-30
+azrieli	1	מייה אינספיריישן	clothes		azr	2026-12-30
+azrieli	1	נווה מדבר	food		azr	2026-12-30
+azrieli	1	סופר פארם	pharm		azr	2026-12-30
+azrieli	1	סטימצקי	books		azr	2026-12-30
+azrieli	1	סמסונג	electro		azr	2026-12-30
+azrieli	1	עדה לזורגן	jewels		azr	2026-12-30
+azrieli	1	עולם הממתקים	sweet		azr	2026-12-30
+azrieli	1	פינוק ישראל			azr	2026-12-30
+azrieli	1	פיקנסין	asian		azr	2026-12-30
+azrieli	1	פלאפון	electro		azr	2026-12-30
+azrieli	1	פרטנר	electro		azr	2026-12-30
+azrieli	1	צומת ספרים	books		azr	2026-12-30
+azrieli	1	קיקו מילאנו	cosmetics		azr	2026-12-30
+azrieli	1	קרביץ	print		azr	2026-12-30
+azrieli	1	רולדין	bakery		azr	2026-12-30
+azrieli	1	ריקושט	sport		azr	2026-12-30
+azrieli	1	תירס	street		azr	2026-12-30
+azrieli	1	תמרה	juice		azr	2026-12-30
+azrieli	2	& other stories	clothes		azr	2026-12-30
+azrieli	2	Bath&Body Works	cosmetics		azr	2026-12-30
+azrieli	2	Cinnabon	bakery		azr	2026-12-30
+azrieli	2	DANON	jewels		azr	2026-12-30
+azrieli	2	DECATHLON	sport		azr	2026-12-30
+azrieli	2	Fix	clothes		azr	2026-12-30
+azrieli	2	flying tiger Copenhagen	toys		azr	2026-12-30
+azrieli	2	GO	food		azr	2026-12-30
+azrieli	2	H&M	clothes		azr	2026-12-30
+azrieli	2	H&M Home	home		azr	2026-12-30
+azrieli	2	held	print		azr	2026-12-30
+azrieli	2	iDigital	electro		azr	2026-12-30
+azrieli	2	Impress	jewels		azr	2026-12-30
+azrieli	2	JUST BEEF	grill		azr	2026-12-30
+azrieli	2	KIWI	clothes		azr	2026-12-30
+azrieli	2	Levi's	clothes		azr	2026-12-30
+azrieli	2	MOBI CELL	electro		azr	2026-12-30
+azrieli	2	MR GREEN	food		azr	2026-12-30
+azrieli	2	Nautica	clothes		azr	2026-12-30
+azrieli	2	New Deli	deli		azr	2026-12-30
+azrieli	2	Nike	sport		azr	2026-12-30
+azrieli	2	OPATRA LONDON	cosmetics		azr	2026-12-30
+azrieli	2	PANTA REI	sport		azr	2026-12-30
+azrieli	2	PrOfil	clothes		azr	2026-12-30
+azrieli	2	PULL&BEAR	clothes		azr	2026-12-30
+azrieli	2	stradivarius	clothes		azr	2026-12-30
+azrieli	2	Sweetime	sweet		azr	2026-12-30
+azrieli	2	TAOTATTOO			azr	2026-12-30
+azrieli	2	Timberland	shoes		azr	2026-12-30
+azrieli	2	We Shoes	shoes		azr	2026-12-30
+azrieli	2	Zalman's	food		azr	2026-12-30
+azrieli	2	ZARA	clothes		azr	2026-12-30
+azrieli	2	אופטיקנה	optic		azr	2026-12-30
+azrieli	2	אושי אושי	asian		azr	2026-12-30
+azrieli	2	ארומה	cafe		azr	2026-12-30
+azrieli	2	בורגרס בר	burger		azr	2026-12-30
+azrieli	2	הבורסה לתכשיטים	jewels		azr	2026-12-30
+azrieli	2	חייט / תופר	tailor		azr	2026-12-30
+azrieli	2	טבע נאות	shoes		azr	2026-12-30
+azrieli	2	לוקרים (lockers)			azr	2026-12-30
+azrieli	2	מקדונלדס	burger		azr	2026-12-30
+azrieli	2	עיניים	optic		azr	2026-12-30
+azrieli	2	פמינה	clothes		azr	2026-12-30
+azrieli	2	פסטה בסטה	italian		azr	2026-12-30
+azrieli	2	קפה לנדוור	cafe		azr	2026-12-30
+azrieli	2	קפה קפה	cafe		azr	2026-12-30
+azrieli	2	שילב	toys		azr	2026-12-30
+azrieli	3	Holmes place SPA	gym		azr	2026-12-30
+azrieli	3	ארקפה	cafe		azr	2026-12-30
+azrieli	3	הולמס פלייס	gym		azr	2026-12-30
+azrieli		Sunglass Hut	optic		azr	2026-12-30
+azrieli		טופ קלין קאר ווש		closed for renovation	azr	2026-12-30
+azrieli_sarona	0	Converse	shoes	flagship is announced to close	azs	2026-12-30
+azrieli_sarona	0	Nike	sport		azs	2026-12-30
+azrieli_sarona	0	SOHO	home		azs	2026-12-30
+azrieli_sarona	0	Tatti	cafe		azs	2026-12-30
+azrieli_sarona	0	ארקפה	cafe		azs	2026-12-30
+azrieli_sarona	0	ללין	cosmetics		azs	2026-12-30
+azrieli_sarona	1	allsaints	clothes		azs	2026-12-30
+azrieli_sarona	1	erborian	cosmetics		azs	2026-12-30
+azrieli_sarona	1	L'Occitane Spa	cosmetics		azs	2026-12-30
+azrieli_sarona	1	לאוקסיטן	cosmetics		azs	2026-12-30
+azrieli_sarona	1	סופר פארם	pharm		azs	2026-12-30
+azrieli_sarona	1	שופרא	shoes		azs	2026-12-30
+azrieli_sarona	2	RESHAPE	gym		azs	2026-12-30
+azrieli_sarona	2	אלהיוגה	gym		azs	2026-12-30
+azrieli_sarona	2	מסעדת A	rest		azs	2026-12-30
+azrieli_sarona		Anaell	clothes	evening dresses	azs	2026-12-30
+azrieli_sarona		SUMשום	rest		azs	2026-12-30
+azrieli_sarona		מרכז החומוס האסלי	hummus		azs	2026-12-30
+sarona_market		B-fresh	juice		sar	2026-12-30
+sarona_market		I LOVE EAT	food		sar	2026-12-30
+sarona_market		Jorno Bakery	bakery		sar	2026-12-30
+sarona_market		אהרוניס	food		sar	2026-12-30
+sarona_market		אוג׳ק דונר	street		sar	2026-12-30
+sarona_market		אוטלו	gelato		sar	2026-12-30
+sarona_market		אלוהה	food		sar	2026-12-30
+sarona_market		אמסטרדם פרייס	food		sar	2026-12-30
+sarona_market		ארקפה	cafe		sar	2026-12-30
+sarona_market		באשר	deli		sar	2026-12-30
+sarona_market		בורקס הבולגרי	bakery		sar	2026-12-30
+sarona_market		ביירן מרקט	bar		sar	2026-12-30
+sarona_market		ביף	grill		sar	2026-12-30
+sarona_market		בירה בשוק	bar		sar	2026-12-30
+sarona_market		בנדיקט	cafe		sar	2026-12-30
+sarona_market		ג'ין	bar		sar	2026-12-30
+sarona_market		גיאטק	electro		sar	2026-12-30
+sarona_market		ג׳ונאם	rest		sar	2026-12-30
+sarona_market		ווק טו ווק	asian		sar	2026-12-30
+sarona_market		חומוס אליהו	hummus		sar	2026-12-30
+sarona_market		טומו	asian		sar	2026-12-30
+sarona_market		טנדור	food		sar	2026-12-30
+sarona_market		יין בשוק	wineshop		sar	2026-12-30
+sarona_market		לאה צרפתי	food		sar	2026-12-30
+sarona_market		לה פורמז׳רי	deli		sar	2026-12-30
+sarona_market		לה פרינה			sar	2026-12-30
+sarona_market		מזנון	street		sar	2026-12-30
+sarona_market		מזרח ומערב	nuts		sar	2026-12-30
+sarona_market		מידלבר	bar		sar	2026-12-30
+sarona_market		מיטבר	bar		sar	2026-12-30
+sarona_market		מיטמן	butcher		sar	2026-12-30
+sarona_market		מיקסי	food		sar	2026-12-30
+sarona_market		מנאל	rest		sar	2026-12-30
+sarona_market		מנצס			sar	2026-12-30
+sarona_market		מקס ברנר	sweet		sar	2026-12-30
+sarona_market		מקסיקנה	rest		sar	2026-12-30
+sarona_market		נוי השדה	greens		sar	2026-12-30
+sarona_market		ניצת הדובדבן	health		sar	2026-12-30
+sarona_market		סופט קוקי	bakery		sar	2026-12-30
+sarona_market		סופר שרונה	market		sar	2026-12-30
+sarona_market		עולם הממתקים	sweet		sar	2026-12-30
+sarona_market		פופ אנד רול	food		sar	2026-12-30
+sarona_market		פטרוזיליה	rest		sar	2026-12-30
+sarona_market		פיצה הר סיני	pizza		sar	2026-12-30
+sarona_market		פישבר	fish		sar	2026-12-30
+sarona_market		פישופ	fish		sar	2026-12-30
+sarona_market		פיתה בסטה	street		sar	2026-12-30
+sarona_market		פלה דה תה	deli		sar	2026-12-30
+sarona_market		פסטה פיורי	italian		sar	2026-12-30
+sarona_market		קפה בונה	cafe		sar	2026-12-30
+sarona_market		רוטיסרי צ׳יקן קלאב	street		sar	2026-12-30
+sarona_market		רחל בשדרה	food		sar	2026-12-30
+sarona_market		שאנשי	asian		sar	2026-12-30
+tlv_mall	lower	Adidas	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Aerie	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	ALDO	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	ALM	electro		tlvmall	2026-12-31			
+tlv_mall	lower	American Eagle	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	April	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Aroma	cafe		tlvmall	2026-12-31			
+tlv_mall	lower	Asaf & Tomer	jewels		tlvmall	2026-12-31			
+tlv_mall	lower	Asics	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Bershka	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Billabong	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Bobbi Brown	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Bonita de Mas	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Booknet	books		tlvmall	2026-12-31			
+tlv_mall	lower	Carrefour	market		tlvmall	2026-12-31			
+tlv_mall	lower	Carter's	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Clarins	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Erroca by Super-Pharm	optic		tlvmall	2026-12-31			
+tlv_mall	lower	FEMINA	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	FIX	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Flying Tiger	home		tlvmall	2026-12-31			
+tlv_mall	lower	Foot Locker	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	FOX	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	FOX HOME	home		tlvmall	2026-12-31			
+tlv_mall	lower	Greg Café	cafe		tlvmall	2026-12-31			
+tlv_mall	lower	HOT mobile	electro		tlvmall	2026-12-31			
+tlv_mall	lower	I BLOCK	toys		tlvmall	2026-12-31			
+tlv_mall	lower	i-Optic	optic		tlvmall	2026-12-31			
+tlv_mall	lower	Itay Brands	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Kiehl's	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Laline	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	MAC	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Magnolia	jewels		tlvmall	2026-12-31			
+tlv_mall	lower	Mango	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	McDonald's	burger		tlvmall	2026-12-31			
+tlv_mall	lower	Minene	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	MOBI CELL	electro		tlvmall	2026-12-31			
+tlv_mall	lower	Mr Korn	sweet		tlvmall	2026-12-31			
+tlv_mall	lower	Naaman Vardinon	home		tlvmall	2026-12-31			
+tlv_mall	lower	Nike	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Opticana	optic		tlvmall	2026-12-31			
+tlv_mall	lower	Originals	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	pealton	toys		tlvmall	2026-12-31			
+tlv_mall	lower	Pizza Garage	pizza		tlvmall	2026-12-31			
+tlv_mall	lower	PULL&BEAR	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Reserved	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Ruby Bay	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	SACK'S	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	SEBO	home		tlvmall	2026-12-31			
+tlv_mall	lower	Shahar Avramov Eyebrow	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Stradivarius	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Super-Pharm	pharm		tlvmall	2026-12-31			
+tlv_mall	lower	TAKEANAP	home		tlvmall	2026-12-31			
+tlv_mall	lower	Tatti	cafe		tlvmall	2026-12-31			
+tlv_mall	lower	TEMI	jewels		tlvmall	2026-12-31			
+tlv_mall	lower	Under Armour	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Vlinks	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	We shoes	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	Zara	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	אקווה בל	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	דלתא	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	מירזה	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	משכית	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	שופרא	shoes		tlvmall	2026-12-31			
+tlv_mall	both	H&M	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	alo	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	American Vintage	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Armani Exchange	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Barbarsi	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Bath & Body Works	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Black & White	shoes		tlvmall	2026-12-31			
+tlv_mall	upper	BOSS	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Brownie	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Calvin Klein	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Chanel	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Clinique	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	COS	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Diesel	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Dior	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Emanuel	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Essence Boutique Perfumes	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Factory 54 Beauty	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Factory 54 Café	cafe		tlvmall	2026-12-31			
+tlv_mall	upper	GANT	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Guerlain	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Hackett	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Hublot	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	ICE CUBE	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Impress	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Italy Gold	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Jo Malone London	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	LEIA LONDON	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Levi's	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Longchamp	bags		tlvmall	2026-12-31			
+tlv_mall	upper	Manasherov	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Massimo Dutti	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Michael Kors	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	MyPhone	electro		tlvmall	2026-12-31			
+tlv_mall	upper	Oakberry	juice		tlvmall	2026-12-31			
+tlv_mall	upper	Pinko	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	rebar	juice		tlvmall	2026-12-31			
+tlv_mall	upper	Ronen Chen	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Sam Edelman	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Sapporo	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Scotch & Soda	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	STORY	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Swarovski	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Time to Sweet	sweet		tlvmall	2026-12-31			
+tlv_mall	upper	Tous	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Treger Heritage	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Victoria's Secret	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Vilebrequin	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	XRAY	optic		tlvmall	2026-12-31			
+tlv_mall	upper	Zara Home	home		tlvmall	2026-12-31			
+tlv_mall	street	Chicken Station	rest	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	street	Ilan's	cafe	door to Carlebach St	tlvmall	2026-12-31			
+tlv_mall	street	Nurman	rest	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	street	Pasta Basta	italian	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	street	Zozobra	asian	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	parking	Fix TLV	tailor		tlvmall	2026-12-31			
+center	-1	Carrefour market	market	קרפור מרקט	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	-1	Mega Sport	sport	מגה ספורט	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	-1	Holmes Place	gym	הולמס פלייס	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	-1	Hummus Eliyahu	hummus	חומוס אליהו	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	-1	Yummy Yummy	asian	יאמי יאמי; by Hummus Eliyahu	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	-1	Oshi Oshi	asian	אושי אושי	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	-1	MINISO	home	מיניסו	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	-1	Tamnoon	clothes	תמנון; by Rebar	dizengof-center.co.il	2026-12-30	A	square by the big stair	yes
+center	-1	rebar	juice	ריבר; by Tamnoon	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	Buy Digital	electro	ביי דיגיטל	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	SAMSUNG	electro	סמסונג	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	Bug	electro	באג	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	Shakoof	optic	אופטיקה רואים שקוף	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	MAC	cosmetics	מאק	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	Leia London	clothes	ליה לונדון	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	-1	Delta	clothes	דלתא	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	-1	RENUAR	clothes	רנואר	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	-1	URBANICA	clothes	אורבניקה	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	-1	VARDINON	home	ורדינון	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	-1	Daniel	bags	דניאל, ארנקים, תיקים, מזוודות	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	-1	Kravitz	print	קרביץ	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	-1	ING	sport	אי אן ג׳י	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	-1	Outsiders	sport	אאוטסיידרס	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	-1	Magnolia	jewels	מגנוליה	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	-1	Bloom	flowers	בלום; by Carrefour	dizengof-center.co.il	2026-12-30	A	square by the big stair	counter
+center	1	TWENTYFOURSEVEN	clothes	טוונטי פור סבן; Dizengoff, by the south bridge	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	Good Pharm	pharm	גוד פארם; Dizengoff, between gates 5 and 3	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	Roladin	bakery	רולדין; Dizengoff	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	APRIL	cosmetics	אפריל; Dizengoff	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	GOLBARY	clothes	גולברי; Dizengoff, gate 3	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	Dynamica	electro	דינמיקה סלולר; Dizengoff, gate 3	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	Photo Center	print	פוטו סנטר; Dizengoff	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	Sacara	cosmetics	סקארה; Dizengoff	dizengof-center.co.il	2026-12-30	A	door to Dizengoff Street	yes
+center	1	Urban Nursery	flowers	משתלה אורבנית; gate 7, King George	dizengof-center.co.il	2026-12-30	A	door to King George Street	yes
+center	1	New Deli	deli	ניו דלי; gate 7, King George	dizengof-center.co.il	2026-12-30	A	door to King George Street	yes
+center	1	Chihuahua	rest	צ׳יוואווה; gate 1, outside	dizengof-center.co.il	2026-12-30	A	door to Tchernichovsky Street	yes
+center	1	Tailor David	tailor	חייט דויד	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	1	Studio Hafif	hair	סטודיו חפיף; by Zara	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	1	ZARA	clothes	זארה; by the north bridge	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	1	Brownies	health	בראוניז; by Zara	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	1	ERROCA	optic	אירוקה; gate 5	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Grass	jewels	גראס; gate 5	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Triumph	clothes	טריומף; gate 7	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Castro Women & Kids	clothes	קסטרו נשים וילדים; King George corner, gate 7	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	TRAFFIC	clothes	טראפיק	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	Femina	clothes	פמינה	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	NIKE	sport	נייקי; also floor 2	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	FIX	clothes	פיקס	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	Intima	clothes	אינטימה	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	S.Wear	clothes	אס וור	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	Afrodita	clothes	אפרודיטה	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	Candy World	sweet	עולם הממתקים	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	1	Optica Halperin	optic	אופטיקה הלפרין	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	CAROLINA LEMKE BERLIN	optic	קרולינה למקה ברלין	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	Optica Halperin	optic	אופטיקה הלפרין לצעירים	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	FOX	clothes	פוקס	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	adidas	sport	אדידס	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	AMERICAN EAGLE	clothes	אמריקן איגל	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	TOP TEN	bags	טופ טן	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	celio*	clothes	סליו	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	Beverly Hills Polo Club	clothes	בוורלי הילס פולו קלאב	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	BILLABONG	clothes	בילבונג	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	BoarderLine	sport	בורדר ליין	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	1	aroma espresso bar	cafe	ארומה	dizengof-center.co.il	2026-12-30	A	square by the big stair	yes
+center	1	Soft Cookies	sweet	סופט קוקיז; gate 3	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	counter
+center	1	HOODIES	clothes	הודיס; gate 3	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	1	Flying Tiger Copenhagen	home	פליינג טייגר; gate 3	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	1	VANS	shoes	ואנס	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	1	Foot Locker	shoes	פוט לוקר	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	1	aerie	clothes	ארי	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	1	Laline	cosmetics	ללין	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	counter
+center	1	Kiehl's	cosmetics	קילס	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	counter
+center	1	Xiaomi	electro	חנות שיאומי הרשמית; gate 7	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Chase	toys	צ׳ייס; gate 7	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Dickies	clothes	דיקיס	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Quiksilver	clothes	קוויק סילבר	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	NEW ERA	clothes	ניו ארה	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Cook and Bake	home	קוק אנד בייק	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	Bath & Body Works	cosmetics	בת׳ אנד באדי וורקס	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	1	carter's	toys	קרטרס	dizengof-center.co.il	2026-12-30	A	square by the big stair	yes
+center	1	Ruthie Shop Seamstress	tailor	מתפרת רותי שופ	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	counter
+center	1	Tailor Express	tailor	חייט אקספרס; gate 1	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	yes
+center	1	Adi's Pizza	pizza	עדיז פיצה; gate 1	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	yes
+center	1	B Fresh	juice	בי פרש	dizengof-center.co.il	2026-12-30	A	corridor of gate 1	yes
+center	1	Sunglass Hut	optic	סאנגלאס האט	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	IL MAKIAGE	cosmetics	איל מקיאג׳	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	OPATRA	cosmetics	אופטרה	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Joya Jewellery	jewels	ג׳ויה תכשיטים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Yifrat	jewels	יפרט תכשיטים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	S.G.I Diamonds	jewels	יהלומי ש.ג.י	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Assaf & Tomer	jewels	אסף ותומר	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Ruby Bay	jewels	רובי ביי	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Alice Boutique Piercing	jewels	אליס בוטיק פירסינג	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Eyeconic	home	אייקוניק	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Gentleman	bags	ג׳נטלמן	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Tik HaTikim	bags	תיק התיקים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	X-RAY	optic	אקס ריי	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Werubel	optic	ורובל אופטיק בוטיק	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Grass Fashion Shoes	shoes	נעלי גראס	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Franco Shoes	shoes	פרנקו נעליים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	ITAY BRANDS	clothes	איתי ברנדס	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	1	Mobi Cell	electro	מובי סל	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	Pais	kiosk	מפעל הפיס	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	Noxou	sweet	נוקסו	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	partner	electro	פרטנר	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	Kaktus	flowers	קקטוס	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	Shani Jacobi	jewels	שני יעקובי; opposite Zara	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	All Mobile	electro	אול מובייל	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	Havaya	toys	חוויה	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	2	PULL&BEAR	clothes	פול אנד בר; by the north bridge	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	2	LA GALLERIA	clothes	לה גלריה	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	2	Castro Men & Kids	clothes	קסטרו גברים וילדים; King George corner	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	2	Daisy Gifts Center	home	מרכז המתנות דיזי שופס	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	2	Mashbir	clothes	המשביר לצרכן	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	2	FOX HOME	home	פוקס הום	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	2	LEGO	toys	לגו	dizengof-center.co.il	2026-12-30	A	square by the big stair	yes
+center	2	YVES ROCHER	cosmetics	איב רושה	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	DIM SUM SHOP	asian	דים סאם שופ	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	WeShoes	shoes	ווישוז	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	iDigital	electro	איי דיגיטל	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	AHAVA	cosmetics	אהבה	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	Alto Italia	shoes	אלטו איטליה	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	TEMI	jewels	תמי	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	Uniqa Swimwear	clothes	יוניקה בגדי ים	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	2	9to5	optic	תשע עד חמש	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	2	Mizrahi-Tefahot Bank	bank	בנק מזרחי־טפחות	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	2	Discount Bank	bank	בנק דיסקונט	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	2	Camera	electro	קאמרה	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	PURPLE BEARD	clothes	זקן סגול	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Pizza Agvania	pizza	פיצה עגבניה; by Carolina Lemke	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Carolina Lemke	optic	קרולינה למקה אופטומטריסט; between Brurya and Pizza Agvania	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Brurya	home	ברוריה; by Carolina Lemke	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Laryna boutique	cosmetics	לרינה בוטיק; corridor by Brurya	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	TONY VESPA	pizza	טוני וספה	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Disc Center	music	דיסק סנטר	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Big Size	clothes	ביג סייז	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Ben Time	jewels	בן טיים	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	2	Nimrod	shoes	נימרוד	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Sweet Time	sweet	סוויט טיים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Michael's gifts	home	מיכאלס גיפטס	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Mishkafashim	optic	משקפשים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	New Lab	electro	ניו לאב מעבדת מחשבים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Tomer Posters	gallery	תומר פוסטרים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Fix Mobile	electro	פיקס מובייל	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Fetish Tattoo	hair	פטיש קעקועים	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Freak Show	hair	פריק שואו	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Nails College	hair	ניילס קולג׳	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Nuad Thai massage	health	עיסוי תאילנדי	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Medical Vet	clinic	וטרינר בסנטר	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	2	Yogo	gelato	יוגו	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	3	Lev Cinema	cinema	קולנוע לב; above Castro	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	3	speedo	sport	ספידו	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	3	Shilav	toys	שילב	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	3	City Sustainability Centre	library	מרכז קיימות עירוני; left of Shilav	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	3	CHANGE	bank	צ׳יינג׳	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	3	Parcel Home	kiosk	פרסל הום; by SOHO	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	3	SOHO	home	סוהו	dizengof-center.co.il	2026-12-30	A	curved gallery, side of Dizengoff	yes
+center	3	McDonald's	burger	מקדונלד׳ס	dizengof-center.co.il	2026-12-30	A	straight gallery, back side	yes
+center	3	Lametayel	sport	למטייל, מרכז לטיולים	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	YakYak Sport Collection	sport	יאקיאק	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	Decada Center	electro	דקדה סנטר	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	Booknet	books	צומת ספרים	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	Gali	shoes	גלי	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
+center	3	Nintendo	toys	נינטנדו	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	3	Kitan	home	כיתן	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	3	Dr Gav	home	דוקטור גב	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
+center	3	crocs	shoes	קרוקס	dizengof-center.co.il	2026-12-30	A	square by the big stair	yes
+center	3	Opticana	optic	אופטיקנה	dizengof-center.co.il	2026-12-30	A	corridor of gate 7	yes
+center	3	OUTLINE	clothes	אאוטליין	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	3	Georges	clothes	גורג׳ס	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	yes
+center	3	American Laser	health	אמריקן לייזר	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	window
+center	3	ICC	clinic	המרכז הישראלי לקוסמטיקה מקצועית	dizengof-center.co.il	2026-12-30	A	round the foot of the office tower	window
+center	3	Trek Market	sport	טרק מרקט	dizengof-center.co.il	2026-12-30	A	square by the big stair	yes
+center	3	Fix Mobile	electro	פיקס מובייל	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	-1	Home Center	home	הום סנטר	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	SUPER-PHARM	pharm	סופר פארם; opposite Golf Kids	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	GOLF kids	clothes	גולף קידס; opposite Super-Pharm	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	Oshri	greens	אושרי פירות וירקות	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	GOLF	clothes	גולף	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	GOLF & CO	home	גולף אנד קו	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	Naaman	home	נעמן	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	Frid	home	פריד	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	SanCenter	electro	סנסנטר	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	Puzzleland	toys	פאזלנד	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	MINI GOOD	home	מיני גוד	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	-1	Romeo Coffee	cafe	קפה רומיאו	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	-1	Keren Or	clothes	קרן אור	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	-1	U Seven	home	יו סבן	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	-1	Zamsh	shoes	זמש	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	-1	Avivit	jewels	אביבית	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	-1	BOSE	electro	בוס סנטר	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	-1	BeautyCare	cosmetics	ביוטיקר	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	-1	Pangea	clothes	פנגאה	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	Goldi & Adi	rest	גולדי ועדי	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	Boston Deli	deli	בוסטון דלי	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	HaLochesh LaSirim	rest	הלוחש לסירים	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	Naturapil	health	נאטורפיל	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	-1	Kirsh Cafe	cafe	קפה קירש; the round floor	dizengof-center.co.il	2026-12-30	B	stall in the open	stall
+center	1	Kley Zemer	music	כלי זמר; north corner, gate 2	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Bank Hapoalim	bank	בנק הפועלים; Dizengoff, gate 2	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	IsraelBody	health	ישראל בודי; Dizengoff	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	CAMPY	clothes	קמפי; Dizengoff	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Ricochet	bikes	ריקושט; Dizengoff, between gates 2 and 4	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Mesudarot	cosmetics	מסודרות; Dizengoff	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Steimatzky	books	סטימצקי; Dizengoff	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Bank Leumi	bank	בנק לאומי; Dizengoff	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Go Mobile	electro	גומובייל; gate 4	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Be	pharm	בי; gate 4	dizengof-center.co.il	2026-12-30	B	door to Dizengoff Street	yes
+center	1	Happy Hour	cosmetics	הפי האואר; King George	dizengof-center.co.il	2026-12-30	B	door to King George Street	yes
+center	1	Luzz Nuts	nuts	פיצוחי לוז; King George	dizengof-center.co.il	2026-12-30	B	door to King George Street	yes
+center	1	Ping Pong	toys	פינג פונג; street	dizengof-center.co.il	2026-12-30	B	door to King George Street	yes
+center	1	Tabac Center	kiosk	טבק סנטר; gate 6, outside	dizengof-center.co.il	2026-12-30	B	door to King George Street	yes
+center	1	Triangle	clothes	טריאנגל; King George, gate 6	dizengof-center.co.il	2026-12-30	B	door to King George Street	yes
+center	1	Aminach	home	עמינח; King George	dizengof-center.co.il	2026-12-30	B	door to King George Street	yes
+center	1	KSP	electro	קיי אס פי מחשבים	dizengof-center.co.il	2026-12-30	B	corridor of gate 6	yes
+center	1	Lyra	toys	ליירה, דברים קסומים	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Kuma Toys	toys	קומה טויס	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Robotika	toys	רובוטיקה; entrance floor	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	FREAK TLV	toys	פריק תל אביב	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Ani Play	toys	אני פליי	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Ivory	electro	אייבורי מחשבים	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	PetBuy	pets	פט ביי	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Yaar HaFeyot	toys	יער הפיות	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Teva Naot	shoes	טבע נאות	dizengof-center.co.il	2026-12-30	B	corridor of gate 4	yes
+center	1	The Only Wang	home	דה אונלי וואנג; gate 2	dizengof-center.co.il	2026-12-30	B	corridor of gate 2	yes
+center	1	Chao Mobile	electro	צ׳או מובייל; gate 2	dizengof-center.co.il	2026-12-30	B	corridor of gate 2	counter
+center	1	Shiraz	jewels	שיראז; by Kley Zemer	dizengof-center.co.il	2026-12-30	B	corridor of gate 2	yes
+center	1	L'OCCITANE	cosmetics	ל׳אוקסיטן	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	1	Sothys	health	מכון יופי סוטיס	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	window
+center	1	Miss Sunshine	clothes	מיס סנשיין	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	1	TLV Piercing	hair	TLV פירסינג	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	1	Zipi Paf	hair	ציפי פאף	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	1	Ayelet Beauty	hair	איילת ביוטי	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	1	Triangle Outlet	clothes	טרייאנגל אאוטלט	dizengof-center.co.il	2026-12-30	B	corridor of gate 6	yes
+center	1	D.M.O	electro	די. אם. או	dizengof-center.co.il	2026-12-30	B	corridor of gate 4	yes
+center	1	Lumière	cosmetics	לומייר; gate 4	dizengof-center.co.il	2026-12-30	B	corridor of gate 4	yes
+center	2	Pet Center	pets	פט סנטר	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	2	Fashion 21	clothes	פאשן 21	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	2	HSN	clinic	HSN מרפאת שיניים	dizengof-center.co.il	2026-12-30	B	towards the north bridge	window
+center	2	Comicaza	books	קומיקאזה	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	Coolioo	toys	קוליו	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	ANIME SHOP	toys	אנימה שופ	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	GEEK SHELTER	toys	גיק שלטר	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	Arcadia	toys	ארקדיה	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	Retro Game Center	toys	רטרו גיים סנטר	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	SIDE QUEST	toys	סייד קווסט	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	Fun Toys	toys	פאן טויס	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	THE MYST	toys	מיסט	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	2	Greg Cafe	cafe	קפה גרג; by Roshem	dizengof-center.co.il	2026-12-30	B	east corridor	yes
+center	2	Art Center	print	ארט סנטר; opposite Top Deck	dizengof-center.co.il	2026-12-30	B	east corridor	yes
+center	2	TOP DECK	toys	טופ דק; opposite Art Center	dizengof-center.co.il	2026-12-30	B	east corridor	yes
+center	2	Nataly antique jewelry	jewels	נטלי תכשיטים עתיקים	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Booknet	books	צומת ספרים הספרייה	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Stereo Scope	electro	סטריאו וקולנוע ביתי	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Romano stamps	print	רומנו, בית מכירות בולים	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Dani Delicatessen	deli	דני מעדניה	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	M.D.C	clinic	M.D.C דנטל קליניק, מרפאת שיניים	dizengof-center.co.il	2026-12-30	B	towards the south bridge	window
+center	2	Ron Phone	electro	רון פון	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	2	Mooz	clothes	מוז	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	2	Circus	clothes	קרקס	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	2	Caligo piercing	hair	קליגו פירסינג	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	2	Psycho Tattoo	hair	פסיכו קעקועים	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	2	Planet Tattoo	hair	פלאנט טאטו	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	2	Tribal Tattoo	hair	טרייבל טאטו	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	2	ATS Tattoo Supply	print	אמסטרדם אספקת ציוד לקעקועים	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	2	PIZZA CARDS	toys	פיצה קארד	dizengof-center.co.il	2026-12-30	B	inner gallery, foot of the flats tower	yes
+center	2	Dry Clean Express	laundry	דריי קלין אקספרס	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Tipat Shemen	health	טיפת שמן	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Sea Sun	health	המרכז לשיזוף, סי סאן	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Dental Clinic	clinic	דנטל קליניק, מרפאת שיניים	dizengof-center.co.il	2026-12-30	B	towards the south bridge	window
+center	2	Perfect Aesthetics	clinic	פרפקט אסתטיקס	dizengof-center.co.il	2026-12-30	B	towards the south bridge	window
+center	2	DTB	clothes	DTB	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	2	Holy Foot	shoes	הולי פוט	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	3	HaMezion	clothes	המציאון; gate 14	dizengof-center.co.il	2026-12-30	B	east corridor	yes
+center	3	Clalit Aesthetics	clinic	כללית אסתטיקה	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	3	Optic Junior	optic	ורובל אופטיק ג׳וניור	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	3	Roshem	hair	מספרת ראשם; by Greg	dizengof-center.co.il	2026-12-30	B	east corridor	yes
+center	3	Everything in dollar	home	הכל בדולר	dizengof-center.co.il	2026-12-30	B	east corridor	yes
+center	3	Escape Room	toys	חדר בריחה	dizengof-center.co.il	2026-12-30	B	towards the south bridge	window
+center	3	Memez	toys	מימז	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
+center	3	chi	health	צ׳י, מרכז בריאות סיני	dizengof-center.co.il	2026-12-30	B	towards the south bridge	yes
+center	3	Wclinic	clinic	Wclinic	dizengof-center.co.il	2026-12-30	B	towards the south bridge	window
