@@ -18,7 +18,7 @@ for s,a,n,g in P:
     L=-n if n<0 else n*BAR; i=fr(a); j=i+fr(t+L)-fr(t); rows.append((s,i,j,g,fr(t))); at[s]=t; t+=L
 T=fr(t); N=int(T/FPS*SR); mix=np.zeros((N+SR,2)); print('length %.2f s'%(T/FPS)); X={}
 for s,i,j,g,k in rows:
-    w=X.setdefault(s,load(O+s+'.wav')); a=int(i/FPS*SR); n=int((j-i)/FPS*SR); pre=int(.02*SR) if a>.02*SR else 0; post=int(.06*SR); q=w[a-pre:a+n+post].copy(); e=np.ones(len(q)); f=max(pre*2,int(.012*SR)); e[:f]*=np.sin(np.linspace(0,np.pi/2,f))**2; f=min(post*2,len(q)); e[-f:]*=np.cos(np.linspace(0,np.pi/2,f))**2
+    w=X.setdefault(s,load(O+s+'.wav')); a=int(i/FPS*SR); n=int((j-i)/FPS*SR); pre=int(.02*SR) if k and a>.02*SR else 0; post=int(.06*SR); q=w[a-pre:a+n+post].copy(); e=np.ones(len(q)); f=max(pre*2,int(.012*SR)); e[:f]*=np.sin(np.linspace(0,np.pi/2,f))**2; f=min(post*2,len(q)); e[-f:]*=np.cos(np.linspace(0,np.pi/2,f))**2
     tt=np.arange(len(q))/SR+(a-pre)/SR; G=db(np.interp(tt,*CURVE[s]) if s in CURVE else np.full(len(q),float(g))); p0=int(k/FPS*SR)-pre; mix[p0:p0+len(q)]+=q*(e*G)[:,None]
     print('%6.2f  %-10s %.2f-%.2f rms %.1f'%(k/FPS,s,i/FPS,j/FPS,20*np.log10(np.sqrt((q*G[:,None])**2).mean()+1e-9)))
 song=load(A+'radio_med_1.mp3'); B=lambda n:n*BAR
