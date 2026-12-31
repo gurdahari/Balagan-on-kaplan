@@ -307,7 +307,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 בגין מנחם	144	cafe	קפה מידטאון		קפה מידטאון	0.93	listed		2026-12-31	https://www.rest.co.il/rest/80342745/	660	564		דרך מנחם בגין 144
 בגין מנחם	144	clothes	קרל סטודיו	Karl Studio	קרל סטודיו	1	open		2026-12-30	karl	734	483		
 בגין מנחם	144	jewels	תכשיטי אסף & תומר	Asaf Tomer Jewelry	תכשיטי אסף & תומר	1	open		2026-12-31	wolt31	746	541	+asaf-tomer-jewelry	בגין מנחם 144
-בגין מנחם	146	rest		Malka	Malka by Eyal Shani	0.99	listed		2026-12-31	https://www.secrettelaviv.com/best/tags/best-restaurants/malka/	802	606		Menakhem Begin Rd 146
+בגין מנחם	146	rest		Malka	Malka by Eyal Shani	1	open		2026-12-31	onto31	802	606		Menakhem Begin Rd 146
 בגין מנחם	146	cosmetics	יוליה	yullia	yullia Midtown - מומחים בהסרת שיער בלייזר | הזרקות | טיפול פנים | מניקור | פדיקור רפואי	0.94	listed		2026-12-31	https://www.yullia.com/	735	595		Menakhem Begin Rd 144
 בגין מנחם	146	home	באצ'י מילאנו	Baci Milano	באצ'י מילאנו תל אביב - Baci Milano Tel Aviv	0.81	unseen		2026-12-31	nothing found	765	619		Menakhem Begin Rd 146
 בגין מנחם	146	bank	בנק מזרחי טפחות		בנק מזרחי טפחות	0.8	open		2026-12-02	chain	729	582		דרך מנחם בגין 146
@@ -366,7 +366,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 בן ציון	10	jewels		Gold Corner	Gold Corner	0.88	unseen		2026-12-31	nothing found	-961	73		שער ציון 10
 בן ציון	19	pets	מרפאה בשכונה	VET	מרפאה בשכונה	0.96	unseen		2026-12-31	nothing found	-837	43		Ben Tsiyon Blvd 17
 בן ציון	22	estate	נדל"ן לב תל אביב		נדל"ן לב ת"א	0.71	unseen		2026-12-31	nothing found	-866	5		מלצ'ט 70
-בן ציון	31	cafe	קפה הבימה	We Like You Too	We like you, too	1	open		2026-12-30	to2512	-745	-17		שדרות בן ציון 31
+בן ציון	31	cafe	קפה הבימה	Cafe Habima	We like you, too	1	open		2026-12-30	to2512	-745	-17		שדרות בן ציון 31
 בן שמן	2	gym	סיסטרס	Sisters fitness studio	סיסטרס Sisters fitness studio	0.66	unseen		2026-12-31	nothing found	795	304		בן שמן 2
 בן שמן	3	gym		Iron Core	Iron Core	0.97	listed		2026-12-31	https://www.ironcoretlv.com/	806	292		Ben Shemen St 3
 בן שמן	4	clothes	קוליקו	Coolyco	Coolyco - קוליקו - קוליס - מוצרי תינוקות	0.53	unseen		2026-12-31	nothing found	783	268		בן שמן 4
@@ -579,7 +579,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 דיזנגוף	93	wineshop	אפריטיף	Aperitif Wine Shop	Aperitif Wine Shop	1	open		2026-12-31	wolt31	-1163	674	aperitif-1	דיזנגוף 93
 דיזנגוף	94	jewels		Pandora	Pandora	0.66	unseen		2026-12-31	nothing found	-1131	633		מאיר דיזנגוף 94
 דיזנגוף	94	print	תומר פוסטרים	TOMER SHOP	Tomer Shop תומר פוסטרים	0.83	listed		2026-12-31	https://www.tomerposters.co.il/	-1132	637		כיכר דיזנגוף 50
-דיזנגוף	95	bar		Concierge	Concierge	0.86	listed		2026-12-31	https://www.rest.co.il/rest/80328252/	-1166	683		Dizengoff St 95
+דיזנגוף	95	bar		Concierge	Concierge	1	open		2026-12-31	onto31	-1166	683		Dizengoff St 95
 דיזנגוף	96	optic	איי אופטיק	I OPTIC	I Optic Dizengoff איי אופטיק דיזנגוף	0.77	unseen		2026-12-31	nothing found	-1133	641		מאיר דיזנגוף 94
 דיזנגוף	96	clothes		Story	Story	0.55	unseen		2026-12-31	nothing found	-1133	642		כיכר דיזינגוף 94
 דיזנגוף	97	flowers		Mazal-tov	Mazal-tov	0.92	unseen		2026-12-31	nothing found	-1169	700		קניון רננים, המלאכה 2
@@ -587,7 +587,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 דיזנגוף	97	jewels	האר"י תכשיטי מקובלים	Haari	האר"י תכשיטי מקובלים Haari	0.83	listed		2026-12-31	https://www.haari.co.il/	-1170	706		מאיר דיזנגוף 115
 דיזנגוף	97	cafe	קפה 99		קפה דיזנגוף 99	0.77	unseen		2026-12-31	nothing found	-1170	709		דיזנגוף 99
 דיזנגוף	98	asian	סאצ'י ראמן & סושי	Sachi Sushi	סאצ'י ראמן & סושי	1	open		2026-12-31	wolt31	-1140	675	+sachi-sushi-tlv	דיזנגוף 98
-דיזנגוף	98	rest	רופטופ 98	Rooftop 98	רופטופ 98 - Rooftop 98	0.77	unseen		2026-12-31	nothing found	-1139	672		מאיר דיזנגוף 98
+דיזנגוף	98	rest	רופטופ 98	Rooftop 98	רופטופ 98 - Rooftop 98	0.77	upper	roof	2026-12-31	onto31	-1139	672		מאיר דיזנגוף 98
 דיזנגוף	99	juice	ג'וסה	Jusa	Jusa	1	open		2026-12-31	wolt31	-1172	728	jusa	דיזנגוף 101
 דיזנגוף	99	gallery		PENTAGRAM TATTOO	Pentagram-Tattoo	0.97	unseen		2026-12-31	nothing found	-1172	728		Давид Флорентин 12
 דיזנגוף	99	clothes	לב ישראלי	T-shirt	לב ישראלי T-shirt.	0.55	unseen		2026-12-31	nothing found	-1172	728		מאיר דיזנגוף 101
@@ -602,7 +602,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 דיזנגוף	105	juice	ג'וסרי	Juicery	ג'וסרי	1	open		2026-12-31	wolt31	-1191	776	+juicery	פרישמן 42
 דיזנגוף	105	bakery	מאפיית זומר בייקרי	Zomer Bakery	זומר בייקרי	1	open		2026-12-31	wolt31	-1180	776	zomer-bakery	פרישמן 39
 דיזנגוף	105	falafel	סביח פרישמן	SABICH FRISHMAN	סביח פרישמן	1	open		2026-12-31	wolt31	-1178	773	sabichfrishmantelaviv	פרישמן 42
-דיזנגוף	105	falafel	פלאפל פרישמן	FALAFEL FRISHMAN	פלאפל פרישמן	0.69	unseen		2026-12-31	nothing found	-1178	773		פרישמן 42
+דיזנגוף	105	falafel	פלאפל פרישמן	FALAFEL FRISHMAN	פלאפל פרישמן	0.69	listed		2026-12-31	https://www.rest.co.il/rest/80068756/	-1178	773		פרישמן 42
 דיזנגוף	106	bar	אליבי	Alibi asian kitchen	Alibi asian kitchen	1	open		2026-12-31	wolt31	-1153	790	alibi-sushi-bar	פרישמן 41
 דיזנגוף	106	bank		Mercantile Bank	Mercantile Bank	0.55	unseen		2026-12-31	nothing found	-1155	780		
 דיזנגוף	106	clothes		One O Six	One O Six	0.94	listed		2026-12-31	https://ONEOSIXTLV.COM/	-1155	783		Dizengoff St 106
@@ -638,7 +638,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 דיזנגוף	121	bar	דיזי פרישדון	Dizzy Frishdon	דיזי פרישדון	1	open		2026-12-30	dizzy	-1184	912		
 דיזנגוף	121	electro	סמייל פון	Smile Phone	סמייל פון - Smile Phone	0.56	unseen		2026-12-31	nothing found	-1184	912		מאיר דיזנגוף 123
 דיזנגוף	122	bar		Downstairs Bar	Downstairs Bar	0.72	unseen		2026-12-31	nothing found	-1158	916		Dizengoff St 122
-דיזנגוף	122	bar		Mi Va	Mi Va	0.98	listed		2026-12-31	https://www.rest.co.il/rest/80373832/	-1159	921		מאיר דיזנגוף 122
+דיזנגוף	122	bar		Mi Va	Mi Va	1	open		2026-12-31	onto31	-1159	921		מאיר דיזנגוף 122
 דיזנגוף	123	pizza	פיצה ארלה	Arale Pizza	Arale Pizza	1	open		2026-12-31	wolt31	-1184	927	arale-pizza	דיזנגוף 123
 דיזנגוף	123	italian	פסטה קיקו	Pasta Kikko	פסטה קיקו	1	open		2026-12-31	wolt31	-1184	927	+pasta-kikko	דיזנגוף 123
 דיזנגוף	124	shoes	שופרא	Shoofra	Shoofra | שופרא	0.93	open		2026-12-31	https://blog.shoofra.co.il/branches/	-1158	930		מאיר דיזנגוף 124
@@ -705,6 +705,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 הארבעה	18	cafe	כרמי ורנר קפה		כרמי ורנר קפה	0.89	unseen		2026-12-31	nothing found	-91	-277		קינג גורג', המלך ג'ורג' 26
 הארבעה	20	grill	אנגוס	Angus	אנגוס	1	open		2026-12-31	wolt31	-74	-278	+angus-tlv	הארבעה 20
 הארבעה	21	wine	יין בשוק	Winewise	Winewise יין בשוק שרונה	1	open		2026-12-30	sar	125	-257		Aluf Kalmen Magen St 7
+הארבעה	21	rest	קומראן	Qumran TLV	קומראן	1	open		2026-12-31	onto31	108	-267		
 הארבעה	23	rest	מסעדת קלארו במתחם	claro	claro	1	open		2026-12-30	to1811+claro	149	-264		Ha'arbaa st 23
 הארבעה	24	bar		Boy	Boy.Tlv	0.73	unseen		2026-12-31	nothing found	-37	-279		.
 הארבעה	24	cafe	ארומה אספרסו בר		ארומה אספרסו בר	0.9	listed		2026-12-31	https://www.rest.co.il/rest/80298233/	-37	-279		הארבעה 24
@@ -922,7 +923,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 ויצמן	2	jewels		DPK Fine Jewelry	DPK Fine Jewelry	0.68	unseen		2026-12-31	nothing found	259	531		ויצמן 2
 ויצמן	2	grill	מיתוס	Meatos	Meatos	1	open		2026-12-31	wolt31	261	518	meat-os	ויצמן 2
 ויצמן	2	rest	ניניו	Ninnyo Restaurant	Ninnyo Restaurant	1	open		2026-12-31	wolt31	265	519	ninnyo	ויצמן 2
-ויצמן	2	wine	ויצמן 2	Wine Bar Weizmann 2	Wine Bar Weizmann 2 - ויצמן 2	0.98	listed		2026-12-31	https://www.rest.co.il/rest/80347005/	259	531		ויצמן 2
+ויצמן	2	wine	ויצמן 2	Wine Bar Weizmann 2	Wine Bar Weizmann 2 - ויצמן 2	1	open		2026-12-31	onto31	259	531		ויצמן 2
 ויצמן	2	jewels	גוטהלף		גוטהלף	0.88	open		2026-12-31	https://www.gotawatch.com/	259	526		Weizmann St 2
 ויצמן	2	wineshop	יינות וטעמים	Wine Flavors	יינות וטעמים	1	open		2026-12-31	wolt31	265	519	wine-flavors-tlv	ויצמן 2
 ויצמן	2	cafe	קפה גרג		קפה גרג	0.5	unseen		2026-12-31	nothing found	259	528		ויצמן 2
@@ -959,7 +960,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 זמנהוף	10	hair	קטיה המספרה		קטיה המספרה	0.97	unseen		2026-12-31	nothing found	-984	542		Zamenhoff St 10
 זמנהוף	18	cafe		Cafelix Shlomo Hamelech	Cafelix Shlomo Hamelech	0.99	listed		2026-12-31	https://www.cafelix.co.il	-903	519		Shlomo HaMelekh St 12
 זמנהוף	18	cafe		Caffe' Zamenhof 26	Caffe' Zamenhof 26 TLV - Kasher	0.53	unseen		2026-12-31	nothing found	-903	524		
-זמנהוף	26	bar		Branca Bar	Branca Bar	1.0	unseen		2026-12-31	nothing found	-821	502		Zamenhoff St 26
+זמנהוף	26	bar		Branca Bar	Branca Bar	1	open		2026-12-31	onto31	-821	502		Zamenhoff St 26
 זמנהוף	27	home	טמבוריה גרינבוים	Greenbaum Hardware	טמבוריה גרינבוים	1	open		2026-12-31	wolt31	-775	509	+natan-greenbuim	המלך ג'ורג' 86
 ח"ן	6	gym	סטודיו תמר לפילאטיס		סטודיו תמר לפילאטיס	0.91	unseen		2026-12-31	nothing found	-573	202		רמת חן 6
 ח"ן	13	cosmetics		SKY COSMETIC STUDIO	SKY cosmetic Studio	0.98	unseen		2026-12-31	nothing found	-606	261		Sderot Chen 13
@@ -987,7 +988,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 יהודית	13	falafel	הפינה של צחי	Hapina shel Tzachi	הפינה של צחי	1	open		2026-12-31	wolt31	395	-294	+hpina-shel-zahi	יהודית 13
 יהודית	15	pets	אינטרפט	Interpet	אינטרפט	1	open		2026-12-31	wolt31	409	-296	+interpet	יהודית 15
 יהודית	19	cafe	קפה מרבינז	Marbinz	קפה מרבינז	1	open		2026-12-31	wolt31	439	-300	+marbinz	יהודית 19
-יהודית	20	wine		Judy Wine Bar	Judy Wine Bar	0.9	unseen		2026-12-31	nothing found	400	-319		Yehudit Blvd 20
+יהודית	20	wine		Judy Wine Bar	Judy Wine Bar	1	open		2026-12-31	onto31	400	-319		Yehudit Blvd 20
 יהודית	21	cafe		cafetish.coffee	cafetish.coffee	0.95	listed		2026-12-31	https://www.rest.co.il/rest/80328988/	453	-302		שדרות יהודית 21
 יהודית	21	bar	באמצע החיים		מרכז באמצע החיים	0.55	unseen		2026-12-31	nothing found	458	-302		שדרות יהודית 21
 יהודית	21	cafe	קפה ג'ודית	Judith Coffee	קפה ג׳ודית- Judith Coffee	0.66	listed		2026-12-31	https://www.rest.co.il/rest/80295961/	451	-301		שדרות יהודית 21
@@ -1051,7 +1052,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 מוזס יהודה ונח	28	electro		Big Electric	Big Electric Tel Aviv	0.68	unseen		2026-12-31	nothing found	887	269		Yigal Alon St 123
 מוזס יהודה ונח	28	electro	M2 מחשבים	M2 Computers	M2 מחשבים	0.83	open		2026-12-31	https://www.m2-pc.co.il/	885	273		Yehuda and Noah Moses St 28
 מלכי ישראל	2	cafe	אידלסון 10		אידלסון 10	0.45	unseen		2026-12-31	nothing found	-564	727		מלכי ישראל 2, 6495101 תל אביב - יפו, ישראל
-מלכי ישראל	4	bar		Louis	Louis	0.81	listed		2026-12-31	https://www.rest.co.il/rest/80190087/	-534	726		Malkhi Yisrael St 4
+מלכי ישראל	4	bar		Louis	Louis	1	open		2026-12-31	onto31	-534	726		Malkhi Yisrael St 4
 מלכי ישראל	4	hummus	חומוס א.א		חומוס א.א.	0.9	unseen		2026-12-31	nothing found	-538	726		מלכי ישראל 4, 6495102 תל אביב - יפו, ישראל
 מלכי ישראל	5	flowers		Nook	Nook	0.98	listed		2026-12-31	https://nook.co.il/	-607	795		Malkhi Yisrael St 5
 מלכי ישראל	5	bar	הכוסית ורמוטריה מקומית		הכוסית ורמוטריה מקומית	0.88	unseen		2026-12-31	nothing found	-607	795		Malkhi Yisrael St 5
@@ -1071,7 +1072,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 מלכי ישראל	13	hair		HOVAV HAIR DESIGN	Hovav Hair Design	0.99	unseen		2026-12-31	nothing found	-611	864		Malkhi Yisrael St 13-19
 מלכי ישראל	13	bakery		Torta Della Nonna	Torta Della Nonna	0.97	unseen		2026-12-31	nothing found	-611	864		Malkhi Yisrael St 13
 מלכי ישראל	15	rest	ה-85/15	85	85/15	1	open		2026-12-31	wolt31	-609	900	8515	מלכי ישראל 15
-מלכי ישראל	19	wine		Chateau Shual	Chateau Shual	1.0	listed		2026-12-31	https://www.secrettelaviv.com/best/tags/bars-and-clubs/chateau-shual/	-609	935		Malkhi Yisrael St 19
+מלכי ישראל	19	wine		Chateau Shual	Chateau Shual	1	open		2026-12-31	onto31	-609	935		Malkhi Yisrael St 19
 מלצ'ט	11	gym		TRIBU	TRIBU TLV	0.78	listed		2026-12-31	https://www.Tributlv.com/	-1026	-579		בר אילן 6
 מלצ'ט	23	clothes		Above	Above	1	open		2026-12-31	wolt31	-985	-437	+above	שינקין מנחם 43
 מלצ'ט	23	pets	עצם העניין		עצם העניין	0.84	open		2026-12-31	https://etzem-hainyan.zapweb.co.il/	-985	-437		מלצ'ט 23, Sheinkin St 43
@@ -1119,6 +1120,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 סולד הנרייטה	23	deli		Pecorino	Pecorino	0.96	unseen		2026-12-31	nothing found	537	1067		Henrietta Szold St 25
 סולד הנרייטה	23	grill	המסעדה של בני	Bennys Restaurant	המסעדה של בני	1	open		2026-12-31	wolt31	536	1066	+bennys-restaurant	סולד הנרייטה 25
 סטרכילביץ צבי	2	cafe	בוטי	Buti & Co.	בוטי	1	open		2026-12-31	wolt31	16	-51	+buti-co-sarona	
+סטרכילביץ צבי	4	fish	מושיק&	Moshik&	מושיק&	1	open		2026-12-31	onto31	46	-42		
 סלונימסקי	1	street	גרציאני	Grasyani	גרציאני	1	open		2026-12-31	wolt31	995	-572	+grasyani	ההשכלה 20
 סעדיה גאון	17	market	מרקטו	Mercato	מרקטו	1	open		2026-12-31	wolt31	-374	-600	+mercato	סעדיה גאון 19
 סעדיה גאון	24	gym		128 DANCE STUDIOS	128 Dance Studios	0.83	unseen		2026-12-31	nothing found	-370	-510		Se'adya Ga'on St 24
@@ -1275,7 +1277,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 רביקוביץ' דליה	1	cafe	ארומה		ארומה	0.85	listed		2026-12-31	https://www.rest.co.il/rest/80111221/	695	-517		Yigal Alon St 94
 רביקוביץ' דליה	1	market	לורד סטור	Lord Store	לורד סטור - Lord Store	0.78	unseen		2026-12-31	nothing found	706	-520		קרמניצקי 2
 רביקוביץ' דליה	1	pharm	סופר-פארם		סופר-פארם	1	open		2026-12-30	pharm+duty	695	-517		Yigal Alon St 94
-רביקוביץ' דליה	1	rest	פסאדור	Passador	פסאדור - Passador	0.92	unseen		2026-12-31	nothing found	695	-517		Yigal Alon St 94
 רביקוביץ' דליה	1	juice	שומשום		שומשום	0.77	unseen		2026-12-31	nothing found	695	-517		94 Yigal Alon Street
 רביקוביץ' דליה	3	rest	צ'יקן סטיישן	Chicken Station	Chicken Station	1	open		2026-12-31	wolt31	778	-487	chicken-station-yigal-alon	אלון יגאל 94
 רביקוביץ' דליה	3	sweet	האני לולו	Honey Lulu	Honey Lulu	1	open		2026-12-31	wolt31	778	-487	honey-lulu	אלון יגאל 94
@@ -1284,6 +1285,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 רביקוביץ' דליה	3	bakery	ספרינקלס בייקרי	Sprinkles Bakery	Sprinkles Bakery TLV	1	open		2026-12-31	wolt31	773	-505	sprinkles-bakery	אלון יגאל 94
 רביקוביץ' דליה	3	rest	מידל איסט	Middle East	מידל איסט	1	open		2026-12-31	wolt31	778	-487	+middle-east	אלון יגאל 94
 רביקוביץ' דליה	3	rest	סבתא	Safta	סבתא	1	open		2026-12-31	wolt31	778	-487	+safta-tel-aviv	אלון יגאל 94
+רביקוביץ' דליה	3	rest	פסאדור	Passador	פסאדור - Passador	1	open		2026-12-31	onto31	778	-487		Yigal Alon St 94
 רוזנבאום	8	clothes		Myo uno	Myo uno	0.7	unseen		2026-12-31	nothing found	-452	159		הרצל 8
 רוטשילד	96	rest	ביסטרו מלון		ביסטרו מלון רוטשילד	0.75	listed		2026-12-31	https://www.rest.co.il/rest/80204611/	-772	-605		Rothschild Blvd 96
 רוטשילד	99	rest		Market 99	Market Rothschild 99	0.98	unseen		2026-12-31	nothing found	-786	-496		Rothschild Boulevard 99
@@ -1419,6 +1421,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 תרס"ט	2	bakery	בבקה	Babka Bakery	בבקה	0.95	listed		2026-12-31	https://www.secrettelaviv.com/best/tags/best-restaurants/babka-bakery/	-699	-2		
 תרס"ט	4	wine		Aluf	Aluf	0.91	unseen		2026-12-31	nothing found	-681	62		שדרות תרס"ט 4
 תרס"ט	4	bar		CROÛTE	CROÛTE	1	open		2026-12-30	to2512	-675	69		Tarsat Ave 4
-תרס"ט	6	bar		Helena	Helena Tlv	0.98	listed		2026-12-31	https://www.secrettelaviv.com/best/tags/best-restaurants/helena/	-667	107		שדרות תרס"ט 6
+תרס"ט	6	bar		Helena	Helena Tlv	1	listed		2026-12-31	https://www.secrettelaviv.com/best/tags/best-restaurants/helena/	-667	107		שדרות תרס"ט 6
 תרס"ט	7	bakery	ארץ לחם		ארץ לחם	0.89	unseen		2026-12-31	nothing found	-718	38		Tarsat Ave 7
 תרס"ט	7	bakery	המוציא לחם		המוציא לחם - בוטיק לוינסקי	0.95	listed		2026-12-30	easy	-717	40		מרחביה 14

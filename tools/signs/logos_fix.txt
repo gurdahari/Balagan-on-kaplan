@@ -25,3 +25,4 @@ drop: madame_bella greener hakosem hashoftim milh telavivi ari_ice_cream butra m
 burger | mark=burgerking
 kitto_katto | picture=https://static.wixstatic.com/media/d9f96e_af080581a65d461e875d86058f694b6a%7Emv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/d9f96e_af080581a65d461e875d86058f694b6a%7Emv2.png
 cafe_nona | crop=0,0,1,.74      # address and number below the name
+same: agvania = pizza_agvania
