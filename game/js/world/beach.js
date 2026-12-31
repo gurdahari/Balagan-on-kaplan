@@ -8,6 +8,7 @@ import { KIT, SHAPES, REACH, SOLID } from './beachkit.js';
 import { BeachFar } from './beachfar.js';
 import { house, clearMat, paneMat } from './beachhouse.js';
 import { HOUSES } from '../../data/beach_houses.js';
+import { rows } from './parkview.js';
 import * as MK from './marinakit.js';
 import { pool, yard, yardAt, quayAt, poolTop, poolMat, inPool } from './marina.js';
 import { BOATS, ASHORE, COVERS, POSTS as TAPS, POOL, YARD } from '../../data/marina.js';
@@ -143,7 +144,7 @@ export class Beach {
   deck(u, v) { if (inPool(u, v)) return poolTop((x, z) => this.g.city.T(x, z)); for (const d of DECKS) if (inside(d.r, u, v)) return Build.top(d, (x, z) => this.g.city.T(x, z)); return null; }
   shapes(k, v) { const L = this.lv[k] ||= []; if (L[v]) return L[v]; const R = REACH[k], f0 = R[0], P = this.g.props, M = MK.KIT[k] ? this.boat ||= MK.boatMat() : P.mat; return L[v] = R.map((far, i) => [far, R.length-1-i]).map(([far, q]) => { const g = new Geo(), l = new Geo(), p = new Geo(); KIT[k](g, q, v, l, p); const parts = [{ geo:g.build(), mat:M, cast:q > 0 || f0 >= 34 }]; if (l.count) parts.push({ geo:l.build(), mat:P.glow, cast:false }); if (p.count) parts.push({ geo:p.build(), mat:this.pic, cast:false }); return { far, parts }; }); }
   *load(q) {
-    const own = { K:[], m:[], solid:[] }, e = this.index().get(q.key); if (!e) return own; const g = this.g, C = g.city, P = g.phys, solid = (...a) => own.solid.push(P.prop(...a)); let t0 = performance.now(); const late = () => performance.now()-t0 > 2.5;
+    const own = { K:[], m:[], solid:[] }, e = this.index().get(q.key), g = this.g, C = g.city, P = g.phys, solid = (...a) => own.solid.push(P.prop(...a)); if (q.x1 > -2740 && q.x0 < -2210 && q.z1 > 560 && q.z0 < 1660) yield* rows(g, q, own, solid); if (!e) return own; let t0 = performance.now(); const late = () => performance.now()-t0 > 2.5;
     for (const k in e.items) { const vs = SHAPES[k] || 1; for (let v = 0; v < vs; v++) { const it = e.items[k].filter(t => (vs === 1 ? 0 : t.vv) === v); if (!it.length) continue; for (const t of it) { t.y = t.h ?? (k === 'mush' || k === 'peb' ? this.deck(t.u, t.v) : null) ?? C.T(t.x, t.z)+UP; t.y += t.up || 0; const j = hash(t.i, 5)*.12-.06; t.c = (t.c || W1).map(c => c*(1+j)); }
       const [rad, top] = SIZE[k] || [3, 3]; own.K.push(g.fields.add('sea_'+k, MK.KIT[k] ? it.map(t => ({ ...t, v:t.wet ? 0 : 1 })) : it, this.shapes(k, v), { rad, top })); if (k === 'boat') for (const t of it) solid('box', [t.x, t.h+.42*t.sy, t.z, t.wide*.40, .62*t.sy, t.len*.40], t.yaw); const c = SOLID[k], posts = POSTS[k]?.(v); if (posts) for (const t of it) { const a = Math.cos(t.yaw), s = Math.sin(t.yaw); for (const [x, z, r, h] of posts) solid('cyl', [t.x+x*a+z*s, t.y+h, t.z-x*s+z*a, r, h]); } if (c) for (const t of it) c.length === 2 ? solid('cyl', [t.x, t.y+c[1], t.z, c[0], c[1]]) : solid('box', [t.x, t.y+c[1], t.z, c[0], c[1], c[2]], t.yaw);
       if (k === 'hut') for (const t of it) { const a = Math.cos(t.yaw), s = Math.sin(t.yaw), W = (x, z) => [t.x+x*a+z*s, t.z-x*s+z*a], [bx, bz] = W(-1.5, -1.4), [cx, cz] = W(0, -.7); solid('box', [bx, t.y+1.2, bz, 2.3, 1.2, 1.8], t.yaw); solid('box', [t.x, t.y+2.45, t.z, 4.2, .1, 3.4], t.yaw); solid('box', [cx, t.y+3.8, cz, 2.96, 1.3, 2.26], t.yaw); } if (late()) { yield; t0 = performance.now(); } } }
