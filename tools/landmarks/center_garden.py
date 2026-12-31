@@ -63,4 +63,25 @@ with m.at(*GO, GA):
     cx, cy, w, d, h = -4.3, -2.2, 3.2, 2.7, 2.75; gd.box(world(9, srgb('#efe0c4')), cx, cy, 0, w, d, h); gd.box(COPE, cx, cy, h, w+.24, d+.24, .16); m.cbox(cx, cy, 0, w, d, h); gd.box(DARKSTEEL, cx+w/2+.02, cy, 0, .06, 1.75, 2.28); gd.box(glow((90, 235, 120)), cx+w/2+.06, cy, 2.34, .03, .55, .2, 0, 'nsewtb')
     for s_ in (-1, 1): gd.box(plain(2, srgb('#a9adb0')), cx+w/2+.05, cy+s_*.41, .03, .04, .79, 2.18); gd.box(DARKSTEEL, cx+w/2+.09, cy+s_*.12, .95, .03, .04, .30)
     text(cx, cy-d/2-.03, 1.6, -pi/2, 'שער 10 · לסנטר', 'GATE 10 · TO THE MALL', 2.3, .55, '#6a1b4a', posts=False); text(cx+w/2+.05, cy, 2.58, 0., 'שער 10', 'GATE 10', 1.3, .30, '#6a1b4a', posts=False)
+# the elephant on the upper gallery of the south bridge, its trunk is a slide (that it stands there is told, how it looks in detail is ours)
+el = m.group('elephant', far=90, indoor=1.); ep = SS.at(SS.L*.45, -1.75); ea = SS.ang(SS.L*.45)+pi/2
+with m.at(ep[0], ep[1], C.SB[1], ea):
+    GRY, GR2, ORA, WHE = pl('#7f93a8', .9, 1), pl('#6b7f95', .85, 1), pl('#e8862a', .95, 1), pl('#f4f0e6', .95, 1)
+    for x in (-.62, .55):
+        for y in (-.36, .36): el.cyl(GR2, x, y, 0, .19, .85, 12, .17); el.cyl(WHE, x, y, 0, .20, .07, 12)
+    for x, r_, z_ in ((-.45, .66, 1.18), (0., .70, 1.22), (.42, .64, 1.20)): el.ball(GRY, x, 0, z_, r_, 16, r_*.86)
+    el.ball(GRY, 1.12, 0, 1.62, .46, 16, .48); el.ball(GR2, -1.14, 0, 1.15, .07, 8)
+    for s_ in (-1, 1):                                             # ears, eyes, tusks
+        E_ = [(1.02-.10*cos(t)*0-.34*cos(t), s_*(.44+.16+.20*sin(abs(t-pi)/2)), 1.62+.46*sin(t)) for t in [2*pi*i/14 for i in range(14)]]; c_ = (1.02, s_*.46, 1.62)
+        for i in range(14): p_, q_ = E_[i], E_[(i+1) % 14]; el.mesh(GR2, [c_, p_, q_], (0, s_, 0), ((0, 1, 2), (0, 2, 1)))
+        el.ball(pl('#16181a', 1., 1), 1.44, s_*.24, 1.78, .045, 8); el.pipe(WHE, [(1.45, s_*.20, 1.40), (1.66, s_*.24, 1.26), (1.84, s_*.25, 1.30)], .045, 7)
+    T_ = [(1.38, 1.62), (1.62, 1.50), (1.95, 1.22), (2.35, .82), (2.75, .46), (3.10, .26), (3.45, .20)]                      # trunk = slide
+    for (x0, z0), (x1, z1) in zip(T_[:-1], T_[1:]):
+        el.quad(ORA, (x0, -.27, z0), (x1, -.27, z1), (x1, .27, z1), (x0, .27, z0), two=True)
+        for s_ in (-1, 1): el.quad(GRY, (x0, s_*.27, z0-.05), (x1, s_*.27, z1-.05), (x1, s_*.31, z1+.18), (x0, s_*.31, z0+.18), two=True)
+    for x, z_ in ((2.35, .80), (3.2, .22)): el.cyl(DARKSTEEL, x, 0, 0, .04, z_, 8)
+    for i in range(5): el.box(ORA, -1.72+i*.17, 0, .26+i*.27, .20, .52, .05)                                                # steps up at its back
+    for s_ in (-1, 1): el.beam(DARKSTEEL, (-1.80, s_*.27, .05), (-.95, s_*.27, 1.50), .04, .05); el.pipe(ORA, [(-1.62, s_*.29, .95), (-.85, s_*.29, 2.28), (-.3, s_*.29, 2.38), (.5, s_*.29, 2.30)], .022, 6)
+    m.cbox(-.1, 0, 0, 2.5, 1.2, 2.0); m.cbox(2.35, 0, 0, 2.3, .62, .75); m.cbox(1.35, 0, 1.1, .6, .9, 1.0); m.cbox(-1.55, 0, 0, .5, .6, .9)
+    text(-2.5, .1, 1.35, pi/2, 'גשר הפיל', 'ELEPHANT BRIDGE', 1.3, .36, '#2b6a8a')
 print('garden', round(yard.area), 'm2', sum(len(p.I) for p in gd.parts.values()), 'triangles')
