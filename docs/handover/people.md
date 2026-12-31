@@ -1,6 +1,16 @@
-# people: where the work stands (30 Dec 2026, before the pause at 16:00 UTC)
+# people: where the work stands (31 Dec 2026)
 
-**Done:** hair, brows and beard are one thing in the pictures (mask in the alpha of the head, part 7) and take one colour, also in the far crowd; 22 more heads, folds of age, bald, beard, belly, bent back (`game/js/actors/looks.js`, `docs/handover/characters.md`). Seen: rally 2023 by night from 2, 10 and 35 m, a row of 18 men and 18 women by day.
-**Open:** 10 of 33 figures have the new pictures; the others keep their own hair and head until they are built. The queue runs in the session scratchpad: `agents/people/work.sh` takes names from `todo.txt`, finished ones stand in `done.txt`, `cpav.sh` copies them into the game and writes `chars.json`. After the last one run `hb.sh` once (heads take their painted eyes from the figures).
-**Not checked yet:** evening 2026 after the merge of main, a street at 11:00, people walking, download size.
-**Next step:** finish the figures, one report; then `agents/people/MOTIONS.md` (ways of walking first: `game/data/gaits.js`, then climbing and crawling, blows, two people, small life), push after each group.
+How it works: `docs/handover/characters.md` (figures, looks, far crowd, faces), `docs/MOTIONS.md` (all motions).
+
+**Done**
+* Faces: 32 invented grown-ups (`tools/characters/facelist.py`), seven heads of Rocketbox stay. Skins have the brightness of real skin, so faces keep their features in the sun.
+* Near and far are the same person: skin, cut of hair, beard, jacket, trousers, shoes; street and rally, 2023 and 2026.
+* Who walks where: `AS` (type of walker -> kinds of people) and `AT` (street -> more or fewer of them) in `game/data/street.js`; guards at open gates, street cleaners, soldiers in uniform without weapons, tradesmen, runners, tourists, older people with a trolley.
+* Motions looked at one by one: phone, cup, calls, trolley, bags, cane, low wall, cigarette, vape, bitten nails, dropped things, hug (now 48 cm apart, the hands lie on the back), cheek kiss, `rega`, `g_what`, `g_soso`, `g_oy`, `g_big`, `g_enough`.
+
+**Tests in the session scratchpad** `agents/people/`: `js/who.js` counts kinds of people per street (`window.__wh = { h, d, n, at }`), `look.sh name x z hour` finds the fullest view, `near.sh name type hour` shows the nearest one of a type or kind, `acts.sh` a row of motions, `lu.sh` a row of people, `fc.sh` the same people near and far.
+
+**Open**
+* Fingers are merged, so `rega` shows a fist held up instead of the fingertips together.
+* Women have fewer figures with shirts that take a print than men; guards who are women wear the vest without words.
+* Frame cost of the new far crowd was not measured on a real graphics card.
