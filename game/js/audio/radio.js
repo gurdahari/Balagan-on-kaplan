@@ -4,7 +4,7 @@ import { lang, store, t } from '../core/i18n.js';
 import { STATIONS } from '../../data/radio.js';
 const MINE = { id:'my', he:'הרדיו שלי', en:'My Radio', list:[], own:true }, NO = /scooter|bike|bicycle|cart/;
 /** a running piece of music. The browser reads the mp3 bit by bit (a song unpacked at once takes 50 MB); where that is not allowed it is unpacked after all */
-class Deck {
+export class Deck {
   constructor(R) { this.R = R; this.A = R.A; const c = this.A.ctx; this.g = c.createGain(); this.g.gain.value = 0; }
   async open(blob, at) {
     const c = this.A.ctx; if (!Deck.plain) try {
