@@ -4,7 +4,7 @@ usage: places.py  ->  game/assets/city/places.json and places_list.tsv (the same
 places_fix.json holds what was checked by hand (closed, moved, rename, new, open, upper, unknown; each row with source and day) and is applied last.
 Only the name and the type are used, as a map does; the game writes them in its own lettering. No logos, no phone numbers, no reviews.
 Left out on purpose: lawyers, doctors, beauty and tattoo studios and other businesses that carry the name of a private person."""
-import base64, collections, difflib, json, math, os, re, sys, unicodedata
+import base64, collections, csv, difflib, json, math, os, re, sys, unicodedata
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')]
 import numpy as np
 from shapely.geometry import box, Point, LineString
@@ -113,7 +113,7 @@ for r in load('place'):
     en = en if en and len(re.findall('[A-Za-z]', en)) > 1 else (en if he is None and en and len(en) < 6 else None)
     if o: he, en, kind = o[0], o[1], o[2] or kind
     ph = set(r.get('phones') or []); web = {re.sub(r'^https?://(www\.)?|/.*$', '', w) for w in (r.get('websites') or [])} - {'facebook.com', 'instagram.com', 'wolt.com', 'linktr.ee', ''}
-    out.append(dict(k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no, adr=a, chain=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] in ('AllThePlaces', 'PinMeTo', 'Uberall')] or ['']), soc=r.get('socials') or [], upd=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] != 'Overture'] or ['']), st=r.get('operating_status'))); stat[src] += 1
+    out.append(dict(url=(r.get('websites') or [])[:2], k=k, mid=B[k]['mid'], x=X, y=Y, kind=kind, food=food, he=he, en=en, c=r['confidence'], src=src, ph=ph, web=web, raw=n, ig=ig, no=no, adr=a, chain=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] in ('AllThePlaces', 'PinMeTo', 'Uberall')] or ['']), soc=r.get('socials') or [], upd=max([(q.get('update_time') or '')[:10] for q in r['sources'] or [] if q['dataset'] != 'Overture'] or ['']), st=r.get('operating_status'))); stat[src] += 1
 # the same business listed twice: same name, phone or site close by
 out.sort(key=lambda p: -p['c']-(.3 if p['src'] == 'addr' else 0)); keep = []
 for p in out:
@@ -172,6 +172,32 @@ for s, no, n, floor, src, day in fix.get('upper', []):      # upstairs in a towe
 for s, no, n, why, day in fix.get('unknown', []):
     p = who('unknown', s, no, n)
     if p: p.update(state='unknown', chk=day, by=why); stat['unknown'] += 1
+# --- the public list of a delivery service, read on 31 Dec 2026 (inputs/wolt.tsv, made by wolt.py): who is there today, with address and metres; it moves what we have and adds what we lack
+wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs/wolt.tsv'); WD = '2026-12-31'
+def lay(p, s, no, x, y):      # on the house of the address, as near to the metres as its fronts allow; without an address on the nearest front
+    L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]]] if s else []; q = min(L, key=lambda q: math.dist(q[1:], (x, y))) if L else None
+    j, d0 = TR.query_nearest(Point(x, y), return_distance=True, all_matches=False); j, d0 = int(j[0]), float(d0[0])
+    if q and snap(q[0], x, y)[2] < 45: k = q[0]; X, Y, d = snap(k, x, y)
+    elif d0 < 32: k = EK[j][0]; X, Y, d = snap(k, x, y)
+    elif q: k = q[0]; X, Y, d = snap(k, *q[1:])
+    else: return False
+    p.update(k=k, mid=B[k]['mid'], x=X, y=Y, src='hand'); return True
+for r in csv.DictReader(open(wf, encoding='utf8'), delimiter='\t') if os.path.exists(wf) else []:
+    x, y, no = float(r['x']), float(r['y']), int(r['no'])
+    if r['use'] != 'street' or not region.OWN[0] <= x < region.OWN[2]: continue          # the other region takes it
+    c = sorted([p for p in keep if r['same'] and (same(p, r['same']) or re.sub(r'\s+', ' ', bare(p['raw'])) == r['same']) and not p.get('wolt') and math.dist((p['x'], p['y']), (x, y)) < 180], key=lambda p: math.dist((p['x'], p['y']), (x, y))); p = c[0] if c else None
+    if not p: p = next((q for q in keep if not q.get('wolt') and any(z and same(q, z) for z in (r['he'], r['en'])) and math.dist((q['x'], q['y']), (x, y)) < 60), None)
+    if r['same'] and not p: print('  ! list of the delivery service: nothing called %r near %s %d any more, %r is new' % (r['same'], r['street'], no, r['he'] or r['en']))
+    food = r['kind'] in set(FOOD.values()) | {'gelato', 'juice', 'sweet', 'bakery', 'cafe'}
+    if not p:
+        p = dict(raw=r['he'] or r['en'], ph=set(), web=set(), ig=False, no=no, food=food, adr='')
+        if not lay(p, r['street'], no, x, y): stat['listed, no front'] += 1; print('  ! list of the delivery service: no front for %r, %s %d (%d, %d)' % (r['he'] or r['en'], r['street'], no, x, y)); LOST.append((1, r['kind'], r['he'] or r['en'], '%s %d' % (r['street'], no), round(x), round(y))); continue
+        keep.append(p); stat['listed, new'] += 1; p.update(plus='+', he=r['he'] or None, en=r['en'] or None, kind=r['kind'])
+    else: lay(p, r['street'], no, x, y); stat['listed, known'] += 1; p.update(he=r['he'] or p.get('he') or None, en=r['en'] if not p.get('en') or 'en=' in r['note'] else p['en'])
+    p.update(c=1, state='open', chk=WD, by='wolt31', wolt=r['slug'], adr='%s %d' % (r['street'], no) if r['street'] else p.get('adr', ''))
+# what the rest shows of itself (inputs/seen.tsv: own site or a public directory, looked up on the day given); whoever is found nowhere is 'unseen': its name comes from the map data alone, so it gets plain letters and no look of its own
+sf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs/seen.tsv'); SEEN = {}
+for r in csv.DictReader(open(sf, encoding='utf8'), delimiter='\t') if os.path.exists(sf) else []: SEEN[(r['street'], r['no'], r['name'])] = r
 for s, no, n, x, y, src, day in fix.get('pos', []):      # the exact place of a front: a long house has one number for everybody in it
     p = who('pos', s, no, n, 300)
     if p: j = int(TR.query_nearest(Point(x, y), all_matches=False)[0]); q = EDG[j].interpolate(EDG[j].project(Point(x, y))); p.update(k=EK[j][0], mid=B[EK[j][0]]['mid'], x=q.x, y=q.y, pos=1); stat['exact place'] += 1
@@ -179,13 +205,16 @@ for p in keep:      # the branch list of the chain itself inside the map data: a
     if p.get('chain') and not p.get('state'): p.update(state='open', chk=p['chain'], by='chain'); stat['open by list of the chain'] += 1
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
 KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor') and stays(p['mid'], p['kind'], p['c'])]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
-# --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unknown, empty = never checked), day of the check; fresh.py and the next audit work from it
+# --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unseen = looked for in vain, empty = never checked: the whole strip along the sea), day of the check; fresh.py and the next audit work from it
 PT = [(s, no, q) for (s, no), L in AD.items() for q in L]; TA = STRtree([Point(q[1:]) for _, _, q in PT]); L = []
 for p in keep:
     c = [PT[int(i)] for i in TA.query(Point(p['x'], p['y']).buffer(45))]; c.sort(key=lambda t: math.dist(t[2][1:], (p['x'], p['y']))+(0 if t[2][0] == p['k'] else 14)); s, no = (c[0][0], c[0][1]) if c else (None, 0)
-    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=bare(p['raw']), trust=round(p['c'], 2), state=p.get('state', ''), floor=p.get('floor', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y']), address=bare(re.sub(r'[\s\u200e\u200f\u202a-\u202e]+', ' ', (p.get('adr') or '').replace('\\n', ' ')))[:44]))
+    r = SEEN.get((ST[s][0] if s is not None else '', str(no or ''), re.sub(r'\s+', ' ', bare(p['raw']))))
+    if r and p.get('state') not in ('open', 'upper'): p.update(state=r['state'], chk=r['day'], by=r['source']); stat['seen'] += 1
+    elif not r and p.get('state') in (None, '', 'unknown') and SEEN and region.ID == 0: p.update(state='unseen', chk=WD, by='nothing found'); stat['unseen'] += 1
+    L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=bare(p['raw']), trust=round(p['c'], 2), state=p.get('state', ''), floor=p.get('floor', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y']), slug=p.get('plus', '')+p.get('wolt', ''), address=bare(re.sub(r'[\s\u200e\u200f\u202a-\u202e]+', ' ', (p.get('adr') or '').replace('\\n', ' ')))[:44]))
 L.sort(key=lambda q: (q['street'], q['no'], q['name'])); open((os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_list.tsv') if region.ID == 0 else ROOT+'places_list.tsv'), 'w').write('\n'.join(['\t'.join(L[0])]+['\t'.join(re.sub(r'\s+', ' ', str(v)) for v in q.values()) for q in L])+'\n')
-if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if bare(p['raw']) == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
+if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), url=p.get('url', []), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if bare(p['raw']) == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
 if '-v' in sys.argv:
     for p in sorted([p for p in keep if p['ig']], key=lambda p: p['y']): print('%5d %6.0f %6.0f %-8s %.2f no %-3d %-26s| %-26s <- %s' % (p['mid'], p['x'], p['y'], p['kind'], p['c'], p['no'], p['he'], p['en'], p['raw']))
 if '--lost' in __import__('sys').argv: print(*sorted(LOST, reverse=True), sep='\n')      # businesses without a front within 24 m

@@ -18,7 +18,7 @@ let G = null, L = null;
 /** the buffers for building; dropped when the home is finished */
 export const drop = () => { G = L = null; };
 /** a cell to build in: like Make, but without a shop front and with buffers of its own (a shop may be under construction at the same time) */
-export function cell(p, q, id) { G ||= new Shape(30000, 80000); L ||= new Shape(3000, 6000); const m = Object.create(Make.prototype); return Object.assign(m, { p, q, g:G.reset(), l:L.reset(), w:p.w, h:p.h, d:p.d, x0:-p.w/2, x1:p.w/2, z1:0, z0:-p.d, r:rng(id*13+5), yaw:0, ys:[], hits:[], lamps:[], wins:[], words:[], spots:[], tables:[], bar:[], doors:[], panes:[], browse:[], amb:.26, lampCol:[1.0,.80,.58], marks:{}, gaps:[], uRW:lin('#e9e4d8'), uRF:lin('#c2b7a4'), uRC:lin('#f2efe8') }); }
+export function cell(p, q, id) { G ||= new Shape(30000, 80000); L ||= new Shape(3000, 6000); const m = Object.create(Make.prototype); return Object.assign(m, { p, q, g:G.reset(), l:L.reset(), w:p.w, h:p.h, d:p.d, x0:-p.w/2, x1:p.w/2, z1:0, z0:-p.d, r:rng(id*13+5), yaw:0, ys:[], hits:[], lamps:[], halos:[], wins:[], words:[], spots:[], tables:[], bar:[], doors:[], panes:[], browse:[], amb:.26, lampCol:[1.0,.80,.58], marks:{}, gaps:[], uRW:lin('#e9e4d8'), uRF:lin('#c2b7a4'), uRC:lin('#f2efe8') }); }
 /** one side of the box seen from inside, with openings [a0, a1, y0, y1] along z (L, R) or x (B, F) */
 function side(m, s, H = [], y0 = 0, y1 = m.h, c = .6, a0, a1) {
   const g = m.g, { x0, x1, z0 } = m, lz = s === 'L' || s === 'R'; a0 ??= lz ? z0 : x0; a1 ??= lz ? 0 : x1;

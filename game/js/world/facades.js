@@ -33,8 +33,12 @@ export class Facades {
     for (const L of M.stair_glass?.lods || []) for (let i = L.v0; i < L.v0+L.v; i++) b.l[i] = b.l[i] === 201 ? 207 : b.l[i] === 204 ? 208 : b.l[i];
     { const L = M.brise_soleil?.lods.at(-1); if (L && L.v < 200) for (let i = L.v0; i < L.v0+L.v; i++) { if (b.l[i] === 200) b.p[i*3+2] = 128; b.l[i] = b.l[i] === 200 ? 209 : b.l[i] === 9 && b.c[i*4] < 250 ? 41 : b.l[i]; } }
     this.id = new Map(this.names.map((s, i) => [s, i])); this.lv = []; for (const n of this.names) { const e = M[n], cast = SHADE.test(n), small = SMALL.test(n); for (const j of [0, 1]) { const L = e.lods[Math.min(j, e.lods.length-1)], g = /^win_frame/.test(n) ? L.g ?? L.i : L.i; this.lv.push({ v0:L.v0, v:L.v, i0:L.i0, i:g, g:Math.min(g, L.g ?? L.i), clear:!!e.clear && (L.g ?? L.i) < L.i, cast, small }); } } }
-  /** a front made from a recipe (places.js) becomes a part like the others, with arrays of its own */
-  extra(name) { const L = isPlace(name) && part(name); if (!L) return; const i = this.names.length; this.names.push(name); this.id.set(name, i); this.lv.push(...L); return i; }
+  /** a front made from a recipe (places.js) becomes a part like the others, with arrays of its own: each level is made when a house needs it, one per step */
+  extra(name) { let i = this.id.get(name); if (i === undefined) { i = this.names.length; this.names.push(name); this.id.set(name, i); this.lv.push({ own:name }, { own:name }); } return i; }
+  *need(D, lod) {
+    const O = this.own ||= []; for (const g of D.G) for (let k = 0; k < g.n; k++) for (let i = g.a[k*S9]*2+lod, e = g.a[k*S9]*2+2; i < e; i++) { const L = this.lv[i]; if (!L.own || L.K) continue; this.lv[i] = { own:L.own, ...part(L.own, i&1) }; O.push(i); yield; }
+    if (O.length < 400) return; const used = new Set(); for (const e of [...this.E.values(), { D }]) for (const g of e.D?.G || []) for (let k = 0; k < g.n; k++) used.add(g.a[k*S9]); this.own = O.filter(i => used.has(i >> 1) || (this.lv[i] = { own:this.lv[i].own }, false));   // those of streets we left give their memory back
+  }
   material() {
     const T = this.b.tex, m = new Float32Array(32); T.info.forEach(k => m[k.i] = 1/k.metres); this.b.share();
     // one material for solid parts and glass: colours are premultiplied, solid = alpha 1. Drawn after everything opaque and the sky (renderOrder), so one can look through the panes
@@ -70,16 +74,16 @@ export class Facades {
     const b = this.b, P = b.design(B), X = this.open, G = [], Y0 = B.y0, old = B.wear > .4, clean = B.reno || B.wear < .2, era = P.era, tall = B.f >= 14, pack = c => { const f = v => clamp(Math.round(v*196), 0, 255); return f(c[0])+f(c[1])*256+f(c[2])*65536; }, D = { B, G, plate:null };
     const main = pack(B.col), white = pack([1.04,1.03,1]), wc = P.white ? white : main, front = P.pal2 && B.fam !== 'S' ? pack(B.col2) : wc, lob = b.lobbyOf(B, P), door = P.door; let g = null, gasDone = false;
     const group = f => { g = G.find(q => q.f === f); if (!g) { const m = on(f, f.L/2); G.push(g = { f, nx:f.nx, nz:f.nz, x:m[0], z:m[1], bent:f.bent, a:[] }); } return g; };
-    const put = (name, x, y, z, yaw, sx, sy, sz, c = 0, st = 0) => { const id = this.id.get(name) ?? this.extra(name); if (id !== undefined) g.a.push(id, x, y+Y0, z, yaw, sx, sy, sz, c, st); };
+    const put = (name, x, y, z, yaw, sx, sy, sz, c = 0, st = 0) => { const id = name.startsWith('shop_') && isPlace(name) ? this.extra(name) : this.id.get(name); if (id !== undefined) g.a.push(id, x, y+Y0, z, yaw, sx, sy, sz, c, st); };
     const cooler = r => { const w = clean ? 0 : B.wear*.55; return r < w ? 'ac_split_c' : r < w+(1-w)*.55 ? 'ac_split_a' : 'ac_split_b'; };   // the older the house, the more rusty ones
     /** light state of a bay for its parts: state | seed << 4 | 4096 when the light comes from below */
     const lamp = (f, k, c) => { const o = (k*f.cols+c)*4; return f.cells[o+3]>>4 | f.cells[o+2] << 4; };
     /** part on the wall of face f at t metres from its left end, y above the door, `out` in front of the wall */
     const wall = (f, name, t, y, sx = 1, sy = 1, sz = 1, c = 0, out = 0, st = 0) => { const p = on(f, t, out); put(name, p[0], y, p[1], Math.atan2(p[2], p[3]), sx, sy, sz, c, st); };
     for (const f of P.F) {
-      if (f.ri > 0 && (f.L < 6 || !f.cols)) continue; group(f); const n = f.cols, W = f.W, us = W/3.2, q = rng(B.id*911+f.k*131+3), C = f.cells, street = f.role === 2, yard = !street, busy = B.shops && street, pil = !!lob && f.ri === 0;
-      if (n) for (let k = 0; k < P.R; k++) for (let c = 0; c < n; c++) {
-        if (!k && pil) continue; const o = (k*n+c)*4, tile = C[o]&63, mir = C[o]&64, bal = C[o]&128, y = k ? B.gf+(k-1)*B.fh : 0, vs = (k ? B.fh : Math.min(B.gf, 3.2))/3.2, h = hash(B.id*31+k*97+c*7, f.k*13+1), h2 = hash(B.id*17+k*61+c*11, f.k*7+5), h3 = hash(B.id*23+k*41+c*5, f.k*3+2), mid = (c+.5)*W, w = X[tile]?.open[0]?.r;
+      if (f.ri > 0 && (f.L < 6 || !f.cols)) continue; group(f); const n = f.cols, W = f.W, us = W/3.2, q = rng(B.id*911+f.k*131+3), C = f.cells, street = f.role === 2, yard = !street, busy = B.shops && street, pil = !!lob && f.ri === 0, over = t => pil || !!f.over && f.over.some(o => t > o[0]-.15 && t < o[1]+.15);   // over: nothing of the wall reaches the ground here
+      if (n) for (let k = 0, R = f.arc ? 1 : P.R; k < R; k++) for (let c = 0; c < n; c++) {
+        if (!k && (pil || f.no?.[c])) continue; const o = (k*n+c)*4, tile = C[o]&63, mir = C[o]&64, bal = C[o]&128, y = k ? B.gf+(k-1)*B.fh : 0, vs = (k ? B.fh : Math.min(B.gf, 3.2))/3.2, h = hash(B.id*31+k*97+c*7, f.k*13+1), h2 = hash(B.id*17+k*61+c*11, f.k*7+5), h3 = hash(B.id*23+k*41+c*5, f.k*3+2), mid = (c+.5)*W, w = X[tile]?.open[0]?.r;
         if (w && !bal && B.house && (tile && tile < 4 || tile > 8 && tile < 13)) {
           const x0 = (mir ? 3.2-w[2] : w[0])*us, x1 = (mir ? 3.2-w[0] : w[2])*us, wy = y+w[1]*vs, ww = x1-x0, wh = (w[3]-w[1])*vs, cx = c*W+(x0+x1)/2, s = ww < .95 ? 'n' : ww < 1.45 ? 's' : 'm', ow = { n:.6, s:1.2, m:1.6 }[s], sx = ww/ow, sy = wh/1.2;
           wall(f, 'win_sill_'+s, cx, wy-.01, sx, 1, 1.25);
@@ -98,12 +102,13 @@ export class Facades {
         else if (tile === 26 && k) X[26].out.filter(v => v.k === 'box').forEach((v, i) => { if (!(C[o+1] & (v.r[1] > 1 ? 1 : 2))) wall(f, cooler(hash(B.id+k*7+c*13, i+57)), (c+(mir ? 3.2-(v.r[0]+v.r[2])/2 : (v.r[0]+v.r[2])/2)/3.2)*W+(h-.5)*.05, y+v.r[1]*vs-.02, .98, 1, .95); });
         if (!k && tile === 52) wall(f, 'electric_cabinet', c*W+.62*us, 0);
       }
+      if (f.arc) { yield; continue; }
       if (n && (B.house || B.era === 'office')) { // runs over the full height
-        const lift = pil ? B.gf : 0, run = (name, t, from = lift, to = B.h-B.par) => { const z = to-from, m = Math.max(1, Math.round(z/3.2)), s = z/m/3.2; for (let i = 0; i < m; i++) wall(f, name, t, from+i*z/m, 1, s, 1); }, edge = f.L > 4.5, covered = t => { const c = f.T[clamp(Math.floor(t/W), 0, n-1)]; return c === 'b' || c === 's'; };
+        const lift = t => over(t) ? B.gf-(f.over ? .5 : 0) : 0, run = (name, t, from = lift(t), to = B.h-B.par) => { const z = to-from, m = Math.max(1, Math.round(z/3.2)), s = z/m/3.2; for (let i = 0; i < m; i++) wall(f, name, t, from+i*z/m, 1, s, 1); }, edge = f.L > 4.5, covered = t => { const c = f.T[clamp(Math.floor(t/W), 0, n-1)]; return c === 'b' || c === 's'; };
         if (edge && (yard || !clean && q() < .55)) { const t = q() < .5 ? .28 : f.L-.38; if (!covered(t)) run('pipe_drain', t); if (yard && f.L > 9 && q() < .6) { const u = Math.round(f.L/2/W)*W+.12; if (!covered(u-.3) && !covered(u+.3)) run('pipe_drain', u); } }
-        if (yard && !gasDone && edge && !B.army && q() < .8) { const t = f.L > 8 ? W*Math.round(n*.5)-.25 : f.L*.7; if (!covered(t)) { run('pipe_gas', t); gasDone = true; if (old && !pil && door?.f !== f) wall(f, 'gas_tanks', t+(t > f.L/2 ? -1 : 1), 0); } }
+        if (yard && !gasDone && edge && !B.army && q() < .8) { const t = f.L > 8 ? W*Math.round(n*.5)-.25 : f.L*.7; if (!covered(t)) { run('pipe_gas', t); gasDone = true; if (old && !over(t) && door?.f !== f) wall(f, 'gas_tanks', t+(t > f.L/2 ? -1 : 1), 0); } }
         if (!clean && edge && q() < (yard ? .7 : .35)) { const t = (1+Math.floor(q()*Math.max(1, n-1)))*W+.1; if (t < f.L-.2 && !covered(t-.25) && !covered(t+.25)) run('pipe_bundle', t); }
-        if (!B.pres && old && edge && q() < .7) { const t = clamp(q()*f.L, .2, f.L-.2); if (!covered(t)) { run('cable_run', t, Math.max(lift, 2.4)); wall(f, 'cable_box', t, Math.max(lift, 2.4)+.2); } }
+        if (!B.pres && old && edge && q() < .7) { const t = clamp(q()*f.L, .2, f.L-.2); if (!covered(t)) { run('cable_run', t, Math.max(lift(t), 2.4)); wall(f, 'cable_box', t, Math.max(lift(t), 2.4)+.2); } }
         if (street && f.ri === 0 && !pil && !busy && q() < .22) wall(f, 'meter_box', .55, 1.0);
         if (!clean && !B.pres && B.f > 2 && q() < .22) wall(f, 'satdish', clamp(W*(1+Math.floor(q()*n))-.2, .5, f.L-.5), B.gf+B.fh*(P.R-2)+.4);
         if (yard && !B.army && q() < .07 && f.L > 5 && !pil) wall(f, 'bougainvillea_wall', f.L*.5, 0, 1.2, 1.1, 1);
@@ -125,7 +130,7 @@ export class Facades {
     }
     yield;
     // entrance and shop fronts: real rooms behind real openings
-    const S = this.plate(B); for (const o of b.fronts(B, P)) { group(o.f); const n = o.name, un = o.shop && o.f.unit && o.f.units[o.f.unit[o.c]], br = un && look(un), col = br?.frame ? pack(Signs.hex(br.frame)) : o.shop ? pack([[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]][Math.floor(hash(o.f.unit ? o.f.units[Math.max(0, o.f.unit[o.c])]?.id ?? B.id : B.id*3+o.c, 88)*5)]) : n === 'door_wood' ? pack([.34,.21,.12]) : wc; if (o.p) put(n, o.p[0], o.dy, o.p[1], Math.atan2(o.p[2], o.p[3]), o.sx, o.sy, 1, col, lamp(o.f, 0, o.c)); else wall(o.f, n, o.t, o.dy, o.sx, o.sy, 1, col, 0, lamp(o.f, 0, o.c)); if (!o.shop) { if (n !== 'door_office') wall(o.f, 'wall_lamp', clamp(o.t-(n === 'door_wood' ? 1.25 : 1.55*o.sx), .2, o.f.L-.2), 2.15); const p = on(o.f, clamp(o.t+(n === 'door_wood' ? 1.25 : n === 'door_bauhaus' ? 1.32 : 1.45*o.sx), .3, o.f.L-.3), n === 'door_block' ? .10 : .02); if (S >= 0) D.plate = [p[0], 2.05+Y0, p[1], Math.atan2(p[2], p[3]), .34, .25, S]; if (B.f > 3 && hash(B.id, 99) < .4) wall(o.f, 'camera_dome', o.t-1.2, 2.72); } }
+    const S = this.plate(B); for (const o of b.fronts(B, P)) { group(o.f); const n = o.name, lit = o.lit ? lamp(...o.lit) : lamp(o.f, 0, o.c), un = o.shop && o.f.unit && o.f.units[o.f.unit[o.c]], br = un && look(un), col = br?.frame ? pack(Signs.hex(br.frame)) : o.shop ? pack([[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]][Math.floor(hash(o.f.unit ? o.f.units[Math.max(0, o.f.unit[o.c])]?.id ?? B.id : B.id*3+o.c, 88)*5)]) : n === 'door_wood' ? pack([.34,.21,.12]) : wc; if (o.p) put(n, o.p[0], o.dy, o.p[1], Math.atan2(o.p[2], o.p[3]), o.sx, o.sy, 1, col, lit); else wall(o.f, n, o.t, o.dy, o.sx, o.sy, 1, col, 0, lit); if (!o.shop) { if (n !== 'door_office') wall(o.f, 'wall_lamp', clamp(o.t-(n === 'door_wood' ? 1.25 : 1.55*o.sx), .2, o.f.L-.2), 2.15); const p = on(o.f, clamp(o.t+(n === 'door_wood' ? 1.25 : n === 'door_bauhaus' ? 1.32 : 1.45*o.sx), .3, o.f.L-.3), n === 'door_block' ? .10 : .02); if (S >= 0) D.plate = [p[0], 2.05+Y0, p[1], Math.atan2(p[2], p[3]), .34, .25, S]; if (B.f > 3 && hash(B.id, 99) < .4) wall(o.f, 'camera_dome', o.t-1.2, 2.72); } }
     const at = lob?.lobby; if (at && door) { group(door.f); const yaw = Math.atan2(at.nx, at.nz), p = at.at; put('door_pilotis', p[0], 0, p[1], yaw, at.sx, at.sy, Math.min(1, (at.d-.06)/3), wc, 12); if (S >= 0) D.plate = [p[0]+at.nz*1.35+at.nx*.09, 1.95+Y0, p[1]-at.nx*1.35+at.nz*.09, yaw, .34, .25, S]; }
     yield;
     // roof
@@ -139,7 +144,7 @@ export class Facades {
   cut(D) { let np = 0; for (const g of D.G) { const n = g.n, a = g.a, k = new Int32Array(n), y0 = D.B.y0; for (let i = 0; i < n; i++) { const o = i*S9, x = a[o+1]-g.x, z = a[o+3]-g.z, y = a[o+2]-y0; k[i] = (Math.floor(Math.max(0, y)/20)*64+Math.floor((g.roof ? x : x*g.nz-z*g.nx)/14)+32)*64+(g.roof ? Math.floor(z/14)+32 : 0); } g.o = Array.from(k.keys()).sort((p, q) => k[p]-k[q] || p-q); g.pc = new Uint16Array(n); let last = null; for (const i of g.o) { if (k[i] !== last) { last = k[i]; np++; } g.pc[i] = np-1; } } D.np = np; }
   /** all parts of one building in one geometry. index = solid parts, clear panes, shadow list, each piece after piece */
   *bake(D, lod) {
-    if (D.np === undefined) this.cut(D); const K0 = this.K, lv = this.lv, G = D.G, m = G.length, np = D.np; let nv = 0, ni = 0, nc = 0, ns = 0;
+    if (D.np === undefined) this.cut(D); yield* this.need(D, lod); const K0 = this.K, lv = this.lv, G = D.G, m = G.length, np = D.np; let nv = 0, ni = 0, nc = 0, ns = 0;
     for (const g of G) for (let i = 0; i < g.n; i++) { const id = g.a[i*S9]*2, L = lv[id+lod]; if (lod && L.small) continue; nv += L.v; const s = L.clear ? L.g : L.i; ni += s; nc += L.i-s; if (L.cast) { if (lod) ns += L.g; else { nv += lv[id+1].v; ns += lv[id+1].g; } } }
     if (!ni) return NONE; const P = new Float32Array(nv*3), N = new Int8Array(nv*4), C = new Uint8Array(nv*4), A = new Uint8Array(nv*4), I = nv > 65535 ? new Uint32Array(ni+nc+ns) : new Uint16Array(ni+nc+ns), H = new House(D, np, I.BYTES_PER_ELEMENT), X6 = H.b, F = H.f; let v = 0, k = 0, h = ni, s = ni+nc, work = 0, row = 0; for (const g of G) { g.row = row; row += g.n*5; } const tab = H.tab = new Uint32Array(row).fill(NOPE); H.lod = lod; H.ni = ni+nc+ns;
     const put = (L, q, o, e6) => {

@@ -226,43 +226,126 @@ sarona_market		קפה בונה	cafe		sar	2026-12-30
 sarona_market		רוטיסרי צ׳יקן קלאב	street		sar	2026-12-30
 sarona_market		רחל בשדרה	food		sar	2026-12-30
 sarona_market		שאנשי	asian		sar	2026-12-30
-tlv_mall	lower	Adidas	sport	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Aerie	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	ALDO	shoes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	American Eagle	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	American Vintage	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Aroma	cafe	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Carrefour	market	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	FIX	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Foot Locker	shoes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Greg Café	cafe	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	H&M	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Nike	sport	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Pinko	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Pizza Garage	pizza	seen in extracts only	tlvx	2026-12-30
-tlv_mall	lower	Super-Pharm	pharm	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	BOSS	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Calvin Klein	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Chanel	cosmetics	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	COS	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Dior	cosmetics	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Factory 54	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	H&M	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Hublot	jewels	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Ilan's	cafe	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Longchamp	bags	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Massimo Dutti	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Tous	jewels	seen in extracts only	tlvx	2026-12-30
-tlv_mall	upper	Zara Home	home	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Clarins	cosmetics	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Diesel	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Impress	jewels	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Mr Korn	sweet	seen in extracts only	tlvx	2026-12-30
-tlv_mall		rebar	juice	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Sam Edelman	shoes	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Tatti	cafe	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Zara	clothes	seen in extracts only	tlvx	2026-12-30
-tlv_mall		Zozobra	asian	seen in extracts only	tlvx	2026-12-30
+tlv_mall	lower	Adidas	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Aerie	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	ALDO	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	ALM	electro		tlvmall	2026-12-31			
+tlv_mall	lower	American Eagle	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	April	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Aroma	cafe		tlvmall	2026-12-31			
+tlv_mall	lower	Asaf & Tomer	jewels		tlvmall	2026-12-31			
+tlv_mall	lower	Asics	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Bershka	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Billabong	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Bobbi Brown	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Bonita de Mas	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Booknet	books		tlvmall	2026-12-31			
+tlv_mall	lower	Carrefour	market		tlvmall	2026-12-31			
+tlv_mall	lower	Carter's	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Clarins	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Erroca by Super-Pharm	optic		tlvmall	2026-12-31			
+tlv_mall	lower	FEMINA	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	FIX	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Flying Tiger	home		tlvmall	2026-12-31			
+tlv_mall	lower	Foot Locker	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	FOX	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	FOX HOME	home		tlvmall	2026-12-31			
+tlv_mall	lower	Greg Café	cafe		tlvmall	2026-12-31			
+tlv_mall	lower	HOT mobile	electro		tlvmall	2026-12-31			
+tlv_mall	lower	I BLOCK	toys		tlvmall	2026-12-31			
+tlv_mall	lower	i-Optic	optic		tlvmall	2026-12-31			
+tlv_mall	lower	Itay Brands	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Kiehl's	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Laline	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	MAC	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Magnolia	jewels		tlvmall	2026-12-31			
+tlv_mall	lower	Mango	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	McDonald's	burger		tlvmall	2026-12-31			
+tlv_mall	lower	Minene	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	MOBI CELL	electro		tlvmall	2026-12-31			
+tlv_mall	lower	Mr Korn	sweet		tlvmall	2026-12-31			
+tlv_mall	lower	Naaman Vardinon	home		tlvmall	2026-12-31			
+tlv_mall	lower	Nike	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Opticana	optic		tlvmall	2026-12-31			
+tlv_mall	lower	Originals	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	pealton	toys		tlvmall	2026-12-31			
+tlv_mall	lower	Pizza Garage	pizza		tlvmall	2026-12-31			
+tlv_mall	lower	PULL&BEAR	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Reserved	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Ruby Bay	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	SACK'S	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	SEBO	home		tlvmall	2026-12-31			
+tlv_mall	lower	Shahar Avramov Eyebrow	cosmetics		tlvmall	2026-12-31			
+tlv_mall	lower	Stradivarius	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	Super-Pharm	pharm		tlvmall	2026-12-31			
+tlv_mall	lower	TAKEANAP	home		tlvmall	2026-12-31			
+tlv_mall	lower	Tatti	cafe		tlvmall	2026-12-31			
+tlv_mall	lower	TEMI	jewels		tlvmall	2026-12-31			
+tlv_mall	lower	Under Armour	sport		tlvmall	2026-12-31			
+tlv_mall	lower	Vlinks	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	We shoes	shoes		tlvmall	2026-12-31			
+tlv_mall	lower	Zara	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	אקווה בל	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	דלתא	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	מירזה	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	משכית	clothes		tlvmall	2026-12-31			
+tlv_mall	lower	שופרא	shoes		tlvmall	2026-12-31			
+tlv_mall	both	H&M	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	alo	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	American Vintage	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Armani Exchange	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Barbarsi	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Bath & Body Works	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Black & White	shoes		tlvmall	2026-12-31			
+tlv_mall	upper	BOSS	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Brownie	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Calvin Klein	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Chanel	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Clinique	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	COS	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Diesel	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Dior	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Emanuel	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Essence Boutique Perfumes	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Factory 54 Beauty	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Factory 54 Café	cafe		tlvmall	2026-12-31			
+tlv_mall	upper	GANT	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Guerlain	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Hackett	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Hublot	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	ICE CUBE	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Impress	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Italy Gold	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Jo Malone London	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	LEIA LONDON	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Levi's	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Longchamp	bags		tlvmall	2026-12-31			
+tlv_mall	upper	Manasherov	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Massimo Dutti	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Michael Kors	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	MyPhone	electro		tlvmall	2026-12-31			
+tlv_mall	upper	Oakberry	juice		tlvmall	2026-12-31			
+tlv_mall	upper	Pinko	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	rebar	juice		tlvmall	2026-12-31			
+tlv_mall	upper	Ronen Chen	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Sam Edelman	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Sapporo	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Scotch & Soda	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	STORY	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Swarovski	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Time to Sweet	sweet		tlvmall	2026-12-31			
+tlv_mall	upper	Tous	jewels		tlvmall	2026-12-31			
+tlv_mall	upper	Treger Heritage	cosmetics		tlvmall	2026-12-31			
+tlv_mall	upper	Victoria's Secret	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	Vilebrequin	clothes		tlvmall	2026-12-31			
+tlv_mall	upper	XRAY	optic		tlvmall	2026-12-31			
+tlv_mall	upper	Zara Home	home		tlvmall	2026-12-31			
+tlv_mall	street	Chicken Station	rest	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	street	Ilan's	cafe	door to Carlebach St	tlvmall	2026-12-31			
+tlv_mall	street	Nurman	rest	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	street	Pasta Basta	italian	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	street	Zozobra	asian	door to HaHashmonaim St	tlvmall	2026-12-31			
+tlv_mall	parking	Fix TLV	tailor		tlvmall	2026-12-31			
 center	-1	Carrefour market	market	קרפור מרקט	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
 center	-1	Mega Sport	sport	מגה ספורט	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
 center	-1	Holmes Place	gym	הולמס פלייס	dizengof-center.co.il	2026-12-30	A	by the office tower, west side	yes
