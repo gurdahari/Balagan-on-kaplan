@@ -109,7 +109,7 @@ vec3 figure(vec4 tx,out float skin,out float hair,out float m){
   else if(vPt==7.){
     vec2 u=vec2(vBu.x*2.-(vBu.x<.5?0.:1.),vBu.y*1.28); float h=clamp((1.-tx.a)*2.684,0.,1.); vec4 rg=texture(uMo,vec3(u,4.)); int a=int(vU.x+.5),b=int(vU.y+.5),hd=a&63,ba=(a>>8)&3,si=(a>>10)&3,bd=(a>>12)&7,bc=(a>>15)&3; float ag=float(b&15)/15.,nz=h21(floor(u*vec2(640.,500.))),fem=step(15.5,mod(vS.w,32.)); vec3 sk=c*vS.rgb;
     if(hd>0&&u.y>.76){ int ly=int(vS.w*.03125+.001); vec3 own=texture(uAv,vec3(.5+u.x*.5,vBu.y,float(ly))).rgb; sk=mix(sk,own*vS.rgb*texelFetch(uLy,ivec2(63+hd,0),0).rgb/max(texelFetch(uLy,ivec2(ly,0),0).rgb,vec3(.02)),smoothstep(.77,.86,u.y)); h*=1.-smoothstep(.80,.88,u.y); } // the neck stays the own one
-    if(ag>0.){ vec3 fo=texture(uAv,vec3(u.x*.5+.5*fem,vBu.y,uHl.x)).rgb*4.67; sk*=pow(mix(vec3(dot(fo,LU)),fo,.35),vec3(ag*1.2*(1.-smoothstep(.80,.92,u.y)))); } // mostly light and shade: the full colour made fair old faces orange
+    if(ag>0.) sk*=pow(texture(uAv,vec3(u.x*.5+.5*fem,vBu.y,uHl.x)).rgb*4.67,vec3(ag*1.2*(1.-smoothstep(.80,.92,u.y))));
     float gone=ba>0?smoothstep(-.08,.08,rg.r+(nz-.5)*.12-(ba==1?.80:ba==2?.42:-1.)):0.; if(si>0) gone=max(gone,si==3?.62:(1.-smoothstep(.12,.50,rg.r))*(si==1?.45:.82)*(.8+.4*nz)); gone*=rg.a;
     { float bk=smoothstep(.28,.31,abs(u.x-.5)),t=u.y+.05*(nz-.5); if(si>1) gone=max(gone,bk*.96*(si==2?smoothstep(.34,.54,t):smoothstep(.42,.60,t))); else if(si+ba>0) gone=max(gone,bk*(1.-rg.a)*smoothstep(.56,.68,t)); else if(hk>13) gone=max(gone,bk*(1.-rg.a)*smoothstep(.62,.72,t)); } // behind the ear and down the neck: shaved sides fade out, colour stops at the hair line
     if(gone>0.) sk=mix(sk,vS.rgb*texelFetch(uLy,ivec2(hd>0?63+hd:int(vK.z+.5),0),0).rgb*(.88+.14*nz)*(1.-.10*ag),h*gone);

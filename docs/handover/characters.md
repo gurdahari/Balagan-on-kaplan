@@ -4,7 +4,7 @@ Contract: `docs/ASSET_FORMATS.md` ("Conventions", "Characters"). Scripts `tools/
 
 ## What is there
 * 35 figures `av_<id>.pack.json/.webp` (three levels of detail: 4900 / 1480 / 490 triangles) and `hero.pack.json`, `hero_c.webp`, `hero_n.webp`.
-* `heads.pack.json`, `heads_*.webp`: the heads (32 faces of nobody and seven Rocketbox heads that stay, `KEEP` in `build_heads.py`), the folds of an old man and an old woman, a beard, and the table of regions and shapes.
+* `heads.pack.json`, `heads_*.webp`: the heads (32 faces of nobody and six Rocketbox heads that stay, `KEEP` in `build_heads.py`), the folds of an old man and an old woman, a beard, and the table of regions and shapes. Two heads share a picture and the shader reads the man's folds and the beard from a left half, so the number of heads has to be even: with an odd one bearded men turn dark brown and old men orange (`build_heads.py` stops then).
 * `clips.pack.json`: all motions (names, seconds, speed: `chars.json`, written by `write_index.py`; catalogue: `docs/MOTIONS.md`).
 
 ## One figure, many people (`looks.js`)
