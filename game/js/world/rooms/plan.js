@@ -18,9 +18,11 @@ export const FRONT = new Proxy({
 // the same front of glass with another painted room behind it: food over a counter, goods on white shelves
 FRONT.shop_glass_f = { ...FRONT.shop_glass_b, col:'#26282a' }; FRONT.shop_glass_c = FRONT.shop_glass_f; FRONT.shop_glass_m = FRONT.shop_glass_e = { ...FRONT.shop_glass_b, col:'#d3d4d2' };
 /** boxes of the painted room alone, for fronts whose painted room reaches into the real one of a neighbour around the corner */
-export const hull = n => FRONT[n].out.slice(0, FRONT[n].place ? 6 : 24);
+export const hull = n => FRONT[n] ? FRONT[n].out.slice(0, FRONT[n].place ? 6 : 24) : front(n)?.hull || [];
+/** does this part have a painted room behind it (some fronts have only windows, no door)? */
+export const painted = n => !!(FRONT[n] || front(n));
 /** does the painted room behind gate G reach into the room of plan p? */
-export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c = Math.cos(yaw), s = Math.sin(yaw); for (const u of [-1.55, 0, 1.55]) for (const v of [-.2, -1.4, -2.75]) a.push(into(p, G.x+u*c+v*s, p.y, G.z-u*s+v*c)); return a.some(q => Math.abs(q[0]) < p.w/2+.05 && q[2] < 0 && q[2] > -p.d-.05); };
+export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c = Math.cos(yaw), s = Math.sin(yaw), w = G.o.name.startsWith('shop_') && G.w > 3.4 ? G.w/2-.1 : 1.55; for (const u of w > 1.7 ? [-w, -w/2, 0, w/2, w] : [-1.55, 0, 1.55]) for (const v of [-.2, -1.4, -2.75]) a.push(into(p, G.x+u*c+v*s, p.y, G.z-u*s+v*c)); return a.some(q => Math.abs(q[0]) < p.w/2+.05 && q[2] < 0 && q[2] > -p.d-.05); };
 /** frames of the front, painted per shop (facades.js uses the same list) */
 export const FRAMES = [[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]];
 export class Plan {
