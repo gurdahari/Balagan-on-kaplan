@@ -20,7 +20,7 @@ export function around(list, b, q) {
   for (const t of L) { t.near = 9; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cell.get((Math.floor(t.x/4)+i)*8192+Math.floor(t.z/4)+j) || []) if (o !== t) t.near = Math.min(t.near, Math.hypot(o.x-t.x, o.z-t.z)); }
   return L.map(pit).filter(p => p);
 }
-function pit(t) {
+export function pit(t) {
   const shrub = t.k === 7 || t.k === 8, w = sort(t.u, shrub); if (!w) return null; const r = shrub ? SHRUB[t.k]*Math.min(1.5, Math.max(.5, t.s)) : (TRUNK[t.k] ?? .36)*Math.min(1.45, Math.max(.55, t.s)), h = hash(Math.floor(t.x/70), Math.floor(t.z/70)), h1 = hash(Math.round(t.x*7), Math.round(t.z*7)), half = t.near/2;
   if (w === 'lawn') { const R = Math.min(shrub ? r : r+.42+.35*h1, half, t.d < 2.5 ? (t.d-.17)/1.05 : 9); if (R < .28) return null; const p = []; for (let i = 0; i < 9; i++) { const a = i/9*6.28318+h1*6, f = R*(.82+.36*hash(i*13+Math.round(t.x*5), Math.round(t.z*5))); p.push(t.x+Math.cos(a)*f, t.z+Math.sin(a)*f); } return box({ w, x:t.x, z:t.z, h:t.h, p, ok:GRASS, soil:shrub ? 150 : 255 }); }
   // the street runs along c, s; the kerb lies on the side of -n or +n: a pit keeps clear of it on both
