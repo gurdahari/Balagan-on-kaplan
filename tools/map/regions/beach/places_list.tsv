@@ -686,7 +686,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 המלך ג'ורג'	26	bakery	מאפה הבלקן		מאפה הבלקן	0.58					-1184	-94		קינג גורג', המלך ג'ורג' 26
 המלך ג'ורג'	26	rest	קינג' ג'ורג' 26		קינג' ג'ורג' 26 - תל אביב	0.86					-1186	-96		המלך ג'ורג' 26
 המלך ג'ורג'	27	clothes		Salon Berlin Store	Salon Berlin Store	0.9					-1259	-137		הרב פרנקל 41
-המלך ג'ורג'	28	pharm	בית מרקחת בריאות	Briut Pharmacy	בית מרקחת בריאות	1	open		2026-12-30	pharm	-1159	-73		
 המלך ג'ורג'	29	bakery		Bread Station	Bread Station	0.72					-1232	-112		
 המלך ג'ורג'	31	greens	עזורי		עזורי	0.58					-1223	-103		King George St 31
 המלך ג'ורג'	33	music		Vintage Guitar	Vintage Guitar	0.92					-1200	-79		המלך ג'ורג' 33
@@ -1324,7 +1323,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 פינסקר	66	cosmetics		STIKA BEAUTY	STIKA Beauty TLV	0.85	listed		2026-12-31	https://stika.co.il/	-1194	498		Pinsker St 66
 פינסקר	67	flowers	הילולה	Hillula	הילולה	1	open		2026-12-31	wolt31	-1203	515	hillula	פינסקר 67
 פינסקר	68	wineshop		Alcohome	Alcohome	1	open		2026-12-31	wolt31	-1186	505	alcohome	פינסקר 68
-פינסקר	69	pharm	סופר-פארם	Super-Pharm	סופר-פארם	1	open		2026-12-30	pharm+duty	-1182	535		
 פרוג	15	cafe		Tili Cafe	Tili Cafe	0.88					-1273	852		Dov Hoz St 16
 פרוג	15	cafe	קפה יעל		קפה יעל	0.89					-1287	854		דוב הוז 16
 פרי אליעזר	10	bar		Esperanto	Esperanto - drinks & summer bites	0.49					-1552	1516		פרי אליעזר 10
@@ -1354,7 +1352,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 פרישמן	44	print	בית קופי פרינט		בית קופי פרינט בע״מ	0.92					-1196	759		פרישמן 44
 פרישמן	44	gallery	חלל לאמנות		חלל לאמנות - פרישמן 46	0.95					-1196	759		פרישמן 44
 צדוק הכהן	2	gallery	המרכז לאמנות עכשווית	Cca	המרכז לאמנות עכשווית Cca	0.71					-1730	-633		
-צינה דיזנגוף	11	bar	ג'ניה	Jenia	Jenia	1	open		2026-12-30	jenia	-1184	610		Ben Ami St 11
 קאפח יחיה	3	bar	בר מסעדה	Ola-ola	Ola-ola בר מסעדה כשר	0.85					-1796	-525		Simtat HaCarmel 26
 קאפח יחיה	4	market	ליצ'י מרקט		ליצ'י מרקט	0.61					-1794	-532		Yehya Kapah St 2
 קאפח יחיה	4	rest	סביצ'ה ובירה		סביצ׳ה ובירה	0.85					-1795	-533		Yehya Kapah St 2

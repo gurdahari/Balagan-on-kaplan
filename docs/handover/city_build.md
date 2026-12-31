@@ -1,15 +1,15 @@
 # Building the map (state of 31 Dec 2026)
-Two regions: 0 = centre (`game/assets/city/`), 1 = strip along the sea, Hilton to Charles Clore (`tools/map/regions/beach/`). Metres, x east, y north; game level 0 = 20 m above the sea, seam at x = -1184. How the finished packs are cut into quarters: `quarters.md`.
+Three regions: 0 = centre (`game/assets/city/`, streets y -608 to 1056), 1 = strip along the sea, Hilton to Charles Clore, west of x = -1184 (`tools/map/regions/beach/`), 2 = the bands north and south of the centre up to the edge of its ground, y -960 to 1310 (`tools/map/regions/edge/`). Region 2 is the whole centre built once more with wider limits, and only the bands of it are used: the build draws its random numbers one after the other, a wider centre would have changed every street in it. It also holds Rothschild down to the strip and the north carriageway of Ben Gurion, which lie a few metres beyond the frame (`inputs/edge.json`: plots that both downloads know whole). Metres, x east, y north; game level 0 = 20 m above the sea. How the finished packs are cut into quarters: `quarters.md`.
 
 ## Commands (in `tools/map`, python with shapely, numpy, pyarrow, pillow, mapbox_earcut)
-| | centre | strip (`REGION=1`) |
+| | centre | strip (`REGION=1`), bands (`REGION=2`) |
 |---|---|---|
 | stages | `./build_all.sh 1 4` = `build_ground` (levels, surfaces), `build_city` (mesh, streets, signals, kerbs), `build_city2` (houses, trees, furniture, bays, walking net), `build_city3` (packs) | the same four scripts one by one |
 | facts per house | `dna.py pack` | same |
 | businesses | `places.py` (needs the Overture extract of `today`; do not run it without `MAPDATA`) | same |
 | places with outlines | - | `sites.py` |
 | heights of the coast | - | `coast.py` (44 s; writes `coast.pkl` and `terrain.pkl`). **Not part of `both.sh`**: after a change in `coast.py` or `inputs/coast.json` run it by itself, then the strip from stage 1 |
-| both | `both.sh [first stage of the centre] [first stage of the strip]` does all of this and then `join_graph.py` (one street graph, one walking net), `yards.py` (`game/data/yards.js`), `quarters.py`, `node ../rooms/settle.mjs`, `quarters.py` again, `node ../landmarks/far.mjs`; `both.sh 5 5` = only the joint part. It clears `WORK`, `CITYOUT`, `REGION`, `GISDATA`, `MAPDATA` itself: give it nothing but `PY` and `PLACES=1`. 2.5 minutes for `4 4` with `PLACES=1`, 10 for `1 1` | |
+| both | `both.sh [first stage of the centre] [of the strip] [of the bands]` (without the third the bands start where the centre does) does all of this and then `join_graph.py` (one street graph, one walking net), `yards.py` (`game/data/yards.js`), `quarters.py`, `node ../rooms/settle.mjs`, `quarters.py` again, `node ../landmarks/far.mjs`; `both.sh 5 5 5` = only the joint part. It clears `WORK`, `CITYOUT`, `REGION`, `GISDATA`, `MAPDATA` itself: give it nothing but `PY` and `PLACES=1`. 2.5 minutes for `4 4` with `PLACES=1`, 10 for `1 1` | |
 | check | `check.py`: lanes, things in the way, doors, walking net, holes. Look at it after every build | same |
 `region.py` holds limits, folders and special rules; `WORK` = pickles between the stages, `CITYOUT` = where the packs go. The municipal layers lie in `$S/gis` and `$S/agents/city/r1/gis`, the small ones the centre needs also in `inputs/`. **Never run `fetch_gis.py` without layer numbers, never ask for layer 925 (personal data).**
 
@@ -35,9 +35,9 @@ The sea bed (39) falls from -19.9 to -28.3, the sand (38) lies at -19.9 to -17.8
 - rock: 11 breakwaters and rocks; water: marina basin and 9 pools
 Not in the approved rectangle: Metzitzim and Nordau beaches (north of y 2,070).
 
-## The seam and the edges of the map
-- 16 streets go over x = -1184 inside the streets of the centre: kerbs meet within 0-0.2 m (Merkaz Baalei Melacha 0.75 m), no step over 5 cm in any lane 14 m to both sides, no house twice. Tests: `seam.js`, `rim.js`, `twice.js`, `under.js`, `stairs.js` in `$S/agents/city/t/`, started with `run1.sh` (one game without pictures).
-- Where the asphalt of a street ends and the next region has none, `join_graph.py` cuts its lanes 9 m before the edge (both directions share the last node); where there is no ground at all, `rim()` in `quarters.py` puts a hoarding (366 pieces, 2.3 km): Arlozorov, Ranak, Jabotinsky, Rothschild, Yehuda HaLevi, Allenby, Jaffa, HaAliya, Matalon and the north, south and Jaffa sides of the strip. Without it cars drove on through the air and a player fell off the map.
+## The seams and the edge of the map
+- `join_graph.py` starts with the links of the centre and adds region 2, then the strip: a link that ends at an edge gives way to the whole one of the neighbour, or, where both are cut because there is no junction in the 92 m that both know, the halves are sewn together. SEAMS_HERE Tests: `seamx.js`, `rimx.js`, `twice.js`, `under.js`, `stairs.js` in `$S/agents/city/t/`, started with `run1.sh` (one game without pictures), and `drive3.sh` (by car from Gordon beach over Ben Gurion to Rabin Square, back through Bograshov, and along Rothschild).
+- Lanes end 9 m before the ground does (`region.lane_zone`, `cut` in `join_graph.py`), both directions share the last node; `rim()` in `quarters.py` closes the whole edge with a hoarding. Arlozorov, Ranak, Jabotinsky, Yehuda HaLevi, Allenby, Jaffa, HaAliya and Matalon end there: they need new ground.
 - `streets.fix` takes a one-way direction from the municipal line beside a street only if the names agree (`alike`) or the piece is longer than 15 m: a 10 m link between the two carriageways of HaYarkon at Jabotinsky had got Jabotinsky's direction, and nothing led to the Hilton any more.
 
 ## Known and left

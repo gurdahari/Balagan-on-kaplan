@@ -110,7 +110,7 @@ names=[]; nid={}
 def nameid(n):
     if n not in nid: nid[n]=len(names); names.append(n or '')
     return nid[n]
-TR=PB.buffer(16,join_style='mitre');   # the lane graph ends just outside the map: cars leave and come there
+TR=PB.buffer(16,join_style='mitre') if region.ID!=2 else region.lane_zone().intersection(PB.buffer(16,join_style='mitre'))   # the lane graph ends just outside the map: cars leave and come there
 SPD=dict(motorway=25,primary=15,secondary=14,tertiary=12.5,residential=8.5,living_street=6,unclassified=8.5)
 hwid=set(id(r) for r in hw); rid=set(id(r) for r in ramps); uid=set(id(r) for r in under)
 for r in drv:

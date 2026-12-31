@@ -41,8 +41,10 @@ MERGED = {36732: 31064}                                     # outline lies insid
 # general rule: dsm_max > 45 and gova_simplex_2019 > 45 and dsm_mean > .25*dsm_max while the floor count gives less than half -> take dsm_max-3. Right as they are in the game:
 RULE_EXCEPT = {31607, 23976, 7510, 66150, 19151, 43128, 29495, 51322}
 # roofs, slabs and shade structures, no solid houses: nothing is built and the ground goes on. 43569 = Habima Square, it stands in habima_square.pack.json
-NOT_SOLID = {36166, 36738, 43569, 1743, 1759, 5540, 5541, 5647, 66347, 36141, 36142, 36143, 69383}
-NOT_THERE = [(541, 332), (-638, 1), (-37.5, 638.7), (-178.7, 639.5), (-177, -199.6), (586, 744), (-1407.7, 738), (-1728, 693.4), (-1858, -370)]                         # blocks from Overture (id 0) that are not there in the 2026 photo: site cabins, a stair in the square; from the third on: shade roofs of schools (inputs/yards.json)
+NOT_SOLID = {36166, 36738, 43569, 1743, 1759, 5540, 5541, 5647, 66347, 36141, 36142, 36143, 69383,
+             68337, 68960, 64494, 70346, 69277, 65470, 64706, 69918, 69245}       # on the sand: lifeguard huts and a row of shade huts, they stand in game/js/world/beach.js
+NOT_THERE = [(541, 332), (-638, 1), (-37.5, 638.7), (-178.7, 639.5), (-177, -199.6), (586, 744), (-1407.7, 738), (-1728, 693.4), (-1858, -370),
+             (-1784.4, 1064.3), (-1856.9, 819.7), (-1720.3, 1132.9), (-1728.6, 1107.2), (-1753, 985.8), (-1854.1, 763.1), (-1840.2, 646.3), (-1840.4, 629.5)]                         # blocks from Overture (id 0) that are not there in the 2026 photo: site cabins, a stair in the square; from the third on: shade roofs of schools (inputs/yards.json); last two lines: shade sails, shade roofs and lifeguard huts on the beaches (aerial view 2026; game/js/world/beach.js)
 TRIM_WEST = {44258: -56, 68762: -56, 68764: -56}            # outlines about 3 m too wide on the west: real facade at this x
 CHECK = {68714: 'game 134 m, surface model 25 m, but the 2026 photo shows a high tower with a crane still on its roof: keep', 15733: 'game 86 m, photo shows a concrete frame with cranes: mark as site', 43895: 'open concrete frame on the footprint, building site', 29428: 'court house, 7.6 m in the game, tower part belongs to 71216'}
 def replaced():
