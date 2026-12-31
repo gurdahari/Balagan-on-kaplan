@@ -62,8 +62,8 @@ export class Course {
   get presence() { if (!this.blocked) return 0; const c = this.g.started ? this.g.player.pos : this.g.R.cam.position, dx = Math.max(612-c.x, 0, c.x-700), dz = Math.max(-335-c.z, 0, c.z+100); return clamp(1-Math.hypot(dx, dz)/90); }
   // ------------------------------------------------------------------ the next part
   to(phase) {
-    const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (this.free) g.sky.speed = SPEED/4; else if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); } const say = L => { C.lines = L.map(tr); };
-    if (phase === 'arrive') { this.due = true; for (let a = 0; a < this.n; a++) C.off(a); this.fill(this.n*.09, true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
+    const g = this.g, r = this.r, C = r.crowd, Q = COURSE[phase]; this.phase = phase; this.t = 0; this.k = 0; if (this.free) g.sky.speed = SPEED/4; else if (Q) { if (g.sky.hours < Q.from-.02 || g.sky.hours > Q.to) g.sky.hours = Q.from; g.sky.speed = Math.max(.0004, (Q.to-g.sky.hours)/Q.s); if (phase === 'arrive') { this.t = clamp((g.sky.hours-Q.from)/(Q.to-Q.from))*Q.s; g.sky.speed = (Q.to-Q.from)/Q.s; } } const say = L => { C.lines = L.map(tr); };
+    if (phase === 'arrive') { this.due = true; for (let a = 0; a < this.n; a++) C.off(a); this.fill(this.n*this.share(), true); this.streams(true); r.bring(r.R.program[0]); r.wait = 6; }
     else if (phase === 'march') { this.blockade(); this.march(); this.shuffle(); this.litter(); say(MARCH.say); this.title(MARCH); C.set('cheer'); r.bring(r.R.program[0]); r.wait = (k => r.pa(MARCH.host[k], 'march'+k))(Math.floor(rnd()*MARCH.host.length))+1; }
     else if (phase === 'sit') { say(SIT.say); this.litter(); this.bonfire(); this.drivers(); this.title(SIT); r.bring(null); r.wait = 2; }
     else if (phase === 'clear') { say(RETORT); this.litter(); this.bonfire(); this.drivers(); this.police(); }
@@ -75,6 +75,8 @@ export class Course {
   seen(x, z, r = 78) { const c = this.g.R.cam, p = c.position, dx = x-p.x, dz = z-p.z, d = Math.hypot(dx, dz); if (d > r) return false; if (d < 9) return true; const e = c.matrixWorld.elements; return -(dx*e[8]+dz*e[10])/d > .45; }
   gone(a) { const C = this.r.crowd; if (this.seen(C.px(a), C.pz(a), 60)) C.flow.hold(a, 2+rnd()*3); else C.off(a); }
   // ------------------------------------------------------------------ people arrive
+  /** how many of all are there by the clock: the first ones at six, a third at half past, most of them at seven, everybody shortly before eight */
+  share() { const k = clamp(this.t/(this.len*.9)); return .05+.95*k**1.5*(2.5-1.5*k); }
   /** as many people as should be there by now; out of sight they appear close to their place, in sight they come along the street */
   fill(want, first) {
     const C = this.r.crowd, W = C.flow; let b = first ? 1e9 : 220; while (this.lo+this.n-this.hi < want && this.lo < this.hi && b-- > 0) { const a = this.ord[this.lo++], x = C.hx[a], z = C.hz[a]; if (first) { C.back(a, x, z); C.sit(a); continue; }
@@ -210,7 +212,7 @@ export class Course {
   // ------------------------------------------------------------------ one frame
   update(dt) {
     const r = this.r, p = this.phase; if (!p) return; this.t += dt; this.burn(dt); this.cannon.update(dt); if ((this.tk -= dt) > 0) return; const h = .2-this.tk, over = this.t > this.len, drain = s => { this.gh += this.n*h/s; const n = Math.floor(this.gh); this.gh -= n; this.homeward(n); }; this.tk = .2;
-    if (p === 'arrive') { const k = clamp(this.t/(this.len*.9)); this.fill(this.n*(.09+.91*k*k*(1.8-.8*k))); this.sm += h*6; while (this.sm > 1) this.sm -= this.streams(); if (over && this.lo >= this.hi) r.to('stage'); }
+    if (p === 'arrive') { this.fill(this.n*this.share()); this.sm += h*6; while (this.sm > 1) this.sm -= this.streams(); if (over && this.lo >= this.hi) r.to('stage'); }
     else if (p === 'stage' && !(this.due && this.lo < this.hi)) this.mill(h);
     else if (p === 'stage') this.fill(this.n); // somebody let the programme begin early: the others hurry
     else if (p === 'march') { this.mill(h); this.gn += h*this.M.length/Math.max(60, this.len*.42); const n = Math.floor(this.gn); this.gn -= n; this.go(n); this.queue(); if (this.t > 60) drain(1000); if (over) r.to('sit'); }

@@ -39,7 +39,6 @@ export const AGES = {
   mid:{ male_adult_08:1, male_adult_11:1, male_adult_09:1, male_adult_16:.8, male_adult_01:.8, male_adult_06:1, male_adult_12:1, male_adult_04:.7, male_adult_17:.5, male_adult_05:.4, male_adult_14:.3, business_male_06:1, business_male_04:.4, delivery_male_01:.5, female_adult_05:1.2, female_adult_17:1, female_adult_08:1, female_adult_01:.9, female_adult_15:1, female_adult_04:1, female_adult_12:.4, female_adult_13:.4, female_adult_06:.8, business_female_02:.7 },
   old:{ male_adult_14:1.6, male_adult_05:1.4, male_adult_03:1.2, business_male_04:1, male_adult_08:1.2, male_adult_11:.8, male_adult_09:.6, female_adult_13:1.9, business_female_02:1.3, female_adult_05:1, female_adult_17:.8, female_adult_08:.8, female_adult_15:.6, female_adult_06:.8 },
 };
-export const HOURS = { from:19, full:19.75, end:23 };
 const IL = 0, PRIDE = 1, PINK = 2, BLACK = 3, BLUE = 4, WHITE = 5;
 export const FLAGS = { IL, PRIDE, PINK, BLACK, BLUE, WHITE };
 export const RALLIES = {
@@ -144,7 +143,7 @@ export const LED = [['מה הוא עשה? מה הוא עשה?!','What was that f
 export const BUST = { he:'הערב הזה נגמר מוקדם', en:'This evening ended early', sub:{ he:'השוטרים מלווים אותך אל מחוץ לעצרת. הרכב נשאר אצלם.', en:'The officers walk you out of the rally. The car stays with them.' }, foot:{ he:'השוטרים מלווים אותך אל מחוץ לעצרת.', en:'The officers walk you out of the rally.' } };
 /** the parts of the evening: from hour, to hour, seconds of play; `at` = where a player begins who joins at this time (x, z, yaw) */
 export const COURSE = {
-  arrive:{ from:19, to:20, s:210, at:[-604,-127,1.45] }, stage:{ from:20.05, to:21.1, s:330, at:[268,-57,1.571] }, march:{ from:21.1, to:21.6, s:300, at:[322,-79,1.571] },
+  arrive:{ from:18, to:20, s:210, at:[-604,-127,1.45] }, stage:{ from:20.05, to:21.1, s:330, at:[268,-57,1.571] }, march:{ from:21.1, to:21.6, s:300, at:[322,-79,1.571] },
   sit:{ from:21.6, to:22.3, s:200, at:[667,-256,2.9] }, clear:{ from:22.3, to:23.05, s:230, at:[667,-256,-.15] }, home:{ from:23.05, to:23.5, s:130, at:[120,-57,-1.571] }, after:{ from:23.5, to:24.2, s:200, at:[250,-60,-1.571] },
 };
 /** outside the barriers: circles of friends who wait, take a breath or have not decided yet [x, z, people]; portable toilets with a queue; a coach in Leonardo da Vinci street that takes people home (door = where they get on) */

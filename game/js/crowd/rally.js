@@ -2,7 +2,7 @@
 import { THREE, U, Geo, std } from '../render/shared.js';
 import { clamp, damp, hash, loadPack, dist2 } from '../core/util.js';
 import { lang, t } from '../core/i18n.js';
-import { PLACE, SIZE, HOURS, RALLIES, CALM, SHOUTS, COACH, word } from '../../data/rally.js';
+import { PLACE, SIZE, RALLIES, CALM, SHOUTS, COACH, word } from '../../data/rally.js';
 import { Crowd, DENS, onSquare } from './crowd.js';
 import { Edge } from './edge.js';
 import { Join } from './join.js';
