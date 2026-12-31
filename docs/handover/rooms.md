@@ -1,8 +1,9 @@
-# Handover: rooms (`g.rooms`), 31 Dec 2026, 05:00 UTC
+# Handover: rooms (`g.rooms`), 31 Dec 2026, 08:00 UTC
 How it works, tools, tests and all kinds: `docs/ROOMS.md`.
 
 **Done**
 - Real brands inside (`rooms/brand.js`, `kit_brand.js`, `data/goods_real.js`; ROOMS.md "Real names inside"): about 60 rooms of chains take floor, walls, counter, shelves, clothes of the staff, mark, goods and prices from `data/brands.js` `in` and `REAL`; about 170 single places keep the look of their trade and get their own letters, colour of apron and a card that fits their name (`NAMED`: a sushi bar sells sushi). Looked at from the door and the counter: McDonald's 1296, GDB 155645, Aroma 952, Super-Pharm 1283, AM:PM 291704, BBB 42874, Be 16506, Tiv Taam 161746, Shufersal 13305, Golda 78995, Arcaffe 697.
+- Real places by recipe (`rooms/real.js`, `kit_real.js`; ROOMS.md "Real places by recipe"): GDB, Miznon, Bread Station, Roladin (Ibn Gabirol), Dabush (both), Dok, Benz Brothers, HaKosem and Hummus Abu Dhabi have floor, walls, counter, lamps and things of their recipe; every word of these ten recipes has its thing. 61 more recipe rooms take floor, wall, counter, light and the words that are known already. Looked at only as drawings (`tools/rooms/draw.mjs`), not in the browser.
 - Quick food of chains: screens over the counter, steel line, lit pictures, columns one orders at (order, wait for the number, collect).
 - Bars: five beers on tap with labels, pints, brewery signs, guests on the stools first, holding a beer; `rooms/noise.js`: voices, glasses, laughter and a song by the number of guests and the hour (measured at HaShoftim 147618: 17:00 = 21, 22:00 = 44, door from outside 16, 6 m away 9; unit: rms x 1000).
 - Evening light: bars, wine bars, Italian and grill places go dim and warm from 16:40 to 18:25, others less (`MOOD` in `data/rooms.js`; ROOMS.md "Evening"). Looked at from the door at 21:00: Beerbazaar 314737, HaShoftim 147618, Gazzetta 249601, Calabria 63448.
@@ -19,6 +20,9 @@ How it works, tools, tests and all kinds: `docs/ROOMS.md`.
 - Garden walls open in front of institutions (`lanes` in `world/maker.js`, `parts()` in `world/ground.js`; two ways that cross the border of a quarter are in `data/home.js`).
 
 **Open**
+- Recipe rooms in the browser: joints of the new surfaces (`mat.js`, layers 32 to 38), letters on the boards, marks on the counters, evening light and frame time have not been seen yet.
+- Hummus Abu Dhabi is 3.2 x 2.0 m: the pet shop round the corner starts right beside its door, so only a counter fits. Roladin Dizengoff 49 has a recipe but no free bay in `fronts.json`; Cafe Habima has only a hatch. Bauhaus Center (2.1 m wide) and Rainbow (3.0 m deep) fall back to the small layout.
+- Words of the other recipes that nothing answers to yet: `node tools/rooms/draw.mjs x.png key ...` lists them.
 - Cofix has goods but no shop in the list of real places; Anita (Elazar David 16) is a sign in the landmark Sarona without a seller; Max Brenner is a stall of Sarona market and sells hot chocolate.
 - Walkers in a narrow lane keep their distance from the middle of the way, not from the walls: at x -1107 z 428 they walk half a metre inside the back wall of a shop (`town/ways.js`, not ours).
 - Prices with `~` in `goods_real.js` are the usual ones of 2026, not taken from the chain.
