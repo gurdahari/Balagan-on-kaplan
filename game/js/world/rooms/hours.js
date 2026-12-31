@@ -62,14 +62,14 @@ export function places(R, E, n) {
 
 // ------------------------------------------------------------------ two or three who go out together
 class By {
-  constructor(H, m, o) { this.H = H; this.m = m; this.o = o; this.got = []; this.t = 1e9; this.a0 = Math.random()*6.283; this.q = null; for (const p of m) p.duo = this; H.by.push(this); }
+  constructor(H, m, o) { this.H = H; this.m = m; this.o = o; this.got = []; this.t = 1e9; this.a0 = Math.random()*6.283; this.q = null; for (const p of m) p.pairOf = this; H.by.push(this); }
   /** where p stands when he is out: in the ring beside the door in which they will talk */
   spot(p) { const { d } = this.o, H = this.H, q = this.q ||= H.aside(d, 34) || [d.x+d.nx*2.4, d.z+d.nz*2.4], w = this.m.indexOf(p)/this.m.length*6.283+this.a0; return [q[0]+Math.sin(w)*.55, q[1]+Math.cos(w)*.55]; }
   /** p stands in front of the door and waits for the others; they come, too */
   came(p) { const T = this.H.T; p.state = 'watch'; p.until = 1e9; p.face = null; p.act(null); if (!this.got.length) { this.t = T+11; for (const q of this.m) if (q !== p && q.home && q.state === 'stay' && q.until > T+3) { q.until = T+Math.random()*2; q.todo = 0; q.paid = true; } } this.got.push(p); }
   tick(T) {
-    this.m = this.m.filter(p => !p.gone && p.alive && !p.rag && p.duo === this && p.state !== 'flee' && p.home); const n = this.m.length; if (!n) return true; const L = this.got.filter(p => this.m.includes(p)); if (!L.length && T < this.t || L.length < n && T < this.t) return false;
-    for (const p of this.m) p.duo = null; for (const p of L) p.home.free(p); this.H.gather(L, { ...this.o, q:this.q, a0:this.a0 }); return true;
+    this.m = this.m.filter(p => !p.gone && p.alive && !p.rag && p.pairOf === this && p.state !== 'flee' && p.home); const n = this.m.length; if (!n) return true; const L = this.got.filter(p => this.m.includes(p)); if (!L.length && T < this.t || L.length < n && T < this.t) return false;
+    for (const p of this.m) p.pairOf = null; for (const p of L) p.home.free(p); this.H.gather(L, { ...this.o, q:this.q, a0:this.a0 }); return true;
   }
 }
 /** some on their way to a house; for a company it looks like the Visit of life/visit.js */
@@ -192,7 +192,7 @@ export class Hours {
   /** a free place beside a door where nobody is in the way, kept for t seconds */
   aside(d, t) { this.stood = (this.stood || []).filter(s => s[2] > this.T); const S = this.g.scenes?.stage; for (const f of [1.8, 2.6, 1.3, 3.4]) for (const s of Math.random() < .5 ? [2.3, -2.3, 3.6, -3.6, 5, -5] : [-2.3, 2.3, -3.6, 3.6, -5, 5]) { const x = d.x+d.nx*f+d.nz*s, z = d.z+d.nz*f-d.nx*s; if (this.stood?.some(q => q[2] > this.T && dist2(q[0], q[1], x, z) < 4.4) || S && !S.free(x, z, .9)) continue; this.stood.push([x, z, this.T+t]); return [x, z]; } return null; }
   /** two guests of a house leave together and talk about it outside */
-  pair(H, p) { const A = AFTER[H.R.kind]; if (!A || p.duo || p.ev || p.job || Math.random() > .65) return; const q = H.list.find(q => q !== p && !q.job && !q.ev && !q.duo && !q.inn && q.state === 'stay' && q.at); if (!q) return; q.until = Math.min(q.until, this.T+1); q.todo = 0; q.paid = true; const h = this.h; new By(this, [p, q], this.about(H.R)); }
+  pair(H, p) { const A = AFTER[H.R.kind]; if (!A || p.pairOf || p.ev || p.job || Math.random() > .65) return; const q = H.list.find(q => q !== p && !q.job && !q.ev && !q.pairOf && !q.inn && q.state === 'stay' && q.at); if (!q) return; q.until = Math.min(q.until, this.T+1); q.todo = 0; q.paid = true; const h = this.h; new By(this, [p, q], this.about(H.R)); }
   about(R) { const h = this.h, A = AFTER[R.kind]?.find(q => h >= q[0] && h < q[1]); return { d:{ x:R.door.x, z:R.door.z, nx:R.p.nx, nz:R.p.nz }, tie:null, talk:A ? A[2] : null }; }
   /** a whole company goes in as guests and comes out together */
   party(H, m, tie) { new By(this, m, { ...this.about(H.R), tie }); }
