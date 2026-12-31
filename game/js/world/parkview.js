@@ -11,12 +11,17 @@ export function block(s, n) {
   return g.build();
 }
 const BLOCKS = 4;
+/** the footpaths of the map in the park, by rows of 8 m: where one of them crosses a row of stones, or runs along inside it, the stones are left out */
+function paths(g) {
+  if (g.graph.park) return g.graph.park; const M = g.graph.park = new Map(), N = g.graph.pn; for (const p of N) { if (p.x > -2210 || p.z < 560) continue; const [u, v] = UV(p.x, p.z); for (const e of p.e) { const q = N[e.to], [u1, v1] = UV(q.x, q.z), L = Math.hypot(u1-u, v1-v); if (e.t || L < .05) continue; const s = [u, v, (u1-u)/L, (v1-v)/L, L]; for (let r = Math.floor((Math.min(v, v1)-2)/8), z = Math.floor((Math.max(v, v1)+2)/8); r <= z; r++) (M.get(r) || M.set(r, []).get(r)).push(s); } } return M;
+}
+const walked = (M, u, v, a, l, d) => { const L = M.get(Math.floor(v/8)); if (L) for (const [x, y, dx, dy, n] of L) { const s = (u-x)*dx+(v-y)*dy; if (s < -.5 || s > n+.5) continue; const c = Math.abs(Math.sin(a)*dy-Math.cos(a)*dx); if (Math.abs((u-x)*dy-(v-y)*dx) < .42+l*c+d*(1-c)) return true; } return false; };
 /** the stones of a quarter as fields of world/field.js */
 export function* rows(g, q, own, solid) {
   const mat = g.sea?.rocks?.mat; if (!mat) return; const low = g.R.preset === 'low', kinds = g.blocks ||= Array.from({ length:BLOCKS }, (_, v) => [[low ? 14 : 30, low ? 2 : 4], [low ? 50 : 110, 2], [620, 1]].map(([far, n], i) => ({ far, parts:[{ geo:block(v+1, n), mat, cast:i < 2 }] })));
-  const C = [[q.x0,q.z0],[q.x1,q.z0],[q.x1,q.z1],[q.x0,q.z1]].map(p => UV(...p)), A = i => [Math.min(...C.map(c => c[i])), Math.max(...C.map(c => c[i]))], [u0, u1] = A(0), [v0, v1] = A(1), L = Array.from({ length:BLOCKS }, () => []), T = g.city, { edge } = T.lift;
+  const C = [[q.x0,q.z0],[q.x1,q.z0],[q.x1,q.z1],[q.x0,q.z1]].map(p => UV(...p)), A = i => [Math.min(...C.map(c => c[i])), Math.max(...C.map(c => c[i]))], [u0, u1] = A(0), [v0, v1] = A(1), W = paths(g), L = Array.from({ length:BLOCKS }, () => []), T = g.city, { edge } = T.lift;
   for (const _ of stones(u0, u1, v0, v1, (u, v, a, l, h, d, course, r) => {
-    const x = -2166+.95186*u+.30650*v, z = .30650*u-.95186*v; if (x < q.x0 || x >= q.x1 || z < q.z0 || z >= q.z1) return; let y; if (course >= 0) { const [t, f] = edge(v), s = (t-f)/4; h = s*.56; y = t-course*s-s*.47+(course ? 0 : .02); } else y = T.T(x, z)+h*.45; const w = .80+.24*hash(r*999, 3), k = hash(r*777, 5), yaw = a-.31151+Math.PI/2;
+    const x = -2166+.95186*u+.30650*v, z = .30650*u-.95186*v; if (x < q.x0 || x >= q.x1 || z < q.z0 || z >= q.z1 || course < 0 && walked(W, u, v, a, l, d)) return; let y; if (course >= 0) { const [t, f] = edge(v), s = (t-f)/4; h = s*.56; y = t-course*s-s*.47+(course ? 0 : .02); } else y = T.T(x, z)+h*.45; const w = .80+.24*hash(r*999, 3), k = hash(r*777, 5), yaw = a-.31151+Math.PI/2;
     L[Math.floor(r*BLOCKS*.999)].push({ x, y:y+UP, z, yaw, sx:l*1.02, sy:h, sz:d, v:r, c:[w*(.66+.04*k), w*(.60+.01*k), w*(.50-.03*k)] }); if (course < 0) solid('box', [x, y+UP, z, l*.9, h*.9, d*.9], yaw);
   })) yield;
   for (let v = 0; v < BLOCKS; v++) if (L[v].length) { own.K.push(g.fields.add('blocks', L[v], kinds[v], { rad:1.6, top:.9 })); yield; }
