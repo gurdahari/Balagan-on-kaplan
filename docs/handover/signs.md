@@ -26,8 +26,7 @@ A board of a brand may reach .5 m over the ceiling of the ground floor when no b
 
 * `game/data/wallsigns.js` (`WALLS`): names of houses along the edge of the roof: London Ministore (both streets), Beit Sokolov, Beit Lessin, ZOA house, Cinema Hotel. Key = municipal number of the building.
 * `game/js/world/sculptures.js`: works of art that everybody knows, at their point of the map (`REAL`); so far the fountain of Yaacov Agam on Dizengoff Square. The other points of the kind `artwork` get an abstract sculpture.
-* `game/data/fronts.js`: since 31 December only lines with `seen=<date>` count (somebody compared them with a picture). The other lines were written from memory: their shops carry their plain name until a logo sheet or a recipe has them.
-* Real colours for about 95 of them could come from the shops' own pages, but the network settings of these sessions refuse the hosts (31 December, 403 from the proxy). List of street, number, name, trade, host: `tools/signs/own_pages.tsv`. With access: front page, `theme-color`, logo, then one line in `fronts.js` with "seen".
+* A single place without a recipe (`places.md`) and without a logo on a street sheet (`tools/signs/street.py`) carries its real name in plain letters, in the way of its kind of front. The older list `data/fronts.js`, written from memory, is gone.
 
 ## Readable from far, calm in motion (31 December)
 

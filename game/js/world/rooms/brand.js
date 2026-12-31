@@ -8,7 +8,7 @@ const FLOOR = { tile:S.tiles, wood:S.parquet, concrete:S.concrete, stone:S.marbl
 export const lum = s => { const [r, g, b] = rgb(s); return (.3*r+.59*g+.11*b)/255; }, woody = s => { const [r, g, b] = rgb(s), k = (r-b)/Math.max(r, 1); return r >= g && g >= b && k > .28 && k < .78 && lum(s) > .10 && lum(s) < .75; };
 /** nothing inside is whiter than paint */
 const paint = (s, m = 240) => { const c = rgb(s), k = Math.min(1, m/Math.max(...c, 1)); return hex(c.map(v => v*k)); };
-/** a single place has only its sign (data/fronts.js): inside it keeps the look of its trade, with its own letters over the counter and its own colour on aprons, lamps and boards; one = 1 */
+/** a single place has only its sign (its logo from a street sheet): inside it keeps the look of its trade, with its own letters over the counter and its own colour on aprons, lamps and boards; one = 1 */
 const OWN = new WeakMap(), vivid = s => { const c = rgb(s); return Math.max(...c)-Math.min(...c) > 46 && lum(s) > .10 && lum(s) < .82; }, own = b => { let r = OWN.get(b); if (!r) { const c = [b.board, b.ink2, b.ink, b.cloth, b.frame].find(q => q && vivid(q)) || '#3a3c3f'; OWN.set(b, r = { ...b, one:1, in:{ accent:c, uniform:['#1b1b1d', c] } }); } return r; };
 /** the brand of a shop, or null: upper floors, lobbies and houses that belong to everybody have none */
 export const brand = e => { const b = e.n || e.lobby || !e.u || e.u.inst ? null : look(e.u); return !b || b.in ? b : own(b); };
