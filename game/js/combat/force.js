@@ -12,7 +12,7 @@ export class Force {
   /** officers so close that giving up makes sense (help line, button on the glass); only when there is a gun in the story, without one nothing changes */
   get near() { const g = this.g, P = g.player, L = this.L; if (!g.heat.level || L.scene || P.car || !P.alive || !(this.k || this.up || this.out || g.heat.armed)) return false; for (const p of L.men) if (L.fit(p) && Math.hypot(p.x-P.x, p.z-P.z) < 55) return true; for (const S of L.sq) if (S.who === 'player' && S.k === 'drive' && Math.hypot(S.D.x-P.x, S.D.z-P.z) < 55) return true; return false; }
   /** nothing of it goes on: guns away */
-  over() { this.k = 0; this.t = 0; this.idle = 0; this.aired = 0; this.said = 0; this.nl = 0; this.warn = null; for (const p of this.L.men) this.lower(p, true); }
+  over() { this.k = 0; this.t = 0; this.idle = 0; this.aired = 0; this.said = 0; this.nl = 0; this.n = 0; this.ct = 0; this.warn = this.lead = null; for (const p of this.L.men) this.lower(p, true); }
   lower(p, away) { const f = p.f; if (!f) return; if (f.gs?.clip) this.C.guns.lower(f); if (away && f.item?.n === 'pistol') this.C.arms.hold(p, null); if (/^crouch_idle/.test(p.pose || '')) p.act(null, { fade:.2 }); }
   // ------------------------------------------------------------------ giving up
   /** key G with the police near: the gun falls, the hands go up. Running takes them down again */
