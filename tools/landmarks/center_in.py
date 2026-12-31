@@ -383,7 +383,11 @@ class House:
                     if min([hypot(p[0]-q[0], p[1]-q[1]) for q in took+o] or [99]) < gap: break
                     o.append(p)
                 took.extend(o); return o
-            for key, p in zip(names.get(k, '').split(), spot(2.9, len(names.get(k, '').split()))): s.stall(key, p, z, ways, k, r)
+            K_ = names.get(k, '').split()
+            for key, p in AT.items():                               # a stand whose place is known
+                if key in K_: K_.remove(key); took.append(p); s.stall(key, p, z, ways, k, r)
+            P_ = spot(2.9, len(K_)); print('stands without a place', K_[len(P_):]) if len(P_) < len(K_) else None
+            for key, p in zip(K_, P_): s.stall(key, p, z, ways, k, r)
             for i, p in enumerate(spot(2.6, 3 if k < 0 and not s.A else 7 if k < 0 else 5)):
                 q = ways.interpolate(ways.project(Point(p))); a = math.atan2(q.y-p[1], q.x-p[0])
                 if i % 2: fu.plant(s.th, r, *p, z, h=1.9, pot='#4a4a48', rad=.30, kind='ficus', n=30)
@@ -407,7 +411,7 @@ class House:
                 elif kind == 'jewels': g.box(plain(1, srgb('#1d1d22')), x, y, z+.96, .2, .26, .05, 0); g.box(plain(3, srgb('#e6c25a')), x, y, z+1.012, .06, .06, .012, .4)
                 elif kind == 'toys': g.box(plain(1, srgb(r.choice(['#e0483a', '#3a7ad0', '#f2c230', '#5aae52']))), x, y, z+.96, .17, .2, r.choice([.14, .2, .26]), 0)
                 else: g.box(plain(1, srgb(r.choice(['#f4f1e8', '#f0c040', '#d8433a', '#3a7ad0']))), x, y, z+.96, .16, .22, .012, 0)
-            m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
+            s.rails = [q for q in s.rails if abs(q[1]-z) > .8 or hypot(q[0]+m.ox-p[0], m.oy-q[2]-p[1]) > 1.9]; m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
             for sg in (-1, 1): c = m.pt((0, sg*(D/2+.055), 0)); s.stalls.append(dict(key=key, p=[round(c[0]-m.ox, 2), round(z+2.36, 2), round(m.oy-c[1], 2)], a=m.yaw(a if sg < 0 else a+pi), w=L, h=.32))
     def sweep(s):
         """no way for people leads through a wall or under a moving stair"""
@@ -479,6 +483,7 @@ class House:
         for b in m.boxes[nb:]: out['boxes'].append([round(b[0]-m.ox, 3), round(b[2], 3), round(m.oy-b[1], 3), round(b[3], 3), round(b[5], 3), round(b[4], 3), round(b[6], 4)])
         del m.boxes[nb:]; del m.obst[no:]; m.extra['market'] = out; print('food market:', len(out['boards']), 'stands')
 # food market: shop id, name, colour of the cloth, how it lies there, colours of the food. The cuisines are those the Center names, the place in the hall is ours
+AT = {'shaniyaakobi':(-1090.2, 316.3)}                                  # its own page says: building A, floor 1, opposite Zara
 FAIR = [('fair_persian', 'אוכל פרסי', 'PERSIAN HOME FOOD', '#1f6b57', 'pots', ('#5f7a2c', '#e8c25a', '#a8442a', '#c98a3a', '#7a5a2a')), ('fair_morocco', 'מהמטבח המרוקאי', 'MOROCCAN HOME FOOD', '#b23a2a', 'pots', ('#c4502a', '#d8862e', '#8a5a2a', '#b8a03a')), ('fair_druze', 'פיתה דרוזית', 'DRUZE PITA', '#2f5f9a', 'trays', ('#f2ead2', '#5f7a2c', '#e8d9a8', '#a8442a')), ('fair_dimsum', 'דים סאם', 'DIM SUM', '#a8232c', 'steam', ('#f2ead2',)), ('fair_empanadas', 'אמפנדס', 'EMPANADAS', '#d08a1e', 'pastry', ('#d49a4a',)),
         ('fair_bukhara', 'אוכל בוכרי', 'BUKHARAN FOOD', '#6a3a7a', 'pots', ('#d8a03a', '#c87a2a', '#7a4a22', '#e2c88a')), ('fair_cheese', 'גבינות מהמשק', 'FARM CHEESES', '#3f7a3a', 'cheese', ('#f0d890', '#f4efdc', '#e2b34a', '#e6dfca', '#c56a3a')), ('fair_vegan', 'סירים טבעוניים', 'VEGAN POTS', '#4f8f3a', 'pots', ('#5f7a2c', '#c4502a', '#e0b84a', '#7a3a5a')), ('fair_iraq', 'אוכל עיראקי', 'IRAQI FOOD', '#1f4f7a', 'trays', ('#b8482a', '#e0b84a', '#8a5a2a', '#5f7a2c')), ('fair_tripoli', 'אוכל טריפוליטאי', 'TRIPOLITANIAN FOOD', '#9a5a1f', 'trays', ('#c4502a', '#8a5a2a', '#d8a03a', '#7a8a2c')), ('fair_italian', 'פסטה ביתית', 'HOMEMADE PASTA', '#2f7a4a', 'trays', ('#e8d08a', '#c4402a', '#f0e6c8', '#5f8a2c'))]
 def tidy(m, h=.0008):

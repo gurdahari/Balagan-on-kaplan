@@ -21,13 +21,15 @@ export const marksReady = Promise.all([loadJSON('assets/tex/brands.json'), page 
 const cellX = (id, first) => { if (!X || !id) return null; const f = X.sheets[first]?.cells[id]; if (f) return [first, f]; for (const n in X.sheets) { const c = X.sheets[n].cells[id]; if (c) return [n, c]; } return null; };
 /** how the board of a single shop looks: the ground of its own logo picture; field = the picture fills the board. id = cell of a sheet of logos */
 export function face(id) { const c = BRANDS.real && cellX(id)?.[1]; return c ? { id, logo:id, board:c[4], ink:c[5], field:!!c[6], thin:!c[6] && c[7] < 50, sign:'box', single:true, sheet:true } : null; }
+/** the logo a shop of the street shows on its own page (tools/signs/street.py), as the look of its front; the kind of sign differs from shop to shop */
+function street(u) { const k = X?.names && (X.names[BRANDS.norm(u.he)] || X.names[BRANDS.norm(u.en)]), c = k && face(k); if (!c) return null; let h = 7; for (const q of k) h = h*31+q.charCodeAt(0) >>> 0; const r = h%100, pale = lum(hx(c.board)) > .75; return { ...c, word:u.he || u.en, sign:c.field ? 'box' : r < 45 ? 'box' : r < 75 ? 'panel' : pale && r < 88 ? 'panel' : 'letters', blade:h%3 === 0 }; }
 const LOGO = { all:{}, blank:null,                                            // textures of the sheets: come with the first board that is drawn, go a minute after the last one
   of(name) { return this.all[name] ||= { u:{ value:this.blank ||= new THREE.DataTexture(new Uint8Array(4), 1, 1) }, t:0, on:0 }; },
   use(name) { const o = this.of(name); o.t = performance.now(); if (o.on) return; o.on = 1; this.tick ||= setInterval(() => { const now = performance.now(); for (const k in this.all) { const q = this.all[k]; if (q.on === 2 && now-q.t > 6e4) { q.u.value.dispose(); q.u.value = this.blank; q.on = 0; } } }, 15e3);
-    const half = (Q.detail ?? 1) < .6, j = X.sheets[name]; loadBitmap(`assets/tex/logos_${name}.webp`, half ? { resizeWidth:j.w/2, resizeHeight:j.h/2, resizeQuality:'high' } : undefined).then(b => { const t = new THREE.Texture(b); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; o.u.value = t; o.on = 2; }).catch(e => { console.warn('logos', name, e); o.on = 3; }); } };
+    const half = (Q.detail ?? 1) < .6, j = X.sheets[name]; loadBitmap(`assets/tex/${/\d_/.test(name) ? 'q/' : 'logos_'}${name}.webp`, half ? { resizeWidth:j.w/2, resizeHeight:j.h/2, resizeQuality:'high' } : undefined).then(b => { const t = new THREE.Texture(b); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; o.u.value = t; o.on = 2; }).catch(e => { console.warn('logos', name, e); o.on = 3; }); } };
 /** the look of a real shop, or null: u = { he, en, real } */
 const looks = new Map();
-export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : FRONTS.of(u.he, u.en); looks.set(k, r); } return BRANDS.real ? r : null; }
+export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : street(u) || FRONTS.of(u.he, u.en); looks.set(k, r); } return BRANDS.real ? r : null; }
 /** names on the signs: with BRANDS.real = false a real brand gets its invented name */
 export const names = u => { if (BRANDS.real || !u.real) return u; const p = BRANDS.list[BRANDS.of(u.he, u.en)]?.plain; return p ? { ...u, he:p[0], en:p[1] } : u; };
 const FAT = { bellefair:.10, amatic:.10, gveret:.11, solitreo:.09, assistant:.08, miriam:.05, frank:.03, karantina:.02 };   // thin fonts get thicker letters
@@ -53,6 +55,8 @@ const hx = s => { const v = parseInt(s.slice(1), 16); return [v>>16&255, v>>8&25
 export class Signs {
   constructor(sheet = null) { this.b = []; this.t = []; this.p = []; this.sheet = sheet; }   // boards, letters and marks, small print on the windows; sheet = the one sheet of logos this collection uses (the first logo decides)
   static get ok() { return !!A; }
+  /** the sheet of a quarter of the city, if one of its shops has its own logo */
+  static sheet(key) { return X?.sheets[key] ? key : null; }
   /** board: x y z = middle of its lower edge on the wall; st 0 light box, 1 panel with lamps above, 2 dark metal, 8 = hangs across the pavement; glow = colour of the letters */
   board(x, y, z, yaw, w, h, d, col, st, glow = [0,0,0], tilt = 0) { this.b.push(x, y, z, yaw, w, h, d, st, ...col, tilt, ...glow, 0); }
   /** one line of text in the plane of a board: u v = middle and base line in metres from the middle of the lower edge, H = height of the letters */
