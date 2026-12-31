@@ -1,8 +1,8 @@
 // What stands in Charles Clore park: rows of stones, sails over the lawns, gym, playground, the round basins, trees (places in data/park.js, ground in park.js, sources in docs/handover/sea.md).
 import { Geo } from '../render/shared.js';
 import { hash } from '../core/util.js';
-import { stones, kind, UV } from './park.js';
-import { SHADES, FLOORS, TREES, MACHINES, BENCHES, PARK, ROUND } from '../../data/park.js';
+import { stones, UV } from './park.js';
+import { SHADES, FLOORS, MACHINES, BENCHES, ROUND } from '../../data/park.js';
 const UP = .14;
 /** a quarried block, half lengths 1: a cube with round edges, pushed in here and there; n = pieces of an edge */
 export function block(s, n) {
@@ -57,8 +57,3 @@ function manta(B, [u, v, r, R, a0, a1]) {
 export function parkJobs(job) { for (const s of SHADES) job(s[2][0][0], s[2][0][1], B => shade(B, s)); for (const k in FLOORS) job(FLOORS[k][0], FLOORS[k][1], B => MADE[k](B, FLOORS[k])); job(ROUND[0], ROUND[1], B => manta(B, ROUND)); }
 /** what stands alone: put(kind, u, v, turn, shape, colour) */
 export function parkThings(put) { for (const [u, v, a, q] of MACHINES) put('machine', u, v, a, q, [.20,.20,.21]); for (const [u, v, a] of BENCHES) put('bench', u, v, a, 0, [.17,.15,.13]); }
-/** trees of the register instead of those the map guesses: P = world/plants.js, before the first quarter is planted */
-export function parkTrees(P) {
-  const at = (u, v) => [-2166+.95186*u+.30650*v, .30650*u-.95186*v], L = P.lms ||= []; TREES.washi.forEach(([u, v], i) => L.push([...at(u, v), 'washi', .80+.42*hash(i, 3), -1])); TREES.tamarisk.forEach(([u, v], i) => L.push([...at(u, v), 'olive', 1.0+.45*hash(i, 4), -1]));
-  const old = P.skip; P.skip = (x, z) => { const [u, v] = UV(x, z); if (v > PARK.v[0] && v < PARK.v[1] && kind(u, v)) return true; return old ? old(x, z) : false; };
-}

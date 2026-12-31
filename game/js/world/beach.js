@@ -8,11 +8,12 @@ import { KIT, SHAPES, REACH, SOLID } from './beachkit.js';
 import { BeachFar } from './beachfar.js';
 import { house, clearMat, paneMat } from './beachhouse.js';
 import { HOUSES } from '../../data/beach_houses.js';
-import { rows, parkJobs, parkThings, parkTrees } from './parkview.js';
+import { rows, parkJobs, parkThings } from './parkview.js';
+import { trees, bare } from './beachtrees.js';
 import * as MK from './marinakit.js';
 import { pool, yard, yardAt, quayAt, poolTop, poolMat, inPool } from './marina.js';
 import { BOATS, ASHORE, COVERS, POSTS as TAPS, POOL, YARD } from '../../data/marina.js';
-import { THINGS, DECKS, SAILS, TENTS, SEATS, KITCHENS, BEDS, EDGE, WALK, RINGS, FLOOR, PALMS, NOTREE, RAILS, BEACHES, uv2map, map2uv } from '../../data/beach.js';
+import { THINGS, DECKS, SAILS, TENTS, SEATS, KITCHENS, BEDS, EDGE, WALK, RINGS, FLOOR, RAILS, BEACHES, uv2map, map2uv } from '../../data/beach.js';
 Object.assign(KIT, MK.KIT); Object.assign(SHAPES, MK.SHAPES); Object.assign(REACH, MK.REACH); Object.assign(SOLID, MK.SOLID);
 const DG = Math.PI/180, UP = .14, AXIS = Math.atan2(-.30650, .95186), PL = 62, CO = 8, ME = 26, WD = 12, WO = 30, CV = 62, GL = 63, PV = 2;
 const DARK = [.055,.058,.062], ANTH = [.13,.135,.14], GREY = [.46,.48,.49], TEAK = [.55,.36,.21], CREAM = [.80,.76,.68], W1 = [1,1,1];
@@ -123,7 +124,7 @@ const SIZE = { boat:[9.5,19], cradle:[5,2], boards:[2.4,2.2], dinghy:[2.6,6], hu
 const P6 = Array.from({ length:6 }, (_, i) => [Math.sin(i*Math.PI/3)*2.62, Math.cos(i*Math.PI/3)*2.62, .11, 1.2]), POSTS = { hex:() => P6, roof:() => [[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[2.7,2.7]].map(p => [...p,.24,2]), arbor:() => [[-4.6,0,.14,1.4],[4.6,0,.14,1.4]], vpost:() => [[-4.7,0,.09,1.25],[4.7,0,.09,1.25]], hut:() => [-3.7,0,3.7].flatMap(x => [-2.9,2.9].map(z => [x,z,.18,1.2])), goal:() => [[-1.5,0,.07,1],[1.5,0,.07,1]], swing:v => (v ? [-3.9,0,3.9] : [-2,2]).flatMap(x => [[x,-.85,.12,1.2],[x,.85,.12,1.2]]), sign:v => v === 0 ? [[-1.05,0,.06,1],[1.05,0,.06,1]] : v < 2 || v === 5 || v === 7 ? [[-.5,0,.06,1],[.5,0,.06,1]] : [[0,0,.06,1.1]], bars:v => v === 1 ? [[-.9,0,.32,.62],[.9,0,.32,.62]] : v === 2 ? [[-1.8,-.45],[1.8,-.45],[-1.8,.45],[1.8,.45]].map(p => [...p,.07,1.2]) : [-2.2,-1.1,.5,2.1].map(x => [x,0,.07,1.2]), machine:() => [[0,0,.35,.6]] };
 export class Beach {
   /** the palms of the promenade as they stand today, before the first quarter is planted */
-  static trees(P) { const L = P.lms ||= []; PALMS.forEach(([u, v], i) => { const [x, z] = at(u, v); L.push([x, z, 'washi', .92+.2*hash(i, 3), -1]); }); const row = PALMS.filter(p => p[1] < 990); P.skip = (x, z) => { const [u, v] = map2uv(x, -z); if (u < 70 || u > 140 || v < -480 || v > 1410) return false; if (v < 984) { let i = 1; while (i < row.length-1 && row[i][1] < v) i++; const a = row[i-1], b = row[i], r = a[0]+(b[0]-a[0])*Math.min(1, Math.max(0, (v-a[1])/(b[1]-a[1]))); if (Math.abs(u-r) < 7.5) return true; } return NOTREE.some(b => Math.abs(u-b[0]) < b[2] && Math.abs(v-b[1]) < b[3]); }; parkTrees(P); }
+  static trees(P) { (P.lms ||= []).push(...trees().map(([x, z, n, s]) => [x, z, n, s, -1, P.city.T(x, z)+.13])); P.skip = bare; }
   static async load(low) { return loadBitmap('assets/sea/signs.webp', { imageOrientation:'flipY', ...(low ? { resizeWidth:512, resizeHeight:512, resizeQuality:'high' } : {}) }); }
   constructor(g, im) {
     this.g = g; this.group = new THREE.Group(); this.group.name = 'beach'; g.R.scene.add(this.group); this.lv = {}; this.on = new Set(); const t = new THREE.Texture(im), aniso = Math.min(8, g.R.q.aniso || 4); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
