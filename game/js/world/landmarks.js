@@ -21,7 +21,7 @@ export class Landmarks {
     else m = std({ vertexColors:true, side:THREE.DoubleSide }, { key:'lmplain' + (indoor || ''), indoor, vs:'attribute float aL; flat varying float vS;', vmain:'vS=aL;', fs:'flat varying float vS;', rough:'{ int k=int(vS+.5); roughnessFactor=k==0?.86:k==1?.42:k==2?.34:k==3?.10:k==4?.16:.6; metalnessFactor=k==2||k==3?.9:0.; }' });
     return this.mats[key] = m;
   }
-  pool(s) { return this.pools[s.key] ||= (() => { const p = new Pool(this.g.R, 'lm '+s.key, this.mat(s.kind, s.indoor), LOOKS[s.kind] || LOOKS.other, { cls:[], back:s.kind === 'glass', order:s.kind === 'glass' ? 5 : 0 }); this.g.R.scene.add(p.mesh); return p; })(); }
+  pool(s) { return this.pools[s.key] ||= (() => { const p = new Pool(this.g.R, 'lm '+s.key, this.mat(s.kind, s.indoor), LOOKS[s.kind] || LOOKS.other, { cls:[], back:s.kind === 'glass', order:s.kind === 'glass' ? 5 : 0 }); p.outside = s.kind === 'world' && !s.indoor; this.g.R.scene.add(p.mesh); return p; })(); }
   add(pack) {
     const { meta:m, n } = pack, [ox, oy, h] = m.origin, G = new THREE.Group(); G.position.set(ox, h, -oy); G.name = m.id; G.updateMatrixWorld(); this.g.R.scene.add(G); const L = { id:m.id, meta:m, G, cls:[], parts:[], there:!n, n, x:ox, z:-oy, h };   // parts: single meshes, also those that others hang in (inside.js): { o, near, far, spin }
     for (const z of m.zones || []) this.zones.push({ ...z, L, box:[z.box[0]+ox, z.box[1]+h, z.box[2]-oy, z.box[3]+ox, z.box[4]+h, z.box[5]-oy] }); this.list.push(L);

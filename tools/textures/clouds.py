@@ -35,7 +35,7 @@ def waves(n, f0, octaves, seed, gain=.5, long=1.):
 
 
 KIND = dict(fair=dict(seed=11, base=1150., cover=1.02, tall=1250., f0=12, soft=.0052, veil=.5), grey=dict(seed=23, base=900., cover=-.30, tall=700., f0=17, soft=.0056, veil=.35, at=(.2, .3)))
-B = T1 = T2 = MAP = LIGHT = None
+T1 = T2 = T3 = MAP = LIGHT = None
 
 
 def sheet(A, x, z, n=N):
@@ -54,13 +54,13 @@ def dens(P, x, y, z, fine=False):
     """how much water there is; y = metres over the foot of the clouds"""
     m = sheet(MAP, x, z); top = (1-(1-np.clip(m, 0, 1))**1.7)**.9*P['tall']; h = y/np.maximum(top, 1.); shape = np.clip(np.minimum(y/70., 1.), 0, 1)*np.clip((1-h)*2.4, 0, 1)*np.clip(m*3.2, 0, 1); hit = shape > .02
     out = np.zeros_like(shape); X, Y, Z = x[hit], y[hit], z[hit]; w = cube(T1, X, Y*1.15, Z, 2300.); e = np.clip(h[hit], 0, 1); d = shape[hit]-(1-w*1.6)*(.36+.95*e)
-    if fine: d = d-(.62-cube(T2, X+w*90, Y, Z, 620.))*.42*np.clip(1-d*1.6, 0, 1)
+    if fine: q = cube(T2, X+w*90, Y, Z, 540.); d = d-((.62-q)*.52+(.60-cube(T3, X+q*50, Y, Z+w*30, 190.))*.30)*np.clip(1-d*1.25, 0, 1)
     out[hit] = np.clip(d*2.3, 0, 1); return out
 
 
 def setup(name):
-    global MAP, T1, T2, LIGHT
-    P = KIND[name]; T1 = tile(112, 4, P['seed']); T2 = tile(80, 5, P['seed']+1); a = waves(N, P['f0'], 4, P['seed']+2, .50); b = waves(N, 3, 2, P['seed']+3); MAP = np.clip((a+.55*b-P['cover'])*.62, 0, 1.25).astype(np.float32); MAP = gaussian_filter(MAP, 1.6, mode='wrap')
+    global MAP, T1, T2, T3, LIGHT
+    P = KIND[name]; T1 = tile(112, 4, P['seed']); T2 = tile(80, 5, P['seed']+1); T3 = tile(72, 5, P['seed']+5); a = waves(N, P['f0'], 4, P['seed']+2, .50); b = waves(N, 3, 2, P['seed']+3); MAP = np.clip((a+.55*b-P['cover'])*.62, 0, 1.25).astype(np.float32); MAP = gaussian_filter(MAP, 1.6, mode='wrap')
     if 'at' not in P: q = gaussian_filter(MAP, 2900/VOX, mode='wrap')+.6*gaussian_filter(MAP, 1100/VOX, mode='wrap'); j, i = np.unravel_index(np.argmin(q), q.shape); P['at'] = ((i+.5)/N, (j+.5)/N)       # whoever looks up stands below a gap
     g = (np.arange(N)+.5)*VOX; X, Z = np.meshgrid(g, g); D = np.stack([dens(P, X, np.full_like(X, (k+.5)*DY), Z) for k in range(NY)]).astype(np.float32)      # layer, z, x
     s = P['soft']*1.9; L = 18                                                                                                                               # light from the side: the next 1260 m count

@@ -3,7 +3,7 @@ import { THREE, U, Q, V, GRADE } from './shared.js';
 import { multi } from './multi.js';
 import { clamp } from '../core/util.js';
 export const PRESETS = {
-  low:    { scale:.72, msaa:0, taa:1, shadow:[1024,1024,0], cascades:2, ao:0, bloom:1, mblur:0, aniso:2, tex:256, crowd:260, traffic:16, view:1300, detail:.55, grass:0, interiors:false, relief:0, sharpen:.35, near:34 },
+  low:    { scale:.72, msaa:0, taa:1, shadow:[1024,1024,1024], cascades:3, ao:0, bloom:1, mblur:0, aniso:2, tex:256, crowd:260, traffic:16, view:1300, detail:.55, grass:0, interiors:false, relief:0, sharpen:.35, near:34 },
   medium: { scale:.9,  msaa:0, taa:1, shadow:[1536,1536,1024], cascades:3, ao:1, bloom:1, mblur:0, aniso:4, tex:512, crowd:600, traffic:26, view:1900, detail:.8, grass:.5, interiors:true, relief:10, sharpen:.3, near:42 },
   high:   { scale:1,   msaa:4, shadow:[2048,2048,2048], cascades:3, ao:1, bloom:1, mblur:1, aniso:8, tex:512, crowd:1200, traffic:36, view:2600, detail:1, grass:1, interiors:true, relief:14, sharpen:.2, near:48 },
   ultra:  { scale:1.25,msaa:4, shadow:[4096,3072,2048], cascades:3, ao:2, bloom:1, mblur:1, aniso:16, tex:512, crowd:2400, traffic:48, view:3200, detail:1.3, grass:1.4, interiors:true, relief:22, sharpen:.15, near:56 },

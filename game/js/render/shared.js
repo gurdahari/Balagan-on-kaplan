@@ -6,7 +6,7 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z), one = new THREE.DataTexture(
 const dt = new THREE.DepthTexture(1, 1); dt.compareFunction = THREE.LessEqualCompare;
 export const U = {
   uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)}, uRoomK:{value:1},
-  uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uHaze:{value:1.15}, uGround:{value:v3(.32,.29,.25)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
+  uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uHaze:{value:1.15}, uGround:{value:v3(.205,.190,.170)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
   uAO:{value:one}, uLight:{value:zero}, uMapR:{value:new THREE.Vector4(-1440,-1310,1/2700,1/2270)}, uLampK:{value:0}, uTer:{value:zero}, uTerM:{value:new THREE.Vector4(0,0,0,0)},
   csm0:{value:dt}, csm1:{value:dt}, csm2:{value:dt}, csmM:{value:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]}, csmT:{value:v3(1/2048,1/2048,1/2048)}, csmB:{value:v3(.02,.08,.4)}, uCam:{value:v3(0,0,0)}, uRes:{value:new THREE.Vector2(1,1)},
 };
