@@ -34,7 +34,7 @@ class Home {
   drop(p, gone) { p.ev?.lost(p); let i = this.list.indexOf(p); if (i >= 0) this.list.splice(i, 1); i = this.F.list.indexOf(p); if (i >= 0) this.F.list.splice(i, 1); this.leave(p); if (gone && !p.gone) this.g.people.remove(p); }
   leave(p) { const s = p.at; if (s) { s.occ = Math.max(0, (s.occ || 1)-1); p.at = null; } }
   /** back to the pavement as a normal passer-by */
-  free(p) { p.been = [this.R.e.id, this.g.people.time+240]; this.cover(p, false); this.drop(p); p.pairOf = null; p.goal = null; p.home = null; p.brain = null; p.keep = false; p.k.room = 0; p.way = null; if (p.state !== 'flee') { p.state = 'walk'; p.act(null); } p.edge = null; p.y = this.g.city.T(p.x, p.z)+.14; this.g.people.attach(p); }
+  free(p) { p.been = [this.R.e.id, this.g.people.time+240]; this.cover(p, false); this.drop(p); p.pairOf = null; p.goal = null; p.home = null; p.brain = null; p.keep = false; p.k.room = 0; p.way = null; if (p.state !== 'flee') { p.state = 'walk'; p.act(null); } p.edge = null; if (this.R.e.mall) { this.R.e.mall.back(p, this.R.e.m.b); return; } p.y = this.g.city.T(p.x, p.z)+.14; this.g.people.attach(p); }
   clear() { this.shut = true; for (const p of [...this.list]) { const a = into(this.R.p, p.x, this.R.y, p.z); if (a[2] > .4 && !p.job && p.alive && !p.rag) this.free(p); else if (p.rag || !p.alive || p.state === 'down') { this.drop(p); p.home = null; p.brain = null; p.keep = false; } else this.drop(p, true); } }
   /** staff at their places */
   staff() {
@@ -55,7 +55,7 @@ class Home {
     p.v = damp(p.v, k, 6, dt); const m = Math.min(d, p.v*dt); p.x += dx/d*m; p.z += dz/d*m; if (p.v > .1) p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 8, dt); if ((p.stuck = p.v < .12 ? p.stuck+dt : 0) > 3.5) { p.stuck = 0; const n = W[1] || q, e = Math.min(1, .5/d); p.x += dx*e; p.z += dz*e; if (n !== q) W.shift(); } return false;
   }
   /** height of the feet: floor of the room, step at the door, pavement */
-  ground(p, dt) { const R = this.R, a = into(R.p, p.x, R.y, p.z); let y = R.y; if (a[2] > -.05) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .1; const b = this.g.city.T(p.x, p.z)+.14, f = this.g.phys.feet(p.x, p.z, Math.max(b, R.y)+1, 2.8); p.yT = f !== null && Math.abs(f-b) < 1.5 ? f : b; } y = p.yT ?? R.y; } p.k.room = a[2] < 0 ? 1 : 0; p.y = p.y === undefined || Math.abs(p.y-y) > 2 ? y : damp(p.y, y, 13, dt); }
+  ground(p, dt) { const R = this.R, a = into(R.p, p.x, R.y, p.z); let y = R.y; if (a[2] > -.05) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .1; const b = R.e.mall ? R.y : this.g.city.T(p.x, p.z)+.14, f = this.g.phys.feet(p.x, p.z, Math.max(b, R.y)+1, 2.8); p.yT = f !== null && Math.abs(f-b) < 1.5 ? f : b; } y = p.yT ?? R.y; } p.k.room = a[2] < 0 ? 1 : 0; p.y = p.y === undefined || Math.abs(p.y-y) > 2 ? y : damp(p.y, y, 13, dt); }
   /** the mixture of people for this kind of place */
   who() { const w = WHO[this.R.kind]; return w && (this.R.mix ||= { ...MIX.street, ...w }); }
   /** what somebody says in here who is not at his post */
@@ -66,13 +66,13 @@ class Home {
   /** somebody from the street comes in, or somebody is already here (first) */
   guest(first) {
     const g = this.g, P = g.people, R = this.R; let p; if (first) { const av = P.pick(this.who()); if (!av) return; p = this.add(av, { state:'stay' }); if (WALKIN.test(R.kind)) p.paid = true; const s = this.spot(p); if (!s) { this.drop(p, true); return; } const q = R.at(s.x, -s.z); p.x = q[0]; p.y = R.y+lift(s); p.z = q[2]; p.yaw = R.yaw+s.yaw; p.at = s; s.occ = (s.occ || 0)+1; this.browse(p, s); }
-    else { const d = R.at(R.gate(0), .8); let bd = 12*12; for (const q of P.near) { if (q.state !== 'walk' || q.home || q.own || q.keep || q.brain || q.f?.busy || q.edge?.t || q.lead || this.been(q) || q.co && !this.fits(q.co)) continue; const e = dist2(q.x, q.z, d[0], d[2]); if (e < bd && e > 1.5) { bd = e; p = q; } } if (!p || !g.phys || g.phys.cast(p.x, (p.y ?? R.y)+.9, p.z, (d[0]-p.x)/Math.sqrt(bd), 0, (d[2]-p.z)/Math.sqrt(bd), Math.sqrt(bd)-.3, GR.cam) !== Infinity) return; const C = p.co; if (C) { const m = [...C.m]; C.end(); for (const q of m) if (q !== p) { this.take(q); if (this.go(q)) this.plan(q); else this.free(q); } if (m.length > 1) this.F.Q.hours.party(this, m, C.tie); } this.take(p); if (!this.go(p)) { this.free(p); return; } g.emit('event', { kind:'enter', x:p.x, z:p.z, k:.05, who:p, to:null, what:R.kind, tags:['room'], r:5 }); }
+    else { const d = R.at(R.gate(0), .8); let bd = 12*12; for (const q of P.near) { if (q.state !== 'walk' || (R.e.mall ? !q.home?.center || q.job || q.lead || Math.abs(q.y-R.y) > 1.2 : q.home || q.keep || q.brain) || q.own || q.f?.busy || q.edge?.t || q.lead || this.been(q) || q.co && !this.fits(q.co)) continue; const e = dist2(q.x, q.z, d[0], d[2]); if (e < bd && e > 1.5) { bd = e; p = q; } } if (!p || !g.phys || g.phys.cast(p.x, (p.y ?? R.y)+.9, p.z, (d[0]-p.x)/Math.sqrt(bd), 0, (d[2]-p.z)/Math.sqrt(bd), Math.sqrt(bd)-.3, GR.cam) !== Infinity) return; const C = p.co; if (C) { const m = [...C.m]; C.end(); for (const q of m) if (q !== p) { this.take(q); if (this.go(q)) this.plan(q); else this.free(q); } if (m.length > 1) this.F.Q.hours.party(this, m, C.tie); } this.take(p); if (!this.go(p)) { this.free(p); return; } g.emit('event', { kind:'enter', x:p.x, z:p.z, k:.05, who:p, to:null, what:R.kind, tags:['room'], r:5 }); }
     this.plan(p);
   }
   /** what he has in mind: so many places to look at, then the till */
   plan(p) { p.todo = 1+(Math.random()*3|0); p.bag = 0; if (WALKIN.test(this.R.kind)) p.paid = true; }
   /** somebody from the street belongs to this room from here on */
-  take(p) { p.home = this; p.keep = true; p.brain = this.brain; p.k = { ...p.k }; this.cover(p, true); p.edge = null; p.goal = null; this.list.push(p); this.F.list.push(p); p.hold(null); p.arms = null; }
+  take(p) { this.R.e.mall?.lend(p); p.home = this; p.keep = true; p.brain = this.brain; p.k = { ...p.k }; this.cover(p, true); p.edge = null; p.goal = null; this.list.push(p); this.F.list.push(p); p.hold(null); p.arms = null; }
   /** would a whole company come in here? two or three who have nothing else in mind */
   fits(C) { return !C.over && !C.visit && !C.conv?.on && C.state === 'walk' && C.m.length < 4 && C.m.every(p => !C.busy(p) && p.state === 'walk' && !p.join && !this.been(p)); }
   /** has he just come out of here? */

@@ -9,7 +9,7 @@ export class Make {
   /** n = which attempt: another number gives another layout of the same shop */
   constructor(p, e, q = 1, n = 0) {
     this.p = p; this.e = e; this.q = q; this.br = brand(e); this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.ft = Math.max(FT, ...p.holes.map(k => k.F.ft || 0)); this.z1 = -this.ft; this.z0 = -p.d; this.r = rng(e.id*13+5+n*7919);
-    this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = k.F.doors.flatMap(d => [k.x+d[0]*k.sx, k.x+d[1]*k.sx]); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
+    this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = (k.F.gap || k.F.doors.flatMap(d => [d[0], d[1]])).map(v => k.x+v*k.sx); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
   }
   pick(a) { return a[Math.floor(this.r()*a.length)]; }
   range(a, b) { return a+(b-a)*this.r(); }
@@ -68,10 +68,10 @@ export class Make {
   front(o) {
     const { g, l, h, x0, x1, ft:FT } = this, H = [...this.p.holes].sort((a, b) => a.x-b.x), q = o.wall; if (!H.length) return this.band(o); let x = x0; const pier = (a, b, y0, y1) => { if (b-a < .004) return; g.use(q[1], q[0]).box(a, y0, -FT, b, y1, -.02, y0 > .1 ? 'ZY' : 'Zy'); this.hit(a, y0, -FT, b, y1, -.01, 'stone', { shell:true }); };
     for (const k of H) {
-      const F = k.F, a = k.x-1.5*k.sx, b = k.x+1.5*k.sx, top = F.H*k.sy, X = v => k.x+v*k.sx, Y = v => v*k.sy; pier(x, Math.max(x0, a), 0, h); pier(Math.max(a, x0), Math.min(b, x1), top, h); x = Math.min(b, x1);
+      const F = k.F, W2 = F.gap ? F.W/2 : 1.5*k.sx, a = k.x-W2, b = k.x+W2, top = F.H*k.sy, X = v => k.x+v*k.sx, Y = v => v*k.sy; pier(x, Math.max(x0, a), 0, h); pier(Math.max(a, x0), Math.min(b, x1), top, h); x = Math.min(b, x1);
       for (const [p, r] of [[a, x0], [x1, b]]) if (r-p > .01) { g.use(q[1], q[0]).box(p, 0, -FT-.02, r, top, -FT, 'xXyY'); this.hit(p, 0, -FT-.05, r, top, -FT, 'stone', { shell:true }); }
-      g.use(F.col, F.wood ? S.veneer : S.satin); for (const [u, v, s, t] of F.bars) g.box(X(u), Y(v), F.z-.034, X(s), Y(t), F.z+.004, 'Z'); this.wins.push(Math.max(a, x0), .5*k.sy, Math.min(b, x1), top-.1);
-      for (const [u, v, s, t] of F.panes) this.panes.push({ hole:k, x:X((u+s)/2), y:Y((v+t)/2), z:F.wood ? -.085 : F.hz ? -.18 : -.10, w:(s-u)*k.sx, h:(t-v)*k.sy }); const D = F.doors.map(d => X(d[0])).concat(F.doors.map(d => X(d[1]))), da = Math.min(...D), db = Math.max(...D);
+      g.use(F.col, F.wood ? S.veneer : S.satin); for (const [u, v, s, t] of F.bars) g.box(X(u), Y(v), F.z-.034, X(s), Y(t), F.z+.004, F.gap ? '' : 'Z'); this.wins.push(Math.max(a, x0), .5*k.sy, Math.min(b, x1), top-.1);
+      if (F.gap) { this.open(k, F, X, Y, top); continue; } for (const [u, v, s, t] of F.panes) this.panes.push({ hole:k, x:X((u+s)/2), y:Y((v+t)/2), z:F.wood ? -.085 : F.hz ? -.18 : -.10, w:(s-u)*k.sx, h:(t-v)*k.sy }); const D = F.doors.map(d => X(d[0])).concat(F.doors.map(d => X(d[1]))), da = Math.min(...D), db = Math.max(...D);
       const [z8, z9] = F.hz || [-.14, -.06]; this.hit(Math.max(a, x0-.3), 0, z8, da-.01, top, z9, 'glass', { thin:true, front:k }).hit(db+.01, 0, z8, Math.min(b, x1+.3), top, z9, 'glass', { thin:true, front:k }).hit(da, Y(F.doors[0][2])+.03, z8, db, top, z9, 'glass', { thin:true, front:k });
       for (const [u, v, t, z] of F.doors) {
         const i = this.doors.length, A = X(u), B = X(v), a0 = Math.min(A, B), b0 = Math.max(A, B), y1 = Y(t), dir = Math.sign(B-A), W = F.wood ? .09 : F.slide ? .036 : .052, th = F.slide ? .015 : .021, lo = F.wood ? .52*k.sy : F.slide ? .10 : .11, e = (i+1)/255, P = B-dir*(F.pull || 0)*k.sx; if (i > 3) continue;
@@ -81,6 +81,11 @@ export class Make {
       }
     }
     pier(x, x1, 0, h);
+  }
+  /** front of a shop in a mall: no door, glass on both sides of the opening */
+  open(k, F, X, Y, top) {
+    const { l } = this, [p, q] = F.gap; l.use('#aebcb8', S.matt, 0).dim(.05); for (const [u, v, s, t] of F.panes) l.box(X(u), Y(v), F.z-.018, X(s), Y(t), F.z-.010, 'xXyY'); l.dim(1); const w = F.W/2;
+    for (const [u, s] of [[-w, p], [q, w]]) if (s-u > .03) this.hit(X(u), 0, -.09, X(s), top, .03, 'glass', { thin:true, front:k });
   }
   /** outer wall of an upper floor: windows from wall to wall. The house itself is not drawn meanwhile (B.hollow), so what one sees is the city */
   band(o) {

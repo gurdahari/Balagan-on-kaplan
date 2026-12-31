@@ -13,8 +13,8 @@ WOMEN = {'Business_Female_01': dict(), 'Business_Female_03': dict(old=1, bob=1),
 try:
     from facelist import FACES
     KEEP = ('Male_Adult_19', 'Male_Adult_15', 'Medical_Male_03', 'Business_Male_07', 'Female_Adult_09', 'Female_Adult_14', 'Female_Adult_07')
-    NEW = {n: dict(new=1, **{k: f[3][k] for k in ('bald', 'beard', 'old', 'bob') if k in f[3]}) for n, f in FACES.items()}
-    MEN = {**{n: o for n, o in NEW.items() if n[0] == 'm'}, **{n: o for n, o in MEN.items() if n in KEEP}}; WOMEN = {**{n: o for n, o in NEW.items() if n[0] == 'f'}, **{n: o for n, o in WOMEN.items() if n in KEEP}}
+    NEW = {n: dict(new=1, **{k: f[3][k] for k in ('bald', 'beard', 'old', 'bob') if k in f[3]}) for n, f in FACES.items() if os.path.exists(f'{os.path.dirname(os.path.abspath(__file__))}/faces/{n}.webp')}
+    MEN = {**{n: o for n, o in NEW.items() if n[0] == 'm'}, **{n: o for n, o in MEN.items() if n in KEEP or sum(q[0] == 'm' for q in NEW) < 10}}; WOMEN = {**{n: o for n, o in NEW.items() if n[0] == 'f'}, **{n: o for n, o in WOMEN.items() if n in KEEP or sum(q[0] == 'f' for q in NEW) < 10}}
 except ImportError: pass
 YOUNG_M, YOUNG_F = ['Male_Adult_20', 'Male_Adult_02', 'Male_Adult_07', 'Male_Adult_11', 'Male_Adult_01', 'Male_Adult_06', 'Male_Adult_08', 'Business_Male_06'], ['Female_Adult_01', 'Female_Adult_07', 'Female_Adult_02', 'Business_Female_04', 'Female_Adult_11', 'Medical_Female_02', 'Female_Adult_17']
 OLD_M = [('Business_Male_07', 1.), ('Security_Male_01', .55), ('Gardener_Male_01', .45), ('Medical_Male_03', .35)]

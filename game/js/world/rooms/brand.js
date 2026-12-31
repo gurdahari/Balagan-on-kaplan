@@ -3,7 +3,7 @@
 import { S } from './shape.js';
 import { look, Signs } from '../signs.js';
 import { GOODS } from '../../../data/rooms.js';
-import '../../../data/goods_real.js';
+import { NAMED } from '../../../data/goods_real.js';
 const FLOOR = { tile:S.tiles, wood:S.parquet, concrete:S.concrete, stone:S.marble, rubber:S.rubber }, rgb = s => { const v = parseInt(s.slice(1), 16); return [v>>16&255, v>>8&255, v&255]; }, hex = c => '#'+c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 export const lum = s => { const [r, g, b] = rgb(s); return (.3*r+.59*g+.11*b)/255; }, woody = s => { const [r, g, b] = rgb(s), k = (r-b)/Math.max(r, 1); return r >= g && g >= b && k > .28 && k < .78 && lum(s) > .10 && lum(s) < .75; };
 /** nothing inside is whiter than paint */
@@ -17,7 +17,9 @@ export const chain = m => m.br && !m.br.one ? m.br : null;
 /** which kind of room it is: a brand knows that better than the list of the city (a burger place entered as street food); READY = kinds that exist */
 export const READY = new Set(), kindOf = e => { const b = brand(e); return b && READY.has(b.kind) && READY.has(e.kind) ? b.kind : e.kind; };
 /** what is sold here: the goods of the brand, if they are known, else those of the kind */
-export const sells = (m, k) => m.br && GOODS[m.br.id] ? m.br.id : k;
+export const sells = (m, k) => m.br && GOODS[m.br.id] ? m.br.id : KITCHEN.has(k) && dishes(m.e.u) || k;
+/** cards that a name can change: a sushi bar sells sushi (NAMED in data/goods_real.js) */
+const KITCHEN = new Set(['asian','meal','street','rest']), dishes = u => { if (!u?.real) return null; if (u.dishes === undefined) { const n = `${u.he || ''} ${u.en || ''}`, q = NAMED.find(q => q[0].test(n)); u.dishes = q && GOODS['~'+q[1]] ? '~'+q[1] : null; } return u.dishes; };
 /** styles whose light and wood go with the brand */
 export const styles = b => [lum(b.in.wall) < .35 ? 'dark' : b.in.floor[0] === 'concrete' ? 'grey' : b.in.floor[0] === 'wood' ? 'wood' : 'white'];
 /** colours of a style with those of the brand over them: wood of tables and boards, dark parts, the strong colour */
