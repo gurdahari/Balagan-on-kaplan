@@ -38,7 +38,7 @@ const FS = /* glsl */`
 precision highp float; precision highp sampler2DShadow; varying vec3 vW; varying vec2 vQ; uniform vec3 zen,hor,sunc,glow,moon; uniform float cl,nightK,cyc; uniform vec3 uTown;
 vec3 skyR(vec3 d){ float h=max(d.y,0.); vec3 c=mix(hor,zen,pow(1.-exp(-h*3.4),.72)); float s=max(dot(d,uSun),0.); c+=sunc*(pow(s,8.)*.055+pow(s,60.)*.16)*(1.-cl*.6); c=mix(c,hor*vec3(1.02,1.,.97),exp(-h*16.)*.65);
  #ifdef CLOUDS
- { vec2 p=d.xz/(d.y+.10)*1.35+vec2(cyc*.8,cyc*.3); float n=fbm(p*1.25),dn=smoothstep(.72-cl*.62,1.02-cl*.40,n+.12); c=mix(c,hor*.62+sunc*.12,dn*smoothstep(.02,.2,d.y)*.8); }
+ { vec2 p=d.xz/(d.y+.10)*1.35+vec2(cyc*.8,cyc*.3); float n=fbm(p*.95),dn=smoothstep(.50-cl*.60,1.16-cl*.36,n+.12); c=mix(c,vec3(dot(c,vec3(.24,.60,.16))),.26); c=mix(c,hor*.62+sunc*.12,dn*smoothstep(.02,.2,d.y)*.8); } // waves blur what they mirror: soft clouds, paler blue
  #else
  c=mix(c,hor*.72+sunc*.08,smoothstep(.25,.95,cl)*.7*smoothstep(.0,.25,d.y));
  #endif
