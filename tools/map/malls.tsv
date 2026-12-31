@@ -369,7 +369,7 @@ center	1	Pais	kiosk	מפעל הפיס	dizengof-center.co.il	2026-12-30	A	stall i
 center	1	Noxou	sweet	נוקסו	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
 center	1	partner	electro	פרטנר	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
 center	1	Kaktus	flowers	קקטוס	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
-center	1	Shani Yaakobi	jewels	שני יעקבי	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
+center	1	Shani Jacobi	jewels	שני יעקובי; opposite Zara	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
 center	1	All Mobile	electro	אול מובייל	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
 center	1	Havaya	toys	חוויה	dizengof-center.co.il	2026-12-30	A	stall in the open	stall
 center	2	PULL&BEAR	clothes	פול אנד בר; by the north bridge	dizengof-center.co.il	2026-12-30	A	by the office tower, side of Dizengoff	yes
@@ -480,6 +480,7 @@ center	1	Aminach	home	עמינח; King George	dizengof-center.co.il	2026-12-30	B
 center	1	KSP	electro	קיי אס פי מחשבים	dizengof-center.co.il	2026-12-30	B	corridor of gate 6	yes
 center	1	Lyra	toys	ליירה, דברים קסומים	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
 center	1	Kuma Toys	toys	קומה טויס	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
+center	1	Robotika	toys	רובוטיקה; entrance floor	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
 center	1	FREAK TLV	toys	פריק תל אביב	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
 center	1	Ani Play	toys	אני פליי	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
 center	1	Ivory	electro	אייבורי מחשבים	dizengof-center.co.il	2026-12-30	B	outer gallery round the hall	yes
@@ -498,7 +499,6 @@ center	1	Ayelet Beauty	hair	איילת ביוטי	dizengof-center.co.il	2026-12-
 center	1	Triangle Outlet	clothes	טרייאנגל אאוטלט	dizengof-center.co.il	2026-12-30	B	corridor of gate 6	yes
 center	1	D.M.O	electro	די. אם. או	dizengof-center.co.il	2026-12-30	B	corridor of gate 4	yes
 center	1	Lumière	cosmetics	לומייר; gate 4	dizengof-center.co.il	2026-12-30	B	corridor of gate 4	yes
-center	1	Robotika	toys	רובוטיקה; entrance floor	dizengof-center.co.il	2026-12-30	B	stall in the open	stall
 center	2	Pet Center	pets	פט סנטר	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
 center	2	Fashion 21	clothes	פאשן 21	dizengof-center.co.il	2026-12-30	B	towards the north bridge	yes
 center	2	HSN	clinic	HSN מרפאת שיניים	dizengof-center.co.il	2026-12-30	B	towards the north bridge	window

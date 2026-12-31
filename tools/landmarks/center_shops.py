@@ -1,6 +1,6 @@
 """The shops of Dizengoff Center in December 2026, read from the public list of the Center itself (www.dizengof-center.co.il/shops, 31 Dec 2026: 284 entries, two shops for adults left out). One line per shop:
 key | item | building and floor (A1 = building A, floor 1; A-1 = below the street; S = own door to the street) | place | kind of room (game/data/rooms.js) | size | sign | name he | name en | board, letters
-item: number of the shop in that list; its picture there is the real logo, cell c<item> of game/assets/tex/logos_center (tools/signs/sheet.py).  123=456 or 123=key: the logo of that shop or of game/data/brands.js.  123p: the picture shows the front, board and letters like there.  123-: no picture, plain name in black on white.
+item: number of the shop in that list; its picture there is the real logo, cell c<item> of game/assets/tex/logos_center (tools/signs/sheet.py).  123=456 or 123=key: the logo of that shop or of game/data/brands.js.  141486 (Quiksilver) and 141491 (Shani Jacobi, whose own page names the stand opposite Zara) come from the pages of the brands.  123p: the picture shows the front, board and letters like there.  123-: no picture, plain name in black on white.
 size: k stall in the corridor, s 4 m, m 6 m, l 9 m, x a big one.   place: gate or neighbour as the Center itself writes it, empty = no hint, then the place in the plan is ours.
 sign: he / en / both = what stands over the door where there is no logo.  board = ground of the logo picture (white under a dark mark without ground, black under a light one).  state: shut = lit window, one cannot go in."""
 import os, csv
@@ -60,7 +60,7 @@ kaktus|141487-|A1||flowers|k|he|קקטוס|Kaktus|#ffffff #111111
 lemke|62129|A1||optic|m|en|קרולינה למקה ברלין|CAROLINA LEMKE BERLIN|#231f20 #ffffff
 carters|62130|A1||toys|m|en|קרטרס|carter's|#ffffff #111111
 rubybay|141483-|A1||jewels|s|he|רובי ביי|Ruby Bay|#ffffff #111111
-shaniyaakobi|141491-|A1||jewels|k|he|שני יעקבי|Shani Yaakobi|#ffffff #111111
+shaniyaakobi|141491|A1|opposite Zara|jewels|k|en|שני יעקובי|Shani Jacobi|#ffffff #111111
 tikhatikim|141484-|A1||bags|s|he|תיק התיקים|Tik HaTikim|#ffffff #111111
 adidas|61912|A1||sport|l|en|אדידס|adidas|#ffffff #111111
 allmobile|141492-|A1||electro|k|both|אול מובייל|All Mobile|#ffffff #111111
