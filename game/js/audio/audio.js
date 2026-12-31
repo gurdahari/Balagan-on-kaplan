@@ -100,7 +100,7 @@ export class Sound {
   end1(v) { const i = this.live.indexOf(v); if (i >= 0) this.live.splice(i, 1); const t = this.ctx.currentTime, s = v.s; s.g.gain.setTargetAtTime(0, t, .012); s.onended = () => { this.cut(s); v.end?.(); }; try { s.stop(t+.06); } catch {} }
   /** one-shot; o: vol, rate, x,y,z, ref, roll, delay, bus, echo, pri 1..9, end() */
   play(name, o = {}) {
-    if (!this.ready || this.asleep) return; if (Array.isArray(name)) name = name[Math.floor(Math.random()*name.length)]; const T = this.ctx.currentTime+(o.delay || 0), f = b => {
+    if (!this.ready || this.asleep) return; if (o.x !== undefined && !Number.isFinite(o.x+o.y+o.z)) { if (!(o.y > -99 && o.y < 999) && Number.isFinite(o.x+o.z)) o = { ...o, y:this.space.y ?? 1.6 }; else { console.warn('sound without a place', name); o.end?.(); return; } } if (Array.isArray(name)) name = name[Math.floor(Math.random()*name.length)]; const T = this.ctx.currentTime+(o.delay || 0), f = b => {
       if (!b) { o.end?.(); return; } const now = this.ctx.currentTime; if (now > T+.6) { o.end?.(); return; } const pri = o.pri ?? 4, loud = (o.vol ?? 1)*(this.idx[name]?.gain ?? 1)*(o.x === undefined ? 1 : this.space.fall(o.x, o.y, o.z, o.ref || 5, o.roll || 1.1)); if (loud < .0025 || !this.room(pri, loud)) { o.end?.(); return; }
       const s = this.node(name, b, o.echo === undefined && o.x !== undefined && !o.bus ? { ...o, loop:false, echo:.16 } : { ...o, loop:false }), v = { s, pri, loud, n:o.ev || name, end:o.end }; this.live.push(v); s.start(Math.max(T, now)); s.onended = () => { this.cut(s); const i = this.live.indexOf(v); if (i >= 0) this.live.splice(i, 1); v.end?.(); }; };
     const b = this.get(name); b.then(f);

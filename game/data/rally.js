@@ -44,7 +44,7 @@ const IL = 0, PRIDE = 1, PINK = 2, BLACK = 3, BLUE = 4, WHITE = 5;
 export const FLAGS = { IL, PRIDE, PINK, BLACK, BLUE, WHITE };
 export const RALLIES = {
   2023:{
-    era:2023, camp:'against', year:'2023', he:'מוצ״ש בקפלן, 2023', en:'Saturday night on Kaplan, 2023', sub:{ he:'ההפגנה נגד המהפכה המשפטית', en:'The protest against the judicial overhaul' },
+    era:2023, camp:'against', year:'2023', he:'מחאת השמאל בקפלן', en:'The left on Kaplan', sub:{ he:'מוצאי שבת, ההפגנה נגד המהפכה המשפטית', en:'Saturday night, the protest against the judicial overhaul' },
     stage:{ bg:'#12357e', fg:'#ffffff', header:{ he:'שומרים על הדמוקרטיה', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'ביחד' },
     // who comes (docs/PROTEST_PEOPLE.md): share who look 55 or older and up to 25; how they come (share of the people who come with friends or in a big group, the others alone or as a couple); how hot the evening is, 0 calm to 1 riot; share who ever take part in trouble
     age:{ old:.45, young:.12 }, come:{ friends:.45, big:.10 }, temperature:.35, trouble:.01,
@@ -62,7 +62,7 @@ export const RALLIES = {
     ],
   },
   2026:{
-    era:2026, camp:'against', year:'2026', he:'מוצ״ש בקפלן, דצמבר 2026', en:'Saturday night on Kaplan, December 2026', sub:{ he:'ההפגנה נגד ממשלת איזנקוט', en:'The protest against the Eisenkot government' },
+    era:2026, camp:'against', year:'2026', he:'מחאת הימין בקפלן', en:'The right on Kaplan', sub:{ he:'מוצאי שבת, ההפגנה נגד ממשלת איזנקוט', en:'Saturday night, the protest against the Eisenkot government' },
     stage:{ bg:'#0c1f57', fg:'#ffffff', header:{ he:'נלחמים על הבית', en:'' }, skirt:'קפלן  •  מוצאי שבת  •  קפלן  •  מוצאי שבת  •  קפלן', lectern:'קפלן', wing:'עם ישראל חי' },
     age:{ old:.20, young:.38 }, come:{ friends:.45, big:.30 }, temperature:.80, trouble:.03,
     flags:.18, signs:.075, film:.06, mix:{ [IL]:.88, [BLUE]:.07, [WHITE]:.05 }, kippa:.46, hat:.11,
