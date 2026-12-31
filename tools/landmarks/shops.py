@@ -8,7 +8,7 @@ class Unit:
     def wall(s, side, off=.06): return wallframe(s.m, side, s.w, s.d, off)
     def room(s, floor=PARQUET, wall='#ece8e0', back=None, ceil='#f1f0ec', left=None, right=None, skirt='#5a5650', lamps='spots', warm='#ffe6c4', I=1., rows=None, cell=1.35, cz=HC):
         """floor, ceiling, walls, lamps"""
-        if s.br and s.br['floor']: k, c = s.br['floor']; floor = world({'wood': 15, 'tile': 13, 'concrete': 8, 'stone': 4, 'marble': 14}[k], tuple(min(255, v*(1.5 if k == 'wood' else 1.2)) for v in C(c))); wall = s.br['wall']
+        if s.br and s.br['floor']: k, c = s.br['floor']; floor = world({'wood': 15, 'tile': 13, 'concrete': 8, 'rubber': 25, 'stone': 4, 'marble': 14}[k], tuple(min(255, v*(1.5 if k == 'wood' else 1.2)) for v in C(c))); wall = s.br['wall']
         m, g, w, d = s.m, s.g, s.w, s.d; W = lambda q: q if isinstance(q, Mat) else P(q, 0); F = W(floor); e = .06
         g.flat(F, sbox(0, .14, w, d), 0, cell=cell); g.quad(DINOX, (0, 0, .001), (w, 0, .001), (w, .14, .001), (0, .14, .001), (0, 0, 1)); g.flat(W(ceil), sbox(0, .26, w, d), cz, up=False, cell=cell*1.2); m.cflat(sbox(0, 0, w, d), 0)
         for mat, a, b in ((back or wall, (w, d-e), (0, d-e)), (left or wall, (e, d), (e, .26)), (right or wall, (w-e, .26), (w-e, d))):

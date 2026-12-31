@@ -2,7 +2,7 @@
   python3 tools/landmarks/sarona_market.py     -> game/assets/landmarks/sarona_market.pack.json"""
 import time; _t0 = time.time()
 from furn_sarona import *
-from real_shops import stand
+from real_shops import stand as real_stand
 OX, OY, OZ = 258., -62., .05
 M = Model('sarona_market', (OX, OY, OZ), ['sarona_mall', 43128]); R = random.Random(5); pi = math.pi
 P = lambda x, y: (x-OX, OY-y)
@@ -91,7 +91,7 @@ def case(x0, x1, z0, z1, y=.92, h=.40, front='steel', col=STEELW, doors=True):
 SHOPS = []
 def stall_frame(k, he, en, kind, w, d, back, bcol, side, scol, bg, fg, island=False):
     """partitions, back wall, soffit with lights, sign band; registers the shop"""
-    he, en, bg, fg, br = stand(k, he, en, bg, fg); H = 3.2; BK = 'plain' if back is None else 'world'; sd = 'plain' if side is None else 'world'
+    he, en, bg, fg, br = real_stand(k, he, en, bg, fg); H = 3.2; BK = 'plain' if back is None else 'world'; sd = 'plain' if side is None else 'world'
     gquad(BK, (-w/2, 0, .04), (w/2, 0, .04), (w/2, H, .04), (-w/2, H, .04), bcol, back or 0, .60)
     for s in (-1, 1): M.box(sd, s*w/2-.06, 0, 0, s*w/2+.06, H, d-.55, scol, side or 1, 'xXZ'); M.solid(s*w/2-.06, 0, 0, s*w/2+.06, H, d-.55); M.box('plain', s*w/2-.05, 0, d-.12, s*w/2+.05, H, d-.02, DGREY, 1, 'xXzZ'); M.solid(s*w/2-.05, 0, d-.12, s*w/2+.05, H, d-.02)
     M.box('plain', -w/2-.05, H, 0, w/2+.05, H+.05, d, DGREY, 0, 'y'); M.box('plain', -w/2-.05, H, d-.10, w/2+.05, H+.70, d, calm(bg), 1, 'xXyYzZ'); M.box('plain', -w/2-.06, H+.70, d-.12, w/2+.06, H+.74, d+.03, BRASS if k % 3 else DGREY, 2); M.box('plain', -w/2-.06, H-.04, d-.12, w/2+.06, H, d+.03, BRASS if k % 3 else DGREY, 2); M.solid(-w/2, 0, -.05, w/2, H, .06)
@@ -193,7 +193,7 @@ def t_donuts(w, d):
     menu(0, 1.5, min(w-1.4, 3.), 1.2); M.box('world', -w/2+.2, 0, .06, w/2-.2, .92, .62, STEELW, 26, 'xXYZ'); M.solid(-w/2, 0, 0, w/2, .92, .62); espresso(M, w/4, .92, .36) if w > 5 else None; lamps(w, d-.55, kind='globe')
 # ---- islands: open on every side, counter ring with stools, steel canopy hanging from the ceiling
 def island(k, he, en, kind, x, y, w, d, bg, fg, front, top, col, stools, inner, lampc=BLACK, lampk='dome', yaw=0.):
-    he, en, bg, fg, br = stand(k, he, en, bg, fg); X, Z = P(x, y); M.group('stalls_'+('w' if x < 252 else 'e')+'i')
+    he, en, bg, fg, br = real_stand(k, he, en, bg, fg); X, Z = P(x, y); M.group('stalls_'+('w' if x < 252 else 'e')+'i')
     with M.push(X, 0, Z, yaw):
         cw = .60; H = 3.25
         for z0, yw in ((d/2, 0.), (-d/2, pi)):
