@@ -6,7 +6,7 @@
 //   photo of 2009 from the city hall (32_ibn_gabirol_photo.py), of the podium of number 2 (30_ibn_gabirol.py): square pillars
 //   shop  the place's own picture (wlyt.co.il, GDB at number 22): tables between square white pillars, white ceiling, dark pavers
 // How it looks: Globes 1001520538 (2025), pudlowski on Brasserie/terraces: square pillars in white paint or rough white plaster, white ceiling, grey pavers, coolers over the shop fronts, boards on the beam between the pillars.
-// municipal number: [way the front looks: 1 east, -1 west, from where it is known, { d depth, h height of the ground floor, w width of a pillar, p 0 painted 1 rough plaster 2 small tiles 3 concrete }]
+// municipal number: [way the front looks: 1 east, -1 west, from where it is known, { d depth, h height of the ground floor, w width of a pillar, p 0 painted plaster 2 small tiles 3 concrete }]
 const E = 1, W = -1;
 export const ARCADES = {
   // west side, from Marmorek to Rabin Square (numbers 27, 29, 35, 41 and 55 are houses with gardens and have none)
