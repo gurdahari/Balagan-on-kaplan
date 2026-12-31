@@ -20,13 +20,19 @@ export class Service {
     const g = this.g, K = g.cars, T = g.town; if (!K || !T.L || dt <= 0) return; for (const c of K.traffic) if (c.haz) c.blink = g.time*1.45%1 < .5 ? 1 : 0; for (let i = this.L.length-1; i >= 0; i--) { const c = this.L[i], S = c.stopAt; if (c.gone || !c.ai || !S || c.link !== S.l || c.s > S.s+5) { this.end(c); this.L.splice(i, 1); continue; } if (c.speed < .3 && abs(c.s-S.s) < 3.5) { S.on = true; S.t += dt; if (S.step?.(c, S, dt) || S.t > S.dwell) { this.end(c); this.L.splice(i, 1); } } else if ((S.way = (S.way || 0)+dt) > 40) { this.end(c); this.L.splice(i, 1); } }
     if ((this.t -= dt) > 0) return; this.t = .3; this.temper(); this.stops(); const P = g.player.pos;
     for (const c of K.traffic) { if (c.stopAt || c.rider || c.whim || c.piled || !c.link || c.type !== 'bus' && c.type !== 'sherut') continue; const l = c.link, L = this.by?.get(l); if (!L || c.lane !== l.off.length-1) continue; for (const b of L) { const s = b.on.s+2; if (c.past === b || !this.can(c, l, s) || s-c.s > 60 || (b.busT || 0) > g.time) continue; c.past = b; this.stop(c, { l, s, k:'bus', b, lat:this.over(c, l, s), dwell:of(SERVICE.bus), step:this.bus }); break; } }
-    if ((this.taxiT -= .3) <= 0) { this.taxiT = of(SERVICE.taxi); this.taxi(P); } if ((this.vanT -= .3) <= 0) { this.vanT = of(SERVICE.van); this.van(P); } if ((this.dashT -= .3) <= 0) { this.dashT = of(SERVICE.dash); this.dash(P); }
+    this.waiters(P); if ((this.taxiT -= .3) <= 0) { this.taxiT = of(SERVICE.taxi); this.taxi(P); } if ((this.vanT -= .3) <= 0) { this.vanT = of(SERVICE.van); this.van(P); } if ((this.dashT -= .3) <= 0) { this.dashT = of(SERVICE.dash); this.dash(P); }
   }
   stop(c, S) { S.t = 0; c.stopAt = S; this.L.push(c); }
   end(c) { c.stopAt = null; if (c.haz) { c.haz = false; c.blink = 0; } }
   /** the point beside a vehicle where one gets on: along = metres before its middle */
   door(c, along) { const w = this.g.cars.eyes.wide(c)+.3, s = sin(c.yaw), k = cos(c.yaw); return [c.x+s*along-k*w, c.z+k*along+s*w]; }
   // ------------------------------------------------------------------ buses
+  /** people stand at the stops already when he comes round the corner, as many as the hour says; others walk there by themselves (town/goals.js) */
+  waiters(P) {
+    const g = this.g, T = g.town, W = T.ways, h = g.sky.hours; if (!this.by || !W || T.first) return; let want = 0; for (const [a, b, n] of SERVICE.wait[this.mood.k === 'shabbat' ? 'shabbat' : 'day']) if (h >= a && h < b) want = n;
+    for (const L of this.by.values()) for (const b of L) { if ((b.fill || 0) > g.time || !b.go || (b.x-P.x)**2+(b.z-P.z)**2 > 190*190) continue; b.fill = g.time+25+R()*30; const y = b.y ?? g.city.T(b.x, b.z); if ((b.go.wait || 0) >= Math.round(want*(.5+(b.lot ??= R()))) || (b.x-P.x)**2+(b.z-P.z)**2 < 14*14 || b.had && T.seen(b.x, y, b.z, 3, 120)) continue; const first = !b.had; b.had = true; const k = W.near(b.x, b.z, 40); if (k < 0) continue;
+      for (let e = first ? Math.round(want*(.5+b.lot)) : 1; e > 0; e--) { const q = T.company(T.rhythm.pick(T.rhythm.area(b.x, b.z), R()), R() < .75 ? 1 : 2); if (!q) return; const s = sin(b.yaw), c = cos(b.yaw), o = (R()-.5)*4.6, f = (R()-.3)*.8; q.m.forEach((m, i) => { m.x0 = b.go[0]+c*(o+i*.5)+s*f; m.z0 = b.go[1]-s*(o+i*.5)+c*f; m.y0 = W.y(k); m.t0 = T.t; }); q.h = -1; q.node = k; q.face = b.yaw+(R()-.5)*1.4; q.stop = b.go; b.go.wait = (b.go.wait || 0)+1; T.stand(q, T.t, of(SERVICE.stay)); } return; }
+  }
   bus = (c, S, dt) => {
     const g = this.g, T = g.town, near = (c.x-g.player.pos.x)**2+(c.z-g.player.pos.z)**2 < 150*150; if (S.out === undefined) { S.out = near ? 1+Math.floor(R()*3) : 0; S.at = .9; S.b.busT = g.time+14; if (near) g.sound.play('car_door_open', { x:c.x, y:c.y+1.4, z:c.z, vol:.6, rate:.6, ref:5 }); return false; }
     if ((S.at -= dt) > 0) return false; if (S.out > 0) { S.out--; S.at = 1.1+R()*.7; const [x, z] = this.door(c, -1.4); this.letOut(x, z, c); return false; }

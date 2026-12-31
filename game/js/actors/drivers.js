@@ -3,6 +3,8 @@
 import { clamp, wrap, smooth } from '../core/util.js';
 import { GR } from '../phys/world.js';
 const STEP = 2.4, MAX = 15, NEED = ['ground', 'props', 'trunks', 'masts', 'signals', 'parked', 'solid'], { hypot, abs, sin, cos, atan2, min, max, tan } = Math, RANK = { trunk:6, primary:5, secondary:4, tertiary:3, unclassified:2, residential:2, living_street:1, service:0 }, rank = l => RANK[l.cls.replace('_link', '')] ?? 2;
+/** what a turn and a lane are tried out with: car, van, bus or lorry. hw, hl = half of width and length, wb = wheelbase, look = metres ahead he steers to */
+const SIZE = [{ hw:.95, hl:2.35, wb:2.7, look:4 }, { hw:1.06, hl:3.05, wb:3.5, look:4 }, { hw:1.27, hl:6, wb:6, look:4.6 }];
 export class Drivers {
   constructor(K) { this.K = K; this.g = K.g; this.turns = new Map(); this.a = {}; this.b = {}; this.hit = { d:0, v:0, o:null }; this.who = null; }
   /** streets that lead nowhere: at their end one could only turn round on the spot. Traffic keeps out of them */
@@ -10,19 +12,19 @@ export class Drivers {
   // ------------------------------------------------------------------ the way through a turn
   /** the curve from lane i of l to lane m of n for a car or a long vehicle: { P [x, z ...] every half metre, len, a = metres on l, b = metres on n }. Several curves are driven in thought, the one that touches least is kept */
   turn(l, i, n, m, big) {
-    const k = ((l.id*4096+n.id)*8+i)*16+m*2+(big ? 1 : 0); let T = this.turns.get(k); if (T !== undefined) return T; const G = this.g.graph, a = min(big ? 13 : 9, l.len*.5), b = min(big ? 13 : 9, n.len*.5), hw = big ? 1.27 : .92, A = G.at(l, l.len-a, l.off[i]+this.swerve(l, i, l.len-a, hw), {}), B = G.at(n, b, n.off[m]+this.swerve(n, m, b, hw), {}), D = A.dx*B.dz-A.dz*B.dx, t = wrap(B.yaw-A.yaw); let u = abs(D) > .2 ? ((B.x-A.x)*B.dz-(B.z-A.z)*B.dx)/D : -1, w = abs(D) > .2 ? ((B.x-A.x)*A.dz-(B.z-A.z)*A.dx)/D : 1; const ch = hypot(B.x-A.x, B.z-A.z); if (u < 1 || w > -1 || u > ch*1.6 || -w > ch*1.6) { u = ch*.55; w = -u; } // corner where the two lanes would meet
+    const z = +big, Z = SIZE[z], k = ((l.id*4096+n.id)*8+i)*32+m*4+z; big = z > 1; let T = this.turns.get(k); if (T !== undefined) return T; const G = this.g.graph, a = min(big ? 13 : 9, l.len*.5), b = min(big ? 13 : 9, n.len*.5), hw = Z.hw, A = G.at(l, l.len-a, l.off[i]+this.swerve(l, i, l.len-a, hw), {}), B = G.at(n, b, n.off[m]+this.swerve(n, m, b, hw), {}), D = A.dx*B.dz-A.dz*B.dx, t = wrap(B.yaw-A.yaw); let u = abs(D) > .2 ? ((B.x-A.x)*B.dz-(B.z-A.z)*B.dx)/D : -1, w = abs(D) > .2 ? ((B.x-A.x)*A.dz-(B.z-A.z)*A.dx)/D : 1; const ch = hypot(B.x-A.x, B.z-A.z); if (u < 1 || w > -1 || u > ch*1.6 || -w > ch*1.6) { u = ch*.55; w = -u; } // corner where the two lanes would meet
     const cx = (A.x+A.dx*u+B.x+B.dx*w)/2, cz = (A.z+A.dz*u+B.z+B.dz*w)/2, mx = (A.x+B.x)/2, mz = (A.z+B.z)/2, q = hypot(cx-mx, cz-mz), ox = q > .3 ? (cx-mx)/q : -A.dz*Math.sign(t), oz = q > .3 ? (cz-mz)/q : A.dx*Math.sign(t), here = this.there(cx, cz), posts = here ? this.posts(cx, cz, ch/2+9, A.y ?? 0) : []; T = null; // a quarter that is not there yet: the plain curve, asked again later
     for (const cut of big ? [0, 1.2, 2.4, 3.6, -1] : [0, .7, -.7, 1.4, -1.4, 2.1, 2.8]) {
       const P = []; let px = A.x, pz = A.z, L = 0, over = 0; P.push(px, pz); for (let j = 1; j <= 60; j++) { const e = j/60, f = 1-e, c0 = f*f*f, c1 = 3*f*f*e, c2 = 3*f*e*e, c3 = e*e*e, s = sin(e*Math.PI)**2*cut, x = c0*A.x+c1*(A.x+A.dx*u*.66)+c2*(B.x+B.dx*w*.66)+c3*B.x+ox*s, z = c0*A.z+c1*(A.z+A.dz*u*.66)+c2*(B.z+B.dz*w*.66)+c3*B.z+oz*s, d = hypot(x-px, z-pz); let at = .5-over; while (at <= d) { P.push(px+(x-px)*at/d, pz+(z-pz)*at/d); at += .5; } over = (over+d)%.5; L += d; px = x; pz = z; }
       let k = 0; for (let j = 6; j < P.length/2-6; j += 2) k = max(k, abs(wrap(atan2(P[j*2+12]-P[j*2], P[j*2+13]-P[j*2+1])-atan2(P[j*2]-P[j*2-12], P[j*2+1]-P[j*2-11])))/3); // the tightest three metres
-      const W = { l, n, i, m, a, b, P:new Float32Array(P), len:P.length/4-.5, cut, big, v:clamp(Math.sqrt(2.7/max(.01, k)), 3, 12)*(big ? .8 : 1), c:0 }; W.c = here ? this.drive(W, A, posts) : 0; if (!T || W.c < T.c-.05) T = W; if (T.c === 0) break;
+      const W = { l, n, i, m, a, b, P:new Float32Array(P), len:P.length/4-.5, cut, big, z, v:clamp(Math.sqrt(2.7/max(.01, k)), 3, 12)*(big ? .8 : 1), c:0 }; W.c = here ? this.drive(W, A, posts) : 0; if (!T || W.c < T.c-.05) T = W; if (T.c === 0) break;
     }
-    if (here) this.turns.set(k, T); return T;
+    if (here) this.turns.set(k, T); T.blind = !here; return T;
   }
   /** into which lane of n? Right turns into the right one, left turns into the left one, straight on into the one that lies ahead */
   into(l, i, n, t, c) { const q = n.off.length; if (t < -.6 || c?.seek || c?.type === 'bus' && t < .6) return q-1; if (t > .6) return 0; const G = this.g.graph, A = G.at(l, l.len, l.off[i], this.a); let b = 0, bd = 1e9; for (let m = 0; m < q; m++) { const B = G.at(n, 0, n.off[m], this.b), d = abs((B.x-A.x)*-A.dz+(B.z-A.z)*A.dx)+(n.open[m] ? 0 : 7); if (d < bd) { bd = d; b = m; } } return b; }
   /** can he take this turn without touching anything? */
-  fits(c, l, n, t, lane = c.lane) { if (this.K.extra(c) > 1.2 && this.slow(n).pin) return false; const i = min(lane, l.off.length-1), m = this.into(l, i, n, t, c); if (this.shut(n, m, this.K.extra(c) > 1.2)) return false; if (abs(t) < .3) { const G = this.g.graph, A = G.at(l, l.len, l.off[i], this.a), B = G.at(n, 0, n.off[m], this.b); if (abs((B.x-A.x)*-A.dz+(B.z-A.z)*A.dx) < .8) return true; } return this.turn(l, i, n, m, this.K.extra(c) > 1.2).c < 3; }
+  fits(c, l, n, t, lane = c.lane) { if (this.K.extra(c) > 1.2 && this.slow(n).pin) return false; const i = min(lane, l.off.length-1), m = this.into(l, i, n, t, c); if (this.shut(n, m, this.K.extra(c) > 1.2)) return false; if (abs(t) < .3) { const G = this.g.graph, A = G.at(l, l.len, l.off[i], this.a), B = G.at(n, 0, n.off[m], this.b); if (abs((B.x-A.x)*-A.dz+(B.z-A.z)*A.dx) < .8) return true; } return this.turn(l, i, n, m, this.size(c)).c < 3; }
   /** has everything arrived that stands at this place? */
   there(x, z) { const Q = this.g.quarters, q = Q?.map.get(Math.floor(x/256)*4096+Math.floor(-z/256)); return !!q && NEED.every(n => q.on.has(n)); }
   /** posts, trunks, benches, parked cars near a place: [x, z, radius] */
@@ -32,9 +34,9 @@ export class Drivers {
     const K = this.K.cell; for (let i = Math.floor((x-r)/64); i <= Math.floor((x+r)/64); i++) for (let j = Math.floor((z-r)/64); j <= Math.floor((z+r)/64); j++) for (const c of K.get(i*4096+j) || []) { if (abs(c.x-x) > r || abs(c.z-z) > r || abs(c.y-T(c.x, c.z)) > 2) continue; const m = this.K.L.model(c.type), w = m.wid/2, b = m.len/2-w, s = sin(c.yaw), k = cos(c.yaw); for (const f of [-b, 0, b]) L.push(c.x+s*f, c.z+k*f, w); } return L; }
   /** drives the curve in thought with the same steering as in the street: 3 for every post in the way, 2 for a wall, a little for every wheel on the pavement */
   drive(W, A, posts) {
-    const S = this.g.ground, P = this.g.phys, big = W.big, wb = big ? 6 : 2.7, hl = big ? 6 : 2.25, hw = big ? 1.27 : .92, o = this.a, road = c => c < 2 || c === 35; let yaw = A.yaw, rx = A.x-sin(yaw)*wb/2, rz = A.z-cos(yaw)*wb/2, u = 0, c = 0; const y = this.g.city.T(A.x, A.z)+.9;
-    for (let n = 0; n < 90 && u < W.len-1; n++) { const x = rx+sin(yaw)*wb/2, z = rz+cos(yaw)*wb/2; u = this.along(W, u, x, z); this.on(W, u+(big ? 4.6 : 4.2), o); const dx = o.x-x, dz = o.z-z, D = hypot(dx, dz) || 1, st = clamp(atan2(2*wb*sin(wrap(atan2(dx, dz)-yaw)), D), -.62, .62); yaw += tan(st)/wb*.5; const s = sin(yaw), k = cos(yaw); rx += s*.5; rz += k*.5; const X = rx+s*wb/2, Z = rz+k*wb/2;
-      for (let i = 0; i < posts.length; i += 3) { const ex = posts[i]-X, ez = posts[i+1]-Z, f = abs(ex*s+ez*k)-hl, q = abs(ex*k-ez*s)-hw, r = posts[i+2]; if (f < r+.05 && q < r+.28) c += 3; else if (f < r+.1 && q < r+(big ? .5 : .35)) c += .4; }
+    const S = this.g.ground, P = this.g.phys, big = W.big, { wb, hl, hw, look } = SIZE[W.z], o = this.a, road = c => c < 2 || c === 35; let yaw = A.yaw, rx = A.x-sin(yaw)*wb/2, rz = A.z-cos(yaw)*wb/2, u = 0, c = 0; const y = this.g.city.T(A.x, A.z)+.9;
+    for (let n = 0; n < 90 && u < W.len-1; n++) { const x = rx+sin(yaw)*wb/2, z = rz+cos(yaw)*wb/2; u = this.along(W, u, x, z); this.on(W, u+look, o); const dx = o.x-x, dz = o.z-z, D = hypot(dx, dz) || 1, st = clamp(atan2(2*wb*sin(wrap(atan2(dx, dz)-yaw)), D), -.62, .62); yaw += tan(st)/wb*.5; const s = sin(yaw), k = cos(yaw); rx += s*.5; rz += k*.5; const X = rx+s*wb/2, Z = rz+k*wb/2;
+      for (let i = 0; i < posts.length; i += 3) { const ex = posts[i]-X, ez = posts[i+1]-Z, f = abs(ex*s+ez*k)-hl, q = abs(ex*k-ez*s)-hw, r = posts[i+2]; if (f < r+.05 && q < r+.28) c += 3; else if (f < r+.1 && q < r+(big ? .6 : .5)) c += .4; }
       for (let f = -hl+.3; f <= hl; f += (hl*2-.6)/4) for (const e of [-hw, hw]) if (!road(S.surface(X+s*f+k*e, Z+k*f-s*e))) c += .06; if (n%2) for (const e of [1, -1]) if (P.cast(X, y, Z, k*e, 0, -s*e, hw+.12, GR.static) < hw+.12) c += 2;
     } return c;
   }
@@ -47,7 +49,7 @@ export class Drivers {
   /** once per tick: takes up the curve of the next crossing (and of the one right behind it), notes how far he is on it */
   track(c) {
     const l = c.link, n = c.nextLink, m = n ? min(c.nextLane, n.off.length-1) : 0; let T = c.tw; if (T && T.n !== l && T.l !== l && c.t2w && (c.t2w.n === l || c.t2w.l === l)) { T = c.tw = c.t2w; c.t2w = null; c.tu = -1; } if (T && T.n === l) { c.tu = this.along(T, max(0, c.tu), c.x, c.z); if (c.tu > T.len-.6) { T = c.tw = c.t2w; c.t2w = null; c.tu = -1; } } else if (T && T.l !== l) T = c.tw = c.t2w = null;
-    const N = T && T.n === l ? c.t2w : T; if (N && (N.l !== l || N.n !== n || N.i !== c.lane || N.m !== m)) { if (N === T) T = c.tw = null; else c.t2w = null; } if (n && !(T && T.n === l ? c.t2w : T) && l.len-c.s < 46 && (c.rider || this.bent(c, l, n))) { const K = c.rider ? this.g.town.riders.curve(l, n) : this.turn(l, c.lane, n, m, this.K.extra(c) > 1.2); if (T) c.t2w = K; else { T = c.tw = K; c.tu = -1; } }
+    const N = T && T.n === l ? c.t2w : T; if (N && (N.blind && this.there(c.x, c.z) || N.l !== l || N.n !== n || N.i !== c.lane || N.m !== m)) { if (N === T) T = c.tw = null; else c.t2w = null; } if (n && !(T && T.n === l ? c.t2w : T) && l.len-c.s < 46 && (c.rider || this.bent(c, l, n))) { const K = c.rider ? this.g.town.riders.curve(l, n) : this.turn(l, c.lane, n, m, this.size(c)); if (T) c.t2w = K; else { T = c.tw = K; c.tu = -1; } }
     if (T && T.l === l) c.tu = c.s > l.len-T.a ? this.along(T, max(0, c.tu), c.x, c.z) : -1;
   }
   /** does the way bend, or does the lane go on somewhere to the side? asked once per street and lane */
@@ -85,10 +87,11 @@ export class Drivers {
   path(R, x, z, big, hw) {
     const G = this.g.graph, P = [], L = R.links, o = {}, q0 = G.project(L[0], x, z), near = L[0].off.reduce((b, f, k) => abs(f-q0.o) < abs(L[0].off[b]-q0.o) ? k : b, 0); let s = min(L[0].len, q0.s+3), i = near, m = near, ok = 0, n = 0;
     for (let k = 0; k < L.length; k++) {
-      const l = L[k], q = L[k+1], t = q ? wrap(G.at(q, 0, 0, this.a).yaw-G.at(l, l.len, 0, this.b).yaw) : 0, c = l.off.length; i = t < -.6 ? c-1 : t > .6 ? 0 : min(m, c-1); if (!l.open[i] && l.open.some(Boolean)) i = l.open.findIndex(Boolean); const u = q ? t < -.6 ? q.off.length-1 : t > .6 ? 0 : min(i, q.off.length-1) : 0, T = q ? n < 5 ? this.turn(l, i, q, u, big) : null : null, e = q ? l.len-(T ? T.a : min(8, l.len/2)) : min(R.end.s, l.len), s0 = s;
+      const l = L[k], q = L[k+1], t = q ? wrap(G.at(q, 0, 0, this.a).yaw-G.at(l, l.len, 0, this.b).yaw) : 0, c = l.off.length; i = t < -.6 ? c-1 : t > .6 ? 0 : min(m, c-1); if (!l.open[i] && l.open.some(Boolean)) i = l.open.findIndex(Boolean); const u = q ? t < -.6 ? q.off.length-1 : t > .6 ? 0 : min(i, q.off.length-1) : 0, T = q ? n < 5 ? this.turn(l, i, q, u, big ? 2 : hw > 1.02 ? 1 : 0) : null : null, e = q ? l.len-(T ? T.a : min(8, l.len/2)) : min(R.end.s, l.len), s0 = s;
       for (; s < e; s += 2.5) { const f = smooth(4, 34, s-s0), w = l.off[min(m, c-1)]*(1-f)+l.off[i]*f; G.at(l, s, w+this.swerve(l, f > .5 ? i : min(m, c-1), s, hw), o); P.push([o.x, o.y, o.z]); } if (T) { const y0 = G.at(l, l.len, 0, o).y, y1 = G.at(q, 0, 0, o).y; for (let d = 0; d < T.len; d += 1.5) { this.on(T, d, o); P.push([o.x, y0+(y1-y0)*d/T.len, o.z]); } n++; ok = P.length; } s = T ? T.b : min(8, (q?.len || 0)/2); m = u;
     } if (n >= L.length-1) ok = P.length; P.ok = ok; return P;
   }
+  size(c) { return c.size_ ??= this.K.extra(c) > 1.2 ? 2 : this.half(c) > 2.62 || this.wide(c) > 1.03 ? 1 : 0; }
   half(c) { return c.hl_ ??= this.K.L.model(c.type).len/2; }
   wide(c) { return c.hw_ ??= this.K.L.model(c.type).wid/2; }
   /** the line as points every STEP metres, as far as he has to look */
@@ -115,7 +118,7 @@ export class Drivers {
   guard(c) {
     const v = c.v, sp = v.vlong, N = this.g.combat?.crash?.whims.now; if (sp < .6 || c.whim && !/pass|yield/.test(c.whim.k) || N && (N.c === c || N.o === c)) return 1e9; const hl = this.half(c), hw = this.wide(c), P = this.p1 ||= {}, Q = this.p2 ||= {}; let b = 1e9;
     for (const o of this.K.active) { const q = o.v; if (o === c || !q || o.slot !== undefined && !o.moved || o.whim && !/pass|yield/.test(o.whim.k)) continue; const ol = this.half(o), ow = this.wide(o), sq = q.vlong, r = hl+ol+(sp+abs(sq))*1.5; if ((q.x-v.x)**2+(q.z-v.z)**2 > r*r || abs(q.y-v.y) > 2) continue; const line = o.ai && o.way && o.wn > 2 && sq > .3;
-      for (let t = .2; t < 1.6; t += .2) { const s = sp*t; if (s > b) break; this.after(c, s, P); if (line) this.after(o, sq*t, Q); else { Q.x = q.x+q.vx*t; Q.z = q.z+q.vz*t; Q.fx = q.fx; Q.fz = q.fz; } const dx = Q.x-P.x, dz = Q.z-P.z, f = dx*P.fx+dz*P.fz; if (f < 0) continue; const e = dx*-P.fz+dz*P.fx, k = abs(P.fx*Q.fx+P.fz*Q.fz), n = abs(P.fx*Q.fz-P.fz*Q.fx); if (f > hl+ol*k+ow*n+.25 || abs(e) > hw+ow*k+ol*n+.08) continue; const e2 = abs(dx*-Q.fz+dz*Q.fx), f2 = abs(dx*Q.fx+dz*Q.fz); if (e2 > ow+hw*k+hl*n+.08 || f2 > ol+hl*k+hw*n+.1) continue; b = s; this.hit.g = o; break; }
+      for (let t = .2; t < 1.6; t += .2) { const s = sp*t; if (s > b) break; this.after(c, s, P); if (line) this.after(o, sq*t, Q); else { Q.x = q.x+q.vx*t; Q.z = q.z+q.vz*t; Q.fx = q.fx; Q.fz = q.fz; } const dx = Q.x-P.x, dz = Q.z-P.z, f = dx*P.fx+dz*P.fz; if (f < 0 && !(o.rider && c.tw && (c.tu < 0 ? c.link.len-c.s < c.tw.a+4 : c.tu < c.tw.len*.4))) continue; const e = dx*-P.fz+dz*P.fx, k = abs(P.fx*Q.fx+P.fz*Q.fz), n = abs(P.fx*Q.fz-P.fz*Q.fx); if (f > hl+ol*k+ow*n+.25 || abs(e) > hw+ow*k+ol*n+.08) continue; const e2 = abs(dx*-Q.fz+dz*Q.fx), f2 = abs(dx*Q.fx+dz*Q.fz); if (e2 > ow+hw*k+hl*n+.08 || f2 > ol+hl*k+hw*n+.1) continue; b = s; this.hit.g = o; break; }
     } if (b < 1e9) { const o = this.hit.g; this.hit.q = o.ai && o.link && c.link && !this.gives(c, o, false) ? 4.4 : 2.4; } return b; // who goes first trusts the other one a little longer
   }
   /** is somebody on the crossing at s who matters to him: in his lane or on the way into it? Who has waited long lets go only those right before him */
