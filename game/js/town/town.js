@@ -1,13 +1,13 @@
 // The people in the streets: as many as data/rhythm.js says for this place, day and hour, everybody with a goal and in company if he belongs to one.
 // Three stages, one person: far away a flat picture that moves by itself (crowd/far.js), nearer a light figure, near the player a whole person of people.js with a life of his own. The same Person object goes through all three, with his clothes, step and way.
 import { THREE } from '../render/shared.js';
-import { TYPES, GROUPS } from '../../data/rhythm.js';
+import { TYPES, GROUPS, AREAS, PLAIN } from '../../data/rhythm.js';
 import { TIES } from '../../data/company.js';
 import { FIGURES } from '../../data/gaits.js';
 import { KIPPOT } from '../../data/rally.js';
 import { Person } from '../actors/people.js';
 import { Dining } from '../world/dining.js';
-import { CLOTH, farLook, mixOf } from '../actors/looks.js';
+import { CLOTH, farLook, mixOf, shareOf, whoIs } from '../actors/looks.js';
 import { cityOf } from '../life/citylogic.js';
 import { CrowdAtlas } from '../crowd/atlas.js';
 import { FarCrowd, crowdSet, FS } from '../crowd/far.js';
@@ -39,10 +39,15 @@ export class Town {
   // ------------------------------------------------------------------ who
   /** pictures of the figures, one figure per call */
   photos(all) { const B = this.g.bodies; let did = false; for (let i = 0; i < this.queue.length; i++) { const a = B.av[this.queue[i].id]; if (!a?.slots) continue; const l = this.at.take(a, this.g.R.preset === 'low' ? 2 : 1); this.queue.splice(i--, 1); if (l >= 0) this.can.add(a.id); did = true; if (!all) break; } if (did) { this.at.finish(); for (const k in GR) GR[k].ok = GR[k].filter(id => this.can.has(id) && B.av[id]?.slots); } }
-  face(t, sex, old) { const B = this.g.bodies; for (let k = 0; k < 16; k++) { const G = GR[pick(t.fig)].ok; if (!G?.length) continue; const av = B.av[one(G)]; if (sex && av.sex !== sex) continue; if (old !== undefined && av.tags.includes('older') !== old) continue; return av; } return null; }
+  where() { const i = this.ar ?? 0; return AREAS[i] || { is:PLAIN[i-AREAS.length]?.[0] }; }
+  /** how often every figure is seen among those who go this way, in this street, at this hour; a figure that no kind of people knows (a suit) is rare */
+  shares(t, old) {
+    const g = this.g, h = g.sky.hours, C = this.shs ||= new Map(), k = t.k+' '+this.ar+(old ? 'o' : ''), n = Math.floor(h*2)*64+this.can.size; let e = C.get(k); if (e?.n === n) return e.w; const who = whoIs(t.k, this.where()), w = {}; let s = 0, m = 0; for (const id of this.can) { const v = w[id] = shareOf(g.bodies.av[id], h, who, old ? 2 : undefined); if (v) { s += v; m++; } } for (const id of this.can) w[id] ??= m ? s/m*.3 : 1; C.set(k, { n, w }); return w;
+  }
+  face(t, sex, old) { const B = this.g.bodies, W = this.shares(t, old || t.k === 'old'), draw = G => { let s = 0; for (const id of G) s += W[id] || 0; if (!s) return one(G); s *= R(); for (const id of G) if ((s -= W[id] || 0) <= 0) return id; return G[0]; }; for (let k = 0; k < 16; k++) { const G = GR[pick(t.fig)].ok; if (!G?.length) continue; const av = B.av[draw(G)]; if (sex && av.sex !== sex) continue; if (old !== undefined && av.tags.includes('older') !== old) continue; return av; } return null; }
   person(t, av) {
-    const g = this.g, P = g.people, p = new Person(P, av, { state:'walk' }); p.key = p.id; if (t.k === 'old') p.age = 2; else if (t.k === 'night' || t.k === 'late' || t.k === 'stud' || t.k === 'sold') p.age = R() < .7 ? 0 : 1; g.dress?.(p); const old = p.old === 2, heel = FIGURES.heels.includes(av.id), L = t.way.filter(q => q[0] === 'heels' || q[0] === 'model' ? heel : q[0] === 'aged' || q[0] === 'cane' ? old : true); let w = L.length ? pick(L) : 'plain'; if (old && R() < .5) w = 'aged'; if (g.sky.rain > .3 && !t.run && R() < .6) w = 'umbrella'; g.way?.(p, w);
-    if (t.run) { p.walk = p.run = P.lib.get(R() < .6 ? 'run_slow' : 'run_neutral_1', av.sex) || p.walk; p.v0 = 2.5+R()*.7; p.wear = p.wear.filter(q => !q.way); } if (t.olive) { const c = .82+R()*.3; if (av.tintable) p.k.tint = [.36*c, .37*c, .22*c, 1]; this.pants(p, CLOTH.olive); } if (t.white && R() < t.white) { if (av.tintable) p.k.tint = [.93, .93, .90, 1]; this.pants(p, R() < .7 ? CLOTH.black : CLOTH.navy); } if (t.kip && av.sex === 'm' && !p.wear.some(q => q[1] === 'head')) p.k.tone += 10*(1+Math.floor(R()*KIPPOT.length)); if (PART[t.k]) p.life = { part:PART[t.k] }; return p;
+    const g = this.g, P = g.people, p = new Person(P, av, { state:'walk' }); p.key = p.id; if (t.k === 'old') p.age = 2; else if (t.k === 'night' || t.k === 'late' || t.k === 'stud' || t.k === 'sold') p.age = R() < .7 ? 0 : 1; if (g.dress) g.dress.who = t.k === 'ty' ? null : whoIs(t.k, this.where()); g.dress?.(p); if (g.dress) g.dress.who = null; const old = p.old === 2, heel = FIGURES.heels.includes(av.id), L = t.way.filter(q => q[0] === 'heels' || q[0] === 'model' ? heel : q[0] === 'aged' || q[0] === 'cane' ? old : true); let w = L.length ? pick(L) : 'plain'; if (old && R() < .5) w = /^(home|shop|old|food)$/.test(t.k) && g.sky.hours > 7 && g.sky.hours < 20 && R() < .22 ? 'market' : 'aged'; if (g.sky.rain > .3 && !t.run && R() < .6) w = 'umbrella'; g.way?.(p, w);
+    if (t.run) { p.walk = p.run = P.lib.get(R() < .6 ? 'run_slow' : 'run_neutral_1', av.sex) || p.walk; p.v0 = 2.5+R()*.7; p.wear = p.wear.filter(q => !q.way); } if (t.olive && !/^soldier/.test(p.kind)) { const c = .82+R()*.3; if (av.tintable) p.k.tint = [.36*c, .37*c, .22*c, 1]; this.pants(p, CLOTH.olive); } if (t.white && R() < t.white) { if (av.tintable) p.k.tint = [.93, .93, .90, 1]; this.pants(p, R() < .7 ? CLOTH.black : CLOTH.navy); } if (t.kip && av.sex === 'm' && !p.wear.some(q => q[1] === 'head')) p.k.tone += 10*(1+Math.floor(R()*KIPPOT.length)); if (PART[t.k]) p.life = { part:PART[t.k] }; return p;
   }
   pants(p, n) { const l = p.k.look; if (l) l[2] = Math.floor(l[2]/16)*16+n; }
   /** people of a kind who belong together, or one alone: null when the figures are not there yet */
