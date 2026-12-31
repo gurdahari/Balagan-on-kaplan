@@ -43,6 +43,10 @@ export class CenterIn {
   night(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { return d === 6 ? h >= 1 && h < 9 : h < 6 && !(d === 0 && h < 1); }
   /** who of the staff is on duty: at gate 5 always when it is open, at the others with the house */
   duty(q) { return q.fair ? this.fair() : q.gate === 5 ? !this.night() : !this.shut(); }
+  /** the house empties when it closes: a few leave at a time, those nobody is looking at first */
+  thin() {
+    for (const b of ['A', 'B']) { const q = this.place[b]; if (!q) continue; let n = Math.min(3, Math.ceil(q.list.length-q.cap*1.15)); for (let i = q.list.length; i-- > 0 && n > 0;) { const p = q.list[i]; if (p.post || p.gone || q.seen(p.x, p.y, p.z)) continue; q.drop(p); n--; } for (const s of q.posts) if (s.p && !this.duty(s) && !q.seen(s.x, s.y, s.z)) { const p = s.p; s.p = null; q.drop(p); } }
+  }
   // ------------------------------------------------------------------ food market in the hall of building B
   /** Thursday 12-20, Friday 10-17 */
   fair(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { return d === 4 ? h >= 12 && h < 20 : d === 5 && h >= 10 && h < 17; }
@@ -66,7 +70,7 @@ export class CenterIn {
   update(dt) {
     if ((this.t -= dt) > 0) return; this.t = .4; const g = this.g, P = g.player.pos, me = { x:P.x, y:P.y, z:P.z }; let n = 0; if (this.near === false && dist2(P.x, P.z, this.C.L.x, this.C.L.z) > 260*260) return; this.near = dist2(P.x, P.z, this.C.L.x, this.C.L.z) < 240*240;
     for (const u of this.C.units) { const want = this.near && this.L[u.b]?.there !== false && dist2(u.x, u.z, me.x, me.z) < (NEAR+u.W/2)**2, has = this.solid.has(u); if (want !== has && !u.room && (want || dist2(u.x, u.z, me.x, me.z) > (NEAR+12)**2) && n++ < 40) this.bar(u, want); }
-    if (this.near) this.market(me);
+    if (this.near) { this.market(me); this.thin(); }
     // the grilles go down only behind the last ones, and never before the eyes of somebody who stands in them
     if (this.near) for (const late of [0, 1]) { const s = late ? this.night() : this.shut(); if (s !== this.lots[late].on && !(s && this.gr.some(r => r.late === late && Math.abs(r.y-me.y) < 3 && dist2(r.x, r.z, me.x, me.z) < 2.2*2.2))) this.close(late, s); }
   }
