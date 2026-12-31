@@ -19,7 +19,7 @@ function cut(P, I, out, tag, friction, size = 64) {
   const cell = new Map(); for (let t = 0; t < I.length; t += 3) { const a = I[t]*3, b = I[t+1]*3, c = I[t+2]*3, k = Math.floor((P[a]+P[b]+P[c])/size/3)*4096+Math.floor((P[a+2]+P[b+2]+P[c+2])/size/3); (cell.get(k) || cell.set(k, []).get(k)).push(I[t], I[t+1], I[t+2]); }
   for (const L of cell.values()) { const m = new Map(), V = [], J = new Uint32Array(L.length); L.forEach((v, i) => { let n = m.get(v); if (n === undefined) { m.set(v, n = m.size); V.push(P[v*3], P[v*3+1], P[v*3+2]); } J[i] = n; }); out.push({ P:Float32Array.from(V), I:J, tag, friction }); }
 }
-const DROP = ['gt', 'gv', 'gh', 'gl', 'gi', 'walls', 'wallk', 'cv', 'cn', 'ck', 'cs', 'marks', 'ml', 'ar', 'al', 'fn', 'fk', 'hf'];   // used up here, the page does not need them
+const DROP = ['gt', 'gv', 'gh', 'gl', 'gi', 'walls', 'wallk', 'cv', 'cn', 'ck', 'cs', 'marks', 'ml', 'ar', 'al', 'fk'];   // used up here, the page does not need them (fx/fence.js keeps the lines of the fences: fn, hf)
 export class Maker {
   /** base: base pack; info: the list of ground materials (tex/mat.json); quality: the shared switches of the preset (Q) */
   constructor(base, info, quality) { Object.assign(Q, quality); this.sb = base.buf; this.city = new City({ meta:base.meta, buf:{ tg:base.buf.tg, tx:base.buf.tx, tf:base.buf.tf } }, true); this.list = base.meta.quarters; const tex = { info }; this.ground = new Ground(this.city, tex, null, true); this.houses = new Buildings(this.city, tex, null, null, true); this.houses.trees = { list:this.list, b:base.buf }; }

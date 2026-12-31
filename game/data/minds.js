@@ -235,6 +235,7 @@ export const GOODS = {
 };
 /** what stands around */
 export const FURNITURE = {
+  window:['','חלון|החלון','a window'], shopfront:['','חלון ראווה|חלון הראווה','a shop window'], door:['','דלת|הדלת','a door'], balcony:['','מעקה זכוכית|מעקה הזכוכית','a glass balustrade'], wall:['','קיר|הקיר','a wall'], awning:['','סוכך|הסוכך','an awning'], shutter:['','תריס גלילה|תריס הגלילה','a roller shutter'], garage:['','שער חניון|שער החניון','a garage door'], pillar:['','עמוד|העמוד','a pillar'], fence:['','גדר|הגדר','a fence'], kiosk:['','קיוסק|הקיוסק','a kiosk'], house:['','בניין|הבניין','a building'],
   scooters:['topple alarm','שורת קורקינטים|שורת הקורקינטים','a row of scooters|the whole row of scooters'], bin:['topple','פח|הפח','a bin'], moped:['topple alarm','קטנוע|הקטנוע','a moped'], bikes:['topple','שורת אופניים|שורת האופניים','a row of bicycles|the whole row of bicycles'], board:['topple','שלט|השלט של המסעדה','a restaurant sign'], stall:['topple','דוכן תותים|דוכן התותים','a strawberry stall'], chairs:['topple','ערימת כיסאות|ערימת הכיסאות','a stack of chairs'], plant:['topple','עציץ ענק|העציץ הענק','a huge flowerpot'],
 };
 
