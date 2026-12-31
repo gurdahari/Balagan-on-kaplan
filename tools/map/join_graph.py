@@ -59,6 +59,30 @@ def main():
     for i, k in enumerate(gone[:len(add)]): links[k] = add[i]
     dead = set(gone[len(add):]); links += add[len(gone):]
     if dead: links = [l for k, l in enumerate(links) if k not in dead]
+    # streets of the strip that run on where no region has asphalt: the lanes end 9 m before its edge. Where there is no ground either stands a hoarding (rim in quarters.py). Both ways of a street keep a common last node
+    e = RB['pack'][2]-9; land = box(*RB['pack']).intersection(box(-1e5, -1e5, e, 1e5)).union(box(*RA['roads'])); last, n0 = {}, len(A['links']); k = 0
+    def cut(l, g):
+        q = [t for t in getattr(g.intersection(land), 'geoms', [g.intersection(land)]) if t.geom_type == 'LineString' and t.length > 12]
+        if not q: return False
+        q = max(q, key=lambda t: t.length); s0, s1 = sorted((g.project(Point(q.coords[0])), g.project(Point(q.coords[-1])))); S = [0.]
+        for p, r in zip(l['p'], l['p'][1:]): S.append(S[-1]+math.dist(p[:2], r[:2]))
+        def at(s): i = max(0, min(len(S)-2, int(np.searchsorted(S, s, 'right'))-1)); f = (s-S[i])/max(S[i+1]-S[i], 1e-6); return [round(a+(b-a)*f, 2) for a, b in zip(l['p'][i], l['p'][i+1])]
+        def end(p):
+            c = next((c for c in last if math.dist(c, p[:2]) < .3), None)
+            if c is None: c = tuple(p[:2]); last[c] = len(NX); NX.append([*p[:3], -1])
+            return last[c]
+        P = [at(s0)]+[p for p, s in zip(l['p'], S) if s0+.3 < s < s1-.3]+[at(s1)]
+        if s0 > .05: l['a'] = end(P[0])
+        if s1 < S[-1]-.05: l['b'] = end(P[-1])
+        l['p'] = P; l['len'] = round(s1-s0, 2); l['cw'] = [round(c-s0, 2) for c in l['cw'] if s0+.5 < c < s1-.5]; l['stop'] = min(l['stop'], max(.5, l['len']-1)); stat['cut where the ground ends'] += 1; return True
+    while k < len(links):
+        l = links[k]; g = line(l)
+        if l.get('new') and not land.covers(g) and not cut(l, g):
+            stat['beyond the ground'] += 1; q = links.pop()                     # the centre keeps its numbers: the last one takes the place
+            if k < len(links): links[k] = q
+            continue
+        k += 1
+    assert len(links) >= n0
     touched = set()
     for l in links:
         s = NX[l['b']][3]; s = s if s >= 0 and NX[l['a']][3] != s else -1

@@ -165,7 +165,7 @@ class Mesh:
                     for (x0, y0), (x1, y1) in zip(c[:-1], c[1:]):
                         L = math.hypot(x1-x0, y1-y0)
                         if L < .05: continue
-                        nx, ny = (y1-y0)/L*sg, -(x1-x0)/L*sg; n = max(1, int(math.ceil(L/6))); run = []        # outward
+                        nx, ny = (y1-y0)/L*sg, -(x1-x0)/L*sg; n = max(1, int(math.ceil(L/(1. if k == 'deck' else 6)))); run = []        # outward; the deck in short steps, its openings (stairs, street below) are narrow
                         for i in range(n):
                             m = (i+.5)/n; x, y = x0+(x1-x0)*m, y0+(y1-y0)*m; o = zone(x+nx*.12, y+ny*.12)
                             if o == k: o = zone(x+nx*.4, y+ny*.4)
