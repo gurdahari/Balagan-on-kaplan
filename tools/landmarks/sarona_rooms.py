@@ -1,7 +1,8 @@
 """Rooms of the Sarona houses one can enter: cafe, restaurant, wine shop, museum, visitor centre, design shop. Frame: centre of the room, floor y=0, +z = south."""
 from furn_sarona import *
+from real_shops import ROOMS, look
 R = random.Random(11)
-SHOPS = {'cafe': ('קפה גן התות', 'Mulberry Garden Cafe', 'cafe', '#2f4a3a', '#f3ead2'), 'restaurant': ('שולחן הטמפלר', "The Colonist's Table", 'restaurant', '#5a2a22', '#f2e2c0'), 'wine': ('יקב הגפן הישנה', 'Old Vine Cellar', 'wine', '#3c1f2a', '#e8d2a0'), 'museum': ('בית הראשונים', 'House of the Founders', 'museum', '#e9dfc6', '#4a3424'), 'visitors': ('מרכז המבקרים', 'Visitor Centre', 'visitors', '#2c4656', '#f4efe2'), 'design': ('סטודיו קו וחומר', 'Line & Matter Studio', 'design', '#f1ede4', '#2a2d2f')}
+SHOPS = {k: (he, en, 'burger' if k == 'cafe' else k, bg, fg) for k, t in ROOMS.items() for he, en, bg, fg, _ in (look(t),)}; MARK = {k: look(t)[4] for k, t in ROOMS.items()}      # who is there: real_shops.py
 def shell(M, w, hl, Hc, holes, wall, floor, ftint=(1, 1, 1), ceil='boards', dado=None):
     """inner faces of the walls, floor, ceiling, skirting. holes[(side)] = [(polygon, is door)] in wall frames"""
     t = .30
@@ -22,21 +23,29 @@ def beams(M, x0, x1, z0, z1, H, n, s=.16, h=.20, col=WOOD2, ax='x'):
 def meta(M, k, x, y, z, yaw, box_, door_):
     he, en, kind, bg, fg = SHOPS[k]; p = M.pt((x, y, z)); a = (yaw+M.yaw+math.pi) % math.tau-math.pi; q = [M.pt((u, v, w)) for u in box_[0::3] for v in box_[1::3] for w in box_[2::3]]; q = np.array(q); M.meta.setdefault('shops', []).append(dict(id=k, he=he, en=en, kind=kind, level=0, keeper=[round(p[0], 2), round(p[1], 2), round(p[2], 2), round(a, 3)], door=[round(v, 2) for v in M.pt(door_)], box=[round(float(v), 2) for v in (*q.min(0), *q.max(0))]))
 def sign(M, k, x, y, z, w, h, yaw=0., bg=None, fg=None):
-    p = M.pt((x, y, z)); a = (yaw+M.yaw+math.pi) % math.tau-math.pi; M.meta.setdefault('signs', []).append(dict(shop=k, x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=w, h=h, bg=bg or SHOPS[k][3], fg=fg or SHOPS[k][4]))
+    p = M.pt((x, y, z)); a = (yaw+M.yaw+math.pi) % math.tau-math.pi; M.meta.setdefault('signs', []).append(dict(shop=k, x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=w, h=h, bg=bg or SHOPS[k][3], fg=fg or SHOPS[k][4], **MARK[k]))
+def screen(M, x, y, w, h, z, k, n=2):
+    """lit menu: pictures of burgers, fries and drinks with their prices, no words"""
+    q = lambda c, u0, v0, u1, v1, d=.004: M.quad('glow', (x+u0*w, y+v0*h, z+d), (x+u1*w, y+v0*h, z+d), (x+u1*w, y+v1*h, z+d), (x+u0*w, y+v1*h, z+d), lin(c), 0); q(('#8f1018', '#f4ead8', '#e8b01c', '#f4ead8', '#8f1018')[k % 5], -.5, -.5, .5, .5, 0)
+    for i in range(n):
+        for j in range(2):
+            u = (i-(n-1)/2)/n; v = .24-.46*j; e = .30/n; q('#c98a3c', u-e, v+.05, u+e, v+.13); q('#4f8a35', u-e*1.08, v+.02, u+e*1.08, v+.05); q('#5a3018', u-e, v-.03, u+e, v+.02); q('#e0a052', u-e, v-.08, u+e, v-.03); q('#2b2b2d' if k % 5 in (1, 2, 3) else '#ffffff', u-e*.5, v-.16, u+e*.5, v-.12)
 def cafe(M, a, b, H):
     beams(M, -a, a, -b, b, H, 6, ax='z'); r = R
     with M.push(-a+2.0, 0, .3, math.pi/2):                                           # counter: staff at -z (west), guests at +z
         counter(M, -2.6, 2.6, -.36, .36, 1.04, 'tile', MARBLE, (1, 1, 1)); cakes(M, -2.3, -.3, 1.045, .05, r); g = lin('#dfeef0')
         M.quad('glass', (-2.45, 1.04, .30), (-.15, 1.04, .30), (-.15, 1.40, .22), (-2.45, 1.40, .22), g); M.quad('glass', (-2.45, 1.40, .22), (-.15, 1.40, .22), (-.15, 1.41, -.2), (-2.45, 1.41, -.2), g); [M.box('plain', X-.012, 1.04, -.2, X+.012, 1.41, .30, BRASS, 2, 'xXZY') for X in (-2.45, -.15)]
         espresso(M, .75, 1.04, 0.); register(M, 1.75, 1.04, .02); [M.lathe('plain', 2.25, 1.04, z, [(.06, 0), (.07, .16), (.05, .19)], 8, lin(c), 4) for z, c in ((-.15, '#d8b070'), (.05, '#8a5a3a'), (.24, '#e6dcc4'))]
-        M.spot('keeper', .9, 0, -.95, 0, shop='cafe'); M.spot('customer', 1.5, 0, 1.0, math.pi, shop='cafe'); M.spot('customer', -.8, 0, 1.05, math.pi, shop='cafe'); [lamp(M, x, .15, H-.2, 1.0, 'dome', lin('#2f4a3a')) for x in (-1.8, 0, 1.8)]; meta(M, 'cafe', .9, 0, -.95, 0, (-a, 0, -a, a, 3, a), (1.5, 0, 6))
+        M.spot('keeper', .9, 0, -.95, 0, shop='cafe'); M.spot('customer', 1.5, 0, 1.0, math.pi, shop='cafe'); M.spot('customer', -.8, 0, 1.05, math.pi, shop='cafe'); [lamp(M, x, .15, H-.2, 1.0, 'dome', lin('#b5121b')) for x in (-1.8, 0, 1.8)]; meta(M, 'cafe', .9, 0, -.95, 0, (-a, 0, -a, a, 3, a), (1.5, 0, 6))
     with M.push(-a+.02, 0, .3, math.pi/2):
-        shelf(M, -2.6, 2.6, 1.35, 2.75, 0, .26, 3, WOOD, True, lambda x0, x1, y, z, h: goods(M, x0, x1, y, z, h, r, ('jar', 'jar', 'box', 'ceramic'))); M.box('world', -2.6, 0, 0, 2.6, .90, .50, WOOD, VN, 'xXZ'); M.box('plain', -2.6, .90, 0, 2.6, .94, .52, MARBLE, 4, 'xXYZ'); M.solid(-2.6, 0, 0, 2.6, .94, .5); [M.lathe('plain', -2.2+.17*k, .94, .22, [(.03, 0), (.04, .08)], 6, LWHITE, 1) for k in range(12)]
+        M.box('plain', -2.7, 1.62, 0, 2.7, 2.74, .10, lin('#26262a'), 1, 'xXyYZ'); [screen(M, -2.12+1.06*k, 2.18, .98, .92, .115, k) for k in range(5)]; M.box('world', -2.6, 0, 0, 2.6, .90, .50, WOOD, VN, 'xXZ'); M.box('plain', -2.6, .90, 0, 2.6, .94, .52, MARBLE, 4, 'xXYZ'); M.solid(-2.6, 0, 0, 2.6, .94, .5); [M.lathe('plain', -2.2+.17*k, .94, .22, [(.03, 0), (.04, .08)], 6, LWHITE, 1) for k in range(12)]
     n = 0
     for x, z in ((-.9, 2.35), (1.6, 2.35), (4.1, 2.35), (4.35, -2.45), (-1.0, -2.3), (1.6, 0.2)):
         table(M, x, z, 0, 'round' if n % 2 else 'wood', w=.72, d=.72, seed=n); n += 1
-        for s in (-1, 1): chair(M, x+s*.62, z, -s*math.pi/2, 'bistro' if n % 2 else 'wood', [GREEN2, PWOOD][n % 2])
+        for s in (-1, 1): chair(M, x+s*.62, z, -s*math.pi/2, 'bistro' if n % 2 else 'wood', [lin('#e0a81e'), PWOOD][n % 2])
         lamp(M, x, z, H, 1.25, 'bulb')
+    for x in (.35, 2.85):                                                              # terminals: one orders by oneself
+        with M.push(x, 0, b-.02, math.pi): M.box('plain', -.29, 0, 0, .29, 1.72, .14, lin('#2b2b2d'), 3, 'xXYZ'); screen(M, 0, 1.22, .50, .84, .145, 7, 1); M.solid(-.3, 0, 0, .3, 1.75, .2)
     pot(M, a-.45, -b+.45, s=1.25, kind='spiky'); pot(M, a-.45, b-.45, s=1.3, kind='ball'); return [(1.4, -b+.9), (.4, -.9), (-1.9, -1.2), (3.4, -.6), (3.0, 1.2), (.4, 1.3)]
 def restaurant(M, a, b, H):
     beams(M, -a, a, -b, b, H, 5, .18, .22, ax='z'); r = R; cloth = lin('#f7f1e4')
@@ -61,7 +70,7 @@ def wine(M, a, b, H):
         for x in (-2.55, 2.55): M.box('world', x-.09, 0, z-.09, x+.09, H-.26, z+.09, WOOD2, VN, 'xXzZ'); M.solid(x-.09, 0, z-.09, x+.09, H, z+.09); [M.tube('world', (x, H-.95, z), (x+s*.6, H-.26, z), .05, WOOD2, VN, 4) for s in (-1, 1)]
     for sx in (-1, 1):                                                                  # wine racks along both long walls
         with M.push(sx*(a-.02), 0, 0, -sx*math.pi/2):
-            for k in range(5):
+            for k in range(7):
                 x0 = -b+1.0+k*2.55; x1 = x0+2.35
                 if x1 > b-.5: continue
                 shelf(M, x0, x1, .10, 2.55, 0, .34, 6, WOOD, True, None); M.solid(x0, 0, 0, x1, 2.55, .34)
@@ -123,7 +132,7 @@ def visitors(M, a, b, H, houses, org):
     [bench(M, x, z, y, 1.9, back=False) for x, z, y in ((-2.2, 5.0, 0), (2.2, 5.0, 0), (-2.2, 6.3, 0), (2.2, 6.3, 0), (0, -4.3, 0))]
     with M.push(0, 0, b-.02, math.pi): M.box('world', -4.6, 2.1, 0, -2.5, 3.7, .05, WOOD2, VN, 'xXyYZ'); [picture(M, s*3.4, 2.4, 1.6, 1.1, .02, 'sepia', r) for s in (-1, 1)]
     with M.push(0, 0, -b+.02, 0): [picture(M, s*3.35, 1.75, .01, .01) if False else None for s in (-1, 1)]
-    [lamp(M, x, z, H-.3, 1.5, 'globe') for x in (-2.6, 2.6) for z in (-6.4, -2.1, 2.1, 6.4)]; [pot(M, sx*(a-.5), sz*(b-.5), s=1.3, kind='ball') for sx in (-1, 1) for sz in (-1, 1)]; [M.spot('view', x, 0, z, y) for x, z, y in ((-2.75, 0, 1.57), (0, 3.4, 3.14), (2.75, 1, -1.57))]; return [(0, -b+.9), (-.4, -b+3.0), (-3.2, -3.4), (-3.2, 0), (-3.2, 3.6), (0, 3.7), (0, 7.4), (0, b-.9), (3.2, 3.6), (3.2, 0), (3.2, -3.4)]
+    [lamp(M, x, z, H-.3, min(1.5, H-2.5), 'globe') for x in (-2.6, 2.6) for z in (-6.4, -2.1, 2.1, 6.4)]; [pot(M, sx*(a-.5), sz*(b-.5), s=1.3, kind='ball') for sx in (-1, 1) for sz in (-1, 1)]; [M.spot('view', x, 0, z, y) for x, z, y in ((-2.75, 0, 1.57), (0, 3.4, 3.14), (2.75, 1, -1.57))]; return [(0, -b+.9), (-.4, -b+3.0), (-3.2, -3.4), (-3.2, 0), (-3.2, 3.6), (0, 3.7), (0, 7.4), (0, b-.9), (3.2, 3.6), (3.2, 0), (3.2, -3.4)]
 def design(M, a, b, H):
     r = random.Random(21); beams(M, -a, a, -b, b, H, 5, .16, .20)
     with M.push(-a+1.4, 0, -b+2.3, math.pi/2): counter(M, -1.4, 1.4, -.3, .3, 1.0, 'plaster', lin('#d9d4c8'), lin('#e9e2d2')); register(M, .9, 1.0, 0); M.lathe('plain', -.9, 1.0, 0, [(.07, 0), (.10, .10), (.05, .26), (.06, .30)], 9, lin('#8fa8a8'), 1); M.spot('keeper', .2, 0, -.8, 0, shop='design'); M.spot('customer', .4, 0, .9, math.pi, shop='design'); meta(M, 'design', .2, 0, -.8, 0, (-2, 0, -1.4, 7.6, 3, 9), (-3, 0, 9)); [lamp(M, x, .1, H-.2, 1., 'basket') for x in (-.7, .7)]

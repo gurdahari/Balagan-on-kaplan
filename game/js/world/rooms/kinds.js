@@ -8,6 +8,7 @@ import { WORK } from './kinds_work.js';
 import { DESKS } from './kinds_desk.js';
 import { FLOORS } from './kinds_floor.js';
 import { TOWN } from './kinds_town.js';
+import { READY, chain } from './brand.js';
 export const KIND = {
   ...TOWN,
   /** grocer's, open late: till at the window, fridges, shelves to the ceiling, bread, vegetables, ice cream */
@@ -27,7 +28,7 @@ export const KIND = {
     const dx = side === 'L' ? m.x1-.98 : m.x0+.98; m.on('B', dx, 0); K.backdoor(m, 0, 'yard'); m.up(); const s0 = side === 'L' ? m.x0+.45 : dx+.62, s1 = side === 'L' ? dx-.62 : m.x1-.45; if (s1-s0 > .8) { m.on('B', (s0+s1)/2, 0); K.shelf(m, s1-s0, { goods:[['clean'],['dry'],['cereal']], boards:[.14,.60,1.05,1.48], h:1.9, of:'dry' }); m.up(); }
     // near the door
     if (wide && m.gaps[1]) { const G = [...m.gaps].sort((a, b) => a[0]-b[0]), gx = (G[0][1]+G[1][0])/2; if (G[1][0]-G[0][1] > 1.4) { m.at(gx, 0, m.z1-.05, Math.PI); K.greens(m, 3); m.up(); } }
-    K.mat(m, (wa+wb)/2, -.62, Math.min(1.3, wb-wa)); K.camera(m, side === 'L' ? m.x1-.2 : m.x0+.2, m.h, zb+.3); m.on(opp, -.62, 0); K.cooler(m, 0, m.h-.42); m.up();
+    K.mat(m, (wa+wb)/2, -.62, Math.min(1.3, wb-wa)); K.camera(m, side === 'L' ? m.x1-.2 : m.x0+.2, m.h, zb+.3); m.on(opp, -.62, 0); K.cooler(m, 0, m.h-.42); m.up(); if (chain(m)) K.offers(m);
   }
 };
-Object.assign(KIND, EAT, SHOP, WORK, DESKS, FLOORS);
+Object.assign(KIND, EAT, SHOP, WORK, DESKS, FLOORS); for (const k of ['market', ...Object.keys(EAT), ...Object.keys(SHOP)]) READY.add(k);

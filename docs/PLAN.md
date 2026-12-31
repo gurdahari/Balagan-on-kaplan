@@ -125,6 +125,7 @@ Cast (invented): Savta Mazal (falafel kiosk), Dubi Flash (old press photographer
 
 ## Updates of the link, evening of 30 December
 - **22:14 UTC**, version 1798668834-08d7, 304 files, bundle of dd736d7: robot voice out, hero silent, few people speak and by chance, hero runs again after 2 to 4 s, keys J K L U, nobody in walls.
+- **31 December, 02:42 UTC**, version 1798684920-0c8f, 321 files, bundle of 6382e6f: real shops, chains and marks (streets, Azrieli mall, Sarona market), Dizengoff Center from outside, traffic lights with fines, couriers and the courier story `door`, types of Tel Aviv with witty talk, new fighting, human sounds of crowds, typed talk, missions six and seven, an error in one person never stops the picture any more.
 
 ## Wishes of 30 December, 21:45 to 22:40 UTC (owner, in his own words shortened)
 1. No robot voice; the hero does not talk by himself; not everybody one passes talks: chance, as in GTA 6. A ceiling for words in the street stands in `audio/talk.js` (`FULL`).

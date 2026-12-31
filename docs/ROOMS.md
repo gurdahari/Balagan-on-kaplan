@@ -61,6 +61,14 @@ Rows in `data/hours.js`, people moved by `rooms/hours.js`. `HOURS[kind] = [days,
 - `g.rooms.guests = room => ({ ... })` decides who sits there; tables are like those of `dining.js` (`own` = in use by somebody else).
 - `g.life.first` gets the deeds of the nearest place in the room for the wheel.
 
+## Real names inside (`rooms/brand.js`, `kit_brand.js`, `data/goods_real.js`)
+- `room.br` = what `look(unit)` of `world/signs.js` knows about the shop. Two sorts: a **chain** (`data/brands.js`, has `in` = floor, wall, counter, shelf, uniform, accent) and a **single place** (`data/fronts.js`, only its sign; `br.one`). `chain(m)` tells which.
+- A chain takes everything from its row: floor and walls (`walls`), counter (`bench`: wood, steel when the colour is a grey, else paint), shelves (`shelves`), heads of the shelves and lamps (`strong`), clothes of the staff (`clothes`). A single place keeps the look of its trade and gets its own letters over the counter, its own colour on aprons, lamps and boards.
+- The mark: `mark(m, x, y, w, h)` in the kind of light of the front (box, neon, lit letters, paint); `crest` over a counter, `finish` on the back wall when nothing else in the room shows it (`m.crests`).
+- Quick food of chains (`QUICK` in `lay.js`): `K.screens` over the counter (lists and pictures from `GOODS[brand]`), `K.passline` = steel line with griddle, fryers, drinks and a warm shelf, `K.promo` lit pictures on the wall, `K.kiosk` = column one orders at (`COLUMN`: which chains have it; spot `kiosk`, order, wait for the number, collect at the counter: `act.js`). Food is drawn by `DRAW` / `WHICH` in `kit_brand.js`; a new thing on a card that should have a picture needs a word in `WHICH`.
+- Goods and prices: `REAL` by brand, `SHELF` by kind of shelf; `~` = usual price, no source of the chain. Everything goes back to invented names with `BRANDS.real = false`.
+- Bars: `TAP` in `kit_eat.js` = beers with label and colour, `barside(..., { taps:[...], pints:true })`, `K.beersign`. `rooms/noise.js` = what a full place sounds like: number of guests and the hour (`life(room)`), a song in bars (files of the radio), muffled in front of the door.
+
 ## A new kind of shop
 1. `game/data/shops.js`: the kind with the fronts it may have. `game/data/rooms.js`: `SIZE`, `HOURS`, `GOODS` (name, price, group of the picture), sentences in `SAY`.
 2. A generator in `kinds_*.js`: `KIND.x = function *(m) { const s = dress(m, [...]), ...; yield; ... }`. First back door and till (`yard`, `till`), then the pieces with `m.put(() => ...)`, which takes a piece back when it stands in something or closes a way. Needed: the spots `keep` and `till`, and at least one place with something to do (`m.spot('do', x, z, yaw, { do:'haircut' })`).
@@ -68,6 +76,7 @@ Rows in `data/hours.js`, people moved by `rooms/hours.js`. `HOURS[kind] = [days,
 
 ## Tests
 - `node tools/rooms/walk.mjs [0/3] [-all] [-v] [-k] [id ...]` without a browser: a body like the player's walks from the pavement through every door, five steps towards the counter and out again, among the real walls, trees, posts and tables. All 976 in three minutes.
+- `node tools/test/feet.mjs [0/3] [--at=x,z] [--hours=13,20.5] [-v]` goes to a door every 60 m of the whole city without a browser and counts people whose feet are more than 0.25 m above (or under) what one can walk on, and people who stand still in a table, a bench or a counter. Must end with three zeros.
 - `tools/test/scripts/shopdoors.js` the same with the real player in the running game, one quarter of the city after the other (head of the file tells how); also with `tools/test/nogl.mjs`, without a browser.
 
 ## Kinds

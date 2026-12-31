@@ -6,8 +6,10 @@ import { lang } from '../core/i18n.js';
 import { GR } from '../phys/world.js';
 import { PropGeo } from '../actors/bodies.js';
 import { gendered } from '../actors/people.js';
-import { Signs, signsReady } from './signs.js';
+import { Signs, signsReady, marksReady } from './signs.js';
+import { BRANDS } from '../../data/brands.js';
 import * as D from '../../data/mall.js';
+import { LM } from '../../data/wallsigns.js';
 const any = L => L[Math.floor(Math.random()*L.length)], tr = o => o[lang() === 'en' ? 'en' : 'he'], rgb = h => [1,3,5].map(i => (parseInt(h.slice(i, i+2), 16)/255)**2.2);
 const CAP = { low:70, medium:150, high:230, ultra:310 }, FAR = { low:46, medium:60, high:76, ultra:92 }, VS = .5, UB = { value:0 };
 const BAGS = [[.92,.90,.86],[.10,.10,.12],[.72,.12,.12],[.12,.30,.52],[.86,.62,.18],[.55,.70,.62],[.86,.52,.62]];
@@ -56,13 +58,15 @@ class Place {
     // seats that look at the same table belong together
     this.tables = []; const free = new Set(this.seats); for (const s of this.seats) { if (!free.has(s)) continue; free.delete(s); const tx = s.x+Math.sin(s.yaw)*.62, tz = s.z+Math.cos(s.yaw)*.62, T = { s:[s], x:s.x, y:s.y, z:s.z, i:this.tables.length }; for (const q of free) if (Math.abs(q.y-s.y) < .3 && (dist2(q.x+Math.sin(q.yaw)*.62, q.z+Math.cos(q.yaw)*.62, tx, tz) < .55 || dist2(q.x, q.z, s.x, s.z) < .9 && Math.abs(wrap(q.yaw-s.yaw)) < .4) && T.s.length < 4) { T.s.push(q); free.delete(q); } T.u = hash(T.i*7+3, id.length); this.tables.push(T); }
     let b = [1e9,1e9,1e9,-1e9,-1e9,-1e9]; for (const s of [...S, ...this.net.P.map(p => ({ x:p[0], y:p[1], z:p[2] }))]) b = [Math.min(b[0], s.x), Math.min(b[1], s.y), Math.min(b[2], s.z), Math.max(b[3], s.x), Math.max(b[4], s.y), Math.max(b[5], s.z)]; this.box = b; const far = m.parts.find(p => p.indoor)?.far || 135, add = o => { this.g.R.scene.add(o); L.parts.push({ o, near:0, far }); };
-    if (this.stairs.length) add(belts(this.stairs)); signsReady.then(() => { for (const o of this.letters()) add(o); }); this.brain = (p, dt, near) => this.mind(p, dt, near); this.flee = p => { p.seg = p.way = null; };
+    if (this.stairs.length) add(belts(this.stairs)); Promise.all([signsReady, marksReady]).then(() => { for (const o of this.letters()) add(o); }); this.brain = (p, dt, near) => this.mind(p, dt, near); this.flee = p => { p.seg = p.way = null; };
   }
   sells(s) { const k = this.kinds[s.shop]; return D.STALL[s.shop] || (k === 'stall' ? s.shop : k || s.shop || 'any'); }
-  /** the names of the shops on their empty boards */
+  /** the names of the shops on their empty boards; s.brand = mark of a real business (data/brands.js) */
   letters() {
     if (!Signs.ok) return []; const S = new Signs(), L = this.L, m = L.meta, N = Object.fromEntries((m.shops || []).map(s => [s.id, s])); (m.signs || []).forEach((s, i) => {
-      const q = N[s.shop], kind = q?.kind, shut = /^closed/.test(s.shop), soon = /^soon/.test(s.shop); let he = s.text_he ?? q?.he, en = s.text_en ?? q?.en; if (shut || soon) { const T = shut ? D.SHUT : D.SOON; he = T[Math.floor(hash(i, 5)*T.length)]; en = ''; } if (!he && !en) return; const u = hash(i, 9), F = D.FONT[kind === 'stall' ? 'stall' : kind] || D.FONT.any, font = s.shop === 'info' || s.shop === 'mall' || shut || soon ? 'heebo' : F[Math.floor(hash(i, 2)*F.length)], fg = rgb(s.fg), P = [s.x+L.x, s.y+L.h, s.z+L.z, s.yaw, s.shop === 'info' && s.h < .3 ? .006 : .014], lit = s.lit ? 4 : 1; const latin = en && he && !shut && u < .16; const two = he && en && he !== en && s.h > .40 && !latin, H = s.h*(two ? .50 : .56), W = s.w*.90;
+      const q = N[s.shop], kind = q?.kind, he = s.text_he ?? q?.he, en = s.text_en ?? q?.en, P = [s.x+L.x, s.y+L.h, s.z+L.z, s.yaw, s.shop === 'info' && s.h < .3 ? .006 : .014], lit = s.lit ? 4 : 1, b = BRANDS.real && BRANDS.list[s.brand];
+      if (b) { const ink = Signs.hex(b.ink), h = Math.min(s.h > .6 ? s.h-.16 : s.h*.80, (s.w-.16)/(Signs.ratio(b.logo) || 1)); if (Signs.has(b.logo) && !b.sub) S.logo(P, b.logo, 0, -h/2, h, s.w, lit, b.mono ? ink : [1,1,1]); else { P[1] -= s.h/2; S.mark(P, b, s.h, s.w-.12, lit, ink); } return; }
+      if (!he && !en) return; const u = hash(i, 9), F = D.FONT[kind] || D.FONT.any, font = s.shop === 'info' || s.shop === 'mall' ? 'heebo' : F[Math.floor(hash(i, 2)*F.length)], fg = rgb(s.fg), latin = en && he && u < .16, two = he && en && he !== en && s.h > .40 && !latin, H = s.h*(two ? .50 : .56), W = s.w*.90;
       S.text(P, font, latin ? en : he || en, 0, two ? -s.h*.10 : -H/2, H, W, fg, lit); if (two) S.text(P, 'assistant', en.toUpperCase(), 0, -s.h*.37, s.h*.15, W*.8, fg, lit); }); return S.build(1);
   }
   // ------------------------------------------------------------------ who is here
@@ -165,7 +169,9 @@ class Place {
 // ------------------------------------------------------------------ all places
 export class Inside {
   constructor(g) {
-    this.g = g; this.clock = 0; this.k = 0; this.quiet = 0; this.cry = 0; this.t = 0; this.gear(); this.places = g.landmarks.list.filter(L => D.PLACES[L.id] && L.meta.spots?.length).map(L => new Place(this, L)); for (const L of g.landmarks.list) if (!D.PLACES[L.id] && L.meta.stairs?.length) { const o = belts(L.meta.stairs.map(r => new Stair(r, L))); g.R.scene.add(o); L.parts.push({ o, near:0, far:135 }); }
+    this.g = g; this.clock = 0; this.k = 0; this.quiet = 0; this.cry = 0; this.t = 0; this.gear(); this.places = g.landmarks.list.filter(L => D.PLACES[L.id] && L.meta.spots?.length).map(L => new Place(this, L));
+    Promise.all([signsReady, marksReady]).then(() => { for (const L of g.landmarks.list) if (LM[L.id] && Signs.ok) { const S = new Signs(); for (const w of LM[L.id]) S.wall(w.x+w.n[0]*.03, L.h+w.h, -w.y-w.n[1]*.03, Math.atan2(w.n[0], -w.n[1]), w); for (const o of S.build()) { g.R.scene.add(o); L.parts.push({ o, near:0, far:160 }); } } });
+    for (const L of g.landmarks.list) if (!D.PLACES[L.id] && L.meta.stairs?.length) { const o = belts(L.meta.stairs.map(r => new Stair(r, L))); g.R.scene.add(o); L.parts.push({ o, near:0, far:135 }); }
     g.on('harm', e => { if (e.by !== 'player') return; const q = this.of(e.p); if (q) q.alarm(e.p.x, e.p.y ?? g.player.pos.y, e.p.z); }); g.on('bump', (p, a) => { if (p.home && Math.random() < .6) p.speak(any(D.BUMPED), 2000); });
   }
   get n() { let n = 0; for (const q of this.places) n += q.list.length; return n; }

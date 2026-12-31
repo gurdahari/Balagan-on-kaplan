@@ -2,12 +2,13 @@
 import { Shape, S } from './shape.js';
 import { GOODS, lin } from './mat.js';
 import { rng, clamp } from '../../core/util.js';
+import { brand, walls, chain } from './brand.js';
 export const FT = .16, CELL = .25;
 const G0 = new Shape(52000, 120000), L0 = new Shape(6000, 12000);
 export class Make {
   /** n = which attempt: another number gives another layout of the same shop */
   constructor(p, e, q = 1, n = 0) {
-    this.p = p; this.e = e; this.q = q; this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.ft = Math.max(FT, ...p.holes.map(k => k.F.ft || 0)); this.z1 = -this.ft; this.z0 = -p.d; this.r = rng(e.id*13+5+n*7919);
+    this.p = p; this.e = e; this.q = q; this.br = brand(e); this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.ft = Math.max(FT, ...p.holes.map(k => k.F.ft || 0)); this.z1 = -this.ft; this.z0 = -p.d; this.r = rng(e.id*13+5+n*7919);
     this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = (k.F.gap || k.F.doors.flatMap(d => [d[0], d[1]])).map(v => k.x+v*k.sx); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
   }
   pick(a) { return a[Math.floor(this.r()*a.length)]; }
@@ -23,6 +24,8 @@ export class Make {
   spot(name, x, z, yaw = 0, o = {}) { const c = this.g.world(x, o.y || 0, z), s = { name, x:c[0], y:c[1], z:c[2], yaw:this.yaw+yaw, ...o }; this.spots.push(s); return s; }
   /** letters: x y = middle of the line, z = in front of the surface, H = height of the letters */
   text(s, x, y, z, H, o = {}) { const c = this.g.world(x, y, z); this.words.push([c[0], c[1]-H/2, c[2], this.yaw, s, o.font || 'heebo', H, o.max || 9, lin(o.col || '#222222'), o.st ?? 1]); return this; }
+  /** the mark of a brand, like text(): H = its height, o.max = widest, o.flat = only its shape in the colour o.col */
+  logo(id, x, y, z, H, o = {}) { const c = this.g.world(x, y, z); this.words.push([c[0], c[1]-H/2, c[2], this.yaw, id, null, H, o.max || 9, lin(o.col || '#ffffff'), o.st ?? 1, !!o.flat]); return this; }
   // ------------------------------------------------------------------ trying out
   /** builds a piece and keeps it only when it stands in nothing else and everything stays within reach of the doors; returns whether it stayed */
   put(f) {
@@ -54,6 +57,7 @@ export class Make {
   // ------------------------------------------------------------------ shell
   /** o = { floor, wall, ceil:[surface, colour], skirt:colour, dado:[height, surface, colour], sides:{ L|R|B:[surface, colour] } } */
   shell(o) {
+    if (chain(this)) o = walls(this.br, o);
     const { g, x0, x1, z0, h, d, w } = this, C = .6, wall = (s, f) => { const q = o.sides?.[s] || o.wall, D = o.dado && !o.sides?.[s] ? o.dado : null, y = D ? D[0] : 0; g.use(q[1], q[0]); f(y, h); if (D) { g.use(D[2], D[1]); f(0, y); } };
     g.use(o.floor[1], o.floor[0]).field(x0, 0, 0, w, 0, 0, 0, 0, -d, C); g.use(o.ceil[1], o.ceil[0]).field(x0, h, -d, w, 0, 0, 0, 0, d, C*1.25);
     wall('L', (a, b) => g.field(x0, a, 0, 0, 0, -d, 0, b-a, 0, C)); wall('R', (a, b) => g.field(x1, a, -d, 0, 0, d, 0, b-a, 0, C)); wall('B', (a, b) => g.field(x0, a, -d, w, 0, 0, 0, b-a, 0, C));

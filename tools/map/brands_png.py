@@ -5,7 +5,7 @@ import glob, io, os, re, sys
 import numpy as np, resvg_py
 from PIL import Image
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logos/'); BIG = 1100
-FIELD = set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm superpharm.s pelephone sunglasshut swarovski victoriassecret celio hasbro illy milka twix bounty budweiser tictac nescafe jackdaniels tommy loccitane leumi levis tenbis dan xiaomi ikea amex lego kfc.s toblerone snickers smirnoff kitkat elite prigat osem danone haribo doritos pepsi pizzahut converse bathbodyworks cinnabon lime lime.s paz meieden tapuchips telma elitecoffee elitearak maccabeer goldstar goldstarhe hot bamba bissli xl lotto'.split())      # marks with their own field: in the white version the white parts become holes
+FIELD = set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm superpharm.s pelephone sunglasshut swarovski victoriassecret celio hasbro illy milka twix bounty budweiser tictac nescafe jackdaniels tommy loccitane leumi levis tenbis dan xiaomi ikea amex lego kfc.s toblerone snickers smirnoff kitkat elite prigat osem danone haribo doritos pepsi pizzahut converse cibus bathbodyworks cinnabon lime lime.s paz meieden tapuchips telma elitecoffee elitearak maccabeer goldstar goldstarhe hot bamba bissli xl lotto'.split())      # marks with their own field: in the white version the white parts become holes
 def sources():
     r = {}
     for f in sorted(glob.glob(D+'src/*'))+sorted(glob.glob(D+'*.svg')): r[os.path.splitext(os.path.basename(f))[0]] = f
