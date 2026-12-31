@@ -77,9 +77,9 @@ export class Facades {
     /** part on the wall of face f at t metres from its left end, y above the door, `out` in front of the wall */
     const wall = (f, name, t, y, sx = 1, sy = 1, sz = 1, c = 0, out = 0, st = 0) => { const p = on(f, t, out); put(name, p[0], y, p[1], Math.atan2(p[2], p[3]), sx, sy, sz, c, st); };
     for (const f of P.F) {
-      if (f.ri > 0 && (f.L < 6 || !f.cols)) continue; group(f); const n = f.cols, W = f.W, us = W/3.2, q = rng(B.id*911+f.k*131+3), C = f.cells, street = f.role === 2, yard = !street, busy = B.shops && street, pil = !!lob && f.ri === 0;
-      if (n) for (let k = 0; k < P.R; k++) for (let c = 0; c < n; c++) {
-        if (!k && pil) continue; const o = (k*n+c)*4, tile = C[o]&63, mir = C[o]&64, bal = C[o]&128, y = k ? B.gf+(k-1)*B.fh : 0, vs = (k ? B.fh : Math.min(B.gf, 3.2))/3.2, h = hash(B.id*31+k*97+c*7, f.k*13+1), h2 = hash(B.id*17+k*61+c*11, f.k*7+5), h3 = hash(B.id*23+k*41+c*5, f.k*3+2), mid = (c+.5)*W, w = X[tile]?.open[0]?.r;
+      if (f.ri > 0 && (f.L < 6 || !f.cols)) continue; group(f); const n = f.cols, W = f.W, us = W/3.2, q = rng(B.id*911+f.k*131+3), C = f.cells, street = f.role === 2, yard = !street, busy = B.shops && street, pil = !!lob && f.ri === 0, over = t => pil || !!f.over && f.over.some(o => t > o[0]-.15 && t < o[1]+.15);   // over: nothing of the wall reaches the ground here
+      if (n) for (let k = 0, R = f.arc ? 1 : P.R; k < R; k++) for (let c = 0; c < n; c++) {
+        if (!k && (pil || f.no?.[c])) continue; const o = (k*n+c)*4, tile = C[o]&63, mir = C[o]&64, bal = C[o]&128, y = k ? B.gf+(k-1)*B.fh : 0, vs = (k ? B.fh : Math.min(B.gf, 3.2))/3.2, h = hash(B.id*31+k*97+c*7, f.k*13+1), h2 = hash(B.id*17+k*61+c*11, f.k*7+5), h3 = hash(B.id*23+k*41+c*5, f.k*3+2), mid = (c+.5)*W, w = X[tile]?.open[0]?.r;
         if (w && !bal && B.house && (tile && tile < 4 || tile > 8 && tile < 13)) {
           const x0 = (mir ? 3.2-w[2] : w[0])*us, x1 = (mir ? 3.2-w[0] : w[2])*us, wy = y+w[1]*vs, ww = x1-x0, wh = (w[3]-w[1])*vs, cx = c*W+(x0+x1)/2, s = ww < .95 ? 'n' : ww < 1.45 ? 's' : 'm', ow = { n:.6, s:1.2, m:1.6 }[s], sx = ww/ow, sy = wh/1.2;
           wall(f, 'win_sill_'+s, cx, wy-.01, sx, 1, 1.25);
@@ -98,12 +98,13 @@ export class Facades {
         else if (tile === 26 && k) X[26].out.filter(v => v.k === 'box').forEach((v, i) => { if (!(C[o+1] & (v.r[1] > 1 ? 1 : 2))) wall(f, cooler(hash(B.id+k*7+c*13, i+57)), (c+(mir ? 3.2-(v.r[0]+v.r[2])/2 : (v.r[0]+v.r[2])/2)/3.2)*W+(h-.5)*.05, y+v.r[1]*vs-.02, .98, 1, .95); });
         if (!k && tile === 52) wall(f, 'electric_cabinet', c*W+.62*us, 0);
       }
+      if (f.arc) { yield; continue; }
       if (n && (B.house || B.era === 'office')) { // runs over the full height
-        const lift = pil ? B.gf : 0, run = (name, t, from = lift, to = B.h-B.par) => { const z = to-from, m = Math.max(1, Math.round(z/3.2)), s = z/m/3.2; for (let i = 0; i < m; i++) wall(f, name, t, from+i*z/m, 1, s, 1); }, edge = f.L > 4.5, covered = t => { const c = f.T[clamp(Math.floor(t/W), 0, n-1)]; return c === 'b' || c === 's'; };
+        const lift = t => over(t) ? B.gf-(f.over ? .5 : 0) : 0, run = (name, t, from = lift(t), to = B.h-B.par) => { const z = to-from, m = Math.max(1, Math.round(z/3.2)), s = z/m/3.2; for (let i = 0; i < m; i++) wall(f, name, t, from+i*z/m, 1, s, 1); }, edge = f.L > 4.5, covered = t => { const c = f.T[clamp(Math.floor(t/W), 0, n-1)]; return c === 'b' || c === 's'; };
         if (edge && (yard || !clean && q() < .55)) { const t = q() < .5 ? .28 : f.L-.38; if (!covered(t)) run('pipe_drain', t); if (yard && f.L > 9 && q() < .6) { const u = Math.round(f.L/2/W)*W+.12; if (!covered(u-.3) && !covered(u+.3)) run('pipe_drain', u); } }
-        if (yard && !gasDone && edge && !B.army && q() < .8) { const t = f.L > 8 ? W*Math.round(n*.5)-.25 : f.L*.7; if (!covered(t)) { run('pipe_gas', t); gasDone = true; if (old && !pil && door?.f !== f) wall(f, 'gas_tanks', t+(t > f.L/2 ? -1 : 1), 0); } }
+        if (yard && !gasDone && edge && !B.army && q() < .8) { const t = f.L > 8 ? W*Math.round(n*.5)-.25 : f.L*.7; if (!covered(t)) { run('pipe_gas', t); gasDone = true; if (old && !over(t) && door?.f !== f) wall(f, 'gas_tanks', t+(t > f.L/2 ? -1 : 1), 0); } }
         if (!clean && edge && q() < (yard ? .7 : .35)) { const t = (1+Math.floor(q()*Math.max(1, n-1)))*W+.1; if (t < f.L-.2 && !covered(t-.25) && !covered(t+.25)) run('pipe_bundle', t); }
-        if (!B.pres && old && edge && q() < .7) { const t = clamp(q()*f.L, .2, f.L-.2); if (!covered(t)) { run('cable_run', t, Math.max(lift, 2.4)); wall(f, 'cable_box', t, Math.max(lift, 2.4)+.2); } }
+        if (!B.pres && old && edge && q() < .7) { const t = clamp(q()*f.L, .2, f.L-.2); if (!covered(t)) { run('cable_run', t, Math.max(lift(t), 2.4)); wall(f, 'cable_box', t, Math.max(lift(t), 2.4)+.2); } }
         if (street && f.ri === 0 && !pil && !busy && q() < .22) wall(f, 'meter_box', .55, 1.0);
         if (!clean && !B.pres && B.f > 2 && q() < .22) wall(f, 'satdish', clamp(W*(1+Math.floor(q()*n))-.2, .5, f.L-.5), B.gf+B.fh*(P.R-2)+.4);
         if (yard && !B.army && q() < .07 && f.L > 5 && !pil) wall(f, 'bougainvillea_wall', f.L*.5, 0, 1.2, 1.1, 1);
