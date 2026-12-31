@@ -88,7 +88,9 @@ def heights(Z):
     dw = dist(sea.union(Z['basin']))                                                     # inland of the water line
     dl = dist(unary_union([Z['land'], Z['sand'], Z['rock'], Z['quay']])); dr = dist(Z['rock']); z['sand'] = np.interp(dw, *SAND); bed = -np.interp(dl, *BED); z['sea'] = np.maximum(bed, np.where(dr < 12, -.35-.6*dr, -99)); z['basin'] = np.full(GX.shape, BASIN); z['land'] = zl
     out = dist(sea.union(Z['sand']).union(Z['basin'])); wide = out > 0; g = dist(Z['land'].union(Z['quay'])); t = out/np.maximum(out+g, .1); mound = -.35+np.minimum(out*.46, 3.0)+rnd*.2; edge = -.35+t*(np.where(dist(Z['quay']) < dist(Z['land']), QUAY, zl)+.35)+rnd*.12*(t < .9); z['rock'] = np.maximum(np.where(g < 14, edge, mound), np.where(Z_near(Z['sand']), z['sand']-.05, -9)); z['rock'] = np.maximum(z['rock'], z['sea'])
-    z['quay'] = QUAY+(zl-QUAY)*np.exp(-dist(Z['land'])/9.); z['pier'] = np.full(GX.shape, PIER); z['deck'] = np.full(GX.shape, ATARIM); return L, z, w
+    z['quay'] = QUAY+(zl-QUAY)*np.exp(-dist(Z['land'])/9.); z['pier'] = np.full(GX.shape, PIER); z['deck'] = np.full(GX.shape, ATARIM)
+    s, q = (GX+1501)*-.894+(GY-1407)*.447, np.abs((GX+1501)*.447+(GY-1407)*.894); k = (1-smooth(s, 1, 22))*(1-smooth(q, 14, 26)); z['deck'] += (np.clip(zl, ATARIM-1.6, ATARIM)-ATARIM)*k          # the tongue towards Ben Gurion boulevard comes down to the pavement of HaYarkon: everywhere else the edge is 1 to 1.5 m high and nobody gets up
+    return L, z, w
 def Z_near(g): return dist(g) < 5
 def run():
     Z = zones(); L, z, w = heights(Z); T = z['sea'].copy()                               # one height per node: the zone in which it lies
