@@ -104,10 +104,16 @@ export class Field {
     this.b = up(b.b, m.kb); this.t = up(b.t, m.kt); this.d = up(b.d, m.kd); this.a = up(b.a, 255);
     const n = NU*NV, H = new Uint16Array(n*4), f = THREE.DataUtils.toHalfFloat; for (let i = 0; i < n; i++) { H[i*4] = f(this.b[i]); H[i*4+1] = f(this.t[i]); H[i*4+2] = f(clamp(this.a[i])); H[i*4+3] = f(this.d[i]); }
     const t = this.tex = new THREE.DataTexture(H, NU, NV, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
-    // lowest and highest bed of squares of 16 m and up, to know where there is water
+    this.squares();
+  }
+  /** lowest and highest bed of squares of 16 m and up, to know where there is water */
+  squares() {
+    const NU = this.nu, NV = this.nv;
     this.pyr = []; const k0 = 16; let w = Math.ceil((this.u1-this.u0)/k0)+1, h = Math.ceil((this.v1-this.v0)/k0)+1, lo = new Float32Array(w*h).fill(1e9), hi = new Float32Array(w*h).fill(-1e9); this.pu = Math.floor(this.u0/k0)*k0; this.pv = Math.floor(this.v0/k0)*k0; w++; h++; lo = new Float32Array(w*h).fill(1e9); hi = new Float32Array(w*h).fill(-1e9);
     for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const u = this.u0+i*this.s-this.pu, v = this.v0+j*this.s-this.pv, z = this.b[j*NU+i]; for (const a of [Math.floor(u/k0), Math.floor((u-.01)/k0)]) for (const c of [Math.floor(v/k0), Math.floor((v-.01)/k0)]) { const o = Math.max(0, c)*w+Math.max(0, a); if (z < lo[o]) lo[o] = z; if (z > hi[o]) hi[o] = z; } } this.pw = w; this.ph = h; this.lo = lo; this.hi = hi;
   }
+  /** the bed is the ground of the game (city.T) wherever there is one; a few rows per step */
+  *settle(city) { const { nu, nv, s, b, tex } = this, H = tex.image.data, f = THREE.DataUtils.toHalfFloat, p = [0, 0]; for (let j = 0; j < nv; j++) { for (let i = 0; i < nu; i++) { this.xz(this.u0+i*s, this.v0+j*s, p); if (!city.inPlay(p[0], p[1], -6)) continue; const k = j*nu+i, h = city.T(p[0], p[1])-LEVEL; b[k] = h; H[k*4] = f(h); } if (j%48 === 47) yield; } tex.needsUpdate = true; this.squares(); }
   uv(x, z, o = [0, 0]) { const p = x-this.o[0], q = -z-this.o[1]; o[0] = p*this.eu[0]+q*this.eu[1]; o[1] = p*this.ev[0]+q*this.ev[1]; return o; }
   xz(u, v, o = [0, 0]) { o[0] = this.o[0]+u*this.eu[0]+v*this.ev[0]; o[1] = -(this.o[1]+u*this.eu[1]+v*this.ev[1]); return o; }
   get(A, u, v) { let i = (u-this.u0)/this.s, j = (v-this.v0)/this.s; i = i < 0 ? 0 : i > this.nu-1.001 ? this.nu-1.001 : i; j = j < 0 ? 0 : j > this.nv-1.001 ? this.nv-1.001 : j; const a = i|0, c = j|0, k = c*this.nu+a, f = i-a, g = j-c; return (A[k]*(1-f)+A[k+1]*f)*(1-g)+(A[k+this.nu]*(1-f)+A[k+this.nu+1]*f)*g; }
@@ -119,6 +125,7 @@ export class Field {
 const QQ = [0, 0], RG = [0, 0];
 export class Sea {
   static async load() { const [f, w, s] = await Promise.all([loadPack(FILES+'field.pack.json'), loadBitmap(FILES+'water.webp'), loadBitmap(FILES+'sand.webp')]); return { f, w, s }; }
+  static uniforms = SU;
   constructor(g, a) {
     this.g = g; const R = g.R, q = R.preset, F = this.f = new Field(a.f), T = b => { const t = new THREE.Texture(b); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = R.q.aniso; t.needsUpdate = true; return t; };
     SU.sF.value = F.tex; SU.sT.value = T(a.w); SU.sS.value = T(a.s); SU.sG.value.set(F.u0, F.v0, 1/F.s, 0); SU.sZ.value.set(1/F.nu, 1/F.nv); SU.sE.value.set(...F.eu, ...F.ev); SU.sO.value.set(F.o[0], F.o[1], F.r0);
@@ -129,6 +136,7 @@ export class Sea {
       const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms:uni, defines:{ ...defs, ...(clear ? { CLEAR:1 } : {}) }, vertexShader:VS.replace('precision highp float;', 'precision highp float; uniform float uTime;\n'+HASH+SEA_GLSL), fragmentShader:FS.replace('uniform vec3 zen', pars+'\nuniform vec3 zen'), side:THREE.DoubleSide, transparent:clear, premultipliedAlpha:clear, blending:clear ? THREE.CustomBlending : THREE.NormalBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor, polygonOffset:clear, polygonOffsetFactor:-1, polygonOffsetUnits:-2, extensions:{ derivatives:true } })); m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = clear ? 2 : 0; m.at = at; m.max = max; m.name = clear ? 'sea shallow' : 'sea'; group.add(m); return m; };
     this.deep = sheet(false, 420); this.clear = sheet(true, 260); R.scene.add(group); this.fr = new THREE.Frustum(); this.pm = new THREE.Matrix4(); this.sp = new THREE.Sphere();
   }
+  settle(city) { return this.f.settle(city); }
   /** fits the pieces of the sheet to what the eye sees */
   pick(cam) {
     const F = this.f, p = cam.position, e = F.uv(p.x, p.z), D = this.deep, C = this.clear; this.eye.value.set(e[0], e[1], p.y-LEVEL); this.pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.pm); let nd = 0, nc = 0; const h = p.y-LEVEL, K = this.k, sp = this.sp, pl = this.fr.planes, c = sp.center, xz = [0, 0], dA = D.at.array, cA = C.at.array;
