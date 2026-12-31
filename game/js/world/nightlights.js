@@ -5,7 +5,7 @@ import { sub } from '../render/multi.js';
 import { KINDS } from '../../data/shops.js';
 const M2 = 2, SIDE = 256, C = SIDE/M2, REACH = 44, STEP = 64;                 // metres per pixel of the maps, side of a quarter in metres and pixels, radius of the widest lamp
 /** how strong a lamp is from its foot to its edge */
-const FALL = Float32Array.from({ length:STEP+1 }, (_, i) => Math.pow(1-i/STEP, 1.6)*.5);
+const FALL = Float32Array.from({ length:STEP+1 }, (_, i) => { const f = d => Math.pow(1+(d/.36)**2, -1.5); return (f(i/STEP)-f(1))/(1-f(1))*.68; });
 /** many lamps close together brighten the street less and less, like the eye sees it */
 const EYE = Uint8Array.from({ length:256 }, (_, i) => { const v = i/127.5; return Math.min(255, 255*1.12*v/(v+.74)); });
 const LAMP = { white:[23, [196,180,150]], warm:[20, [190,128,66]], small:[12, [150,116,74]], tall:[44, [205,198,180]], stop:[8, [190,190,180]], shop:[8, [150,122,86]], eat:[8, [92,66,39]], shut:[7, [75,60,42]], arc:[6.5, [118,96,66]] };

@@ -105,8 +105,10 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
    vec3 bounce=uGround*uSunCol*((1.-up)*(.32+.68*vis)+up*(1.-vis)*.62)*.42;   /* light that comes back from the street and, where houses take the sky away, from their walls */ 
    { vec3 sk=reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse=sk*vis+material.diffuseColor*bounce*RECIPROCAL_PI*3.; } 
    reflectedLight.indirectSpecular*=mix(vis*vis,1.,smoothstep(.25,.0,material.roughness)*.55)*mix(.35,1.,vis);
-   if(uLampK>.001){ vec3 L=LAMP_AT(muv); L*=L; float fall=exp(-max(gH-1.,0.)*.16)*mix(1.,.25,smoothstep(1.6,3.,-gH)); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.45+.55*up)*RECIPROCAL_PI*3.;
-    vec3 rv=reflect(-geometryViewDir,geometryNormal); float gl=pow(max(dot(rv*mat3(viewMatrix),vec3(0.,1.,0.)),0.),mix(28.,3.,material.roughness))*(1.-material.roughness); reflectedLight.indirectSpecular+=L*uLampK*gl*fall*.8*material.specularColor*4.; }
+   if(uLampK>.001){ vec3 L=LAMP_AT(muv),lw=vec3(.34); vec2 le=3.*uMapR.zw; float l0=dot(L,lw); /* the map of the lamps is brighter towards the lamp: its slope tells where the light comes from */
+    vec2 lg=(vec2(dot(LAMP_AT(muv+vec2(le.x,0.)),lw),dot(LAMP_AT(muv+vec2(0.,le.y)),lw))-l0)*2./(l0+.03); lg*=min(1.,1.5/max(length(lg),1e-4)); vec3 ld=normalize(vec3(lg.x,1.,lg.y)); L*=L;
+    float fall=exp(-max(gH-1.,0.)*.16)*mix(1.,.25,smoothstep(1.6,3.,-gH)),lk=max(dot(gWN,ld)*.8+.2,0.)/max(ld.y,.5); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.17+.13*up+.70*min(lk,1.9))*RECIPROCAL_PI*3.;
+    vec3 rv=reflect(-geometryViewDir,geometryNormal); float gl=pow(max(dot(rv*mat3(viewMatrix),ld),0.),mix(28.,3.,material.roughness))*(1.-material.roughness); reflectedLight.indirectSpecular+=L*uLampK*gl*fall*.8*material.specularColor*4.; }
    #ifdef ROOMY
    }
    #endif
