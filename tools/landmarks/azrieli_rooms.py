@@ -2,6 +2,7 @@
 PUB[l] public area, VOID[l] openings in the floor of level l, UNITS[l] shops placed along lines, checked against the outer walls and against each other."""
 from azrieli_plan import *
 from furniture import WOODL, WOODM, WOODD
+from real_shops import real, AZRIELI
 Z = {1: L1, 2: L2, 3: L3, 4: L4}; S30 = rad(30); HP = 4.4                                                  # HP = height of the public ceilings
 def sw(s, n): return (.8660254*s-.5*n, .5*s+.8660254*n)                                                    # frame of the south-west promenade: s along (to the rotunda), n to the north-west
 def se(d, n): return (.8660254*d+.5*n, -.5*d+.8660254*n)                                                    # frame of the south-east wing: d along (away from the rotunda), n to the north-east
@@ -34,7 +35,7 @@ OUT = {l: OUT[min(l, 2)].difference(TOWERS.buffer(.40)).difference(CUBEP.buffer(
 UNITS = {1: [], 2: [], 3: []}; FRONT = {1: [], 2: [], 3: []}                                               # FRONT = parts of the boundary of PUB that are not closed with a wall
 def place(l, a, b, depth, id=None, he=None, en=None, kind=None, **o):
     """one shop between a and b (public side on the right); makes it as deep as fits, at most depth"""
-    L = hypot(b[0]-a[0], b[1]-a[1]); t = ((b[0]-a[0])/L, (b[1]-a[1])/L); n = (-t[1], t[0]); FRONT[l].append((a, b)); need = {'closed': .5, 'display': 1.4, 'soon': .5, 'art': .4}.get(kind)
+    he, en, kind, o = real(AZRIELI, id, he, en, kind, o); depth = min(depth, 4.6) if kind == 'stall' else depth; L = hypot(b[0]-a[0], b[1]-a[1]); t = ((b[0]-a[0])/L, (b[1]-a[1])/L); n = (-t[1], t[0]); FRONT[l].append((a, b)); need = {'closed': .5, 'display': 1.4, 'soon': .5, 'art': .4}.get(kind)
     R = lambda d: Polygon([(a[0]+t[0]*u+n[0]*v, a[1]+t[1]*u+n[1]*v) for u, v in ((.02, .25), (L-.02, .25), (L-.02, d), (.02, d))])
     if need is None:
         free = OUT[l].difference(PUB[l].buffer(-.02)).difference(unary_union([u['room'].buffer(-.01) for u in UNITS[l]]) if UNITS[l] else Polygon()); d = depth

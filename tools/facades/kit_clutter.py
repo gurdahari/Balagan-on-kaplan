@@ -69,6 +69,19 @@ def ac_split_b(g):
             for i, (r, mm) in enumerate(((.0185, FOAM), (.0135, FOAM.k(.86)), (.0055, CABLE))): o = .031*i; g.tube(mm, fillet([(-.455, .13+.045*i, .19), (-.520, .125+.045*i, .18), (-.548-o, .30, r+.006), (-.540-o, .80+.01*i, r+.004), (-.552-o, 1.12, r+.004), (-.552-o, 1.16, -.01)], .05, 2), r, 5 if i < 2 else 3)
             [g.box(GALV_D, -.640, q, 0, -.520, q+.016, .046, .002, 'z') for q in (.52, .92)]; g.cyl(PVC_W, -.583, 1.155, 0, .075, .012, 10, .004, 'z'); drip(g, -.2, .0, .26, -.36, .50)
         else: g.box(FOAM.k(.94), -.60, .15, 0, -.53, 1.16, .035, 0, 'zyY'); pane(g, M(MATT, '#6f6c66', var=0), -.573, .15, -.562, 1.16, .038); pane(g, M(MATT, '#6f6c66', var=0), -.615, .30, -.603, 1.16, .020)
+@mod('ac_split_c', tags=['ac'], origin='part')
+def ac_split_c(g):     # twenty summers old: yellow grey case, rust along the bottom, on the arms and running down the plaster, pipes in tape that comes loose
+    y = .33; m = M(SATIN, '#b7ab90', var=.05, dust=.55); r1 = M(MATT, '#7d5337', var=.12); r2 = M(MATT, '#96694a', var=.10); run = M(MATT, '#a58a6e', var=.05); zf = .3745
+    with g.at(0, y, 0):
+        with g.at(0, 0, 0, rz=rad(1.2), ry=rad(.8)):
+            split_unit(g, .78, .53, .27, .10, m, 1)
+            for x0, y0, x1, y1, k in ((-.385, .020, .385, .050, 0), (-.385, .050, -.300, .115, 1), (.200, .050, .385, .082, 1), (.330, .082, .385, .200, 1), (-.120, .050, .060, .068, 1), (.150, .478, .385, .500, 1)): pane(g, (r1, r2)[k], x0, y0, x1, y1, zf)
+        [bracket(g, x, .42, m=r1) for x in (-.26, .26)]
+        for x, w, l in ((-.262, .030, .62), (.258, .024, .46), (.10, .016, .80)): g.quad(run, (x-w*.35, -.30-l, .0035), (x+w*.35, -.30-l, .0035), (x+w, -.24, .0035), (x-w, -.24, .0035))      # stains on the wall
+        if g.hi:
+            for i, (r, mm) in enumerate(((.0200, FOAM_K), (.0150, M(MATT, '#8d8a80', var=.06)), (.0055, CABLE))): o = .032*i; g.tube(mm, fillet([(.40, .12+.045*i, .19), (.475, .115+.045*i, .18), (.505+o, .29, r+.008), (.492+o, .62, r+.030-.01*i), (.515+o, .98, r+.004), (.515+o, 1.02, -.01)], .05, 2), r, 5 if i < 2 else 3)
+            g.tube(M(MATT, '#a9a69a', var=.04), fillet([(.49, .70, .04), (.545, .60, .085), (.525, .44, .11), (.560, .36, .10)], .04, 1), .0045, 3); g.box(GALV_D, .470, .80, 0, .590, .815, .046, .002, 'z'); drip(g, -.10, .0, .24, -.22, .60)
+        else: g.box(M(MATT, '#6b6860', var=.05), .485, .14, 0, .555, 1.02, .035, 0, 'zyY')
 @mod('ac_window', tags=['ac'], origin='part')
 def ac_window(g):      # old window unit on an angle-iron shelf
     m = CASE_Y; w, h, d, y = .66, .42, .44, .30
