@@ -5,6 +5,8 @@ import { WORK, FIRMS } from '../../../data/citylogic.js';
 import { TOWERS, OFFICES } from '../../../data/tenants.js';
 import { FLOOR } from '../../../data/desk.js';
 const C = new City();
+/** marks for the board of the lobby (those of the real tenants come with data/tenants.js) */
+const SIGN = { 'Check Point':'checkpoint', WeWork:'wework', Deloitte:'deloitte', EY:'ey', KPMG:'kpmg', PwC:'pwc', 'Bank Leumi':'leumi', 'Bank Hapoalim':'hapoalim', 'Mizrahi Tefahot':'mizrahi.s', 'First International Bank':'fibi.s', 'Bank Yahav':'yahav' };
 const REAL = new Map(); for (const T of TOWERS) if (T.use !== 'site') for (const b of T.b) REAL.set(b, T);
 /** the real tenants of a tower (data/tenants.js): their names stand on the board of the lobby, in the list of the lift and on the wall of the floor; people and everything that happens there are invented.
  *  Law firms carry the surnames of real people: they get an invented name everywhere */
@@ -17,7 +19,7 @@ function tenants(B, top, L) {
 export const typeOf = B => B.hotel || REAL.get(B.mid)?.use === 'hotel' ? 'hotel' : B.f >= 14 && B.style !== 'resi' ? 'tower' : B.com || B.style === 'office' ? 'office' : 'flat';
 /** { type, guard, top, floors:[{ n, kind, firm:[he, en] }, ...] } */
 export function work(B) {
-  if (B.work) return B.work; const type = typeOf(B), top = Math.max(0, B.f-1), L = type === 'hotel' || !top ? [] : C.floorsOf(B.id, type).map(q => ({ n:q.floor, kind:q.kind, firm:q.firm || ['', ''] })); for (let i = L.length-1, m = top; i >= 0; i--, m--) L[i].n = Math.min(L[i].n, m); while (L.length && L[0].n < 1) L.shift();
+  if (B.work) return B.work; const type = typeOf(B), top = Math.max(0, B.f-1), L = type === 'hotel' || !top ? [] : C.floorsOf(B.id, type).map(q => ({ n:q.floor, kind:q.kind, firm:q.firm || ['', ''], mark:SIGN[q.firm?.[1]] })); for (let i = L.length-1, m = top; i >= 0; i--, m--) L[i].n = Math.min(L[i].n, m); while (L.length && L[0].n < 1) L.shift();
   return B.work = { name:REAL.get(B.mid), type, top, guard:type === 'tower' || type === 'hotel' || B.f >= 6 || type === 'office' && B.f > 3 && hash(B.id, 91) < .45, floors:tenants(B, top, L) };
 }
 /** which part of the people is at work in this kind of place now: 0..1 (day 0 = Sunday, h = hour) */
