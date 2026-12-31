@@ -7,6 +7,7 @@ import { goodsReady, GOODS, goodsPicture } from './rooms/mat.js';
 import { BRANDS } from '../../data/brands.js';
 import { PLACE } from '../../data/rooms.js';
 import { ORIGIN, SHOPS } from '../../data/center.js';
+import { CenterIn } from './centerin.js';
 export const H = 3;                                                          // height of the opening of a shop
 /** what stands in the painted room: 0 racks and dolls, 1 shelves, 2 counter with kitchen, 3 tables, 4 glass cases, 5 chairs and mirrors, 6 frosted glass */
 const LOOKS = { clothes:0, shoes:0, bags:0, sport:0, market:1, kiosk:1, nuts:1, sweet:1, wineshop:1, greens:1, pharm:1, health:1, books:1, toys:1, music:1, home:1, electro:1, print:1, pets:1, flowers:1, gallery:1, bikes:1, deli:1, falafel:2, shawarma:2, hummus:2, pizza:2, burger:2, asian:2, juice:2, gelato:2, bakery:2, street:2, cafe:3, rest:3, italian:3, grill:3, bar:3, wine:3, jewels:4, optic:4, cosmetics:4, locks:4 };
@@ -71,7 +72,7 @@ export class Center {
   }
   /** boards of the houses towards the street (meta.boards of the pack) and over the shops inside */
   boards() {
-    const L = this.L, S = new Signs(), I = { A:new Signs(), B:new Signs() };
+    const L = this.L, S = new Signs(), I = { A:new Signs(), B:new Signs(), M:new Signs() };
     for (const b of L.meta.boards || []) {
       const x = b.p[0]+L.x, y = b.p[1]+L.h, z = b.p[2]+L.z, w = b.w, h = b.h, P = [x, y, z, b.a, .10], u = b.key ? this.by.get(b.key) || { key:b.key, he:b.he, en:b.en } : { he:b.he, en:b.en };
       if (b.lev) { const red = hx('#e0141b'), o = [x, y, z, b.a, .10]; S.text(o, 'karantina', 'lev TEL AVIV', -w*.31, .28, 1.05, w*.36, red, 4); const c = Math.cos(b.a), s = Math.sin(b.a); S.board(x, y-.05, z, b.a, 1.9, 1.75, .12, hx('#101010'), 2); S.text([x, y, z, b.a, .15], 'icon', '♥', 0, .5, .8, 1.2, red, 4); this.heart(S, [x, y, z, b.a, .14], red); S.text(o, 'karantina', 'לב תל אביב', w*.31, .28, 1.05, w*.36, red, 4); continue; }
@@ -81,14 +82,18 @@ export class Center {
       this.name(S, bg ? [x, y, z, b.a, .092] : [x, y, z, b.a, .05], u, w, h, b.st ?? 0, b.en !== undefined || b.he !== undefined ? { he:b.he, en:b.en, fg:b.fg, font:b.font, sign:b.he && b.en ? 'both' : b.he ? 'he' : 'en', row:b.row, plain:b.key !== 'zara' && b.key !== 'castrow' || !b.key } : {});
     }
     for (const u of this.units) { if (u.street) continue; const s = I[u.b], c = u.look, bg = c?.board || u.bg, w = Math.min(u.W-.3, 6.5), h = .60, x = u.x+Math.sin(u.yaw)*.06, z = u.z+Math.cos(u.yaw)*.06; s.board(x, u.y+H+.10, z, u.yaw, w, h, .07, hx(bg), 0); this.name(s, [x, u.y+H+.10, z, u.yaw, .082], u, w, h, 0); }
-    const put = (s, room, name, far) => { const G = new THREE.Group(); G.name = name; for (const m of s.build(room).filter(Boolean)) G.add(m); G.userData.far = far; this.group.add(G); return G; }; this.out = put(S, 0, 'center boards', 520); this.in = { A:put(I.A, 1, 'center A', 95), B:put(I.B, 1, 'center B', 95) };
+    for (const b of ['A', 'B']) {                                // names of the stands in the open and the round signs on the railings
+      const l = this.g.landmarks.list.find(l => l.id === 'center_'+b.toLowerCase()); if (!l) continue; const at = (q, o) => [q.p[0]+l.x, q.p[1]+l.h, q.p[2]+l.z, q.a, o];
+      for (const q of l.meta.stalls || []) { const u = this.by.get(q.key); if (u) this.name(I[b], at(q, .012), u, q.w, q.h, 0); } for (const q of l.meta.labels || []) this.name(I[b], at(q, .01), { he:q.he, en:q.en, kind:'sign', fg:'#ffffff' }, q.w, q.h, 0); for (const q of l.meta.market?.boards || []) this.name(I.M, at(q, .008), { he:q.he, en:q.en, kind:'food', fg:'#f6efe0' }, q.w, q.h, 0); for (const q of l.meta.badges || []) I[b].text(at(q, .008), 'assistant', q.t, 0, -.075, .15, .26, [1,1,1], 0);
+    }
+    const put = (s, room, name, far) => { const G = new THREE.Group(); G.name = name; for (const m of s.build(room).filter(Boolean)) G.add(m); G.userData.far = far; this.group.add(G); return G; }; this.out = put(S, 0, 'center boards', 520); this.in = { A:put(I.A, 1, 'center A', 95), B:put(I.B, 1, 'center B', 95), M:put(I.M, 1, 'center market', 0) };
   }
   heart(S, P, c) { for (let i = 0; i < 9; i++) { const t = (i-4)/4, y = .52+.30*Math.abs(t)**1.2, top = 1.14+.10*Math.cos((Math.abs(t)-.5)*Math.PI)-.10*(Math.abs(t) > .9 ? 1 : 0); S.rect(P, t*.44, y, .115, top-y, c, 4); } }
   rooms() {
     const N = this.units.length, a = k => new THREE.InstancedBufferAttribute(new Float32Array(N*4), k), A = Array.from({ length:7 }, () => a(4)), sets = [], S = new Map(), rect = name => { const c = GOODS.cells, r = c[name+'0'], q = c[name+'1']; if (!r) return null; let n = 1; while (c[name+n] && c[name+n][1] === r[1] && Math.abs(c[name+n][0]-r[0]-n*(q[0]-r[0])) < 2) n++; return [[r[0]/2048, r[1]/2048, r[2]/2048, r[3]/2048], [q ? (q[0]-r[0])/2048 : 0, n, 0, 0]]; };
     const set = name => { if (!name) return 0; if (S.has(name)) return S.get(name); const r = rect(name); if (!r || sets.length > 18) return 0; sets.push(...r); S.set(name, sets.length/2-1); return sets.length/2-1; }; sets.push([0,0,0,0], [0,0,0,0]);
     this.units.forEach((u, i) => {
-      const c = u.look?.in, r = k => hash(i, k), v = (n, ...q) => A[n].setXYZW(i, ...q), k = u.open ? LOOKS[u.kind] ?? 5 : 6, fl = hx(c?.floor?.[1] || FLOORS[Math.floor(r(1)*FLOORS.length)]), wa = hx(c?.wall || WALLS[Math.floor(r(2)*WALLS.length)]), fr = hx(u.look?.frame || (r(3) < .6 ? '#1c1c1e' : r(3) < .8 ? '#c9c9c6' : u.bg)), sh = hx(c?.shelf || (r(4) < .4 ? '#d9cdb8' : r(4) < .7 ? '#f0eee9' : '#3a3632')), G = u.street ? [0, u.W > 5 ? .92 : .5] : gapOf(u);
+      const c = u.look?.in, r = k => hash(i, k), v = (n, ...q) => A[n].setXYZW(i, ...q), k = u.open ? LOOKS[u.kind] ?? 5 : 6, fl = hx(c?.floor?.[1] || FLOORS[Math.floor(r(1)*FLOORS.length)]), wa = hx(c?.wall || WALLS[Math.floor(r(2)*WALLS.length)]), fr = hx(this.frame(u)), sh = hx(c?.shelf || (r(4) < .4 ? '#d9cdb8' : r(4) < .7 ? '#f0eee9' : '#3a3632')), G = u.street ? [0, u.W > 5 ? .92 : .5] : gapOf(u);
       v(0, u.x, u.y, u.z, u.yaw); v(1, u.W, u.w, Math.max(u.d, 1.4), H); v(2, ...fl, k); v(3, ...wa, r(5)); v(4, ...fr, 0); v(5, ...sh, 1); v(6, G[0], G[1], u.street ? 1 : 0, set(GOOD[u.kind]));
     });
     const cells = [...sets]; while (cells.length < 22) cells.push([0,0,0,0]); cells.push(...(rect('pos') || [[0,0,0,0], [0,0,0,0]]));
@@ -96,13 +101,15 @@ export class Center {
     const m = new THREE.ShaderMaterial({ uniforms:{ tG:{value:goodsPicture()}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, uIn:{value:.55}, uSet:{value:cells.map(c => new THREE.Vector4(...c))} }, vertexShader:VS, fragmentShader:FS }); m.name = 'mallroom';
     const o = this.mesh = new THREE.Mesh(g, m); o.name = 'center shops'; o.frustumCulled = false; o.matrixAutoUpdate = false; this.group.add(o); this.hour(true);
   }
+  /** colour of the frame of a shop front, the same for the painted and the real room */
+  frame(u) { const r = k => hash(u.i, k); return u.look?.frame || (r(3) < .6 ? '#1c1c1e' : r(3) < .8 ? '#c9c9c6' : u.bg); }
   /** light of the shops by the hour */
   hour(now) { const h = this.g.sky?.hours ?? 12, d = this.g.life?.day ?? 4; if (!this.A) return; let ch = false; for (const u of this.units) { const on = this.open(u, d, h) ? 1 : .10; if (this.A[5].getW(u.i) !== on) { this.A[5].setW(u.i, on); ch = true; } } if (ch) this.A[5].needsUpdate = true; }
   /** open now? The house keeps Sunday to Thursday 10-22, Friday 9-15, Saturday evening until 1; shops with a door to the street and the food keep longer */
   open(u, d, h) { const late = /cafe|bar|rest|burger|pizza|asian|street|falafel|shawarma|hummus|juice|gelato|kiosk/.test(u.kind) && u.street, x = d === 6 ? h >= 19.5 : d === 5 ? h >= 9 && h < 15 : h >= (u.kind === 'cafe' || u.kind === 'bakery' ? 8 : 10) && h < 22; return x || d === 0 && h < 1 || late && (d < 5 && h < 24 && h >= 9 || d === 5 && h < 16); }
   update(dt) {
-    if (!this.L) return; const c = this.g.R.cam.position, d = Math.hypot(c.x-this.L.x, c.z-this.L.z); this.group.visible = d < 520; if (d > 520) return; if ((this.t -= dt || 0) <= 0) { this.t = 2; this.hour(); }
-    if (this.mesh) this.mesh.visible = d < 420; if (this.in) { this.in.A.visible = Math.hypot(c.x+1066, c.z+270) < 110; this.in.B.visible = Math.hypot(c.x+1004, c.z+292) < 95; }
+    if (!this.L) return; const c = this.g.R.cam.position, d = Math.hypot(c.x-this.L.x, c.z-this.L.z); this.group.visible = d < 520; if (d > 520) return; if ((this.t -= dt || 0) <= 0) { this.t = 2; this.hour(); } if (dt > 0) { if (!this.within && this.g.rooms?.plan && this.g.inside) this.within = new CenterIn(this); this.within?.update(dt); }
+    if (this.mesh) this.mesh.visible = d < 420; if (this.in) { this.in.A.visible = Math.hypot(c.x+1066, c.z+270) < 110; const b = Math.hypot(c.x+1004, c.z+292); this.in.B.visible = b < 95; this.in.M.visible = b < this.in.M.userData.far; }
   }
 }
 const HE = /[\u0590-\u05FF]/;

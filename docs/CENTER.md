@@ -1,14 +1,15 @@
 # Dizengoff Center
 
 Two houses on both sides of Dizengoff Street, Dizengoff 50, opened 1977 (architects Yitzhak Yashar and Aliza Toledo), as they are in December 2026.
-Plan and shops as data: `tools/landmarks/center_plan.py`, `tools/landmarks/center_shops.py`. Outside: `center.py`, inside: `center_in.py`.
+Plan and shops as data: `tools/landmarks/center_plan.py`, `center_shops.py`. Outside: `center.py` (with `center_top.py` for bridges, towers and roofs, `center_garden.py` for the roof garden), inside: `center_in.py`. In the game: `game/data/center.js` (all shops), `game/js/world/center.js` (boards, painted shops), `game/js/world/centerin.js` (life inside).
 
 ## How the house works
 - **Building A** (south-west side): between Tchernichovsky, Dizengoff, King George and the service street at the back. Office tower with 15 floors of blue glass on its roof.
 - **Building B** (north-east side): between Dizengoff and King George. The round tower of flats (26 floors, balconies like teeth) stands in the middle.
 - **Both are spirals.** The gallery round the hall climbs one storey per turn, so one can walk from the cellar to floor 3 without a single step, and that is why people get lost.
-  Building A: the curved gallery beside Dizengoff rises 0.9 m from north to south, the end by gate 5 0.6 m, the straight gallery at the back the other 2.95 m. Building B: outer gallery 1.2 m, south-east end 0.5 m, inner gallery 2 m, north end 0.7 m.
-- One storey = 4.45 m. Floors -1, 1, 2, 3, car park on both roofs, four cellars under it (not built). Floor 1 = Dizengoff Street at the north end; building B has a half level (0) at the foot of the big stair.
+  Building A: the curved gallery beside Dizengoff rises 0.4 m from north to south, the end by gate 5 0.3 m, the straight gallery at the back 3.75 m, the north end is level. Building B: outer gallery 0.75 m, south-east end 0.15 m, inner gallery 2.9 m, north end 0.65 m. So the climb of a turn lies in one gallery (slope 1 in 9 to 1 in 11): with an even climb the last turn hangs in the headroom of the turn below.
+  The last turn (floor 3) is nearly level and ends early: in A four steps into the straight gallery (McDonald's), in B at the beginning of the inner gallery. Nothing of the inside reaches the roof deck (A 12.9, B 13.2).
+- One storey = 4.45 m. Floors -1, 1, 2, 3, car park on both roofs, four car park cellars under the houses (not built). Floor 1 = Dizengoff Street at the north end; building B has a half level (0) at the foot of the big stair.
 - **Bridges** over Dizengoff Street: north and south, each with two glazed galleries above each other (floors 2 and 3), the north one with the car road on its roof. The upper gallery of the south bridge is the "elephant bridge" with the slide and the smokers' balcony.
 - **Under the street** two passages on floor -1, below the two bridges.
 - Halls: A a fan between the galleries under a blue shade roof, B an arc round the tower, high white wall with three slanted windows, floor in dark red and black bands.
@@ -23,14 +24,37 @@ Plan and shops as data: `tools/landmarks/center_plan.py`, `tools/landmarks/cente
 | 5 | A | Dizengoff, by the south bridge | level, Sun-Thu 06-24, Fri 06-01, Sat 09-01 |
 | 6 | B | King George | |
 | 7 | A | King George | level |
-| 10, 12, 14, 15 | B | roof car park, terrace of floor 3 | |
+| 10 | B | roof car park, stair hut by the garden | leads down to floor 3 |
+| 12, 14, 15 | B | roof car park, terrace of floor 3 (14 by HaMezion) | not built |
 | 11 | A | roof car park | |
 
 Shops Sun-Thu 10-22, Fri 9-15, Saturday night till 01. Shabbat shut, only the passage from gate 5 stays open.
 
+## Inside, how it is made
+- **Packs:** `center` (outside, roofs, garden), `center_a`, `center_b` (inside, each loaded when somebody is near). `center_plan.py` holds the plan: two loops (`LA`, `LB`) of galleries, corridors (`WA`, `WB`), `edges()` = every border by name, `ORDER` = which shops follow each other along a border (a number is a gap in metres). `center_in.py` builds floors, ceilings, parapets, stairs, moving stairs, lifts, gates, stands and closes every border that has no shop with a wall.
+- **The ground is open** under the houses (`game/data/cellars.js`, used by `world/ground.js`), otherwise floor -1 would lie inside the street.
+- **Shops:** far away every shop is one painted instance (`world/center.js`). Near the player every open shop becomes a real room of `world/rooms` (`CenterIn` gives each of them as an entry with `e.mall`), with keeper, goods and till. Closed shops and `lit window` shops stay painted and have a solid front. All shops marked `open` can be entered.
+- **Hours** (`CenterIn.busy/shut/night/duty`): people by the hour, 0 on Shabbat; grilles (`GRILLES`) close the galleries behind the gates when the house is shut, a second set closes gate 5 and the way to gate 7 at night only. Friday the house stays open until 17:24 because the food market runs until 17.
+- **Guards** at gates 1, 3, 5, 7 of A and at the gates of B; at gates 3 and 5 a detector arch and a table: `E` = open the bag.
+- **Food market** (`House.fair`, `CenterIn.market`): eight stands in the hall of building B, floor -1, Thursday 12-20 and Friday 10-17, with sellers and food one can buy. A mesh of its own, hidden and without colliders on other days.
+- **Roof garden** (`center_garden.py`): eight beds, greenhouse with the learning farm in water, five beehives behind a fence, insect hotel, compost, young trees. Way up: door in the outer gallery of B on floor 3, or by car over the ramp and the north bridge.
+
+### Build and test
+```
+cd tools/landmarks
+python center_data.py            # after a change of the plan: game/data/center.js, cellars.js
+python center.py                 # outside, 4 s
+python center_in.py A B          # inside with baked light, 13 s (-dark without light)
+python center_plan.py -write     # shop table of this file
+node far.mjs                     # after every new pack
+node center_flood.mjs [A|B] -v   # 20 s without the game: does water find a hole, a fall, a place out of reach?
+node ../test/center.mjs [A|B] -v -shops    # with the real player: all ways, all gates, the hours, every shop
+```
+A step of 0.8 m down from a planter in the hall is the only fall that may be reported.
+
 ## Sources, and what is ours
 Official pages of the Center (shops with floor and neighbour, gates, hours, parking, events, history), city data (footprints 31607, 36119, 36122, 30957 with heights), aerial photograph 2026, six photographs on Wikimedia Commons (only looked at), press on the history.
-**Not told by any source, so ours:** the exact place of a shop along its corridor when the Center writes only the floor, the width of the shops, the run of the corridors round the office tower, the cellars.
+**Not told by any source, so ours:** the exact place of a shop along its corridor when the Center writes only the floor, the width of the shops, the run of the corridors round the office tower, the car park cellars, where in the house the food market stands (the Center names only its days, hours and cuisines), which wall of floor 3 holds the way to the roof, how the garden is laid out in detail.
 
 ## Shops
 `open` = one can walk in, `counter` = sold over the counter at the front, `window` = lit window, `stall` = stand in the open.
@@ -117,7 +141,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | VANS | ואנס | shoes | curved gallery, side of Dizengoff |  | open |
 | Foot Locker | פוט לוקר | shoes | curved gallery, side of Dizengoff |  | open |
 | aerie | ארי | clothes | curved gallery, side of Dizengoff |  | open |
-| Laline | ללין | cosmetics | curved gallery, side of Dizengoff |  | open |
+| Laline | ללין | cosmetics | curved gallery, side of Dizengoff |  | counter at the front |
 | Kiehl's | קילס | cosmetics | curved gallery, side of Dizengoff |  | counter at the front |
 | xiaomi | שיאומי | electro | corridor of gate 7 | gate 7 | open |
 | Chase | צ׳ייס | toys | corridor of gate 7 | gate 7 | open |
@@ -130,7 +154,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Ruthie Shop Seamstress | מתפרת רותי שופ | tailor | corridor of gate 1 |  | counter at the front |
 | Tailor Express | חייט אקספרס | tailor | corridor of gate 1 | gate 1 | open |
 | Adi's Pizza | עדיז פיצה | pizza | corridor of gate 1 | gate 1 | open |
-| B Fresh | בי פרש | juice | corridor of gate 1 |  | counter at the front |
+| B Fresh | בי פרש | juice | corridor of gate 1 |  | open |
 | Sunglass Hut | סאנגלאס האט | optic | round the foot of the office tower |  | open |
 | IL MAKIAGE | איל מקיאג׳ | cosmetics | round the foot of the office tower |  | open |
 | OPATRA | אופטרה | cosmetics | round the foot of the office tower |  | open |
@@ -215,11 +239,11 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Parcel Home | פרסל הום | kiosk | curved gallery, side of Dizengoff | by SOHO | open |
 | SOHO | סוהו | home | curved gallery, side of Dizengoff |  | open |
 | McDonald's | מקדונלד׳ס | burger | straight gallery, back side |  | open |
-| Gali | גלי | shoes | straight gallery, back side |  | open |
-| Tzomet Sfarim | צומת ספרים | books | straight gallery, back side |  | open |
 | LaMetayel | למטייל | sport | by the office tower, west side |  | open |
 | YakYak | יאקיאק | sport | by the office tower, west side |  | open |
 | Decada Center | דקדה סנטר | electro | by the office tower, west side |  | open |
+| Tzomet Sfarim | צומת ספרים | books | by the office tower, west side |  | open |
+| Gali | גלי | shoes | by the office tower, west side |  | open |
 | Nintendo | נינטנדו | toys | by the office tower, side of Dizengoff |  | open |
 | Kitan | כיתן | home | by the office tower, side of Dizengoff |  | open |
 | Dr Gav | דוקטור גב | home | by the office tower, side of Dizengoff |  | open |
