@@ -14,7 +14,7 @@ One sheet of 2048 x 2048 with all printed faces, one material (`Street.mat`), on
 - **Switch:** `BRANDS.real = false` hides every picture with a brand (`plain` in `street.json`: -1 = nothing, else the neutral cell) and gives plain bags. The labels on bottles, cans and boxes of `things.webp` and names in texts have no plain version.
 
 ## Real names in texts
-Commercials on television (Wolt, Coca-Cola, Leumi, Gett, Neviot, with their marks), menus (Coca-Cola, Goldstar, Elite Arak), the bank on the phone, the letters at home (Israel Electric, municipality, Mei Avivim), the football match on television, and the firms on office floors, lobby boards and in talk about work (`FIRMS` in `data/citylogic.js`).
+Commercials on television (Wolt, Coca-Cola, Leumi, Gett, Neviot, with their marks), menus (Coca-Cola, Goldstar, Elite Arak), the bank on the phone, the letters at home (Israel Electric, municipality, Mei Avivim), the football match on television, the volunteer medics at an accident (United Hatzalah), the Wolt scooters of the missions, and the firms on office floors, lobby boards and in talk about work (`FIRMS` in `data/citylogic.js`).
 Invented on purpose stay: law firms, architects, dentists, clinics, massage, driving schools (surnames, bodies), the channels and radio stations of the game (they bring invented and political news), the towing firm of chapter 1 and everything else in missions, the goofy goods of the shopping channel.
 **Left because they are recorded** (`assets/voice/voice.json`): the scene about the hired scooter called "Move": `sc_zuz_ejeil h7kns zi3d1 3k9kz lmwh5 u7i6o tisjq zy6k6 i64dj` (`data/scenes/quarrels.js`).
 

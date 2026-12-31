@@ -90,7 +90,7 @@ def van(w, h):
     add(lambda c: (c.mark('sano', X, 52, 280, 74), c.word(X, 108, 'ניקיון לכל הבית', 'heebo7', 21, '#5a5d62')))
     add(lambda c: (c.mark('tadiran', X, 56, 300, 70), c.word(X, 110, 'מיזוג אוויר', 'heebo8', 24, '#3a3d42')))
     add(lambda c: (c.box(60, 16, 220, 80, '#111111', 8), c.word(X, 56, 'KSP', 'monti', 66, '#ffd200'), c.word(X, 116, 'מחשבים · סלולר', 'heebo8', 21, '#ffffff', out=(2, '#111111'))))
-    add(lambda c: (c.mark('hfd', X, 54, 250, 76) or c.word(X, 54, 'HFD', 'monti', 78, '#1b4f9c'), c.word(X, 114, 'שליחויות עד הבית', 'heebo8', 21, '#e4002b')))
+    add(lambda c: (c.mark('hfd', X-18, 54, 196, 62) or c.word(X-18, 54, 'HFD', 'monti', 62, '#1b4f9c'), c.word(X, 114, 'שליחויות עד הבית', 'heebo8', 21, '#e4002b')))
     add(lambda c: (c.box(18, 6, 304, 96, '#d2141e', 12), c.mark('ramilevy', X, 54, 270, 80), c.word(X, 119, 'הזמנות עד הבית', 'heebo8', 20, '#d2141e')))
     add(lambda c: (c.box(18, 6, 304, 96, '#8a1d22', 12), c.mark('tivtaam', X, 54, 260, 78, '#ffffff'), c.word(X, 118, 'משלוחים בכל העיר', 'heebo8', 19, '#3a3d42')))
     add(lambda c: (c.mark('tami4', X, 56, 260, 86), c.word(X, 118, 'טכנאי בדרך אליכם', 'heebo8', 19, '#4a4a4c')))

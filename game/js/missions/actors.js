@@ -46,7 +46,7 @@ export class Actor {
 /** a vehicle of the story */
 export class Ride {
   constructor(ms, id, o) {
-    const g = ms.g, C = g.cars; this.ms = ms; this.id = id; this.o = o; this.name = o.name; this.seats = []; this.load = []; this.pilot = null; const c = this.c = new Car(g.look.has(o.car) ? o.car : 'sedan', { x:o.x, z:o.z, yaw:o.yaw || 0, c1:o.c1 || [.55,.56,.58], c2:o.c2 || [.05,.05,.055], dirt:o.dirt ?? .1, mission:true, keep:true, siren:o.siren || 0 }); C.ground(c); c.y += o.lift || 0; this.room(); if (o.drive) C.wake(c, false); else C.loose.push(c); this.hp = 1;
+    const g = ms.g, C = g.cars; this.ms = ms; this.id = id; this.o = o; this.name = o.name; this.seats = []; this.load = []; this.pilot = null; const c = this.c = new Car(g.look.has(o.car) ? o.car : 'sedan', { x:o.x, z:o.z, yaw:o.yaw || 0, c1:o.c1 || [.55,.56,.58], c2:o.c2 || [.05,.05,.055], dirt:o.dirt ?? .1, firm:o.firm, mission:true, keep:true, siren:o.siren || 0 }); C.ground(c); c.y += o.lift || 0; this.room(); if (o.drive) C.wake(c, false); else C.loose.push(c); this.hp = 1;
   }
   get x() { return this.c.x; } get y() { return this.c.y; } get z() { return this.c.z; } get speed() { return this.c.v?.speed || 0; } get yaw() { const v = this.c.v; return v ? Math.atan2(v.fx, v.fz) : this.c.yaw; } get head() { return this.c.y+(this.ms.g.look.model(this.c.type).hei || 1.5)+.35; } get health() { return this.c.v ? this.hp = this.c.v.health : this.hp; } get mine() { return this.ms.g.player.car === this.c; }
   /** whatever stands or drives on this spot has to go */

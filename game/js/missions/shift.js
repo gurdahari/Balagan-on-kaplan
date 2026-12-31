@@ -32,7 +32,7 @@ export function order(ms) {
 }
 /** beside the lane, where a scooter may stand */
 const park = k => ({ x:k.x-Math.cos(k.yaw)*1.9, z:k.z+Math.sin(k.yaw)*1.9, yaw:k.yaw });
-const wheels = m => { const p = m.g.player.pos, a = m.A.bike; if (a && !a.gone_ && dist2(a.x, a.z, p.x, p.z) < 140*140 || m.g.player.car) return {}; const k = kerb(m.g, p.x, p.z), q = k.yaw === undefined ? { x:p.x+2, z:p.z, yaw:0 } : park(k); return { bike:{ car:'scooter', at:[q.x, q.z, q.yaw], c1:[.92,.93,.95], c2:[.0,.335,.745], name:{ he:'הקטנוע', en:'the scooter' } } }; };
+const wheels = m => { const p = m.g.player.pos, a = m.A.bike; if (a && !a.gone_ && dist2(a.x, a.z, p.x, p.z) < 140*140 || m.g.player.car) return {}; const k = kerb(m.g, p.x, p.z), q = k.yaw === undefined ? { x:p.x+2, z:p.z, yaw:0 } : park(k); return { bike:{ car:'scooter', firm:'wolt', at:[q.x, q.z, q.yaw], c1:[.92,.93,.95], c2:[.0,.335,.745], name:{ he:'הקטנוע', en:'the scooter' } } }; };
 /** one order as steps of a mission */
 function steps(m, O) {
   const { w, S, H } = O, g = m.g, P = g.player, who = 'w_'+w.id, D = [H.x+H.nx*1.1, H.z+H.nz*1.1, Math.atan2(-H.nx, -H.nz)], no = 100+Math.floor(R()*899), mode = R(), L = [], a = R()*6.28, zone = { x:H.kerb.x*.5+H.x*.5+Math.sin(a)*8, z:H.kerb.z*.5+H.z*.5+Math.cos(a)*8 };

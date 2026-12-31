@@ -3,7 +3,7 @@ import { bag, kerb } from '../../js/missions/city.js';
 const PI = Math.PI;
 /** pin of the first order (a house nobody ordered from), the right door, the soup kitchen, the hero's own house */
 const PIN = [-280.3, 73.0, -2.26], DOOR = [-294.0, 92.2, .88], SOUP = [-427.9, 175.0, PI], HOME = [-637.35, -152.6, 2.91], BACK = [-101.2, -45.4, PI/2];
-const scoot = { car:'scooter', at:'kiosk_bike', c1:[.92,.93,.95], c2:[.0,.335,.745], need:1, name:{ he:'הקטנוע של נמרוד', en:'Nimrod\'s scooter' } };
+const scoot = { car:'scooter', firm:'wolt', at:'kiosk_bike', c1:[.92,.93,.95], c2:[.0,.335,.745], need:1, name:{ he:'הקטנוע של נמרוד', en:'Nimrod\'s scooter' } };
 const road = p => m => (m.F['k'+p] ||= kerb(m.g, p[0], p[1]));
 const HEAT = { label:{ he:'חום המרק', en:'Soup heat' }, v:1, rate:-1/260, tick(m, q) { if (q.v <= .02 && !q.told && !m.ms.talk.busy) { q.told = 1; m.ms.talk.say([['nimrod', 'המרק התקרר? לא נורא. ״גספצ׳ו״. לומר את זה בביטחון.', 'The soup went cold? Never mind. "Gazpacho". Say it with confidence.']]); } } };
 const KIOSK = { cam:[-107.5, 1.7, -53.9], look:'mazal', fov:37 };
