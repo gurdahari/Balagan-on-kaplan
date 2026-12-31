@@ -57,7 +57,7 @@ function dig(t) {
 export class Ground {
   /** bare: only makes the geometry of quarters (world/maker.js, in a worker) */
   constructor(city, tex, R, bare) {
-    this.city = city; this.tex = tex; this.group = new THREE.Group(); this.group.name = 'ground'; this.grids = new Map(); this.li = this.lj = 1e9; this.lg = null; this.mat = worldMaterial(tex); this.matD = worldMaterial(tex, { double:true, key:'D' }); if (bare) return;
+    this.city = city; this.tex = tex; this.group = new THREE.Group(); this.group.name = 'ground'; this.grids = new Map(); this.under = new Set(); /* square metres of the passages under houses (buildings.js) */ this.li = this.lj = 1e9; this.lg = null; this.mat = worldMaterial(tex); this.matD = worldMaterial(tex, { double:true, key:'D' }); if (bare) return;
     R.scene.add(this.group); const none = new Float32Array(0), keep = city.buf; city.buf = { cn:none, cv:none, marks:none }; this.kerbs(); this.marks(); city.buf = keep; const cls = sun => [{ far:1e9, sun }, { far:900, sun:[1,1,0] }, { far:190, sun:[1,0,0] }], mk = (n, mat, sun, nv, ni, order) => { const p = new Pool(R, n, mat, SPEC[n], { cls:cls(sun), order, nv, ni }); this.group.add(p.mesh); return p; };
     this.pools = { ground:mk('ground', this.mat, [0,0,0], 3e5, 6e5), solid:mk('solid', this.matD, [1,1,0], 2e4, 3e4), kerbs:mk('kerbs', this.kerbMat, [0,0,0], 1e5, 15e4), marks:mk('marks', this.markMat, [0,0,0], 3e4, 5e4, 1) };
   }
@@ -82,7 +82,7 @@ export class Ground {
   /** surface type under a wheel or foot (index of SURFACE in data/vehicles.js) */
   /** what wheels roll on: sand, sea bed and breakwaters (38 to 40) are like loose earth */
   surfaceAt(x, y, z) { const c = this.surface(x, z); return c === 255 ? 0 : c > 37 ? 7 : c; }
-  surface(x, z) { const i = Math.floor(x/SIDE), j = Math.floor(z/SIDE); if (i !== this.li || j !== this.lj) { this.li = i; this.lj = j; this.lg = this.grids.get(i*4096-j-1); } return this.lg ? this.lg[(Math.floor(z)-j*SIDE)*SIDE+Math.floor(x)-i*SIDE] : 255; }
+  surface(x, z) { const i = Math.floor(x/SIDE), j = Math.floor(z/SIDE); if (i !== this.li || j !== this.lj) { this.li = i; this.lj = j; this.lg = this.grids.get(i*4096-j-1); } const c = this.lg ? this.lg[(Math.floor(z)-j*SIDE)*SIDE+Math.floor(x)-i*SIDE] : 255; return c === 255 && this.under.size && this.under.has(Math.floor(x)*65536+Math.floor(z)) ? 2 : c; }
   meshes() {
     const map = new Map(); for (const t of this.tiles) { const k = Math.floor(t.i/2) + ',' + Math.floor(t.j/2); (map.get(k) || map.set(k, []).get(k)).push(t); }
     for (const [k, ts] of map) {
