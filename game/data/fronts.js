@@ -163,6 +163,22 @@ Olivery|panel|#4d5a34|#f3efe0|bellefair|#4d5a34|OLIVERY|
 קוקון|halo|#2b2420|#ffe1b8|miriam|#2b2420|קוקון|
 Meatos;מיטוס|halo|#1a1614|#f2e6d0|bellefair|#1a1614|MEATOS|GRILL
 סואי סושי|letters|#17181a|#ff4a2e|rubik|#17181a|SOI SUSHI|
+טנדורי;Tandoori|letters|#5a1420|#e8b64a|bellefair|#3a1218|TANDOORI|טנדורי
+ספייסהאוס;Spicehaus|panel|#1d2a24|#d9b36a|bellefair|#1d2a24|SPICEHAUS|
+דיזי פרישדון;Dizzy Frishdon|neon|#15161a|#ffd54a|karantina|#15161a|DIZZY FRISHDON|
+שופרא;Shoofra|letters|#f4f2ee|#111111|varela|#d6d3ce|shoofra|
+Story|letters|#f1efea|#111111|heebo|#17181a|STORY|
+Scoop Shoes|letters|#f4f2ee|#111111|heebo|#cfcbc4|SCOOP|SHOES
+Casa de acai|box|#4a1a63|#ffffff|fredoka|#4a1a63|CASA DE ACAI|
+טבע קסטל;Teva Castel|box|#ffffff|#2f8a3a|varela|#d5dad2|טבע קסטל|טבע ובריאות|icon=eco
+Diesel|box|#c4121a|#ffffff|heebo|#17181a|DIESEL|
+Pinko Boutique;Pinko|letters|#f2efec|#111111|heebo|#d9d6d2|PINKO|
+בורגרים קרליבך;Burgerim Carlebach|box|#17181a|#ffffff|karantina|#17181a|BURGERIM|בורגרים|ink2=#e0342c
+מלביהו;Malabiyahu|panel|#f4f1ec|#c2185b|gveret|#d8d3cc|מלביהו|MALABI
+שבלול ג'אז;Shablul Jazz|neon|#15151a|#ffb84a|solitreo|#15151a|שבלול ג'אז|JAZZ CLUB
+אולימפוס;Olympus|panel|#f3f4f4|#1c56a8|bellefair|#1c56a8|OLYMPUS|אולימפוס|cloth=#1c56a8,stripes=#ffffff
+לחם וחברים|letters|#17181a|#f3ead8|gveret|#17181a|לחם וחברים|
+זר פור יו;zer4u|box|#ffffff|#d0103a|varela|#d8d3cc|zer4u|זר פור יו|icon=local_florist
 `;
 const norm = s => (s || '').toLowerCase().replace(/['"\u05f3\u05f4`\u2019\u2018.]/g, '').replace(/[^0-9a-z\u05d0-\u05ea]+/g, ' ').trim(), M = new Map();
 for (const l of T.trim().split('\n')) { const [n, sign, board, ink, font, frame, word, word2, more] = l.split('|'), r = { single:true, sign, board, ink, font, frame, word }; if (word2) r.word2 = word2; for (const m of (more || '').split(',')) { const [k, v] = m.split('='); if (v) r[k] = k === 'h' ? +v : v; } for (const k of n.split(';')) M.set(norm(k), r); }
