@@ -11,8 +11,9 @@ def write_pack(path, meta, bufs):
         a = np.ascontiguousarray(a); d = _name(a)
         out['buffers'][k] = {'dtype':d,'shape':list(a.shape),'b64':base64.b64encode(a.astype(_D[d]).tobytes()).decode()}
     with open(path, 'w') as f: json.dump(out, f, separators=(',',':'), ensure_ascii=False)
-def read_pack(path):
-    d = json.load(open(path)); b = {}
+def read_pack(path): return unpack(json.load(open(path)))
+def unpack(d):                                                   # d = one pack as it was read; the files of the quarters hold several
+    b = {}
     if 'z' in d:                                             # squeezed for storing or download (publish/squeeze.py)
         raw = zlib.decompress(base64.b64decode(d['z']), -15)
         for k, v in d['bufs'].items():

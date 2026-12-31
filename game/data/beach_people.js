@@ -36,7 +36,11 @@ export const GROUPS = [
   // the Gordon pool: open all year, the water always has 24 degrees
   ...[['0', 13.5, 21], ['1234', 6, 21], ['5', 6, 19], ['6', 7, 18]].map(([d, a, b]) => ({ id:'pool'+d, kind:'pool', at:[43, 1558], d, h:[a, b], n:[8, 17], wet:1, row:0 })),
   { id:'yoga', kind:'yoga', at:[30, -232], w:1, d:'56', h:[7, 9.5], n:[6, 10], row:2 },
-  { id:'drums', kind:'drums', at:[34, -238], w:1, d:'5', h:['dusk-1.7', 'dusk+1'], n:[9, 16], row:0 },
+  { id:'drums', kind:'drums', at:[34, -238], w:1, d:'5', h:['dusk-1.7', 'dusk+1'], n:[9, 16], row:0 },  // Charles Clore: towels between the grey canopies, the gym under the sails, yoga on the lawn on the mornings of the weekend, the sunset from the lawn and from the sand, dogs that run free south of the bathing beach
+  { id:'sun_clore', kind:'sun', at:[20, -1352], w:1, wide:36, d:all, h:[9, 'dusk'], n:[3, 12], row:2 }, { id:'sun_clore2', kind:'sun', at:[17, -1412], w:1, wide:26, d:all, h:[9, 'dusk'], n:[2, 9], row:3 },
+  { id:'gym_clore', kind:'gym', at:[123.4, -808.4], d:all, h:[6, 22], n:[1, 4], row:2 }, { id:'yoga_clore', kind:'yoga', at:[65, -931], d:'56', h:[8, 10], n:[6, 10], row:2 },
+  { id:'dusk_clore', kind:'dusk', at:[26, -1372], w:1, wide:40, d:all, h:['dusk-1.1', 'dusk+.35'], n:[3, 9], row:1 }, { id:'dusk_clore2', kind:'dusk', at:[56, -905], wide:30, d:all, h:['dusk-1.2', 'dusk+.35'], n:[3, 9], row:1 },
+  { id:'dogs_clore', kind:'dogs', at:[4, -1572], d:all, h:[6, 'dusk+1.5'], n:[2, 4], row:2 },
 ];
 /** the lifeguards are on duty only here and then: [number of the hut in THINGS.hut, months, from, to]. December 2026: Frishman, Jerusalem, Charles Clore, 7 to 15; January and February 2027 only Jerusalem; summer everywhere */
 export const GUARDS = [[2, [12], 7, 15], [4, [12, 1, 2], 7, 15], [6, [12], 7, 15], ...[0, 1, 2, 3, 4, 5, 6].map(i => [i, [5, 6, 7, 8, 9, 10], 7, 17.75])];

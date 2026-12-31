@@ -10,12 +10,14 @@ import { Car } from '../actors/cars.js';
 import { Hero } from './hero.js';
 import { hostile } from '../combat/aim.js';
 import { Climb } from './climb.js';
+import { steps } from './steps.js';
 const CAP = { r:.28, hh:.60 };                      // capsule: 1.76 m tall
 export class Player {
   constructor(g) {
     this.g = g; const P = g.phys, R = P.R; this.x = 0; this.y = 0; this.z = 0; this.vx = this.vy = this.vz = 0; this.yaw = 0; this.car = null; this.mode = 'foot'; this.ground = true; this.air = 0; this.speed = 0; this.move = [0,0]; this.anim = 'idle_neutral_1'; this.health = 100; this.hornT = 0; this.steer = 0; this.fwd = 0; this.back = 0; this.hero = new Hero(g); this.climb = new Climb(this); this.hh = CAP.hh; this.cr = CAP.r; this.flat = 0; this.seq = null; this.alive = true; this.height = 1.8;
     this.body = P.w.createRigidBody(R.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -200, 0)); this.body.userData = { player:this }; this.col = P.w.createCollider(R.ColliderDesc.capsule(CAP.hh, CAP.r).setCollisionGroups(GR.char).setFriction(.2), this.body);
     const c = this.cc = P.w.createCharacterController(.02); c.enableAutostep(.36, .16, true); c.enableSnapToGround(.35); c.setMaxSlopeClimbAngle(52*Math.PI/180); c.setMinSlopeSlideAngle(58*Math.PI/180); c.setApplyImpulsesToDynamicBodies(true); c.setCharacterMass(80); c.setSlideEnabled(true);
+    steps(this);
   }
   get pos() { return this.car ? this.car.v : this; }
   place(x, z, yaw = 0, y) { if (this.sit) { this.sit.s.occ--; this.sit = null; } const h = y ?? this.g.phys.floor(x, z, this.g.city.T(x, z)+3, 14) ?? this.g.city.T(x, z); this.x = x; this.z = z; this.y = h; this.yaw = yaw; this.climb.now = null; if (this.flat) { this.flat = 0; this.hero.an.loco(.3); } this.vx = this.vy = this.vz = 0; const c = h+this.hh+this.cr; this.body.setTranslation({ x, y:c, z }, true); this.body.setNextKinematicTranslation({ x, y:c, z }); this.col.setEnabled(true); this.px = [x, h, z]; this.ground = true; }

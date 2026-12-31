@@ -1,4 +1,4 @@
-"""Shared helpers for the procedural textures of Balagan on Kaplan.
+"""Shared helpers for the procedural textures of GTA Tel Aviv.
 
 Everything is numpy / scipy / pillow, deterministic, and *periodic*: every noise, block layout and drawing
 helper wraps around the tile borders, so a finished array can be tiled without seams.
