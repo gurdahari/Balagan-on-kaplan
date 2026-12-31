@@ -3,6 +3,7 @@
 import { THREE, std } from '../render/shared.js';
 import { G } from '../phys/world.js';
 import { Sea as Water, LEVEL } from './surf.js';
+import { Rocks } from './sand.js';
 const WADE = 1.25, NEAR = 900, READY = 1500, HIGH = 22;
 const ALL = /[?&]manual\b/.test(location.search);       // tests see it complete
 /** land nobody can reach: quarters, streets, gardens, flat and hazy */
@@ -13,6 +14,7 @@ vec4 beyond(vec2 p){ vec2 e=vec2(p.x-sO.x,-p.y-sO.y),q=vec2(dot(e,sE.xy),dot(e,s
 export class Sea {
   constructor(g) {
     this.g = g; const A = g.city.meta.areas.find(a => a[0] < -2000); if (!A || !g.city.tx) return; this.A = A; this.safe = null; this.water = null;
+    if (g.quarters?.use && g.fields && g.tex) this.rocks = new Rocks(g);
     g.quarters?.use?.({ name:'wade', r:190, load:q => this.shallows(q), free:(q, own) => own && g.phys.free(own) });
   }
   /** fetches the water when somebody comes towards the coast */
