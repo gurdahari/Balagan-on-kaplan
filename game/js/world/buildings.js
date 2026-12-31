@@ -7,7 +7,6 @@ import { hash, rng, clamp, loadJSON } from '../core/util.js';
 import { KINDS, MADE } from '../../data/shops.js';
 import { Signs, signsReady, marksReady, look } from './signs.js';
 const SHORE = MADE.filter(o => ['cafe','rest','juice','kiosk','gelato','bar','falafel','street'].includes(o.kind));      // what stands on the promenade by the sea
-import { Signs, signsReady } from './signs.js';
 import { HOUSE as HERO, openings } from '../../data/home.js';
 // facade recipes of the styles that are not houses: 8 column types x 2 variants for street side, side walls and ground floor
 const r2 = a => a.flatMap(x => Array.isArray(x) ? x : [x, x]);
