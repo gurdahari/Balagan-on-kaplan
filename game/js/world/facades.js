@@ -34,7 +34,10 @@ export class Facades {
     { const L = M.brise_soleil?.lods.at(-1); if (L && L.v < 200) for (let i = L.v0; i < L.v0+L.v; i++) { if (b.l[i] === 200) b.p[i*3+2] = 128; b.l[i] = b.l[i] === 200 ? 209 : b.l[i] === 9 && b.c[i*4] < 250 ? 41 : b.l[i]; } }
     this.id = new Map(this.names.map((s, i) => [s, i])); this.lv = []; for (const n of this.names) { const e = M[n], cast = SHADE.test(n), small = SMALL.test(n); for (const j of [0, 1]) { const L = e.lods[Math.min(j, e.lods.length-1)], g = /^win_frame/.test(n) ? L.g ?? L.i : L.i; this.lv.push({ v0:L.v0, v:L.v, i0:L.i0, i:g, g:Math.min(g, L.g ?? L.i), clear:!!e.clear && (L.g ?? L.i) < L.i, cast, small }); } } }
   /** a front made from a recipe (places.js) becomes a part like the others, with arrays of its own */
-  extra(name) { const L = isPlace(name) && part(name); if (!L) return; const i = this.names.length; this.names.push(name); this.id.set(name, i); this.lv.push(...L); return i; }
+  extra(name) {
+    let i = this.id.get(name); if (i !== undefined && this.lv[i*2].K) return i; const L = part(name); if (!L) return; if (i === undefined) { i = this.names.length; this.names.push(name); this.id.set(name, i); } this.lv[i*2] = L[0]; this.lv[i*2+1] = L[1]; const O = this.own ||= []; O.push(i); if (O.length < 300) return i;
+    const used = new Set(O.slice(-60)); for (const e of this.E.values()) for (const g of e.D?.G || []) for (let k = 0; k < g.n; k++) used.add(g.a[k*S9]); this.own = O.filter(i => used.has(i) || (this.lv[i*2].K = this.lv[i*2+1].K = null, false)); return i;   // those of streets we left give their memory back
+  }
   material() {
     const T = this.b.tex, m = new Float32Array(32); T.info.forEach(k => m[k.i] = 1/k.metres); this.b.share();
     // one material for solid parts and glass: colours are premultiplied, solid = alpha 1. Drawn after everything opaque and the sky (renderOrder), so one can look through the panes
@@ -70,7 +73,7 @@ export class Facades {
     const b = this.b, P = b.design(B), X = this.open, G = [], Y0 = B.y0, old = B.wear > .4, clean = B.reno || B.wear < .2, era = P.era, tall = B.f >= 14, pack = c => { const f = v => clamp(Math.round(v*196), 0, 255); return f(c[0])+f(c[1])*256+f(c[2])*65536; }, D = { B, G, plate:null };
     const main = pack(B.col), white = pack([1.04,1.03,1]), wc = P.white ? white : main, front = P.pal2 && B.fam !== 'S' ? pack(B.col2) : wc, lob = b.lobbyOf(B, P), door = P.door; let g = null, gasDone = false;
     const group = f => { g = G.find(q => q.f === f); if (!g) { const m = on(f, f.L/2); G.push(g = { f, nx:f.nx, nz:f.nz, x:m[0], z:m[1], bent:f.bent, a:[] }); } return g; };
-    const put = (name, x, y, z, yaw, sx, sy, sz, c = 0, st = 0) => { const id = this.id.get(name) ?? this.extra(name); if (id !== undefined) g.a.push(id, x, y+Y0, z, yaw, sx, sy, sz, c, st); };
+    const put = (name, x, y, z, yaw, sx, sy, sz, c = 0, st = 0) => { const id = name.startsWith('shop_') && isPlace(name) ? this.extra(name) : this.id.get(name); if (id !== undefined) g.a.push(id, x, y+Y0, z, yaw, sx, sy, sz, c, st); };
     const cooler = r => { const w = clean ? 0 : B.wear*.55; return r < w ? 'ac_split_c' : r < w+(1-w)*.55 ? 'ac_split_a' : 'ac_split_b'; };   // the older the house, the more rusty ones
     /** light state of a bay for its parts: state | seed << 4 | 4096 when the light comes from below */
     const lamp = (f, k, c) => { const o = (k*f.cols+c)*4; return f.cells[o+3]>>4 | f.cells[o+2] << 4; };

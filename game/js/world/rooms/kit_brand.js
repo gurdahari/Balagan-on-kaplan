@@ -62,9 +62,9 @@ export function passline(m, len, o = {}) {
   m.lamp(0, 1.68, .45, .35, 0); g.use('#ffffff', S.satin, 0); m.hit(-x, 0, 0, x, H, .74, 'metal');
 }
 /** paper offers of a chain on the parts of the side walls that stayed free: thing, price, the week */
-export function offers(m) {
+export function offers(m, word = 'מבצע', two = '#ffdf3a') {
   const b = m.br, G = (GOODS[b.id] || []).filter(q => q.nis), g = m.g; if (!G.length) return; const c = strong(b), H = m.hits.filter(h => !h.shell && h.y+h.hy > .95 && h.y-h.hy < 2.0).map(h => { const k = Math.abs(Math.cos(h.yaw)), s = Math.abs(Math.sin(h.yaw)); return [h.x, h.z, h.hx*k+h.hz*s, h.hx*s+h.hz*k]; }); let i = Math.floor(m.r()*G.length), n = 0;
-  for (const side of ['L', 'R']) { const X = side === 'L' ? m.x0 : m.x1; for (let z = -.95; z > m.z0+.6 && n < 6; z -= .98) { if (H.some(h => Math.abs(h[0]-X)-h[2] < .55 && Math.abs(h[1]-z)-h[3] < .44)) continue; const q = G[i++%G.length], red = n++%2 === 0, bg = red ? c : '#ffdf3a', t = over(bg); m.on(side, z, 0); g.use('#ffffff', S.card).sheet(-.31, 1.20, .31, 2.06, .006).use(bg, S.card).sheet(-.295, 1.215, .295, 2.045, .007); m.text('מבצע', 0, 1.93, .012, .15, { col:t, font:'karantina', max:.52 }); m.text(q.he, 0, 1.70, .012, .062, { col:t, font:'rubik', max:.53 }); m.text(price(q), 0, 1.44, .012, .155, { col:red ? '#ffdf3a' : c, font:'rubik', max:.52 }); m.up(); } }
+  for (const side of ['L', 'R']) { const X = side === 'L' ? m.x0 : m.x1; for (let z = -.95; z > m.z0+.6 && n < 6; z -= .98) { if (H.some(h => Math.abs(h[0]-X)-h[2] < .55 && Math.abs(h[1]-z)-h[3] < .44)) continue; const q = G[i++%G.length], red = n++%2 === 0, bg = red ? c : two, t = over(bg); m.on(side, z, 0); g.use('#ffffff', S.card).sheet(-.31, 1.20, .31, 2.06, .006).use(bg, S.card).sheet(-.295, 1.215, .295, 2.045, .007); m.text(word, 0, 1.93, .012, .15, { col:t, font:'karantina', max:.52 }); m.text(q.he, 0, 1.70, .012, .062, { col:t, font:'rubik', max:.53 }); m.text(price(q), 0, 1.44, .012, .155, { col:over(c) !== '#ffffff' ? t : red ? '#ffdf3a' : c, font:'rubik', max:.52 }); m.up(); } }
 }
 /** chains where one orders at a column */
 export const COLUMN = /^(mcdonalds|burgerking|kfc|burgerranch|aroma|dominos|japanika)$/;
