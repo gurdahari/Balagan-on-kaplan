@@ -5,6 +5,7 @@ import { GR } from '../phys/world.js';
 import { hash, dist2 } from '../core/util.js';
 import { gapOf, H } from './center.js';
 import { OUT, GRILLES } from '../../data/center.js';
+import { Folk } from './centerfolk.js';
 const NEAR = 42;                                                             // metres round the player where fronts are solid
 /** front of a shop without a door: glass with a thin frame on both sides of the opening (used by rooms/make.js) */
 export function openFront(u, col) {
@@ -22,7 +23,7 @@ export class CenterIn {
       const e = u.e = { id:u.id, mall:this, m:u, unit:{ y:u.y, B, a:0, b:u.W }, u:{ id:u.id, kind:u.kind, he:u.he, en:u.en, real:true }, kind:u.kind, B, gates:[], x:u.x, z:u.z, room:null, house:{ done:true, l:[] }, plan:{ mall:u, yaw:u.yaw, c, s, x:u.x, z:u.z, w:u.w, d:u.d, want:u.d, h:3.25, y:u.y, nx:s, nz:c, holes:[{ G, F:F0, x:0, sx:1, sy:1 }] } };
       F.list.push(e); const k = F.key(u.x, u.z); (F.cells.get(k) || F.cells.set(k, []).get(k)).push(e);
     }
-    this.grilles();
+    this.grilles(); this.folk = new Folk(this);
   }
   // ------------------------------------------------------------------ the shops
   /** may this shop have its real room now? closed ones stay painted and shut, except round the player */
@@ -68,6 +69,7 @@ export class CenterIn {
   close(late, on) { const q = this.lots[late]; if (q.on === on) return; q.on = q.m.visible = on; for (const r of this.gr) { if (r.late !== late) continue; if (on && !r.col) r.col = this.g.phys.box(r.x, r.y+1.8, r.z, r.w/2, 1.8, .06, r.yaw, { groups:GR.static, tag:'building' }); else if (!on && r.col) { this.g.phys.w.removeCollider(r.col, false); r.col = null; } } }
   /** twice a second */
   update(dt) {
+    if (this.near) this.folk.update(dt, this.g.player.pos);
     if ((this.t -= dt) > 0) return; this.t = .4; const g = this.g, P = g.player.pos, me = { x:P.x, y:P.y, z:P.z }; let n = 0; if (this.near === false && dist2(P.x, P.z, this.C.L.x, this.C.L.z) > 260*260) return; this.near = dist2(P.x, P.z, this.C.L.x, this.C.L.z) < 240*240;
     for (const u of this.C.units) { const want = this.near && this.L[u.b]?.there !== false && dist2(u.x, u.z, me.x, me.z) < (NEAR+u.W/2)**2, has = this.solid.has(u); if (want !== has && !u.room && (want || dist2(u.x, u.z, me.x, me.z) > (NEAR+12)**2) && n++ < 40) this.bar(u, want); }
     if (this.near) { this.market(me); this.thin(); }

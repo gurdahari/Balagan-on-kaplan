@@ -1,5 +1,5 @@
 // The shops of Dizengoff Center, December 2026. Made by tools/landmarks/center_data.py, do not edit by hand.
-// key, building, floor (-1 0 1 2), kind of room, name he, en, what stands on the sign, board, letters, open (0 lit window, 1 yes, 2 stall in the open), middle of the front x h z from the origin of the place, yaw, width of the front, width and depth of the room, own door to the street, edge of the plan
+// key, building, floor (-1 0 1 2), kind of room, name he, en, what stands on the sign, board, letters, open (0 lit window, 1 yes, 2 stall in the open), middle of the front x h z from the origin of the place, yaw, width of the front, width and depth of the room, own door to the street, edge of the plan, shift of the opening if a column stands before it
 export const ORIGIN = [-1062.0, 282.0, -9.95];
 // outlines of the houses [x, z]
 export const OUT = {"A":[[-1168.8,-276.2],[-1150.0,-271.3],[-1131.7,-267.9],[-1128.0,-266.7],[-1105.6,-254.6],[-1106.8,-252.9],[-1102.5,-252.7],[-1093.1,-247.6],[-1085.9,-242.7],[-1072.7,-233.4],[-1021.4,-194.7],[-1006.1,-185.2],[-991.7,-212.3],[-990.8,-216.6],[-991.0,-218.3],[-1013.8,-238.9],[-1023.3,-247.7],[-1031.4,-256.7],[-1042.9,-270.9],[-1053.6,-285.6],[-1058.6,-293.1],[-1061.5,-298.5],[-1067.4,-308.0],[-1077.6,-327.5],[-1085.5,-344.1],[-1086.9,-346.1],[-1088.6,-347.1],[-1092.4,-347.6],[-1108.3,-341.9],[-1120.9,-336.0],[-1125.4,-333.4],[-1121.9,-325.5],[-1136.8,-318.9],[-1161.9,-288.8]],"B":[[-1047.7,-323.6],[-1040.9,-313.0],[-1022.8,-288.1],[-1002.2,-263.6],[-987.7,-257.8],[-976.2,-245.0],[-974.7,-245.1],[-940.9,-309.7],[-965.2,-320.2],[-1004.3,-332.1],[-1019.7,-335.6],[-1039.6,-339.0],[-1044.4,-339.3],[-1048.5,-345.2],[-1051.0,-346.8],[-1055.4,-350.3],[-1058.2,-350.9],[-1060.5,-349.6],[-1061.0,-348.4],[-1060.9,-346.6],[-1057.7,-340.2],[-1051.3,-327.6]]};
@@ -60,7 +60,7 @@ export const SHOPS = [
   ["newera","A",0,"clothes","ניו ארה","NEW ERA","en","#111111","#ffffff",1,38.89,0.77,67.03,2.3791,5.27,5.27,7.5,0,"s.r"],
   ["cookandbake","A",0,"home","קוק אנד בייק","Cook and Bake","both","#ffffff","#d4442a",1,34.94,0.71,63.25,2.3791,5.27,5.27,7.5,0,"s.r"],
   ["bathbody","A",0,"cosmetics","בת׳ אנד באדי וורקס","Bath & Body Works","en","#ffffff","#1f3f8a",1,30.95,0.64,59.45,2.3791,5.35,5.35,7.0,0,"s.r"],
-  ["carters","A",0,"toys","קרטרס","carter's","en","#ffffff","#1b75bc",1,-35.43,0.0,10.08,1.5032,7.38,7.38,9.5,0,"sq.w"],
+  ["carters","A",0,"toys","קרטרס","carter's","en","#ffffff","#1b75bc",1,-35.43,0.0,10.08,1.5032,7.38,7.38,9.5,0,"sq.w",-1.4],
   ["ruthie","A",0,"tailor","מתפרת רותי שופ","Ruthie Shop Seamstress","he","#7a3c5e","#fff4e6",1,-45.13,0.01,-41.65,1.8762,5.89,5.89,2.0,0,"g1.l"],
   ["tailorexpress","A",0,"tailor","חייט אקספרס","Tailor Express","he","#1f4f8a","#ffffff",1,-47.01,0.02,-47.45,1.8917,5.89,5.89,4.0,0,"g1.l"],
   ["adis","A",0,"pizza","עדיז פיצה","Adi's Pizza","he","#c4161c","#ffe9b8",1,-49.06,0.16,-53.18,1.935,5.42,5.42,7.5,0,"g1.l"],
@@ -175,10 +175,10 @@ export const SHOPS = [
   ["hapoalim","B",0,"bank","בנק הפועלים","Bank Hapoalim","he","#ffffff","#e4002b",1,25.93,0.08,-26.91,-0.9422,8.78,7.56,5.0,1,"street"],
   ["israelbody","B",0,"health","ישראל בודי","IsraelBody","both","#1a1a1a","#e8202a",1,30.79,0.11,-20.22,-0.9422,6.55,4.91,9.0,1,"street"],
   ["campy","B",0,"clothes","קמפי","CAMPY","en","#f2eee4","#1a1a1a",1,34.78,0.13,-14.73,-0.9422,6.55,4.91,9.0,1,"street"],
-  ["ricochet","B",0,"bikes","ריקושט","Ricochet","both","#d8202a","#ffffff",1,39.82,0.17,-8.03,-0.9152,9.84,7.92,7.0,1,"street"],
-  ["mesudarot","B",0,"cosmetics","מסודרות","Mesudarot","he","#f6c8c8","#a01a3a",1,45.04,0.27,-1.49,-0.8717,6.55,5.91,3.5,1,"street"],
+  ["ricochet","B",0,"bikes","ריקושט","Ricochet","both","#d8202a","#ffffff",1,39.82,0.17,-8.03,-0.9152,9.84,7.92,7.0,1,"street",1.2],
+  ["mesudarot","B",0,"cosmetics","מסודרות","Mesudarot","he","#f6c8c8","#a01a3a",1,45.04,0.27,-1.49,-0.8717,6.55,5.91,3.5,1,"street",-0.9],
   ["steimatzky","B",0,"books","סטימצקי","Steimatzky","he","#ffffff","#c8102e",1,51.71,0.37,6.44,-0.8717,5.87,4.81,6.5,1,"street"],
-  ["leumi","B",0,"bank","בנק לאומי","Leumi","he","#0b3a8a","#ffffff",1,56.9,0.49,12.62,-0.8717,9.78,7.34,9.0,1,"street"],
+  ["leumi","B",0,"bank","בנק לאומי","Leumi","he","#0b3a8a","#ffffff",1,56.9,0.49,12.62,-0.8717,9.78,7.34,9.0,1,"street",0.8],
   ["gomobile","B",0,"electro","גומובייל","Go Mobile","en","#1a1a1a","#3affc0",1,63.74,0.62,18.36,-0.3805,4.07,3.62,4.0,1,"street"],
   ["be","B",0,"pharm","בי","Be","en","#ffffff","#7a2a8a",1,81.12,1.03,29.54,-0.8388,13.57,8.14,8.0,1,"street"],
   ["happyhour","B",0,"cosmetics","הפי האואר","Happy Hour","both","#5a1a4a","#ffc0f0",1,92.7,1.26,23.34,1.0887,6.82,5.77,5.5,1,"street"],
