@@ -44,7 +44,7 @@ const T = { // state -> line and small line, Hebrew and English
   go:s => ['הכול מוכן, המשחק נפתח…', 'All set, the game is opening…', '', ''],
   line:s => ['אין חיבור לאינטרנט', 'No internet connection', 'בהפעלה הראשונה המשחק יורד מהרשת. מה שכבר ירד נשמר, וממשיכים מאותו מקום.', 'The first start loads the game from the internet. What is already here is kept.'],
   site:s => ['אתר המשחק לא עונה כרגע כמו שצריך', 'The site of the game does not answer as it should right now', 'אולי עולה עכשיו גרסה חדשה. ההורדה תמשיך לבד בעוד כמה דקות.', 'Perhaps a new version is being put up. Loading goes on by itself in a few minutes.'],
-  space:s => ['אין מספיק מקום פנוי במחשב', 'Not enough free space on this computer', `דרושים <bdi dir="ltr">${s.mb} MB</bdi> פנויים.`, `${s.mb} MB of free space are needed.`],
+  space:s => ['אין מספיק מקום פנוי במחשב', 'Not enough free space on this computer', s.mb ? `דרושים <bdi dir="ltr">${s.mb} MB</bdi> פנויים.` : 'צריך לפנות מקום ולנסות שוב.', s.mb ? `${s.mb} MB of free space are needed.` : 'Please free some space and try again.'],
   disk:s => ['אי אפשר לשמור את קובצי המשחק', 'The files of the game cannot be saved', 'אולי תוכנת אנטי-וירוס חוסמת את המשחק.', 'Perhaps an antivirus program blocks the game.'],
   old:s => ['התוכנה הזאת ישנה מדי', 'This program is too old', 'צריך להוריד אותה מחדש מהדף של המשחק.', 'Please download it again from the page of the game.'],
 };

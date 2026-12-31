@@ -6,23 +6,25 @@ const sum = b => createHash('sha256').update(b).digest('hex'), nap = ms => new P
 const bad = (why, m, o) => Object.assign(new Error(m), { why }, o);
 /** work on the disk; Windows says "in use" while a virus scanner looks at a new file */
 const disk = async f => { for (let k = 0;; k++) try { return await f(); } catch (e) { if (k > 7 || !/^(EPERM|EACCES|EBUSY)$/.test(e.code)) throw bad(e.code === 'ENOSPC' ? 'space' : 'disk', e.message); await nap(40*2**k); } };
-/** files.json -> { version, text, files: path -> [size, sha256], by: sha256 -> [size, path], bytes }; nothing in it is trusted */
-function read(text) {
-  let j; try { j = JSON.parse(text); } catch { throw bad('site', 'files.json: no list'); } if (j?.v !== 1) throw bad(j?.v > 1 ? 'old' : 'site', 'files.json: kind '+j?.v);
+/** is version a ("1.10.2") later than b? */
+const later = (a, b) => { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0)-(+y[i] || 0); if (d) return d > 0; } return false; };
+/** files.json -> { version, text, files: path -> [size, sha256], by: sha256 -> [size, path], bytes }; nothing in it is trusted. own = version of this program; `need` in the list = the oldest program that can run the game */
+function read(text, own) {
+  let j; try { j = JSON.parse(text); } catch { throw bad('site', 'files.json: no list'); } if (j?.v > 1 || j?.need && own && later(j.need, own)) throw bad('old', `needs a program of version ${j.need || '?'}, this is ${own}`); if (j?.v !== 1) throw bad('site', 'files.json: kind '+j?.v);
   const files = new Map(Object.entries(j.files || {})), by = new Map(); let bytes = 0; if (!files.has('index.html') || files.size > 20000) throw bad('site', 'files.json: no game');
   for (const [p, f] of files) { const [n, s] = Array.isArray(f) ? f : []; if (!/^[\w-][\w.-]*(\/[\w-][\w.-]*)*$/.test(p) || !(Number.isInteger(n) && n >= 0 && n < 1e9) || !/^[0-9a-f]{64}$/.test(s)) throw bad('site', 'files.json: '+p); if (!by.has(s)) { by.set(s, [n, p]); bytes += n; } }
   return { version:String(j.version), text, files, by, bytes };
 }
 class Store {
-  /** dir: folder of this store only; site: address that ends with "/" */
-  constructor(dir, site, fetch) { this.dir = dir; this.at = join(dir, 'files'); this.site = site; this.fetch = fetch; this.now = null; this.good = new Set(); this.busy = new Map(); this.quiet = 20000; this.pause = 400; }
+  /** dir: folder of this store only; site: address that ends with "/"; own: version of the program */
+  constructor(dir, site, fetch, own) { this.own = own; this.dir = dir; this.at = join(dir, 'files'); this.site = site; this.fetch = fetch; this.now = null; this.good = new Set(); this.busy = new Map(); this.quiet = 20000; this.pause = 400; }
   file(s) { return join(this.at, s); }
   size(f) { try { return fs.statSync(f).size; } catch { return -1; } }
   /** the installed version, null when there is none or a file is missing */
-  open() { try { const p = read(fs.readFileSync(join(this.dir, 'now.json'), 'utf8')); if ([...p.by].every(([s, [n]]) => this.size(this.file(s)) === n)) this.now = p; } catch {} return this.now; }
+  open() { try { const p = read(fs.readFileSync(join(this.dir, 'now.json'), 'utf8'), this.own); if ([...p.by].every(([s, [n]]) => this.size(this.file(s)) === n)) this.now = p; } catch {} return this.now; }
   async get(path, o) { let r; try { r = await this.fetch(this.site+path, { redirect:'error', credentials:'omit', cache:'no-store', ...o }); } catch (e) { throw bad('line', e.cause?.message || e.message); } if (!r.ok) { r.body?.cancel().catch(() => {}); throw bad('site', r.status+' '+path); } return r; }
   /** the version that lies on the site */
-  async look() { const signal = AbortSignal.timeout(this.quiet), r = await this.get('files.json', { signal }); let t; try { t = await r.text(); } catch (e) { throw bad('line', e.message); } return read(t); }
+  async look() { const signal = AbortSignal.timeout(this.quiet), r = await this.get('files.json', { signal }); let t; try { t = await r.text(); } catch (e) { throw bad('line', e.message); } return read(t, this.own); }
   /** everything of version p that is not here yet, `n` files at the same time; tell(bytes that are here). What has been loaded stays, also half files.
    *  The site may give old answers for ten minutes after a new version was put up: files that do not fit are left out, the rest is loaded, then comes the error. */
   async load(p, n, tell = () => {}) {
