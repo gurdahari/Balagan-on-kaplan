@@ -11,14 +11,14 @@ export const ORIGIN = 0;
 export function worldMaterial(tex, opt = {}) {
   const metres = new Float32Array(32); tex.info.forEach(m => metres[m.i] = 1 / m.metres);
   return std({ color:0xffffff, vertexColors:true, side: opt.double ? THREE.DoubleSide : THREE.FrontSide, ...(opt.mat || {}) }, {
-    uniforms:{ mC:{value:tex.c}, mN:{value:tex.n}, mS:{value:metres} }, under: opt.under ?? 1, indoor: opt.indoor, key:'world' + (opt.indoor || '') + (opt.key || '') + (opt.uvLocal ? 'L' : '') + (opt.inst ? 'I' : ''), defs: { ...(opt.uvLocal ? { UVL:1 } : {}), ...(opt.defs || {}) },
+    uniforms:{ mC:{value:tex.c}, mN:{value:tex.n}, mS:{value:metres}, mRd:{value:tex.rd} }, under: opt.under ?? 1, indoor: opt.indoor, key:'world' + (opt.indoor || '') + (opt.key || '') + (opt.uvLocal ? 'L' : '') + (opt.inst ? 'I' : ''), defs: { ...(opt.uvLocal ? { UVL:1 } : {}), ...(opt.defs || {}) },
     vs:`${opt.inst ? 'attribute vec4 aI;' : ''} attribute float aL; flat varying int vL; varying vec3 vW; varying vec3 vWn; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}`,
     vmain:`${opt.inst ? 'vColor.rgb*=aI.rgb;' : ''} vL=int(aL+.5); { vec4 w4=vec4(transformed,1.); vec3 wn=normal;
      #ifdef USE_INSTANCING
       w4=instanceMatrix*w4; wn=mat3(instanceMatrix)*wn;
      #endif
      vW=(modelMatrix*w4).xyz; vWn=normalize(mat3(modelMatrix)*wn); } ${opt.uvLocal ? 'vUvL=uv;' : ''}`,
-    fs:`uniform mediump sampler2DArray mC,mN; uniform float mS[32]; flat varying int vL; varying vec3 vW; varying vec3 vWn; vec4 gNm; vec3 gT,gB; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}
+    fs:`uniform mediump sampler2DArray mC,mN; uniform sampler2D mRd; uniform float mS[32]; flat varying int vL; varying vec3 vW; varying vec3 vWn; vec4 gNm; vec3 gT,gB; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}
      vec2 wuv(out vec3 T,out vec3 B){ vec3 a=abs(vWn); 
       #ifdef UVL
        vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 d1=dFdx(vUvL),d2=dFdy(vUvL); vec3 q2=cross(dp2,vWn),q1=cross(vWn,dp1); T=normalize(q2*d1.x+q1*d2.x+vec3(1e-6,0.,0.)); B=normalize(q2*d1.y+q1*d2.y+vec3(0.,1e-6,0.)); return vUvL;
@@ -33,6 +33,11 @@ export function worldMaterial(tex, opt = {}) {
       else if(L==6){ float g=dot(c.rgb,vec3(.3,.59,.11)); float dry=smoothstep(.38,.72,fbm(uvw*.075+11.)); c.rgb=mix(c.rgb,g*mix(vec3(1.02,1.16,.52),vec3(1.42,1.20,.66),dry),.62)*(1.12+.30*ma); }
       else if(vWn.y>.5&&L<8) c.rgb*=.86+.28*ma-.06*smoothstep(.6,.85,mb);
       else if(L==8) c.rgb*=.80+.34*fbm(vec2(uvw.x*.25,uvw.y*.07))-.10*smoothstep(.55,.8,vnoise(vec2(uvw.x*2.1,uvw.y*.12)));
+      #ifndef INDOOR
+       if(vWn.y>.7&&(L<5||L==64)){ // repairs, cracks, lids, oil on the street; other stones, gum and stains on the pavement. The picture lies along the streets: near the sea they follow the shore
+        vec2 rq=(uvw.x<-1000.?mat2(.9519,-.3065,.3065,.9519):mat2(.9976,-.0699,.0699,.9976))*uvw*.025; vec3 rd=texture(mRd,rq).rgb;
+        if(L<2){ c.rgb*=rd.r*2.06; float sm=rd.g-.5; n.b=clamp(n.b-sm*1.15,.12,1.); n.rg=mix(n.rg,vec2(.5),smoothstep(.10,.30,sm)); } else c.rgb*=mix(1.,rd.b*2.,L==64?.75:.9); }
+      #endif
       diffuseColor.rgb*=c.rgb; gNm=n; 
       #ifndef INDOOR
        if(uWet>.01&&vWn.y>.7){ float pud=smoothstep(.56,.70,fbm(uvw*.16+3.)+uWet*.17-.12*float(L>5&&L<8)); float wt=uWet*(L==6?.35:1.); diffuseColor.rgb*=mix(1.,.56,wt); gNm.b=mix(gNm.b,.34,wt*.75); gNm.b=mix(gNm.b,.045,pud*uWet); gNm.rg=mix(gNm.rg,vec2(.5),pud*uWet); }
@@ -137,14 +142,14 @@ export class Ground {
    *  Seen from far away a pattern melts into its mean and a thin line gets paler instead of thinner than a pixel, so nothing crumbles or flickers. aK = kind+width/10, length, dash offset; normal = direction across */
   marks() {
     const b = this.city.buf, M = b.marks, B = new Map();
-    const mat = std({ color:0xffffff, roughness:.62, transparent:true, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-6, depthWrite:false }, { key:'marks', vs:`uniform vec2 uRes; varying vec2 vK; varying vec3 vWp; varying float vD2,vPl; flat varying float vKk; flat varying float vW; attribute vec3 aK;`, vnormal:`vec3 mA=objectNormal; objectNormal=vec3(0.,1.,0.);`,
+    const mat = std({ color:0xffffff, roughness:.62, transparent:true, polygonOffset:true, polygonOffsetFactor:-3, polygonOffsetUnits:-6, depthWrite:false }, { key:'marks', uniforms:{ mRd:{value:this.tex.rd} }, vs:`uniform vec2 uRes; varying vec2 vK; varying vec3 vWp; varying float vD2,vPl; flat varying float vKk; flat varying float vW; attribute vec3 aK;`, vnormal:`vec3 mA=objectNormal; objectNormal=vec3(0.,1.,0.);`,
       vmain:`vK=uv; vWp=transformed; vKk=floor(aK.x+.001); vW=fract(aK.x+.001)*10.; vD2=aK.z; vPl=1.; if(vW>.01&&vW<.6&&dot(mA,mA)>.5){ float px=distance(cameraPosition,transformed)*2./(projectionMatrix[1][1]*uRes.y)*.9; if(px>vW){ transformed+=mA*(uv.y<.5?1.:-1.)*(px-vW)*.5; vPl=vW/px; } }`,
-      fs:`varying vec2 vK; varying vec3 vWp; varying float vD2,vPl; flat varying float vKk; flat varying float vW;
+      fs:`uniform sampler2D mRd; varying vec2 vK; varying vec3 vWp; varying float vD2,vPl; flat varying float vKk; flat varying float vW;
         float bars(float x,float duty,float w){ w=max(w,1e-4); vec2 q=vec2(x-w*.5,x+w*.5),i=floor(q)*duty+min(fract(q),vec2(duty)); return clamp((i.y-i.x)/w,0.,1.); }`,
-      map:`{ float a=vPl,fx=fwidth(vK.x),fy=fwidth(vK.y),fw=max(length(dFdx(vWp.xz)),length(dFdy(vWp.xz))); int k=int(vKk+.5); vec3 col=k==5||k==7||k==9?vec3(.80,.56,.10):vec3(.78,.78,.76);
+      map:`{ float a=vPl,fx=fwidth(vK.x),fy=fwidth(vK.y),fw=max(length(dFdx(vWp.xz)),length(dFdy(vWp.xz))); int k=int(vKk+.5); vec3 col=k==5||k==7||k==9?vec3(.80,.56,.10):vec3(.78,.78,.76); vec2 rq=(vWp.x<-1000.?mat2(.9519,-.3065,.3065,.9519):mat2(.9976,-.0699,.0699,.9976))*vec2(vWp.x,-vWp.z)*.025; float rd=texture2D(mRd,rq).r; // cracks and new asphalt go through the paint
         if(k==1||k==7) a*=bars((vK.x+vD2)/9.,k==1?.34:.333,fx/9.); else if(k==2) a*=mix(smoothstep(.30-fy*.5,.30+fy*.5,abs(vK.y-.5)),.40,smoothstep(.25,.6,fy)); else if(k==4) a*=bars(vK.x/1.05+.25,.5,fx/1.05);
         else if(k==6){ float e=min(vK.y,1.-vK.y)*vW,we=fy*vW; col=mix(vec3(.075,.215,.115),col,bars(vK.x,.5,fx)*(1.-smoothstep(.5-we*.5,.5+we*.5+.001,e))); }
-        float w=mix(vnoise(vWp.xz*9.),.5,smoothstep(.03,.09,fw))*.45+mix(vnoise(vWp.xz*2.1),.5,smoothstep(.12,.40,fw))*.40+vnoise(vWp.xz*.35)*.32; a*=.93-smoothstep(.66,1.,w)*.60; if(a<.01) discard; diffuseColor=vec4(col*(.80+.22*mix(vnoise(vWp.xz*23.),.5,smoothstep(.012,.04,fw))),a); }` }); this.markMat = mat;
+        float w=mix(vnoise(vWp.xz*9.),.5,smoothstep(.03,.09,fw))*.45+mix(vnoise(vWp.xz*2.1),.5,smoothstep(.12,.40,fw))*.40+vnoise(vWp.xz*.35)*.32; a*=.95-smoothstep(.52,1.,w)*.66; a*=smoothstep(.20,.36,rd)*(1.-.35*smoothstep(.60,.72,rd)); if(a<.01) discard; diffuseColor=vec4(col*(.62+.36*rd+.22*mix(vnoise(vWp.xz*23.),.5,smoothstep(.012,.04,fw))),a); }` }); this.markMat = mat;
     for (let k = 0; k < M.length; k += 7) { const [x0,y0,x1,y1,w,kind,d] = M.subarray(k, k+7), z0 = -y0, z1 = -y1, L = Math.hypot(x1-x0, z1-z0); if (L < .05) continue; const W = kind === 2 ? .34 : w, ax = -(z1-z0)/L, az = (x1-x0)/L, nx = ax*W/2, nz = az*W/2; const key = Math.floor(x0/CH)*4096+Math.floor(z0/CH); let g = B.get(key); if (!g) B.set(key, g = { p:[], n:[], u:[], k:[], i:[] });
       const la = this.markY(x0, z0), lb = Math.abs(la) < .05 && L < 14 ? la : this.markY(x1, z1);
       for (const q of W > .3 ? this.city.split([[x0+nx,z0+nz,0,0],[x1+nx,z1+nz,L,0],[x1-nx,z1-nz,L,1],[x0-nx,z0-nz,0,1]]) : [[[x0+nx,z0+nz,0,0],[x1+nx,z1+nz,L,0],[x1-nx,z1-nz,L,1],[x0-nx,z0-nz,0,1]]]) { const o = g.p.length/3; for (const p of q) { g.p.push(p[0], this.city.T(p[0], p[1]) + la + (lb-la)*p[2]/L + .012, p[1]); g.n.push(ax, 0, az); g.u.push(p[2], p[3]); g.k.push(kind+Math.min(W, 9.9)/10, L, d); } for (let i = 1; i < q.length-1; i++) g.i.push(o, o+i, o+i+1); } }
