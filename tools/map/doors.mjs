@@ -1,0 +1,9 @@
+// All doors of the houses and shops of a region, for clear.py (nothing stands in front of them): node tools/map/doors.mjs 2   -> tools/map/inputs/doors2.json: [[index of the house in its region, x, y (north), direction to the street x, y, 1 = shop], ...]
+// Run it after a build whose houses or shops changed, then build that region again from stage 3. Region 0 writes doors.json. No browser, about 15 s.
+import fs from 'node:fs'; import { houses, GAME } from '../rooms/houses.mjs';
+const R = +process.argv[2], { make } = await houses(), { Buildings } = await import(GAME+'js/world/buildings.js'), b = Object.assign(Object.create(Buildings.prototype), make(JSON.parse(fs.readFileSync(GAME+'assets/city/fronts.json'))), { cells:new Map(), rev:0 }); b.enter(b.list);
+// place of the door inside the front: metres from its middle at its normal width; the newer fronts (shop_k_...) and offices: the middle; a shutter stays down
+const AT = { shop_glass_a:.9685, shop_glass_b:0, shop_wood:-.02 }, O = [], r = (v, n) => +v.toFixed(n), mine = B => Math.floor(B.id/20000) === R, put = (B, x, z, nx, nz, s) => O.push([B.id-R*20000, r(x, 2), r(-z, 2), r(nx, 3), r(-nz, 3), s]);
+for (const B of b.list) { if (B.skip || !mine(B)) continue; const D = b.design(B)?.door; if (D) { const p = Buildings.on(D.f, D.t); put(B, p[0], p[1], p[2], p[3], 0); } }
+for (const G of b.gates) { if (!G || !mine(G.B)) continue; const f = AT[G.o.name] ?? (/^shop_k_|^door_office/.test(G.o.name) ? 0 : null); if (f === null) continue; const x = f*G.o.sx; put(G.B, G.x+x*G.nz, G.z-x*G.nx, G.nx, G.nz, +G.o.name.startsWith('shop')); }
+O.sort((a, b) => a[0]-b[0] || a[5]-b[5] || a[1]-b[1]); fs.writeFileSync(new URL(`inputs/doors${R || ''}.json`, import.meta.url), JSON.stringify(O)); console.log(O.length, 'doors, of them shops', O.filter(o => o[5]).length); process.exit(0);
