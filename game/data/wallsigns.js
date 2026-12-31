@@ -18,7 +18,7 @@ export const LM = {
   kaplan_towers:[
     { x:125.43, y:-142.29, n:[.033,.999], h:-1.16, H:0.4, w:2.9, word:'Benedict', font:'bellefair', ink:'#f4efe4', board:'#1b1b1c', sign:'letters' },
     { x:129.56, y:-142.42, n:[.033,.999], h:-1.16, H:0.4, w:2.9, word:'FISHOP', font:'heebo', ink:'#ffffff', board:'#1d4e6b', sign:'letters' },
-    { x:133.70, y:-142.56, n:[.033,.999], h:-1.16, H:0.4, w:2.9, word:'ג\'ונאם', font:'frank', ink:'#f3d9a0', board:'#5a1f1a', sign:'halo' },
+    { x:133.70, y:-142.56, n:[.033,.999], h:-1.16, H:0.4, w:2.9, word:'ג\'ונאם', font:'frank', ink:'#f3d9a0', board:'#5a1f1a', sign:'letters' },
     { x:141.96, y:-142.84, n:[.033,.999], h:-1.16, H:0.4, w:2.9, word:'Fiori', font:'frank', ink:'#f6f1e4', board:'#28483a', sign:'letters' },
     { x:146.10, y:-142.97, n:[.033,.999], h:-1.16, H:0.4, w:2.9, word:'פיתה בסטה', font:'karantina', ink:'#1c1c1e', board:'#f2c230', sign:'panel' },
     { x:154.37, y:-143.25, n:[.033,.999], h:-1.16, H:0.4, w:2.9, logo:'superpharm', ink:'#1d3f8f', board:'#ffffff', sign:'box' },
