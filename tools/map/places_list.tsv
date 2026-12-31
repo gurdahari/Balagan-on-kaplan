@@ -467,7 +467,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	64	clothes		Mango	Mango	0.77					-1081	334	Dizengoff Center
 דיזנגוף	64	bank	בנק הפועלים		בנק הפועלים	0.8	open		2026-11-29	chain	-1055	334	דיזנגוף 64
 דיזנגוף	68	cafe	פיס אוף קייק	Piece of Cake	פיס אוף קייק - Piece of Cake	0.77					-1074	383	מאיר דיזנגוף 68
-דיזנגוף	69	cafe	קפה סנטרו		קפה סנטרו	0.63					-1104	378	מאיר דיזנגוף 69
+דיזנגוף	69	wine	דיקנטר	Decanter	קפה סנטרו	0.9	listed		2026-12-31	decanter	-1104	378	מאיר דיזנגוף 69
 דיזנגוף	70	bags		Molecule Perfume	Molecule Perfume	0.74					-1073	392	Dizengoff St 70
 דיזנגוף	72	gallery		MORENO TATTOO	Moreno Tattoo	0.96					-1075	399	מאיר דיזנגוף 72
 דיזנגוף	72	clothes		Pastel Junkies	Pastel Junkies	0.78					-1075	401	Dizengoff St 72
@@ -807,7 +807,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 הרימון	10	sweet	מונקו בר		מונקו בר - עמדות אוכל וקינוחים לאירועים	0.53					592	965	הרימון 11
 השופטים	1	gym		YOGA RAMA	Yoga Rama	0.88					-745	438	Ha-Shoftim St 1
 השופטים	14	electro	עולם הפלאפונים		עולם הפלאפונים	0.58					-650	399	האצל 8
-השופטים	32	burger	ויטרינה	Vitrina	Vitrina	0.96	listed		2026-12-30	vitrina+wolt	-423	365	Shlomo Ibn Gabirol St 36
+השופטים	32	burger	ויטרינה	Vitrina	Vitrina	1	open		2026-12-31	vitrina	-423	365	Shlomo Ibn Gabirol St 36
 השופטים	32	butcher	אלכסנדרה	Alexandra	אלכסנדרה Alexandra	0.77					-422	360	Shlomo Ibn Gabirol St 32
 השלום	5	cafe		ToHa Cafe	ToHa Cafe	0.89					889	-8	יגאל אלון 114
 השלום	5	bar	הוואנה קלאב		הוואנה קלאב	0.65					887	-39	דרך השלום 5
