@@ -160,7 +160,7 @@ export class Faces {
   like(f, x, z) { let s = 0; for (const e of this.near(x, z)) if (e.f[0] === f[0]) s += e.f[1] === f[1] ? 100 : x === undefined ? 1 : 4/(1+Math.hypot(e.x-x, e.z-z)); return s; }
   /** figures that always keep their own head (dreadlocks, a hood, a scarf): how many of them stand around */
   same(B, av, x, z) { if (!SAME.test(av.id)) return 0; const h = ownHead(B, av); let n = 0; for (const e of this.near(x, z)) if (e.f[0] === h) n++; return n; }
-  add(f, x, z) { const e = { f, x, z }, k = x === undefined ? 0 : Math.floor(x/this.r)*8192+Math.floor(z/this.r); (this.m.get(k) || this.m.set(k, []).get(k)).push(e); return e; }
+  add(f, x, z) { const e = { f, x, z }, k = x === undefined ? 0 : Math.floor(x/this.r)*8192+Math.floor(z/this.r), L = this.m.get(k) || this.m.set(k, []).get(k); L.push(e); if (x === undefined && L.length > 64) L.shift(); return e; } // in the street only the last ones count: light figures come and go without a word, and a list that grows makes every new one slower
   drop(e) { const L = this.m.get(0), i = L ? L.indexOf(e) : -1; if (i >= 0) L.splice(i, 1); }
   /** of up to twelve looks the one that is least like the neighbours */
   look(B, av, age, r, o, x, z) { const w = o?.wig ? wigOf({}, av, age, o, o.hat ? [['cap','head']] : [], r) : null; if (w) o = { ...o, ...bareHead(av) }; let b = null, bs = 1e9, bf; for (let k = 0; k < 12 && bs > .5; k++) { const q = lookFor(B, av, age, r, o), f = face(B, av, q), s = this.like(f, x, z); if (s < bs) { bs = s; b = q; bf = f; } } b.seen = this.add(bf, x, z); if (w) { b.wig = w; b.hair ||= av.hairOwn || 2; } return b; }
