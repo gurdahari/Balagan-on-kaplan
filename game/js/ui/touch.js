@@ -4,7 +4,7 @@ import { clamp } from '../core/util.js';
 const el = (cls, p, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; p?.appendChild(e); return e; };
 export const coarse = () => matchMedia('(hover:none) and (pointer:coarse)').matches;
 // name, key it presses ('hit' = left mouse button, 'gas'/'brake'/'hand' = pedals), when it shows
-const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['jump','Space','foot'], ['duck','KeyX','sneak'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
+const PADS = [['hit','hit','foot'], ['kick','KeyQ','fight'], ['guard','guard','fight'], ['arms','Tab','armed'], ['reload','KeyR','armed'], ['away','KeyH','gun'], ['yield','KeyG','cops'], ['jump','Space','foot'], ['duck','KeyX','sneak'], ['gas','gas','car'], ['brake','brake','car'], ['hand','hand','car'], ['exit','KeyF','car'], ['horn','KeyH','car'], ['radio','KeyR','car'], ['cam','KeyC','both'], ['pause','Escape','both'], ['phone','KeyT','both'], ['map','KeyM','both']];
 const R = 58; // px from the middle of the stick to full deflection
 export class Touch {
   constructor(g) {
@@ -15,10 +15,12 @@ export class Touch {
     document.getElementById('screen').addEventListener('click', () => { if (this.on && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI:'hide' })?.then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }); if (coarse()) this.set(true);
   }
   set(on) { if (on === this.on) return; this.on = on; this.I.glass = on; this.I.drag = on; document.body.classList.toggle('touch', on); this.words(); if (!on) this.free(); }
-  words() { for (const b of this.pads) b.textContent = t('tc_'+b.name); this.turn.textContent = t('turn'); el('', this.turn, 'small').textContent = t('turn2'); }
+  words() { const G = / gun/.test(this.mode) && { hit:'shoot', guard:'aim' }; for (const b of this.pads) b.textContent = t('tc_'+(G && G[b.name] || b.name)); this.turn.textContent = t('turn'); el('', this.turn, 'small').textContent = t('turn2'); }
   pad(b, k) {
     const I = this.I, T = I.touch, go = v => { b.classList.toggle('on', !!v); if (k === 'hit') { I.mb[0] = v; if (v) I.mbHit[0] = 1; } else if (k === 'guard') { I.mb[2] = v; if (v) I.mbHit[2] = 1; } else if (k === 'gas' || k === 'brake' || k === 'hand') T[k] = v; else if (v) { I.hit.add(k); I.down.add(k); } else { I.down.delete(k); I.up.add(k); } };
-    b.addEventListener('pointerdown', e => { e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch {} go(1); }); for (const n of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(n, e => { e.stopPropagation(); if (b.classList.contains('on')) go(0); }); b.addEventListener('pointermove', e => e.stopPropagation()); b.go = go;
+    // with a gun in the hand aiming is a switch, and the finger that shoots may slide to turn the view
+    const gun = () => !!this.g.combat?.arms.cur?.D.gun; b.addEventListener('pointerdown', e => { e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch {} b.sw = k === 'guard' && gun(); b.sx = e.clientX; b.sy = e.clientY; go(b.sw && b.classList.contains('on') ? 0 : 1); }); for (const n of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(n, e => { e.stopPropagation(); if (b.classList.contains('on') && !b.sw) go(0); });
+    b.addEventListener('pointermove', e => { e.stopPropagation(); if (k !== 'hit' || !b.classList.contains('on') || !gun()) return; I.mx += (e.clientX-b.sx)*2; I.my += (e.clientY-b.sy)*1.6; b.sx = e.clientX; b.sy = e.clientY; I.lastMove = performance.now(); }); b.go = go;
   }
   start(e) { try { this.root.setPointerCapture(e.pointerId); } catch {} if (!this.stick && e.clientX < innerWidth*.44) { this.stick = { id:e.pointerId, x:clamp(e.clientX, R+8, innerWidth), y:clamp(e.clientY, R+8, innerHeight-R-8) }; this.base.style.transform = `translate(${this.stick.x}px,${this.stick.y}px)`; this.base.classList.add('on'); this.move(e); } else this.eye = { id:e.pointerId, x:e.clientX, y:e.clientY }; }
   move(e) {
