@@ -1,5 +1,6 @@
 // Lane graph (cars), pedestrian graph and traffic lights, decoded from the city pack.
 import { clamp, dist2, rng, hash } from '../core/util.js';
+import { TIMES } from '../../data/signals.js';
 const dir = (a, b) => Math.atan2(b[0]-a[0], b[2]-a[2]), far = (a, b) => Math.hypot(a[0]-b[0], a[2]-b[2]);
 /** the drawn map runs through the middle of some crossings and back again: such a hook of a few metres is cut off, a car cannot turn on the spot */
 const tidy = (P, rel) => { let n = 0; for (let i = 1; i < P.length-1; i++) { const t = dir(P[i], P[i+1])-dir(P[i-1], P[i]); if (Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) > 1.75 && Math.min(far(P[i-1], P[i]), far(P[i], P[i+1])) < 9) { P.splice(i, 1); rel.splice(i, 1); n++; i = Math.max(0, i-2); } } return n; };
@@ -11,7 +12,7 @@ export class Graph {
       if (!tw && !l.low && l.len < 45 && Math.abs(mid) > 3) { for (let i = 0; i < off.length; i++) off[i] -= mid; l.mid = 0; } // a few metres in the middle of a square: its asphalt was measured, not the street
       this.links.push(l); this.nodes[a].out.push(l); this.nodes[bb].in.push(l); }
     for (const l of this.links) l.next = this.nodes[l.b].out.filter(n => !(n.b === l.a && this.nodes[l.b].out.length > 1));
-    this.names = m.names; this.sig = []; for (let i = 0; i < m.nsig; i++) this.sig.push({ t:hash(i, 3)*40, state:[0,0], phases:new Set() }); for (const l of this.links) if (l.sig >= 0) this.sig[l.sig].phases.add(l.ph);
+    this.names = m.names; this.sig = []; for (let i = 0; i < m.nsig; i++) this.sig.push({ t:hash(i, 3)*40, state:[0,0], phases:new Set() }); for (const l of this.links) if (l.sig >= 0) this.sig[l.sig].phases.add(l.ph); for (const s of this.sig) { s.G = s.phases.size > 1 ? TIMES.two : TIMES.one; s.show = [2, 2]; s.man = [0, 0]; s.walk = 0; }
     // spatial index of link segments (32 m cells)
     this.cell = new Map(); for (const l of this.links) for (let i = 0; i < l.P.length-1; i++) { const p = l.P[i], q = l.P[i+1], n = Math.ceil((l.S[i+1]-l.S[i])/16)+1; for (let k = 0; k <= n; k++) { const x = p[0]+(q[0]-p[0])*k/n, z = p[2]+(q[2]-p[2])*k/n, key = this.key(x, z), c = this.cell.get(key) || this.cell.set(key, new Set()).get(key); c.add(l); } }
     // pedestrians
@@ -30,8 +31,15 @@ export class Graph {
   levelAt(x, z) { let best = 1e9, y = 0; for (const l of this.near(x, z, 16)) { const p = this.project(l, x, z), e = Math.abs(p.o - l.mid) - l.w/2 - (l.low ? .3 : 0); if (e < best) { best = e; y = p.rel; } } return y; }
   streetAt(x, z) { const n = this.nearest(x, z, undefined, 40, l => this.names[l.name][0]); return n && n.d < 45 ? this.names[n.l.name] : null; }
   kerbPaint(x, z) { let k = 0, bd = 1e9; for (const l of this.near(x, z, 16)) { const p = this.project(l, x, z); if (p.d < bd && p.d < 22) { bd = p.d; const c = l.cls, near = p.s < 18 || p.s > l.len-18; k = c === 'primary' || c === 'secondary' ? (hash(l.id, 5) < .7 ? 2 : 0) : near ? (hash(l.id, 7) < .6 ? 2 : 0) : c === 'residential' || c === 'tertiary' || c === 'unclassified' ? (hash(l.id, 9) < .72 ? 1 : 0) : 0; } } return k; }
-  // traffic lights: 0 green 1 amber 2 red
-  tick(dt) { this.time += dt; for (const s of this.sig) { const two = s.phases.size > 1, G = two ? [22, 15] : [26, 12], cyc = G[0] + G[1] + 12, t = (this.time + s.t) % cyc; const a = t < G[0] ? 0 : t < G[0]+3 ? 1 : 2, u = t - G[0] - 6, b = u >= 0 && u < G[1] ? 0 : u >= G[1] && u < G[1]+3 ? 1 : 2; s.state[0] = s.off ? 0 : a; s.state[1] = s.off ? 0 : b; s.show = s.off ? [1,1].map(v => this.time%1 < .5 ? v : 2.5) : [a === 0 && t > G[0]-3 ? 3 : a === 2 && t > cyc-1.6 ? 4 : a, b === 0 && u > G[1]-3 ? 3 : b === 2 && u < 0 && u > -1.6 ? 4 : b]; s.walk = s.off ? 3 : (u >= 0 && u < G[1]-3 ? 1 : 0) | (t < G[0]-4 ? 2 : 0); } }
+  /** traffic lights: state = what a driver obeys: 0 green 1 amber 2 red; show = what the lamps show; man = the two crossings: 0 red 1 green 2 flashing green 3 nothing. off, nt (small hours), fault = flashing amber, dark = no lamp at all (both until graph.time) */
+  tick(dt) {
+    const T = this.time += dt; for (const s of this.sig) {
+      if (s.off || s.nt || s.fault > T) { const v = s.dark > T || T%1 >= .5 ? 2.5 : 1; s.state[0] = s.state[1] = 0; s.show[0] = s.show[1] = v; s.man[0] = s.man[1] = 3; s.walk = 3; continue; }
+      const A = s.G[0], B = s.G[1], cyc = A+B+12, t = ((T+s.t)%cyc+cyc)%cyc, u = t-A-6, a = t < A ? 0 : t < A+3 ? 1 : 2, b = u >= 0 && u < B ? 0 : u >= B && u < B+3 ? 1 : 2; s.state[0] = a; s.state[1] = b; s.show[0] = a === 0 && t > A-3 ? 3 : a === 2 && t > cyc-1.6 ? 4 : a; s.show[1] = b === 0 && u > B-3 ? 3 : b === 2 && u < 0 && u > -1.6 ? 4 : b;
+      s.man[0] = u >= 0 && u < B-5 ? 1 : u >= B-5 && u < B-.5 ? 2 : 0; s.man[1] = t < A-6 ? 1 : t < A-1 ? 2 : 0; s.walk = (u >= 0 && u < B-3 ? 1 : 0) | (t < A-4 ? 2 : 0); }
+  }
+  /** what the lamps for people on foot show at a junction; t = kind of the crossing (1, 2) */
+  man(sig, t) { return this.sig[sig].man[t-1]; }
   /** what the lamps show: 0 green 1 amber 2 red 3 flashing green 4 red+amber */
   signal(l) { if (l.sig < 0) return 0; const S = this.sig[l.sig]; return S.show?.[l.ph] ?? S.state[l.ph]; }
   light(l) { return l.sig >= 0 ? this.sig[l.sig].state[l.ph] : 0; }

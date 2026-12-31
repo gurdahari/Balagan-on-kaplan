@@ -4,7 +4,9 @@ import { lang } from '../core/i18n.js';
 import { KINDS } from './lines.js';
 import { Brain, IDLE } from '../life/brain.js';
 /** the owner, 30 Dec 2026: "not everybody has to talk when I walk past him, it has to be random, as in GTA 6". Share of people and of companies whose words are heard at all (drawn anew every minute or two), share of remarks when something happens */
-const TELL = { one:.22, company:.45, react:.5 }, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
+/** what a type of the street says first (life/types.js, data/dialogue/types.js) */
+export const TYPED = { greet:['ty_hi'], near:['ty_you'], bump:['ty_bump'], film:['ty_film'], praise:['ty_nice'], flirt:['ty_nice'] };
+const TELL = { one:.22, company:.45, react:.5 }, FULL = .17 /* share of the last minute with words close by, above it nothing new begins by itself */, IDLE_ = /^(table|bar|wait|rain|weather|mutter)$/;
 const R = Math.random, HEAR = 13, LOST = 19, TWO = /scooter|motor|bike|bicycle/, any = s => { const L = s.split(' '); return L[R()*L.length|0]; };
 /** what one hears together with a gesture, and how often */
 const WITH = { laugh:['laugh', .8], laugh_hard:['laugh', 1], laugh_low:['laugh', .45], yawn:['yawn', 1], stretch:['yawn', .4], whistle:['whistle', .8], hands_mouth:['gasp oy', .8], scared:['gasp scream', .5], facepalm:['oy sigh tss', .7], cover_nose:['tss', .4] };
@@ -34,6 +36,8 @@ export class Talk {
   company(C) { return this.tells(C, TELL.company); }
   /** after somebody was heard near the player nobody begins for a while: from a to a+2b seconds, mostly short */
   calm(a = 12, b = 42) { this.rest = Math.max(this.rest, this.T+a+R()*R()*b*2); }
+  /** a street is mostly quiet: how much of the last minute somebody was heard within about ten metres (0 to 1); street scenes ask for it too (life/director.js) */
+  listen(dt) { let on = 0; for (const b of this.g.bubbles?.l || []) if ((b.d ?? 99) < 14 && !b.p.mission) { on = 1; break; } this.air = (this.air || 0)+(on-(this.air || 0))*Math.min(1, dt/60); if (this.air > FULL) this.rest = Math.max(this.rest, this.T+2+R()*4); }
   ok(p) { return p && !p.gone && p.alive !== false && !p.rag && !/flee|down|fight|up/.test(p.state) && !(p.busy > this.T); }
   /** one spoken line of a person; q = [id, he, en, options], to = who is meant (null = nobody), o = see present.word; returns its length in seconds, 0 = there was nobody to say it to */
   line(p, q, you, to, o) {
@@ -45,7 +49,7 @@ export class Talk {
   /** what the player says: text at the bottom of the screen, unless something more important stands there; everybody else has a bubble */
   under(p, text, ms) { const H = this.g.hud, d = Math.sqrt(p.d2 ?? 0); if (!H || d > 7.5 || H.sub?.classList.contains('on') && !(this.subT > performance.now())) return; this.subT = performance.now()+ms; H.subtitle('', text, ms); }
   /** short remark of a passer-by, asked for by people.js; true if it is settled: a line, a sound, or nothing because nothing fits this moment */
-  bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind) || p.d2 < 81 && !ATME.test(kind) && this.other([p])) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud', asked:kind !== 'greet' } : null); return true; }
+  bark(p, kind) { if (IDLE_.test(kind) && (this.T < this.rest || !this.tells(p))) return true; if (/^(near|bump|horn|crash)$/.test(kind) && R() > TELL.react) { if (R() < .5) this.breath(p, any(HUFF[kind] || 'tss'), 0, .8); return true; } const K = [...(p.ty && TYPED[kind] || []), ...(KINDS[kind] || [kind]), 'b_'+kind]; if (this.held(p, kind) || p.d2 < 81 && !ATME.test(kind) && this.other([p])) return true; const q = this.L.pick(K, p, this.ctx(p, ATME.test(kind) ? this.me : null), this.V); if (!q) { if (!this.L.full) return false; if (R() < .5) this.breath(p, any(HUFF[kind] || 'mhm sigh tss'), 0, .8); return true; } this.cool['b_'+kind] = this.T; this.last = this.T; this.line(p, q, 'm', ATME.test(kind) ? this.me : null, ATME.test(kind) ? { loose:true, loud:/greet/.test(kind) ? 'normal' : 'loud', asked:kind !== 'greet' } : null); return true; }
   /** not everybody at once: the same remark only every second and a half; idle talk waits while a conversation runs near the player */
   held(p, kind) { const T = this.T; if (/^(table|bar|greet|wait|rain|weather|mutter)$/.test(kind)) { if (p.scene) return true; for (const S of this.S) if (S.d < HEAR) return true; } return T-(this.cool['b_'+kind] ?? -9) < 1.4 && p.d2 > 9; }
   // ------------------------------------------------------------------ something happens
@@ -73,7 +77,7 @@ export class Talk {
   // ------------------------------------------------------------------ small talk
   update(dt) {
     if (!(dt > 0)) return; const g = this.g, T = this.T; for (let i = 0; i < this.wait.length; i++) { const w = this.wait[i]; if (w.t > T) continue; this.wait.splice(i--, 1); if (w.f) w.f(); else this.witness(w); }
-    for (let i = this.S.length-1; i >= 0; i--) if (!this.step(this.S[i], T)) this.S.splice(i, 1); if ((this.t -= dt) > 0) return; this.t = .3; this.L.mind?.warm(KINDS); this.drivers(); if (T < this.quiet) return; if (T > (this.puffs ??= T+9)) this.body(T); if (T < this.rest) return;
+    this.listen(dt); for (let i = this.S.length-1; i >= 0; i--) if (!this.step(this.S[i], T)) this.S.splice(i, 1); if ((this.t -= dt) > 0) return; this.t = .3; this.L.mind?.warm(KINDS); this.drivers(); if (T < this.quiet) return; if (T > (this.puffs ??= T+9)) this.body(T); if (T < this.rest) return;
     const P = g.player, sp = P.car ? P.car.v?.speed || 0 : 0, loud = g.crowd?.hear && /cheer|chant|boo|sing|panic/.test(g.crowd.hear.mode); if (sp > 3.5 || P.alive === false || loud && R() < .8) return; let n = 0; for (const S of this.S) if (S.d < HEAR) n++; const max = g.R.preset === 'low' ? 1 : 2; if (n >= max || n > 0 && R() < .85) return; this.begin(T);
   }
   begin(T) {

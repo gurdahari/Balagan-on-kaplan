@@ -58,9 +58,9 @@ export const PLAYER = { armour:.5, wait:3, back:16, top:100 }; // the hero: shar
 /** how hard the fights are (settings). pause = longer wait between two attacks, slow = share of the speed with which the others wind up, skill = how often they cover and dodge, turns = how many attack at the same time,
  *  power = what a blow of the player counts, stun = how long the player is shaken, grip = how quickly he gets out of a hold, me = PLAYER of this level */
 export const LEVEL = {
-  easy:  { pause:1.9, slow:.30, skill:.55, turns:1, power:1.05, stun:.55, grip:1.35, me:{ armour:.5, wait:3, back:16, top:100 } },
-  normal:{ pause:1.15, slow:.40, skill:.85, turns:2, power:1, stun:.85, grip:1.1, me:{ armour:.75, wait:6, back:7, top:80 } },
-  hard:  { pause:.8, slow:.55, skill:1.2, turns:3, power:.9, stun:1.1, grip:.75, me:{ armour:1, wait:10, back:3, top:50 } },
+  easy:  { pause:1.9, slow:.30, skill:.55, turns:1, power:1.05, warn:2.2, stun:.55, grip:1.35, me:{ armour:.5, wait:3, back:16, top:100 } },
+  normal:{ pause:1.15, slow:.40, skill:.85, turns:2, power:1, warn:1.2, stun:.85, grip:1.1, me:{ armour:.75, wait:6, back:7, top:80 } },
+  hard:  { pause:.8, slow:.55, skill:1.2, turns:3, power:.9, warn:.6, stun:1.1, grip:.75, me:{ armour:1, wait:10, back:3, top:50 } },
 };
 /** how the people of the street fight; one of the lists is one attack. w = how often, brave = only from this courage on */
 export const STREET = [

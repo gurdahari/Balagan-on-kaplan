@@ -6,6 +6,10 @@ Everything hangs on `g.combat` (js/combat/combat.js), called once per frame afte
 | file | does |
 |---|---|
 | `fighter.js`, `body.js`, `arms.js`, `aim.js`, `loose.js`, `wheel.js`, `brains.js` | blows with hit windows, cover, dodge, counter; things in the hand, thrown, lying about; the wheel; how others fight |
+| `balance.js` (`f.bal`) | the weight of a body on two feet: `push(x, z)` in m/s, steps are computed where the weight goes, a foot can be kicked away or trip, hands on a wall or a car, who cannot reach any more falls (`C.tumble`) with that speed |
+| `phys/ragdoll.js` | falling body with muscles: `tone` 0 limp .. 1 awake, `sore` = where the hand goes; `room()` keeps who gets up out of walls |
+| `grip.js` (`C.grips`) | collar, knee, headbutt, throw over leg or hip, into a wall, arm lock, tackle, breaking free |
+| `sides.js` (`C.sides`) | friends hold their own one back, step between or join in; a stranger comes between; two seconds without a blow = over |
 | `injury.js` (`g.combat.injury`) | an injury follows from the hit: `hit(w, part, side, how, J, o)`, `felt(phys.hits)` for falls and cars, `inside()` for people in a car, `dose()` for smoke, gas, water, bite, fear. `w.inj` = list, `w.ail` = what it does together (limp + = left, hop, top, arm, sit, lie, need ...). `treat(w, by)` 1 kit, 2 pharmacy or medic, 3 hospital |
 | `body.js ail()` | the pose of somebody in pain; `hopping()` stands on the healthy foot |
 | `marks.js`, `figure.js` | plaster, bandage, sling, crutch, props of an accident; the small figure of the player |
@@ -14,6 +18,11 @@ Everything hangs on `g.combat` (js/combat/combat.js), called once per frame afte
 | `whims.js` | the eleven causes; `start(kind)`, a plan that needs an opportunity in the traffic; `only` = just this one (tests) |
 | `crew.js`, `rigs.js`, `rescue.js`, `drive.js` | who comes: motorbike medic, police, fire engine, tow truck, sweeper (`Unit`), ambulance with stretcher (`rescue`), the driver of all of them (`Driver`) |
 | `heat.js`, `police.js` | witnesses, five levels, patrols, arrest |
+
+## A fight
+Keys, words for the help line and the three levels (`easy` is the default): `KEYS`, `LEVEL` in data/weapons.js; the level is `C.lv`, the setting `fights` in the menu. J hit (hold: heavy), K kick (hold: round), L guard, U dodge, I grab, in the hold J knee, hold J headbutt, K throw, L arm lock; running + I = tackle; L + J with a thing in the hand = throw it, L + J without = push, J at the right moment of L = counter. Who walks with the arrow keys fights with A S D W Q (`input.style`). Without a mouse the target comes from facing and movement keys (`C.face`, `choose`), the view follows only for a throw (`aim.lock`).
+A blow = `C.blow(A, V, part, point, {dx dz d k m how})`: hurt, injury, push on the balance, `sides`, `provoke`. The player is never without the keys for more than about two seconds.
+What GTA 6 and Red Dead 2 have and what is missing here: docs/orders/combat.md, part 4.
 
 ## How an accident goes
 `Whims.start` makes a driver blind, late or rash for some seconds; the crash itself is physics. The message `crash` of cars.js opens a pile (`bang`), a car that hits somebody on foot does it through `knock` (also when it is the player). Drivers get out, injuries come from the impact, somebody calls (`calls`), the units drive in from out of sight, cars that can drive leave first, lanes with something on them are closed (`flow`: traffic changes over in time; `pass` lets cars through one by one when there is no other lane), the tow truck takes the rest, `close` tidies up.
@@ -25,4 +34,5 @@ Everything hangs on `g.combat` (js/combat/combat.js), called once per frame afte
 - A car of an accident has `c.piled = Q`; cars.js leaves it more room.
 
 ## Tests
+Without a browser, each boots the game itself, `-v` tells more: `tools/test/fight.mjs [n]` (blows land, what they do), `keys.mjs` (every move by key, whole fights by key), `balance.mjs` (steps, falls, time until the player runs again), `brawl.mjs [n]` (several against one, friends, strangers), `law.mjs` (ticket, arrest, fight with officers), `walls.mjs` (nobody inside a wall), `climb.mjs`, `flow.mjs <port>` (traffic). They take one to four minutes; through `slot`.
 `tools/test/live.mjs <port> 'manual&q=low'`, then `node tools/test/crash.mjs <port> [--from --to --minutes --out --pics --only]`: thirty accidents with the game's own trigger; `--sum=file` prints the table.

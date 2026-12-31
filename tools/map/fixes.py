@@ -54,6 +54,9 @@ def replaced():
         for r in (json.load(open(f)).get('meta') or {}).get('replaces') or []:
             if isinstance(r, int) or str(r).isdigit(): ids.add(int(r))
     return ids
+# bridges between two houses that share one outline: the street goes on under them (Dizengoff Center, two bridges over Dizengoff Street)
+PASSAGE = {31607: [[(-1067.4,308.0),(-1061.5,298.5),(-1040.9,313.0),(-1047.7,323.6)], [(-1023.3,247.7),(-1013.8,238.9),(-987.7,257.8),(-1002.2,263.6)]]}
+def polys_(g): return [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 12]
 def void(p, r): """an outline without a house: the ground goes on under it"""; return r['id'] in NOT_SOLID or r['id'] == 0 and any(p.contains(Point(q)) for q in NOT_THERE)
 def split(p, F):
     """[(polygon, height, floors)] of one corrected footprint, the rest first"""
@@ -63,6 +66,7 @@ def split(p, F):
 def holes(p, r):
     """what a building takes out of the ground"""
     if void(p, r): return []
+    if r['id'] in PASSAGE: return polys_(p.difference(unary_union([Polygon(q).buffer(.15, join_style='mitre') for q in PASSAGE[r['id']]])))
     if r['id'] in TRIM_WEST: x0, y0, x1, y1 = p.bounds; return [p.intersection(box(TRIM_WEST[r['id']], y0-1, x1+1, y1+1))]
     F = FIX.get(r['id']); return [q for q, _, _ in split(p, F)] if F and F.get('parts') and not F['rest'] else [p]
 # hotels of the sixties to the eighties by the sea: concrete with balconies, no glass towers; Sea Tower and Orchid are flats
