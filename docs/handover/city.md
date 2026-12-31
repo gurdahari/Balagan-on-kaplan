@@ -1,9 +1,8 @@
-# city: state on 30 Dec, 13:45 UTC (region 1, the sea strip)
+# city: state on 30 Dec, night
+Design, commands and files: `city_build.md`. Cutting and loading by quarters: `quarters.md`.
 
-Done: repairs of region 0 (doors, Habima café, hall beside it) are in main. Parking bays: `clear.apart` spaces them by 5.6 m (726 overlapping pairs before, 0 after); comes into the game with the next build of region 0.
-Data of the strip lie complete in `$S/agents/city/r1/{gis,map}`; no more requests. `tools/map/region.py` holds limits and folders of both regions (`REGION=1`), all readers (`geo gis photo city1 terrain trace_load`) use it.
-New, unfinished: `tools/map/coast.py` (zones, cliff, beach, breakwaters, marina, deck of Kikar Atarim, heights every 4 m), outlines in `tools/map/inputs/coast.json`. The frame of `topo_all.png` is taller than asked (333 m in region 1, 199 m in region 0): see `region.py`.
-Format: `tx`, `tf` (fine heights) and ground kinds 38 sand, 39 sea bed, 40 rock; the lines for `world/city.js` and `world/ground.js` went to `speed`.
-Open: `build_ground.py`, `build_city*.py`, `sources.py`, `dna.py`, `places.py`, `quarters.py` for region 1 (guards for what only the centre has, seam at x = -1184, shops from Overture places, one `graph.pack.json`), table of places with outlines for `sea`, pictures.
-Next step: look at the picture of `coast.py`, then `T` with the fine blocks in `terrain.py`, then the ground of region 1.
-Then in between, when `main` says so: the list of institutions of `today` (yards, fences, gates, signs).
+**In the game:** the centre and the sea strip from the Hilton beach to Charles Clore, one map: one street graph, one walking net, one set of quarters (`tools/map/regions.json` lists both regions). Beaches, sea bed, promenade with steps, cliff, marina, breakwaters, water with waves and foam (`game/js/world/sea.js`), hotels with their names on the roof, streets, houses, businesses, trees; yards, gates, booths, courts, shade roofs and names of the institutions; ToHa 2 (`tools/landmarks/toha2.py`), city hall terrace, Bikurim school.
+
+**Build everything again:** `both.sh` (see `city_build.md`), then `check.py` for each region and `gaps.py` for the strip (jumps in the sand). Whoever changes `places_list.tsv`, `places_fix.json` or a rule in `settle.mjs` only needs `PLACES=1 tools/map/both.sh 4 4`.
+
+**Next, needs an order:** what stands under "Known and left" in `city_build.md`; for `sea`: umbrellas, lifeguard huts, boats, swimmers, sounds, Opera Tower and hotels as landmarks (places in `tools/map/regions/beach/sites.json`).
