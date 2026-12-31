@@ -285,7 +285,7 @@ export const LINES = {
   ],
   // ================================================================== the medics
   md_first: [
-    ['mdf_01', '״שתי דקות״, מתנדבים! ... היו שלוש. היה פקק.', "'Two Minutes', volunteers! ... It was three. There was traffic.", { mood:.3 }],
+    ['mdf_01', 'איחוד הצלה, מתנדבים! ... אמרנו שתי דקות. היו שלוש. היה פקק.', "United Hatzalah, volunteers! ... We said two minutes. It was three. There was traffic.", { mood:.3 }],
     ['mdf_02', 'שלום שלום, אני החובש. מי פה החולה ומי פה המומחים?', "Hello, hello, I'm the medic. Who's the patient here and who are the experts?", { mood:.2 }],
     ['mdf_03', 'לפנות לי שני מטר. תודה. ... שני מטר, לא שני סנטימטר.', "Clear me two metres. Thank you. ... Two metres, not two centimetres.", { mood:.4 }],
     ['mdf_04', 'עזבתי צ׳ולנט על האש בשביל הברך שלך. אז <בוא|בואי> נראה.', "I left a stew on the stove for that knee of yours. So let's have a look.", { mood:.1 }],

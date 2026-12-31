@@ -100,6 +100,6 @@ export function furnish(g) {
   Q.use({ name:'fronts', r:Math.min(near, 300), load:q => g.props.fronts(q), free:(q, own) => g.props.free(own) });
   Q.use({ name:'trunks', r:Math.min(near, 300), load:q => g.plants.trunks(q.own.plants, P), free:(q, L) => P.forget(L) });
   Q.use({ name:'dining', r:Math.min(near, 300), load:q => g.dining.load(q), free:(q, own) => g.dining.free(own) });
-  if (g.cars) { Q.use({ name:'parked', r:Math.min(r, 420), load:q => g.cars.load(q), free:(q, own) => g.cars.free(own) }); Q.use({ name:'two-wheelers', r:Math.min(r, 260), load:q => standing(g.cars, q), free:(q, own) => g.cars.free(own) }); }
+  if (g.cars) { Q.use({ name:'parked', r:Math.min(r, 420), load:q => g.cars.load(q), free:(q, own) => g.cars.free(own) }); Q.use({ name:'two-wheelers', r:Math.min(r, g.R.q.tex < 512 ? 180 : 260), load:q => standing(g.cars, q), free:(q, own) => g.cars.free(own) }); }
   Q.use({ name:'solid', r:220, load:q => P.quarter(q.solid), free:(q, own) => P.free(own) });
 }
