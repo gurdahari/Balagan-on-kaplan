@@ -6,6 +6,8 @@ import base64, collections, glob, io, json, math, os, shutil, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
+import shapely
+from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); OUT = os.path.join(ROOT, 'game/assets/city/'); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools/publish')]
@@ -138,6 +140,14 @@ def signals(W, L):
         for q, big in ((r, multi), (e, False)):
             if q: x, y, yaw = L.at(l, *q); out.append([x, y, l['P'][-1, 2], yaw+math.pi, int(big), l['id']])
     return out
+LONG = dict(bikeshare=(.16, 2.3), bikerack=(.4, 1.3), shelter=(1.35, 1.85), busstop=(1.95, .7), greenbin=(1.4, .5), recycling=(1.3, .6), news=(1.08, .7), planter=(.95, .4), cage=(.95, .6), bench=(.9, .24))         # half sizes as in props.js (COL): beside and along the direction of the thing
+def across(L):
+    """does a long thing reach into a lane? clear.py knows only a circle round its middle: test(name, x, y, angle)"""
+    P = [L.at(l, s, o)[:2] for l in L.L if l['cls'] != 'motorway' and not l['low'] for o in l['off'] for s in np.arange(.5, l['len'], 1.).tolist()]; tree = STRtree(shapely.points(np.array(P, float)))
+    def test(k, x, y, a):
+        if k not in LONG: return False
+        v, u = LONG[k]; c, s = math.cos(a), math.sin(a); return len(tree.query(Polygon([(x+c*p-s*q, y+s*p+c*q) for p, q in ((-u, -v), (u, -v), (u, v), (-u, v))]), predicate='dwithin', distance=.95)) > 0
+    return test
 NOCAR = [(-1684, 1590.6), (-1494, 2031),                      # service lanes up the cliff by the marina and by the Hilton: the ground climbs 3.5 m in one go
          (-2153.6, -1300.2), (-2132.7, -1456.7), (-2130.2, -1092.7), (-1849.9, -1356.8), (-1909.4, -1150), (-1743.1, -1659.9), (-1699.3, -1578.6), (-1810.8, -275.2), (-1778.6, -363)]   # alleys of Neve Tzedek and Kerem HaTeimanim where the corner of a house stands in the lane
 def lanes(W, L):
@@ -204,7 +214,7 @@ def shelf(n, things):
 def put_away(path, things): open(path, 'w').write('{'+',\n'.join('"%s":%s' % q for q in things.items())+'}')
 
 def main(only):
-    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; claim(RS); W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
+    J = json.load(open(os.path.join(HERE, 'regions.json'))); RS = [Region(r) for r in J['regions']]; claim(RS); W = World(RS); gm, gb = read_pack(os.path.join(ROOT, J['graph'])) if J.get('graph') else (RS[0].m, RS[0].b); L = Links(gm, gb); over, way = across(L), doorways(); gone = {str(s) for m in packs() for s in m.get('replaces') or []}; G = collections.defaultdict(lambda: collections.defaultdict(list)); os.makedirs(OUT+'q', exist_ok=True)
     names = lambda f: list(dict.fromkeys(n for R in RS for n in f(R))); styles, eras, kinds = names(lambda R: R.m['styles']), names(lambda R: R.dm['eras']), names(lambda R: R.pl['kinds']); streets, biz, N, pics, tmp = [], [], collections.Counter(), {}, tempfile.mkdtemp()
     # bays of the shops, chosen so that every real one has a room behind it (tools/rooms/settle.mjs); houses by number
     NO = {}
@@ -257,11 +267,15 @@ def main(only):
                     if e == 2: a, u = P[i], P[(i+1) % len(P)]-P[i]; t = min(max(((x-a[0])*u[0]+(y-a[1])*u[1])/(float(u@u) or 1), 0), 1); q = min(q, math.hypot(x-a[0]-u[0]*t, y-a[1]-u[1]*t))
                 if best is None or q < best[0]: best = (q, h)
             if best: best[1]['biz'].append([x, y, kinds.index(R.pl['kinds'][k]), he, en, c]); N['businesses'] += 1
-        P = R.xy('pp').tolist(); A = b['pa'].reshape(-1, 2); K = b['pk'].tolist() if 'pk' in b else range(F*PROPS, F*PROPS+len(P))
+        P = R.xy('pp').tolist(); A = b['pa'].reshape(-1, 2).copy(); K = b['pk'].tolist() if 'pk' in b else range(F*PROPS, F*PROPS+len(P))
         for name, off, cnt in R.m['props']:
             for i in range(off, off+cnt):
                 to = aside.get(K[i], P[i]); N['moved out of a doorway'] += to is not P[i]
                 if W.mine(R, *P[i]):
+                    if over(name, *to, A[i][0]/1000):          # a long thing across a lane: along the kerb instead of across it, if there is room, else it goes
+                        a = A[i][0]/1000+math.pi/2; v, u = LONG[name]; c, s = math.cos(a), math.sin(a); foot = Polygon([(to[0]+c*p-s*q, to[1]+s*p+c*q) for p, q in ((-u, -v), (u, -v), (u, v), (-u, v))]).buffer(.35)
+                        if over(name, *to, a) or any(n != i and math.dist(to, q) < 4 and foot.contains(Point(q)) for n, q in enumerate(P)) or any(W.surf(to[0]+c*p, to[1]+s*p) in OFF or not way(to[0]+c*p, to[1]+s*p, .3) for p in (-u, 0, u)): N['across a lane, gone'] += 1; continue
+                        A[i] = [round(math.atan2(s, c)*1000), A[i][1]]; N['across a lane, turned'] += 1
                     if line(P[i][1]) and F != 1:
                         if F == 2 and any(math.dist(P[i], q) < 1.6 for q in seam['props']): N['too close at the line'] += 1; continue
                         if not F: seam['props'].append(P[i])
