@@ -36,7 +36,7 @@ export function line(font, s) {
 }
 const SOLID = [839/2048, 18/1536, .5/2048, .5/1536];                          // a spot of the letter picture that is full
 // panes of the fronts of the kit (metres of the module, tools/facades/kit_door.py): the one beside the door carries the opening hours
-const PANES = { shop_glass_a:{ door:[-.485,.445,.438,2.575], panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575]] }, shop_glass_b:{ door:[.58,.14,1.46,2.68], panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68]] }, shop_wood:{ door:[.53,.65,1.0,2.10], panes:[[-1.01,.65,-.57,2.10],[1.04,.65,1.5,2.10]] } }; PANES.shop_glass_f = PANES.shop_glass_m = PANES.shop_glass_b;
+const PANES = { shop_glass_a:{ door:[-.485,.445,.438,2.575], panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575]] }, shop_glass_b:{ door:[.58,.14,1.46,2.68], panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68]] }, shop_wood:{ door:[.53,.65,1.0,2.10], panes:[[-1.01,.65,-.57,2.10],[1.04,.65,1.5,2.10]] } }; PANES.shop_glass_f = PANES.shop_glass_c = PANES.shop_glass_e = PANES.shop_glass_m = PANES.shop_glass_b;
 const FIELD = new Set('cafecafe lehamim shilav steimatzky holmesplace mobicell superpharm pelephone golda bug'.split(' '));   // marks with a ground of their own: they keep their colours on the glass
 const FILM = /^(market|pharm|electro|bank|home|print)$/;                       // large shops with a band of coloured film on the glass
 const LIT = { box:0, letters:4, halo:5, panel:1, neon:3, awning:1 };          // kind of sign -> style of its letters
