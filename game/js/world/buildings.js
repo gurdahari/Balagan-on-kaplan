@@ -202,7 +202,7 @@ export class Buildings {
   }
   /** does something stand in the way of a door? P = middle of the front on the wall and its outward direction, d = [from, to] of the door along the front */
   behind([X, Z, nx, nz], d) { const m = (d[0]+d[1])/2, x = X+m*nz, z = Z-m*nx; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of this.stand.get((Math.floor(x/4)+i)*8192+Math.floor(z/4)+j) || []) { const a = o[0]-x, b = o[1]-z, w = a*nx+b*nz; if (w > -.3 && w < 1.75+o[2] && Math.abs(a*nz-b*nx) < .36+o[2]) return true; } return false; }
-  /** places with a front of their own (places.js) get their real width: from the bays of invented shops, then from a doubtful business, which moves to a free bay on another front of the house */
+  /** places with a front of their own (places.js) get their real width: from the bays of invented shops, then from a doubtful business, which moves to a free bay on another front of the house or, if nobody has seen it and there is none, goes */
   roomy(P, S) {
     const kept = new Set(), doorOf = f => P.door?.f === f && f.cols > 1 ? P.door.c : -1, wOf = z => z.at?.[3] || 1, used = f => f.biz.reduce((s, z) => s+wOf(z), doorOf(f) < 0 ? 0 : 1);
     for (const f of S) for (const z of f.biz) z.pl = PLACES.of(z.he, z.en, z.x, z.z);
@@ -213,7 +213,7 @@ export class Buildings {
       if (!f.biz.some(z => z.pl)) continue; const d = doorOf(f), segs = d < 0 ? [[0, f.cols]] : [[0, d], [d+1, f.cols]].filter(s => s[1] > s[0]), of = z => { const c = z.t/f.W; return segs.length > 1 && c > d+.5 ? segs[1] : segs[0]; };
       for (const g of segs) {
         const L = f.biz.filter(z => of(z) === g).sort((a, b) => a.t-b.t), n = g[1]-g[0], R = L.filter(z => z.pl).sort((a, b) => b.c-a.c); if (!R.length) continue; const want = z => clamp(Math.round(PLACES.list[z.pl].w/f.W), 1, n); let spare = n-L.reduce((s, z) => s+wOf(z), 0), need = R.reduce((s, z) => s+want(z)-wOf(z), 0)-spare;
-        for (const z of L.filter(weak).sort((a, b) => a.c%100-b.c%100)) { if (need <= 0 || !out(z, f)) break; L.splice(L.indexOf(z), 1); spare += wOf(z); need -= wOf(z); }
+        for (const z of L.filter(weak).sort((a, b) => a.c%100-b.c%100)) { if (need <= 0) break; if (!out(z, f)) { if (z.c%100 >= 50) continue; f.biz.splice(f.biz.indexOf(z), 1); } L.splice(L.indexOf(z), 1); spare += wOf(z); need -= wOf(z); }
         if (spare < 0) continue; const W = new Map(L.map(z => [z, wOf(z)])); for (const z of R) { const e = clamp(want(z)-W.get(z), 0, spare); W.set(z, W.get(z)+e); spare -= e; }
         let x = g[0], rest = L.reduce((s, z) => s+W.get(z), 0); for (const z of L) { const w = W.get(z), a = clamp(z.at ? z.at[2] : Math.round(z.t/f.W-w/2), x, g[1]-rest); z.at = [z.at?.[0] ?? P.B.n, f.k, a, w]; z.t = (a+w/2)*f.W; x = a+w; rest -= w; }
       }
