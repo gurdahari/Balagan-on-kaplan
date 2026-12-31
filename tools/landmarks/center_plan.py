@@ -42,20 +42,29 @@ class Loop:
         for i in range(n):
             p, q = off[i-1], off[i]; x = meet(p[0], p[1], q[0], q[1]); s.O.append(x if x and hyp(x[0]-s.I[i][0], x[1]-s.I[i][1]) < 11 else q[0])
         s.V = Polygon(s.I); s.P = Polygon(s.O).buffer(0)
-    def top(s, **T):
-        """the highest turn closes in itself instead of climbing on to the roof: other heights for some sides"""
-        s.dt = list(s.dz)
+    def top(s, end, **T):
+        """the highest turn lies almost level under the roof and ends (end = side, number of steps) where the turn below comes up to it: other heights for some sides"""
+        s.dt = list(s.dz); s.end = s.at[end[0]][0]+end[1]
         for name, (z0, z1) in T.items(): i0, i1 = s.at[name]; Q = s.I[i0:i1]+[s.I[i1 % s.n]]; L = np.cumsum([0]+[hyp(b[0]-a[0], b[1]-a[1]) for a, b in zip(Q[:-1], Q[1:])]); s.dt[i0:i1] = [z0+(z1-z0)*l/L[-1] for l in L[:-1]]
         return s
     def z(s, i, k): return s.dt[i % s.n]+F*k if k == 2 else s.dz[i % s.n]+F*(k+(i // s.n))          # station i, turn k (0 = starts on floor 1)
+    def run(s, name, k):
+        """first and last station of a side on turn k; the last turn is shorter"""
+        i0, i1 = s.at[name]; return (i0, max(i0, min(i1, s.end))) if k == 2 else (i0, i1)
+    def rest(s):
+        """plan of the part that the last turn does not have"""
+        i = range(s.end, s.at['nw'][0]+1); return Polygon([s.I[j % s.n] for j in i]+[s.O[j % s.n] for j in i][::-1]).buffer(0)
+    def near(s, x, y, k):
+        """height of the gallery at the station next to a place"""
+        i = min(range(s.end if k == 2 else s.n), key=lambda i: hyp((s.I[i][0]+s.O[i][0])/2-x, (s.I[i][1]+s.O[i][1])/2-y)); return s.z(i, k)
     def edge(s, name, k, out=True):
-        i0, i1 = s.at[name]; E = s.O if out else s.I; return [(*E[i % s.n], s.z(i, k)) for i in range(i0, i1+1)]
+        i0, i1 = s.run(name, k); E = s.O if out else s.I; return [(*E[i % s.n], s.z(i, k)) for i in range(i0, i1+1)]
 def meet(a, b, c, d):
     x1, y1, x2, y2, x3, y3, x4, y4 = *a, *b, *c, *d; q = (x1-x2)*(y3-y4)-(y1-y2)*(x3-x4)
     if abs(q) < 1e-6: return None
     t = ((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/q; return (x1+t*(x2-x1), y1+t*(y2-y1))
-LA = Loop([('ne', A_NE, 4.8, 0., .9), ('se', A_SE, 5.6, .9, 1.5), ('sw', A_SW, 4.8, 1.5, F), ('nw', A_NW, 5.0, F, F)]).top(sw=(1.5, 0.), nw=(0., 0.))
-LB = Loop([('o', B_O, 4.5, 0., 1.2), ('se', B_SE, 5.2, 1.2, 1.7), ('i', B_I, 4.5, 1.7, 3.75), ('nw', B_NW, 5.0, 3.75, F)], 2.6).top(i=(1.7, .3), nw=(.3, 0.))
+LA = Loop([('ne', A_NE, 4.8, 0., .4), ('se', A_SE, 5.6, .4, .7), ('sw', A_SW, 4.8, .7, F), ('nw', A_NW, 5.0, F, F)]).top(('sw', 4), ne=(0., .15), se=(.15, .2), sw=(.2, .2), nw=(0., 0.))
+LB = Loop([('o', B_O, 4.5, 0., .75), ('se', B_SE, 5.2, .75, .9), ('i', B_I, 4.5, .9, 3.8), ('nw', B_NW, 5.0, 3.8, F)], 2.6).top(('i', 1), o=(0., .4), se=(.4, .45), i=(.45, .45), nw=(.45, .45))
 LOW_A, LOW_B = -4.1, -4.6                                         # floor -1 of both houses; the passages under the street slope a little
 # ------------------------------------------------------------------ corridors off the galleries
 class Way:
@@ -70,7 +79,7 @@ class Way:
 RING = (14.5, 19.5)                                               # corridor round the foot of the office tower
 NG = 1.2                                                          # how far a corridor reaches into the gallery it starts from
 G1, G3, G5, G7 = (-1110.6, 341.0), (-1049.6, 280.1), (-1021.2, 245.7), (-999.6, 197.5)
-G2, G4, G6 = (-1046.2, 321.3), (-994.6, 260.6), (-957.6, 277.9)
+G2, G4, G6 = (-1046.25, 322.22), (-994.6, 260.6), (-957.6, 277.9)
 def ring(a0, a1, r, z, n=0): n = n or max(2, round(abs(a1-a0)*r*pi/180/2.4)); return [(*pol(CA, r, a0+(a1-a0)*i/n), z) for i in range(n+1)]
 NBA, NBB = (-1064.5, 303.2), (-1044.3, 318.2); SBA, SBB = (-1018.6, 243.3), (-995.0, 260.7)     # middle of the ends of the bridges
 NB, SB = (5.3, 5.3+F), (5.8, 5.8+F)                               # floors of the bridges, two galleries each
@@ -79,50 +88,75 @@ WA, WB = {}, {}
 for k in (0, 1, 2):
     z = k*F; W = WA[k] = []; V = WB[k] = []
     if k == 0:
-        W += [Way('g1', [(*pol(CA, 18.9, 107.5), z), (*pol(CA, 30, 107.5), z+.02), (*G1, st(*G1)+.03)], 5.0), Way('g3', [(-1061.6, 271.3, .33), (*G3, st(*G3)+.03)], 4.4), Way('g5', [(-1031.8, 236.6, .92), (*G5, st(*G5)+.03)], 5.0)]
-        V += [Way('g2', [(*pol(CB, 33.2, 124), z+.0), (-1036.0, 316.4, 0.), (*G2, st(*G2)+.03)], 5.0), Way('g6', [(*pol(CB, 30.2, 13), 1.45), (-972.5, 288.2, 1.25), (*G6, st(*G6)+.03)], 5.0), Way('g4', [(*pol(CB, 25., 14), 1.5), (-983.4, 279.5, 1.25), (-986.4, 270., .9), (*G4, st(*G4)+.03)], 5.0)]
+        W += [Way('g1', [(*pol(CA, 18.9, 107.5), z), (*pol(CA, 30, 107.5), z+.02), (*G1, st(*G1)+.03)], 5.0), Way('g3', [(-1061.6, 271.3, LA.near(-1061.6, 271.3, 0)), (*G3, st(*G3)+.03)], 4.4), Way('g5', [(-1034.2, 234.54, .42), (*G5, st(*G5)+.03)], 5.0)]
+        V += [Way('g2', [(*pol(CB, 33.2, 124), z+.0), (-1038.2, 321.4, 0.), (*G2, st(*G2)+.03)], 5.0), Way('g6', [(*pol(CB, 30.2, 13), .78), (-972.5, 288.2, .95), (*G6, st(*G6)+.03)], 5.0), Way('g4', [(*pol(CB, 25., 14), .85), (-983.4, 279.5, .8), (-986.4, 270., .7), (*G4, st(*G4)+.03)], 5.0)]
     else:
-        W += [Way('nb', [(*pol(CA, 18.9, 3), z), (*NBA, NB[k-1])], 5.0), Way('sb', [(-1031.6, 236.4, z+1.0), (*SBA, SB[k-1])], 5.0)]
-        V += [Way('nb', [(*pol(CB, 33.2, 124), z), (*NBB, NB[k-1])], 5.0), Way('e', [(*pol(CB, 30.2, 13), z+1.45), (-972.5, 288.2, z+1.45), (-962.3, 283.4, z+1.45)], 5.0), Way('sb', [(*pol(CB, 25., 14), z+1.5), (-983.4, 279.5, z+1.42), (-987.0, 268.8, z+1.36), (*SBB, SB[k-1])], 5.0)]
-    W += [Way('s', [(-1034.6, 229.4, z+1.25), (-1019.0, 214.5, z+1.2), (G7[0], G7[1], st(*G7)+.03) if k == 0 else (-1006.2, 202.6, z+1.2)], 5.0)]
-WA[-1] = [Way('nb', [(*pol(CA, 18.9, 3), LOW_A), (*NBA, LOW_A)], 5.0), Way('sb', [(-1031.6, 236.4, LOW_A), (*SBA, LOW_A)], 5.0), Way('s', [(-1034.6, 229.4, LOW_A), (-1019., 214.5, LOW_A), (-1008., 203.8, LOW_A)], 5.0)]
+        W += [Way('nb', [(*pol(CA, 18.9, 3), z), (*NBA, NB[k-1])], 5.0), Way('sb', [(-1034.2, 235.02, LA.near(-1037., 236.5, k)), (*SBA, SB[k-1])], 5.0)]
+        zs = LB.near(*pol(CB, 27., 14), k)
+        V += [Way('nb', [(*pol(CB, 33.2, 124), z), (*NBB, NB[k-1])], 5.0), Way('e', [(*q, zs) for q in (pol(CB, 30.2, 13), (-972.5, 288.2), (-962.3, 283.4))], 5.0), Way('sb', [(*pol(CB, 25., 14), zs), (-983.4, 279.5, zs), (-987.0, 268.8, zs+.04), (*SBB, SB[k-1])], 5.0)]
+    W += [Way('s', [(-1034.6, 229.4, LA.near(-1040., 233., k)), (-1019.0, 214.5, .8 if k == 0 else LA.near(-1040., 233., k)), (G7[0], G7[1], st(*G7)+.03) if k == 0 else (-1006.2, 202.6, LA.near(-1040., 233., k))], 5.0)]
+WA[-1] = [Way('nb', [(*pol(CA, 18.9, 3), LOW_A), (*NBA, LOW_A)], 5.0), Way('sb', [(-1034.2, 235.02, LOW_A), (*SBA, LOW_A)], 5.0), Way('s', [(-1034.6, 229.4, LOW_A), (-1019., 214.5, LOW_A), (-1008., 203.8, LOW_A)], 5.0)]
 WB[-1] = [Way('nb', [(*pol(CB, 33.2, 124), LOW_B), (*NBB, LOW_B)], 5.0), Way('sb', [(*SBB, LOW_B), (-987.0, 268.8, LOW_B), (-980.8, 279.5, LOW_B), (-970.0, 288.6, LOW_B), (-969.0, 301.0, LOW_B), (*pol(CB, 33.6, 40), LOW_B)], 5.0)]
+def under(n):
+    """passage under the street as one bent way with the corridors at both ends: its middle piece, and the line of its corners"""
+    a, b = (NBA, NBB) if n == 'n' else (SBA, SBB); p = next(w for w in WA[-1] if w.name == n+'b').P[-2]; V = WB[-1]; w = next(w for w in V if w.name == n+'b').P; q = w[-2] if n == 'n' else w[1]
+    M = Way(n, [p, (*a, LOW_A), (*b, LOW_B), q], 5.0); u = next(w for w in WA[-1] if w.name == n+'b'); i = -1 if n == 'n' else 0; hull = lambda *P: unary_union([Point(p[:2]) for p in P]).convex_hull        # with the wedges on the outer side of its bends
+    return unary_union([Polygon([M.R[1][:2], M.R[2][:2], M.L[2][:2], M.L[1][:2]]), hull(M.L[1], M.R[1], u.L[-1], u.R[-1]), hull(M.L[2], M.R[2], next(w for w in V if w.name == n+'b').L[i], next(w for w in V if w.name == n+'b').R[i])]).buffer(.01), M
+WALL = {('A', 'nb'): (A_OUT[21], A_OUT[22]), ('A', 'sb'): (A_OUT[15], A_OUT[16]), ('B', 'nb'): (B_OUT[0], B_OUT[1]), ('B', 'sb'): (B_OUT[3], B_OUT[4])}      # walls of the houses where the bridges begin
+def reach(b, w):
+    """a corridor to a bridge goes on as far as the wall of the house (and a hand farther)"""
+    i, j = (0, 1) if b == 'B' and w.name == 'sb' and hyp(w.P[0][0]-SBB[0], w.P[0][1]-SBB[1]) < 1 else (-1, -2); p, q = w.P[j], w.P[i]; l = hyp(q[0]-p[0], q[1]-p[1]); e = ((q[0]-p[0])/l, (q[1]-p[1])/l); u, v = w.L[i], w.R[i]; r = 5.5
+    return Polygon([u[:2], (u[0]+e[0]*r, u[1]+e[1]*r), (v[0]+e[0]*r, v[1]+e[1]*r), v[:2]]).buffer(.01).intersection((PA if b == 'A' else PB).buffer(.45, join_style=2))
 def square(k):
     """the open space between the ring and the hall of A"""
-    a = [pol(CA, RING[1]-.4, x) for x in range(-86, -25, 5)]; i0, i1 = LA.at['nw']; o = [LA.O[i % LA.n] for i in range(i0, i1+1)]; return Polygon(a+o[::-1]).buffer(0)
+    a = [pol(CA, RING[1]-.4, x) for x in [*range(-86, -25, 5), -25]]; i0, i1 = LA.at['nw']; o = [LA.O[i % LA.n] for i in range(i0, i1+1)]; return Polygon(a+o[::-1]).buffer(0)
 SQ = square(0)
+def dock(b, k, w):
+    """a corridor begins so far back that its whole width lies on the gallery"""
+    L = LA if b == 'A' else LB; base = (unary_union([L.P, SQ, Point(*CA).buffer(RING[1], 48)]) if b == 'A' else L.P).buffer(-.25)
+    if all(base.contains(Point(p[:2])) for p in (w.L[0], w.R[0])) or min(Point(p[:2]).distance(base) for p in (w.L[0], w.P[0], w.R[0])) > 6.5: return w
+    (x0, y0, z0), (x1, y1, _) = w.P[:2]; l = hyp(x1-x0, y1-y0); e = ((x0-x1)/l, (y0-y1)/l)
+    for i in range(1, 60):
+        v = Way(w.name, [(x0+e[0]*i*.15, y0+e[1]*i*.15, z0)]+list(w.P[1:]), w.w)
+        if all(base.contains(Point(p[:2])) for p in (v.L[0], v.R[0])): break
+    v.poly = v.poly.difference(L.V) if k >= 0 else v.poly; return v
+for b, W in (('A', WA), ('B', WB)):
+    for k in W: W[k] = [dock(b, k, w) for w in W[k]]
 def public(b, k):
     """everything one can walk on, as a plan"""
-    if b == 'A': return unary_union([Polygon([p[:2] for p in ring(0, 360, RING[1], 0, 60)]).difference(Polygon([p[:2] for p in ring(0, 360, RING[0], 0, 60)])), SQ, LA.P if k < 0 else LA.P.difference(LA.V)]+[w.poly for w in WA[k]]).buffer(.01)
-    return unary_union([LB.P if k < 0 else LB.P.difference(LB.V)]+[w.poly for w in WB[k]]).buffer(.01)
+    X = [reach(b, w).buffer(.01) for w in (WA if b == 'A' else WB)[k] if w.name in ('nb', 'sb')] if k > 0 else [under(n)[0].buffer(.03) for n in 'ns'] if b == 'A' and k < 0 else []
+    if b == 'A': return unary_union(X+[Polygon([p[:2] for p in ring(0, 360, RING[1], 0, 60)]).difference(Polygon([p[:2] for p in ring(0, 360, RING[0], 0, 60)])), SQ, LA.P if k < 0 else LA.P.difference(LA.V) if k < 2 else LA.P.difference(LA.V).difference(LA.rest())]+[w.poly for w in WA[k]]).buffer(.01)
+    return unary_union(X+[LB.P if k < 0 else LB.P.difference(LB.V) if k < 2 else LB.P.difference(LB.V).difference(LB.rest())]+[w.poly for w in WB[k]]).buffer(.01)
 # ------------------------------------------------------------------ shops: which stand along which edge, in walking order (corridor on the right hand, shop on the left)
 def edges(b, k):
     """name -> 3-d line; the corridor lies on its right"""
     E = {}
     if b == 'A':
         z = LOW_A if k < 0 else k*F
+        if k: E['ring.n'] = ring(114.5, 100.5, RING[1], z)          # no corridor to gate 1 up here
         E['ring.e'] = ring(101, -25, RING[1], z); E['ring.w'] = ring(-86, -246, RING[1], z); E['ring.i'] = ring(-52, 308, RING[0], z)
         i0, i1 = LA.at['nw']; a, c = LA.O[i0], LA.O[i1 % LA.n]; E['sq.w'] = [(*a, z), (*pol(CA, RING[1], -86), z)]; E['sq.e'] = [(*pol(CA, RING[1], -25), z), (*c, z)]
         L, W = LA, WA[k]; N = ('ne', 'se', 'sw')
     else: L, W = LB, WB[k]; N = ('o', 'se', 'i', 'nw')
     for n in N:
         e = L.edge(n, max(k, 0)); E[n] = [(p[0], p[1], (LOW_A if b == 'A' else LOW_B) if k < 0 else p[2]) for p in e]
+    if b == 'B' and k >= 0: E['nw'] = [(p[0], p[1], 0.) for p in L.edge('nw', 0)] if k == 0 else L.edge('nw', k-1)      # this side is the end of the turn below
     if k < 0 and b == 'A': E['sw'] = [(p[0], p[1], -3.4*(1-t)) for p, t in zip(E['sw'], np.linspace(0, 1, len(E['sw'])))]      # the ramp from floor 1 down to floor -1
     if k < 0 and b == 'B': E['i'] = [(p[0], p[1], LOW_B) for p in E['i']]
     for w in W: E[w.name+'.l'] = w.L; E[w.name+'.r'] = w.R[::-1]
     return E
 ORDER = {
  ('A', 0): {'ring.e': 'tailordavid hafif zara brownies', 'sq.e': 'aroma', 'ne': 'softcookies hoodies tiger vans footlocker aerie laline kiehls', 's.l': 'erroca grass triumph castrow -2.5', 's.r': '-2 xiaomi chase dickies quiksilver newera cookandbake bathbody', 'se': '',
-            'sw': 'halperin lemke halperiny fox adidas americaneagle topten celio beverly billabong boarderline', 'sq.w': 'carters', 'ring.w': 'traffic femina nike fix intima swear afrodita candyworld', 'g1.l': 'ruthie tailorexpress adis', 'g1.r': 'bfresh',
+            'sw': 'halperin lemke halperiny fox adidas americaneagle topten celio beverly billabong boarderline', 'sq.w': 'carters', 'ring.w': 'traffic femina nike fix intima swear afrodita candyworld', 'g1.l': 'ruthie tailorexpress adis', 'g1.r': '-6 bfresh',
             'ring.i': 'sunglasshut ilmakiage opatra joya yifrat sgi assaftomer rubybay alice eyeconic gentleman tikhatikim xray werubel grassshoes franco itay'},
  ('A', 1): {'ring.e': 'pullbear lagalleria', 'sq.e': 'lego', 'ne': 'yves dimsum weshoes idigital ahava alto temi uniqa', 's.l': 'castrom daisy', 's.r': 'ninetofive mizrahi discount', 'sw': 'camera purplebeard agvania lemkeopt brurya laryna tonyvespa discenter bigsize bentime',
             'sq.w': '', 'ring.w': 'mashbir foxhome', 'ring.i': 'nimrod sweettime michaels mishkafashim newlab tomer fixmobile fetish freakshow nailscollege thai vet'},
- ('A', 2): {'ring.e': 'nintendo kitan drgav', 'sq.e': 'crocs', 'ne': 'speedo shilav kayamut change parcelhome soho', 's.l': 'levcinema', 's.r': 'opticana', 'sw': 'mcdonalds gali booknet', 'sq.w': 'trekmarket', 'ring.w': 'lametayel yakyak decada', 'ring.i': 'outline georges amlaser icc'},
+ ('A', 2): {'ring.e': 'nintendo kitan drgav', 'sq.e': 'crocs', 'ne': 'speedo shilav kayamut change parcelhome soho', 's.l': 'levcinema', 's.r': 'opticana', 'sw': 'mcdonalds', 'sq.w': 'trekmarket', 'ring.w': 'lametayel yakyak decada booknet gali', 'ring.i': 'outline georges amlaser icc'},
  ('A', -1): {'ring.e': 'hummuseliyahu yummy oshioshi miniso', 'sq.e': 'tamnoon', 'ne': 'rebar buydigital samsung bug shakoof mac leia', 's.l': 'ing outsiders', 's.r': 'minene magnolia', 'sw': 'delta renuar urbanica vardinon daniel kravitz', 'sq.w': 'bloom', 'ring.w': 'carrefour megasport holmes'},
  ('B', 0): {'g2.l': 'onlywang chao', 'g2.r': 'shiraz', 'o': 'lyra kumatoys freaktlv aniplay ivory petbuy yaarfeyot', 'i': 'loccitane sothys missunshine tlvpiercing zipipaf ayelet', 'g6.l': 'ksp', 'g6.r': '-6 triangleo', 'g4.l': '-5 dmo lumiere', 'g4.r': '-6 tevanaot'},
  ('B', 1): {'nb.l': 'ronphone mooz circus -4', 'nb.r': 'petcenter fashion21 hsn', 'o': 'comicaza coolioo anime geekshelter arcadia retrogame sidequest funtoys myst', 'i': 'caligo psycho planet tribal ats pizzacards', 'e.l': 'greg artcenter', 'e.r': 'topdeck -7', 'se': '',
             'sb.l': '-7 nataly booknetlib stereo romano dani mdc', 'sb.r': 'dryclean tipatshemen seasun dental perfect dtb holyfoot', 'nw': ''},
- ('B', 2): {'nb.l': 'memez', 'nb.r': 'clalit opticjunior', 'e.l': 'roshem dollar', 'e.r': 'hamezion', 'sb.l': '-7 chi wclinic', 'sb.r': 'escaperoom'},
+ ('B', 2): {'nb.l': 'memez', 'nb.r': 'clalit opticjunior', 'e.l': 'roshem dollar', 'e.r': 'hamezion', 'sb.l': '-7 chi wclinic', 'sb.r': '-11 escaperoom'},
  ('B', -1): {'nb.l': 'romeo kerenor', 'nb.r': 'usbeva zamsh', 'o': 'golf golfco naaman frid sancenter puzzleland minigood', 'i': 'avivit bose beautycare', 'sb.l': 'pangea goldi bostondeli lohesh naturapil', 'sb.r': 'homecenter superpharm golfkids oshri'},
 }
 STALLS = {'A': {0: 'mobicell pais noxou partner kaktus shaniyaakobi allmobile havaya', 1: 'yogo', 2: 'fixmobiles', -1: ''}, 'B': {0: 'robotika', 1: '', 2: '', -1: 'kirsh'}}
@@ -162,7 +196,8 @@ def place():
             if solid.contains(Polygon([(q[0][0]+v[0]*l, q[0][1]+v[1]*l), (q[1][0]+v[0]*l, q[1][1]+v[1]*l), q[2], q[3]])): return d
         return 2.
     def put(key, b, k, a, c, z, dmax, solid, edge, taper=0., sag=0.):
-        s = SHOPS[key]; W0 = hyp(c[0]-a[0], c[1]-a[1]); want = min(dmax, max(4.5, .72*DEP[s['size']])); best = None
+        dmax = min(dmax, {'zara': 8.4}.get(key, 99)); s = SHOPS[key]; W0 = hyp(c[0]-a[0], c[1]-a[1]);          # a gate of the outer house cuts off the corner
+        want = min(dmax, max(4.5, .72*DEP[s['size']])); best = None
         for cut in (0, .08, .16, .24, .32, .4, .48):              # narrower rather than too shallow
             for t in ((0,) if not cut else (0., .5, 1.)):
                 p, q = lerp(a, c, cut*t), lerp(a, c, 1-cut*(1-t))
@@ -180,7 +215,7 @@ def place():
             for q in K:
                 w = WID[SHOPS[q]['size']]*f; l0, l1 = s+.12, s+w-.12; s += w; p0 = snap(P, (a[0]+(c[0]-a[0])*l0/L, a[1]+(c[1]-a[1])*l0/L)); p1 = snap(P, (a[0]+(c[0]-a[0])*l1/L, a[1]+(c[1]-a[1])*l1/L))
                 t = ((p1[0]-p0[0])/hyp(p1[0]-p0[0], p1[1]-p0[1]), (p1[1]-p0[1])/hyp(p1[0]-p0[0], p1[1]-p0[1])); n = (-t[1], t[0]); g = SET; p0, p1 = (p0[0]+n[0]*g, p0[1]+n[1]*g), (p1[0]+n[0]*g, p1[1]+n[1]*g)      # the windows stand back under the upper floors
-                sol = P.buffer(-.3).difference(unary_union([public(b, 0).buffer(.3), core]+busy[0])); m = ((p0[0]+p1[0])/2, (p0[1]+p1[1])/2); z = max(st(m[0]-n[0]*2, m[1]-n[1]*2), st(m[0]-n[0]*1.2, m[1]-n[1]*1.2))+.06; u = put(q, b, 0, p0, p1, z, deep, sol, 'street '+name, 1/36.); busy[0].append(u.poly.buffer(.12))
+                sol = P.buffer(-.3).difference(unary_union([public(b, 0).buffer(.3), core]+busy[0])); m = ((p0[0]+p1[0])/2, (p0[1]+p1[1])/2); z = max(st(m[0]-n[0]*2, m[1]-n[1]*2), st(m[0]-n[0]*1.2, m[1]-n[1]*1.2))+.06; u = put(q, b, 0, p0, p1, z, deep, sol, 'street '+name, 1/36. if q != 'be' else 1/20.); busy[0].append(u.poly.buffer(.12))
         for k in (0, 1, 2, -1):
             pub = public(b, k); E = edges(b, k); todo = []
             for name, keys in ORDER[(b, k)].items():

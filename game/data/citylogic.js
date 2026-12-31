@@ -1,6 +1,6 @@
 // Every building has a purpose, everybody in the street comes from somewhere and is on the way to somewhere else (docs/CITY_LOGIC.md).
 // Read by js/life/citylogic.js (who somebody is, their day, what happened to them) and by world/rooms (what is behind the door). One row = one more kind of place, one more role, one more thing that can happen, in the whole city at once.
-// Real names of businesses stay on the signs outside. Whatever happens inside belongs to invented companies (FIRMS) or to "a cafe on such a street": nothing is told about a real business.
+// Signs outside and the names of offices inside (FIRMS) are real ones. People, troubles and everything that happens there are invented, and no trouble names a company: it is "a cafe on such a street".
 
 // ------------------------------------------------------------------ places
 //   he, en   what it is; reads well behind a ב ("עובדת בסניף בנק")      in     where it can be: tower office flat shop yard street state
@@ -382,22 +382,37 @@ export const PRIVATE = {
   anniversary:['loss .3 warm .3 need .4', 4, '{שכח|שכחה} את יום הנישואים', 'forgot the wedding anniversary', { mood:'guilt .22', bend:'hurry .4', p:.7, only:'couple' }],
 };
 
-// ------------------------------------------------------------------ invented companies, one per floor or door. New ones: absurd enough that nobody real is called so
+// ------------------------------------------------------------------ companies, one per floor or door: real ones that have offices in the city. Invented and absurd stay those that carry surnames or a person's body or opinion (law, architects, dentists, clinics, massage, driving) and the channels of the game's own news
 export const FIRMS = {
-  office_tech:[['קומבינה בענן', 'Combina in the Cloud'], ['סייבר סבתא', 'Cyber Grandma'], ['נודניק חכם', 'Smart Nudnik'], ['יאללה ביי: האפליקציה', 'YallaBye, the App'], ['חצי אקזיט', 'Half an Exit'], ['שקשוקת נתונים', 'Data Shakshuka'], ['עוד רגע נטען', 'Loading Any Moment'], ['תזכורת לנשום', 'Remember to Breathe'], ['אלגוריתם של אמא', "Mum's Algorithm"], ['באג או פיצ׳ר', 'Bug or Feature'], ['מצאנו לך חניה (כמעט)', 'We Found You Parking (Almost)'], ['תור לתור', 'A Queue for the Queue']],
-  startup:[['גרביים בודדות', 'Single Socks'], ['טינדר לעציצים', 'Dates for Plants'], ['מגבת חכמה', 'The Clever Towel'], ['אובר־כלב', 'Dogs Drive You'], ['פיג׳מה אנד סאנס', 'Pyjama and Sons'], ['חומוס על הבלוקצ׳יין', 'Hummus on the Chain']],
-  cowork:[['ביחד לבד', 'Together Alone'], ['השולחן ליד החלון', 'The Table by the Window'], ['קפה, שקע, חלום', 'Coffee, Socket, Dream']],
+  office_tech:[['צ׳ק פוינט', 'Check Point'], ['מאנדיי', 'monday.com'], ['פייבר', 'Fiverr'], ['טאבולה', 'Taboola'], ['אפספלייר', 'AppsFlyer'], ['פיוניר', 'Payoneer'], ['סימילרווב', 'Similarweb'], ['גונג', 'Gong'], ['ריסקיפייד', 'Riskified'], ['ג׳יי־פרוג', 'JFrog'], ['קייטו', 'Cato Networks'], ['ארמיס', 'Armis'], ['אקסוניוס', 'Axonius'], ['סניק', 'Snyk'], ['יוטפו', 'Yotpo'], ['ווקמי', 'WalkMe'], ['ויה', 'Via'], ['מוביט', 'Moovit'], ['פפאיה גלובל', 'Papaya Global'], ['מליו', 'Melio'], ['טיפלתי', 'Tipalti'], ['למונייד', 'Lemonade'], ['נקסט ביטוח', 'Next Insurance'], ['אופטיבוס', 'Optibus'], ['ביזאבו', 'Bizzabo'], ['גסטי', 'Guesty'], ['אלמנטור', 'Elementor'], ['קלטורה', 'Kaltura'], ['היי בוב', 'HiBob'], ['איידוק', 'Aidoc'], ['פגאיה', 'Pagaya'], ['איטורו', 'eToro'], ['נטורל אינטליג׳נס', 'Natural Intelligence'], ['פורטר', 'Forter'], ['סיסנס', 'Sisense'], ['אאוטבריין', 'Outbrain']],
+  startup:[['נקסר', 'Nexar'], ['קונקטים', 'Connecteam'], ['ארטליסט', 'Artlist'], ['האניבוק', 'HoneyBook'], ['טאבנין', 'Tabnine'], ['ביגפנדה', 'BigPanda'], ['AI21', 'AI21 Labs'], ['היפו', 'Hippo']],
+  cowork:[['WeWork', 'WeWork'], ['מיינדספייס', 'Mindspace'], ['ריג׳ס', 'Regus'], ['אורבן פלייס', 'Urban Place']],
   law:[['כהן, כהן, לוי ולא כהן', 'Cohen, Cohen, Levy and Not Cohen'], ['סעיף קטן ושות׳', 'Small Print and Partners'], ['התנגדות ובניו', 'Objection and Sons'], ['נדבר דרך עורכי דין', 'Speak to Our Lawyers'], ['פה לא מודים בכלום', 'We Admit Nothing']],
-  accountants:[['עיגול כלפי מעלה', 'Rounding Up'], ['מאזן אימה', 'Balance of Terror'], ['קבלה יש?', 'Got a Receipt?']],
-  bank:[['בנק הבלטה', 'The Floor Tile Bank'], ['הבנק הלאומי למינוס', 'National Overdraft Bank']],
-  insurance:[['לא כולל בע״מ', 'Not Included Ltd'], ['אותיות קטנות', 'Small Letters'], ['השתתפות עצמית', 'You Pay First'], ['זה לא מכוסה', "That's Not Covered"]],
-  agency:[['רעש ורוד', 'Pink Noise'], ['אש על הלוגו', 'Set Fire to the Logo'], ['אפשר לוגו יותר גדול?', 'Can the Logo Be Bigger?'], ['באזז עם ז׳ שלישית', 'Buzzz With a Third Z']],
+  accountants:[['דלויט', 'Deloitte'], ['EY', 'EY'], ['KPMG', 'KPMG'], ['PwC', 'PwC'], ['BDO', 'BDO'], ['גרנט ת׳ורנטון', 'Grant Thornton']],
+  bank:[['בנק לאומי', 'Bank Leumi'], ['בנק הפועלים', 'Bank Hapoalim'], ['בנק דיסקונט', 'Discount Bank'], ['מזרחי־טפחות', 'Mizrahi Tefahot'], ['הבינלאומי', 'First International Bank'], ['מרכנתיל', 'Mercantile'], ['בנק יהב', 'Bank Yahav']],
+  insurance:[['הראל', 'Harel'], ['מגדל', 'Migdal'], ['כלל ביטוח', 'Clal Insurance'], ['הפניקס', 'The Phoenix'], ['מנורה מבטחים', 'Menora Mivtachim'], ['ביטוח ישיר', 'Direct Insurance'], ['איילון', 'Ayalon Insurance'], ['AIG', 'AIG'], ['הכשרה', 'Hachshara']],
+  agency:[['מקאן תל אביב', 'McCann Tel Aviv'], ['לאו ברנט', 'Leo Burnett'], ['גיתם BBDO', 'Gitam BBDO'], ['יהושע TBWA', 'Yehoshua TBWA'], ['סאצ׳י אנד סאצ׳י', 'Saatchi & Saatchi'], ['הוואס', 'Havas']],
   architects:[['קו עקום', 'Crooked Line'], ['מרפסת לכיוון אחר', 'A Balcony Facing Elsewhere'], ['בטון עם רגש', 'Concrete with Feelings']],
-  callcentre:[['שיחתך חשובה', 'Your Call Is Important'], ['הקש אפס', 'Press Zero'], ['עוד שלושים ושבעה לפניך', 'Thirty-Seven Before You']],
-  estate:[['שלושה חדרים וחלום', 'Three Rooms and a Dream'], ['קרוב לים (בערך)', 'Near the Sea (Roughly)'], ['משופץ מהדמיון', 'Renovated in Theory']],
-  newsroom:[['ערוץ הדקל', 'Palm Channel'], ['טלוויזיית השדרה', 'Boulevard TV'], ['הדודה מהמרפסת', 'The Aunt on the Balcony']], studio:[['ערוץ הדקל', 'Palm Channel'], ['טלוויזיית השדרה', 'Boulevard TV']], radio:[['רדיו מזגן', 'Radio Mazgan']],
-  podcast:[['שעתיים על כלום', 'Two Hours About Nothing'], ['ואז אמרתי לה', 'And Then I Told Her']], hotel:[['מלון הנוף החלקי', 'Partial View Hotel'], ['מלון שמש אחרונה', 'Last Sun Hotel']],
-  dentist:[['שן תחת שן', 'A Tooth for a Tooth'], ['לא יכאב', "It Won't Hurt"]], clinic:[['רק שאלה', 'Just a Question']], lab:[['מבחנה אחת יותר מדי', 'One Test Tube Too Many']], pilates:[['כואב במקום הנכון', 'Hurts in the Right Place'], ['נושמים או משלמים', 'Breathe or Pay']], gym:[['עוד עשר', 'Ten More'], ['מחר אני מתחיל', "I'll Start Tomorrow"]], massage:[['שם, בדיוק שם', 'There, Right There']], tattoo:[['לנצח, בערך', 'Forever, More or Less']], driving:[['בלמים וחמלה', 'Brakes and Mercy']], ulpan:[['שולחן, זכר', 'Table, Masculine']], college:[['המכללה למדעי ההמתנה', 'College of Waiting Sciences']], garage:[['זה לא המצבר', "It's Not the Battery"]], hub:[['חמש דקות אצלך', 'Five Minutes Away']], storeroom:[['היה פה עכשיו', 'It Was Here Just Now']],
+  callcentre:[['המוקד של פלאפון', 'Pelephone call centre'], ['המוקד של סלקום', 'Cellcom call centre'], ['המוקד של פרטנר', 'Partner call centre'], ['המוקד של הוט', 'HOT call centre'], ['המוקד של בזק', 'Bezeq call centre'], ['המוקד של yes', 'yes call centre']],
+  estate:[['רי/מקס', 'RE/MAX'], ['אנגלו סכסון', 'Anglo-Saxon'], ['קלר ויליאמס', 'Keller Williams'], ['יד2', 'Yad2'], ['מדלן', 'Madlan']],
+  newsroom:[['ערוץ הדקל', 'Palm Channel'], ['טלוויזיית השדרה', 'Boulevard TV'], ['הדודה מהמרפסת', 'The Aunt on the Balcony']],
+  studio:[['ערוץ הדקל', 'Palm Channel'], ['טלוויזיית השדרה', 'Boulevard TV']],
+  radio:[['רדיו מזגן', 'Radio Mazgan']],
+  podcast:[['שעתיים על כלום', 'Two Hours About Nothing'], ['ואז אמרתי לה', 'And Then I Told Her']],
+  hotel:[['מלון סינמה', 'Cinema Hotel'], ['סנטר שיק', 'Center Chic'], ['בראון', 'Brown'], ['פולי האוס', 'Poli House'], ['לאונרדו', 'Leonardo'], ['NYX', 'NYX'], ['אטלס', 'Atlas'], ['קראון פלזה', 'Crowne Plaza']],
+  dentist:[['שן תחת שן', 'A Tooth for a Tooth'], ['לא יכאב', "It Won't Hurt"]],
+  clinic:[['רק שאלה', 'Just a Question']],
+  lab:[['מבחנה אחת יותר מדי', 'One Test Tube Too Many']],
+  pilates:[['סטודיו C', 'Studio C'], ['הולמס פלייס', 'Holmes Place']],
+  gym:[['הולמס פלייס', 'Holmes Place'], ['ספייס', 'Space'], ['גו אקטיב', 'GO Active'], ['אייקון פיטנס', 'ICON Fitness']],
+  massage:[['שם, בדיוק שם', 'There, Right There']],
+  tattoo:[['קיפוד', 'Kipod Tattoo']],
+  driving:[['בלמים וחמלה', 'Brakes and Mercy']],
+  ulpan:[['אולפן גורדון', 'Ulpan Gordon'], ['סיטיזן קפה', 'Citizen Café']],
+  college:[['ג׳ון ברייס', 'John Bryce'], ['האוניברסיטה הפתוחה', 'The Open University'], ['מנשר', 'Minshar'], ['האקריו', 'HackerU']],
+  garage:[['שגריר', 'Shagrir'], ['ממסי', 'Memsi']],
+  hub:[['וולט מרקט', 'Wolt Market'], ['יאנגו דלי', 'Yango Deli']],
+  storeroom:[['בוקסיט', 'BoxIt'], ['HFD', 'HFD'], ['צ׳יטה', 'Cheetah']],
 };
 /** which rows an office building draws its floors from, and how often */
 export const FLOORS = { tower:{ office_tech:9, law:3.4, insurance:2.4, callcentre:1.6, agency:1.6, accountants:1.6, cowork:1.4, newsroom:.7 }, office:{ office_tech:4, law:3, accountants:2.4, architects:2, clinic:1.6, dentist:1.4, agency:1.2, cowork:1.2, callcentre:1, pilates:1, ulpan:.8, lab:.6, college:.7, studio:.5, radio:.4, massage:.6 }, flat:{ startup:2, architects:1.2, pilates:1.2, massage:1, podcast:.8, dentist:.8, tattoo:.7, estate:.7, driving:.5 } };
