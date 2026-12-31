@@ -22,6 +22,13 @@ Kinds of sign (`sign`): `box` light box (the ground shines at night, frame of al
 
 A board of a brand may reach .5 m over the ceiling of the ground floor when no balcony is above it. A shop at the corner of a house has its sign on both walls (`around()`), if the second wall is free.
 
+## Names on houses, works of art, own fronts (31 December)
+
+* `game/data/wallsigns.js` (`WALLS`): names of houses along the edge of the roof: London Ministore (both streets), Beit Sokolov, Beit Lessin, ZOA house, Cinema Hotel. Key = municipal number of the building.
+* `game/js/world/sculptures.js`: works of art that everybody knows, at their point of the map (`REAL`); so far the fountain of Yaacov Agam on Dizengoff Square. The other points of the kind `artwork` get an abstract sculpture.
+* `game/data/fronts.js` holds only fronts whose look is known. Places without an own front keep the sign after their trade: Dizengoff 75 outside the Center, King George 36, Carlebach 27, Ibn Gabirol 24, HaArbaa 7.
+* Real colours for about 95 of them could come from the shops' own pages, but the network settings of these sessions refuse the hosts (31 December, 403 from the proxy). List of street, number, name, trade, host: `tools/signs/own_pages.tsv`. With access: front page, `theme-color`, logo, then one line in `fronts.js` with "seen".
+
 ## Readable from far, calm in motion (31 December)
 
 * Letters and marks (outdoors) on low and medium are not part of the small picture of the world: `Renderer.over()` draws them afterwards on the finished picture at its full size (layer 5, `Q.crisp`). The shader looks up the depth of the world itself (`seen()`), and `GRADE` in `shared.js` gives them the same exposure and colours as the rest. So signs stay sharp however small `adapt()` makes the picture. On high and ultra they are drawn with the world as before.
