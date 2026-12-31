@@ -30,7 +30,7 @@ export class Talk {
   }
   get T() { return this.g.people.time; }
   /** what the choice of a line has to know; to = who is meant */
-  ctx(p, to) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z); return { night:g.sky.isNight, era:g.rally?.on ? g.rally.R?.era : undefined, camp:p.camp ?? (g.rally?.on ? g.rally.R?.camp : undefined), place:g.rally?.on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood, to }; }
+  ctx(p, to) { const g = this.g, z = g.landmarks.zone?.(p.x, (p.y ?? 0)+1, p.z), r = g.rally, on = r?.on && !(p.mob && p.mob !== r.crowd) /* the small gathering two corners away has its own words */; return { night:g.sky.isNight, era:on ? r.R?.era : undefined, camp:p.camp ?? (on ? r.R?.camp : undefined), place:on && p.state === 'crowd' ? 'rally' : z?.sound, you:'m', mood:p.mood, to }; }
   /** is he, or are they, one of the few who are heard */
   tells(o, share = TELL.one) { const T = this.T; if (!(o.tellT > T)) { o.tellT = T+45+R()*90; o.tell = R() < share; } return o.tell; }
   company(C) { return this.tells(C, TELL.company); }

@@ -3,7 +3,7 @@
 import subprocess,wave,numpy as np,sys,os
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))+'/'; F=os.environ.get('FILM','film').rstrip('/')+'/'; O=F+'out/'; A=R+'game/assets/audio/'; SR=48000; FPS=30; BAR=240/104; crf=sys.argv[1] if len(sys.argv)>1 else '20'; out=sys.argv[2] if len(sys.argv)>2 else F+'gta_tel_aviv.mp4'; size=sys.argv[3] if len(sys.argv)>3 else ''
 # scene, first second used, length in bars (or seconds, negative), loudness change in dB
-P=[('s1_gabirol',.2,4,6),('s2_courier',.6,4,3),('s3_center',.6,3,8),('s4_fight',.3,4,6),('s6_sea',.3,4,3),('s7_home',2.6,2,8),('s5_chase',.2,5,3),('s8_crowd',.3,4,2),('s9_end',0,-10.4,1)]
+P=[('s1_gabirol',.2,4,6),('s2_courier',.6,4,3),('s3_center',.5,3.5,8),('s4_fight',.3,3.5,6),('s6_sea',.3,4,3),('s7_home',2.6,2,8),('s5_chase',.2,5,3),('s8_crowd',.3,4,2),('s9_end',0,-10.4,1)]
 CURVE={'s9_end':([0,5.6,7.2,10.4],[1,1,-4,-4])}
 END=32*BAR+2.6   # last note of the song
 def music(lay,at,B):
@@ -18,7 +18,7 @@ for s,a,n,g in P:
     L=-n if n<0 else n*BAR; i=fr(a); j=i+fr(t+L)-fr(t); rows.append((s,i,j,g,fr(t))); at[s]=t; t+=L
 T=fr(t); N=int(T/FPS*SR); mix=np.zeros((N+SR,2)); print('length %.2f s'%(T/FPS)); X={}
 for s,i,j,g,k in rows:
-    w=X.setdefault(s,load(O+s+'.wav')); a=int(i/FPS*SR); n=int((j-i)/FPS*SR); pre=int(.02*SR) if a>.02*SR else 0; post=int(.06*SR); q=w[a-pre:a+n+post].copy(); e=np.ones(len(q)); f=max(pre*2,int(.012*SR)); e[:f]*=np.sin(np.linspace(0,np.pi/2,f))**2; f=min(post*2,len(q)); e[-f:]*=np.cos(np.linspace(0,np.pi/2,f))**2
+    w=X.setdefault(s,load(O+s+'.wav')); a=int(i/FPS*SR); n=int((j-i)/FPS*SR); pre=int(.02*SR) if k and a>.02*SR else 0; post=int(.06*SR); q=w[a-pre:a+n+post].copy(); e=np.ones(len(q)); f=max(pre*2,int(.012*SR)); e[:f]*=np.sin(np.linspace(0,np.pi/2,f))**2; f=min(post*2,len(q)); e[-f:]*=np.cos(np.linspace(0,np.pi/2,f))**2
     tt=np.arange(len(q))/SR+(a-pre)/SR; G=db(np.interp(tt,*CURVE[s]) if s in CURVE else np.full(len(q),float(g))); p0=int(k/FPS*SR)-pre; mix[p0:p0+len(q)]+=q*(e*G)[:,None]
     print('%6.2f  %-10s %.2f-%.2f rms %.1f'%(k/FPS,s,i/FPS,j/FPS,20*np.log10(np.sqrt((q*G[:,None])**2).mean()+1e-9)))
 song=load(A+'radio_med_1.mp3'); B=lambda n:n*BAR
@@ -39,7 +39,8 @@ if out=='-': sys.exit()
 src=[]; caps=[]
 for s,*_ in rows: src+=['-i',O+s+'.v.mp4']
 inp=src+['-i',F+'mix3.wav','-loop','1','-framerate','30','-t','%.3f'%(T/FPS),'-i',F+'caps/credit.png' if os.path.exists(F+'caps/credit.png') else R+'tools/test/film/credit.png']; ni=len(rows)+2
-fc=''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS[p%d];'%(k,i,j,k) for k,(s,i,j,g,_) in enumerate(rows))
+late=lambda s:fr(float(open(O+s+'.from').read())) if os.path.exists(O+s+'.from') else 0   # <scene>.from: second at which its picture begins, when only a part was rendered
+fc=''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS[p%d];'%(k,i-late(s),j-late(s),k) for k,(s,i,j,g,_) in enumerate(rows))
 fc+=''.join('[p%d]'%k for k in range(len(rows)))+'concat=n=%d:v=1:a=0[f0];'%len(rows); v='f0'
 for k,(s,i,j,g,t0) in enumerate(rows):
     p=F+'caps/'+s+'.png'

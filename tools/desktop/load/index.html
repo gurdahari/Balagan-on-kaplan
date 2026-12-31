@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>GTA TEL AVIV</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<!-- Shown by main.cjs while the game is loaded for the first time. Asks app://load/state four times a second, the button calls app://load/again. The fonts are the game's own, build.mjs puts them beside this file. -->
+<style>
+@font-face{font-family:Karantina;font-weight:700;src:url(karantina-latin-700-normal.woff2)}
+@font-face{font-family:Karantina;font-weight:700;src:url(karantina-hebrew-700-normal.woff2);unicode-range:U+0590-05FF}
+@font-face{font-family:Heebo;font-weight:400;src:url(heebo-latin-400-normal.woff2)}
+@font-face{font-family:Heebo;font-weight:400;src:url(heebo-hebrew-400-normal.woff2);unicode-range:U+0590-05FF}
+@font-face{font-family:Heebo;font-weight:600;src:url(heebo-latin-600-normal.woff2)}
+@font-face{font-family:Heebo;font-weight:600;src:url(heebo-hebrew-600-normal.woff2);unicode-range:U+0590-05FF}
+:root{color-scheme:dark;--ink:#f6f0e2;--dim:#cbc2af;--sun:#ffb52e}
+*{box-sizing:border-box;margin:0}p{text-wrap:balance}
+body{height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 48px;text-align:center;color:var(--ink);background:radial-gradient(90% 85% at 72% -12%,#5a3318,#10141800 72%) #101418;font:16px/1.4 Heebo,"Segoe UI",Arial,sans-serif;-webkit-user-select:none;user-select:none;cursor:default}
+h1{font:700 104px/.8 Karantina,Impact,sans-serif;color:var(--sun);text-shadow:0 .03em 0 #b3381f,0 .09em .22em rgba(0,0,0,.5);direction:ltr;white-space:nowrap}
+#bar{flex:none;width:100%;height:9px;margin:26px 0 16px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden}
+#bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--sun);transition:width .25s linear}
+.stop #bar i{background:var(--dim)}
+#he{font-weight:600;font-size:21px}#en{font-size:15px;color:var(--dim)}
+#he2{margin-top:12px;font-size:15px}#en2{font-size:13px;color:var(--dim)}
+#he,#en,#he2,#en2{font-variant-numeric:tabular-nums}
+button{margin-top:14px;font:600 17px/1 Heebo,"Segoe UI",Arial,sans-serif;color:#1d1206;background:var(--sun);border:0;border-radius:8px;padding:11px 26px;cursor:pointer}
+button:hover,button:focus-visible{background:#ffd27a;outline:none}
+button small{font-weight:400;font-size:13px;margin-inline-start:.6em}
+#why{margin-top:8px;font-size:11px;color:#8d8676;direction:ltr;-webkit-user-select:text;user-select:text}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>GTA TEL AVIV</h1>
+<div id="bar" role="progressbar" aria-labelledby="he"><i></i></div>
+<p id="he"></p><p id="en" lang="en" dir="ltr"></p>
+<p id="he2"></p><p id="en2" lang="en" dir="ltr"></p>
+<button id="again" hidden></button>
+<p id="why"></p>
+<script>
+const $ = id => document.getElementById(id), mb = n => Math.round(n/1048576), once = ['רק בפעם הראשונה. אחר כך אפשר לשחק גם בלי אינטרנט.', 'Only the first time. After that the game also runs without internet.'];
+const T = { // state -> line and small line, Hebrew and English
+  ask:s => ['מתחבר לאתר המשחק…', 'Connecting to the site of the game…', ...once],
+  load:s => [`מוריד את המשחק: ${mb(s.done)} מתוך <bdi dir="ltr">${mb(s.all)} MB</bdi>`, `Loading the game: ${mb(s.done)} of ${mb(s.all)} MB`, ...once],
+  go:s => ['הכול מוכן, המשחק נפתח…', 'All set, the game is opening…', '', ''],
+  line:s => ['אין חיבור לאינטרנט', 'No internet connection', 'בהפעלה הראשונה המשחק יורד מהרשת. מה שכבר ירד נשמר, וממשיכים מאותו מקום.', 'The first start loads the game from the internet. What is already here is kept.'],
+  site:s => ['אתר המשחק לא עונה כרגע כמו שצריך', 'The site of the game does not answer as it should right now', 'אולי עולה עכשיו גרסה חדשה. ההורדה תמשיך לבד בעוד כמה דקות.', 'Perhaps a new version is being put up. Loading goes on by itself in a few minutes.'],
+  space:s => ['אין מספיק מקום פנוי במחשב', 'Not enough free space on this computer', s.mb ? `דרושים <bdi dir="ltr">${s.mb} MB</bdi> פנויים.` : 'צריך לפנות מקום ולנסות שוב.', s.mb ? `${s.mb} MB of free space are needed.` : 'Please free some space and try again.'],
+  disk:s => ['אי אפשר לשמור את קובצי המשחק', 'The files of the game cannot be saved', 'אולי תוכנת אנטי-וירוס חוסמת את המשחק.', 'Perhaps an antivirus program blocks the game.'],
+  old:s => ['התוכנה הזאת ישנה מדי', 'This program is too old', 'צריך להוריד אותה מחדש מהדף של המשחק.', 'Please download it again from the page of the game.'],
+};
+const again = $('again'); let was = '';
+function draw(s) {
+  const stop = !/^(ask|load|go)$/.test(s.s), t = T[s.s](s), now = JSON.stringify([s.s, mb(s.done), s.note]); $('bar').firstChild.style.width = (s.s === 'go' ? 100 : s.all ? Math.min(100, s.done/s.all*100) : 0)+'%'; if (now === was) return; was = now;
+  document.body.className = stop ? 'stop' : ''; ['he', 'en', 'he2', 'en2'].forEach((id, i) => { $(id).innerHTML = t[i]; }); $('why').textContent = stop ? s.note || '' : ''; $('bar').setAttribute('aria-valuenow', s.all ? Math.round(s.done/s.all*100) : 0);
+  const b = stop && (s.s === 'old' ? 'לדף המשחק<small lang="en">To the page</small>' : 'לנסות שוב<small lang="en">Try again</small>'); if (again.hidden && b) setTimeout(() => again.focus()); again.hidden = !b; if (b) again.innerHTML = b; again.onclick = () => { if (s.s === 'old') open('https://github.com/gurdahari/gta-tel-aviv'); else fetch('again', { method:'POST' }).then(tick); };
+}
+let next = 0; async function tick() { clearTimeout(next); try { draw(await (await fetch('state')).json()); } catch {} next = setTimeout(tick, 250); } tick();
+</script>
+</body>
+</html>

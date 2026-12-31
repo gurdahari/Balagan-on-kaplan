@@ -8,7 +8,7 @@ export class Hud {
     this.g = g; const h = this.root = document.getElementById('hud'); h.innerHTML = ''; h.hidden = false; h.dir = 'ltr';
     const mb = this.mb = el('mm', h); mb.dataset.k = 'M'; this.mc = el('', mb, 'canvas'); this.mc.width = 420; this.mc.height = 300; this.cx = this.mc.getContext('2d'); this.plate = el('plate', h); this.pHe = el('he', this.plate); this.pEn = el('en', this.plate); this.pHe.dir = 'rtl';
     const sp = this.sp = el('speed', h); this.sc = el('', sp, 'canvas'); this.sc.width = 300; this.sc.height = 300; this.sx = this.sc.getContext('2d'); this.sv = el('v', sp); this.su = el('u', sp); this.gr = el('g', sp);
-    const tr = this.tr = el('top', h); this.clock = el('clock', tr); this.money = el('money', tr); this.heat = el('heat', tr); for (let i = 0; i < 5; i++) el('', this.heat, 'i');
+    const tr = this.tr = el('top', h); { const c = el('wc', tr); this.wday = el('wday', c); this.clock = el('clock', c); } this.money = el('money', tr); this.heat = el('heat', tr); for (let i = 0; i < 5; i++) el('', this.heat, 'i');
     this.prompt = el('prompt', h); this.prompt.dir = 'auto'; this.toastBox = el('toasts', h); this.goal = el('goal', h); this.goal.dir = 'auto'; this.sub = el('sub', h); this.sub.dir = 'auto'; this.big = el('big', h); this.big.dir = 'auto'; this.cross = el('cross', h); this.last = 0; this.blips = []; this.zoom = 1; this.shown = {};
   }
   show(on) { this.root.classList.toggle('off', !on); }
@@ -20,7 +20,7 @@ export class Hud {
   title(text, small, ms = 3200) { this.big.innerHTML = ''; el('a', this.big).textContent = text; if (small) el('b', this.big).textContent = small; this.big.classList.add('on'); clearTimeout(this.bt); this.bt = setTimeout(() => this.big.classList.remove('on'), ms); }
   update(dt) {
     const g = this.g, p = g.player, car = p.car, v = car?.v; this.last += dt; if (this.last < 1/32) return; this.last = 0;
-    this.sp.classList.toggle('on', !!v); if (v) this.speed(v, car); const H = Math.floor(g.sky.hours), M = Math.floor(g.sky.hours%1*60); this.set('clock', String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0')); if (p.money !== undefined) this.set('money', '₪' + Math.round(p.money).toLocaleString('en-US')); const heat = Math.ceil(g.heat?.level || 0); if (heat !== this.hl) { this.hl = heat; [...this.heat.children].forEach((c, i) => c.classList.toggle('on', i < heat)); this.heat.classList.toggle('any', heat > 0); }
+    this.sp.classList.toggle('on', !!v); if (v) this.speed(v, car); const H = Math.floor(g.sky.hours), M = Math.floor(g.sky.hours%1*60); this.set('clock', String(H).padStart(2, '0') + ':' + String(M).padStart(2, '0')); this.set('wday', t('wdays').split(' ')[g.life?.day ?? 6]); if (p.money !== undefined) this.set('money', '₪' + Math.round(p.money).toLocaleString('en-US')); const heat = Math.ceil(g.heat?.level || 0); if (heat !== this.hl) { this.hl = heat; [...this.heat.children].forEach((c, i) => c.classList.toggle('on', i < heat)); this.heat.classList.toggle('any', heat > 0); }
     this.stT = (this.stT || 0) - 1; if (this.stT <= 0) { this.stT = 12; const n = g.inside?.name() || g.graph.streetAt(p.pos.x, p.pos.z); if (n && n[0] !== this.street) { this.street = n[0]; this.pHe.textContent = n[0]; this.pEn.textContent = n[1] || ''; this.plate.classList.remove('new'); void this.plate.offsetWidth; this.plate.classList.add('new'); } }
     this.map(p, v);
   }
