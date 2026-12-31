@@ -7,7 +7,7 @@ Owner of the code: look. Owners of the recipes: the makers of `docs/orders/real.
 | File | What |
 |---|---|
 | `game/data/places/index.js` | finds a recipe by the names of a business (same normalising as the brands); `at:[x, y]` or `[x, y, r]` in map metres limits it to one branch |
-| `game/data/places/look.js gabirol.js dizengoff.js east.js` | recipes of real places, one object `key:{ ... }` each. Source, date and how sure (`src seen sure`) belong to every one |
+| `game/data/places/gabirol.js dizengoff.js east.js` | recipes of real places, one object `key:{ ... }` each. Source, date and how sure (`src seen sure`) belong to every one |
 | `game/data/places/kinds.js` | `KIND` = 23 functions that write a recipe for a width and a height, `BY` = which kinds a trade likes, `AGE` = what suits the house more |
 | `game/js/world/places.js` | words of a recipe (list at the top of the file), `front(name)` = the recipe fitted to its place, `part(name)` = its geometry in two levels, `dress()` = boards, letters, awnings and the far version, made in the worker |
 
