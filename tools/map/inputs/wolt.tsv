@@ -119,6 +119,7 @@ eye-glow	no		Eye Glow	bags	מנדלסון	8	-851.7	983.1	7			three trades at one
 luca-1	no	לוקא תכשיטים	Luca	jewels	מנדלסון	8	-851.7	983.1	7		assets/6ad87275ca9623fea3fe0b0f	three trades at one flat address
 summer-market-mendelson	no	המרכז למוצרי קיץ ובריכות	Summer Market Mendelson	toys	מנדלסון	8	-851.7	983.1	7			three trades at one flat address
 nio-cocktails-tlv	no	ניו קוקטיילים	Nio Cocktails	wineshop	סולד הנרייטה	25	526.5	1067.9	14		assets/69d75a21ffc494dd16eb8db2	drinks of a deli
+falafel-frishman	no	פלאפל פרישמן	Falafel Frishman	falafel	פרישמן	42	-1209.7	759.8	3			one shop with Sabich Frishman since 2026, one sign for both
 anastasia-deli	no	המעדניה של אנסטסיה	Anastasia Deli	deli	פרישמן	54	-1068.0	749.3	5			second listing of Anastasia
 earth-rated	no		Earth Rated	pets	פרישמן	86	-688.1	731.3	13		assets/67335f3f8e594205e101306d	brand of a pet shop
 ador-chocolate-tlv	sarona_market	אדורה שוקולד	Ador Chocolate	market		0	106.1	-191.7	-1			מגן קלמן אלוף, 3
@@ -348,7 +349,7 @@ be-pharm-frishman	street		Be Pharm	pharm	דיזנגוף	102	-1146.9	754.9	27		me
 yashka-dizengoff	street	יאשקה	Yashka	grill	דיזנגוף	105	-1177.1	787.2	14	Yashka	mes-image/dd72012f-e1cf-49e8-abbb-e8e414e1d1d8/2fd14d69-1929-4592-9980-a4a9462e2fed	
 4-twenty-co-dizengoff	street	פור טוונטי אנד קו	Four Twenty & Co	kiosk	דיזנגוף	106	-1150.4	782.6	3		mes-image/1c4c7cb7-c62b-45e4-8590-f14ace59613f/fb5035ba-637e-430f-8d16-e87066b65431	
 abulafia-dizengoff-62395	street	אבולעפיה	Abulafia	cafe	דיזנגוף	106	-1151.5	784.3	4		assets/6b1e69df68342dea24b159e2	
-golda-frishman	street	גולדה	Golda	gelato	דיזנגוף	107	-1180.2	808.3	4		mes-image/e239cf58-488a-4a5d-97a5-22fe8caa1055/02484d10-fffb-4ca4-aa33-235d9c0d49bc	
+golda-frishman	street	גולדה	Golda Dizengoff	gelato	דיזנגוף	107	-1180.2	808.3	4		mes-image/e239cf58-488a-4a5d-97a5-22fe8caa1055/02484d10-fffb-4ca4-aa33-235d9c0d49bc	
 yudale-toast-naknik	street	יהודל'ה טוסט נקניק	Yudale Toast Naknik	street	דיזנגוף	107	-1180.2	808.3	4			
 shipi-dizengoff	street	שיפי	Shipi	electro	דיזנגוף	109	-1178.8	830.0	16		mes-image/6817f278-8abc-4d9d-8ae6-7e3978297223/4215c7bd-4aac-461a-ae6c-576203e1f5c9	
 chalas-tel-aviv-01	street	חלה'ס	Chalas	street	דיזנגוף	112	-1157.5	837.2	2			
@@ -510,7 +511,6 @@ alcohome	street		ALCOHOME	wineshop	פינסקר	68	-1185.1	504.0	3	Alcohome	asse
 zomer-bakery	street	מאפיית זומר בייקרי	Zomer Bakery	bakery	פרישמן	39	-1180.3	777.8	17	זומר בייקרי		
 alibi-sushi-bar	street	אליבי	Alibi	asian	פרישמן	41	-1143.5	788.9	11	Alibi asian kitchen		
 burekas-frishman	street	בורקס פרישמן	Burekas	bakery	פרישמן	42	-1209.7	759.8	3			
-falafel-frishman	street	פלאפל פרישמן	Falafel Frishman	falafel	פרישמן	42	-1209.7	759.8	3	פלאפל פרישמן		
 itzik-and-ruti	street	איציק ורותי	Itzik And Ruti	street	פרישמן	42	-1211.3	756.7	1	הסנדוויץ' של איציק ורותי	assets/690c67d0eb8ebc3e962c111c	
 juicery	street	ג'וסרי	Juicery	juice	פרישמן	42	-1190.8	766.0	22			
 sabichfrishmantelaviv	street	סביח פרישמן	Sabichfrishmantelaviv	street	פרישמן	42	-1181.5	765.8	31	סביח פרישמן		
@@ -574,7 +574,7 @@ dagim-besheinkin	street	דגים בשינקין	Dagim Besheinkin	fish	שינקי
 pizza-yoav	street	פיצה יואב	Pizza Yoav	pizza	שינקין מנחם	51	-928.7	-455.3	9	Pizza yoav - פיצה יואב	assets/6a6b3e4be1e874fd80089796	
 uzan-toys	street	אוזן צעצועים	Uzan Toys	toys	שינקין מנחם	51	-928.7	-455.3	9		assets/679a261372cfd659ee8017c9	
 frenchytelaviv	street	פרנצ'י	Frenchy	cafe	שינקין מנחם	52	-977.2	-461.5	9	Frenchy		
-q-sh-qtrynh	street	קאסה קטרינה	Casa Katrina	sweet	שינקין מנחם	52	-977.2	-461.5	9			
+q-sh-qtrynh	street	קאסה קטרינה	Casa Caterina	gelato	שינקין מנחם	52	-977.2	-461.5	9			
 mano-vino-sheinkin	street	מנו וינו	Mano Vino	wineshop	שינקין מנחם	53	-894.7	-469.5	9	Mano Vino	mes-image/bb3af30d-a6c8-486b-b3a1-22979ee7a03b/f17c8165-a0d9-4456-8d68-a794fe65ae97	
 d-hry-hzwt	street	עד אחרי חצות	After Midnight	wineshop	שינקין מנחם	55	-872.6	-463.9	12			
 offot-shenkin	street	עוף בשנקין	Offot	grill	שינקין מנחם	55	-868.8	-475.1	4	עוף בשינקין	assets/6732079db5de01710c509b32	
