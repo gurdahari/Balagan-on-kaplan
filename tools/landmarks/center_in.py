@@ -258,7 +258,9 @@ class House:
         hall = unary_union(s.done[k]).buffer(.004); rest = P.buffer(-.01).difference(hall); area = 0.
         for q in (rest.geoms if rest.geom_type == 'MultiPolygon' else [rest]):
             if q.is_empty or q.area < .0015 or q.geom_type != 'Polygon': continue
-            c = q.representative_point(); z = s.zat(k, c.x, c.y); area += q.area; s.fl.flat(TILE if k >= 0 else GREYT2, q.buffer(.04), z-.012, True, None, True); s.fl.flat(CEIL_, q.buffer(.04), s.up(z, .01), False)
+            c = q.representative_point(); z = s.zat(k, c.x, c.y); area += q.area
+            if k < 0 and s.A: h = lambda x, y: s.zat(-1, x, y); s.fl.flat(GREYT2, q.buffer(.04), 0., True, 2.6, True, lambda x, y: h(x, y)-.012); s.fl.flat(CEIL_, q.buffer(.04), 0., False, 2.6, False, lambda x, y: s.up(h(x, y), .01))          # the passages slope: a long gap beside one follows its floor
+            else: s.fl.flat(TILE if k >= 0 else GREYT2, q.buffer(.04), z-.012, True, None, True); s.fl.flat(CEIL_, q.buffer(.04), s.up(z, .01), False)
         print(s.b, 'floor', k, 'closed', round(tot, 1), 'm of walls,', round(area, 2), 'm2 of floor')
     def bands(s, g, z, ang):
         """floor -1: stripes of dark red and black stone, straight in A, round in B"""

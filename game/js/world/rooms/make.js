@@ -29,9 +29,9 @@ export class Make {
   /** the mark of a brand, like text(): H = its height, o.max = widest, o.flat = only its shape in the colour o.col */
   logo(id, x, y, z, H, o = {}) { const c = this.g.world(x, y, z); this.words.push([c[0], c[1]-H/2, c[2], this.yaw, id, null, H, o.max || 9, lin(o.col || '#ffffff'), o.st ?? 1, !!o.flat]); return this; }
   // ------------------------------------------------------------------ trying out
-  /** builds a piece and keeps it only when it stands in nothing else and everything stays within reach of the doors; returns whether it stayed */
-  put(f) {
-    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.halos, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost; }
+  /** builds a piece and keeps it only when it stands in nothing else and everything stays within reach of the doors (pay: and the player, who is broader, still gets to the till); returns whether it stayed */
+  put(f, pay) {
+    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.halos, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost && (!pay || this.pays()); }
     if (ok) { this.lost = q; return true; } L.forEach((a, i) => { a.length = n[i]; }); g.n = k[0]; g.m = k[1]; l.n = k[2]; l.m = k[3]; return false;
   }
   /** does something from number k on stand in something that was there before? */
@@ -46,10 +46,13 @@ export class Make {
     const ok = (x, z, R) => { const [i, j] = W.cell(x, z), k = Math.ceil(R/CELL); for (let v = -k; v <= k; v++) for (let u = -k; u <= k; u++) { const I = i+u, J = j+v; if (I < 0 || J < 0 || I >= nx || J >= nz || !seen[J*nx+I]) continue; const p = W.pos(J*nx+I); if ((p[0]-x)**2+(p[1]-z)**2 < R*R) return true; } return false; };
     let c = 0; for (const q of this.gaps) if (!ok((q[0]+q[1])/2, -.5, .5)) c++; for (const q of this.spots) if (q.name !== 'staff' && !q.seat && !ok(q.x, q.z, q.name === 'do' || q.name === 'look' ? .7 : .5)) c++; for (const q of this.tables) if (!ok(q.x, q.z, 1.0)) c++; for (const q of this.bar) if (!ok(q.x, q.z, .75)) c++; return c;
   }
+  /** the player is broader than the grid of the others: is the till within his reach too? */
+  pays() {
+    const T = this.spots.find(q => q.name === 'till'); if (!T) return true; const w = new Ways({ x0:this.x0, w:this.w, nx:Math.ceil(this.w/CELL), nz:Math.ceil(this.d/CELL)+4, cells:this.grid(.33) }), P = w.find(this.entry[0], this.entry[1], T.x, T.z), e = P && P[P.length-2] || P?.[0]; return !!P && Math.hypot(e[0]-T.x, e[1]-T.z) <= 9 && !!w.near(T.x, T.z, .55);
+  }
   /** how wrong the finished room is: 0 = everything can be reached and nothing stands in a door; closes pockets of the grid that nobody can walk to */
   flaws() {
-    // the player is broader than the grid of the others: the till has to be within his reach too
-    let c = 0; { const T = this.spots.find(q => q.name === 'till'), w = T && new Ways({ x0:this.x0, w:this.w, nx:Math.ceil(this.w/CELL), nz:Math.ceil(this.d/CELL)+4, cells:this.grid(.33) }), P = T && w.find(this.entry[0], this.entry[1], T.x, T.z), e = P && P[P.length-2] || P?.[0]; if (T && (!P || Math.hypot(e[0]-T.x, e[1]-T.z) > 9 || !w.near(T.x, T.z, .55))) c += 9; }
+    let c = this.pays() ? 0 : 9;
     c += this.unreached(); const { cells:a, seen, d } = this, W = new Ways(this); for (const n of ['keep','till']) { const q = this.spots.find(q => q.name === n); if (!q) continue; const [i, j] = W.cell(q.x, q.z); let near = false; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i+u >= 0 && i+u < this.nx && j+v >= 0 && j+v < this.nz && seen[(j+v)*this.nx+i+u]) near = true; if (!near || q.z < this.z0) c += 20; }
     // customers do not have to walk through the place of the person behind the counter
     const K0 = this.spots.find(q => q.name === 'keep'), T0 = this.spots.find(q => q.name === 'till'); if (K0 && T0) { const P = W.find(this.entry[0], this.entry[1], T0.x, T0.z); if (P) for (let i = 1, a = P[0]; i < P.length; a = P[i++]) for (let k = 0; k <= 8; k++) if (Math.hypot(a[0]+(P[i][0]-a[0])*k/8-K0.x, a[1]+(P[i][1]-a[1])*k/8-K0.z) < .42) { c += 8; i = 99; break; } }

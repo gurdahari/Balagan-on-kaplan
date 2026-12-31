@@ -34,6 +34,9 @@ Shops Sun-Thu 10-22, Fri 9-15, Saturday night till 01. Shabbat shut, only the pa
 - **Packs:** `center` (outside, roofs, garden), `center_a`, `center_b` (inside, each loaded when somebody is near). `center_plan.py` holds the plan: two loops (`LA`, `LB`) of galleries, corridors (`WA`, `WB`), `edges()` = every border by name, `ORDER` = which shops follow each other along a border (a number is a gap in metres). `center_in.py` builds floors, ceilings, parapets, stairs, moving stairs, lifts, gates, stands and closes every border that has no shop with a wall.
 - **The ground is open** under the houses (`game/data/cellars.js`, used by `world/ground.js`), otherwise floor -1 would lie inside the street.
 - **Shops:** far away every shop is one painted instance (`world/center.js`). Near the player every open shop becomes a real room of `world/rooms` (`CenterIn` gives each of them as an entry with `e.mall`), with keeper, goods and till. Closed shops and `lit window` shops stay painted and have a solid front. All shops marked `open` can be entered.
+- **What a shop sells** (`game/data/ware.js`): one row per shop, `key | back wall | side walls | painted look | room | more sets`, after what the shop writes on its own page in the list of the Center (all 282 pages read on 31 Dec 2026). The sets are pictures of `tools/rooms/ware.py` (68 sets, 556 pictures, one row of the sheet per set) and `goods.py`; both sheets are put together into one texture of 2048 x 4096 (`rooms/mat.js`), which is full: a new set has to replace an old one. The painted fronts step through a set in the shader (`uSet` in `center.js`), the rooms take the same sets (`rooms/kinds_ware.js`: `ware(m)`); behind the till hangs the logo of the shop on its own ground (`logowall`). A page that names no goods: the plain kind.
+- **Signs:** only the logo out of the list of the Center (`logos_center.webp`, cell `c<item>`, made by `tools/signs/sheet.py center`), on the ground of that picture; six shops with a photo of their front instead of a logo have a sign drawn after the photo (`tools/signs/center_signs.py`: Fix Mobile twice, Buy Digital, New Lab, Daisy, Memez); without any picture the plain name in black on white.
+- **Not in the game:** three shops for adults (Fun Toys, whose page says so, too). **Trade not known** (newest shops, the page has only the name, nothing found elsewhere, kind after the name): Kaktus, Havaya, Georges, U Seven, Keren Or, Zipi Paf, Ani Play, Holy Foot, DTB, Ping Pong.
 - **Hours** (`CenterIn.busy/shut/night/duty`): people by the hour, 0 on Shabbat; grilles (`GRILLES`) close the galleries behind the gates when the house is shut, a second set closes gate 5 and the way to gate 7 at night only. Friday the house stays open until 17:24 because the food market runs until 17.
 - **Guards** at gates 1, 3, 5, 7 of A and at the gates of B; at gates 3 and 5 a detector arch and a table: `E` = open the bag.
 - **Food market** (`House.fair`, `CenterIn.market`): eight stands in the hall of building B, floor -1, Thursday 12-20 and Friday 10-17, with sellers and food one can buy. A mesh of its own, hidden and without colliders on other days.
@@ -51,6 +54,8 @@ python center.py                 # outside, 4 s
 python center_in.py A B          # inside with baked light, 13 s (-dark without light)
 python center_plan.py -write     # shop table of this file
 node far.mjs                     # after every new pack
+python ../rooms/ware.py <fonts>  # goods of single shops -> assets/tex/ware.webp, ware.json
+python ../signs/center_signs.py <fonts> <logos>; python ../signs/sheet.py center <logos> --pre c --px 12800    # signs and logos of the shops
 node center_flood.mjs [A|B] -v   # 20 s without the game: does water find a hole, a fall, a place out of reach?
 node ../test/center.mjs [A|B] -v -shops    # with the real player: all ways, bridges, passages, all gates, the hours, every shop (100 s)
 ```
@@ -165,7 +170,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Yifrat | יפרט תכשיטים | jewels | round the foot of the office tower |  | open |
 | S.G.I Diamonds | יהלומי ש.ג.י | jewels | round the foot of the office tower |  | open |
 | Assaf & Tomer | אסף ותומר | jewels | round the foot of the office tower |  | open |
-| Ruby Bay | רובי ביי | jewels | round the foot of the office tower |  | open |
+| Ruby Bay | רובי ביי | clothes | round the foot of the office tower |  | open |
 | Alice Boutique Piercing | אליס בוטיק פירסינג | jewels | round the foot of the office tower |  | open |
 | Eyeconic | אייקוניק | gallery | round the foot of the office tower |  | open |
 | Gentleman | ג׳נטלמן | bags | round the foot of the office tower |  | open |

@@ -59,7 +59,7 @@ castrow|62123|A1|King George corner, gate 7|clothes|x|en|קסטרו נשים ו�
 kaktus|141487-|A1||flowers|k|he|קקטוס|Kaktus|#ffffff #111111|
 lemke|62129|A1||optic|m|en|קרולינה למקה ברלין|CAROLINA LEMKE BERLIN|#231f20 #ffffff|9.5-21.5/9-15/17.9-23
 carters|62130|A1||clothes|m|en|קרטרס|carter's|#ffffff #111111|10-22/9-15.5
-rubybay|141483-|A1||jewels|s|he|רובי ביי|Ruby Bay|#ffffff #111111|
+rubybay|141483-|A1||clothes|s|he|רובי ביי|Ruby Bay|#ffffff #111111|
 shaniyaakobi|141491|A1|opposite Zara|jewels|k|en|שני יעקובי|Shani Jacobi|#ffffff #111111|
 tikhatikim|141484-|A1||bags|s|he|תיק התיקים|Tik HaTikim|#ffffff #111111|
 adidas|61912|A1||sport|l|en|אדידס|adidas|#ffffff #111111|10-21/10-15/17.9-22

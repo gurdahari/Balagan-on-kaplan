@@ -3,7 +3,7 @@
 // key | back wall | side walls | painted look: 0 racks and dolls, 1 shelves, 2 counter, 3 tables, 4 glass cases, 5 chairs, 6 closed | room: w = built from these sets, - = the room of its kind | more sets for the room
 const T = `
 lego|lego|lego|1|w|
-nintendo|game|plush|1|w|
+nintendo|switch|switch|1|w|
 shilav|baby|kidwear|1|w|kidbox
 chase|figure|tcg|1|w|
 puzzleland|puzzle|board|1|w|kidbox
@@ -11,8 +11,8 @@ robotika|robot|robot|1|w|
 yaarfeyot|mystic|gift|1|w|mini
 lyra|jewel|costume|1|w|mystic
 freaktlv|tcg|board|1|w|figure
-kumatoys|figure|plush|1|w|robot
-myst|board|book|1|w|mini
+kumatoys|figure|mini|1|w|
+myst|figure|board|1|w|
 sidequest|figure|tcg|1|w|
 coolioo|robot|gift|1|w|
 pizzacards|tcg|tcg|1|w|
@@ -34,21 +34,21 @@ nike|sneaker|tshirt|1|w|
 adidas|sneaker|tshirt|1|w|
 boarderline|deck|skateshoe|1|w|tshirt cap
 lametayel|camp|bag|1|w|
-speedo|sport|under|1|w|
+speedo|swim|swim|1|w|
 trekmarket|camp|bag|1|w|
 yakyak|tshirt|cap|1|w|sport
-ricochet|camp|sport|1|-|
+ricochet|camp|bag|1|w|sport
 daniel|bag|bag|1|-|
 tikhatikim|bag|bag|1|-|
-gentleman|watch|bag|1|w|gift
+gentleman|gift|gift|1|w|
 topten|jewel|bag|1|w|
-miniso|gift|plush|1|w|
+miniso|gift|gift|1|w|
 vardinon|linen|linen|1|w|
 tiger|gift|pens|1|w|crockery kidbox
 cookandbake|crockery|crockery|1|w|
 eyeconic|iris|iris|1|w|
 michaels|watch|gift|1|w|bag
-daisy|mini|gift|1|w|watch
+daisy|figure|gift|1|w|
 foxhome|crockery|linen|1|w|
 kitan|linen|linen|1|w|
 soho|gift|crockery|1|w|
@@ -64,7 +64,7 @@ buydigital|case|computer|1|w|
 mobicell|case|mobile|1|w|
 partner|mobile|case|1|w|
 allmobile|case|mobile|1|w|
-xiaomi|mobile|machine|1|w|
+xiaomi|mobile|mobile|1|w|
 newlab|computer|computer|1|w|
 fixmobile|case|case|1|w|
 fixmobiles|case|case|1|w|
@@ -83,12 +83,12 @@ gomobile|mobile|case|1|w|
 noxou|case|case|1|w|
 camera|camera|camera|1|w|
 kravitz|pens|computer|1|w|
-photocenter|filmposter|camera|1|-|
+photocenter|photo|photo|1|w|
 romano|stamp|stamp|1|w|
-ats|flash|paint|1|w|
+ats|ink|ink|1|w|
 artcenter|paint|pens|1|w|
 grassshoes|ladyshoe|oxford|1|-|
-footlocker|sneaker|cap|1|w|
+footlocker|sneaker|tshirt|1|w|
 franco|sandal|ladyshoe|1|-|
 vans|skateshoe|tshirt|1|w|
 nimrod|kidshoe|kidshoe|1|w|
@@ -106,10 +106,10 @@ leia|under|under|1|w|
 fix|under|under|1|w|
 femina|under|under|1|w|
 intima|under|under|1|w|
-afrodita|under|under|1|w|
+afrodita|under|swim|1|w|
 aerie|under|under|1|w|
 triumph|under|under|1|w|
-uniqa|under|under|1|w|
+uniqa|swim|swim|1|w|
 golfkids|kidwear|kidwear|1|w|
 carters|kidwear|kidwear|1|w|
 brurya|costume|costume|1|w|
@@ -130,7 +130,7 @@ sweettime|candy|cereal|1|w|snack
 petbuy|pet_food|can|1|-|
 petcenter|pet_food|can|1|-|
 chihuahua|pet_food|can|1|-|
-israelbody|tubs|sport|1|w|
+israelbody|tubs|tubs|1|w|
 tipatshemen|mystic|mystic|1|w|
 dani|delicacy|wine|2|-|
 newdeli|delicacy||2|-|
@@ -148,7 +148,6 @@ nailscollege|makeup|soap|1|w|
 bentime|watch|watch|1|w|
 magnolia|jewel|jewel|4|-|
 yifrat|jewel|jewel|4|-|
-rubybay|jewel|jewel|4|-|
 shaniyaakobi|jewel|jewel|4|-|
 alice|jewel|jewel|4|-|
 assaftomer|jewel|jewel|4|-|
