@@ -78,6 +78,8 @@ export const DO = {
   game:{ he:'לשחק רגע', en:'Play for a moment', clip:'use', s:6, hp:2, say:[['שלב אחד. ואז עוד אחד. המוכר מכחכח.','One level. Then another. The shop assistant clears a throat.']] }, scale:{ he:'להישקל', en:'Step on the scales', clip:'think', s:2.5, say:[['המשקל דיסקרטי. הוא רק צפצף פעמיים.','The scales are discreet. They only beeped twice.']] }, hello:{ he:'לדבר', en:'Talk', clip:'talk_neutral_1', s:2 },
 };
 /** texts on the screen */
+/** how far the light goes down in the evening, by kind: 1 = a bar, 0 = never (whoever is not here). By day it is halfway there */
+export const MOOD = { bar:1, wine:1, italian:.85, grill:.85, asian:.6, rest:.6 };
 export const TEXTS = {
   tomorrow:{ he:'סגור. פותחים מחר ב־', en:'Closed. Opens tomorrow at ' }, later:{ he:'סגור. פותחים ביום % ב־', en:'Closed. Opens on % at ' }, days:[['ראשון','Sunday'],['שני','Monday'],['שלישי','Tuesday'],['רביעי','Wednesday'],['חמישי','Thursday'],['שישי','Friday'],['שבת','Saturday']],
   take:{ he:'לקחת: ', en:'Take: ' }, buy:{ he:'לקנות: ', en:'Buy: ' }, other:{ he:'משהו אחר', en:'Something else' }, pay:{ he:'לשלם', en:'Pay' }, back:{ he:'להחזיר הכול', en:'Put it all back' }, deal:{ he:'לבקש הנחה', en:'Ask for a discount' }, basket:{ he:'בסל', en:'In the basket' }, shut:{ he:'סגור. פתוח מ־', en:'Closed. Open from ' }, up:{ he:'לקום', en:'Get up' }, poor:{ he:'אין מספיק כסף', en:'Not enough money' }, bag:{ he:'בשקית', en:'In the bag' }, stolen:{ he:'יצאת בלי לשלם', en:'You left without paying' }, full:{ he:'הידיים מלאות', en:'Your hands are full' }, free:{ he:'חינם', en:'free' }, knock:{ he:'לדפוק', en:'Knock' },
