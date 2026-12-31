@@ -144,7 +144,7 @@ export default {
   tevacastel:{ he:['טבע קסטל'], en:['Teva Castel'], at:[-1149, 754, 45], addr:'Dizengoff 101', src:[P+'426844/produits/tel-aviv-teva-castel-lepicerie-modele'], seen, sure, w:6.6,
     skin:['metal', '#2a2b2b'],
     open:[ { t:'window', x:-2.2, w:2.0, y:.1, h:2.5, frame:'#1a1b1b' }, { t:'door', x:0, w:2.2, h:2.6, frame:'#1a1b1b', leaf:'none' }, { t:'window', x:2.2, w:2.0, y:.1, h:2.5, frame:'#1a1b1b' } ],
-    sign:[ { t:'box', x:-1.95, y:2.75, w:2.7, h:1.1, board:'#5c8224', ink:'#5c8224', text:' ' }, { t:'box', x:1.95, y:2.75, w:2.7, h:1.1, board:'#5c8224', ink:'#5c8224', text:' ' }, { t:'box', x:0, y:2.98, w:1.2, h:.87, board:'#1c4531', ink:'#ffffff', text:['טבע', 'קסטל'], font:'secular' }, { t:'box', x:0, y:2.75, w:1.2, h:.23, board:'#5c8224', ink:'#ffffff', text:'שמורת טבע בלב העיר', font:'heebo' }, { t:'painted', glass:1, x:-2.2, y:1.05, w:1.7, h:1.1, board:null, ink:'#2fb7a0', text:['פירות וירקות אורגניים', 'גבינות ולחמים', 'תוספי תזונה', 'קוסמטיקה טבעית'], font:'heebo' } ],
+    sign:[ { t:'box', x:-1.95, y:2.75, w:2.7, h:1.1, board:'#5c8224', ink:'#5c8224', text:' ' }, { t:'box', x:1.95, y:2.75, w:2.7, h:1.1, board:'#5c8224', ink:'#5c8224', text:' ' }, { t:'box', x:0, y:2.75, w:1.2, h:1.1, board:'#5c8224', ink:'#ffffff', logo:'teva_castel', text:['טבע', 'קסטל'], font:'secular' }, { t:'painted', glass:1, x:-2.2, y:1.05, w:1.7, h:1.1, board:null, ink:'#2fb7a0', text:['פירות וירקות אורגניים', 'גבינות ולחמים', 'תוספי תזונה', 'קוסמטיקה טבעית'], font:'heebo' } ],
     in:{ floor:['wood', '#9a7a55'], wall:'#c9b38c', counter:'wood', light:'white', what:['crates of fruit and vegetables on a black stand', 'shelves of jars and bottles', 'long light tubes', 'green baskets'] } },
   // April 2023 (the green light box of 2017 is gone): white band of rough concrete round the corner with big dark letters, pillar of small white tiles, black steel openings with top lights, long lamps under the slab, wooden tables, black chairs
   yashka:{ he:['יאשקה'], en:['Yashka', 'Yashka Shawarma'], at:[-1174, 777], addr:'Dizengoff 105', src:[P+'343252/restaurants/tel-aviv-yashka-shawarma-et-bruits-de-la-rue', E+'yashka-shawarma/'], seen, sure, w:8.6,
@@ -159,15 +159,15 @@ export default {
   lashuk:{ he:['לה שוק'], en:['La Shuk'], at:[-1107, 513], addr:'Dizengoff 92', src:[P+'371403/restaurants/tel-aviv-la-belle-decontraction-de-la-shuk', P+'287067/restaurants/tel-aviv-en-terrasse-a-la-shuk'], seen, sure, w:9.0,
     skin:['brick', '#a0674a'],
     open:[ { t:'window', x:-2.6, w:3.2, y:.5, h:2.1, frame:'#2a211a', fold:1 }, { t:'door', x:.1, w:1.6, h:2.6, frame:'#2a211a', leaf:'none' }, { t:'window', x:2.8, w:3.0, y:.5, h:2.1, frame:'#2a211a', fold:1 } ],
-    sign:{ t:'painted', x:0, y:2.72, w:3.4, h:.5, board:'#f3e6c8', ink:'#2a211a', logo:'lashuk', text:'LA SHUK' }, awning:{ t:'drop', x:0, w:8.8, y:3.3, d:2.4, c:'#eda52b', stripes:1 },
+    sign:{ t:'painted', x:0, y:2.72, w:3.4, h:.5, board:'#f3e6c8', ink:'#2a211a', logo:'la_shuk', text:'LA SHUK' }, awning:{ t:'drop', x:0, w:8.8, y:3.3, d:2.4, c:'#eda52b', stripes:1 },
     out:[ ...set(T('#a9743f'), C('#b5c59a'), -3.2, 1.6, 1), ...set(T('#a9743f'), C('#b5c59a'), -1.3, 1.7), ...set(T('#a9743f'), C('#b5c59a'), 2.0, 1.6), ...set(T('#a9743f'), C('#b5c59a'), 3.6, 1.7, 1), ...set(T('#a9743f'), C('#b5c59a'), -2.2, 3.4, 1), ...set(T('#a9743f'), C('#b5c59a'), 2.6, 3.4, 1), ['umbrella', -2.2, 3.3, 0, '#efe5cf'], ['umbrella', 2.6, 3.3, 0, '#efe5cf'], ['planter', 4.2, 2.6, 0, '#7a5a3c'] ],
     in:{ floor:['tile', '#8a7a66'], wall:'#9a6248', counter:'wood', light:'warm', what:['brick wall', 'wooden bar with bottles', 'yellow lamps'] } },
 
-  // April 2024: glass pavilion on the pavement in front of the shop: pale grey frames over a low wall, a yellow band all round with dark letters, everything warm and lit inside. The name itself is not on the picture, it stands here in plain letters
+  // April 2024: glass pavilion on the pavement in front of the shop: pale grey frames over a low wall, a yellow band all round with dark letters, everything warm and lit inside. The name itself is not on the picture, the mark above the band is the one the shop uses everywhere
   shake:{ he:['שייק שאק'], en:['Shake Shack'], at:[-1106, 377], addr:'Dizengoff 69', src:[P+'371422/restaurants/tel-aviv-shake-shack-comme-a-brooklynrooklyn'], seen, sure, w:9.0,
     skin:['paint', '#d9dbd8'], base:['#cdd0cd', .72],
     open:[ { t:'window', x:-2.75, w:3.3, y:.72, h:1.8, frame:'#dcdedb', grid:[3, 1] }, { t:'door', x:-.2, w:1.5, h:2.45, frame:'#dcdedb', leaf:'glass', double:1 }, { t:'window', x:2.6, w:3.6, y:.72, h:1.8, frame:'#dcdedb', grid:[3, 1] } ],
-    sign:[ { t:'panel', x:0, y:2.6, w:8.9, h:.36, board:'#e5bd45', ink:'#41331a', text:'FLOATS CONES SODA BEER WINE BURGERS', font:'assistant' }, { t:'letters', x:0, y:3.05, w:3.4, h:.5, board:null, ink:'#2a2c2a', text:'SHAKE SHACK', font:'rubik' } ],
+    sign:[ { t:'panel', x:0, y:2.6, w:8.9, h:.36, board:'#e5bd45', ink:'#41331a', text:'FLOATS CONES SODA BEER WINE BURGERS', font:'assistant' }, { t:'letters', x:0, y:3.02, w:3.4, h:.6, board:null, ink:'#2a2c2a', logo:'shake_shack', text:'SHAKE SHACK', font:'rubik' } ],
     side:{ w:6.4, open:[ { t:'window', x:-1.6, w:3.0, y:.72, h:1.8, frame:'#dcdedb', grid:[3, 1] }, { t:'window', x:1.6, w:3.0, y:.72, h:1.8, frame:'#dcdedb', grid:[3, 1] } ], sign:{ t:'panel', x:0, y:2.6, w:6.3, h:.36, board:'#e5bd45', ink:'#41331a', text:'BEER WINE BURGERS', font:'assistant' } },
     in:{ floor:['wood', '#8a6a48'], wall:'#c9a873', counter:'wood', light:'warm', what:['long wooden tables', 'rows of round lamps under a wooden ceiling'] } },
   // June 2022: two long white light boxes over a hanging slab with round lamps, black letters of an old print, a bottle that pours; below dark wood, wine up to the ceiling, crates in the window, a small wooden sign over the open door
@@ -217,7 +217,7 @@ export default {
   agvania:{ he:['פיצה עגבנייה', 'פיצה עגבניה', 'עגבניה'], en:['Pizza Agvania', 'Agvania'], at:[-1185, -395, 60], addr:'Sheinkin 21', src:[E+'agvania-pizza-shenkin/'], seen, sure, w:6.4,
     skin:['plaster', '#eef0f2'], trim:[ [-1.02, 0, -.64, 2.6, .06, 'stone', '#cfd2d4'], [.64, 0, 1.02, 2.6, .06, 'stone', '#cfd2d4'] ],
     open:[ { t:'window', x:-2.2, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] }, { t:'door', x:0, w:1.2, h:2.5, frame:'#e6e7e8', leaf:'none' }, { t:'window', x:2.2, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] } ],
-    sign:{ t:'panel', x:0, y:2.66, w:1.7, h:.46, board:'#fbfbfa', ink:'#1b1b1b', text:'עגבניה', font:'gveret' },
+    sign:{ t:'panel', x:0, y:2.62, w:1.7, h:.58, board:'#fbfbfa', ink:'#1b1b1b', logo:'pizza_agvania', text:'עגבניה', font:'gveret' },
     awning:[ { t:'drop', x:-2.2, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 }, { t:'drop', x:2.2, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 } ],
     side:{ w:5.0, open:[ { t:'window', x:-1.4, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] }, { t:'window', x:1.4, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] } ], awning:[ { t:'drop', x:-1.4, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 }, { t:'drop', x:1.4, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 } ], rail:{ w:4.8, d:1.0, h:.8, t:'bars', c:'#1a1a1c' } },
     in:{ wall:'#f0ede6', counter:'metal', light:'white', what:['pizza'] } },
