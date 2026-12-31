@@ -199,6 +199,36 @@ export default {
     out:[ ['tree', -1.8, .7, 0, '#5a5c5a'], ['tree', 1.8, .7, 0, '#5a5c5a'], ['planter', -3.1, .7, 0, '#2c4f86'] ],
     in:{ floor:['tile', '#8d8a84'], wall:'#e9e0cf', counter:'wood', light:'warm', what:[] } },
 
+  // Pictures of about 2017 (the place is open in 2026, now with pizza and pasta): a floor above the pavement, folding windows of dark wood in white frames, below them RAMA in big turquoise letters set with bulbs, dark green glazed tiles at the foot,
+  // turquoise room behind, coloured bulbs, everybody sits on the pavement at low wooden tables; white wooden steps at the right
+  rama:{ he:['ראמה', 'ראמה פיצה & פסטה'], en:['Rama'], at:[-1073, 13], addr:'King George 38', src:[E+'rama/'], seen, sure, w:7.0,
+    skin:['paint', '#e6e6e0'], base:['#2f4030', 1.0, 'tile'],
+    open:[ { t:'window', x:-2.55, w:1.5, y:1.95, h:1.25, frame:'#33211a', grid:[2, 1], fold:1 }, { t:'hatch', x:-.95, w:1.6, y:1.95, h:1.25, frame:'#33211a' }, { t:'window', x:.65, w:1.5, y:1.95, h:1.25, frame:'#33211a', grid:[2, 1], fold:1 }, { t:'door', x:2.65, w:1.1, h:2.3, frame:'#e9e9e4', leaf:'none' } ],
+    sign:{ t:'letters', x:-.85, y:1.1, w:3.4, h:.72, board:'#cfd8d3', ink:'#1f8f8a', text:'RAMA', font:'rubik' }, lamps:[ ['string', -3.3, 3.15, 3.3] ],
+    out:[ ['table', -2.4, 1.2, 0, '#c08a4e'], ['stool', -3.0, 1.1, 0, '#c08a4e'], ['stool', -1.8, 1.3, 0, '#c08a4e'], ['bench', -.8, .4, 0, '#7a5232'], ['table', .6, 1.4, 0, '#c08a4e'], ['stool', 1.2, 1.5, 0, '#c08a4e'] ],
+    in:{ floor:['wood', '#5a4030'], wall:'#1f7d78', counter:'wood', light:'warm', what:['turquoise walls', 'record player at the window'] } },
+  // About 2017: navy, nearly black wood with panels and mouldings, name and frying pan in plum with a cream edge, orange line below it, thin black glass front, a goose-neck lamp on the panel, counter of tiles in all colours right behind the glass
+  ohmama:{ he:['הו מאמא'], en:['Oh Mama'], at:[-1178, -88], addr:'King George 26 (HaHashmonaim 2)', src:[E+'oh-mama-king-george/'], seen, sure, w:7.0,
+    skin:['paint', '#1a1f31'], base:['#12151f', .16], trim:[ [-3.5, 2.5, 3.5, 2.58, .07, 'paint', '#11141f'], [-3.5, 3.28, 3.5, 3.38, .1, 'paint', '#232a40'], [.98, .2, 1.72, 2.2, .04, 'paint', '#11141f'], [1.08, .3, 1.62, 1.05, .06, 'paint', '#1f253a'], [1.08, 1.15, 1.62, 2.1, .06, 'paint', '#1f253a'] ],
+    open:[ { t:'window', x:-2.45, w:1.8, y:.16, h:2.25, frame:'#0f1118', grid:[2, 1] }, { t:'door', x:-.95, w:1.1, h:2.4, frame:'#0f1118', leaf:'none' }, { t:'window', x:.3, w:1.1, y:.16, h:2.25, frame:'#0f1118' }, { t:'window', x:2.6, w:1.7, y:.16, h:2.25, frame:'#0f1118', grid:[3, 2] } ],
+    sign:[ { t:'halo', x:.1, y:2.78, w:2.3, h:.48, board:null, ink:'#efdcb8', text:'OH MAMA', font:'suez' }, { t:'letters', x:.3, y:2.58, w:1.5, h:.17, board:null, ink:'#e8622f', text:'יש אוכל בבית', font:'heebo' } ], lamps:[ ['goose', 1.35, 2.15, '#e9e2d2'] ],
+    in:{ floor:['concrete', '#b9ad98'], wall:'#e9dcc0', counter:'tile', light:'warm', what:['counter of tiles in red, yellow, green and blue', 'enamel lamps over the counter', 'wooden chairs'] } },
+  // About 2017: the white corner house of Sheinkin: door in the cut corner under a round balcony, small white board with the name by brush, red awnings with a white wedge over every window, black iron fence along the side
+  agvania:{ he:['פיצה עגבנייה', 'פיצה עגבניה', 'עגבניה'], en:['Pizza Agvania', 'Agvania'], at:[-1185, -395, 60], addr:'Sheinkin 21', src:[E+'agvania-pizza-shenkin/'], seen, sure, w:6.4,
+    skin:['plaster', '#eef0f2'], trim:[ [-1.02, 0, -.64, 2.6, .06, 'stone', '#cfd2d4'], [.64, 0, 1.02, 2.6, .06, 'stone', '#cfd2d4'] ],
+    open:[ { t:'window', x:-2.2, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] }, { t:'door', x:0, w:1.2, h:2.5, frame:'#e6e7e8', leaf:'none' }, { t:'window', x:2.2, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] } ],
+    sign:{ t:'panel', x:0, y:2.66, w:1.7, h:.46, board:'#fbfbfa', ink:'#1b1b1b', text:'עגבניה', font:'gveret' },
+    awning:[ { t:'drop', x:-2.2, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 }, { t:'drop', x:2.2, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 } ],
+    side:{ w:5.0, open:[ { t:'window', x:-1.4, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] }, { t:'window', x:1.4, w:1.05, y:.85, h:1.4, frame:'#f6f6f4', grid:[2, 2] } ], awning:[ { t:'drop', x:-1.4, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 }, { t:'drop', x:1.4, w:1.5, y:2.78, d:.8, c:'#cf1f35', stripes:1 } ], rail:{ w:4.8, d:1.0, h:.8, t:'bars', c:'#1a1a1c' } },
+    in:{ wall:'#f0ede6', counter:'metal', light:'white', what:['pizza'] } },
+  // About 2017: open corner under a concrete slab on square white pillars, blue canvas with the name in white handwriting, the name in black stencil three times on the pillar, dark room with a lit cold counter, tables and chairs of black and aluminium between the pillars
+  akram:{ he:['חומוס אכרם', 'אכרם חומוס'], en:['Akram Hummus'], at:[-834, -487], addr:'Sheinkin 59', src:[E+'acram-hummus/'], seen, sure, w:6.0,
+    skin:['concrete', '#9c9588'], trim:[ [-3.0, 0, -2.5, 2.75, .3, 'paint', '#e4e1da'], [2.5, 0, 3.0, 2.75, .3, 'paint', '#e4e1da'] ],
+    open:[ { t:'door', x:-.9, w:3.1, h:2.6, frame:'#5b5850', leaf:'none' }, { t:'hatch', x:1.6, w:1.7, y:1.0, h:1.6, frame:'#5b5850', bar:['metal', .35, '#b9bcbd'] } ],
+    sign:[ { t:'painted', x:-2.75, y:1.2, w:.42, h:.6, board:null, ink:'#1b1b1d', text:['אכרם', 'אכרם', 'אכרם'], font:'karantina' }, { t:'painted', x:.2, y:2.62, w:4.2, h:.36, board:'#1f6fc0', ink:'#ffffff', text:'אכרם חומוס', font:'gveret' } ], awning:{ t:'drop', x:0, w:5.6, y:3.25, d:.7, c:'#1f6fc0' },
+    out:[ ...set(T('#2a2a2c'), C('#2a2b2d'), -1.5, 1.2), ...set(T('#2a2a2c'), C('#2a2b2d'), .8, 1.4), ...set(T('#2a2a2c'), C('#2a2b2d'), -.4, 2.7) ],
+    in:{ floor:['tile', '#8c877c'], wall:'#4a4742', counter:'metal', light:'white', what:['lit cold counter'] } },
+
   // ---------------------------------------------------------------- Frishman
   // August 2026: one shop for both now, grey plaster, long white light box with black letters, dark awning with the same in white, black steel panes that fold, counter of corrugated metal, the name once more in small black letters on the wall
   frishman:{ he:['סביח פרישמן', 'סביח פלאפל פרישמן', 'פלאפל פרישמן'], en:['Sabich Frishman', 'Falafel Frishman'], at:[-1178, 773], addr:'Frishman 42', src:[P+'433719/restaurants/tel-aviv-le-sabich-selon-frishman'], seen, sure, w:6.4,
