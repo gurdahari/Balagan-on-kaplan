@@ -86,8 +86,8 @@ export class Eating {
   }
   /** at the bar: half an hour and a glass go by */
   wait(H) { const g = this.g, m = 18+Math.round(Math.random()*30), one = D.beer3; g.inside.fade(() => { this.skip(m/60); if (g.player.money >= one[2]) { this.money(-one[2], { he:one[0], en:one[1] }); this.drink(one[5].alc); } g.hud.toast(tr(TX.waiting)+' · '+m+' '+tr(TX.minutes)); g.after(.8, () => { if (!H.p) return; this.say(H.p, 'eat_ready'); this.give(H, 1); }); }); }
-  /** the clock moves on */
-  skip(h) { const s = this.g.sky; let v = s.hours+h; while (v >= 24) { v -= 24; this.d.day++; } this.hh = v; s.set(v); s.update(0, true); this.sober(h*.22); }
+  /** the clock moves on, over midnight and over several days too */
+  skip(h) { const s = this.g.sky, L = this.g.life; let v = s.hours+h, n = 0; while (v >= 24) { v -= 24; n++; } this.d.day += n; this.hh = v; L?.leap?.(n, v); s.set(v); s.update(0, true); this.sober(h*.22); }
   /** a table with guests and an empty chair */
   shared(H) { return H.tabs.find(t => t.party && !t.mine && t.tb.seats.length > 2 && t.tb.seats.some(s => !s.occ) && t.party.st !== 'go' && t.party.st !== 'bill') || null; }
   join(H, tab) { const g = this.g, p = any(tab.party.who()); if (!p) return; if (Math.random() < .28) { const s = this.say(p, 'nb_joinno'); g.after(s+.4, () => this.full(H, true)); return; } this.say(p, 'nb_join'); this.ev('join', { to:p, k:.15 }); const s = tab.tb.seats.find(s => !s.occ), T = this.take(H, tab, 1); T.with = tab.party; T.goal = s; g.missions?.marks?.set('table', { shape:'ring', x:s.x, z:s.z, y:s.y, r:.55, h:.7, col:[1,.66,.10] }); }
