@@ -1,4 +1,4 @@
-// Dizengoff Center with the real player: walks every way of both houses (galleries, ramps, stairs, moving stairs, passages, bridges), in and out through every gate, looks at the grilles by the hour, and with -shops into every shop.
+// Dizengoff Center with the real player: walks every way of both houses (galleries, ramps, stairs, moving stairs), over the bridges and through the passages, in and out through every gate, looks at the grilles by the hour, and with -shops into every shop.
 //   node tools/test/center.mjs [A|B] [-v] [-shops] [-nowalk]        needs a cpu place (slot cpu), about 3 minutes. The cheap test for holes without the game: tools/landmarks/center_flood.mjs
 import fs from 'fs'; import { boot } from './nogl.mjs';
 const arg = a => process.argv.includes(a), V = arg('-v'), ONE = process.argv.find(a => /^[AB]$/.test(a)), out = console.log.bind(console), bugs = []; console.warn = () => {}; console.error = (...a) => bugs.push(a.map(q => q?.stack || String(q)).join(' ').slice(0, 300));
@@ -19,6 +19,12 @@ if (!arg('-nowalk')) for (const b of ['A', 'B']) if (!ONE || ONE === b) {
     const [j, i] = nx, a = N[cur], c = N[j]; done.add(i); n++; m += Math.hypot(a[0]-c[0], a[2]-c[2]); const r = to(...c, Math.min(a[1], c[1])); if (r) { bad.push(`${b}: ${r} at ${say(P.x, P.y, P.z)} on the way from ${say(...a)} to ${say(...c)}`); put(...c); if (r === 'fell') falls++; } cur = j;
   }
   out(`house ${b}: ${E.length} ways, ${Math.round(m)} m walked, ${bad.length-n0} not passed, ${falls} falls, ${Math.round((Date.now()-t0)/1000)} s`);
+}
+// from house to house: passages under the street and the galleries of the bridges, there and back
+if (!arg('-nowalk') && !ONE) {
+  const [GA, GB] = ['a', 'b'].map(b => { const L = g.landmarks.list.find(l => l.id === 'center_'+b); return L.meta.walk.nodes.map(p => [p[0]+L.x, p[1]+L.h, p[2]+L.z]); }), X = [];
+  for (const a of GA) for (const c of GB) { const d = Math.hypot(a[0]-c[0], a[2]-c[2]); if (d > 32 || Math.abs(a[1]-c[1]) > 1.2 || Math.abs(a[1]-H0) < 2) continue; const k = (a[1] < H0 ? 'passage ' : a[1] < H0+7 ? 'bridge on floor 2 ' : 'bridge on floor 3 ')+(a[2] < -285 ? 'north' : 'south'), o = X.find(q => q.k === k); if (!o) X.push({ k, d, a, c }); else if (d < o.d) Object.assign(o, { d, a, c }); }
+  for (const { k, d, a, c } of X) { put(...a); const r = to(...c, Math.min(a[1], c[1])) || to(...a, Math.min(a[1], c[1])); if (r) bad.push(`${k}: ${r} at ${say(P.x, P.y, P.z)}, from ${say(...a)} to ${say(...c)}`); if (V) out(`${k}: ${r || 'there and back'}, ${d.toFixed(1)} m`); } if (X.length !== 6) bad.push(X.length+' of 6 ways between the houses found');
 }
 // gates: from the street 6 m before the door to 9 m behind it and back
 const inPoly = (Q, x, z) => { let c = false; for (let i = 0, j = Q.length-1; i < Q.length; j = i++) { const a = Q[i], b = Q[j]; if (a[1] > z !== b[1] > z && x < (b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) c = !c; } return c; };
