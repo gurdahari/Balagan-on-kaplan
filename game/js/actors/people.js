@@ -15,7 +15,7 @@ const UP = new THREE.Vector3(0,1,0), Q1 = new THREE.Quaternion(), V1 = new THREE
 const CW = CLOTHES.reduce((a, c) => a+c[0], 0), cloth = r => { let t = r*CW; for (const c of CLOTHES) if ((t -= c[0]) <= 0) return [c[1]/255, c[2]/255, c[3]/255, 1]; return [.2,.2,.2,1]; };
 const WALKS = ['walk_neutral_1','walk_neutral_3','walk_fast','walk_cool','walk_stroll','walk_neutral_2'], IDLES = ['idle_neutral_1','idle_neutral_2','idle_neutral_3','idle_look_around','idle_breathe','idle_waiting'];
 /** what is in the hand with these arms */
-const HELD = { phone_text:'phone', phone_talk:'phone', film:'phone_film', drink:'tumbler', drink_idle:'coffee_cup', eat:'sandwich', smoke:'cigarette' }, CUP = { bar:'beer_glass', wine:'wine_glass', cafe:'coffee_cup' };
+const HELD = { phone_text:'phone', phone_talk:'phone', film:'phone_film', drink:'tumbler', drink_idle:'coffee_cup', eat:'sandwich', smoke:'cigarette', vape:'lighter' }, CUP = { bar:'beer_glass', wine:'wine_glass', cafe:'coffee_cup' };
 /** {a|b}: form for a man | for a woman */
 export const gendered = (s, sex) => s.replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, a, b) => sex === 'f' ? b : a);
 export class Person {
