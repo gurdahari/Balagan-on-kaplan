@@ -1,4 +1,4 @@
-# GTA TEL AVIV (until 29 Dec 2026: BALAGAN ON KAPLAN / בלגן בקפלן): plan and state
+# GTA TEL AVIV: plan and state
 
 This file is the hand-over for whoever continues (a new session, another person). Notes of every part are in `docs/handover/`.
 **The game is played in one place only: https://gurdahari.github.io/gta-tel-aviv/** (repository `gurdahari/gta-tel-aviv`, public, holds the finished game and, on its branch `downloads`, the programs for Windows and Mac). This repository is the workshop: source, tools, notes. The owner found two repositories confusing (31 Dec): never link anywhere else than to the page above, and recommend making this repository private; it must not be deleted. The old private link for people who were invited one by one is an artifact (slug `ee56f316-5f86-4add-bdaa-c2f4f40d1ba8`): since 08:56 UTC it is only a small page that leads to the public one (version `1798707368-9773`; the last playable version was `1798688471-ff90`).
@@ -37,7 +37,7 @@ Before it, 16:02 UTC (version `1798646525-87ab`): 58acad8 with one repaired file
 **Larger map: the owner said yes on 30 Dec 2026 to the sea strip**, as soon as the loading by quarter works (helpers `city`, `speed`, `sea`); south and Jaffa afterwards, ask first. Numbers: now 3.75 km2 and 3,541 municipal buildings. Sea strip Hilton to Charles Clore 5.8 km2 / 5,206; Florentin, Levinsky, Neve Sha'anan 4.4 / 6,968; Jaffa 2.9 / 3,448; Ayalon south to La Guardia 1.0 / 1,338; Ayalon north 1.8 / 993. Condition: loading by quarter. Order proposed: Ayalon inside the present map, loading by quarter, sea strip, south, Jaffa.
 
 ## Older state (28 Dec 2026), parts of it are done since
-Everything is in this repo (private, github.com/gurdahari/Balagan-on-kaplan); the playable version is in the artifact (see its latest version there). The artifact may be shared with friends by link, and everybody who opens it can read all its files: never put the source backup or other private files into it. Its owner shares it from the page's Share menu; a shared artifact needs `shared_live` on every update.
+Everything is in this repo (github.com/gurdahari/gta-tel-aviv-source, public); the playable version is at https://gurdahari.github.io/gta-tel-aviv/ (repo gta-tel-aviv), the installers on its branch downloads. The artifact may be shared with friends by link, and everybody who opens it can read all its files: never put the source backup or other private files into it. Its owner shares it from the page's Share menu; a shared artifact needs `shared_live` on every update.
 **Built area: x -1190..1040, north -610..1070.**
 | Part | State | Next step | Notes |
 |---|---|---|---|

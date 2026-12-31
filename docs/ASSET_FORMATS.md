@@ -1,4 +1,4 @@
-# Balagan on Kaplan - asset contracts
+# GTA Tel Aviv - asset contracts
 
 Original open-world browser game (WebGL2 / three.js r180, Rapier physics). Real street geometry of
 Kaplan-Habima, Tel Aviv; characters, vehicles, music and art are ORIGINAL.

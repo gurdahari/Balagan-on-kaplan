@@ -11,6 +11,6 @@ for a in sorted(AL.LABEL):
     if m.get('cols'): e['cols'] = m['cols']
     av.append(e)
 c, _ = pack.read_pack(os.path.join(d, 'clips.pack.json')); clips = [dict(name=k['name'], sex=k['sex'], fps=k['fps'], loop=k['loop'], speed=k['speed'], seconds=round((k['frames'] - 1) / k['fps'], 3)) for k in c['clips']]
-o = dict(source='Microsoft Rocketbox avatars and motion capture (MIT licence), reduced, repainted and extended for Balagan on Kaplan', hero=dict(pack='hero.pack.json', color='hero_c.webp', normal='hero_n.webp'), avatars=av, clips=clips)
+o = dict(source='Microsoft Rocketbox avatars and motion capture (MIT licence), reduced, repainted and extended for GTA Tel Aviv', hero=dict(pack='hero.pack.json', color='hero_c.webp', normal='hero_n.webp'), avatars=av, clips=clips)
 with open(os.path.join(d, 'chars.json'), 'w') as f: f.write('{"source":%s,\n"hero":%s,\n"avatars":[\n%s\n],\n"clips":[\n%s\n]}\n' % (json.dumps(o['source']), json.dumps(o['hero']), ',\n'.join(json.dumps(a, separators=(',', ':')) for a in av), ',\n'.join(json.dumps(a, separators=(',', ':')) for a in clips)))
 print(len(av), 'avatars', len(clips), 'clips')
