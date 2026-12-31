@@ -67,6 +67,13 @@ export class Spot {
         let nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx; nx *= sx; ny *= sy; nz *= sz; const m = 1/(Math.hypot(nx, ny, nz)||1), Nx = (nx*c+nz*s)*m, Ny = ny*m, Nz = (nz*c-nx*s)*m, k = Nx*dx+Ny*dy+Nz*dz > 0 ? -1 : 1; best = t; H = { g, i, j, id, name:F.names[id], t, clear, l:l[ix[n]+L.v0], lx, ly, lz, nx:Nx*k, ny:Ny*k, nz:Nz*k }; } } }
     if (H) { H.x = x+dx*H.t; H.y = y+dy*H.t; H.z = z+dz*H.t; } return H;
   }
+  /** [group, number] of the door or shop front of the kit that stands at a point p = [x, z, nx, nz] of a wall, or null */
+  leaf(e, p, y) { const r = this.ray(e, p[0]+p[2]*.8, y, p[1]+p[3]*.8, -p[2], 0, -p[3], 1.2); return r && /^(shop|door|garage)/.test(r.name) && r.lz > -.4 && r.nx*p[2]+r.nz*p[3] > .3 ? [r.g, r.i] : null; }
+  /** the pane whose middle lies at this place of a house (saved places are whole centimetres), or null */
+  find(B, x, y, z, nx, nz) {
+    const is = p => p && Math.abs(p.x-x) < .06 && Math.abs(p.y-y) < .06 && Math.abs(p.z-z) < .06 ? p : null, e = this.g.facades.E.get(B.id); if (e?.D) for (let g = 0; g < e.D.G.length; g++) { const q = e.D.G[g], a = q.a; for (let i = 0; i < q.n; i++) { const o = i*S9; if (Math.hypot(a[o+1]-x, a[o+3]-z) > 5 || Math.abs(a[o+2]-y) > 5 || !this.mesh(a[o])) continue; const L = this.glassOf(a[o]); for (let j = 0; j < L.length; j++) { const p = is(this.partPane(e, g, i, j)); if (p) return p; } } }
+    const o = this.place(x, y, z, nx, nz); if (!o.f || o.B !== B) return null; const L = this.rects(o).slice(); for (let j = 0; j < L.length; j++) { const p = is(this.paneOf(o, L[j], j)); if (p) return p; } return null;
+  }
   key(B, g, i, j) { return `${B.id}|p${g}|${i}|${j}`; }
   /** the pane j of part i on side g as a pane like the others */
   partPane(e, g, i, j) {

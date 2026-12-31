@@ -10,13 +10,15 @@ export const MAT = {
   slab:{ S:4.5e7, skin:.03, min:25, fist:.004, foot:.004, thing:.22, bullet:1, blast:.012, col:[.56,.55,.52], bit:'concrete', dust:[.66,.65,.62], nose:[250,6000,18000,38000,60000], name:{ he:'מרפסת', en:'balcony slab' } },
   stone:{ S:3e7, skin:.03, min:20, fist:.004, foot:.004, thing:.25, bullet:1, blast:.015, col:[.72,.67,.57], bit:'stone', dust:[.80,.76,.67], nose:[300,3000,7000,30000,70000], name:{ he:'חיפוי אבן', en:'stone cladding' } },
   tiles:{ S:1.5e7, skin:.008, min:12, fist:.01, foot:.01, thing:.33, bullet:1, blast:.02, col:[.55,.54,.51], bit:'stone', dust:[.72,.70,.66], nose:[250,1800,6000,26000,55000], name:{ he:'פסיפס', en:'mosaic tiles' } },
-  metal:{ S:6e8, skin:.001, min:30, fist:.10, foot:.10, thing:.40, bullet:1, blast:.05, col:[.62,.63,.64], bit:'metal', dust:null, nose:[120,900,5000,20000,40000], name:{ he:'פח', en:'sheet metal' } },
-  shutter:{ S:6e8, skin:.001, min:25, fist:.14, foot:.14, thing:.42, bullet:1, blast:.06, col:[.62,.63,.64], bit:'metal', dust:null, nose:[80,500,2500,9000,22000], name:{ he:'תריס גלילה', en:'roller shutter' } },
+  metal:{ S:6e8, skin:.001, min:30, fist:.03, foot:.05, thing:.40, bullet:1, blast:.05, col:[.62,.63,.64], bit:'metal', dust:null, nose:[120,900,5000,20000,40000], name:{ he:'פח', en:'sheet metal' } },
+  shutter:{ S:6e8, skin:.001, min:25, fist:.03, foot:.06, thing:.42, bullet:1, blast:.06, col:[.62,.63,.64], bit:'metal', dust:null, nose:[80,500,2500,9000,22000], name:{ he:'תריס גלילה', en:'roller shutter' } },
   wood:{ S:9e6, skin:.04, min:30, fist:.03, foot:.03, thing:.35, bullet:1, blast:.04, col:[.66,.49,.30], bit:'splinter', dust:[.60,.50,.38], nose:[200,1500,5000,14000,20000], name:{ he:'עץ', en:'wood' } },
-  plastic:{ S:1.2e7, skin:.003, min:18, fist:.10, foot:.10, thing:.42, bullet:1, blast:.05, col:[.86,.85,.81], bit:'plastic', dust:null, nose:[100,600,2000,6000,9000], name:{ he:'פלסטיק', en:'plastic' } },
+  plastic:{ S:1.2e7, skin:.003, min:18, fist:.04, foot:.05, thing:.42, bullet:1, blast:.05, col:[.86,.85,.81], bit:'plastic', dust:null, nose:[100,600,2000,6000,9000], name:{ he:'פלסטיק', en:'plastic' } },
 };
 /** things that hang on a house or stand by themselves: J that bend them, J that take them off or push them over, their mass, what they are made of */
 export const PARTS = { awning:[250,1800,28,'metal'], shutter:[2500,75e3,60,'shutter'], front:[900,45e3,140,'metal'], wood:[900,55e3,110,'wood'], rail:[900,6e3,55,'metal'], cooler:[300,2200,36,'metal'], sign:[200,1500,22,'metal'], fence:[4e3,16e3,160,'metal'], wall:[9e3,30e3,900,'block'], kiosk:[9e3,34e3,700,'metal'] };
+/** what stands at the edge of a plot, by the kinds of world/ground.js: 0 garden wall of blocks, 1 the same with a hedge, 2 railing on a low wall, 3 hedge, 4 hoarding of corrugated sheets. need = J that bring a car through, m = kg per metre that it pushes along, mat, value in shekels per metre */
+export const FENCES = [{ need:45e3, m:230, mat:'block', value:900 }, { need:48e3, m:240, mat:'block', value:1000 }, { need:30e3, m:95, mat:'metal', value:1100 }, { need:5e3, m:35, mat:'leaf', value:300 }, { need:9e3, m:28, mat:'metal', value:350 }];
 /** radius of the hit when nobody gives one (m), and which share of a broad one the wall gets: the rest folds the car */
 export const HOW = { fist:[.04,0], foot:[.06,0], body:[.2,0], thing:[.04,.7], bullet:[.005,0], car:[.55,.25], lorry:[.9,.35], blast:[.9,.30] }, WIDE = .25;
 /** panes. hard / soft = joules of a hard thing or of a fist that break it, crack = share of that which leaves the first cracks; mm thick; how: 0 long shards, 1 crumbles at once, 2 stays in its frame as a web */

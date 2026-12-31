@@ -10,9 +10,11 @@ export const goodsPicture = () => pic || white();
 /** pictures of goods, posters and screens (tools/rooms/goods.py) */
 export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBitmap('assets/tex/goods.webp')]).then(([j, b]) => { GOODS = j; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close?.(); pic = new THREE.CanvasTexture(c); pic.flipY = false; pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 4; pic.generateMipmaps = true; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.onUpdate = () => { c.width = c.height = 1; pic.onUpdate = null; }; }).catch(e => console.warn('goods', e.message));
 const VS = /* glsl */`
-attribute vec4 color,aK; uniform vec4 uDoor[10]; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
+attribute vec4 color,aK; uniform vec4 uDoor[10],uCr; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
 void main(){ vec3 p=position,n=normal; vL=int(aK.x+.5); vX=aK.w;
  if(vL<50&&vX>.5&&vX<10.5){ vec4 d=uDoor[int(vX-.5)]; float s=sin(d.z),c=cos(d.z); vec2 q=p.xz-d.xy; p.xz=vec2(q.x*c+q.y*s,q.y*c-q.x*s)+d.xy; p.x+=d.w; n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); }
+ // what a car has flattened behind the front (fx/damage.js): from x to y along the street, z metres deep; piers and sills of the front are gone up to w
+ if(uCr.w>.5&&p.z<-.02&&p.z>-uCr.z&&p.x>uCr.x&&p.x<uCr.y){ if(p.z>-.17) p.y=max(p.y,uCr.w); else if(p.y>.05&&p.y<2.2){ vec3 h=fract(sin(vec3(dot(floor(p*5.),vec3(12.99,78.23,37.72)),dot(floor(p*5.),vec3(39.35,11.13,83.16)),dot(floor(p*5.),vec3(73.16,52.24,9.15))))*43758.55); p.y=.02+p.y*.09+h.x*h.x*.30; p.x+=(h.y-.5)*.5; p.z-=h.z*.3; n=normalize(n+(h-.5)*1.4); } }
  vP=p; vN=n; vC=pow(color.rgb,vec3(2.2)); vA=color.a; vI=vec2(aK.y/128.,aK.z/255.); vT=uv; vE=(cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 const ROOM = /* glsl */`
 precision mediump sampler2DArray;
@@ -58,7 +60,7 @@ void main(){ vec3 N=normalize(vN),V=normalize(vE-vP); if(dot(N,V)<0.) N=-N; floa
 /** the two materials of one place in the pool: they share the program, every place has values of its own */
 export function roomMaterials(g) {
   const T = g.ground.tex, m = roomMaterials.m ||= (() => { const m = new Float32Array(32); T.info.forEach(k => m[k.i] = 1/k.metres); return m; })(), v = (n, k) => Array.from({ length:n }, () => k === 4 ? new THREE.Vector4() : new THREE.Vector3(0, 0, 0));
-  const u = { uR:{value:new THREE.Vector4(2,3,8,1)}, uWin:{value:new THREE.Vector4(-1.4,1.4,.3,2.5)}, uRW:{value:new THREE.Color(.6,.58,.54)}, uRF:{value:new THREE.Color(.3,.28,.25)}, uRC:{value:new THREE.Color(.7,.7,.68)}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uSkyK:{value:1}, uMo:{value:new THREE.Vector2(0, 1)}, uLp:{value:v(LAMPS)}, uFt:{value:v(FEET)}, uDoor:{value:v(10, 4)}, uMe:{value:new THREE.Vector3()}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, mC:{value:T.c}, mS:{value:m}, tG:{value:pic || white()} };
+  const u = { uR:{value:new THREE.Vector4(2,3,8,1)}, uWin:{value:new THREE.Vector4(-1.4,1.4,.3,2.5)}, uRW:{value:new THREE.Color(.6,.58,.54)}, uRF:{value:new THREE.Color(.3,.28,.25)}, uRC:{value:new THREE.Color(.7,.7,.68)}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uSkyK:{value:1}, uMo:{value:new THREE.Vector2(0, 1)}, uLp:{value:v(LAMPS)}, uFt:{value:v(FEET)}, uDoor:{value:v(10, 4)}, uCr:{value:new THREE.Vector4()}, uMe:{value:new THREE.Vector3()}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, mC:{value:T.c}, mS:{value:m}, tG:{value:pic || white()} };
   const solid = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:FS, side:THREE.FrontSide }), glass = new THREE.ShaderMaterial({ uniforms:u, vertexShader:VS, fragmentShader:GLASS, transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.CustomBlending, blendSrc:THREE.OneFactor, blendDst:THREE.OneMinusSrcAlphaFactor }); solid.name = 'room'; glass.name = 'roomglass'; return { u, solid, glass };
 }
 // soft light around bulbs: points without a picture, one draw call for a room; size in metres, the same from near and far
