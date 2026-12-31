@@ -12,7 +12,7 @@ import { ATOMS, events } from '../brain/atoms.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'game/data/dialogue');
 const FACTS = new Set([...ATOMS, ...events((await import('../../game/data/minds.js')).KINDS)].map(a => a.id));
 const arg = process.argv.slice(2), load = f => import(pathToFileURL(f).href), errors = [], notes = [];
-const err = (u, t) => errors.push(`${u.file} ${u.id}: ${t}`), note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
+const err = (u, t) => (/: real brand$/.test(t) ? notes : errors).push(`${u.file} ${u.id}: ${t}`) /* the owner wants real brands (docs/orders/brands.md): only a note, never in a shameful or criminal scene */, note = (u, t) => notes.push(`${u.file} ${u.id}: ${t}`);
 
 /** how far two texts are apart, 0 = the same, 1 = nothing in common */
 const apart = (a, b) => { let p = [...Array(b.length+1).keys()]; for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(p[j]+1, q[j-1]+1, p[j-1]+(a[i-1] !== b[j-1])); p = q; } return p[b.length]/Math.max(a.length, b.length, 1); };

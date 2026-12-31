@@ -1,6 +1,6 @@
 // What belongs to a junction with traffic lights: which crossings its lights rule, where the lamps for people on foot and across the junction stand, green waves, the hours when it only flashes amber.
 import { hash } from '../core/util.js';
-import { WAVES, NIGHT } from '../../data/signals.js';
+import { WAVES, NIGHT, CAMERA } from '../../data/signals.js';
 const cut = (ax, az, bx, bz, p, q) => { const rx = bx-ax, rz = bz-az, sx = q[0]-p[0], sz = q[2]-p[2], d = rx*sz-rz*sx; if (Math.abs(d) < 1e-6) return null; const t = ((p[0]-ax)*sz-(p[2]-az)*sx)/d, u = ((p[0]-ax)*rz-(p[2]-az)*rx)/d; return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? [t, u] : null; };
 /** the direction of a street at a junction gives its phase: that of the approach which lies most parallel */
 function phase(G, sig, dx, dz) { let b = 0, bw = -1; for (const l of G.inSig[sig]) { const e = G.at(l, l.len, 0, {}), w = Math.abs(e.dx*dx+e.dz*dz); if (w > bw) { bw = w; b = l.ph; } } return b; }
@@ -27,3 +27,5 @@ export function coordinate(G, pm = false) {
 }
 /** does this junction sleep now? */
 export function asleep(G, i, day, h) { if (h >= NIGHT.to || h < (day === 5 || day === 6 || day === 0 ? NIGHT.late : NIGHT.from)) return false; const s = G.sig[i]; return !(s.big ??= G.inSig[i].some(l => NIGHT.big.includes(l.cls) || l.off.length > 2)); }
+/** junctions with a camera for red lights, by the names of the two streets that meet there: sig.cam */
+export function cameras(G) { G.inSig.forEach((L, i) => { const N = new Set(L.map(l => G.names[l.name]?.[0])); G.sig[i].cam = CAMERA.some(p => p.every(n => N.has(n))); }); }
