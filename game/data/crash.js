@@ -22,8 +22,8 @@ export const CAUSES = {
 export const UNITS = {
   medic:{ type:'motorbike', wait:[6, 14], r:[90, 170], top:17, stop:6.5, siren:1, c1:[.90,.36,.04], c2:[.92,.92,.90], he:'"שתי דקות", חובשים מתנדבים', en:'"Two Minutes", volunteer medics' },
   police:{ type:'police', wait:[16, 32], r:[95, 180], top:15, stop:10, siren:1, c1:[.94,.94,.94], he:'ניידת תנועה', en:'traffic police' },
-  fire:{ type:'truck', wait:[14, 26], r:[110, 200], top:13, stop:12, siren:1, big:true, c1:[.62,.03,.03], c2:[.62,.03,.03], he:'כבאית', en:'fire engine' },
-  tow:{ type:'truck', wait:[38, 62], r:[100, 190], top:11.5, stop:2.2, siren:0, big:true, c1:[.93,.62,.05], c2:[.12,.12,.13], he:'גרר', en:'tow truck' },
+  fire:{ type:'truck', wait:[14, 26], r:[110, 200], top:13, stop:12, siren:1, big:true, firm:'fire', he:'כבאית', en:'fire engine' },
+  tow:{ type:'truck', wait:[38, 62], r:[100, 190], top:11.5, stop:2.2, siren:0, big:true, firm:'shagrir', he:'גרר', en:'tow truck' },
   sweep:{ type:'pickup', wait:[44, 70], r:[90, 170], top:11, stop:9, siren:0, c1:[.90,.90,.88], he:'ניקיון עירוני', en:'street cleaning' },
 };
 // what the player can do after a crash of his own

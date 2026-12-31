@@ -51,9 +51,9 @@ export const SLIDES = {
 export const GOODS = {
   sh_1:[L('שכנית, המחצלת שמדברת', 'Neighbourina, the talking mat'), 399, 149], sh_2:[L('סכין לכל החיים', 'A knife for a lifetime'), 289, 99], sh_3:[L('כורסת 32 התוכניות', 'The armchair of 32 programmes'), 8990, 3990], sh_4:[L('קרם אתמול', 'Yesterday Cream'), 450, 119],
 };
-/** commercials: brand, colours, line below */
+/** commercials: brand, ground and ink, line below, mark in assets/tex/marks.webp */
 export const ADS = {
-  ad_1:['קח', 'TAKE', '#ffd400', '#15151a', L('כי מגיע לך', 'Because you deserve it')], ad_2:['קולה כרמל', 'CARMEL COLA', '#c8102e', '#fff4e0', L('שלוש שניות שמחה', 'Three seconds of joy')], ad_3:['בנק המגדל', 'TOWER BANK', '#0e2f56', '#e8ecf0', L('הכסף שלכם. העמלות שלנו', 'Your money. Our fees')], ad_4:['זוז', 'MOVE', '#101418', '#3ddc84', L('ארבע דקות', 'Four minutes')], ad_5:['עין מים', 'WATER SPRING', '#dff2fa', '#1a6a9a', L('יש בזה מים', 'There is water in it')],
+  ad_1:['וולט', 'WOLT', '#00c2e8', '#ffffff', L('כי מגיע לך', 'Because you deserve it'), 'wolt'], ad_2:['קוקה־קולה', 'COCA-COLA', '#e61a27', '#ffffff', L('שלוש שניות שמחה', 'Three seconds of joy'), 'cocacola'], ad_3:['בנק לאומי', 'BANK LEUMI', '#0a6fc2', '#ffffff', L('הכסף שלכם. הקפה עלינו', 'Your money. Coffee on us')], ad_4:['גט', 'GETT', '#ffc800', '#111111', L('ארבע דקות', 'Four minutes'), 'gett'], ad_5:['נביעות', 'NEVIOT', '#ffffff', '#1560ac', L('יש בזה מים', 'There is water in it'), 'neviot'],
 };
 /** archive cards: day, place */
 export const ARCHIVE = {
