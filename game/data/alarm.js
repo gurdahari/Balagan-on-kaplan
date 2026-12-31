@@ -4,7 +4,7 @@ const L = (he, en) => ({ he, en });
  *  rally = metres from a rally at which a drawn gun ends the evening, metres of the warning, seconds until somebody has seen it,
  *  cover = share of those near a parked car who crouch behind it, shop = share of those near an open shop who run in, shutter = how far shops let their shutters down and for how long, road = how far the traffic stands or turns away and for how long */
 export const FEAR = {
-  rally:[100, 140, 1], see:26, aim:42, rate:[5, 1.1], word:15, shot:78, cover:.45, shop:.55, reach:[9, 13], shutter:[52, 75], road:[46, 38], stay:[8, 15], forget:26 };
+  rally:[100, 140, 1], see:26, aim:42, safe:90, rate:[5, 1.1], word:15, shot:78, cover:.45, shop:.55, reach:[9, 13], shutter:[52, 75], road:[46, 38], stay:[8, 15], forget:26 };
 export const CRY = {
   gun:[L('אקדח!', 'A gun!'), L('יש פה אקדח!', 'There is a gun here!'), L('נשק! נשק!', 'Gun! Gun!'), L('אקדח! זוזו!', 'A gun! Move!'), L('כולם פנימה!', 'Everybody inside!')],
   shot:[L('יורים! לרצפה!', 'Shooting! Get down!'), L('לתוך החנות! מהר!', 'Into the shop! Quick!'), L('רוצו!', 'Run!'), L('זה לא זיקוקים!', 'Those are not fireworks!')],

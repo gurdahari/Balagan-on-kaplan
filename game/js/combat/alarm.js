@@ -15,14 +15,14 @@ export class Alarm {
   /** may somebody be frightened by it? police, people of a scene and the crowd of a rally have their own rules */
   open(p) { return p.alive && !p.rag && !p.frozen && !p.gone && !p.duty && !p.squad && !p.mission && !p.inCar && p.crowd === undefined && !p.foe && !p.scare && !/^(scene|mission)$/.test(p.own || '') && !/^(down|up|help|sore|scene|carried)$/.test(p.state); }
   /** a real gun in the player's hand, out in the street */
-  get bare() { const g = this.g, w = this.C.arms.cur; return !!w?.D.gun && !w.D.look && !g.player.car && g.player.alive && !g.rooms?.at && !g.inside?.zone; }
+  get bare() { const g = this.g, w = this.C.arms.cur; return !!w?.D.gun && !w.D.look && !g.player.car && g.player.alive && !g.rooms?.at && !g.inside?.zone?.indoor; }
   guard(p) { return /^soldier|^guard/.test(p.kind || '') || p.life?.tags === 'guard'; }
   /** does somebody at x, z (hand at height h) stand in the open for p? */
   sees(p, x, y, z, d) { const y0 = (p.y ?? y)+1.55, dy = y+1.2-y0, l = Math.hypot(d, dy) || 1; return this.g.phys.cast(p.x, y0, p.z, (x-p.x)/l, dy/l, (z-p.z)/l, l-.35, GR.ray) >= l-.45; }
   // ------------------------------------------------------------------ a gun in the hand
   /** the player walks with a gun: one after the other they see it, those who look his way first */
   notice(dt) {
-    const g = this.g, P = g.player; if (!this.bare) { const w = this.C.arms.cur, H = g.rooms?.at?.home; if (H && w?.D.gun && !w.D.look && P.alive) { H.alarm(P.x, P.y, P.z); g.heat.glimpse(); } return; } const up = this.C.guns.on, r = up ? FEAR.aim : FEAR.see, T = g.time;
+    const g = this.g, P = g.player; if (g.time-this.last < 20) for (const p of g.people.near) if (!p.home && !(p.sawGun > g.time) && this.open(p) && Math.hypot(p.x-this.x, p.z-this.z) < 60) { p.sawGun = g.time+FEAR.forget; this.run(p, this.x, this.z, 9+R()*6); } if (!this.bare) { const w = this.C.arms.cur, H = g.rooms?.at?.home; if (H && w?.D.gun && !w.D.look && P.alive) { H.alarm(P.x, P.y, P.z); g.heat.glimpse(); } return; } const up = this.C.guns.on, r = up ? FEAR.aim : FEAR.see, T = g.time;
     for (const p of g.people.near) { if (p.sawGun > T || !this.open(p)) continue; const dx = P.x-p.x, dz = P.z-p.z, d = Math.hypot(dx, dz); if (d > r || Math.abs((p.y ?? P.y)-P.y) > 5) continue; const f = (Math.sin(p.yaw)*dx+Math.cos(p.yaw)*dz)/(d || 1); if (f < (d < 3 ? -1 : d < 8 ? -.5 : -.1)) continue; const k = clamp(1-d/r); if (R() > dt*(FEAR.rate[1]+(FEAR.rate[0]-FEAR.rate[1])*k*k)*(up ? 1.8 : 1)) continue; if (!this.sees(p, P.x, P.y, P.z, d)) continue; this.fright(p, P.x, P.z, d, 'gun'); }
   }
   /** one person has understood it: shouts, freezes for a moment, backs away, films from far, runs */
@@ -33,7 +33,17 @@ export class Alarm {
   }
   /** those who hear the shout turn round and see it, too */
   word(p, x, z) { const g = this.g; for (const q of g.people.near) { if (q === p || q.sawGun > g.time || !this.open(q)) continue; const d = Math.hypot(q.x-p.x, q.z-p.z); if (d > FEAR.word) continue; q.sawGun = g.time+FEAR.forget; q.lookAt(x, (q.y ?? 0)+1.2, z, 2); g.after(.25+d*.03+R()*.5, () => { if (this.open(q)) { q.sawGun = 0; this.fright(q, x, z, Math.hypot(q.x-x, q.z-z), 'word'); } }); } }
-  run(p, x, z, s = 13+R()*11) { if (!this.open(p)) return; this.stats.fled++; const g = this.g; if (p.brain && p.own === 'life') { p.brain = null; p.own = null; p.fixed = false; } p.mood = 1; g.people.flee(p, { x, z }, s); }
+  run(p, x, z, s = 13+R()*11) { if (!this.open(p)) return; this.stats.fled++; const g = this.g; if (p.brain && p.own === 'life') { p.brain = null; p.own = null; p.fixed = false; } p.mood = 1; const W = this.ways(x, z), co = p.co; g.people.flee(p, W, s); if (co?.m) { co.turn.clear(); for (const q of co.m) this.turn(q, W); } else this.turn(p, W); }
+  /** the way out: for every corner of the pavements round x, z the metres on foot until it is safe, close to the danger a metre counts more. Whoever runs follows it (people.js, next), so nobody runs in circles. Reckoned once for a place, not per person */
+  ways(x, z) {
+    const W = this.way, T = this.g.time; if (W && T-W.t < 30 && Math.hypot(W.x-x, W.z-z) < 9) return W; const G = this.g.graph, N = G.pn, out = new Map(), r = FEAR.safe, B = [[]]; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (const n of G.pcell.get(G.key(x+i*32, z+j*32)) || []) { const d = Math.hypot(N[n].x-x, N[n].z-z); if (d >= r && d < r+40) { out.set(n, 0); B[0].push(n); } }
+    for (let c = 0; c < B.length; c++) if (B[c]) for (const n of B[c]) { const a = out.get(n), p = N[n]; if (a < c) continue; for (const e of p.e) { const q = N[e.to]; if (Math.hypot(q.x-x, q.z-z) >= r) continue; const dx = q.x-p.x, dz = q.z-p.z, l = Math.hypot(dx, dz) || .01, k = clamp(((x-p.x)*dx+(z-p.z)*dz)/(l*l)), m = Math.hypot(p.x+dx*k-x, p.z+dz*k-z), v = a+l*(m < 8 ? 8 : m < 18 ? 3 : 1); if (v < (out.get(e.to) ?? 1e9)-.01) { out.set(e.to, v); (B[v|0] ||= []).push(e.to); } } }
+    return this.way = { x, z, t:T, out };
+  }
+  /** whoever was on his way towards it turns round at once, not only at the next corner */
+  turn(p, W) { const E = p.edge; if (!E || p.state !== 'flee') return; const s = clamp((p.x-E.x)*E.dx+(p.z-E.z)*E.dz, 0, E.len), q = (W.x-E.x)*E.dx+(W.z-E.z)*E.dz, on = Math.abs((W.x-E.x)*E.nx+(W.z-E.z)*E.nz) < 14, a = s+(W.out.get(E.a) ?? 0)+(on && q < s && q > -3 ? 60 : 0), b = E.len-s+(W.out.get(E.b) ?? 0)+(on && q >= s && q < E.len+3 ? 60 : 0); if (a+2 < b) p.edge = this.g.people.edge(E.b, E.a, E.src.to === E.b ? { ...E.src, to:E.a } : E.src); p.nxE = null; p.go = false; }
+  /** nobody new appears where somebody has just shot */
+  shut(x, z) { return this.g.time-this.last < 25 && (x-this.x)**2+(z-this.z)**2 < FEAR.safe**2; }
   /** goes backwards with the eyes on the gun, then turns and runs */
   back(p, x, z) { const g = this.g; if (p.brain && p.own !== 'life') { this.run(p, x, z); return; } const t1 = g.time+1.1+R()*1.1, own = p.scare = { k:'back' }; p.state = 'scene'; p.own = 'scene'; p.fixed = false; p.hold(null); p.act('walk_back', { fade:.15 }); p.anim().layer('arms', 'hands_up', { mask:'arms', once:false, fade:.2 }); p.brain = (_, dt) => { const a = Math.atan2(x-p.x, z-p.z); p.yaw = dampAngle(p.yaw, a, 9, dt); p.v = 1.1; this.C.slide(p, -Math.sin(a)*1.1, -Math.cos(a)*1.1, dt); if (g.time > t1) { p.anim().layer('arms', null, { fade:.2 }); this.free(p, own); this.run(p, x, z); } }; }
   free(p, own) { if (p.scare !== own) return; p.scare = null; p.brain = null; p.own = null; p.keep = false; if (!p.gone && p.state === 'scene') { p.state = 'walk'; p.edge = null; p.act(null); } }
