@@ -28,7 +28,7 @@ export class Maker {
   far() { return farBlocks({ T:(x, z) => this.city.T(x, z), buf:this.sb, meta:this.city.meta }, this.list); }
   /** q: { i, j, meta, buf } straight out of the pack */
   make(q) {
-    whole(q); const G = this.ground, H = this.houses, h = H.make(q); G.lanes = [...LANES, ...H.units.filter(o => o.u.inst).flatMap(o => H.gates.filter(e => e.f === o.f && e.o.c >= o.u.a && e.o.c < o.u.b && /^(shop|door)_/.test(e.o.name)).map(e => [e.x, e.z, e.nx, e.nz]))]; const g = G.make(q), solid = [], quads = L => { const P = new Float32Array(L.length*12), I = new Uint32Array(L.length*6); L.forEach((q, n) => { q.forEach((p, i) => P.set(p, n*12+i*3)); I.set([0,1,2,0,2,3].map(v => v+n*4), n*6); }); return [P, I]; };
+    whole(q); const G = this.ground, H = this.houses, h = H.make(q); G.lanes = [...LANES, ...H.units.filter(o => o.u.inst).flatMap(o => H.gates.filter(e => e.f === o.f && e.o.c >= o.u.a && e.o.c < o.u.b && /^(shop|door)_/.test(e.o.name)).map(e => [e.x, e.z, e.nx, e.nz]))]; G.shops = H.units.filter(o => o.u.open && !o.u.inst).map(o => [o.x, o.z, o.nx, o.nz, (o.b-o.a)/2+.15]); const g = G.make(q), solid = [], quads = L => { const P = new Float32Array(L.length*12), I = new Uint32Array(L.length*6); L.forEach((q, n) => { q.forEach((p, i) => P.set(p, n*12+i*3)); I.set([0,1,2,0,2,3].map(v => v+n*4), n*6); }); return [P, I]; };
     for (const t of G.tiles) if (t.ix.length) cut(t.P, t.ix, solid, 'ground', .8); cut(...quads([...G.wallTris, ...G.fenceTris]), solid, undefined, .4); for (const c of h.solid) solid.push({ ...c, tag:'building', friction:.45 }); delete h.solid; G.tiles = G.wallTris = G.fenceTris = null; for (const k of DROP) delete q.buf[k]; return { key:q.key, meta:q.meta, buf:q.buf, ground:g, houses:h, solid };
   }
 }
