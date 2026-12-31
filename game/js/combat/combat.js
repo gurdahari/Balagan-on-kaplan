@@ -10,6 +10,9 @@ import { Rescue } from './rescue.js';
 import { Status, tr } from './status.js';
 import { Arms } from './arms.js';
 import { Guns } from './guns.js';
+import { Deals } from './deal.js';
+import { Holdup } from './holdup.js';
+import { Alarm } from './alarm.js';
 import { Aim } from './aim.js';
 import { Heat } from './heat.js';
 import { Police } from './police.js';
@@ -26,7 +29,7 @@ const GT = new Float32Array(NB*7), S7 = new Float32Array(7), W0 = new Float32Arr
 /** pieces of the ragdoll by the capsule that was hit */
 const hash2 = o => ((o.id || 7)*0.6180339887)%1, PIECE = ['head','chest','pelvis','armL','foreL','armR','foreR','thighL','calfL','thighR','calfR'];
 export class Combat {
-  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.guns = new Guns(this); this.heat = new Heat(this); this.police = new Police(this); this.injury = new Injuries(this); this.help = new Help(this); this.crash = new Crash(this); this.crew = new Crew(this); this.grips = new Grips(this); this.panting = new Set(); this.sides = new Sides(this); this.B = {}; this.level(); }
+  constructor(g) { this.g = g; this.me = g.player.f = new Fighter(this, g.player); this.act = new Set(); this.hands = new Set(); this.turns = []; this.hold = 0; this.kickT = 0; this.cand = []; this.mk = null; this.status = new Status(g); this.rescue = new Rescue(this); this.aim = new Aim(this); this.arms = new Arms(this); this.guns = new Guns(this); this.deals = new Deals(this); this.holdup = new Holdup(this); this.alarm = new Alarm(this); this.heat = new Heat(this); this.police = new Police(this); this.injury = new Injuries(this); this.help = new Help(this); this.crash = new Crash(this); this.crew = new Crew(this); this.grips = new Grips(this); this.panting = new Set(); this.sides = new Sides(this); this.B = {}; this.level(); }
   /** easy, normal or hard, from the settings */
   level(k = store.get('fight', 'easy')) { this.lv = LEVEL[k] || LEVEL.easy; Object.assign(PLAYER, this.lv.me); this.me.power = this.lv.power; return k; }
   /** weight of a body in kilograms */
@@ -54,7 +57,7 @@ export class Combat {
   /** the keys that count right now, as a line of hints: in a hold always, in a fight until the player has been through some */
   tips() {
     const f = this.me, G = f.grip, I = this.g.input, K = KEYS[I.device === 'pad' ? 'pad' : I.arrows ? 'arrows' : 'letters'], q = L => L.map(([k, w]) => [K[k], tr(KEYS[w])]); if (G) return G.over || G.k === 'throw' ? null : G.V === f ? q([['hit','free']]) : G.k === 'lock' ? q([['kick','floor'],['grab','let']]) : q([['hit','knee'],['kick','fling'],['guard','lock'],['grab','let']]);
-    if (f.item?.D.gun && !I.glass && (P => P.aiming || this.guns.told > this.g.time)(this.g.player)) return q([['hit',/spray|water/.test(f.item.D.kind) ? 'spray' : 'shoot'],['guard','aim'],['reload','load'],['holster','away'],['drop','drop']]);
+    if (f.item?.D.gun && !I.glass && (P => P.aiming || this.guns.told > this.g.time)(this.g.player)) return q([['hit',/spray|water/.test(f.item.D.kind) ? 'spray' : 'shoot'],['guard','aim'],['reload','load'],['holster','away'],['drop',this.police.near ? 'hands' : 'drop']]); if (this.police.near && !I.glass && !f.grip && !this.police.force.up) return q([['drop','hands']]);
     if (!this.lesson || I.glass || !(f.tense > 0) || !(this.fightT > this.g.time+17)) return null; return f.item ? q([['hit','hit'],['kick','kick'],['guard','guard'],['dodge','dodge']]) : q([['hit','hit'],['kick','kick'],['guard','guard'],['dodge','dodge'],['grab','grab']]);
   }
   /** somebody on the feet who means harm, within r metres */
@@ -191,7 +194,7 @@ export class Combat {
   held(p, A) { provoke(this, p, A, 'fist'); if (this.rand() < .6) p.bark(p.courage > .5 ? 'hitme' : 'beg', 1); }
   provoked(p, A) { provoke(this, p, A, 'fist'); }
   /** the damage itself */
-  hurt(V, d, A, z, how, ko) { if (V.me) { d *= PLAYER.armour; const P = V.o, c = A.o?.squad; if (c && how !== 'gun' && P.health-d < 4) { d = Math.max(0, P.health-4); if (!P.hero.rag) P.fall([P.vx*.5, .3, P.vz*.5]); this.police.bust = 9; } P.hurt(d, { by:A.o, how, fight:true }); } else this.g.people.harm(V.o, d, A.me ? 'player' : A.o, how, { ko, zone:z }); }
+  hurt(V, d, A, z, how, ko) { if (V.me) { d *= PLAYER.armour; const P = V.o, c = A.o?.squad; if (c && (how !== 'gun' || this.police.force.k < 4) && P.health-d < 4) { d = Math.max(0, P.health-4); if (!P.hero.rag) P.fall([P.vx*.5, .3, P.vz*.5]); this.police.bust = 9; } P.hurt(d, { by:A.o, how, fight:true }); } else this.g.people.harm(V.o, d, A.me ? 'player' : A.o, how, { ko, zone:z }); }
   // ------------------------------------------------------------------ a mark under the one the player has in view
   marker(dt) {
     const g = this.g, f = this.me, F = f.foe, on = !!F && F.up && (f.guard || f.tense > 0 || g.player.aiming) && !g.player.car; this.mv = damp(this.mv || 0, on ? 1 : 0, on ? 14 : 8, dt); if (this.mv < .02) { if (this.mk) this.mk.visible = this.mk0.visible = false; return; }
@@ -213,5 +216,5 @@ export class Combat {
   pant(dt) { for (const f of this.panting) { const o = f.o, a = f.an, q = f.puff, v = f.me ? o.speed : o.v || 0; f.idle = v < .15 && f.up && !f.busy && f.tense <= 0 && !f.guard && a.mode === 'loco' && !a.layers.length ? (f.idle || 0)+dt : 0; a.puff = damp(a.puff || 0, f.idle > (f.me ? 1.4 : .15) ? clamp((q-.32)*2.6) : 0, f.idle ? 3 : 9, dt); a.pt = (a.pt || 0)+dt; if (q < .3 && a.puff < .02 || o.gone) { a.puff = 0; this.panting.delete(f); } } }
   /** a fight is over: out of breath, and still something to say */
   cooled(p, F) { const q = p.f?.puff || 0; if (q > .4 && F && !p.rag && p.state !== 'sit') this.g.people.stop(p, 2+4*q, F.at.x, F.at.z); this.g.after(1+Math.random(), () => { if (p.gone || !p.alive || p.rag || p.frozen || p.foe || /flee|down|fight/.test(p.state) || F && !F.alive) return; this.line(p, 'fight_after', F ? F.me ? 'player' : F.o : 'player'); }); }
-  update(dt) { const f = this.me; if (dt > 0) { this.handle(dt); this.grips.step(dt); this.sides.step(dt); this.pant(dt); } this.arms.update(dt); this.guns.update(dt); this.injury.update(dt); this.help.update(dt); this.crash.update(dt); this.crew.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : '')+(this.arms.cur?.D.gun ? ' gun' : '')+(this.police.near ? ' cops' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
+  update(dt) { const f = this.me; if (dt > 0) { this.handle(dt); this.grips.step(dt); this.sides.step(dt); this.pant(dt); } this.arms.update(dt); this.guns.update(dt); this.deals.update(dt); this.holdup.update(dt); this.alarm.update(dt); this.injury.update(dt); this.help.update(dt); this.crash.update(dt); this.crew.update(dt); if (dt > 0) this.pads = (f.tense > 0 || f.guard || f.item || this.threat(5) ? ' fight' : '')+(this.arms.any ? ' armed' : '')+(this.arms.cur?.D.gun ? ' gun' : '')+(this.police.near ? ' cops' : ''); this.rescue.update(dt); this.heat.update(dt); this.police.update(dt); this.status.update(dt); }
 }

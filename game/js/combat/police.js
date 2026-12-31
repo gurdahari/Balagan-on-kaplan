@@ -4,12 +4,15 @@ import { clamp, damp, dampAngle, dist2, wrap } from '../core/util.js';
 import { GR } from '../phys/world.js';
 import { Driver, start, seen } from './drive.js';
 import { goTo } from './brains.js';
+import { Force } from './force.js';
 import { tr } from './status.js';
 import { SQUAD, KIT, MEN, BAIL, TICKETS, FINES, NOTE, PLACES, WORDS } from '../../data/law.js';
 const any = L => L[Math.random()*L.length|0], BOYS = ['police_male_01','police_female_01','police_male_07'], at = {}, G0 = { x:0, z:0, car:null, live:false }, V1 = new THREE.Vector3();
 export class Police {
-  constructor(C) { this.C = C; const g = this.g = C.g; g.police = this; this.sq = []; this.men = []; this.next = 0; this.bust = 0; this.scene = null; this.sh = 0; this.zapT = 0; this.wild = -99; this.wire = null; this.beat = 30; this.no = 0; this.max = MEN[g.R.preset] || 8; g.on('respawn', () => { this.scene = null; g.player.held = null; for (const S of this.sq) if (S.who === 'player') this.home(S); }); }
+  constructor(C) { this.C = C; const g = this.g = C.g; g.police = this; this.sq = []; this.men = []; this.next = 0; this.bust = 0; this.scene = null; this.sh = 0; this.zapT = 0; this.wild = -99; this.wire = null; this.beat = 30; this.no = 0; this.max = MEN[g.R.preset] || 8; this.force = new Force(this); g.on('respawn', () => { this.scene = null; g.player.held = null; for (const S of this.sq) if (S.who === 'player') this.home(S); }); }
   get law() { return SQUAD[this.g.heat.level]; }
+  /** officers near enough to give up to (combat.js: help line, touch.js: button) */
+  get near() { return this.force.near; }
   // ------------------------------------------------------------------ what they see
   free(x, y, z, X, Y, Z) { const dx = X-x, dy = Y-y, dz = Z-z, l = Math.hypot(dx, dy, dz); return l < .8 || this.g.phys.cast(x, y, z, dx/l, dy/l, dz/l, l-.5, GR.ray) >= l-.5; }
   fit(p) { return p.alive && !p.gone && !p.rag && !p.frozen; }
@@ -42,7 +45,7 @@ export class Police {
       case 'drive': {
         if (S.who === 'player' ? !H.level : !S.who || S.who.gone || !S.who.alive) { this.leave(S); return; } const G = this.goal(S, dt), d = Math.sqrt(dist2(D.x, D.z, G.x, G.z)), v = c.v, sp = v ? v.speed : D.speed, run = G.car && G.car.speed > 2.2; D.top = L && S.who === 'player' ? L.top : 16; if ((S.re -= dt) <= 0) { S.re = G.car ? .8 : 1.3; D.go(G.x, G.z, run ? 3 : 10); }
         if (v && d < 58 && G.live) { const h = D.hunt ||= {}; h.x = G.x; h.z = G.z; h.vx = G.car ? G.car.vx : 0; h.vz = G.car ? G.car.vz : 0; h.car = !!run; D.prey = run && L && (S.ram ??= Math.random() < (L.ram || 0)) ? g.player.car : null; } else D.hunt = D.prey = null;
-        D.step(dt); if (S.t < 1) return; /* the road ends far from him (a square, a garden): the rest is walked */ S.wt = sp < 1.7 && !run && (D.there || S.t > 40) ? (S.wt || 0)+dt : 0; if (S.wt > 2.5 && d < 170) { S.wt = 0; this.out(S); return; } if (sp < 1.7 && !run && (d < 18 || D.there && d < 46 || D.stuck && d < 85) && (G.live || Math.random() < dt*.4)) { this.out(S); return; } if (D.stuck) { D.stuck = false; D.tries = 0; D.path = null; if (++S.bad > 3 && !seen(g, D.x, D.z)) this.off(S); } return;
+        D.step(dt); if (S.t < 1) return; /* the road ends far from him (a square, a garden): the rest is walked */ S.wt = sp < 1.7 && !run && (D.there || S.t > 40) ? (S.wt || 0)+dt : 0; if (S.wt > 2.5 && d < 170) { S.wt = 0; this.out(S); return; } if (sp < (this.force.out ? 6 : 1.7) && !run && (d < (this.force.out ? 34 : 18) && (!this.force.out || G.live) || D.there && d < 46 || D.stuck && d < 85) && (G.live || Math.random() < dt*.4)) { this.out(S); return; } if (D.stuck) { D.stuck = false; D.tries = 0; D.path = null; if (++S.bad > 3 && !seen(g, D.x, D.z)) this.off(S); } return;
       }
       case 'foot': {
         D.park(); S.men = S.men.filter(p => !p.gone); if (!S.men.length) { S.k = 'gone'; c.duty = null; c.siren = 0; return; } if (S.who !== 'player') { if (!S.who || S.t > 90) { S.k = 'in'; S.t = 0; S.in = 0; } return; } if (!H.level) { S.k = 'in'; S.t = 0; S.in = 0; return; } if (this.scene || S.t < 2) return;
@@ -71,15 +74,16 @@ export class Police {
   free1(p) { const i = this.men.indexOf(p); if (i >= 0) this.men.splice(i, 1); p.squad = null; if (p.gone) return; if (p.f?.item) this.C.arms.hold(p, null); p.zap = undefined; if (p.was) { Object.assign(p, p.was); p.was = null; return; } p.brain = null; p.keep = p.duty = false; if (this.fit(p)) { p.act(null); p.state = 'walk'; p.edge = null; } }
   board(p, S) { const i = this.men.indexOf(p); if (i >= 0) this.men.splice(i, 1); S.men.splice(S.men.indexOf(p), 1); p.squad = null; this.g.people.remove(p); S.in++; const c = S.D.c; c.doorT[S.in&1] = 1; if (!S.men.length) { S.t = 99; } }
   /** an officer was hit: the others come with the baton */
-  angry(p) { const g = this.g, T = g.people.time; this.wild = T; for (const q of this.men) if (q !== p && this.fit(q) && !q.foe && dist2(q.x, q.z, g.player.x, g.player.z) < 90) g.after(.3+Math.random()*.7, () => { if (this.fit(q) && !this.scene && q.squad) g.people.fight(q); }); }
+  angry(p) { const g = this.g, T = g.people.time; this.wild = T; if (this.force.k) return; for (const q of this.men) if (q !== p && this.fit(q) && !q.foe && dist2(q.x, q.z, g.player.x, g.player.z) < 90) g.after(.3+Math.random()*.7, () => { if (this.fit(q) && !this.scene && q.squad) g.people.fight(q); }); }
   /** every step of an officer who is not in a fight */
   brain(p, dt) {
     const g = this.g, C = this.C, S = p.squad, H = g.heat, P = g.player; if (!S || this.scene?.L.includes(p)) return; if (S.k === 'in') { const e = S.D.door(p.slot&1, at); if (goTo(C, p, e.x, e.z, 4.4, dt, .6)) this.board(p, S); return; } if (S.who !== 'player') { if (S.who) this.fetchStep(p, S, dt); else { p.v = damp(p.v, 0, 8, dt); } return; } if (p.zap !== undefined) { this.zapStep(p, dt); return; }
     if (!H.level) { p.v = damp(p.v, 0, 8, dt); return; } if (this.scene) { p.v = damp(p.v, 0, 8, dt); p.yaw = dampAngle(p.yaw, Math.atan2(P.x-p.x, P.z-p.z), 6, dt); return; } if (!H.seen) { this.look(p, dt); return; }
     const T = g.people.time, c = P.car?.v, X = c ? c.x : P.x, Z = c ? c.z : P.z, dx = X-p.x, dz = Z-p.z, d = Math.hypot(dx, dz) || 1, L = this.law; if (T > this.sh && T > p.shout && d < 24 && p.d2 < 40*40) { this.sh = T+3.2+Math.random()*2.5; p.shout = T+7; C.line(p, d < 3.2 ? 'pol_arrest' : g.rally?.on && d > 9 && g.crowd?.near2?.(p.x, p.z, 25) ? 'pol_mega' : L.kit === 'unit' && Math.random() < .6 ? 'pol_yasam' : 'pol_chase', 'player', { must:true, loud:d < 3.2 ? 'normal' : 'loud' }); }
     if (c) { if (c.speed > 2.4) { p.v = damp(p.v, 0, 8, dt); p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 8, dt); return; } const s = p.slot&1 ? -1 : 1, w = c.model.wid/2+.55; if (goTo(C, p, c.x+c.rx*w*s+c.fx*.3, c.z+c.rz*w*s+c.fz*.3, 5, dt, .5)) p.yaw = dampAngle(p.yaw, Math.atan2(-c.rx*s, -c.rz*s), 10, dt); return; }
-    if (/t/.test(L.tools) && d > 2.3 && d < 7.6 && T > this.zapT && !P.hero.rag && !P.up && (P.speed > 2.6 || T-this.wild < 9 || H.level > 2) && this.free(p.x, p.y+1.4, p.z, P.x, P.y+1.1, P.z)) { this.zapT = T+6+Math.random()*4; p.zap = 0; p.shot = false; C.arms.hold(p, C.arms.thing('taser')); p.anim().layer('gun', 'aim_pistol', { mask:'upper', fade:.12 }); return; }
-    if (d < 1.7 && P.speed > 3.4 && H.level > 1 && T > (p.tack || 0)) { p.tack = T+1.5; if (Math.random() < .5) { P.fall([P.vx*.7+dx/d*1.2, .7, P.vz*.7+dz/d*1.2], 2, [dz/d*2, 0, -dx/d*2]); p.act('stumble', { once:true, fade:.1, next:'loco' }); C.play('hit.heavy.body', P.f, .5); return; } }
+    if (this.force.act(p, d, dx, dz, dt)) return;
+    if (/t/.test(L.tools) && !this.force.up && d > 2.3 && d < 7.6 && T > this.zapT && !P.hero.rag && !P.up && (P.speed > 2.6 || T-this.wild < 9 || H.level > 2) && this.free(p.x, p.y+1.4, p.z, P.x, P.y+1.1, P.z)) { this.zapT = T+6+Math.random()*4; p.zap = 0; p.shot = false; C.arms.hold(p, C.arms.thing('taser')); p.anim().layer('gun', 'aim_pistol', { mask:'upper', fade:.12 }); return; }
+    if (d < 1.7 && P.speed > 3.4 && H.level > 1 && T > (p.tack || 0) && !this.force.up) { p.tack = T+1.5; if (Math.random() < .5) { P.fall([P.vx*.7+dx/d*1.2, .7, P.vz*.7+dz/d*1.2], 2, [dz/d*2, 0, -dx/d*2]); p.act('stumble', { once:true, fade:.1, next:'loco' }); C.play('hit.heavy.body', P.f, .5); return; } }
     if (d > 6) goTo(C, p, P.x, P.z, 5.2, dt, 1.2); else { const a = p.slot*2.1, r = 1.15; if (goTo(C, p, P.x+Math.sin(a)*r, P.z+Math.cos(a)*r, P.speed > 2.5 ? 5.2 : 3, dt, .45) || d < 1.3) p.yaw = dampAngle(p.yaw, Math.atan2(dx, dz), 9, dt); }
   }
   /** nobody knows where the player is: walk about in the area and look */
@@ -103,14 +107,17 @@ export class Police {
   }
   /** everything stops: hands up, handcuffs, the way to the car; the first level is only a ticket */
   arrest(why) {
-    const g = this.g, P = g.player, H = g.heat, C = this.C; if (this.scene || !P.alive) return false; const wheels = !!P.car || g.time-(P.outT ?? -99) < 9; if (P.car) P.leaveNow(); const L = this.men.filter(p => this.fit(p)).sort((a, b) => dist2(a.x, a.z, P.x, P.z)-dist2(b.x, b.z, P.x, P.z)).slice(0, 2); for (const p of [...g.people.list]) if (p.foe === P.f) g.people.calm(p); for (const p of L) { p.zap = undefined; if (p.f?.item) C.arms.hold(p, null); p.anim().layer('gun', null); p.v = 0; } P.f.end(); P.f.stun = 0; P.aiming = false; C.arms.wheel.shut(); if (C.arms.cur) C.arms.equip(null);
+    const g = this.g, P = g.player, H = g.heat, C = this.C; if (this.scene || !P.alive) return false; this.force.over(); this.force.lay(); const wheels = !!P.car || g.time-(P.outT ?? -99) < 9; if (P.car) P.leaveNow(); const L = this.men.filter(p => this.fit(p)).sort((a, b) => dist2(a.x, a.z, P.x, P.z)-dist2(b.x, b.z, P.x, P.z)).slice(0, 2); for (const p of [...g.people.list]) if (p.foe === P.f) g.people.calm(p); for (const p of L) { p.zap = undefined; if (p.f?.item) C.arms.hold(p, null); p.anim().layer('gun', null); p.v = 0; } P.f.end(); P.f.stun = 0; P.aiming = false; C.arms.wheel.shut(); if (C.arms.cur) C.arms.equip(null);
     this.scene = { k:'wait', t:0, all:0, lvl:Math.max(1, H.level), L, why, wheels, car:null }; P.held = dt => this.play(dt); return true;
   }
+  /** a shot among thousands: before the second one there are five people on top of him, and it is dark */
+  floor(why) { const P = this.g.player; if (!this.arrest(why)) return; const E = this.scene; E.k = 'floor'; E.lvl = 5; this.C.play('hit.heavy.body', P.f, .6); if (!P.hero.rag && !P.up) P.fall([P.vx*.4+Math.sin(P.yaw)*1.6, .5, P.vz*.4+Math.cos(P.yaw)*1.6], 2, [0, 0, 0]); }
   /** the scene, step by step; the keys do nothing but skip it */
   play(dt) {
     const g = this.g, E = this.scene, P = g.player, C = this.C, A = P.hero.an, I = g.input; if (!E) { P.held = null; return; } P.vx = P.vz = 0; E.t += dt; E.all += dt; const [a, b] = E.L, s = Math.sin(P.yaw), c = Math.cos(P.yaw), go = (p, l, f, v = 2.2, near = .12) => { if (!p || p.gone) return true; const ok = goTo(C, p, P.x+c*l+s*f, P.z-s*l+c*f, v, dt, near); return ok; }, look = p => { if (p) { p.v = damp(p.v, 0, 10, dt); p.yaw = dampAngle(p.yaw, Math.atan2(P.x-p.x, P.z-p.z), 9, dt); } }, step = k => { E.k = k; E.t = 0; };
     if (E.all > .8 && (I.press('use') || I.press('enter') || I.press('jump') || I.press('hit')) && E.k !== 'dark' && E.lvl > 1) step('dark');
     switch (E.k) {
+      case 'floor': look(a); look(b); if (E.t > 1.3) step('dark'); return;
       case 'wait': if (E.lvl === 1) { if (a) P.yaw = dampAngle(P.yaw, Math.atan2(a.x-P.x, a.z-P.z), 7, dt); go(a, 0, 1.05); look(b); if (E.t > 1.1) { C.line(a, E.wheels ? 'pol_stop' : 'pol_fine', 'player', { must:true }); a?.act('phone_text', { fade:.25 }); step('ticket'); } return; } A.play('hands_up', { fade:.25 }); C.line(a, 'pol_arrest', 'player', { must:true }); this.C.play('police.whistle', a?.f || P.f, .4); step(E.lvl > 2 ? 'kneel' : 'near'); return;
       case 'ticket': look(a); look(b); if (E.t > 2.6) { const B = BAIL[1], n = Math.min(B.min, P.money ?? 0); P.money = Math.max(0, (P.money ?? 0)-n); g.hud.toast(tr(any(TICKETS), { n:B.min.toLocaleString('en-US') }), 6500); a?.gesture?.('give'); a?.act(null, { fade:.3 }); C.play('ui.cash', null, .5); this.scene = null; P.held = null; g.emit('fined', { n, x:P.x, z:P.z, who:a }); g.emit('event', { kind:'fine', x:P.x, z:P.z, who:a, to:'player', k:.3, tags:['police'] }); g.heat.clear('ticket'); } return;
       case 'kneel': if (E.t < .5) return; if (!E.kn) { E.kn = true; A.play('kneel_down', { fade:.25, next:'kneel_surrender' }); } go(a, 0, -.62, 2.4); look(b); if (E.t > 2.2) step('cuff'); return;
@@ -122,7 +129,7 @@ export class Police {
   }
   /** out on bail: money, tools and some hours are gone */
   station(E) {
-    const g = this.g, P = g.player, B = BAIL[E.lvl], m = P.money ?? 0, n = Math.round(clamp(m*B.share, B.min, B.max)/50)*50; for (const p of E.L) p?.act?.(null); this.scene = null; P.held = null; P.hero.an.loco(0); const own = g.missions?.onDown?.('busted'); P.revive(Math.max(P.health, 60)); const armed = this.C.arms.any; this.C.arms.lose(); g.heat.clear('busted');
+    const g = this.g, P = g.player; if (g.rally?.fled) g.rally.to('home'); const B = BAIL[E.lvl], m = P.money ?? 0, n = Math.round(clamp(m*B.share, B.min, B.max)/50)*50; for (const p of E.L) p?.act?.(null); this.scene = null; P.held = null; P.hero.an.loco(0); const own = g.missions?.onDown?.('busted'); P.revive(Math.max(P.health, 60)); const armed = this.C.arms.any; this.C.arms.lose(); g.heat.clear('busted');
     if (!own) { const Q = PLACES.station; P.place(Q[0], Q[1], Q[2]); g.rig.yaw = Q[2]; g.rig.pitch = .06; g.rig.cut(); g.phys.focus([P.pos]); if (!g.rally?.on) g.sky.set((g.sky.hours+(E.lvl > 2 ? 5 : 2))%24, g.sky.weather); P.money = Math.max(0, m-n); g.hud.title(tr(WORDS.busted), tr(WORDS.station), 3400); g.after(1.8, () => { g.hud.toast(tr(any(FINES), { n:n.toLocaleString('en-US') }), 7000); if (armed) g.hud.toast(tr(NOTE.taken), 6000); }); } g.emit('respawn', { why:'busted' });
   }
   // ------------------------------------------------------------------ somebody else is taken in
@@ -139,7 +146,7 @@ export class Police {
     else if (!H.level && !g.rally?.on && !g.missions?.run && g.people.ok && (this.beat -= dt) <= 0) { this.beat = 25; if (!this.sq.length && g.cars.density > 0) this.send('police', null, { r0:130, r1:260, top:10 }); }
     for (let i = this.sq.length-1; i >= 0; i--) { const S = this.sq[i]; if (S.k === 'post') { S.men = S.men.filter(p => !p.gone && p.squad); if (!H.level || !S.men.length) { for (const p of [...S.men]) this.free1(p); this.sq.splice(i, 1); } continue; } this.squad(S, dt); if (S.k === 'gone') { if (!H.level || !S.men.length) { for (const p of [...S.men]) this.free1(p); this.sq.splice(i, 1); } } }
     for (let i = this.men.length-1; i >= 0; i--) { const p = this.men[i]; if (p.gone || !p.alive || p.wound) { this.men.splice(i, 1); p.keep = false; continue; } const w = p.f; if (p.foe && w && !w.item && p.zap === undefined) { this.C.arms.hold(p, this.C.arms.thing('baton')); if (p.fi) p.fi.skill = Math.max(p.fi.skill, .62); } else if (!p.foe && w?.item?.n === 'baton' && !w.busy) this.C.arms.hold(p, null); if (p.foe && (this.scene || !H.level)) g.people.calm(p); }
-    this.hold(dt); this.wires(dt); if (g.rally?.on && !H.level && !P.car && g.time > (this.gate || 0)) { this.gate = g.time+1.5; for (const p of g.people.near) if (/^police/.test(p.av?.id || '') && !p.squad && !p.foe && !p.rag && p.alive && dist2(p.x, p.z, P.x, P.z) < 16) { if (this.C.line(p, 'pol_barrier', 'player')) this.gate = g.time+40; break; } }
+    this.force.step(dt); this.hold(dt); this.wires(dt); if (g.rally?.on && !H.level && !P.car && g.time > (this.gate || 0)) { this.gate = g.time+1.5; for (const p of g.people.near) if (/^police/.test(p.av?.id || '') && !p.squad && !p.foe && !p.rag && p.alive && dist2(p.x, p.z, P.x, P.z) < 16) { if (this.C.line(p, 'pol_barrier', 'player')) this.gate = g.time+40; break; } }
   }
   blips(B) { const H = this.g.heat; if (!H.level) return; const k = (this.g.time*2)%1 < .5; for (const S of this.sq) if (S.who === 'player' && S.D && S.k !== 'gone') B.push({ x:S.D.x, z:S.D.z, r:7, col:k ? '#2f7dff' : '#ff3a2a' }); for (const p of this.men) if (this.fit(p)) B.push({ x:p.x, z:p.z, r:4, col:'#2f7dff' }); }
 }
