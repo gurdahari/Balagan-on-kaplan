@@ -13,10 +13,12 @@ export function openFront(u, col) {
   side(-w, gx-gw); side(gx+gw, w); bars.push([gx-gw, H-.05, gx+gw, H]); return { z:-.035, H, W:u.W, col, gap:[gx-gw, gx+gw], doors:[], panes, bars, out:[] };
 }
 const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length-1; i < P.length; j = i++) { const a = P[i], b = P[j]; if (a[1] > z !== b[1] > z && x < (b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0]) c = !c; } return c; };
+/** the lower floor reaches out under the street: the house whose outline it is, or the nearer one */
+const side = (x, z) => inside(OUT.A, x, z) ? 'A' : inside(OUT.B, x, z) ? 'B' : Math.hypot(x+1066, z+270) < Math.hypot(x+1004, z+292) ? 'A' : 'B';
 export class CenterIn {
   constructor(C) {
     const g = this.g = C.g; this.C = C; this.t = 0; this.solid = new Map(); this.L = { A:g.landmarks.list.find(l => l.id === 'center_a'), B:g.landmarks.list.find(l => l.id === 'center_b') }; this.place = {}; for (const b of ['A', 'B']) { const q = this.place[b] = this.L[b] && g.inside.places.find(p => p.L === this.L[b]); if (q) { q.busy = () => this.busy(); q.center = this; } }
-    for (const z of g.landmarks.zones) for (const b of ['A', 'B']) if (z.L && z.L === this.L[b] && z.name === 'mall') { const P = OUT[b], low = z.L.h-.9, top = z.L.h+(b === 'A' ? 12.8 : 13.1); z.in = (x, y, zz) => y < top && inside(P, x, zz) || y < low; }
+    for (const z of g.landmarks.zones) for (const b of ['A', 'B']) if (z.L && z.L === this.L[b] && z.name === 'mall') { const P = OUT[b], low = z.L.h-.9, top = z.L.h+(b === 'A' ? 12.8 : 13.1); z.in = (x, y, zz) => y < top && inside(P, x, zz) || y < low && side(x, zz) === b; }
     // the shops as rooms
     const F = g.rooms.plan; for (const u of C.units) {
       if (!u.open || !this.L[u.b]) continue; const c = Math.cos(u.yaw), s = Math.sin(u.yaw), B = this['B'+u.b] ||= { id:9e6+(u.b === 'A' ? 1e5 : 2e5), gf:4.45, fh:4.45, y0:0, rings:[], mall:true }, G = { mall:u, o:{ name:'mall', t:0 }, B }, F0 = openFront(u, C.frame(u));

@@ -27,9 +27,9 @@ export async function unpack(d) { const out = {}; if (d.z) await unsqueeze(d, ou
 async function unsqueeze(d, out) {
   const raw = new Uint8Array(await new Response(new Blob([b64(d.z)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); let t0 = performance.now();
   for (const k in d.bufs) { const b = d.bufs[k], T = DT[b.t], w = T.BYTES_PER_ELEMENT, n = b.n/w, s = raw.subarray(b.o, b.o+b.n), D = b.d; let a;
-    if (w === 1) { a = new Uint8Array(s); if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
-    else if (w === 2) { a = new Uint16Array(n); for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8; if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
-    else { a = new Uint32Array(n); const n2 = n*2, n3 = n*3; for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8 | s[n2+i] << 16 | s[n3+i] << 24; if (D) for (let i = D; i < n; i++) a[i] += a[i-D]; }
+    if (w === 1) a = new Uint8Array(s); else if (w === 2) { a = new Uint16Array(n); for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8; } else { a = new Uint32Array(n); const n2 = n*2, n3 = n*3; for (let i = 0; i < n; i++) a[i] = s[i] | s[n+i] << 8 | s[n2+i] << 16 | s[n3+i] << 24; }
+    if (b.z) for (let i = 0; i < n; i++) { const v = a[i], x = v >>> 1 ^ -(v&1); a[i] = D && i >= D ? x+a[i-D] : x; } else if (D) for (let i = D; i < n; i++) a[i] += a[i-D];
+    if (b.c) { const C = b.c, r = new a.constructor(n); for (let c = 0, i = 0; c < C; c++) for (let j = c; j < n; j += C) r[j] = a[i++]; a = r; } if (b.q) { const I = new Int32Array(a.buffer), f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = I[i]/b.q; a = f; }
     out[k] = new T(a.buffer); out[k].shape = b.s; if (performance.now()-t0 > 24) { await new Promise(r => setTimeout(r, 0)); t0 = performance.now(); } }
 }
 const picture = (b, opt) => createImageBitmap(b, { premultiplyAlpha:'none', colorSpaceConversion:'none', ...opt });
