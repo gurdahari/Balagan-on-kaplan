@@ -76,8 +76,8 @@ class By {
 class Come {
   constructor(E, m, C) { this.E = E; this.m = m; this.C = C || null; this.k = 'way'; this.end = E.H.T+110; this.flow = E.flow; const G = { x:E.d.x+E.d.nx*.6, z:E.d.z+E.d.nz*.6, on:true, flow:E.flow }; if (C) { C.visit?.drop(); C.visit = this; C.goal = G; C.plan = null; } else m[0].goal = G; E.way.push(this); }
   check(T) {
-    const E = this.E; if (this.k !== 'way') return false; for (const p of this.m) if (p.gone || !p.alive || p.rag || p.foe) { this.drop(); return false; } if (T > this.end || E.over) { this.drop(); return false; } let ok = false;
-    for (const p of this.m) { if (this.C ? this.C.busy(p) : p.brain || p.own || p.home || p.state !== 'walk') return false; const d = dist2(p.x, p.z, E.d.x, E.d.z); if (d < 9 || d < E.r2 && !p.edge?.t && this.sees(p)) ok = true; } if (!ok) return false; this.k = 'in'; this.off(); if (this.C) { this.C.visit = null; this.C.end(); } for (const p of this.m) { p.goal = null; E.take(p); } return true;
+    const E = this.E; if (this.k !== 'way') return false; for (const p of this.m) if (p.gone || !p.alive || p.rag || p.foe) { this.drop(); return false; } if (T > this.end || E.over) { this.drop(); return false; } let ok = false, all = true;
+    for (const p of this.m) { if (this.C ? this.C.busy(p) : p.brain || p.own || p.home || p.state !== 'walk') return false; const d = dist2(p.x, p.z, E.d.x, E.d.z), s = d < 9 || d < E.r2 && !p.edge?.t && this.sees(p); if (s) ok = true; else if (d > 30 || !this.sees(p)) all = false; } if (!ok || !all) return false; this.k = 'in'; this.off(); if (this.C) { this.C.visit = null; this.C.end(); } for (const p of this.m) { p.goal = null; E.take(p); } return true;
   }
   sees(p) { const d = this.E.d, dx = d.x+d.nx*.5-p.x, dz = d.z+d.nz*.5-p.z, D = Math.hypot(dx, dz) || 1; return this.E.H.g.phys.cast(p.x, (p.y ?? d.y)+1, p.z, dx/D, 0, dz/D, D-.3, GR.cam) === Infinity; }
   off() { const i = this.E.way.indexOf(this); if (i >= 0) this.E.way.splice(i, 1); }

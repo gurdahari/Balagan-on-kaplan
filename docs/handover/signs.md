@@ -9,7 +9,7 @@ What stands on a front, where it comes from and how to change it. Rules about br
 | table of the real brands and known single places: kind of sign, colours, mark, frame, inside | `tools/map/brands.tsv` -> `game/data/brands.js` (`today`; never edit the .js by hand) |
 | marks | `tools/map/logos/*` -> `game/assets/tex/brands.webp` + `brands.json`; one cell per mark: colours, and in alpha the distance to the edge (`tools/signs/mark.py`, .5 = edge, 6 px margin) |
 | drawing of signs | `game/js/world/signs.js` |
-| which shop gets which front of glass, where the board hangs | `game/js/world/buildings.js`: `INSIDE`, `BRANDED`, `shopSigns()`, `around()` |
+| which shop gets which front, where the board hangs | `game/js/world/buildings.js`: `fronts()`, `shopSigns()`, `around()`; fronts from recipes and the 23 ordinary kinds: `docs/handover/places.md` (`INSIDE`, `BRANDED` = only where such a front has no room) |
 | fronts of the kit | `tools/facades/kit_door.py`: `shop_glass_a` things for the house, `_b` clothes, `_f` food over a counter, `_m` white shelves (market, pharmacy, phones), `shop_wood` small cafe |
 | opening hours, notices, large words on the glass | `game/data/windows.js`; the hours come from `HOURS` in `data/rooms.js`, so the sticker and the door agree |
 | logo files without a browser | `tools/signs/svg.py` (`draw(file, width, {'': colour})`) |
@@ -26,8 +26,7 @@ A board of a brand may reach .5 m over the ceiling of the ground floor when no b
 
 * `game/data/wallsigns.js` (`WALLS`): names of houses along the edge of the roof: London Ministore (both streets), Beit Sokolov, Beit Lessin, ZOA house, Cinema Hotel. Key = municipal number of the building.
 * `game/js/world/sculptures.js`: works of art that everybody knows, at their point of the map (`REAL`); so far the fountain of Yaacov Agam on Dizengoff Square. The other points of the kind `artwork` get an abstract sculpture.
-* `game/data/fronts.js` holds only fronts whose look is known. Places without an own front keep the sign after their trade: Dizengoff 75 outside the Center, King George 36, Carlebach 27, Ibn Gabirol 24, HaArbaa 7.
-* Real colours for about 95 of them could come from the shops' own pages, but the network settings of these sessions refuse the hosts (31 December, 403 from the proxy). List of street, number, name, trade, host: `tools/signs/own_pages.tsv`. With access: front page, `theme-color`, logo, then one line in `fronts.js` with "seen".
+* A single place without a recipe (`places.md`) and without a logo on a street sheet (`tools/signs/street.py`) carries its real name in plain letters, in the way of its kind of front. The older list `data/fronts.js`, written from memory, is gone.
 
 ## Readable from far, calm in motion (31 December)
 

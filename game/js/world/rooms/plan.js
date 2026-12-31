@@ -18,9 +18,11 @@ export const FRONT = new Proxy({
 // the same front of glass with another painted room behind it: food over a counter, goods on white shelves
 FRONT.shop_glass_f = { ...FRONT.shop_glass_b, col:'#26282a' }; FRONT.shop_glass_c = FRONT.shop_glass_f; FRONT.shop_glass_m = FRONT.shop_glass_e = { ...FRONT.shop_glass_b, col:'#d3d4d2' };
 /** boxes of the painted room alone, for fronts whose painted room reaches into the real one of a neighbour around the corner */
-export const hull = n => FRONT[n].out.slice(0, FRONT[n].place ? 6 : 24);
+export const hull = n => FRONT[n] ? FRONT[n].out.slice(0, FRONT[n].place ? 6 : 24) : front(n)?.hull || [];
+/** does this part have a painted room behind it (some fronts have only windows, no door)? */
+export const painted = n => !!(FRONT[n] || front(n));
 /** does the painted room behind gate G reach into the room of plan p? */
-export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c = Math.cos(yaw), s = Math.sin(yaw); for (const u of [-1.55, 0, 1.55]) for (const v of [-.2, -1.4, -2.75]) a.push(into(p, G.x+u*c+v*s, p.y, G.z-u*s+v*c)); return a.some(q => Math.abs(q[0]) < p.w/2+.05 && q[2] < 0 && q[2] > -p.d-.05); };
+export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c = Math.cos(yaw), s = Math.sin(yaw), w = G.o.name.startsWith('shop_') && G.w > 3.4 ? G.w/2-.1 : 1.55; for (const u of w > 1.7 ? [-w, -w/2, 0, w/2, w] : [-1.55, 0, 1.55]) for (const v of [-.2, -1.4, -2.75]) a.push(into(p, G.x+u*c+v*s, p.y, G.z-u*s+v*c)); return a.some(q => Math.abs(q[0]) < p.w/2+.05 && q[2] < 0 && q[2] > -p.d-.05); };
 /** frames of the front, painted per shop (facades.js uses the same list) */
 export const FRAMES = [[.20,.21,.22],[.86,.86,.84],[.30,.19,.12],[.12,.26,.22],[.42,.13,.10]];
 export class Plan {
@@ -72,7 +74,7 @@ export class Plan {
     if (!best) return null; const { o, w, d, nx, nz } = best, yaw = Math.atan2(nx, nz); return { yaw, c:Math.cos(yaw), s:Math.sin(yaw), x:o[0], z:o[1], w, d, want:d, h:clamp(B.fh-.28, 2.6, 3.3), y:B.y0+B.gf+(n-1)*B.fh+.02, holes:[], nx, nz };
   }
   /** edges of the house seen from the middle of a front: [u0, v0, u1, v1], u along the wall, v into the house */
-  edges(B, x, z, nx, nz) { const out = []; for (const R of B.rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i+1)%R.length], U = p => (p[0]-x)*nz-(p[1]-z)*nx, V = p => -(p[0]-x)*nx-(p[1]-z)*nz; out.push([U(a), V(a), U(b), V(b)]); } return out; }
+  edges(B, x, z, nx, nz) { const out = []; for (const R of B.arc ? [B.arc.core, ...B.rings.slice(1)] : B.rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i+1)%R.length], U = p => (p[0]-x)*nz-(p[1]-z)*nx, V = p => -(p[0]-x)*nx-(p[1]-z)*nz; out.push([U(a), V(a), U(b), V(b)]); } return out; }
   /** how deep a room between x0 and x1 can be */
   reach(L, x0, x1, skin = .12) { let m = 40; const e = .03; for (const [a, b, c, d] of L) { let t0 = 0, t1 = 1; const du = c-a; if (Math.abs(du) < 1e-6) { if (a < x0+e || a > x1-e) continue; } else { const p = (x0+e-a)/du, q = (x1-e-a)/du; t0 = Math.max(0, Math.min(p, q)); t1 = Math.min(1, Math.max(p, q)); if (t0 >= t1) continue; } const v0 = b+(d-b)*t0, v1 = b+(d-b)*t1, lo = Math.min(v0, v1), up = Math.max(v0, v1); if (up < skin) continue; m = Math.min(m, Math.max(0, lo)); } return m; }
 }

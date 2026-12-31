@@ -1,6 +1,7 @@
 // Lane graph (cars), pedestrian graph and traffic lights, decoded from the city pack.
 import { clamp, dist2, rng, hash } from '../core/util.js';
 import { TIMES } from '../../data/signals.js';
+import { POINTS, LINES, LINKS } from '../../data/arcade_ways.js';
 const dir = (a, b) => Math.atan2(b[0]-a[0], b[2]-a[2]), far = (a, b) => Math.hypot(a[0]-b[0], a[2]-b[2]);
 /** the drawn map runs through the middle of some crossings and back again: such a hook of a few metres is cut off, a car cannot turn on the spot */
 const tidy = (P, rel) => { let n = 0; for (let i = 1; i < P.length-1; i++) { const t = dir(P[i], P[i+1])-dir(P[i-1], P[i]); if (Math.abs(Math.atan2(Math.sin(t), Math.cos(t))) > 1.75 && Math.min(far(P[i-1], P[i]), far(P[i], P[i+1])) < 9) { P.splice(i, 1); rel.splice(i, 1); n++; i = Math.max(0, i-2); } } return n; };
@@ -18,6 +19,11 @@ export class Graph {
     // pedestrians
     this.pn = []; for (let i = 0; i < b.pn.length; i += 2) this.pn.push({ x:b.pn[i]/20, z:-b.pn[i+1]/20, e:[] }); for (let i = 0; i < b.pe.length; i += 4) { const [p, q, t, s] = b.pe.subarray(i, i+4); this.pn[p].e.push({ to:q, t, s }); this.pn[q].e.push({ to:p, t, s }); }
     this.pcell = new Map(); this.pn.forEach((n, i) => { const k = this.key(n.x, n.z); (this.pcell.get(k) || this.pcell.set(k, []).get(k)).push(i); });
+    { // through the passages under the houses (tools/map/arcade_ways.mjs)
+      const n0 = this.pn.length, add = (a, c) => { this.pn[a].e.push({ to:c, t:0, s:-1 }); this.pn[c].e.push({ to:a, t:0, s:-1 }); }, at = (x, z) => { let m = -1, d = 2; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of this.pcell.get(this.key(x+i*32, z+j*32)) || []) if (n < n0) { const e = Math.hypot(this.pn[n].x-x, this.pn[n].z-z); if (e < d) { d = e; m = n; } } return m; };
+      for (let i = 0; i < POINTS.length; i += 2) { const x = POINTS[i]/10, z = POINTS[i+1]/10, k = this.key(x, z); this.pn.push({ x, z, e:[] }); (this.pcell.get(k) || this.pcell.set(k, []).get(k)).push(this.pn.length-1); }
+      for (let i = 0; i < LINES.length; i += 2) add(n0+LINES[i], n0+LINES[i+1]); for (let i = 0; i < LINKS.length; i += 3) { const n = at(LINKS[i+1]/10, LINKS[i+2]/10); if (n >= 0) add(n0+LINKS[i], n); }
+    }
     this.xw = []; for (let i = 0; i < b.xw.length; i += 5) this.xw.push({ x:b.xw[i], z:-b.xw[i+1], a:b.xw[i+2], w:b.xw[i+3], d:b.xw[i+4], busy:0 });
     this.time = 0;
   }

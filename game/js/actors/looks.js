@@ -5,7 +5,7 @@ import { KINDS, TOPS, CUTS, SKINS as SHARE, BRANDS, WIGS, AS, AT } from '../../d
 const lin = v => (v /= 255) <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4, lum = c => c[0]*.2126+c[1]*.7152+c[2]*.0722;
 /** hair, by number (K.hair): 0 = as in the picture */
 export const HAIR = { own:0, black:1, dark:2, brown:3, chestnut:4, light:5, fair:6, blond:7, ginger:8, pepper:9, grey:10, white:11, platinum:12, wine:13, pink:14, blue:15 };
-const HAIRS = [[0,0,0], [21,18,17], [42,30,23], [70,49,35], [90,54,36], [120,91,65], [147,115,79], [188,154,106], [148,76,40], [66,63,61], [120,117,113], [192,189,183], [205,187,150], [92,30,34], [152,108,116], [86,101,118]].map((c, i) => { const l = c.map(lin); return [...l, i ? .90-.55*Math.sqrt(lum(l)) : 0]; }); // fourth number: contrast between the strands, light hair has less
+const HAIRS = [[0,0,0], [50,46,45], [64,49,39], [76,54,40], [90,54,36], [120,91,65], [147,115,79], [184,151,104], [148,76,40], [72,69,67], [120,117,113], [174,171,165], [184,167,134], [92,30,34], [152,108,116], [86,101,118]].map((c, i) => { const l = c.map(lin); return [...l, i ? .95-.45*Math.sqrt(lum(l)) : 0]; }); // fourth number: contrast between the strands, light hair has less. No hair is black (3 % of the light come back) and none is paper (white: the brightest strand 57 %)
 /** colours of trousers, by number: 0 = as in the picture */
 export const CLOTH = { own:0, denim:1, light:2, black:3, coal:4, grey:5, beige:6, sand:7, olive:8, navy:9, brown:10, white:11, wine:12, slate:13, green:14, rust:15 };
 const CLOTHS = [[0,0,0], [54,65,86], [108,126,146], [20,20,23], [50,52,57], [112,114,117], [168,148,118], [136,121,94], [72,75,54], [27,33,48], [84,60,42], [214,212,204], [104,28,40], [96,112,130], [38,60,46], [150,78,48]].map(c => [...c.map(lin), 0]);
@@ -86,6 +86,7 @@ vec3 shoe(int k,float q,inout float skin){ float g=min(pow(q,.55),1.7),x=abs(vBp
   vec3 c=k==1||k==7?vec3(.62,.61,.58):k==2?vec3(.017):k==3?vec3(.16,.165,.17):k==4?vec3(.075,.040,.022):k==8?vec3(.42,.34,.24):k==9?vec3(.022,.035,.08):vec3(.30,.03,.03); if(k!=4&&vBp.y<.024) return vec3(.55,.54,.50)*(k==2?.10:1.); if(k==4&&abs(vBp.z+.02)<.022&&vBp.y>.05) return vec3(.02)*g; return c*g; }
 // tattoos: 1 the right forearm, 2 the left arm, 3 both
 void ink(inout vec3 c,int k){ float fem=step(15.5,mod(vS.w,32.)); vec4 a=armAt(vBp,fem); if(a.y<-.11||a.x<(k==1?.235:.045)||a.x>.40||k==1&&vBp.x>0.||k==2&&vBp.x<0.) return; vec2 u=vec2(atan(vBp.z-a.w,a.y-a.z)*.15915+.5,(a.x-.045)/.36); vec4 q=textureLod(uAv,vec3((float(vBp.x>0.?2:3)+u.x)*.25,u.y*.5,uHl.z+3.),clamp(log2(max(length(dFdx(vBp)),length(dFdy(vBp)))*850.),0.,5.)); c=mix(c,c*vec3(.10,.13,.15),q.a*.85*smoothstep(.40,.385,a.x)); }
+float gHr=0.; // hair painted on a head: how much its strands shine
 vec3 figure(vec4 tx,out float skin,out float hair,out float m){
   vec3 c=tx.rgb; float L=dot(c,LU),q=L/max(vK.w,.003); skin=0.; hair=0.; m=0.; int hk=int(mod(vS.w,16.)+.5),zz=int(vU.z+.5),lg=(zz>>15)&7,fo=(zz>>18)&15;
 #ifdef BAKE
@@ -107,14 +108,19 @@ vec3 figure(vec4 tx,out float skin,out float hair,out float m){
   else if(vPt==0.){ skin=1.; c*=vS.rgb; int k=(int(vU.w+.5)>>14)&3; if(k>0) ink(c,k); }
   else if(vPt==4.){ hair=1.; c=hk>0?dyed(hk,q,vBu*vec2(2.,1.28),step(15.5,mod(vS.w,32.))*.8*smoothstep(1.605,1.665,vBy)):c*(.7+.5*vS.x); }
   else if(vPt==7.){
-    vec2 u=vec2(vBu.x*2.-(vBu.x<.5?0.:1.),vBu.y*1.28); float h=clamp((1.-tx.a)*2.684,0.,1.); vec4 rg=texture(uMo,vec3(u,4.)); int a=int(vU.x+.5),b=int(vU.y+.5),hd=a&63,ba=(a>>8)&3,si=(a>>10)&3,bd=(a>>12)&7,bc=(a>>15)&3; float ag=float(b&15)/15.,nz=h21(floor(u*vec2(640.,500.))),fem=step(15.5,mod(vS.w,32.)); vec3 sk=c*vS.rgb;
+    vec2 u=vec2(vBu.x*2.-(vBu.x<.5?0.:1.),vBu.y*1.28); float h=clamp((1.-tx.a)*2.684,0.,1.); vec4 rg=texture(uMo,vec3(u,4.)); int a=int(vU.x+.5),b=int(vU.y+.5),hd=a&63,ba=(a>>8)&3,si=(a>>10)&3,bd=(a>>12)&7,bc=(a>>15)&3,cu=(a>>19)&3; float ag=float(b&15)/15.,fem=step(15.5,mod(vS.w,32.)); vec3 sk=c*vS.rgb;
     if(hd>0&&u.y>.76){ int ly=int(vS.w*.03125+.001); vec3 own=texture(uAv,vec3(.5+u.x*.5,vBu.y,float(ly))).rgb; sk=mix(sk,own*vS.rgb*texelFetch(uLy,ivec2(63+hd,0),0).rgb/max(texelFetch(uLy,ivec2(ly,0),0).rgb,vec3(.02)),smoothstep(.77,.86,u.y)); h*=1.-smoothstep(.80,.88,u.y); } // the neck stays the own one
     if(ag>0.) sk*=pow(texture(uAv,vec3(u.x*.5+.5*fem,vBu.y,uHl.x)).rgb*4.67,vec3(ag*1.2*(1.-smoothstep(.80,.92,u.y))));
-    float gone=ba>0?smoothstep(-.08,.08,rg.r+(nz-.5)*.12-(ba==1?.80:ba==2?.42:-1.)):0.; if(si>0) gone=max(gone,si==3?.62:(1.-smoothstep(.12,.50,rg.r))*(si==1?.45:.82)*(.8+.4*nz)); gone*=rg.a;
-    { float bk=smoothstep(.28,.31,abs(u.x-.5)),t=u.y+.05*(nz-.5); if(si>1) gone=max(gone,bk*.96*(si==2?smoothstep(.34,.54,t):smoothstep(.42,.60,t))); else if(si+ba>0) gone=max(gone,bk*(1.-rg.a)*smoothstep(.56,.68,t)); else if(hk>13) gone=max(gone,bk*(1.-rg.a)*smoothstep(.62,.72,t)); } // behind the ear and down the neck: shaved sides fade out, colour stops at the hair line
-    if(gone>0.) sk=mix(sk,vS.rgb*texelFetch(uLy,ivec2(hd>0?63+hd:int(vK.z+.5),0),0).rgb*(.88+.14*nz)*(1.-.10*ag),h*gone);
-    bool brow=u.y<.392&&u.y>.262&&abs(u.x-.5)<.20&&rg.a<.6; int bk=brow&&hk>11?(hk==12?6:2):hk; h*=1.-gone; c=mix(sk,hk>0?dyed(bk,brow?min(q,1.):q,u,smoothstep(.33,.47,u.y)):c,h); hair=h; int cu=(a>>19)&3; if(cu>0&&h>.02){ float w=vn(u*vec2(118.,96.)+vn(u*vec2(60.,52.))*2.2); w=abs(w*2.-1.); c*=mix(1.,.42+1.10*w,h*min(rg.a*1.5,1.)*(.5+.17*float(cu))); } else if(h>.02) c*=mix(1.,.80+.40*vn(u*vec2(330.,34.)),h*step(.02,rg.a));
-    if(bd>0){ vec4 bt=texture(uAv,vec3(u.x*.5,vBu.y,uHl.y)); float v=clamp((bt.a-.4)*1.667,0.,1.),st=bt.r*4.67; v*=bd==1?.30+.34*step(.45,nz):bd==2?rg.b*(1.-smoothstep(.60,.64,u.y)):bd==3?rg.b:1.; int k=bc==1?10:bc==2?11:hk>0?(hk>11?2:hk):2; c=mix(c,hairCol(k,st),v); hair=max(hair,v); }
+    // bald = hairs are missing (the crown first), cut = they are clipped short and the skin shines through everywhere: the sides, or all; behind the ear and down the neck clipped sides fade out and colour stops at the hair line
+    float gone=ba>0?smoothstep(-.10,.10,rg.r-(ba==1?.80:ba==2?.42:-1.))*smoothstep(.02,.25,rg.a):0.,cut=si==3?.22:si>0?(1.-smoothstep(.12,.50,rg.r))*(si==1?.30:.58)*smoothstep(.02,.25,rg.a):0.;
+    { float bk=smoothstep(.28,.31,abs(u.x-.5)),t=u.y; if(si>1) cut=max(cut,bk*(si==2?smoothstep(.34,.54,t):smoothstep(.42,.60,t))); else if(si+ba>0) gone=max(gone,bk*(1.-rg.a)*smoothstep(.56,.68,t)); else if(hk>13) gone=max(gone,bk*(1.-rg.a)*smoothstep(.62,.72,t)); }
+    // single hairs, one picture for all heads: long ones on its left half, short ones on the right. n = the order in which they fall out, st = light and shade between them. So a thin place shows skin between hairs, and every edge ends in them
+    bool brow=u.y<.392&&u.y>.262&&abs(u.x-.5)<.20&&rg.a<.6,be=rg.a<.3&&u.y>.42&&!brow,own=hd==0||texelFetch(uLy,ivec2(63+hd,1),0).z<.5; vec4 sn=textureGrad(uAv,vec3(u.x*.5+((be?bd<2||bd==4:cut>.2)?.5:0.),vBu.y,uHl.y),dFdx(vBu),dFdy(vBu)); float n=clamp((sn.a-.4)*1.667,0.,1.),st=sn.r*4.67,w=.26; if(sn.a<.3){ n=.5; st=1.; }
+    // skin between hairs lies in their shade (sk)
+    if(own){ if(!brow){ sk=mix(sk,vS.rgb*texelFetch(uLy,ivec2(hd>0?63+hd:int(vK.z+.5),0),0).rgb,h); q=mix(1.,q,h); h=clamp((1.-texture(uAv,vec3(vBu,vK.z),2.5).a)*2.684,0.,1.)*(1.-smoothstep(.80,.88,u.y)*step(.5,float(hd))); } st=mix(1.,st,.55); } // the picture of a figure has hair painted into it and a hard border
+    h*=1.-gone; if(!brow) sk*=1.-(be?.30:.55)*h; if(be) h=clamp(h*(1.15+.9*(.5-n)),0.,1.); else if(!brow) h=smoothstep(n-w,n+w,h*(1.+2.*w)-w)*clamp(1.-cut*(.5+n),0.,1.); int bk=brow&&hk>10?(hk==11?10:hk==12?6:2):hk; q*=st; c=mix(sk,hk>0?dyed(bk,brow?min(q,1.2):q,u,smoothstep(.33,.47,u.y)):c,h); hair=h; if(cu>0&&h>.02){ float k=vn(u*vec2(118.,96.)+vn(u*vec2(60.,52.))*2.2); k=abs(k*2.-1.); c*=mix(1.,.42+1.10*k,h*min(rg.a*1.5,1.)*(.5+.17*float(cu))); }
+    if(bd>0){ float r=max(rg.g,rg.b),v=bd==2?rg.b*(1.-smoothstep(.60,.64,u.y)):bd==3?rg.b:bd==4?r*.94:r,wb=bd==4?.34:.20; v=bd==1?clamp(r*.42*(1.15+1.2*(.5-n)),0.,1.):smoothstep(n-wb,n+wb,v*(1.+2.*wb)-wb); int k=bc==1?10:bc==2?11:hk>0?(hk>11?2:hk):2; c=mix(c,hairCol(k,st),v); hair=max(hair,v); }
+    gHr=hair*min(st,1.6);
     skin=1.-hair;
   }
   return c;
@@ -186,7 +192,7 @@ const paint = (L, r) => { const c = L[by(L.map(e => e[0]), r())]; return [c[1]/2
 const bareHead = av => ({ hide:/female_adult_08/.test(av.id) ? 0 : 1, vol:0, sides:0, bald:0, curl:0, cut:null });
 /** hair that the figure itself does not have (data/street.js WIGS), or null */
 const wigOf = (K, av, age, o, W, r) => {
-  if (K.brand || covered(av) || av.id.startsWith('police')) return null; const f = av.sex === 'f', on = W.find(w => w[1] === 'head')?.[0] || '', T = WIGS[K.wig || (f ? 'f'+age : 'm'+age)]; if (K.id === 'black') return r() < .7 ? 'm_side' : null;
+  const f = av.sex === 'f', army = /soldier/.test(K.id || ''); if (K.brand || covered(av) || av.id.startsWith('police') || army && !f) return null; const on = W.find(w => w[1] === 'head')?.[0] || '', T = WIGS[K.wig || (army ? 'tied' : f ? 'f'+age : 'm'+age)]; if (K.id === 'black') return r() < .7 ? 'm_side' : null;
   if (!T || /scarf|helmet|kippah|hat_black/.test(on) || o.bald) return null; const dark = o.skin >= 6; let s = 0; const w = T.on.map(([n, v]) => { const c = /curl|afro|locks/.test(n) ? dark ? 2.4 : 1 : dark ? .35 : 1; v *= c; if (on && /bun|afro|m_curls|knot/.test(n) || SKULL.test(av.id) && /adult|knot|bun|low|afro/.test(n) || n === av.id) v = 0; s += v; return v; }); if (!s || r() >= T.p) return null; let t = r()*s; for (let i = 0; i < w.length; i++) if ((t -= w[i]) <= 0) return T.on[i][0]; return null;
 };
 /** x, z = where somebody of a crowd stands (nobody near has the same face); p.fix = the colour of the upper garment is given; o = what is certain */

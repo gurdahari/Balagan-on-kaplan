@@ -6,7 +6,7 @@ import { damp, clamp, dist2, hash, smooth } from '../../core/util.js';
 import { GR } from '../../phys/world.js';
 import { Signs } from '../signs.js';
 import { finish, brand, kindOf } from './brand.js';
-import { Plan, FRONT, out, into, hull, reaches } from './plan.js';
+import { Plan, FRONT, out, into, hull, painted, reaches } from './plan.js';
 import { Make, Ways } from './make.js';
 import { roomMaterials, haloMaterial, goodsReady, LAMPS, FEET } from './mat.js';
 import { KIND } from './kinds.js';
@@ -59,7 +59,7 @@ export class Rooms {
     if (m.words.length && Signs.ok) { const T = new Signs(); for (const [x, y, z, yaw, s, font, H, max, col, st, flat] of m.words) { const q = out(p, x, y, z), P = [q[0], q[1], q[2], yaw+p.yaw, 0]; if (font === null) { T.logo(P, s, 0, 0, H, max, st, col, flat); R.tris += 2; } else { T.text(P, font, s, 0, 0, H, max, col, st); R.tris += s.length*2; } } R.letters = T.build(1).filter(Boolean); for (const q of R.letters) { q.renderOrder = 901; } } yield;
     u.uR.value.set(p.w/2, p.h, p.d, 1); u.uRW.value.setRGB(...m.uRW); u.uRF.value.setRGB(...m.uRF); u.uRC.value.setRGB(...m.uRC); u.uLc.value.setRGB(...m.lampCol); u.uMo.value.y = 1/level(m); const W = m.wins, X = [0, 4, 8].filter(i => i < W.length); u.uWin.value.set(Math.min(...X.map(i => W[i])), Math.max(...X.map(i => W[i+2])), Math.min(...X.map(i => W[i+1])), Math.max(...X.map(i => W[i+3]))); for (let i = 0; i < LAMPS; i++) { const k = i*5; u.uLp.value[i].set(m.lamps[k] || 0, m.lamps[k+2] || 0, i*5 < m.lamps.length ? Math.min(1, m.lamps[k+3]) : 0); } for (const f of u.uFt.value) f.z = 0; R.doors = m.doors; for (let i = 0; i < 10; i++) { const d = m.doors[i]; u.uDoor.value[i].set(d ? d.x : 0, d ? d.z : 0, 0, 0); }
     yield; this.solid(R); this.seats(R); yield; for (const t = g.time; !p.holes.every(h => h.G.mall || g.facades.front(h.G));) { if (g.time > t+4) { e.later = g.time+6; this.down(R); return; } yield 'wait'; }
-    if (e.mall) e.mall.swap(e, R); else for (const h of p.holes) { h.G.room = R; g.buildings.gate(h.G, true); this.veil(h.G); } R.by = (this.plan.gates.get(e.B.id) || []).filter(G => !p.holes.some(h => h.G === G) && FRONT[G.o.name] && reaches(p, G)); for (const G of R.by) G.by = (G.by || 0)+1, this.veil(G); this.group.add(o); if (R.letters) for (const q of R.letters) this.group.add(q); R.up = true; this.list.push(R); this.lifts.up(R); this.zone(R); this.hour(R, true); this.folk.up(R); this.g.emit('room', R, 'up');
+    if (e.mall) e.mall.swap(e, R); else for (const h of p.holes) { h.G.room = R; g.buildings.gate(h.G, true); this.veil(h.G); } R.by = (this.plan.gates.get(e.B.id) || []).filter(G => !p.holes.some(h => h.G === G) && painted(G.o.name) && reaches(p, G)); for (const G of R.by) G.by = (G.by || 0)+1, this.veil(G); this.group.add(o); if (R.letters) for (const q of R.letters) this.group.add(q); R.up = true; this.list.push(R); this.lifts.up(R); this.zone(R); this.hour(R, true); this.folk.up(R); this.g.emit('room', R, 'up');
   }
   /** hides what the kit painted behind a front: all of it for a room of ours, only the room itself when a neighbour's room lies there */
   veil(G) { const f = this.g.facades.front(G), F = FRONT[G.o.name]; if (f) this.g.facades.mask(G.B, f[0], f[1], G.room ? F.out : G.by ? hull(G.o.name) : 0); else if (!G.room) G.B.mask?.clear(); }

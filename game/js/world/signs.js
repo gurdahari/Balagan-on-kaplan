@@ -5,7 +5,6 @@ import { THREE, U, Q, V, GRADE, std } from '../render/shared.js';
 import { hash, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { KINDS, PAL, NEON, LOOK } from '../../data/shops.js';
 import { BRANDS } from '../../data/brands.js';
-import { FRONTS } from '../../data/fronts.js';
 import { PAPER, BIG, WORD, GLOW, CHALK } from '../../data/windows.js';
 import { HOURS, SHABBAT } from '../../data/rooms.js';
 let A = null, tex = null, L = null, texL = null, X = null; const M = {};                // L = marks of the real brands: one picture, colour and distance to the edge (tools/signs/mark.py); X = sheets of the logos of single shops (tools/signs/sheet.py), each loaded only while one of its boards is in view
@@ -21,13 +20,15 @@ export const marksReady = Promise.all([loadJSON('assets/tex/brands.json'), page 
 const cellX = (id, first) => { if (!X || !id) return null; const f = X.sheets[first]?.cells[id]; if (f) return [first, f]; for (const n in X.sheets) { const c = X.sheets[n].cells[id]; if (c) return [n, c]; } return null; };
 /** how the board of a single shop looks: the ground of its own logo picture; field = the picture fills the board. id = cell of a sheet of logos */
 export function face(id) { const c = BRANDS.real && cellX(id)?.[1]; return c ? { id, logo:id, board:c[4], ink:c[5], field:!!c[6], thin:!c[6] && c[7] < 50, sign:'box', single:true, sheet:true } : null; }
+/** the logo a shop of the street shows on its own page (tools/signs/street.py), as the look of its front; the kind of sign differs from shop to shop */
+function street(u) { const k = X?.names && (X.names[BRANDS.norm(u.he)] || X.names[BRANDS.norm(u.en)]), c = k && face(k); if (!c) return null; let h = 7; for (const q of k) h = h*31+q.charCodeAt(0) >>> 0; const r = h%100, pale = lum(hx(c.board)) > .75; return { ...c, word:u.he || u.en, sign:c.field ? 'box' : r < 45 ? 'box' : r < 75 ? 'panel' : pale && r < 88 ? 'panel' : 'letters', blade:h%3 === 0 }; }
 const LOGO = { all:{}, blank:null,                                            // textures of the sheets: come with the first board that is drawn, go a minute after the last one
   of(name) { return this.all[name] ||= { u:{ value:this.blank ||= new THREE.DataTexture(new Uint8Array(4), 1, 1) }, t:0, on:0 }; },
   use(name) { const o = this.of(name); o.t = performance.now(); if (o.on) return; o.on = 1; this.tick ||= setInterval(() => { const now = performance.now(); for (const k in this.all) { const q = this.all[k]; if (q.on === 2 && now-q.t > 6e4) { q.u.value.dispose(); q.u.value = this.blank; q.on = 0; } } }, 15e3);
-    const half = (Q.detail ?? 1) < .6, j = X.sheets[name]; loadBitmap(`assets/tex/logos_${name}.webp`, half ? { resizeWidth:j.w/2, resizeHeight:j.h/2, resizeQuality:'high' } : undefined).then(b => { const t = new THREE.Texture(b); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; o.u.value = t; o.on = 2; }).catch(e => { console.warn('logos', name, e); o.on = 3; }); } };
+    const half = (Q.detail ?? 1) < .6, j = X.sheets[name]; loadBitmap(`assets/tex/${/\d_/.test(name) ? 'q/' : 'logos_'}${name}.webp`, half ? { resizeWidth:j.w/2, resizeHeight:j.h/2, resizeQuality:'high' } : undefined).then(b => { const t = new THREE.Texture(b); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; o.u.value = t; o.on = 2; }).catch(e => { console.warn('logos', name, e); o.on = 3; }); } };
 /** the look of a real shop, or null: u = { he, en, real } */
 const looks = new Map();
-export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : FRONTS.of(u.he, u.en); looks.set(k, r); } return BRANDS.real ? r : null; }
+export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : street(u); looks.set(k, r); } return BRANDS.real ? r : null; }
 /** names on the signs: with BRANDS.real = false a real brand gets its invented name */
 export const names = u => { if (BRANDS.real || !u.real) return u; const p = BRANDS.list[BRANDS.of(u.he, u.en)]?.plain; return p ? { ...u, he:p[0], en:p[1] } : u; };
 const FAT = { bellefair:.10, amatic:.10, gveret:.11, solitreo:.09, assistant:.08, miriam:.05, frank:.03, karantina:.02 };   // thin fonts get thicker letters
@@ -53,6 +54,8 @@ const hx = s => { const v = parseInt(s.slice(1), 16); return [v>>16&255, v>>8&25
 export class Signs {
   constructor(sheet = null) { this.b = []; this.t = []; this.p = []; this.sheet = sheet; }   // boards, letters and marks, small print on the windows; sheet = the one sheet of logos this collection uses (the first logo decides)
   static get ok() { return !!A; }
+  /** the sheet of a quarter of the city, if one of its shops has its own logo */
+  static sheet(key) { return X?.sheets[key] ? key : null; }
   /** board: x y z = middle of its lower edge on the wall; st 0 light box, 1 panel with lamps above, 2 dark metal, 8 = hangs across the pavement; glow = colour of the letters */
   board(x, y, z, yaw, w, h, d, col, st, glow = [0,0,0], tilt = 0) { this.b.push(x, y, z, yaw, w, h, d, st, ...col, tilt, ...glow, 0); }
   /** one line of text in the plane of a board: u v = middle and base line in metres from the middle of the lower edge, H = height of the letters */
@@ -119,7 +122,7 @@ export class Signs {
   }
   /** what is stuck on the glass of one front of the kit: opening hours beside the door, a sheet of paper, large words, the mark of the brand. P = its foot in the middle and the plane of the glass, sx sy = its scale, i = bay of the shop */
   window(P, front, sx, sy, u, br, i) {
-    const G = PANES[front]; if (!A || !G || u.kind === 'rent') return; const own = this.t; this.t = this.p; const r = k => hash(u.id*17+k, 60+i), white = [.90,.90,.88], q = (p, k) => (p[0]+(p[2]-p[0])*k)*sx, wide = p => (p[2]-p[0])*sx, D = G.door, he = s => HE.test(s) ? 'heebo' : 'assistant'; let line = (s, x, y, H, max, col = white, st = 1) => this.text(P, he(s), s, x, y*sy, H, max, col, st);
+    const G = typeof front === 'string' ? PANES[front] : front; if (!A || !G?.panes.length || u.kind === 'rent') return; const own = this.t; this.t = this.p; const r = k => hash(u.id*17+k, 60+i), white = [.90,.90,.88], q = (p, k) => (p[0]+(p[2]-p[0])*k)*sx, wide = p => (p[2]-p[0])*sx, D = G.door, he = s => HE.test(s) ? 'heebo' : 'assistant'; let line = (s, x, y, H, max, col = white, st = 1) => this.text(P, he(s), s, x, y*sy, H, max, col, st);
     if (i === 0) {   // opening hours, true ones: the doors of the rooms keep them too
       const H = HOURS[u.kind] || [9, 20], t = h => { h %= 24; return String(Math.floor(h)).padStart(2, '0')+':'+String(Math.round(h%1*60)).padStart(2, '0'); }, T = (a, b) => t(a)+'-'+t(b), x = q(D, .5), m = Math.min(.44, wide(D)*.8); let y = 1.66;
       const L = H[1]-H[0] >= 24 ? [WORD.always] : SHABBAT.includes(u.kind) ? [WORD.all, T(...H)] : [WORD.week+' '+T(...H), WORD.fri+' '+T(H[0], 15), H[1] > 20 ? WORD.eve+' '+T(19.5, H[1]) : WORD.sat+' '+WORD.closed];

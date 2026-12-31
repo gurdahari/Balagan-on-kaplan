@@ -8,7 +8,7 @@ const ROW = { front:{ car:'suv', at:pt(L/2+2.45, .05), c1:[.80,.80,.78] }, back:
 const BLUE = { car:'hatch', c1:[.16,.34,.62], c2:[.05,.05,.06], need:1, name:{ he:'הרכב של אורי', en:'Uri\'s car' } };
 const sits = (m, k) => m.A[k]?.sitOn({ x:CHAIR[0], y:m.g.city.T(CHAIR[0], CHAIR[1])+.02, z:CHAIR[1], yaw:CHAIR[2] });
 export const SPACE = {
-  id:'space', draft:1, title:{ he:'חניה אחת', en:'One Parking Space' }, sub:{ he:'ממש מול הבית. מאז עשר בבוקר', en:'Right in front of the house. Since ten in the morning' }, after:'sofa', ch:'W', who:'margalit', from:'mazal', at:pt(.4, 1.9, -PI/2), host:{ at:CHAIR, fixed:1 }, around:{ chair:ROW.chair }, pay:190, hours:12.4, weather:'clear', cast:['margalit','uri','zvika','shuki'],
+  id:'space', title:{ he:'חניה אחת', en:'One Parking Space' }, sub:{ he:'ממש מול הבית. מאז עשר בבוקר', en:'Right in front of the house. Since ten in the morning' }, after:'sofa', ch:'W', who:'margalit', from:'mazal', at:pt(.4, 1.9, -PI/2), host:{ at:CHAIR, fixed:1 }, around:{ chair:ROW.chair }, pay:190, hours:12.4, weather:'clear', cast:['margalit','uri','zvika','shuki'],
   invite:{ he:'אישה יושבת על כיסא מטבח באמצע רחוב שמריהו לוין ולא זזה. לא הפגנה, נשמה. חניה.', en:'A woman is sitting on a kitchen chair in Shmaryahu Levin Street and will not move. Not a demonstration, sweetheart. Parking.' },
   bump:(m, dv) => { if (m.s?.k === 'parkin') m.F.touch = 1; },
   bonus:[{ t:{ he:'כל נהג, במילה הראשונה', en:'Every driver with the first word' }, ok:m => !m.F.no }, { t:{ he:'בלי לגעת בפגוש', en:'Not a bumper touched' }, ok:m => !m.F.touch }, { t:{ he:'המרק עוד רותח', en:'The soup is still boiling' }, ok:m => (m.F.soup || 0) > 30 }],

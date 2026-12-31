@@ -12,7 +12,7 @@ def trim(im, t=24):
     a = np.asarray(im.convert('RGBA'))[..., 3] > t; ys, xs = np.where(a.any(1))[0], np.where(a.any(0))[0]; return im.crop((xs[0], ys[0], xs[-1]+1, ys[-1]+1))
 def cell(big, w, h=None):
     big = trim(big.convert('RGBA')); h = h or max(1, round(w*big.height/big.width)); k = 4; W, H = w*k, h*k
-    if big.width != W: # colours premultiplied, or dark seams appear at the edge
+    if big.size != (W, H): # colours premultiplied, or dark seams appear at the edge
         a = np.asarray(big, np.float32)/255; a[..., :3] *= a[..., 3:]; a = np.stack([np.asarray(Image.fromarray(a[..., i]).resize((W, H), Image.LANCZOS)) for i in range(4)], -1).clip(0, 1); a[..., :3] = (a[..., :3]/np.maximum(a[..., 3:], 1e-3)).clip(0, 1)
     else: a = np.asarray(big, np.float32)/255
     a = np.pad(a, ((PAD*k, PAD*k), (PAD*k, PAD*k), (0, 0))); m = a[..., 3] > .5

@@ -1,8 +1,8 @@
 // Tries every door without a browser: a body like the player's walks from the pavement through the door, five steps towards the counter and out again, among the real walls, tables, posts and trees.
-// node tools/rooms/walk.mjs [-all: invented shops too] [-v: every failure] [-k: by kind] [0/3: first of three parts] [id ...]
+// node tools/rooms/walk.mjs [-all: invented shops too] [-v: every failure] [-k: by kind] [0/3: first of three parts] [-near=x,y,r: only around this point of the map, a few seconds] [id ...]
 import { world, GAME } from './houses.mjs';
 const arg = process.argv.slice(2), ids = arg.filter(a => /^\d+$/.test(a)).map(Number), verbose = arg.includes('-v'), J = f => import(GAME+'js/'+f), log = console.log; console.warn = console.info = () => {};
-const t0 = performance.now(), { b, g, phys, Plan, FRONT, city, out, into, GR, H } = await world(), { Make, Ways } = await J('world/rooms/make.js'), { KIND } = await J('world/rooms/kinds.js'), { tiny } = await J('world/rooms/tiny.js');
+const t0 = performance.now(), { b, g, phys, Plan, FRONT, city, out, into, GR, H } = await world(arg.find(a => a.startsWith('-near='))?.slice(6).split(',').map(Number)), { Make, Ways } = await J('world/rooms/make.js'), { KIND } = await J('world/rooms/kinds.js'), { tiny } = await J('world/rooms/tiny.js');
 log('world', Math.round(performance.now()-t0), 'ms, tables', g.dining?.tables.length);
 const RP = phys.R, W = phys.w, body = W.createRigidBody(RP.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -200, 0)), col = W.createCollider(RP.ColliderDesc.capsule(.60, .28).setCollisionGroups(GR.char), body), cc = W.createCharacterController(.02); cc.enableAutostep(.36, .16, true); cc.enableSnapToGround(.35); cc.setMaxSlopeClimbAngle(.9);
 const P = { x:0, y:0, z:0, vy:0 }, h = 1/60; W.timestep = h; const step = (vx, vz) => { P.vy = Math.max(-20, P.vy-9.81*h*1.25); cc.computeColliderMovement(col, { x:vx*h, y:P.vy*h, z:vz*h }, undefined, GR.charQ); const d = cc.computedMovement(); if (cc.computedGrounded()) P.vy = 0; P.x += d.x; P.y += d.y; P.z += d.z; body.setTranslation(P, false); W.propagateModifiedBodyPositionsToColliders(); };
