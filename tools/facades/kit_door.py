@@ -253,6 +253,32 @@ def shop_glass_f(g):      # food over a counter: black frames, glowing menus, hi
             if g.hi: g.rod(R_STEEL, (x, y0, -.80), (x, .72, -.80), .022, 6); g.cyl(R_STEEL, x, y0, -.80, .16, .02, 9, 0)
             else: g.quad(R_STEEL, (x-.022, y0, -.80), (x+.022, y0, -.80), (x+.022, .72, -.80), (x-.022, .72, -.80))
     [rbox(g, C[k], s*.95-.05, 1.045, -.38, s*.95+.05, 1.12, -.30, 'zy') for s, k in ((-1, 1), (1, 3))]
+@ent('shop_glass_c', (-1.5, 0, 1.5, 2.72), tint='free', tags=['shop', 'cafe'], sign=[-1.5, 2.76, 1.5, 3.12, .206])
+def shop_glass_c(g):      # coffee, bread and cakes: warm walls, loaves on wooden shelves, a glass case full of pastries, chalk boards, espresso machine, a small table at the window
+    X, H, y0, zd, zb = 1.5, 2.72, .02, -.10, -2.60; m = M(SATIN, '#26282a', var=.02, dust=.12); glazed(g, m, M(SATIN, '#c9c6bd', t=1, var=.02), M(SATIN, '#303234', var=.02, dust=.15)); k = lambda a, b: a if g.hi else b
+    g.lamps = [(-.8, 2.2, -1.5, .8), (.2, 2.2, -1.5, .8), (.9, 2.3, -.7, .5), (-.9, 2.3, -.7, .5)]; shell(g, -X, y0, X, H, zd-.03, zb, R_('#cdbb9d', 0), R_('#e9e2d4', 0), R_('#8a6a49', .05), R_('#dccdb2', 0), .6); W = R_('#8f6640', .08); C = [R_(c, .10) for c in ('#c98a3c', '#a9642a', '#dcae68', '#8a4c22', '#e2c48a')]; D = [R_(c, .05) for c in ('#f3ece0', '#3a2216', '#c8322b', '#e7a7b5', '#d9a13c')]
+    for j, y in enumerate((1.12, 1.44, 1.76)):      # bread
+        rbox(g, W, -X+.06, y, zb+.01, .62, y+.03, zb+.30, 'zxX'); x = -X+.16; i = j
+        while x < .56:
+            w = (.20, .15, .26, .17)[i % 4]; r = (.060, .070, .050)[(i+j) % 3]; m_ = C[(i*2+j) % 5]; g.cyl(m_, x-w/2+.02, y+.03+r*.86, zb+.16, r, w-.03, 8, 0, axis='x', bottom=True) if g.hi else rbox(g, m_, x-w/2+.02, y+.03, zb+.10, x+w/2-.01, y+.03+r*1.7, zb+.21, 'zyxX'); x += w+.02; i += 1
+    for i, x in enumerate((-1.34, -.36)):           # chalk boards
+        pane(g, W, x-.03, 2.03, x+.87, 2.57, zb+.02); pane(g, R_('#1b1e1c', 0), x, 2.06, x+.84, 2.54, zb+.026); [pane(g, R_('#e9e4d6', 0), x+.07+.40*(q % 2), 2.44-.075*(q//2), x+.07+.40*(q % 2)+(.27, .20, .31, .24)[(q+i) % 4], 2.456-.075*(q//2), zb+.030) for q in range(k(10, 5))]; pane(g, C[2], x+.30, 2.485, x+.56, 2.51, zb+.030)
+    rbox(g, R_('#c9c6bd', 0, t=1), -X+.01, y0, -2.02, .92, .52, -1.46, 'zy'); rbox(g, W, -X+.01, 1.12, -2.04, .92, 1.15, -1.44, 'zXY'); rbox(g, W, .92, y0, -2.04, .96, 1.15, -1.44, 'zX')      # counter with a glass case
+    for j, (y, z) in enumerate(((.55, -1.52), (.82, -1.60))):
+        rbox(g, R_('#eceae4', 0), -X+.02, y-.02, -1.98, .91, y, z+.04, 'z'); x = -X+.09; i = j*3
+        while x < .84:
+            q = (i//2+j) % 5; w = (.12, .09, .15, .10, .12)[q]
+            if g.lo: rbox(g, (C if q in (0, 3) else D)[i % 5], x-w*.40, y, z-.14, x+w*.40, y+.06, z-.02, 'zyxX'); x += w+.015; i += 1; continue
+            if q in (0, 3): [g.cyl(C[(i+n) % 5], x-w*.36, y+.034, z-.07-.13*n, .034, w*.74, 6, 0, axis='x', bottom=True) for n in range(2)]
+            elif q == 1: [g.cyl(D[(i+n) % 5], x, y, z-.07-.13*n, .040, .055, 8, 0) for n in range(2)]
+            else: [rbox(g, D[(i+n+1) % 5], x-w*.40, y, z-.12-.14*n, x+w*.40, y+.06, z-.02-.14*n, 'zyxX') for n in range(2)]
+            x += w+.015; i += 1
+    rbox(g, R_STEEL, -1.28, 1.15, -1.98, -.62, 1.50, -1.62, 'zyxX'); rbox(g, R_BLACK, -1.22, 1.20, -1.62, -.68, 1.34, -1.56, 'zy'); [g.cyl(D[0], -1.18+.10*i, 1.50, -1.76, .036, .07, k(8, 5), 0) for i in range(k(6, 0))]; rbox(g, R_BLACK, .42, 1.15, -1.74, .72, 1.42, -1.69, 'zy'); [g.cyl(R_('#e8e4da', 0), -.36+.11*i, 1.15, -1.62, .036, .13, k(8, 5), 0) for i in range(3)]; g.lathe(R_('#e8e4da', 0), .10, 1.15, -1.72, [(.12, 0), (.03, .02), (.03, .10), (.16, .115), (.16, .125), (0, .126)], k(12, 7)); g.cyl(D[1], .10, 1.276, -1.72, .125, .075, k(12, 7), 0); g.cyl(D[3], .10, 1.35, -1.72, .10, .03, k(10, 6), 0)
+    [pendant(g, x, 1.98, -1.66, H, .12, R_BLACK) for x in (-1.0, -.25, .5)]
+    for s, cup in ((-1, D[0]), (1, D[2])):          # small tables at the window
+        x = s*1.04; g.cyl(W, x, .72, -.62, .27, .035, k(14, 12), 0, bottom=g.hi); g.rod(R_BLACK, (x, y0, -.62), (x, .72, -.62), .022, k(6, 4)); g.cyl(R_BLACK, x, y0, -.62, 0.19, .02, k(12, 9), 0); g.hi and g.cyl(cup, x-.07, .755, -.58, .034, .06, 8, 0); g.hi and g.cyl(C[0], x+.09, .755, -.66, .05, .03, 8, 0)
+        for z in (-1.02,):
+            g.cyl(W, x, .44, z, .17, .03, k(10, 9), 0); rbox(g, W, x-.16, .62, z-.17, x+.16, .82, z-.145, 'zZyY' if g.lo else 'yY'); [g.rod(R_BLACK, (x+a*.13, y0, z+b*.13), (x+a*.13, .82 if b < 0 else .44, z+b*.13), .011, 5) for a in (-1, 1) for b in (-1, 1) if g.hi]
 @ent('shop_glass_m', (-1.5, 0, 1.5, 2.72), tint='free', tags=['shop', 'market'], sign=[-1.5, 2.76, 1.5, 3.12, .206])
 def shop_glass_m(g):      # bright shop with goods on white shelves: supermarket, pharmacy, phones
     X, H, y0, zd, zb = 1.5, 2.72, .02, -.10, -2.60; m = M(SATIN, '#d3d4d2', var=.02, dust=.12); glazed(g, m, M(SATIN, '#c9c6bd', t=1, var=.02), M(SATIN, '#c9cac8', var=.02, dust=.15))
@@ -267,6 +293,28 @@ def shop_glass_m(g):      # bright shop with goods on white shelves: supermarket
             rbox(g, C[0] if s < 0 else C[2], -1.0, 1.94, .02, .95, 2.14, .30, 'z')
     rbox(g, R_('#3b3e40', 0), -1.02, y0, zb+.01, 1.02, 2.10, zb+.42, 'zy'); pane(g, R_('#eaf3f6', 0), -.98, .30, .98, 2.02, zb+.425); [rbox(g, R_('#3b3e40', 0), x-.02, .26, zb+.42, x+.02, 2.06, zb+.45, 'zyY') for x in (-.34, .34)]; [bottles(g, -.95, .95, y, zb+.46, 15 if g.hi else 9, C, .26, .042) for y in (.34, .74, 1.14, 1.54)]      # refrigerator
     rbox(g, w, .60, y0, -1.02, 1.20, .92, -.52, 'zy'); rbox(g, C[2], .60, .92, -1.04, 1.22, .955, -.50, 'z'); rbox(g, R_BLACK, .74, .955, -.84, 1.00, 1.20, -.79, 'zy'); [rbox(g, C[i], -1.04+.17*i, y0, -.66, -.90+.17*i, .26+.10*(i % 2), -.48, 'zy') for i in range(4)]
+@ent('shop_glass_e', (-1.5, 0, 1.5, 2.72), tint='free', tags=['shop', 'electro'], sign=[-1.5, 2.76, 1.5, 3.12, .206])
+def shop_glass_e(g):      # phones, glasses, watches, creams: bright room, small things in rows on low tables, lit pictures on the wall
+    X, H, y0, zd, zb = 1.5, 2.72, .02, -.10, -2.60; m = M(SATIN, '#d3d4d2', var=.02, dust=.12); glazed(g, m, M(SATIN, '#c9c6bd', t=1, var=.02), M(SATIN, '#c9cac8', var=.02, dust=.15)); k = lambda a, b: a if g.hi else b
+    g.lamps = [(-.8, 2.5, -.7, .9), (.8, 2.5, -.7, .9), (-.8, 2.5, -1.9, .9), (.8, 2.5, -1.9, .9)]; w = R_('#eeece7', 0); shell(g, -X, y0, X, H, zd-.03, zb, w, R_('#f3f2ee', 0), R_('#b9a78c', 0), R_('#dedcd6', 0), .6); [pane_ceiling(g, x, H) for x in (-.75, .75)]; W = R_('#c8a878', .05); C = [R_(c, .05) for c in ('#2f6fd0', '#e0453a', '#19b3a6', '#f0b43c', '#7a4fc0', '#e8e4da', '#f07fa6')]
+    for i, x in enumerate((-1.36, -.42, .52)):      # lit pictures
+        rbox(g, R_('#26282a', 0), x-.02, 1.30, zb+.01, x+.86, 2.42, zb+.06, 'z'); pane(g, C[(0, 5, 2)[i]], x, 1.32, x+.84, 2.40, zb+.064); pane(g, R_('#f6f4ee', 0), x+.10, 1.42, x+.56, 1.47, zb+.068); pane(g, R_('#f6f4ee', 0), x+.10, 1.52, x+.40, 1.55, zb+.068)
+        if i == 1: g.poly(C[1], [(x+.42+.24*cos(q), 1.98+.24*sin(q), zb+.068) for q in np.arange(k(16, 9))*2*pi/k(16, 9)], (0, 0, 1)); g.poly(C[5], [(x+.42+.13*cos(q), 1.98+.13*sin(q), zb+.071) for q in np.arange(k(14, 7))*2*pi/k(14, 7)], (0, 0, 1))
+        else: rbox(g, R_('#17181a', 0), x+.28, 1.68, zb+.064, x+.58, 2.28, zb+.09, 'z'); pane(g, C[(4, 0, 3)[i]], x+.30, 1.70, x+.56, 2.26, zb+.093)
+    for s in (-1, 1):                               # shelves on both sides, small boxes in rows
+        with g.at(s*(X-.02), 0, -1.50, ry=-s*pi/2):
+            for j, y in enumerate((.95, 1.25, 1.55, 1.85)):
+                rbox(g, W, -.95, y-.02, .02, .90, y, .26, 'z'); x = -.92; i = j
+                while x < .84: q = (.10, .07, .13)[(i+j) % 3]; rbox(g, C[(i//4+j*2+(s > 0)) % 7], x, y, .06, x+q-.012, y+(.16, .11, .13)[(i//4) % 3], .20, 'zyx' if g.hi else 'zyxX'); x += q*k(1, 2.4); i += 1
+            rbox(g, w, -.95, y0, .02, .90, .70, .34, 'z')
+    for tx, tz in ((-1.04, -.62), (1.04, -.62), (-.02, -1.72)):      # tables
+        a = .36 if tz > -1 else .62; rbox(g, W, tx-a, .84, tz-.26, tx+a, .89, tz+.26, ''); rbox(g, w, tx-a+.05, y0, tz-.20, tx+a-.05, .84, tz+.20, 'yY')
+        for r in range(2):
+            n = (4 if a < .5 else 7)-g.lo
+            for i in range(n):
+                x = tx-a+.09+i*(2*a-.18)/(n-1); z = tz-.12+.24*r; g.hi and rbox(g, R_('#dcdad4', 0), x-.02, .89, z-.02, x+.02, .93, z+.01, 'zyY')
+                g.quad(R_('#17181a', 0), (x-.036, .925, z+.04), (x+.036, .925, z+.04), (x+.036, 1.045, z-.03), (x-.036, 1.045, z-.03)); g.hi and g.quad(C[(i+r*2) % 5], (x-.030, .937, z+.036), (x+.030, .937, z+.036), (x+.030, 1.037, z-.022), (x-.030, 1.037, z-.022))
+    rbox(g, R_('#c9c6bd', 0, t=1), .40, y0, -2.36, 1.30, 1.02, -2.02, 'zy'); rbox(g, w, .36, 1.02, -2.40, 1.34, 1.06, -1.98, 'z'); rbox(g, R_BLACK, .62, 1.10, -2.22, .98, 1.34, -2.18, 'z'); rbox(g, R_BLACK, .78, 1.06, -2.24, .82, 1.12, -2.18, 'zyY')
 @ent('shop_wood', (-1.5, 0, 1.5, 2.60), tint='free', tags=['shop', 'cafe'], sign=[-1.45, 2.66, 1.45, 3.02, .146])
 def shop_wood(g):         # small cafe with a counter, painted timber front
     X, H, y0, zd, zb = 1.5, 2.60, .02, -.08, -2.40; m = M(SATIN, '#867a62', t=1, var=.05, dust=.15); g.box(m, -1.6, H, 0, 1.6, H+.46, .14, .010, 'zxX'); g.ext(m, [(H+.46, 0), (H+.55, 0), (H+.55, .215), (H+.52, .215), (H+.46, .15)], -1.6, 1.6, caps=(0, 0)); g.box(STONE_D, -1.6, 0, 0, 1.6, y0, .20, .004, 'zxX')
