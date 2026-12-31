@@ -154,14 +154,14 @@ def lanes(W, L):
 def rim(W, inset=1.2, step=8.):
     """[(p, q)...] pieces of a hoarding along the edge of the ground of all regions together, so that nobody falls off the map; not in deep water, not through houses, but under those on columns (64) and where a house is only an outline (512)"""
     U = unary_union([region.ground(R.id).intersection(box(-1e5, -1e5, region.SEAM, 1e5) if R.id == 1 else box(region.SEAM, -1e5, 1e5, 1e5)) for R in W.RS]).buffer(.05).buffer(-.05-inset, join_style='mitre'); L = U.exterior; near = L.buffer(4); out = []
-    H = unary_union([p for R in W.RS for h in R.H if W.mine(R, h['x'], h['y']) and not int(h['bm'][3]) & (64 | 512) for p in [Polygon(h['R'][0]).buffer(0)] if near.intersects(p)]); R = W.by.get(1); t = R and R.m['terrain']
+    H = unary_union([p for R in W.RS for h in R.H if W.mine(R, h['x'], h['y']) and not int(h['bm'][3]) & (64 | 512) for p in [Polygon(h['R'][0]).buffer(0)] if near.intersects(p)]); low = [Polygon(r) for r in W.by[0].m.get('trench') or []]; R = W.by.get(1); t = R and R.m['terrain']         # low: nothing hangs over the motorway
     def T(x, y):
         tg = R.b['tg'].reshape(t['ny'], t['nx'])/100.; tx, tf = R.b['tx'], R.b['tf']; u, v = (x-t['x0'])/t['cell'], (y-t['y0'])/t['cell']; i, j = int(u), int(v); u -= i; v -= j; k = int(tx[j*t['nx']+i]); return tg[j, i]*(1-u)*(1-v)+tg[j, i+1]*u*(1-v)+tg[j+1, i]*(1-u)*v+tg[j+1, i+1]*u*v+(tf[(k-1)*81+int(v*8)*9+int(u*8)]/100. if k else 0)
     for a, b in zip(L.coords, L.coords[1:]):
         m = int(math.dist(a, b)//step)+1
         for i in range(m):
             p, q = [tuple(a[c]+(b[c]-a[c])*f/m for c in (0, 1)) for f in (i, i+1)]; c = (p[0]+q[0])/2, (p[1]+q[1])/2
-            if c[0] < region.SEAM and T(*c) < -21.6: continue
+            if c[0] < region.SEAM and T(*c) < -21.6 or any(p_.contains(Point(c)) for p_ in low): continue
             g = LineString([p, q]).difference(H); out += [(s.coords[0], s.coords[-1]) for s in getattr(g, 'geoms', [g]) if s.geom_type == 'LineString' and s.length > .5]
     return out
 def boxes(P, depth=0):

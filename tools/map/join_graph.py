@@ -25,9 +25,10 @@ class Graph:
             n = M['names'][k]
             if n[0] not in s.ni: s.ni[n[0]] = len(s.names); s.names.append(n)
             return s.ni[n[0]]
+        whole = [(l['p'][0], l['p'][-1], l['len']) for l in s.links if l['k'] == 'motorway' and not {l['a'], l['b']} & s.edges]        # the motorway is cut nowhere: both regions have the same links of it
         for l in B['links']:
             g = line(l); east = [n for n in (l['a'], l['b']) if x1 is not None and n in EB and abs(B['NX'][n][0]-x1) < 1.5]
-            if full.covers(g): stat['there already'] += 1; continue
+            if full.covers(g) or l['k'] == 'motorway' and any(math.dist(l['p'][0], a) < 4 and math.dist(l['p'][-1], b) < 4 and abs(l['len']-n) < 9 for a, b, n in whole): stat['there already'] += 1; continue
             if any(have.contains(Point(B['NX'][n][0]-1, B['NX'][n][1])) for n in east): half.append((l, g)); continue
             new.append((l, g))
         # a link that ends at the edge gives way to the whole one of the neighbour: beside its middle, in the same direction; where the two lie further apart the street must be the same
