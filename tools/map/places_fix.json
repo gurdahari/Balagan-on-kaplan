@@ -160,6 +160,8 @@
   "front": "house (id_binyan), x, y, why: the wall nearest to this point carries shop fronts although it stands back from the street line"
  },
  "sources": {
+  "esther": ["https://www.calcalist.co.il/style/article/sy19cc8heg", "2025-09-30", "café Nahat left Dizengoff Square; its team runs Esther in the Cinema Hotel, Zamenhof 1, and Nahat at Reines 20"],
+  "wolt31": ["https://wolt.com/he/isr/tel-aviv", "2026-12-31", "public list of the delivery service, read on this day: name, address, metres (inputs/wolt.tsv)"],
   "at8": ["https://www.maariv.co.il/food/article-1128382", "", "cafe AT8 at Dizengoff 88"],
   "tepale": ["https://www.spottedbylocals.com/tel-aviv/tepale", "2025-08", "Tepale, King George 87"],
   "silon": ["https://www.timeout.com/israel/bars/silon", "", "Silon, King George 89; extract of the web search, page without a date"],
@@ -405,6 +407,13 @@
   ["תפארתא יודאיקה", "gallery", "תפארתא יודאיקה", "JUDAICA"]
 ],
  "closed": [
+  ["אבן גבירול", 72, "ארקפה בייקרי כיכר רבין", "double entry of Arcaffe", "wolt31", "2026-12-31"],
+  ["אבן גבירול", 5, "פטשופטבע", "double entry of Pet Shop Sale", "wolt31", "2026-12-31"],
+  ["אלון יגאל", 94, "Arcaffè", "double entry of ארקפה מגדלי אלון", "wolt31", "2026-12-31"],
+  ["הסוללים", 5, "בולונז'רי 96", "double entry of Boulangerie 96", "wolt31", "2026-12-31"],
+  ["המלך ג'ורג'", 61, "Bank Hapoalim", "double entry of the branch Dizengoff 64", "hapoalim", "2026-12-31"],
+  ["דיזנגוף", 93, "אפריטיף יין", "double entry of Aperitif Wine Shop", "wolt31", "2026-12-31"],
+  ["ויצמן", 2, "מגדל אמות השקעות, ויצמן 2, תל אביב", "an office tower, not a shop", "wolt31", "2026-12-31"],
   ["רביקוביץ' דליה", 1, "קנסאי תל אביב", "second entry of the same place", "double", "2026-12-31"],
   ["זמנהוף", 1, "ביר גרדן", "second entry of the same place", "double", "2026-12-31"],
   ["פרישמן", 72, "פוסטר", "second entry of the same place", "double", "2026-12-31"],
@@ -484,6 +493,7 @@
   ["תרס\"ט", 6, "המוציא לחם - בוטיק לוינסקי", "תרס\"ט", 7, "easy", "2026-12-30"]
  ],
  "rename": [
+  ["זמנהוף", 1, "Nahat Coffee", "אסתר", "Esther", "cafe", "esther", "2026-12-31"],
   ["דיזנגוף", 69, "קפה סנטרו", "דיקנטר", "Decanter", "wine", "decanter", "2026-12-31"],
   ["אבן גבירול", 3, "חומוס חלבּ", "חלב", "Halab", "sweet", "easy", "2026-12-30"],
   ["אבן גבירול", 8, "The Poet's Hummus", "חומוס המשורר", "The Poet's Hummus", "hummus", "tol", "2026-12-30"],
