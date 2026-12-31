@@ -26,7 +26,7 @@ export class Surf extends Group {
     const m = std({ transparent:true, depthWrite:false, side:THREE.DoubleSide, roughness:.2 }, { key:'swell', uniforms:this.un, vs:VS, vnormal:'vec3 swP,swN; swell(position,swP,swN); objectNormal=swN;', vmain:'transformed=swP;', fs:FS, map:'{ vec3 wp=cameraPosition-vViewPosition*mat3(viewMatrix); vec4 c=swellCol(wp); if(c.a<.01) discard; diffuseColor=c; }', rough:'roughnessFactor=mix(.17,.85,gFo);' });
     const e = this.mesh = new THREE.Mesh(g, m); e.name = 'swell'; e.frustumCulled = false; e.renderOrder = -4; e.receiveShadow = false; e.matrixAutoUpdate = false; this.g.R.scene.add(e);
   }
-  rise() { this.W.push({ c:FROM, A:.75+R()*.55, q0:(R()-.5)*22, w:0, n:0 }); }
+  rise() { this.W.push({ c:FROM, a:0, v:0, A:.75+R()*.55, q0:(R()-.5)*22, w:0, n:0 }); }
   /** height of the water here, over the level of the sea */
   height(c, q) { let y = 0; for (const w of this.W) { const s = c-w.c; if (s < -14 || s > 6) continue; const k = s < 0 ? BACK : FRONT; y += w.a*Math.exp(-s*s/(k*k))*(1-smooth(14, HALF, Math.abs(q-w.q0*.35))); } return y; }
   world(c, q, out) { out.x = this.o[0]+this.I[0]*c+this.N[0]*q; out.z = this.o[1]+this.I[1]*c+this.N[1]*q; }
