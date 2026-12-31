@@ -59,7 +59,7 @@ export class Cops {
   }
   /** two others fight: the squad parts them and takes the one along who hit first */
   quarrel(p, by) { const T = this.r.crowd.t; if (typeof by !== 'object' || !by || by.v?.body || T < (this.st.qu || 0)) return; this.st.qu = T+20; this.order('fight', p.x, p.z); this.rush(p.x, p.z, { lead:by }); }
-  weapon(e) { const C = this.r.crowd, T = C.t; if (T > (this.st.wp || 0)) { this.st.wp = T+6; C.scare(e.x, e.z, e.kind === 'gun' ? 30 : 13, e.kind === 'gun' ? 1 : .8); C.flow.avoid(e.x, e.z, e.kind === 'gun' ? 14 : 6, 20); this.r.trouble('weapon', e.x, e.z, e.kind === 'gun' ? 1 : .5); } this.guilty(2, 'weapon', e.x, e.z); }
+  weapon(e) { const C = this.r.crowd, T = C.t; if (T > (this.st.wp || 0)) { this.st.wp = T+6; C.scare(e.x, e.z, e.kind === 'gun' ? 30 : 13, e.kind === 'gun' ? 1 : .8); C.flow.avoid(e.x, e.z, e.kind === 'gun' ? 14 : 6, 20); this.r.trouble('weapon', e.x, e.z, e.kind === 'gun' ? 1 : .5); } if (!e.p) this.guilty(2, 'weapon', e.x, e.z); }
   shot(e) { const C = this.r.crowd, T = C.t; if (T > (this.st.sh || 0)) { this.st.sh = T+1.2; C.scare(e.x, e.z, 70, 1); C.flow.avoid(e.x, e.z, 24, 30); this.r.trouble('shot', e.x, e.z, 1); } this.guilty(3, 'weapon', e.x, e.z); }
   // ------------------------------------------------------------------ the player is taken out
   /** the ring closes around the player; the police of the whole game takes over where it exists */

@@ -117,6 +117,7 @@ export const ITEMS = {
   parcel:{ he:'חבילה', en:'Parcel', slot:'throw', hand:'b', d:.6, k:0, life:5, mat:'plastic', snd:'chair', fly:11 },
   tyre:{ he:'צמיג', en:'Tyre', slot:'throw', hand:'b', d:1.4, k:2, mat:'plastic', snd:'chair', fly:8 },
   flowerpot:{ he:'עציץ', en:'Flower pot', slot:'throw', hand:'b', d:1.8, k:2, life:1, mat:'glass', c:[.52,.26,.16], snd:'bottle', fly:9 },
+  gun_case:{ he:'מזוודה קטנה נעולה', en:'Small locked case', slot:'throw', hand:1, d:8, k:1, life:20, mat:'plastic', snd:'chair', fly:9 },
   trash_bag:{ he:'שקית זבל', en:'Bin bag', slot:'throw', hand:1, d:.7, k:1, life:4, mat:'plastic', snd:'chair', fly:9 },
   gas_bottle:{ he:'בלון גז', en:'Gas bottle', slot:'throw', hand:1, d:2.2, k:2, mat:'metal', snd:'pipe', fly:6.5 },
   jerrycan:{ he:'ג׳ריקן מים', en:'Water canister', slot:'throw', hand:1, d:1.6, k:2, mat:'plastic', snd:'chair', fly:7 },
@@ -128,9 +129,11 @@ export const ITEMS = {
   shotgun:{ he:'רובה ציד', en:'Shotgun', slot:'shotgun', hand:2, gun:1, mat:'metal', d:11, k:2, pel:8, gap:.86, mag:6, max:36, spr:[.045,.065], up:.05, e:200, far:[6,30,.12], snd:'gun.shotgun', rel:'reload_shell', shell:1, pump:1 },
   rifle:{ he:'רובה סער', en:'Assault rifle', slot:'rifle', hand:2, gun:1, mat:'metal', d:30, k:1, gap:.096, mag:30, max:150, auto:1, spr:[.005,.055], up:.0125, e:1800, far:[45,150,.6], snd:'gun.rifle', rel:'reload_rifle', clip:'mag_rifle', pierce:1 },
   marksman:{ he:'רובה צלפים', en:'Marksman rifle', slot:'rifle', hand:2, gun:1, mat:'metal', d:96, k:3, gap:1.05, mag:8, max:32, spr:[.0012,.08], up:.042, e:3000, far:[120,320,.9], snd:'gun.marksman', rel:'reload_rifle', clip:'mag_rifle', pierce:1, zoom:12 },
-  taser:{ he:'טייזר', en:'Taser', slot:'special', hand:1, gun:1, mat:'gun', kind:'zap', d:5, k:3, gap:1.7, mag:1, max:12, spr:[.004,.02], up:.01, e:0, far:[9,9,1], snd:'gun.gas', rel:'reload_pistol' },
-  pepper_spray:{ he:'גז פלפל', en:'Pepper spray', slot:'special', hand:1, gun:1, mat:'metal', kind:'spray', d:1, k:0, gap:.12, mag:60, max:120, auto:1, spr:[.05,.05], up:0, e:0, far:[3.6,3.6,1], rel:'reload_pistol' },
-  paintgun:{ he:'רובה פיינטבול', en:'Paintball gun', slot:'special', hand:2, gun:1, mat:'plastic', kind:'paint', d:1.5, k:0, gap:.11, mag:40, max:200, auto:1, spr:[.012,.04], up:.003, e:12, far:[60,60,1], snd:'gun.silenced', rel:'reload_rifle', calm:1 },
+  taser:{ he:'טייזר', en:'Taser', slot:'special', hand:1, gun:1, mat:'gun', kind:'zap', d:5, k:3, gap:1.7, mag:1, max:12, spr:[.004,.02], up:.01, e:0, far:[9,9,1], snd:'gun.gas', rel:'reload_pistol', look:'melee' },
+  pepper_spray:{ he:'גז פלפל', en:'Pepper spray', slot:'special', hand:1, gun:1, mat:'metal', kind:'spray', d:1, k:0, gap:.12, mag:60, max:120, auto:1, spr:[.05,.05], up:0, e:0, far:[3.6,3.6,1], rel:'reload_pistol', look:'melee' },
+  paintgun:{ he:'רובה פיינטבול', en:'Paintball gun', slot:'special', hand:2, gun:1, mat:'plastic', kind:'paint', d:1.5, k:0, gap:.11, mag:40, max:200, auto:1, spr:[.012,.04], up:.003, e:12, far:[60,60,1], snd:'gun.silenced', rel:'reload_rifle', look:'toy' },
+  water_gun:{ he:'אקדח מים', en:'Water gun', slot:'special', hand:1, gun:1, mat:'plastic', kind:'water', d:0, k:0, gap:.07, mag:70, max:0, free:1, auto:1, spr:[.012,.02], up:0, e:0, far:[9,9,1], rel:'reload_pistol', look:'toy' },
+  flaregun:{ he:'אקדח זיקוקים', en:'Flare gun', slot:'special', hand:1, gun:1, mat:'plastic', kind:'flare', d:0, k:0, gap:1.1, mag:1, max:6, spr:[.01,.02], up:.02, e:0, far:[120,120,1], snd:'gun.gas', rel:'reload_pistol', look:'toy' },
 };
 /** names under which the same thing stands about or is held by people -> what it is in the hand of somebody who fights */
 export const AS = { beer_bottle:'beer_bottle_club', beer_green:'beer_green_club', wine_bottle:'wine_bottle_club', arak_bottle:'arak_bottle_club', broom:'broom_club', cane:'cane_club', guitar:'guitar_club', fire_extinguisher:'fire_extinguisher_club' };
@@ -141,14 +144,20 @@ export const LITTER = { bin:[['beer_bottle',3], ['beer_green',2], ['can',3], ['w
 /** words on the glass */
 /** what the keys do in a fight, and which ones: letters beside W A S D, the left hand for those who walk with the arrows, a gamepad */
 export const KEYS = {
-  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X' },
+  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I', reload:'R', holster:'H', drop:'G', crouch:'X' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q', reload:'R', holster:'H', drop:'G', crouch:'X' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X', reload:'X', holster:'RB', drop:'▶', crouch:'L3' },
   hit:{ he:'מכה, החזקה = חזקה', en:'hit, hold = heavy' }, kick:{ he:'בעיטה', en:'kick' }, guard:{ he:'הגנה', en:'guard' }, dodge:{ he:'התחמקות', en:'dodge' }, grab:{ he:'תפיסה', en:'grab' },
   free:{ he:'להשתחרר, שוב ושוב', en:'break free, again and again' }, knee:{ he:'ברך או מרפק', en:'knee or elbow' }, fling:{ he:'הטלה, עם כיוון', en:'throw, with a direction' }, lock:{ he:'יד מאחורי הגב', en:'arm lock' }, let:{ he:'לעזוב', en:'let go' }, floor:{ he:'לרצפה', en:'to the ground' },
+  shoot:{ he:'ירי', en:'shoot' }, spray:{ he:'להתיז', en:'spray' }, aim:{ he:'כיוון', en:'aim' }, load:{ he:'טעינה', en:'reload' }, away:{ he:'להחביא', en:'put away' }, drop:{ he:'לזרוק', en:'drop it' }, hands:{ he:'לזרוק ולהרים ידיים', en:'drop it, hands up' },
 };
 export const TXT = { grab:{ he:'להרים: {n}', en:'Pick up: {n}' }, fists:{ he:'ידיים', en:'Bare hands' }, slots:{ fists:{ he:'ידיים', en:'Hands' }, melee:{ he:'להכות', en:'To hit' }, throw:{ he:'לזרוק', en:'To throw' }, pistol:{ he:'אקדח', en:'Pistol' }, smg:{ he:'תת מקלע', en:'Submachine gun' }, shotgun:{ he:'רובה ציד', en:'Shotgun' }, rifle:{ he:'רובה', en:'Rifle' }, special:{ he:'מיוחד', en:'Special' } }, empty:{ he:'ריק', en:'Empty' } };
 /** what a bullet does by the part of the body */
 export const BULLET = { head:3.3, chest:1, belly:.9, arm:.45, leg:.5 };
-/** half a dozen quiet corners of the city where somebody has left something: thing, x, z, rounds. It is there again after `back` seconds */
-export const STASH = { back:900, L:[] };
-/** a car that burns: seconds until it goes up, reach and force of it */
-export const BLAST = { wait:[5.5, 8.5], r:7.5, d:135, push:7 };
+/** what people say who got wet from the water gun, and who see a flare over the roofs */
+export const WET = {
+  fun:[{ he:'היי! סוף סוף מזגן ברחוב.', en:'Hey! At last, air conditioning in the street.' }, { he:'עוד פעם, בצד השני. שיהיה שווה.', en:'Again, on the other side. To make it even.' }, { he:'כבר התקלחתי הבוקר!', en:'I had my shower this morning!' }, { he:'מה אנחנו, בני חמש? ... עוד קצת.', en:'What are we, five years old? ... A little more.' }, { he:'יפה. עכשיו גם הטלפון נקי.', en:'Nice. Now the phone is clean, too.' }, { he:'זה מהברז או מהים?', en:'Is that from the tap or from the sea?' }],
+  cross:[{ he:'זה היה קפה! היה!', en:'That was coffee! Was!' }, { he:'יש לי פגישה עוד רגע. זה מצחיק?', en:'I have a meeting in a moment. Is this funny?' }, { he:'עוד טיפה אחת ופה יהיה דלי.', en:'One more drop and there will be a bucket.' }, { he:'די! נגמרו המים!', en:'Enough! The water is finished!' }],
+  cop:[{ he:'מים. באמת. ... להוריד את זה, בבקשה.', en:'Water. Really. ... Put it down, please.' }, { he:'יש לי מכת״זית במגרש. רוצים להשוות?', en:'I have a water cannon in the yard. Want to compare?' }, { he:'לרשום: אירוע רטוב.', en:'I am writing it down: wet incident.' }],
+  sky:[{ he:'מישהו מתחתן?', en:'Is somebody getting married?' }, { he:'וואו. ... רגע, זה בכוונה?', en:'Wow. ... Wait, is that on purpose?' }, { he:'זיקוק אדום. זה של סירות, לא?', en:'A red flare. Those are for boats, no?' }],
+};
+/** a car whose engine burns: seconds until only a black wreck is left, how long that burns on, what it costs per second to stay inside */
+export const FIRE = { wait:[7, 11], burns:60, d:14 };

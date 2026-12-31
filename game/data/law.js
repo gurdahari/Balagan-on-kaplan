@@ -24,7 +24,7 @@ export const CREW = {
 /** wanted points at which the next of the five lights goes on */
 export const LEVELS = [0, 7, 26, 48, 70, 92];
 /** points for a deed. head = share when the other one began, cop = more when it is an officer, max = how much one person can add */
-export const DEED = { fist:5, throw:6, bat:11, blade:19, gun:26, car:12, fall:0, dead:30, cop:15, carjack:14, theft:9, vandal:2, weapon:7, gunout:18, shot:15, blast:30, cophit:9, head:.3, max:26 };
+export const DEED = { fist:5, throw:6, paint:2, gas:5, taser:8, flare:4, bat:11, blade:19, gun:26, car:12, fall:0, dead:30, cop:15, carjack:14, theft:9, vandal:2, weapon:7, gunout:28, shot:14, blast:30, cophit:9, head:.3, max:26 };
 /** seconds without being seen until the search ends, and the size of the searched area in metres, by level */
 export const COOL = [0, 16, 26, 38, 52, 70], AREA = [0, 45, 70, 95, 125, 160];
 /** who comes. cars at the same time, their types, top speed in m/s, seconds between two of them, what the crew wears, tools: t taser, p pistol, r rifle; ram = they push a fleeing car */
@@ -55,6 +55,16 @@ export const CALLS = {
     { he:'משטרה? דרסו פה מישהו! לא, לא חניה! דרסו!', en:'Police? Somebody has been run over! No, not parking! Run over!' },
     { he:'פגיעה וברח! הצלחתי לראות חצי מספר. החצי השני זה ניחוש.', en:'Hit and run! I got half the number plate. The other half is a guess.' },
   ],
+  gun:[
+    { he:'משטרה? {st}, אקדח שלוף. {look}. לא, לא צילומים!', en:'Police? {st}, a gun in the hand. {look}. No, not a film!' },
+    { he:'יש פה מישהו עם אקדח, {st}. {look}. כן, אני מאחורי עץ. עץ דק.', en:'There is somebody with a gun, {st}. {look}. Yes, I am behind a tree. A thin tree.' },
+    { he:'מאה? {st}. נשק ביד. {look}. בלי לעצור לקפה בדרך.', en:'Police? {st}. A weapon in the hand. {look}. And no coffee stop on the way.' },
+  ],
+  shot:[
+    { he:'ירו פה! {st}! {look}! מהר!', en:'Somebody fired a shot! {st}! {look}! Quick!' },
+    { he:'שמעתי ירייה, {st}. לא, לא חתונה. ירייה!', en:'I heard a shot, {st}. No, not a wedding. A shot!' },
+    { he:'משטרה! יריות! {st}! כולם רצים! {look}!', en:'Police! Shots! {st}! Everybody is running! {look}!' },
+  ],
   weapon:[
     { he:'יש פה מישהו עם נשק! תביאו את כולם!', en:'There is somebody with a weapon here! Send everybody!' },
     { he:'משטרה, מהר! לא, אי אפשר לדבר בקול!', en:'Police, quick! No, I cannot speak up!' },
@@ -68,7 +78,16 @@ export const CALLS = {
     { he:'תבואו עכשיו. עכשיו! יש פה הרוג.', en:'Come now. Now! Somebody has been killed.' },
   ],
 };
+/** the police against a gun: far = metres at which they act, ring = the distance they keep, then seconds of calling, seconds after the shot into the air, seconds at the legs; hurry = the clock when he aims at one of them, miss = how badly they aim (radians) */
+export const FORCE = { far:48, ring:12, call:5, air:4.5, legs:8, hurry:1.7, miss:.045 };
+export const SHOUT = {
+  drop:[{ he:'עצור, משטרה! לזרוק את האקדח!', en:'Stop, police! Drop the gun!' }, { he:'אקדח על הרצפה! ידיים למעלה!', en:'Gun on the ground! Hands up!' }, { he:'משטרה! לא לזוז! לזרוק את הנשק!', en:'Police! Do not move! Drop the weapon!' }],
+  air:[{ he:'פעם אחרונה! יורים באוויר!', en:'Last time! Firing into the air!' }], legs:[{ he:'יורים לרגליים!', en:'Firing at the legs!' }, { he:'לרגליים! רק לרגליים!', en:'The legs! Only the legs!' }],
+  hands:[{ he:'ידיים למעלה! שיראו אותן!', en:'Hands up! Where we can see them!' }, { he:'ידיים! לאט! לאט!', en:'Hands! Slowly! Slowly!' }], good:[{ he:'יופי. לא לזוז. אף אחד לא נפגע היום.', en:'Good. Do not move. Nobody gets hurt today.' }],
+};
 export const NOTE = {
+  crowd:{ he:'אלפי אנשים שם קדימה. אקדח ביד = הערב נגמר לכולם. {key} = להחזיר למקום.', en:'Thousands of people ahead. A gun in the hand = the evening is over for everybody. {key} = put it away.' }, sure:{ he:'פה? בין אלפי אנשים? לחיצה נוספת = הערב נגמר.', en:'Here? Among thousands of people? Press again = the evening is over.' },
+  hands:{ he:'{key} = לזרוק את האקדח ולהרים ידיים. אז לא יורים.', en:'{key} = drop the gun and raise the hands. Then nobody shoots.' }, kept:{ he:'האקדח נשאר אצל המשטרה. גם הקבלה.', en:'The gun stayed with the police. So did the receipt.' },
   called:{ he:'מישהו הזמין משטרה', en:'Somebody has called the police' }, cut:{ he:'השיחה נותקה. אף אחד לא בא.', en:'The call was cut off. Nobody is coming.' }, cool:{ he:'ירדו ממך. בינתיים.', en:'They have lost you. For now.' },
   freeze:{ he:'לעמוד במקום = הולכים איתם בשקט', en:'Stand still = go along quietly' }, taken:{ he:'הכלים נשארו בתחנה, לראיות.', en:'Your tools stay at the station, as evidence.' },
 };
