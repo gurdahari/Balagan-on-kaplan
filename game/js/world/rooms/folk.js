@@ -26,7 +26,7 @@ const SIT = ['sit_chair','sit_chair','sit_relaxed','sit_look'], IDLE = ['idle_wa
 export const lift = s => s ? (s.seat || s.sit ? (s.h || .46)-.55 : s.up || 0) : 0;
 /** trades that wear an apron, and its colours */
 const APRON = /^(cafe|bakery|sweet|gelato|juice|street|falafel|shawarma|hummus|pizza|burger|rest|italian|asian|grill|bar|wine|greens|deli|butcher|fish|nuts|flowers|hair|print|bikes|locks)$/, CLOTH = [[.10,.10,.11],[.84,.82,.77],[.13,.20,.30],[.34,.10,.11],[.16,.25,.17],[.45,.33,.20]];
-const apron = (R, cook) => { const c = cook ? [.88,.87,.83] : R.apron ||= R.br && clothes(R.br).apron || CLOTH[Math.floor(hash(R.id, 77)*CLOTH.length)]; return [['apron','hip',null,c], ['bib','chest',null,c]]; };
+const apron = (R, cook) => { const c = cook ? [.88,.87,.83] : R.apron ||= (R.br || R.m.in) && clothes(R.br, R.m.in).apron || CLOTH[Math.floor(hash(R.id, 77)*CLOTH.length)]; return [['apron','hip',null,c], ['bib','chest',null,c]]; };
 class Home {
   constructor(F, R) { this.F = F; this.R = R; this.g = F.g; this.list = []; this.keep = []; this.t = Math.random()*2; this.brain = (p, dt, near) => this.mind(p, dt, near); }
   // ------------------------------------------------------------------ who is here

@@ -13,7 +13,7 @@ const OWN = new WeakMap(), vivid = s => { const c = rgb(s); return Math.max(...c
 /** the brand of a shop, or null: upper floors, lobbies and houses that belong to everybody have none */
 export const brand = e => { const b = e.n || e.lobby || !e.u || e.u.inst ? null : look(e.u); return !b || b.in ? b : own(b); };
 /** a chain: everything inside is in its look */
-export const chain = m => m.br && !m.br.one ? m.br : null;
+export const chain = m => m.br && !m.br.one && !m.in ? m.br : null;
 /** which kind of room it is: a brand knows that better than the list of the city (a burger place entered as street food); READY = kinds that exist */
 export const READY = new Set(), kindOf = e => { const b = brand(e); return b && READY.has(b.kind) && READY.has(e.kind) ? b.kind : e.kind; };
 /** what is sold here: the goods of the brand, if they are known, else those of the kind */
@@ -44,7 +44,9 @@ const broad = b => Signs.ratio(b.logo) || Math.max(1.6, Math.min(6, (b.word || b
 export function crest(m, side, c, len, y = 2.38) { const h = Math.min(.46, m.h-y-.06); if (!m.br || h < .2) return; const r = broad(m.br), w = Math.min(len, Math.max(1.0, h*.62*r+.5)); m.on(side, c, 0); mark(m, 0, y, w, h); m.up(); (m.crests ||= []).push(side); }
 /** when the room is ready: the wall opposite the door shows the mark too */
 export function finish(m) {
-  const b = m.br; if (!b || m.crests?.includes('B')) return; const y = 2.24, h = Math.min(.62, m.h-y-.08); if (h < .22) return; const r = broad(b), w = Math.min(m.w-.3, Math.max(.8, h*.66*r+.4)); m.on('B', 0, (m.wall ?? m.z0)-m.z0); mark(m, 0, y, w, h); m.up();
+  const b = m.br; if (!b && m.in?.name && !m.in.plate) return named(m); if (!b || m.crests?.includes('B')) return; const y = 2.24, h = Math.min(.62, m.h-y-.08); if (h < .22) return; const r = broad(b), w = Math.min(m.w-.3, Math.max(.8, h*.66*r+.4)); m.on('B', 0, (m.wall ?? m.z0)-m.z0); mark(m, 0, y, w, h); m.up();
 }
+/** a real place without a brand of its own: its name in the letters of its sign, on the first wall that has room for it */
+function named(m) { const n = m.in.name, h = Math.min(.40, m.h-2.30), w = Math.min(m.w-.5, Math.max(.9, h*.62*n.text.length*.62+.3)); if (h < .2 || w < .6) return; if (!m.crests?.includes('B')) { m.on('B', 0, (m.wall ?? m.z0)-m.z0); m.text(n.text, 0, 2.26+h/2, .02, h*.72, { col:lum(m.in.wall[1]) < .4 ? '#f4efe2' : '#1f1d1a', max:w, st:4, font:'suez' }); m.up(); } }
 /** shirt and apron of the staff, 0..1 */
-export const clothes = b => { const u = b.in.uniform || [], f = s => rgb(paint(s, 226)).map(v => (v/255)**1.25); return { shirt:u[0] ? f(u[0]) : null, apron:u[1] ? f(u[1]) : u[0] ? f(u[0]) : null }; };
+export const clothes = (b, I) => { if (I?.wear) return I.wear; if (!b) return { shirt:null, apron:null }; const u = b.in.uniform || [], f = s => rgb(paint(s, 226)).map(v => (v/255)**1.25); return { shirt:u[0] ? f(u[0]) : null, apron:u[1] ? f(u[1]) : u[0] ? f(u[0]) : null }; };
