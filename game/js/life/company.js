@@ -175,7 +175,9 @@ export class Companies {
   /** the stretch somebody stands on, in the direction of his goal */
   facing(p, G) { const E = p.edge; if (!E || !G || E.t || (G.x-p.x)*E.dx+(G.z-p.z)*E.dz >= 0) return E; const e = this.g.graph.pn[E.b].e.find(e => e.to === E.a && !e.t); return e ? this.g.people.edge(E.b, E.a, e) : E; }
   /** how good a next stretch is for whoever has somewhere to go; called by people.next */
-  bias(p, E, F, N, to) { const o = p.co || p, G = o.goal ||= this.goal(p, Math.atan2(E.dx, E.dz)), d = Math.hypot(N.x-G.x, N.z-G.z); if (d < 28 && !o.visit && !G.on) { o.goal = null; return 0; } const V = o.seen ||= []; if (V[V.length-1] !== E.b) { V.push(E.b); if (V.length > 9) V.shift(); } return (d-Math.hypot(to.x-G.x, to.z-G.z))/Math.max(9, F.len)*1.6-(V.includes(F.b) ? 1.4 : 0); }
+  /** the way on foot to a point for many (visit.js) */
+  flow(x, z, r, off) { return flow(this.g, x, z, r, off); }
+  bias(p, E, F, N, to) { const o = p.co || p, G = o.goal ||= this.goal(p, Math.atan2(E.dx, E.dz)); if (G.flow) return G.flow.N.get(E.b) === F.b ? 3 : 0; const d = Math.hypot(N.x-G.x, N.z-G.z); if (d < 28 && !o.visit && !G.on) { o.goal = null; return 0; } const V = o.seen ||= []; if (V[V.length-1] !== E.b) { V.push(E.b); if (V.length > 9) V.shift(); } return (d-Math.hypot(to.x-G.x, to.z-G.z))/Math.max(9, F.len)*1.6-(V.includes(F.b) ? 1.4 : 0); }
   update(dt) {
     if (!(dt > 0)) return; const t0 = performance.now(), L = this.L; for (let i = L.length-1; i >= 0; i--) { const C = L[i]; if (C.over) { L.splice(i, 1); continue; } if ((C.tc -= dt) <= 0) { C.tc = .18+R()*.05; C.check(); if (C.over) { L.splice(i, 1); continue; } } C.move(dt); } if ((this.slip -= dt) < 0) this.slips(); if ((this.mt = (this.mt || 0)-dt) < 0) { this.mt = 2.4; this.mob(); } this.ms = this.ms*.97+(performance.now()-t0)*.03;
   }

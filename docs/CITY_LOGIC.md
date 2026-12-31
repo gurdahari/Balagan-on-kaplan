@@ -45,7 +45,7 @@ A role says what somebody wears and holds, how they talk, what they earn, where 
 **Work as play:** every field has at least one shift of two to four minutes with a small skill, a boss with moods, tips, promotion after three good ones, and one absurd day.
 
 ## Names
-Outside: the name of a business that really sits there, in plain letters without a logo (checked list of helper `today`). Inside: company, people and products are invented, sharp like the brands in GTA. If the game is ever sold, the names outside change too (`signs` are data).
+Outside: the name of a business that really sits there, with its real mark where we have one (checked list of helper `today`, `game/data/brands.js`). Inside: company and people are invented, sharp like the companies in GTA; products on the tables are real ones. If the game is ever sold, the names outside change too (`signs` are data).
 
 ## Budget
 Nothing of an inside is loaded in the street. A tower has two to four floor plans, filled when the lift arrives. At most one inside with up to 30 people at a time. A place nobody has built yet gets a gate with a person and a sentence, so that no door is mute.

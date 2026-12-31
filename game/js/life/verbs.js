@@ -81,7 +81,7 @@ export const DO = {
   clean(L, a, t) { for (const k of ['painted', 'wet', 'dirty']) L.unmark(t, k); if (t.k === 'vehicle') { t.o.dirt = 0; L.g.cars.redo = true; t.due = -1; } },
   rummage(L, a, t) { if (t.emptied > L.time) { L.say(a.o, 'l_rummage_none'); return; } t.emptied = L.time+240; let r = R(), n = 0; for (const [w, id] of LOOT) if ((r -= w) < 0) { if (id) L.take(a, id); n = id; break; } L.say(a.o, n ? 'l_rummage_yes' : 'l_rummage_none'); },
   bin(L, a, t, e) { const h = inHand(L, a); if (!h) return false; e.what = h.id; L.hands.lose(h); }, drink(L, a) { if (a === L.me) L.g.player.health = Math.min(100, L.g.player.health+4); },
-  read(L, a, t) { const k = t.o.kind || t.id, T = READ[k] || READ[t.k] || READ.board; if (a === L.me) card(L, T[(t.page = ((t.page ?? Math.floor(hash(Math.round(t.x*7), Math.round(t.z*7))*T.length))+1)%T.length)]); },
+  read(L, a, t) { const own = L.g.lying?.text(t.o.kind, t.o.it, hash(Math.round(t.x*7), Math.round(t.z*7))); if (own) { if (a === L.me) card(L, own); return; } const k = t.o.kind || t.id, T = READ[k] || READ[t.k] || READ.board; if (a === L.me) card(L, T[(t.page = ((t.page ?? Math.floor(hash(Math.round(t.x*7), Math.round(t.z*7))*T.length))+1)%T.length)]); },
   tear(L, a, t) { L.take(a, 'paper'); if (a === L.me) card(L, any(READ.strip)); },
   ring(L, a, t, e) { const D = INTERCOM[Math.floor(R()*INTERCOM.length)], n = t.did?.get('ring') || 1; if (R() < .2 && n < 3) { later(L, 2, () => a === L.me && L.say('player', 'l_nobody')); return 2.4; } if (a !== L.me) return 2; const q = voice(t, n); t.voice = null; e.taken = true; L.talk(D.map(([w, he, en], i) => [w ? 'me' : q, he, en, { wait:i ? .3 : .1 }])); return 2.6; },
   names(L, a, t) { if (a === L.me) card(L, any(READ.names)); },

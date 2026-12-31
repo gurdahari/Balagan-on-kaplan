@@ -4,6 +4,8 @@
 export const HOUSE = { x:-630.65, z:-157.2, T:11.69, BACK:10.37, front:0, rear:10, door:[-637.0788, 2.0312, -153.7384, -.23196, .97273], gf:3.4, fh:3.0025 };
 /** gap in the hedge of the front garden, so that a straight path leads to the entrance; w = half its width */
 export const WAY = { x:-638.04, z:-149.70, w:1.15 };
+// ways from two doors to the street across a garden wall that belongs to the next quarter: x, z, direction (all others are found in world/maker.js)
+export const LANES = [[-878.08, -768.42, -.218, .976], [1008.83, -48.13, -.327, .945]];
 /** heights of the floors from the pavement: entrance hall, first to fourth floor */
 export const floors = (gf, fh) => [.15, gf, gf+fh, gf+2*fh, gf+3*fh];
 /** openings in the walls [side, from, to, low, high, open = one can walk through], metres along the side and above the pavement */

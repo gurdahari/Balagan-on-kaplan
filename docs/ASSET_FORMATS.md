@@ -2,7 +2,7 @@
 
 Original open-world browser game (WebGL2 / three.js r180, Rapier physics). Real street geometry of
 Kaplan-Habima, Tel Aviv; characters, vehicles, music and art are ORIGINAL.
-Restaurants and shops carry their real names as plain lettering on their real fronts (open place data, `game/assets/city/places.json`, wish of the owner); where nothing is known the name is invented. No logos, no real vehicle or weapon brands, no copies of other games' assets, no real people.
+Restaurants and shops carry their real names and marks (`game/data/brands.js`, `assets/tex/brands.webp`) on their real fronts (open place data, `game/assets/city/places.json`, wish of the owner); where nothing is known the name is invented. Real marks only through the table with its switch; no real weapon brands, no copies of other games' assets, no real people.
 
 Target: runs in a browser on an ordinary laptop. Total download of all assets must stay under ~55 MB.
 The hosting page serves only: .html .js .css .json .webp .png .jpg .mp3 .wav .woff2 .txt (NOT .bin / .glb).

@@ -6,6 +6,7 @@ import { Buildings } from './buildings.js';
 import { farBlocks } from './afar.js';
 import { Pool } from '../render/multi.js';
 import { Q } from '../render/shared.js';
+import { LANES } from '../../data/home.js';
 export const SIDE = 256;
 /** which file holds the pack of a quarter (2 x 2 in one, by key) and which its piece of the map (4 x 4 in one): tools/map/quarters.py */
 export const packFile = (i, j) => `assets/city/q/b${i>>1}_${j>>1}.pack.json`, mapFile = (i, j) => `assets/city/q/m${i>>2}_${j>>2}.json`;
@@ -27,7 +28,7 @@ export class Maker {
   far() { return farBlocks({ T:(x, z) => this.city.T(x, z), buf:this.sb, meta:this.city.meta }, this.list); }
   /** q: { i, j, meta, buf } straight out of the pack */
   make(q) {
-    whole(q); const G = this.ground, g = G.make(q), h = this.houses.make(q), solid = [], quads = L => { const P = new Float32Array(L.length*12), I = new Uint32Array(L.length*6); L.forEach((q, n) => { q.forEach((p, i) => P.set(p, n*12+i*3)); I.set([0,1,2,0,2,3].map(v => v+n*4), n*6); }); return [P, I]; };
+    whole(q); const G = this.ground, H = this.houses, h = H.make(q); G.lanes = [...LANES, ...H.units.filter(o => o.u.inst).flatMap(o => H.gates.filter(e => e.f === o.f && e.o.c >= o.u.a && e.o.c < o.u.b && /^(shop|door)_/.test(e.o.name)).map(e => [e.x, e.z, e.nx, e.nz]))]; const g = G.make(q), solid = [], quads = L => { const P = new Float32Array(L.length*12), I = new Uint32Array(L.length*6); L.forEach((q, n) => { q.forEach((p, i) => P.set(p, n*12+i*3)); I.set([0,1,2,0,2,3].map(v => v+n*4), n*6); }); return [P, I]; };
     for (const t of G.tiles) if (t.ix.length) cut(t.P, t.ix, solid, 'ground', .8); cut(...quads([...G.wallTris, ...G.fenceTris]), solid, undefined, .4); for (const c of h.solid) solid.push({ ...c, tag:'building', friction:.45 }); delete h.solid; G.tiles = G.wallTris = G.fenceTris = null; for (const k of DROP) delete q.buf[k]; return { key:q.key, meta:q.meta, buf:q.buf, ground:g, houses:h, solid };
   }
 }

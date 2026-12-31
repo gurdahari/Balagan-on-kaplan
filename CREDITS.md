@@ -15,13 +15,15 @@ The game's own code, vehicles, buildings, sounds, music, texts and characters' n
 | Faces | 32 invented adults drawn with the image model LCM_Dreamshaper_v7 (OpenVINO/LCM_Dreamshaper_v7-int8-ov and SimianLuo/LCM_Dreamshaper_v7, MIT; made from Lykon/dreamshaper-7, CreativeML OpenRAIL-M, which claims no rights in the pictures) from words that name no person; laid on the heads with MediaPipe Face Landmarker (Apache 2.0) | own work |
 | Recorded voices, chants | ElevenLabs, models Eleven v4 and Turbo, voices from its library | paid plan, terms of ElevenLabs |
 | Fonts Heebo, Karantina, Secular One, Rubik Dirt, Amatic SC and the lettering of the shop signs | Google Fonts | SIL Open Font License 1.1 |
+| Fonts Archivo Black, Cinzel, Lobster, Rokkitt, Playfair Display, Playball, Pacifico, Titan One, Anton, Montserrat, Yellowtail, Bowlby One (lettering on goods and things) | Google Fonts, packages @fontsource/* | SIL Open Font License 1.1 |
+| Signs of international brands (tools/brands) | simple-icons | drawings CC0, the marks belong to their owners |
 | Font Cairo (Arabic lines on signs of the small gatherings) | The Cairo Project Authors, @fontsource/cairo | SIL Open Font License 1.1 |
 | Icons on the shop signs and on some goods in the shops | Material Icons, Google | Apache 2.0 |
 | three.js | three.js authors | MIT |
 | Numbers that say which line fits which moment | made with the sentence model multilingual-e5-large-instruct by Liang Wang, Nan Yang and others (Microsoft), huggingface.co/intfloat | MIT |
 | Rapier physics | Dimforge | Apache 2.0 |
 
-Names of restaurants and shops belong to their owners and are used only as lettering, to show the real street. No logos are used and nobody of them takes part in the game.
+Names and marks of shops, restaurants, companies and products belong to their owners. They only show the real street of December 2026: there is no connection to any of them and no endorsement by any of them. `BRANDS.real` in game/data/brands.js switches every one of them off. The files in tools/map/logos: drawn for this game after the real mark (marks.py), or taken from Simple Icons (CC0 1.0), theSVG (thesvg.org, MIT), Wikimedia Commons and Hebrew Wikipedia; the source of each is in tools/map/brands.tsv and logos/src.json.
 Aerial and street photos were only looked at while building; none is stored in the repo or in the game.
 
 ## Licence texts

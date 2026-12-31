@@ -1,0 +1,20 @@
+// Do blows arrive, and what do they do? The real game without a browser, the real keys: fists, heavy blow, kick, shove, bottle in the hand, bottle thrown, against people of different age and courage.
+//   node tools/test/fight.mjs [rounds = 6] [-v] [--only=kick,thrown]      ends with an error if a kind of blow lands less often than it should
+import { boot } from './nogl.mjs';
+const V = process.argv.includes('-v'), N = +(process.argv.find(a => /^\d+$/.test(a)) || 6), out = console.log.bind(console), bugs = []; console.warn = () => {}; console.error = (...a) => bugs.push(a.map(q => q?.stack || String(q)).join(' ').slice(0, 300));
+const g = await boot('manual&q=low'), P = g.player, I = g.input, C = g.combat, A = C.arms, ev = []; for (let i = 0; i < 400 && (g.people.B?.ready?.length || 0) < 12; i++) await new Promise(r => setTimeout(r, 50)); g.begin(); I.drag = true; g.combat.crash.next = 1e9; g.scenes && (g.scenes.off = true);
+g.on('harm', e => ev.push([g.time, e.zone, e.d, e.p])); const run = (n, f) => { for (let i = 0; i < n; i++) { f?.(i); g.run(1, 1/60); } };
+/** an empty place, the player and one other person in front of him */
+const place = (k, d) => {
+  P.leaveNow(); if (P.hero.rag) { P.hero.rag.dispose(); P.hero.rag = null; } P.alive = true; P.health = 100; P.up = 0; P.f.end(); P.f.stun = 0; P.climb?.stop(); P.hero.an.loco(0); C.injury.heal(P); I.mb = [0, 0, 0]; I.down.clear(); g.cars.density = g.people.density = 0; for (const c of [...g.cars.traffic]) g.cars.remove(c); for (const p of [...g.people.list]) g.people.remove(p); for (const e of [...A.loose.list]) A.loose.gone(e); A.lose(); C.heat.v = 0;
+  P.place(-603, 40, 0); g.rig.yaw = 0; g.rig.pitch = .1; g.rig.cut?.(); g.phys.focus([P.pos]); g.run(3); const R = g.people.B.ready.filter(a => a.slots), av = R[(k*5+1)%R.length], p = g.people.add(av, { state:'watch', keep:true }); p.x = P.x; p.z = P.z+d; p.y = g.phys.floor(p.x, p.z, P.y+1.2, 3) ?? P.y; p.yaw = Math.PI; p.until = g.people.time+999; p.face = [P.x, P.z]; p.edge = null; p.courage = [.1, .5, .9][k%3]; p.temper = [.2, .9][k%2]; run(12); ev.length = 0; return p;
+};
+const tap = () => { I.mb[0] = 1; I.mbHit[0] = 1; g.run(1, 1/60); I.mb[0] = 0; }, KIND = {
+  fist:[1.05, () => { for (let i = 0; i < 3; i++) { tap(); run(24); } }, .8], heavy:[1.1, () => { I.mb[0] = 1; I.mbHit[0] = 1; run(34); I.mb[0] = 0; run(40); }, .7], kick:[1.25, () => { I.hit.add('KeyQ'); I.down.add('KeyQ'); g.run(1, 1/60); I.down.delete('KeyQ'); run(60); }, .7],
+  bottle:[1.2, () => { tap(); run(60); }, .7, 'beer_bottle_club'], bat:[1.4, () => { tap(); run(60); }, .7, 'bat'], thrown:[5.5, () => { I.mb[2] = 1; run(28); I.mbHit[0] = 1; run(80); I.mb[2] = 0; }, .5, 'beer_bottle_club'] };
+const only = process.argv.find(a => a.startsWith('--only='))?.slice(7).split(','); let bad = 0; for (const k in KIND) {
+  if (only && !only.includes(k)) continue;
+  const [d, f, want, item] = KIND[k]; let land = 0, dmg = 0; const zones = {}, after = {}, inj = {}, told = []; for (let i = 0; i < N; i++) { const p = place(i, d); if (item) { A.give(item); run(14); } const hp = p.hp; f(); const mine = ev.filter(e => !e[3] || e[3] === p), hit = p.hp < hp; if (hit) land++; dmg += hp-p.hp; for (const e of mine) zones[e[1]] = (zones[e[1]] || 0)+1; for (const e of p.inj || []) inj[e.r.id] = (inj[e.r.id] || 0)+1; const st = p.rag ? 'knocked down' : p.foe ? 'hits back' : p.state; run(240); const s2 = p.gone ? 'gone' : !p.alive ? 'dead' : p.rag || p.state === 'down' ? 'lies' : p.foe ? 'fights' : p.state; after[st+' > '+s2] = (after[st+' > '+s2] || 0)+1; if (V) told.push(`${p.av.id} ${hp-p.hp|0}`); }
+  const ok = land >= want*N; if (!ok) bad++; out(`${ok ? 'ok  ' : 'BAD '} ${k.padEnd(7)} ${land}/${N} land, ${(dmg/N).toFixed(1)} damage each, where ${JSON.stringify(zones)}, injuries ${JSON.stringify(inj)}, then ${JSON.stringify(after)}${V ? ' '+told.join(', ') : ''}`);
+}
+const errs = [...new Set([...bugs, ...(window.__errs || [])])]; out(errs.length ? 'errors: '+errs.slice(0, 5).join('\n') : 'no errors'); process.exit(bad || errs.length ? 1 : 0);
