@@ -182,4 +182,5 @@ Pinko Boutique;Pinko|letters|#f2efec|#111111|heebo|#d9d6d2|PINKO|
 `;
 const norm = s => (s || '').toLowerCase().replace(/['"\u05f3\u05f4`\u2019\u2018.]/g, '').replace(/[^0-9a-z\u05d0-\u05ea]+/g, ' ').trim(), M = new Map();
 for (const l of T.trim().split('\n')) { const [n, sign, board, ink, font, frame, word, word2, more] = l.split('|'), r = { single:true, sign, board, ink, font, frame, word }; if (word2) r.word2 = word2; for (const m of (more || '').split(',')) { const [k, v] = m.split('='); if (v) r[k] = k === 'h' ? +v : v; } for (const k of n.split(';')) M.set(norm(k), r); }
-export const FRONTS = { of(he, en) { return M.get(norm(he)) || M.get(norm(en)) || null; }, size:M.size };
+/** only lines that somebody has compared with a picture (option seen=<date>) are used: the others come from memory, their shops get the plain name (docs/orders/real.md) */
+export const FRONTS = { of(he, en) { const f = M.get(norm(he)) || M.get(norm(en)); return f?.seen ? f : null; }, size:M.size };

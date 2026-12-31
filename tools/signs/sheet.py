@@ -2,7 +2,7 @@
 """Sheets of the real logos of shops: a folder of pictures (whatever the shop shows on its own page) -> game/assets/tex/logos_<name>.webp and its cells in game/assets/tex/logos.json.
 usage: sheet.py <name> <folder> [--drop id,id] [--field id,id] [--pre c] [--px 15000] [--look sheet.jpg]        run with python -I: the pictures come from outside
   id = name of the file without its ending (with --pre in front). A mark on an even ground is cut out, the ground becomes the colour of the board; a picture without an even ground stays whole ("field").
-  logos.json: { pad, sheets:{ <name>:{ w, h, cells:{ <id>:[x, y, w, h, ground, ink, field] } } } }; alpha of the sheet = distance to the edge as in mark.py"""
+  logos.json: { pad, sheets:{ <name>:{ w, h, cells:{ <id>:[x, y, w, h, ground, ink, field, cover] } } } }; alpha of the sheet = distance to the edge as in mark.py; cover = how much of its rectangle the mark fills, in per cent (below 50 its shape alone is readable: white on glass)"""
 import glob, json, os, sys
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
@@ -14,6 +14,17 @@ def lum(a): return a[..., 0]*.299+a[..., 1]*.587+a[..., 2]*.114
 def box(a, t=40):
     """edges of what is not empty: x0 y0 x1 y1"""
     m = a[..., 3] > t; ys, xs = np.where(m.any(1))[0], np.where(m.any(0))[0]; return (xs[0], ys[0], xs[-1]+1, ys[-1]+1) if len(xs) else None
+def clean(a):
+    """specks and lines along the edge are no part of a mark: they go, so that it fills its board"""
+    from scipy import ndimage as nd
+    m = a[..., 3] > 60; L, n = nd.label(nd.binary_dilation(m, iterations=max(1, round(max(m.shape)*.006))))
+    if n < 2: return a
+    h, w = m.shape; S = nd.sum(m, L, range(1, n+1)); top = S.max(); bad = np.zeros(n+1, bool)
+    for i, o in enumerate(nd.find_objects(L), 1):
+        y, x = o; H, W = y.stop-y.start, x.stop-x.start; edge = x.start < w*.06 or x.stop > w*.94 or y.start < h*.06 or y.stop > h*.94
+        bad[i] = S[i-1] < max(6, top*.0015) and S[i-1] < h*w*.0004 or edge and (H > h*.93 and W < w*.035 or W > w*.93 and H < h*.035)
+    if bad[1:].all(): return a
+    a[..., 3] = np.where(bad[L], 0, a[..., 3]); return a
 def ring(a, f=.0):
     """pixels of the frame of a picture, f = how far inside"""
     h, w = a.shape[:2]; x, y = int(w*f), int(h*f); b = a[y:h-y, x:w-x]; return np.concatenate([b[0], b[-1], b[:, 0], b[:, -1]])[:, :3]
@@ -29,7 +40,7 @@ def work(path, field=False):
     if (a[..., 3] < 200).mean() > .02 and not field:                                                         # transparent already
         b = box(a); a = a[b[1]:b[3], b[0]:b[2]]; k = a[..., 3] > 128; solid = float(k.mean())
         if solid > .93: return work_even(a, field)
-        l = lum(a[k]); light = float((l > 205).mean()); return a, '#141416' if light > .5 else '#ffffff', hexa(np.median(a[k][:, :3], 0)), 0
+        l = lum(a[k]); light, white, dark = (float(q.mean()) for q in (l > 205, l > 232, l < 70)); return a, '#141416' if light > .5 or white > .05 and dark < .10 else '#ffffff', hexa(np.median(a[k][:, :3], 0)), 0
     a[..., 3] = 255; return work_even(a, field)
 def work_even(a, field):
     a[..., :3] = a[..., :3]*(a[..., 3:]/255)+255*(1-a[..., 3:]/255); a[..., 3] = 255
@@ -40,7 +51,7 @@ def work_even(a, field):
     if field: g, _ = even(a, 0, 20); return a, hexa(g), '#ffffff' if lum(g) < 140 else '#111111', 1
     h, w = a.shape[:2]; x, y = int(np.ceil(w*f)), int(np.ceil(h*f)); a = a[y:h-y, x:w-x].copy() if f else a.copy()
     d = np.abs(a[..., :3]-g).max(-1); k = np.clip((d-10)/70, 0, 1); far = np.percentile(d[d > 60], 50) if (d > 60).sum() > 30 else 90; k = np.clip((d-8)/max(30, min(far*.75, 110)), 0, 1)
-    a[..., :3] = np.where(k[..., None] > .02, (a[..., :3]-g*(1-k[..., None]))/np.maximum(k[..., None], .02), a[..., :3]).clip(0, 255); a[..., 3] = k*255; b = box(a, 60)
+    a[..., :3] = np.where(k[..., None] > .02, (a[..., :3]-g*(1-k[..., None]))/np.maximum(k[..., None], .02), a[..., :3]).clip(0, 255); a[..., 3] = k*255; a = clean(a); b = box(a, 60)
     if b is None: return None
     m = max(1, int(.004*max(a.shape[:2]))); b = (max(0, b[0]-m), max(0, b[1]-m), b[2]+m, b[3]+m); a = a[b[1]:b[3], b[0]:b[2]]; q = a[..., 3] > 150; return a, hexa(g), hexa(np.median(a[q][:, :3], 0)) if q.any() else '#111111', 0
 def pack(L, W):
@@ -63,7 +74,7 @@ def main():
     W = 2048; P, H = pack(C, W); H = (H+7)//8*8
     if H <= 1024 and W == 2048 and sum(c.width*c.height for _, c in C) < 900_000: W = 1024; P, H = pack(C, W); H = (H+7)//8*8
     S = Image.new('RGBA', (W, H), (0, 0, 0, 0)); cells = {}
-    for i, c in C: x, y = P[i]; S.paste(c, (x, y)); g, ink, fl = info[i]; cells[i] = [x+PAD, y+PAD, c.width-2*PAD, c.height-2*PAD, g, ink]+([1] if fl else [])
+    for i, c in C: x, y = P[i]; S.paste(c, (x, y)); g, ink, fl = info[i]; m = np.asarray(c)[PAD:-PAD, PAD:-PAD, 3]; cells[i] = [x+PAD, y+PAD, c.width-2*PAD, c.height-2*PAD, g, ink, fl, int(round(float((m > 127).mean())*100))]
     S.save(f'{G}logos_{name}.webp', 'WEBP', quality=90, method=6, exact=True, alpha_quality=100); p = G+'logos.json'; J = json.load(open(p)) if os.path.exists(p) else {'pad':PAD, 'sheets':{}}
     J['sheets'][name] = {'w':W, 'h':H, 'cells':dict(sorted(cells.items()))}; json.dump(J, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(name, len(cells), 'marks,', sum(v[2] for v in info.values()), 'whole pictures,', f'{W}x{H},', os.path.getsize(f'{G}logos_{name}.webp')//1024, 'KB; without:', bad)
     if opt('--look'):                                                                                      # every logo on its board as the game shows it
