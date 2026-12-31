@@ -160,6 +160,10 @@
   "front": "house (id_binyan), x, y, why: the wall nearest to this point carries shop fronts although it stands back from the street line"
  },
  "sources": {
+  "at8": ["https://www.maariv.co.il/food/article-1128382", "", "cafe AT8 at Dizengoff 88"],
+  "tepale": ["https://www.spottedbylocals.com/tel-aviv/tepale", "2025-08", "Tepale, King George 87"],
+  "silon": ["https://www.timeout.com/israel/bars/silon", "", "Silon, King George 89; extract of the web search, page without a date"],
+  "double": ["", "", "two entries of the open map data for one place, found by the sound of the names within 45 m"],
   "vitrina": ["https://timeout.co.il/eat-big-the-best-casual-dining-restaurants-in-tel-aviv/", "2025", "Vitrina at Ibn Gabirol 36; extract of the web search"],
   "decanter": ["https://timeout.co.il/דיקנטר/", "2021", "wine bar Decanter took over the rooms of Cafe Centro; extract of the web search, nothing newer found"],
   "azr": ["https://www.azrielimalls.co.il/malls/tel-aviv/stores", "2026-12-30", "shop list of the Azrieli mall itself"],
@@ -401,6 +405,14 @@
   ["תפארתא יודאיקה", "gallery", "תפארתא יודאיקה", "JUDAICA"]
 ],
  "closed": [
+  ["רביקוביץ' דליה", 1, "קנסאי תל אביב", "second entry of the same place", "double", "2026-12-31"],
+  ["זמנהוף", 1, "ביר גרדן", "second entry of the same place", "double", "2026-12-31"],
+  ["פרישמן", 72, "פוסטר", "second entry of the same place", "double", "2026-12-31"],
+  ["המלך ג'ורג'", 58, "עמינח", "second entry of the same place", "double", "2026-12-31"],
+  ["המלך ג'ורג'", 30, "המזנון", "second entry of the same place", "double", "2026-12-31"],
+  ["דיזנגוף", 105, "יאשקה", "second entry of the same place", "double", "2026-12-31"],
+  ["דיזנגוף", 95, "קונסרייז", "second entry of the same place", "double", "2026-12-31"],
+  ["דיזנגוף", 88, "At8", "second entry of the same place", "double", "2026-12-31"],
   ["", 0, "DNA TLV", "not on the mall's list", "azr", "2026-12-30"],
   ["", 0, "Forever 21", "not on the mall's list", "azr", "2026-12-30"],
   ["", 0, "לנדוור עזריאלי הכשר", "second entry of the same café", "azr", "2026-12-30"],
@@ -539,6 +551,9 @@
   ["תרס\"ט", 2, "בבקה", "Babka Bakery", "bakery", "", "babka", "2026-12-30"]
  ],
  "open": [
+  ["דיזנגוף", 88, "CAFÈ AT8", "a", "at8", "2026-12-31"],
+  ["המלך ג'ורג'", 87, "טאפלה", "a", "tepale", "2026-12-31"],
+  ["המלך ג'ורג'", 89, "סילון בר", "b", "silon", "2026-12-31"],
   ["", 0, "American Eagle Store", "a", "azr", "2026-12-30"],
   ["", 0, "Bershka", "a", "azr", "2026-12-30"],
   ["", 0, "Bug - באג", "a", "azr", "2026-12-30"],

@@ -181,3 +181,10 @@ M['carmel'] = lambda: col(P('M-42 0C-40 -10 -30 -14 -22 -10C-10 -22 10 -22 22 -1
 M['golanheights'] = lambda: col(T('ירדן', 'frank', 700, 76, 3, 1, '#1d2f55'), T('YARDEN', 'bellefair', 400, 44, 10, 1.05, '#b08a3c'), g=10)
 M['elitearak'] = lambda: on(R(300, 130, 10, '#0f5a45').line('#caa04a', 6), col(T('ערק עלית', 'suez', 400, 62, 0, 1, W), T('ELITE ARAK', 'frank', 700, 26, 5, 1, '#e8cf8a'), g=10))
 M['cibus'] = lambda: on(R(300, 132, 26, '#221c46'), col(T('סיבוס', 'fredoka', 700, 66, 0, 1.05, W), T('pluxee', 'fredoka', 600, 36, 1, 1, '#00eb5e'), g=8))
+# --- offices: boards in the lobbies (data/tenants.js, field m); the other marks of offices come from logos/src
+M['google'] = lambda: row(*[T(l, 'varela', 400, 100, 0, 1, c) for l, c in zip('Google', ('#4285f4', '#ea4335', '#fbbc05', '#4285f4', '#34a853', '#ea4335'))], g=5, al='b')
+M['meta'] = lambda: row(si('meta', '#0081fb').fit(h=74), T('Meta', 'assistant', 600, 100, 0, 1, '#1c2b33'), g=22)
+M['tenable'] = lambda: row(raw('tenable', '#0b1f41').fit(h=112), T('tenable', 'assistant', 600, 100, 0, 1, '#0b1f41'), g=22)
+M['wework'] = lambda: raw('wework', '#111111')
+M['microsoft'] = lambda: row(raw('microsoft').fit(h=92), T('Microsoft', 'assistant', 600, 88, 0, 1, '#737373'), g=22)
+M['akamai'] = lambda: row(si('akamai', '#0096d6').fit(h=96), T('Akamai', 'assistant', 600, 96, 0, 1, '#0096d6'), g=16)

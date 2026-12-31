@@ -27,10 +27,28 @@ of Sarona and at Habima, no invented shop names in the streets any more**. "What
 - Sarona, not certain: who sits in Kaplan 22, 24, 30 and Mendler 3 (only what the room is stands there: restaurant, visitor centre,
   Heritage Sites Council, design studio); the visitor centre is really at Mendler 14, a house without a room.
 
+## Offices on the boards in the lobbies (31 Dec)
+
+- `tools/map/inputs/tenants.txt` -> `python tenants.py` (needs `MAPDATA`) -> `game/data/tenants.js`: `TOWERS` (rows `T`) and `OFFICES` (rows
+  `H`: 29 ordinary houses with a lobby, 45 firms from the open map data, chosen by eye: companies only, no law firms, no names of
+  persons, no embassies, no authorities). Field `m` = mark on the board (`MARK` in `tenants.py`); 20 marks, 64 px high, in `brands.webp`
+  (`OFFICE` in `brands.py`, sources in `tools/map/logos/src.json`).
+- World: `rooms/firms.js` (which floor), `directory()` in `rooms/kit_desk.js` (board: floor, name, white plate with the mark), name of the
+  tower on the front desk (`kinds_desk.js`). On the floor itself only what the firm does, never its name.
+- Towers without a lobby in the game: Azrieli (three towers), Azrieli Sarona, Spiral, Millennium, Platinum House, America House.
+  No list of tenants found for: Azrieli Square and Round Tower, Platinum House, Museum Tower (only a law firm). Da Vinci: flats.
+
+## Boards on the podiums south of Sarona
+
+`LM.kaplan_towers` in `wallsigns.js`: 14 boards on Aluf Kalman Magen 3, 5, 7 and Lova Eliav 5 (Benedict, Fishop, Fiori, Super-Pharm ...).
+The tenants are real, which bay belongs to whom is a guess. Without a board: Samarkand and Crossfit (Government Tower), Nike, AllSaints,
+Shoofra and Arcaffe on the street side of Azrieli Sarona.
+
 ## Fronts of which nobody knows who is there
 
 `MADE` in `game/data/shops.js` holds plain trades only (barber, grocery, laundry, keys cut ...), no invented names, no bars and
-restaurants; `VACANT` (12 %) stands for rent, `SHUTTERED` (12 %) has the shutter down. Table `take` in `places_fix.json`: hairdressers,
+restaurants; `VACANT` (12 %) stands for rent, `SHUTTERED` (12 %) has the shutter down. Open for the post `look`: hairdressers, laundries, vets and gyms have no room of their own behind the glass
+(`INSIDE` in `buildings.js` gives them the phone shop or the supermarket). Table `take` in `places_fix.json`: hairdressers,
 beauty, tattoo, yoga, dance, vets, music schools, clubs of the open map data, chosen by eye (no single doctors, no adult venues).
 `python places.py --lost` lists businesses that find no house front (most sit inside Azrieli, Dizengoff Center, Gan HaIr).
 

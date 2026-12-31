@@ -2,16 +2,16 @@
 import { City } from '../../life/citylogic.js';
 import { hash } from '../../core/util.js';
 import { WORK, FIRMS } from '../../../data/citylogic.js';
-import { TOWERS } from '../../../data/tenants.js';
+import { TOWERS, OFFICES } from '../../../data/tenants.js';
 import { FLOOR } from '../../../data/desk.js';
 const C = new City();
 const REAL = new Map(); for (const T of TOWERS) if (T.use !== 'site') for (const b of T.b) REAL.set(b, T);
 /** the real tenants of a tower (data/tenants.js): their names stand on the board of the lobby and in the list of the lift, on the floor itself only what they do; people and everything that happens there are invented.
  *  Law firms carry the surnames of real people: they get an invented name everywhere */
 function tenants(B, top, L) {
-  const T = REAL.get(B.mid); if (!T?.t || top < 3) return L; const used = new Set(), out = [];
-  for (const q of T.t) { if (q.st === 'soon' || !FLOOR[q.k] || out.length > 8) continue; let n = parseInt(q.fl) || 0; if (n < 1 || n > top) n = 2+Math.floor(hash(B.id*17+out.length, 77)*(top-2)); for (let i = 0; i < top && used.has(n); i++) n = n%top+1; used.add(n); const F = FIRMS[q.k] || [], no = q.k === 'law'; out.push(no ? { n, kind:q.k, firm:F[Math.floor(hash(B.id*3+n, 78)*F.length)] || q.w } : { n, kind:q.k, firm:q.w, board:[q.he, q.en] }); }
-  for (const f of L) if (out.length < 5 && !used.has(f.n)) out.push(f); return out.sort((a, b) => a.n-b.n);
+  const T = REAL.get(B.mid)?.t || OFFICES[B.mid]; if (!T || top < 2) return L; const used = new Set(), out = [];
+  for (const q of T) { if (q.st === 'soon' || !FLOOR[q.k] || out.length > 14 || out.length >= top) continue; let n = parseInt(q.fl) || 0; if (n < 1 || n > top) n = 2+Math.floor(hash(B.id*17+out.length, 77)*(top-2)); for (let i = 0; i < top && used.has(n); i++) n = n%top+1; used.add(n); const F = FIRMS[q.k] || [], no = q.k === 'law'; out.push(no ? { n, kind:q.k, firm:F[Math.floor(hash(B.id*3+n, 78)*F.length)] || q.w } : { n, kind:q.k, firm:q.w, board:[q.he, q.en], mark:q.m }); }
+  for (const f of L) if ((out.length < 5 || !REAL.has(B.mid)) && !used.has(f.n)) out.push(f); return out.sort((a, b) => a.n-b.n);
 }
 /** hotel | tower | office | flat, as in cityOf() of life/citylogic.js */
 export const typeOf = B => B.hotel || REAL.get(B.mid)?.use === 'hotel' ? 'hotel' : B.f >= 14 && B.style !== 'resi' ? 'tower' : B.com || B.style === 'office' ? 'office' : 'flat';
