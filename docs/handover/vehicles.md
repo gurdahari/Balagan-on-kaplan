@@ -11,6 +11,7 @@ Sources `tools/vehicles/`, helpers `tools/vehicles/dev/`, fonts (OFL) `tools/veh
 * **Hired two-wheelers** stand where the map has places (`js/vehicles/hire.js`); one can ride away on them. Couriers and hired scooters in the traffic: give `firm:'lime'|'bird'|'dott'` to an `escooter`, `'lime'|'metrofun'` to a `bicycle`, `'wolt'|'10bis'|'dominos'|...` to a `scooter`, `null` to a private one, and no colours of your own.
 * `BRANDS.real = false` leaves only public ones (police, ambulance, fire brigade, city, school, line numbers).
 * **Levels:** the vertices of a type are numbered mesh after mesh (`lv.v`). Before, police car and ambulance lost their marks and the light bar beyond five metres, because their parts lay more than 65535 vertices apart. Standing two-wheelers change to a coarser level at half the distance, cast the shadow of their coarsest level only, and show up to 180 m on "low" (`quarters.js`), 260 m above it.
+* `Cars.blocked` (a parked car inside a bin or kiosk is taken away) leaves two-wheelers out: they stand in racks and docks on purpose, and waking them there throws nothing into the air (measured at a dock on Begin).
 * **Vehicles of missions:** `firm:'wolt'` in the cast (`missions/actors.js` hands it on). Without `firm` a mission car keeps its own colours and never gets a sign.
 * **Cost** on ten streets ("low", 13 h): before 86.9 draw calls and 340,000 triangles, now 89.6 and 360,000.
 
