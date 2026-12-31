@@ -1,5 +1,5 @@
-// The Saturdays of the game, without a picture:  node tools/test/saturday.mjs [-v] [--only=turns,first,next]
-// turns: one week the right, the next week the left, no Saturday without; first: a new story at 16:06, Kaplan is closed, nothing points to the rally, the stage goes up, people come from six, most of them are there at seven; next: a week later the other side
+// The Saturdays of the game, without a picture:  node tools/test/saturday.mjs [-v] [--only=turns,first,next,bed]
+// turns: one week the right, the next week the left, no Saturday without; first: a new story at 16:06, Kaplan is closed, nothing points to the rally, the stage goes up, people come from six, most of them are there at seven; next: a week later the other side; bed: asleep until Saturday
 import { boot } from './nogl.mjs';
 const errs = [];
 process.on('unhandledRejection', e => { if (!/decodeAudioData|reading 'then'/.test(e?.stack || '')) errs.push('promise '+(e?.stack || e).slice(0, 300)); }); /* the stub of the sound gives no promise */
@@ -22,4 +22,5 @@ const evening = async (title, era) => {
 };
 if (want('first')) { C.on = true; g.missions.save.reset(); C.fresh(); g.begin(); g.missions.quiet = 1e9; g.cars.density = .4; await wait(200); run(2); ok(`a new story begins on ${g.hud.wday.textContent} ${g.hud.clock.textContent}`, g.life.day === 6); await evening('first Saturday', 2026); }
 if (want('next')) { if (!want('first')) { C.on = true; g.begin(); C.S.era = 2026; } r.stop(); C.mine = null; g.life.day = 5; g.sky.hours = 14; run(1); C.S.n += 5; g.life.day = 6; g.sky.hours = 14.3; run(1.5); await evening('a week later', 2023); }
+if (want('bed')) { C.on = true; if (!g.started) g.begin(); r.on && r.stop(); r.setup.clear(); C.mine = null; for (const [d, h] of [[2, 22], [6, 9], [5, 23.5], [0, .4]]) { g.life.day = d; g.sky.hours = h; g.life.leap(0, h); run(1.5); const n = (6-d+7)%7*24+16-h; g.eat.skip(n); run(1.5); const q = C.S.plan.find(q => q.k === 'rally'), H = g.sky.hours; ok(`asleep on day ${d} at ${hm(h)}: ${n.toFixed(1)} h later it is day ${g.life.day}, ${hm(H)}, today comes ${q?.era}`, g.life.day === 6 && Math.abs(H-16) < .2 && !!q && q.a0 > C.now); } }
 out(errs.length ? 'ERRORS '+[...new Set(errs)].slice(0, 5).join('\n') : 'no errors', bad ? bad+' BAD' : 'all fine', ((performance.now()-t0)/1000).toFixed(0)+' s'); process.exit(bad || errs.length ? 1 : 0);
