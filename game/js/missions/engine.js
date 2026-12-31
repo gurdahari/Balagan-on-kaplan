@@ -121,7 +121,7 @@ export class Missions {
   /** missions forgive: a blow costs less than in the open game */
   get mercy() { const m = this.run; return !m ? 1 : m.s?.k === 'fight' ? .7 : .38; }
   /** the vehicle the player should get into: it wins over others that stand next to it */
-  get wants() { const m = this.run; return !m?.s ? null : m.home ? m.A[m.home]?.c : m.s.k === 'enter' ? m.A[m.s.car]?.c : null; }
+  get wants() { const m = this.run; return !m?.s ? null : m.home ? m.A[m.home]?.c : m.s.k === 'enter' ? m.A[m.s.car]?.c : m.own ? m.A[m.own]?.c : null; }
   /** drivers wait for somebody who lies on the road; a machine that slid away is brought back by a passer-by */
   care(dt) {
     const m = this.run, g = this.g, P = g.player; if (!m?.s || m.over || this.scene || this.dark) { this.offT = 0; return; } const r = m.s.in && m.A[m.s.in], off = r && !r.mine, down = P.hero.rag || P.hero.lying || P.up > 0; if (!off && !down) { this.offT = 0; m.fell = false; return; } if (down) m.fell = true;
@@ -175,7 +175,7 @@ export class Missions {
     if (m) for (const k in m.A) if (m.A[k] instanceof Ride) m.A[k].update(dt); for (const a of this.old) if (a instanceof Ride) a.update(dt); for (const d of this.doors) if (d.A) for (const k in d.A) if (d.A[k] instanceof Ride) d.A[k].update(dt); this.marks.update(dt); this.trail.update(dt, this.green, this.scene || this.dark || this.wait4 || this.camera.on || g.map?.on);
   }
   /** scenery that belongs to the story, wherever the player comes near */
-  stage(dt) { if ((this.setT = (this.setT || 0)-dt) > 0) return; this.setT = .8; const p = this.g.player.pos; SETS.forEach((S, i) => { const d = Math.hypot(S.at[0]-p.x, S.at[1]-p.z), on = this.sets.get(i); if (!on && d < S.r) this.sets.set(i, S.things.map(q => new Thing(this, { ...q, x:q.at[0], z:q.at[1], yaw:q.at[2] || 0 }))); else if (on && d > S.r+40) { for (const q of on) q.gone(); this.sets.delete(i); } }); if (this.old.length) this.tidy(false); }
+  stage(dt) { if ((this.setT = (this.setT || 0)-dt) > 0) return; this.setT = .8; const p = this.g.player.pos; SETS.forEach((S, i) => { const d = Math.hypot(S.at[0]-p.x, S.at[1]-p.z), on = this.sets.get(i), ok = !S.need || this.save.d.done[S.need] && this.run?.M.id !== S.need; if (!on && ok && d < S.r && (!S.need || d > 90 || !this.set0)) this.sets.set(i, S.things.map(q => new Thing(this, { ...q, x:q.at[0], z:q.at[1], yaw:q.at[2] || 0 }))); else if (on && (!ok || d > S.r+40)) { for (const q of on) q.gone(); this.sets.delete(i); } if (S.bench) { const L = this.g.people.benches, k = L.indexOf(S.bench), o = this.sets.get(i); if (o) { S.bench.y = o[0].y+.1; if (k < 0) L.push(S.bench); } else if (k >= 0) { L.splice(k, 1); S.bench.occ = 0; } } }); this.set0 = true; if (this.old.length) this.tidy(false); }
   /** free play: people wait for the player, invitations arrive */
   roam(dt) {
     const g = this.g, P = g.player, p = P.pos, d = this.save.d; if (!this.doors.length) this.refresh(); this.door = null; let bd = 1e9; const busy = this.dark || !P.alive || g.rally?.busy;
