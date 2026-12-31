@@ -27,7 +27,7 @@ vec3 goods(vec2 p,float s,float hh){ float r=floor(p.y/hh),y=fract(p.y/hh); vec4
 vec3 cloth(float s){ vec3 c=h3(vec2(s,vD.w)); float l=h1(s+3.1); return l<.30?vec3(.03+.05*c.x):l<.52?vec3(.72+.12*c.x):l<.68?vec3(.09,.13,.24)*(.6+c.x):l<.80?vec3(.52,.40,.27)*(.7+.5*c.x):mix(vec3(dot(c,vec3(.33))),c,.75)*.62; }
 void main(){ vec3 o=vP,d=normalize(vP-vE); d.z=min(d.z,-.002); vec3 i=1./(d+vec3(1e-6,1e-6,0.)); float W=vB.x,w=vB.y*.5,D=vB.z,Hh=vB.w,K=vC.w,sd=vD.w,lit=vG.w,t=1e9; vec3 c=vec3(0.),n; float ao=1.,em=0.;
  vec3 li=uLc*lit*uIn; float gx=vH.x,gw=vH.y; bool gap=abs(vP.x-gx)<gw&&vH.z<.5; float ed=min(min(abs(abs(vP.x)-W*.5),abs(vP.x-gx+gw)),min(abs(vP.x-gx-gw),Hh-vP.y));
- if(ed<.035||(!gap&&vP.y<.09)){ gl_FragColor=vec4(vF.rgb*li*.34+vF.rgb*uFogCol*.05,1.); }
+ if(ed<.035||(!gap&&vP.y<.09)||abs(vP.x)>w){ gl_FragColor=vec4(vF.rgb*li*.34+vF.rgb*uFogCol*.05,1.); }
  else if(K>5.5){ float g=smoothstep(.2,2.6,vP.y); gl_FragColor=vec4(mix(vD.rgb,vec3(.8),.5)*li*(.16+.26*g)*(.9+.1*h2(floor(vP.xy*220.))),1.); }
  else { vec3 A=vec3(-w,0.,-D),B=vec3(w,Hh+.25,0.); vec3 tt=(mix(A,B,step(vec3(0.),d))-o)*i; if(abs(o.x)>w) tt.x=1e9; t=min(tt.x,min(tt.y,tt.z)); vec3 q=o+d*t; float s=sd*91.;
   if(t==tt.y){ if(d.y>0.){ vec2 g=vec2(abs(fract(q.x/1.8+.5)-.5)*1.8,abs(fract(q.z/2.4)-.5)*2.4); float l=step(g.x,.09)*step(g.y,.75); c=vec3(.62); em=l*2.4; ao=.8; } else { vec2 g=abs(fract(q.xz/.6)-.5); c=vC.rgb*(.93+.10*h2(floor(q.xz/.6)))*(max(g.x,g.y)>.492?.8:1.); ao=1.05*(1.-.35*exp(-3.*min(w-abs(q.x),D+q.z))); } }

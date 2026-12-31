@@ -23,7 +23,7 @@ export const LINES = {
     ['jab_01', 'אין מכוניות! בשביל מי אני {עומד|עומדת}, בשביל הנורה?', "There are no cars! Who am I standing for, the light bulb?", { mood:.5 }],
     ['jab_02', 'כבר חיכיתי היום! בדואר!', "I've already done my waiting today! At the post office!", { mood:.5 }],
     ['jab_03', 'אדום זו המלצה!', "Red is a recommendation!", { mood:.4, shout:true }],
-    ['jab_04', 'אני {עיוור|עיוורת} צבעים! ... היום.', "I'm colour-blind! ... Today.", { mood:.3 }],
+    ['jab_04', 'זה לא אדום. זה כתום עמוק.', "That's not red. That's a deep orange.", { mood:.3 }],
     ['jab_05', 'אני כבר באמצע! מאוחר מדי לחרטות!', "I'm already halfway! Too late for regrets!", { mood:.4, shout:true }],
     ['jab_06', 'תגידו תודה שאני לא על קורקינט!', "Be glad I'm not on a scooter!", { mood:.5 }],
   ],

@@ -20,7 +20,7 @@ export function reach(G, a, b, c, tx, ty, tz, px, py, pz, w = 1) {
   let d = Math.hypot(tx, ty, tz) || 1; const D = clamp(d, Math.abs(l1-l2)+.02, l1+l2-.004); tx /= d; ty /= d; tz /= d; d = D; const x = (l1*l1-l2*l2+d*d)/(2*d), h = Math.sqrt(Math.max(0, l1*l1-x*x)); let n = Math.hypot(ex, ey, ez) || 1; px = ex/n+(px-ex/n)*w; py = ey/n+(py-ey/n)*w; pz = ez/n+(pz-ez/n)*w; const q = px*tx+py*ty+pz*tz; px -= q*tx; py -= q*ty; pz -= q*tz; n = Math.hypot(px, py, pz) || 1; const Ex = tx*x+px/n*h, Ey = ty*x+py/n*h, Ez = tz*x+pz/n*h;
   swing(G, a, ex, ey, ez, Ex, Ey, Ez); swing(G, b, G[H]-G[E], G[H+1]-G[E+1], G[H+2]-G[E+2], tx*d-Ex, ty*d-Ey, tz*d-Ez);
 }
-const BONE = { L:{ arm:B.armL, fore:B.foreL, hand:B.handL, thigh:B.thighL, calf:B.calfL, foot:B.footL, toe:B.toeL }, R:{ arm:B.armR, fore:B.foreR, hand:B.handR, thigh:B.thighR, calf:B.calfR, foot:B.footR, toe:B.toeR } }, bone = (n, s) => B[n] ?? BONE[s][n], SPOTS = {};
+export const BONE = { L:{ arm:B.armL, fore:B.foreL, hand:B.handL, thigh:B.thighL, calf:B.calfL, foot:B.footL, toe:B.toeL }, R:{ arm:B.armR, fore:B.foreR, hand:B.handR, thigh:B.thighR, calf:B.calfR, foot:B.footR, toe:B.toeR } }, bone = (n, s) => B[n] ?? BONE[s][n], SPOTS = {};
 /** where a part of the body is in the rest pose, side = 'l' | 'r' (their own left is +x): point, axis of the limb, bone it hangs on */
 export function spot(sk, part, side) {
   const s = side === 'r' ? 'R' : 'L', key = part+s, M = sk.spots ||= {}; if (M[key]) return M[key]; const P = PART[part] || PART.belly, a = bone(P.a, s), b = bone(P.b, s), I = sk.bind, k = P.k, m = s === 'R' ? -1 : 1, A = a*7+4, C = b*7+4, p = [0,1,2].map(i => I[A+i]+(I[C+i]-I[A+i])*k); let ax = [0,1,2].map(i => I[C+i]-I[A+i]), l = Math.hypot(...ax); if (l < .02) { ax = [0,1,0]; l = 1; }

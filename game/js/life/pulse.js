@@ -104,7 +104,7 @@ export class Pulse {
   /** puts a row there; null when there is no room */
   start(r, P, o = {}) {
     const g = this.g, all = g.rally?.small; if (!all) return null; const k = g.R.preset, top = MANY[k] || 14, [a, b] = Array.isArray(r.n) ? r.n : [r.n, r.n], n = Math.round(clamp(a+R()*(b-a), 3, Math.max(top, 3))*(P.r < 2.4 ? .8 : 1)), now = o.now ?? (r.mat || r.seat || r.set || R() < .72), s = all.put(this.make(r, P, Math.max(n, 3), !!now)); if (!s) return null;
-    const q = { r, s, P, x:s.x, z:s.z, n, t:0, end:o.secs ?? 200+R()*220, pets:[], loop:null, hi:false, left:o.left }; this.L.push(q); this.last.set(r.id, g.time); this.fields.push(r.f); if (this.fields.length > 6) this.fields.shift(); this.log.push([r.id, P.kinds.join('+'), Math.round(s.x), Math.round(s.z), +(g.sky.hours).toFixed(1), g.life?.day]); return q;
+    const q = { r, s, P, x:s.x, z:s.z, n, t:0, end:o.secs ?? 200+R()*220, pets:[], loop:null, hi:false, left:o.left }; if (r.pin) this.pin(q, r, P); this.L.push(q); this.last.set(r.id, g.time); this.fields.push(r.f); if (this.fields.length > 6) this.fields.shift(); this.log.push([r.id, P.kinds.join('+'), Math.round(s.x), Math.round(s.z), +(g.sky.hours).toFixed(1), g.life?.day]); return q;
   }
   /** for tests and for the phone: this row near the player, at any hour */
   show(id, o = {}) { this.shown = true; const r = ROW[id]; if (!r) return null; for (let i = 0; i < (o.tries ?? 400); i++) { this.scan(); const P = this.spots.find(P => (o.anywhere || this.fits(r, P)) && !P.used); if (!P) continue; P.used = true; const q = this.start(r, P, { now:true, ...o }); if (q) return q; } return null; }
@@ -129,13 +129,15 @@ export class Pulse {
   }
   /** they are there for real now: music, dogs, cats */
   awake(q, S) {
-    const g = this.g, r = q.r, n = r.snd ? SND[r.snd] : r.drums ? SND.drums : null, C = S.crowd, L = g.life?.pets; if (n && !q.loop) { const [x, z] = S.P(0, 1.2); q.lw = n[1]; q.lv = 1; q.loop = g.sound.loop(n[0], { x, y:g.city.T(x, z)+1.1, z, vol:n[1], rate:n[2], ref:5 }); } if (!L?.up) return;
+    if (q.r.pin && !q.pins) this.pin(q, q.r, q.P); const g = this.g, r = q.r, n = r.snd ? SND[r.snd] : r.drums ? SND.drums : null, C = S.crowd, L = g.life?.pets; if (n && !q.loop) { const [x, z] = S.P(0, 1.2); q.lw = n[1]; q.lv = 1; q.loop = g.sound.loop(n[0], { x, y:g.city.T(x, z)+1.1, z, vol:n[1], rate:n[2], ref:5 }); } if (!L?.up) return;
     const who = S.cast.all.filter(H => !H.F.d.alone); if (r.dogs) for (let i = 0; i < Math.min(r.dogs, L.cap.dog, who.length); i++) { const a = who[(i*2+1)%who.length].a, own = { get x() { return C.px(a); }, get z() { return C.pz(a); }, get yaw() { return C.F[a*FS+3] ?? 0; }, get y() { return C.F[a*FS+1] ?? S.y; }, get gone() { return !S.on || C.st[a] === undefined; }, alive:true, state:'crowd', dog:null }; const w = L.put('dog', own.x+.5, own.z+.3, { owner:own, yaw:R()*TAU, y:own.y }); own.dog = w; w.keep = true; w.trust = .7; q.pets.push(w); }
     if (r.cats) for (let i = 0; i < Math.min(r.cats, 3); i++) { const [x, z] = S.P((i-1)*.7, .9+R()*.5); const w = L.put('cat', x, z, { yaw:R()*TAU, st:'sit' }); w.keep = true; w.trust = .75; q.pets.push(w); }
   }
   /** mats are rolled up, chairs folded, one thing after the other; the last ones carry them away */
   pack(q, S, dt) { if (!S?.on || (q.pk = (q.pk ?? 2.5)-dt) > 0) return; q.pk = .8+R()*.7; q.loop?.vol(0, .6); const L = S.cast.L.filter(F => F.put?.length); if (!L.length) return; const F = any(L), a = F.ids[0]; F.put.pop(); if (F.put.length && F.d.set?.length > 2) F.put.pop(); if (a !== undefined) { const p = S.crowd.up[a] && S.crowd.full.find(p => p.crowd === a); if (p && !p.gone) this.g.life?.move(p, 'pickup'); } }
-  drop(q) { q.loop?.stop(.4); q.loop = null; for (const a of q.pets) if (!a.gone) { a.keep = false; a.owner = null; if (a.d2 > 30*30) this.g.life?.pets?.drop(a); } q.pets.length = 0; if (this.play.q === q) this.play.end(-1); }
+  /** sheets on the wall beside the door: the wall is looked for */
+  pin(q, r, P) { const g = this.g, D = P.door, L = []; if (!D || !g.lying?.pin) return; r.pin.forEach(([k, u, h, w, both], i) => { const o = (both ? -1 : 1)*P.side*-u, X = D.x+D.ux*o+D.nx*1.6, Z = D.z+D.uz*o+D.nz*1.6, y = g.city.T(X, Z)+.14+h, d = g.phys.cast(X, y, Z, -D.nx, 0, -D.nz, 3.2); if (!(d < 3)) return; const K = g.lying.pin(k, X-D.nx*(d-.012), y, Z-D.nz*(d-.012), Math.atan2(D.nx, D.nz)+(i%2 ? .05 : -.04), w); if (K) L.push(K); }); q.pins = L; }
+  drop(q) { if (q.pins) { this.g.lying.unpin(q.pins); q.pins = null; } q.loop?.stop(.4); q.loop = null; for (const a of q.pets) if (!a.gone) { a.keep = false; a.owner = null; if (a.d2 > 30*30) this.g.life?.pets?.drop(a); } q.pets.length = 0; if (this.play.q === q) this.play.end(-1); }
   // ------------------------------------------------------------------ joining
   /** what the wheel offers with one of them */
   deeds(S, r) {

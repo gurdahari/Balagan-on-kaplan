@@ -56,12 +56,18 @@ export class Renderer {
        c+=(fract(sin(dot(gl_FragCoord.xy+uTm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.006; c*=1.-uFade; o=vec4(c,1.); }`,
       { tLu:{value:null}, uEye:{value:this.eye}, tC:{value:null}, tAO:{value:null}, tB:{value:null}, ...D, uExp:{value:1}, uAOk:{value:.9}, uBloom:{value:.06}, uFade:{value:0}, uTm:{value:0}, uMB:{value:0}, uIn:{value:0}, uG:{value:new THREE.Vector4(1,1,0,.2)}, uG2:{value:new THREE.Vector4()}, uRe:{value:new THREE.Matrix4()}, uPx:{value:new THREE.Vector2()} }, { ...(this.q.ao ? { AO:1 } : {}), ...(this.q.mblur ? { MB:1 } : {}) });
     this.mOut = pass(`uniform sampler2D t; uniform vec2 px; uniform float sh; float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
-      void main(){ vec3 m=texture(t,vUv).rgb; 
       #ifdef FX
-       vec3 nw=texture(t,vUv+vec2(-1.,-1.)*px).rgb,ne=texture(t,vUv+vec2(1.,-1.)*px).rgb,sw=texture(t,vUv+vec2(-1.,1.)*px).rgb,se=texture(t,vUv+vec2(1.,1.)*px).rgb; float a=L(nw),b=L(ne),c=L(sw),d=L(se),e=L(m),mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
-       vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d))); float rd=max((a+b+c+d)*.03125,.0078125),rc=1./(min(abs(dir.x),abs(dir.y))+rd); dir=clamp(dir*rc,-8.,8.)*px; vec3 A=.5*(texture(t,vUv+dir*(1./3.-.5)).rgb+texture(t,vUv+dir*(2./3.-.5)).rgb),B=A*.5+.25*(texture(t,vUv+dir*-.5).rgb+texture(t,vUv+dir*.5).rgb); float lb=L(B); m=(lb<mn||lb>mx)?A:B;
+      vec3 cr(vec2 u){ vec2 p=u/px,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)*px,a=(c-1.)*px,b=(c+2.)*px; float k=w.x*w0.y,l=w0.x*w.y,n=w.x*w.y,q=w3.x*w.y,r=w.x*w3.y; return max((texture(t,vec2(m.x,a.y)).rgb*k+texture(t,vec2(a.x,m.y)).rgb*l+texture(t,m).rgb*n+texture(t,vec2(b.x,m.y)).rgb*q+texture(t,vec2(m.x,b.y)).rgb*r)/(k+l+n+q+r),0.); }   // enlarges without the softness of the linear filter
       #endif
-       vec3 n=texture(t,vUv+vec2(0.,-px.y)).rgb,s=texture(t,vUv+vec2(0.,px.y)).rgb,w=texture(t,vUv+vec2(-px.x,0.)).rgb,ee=texture(t,vUv+vec2(px.x,0.)).rgb; vec3 lo=min(m,min(min(n,s),min(w,ee))),hi=max(m,max(max(n,s),max(w,ee))); vec3 r=m+(m*4.-n-s-w-ee)*sh; m=clamp(r,lo-.02,hi+.02); o=vec4(m,1.); }`, { t:{value:null}, px:{value:new THREE.Vector2()}, sh:{value:.2} }, this.q.msaa ? {} : { FX:1 });
+      void main(){ vec3 n=texture(t,vUv+vec2(0.,-px.y)).rgb,s=texture(t,vUv+vec2(0.,px.y)).rgb,w=texture(t,vUv+vec2(-px.x,0.)).rgb,ee=texture(t,vUv+vec2(px.x,0.)).rgb;
+      #ifdef FX
+       vec3 m=cr(vUv); vec3 nw=texture(t,vUv+vec2(-1.,-1.)*px).rgb,ne=texture(t,vUv+vec2(1.,-1.)*px).rgb,sw=texture(t,vUv+vec2(-1.,1.)*px).rgb,se=texture(t,vUv+vec2(1.,1.)*px).rgb; float a=L(nw),b=L(ne),c=L(sw),d=L(se),e=L(m),mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
+       if(mx-mn>max(.035,mx*.09)){ vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d))); float rd=max((a+b+c+d)*.03125,.0078125),rc=1./(min(abs(dir.x),abs(dir.y))+rd); dir=clamp(dir*rc,-8.,8.)*px; vec3 A=.5*(texture(t,vUv+dir*(1./3.-.5)).rgb+texture(t,vUv+dir*(2./3.-.5)).rgb),B=A*.5+.25*(texture(t,vUv+dir*-.5).rgb+texture(t,vUv+dir*.5).rgb); float lb=L(B),h=L(n),i=L(s),j=L(w),k=L(ee);
+        m=mix((lb<mn||lb>mx)?A:B,m,smoothstep(.02,.10,max(max(min(e-h,e-i),min(e-j,e-k)),max(min(h-e,i-e),min(j-e,k-e))))); }   // strokes one pixel wide (letters, wires) are no steps: they stay as they are
+      #else
+       vec3 m=texture(t,vUv).rgb;
+      #endif
+       vec3 lo=min(m,min(min(n,s),min(w,ee))),hi=max(m,max(max(n,s),max(w,ee))); vec3 r=m+(m*4.-n-s-w-ee)*sh; m=clamp(r,lo-.02,hi+.02); o=vec4(m,1.); }`, { t:{value:null}, px:{value:new THREE.Vector2()}, sh:{value:.2} }, this.q.msaa ? {} : { FX:1 });
   }
   resize() {
     const w = Math.max(2, this.canvas.clientWidth || innerWidth), h = Math.max(2, this.canvas.clientHeight || innerHeight), dpr = Math.min(window.devicePixelRatio || 1, 2), cap = Math.min(1, 1440 / (h * dpr)); this.cw = w; this.ch = h;
