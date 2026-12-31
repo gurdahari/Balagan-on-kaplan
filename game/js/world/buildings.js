@@ -69,7 +69,7 @@ const lin = (c, k = 1) => c.map(v => Math.pow(v/255, 2.2)*k);
 let HOLES = null; const ready = Promise.all([signsReady, marksReady, loadJSON('assets/tex/facade_open.json').then(d => HOLES = d.holes, () => null)]);
 const LW = 2048, SLOTS = 16384;                                                // layout texture: width; houses at the same time (64 per row of the measures, 128 per row of the switches)
 /** street furniture one bumps into: radius or half sizes along and across (props.js COL) */
-const STAND = { lamp:.15, lamp2:.1, lampH:.35, pole:.14, hydrant:.14, fountain:.17, sign:.05, wc:1.25, bin:.26, bench:[.9,.24], planter:[.95,.40], cabinet:[.53,.2], news:[1.08,.7], shelter:[1.35,1.85], recycling:[1.3,.6], greenbin:[1.4,.5], cage:[.95,.6], board:[.6,.1], artwork:.55, bikerack:[.4,1.3], bikeshare:[.16,2.2], busstop:2.2 };
+const STAND = { lamp:.15, lamp2:.1, lampH:.35, pole:.14, hydrant:.14, fountain:.17, sign:.05, wc:1.25, bin:.26, bench:[.9,.24], planter:[.95,.40], cabinet:[.53,.2], news:[1.08,.7], shelter:[1.35,1.85], recycling:[1.3,.6], greenbin:[1.4,.5], cage:[.95,.6], board:[.6,.1], artwork:.55, bikerack:[.4,1.3], bikeshare:[.16,2.2], busstop:[1.95,.65] };
 /** growing typed arrays for the merged static geometry: position, normal, colour, surface layer and owner (0 = always drawn, else building + 1: hidden while the 3D dressing is up).
  *  k = how the next faces are seen and their class (render/multi.js: 0 from the front, 1 from both sides, 2 only from above, 3 walls without an inner side; +4 cornices, +8 light balconies and roof things) */
 class Sta {
