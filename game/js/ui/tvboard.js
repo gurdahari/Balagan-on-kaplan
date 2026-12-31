@@ -1,5 +1,7 @@
 // Everything that is drawn flat for the television: boards for the big screen (weather, map, price, tactics, slides of the city hall, commercials, archive cards) and the lettering above the picture (sign of the channel, name of the speaker, running text).
 import { lang } from '../core/i18n.js';
+import { loadJSON, loadBitmap } from '../core/util.js';
+import { BRANDS } from '../../data/brands.js';
 import { TT, TOWNS } from '../../data/tv.js';
 export const W = 512, H = 288;
 const PI = Math.PI, F = (s, w = 700, f = 'Heebo') => `${w} ${s}px ${f},Arial,sans-serif`, K = s => `700 ${s}px Karantina,Heebo,sans-serif`, tr = o => typeof o === 'string' ? o : o ? o[lang()] ?? o.he : '', rtl = s => /[\u0590-\u05ff]/.test(s);
@@ -12,6 +14,14 @@ const grad = (x, c0, c1, v = true) => { const g = x.createLinearGradient(0, 0, v
 const disc = (x, c, a, b, r) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, PI*2); x.fill(); };
 const poly = (x, c, L) => { x.fillStyle = c; x.beginPath(); L.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), round = (x, c, a, b, w, h, r = 8) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, r); x.fill(); };
+let MK = null;
+/** the mark of a brand (assets/tex/marks.webp: colour, distance to the edge) in the colour c with its middle at px, py, at most w x h; false = not there (yet) */
+function mark(x, id, px, py, w, h, c) {
+  if (!id || BRANDS.real === false) return false; if (!MK) { MK = { done:new Map() }; Promise.all([loadJSON('assets/tex/marks.json'), loadBitmap('assets/tex/marks.webp')]).then(([j, b]) => { MK.j = j; MK.b = b; }).catch(() => {}); }
+  const r = MK.j?.cells[id]; if (!r) return false; let q = MK.done.get(id+c);
+  if (!q) { q = document.createElement('canvas'); q.width = r[2]*3; q.height = r[3]*3; const y = q.getContext('2d', { willReadFrequently:true }); y.imageSmoothingQuality = 'high'; y.drawImage(MK.b, ...r, 0, 0, q.width, q.height); const d = y.getImageData(0, 0, q.width, q.height), p = d.data, C = [1, 3, 5].map(i => parseInt(c.slice(i, i+2), 16)); for (let i = 0; i < p.length; i += 4) { p[i] = C[0]; p[i+1] = C[1]; p[i+2] = C[2]; p[i+3] = clamp((p[i+3]-128)*7+128, 0, 255); } y.putImageData(d, 0, 0); MK.done.set(id+c, q); }
+  const s = Math.min(w/q.width, h/q.height); x.drawImage(q, px-q.width*s/2, py-q.height*s/2, q.width*s, q.height*s); return true;
+}
 function sky(x, k, a, b, s) { // small sign of the weather
   if (k !== 'rain' && k !== 'cloud') { disc(x, '#ffd23e', a, b, s*.5); x.strokeStyle = '#ffd23e'; x.lineWidth = s*.1; for (let i = 0; i < 8; i++) { const q = i*PI/4; x.beginPath(); x.moveTo(a+Math.cos(q)*s*.65, b+Math.sin(q)*s*.65); x.lineTo(a+Math.cos(q)*s*.9, b+Math.sin(q)*s*.9); x.stroke(); } return; }
   if (k === 'cloud') disc(x, '#ffd23e', a+s*.35, b-s*.35, s*.42); x.fillStyle = k === 'rain' ? '#9fb0c0' : '#f0f4f8'; for (const [u, v, r] of [[-.45, .1, .34], [0, -.12, .46], [.45, .1, .34], [0, .18, .36]]) { x.beginPath(); x.arc(a+u*s, b+v*s, r*s, 0, PI*2); x.fill(); } if (k === 'rain') { x.strokeStyle = '#4aa8e8'; x.lineWidth = s*.1; for (let i = -1; i < 2; i++) { x.beginPath(); x.moveTo(a+i*s*.38, b+s*.62); x.lineTo(a+i*s*.38-s*.14, b+s*.98); x.stroke(); } }
@@ -52,7 +62,7 @@ export const BOARD = {
     else { sky(x, 'rain', 0, -22, 54); poly(x, '#c8702a', [[-50, 40], [50, 40], [32, 62], [-32, 62]]); } x.restore();
   },
   /** commercial */
-  ad(x, o) { const [he, en, a, b, l] = o.a, s = lang() === 'en' ? en : he; grad(x, a, a); x.save(); x.globalAlpha = .14; for (let i = 0; i < 9; i++) poly(x, b, [[-60+i*72+o.p*60, 0], [-24+i*72+o.p*60, 0], [-120+i*72+o.p*60, H], [-156+i*72+o.p*60, H]]); x.restore(); text(x, s, W/2, 128, 120+14*Math.min(1, o.p*3), b, 'c', W-50, K); if (o.p > .35) text(x, tr(l), W/2, 212, 26, b, 'c', W-60); text(x, tr(TT.ad), 12, 16, 12, b, 'l'); },
+  ad(x, o) { const [he, en, a, b, l, m] = o.a, s = lang() === 'en' ? en : he; grad(x, a, a); x.save(); x.globalAlpha = .14; for (let i = 0; i < 9; i++) poly(x, b, [[-60+i*72+o.p*60, 0], [-24+i*72+o.p*60, 0], [-120+i*72+o.p*60, H], [-156+i*72+o.p*60, H]]); x.restore(); const z = Math.min(1, o.p*3); if (!mark(x, m, W/2, 104, 330+36*z, 124, b)) text(x, s, W/2, 128, 120+14*z, b, 'c', W-50, K); if (o.p > .35) text(x, tr(l), W/2, 212, 26, b, 'c', W-60); text(x, tr(TT.ad), 12, 16, 12, b, 'l'); },
   /** card at the start of the old film */
   film(x) { fill(x, '#0a0a0a'); x.strokeStyle = '#8a8a8a'; x.lineWidth = 2; x.strokeRect(44, 40, W-88, H-80); x.strokeRect(50, 46, W-100, H-92); text(x, tr(TT.film), W/2, 132, 64, '#e8e8e8', 'c', 380, K); text(x, '1958', W/2, 196, 26, '#a8a8a8'); },
 };

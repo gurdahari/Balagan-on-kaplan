@@ -2,8 +2,18 @@
 
 Sources `tools/vehicles/`, helpers `tools/vehicles/dev/`, fonts (OFL) `tools/vehicles/fonts/`, results `game/assets/vehicles/`.
 
+## Company colours (31 Dec 2026)
+* `game/data/liveries.js`: which firm drives what and how often (`FIRMS` per type, `OWN` private colours, `BUSES` lines and companies, `COURIER`, `STAND` = what stands on the hire places of the map), `FITS` = outfits (extra meshes) per type.
+* `js/vehicles/livery.js`: `Livery.dress(car, seed, firm)`: firm `undefined` = drawn by weight, `null` = private, a name of `FIRMS` = that company. `new Car(type, { ..., firm })` calls it for traffic and parked cars. `Livery.courier(car)`: jacket of the rider (true 10bis, false Wolt, null his own clothes); `Livery.helmet`.
+* `assets/vehicles/veh_brands.webp` + `.json`: 140 cells (`tools/vehicles/brands.py [preview]`), the shader finds the cell by `c.lv` (packed with the siren in `aC2.a`, see `batch.js`). Slots: truck, van, bus_logo, ad, zuz_he, bike, led, zuz_box, car. Order of a slot = order of the names in `brands.py`.
+* Extra meshes (sign, box, app, share, num, tow, refuse, fire ...): `tools/vehicles/liveries.py [types]` (bpy), then `pack_vehicles.py`, then `node tools/vehicles/levels.mjs`.
+* **Fire engine** = truck with the outfit `fire`, tow truck = `tow` (firm `shagrir`); `combat/crew.js` and `data/crash.js` use them, `combat/rigs.js` only keeps the folding ramps.
+* **Hired two-wheelers** stand where the map has places (`js/vehicles/hire.js`); one can ride away on them. Couriers and hired scooters in the traffic: give `firm:'lime'|'bird'|'dott'` to an `escooter`, `'lime'|'metrofun'` to a `bicycle`, `'wolt'|'10bis'|'dominos'|...` to a `scooter`, `null` to a private one, and no colours of your own.
+* `BRANDS.real = false` leaves only public ones (police, ambulance, fire brigade, city, school, line numbers).
+* **Levels:** the vertices of a type are numbered mesh after mesh (`lv.v`). Before, police car and ambulance lost their marks and the light bar beyond five metres, because their parts lay more than 65535 vertices apart. Standing two-wheelers change to a coarser level at half the distance.
+
 ## State
-* `vehicles.pack.json` (5.305 MB) is the last working pack: 20 types, all with baked occlusion and LOD:
+* `vehicles.pack.json` (6.7 MB) is the last working pack: 20 types, all with baked occlusion and LOD:
   sedan hatch suv ev sport taxi police van sherut bus truck pickup ambulance watercannon scooter motorbike policebike escooter bicycle heli.
 * `veh_decals.webp` (0.168 MB, now lossless) is newer than the pack and fits it. Only change: `train_num` has dark digits.
 * Checked by rendering from the pack: the 17 types of the first two batches. ev, pickup and heli were rendered from the build cache only.

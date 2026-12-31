@@ -3,6 +3,7 @@
 //   g.quarters.place({ id, x, z, r, size, load(made, q), free(own, q) })  a landmark: comes when somebody is nearer than r to its middle; size = metres from there to its furthest corner
 //   await g.quarters.need(x, z, r)                                    before somebody is put somewhere       const off = g.quarters.hold(x, z, r)   keeps a place while nobody stands there
 // A worker (qworker.js) makes the geometry; what is left for the page is cut into small steps, at most `ms` milliseconds of them per frame while somebody plays.
+import { standing } from '../vehicles/hire.js';
 import { base } from '../core/util.js';
 import { Maker, SIDE, frame, parts, always } from './maker.js';
 import { Q } from '../render/shared.js';
@@ -96,8 +97,9 @@ export function furnish(g) {
   Q.use({ name:'masts', r, load:q => g.props.load(q, n => n === 'lampH'), free:(q, own) => g.props.free(own) });
   Q.use({ name:'signals', r:Math.min(r, 330), load:q => g.signals.load(q), free:(q, own) => g.signals.free(own) });
   Q.use({ name:'props', r:near, load:q => g.props.load(q, n => n !== 'lampH'), free:(q, own) => g.props.free(own) });
+  Q.use({ name:'fronts', r:Math.min(near, 300), load:q => g.props.fronts(q), free:(q, own) => g.props.free(own) });
   Q.use({ name:'trunks', r:Math.min(near, 300), load:q => g.plants.trunks(q.own.plants, P), free:(q, L) => P.forget(L) });
   Q.use({ name:'dining', r:Math.min(near, 300), load:q => g.dining.load(q), free:(q, own) => g.dining.free(own) });
-  if (g.cars) Q.use({ name:'parked', r:Math.min(r, 420), load:q => g.cars.load(q), free:(q, own) => g.cars.free(own) });
+  if (g.cars) { Q.use({ name:'parked', r:Math.min(r, 420), load:q => g.cars.load(q), free:(q, own) => g.cars.free(own) }); Q.use({ name:'two-wheelers', r:Math.min(r, g.R.q.tex < 512 ? 180 : 260), load:q => standing(g.cars, q), free:(q, own) => g.cars.free(own) }); }
   Q.use({ name:'solid', r:220, load:q => P.quarter(q.solid), free:(q, own) => P.free(own) });
 }

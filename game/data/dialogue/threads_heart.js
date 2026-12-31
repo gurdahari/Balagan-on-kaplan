@@ -3181,7 +3181,7 @@ export const THREADS = [
       ['b9','b','... נזכרתי. בשמונה ועשרים בבוקר.',"... I remembered. At twenty past eight this morning.",{ mood:.35 }],
       ['a10','a','שמונה ועשרים?',"Twenty past eight?",{ do:'think', mood:.4 }],
       ['b10','b','קיבלתי הודעה. ״מזל טוב ליום הנישואים״. עם לב.',"I got a message. 'Happy anniversary.' With a heart.",{ do:'phone', mood:.4 }],
-      ['a11','a','... ״ממשפחת בנק המגדל״?',"... 'From your family at Tower Bank'?",{ mood:.4 }],
+      ['a11','a','... ״ממשפחת בנק לאומי״?',"... 'From your family at Bank Leumi'?",{ mood:.4 }],
       ['b11','b','גם <אתה קיבלת|את קיבלת>?!',"You got it, too?!",{ do:'stop', mood:.6 }],
       ['a12','a','עם ההצעה להלוואה. ״לטיול זוגי, בשנים־עשר אחוז״.',"With the offer of a loan. 'For a romantic trip, at twelve per cent.'",{ gives:'bank', do:'laugh', mood:.5 }],
       ['b12','b','תשע שנים, ומי שזוכר זה הבנק.',"Nine years, and the one who remembers is the bank.",{ sad:1, mood:.35 }],

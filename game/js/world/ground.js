@@ -24,7 +24,7 @@ export function worldMaterial(tex, opt = {}) {
        vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 d1=dFdx(vUvL),d2=dFdy(vUvL); vec3 q2=cross(dp2,vWn),q1=cross(vWn,dp1); T=normalize(q2*d1.x+q1*d2.x+vec3(1e-6,0.,0.)); B=normalize(q2*d1.y+q1*d2.y+vec3(0.,1e-6,0.)); return vUvL;
       #endif
       if(a.y>.55){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);return vec2(vW.x,-vW.z);} vec3 h=normalize(vec3(-vWn.z,0.,vWn.x)); T=-h; B=vec3(0.,1.,0.); return vec2(dot(vW,T),vW.y); }`,
-    map:`{ vec2 uvw=wuv(gT,gB); int L=vL; float s=mS[L]; vec2 u1=vec2(uvw.x,-uvw.y)*s; /* row 0 of the pictures is their top */ vec4 c=texture(mC,vec3(u1,float(L))); vec4 n=texture(mN,vec3(u1,float(L)));
+    map:`{ vec2 uvw=wuv(gT,gB); int L=vL; float s=mS[min(L,31)]; vec2 u1=vec2(uvw.x,-uvw.y)*s; /* row 0 of the pictures is their top */ vec4 c=texture(mC,vec3(u1,float(L))); vec4 n=texture(mN,vec3(u1,float(L))); if(L==62){ c=vec4(.73,.73,.72,1.); n=vec4(.5,.5,.42,1.); } else if(L==63){ c=vec4(.30,.33,.34,1.); n=vec4(.5,.5,.07,1.); } /* 62: smooth paint, plastic; 63: glass one cannot see through */
       float far=smoothstep(14.,60.,length(vViewPosition)); float ma=fbm(uvw*.043),mb=vnoise(uvw*.31);
       if(L<8||L==19||L==32){ vec2 u2=mat2(.788,-.616,.616,.788)*uvw*s*.37+.37; vec3 c2=texture(mC,vec3(u2,float(L))).rgb; if(L<2||L>4) c.rgb=mix(c.rgb,c2,.42+.2*far); }
       if(L==0||L==1){ c.rgb*=vec3(1.42,1.38,1.32); float w=smoothstep(.52,.75,fbm(uvw*.11+7.)); c.rgb*=mix(1.,.80,w)*(.90+.26*ma); c.rgb=mix(c.rgb,c.rgb*vec3(1.05,1.02,.97),mb); }
