@@ -2,23 +2,25 @@
 // Near the player the real rooms of world/rooms take their place. Buildings: tools/landmarks/center*.py, shops: data/center.js, plan and sources: docs/CENTER.md
 import { THREE, U } from '../render/shared.js';
 import { hash, clamp } from '../core/util.js';
-import { Signs, signsReady, marksReady, look } from './signs.js';
+import { Signs, signsReady, marksReady, look, face } from './signs.js';
 import { goodsReady, GOODS, goodsPicture } from './rooms/mat.js';
 import { BRANDS } from '../../data/brands.js';
 import { PLACE } from '../../data/rooms.js';
-import { ORIGIN, SHOPS } from '../../data/center.js';
+import { ORIGIN, SHOPS, TIMES } from '../../data/center.js';
 import { CenterIn } from './centerin.js';
 export const H = 3;                                                          // height of the opening of a shop
 /** what stands in the painted room: 0 racks and dolls, 1 shelves, 2 counter with kitchen, 3 tables, 4 glass cases, 5 chairs and mirrors, 6 frosted glass */
 const LOOKS = { cinema:2, clothes:0, shoes:0, bags:0, sport:0, market:1, kiosk:1, nuts:1, sweet:1, wineshop:1, greens:1, pharm:1, health:1, books:1, toys:1, music:1, home:1, electro:1, print:1, pets:1, flowers:1, gallery:1, bikes:1, deli:1, falafel:2, shawarma:2, hummus:2, pizza:2, burger:2, asian:2, juice:2, gelato:2, bakery:2, street:2, cafe:3, rest:3, italian:3, grill:3, bar:3, wine:3, jewels:4, optic:4, cosmetics:4, locks:4 };
-const GOOD = { market:'dry', kiosk:'bar', nuts:'snack', sweet:'bar', wineshop:'wine', pharm:'med', health:'med', books:'book', toys:'cereal', music:'record', home:'tub', electro:'ebox', print:'spine', pets:'pet_food', gallery:'art', cosmetics:'cream', shoes:'shoebox', sport:'shoebox', clothes:'fabric', bags:'fabric' };
+const GOOD = { market:'dry', kiosk:'bar', nuts:'snack', sweet:'bar', wineshop:'wine', pharm:'med', health:'med', books:'book', toys:'cereal', music:'record', home:'tub', electro:'ebox', print:'spine', pets:'pet_food', gallery:'art', cosmetics:'cream', shoes:'shoebox', sport:'shoebox', clothes:'fabric', bags:'fabric', deli:'can', greens:'can', flowers:'art', bikes:'ebox', laundry:'clean', tailor:'fabric', optic:'small', jewels:'small', hair:'cream', nails:'cream', phones:'phone', copy:'spine', library:'spine', clinic:'med', gym:'pet', bakery:'cereal' };
 const FLOORS = ['#b9a88d', '#8f8a82', '#c9c2b4', '#a87f55', '#6e6a66', '#d8d3c8'], WALLS = ['#efeae0', '#f4f2ee', '#e6ddd0', '#dfe3e4', '#d9cfc0'];
 const hx = s => Signs.hex(s);
+/** hours of a shop by day, Sunday first: "9-22/9-14/17.9-23" = Sunday to Thursday / Friday / Saturday, x = closed, null = not given */
+const times = t => { const [w, f, s] = t.split('/'), D = w.split(','), P = q => !q || q === 'x' ? [] : q.split('+').map(a => a.split('-').map(Number)); return [0,1,2,3,4].map(i => P(D[i] ?? D[0])).concat([f ? P(f) : null, P(s)]); };
 /** opening without a door: middle and half width; the rest of the front is glass. The real room uses the same */
-export const gapOf = u => { const r = hash(u.i, 21); return u.W > 6.4 ? [0, u.W > 10 ? 1.7 : 1.25] : [(r < .5 ? -1 : 1)*(u.W/2-1.12-(u.W-u.w)/2), .92]; };
+export const gapOf = u => { const r = hash(u.i, 21); return u.W > 6.4 ? [u.gx || 0, u.W > 10 ? 1.7 : 1.25] : u.gx !== undefined ? [u.gx, .92] : [(r < .5 ? -1 : 1)*(u.W/2-1.12-(u.W-u.w)/2), .92]; };
 const VS = `attribute vec4 iA,iB,iC,iD,iE,iF,iG; varying vec3 vP; flat varying vec3 vE; flat varying vec4 vB,vC,vD,vF,vG,vH; void main(){ float s=sin(iA.w),c=cos(iA.w); vec3 l=vec3(position.x*iB.x,position.y*iB.w,0.); vP=l; vB=iB; vC=iC; vD=iD; vF=iE; vG=iF; vH=iG; vec3 e=cameraPosition-iA.xyz; vE=vec3(e.x*c-e.z*s,e.y,e.x*s+e.z*c);
  gl_Position=projectionMatrix*viewMatrix*vec4(iA.x+l.x*c,iA.y+l.y,iA.z-l.x*s,1.); }`;
-const FS = `uniform sampler2D tG; uniform vec3 uLc,uFogCol; uniform float uNight,uTime,uIn; uniform vec4 uSet[24]; varying vec3 vP; flat varying vec3 vE; flat varying vec4 vB,vC,vD,vF,vG,vH;
+const FS = `uniform sampler2D tG; uniform vec3 uLc,uFogCol; uniform float uNight,uTime,uIn; uniform vec4 uSet[48]; varying vec3 vP; flat varying vec3 vE; flat varying vec4 vB,vC,vD,vF,vG,vH;
 float h1(float p){ p=fract(p*.1031); p*=p+33.33; return fract(p*(p+p)); } float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 vec3 h3(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
 float bx(vec3 o,vec3 i,vec3 c,vec3 h,out vec3 n){ vec3 a=(c-h-o)*i,b=(c+h-o)*i,l=min(a,b),m=max(a,b); float t=max(max(l.x,l.y),l.z); n=step(vec3(t-1e-4),l); return t>min(min(m.x,m.y),m.z)||t<0.?1e9:t; }
@@ -52,20 +54,23 @@ void main(){ vec3 o=vP,d=normalize(vP-vE); d.z=min(d.z,-.002); vec3 i=1./(d+vec3
   if(K<.5&&!gap&&D>3.){ float z=-.62,e2=(z-o.z)*i.z; vec3 p=o+d*e2; if(e2<t){ float s0=vP.x<gx-gw?-1.:1.,k=floor(p.x/.82),x=p.x-(k+.5)*.82,y=p.y-.16,r=h1(k+s*3.),a=abs(x+.015),b=0.; vec3 m=vec3(.78,.76,.72),cl=cloth(k*5.+s); float wd=y<.86?0.:y<1.02?.150:y<1.24?mix(.150,.112,(y-1.02)/.22):y<1.46?mix(.112,.178,(y-1.24)/.18):y<1.50?.12:0.; if(y>0.&&y<.88){ b=step(abs(a-.075),mix(.042,.066,y/.88)); m=r<.45?mix(m,cl,step(.06,y)):m; } if(wd>0.&&a<wd){ b=1.; m=cl; } if(y>.92&&y<1.45&&abs(a-.215+.03*(1.45-y))<.032){ b=1.; m=r>.6?cl:m; } if(r>=.45&&y>.42&&y<.98&&a<.145+.11*(.98-y)/.56){ b=1.; m=cloth(k*5.+s+1.); } if(length(vec2(x,(y-1.63)*.80))<.092||a<.042&&y>1.45&&y<1.58) { b=1.; m=vec3(.78,.76,.72); } if(y<0.&&y>-.10&&abs(p.x)<w) { b=1.; m=vG.rgb*.7; }
     if(b>.5&&h1(k*7.+s)<.86&&abs(p.x)<w-.2){ c=m; t=e2; ao=.86; em=0.; q=p; } } }
   vec3 L=c*(li*ao*mix(1.,.72,smoothstep(3.,14.,t))+em*uLc*lit*uIn*1.3+.010); L=mix(L,L*L*.6+L*.4,.15);
-  if(!gap){ float f=pow(1.-abs(d.z),4.); L=L*.93+(uLc*uIn*.10+uFogCol*.10*(1.-uIn))*(.10+.9*f); float px=vP.x-gx,pw=(W*.5-abs(gx)-0.)*.5; if(h1(s+9.)<.34){ float cx=px<0.?(gx-gw-W*.5)*.5:(gx+gw+W*.5)*.5; vec2 p=(vP.xy-vec2(cx,1.5))/vec2(.60,.84)+.5; if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){ vec4 S=uSet[22],T=uSet[23]; L=texture2D(tG,vec2(S.x+floor(h1(s+px*0.+step(0.,px))*6.)*T.x+p.x*S.z,S.y+(1.-p.y)*S.w)).rgb*li*.62; } } }
+  if(!gap){ float f=pow(1.-abs(d.z),4.); L=L*.93+(uLc*uIn*.10+uFogCol*.10*(1.-uIn))*(.10+.9*f); float px=vP.x-gx,pw=(W*.5-abs(gx)-0.)*.5; if(h1(s+9.)<.34){ float cx=px<0.?(gx-gw-W*.5)*.5:(gx+gw+W*.5)*.5; vec2 p=(vP.xy-vec2(cx,1.5))/vec2(.60,.84)+.5; if(p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.){ vec4 S=uSet[46],T=uSet[47]; L=texture2D(tG,vec2(S.x+floor(h1(s+px*0.+step(0.,px))*6.)*T.x+p.x*S.z,S.y+(1.-p.y)*S.w)).rgb*li*.62; } } }
   gl_FragColor=vec4(L,1.); }
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
 export class Center {
   constructor(g) {
-    this.g = g; const L = this.L = g.landmarks.list.find(l => l.id === 'center'); if (!L) return; this.units = SHOPS.filter(r => r.length > 11).map((r, i) => this.unit(r, i)); this.stalls = SHOPS.filter(r => r.length < 12); this.by = new Map(this.units.map(u => [u.key, u])); for (const r of this.stalls) this.by.set(r[0], { key:r[0], he:r[4], en:r[5], sign:r[6], bg:r[7], fg:r[8], kind:r[3], real:true });
+    this.g = g; const L = this.L = g.landmarks.list.find(l => l.id === 'center'); if (!L) return; this.units = SHOPS.filter(r => r.length > 11).map((r, i) => this.unit(r, i)); this.stalls = SHOPS.filter(r => r.length < 12); this.by = new Map(this.units.map(u => [u.key, u])); for (const r of this.stalls) this.by.set(r[0], { key:r[0], he:r[4], en:r[5], sign:r[6], bg:r[7], fg:r[8], kind:r[3], real:true, item:r[10] });
     this.group = new THREE.Group(); this.group.name = 'center'; g.R.scene.add(this.group); this.t = 0;
     Promise.all([signsReady, marksReady]).then(() => this.boards()).catch(e => console.warn('center', e)); goodsReady.then(() => this.rooms()).catch(e => console.warn('center', e));
   }
-  unit(r, i) { const [key, b, k, kind, he, en, sign, bg, fg, open, x, y, z, yaw, W, w, d, street, edge] = r; return { i, id:9e6+i, key, b, k, kind, he, en, sign, bg, fg, open, x:x+ORIGIN[0], y:y+ORIGIN[2], z:z-ORIGIN[1], yaw, W, w, d, street, edge, real:true, look:look({ he, en, real:true }) }; }
-  /** what stands on a board of w x h at P: the mark of the brand or the name in the colours of the house */
+  unit(r, i) { const [key, b, k, kind, he, en, sign, bg, fg, open, x, y, z, yaw, W, w, d, street, edge, item, gx] = r; return { i, id:9e6+i, key, b, k, kind, he, en, sign, bg, fg, open, x:x+ORIGIN[0], y:y+ORIGIN[2], z:z-ORIGIN[1], yaw, W, w, d, street, edge, item, gx, times:TIMES[key] && times(TIMES[key]), real:true, look:look({ he, en, real:true }) }; }
+  /** the logo the shop shows on the Center's own page (item = its number there), or null */
+  mark(u) { return u.item ? u.mark ??= face('c'+u.item) : null; }
+  /** what stands on a board of w x h at P: the logo of the shop, the mark of the brand or the name in the colours of the house */
   name(S, P, u, w, h, st, o = {}) {
+    const m = !o.row && !o.fg && this.mark(u); if (m) return S.mark(P, m, h, w-.10, st, hx(m.ink));
     const b = u.look ?? (u.he !== undefined ? look({ he:u.he, en:u.en, real:true }) : null), W = w-.16; if (b && !o.plain) { if (Signs.has(b.logo) || b.word) return S.mark(P, b, h, W, st, o.fg ? hx(o.fg) : hx(b.ink)); }
     let he = o.he ?? u.he, en = o.en ?? u.en; if (!BRANDS.real && u.real) { const q = PLACE[u.kind] || ['חנות', 'Shop']; he = q[0]; en = q[1][0].toUpperCase()+q[1].slice(1); } const fg = hx(o.fg || u.fg || '#ffffff'), s = o.sign || u.sign || 'both', f = o.font || 'heebo', two = s === 'both' && he && en && he !== en && h > .34, main = s === 'en' ? en || he : he || en;
     if (o.row && he && en) { S.text(P, f, he, W*.22, h*.30, h*.40, W*.46, fg, st); S.text(P, 'assistant', en, -W*.25, h*.30, h*.40, W*.42, fg, st); return; } S.text(P, HE.test(main) ? f : 'assistant', main, 0, two ? h*.44 : h*.27, h*(two ? .36 : .46), W, fg, st); if (two) S.text(P, 'assistant', en, 0, h*.14, h*.18, W, fg, st);
@@ -78,10 +83,12 @@ export class Center {
       if (b.lev) { const red = hx('#e0141b'), o = [x, y, z, b.a, .10]; S.text(o, 'karantina', 'lev TEL AVIV', -w*.31, .28, 1.05, w*.36, red, 4); const c = Math.cos(b.a), s = Math.sin(b.a); S.board(x, y-.05, z, b.a, 1.9, 1.75, .12, hx('#101010'), 2); S.text([x, y, z, b.a, .15], 'icon', '♥', 0, .5, .8, 1.2, red, 4); this.heart(S, [x, y, z, b.a, .14], red); S.text(o, 'karantina', 'לב תל אביב', w*.31, .28, 1.05, w*.36, red, 4); continue; }
       if (b.be) { const p = hx('#6b2a86'); S.text(P, 'assistant', 'Be', -w*.36, .30, 1.0, 1.7, p, 4); S.text(P, 'heebo', 'בית מרקחת', w*.10, .86, .46, 4, p, 4); S.text(P, 'assistant', 'Pharmacy', w*.10, .22, .46, 4, p, 4); continue; }
       if (b.gate) { S.board(x, y, z, b.a, w, h, .08, hx('#6a1b4a'), 0); const q = [x, y, z, b.a, .092], white = [1,1,1]; S.text(q, 'heebo', 'דיזנגוף סנטר', w*.20, h*.52, h*.26, w*.5, white, 0); S.text(q, 'assistant', 'DIZENGOFF CENTER', w*.20, h*.18, h*.17, w*.5, white, 0); S.rect(q, -w*.30, h*.12, h*.76, h*.76, white, 0); S.text([x, y, z, b.a, .097], 'assistant', String(b.gate), -w*.30, h*.28, h*.44, h*.6, hx('#6a1b4a'), 0); S.text(q, 'heebo', 'שער', -w*.30+h*.82, h*.36, h*.22, h*.56, white, 0); continue; }
-      const k = u.look ?? (u.he !== undefined && u.real ? look({ he:u.he, en:u.en, real:true }) : null), bg = b.bg === null ? null : b.bg || k?.board || u.bg; if (bg) S.board(x, y, z, b.a, w, h, .08, hx(bg), b.st === 4 ? 2 : 0);
+      const k = !b.row && !b.fg && this.mark(u) || (u.look ?? (u.he !== undefined && u.real ? look({ he:u.he, en:u.en, real:true }) : null)), bg = k?.sheet ? k.board : b.bg === null ? null : b.bg || k?.board || u.bg; if (bg) S.board(x, y, z, b.a, w, h, .08, hx(bg), b.st === 4 ? 2 : 0);
       this.name(S, bg ? [x, y, z, b.a, .092] : [x, y, z, b.a, .05], u, w, h, b.st ?? 0, b.en !== undefined || b.he !== undefined ? { he:b.he, en:b.en, fg:b.fg, font:b.font, sign:b.he && b.en ? 'both' : b.he ? 'he' : 'en', row:b.row, plain:b.key !== 'zara' && b.key !== 'castrow' || !b.key } : {});
     }
-    for (const u of this.units) { if (u.street) continue; const s = I[u.b], c = u.look, bg = c?.board || u.bg, w = Math.min(u.W-.3, 6.5), h = .60, x = u.x+Math.sin(u.yaw)*.06, z = u.z+Math.cos(u.yaw)*.06; s.board(x, u.y+H+.10, z, u.yaw, w, h, .07, hx(bg), 0); this.name(s, [x, u.y+H+.10, z, u.yaw, .082], u, w, h, 0); }
+    for (const u of this.units) { if (u.street) continue; const s = I[u.b], c = this.mark(u) || u.look, bg = c?.board || u.bg, w = Math.min(u.W-.3, 6.5), h = .80, y = u.y+H-.10, x = u.x+Math.sin(u.yaw)*.06, z = u.z+Math.cos(u.yaw)*.06; s.board(x, y, z, u.yaw, w, h, .07, hx(bg), 0); this.name(s, [x, y, z, u.yaw, .082], u, w, h, 0);
+      const m = this.mark(u); if (!m || !u.open) continue; const [gx, gw] = gapOf(u), W = u.W/2, a = gx-gw+W, b = W-gx-gw, p = a > b ? [(-W+gx-gw)/2, a] : [(gx+gw+W)/2, b]; if (p[1] < 1) continue;                       // once more on the glass beside the opening: letters white, a full mark on its ground
+      const P = [u.x, u.y, u.z, u.yaw, .025], r = Signs.ratio(m.logo), q = Math.min(p[1]*.74, 1.7), k = Math.min(.50, q/r); if (m.thin) s.logo(P, m.logo, p[0], 1.62-k/2, k, q, 0, [.92,.92,.90], true); else { const e = m.field ? 0 : .07; s.rect(P, p[0], 1.62-k/2-e, k*r+2*e, k+2*e, hx(m.board), 0); s.logo([u.x, u.y, u.z, u.yaw, .032], m.logo, p[0], 1.62-k/2, k, q, 0); } }
     for (const b of ['A', 'B']) {                                // names of the stands in the open and the round signs on the railings
       const l = this.g.landmarks.list.find(l => l.id === 'center_'+b.toLowerCase()); if (!l) continue; const at = (q, o) => [q.p[0]+l.x, q.p[1]+l.h, q.p[2]+l.z, q.a, o];
       for (const q of l.meta.stalls || []) { const u = this.by.get(q.key); if (u) this.name(I[b], at(q, .012), u, q.w, q.h, 0); } for (const q of l.meta.labels || []) this.name(I[b], at(q, .01), { he:q.he, en:q.en, kind:'sign', fg:'#ffffff' }, q.w, q.h, 0); for (const q of l.meta.market?.boards || []) this.name(I.M, at(q, .008), { he:q.he, en:q.en, kind:'food', fg:'#f6efe0' }, q.w, q.h, 0); for (const q of l.meta.badges || []) I[b].text(at(q, .008), 'assistant', q.t, 0, -.075, .15, .26, [1,1,1], 0);
@@ -90,13 +97,13 @@ export class Center {
   }
   heart(S, P, c) { for (let i = 0; i < 9; i++) { const t = (i-4)/4, y = .52+.30*Math.abs(t)**1.2, top = 1.14+.10*Math.cos((Math.abs(t)-.5)*Math.PI)-.10*(Math.abs(t) > .9 ? 1 : 0); S.rect(P, t*.44, y, .115, top-y, c, 4); } }
   rooms() {
-    const N = this.units.length, a = k => new THREE.InstancedBufferAttribute(new Float32Array(N*4), k), A = Array.from({ length:7 }, () => a(4)), sets = [], S = new Map(), rect = name => { const c = GOODS.cells, r = c[name+'0'], q = c[name+'1']; if (!r) return null; let n = 1; while (c[name+n] && c[name+n][1] === r[1] && Math.abs(c[name+n][0]-r[0]-n*(q[0]-r[0])) < 2) n++; return [[r[0]/2048, r[1]/2048, r[2]/2048, r[3]/2048], [q ? (q[0]-r[0])/2048 : 0, n, 0, 0]]; };
-    const set = name => { if (!name) return 0; if (S.has(name)) return S.get(name); const r = rect(name); if (!r || sets.length > 18) return 0; sets.push(...r); S.set(name, sets.length/2-1); return sets.length/2-1; }; sets.push([0,0,0,0], [0,0,0,0]);
+    const N = this.units.length, a = k => new THREE.InstancedBufferAttribute(new Float32Array(N*4), k), A = Array.from({ length:7 }, () => a(4)), sets = [], S = new Map(), rect = name => { const c = GOODS.cells, first = (GOODS.sets[name]?.[0]?.[0] || name+'0').match(/^(\D+)(\d+)$/); if (!first) return null; const at = i => c[first[1]+(+first[2]+i)], top = GOODS.sets[name]?.length || 99, r = at(0), q = at(1); if (!r) return null; let n = 1; while (n < top && at(n) && at(n)[1] === r[1] && Math.abs(at(n)[0]-r[0]-n*(q[0]-r[0])) < 2) n++; return [[r[0]/2048, r[1]/2048, r[2]/2048, r[3]/2048], [q ? (q[0]-r[0])/2048 : 0, n, 0, 0]]; };
+    const set = name => { if (!name) return 0; if (S.has(name)) return S.get(name); const r = rect(name); if (!r || sets.length > 42) return 0; sets.push(...r); S.set(name, sets.length/2-1); return sets.length/2-1; }; sets.push([0,0,0,0], [0,0,0,0]);
     this.units.forEach((u, i) => {
-      const c = u.look?.in, r = k => hash(i, k), v = (n, ...q) => A[n].setXYZW(i, ...q), k = u.open ? LOOKS[u.kind] ?? 5 : 6, fl = hx(c?.floor?.[1] || FLOORS[Math.floor(r(1)*FLOORS.length)]), wa = hx(c?.wall || WALLS[Math.floor(r(2)*WALLS.length)]), fr = hx(this.frame(u)), sh = hx(c?.shelf || (r(4) < .4 ? '#d9cdb8' : r(4) < .7 ? '#f0eee9' : '#3a3632')), G = u.street ? [0, u.W > 5 ? .92 : .5] : gapOf(u);
+      const c = u.look?.in, r = k => hash(i, k), v = (n, ...q) => A[n].setXYZW(i, ...q), k = u.open ? LOOKS[u.kind] ?? 5 : 6, fl = hx(c?.floor?.[1] || FLOORS[Math.floor(r(1)*FLOORS.length)]), wa = hx(c?.wall || WALLS[Math.floor(r(2)*WALLS.length)]), fr = hx(this.frame(u)), sh = hx(c?.shelf || (r(4) < .4 ? '#d9cdb8' : r(4) < .7 ? '#f0eee9' : '#3a3632')), G = u.street ? [u.gx || 0, u.W > 5 ? .92 : .5] : gapOf(u);
       v(0, u.x, u.y, u.z, u.yaw); v(1, u.W, u.w, Math.max(u.d, 1.4), H); v(2, ...fl, k); v(3, ...wa, r(5)); v(4, ...fr, 0); v(5, ...sh, 1); v(6, G[0], G[1], u.street ? 1 : 0, set(GOOD[u.kind]));
     });
-    const cells = [...sets]; while (cells.length < 22) cells.push([0,0,0,0]); cells.push(...(rect('pos') || [[0,0,0,0], [0,0,0,0]]));
+    const cells = [...sets]; while (cells.length < 46) cells.push([0,0,0,0]); cells.push(...(rect('pos') || [[0,0,0,0], [0,0,0,0]]));
     const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); q.translate(0, .5, 0); g.index = q.index; g.setAttribute('position', q.attributes.position); ['iA','iB','iC','iD','iE','iF','iG'].forEach((n, k) => g.setAttribute(n, A[k])); g.instanceCount = N; this.A = A;
     const m = new THREE.ShaderMaterial({ uniforms:{ tG:{value:goodsPicture()}, uLc:{value:new THREE.Color(1.5,1.36,1.16)}, uFogCol:U.uFogCol, uNight:U.uNight, uTime:U.uTime, uIn:{value:.55}, uSet:{value:cells.map(c => new THREE.Vector4(...c))} }, vertexShader:VS, fragmentShader:FS }); m.name = 'mallroom';
     const o = this.mesh = new THREE.Mesh(g, m); o.name = 'center shops'; o.frustumCulled = false; o.matrixAutoUpdate = false; this.group.add(o); this.hour(true);
@@ -105,8 +112,8 @@ export class Center {
   frame(u) { const r = k => hash(u.i, k); return u.look?.frame || (r(3) < .6 ? '#1c1c1e' : r(3) < .8 ? '#c9c9c6' : u.bg); }
   /** light of the shops by the hour */
   hour(now) { const h = this.g.sky?.hours ?? 12, d = this.g.life?.day ?? 4; if (!this.A) return; let ch = false; for (const u of this.units) { const on = this.open(u, d, h) ? 1 : .10; if (this.A[5].getW(u.i) !== on) { this.A[5].setW(u.i, on); ch = true; } } if (ch) this.A[5].needsUpdate = true; }
-  /** open now? The house keeps Sunday to Thursday 10-22, Friday 9-15, Saturday evening until 1; shops with a door to the street and the food keep longer */
-  open(u, d, h) { const late = /cafe|bar|rest|burger|pizza|asian|street|falafel|shawarma|hummus|juice|gelato|kiosk/.test(u.kind) && u.street, x = d === 6 ? h >= 19.5 : d === 5 ? h >= 9 && h < 15 : h >= (u.kind === 'cafe' || u.kind === 'bakery' ? 8 : 10) && h < 22; return x || d === 0 && h < 1 || late && (d < 5 && h < 24 && h >= 9 || d === 5 && h < 16); }
+  /** open now? The shop's own hours (its page in the list of the Center); without them the house keeps Sunday to Thursday 10-22, Friday 9-15, Saturday evening until 1; shops with a door to the street and the food keep longer */
+  open(u, d, h) { const T = u.times?.[d]; if (T) return T.some(q => h >= q[0] && h < (q[1] > q[0] ? q[1] : 24)) || !!u.times[(d+6)%7]?.some(q => q[1] < q[0] && h < q[1]); const late = /cafe|bar|rest|burger|pizza|asian|street|falafel|shawarma|hummus|juice|gelato|kiosk/.test(u.kind) && u.street, x = d === 6 ? late && h >= 19.5 : d === 5 ? h >= 9 && h < 15 : h >= (u.kind === 'cafe' || u.kind === 'bakery' ? 8 : 10) && h < 22; return x || d === 0 && h < 1 || late && (d < 5 && h < 24 && h >= 9 || d === 5 && h < 16); }
   update(dt) {
     if (!this.L) return; const c = this.g.R.cam.position, d = Math.hypot(c.x-this.L.x, c.z-this.L.z); this.group.visible = d < 520; if (d > 520) return; if ((this.t -= dt || 0) <= 0) { this.t = 2; this.hour(); } if (dt > 0) { if (!this.within && this.g.rooms?.plan && this.g.inside) this.within = new CenterIn(this); this.within?.update(dt); }
     if (this.mesh) this.mesh.visible = d < 420; if (this.in) { this.in.A.visible = Math.hypot(c.x+1066, c.z+270) < 110; const b = Math.hypot(c.x+1004, c.z+292); this.in.B.visible = b < 95; this.in.M.visible = b < this.in.M.userData.far; }

@@ -8,7 +8,7 @@ UN, _ = C.place()
 def poly(P): return Polygon([p[:2] for p in P]).buffer(0)
 class House:
     def __init__(s, b):
-        s.b = b; s.shut = []; A = s.A = b == 'A'; s.L = C.LA if A else C.LB; s.W = C.WA if A else C.WB; o = (-1066., 272.) if A else (-1004., 296.); s.LOW = C.LOW_A if A else C.LOW_B; s.c = C.CA if A else C.CB; s.deck = 12.84 if A else 13.12         # no ceiling reaches the roof deck
+        s.b = b; s.shut = []; s.rails = []; A = s.A = b == 'A'; s.L = C.LA if A else C.LB; s.W = C.WA if A else C.WB; o = (-1066., 272.) if A else (-1004., 296.); s.LOW = C.LOW_A if A else C.LOW_B; s.c = C.CA if A else C.CB; s.deck = 12.84 if A else 13.12         # no ceiling reaches the roof deck
         m = s.m = Model('center_'+b.lower(), *o, H0, seed=51 if A else 52); s.fl = m.group('floor', far=FAR, indoor=1., cell=2.6); s.wa = m.group('wall', far=FAR, indoor=1., cell=2.6); s.pa = m.group('parapet', far=FAR, indoor=1., cell=2.6); s.rl = m.group('rail', far=84, indoor=1.05); s.th = m.group('things', far=84, indoor=1.05); s.li = m.group('light', far=FAR, indoor=1.); s.badges = []
         # points of the plan that lie closer together than a finger make thousands of needle triangles: smooth every floor first
         clean = lambda g: (lambda q: g if q.is_empty else q)(g.simplify(.008).buffer(0)); m.cflat = (lambda f: lambda g, z, skew=None: f(clean(g), z, skew))(m.cflat)
@@ -19,7 +19,9 @@ class House:
     # -------------------------------------------------------------- heights
     def border(s, k):
         """lines whose height a corridor takes over where it begins"""
-        e = C.edges(s.b, k); N = ('ne', 'se', 'sw', 'sq.w', 'sq.e', 'ring.e', 'ring.w') if s.A else ('o', 'se', 'i', 'nw'); return [e[n] for n in N]
+        e = C.edges(s.b, k); N = ('ne', 'se', 'sw', 'sq.w', 'sq.e', 'ring.e', 'ring.w') if s.A else ('o', 'se', 'i', 'nw')
+        if s.A and k < 0 and getattr(s, 'rampz', None): return [[(*o, z) for _, o, z in s.rampz]]+[e[n] for n in N if n not in ('se', 'sw')]          # the ramp to floor 1 passes before the corridors
+        return [e[n] for n in N]
     def way(s, w, k):
         B = [(a, b) for L in s.border(k) for a, b in zip(L[:-1], L[1:])]; P = w.P; ws = [(a, b) for a, b in zip(P[:-1], P[1:])]
         def near(S, x, y):
@@ -76,26 +78,42 @@ class House:
             wall(t, i1)
     def front(s, u, p, q, arc_):
         """what the house gives to a shop: sill, sign band in the colour of the shop, little pieces of wall, floor and ceiling between the corridor and the straight front"""
-        a, c, z = u.a, u.c, u.z; col = plain(1, srgb(u.s['bg'])); g = s.wa; za, zc = s.up(p[2], .04), s.up(q[2], .04); lo = min(p[2], q[2])-.1
+        a, c, z = u.a, u.c, u.z; col = plain(1, srgb(u.s['bg'])); g = s.wa; tp = (lambda w, z_: max(s.up(z_, .04), s.over(*w[:2]))) if u.k < 0 else (lambda w, z_: s.up(z_, .04)); za, zc = tp(a, p[2]), tp(c, q[2]); lo = min(p[2], q[2])-.1
         g.quad(DARK, (*a, lo), (*c, lo), (*c, z), (*a, z)); g.quad(col, (*a, z+SHOPH), (*c, z+SHOPH), (*c, max(zc, z+SHOPH+.05)), (*a, max(za, z+SHOPH+.05)))
         for (e, f) in ((p, a), (c, q)):
-            if hypot(e[0]-f[0], e[1]-f[1]) > .03: s.lines[u.k].append(LineString([e[:2], f[:2]])); s.m.cquad((*e[:2], z-.2), (*f[:2], z-.2), (*f[:2], s.up(z, 0.)), (*e[:2], s.up(z, 0.))); zz = p[2] if f is a else q[2]; g.quad(WHT, (*e[:2], zz-.05), (*f[:2], zz-.05), (*f[:2], s.up(zz, .04)), (*e[:2], s.up(zz, .04)))
+            if hypot(e[0]-f[0], e[1]-f[1]) > .03: s.lines[u.k].append(LineString([e[:2], f[:2]])); s.m.cquad((*e[:2], z-.2), (*f[:2], z-.2), (*f[:2], s.up(z, 0.)), (*e[:2], s.up(z, 0.))); zz = p[2] if f is a else q[2]; g.quad(WHT, (*e[:2], zz-.05), (*f[:2], zz-.05), (*f[:2], tp(f, zz)), (*e[:2], tp(e, zz)))
         R = [v[:2] for v in arc_]; ar = Polygon([a]+[tuple(v) for v in R]+[c]).buffer(0) if len(R) > 2 else None
         if ar is not None and ar.area > .05:
             left = sum((x1-x0)*(y1+y0) for (x0, y0), (x1, y1) in zip(R, R[1:]+[R[0]])) > 0          # the front lies behind the line of the corridor
             if (u.t[0]*(R[len(R)//2][1]-a[1])-u.t[1]*(R[len(R)//2][0]-a[0])) < 0: s.fl.flat(TILE, ar.buffer(.02), z-.004, True, None, True); s.fl.flat(CEIL_, ar.buffer(.02), s.up(z, 0.), False)
     # -------------------------------------------------------------- parapet on the side of the hall
-    def parapet(s, P, open_=(), low=-.78, cap=.26, badge=None, face=None):
-        """white band from the ceiling below up to a hand over the floor, glass and steel above it. P = [(x, y, z)] with the hall on the right"""
+    def parapet(s, P, open_=(), low=-.78, cap=.26, badge=None, face=None, down=None, lean=False):
+        """white band from the ceiling below up to a hand over the floor, glass and steel above it. P = [(x, y, z)] with the hall on the right; down = height the band reaches at least (under a rising gallery the ceiling below stays level)"""
+        P = [P[0]]+[q for p, q in zip(P[:-1], P[1:]) if hypot(q[0]-p[0], q[1]-p[1]) > .01]; nr = lambda p, q: (lambda l: ((q[1]-p[1])/l, -(q[0]-p[0])/l))(hypot(q[0]-p[0], q[1]-p[1])); S_ = [nr(p, q) for p, q in zip(P[:-1], P[1:])]; lw = lambda w: low if down is None else min(low, down-w[2])
+        def off(u, i):
+            """direction away from the hall at u on segment i; at a corner halfway between both neighbours, so that the bands meet"""
+            for j, k in ((i-1, L[i]), (i+1, L[i+1])):
+                if abs(u-k) < .01 and 0 <= j < len(S_):
+                    c_ = S_[i][0]*S_[j][0]+S_[i][1]*S_[j][1]
+                    if c_ > -.3: return ((S_[i][0]+S_[j][0])/(1+c_), (S_[i][1]+S_[j][1])/(1+c_))
+            return S_[i]
         L = np.cumsum([0]+[hypot(b[0]-a[0], b[1]-a[1]) for a, b in zip(P[:-1], P[1:])]); T = L[-1]; O = [(a, b) for a, b in open_]; g = s.pa; cuts_ = sorted({0., T, *[v for v in L], *[max(0., min(T, a)) for o in O for a in o]}); run = []
         for u, v in zip(cuts_[:-1], cuts_[1:]):
             if v-u < .01: continue
-            p, q = C.along(P, u), C.along(P, v); r = (q[1]-p[1], -(q[0]-p[0])); l = hypot(*r); r = (r[0]/l, r[1]/l); is_ = any(a-.01 <= u and v <= b+.01 for a, b in O); c = 0. if is_ else cap; e = lambda w, d, z: (w[0]-r[0]*d, w[1]-r[1]*d, w[2]+z); fm = face or BAND
-            g.quad(fm, e(p, 0, low), e(q, 0, low), e(q, 0, c), e(p, 0, c)); g.quad(fm, e(p, .0, low), e(p, .16, low), e(q, .16, low), e(q, .0, low), (0, 0, -1)) if low < -.9 else None
+            p, q = C.along(P, u), C.along(P, v); i_ = max(0, min(len(S_)-1, int(np.searchsorted(L, (u+v)/2))-1)); r, rp, rq = S_[i_], off(u, i_), off(v, i_); is_ = any(a-.01 <= u and v <= b+.01 for a, b in O); c = 0. if is_ else cap; e = lambda w, d, z: (lambda n_: (w[0]-n_[0]*d, w[1]-n_[1]*d, w[2]+z))(rp if w is p else rq if w is q else r); fm = face or BAND
+            g.quad(fm, e(p, 0, lw(p)), e(q, 0, lw(q)), e(q, 0, c), e(p, 0, c)); g.quad(fm, e(p, .0, low), e(p, .16, low), e(q, .16, low), e(q, .0, low), (0, 0, -1)) if low < -.9 else None
+            if not is_:                                            # the end of the band has a face, too
+                for w, k in ((p, u), (q, v)):
+                    if k < .01 or k > T-.01 or any(abs(k-t) < .01 for a in O for t in a): g.quad(fm, e(w, 0, -.02), e(w, .16, -.02), e(w, .16, c), e(w, 0, c))
+                if v > T-.01: s.rl.box(POST, *e(q, .08, c-.02), .05, .02, .88, math.atan2(q[1]-p[1], q[0]-p[0]), 'nsew')
             if is_: s.pa.quad(STEEL, e(p, 0, .004), e(q, 0, .004), e(q, .2, .004), e(p, .2, .004), (0, 0, 1)); continue
             g.quad(fm, e(p, 0, c), e(q, 0, c), e(q, .16, c), e(p, .16, c), (0, 0, 1)); g.quad(fm, e(q, .16, -.02), e(p, .16, -.02), e(p, .16, c), e(q, .16, c)); m = s.m; m.cquad(e(p, .05, -.1), e(q, .05, -.1), e(q, .05, 1.14), e(p, .05, 1.14)); run.append((e(p, .08, c), e(q, .08, c)))
             g.quad(PANEB, e(p, .08, c+.06), e(q, .08, c+.06), e(q, .08, c+.78), e(p, .08, c+.78)); s.rl.tube(POST, e(p, .08, c+.86), e(q, .08, c+.86), .026, 6); n = max(1, round((v-u)/1.5))
             for i in range(n): w = lerp(p, q, i/n); s.rl.box(POST, *e(w, .08, c-.02), .05, .02, .88, math.atan2(q[1]-p[1], q[0]-p[0]), 'nsew')
+        if lean:                                                    # places where somebody leans and looks down
+            for u in np.arange(1.6, T-1., 2.3):
+                if any(a-.9 < u < b+.9 for a, b in O): continue
+                p, q = C.along(P, u-.05), C.along(P, u+.05); l_ = hypot(q[0]-p[0], q[1]-p[1]); r = ((q[1]-p[1])/l_, -(q[0]-p[0])/l_); s.rails.append([round(p[0]-r[0]*.52-s.m.ox, 2), round(p[2], 2), round(s.m.oy-(p[1]-r[1]*.52), 2), round(s.m.yaw(math.atan2(r[1], r[0])), 3)])
         if badge:
             for u in np.arange(4., T-2., 11.):
                 if any(a-.6 < u < b+.6 for a, b in O): continue
@@ -125,7 +143,7 @@ class House:
             for k in (0, 1, 2): s.cut[k].append(hole(-4.1, 4.1, 1.62))
         else: s.st = None
         for k in (-1, 0, 1, 2): s.floor(k)
-        s.hall(); s.ways(); s.extra(); [s.closing(k, C.public(s.b, k)) for k in (-1, 0, 1, 2)]; s.gates(); s.furnish(); s.sweep(); m.extra = {'badges': s.badges, 'stalls': s.stalls}; s.roofdoor() if not A else None
+        s.hall(); s.ways(); s.extra(); [s.closing(k, C.public(s.b, k)) for k in (-1, 0, 1, 2)]; s.gates(); s.furnish(); s.sweep(); m.extra = {'badges': s.badges, 'stalls': s.stalls, 'rails': s.rails}; (s.roofdoor(), s.directory(), s.steps()) if not A else None
         return m
     def floor(s, k):
         A, L, m = s.A, s.L, s.m; n = L.n; at = L.at; z = s.LOW if k < 0 else k*F; low = GREYT2 if k < 0 else TILE; pub = C.public(s.b, k)
@@ -168,6 +186,10 @@ class House:
             if name == 'nw' and not A and k == 0: e = [(p[0], p[1], 0.) for p in e]
             elif name == 'nw' and not A and k > 0: a, b = at['nw']; e = [(*L.O[i % n], L.z(i, k-1)) for i in range(a, b+1)]
             s.edge(k, name, e, pub)
+    def over(s, x, y):
+        """floor 1 over a place of floor -1: its gallery rises, so the walls below have to follow"""
+        if getattr(s, 'pub0', None) is None: s.pub0 = C.public(s.b, 0)
+        return s.zat(0, x, y)-.01 if s.pub0.distance(Point(x, y)) < 2.5 else -9.
     def zat(s, k, x, y):
         """height of the floor k at a place of the plan"""
         p = Point(x, y); L = s.L; n = L.n; best = (1e9, 0.); z = s.LOW if k < 0 else k*F
@@ -195,7 +217,19 @@ class House:
         L = s.L; P = shapely.geometry.polygon.orient(max(pub.geoms, key=lambda q: q.area) if pub.geom_type != 'Polygon' else pub, 1.); EG = C.edges(s.b, k)
         def sag(u):                                              # how far the line of the corridor runs behind a straight front
             ln = LineString([p[:2] for p in EG[u.edge]]); t0, t1 = sorted((ln.project(Point(u.a)), ln.project(Point(u.c)))); f = LineString([u.a, u.c]); return max([f.distance(ln.interpolate(t0+(t1-t0)*i/12)) for i in range(13)])
-        skip = [q.buffer(.17) for q in s.lines[k]]+[LineString([(u.a[0]-u.t[0]*.1, u.a[1]-u.t[1]*.1), (u.c[0]+u.t[0]*.1, u.c[1]+u.t[1]*.1)]).buffer(.45+sag(u), cap_style=2) for u in UN if u.b == s.b and u.k == k and not u.street]
+        def parts(R_):
+            """the border inside a region, in pieces of a hand"""
+            for r in [P.exterior]+list(P.interiors):
+                q = r.intersection(R_)
+                for g_ in ([q] if q.geom_type == 'LineString' else [t for t in getattr(q, 'geoms', []) if t.geom_type == 'LineString']):
+                    if g_.is_empty or g_.length < .01: continue
+                    n_ = max(1, int(g_.length/.1)); V = [g_.interpolate(i/n_, normalized=True).coords[0] for i in range(n_+1)]
+                    for (x0, y0), (x1, y1) in zip(V[:-1], V[1:]): l_ = hypot(x1-x0, y1-y0) or 1; yield (x0, y0), (x1, y1), ((x1-x0)/l_, (y1-y0)/l_)
+        def along_(R_, t): return [LineString([p, q]).buffer(.012) for p, q, d in parts(R_) if abs(d[0]*t[0]+d[1]*t[1]) > .55]          # only what runs along the front or the little wall, not the wall that meets it at a corner
+        skip = []
+        for q in s.lines[k]: (x0, y0), (x1, y1) = q.coords[0], q.coords[-1]; l_ = hypot(x1-x0, y1-y0) or 1; skip += along_(q.buffer(.17, cap_style=2), ((x1-x0)/l_, (y1-y0)/l_))
+        for u in UN:
+            if u.b == s.b and u.k == k and not u.street: skip += along_(LineString([(u.a[0]-u.t[0]*.02, u.a[1]-u.t[1]*.02), (u.c[0]+u.t[0]*.02, u.c[1]+u.t[1]*.02)]).buffer(.45+sag(u), cap_style=2), u.t)
         for w in s.W[k]:
             if k == 0: skip.append(LineString([w.L[-1][:2], w.R[-1][:2]]).buffer(.5, cap_style=2))
             elif k > 0 and w.name in ('nb', 'sb'):               # the wall of the house at the end of a bridge: open only as wide as the corridor
@@ -205,7 +239,10 @@ class House:
                     if hypot(x1-x0, y1-y0) > .05: s.wa.quad(INNER, (x0, y0, z-.1), (x1, y1, z-.1), (x1, y1, z+4.1), (x0, y0, z+4.1)); m_ = s.m; m_.cquad((x0, y0, z-.4), (x1, y1, z-.4), (x1, y1, z+4.2), (x0, y0, z+4.2))
             elif k < 0 and not s.A and w.name in ('nb', 'sb'): skip.append(LineString([w.L[-1][:2], w.R[-1][:2]] if w.name == 'nb' else [w.L[0][:2], w.R[0][:2]]).buffer(1.8, cap_style=2))
         if k >= 0: skip.append(LineString(L.I+[L.I[0]]).buffer(.35))
-        else: skip.append(C.public('B' if s.A else 'A', -1).buffer(.3))          # the mouth of a passage into the other house
+        else:                                                       # the mouth of a passage: only where the other house goes on behind the line, no slits beside it
+            U = C.public('B' if s.A else 'A', -1); U2, P2 = U.buffer(.02), P.buffer(-.02)
+            for (x0, y0), (x1, y1), d in parts(U.buffer(.3)):
+                if any(U2.contains(q) and not P2.contains(q) for q in (Point((x0+x1)/2+d[1]*t, (y0+y1)/2-d[0]*t) for t in (.36, -.36))): skip.append(LineString([(x0, y0), (x1, y1)]).buffer(.03))
         sk = unary_union(skip); tot = 0.
         for r in [P.exterior]+list(P.interiors):
             left = r.difference(sk)
@@ -215,7 +252,8 @@ class House:
                 for a, b in zip(V[:-1], V[1:]):
                     if hypot(b[0]-a[0], b[1]-a[1]) < .01: continue
                     za, zb = s.zat(k, *a[:2]), s.zat(k, *b[:2]); d = hypot(b[0]-a[0], b[1]-a[1]); e = ((b[0]-a[0])/d*.09, (b[1]-a[1])/d*.09); a, b = (a[0]-e[0], a[1]-e[1]), (b[0]+e[0], b[1]+e[1])
-                    for z0, z1, mt in ((-.05, .14, STEEL), (.14, CEIL+.05, WHT)): s.wa.quad(mt, (*b, zb+z0), (*a, za+z0), (*a, min(za+z1, s.deck+.03)), (*b, min(zb+z1, s.deck+.03)))
+                    ta, tb = (max(CEIL+.05, s.over(*q[:2])-zq) if k < 0 else CEIL+.05 for q, zq in ((a, za), (b, zb)))
+                    for z0, z1, z2, mt in ((-.05, .14, .14, STEEL), (.14, ta, tb, WHT)): s.wa.quad(mt, (*b, zb+z0), (*a, za+z0), (*a, min(za+z1, s.deck+.03)), (*b, min(zb+z2, s.deck+.03)))
                     s.m.cquad((*b, zb-.3), (*a, za-.3), (*a, s.up(za)), (*b, s.up(zb))); s.shut.append(((za+zb)/2, LineString([a[:2], b[:2]])))
         hall = unary_union(s.done[k]).buffer(.004); rest = P.buffer(-.01).difference(hall); area = 0.
         for q in (rest.geoms if rest.geom_type == 'MultiPolygon' else [rest]):
@@ -242,7 +280,7 @@ class House:
         if A:
             (x, y), an = s.st; nwL = C.length(s.side('nw', 0)); u0 = LineString([p[:2] for p in s.side('nw', 0)]).project(Point(x, y)); W = 2.3; low = s.LOW
             for k in (0, 1, 2):
-                sw = s.side('sw', k); s.parapet(s.side('ne', k)+s.side('se', k)[1:]+sw[1:], badge=f'A{k+1}'); s.parapet(s.side('nw', 0, k*F), [(u0-W, u0+W)], badge=f'A{k+1}')
+                sw = s.side('sw', k); s.parapet(s.side('ne', k)+s.side('se', k)[1:]+sw[1:], badge=f'A{k+1}', lean=True); s.parapet(s.side('nw', 0, k*F), [(u0-W, u0+W)], badge=f'A{k+1}', lean=True)
             s.dogleg(x, y, an, 0., F, first=-1); s.dogleg(x, y, an, F, 2*F, first=-1); e = (-sin(an), cos(an)); s.parapet([(x-e[0]*.25, y-e[1]*.25, 2*F), (x-e[0]*2.35, y-e[1]*2.35, 2*F)][::-1], low=-.78)
             # from floor -1: a flight of its own under the same landings
             s.dogleg(x+cos(an)*0., y+sin(an)*0., an, low, 0., first=-1); c, q = cos(an), sin(an)
@@ -265,10 +303,10 @@ class House:
         else:
             low = s.LOW; up_ = [(*p, 0.) for p in L.I]; up_.append(up_[0]); se = s.side('se', 0); x, y = lerp(se[0], se[-1], .5)[:2]; d = (se[-1][0]-se[0][0], se[-1][1]-se[0][1]); l = hypot(*d); d = (d[0]/l, d[1]/l); inn = (d[1], -d[0]); an = math.atan2(inn[1], inn[0]); s.st = ((x, y), an); W = 2.35; hz = -2.75
             for k in (0, 1, 2):
-                o = s.side('o', k); s.parapet(o, badge=f'B{k+1}'); s.parapet(s.side('i', k), badge=f'B{k+1}'); s.parapet(s.side('nw', k-1) if k else s.side('nw', 0, 0.), badge=None, open_=[(2.2, 4.8)] if k == 0 else ())
-                s.parapet(s.side('se', k), [(l/2-W, l/2+W)])
+                o = s.side('o', k); dn = low+CEIL-.03 if k == 0 else None; s.parapet(o, badge=f'B{k+1}', down=dn, lean=True); s.parapet(s.side('i', k), badge=f'B{k+1}', down=dn, lean=True); s.parapet(s.side('nw', k-1) if k else s.side('nw', 0, 0.), badge=None, open_=[(2.2, 4.8)] if k == 0 else ())
+                s.parapet(s.side('se', k), [(l/2-W, l/2+W)], down=dn)
             zs = [(s.side('se', k)[0][2]+s.side('se', k)[-1][2])/2 for k in (0, 1, 2)]; z0 = zs[0]
-            s.dogleg(x, y, an, hz, z0, first=-1, core=1); s.dogleg(x, y, an, zs[0], zs[1], first=-1); s.dogleg(x, y, an, zs[1], zs[2], first=-1); c, q = cos(an), sin(an); s.parapet([(x+q*.25, y-c*.25, zs[2]), (x+q*2.35, y-c*2.35, zs[2])][::-1], low=-.78); i_ = L.at['nw'][0]; s.parapet([(*L.O[i_ % L.n], 0.), (*L.I[i_ % L.n], 0.)], low=-.5); R = lambda u, v: (x+c*u-q*v, y+q*u+c*v)
+            s.dogleg(x, y, an, hz, z0, first=-1, core=1); s.dogleg(x, y, an, zs[0], zs[1], first=-1); s.dogleg(x, y, an, zs[1], zs[2], first=-1); c, q = cos(an), sin(an); s.parapet([(x+q*.25, y-c*.25, zs[2]), (x+q*2.35, y-c*2.35, zs[2])][::-1], low=-.78); i_ = L.at['nw'][0]; wa_, wb_ = L.O[i_ % L.n], L.I[i_ % L.n]; ze_ = L.z(i_, 0)-.02; [s.wa.quad(mt_, (*wa_, za_), (*wb_, za_), (*wb_, zb_), (*wa_, zb_)) for mt_, za_, zb_ in ((STEEL, -.9, .14), (WHT, .14, ze_))]; m.cquad((*wa_, -.9), (*wb_, -.9), (*wb_, ze_), (*wa_, ze_)); s.guide = (wa_, wb_); R = lambda u, v: (x+c*u-q*v, y+q*u+c*v)
             u0 = -2.7; pl = [R(u0, -4.2), R(8.2, -4.2), R(8.2, 4.2), R(u0, 4.2)]; a, b_ = R(u0, 4.2), R(u0, -4.2); s.wa.quad(WHT, (*a, low), (*b_, low), (*b_, hz), (*a, hz)); s.wa.quad(WHT, (*b_, low), (*a, low), (*a, hz), (*b_, hz)); m.cquad((*a, low), (*b_, low), (*b_, hz), (*a, hz)); s.parapet([(*b_, hz), (*a, hz)], low=-.3); s.fl.flat(TILE, Polygon(pl), hz, True, 2.4, True); nst = 11; r_ = (hz-low)/nst; s.wa.stairs(*R(8.2+nst*.32, 0.), low, an+pi, 8.4, nst, r_, .32, STEPT, GREYT, under=False)
             for sg in (-1, 1): a, b_ = R(u0, 4.2*sg), R(8.2, 4.2*sg); a, b_ = (a, b_) if sg < 0 else (b_, a); s.wa.quad(WHT, (*a, low), (*b_, low), (*b_, hz), (*a, hz)); m.cquad((*a, low), (*b_, low), (*b_, hz), (*a, hz)); P = [(*a, hz), (*b_, hz)]; s.parapet(P, low=-.3); a, b_ = R(8.2, 4.2*sg), R(8.2+nst*.32+.3, 4.2*sg); P = [(*a, hz), (*b_, low+.05)]; P = P if sg < 0 else P[::-1]; s.parapet(P, low=-.35); s.wa.quad(WHT, (*P[0][:2], low), (*P[1][:2], low), (*P[1][:2], P[1][2]), (*P[0][:2], P[0][2]))
             bx, by = R(1.55, 0.); s.wa.box(BRICKC, bx, by, hz, 2.5, .46, ROOFZ[b]+1.2-hz, an, 'nsew'); m.cbox(bx, by, hz, 2.5, .46, ROOFZ[b]+1.2-hz, an); tx, ty = R(3.62, 0.); s.wa.lathe(WHT, tx, ty, [(.10, 0), (.9, 3.2)], 4, ROOFZ[b]-1.6)
@@ -345,7 +383,11 @@ class House:
                     if min([hypot(p[0]-q[0], p[1]-q[1]) for q in took+o] or [99]) < gap: break
                     o.append(p)
                 took.extend(o); return o
-            for key, p in zip(names.get(k, '').split(), spot(2.9, len(names.get(k, '').split()))): s.stall(key, p, z, ways, k, r)
+            K_ = names.get(k, '').split()
+            for key, p in AT.items():                               # a stand whose place is known
+                if key in K_: K_.remove(key); took.append(p); s.stall(key, p, z, ways, k, r)
+            P_ = spot(2.9, len(K_)); print('stands without a place', K_[len(P_):]) if len(P_) < len(K_) else None
+            for key, p in zip(K_, P_): s.stall(key, p, z, ways, k, r)
             for i, p in enumerate(spot(2.6, 3 if k < 0 and not s.A else 7 if k < 0 else 5)):
                 q = ways.interpolate(ways.project(Point(p))); a = math.atan2(q.y-p[1], q.x-p[0])
                 if i % 2: fu.plant(s.th, r, *p, z, h=1.9, pot='#4a4a48', rad=.30, kind='ficus', n=30)
@@ -369,7 +411,7 @@ class House:
                 elif kind == 'jewels': g.box(plain(1, srgb('#1d1d22')), x, y, z+.96, .2, .26, .05, 0); g.box(plain(3, srgb('#e6c25a')), x, y, z+1.012, .06, .06, .012, .4)
                 elif kind == 'toys': g.box(plain(1, srgb(r.choice(['#e0483a', '#3a7ad0', '#f2c230', '#5aae52']))), x, y, z+.96, .17, .2, r.choice([.14, .2, .26]), 0)
                 else: g.box(plain(1, srgb(r.choice(['#f4f1e8', '#f0c040', '#d8433a', '#3a7ad0']))), x, y, z+.96, .16, .22, .012, 0)
-            m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
+            s.rails = [q for q in s.rails if abs(q[1]-z) > .8 or hypot(q[0]+m.ox-p[0], m.oy-q[2]-p[1]) > 1.9]; m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
             for sg in (-1, 1): c = m.pt((0, sg*(D/2+.055), 0)); s.stalls.append(dict(key=key, p=[round(c[0]-m.ox, 2), round(z+2.36, 2), round(m.oy-c[1], 2)], a=m.yaw(a if sg < 0 else a+pi), w=L, h=.32))
     def sweep(s):
         """no way for people leads through a wall or under a moving stair"""
@@ -395,6 +437,15 @@ class House:
             c = m.pt((.062, 0, 2.62)); m.extra['labels'] = [dict(he='לגינה שעל הגג · שער 10', en='ROOF GARDEN · GATE 10', p=[round(c[0]-m.ox, 2), round(c[2], 2), round(m.oy-c[1], 2)], a=m.yaw(a), w=2.2, h=.55)]; m.spot('lift', .95, 0, 0, pi, to=up, he='לגינה שעל הגג', en='To the roof garden'); dn = m.pt((1.0, 0, .02))
         with m.at(up[0], up[1], 13.2, GA): m.spot('lift', 0, 0, 0, pi, to=dn, he='חזרה לסנטר, קומה 3', en='Back to the mall, floor 3')
         with m.at(-996.5, 325., 13.2, GA): [m.spot('seat', x+e, -5.75, .45, pi/2) for x in (11.2, 16.4) for e in (-.45, .45)]          # the benches of the garden
+    def directory(s):
+        """building B, floor 1: the wall under the rising gallery carries the directory of the house"""
+        m = s.m; (ax, ay), (bx, by) = s.guide; l = hypot(bx-ax, by-ay); i_ = s.L.at['nw'][0]+1; q = lerp(s.L.I[i_ % s.L.n], s.L.O[i_ % s.L.n], .5); x, y = (ax+bx)/2, (ay+by)/2; n = (-(by-ay)/l, (bx-ax)/l); n = n if n[0]*(q[0]-x)+n[1]*(q[1]-y) > 0 else (-n[0], -n[1]); a = math.atan2(n[1], n[0])
+        with m.at(x, y, 0, a): s.th.box(DARKSTEEL, .04, 0, .62, .06, 3.7, 2.34); s.th.box(plain(1, srgb('#17324d')), .05, 0, .68, .06, 3.58, 2.22)
+        for z, h, w, he, en in ((2.62, .34, 3.2, 'מדריך לקומות · בניין ב׳', 'DIRECTORY · BUILDING B'), (2.19, .26, 3.3, '3   המציאון · הכל בדולר · מימז', ''), (1.88, .26, 3.3, '2   קומיקאזה · רטרו גיים · קעקועים · בולים', ''), (1.57, .26, 3.3, '1   כלי זמר · סטימצקי · פט ביי · פירסינג', ''), (1.26, .26, 3.3, '1-   הום סנטר · סופר־פארם · שוק האוכל', ''), (.88, .24, 2.6, 'אתם כאן. בערך.', '')):
+            m.extra['labels'].append(dict(he=he, en=en, p=[round(x+n[0]*.095-m.ox, 2), round(z, 2), round(m.oy-y-n[1]*.095, 2)], a=round(m.yaw(a), 3), w=w, h=h))
+    def steps(s):
+        """places to sit on the big stair of the hall: x, height, z, yaw, row"""
+        m = s.m; (x, y), an = s.st; c, q = cos(an), sin(an); r_ = (-2.75-s.LOW)/11; m.extra['steps'] = [[round(x+c*u-q*v-m.ox, 2), round(s.LOW+i*r_, 3), round(m.oy-(y+q*u+c*v), 2), round(m.yaw(an), 3), i] for i in (3, 5, 7) for v in np.arange(-3.5, 3.6, 1.0) for u in (8.2+(12-i)*.32-.14,)]
     def fair(s):
         """food market of Thursday and Friday: stands in the hall, a part of its own that world/centerin.js shows only in those hours. Made after the light is baked, so it leaves no shadow on the empty floor"""
         import furniture as fu
@@ -432,6 +483,7 @@ class House:
         for b in m.boxes[nb:]: out['boxes'].append([round(b[0]-m.ox, 3), round(b[2], 3), round(m.oy-b[1], 3), round(b[3], 3), round(b[5], 3), round(b[4], 3), round(b[6], 4)])
         del m.boxes[nb:]; del m.obst[no:]; m.extra['market'] = out; print('food market:', len(out['boards']), 'stands')
 # food market: shop id, name, colour of the cloth, how it lies there, colours of the food. The cuisines are those the Center names, the place in the hall is ours
+AT = {'shaniyaakobi':(-1090.2, 316.3)}                                  # its own page says: building A, floor 1, opposite Zara
 FAIR = [('fair_persian', 'אוכל פרסי', 'PERSIAN HOME FOOD', '#1f6b57', 'pots', ('#5f7a2c', '#e8c25a', '#a8442a', '#c98a3a', '#7a5a2a')), ('fair_morocco', 'מהמטבח המרוקאי', 'MOROCCAN HOME FOOD', '#b23a2a', 'pots', ('#c4502a', '#d8862e', '#8a5a2a', '#b8a03a')), ('fair_druze', 'פיתה דרוזית', 'DRUZE PITA', '#2f5f9a', 'trays', ('#f2ead2', '#5f7a2c', '#e8d9a8', '#a8442a')), ('fair_dimsum', 'דים סאם', 'DIM SUM', '#a8232c', 'steam', ('#f2ead2',)), ('fair_empanadas', 'אמפנדס', 'EMPANADAS', '#d08a1e', 'pastry', ('#d49a4a',)),
         ('fair_bukhara', 'אוכל בוכרי', 'BUKHARAN FOOD', '#6a3a7a', 'pots', ('#d8a03a', '#c87a2a', '#7a4a22', '#e2c88a')), ('fair_cheese', 'גבינות מהמשק', 'FARM CHEESES', '#3f7a3a', 'cheese', ('#f0d890', '#f4efdc', '#e2b34a', '#e6dfca', '#c56a3a')), ('fair_vegan', 'סירים טבעוניים', 'VEGAN POTS', '#4f8f3a', 'pots', ('#5f7a2c', '#c4502a', '#e0b84a', '#7a3a5a')), ('fair_iraq', 'אוכל עיראקי', 'IRAQI FOOD', '#1f4f7a', 'trays', ('#b8482a', '#e0b84a', '#8a5a2a', '#5f7a2c')), ('fair_tripoli', 'אוכל טריפוליטאי', 'TRIPOLITANIAN FOOD', '#9a5a1f', 'trays', ('#c4502a', '#8a5a2a', '#d8a03a', '#7a8a2c')), ('fair_italian', 'פסטה ביתית', 'HOMEMADE PASTA', '#2f7a4a', 'trays', ('#e8d08a', '#c4402a', '#f0e6c8', '#5f8a2c'))]
 def tidy(m, h=.0008):
@@ -462,3 +514,4 @@ if __name__ == '__main__':
         if b == 'B': h.fair()
         m.save(os.path.join(OUT, f'center_{b.lower()}{o}.pack.json'))
         if not o: register('center_'+b.lower())
+    if not o: import subprocess; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'center_flood.mjs'), '-join'], check=True)          # joins the ways of galleries, stairs, wings and gates

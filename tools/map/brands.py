@@ -41,6 +41,7 @@ from mark import cell, save, PAD
 from brands_png import sources, load, trim, unground
 src = sources(); mono = set(); things = [r for r in csv.DictReader(open(D+'/brands_things.tsv', encoding='utf8'), delimiter='\t', quoting=csv.QUOTE_NONE)]
 STICK = {'wolt', 'tenbis', 'cibus', 'visa', 'mastercard', 'isracard', 'max', 'amex', 'bit', 'googlepay', 'applepay'}                     # stickers on the doors: small, in the atlas of the shops too
+OFFICE = set('akamai checkpoint citi deloitte ey google jpmorgan kpmg meta microsoft okta paypal pwc tenable walmart waze wework workday'.split())      # boards in the lobbies of the towers (tenants.py, field m), as small as the stickers
 def pack(ids, name, W, big, mid, low, small=()):
     """marks of `ids` (and their symbols id.s) into one atlas: width big for words, mid for short ones, height low for symbols; `small` = 64 px high"""
     cells = {}; at = {}; x = y = h = 0
@@ -55,7 +56,7 @@ def pack(ids, name, W, big, mid, low, small=()):
     for id, (x, y) in at.items(): A.paste(cells[id], (x, y))
     save(A, G+f'assets/tex/{name}.webp'); json.dump(dict(w=W, h=H, pad=PAD, cells={id:[x+PAD, y+PAD, cells[id].width-2*PAD, cells[id].height-2*PAD] for id, (x, y) in at.items()}), open(G+f'assets/tex/{name}.json', 'w'), separators=(',', ':'))
     print(name, len(at), 'marks,', W, 'x', H, os.path.getsize(G+f'assets/tex/{name}.webp')//1024, 'KB'); return at
-at = pack({r['id'] for r in rows}, 'brands', 2048, 256, 200, 136, STICK); at2 = pack({r['id'] for r in things}, 'marks', 1024, 158, 128, 104)
+at = pack({r['id'] for r in rows}, 'brands', 2048, 256, 200, 136, STICK | OFFICE); at2 = pack({r['id'] for r in things}, 'marks', 1024, 158, 128, 104)
 js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')); out = []
 for r in rows:
     fl, _, fc = r['floor'].partition(' '); o = dict(he=r['he'], en=r['en'], kind=r['kind'], sign=r['sign'], board=r['board'], ink=r['ink'], ink2=r['ink2'], word=r['word'] or r['en'], logo=r['id'] if r['id'] in at else None, mono=1 if r['id'] in mono else None, sym=r['id']+'.s' if r['id']+'.s' in at else None, frame=r['frame'], blade=int(r['blade']), seen=0 if r['seen'] in ('', '-') else 1)
@@ -71,6 +72,6 @@ open(G+'data/brands.js', 'w', encoding='utf8').write('''// Real brands of Tel Av
 const N = {'''+','.join(f'{js(b)}:{js("|".join(v))}' for b, v in by.items())+'''};
 const K = new Map(); for (const id in N) for (const n of N[id].split('|')) K.set(n, id);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f\\u0591-\\u05c7]/g, '').replace(/['"\\u05f3\\u05f4`\\u2019\\u2018.]/g, '').replace(/[^0-9a-z\\u05d0-\\u05ea]+/g, ' ').trim();
-export const BRANDS = { real:true, of(he, en) { return this.real ? K.get(norm(he)) || K.get(norm(en)) || null : null; }, list:{
+export const BRANDS = { real:true, norm, of(he, en) { return this.real ? K.get(norm(he)) || K.get(norm(en)) || null : null; }, list:{
 '''+',\n'.join(out)+'\n}, things:{\n'+',\n'.join(tl)+'\n} };\n')
 print(len(rows), 'shops,', len(things), 'things,', os.path.getsize(G+'data/brands.js')//1024, 'KB data; shops without a mark:', *[r['id'] for r in rows if r['id'] not in at])

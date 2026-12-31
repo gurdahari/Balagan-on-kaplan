@@ -496,8 +496,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	87	cosmetics	סיאם מסאז'	SIAM THAI MASSAGE	סיאם מסאז' תאילנדי מסורתי - Siam Thai Massage	0.91					-1131	516	כיכר דיזנגוף 87
 דיזנגוף	87	cosmetics	פרו סנטר		פרו סנטר - רשת חנויות למותגי שיער	0.93					-1131	516	כיכר דיזנגוף 87
 דיזנגוף	87	jewels	תכשיטי מידן		תכשיטי מידן	0.52					-1131	512	כיכר דיזנגוף 87
-דיזנגוף	88	rest		At8	At8	0.77					-1098	474	דיזנגוף 88
-דיזנגוף	88	rest		CAFÈ AT8	CAFÈ AT8	0.93					-1098	474	Dizengoff St 88
+דיזנגוף	88	rest		CAFÈ AT8	CAFÈ AT8	1	open		2026-12-31	at8	-1098	474	Dizengoff St 88
 דיזנגוף	88	rest	דוניא	Dunya	דוניא דיזנגוף - Dunya Dizengoff	0.82					-1098	476	כיכר דיזנגוף 88
 דיזנגוף	88	shawarma	שווארמה טורו		שווארמה טורו Tlv	0.72					-1096	468	כיכר דיזנגוף 88
 דיזנגוף	89	clothes		Brenda	Brenda	0.89					-1156	632	Dizengoff St 89
@@ -513,7 +512,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	94	jewels		Pandora	Pandora	0.66					-1131	633	מאיר דיזנגוף 94
 דיזנגוף	94	print	תומר פוסטרים	TOMER SHOP	Tomer Shop תומר פוסטרים	0.83					-1132	637	כיכר דיזנגוף 50
 דיזנגוף	95	bar		Concierge	Concierge	0.86					-1166	683	Dizengoff St 95
-דיזנגוף	95	bar	קונסרייז		קונסרייז	0.84					-1168	691	
 דיזנגוף	96	optic	איי אופטיק	I OPTIC	I Optic Dizengoff איי אופטיק דיזנגוף	0.77					-1133	641	מאיר דיזנגוף 94
 דיזנגוף	96	clothes		Story	Story	0.55					-1133	642	כיכר דיזינגוף 94
 דיזנגוף	97	flowers		Mazal-tov	Mazal-tov	0.92					-1169	700	קניון רננים, המלאכה 2
@@ -529,12 +527,13 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	105	bar		Leny Bar	Leny Bar	0.67					-1187	778	Dizengoff St 105
 דיזנגוף	105	health		Teva Castel	Teva Castel	0.97					-1178	773	דיזינגוף לו, 101
 דיזנגוף	105	street		Yashka	Yashka	0.92					-1174	777	מלכי ישראל
-דיזנגוף	105	street	יאשקה		יאשקה	0.92					-1174	777	Меьир Дизенгоф 105
+דיזנגוף	105	bakery	זומר בייקרי		זומר בייקרי	0.89					-1190	776	Frishman St 39
 דיזנגוף	105	falafel	סביח פרישמן	SABICH FRISHMAN	סביח פרישמן	0.98					-1178	773	פרישמן 42
 דיזנגוף	105	falafel	פלאפל פרישמן	FALAFEL FRISHMAN	פלאפל פרישמן	0.69					-1178	773	פרישמן 42
 דיזנגוף	106	bar		Alibi asian kitchen	Alibi asian kitchen	0.97					-1148	778	פרישמן 41
 דיזנגוף	106	bank		Mercantile Bank	Mercantile Bank	0.55					-1155	780	
 דיזנגוף	106	clothes		One O Six	One O Six	0.94					-1155	783	Dizengoff St 106
+דיזנגוף	107	books	סטימצקי		סטימצקי	0.7					-1180	813	כיכר דיזנגוף 87
 דיזנגוף	108	street	הסנדוויץ'		הסנדוויץ' של איציק ורותי	0.86					-1154	811	פרישמן 42
 דיזנגוף	110	clothes		Isabella	Isabella	0.74					-1154	818	כיכר דיזנגוף 92
 דיזנגוף	110	clothes		Lala Boutique	Lala Boutique	0.88					-1154	818	מאיר דיזנגוף 110
@@ -550,6 +549,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	116	asian	ג'אפו	Japo	ג'אפו Japo	0.59					-1157	868	Меьир Дизенгоф 116
 דיזנגוף	116	pets	זאמפה		זאמפה	0.77					-1157	866	Dizengoff St 116
 דיזנגוף	118	bar	דרינק פוינט	Drink Point	Drink Point (דרינק פוינט)	0.45					-1157	884	כיכר דיזנגוף 87
+דיזנגוף	118	italian		Fabrizzio	Fabrizzio	0.77					-1157	888	Dizengoff St 118
 דיזנגוף	118	shoes	נעלי ארו		נעלי ארו | נעלי כלה וערב	0.86					-1157	888	מאיר דיזנגוף 118
 דיזנגוף	119	clothes	נטע דיזינגוף		נטע דיזינגוף	0.87					-1184	904	כיכר דיזנגוף 87
 דיזנגוף	119	bar	ספייסהאוס	Spicehaus	ספייסהאוס	1	open		2026-12-30	spice	-1184	904	
@@ -709,7 +709,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 המלך ג'ורג'	30	rest		Lampur	Lampur	0.94					-1143	-57	King George St 30
 המלך ג'ורג'	30	clothes		nys fashion	nys fashion	0.65					-1146	-60	המלך ג'ורג' 30
 המלך ג'ורג'	30	street	אמסטרדם פרייז	Amsterdam Fries	אמסטרדם פרייז Amsterdam Fries	0.94					-1139	-54	המלך ג'ורג' 30
-המלך ג'ורג'	30	street	המזנון		המזנון	0.43					-1147	-60	המלך ג'ורג' 30
 המלך ג'ורג'	30	clothes	חנות בגדי נשים	Le-Papillon	חנות בגדי נשים Le-Papillon	0.69					-1149	-62	המלך ג'ורג' 30
 המלך ג'ורג'	30	street	מזנון	Miznon	מזנון Miznon	0.61					-1147	-61	המלך ג'ורג' 30
 המלך ג'ורג'	32	cafe		Cafe Columbus	Cafe Columbus	0.78					-1115	-34	המלך ג'ורג' 32
@@ -743,7 +742,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 המלך ג'ורג'	53	gelato		Cremerie De L'eclair	Cremerie De L'eclair	1.0					-1016	167	King George St 53
 המלך ג'ורג'	53	bar		Night Garden	Night Garden	0.67					-1016	167	המלך ג'ורג' 53
 המלך ג'ורג'	58	cosmetics		NOK BEAUTY	NOK Beauty	0.74					-955	282	King George St 69
-המלך ג'ורג'	58	home	עמינח		עמינח	0.52					-951	291	המלך ג'ורג' 71
 המלך ג'ורג'	59	deli	ניו דלי קינג ג'ורג	New Deli	New Deli - ניו דלי קינג ג'ורג'	0.93					-1003	191	קינג ג'ורג' 55
 המלך ג'ורג'	60	clothes		Pedro	Pedro Tel Aviv	0.91					-949	294	דיזינגוף סנטר בניין B שער 6
 המלך ג'ורג'	60	market	שפע טעמים		שפע טעמים	0.81					-924	286	המלך ג'ורג' 60
@@ -767,12 +765,12 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 המלך ג'ורג'	85	bar		Denim Drinks First	Denim Drinks First	1.0					-897	383	ג'ורג, King George St 83
 המלך ג'ורג'	85	bar		Gin Club Supreme	Gin Club Supreme	1.0					-896	385	King George St 83
 המלך ג'ורג'	86	clothes		shtaim	shtaim	0.53					-775	516	המלך ג'ורג' 86
-המלך ג'ורג'	87	bar	טאפלה		טאפלה	0.65					-878	416	שלמה המלך 2
+המלך ג'ורג'	87	bar	טאפלה		טאפלה	1	open		2026-12-31	tepale	-878	416	שלמה המלך 2
 המלך ג'ורג'	87	juice	מיצוציה		מיצוציה	0.51					-875	416	King George 74
 המלך ג'ורג'	88	pizza		Brooklyn Pizza	Brooklyn Pizza	0.99					-760	538	King George St 88
 המלך ג'ורג'	88	hair		SHIMI BARBER SHOP	Shimi Barber Shop	0.79					-760	538	King George St 88
 המלך ג'ורג'	88	deli	ביאטריס מעדניה הולנדית		ביאטריס מעדניה הולנדית	0.97					-762	535	המלך ג'ורג' 88
-המלך ג'ורג'	89	bar	סילון בר		סילון בר	0.99					-856	438	King George St 89
+המלך ג'ורג'	89	bar	סילון בר		סילון בר	0.99	listed		2026-12-31	silon	-856	438	King George St 89
 המלך ג'ורג'	95	bakery	וייס הקונדטוריה		וייס הקונדטוריה	0.77					-835	470	קינג גורג
 המלך ג'ורג'	97	bakery		La Gaterie	La Gaterie	0.99					-825	487	King George St 97
 המלך ג'ורג'	97	wine	הפינר		הפינר	0.48					-825	488	המלך ג'ורג' 97
@@ -849,7 +847,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 ויצמן	17	health	ויצמן	Anise	Anise מרכז ויצמן	0.62					265	904	מרכז ויצמן
 ורבורג	10	electro	שיפשופ	ShipShop	ShipShop שיפשופ	0.52					-795	-35	
 זמנהוף	1	cafe		Nahat Coffee	Nahat Coffee	0.91					-1075	574	Dizengoff Square 10
-זמנהוף	1	bar	ביר גרדן		ביר גרדן	0.53					-1081	575	ריינס 2
 זמנהוף	10	hair	קטיה המספרה		קטיה המספרה	0.97					-984	542	Zamenhoff St 10
 זמנהוף	18	cafe		Cafelix Shlomo Hamelech	Cafelix Shlomo Hamelech	0.99					-903	519	Shlomo HaMelekh St 12
 זמנהוף	18	cafe		Caffe' Zamenhof 26	Caffe' Zamenhof 26 TLV - Kasher	0.53					-903	524	
@@ -884,6 +881,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 יהודית	25	greens	פירות השדרה		פירות השדרה - תמיד דברים טובים	0.83					491	-306	שדרות יהודית 27
 יהודית	28	kiosk	טבק-בר		טבק-בר	0.71					461	-331	שדרות יהודית 28
 יהודית	35	bikes	חנות אופניים		חנות אופניים	0.97					558	-330	שדרות יהודית 33
+יוחנן הסנדלר	30	cafe		WayCup Coffee	WayCup Coffee	1.0					-1178	-269	Yohanan HaSandlar St 23
 יוסף אליהו	11	books	חמניה הוצאה לאור		חמניה הוצאה לאור	0.53					-522	228	
 יוסף אליהו	13	cafe	בוטיק סנטרל		בוטיק סנטרל	0.92					-520	245	יוסף אליהו 13
 ילין מור נתן	6	print		HC Studio Editions	HC Studio Editions	0.53					471	-439	Natan Yellin Mor St 6
@@ -996,6 +994,8 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 סעדיה גאון	24	gym	דאנס תל אביב	DANCE TEL AVIV	דאנס תל אביב - Dance Tel Aviv	0.94					-370	-510	Сеадья Гаон 24
 עמק ברכה	6	print		Inbal Printing	Inbal Printing	0.75					882	468	Yoqneam St 16
 פיארברג	19	butcher	הקצביה בשינקין		הקצביה בשינקין	0.99					-918	-480	Sheinkin St 56
+פינסקר	66	cosmetics		STIKA BEAUTY	STIKA Beauty TLV	0.85					-1194	498	Pinsker St 66
+פינסקר	68	wineshop		Alcohome	Alcohome	0.93					-1186	506	Pinsker St 68
 פינסקר	69	pharm	סופר-פארם	Super-Pharm	סופר-פארם	1	open		2026-12-30	pharm+duty	-1182	535	
 פינסקר	72	cafe		Jekyll and Hyde	Jekyll and Hyde	1.0					-1162	531	Pinsker St 72
 פריש דניאל	1	bar	קומדי בר	Comedy Bar	קומדי בר	1	open		2026-12-30	comedy	-348	181	אבן גבירול 26
@@ -1008,7 +1008,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 פרישמן	63	deli		GOODA	GOODA	0.84					-840	768	פרישמן 63
 פרישמן	63	gym		TENA PILATES	TENA House Of Pilates	0.68					-840	768	Frishman St 63
 פרישמן	63	clothes	בית		בית של אופנה "precious"	0.68					-840	768	פרישמן 63
-פרישמן	72	bar	פוסטר		פוסטר	0.84					-857	740	שלמה המלך 38
 פרישמן	72	cafe	קפה 38		קפה 38	0.89					-854	746	Shlomo HaMelekh St 38
 פרישמן	72	cafe	שיין		שיין	0.77					-854	746	שלמה המלך 38
 פרישמן	73	bikes		Bike73	Bike73	0.77					-692	760	פרישמן 73
@@ -1130,7 +1129,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 רביקוביץ' דליה	1	market	לורד סטור	Lord Store	לורד סטור - Lord Store	0.78					706	-520	קרמניצקי 2
 רביקוביץ' דליה	1	pharm	סופר-פארם		סופר-פארם	1	open		2026-12-30	pharm+duty	695	-517	Yigal Alon St 94
 רביקוביץ' דליה	1	rest	פסאדור	Passador	פסאדור - Passador	0.92					695	-517	Yigal Alon St 94
-רביקוביץ' דליה	1	asian	קנסאי		קנסאי תל אביב	0.84					695	-517	יגאל אלון 94
 רביקוביץ' דליה	1	juice	שומשום		שומשום	0.77					695	-517	94 Yigal Alon Street
 רביקוביץ' דליה	3	bar		Poizdes	Poizdes	0.96					769	-520	Даля Равикович 3
 רוזנבאום	8	clothes		Myo uno	Myo uno	0.7					-452	159	הרצל 8

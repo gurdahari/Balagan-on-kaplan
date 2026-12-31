@@ -9,7 +9,7 @@ export class Make {
   /** n = which attempt: another number gives another layout of the same shop */
   constructor(p, e, q = 1, n = 0) {
     this.p = p; this.e = e; this.q = q; this.br = brand(e); this.g = G0.reset(); this.l = L0.reset(); this.w = p.w; this.h = p.h; this.d = p.d; this.x0 = -p.w/2; this.x1 = p.w/2; this.ft = Math.max(FT, ...p.holes.map(k => k.F.ft || 0)); this.z1 = -this.ft; this.z0 = -p.d; this.r = rng(e.id*13+5+n*7919);
-    this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = (k.F.gap || k.F.doors.flatMap(d => [d[0], d[1]])).map(v => k.x+v*k.sx); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
+    this.yaw = 0; this.ys = []; this.hits = []; this.lamps = []; this.halos = []; this.wins = []; this.words = []; this.spots = []; this.tables = []; this.bar = []; this.doors = []; this.panes = []; this.browse = []; this.amb = .30; this.lampCol = [.80,.735,.63]; this.marks = {}; const D = p.holes.map(k => { const a = (k.F.gap || k.F.doors.flatMap(d => [d[0], d[1]])).map(v => k.x+v*k.sx); return [Math.min(...a)-.12, Math.max(...a)+.12]; }); this.gaps = D; this.entry = D.length ? [(D[0][0]+D[0][1])/2, -.5] : null;
   }
   pick(a) { return a[Math.floor(this.r()*a.length)]; }
   range(a, b) { return a+(b-a)*this.r(); }
@@ -19,6 +19,8 @@ export class Make {
   on(side, c, out = 0, y = 0) { return side === 'L' ? this.at(this.x0+out, y, c, Math.PI/2) : side === 'R' ? this.at(this.x1-out, y, c, -Math.PI/2) : side === 'B' ? this.at(c, y, this.z0+out, 0) : this.at(c, y, this.z1-out, Math.PI); }
   /** solid box in the present place; mat for damage and steps; thin = the camera looks through */
   hit(x0, y0, z0, x1, y1, z1, mat = 'wood', o = {}) { const c = this.g.world((x0+x1)/2, (y0+y1)/2, (z0+z1)/2); this.hits.push({ x:c[0], y:c[1], z:c[2], hx:(x1-x0)/2, hy:(y1-y0)/2, hz:(z1-z0)/2, yaw:this.yaw, mat, ...o }); return this; }
+  /** soft light around a lamp: size in metres, colour, strength */
+  halo(x, y, z, size, col, k) { const c = this.g.world(x, y, z), q = lin(col); this.halos.push(c[0], c[1], c[2], size, q[0]*k, q[1]*k, q[2]*k); return this; }
   lamp(x, y, z, k = 1, narrow = 1) { const c = this.g.world(x, y, z); this.lamps.push(c[0], c[1], c[2], k, narrow); return this; }
   /** place where somebody stands or does something, seen in the present place; yaw 0 = looks along +z */
   spot(name, x, z, yaw = 0, o = {}) { const c = this.g.world(x, o.y || 0, z), s = { name, x:c[0], y:c[1], z:c[2], yaw:this.yaw+yaw, ...o }; this.spots.push(s); return s; }
@@ -29,7 +31,7 @@ export class Make {
   // ------------------------------------------------------------------ trying out
   /** builds a piece and keeps it only when it stands in nothing else and everything stays within reach of the doors; returns whether it stayed */
   put(f) {
-    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost; }
+    const { g, l } = this, L = [this.hits, this.spots, this.lamps, this.halos, this.words, this.tables, this.bar, this.browse], n = L.map(a => a.length), k = [g.n, g.m, l.n, l.m], d = g.d; this.lost ??= this.unreached(); f(); if (g.d !== d) throw new Error('rooms: a piece leaves its place open'); let ok = !this.crash(n[0]), q = 0; if (ok) { q = this.unreached(); ok = q <= this.lost; }
     if (ok) { this.lost = q; return true; } L.forEach((a, i) => { a.length = n[i]; }); g.n = k[0]; g.m = k[1]; l.n = k[2]; l.m = k[3]; return false;
   }
   /** does something from number k on stand in something that was there before? */
@@ -68,13 +70,13 @@ export class Make {
   front(o) {
     const { g, l, h, x0, x1, ft:FT } = this, H = [...this.p.holes].sort((a, b) => a.x-b.x), q = o.wall; if (!H.length) return this.band(o); let x = x0; const pier = (a, b, y0, y1) => { if (b-a < .004) return; g.use(q[1], q[0]).box(a, y0, -FT, b, y1, -.02, y0 > .1 ? 'ZY' : 'Zy'); this.hit(a, y0, -FT, b, y1, -.01, 'stone', { shell:true }); };
     for (const k of H) {
-      const F = k.F, W2 = F.gap ? F.W/2 : 1.5*k.sx, a = k.x-W2, b = k.x+W2, top = F.H*k.sy, X = v => k.x+v*k.sx, Y = v => v*k.sy; pier(x, Math.max(x0, a), 0, h); pier(Math.max(a, x0), Math.min(b, x1), top, h); x = Math.min(b, x1);
+      const F = k.F, W2 = F.W ? F.W/2*k.sx : 1.5*k.sx, a = k.x-W2, b = k.x+W2, top = F.H*k.sy, X = v => k.x+v*k.sx, Y = v => v*k.sy; pier(x, Math.max(x0, a), 0, h); pier(Math.max(a, x0), Math.min(b, x1), top, h); x = Math.min(b, x1);
       for (const [p, r] of [[a, x0], [x1, b]]) if (r-p > .01) { g.use(q[1], q[0]).box(p, 0, -FT-.02, r, top, -FT, 'xXyY'); this.hit(p, 0, -FT-.05, r, top, -FT, 'stone', { shell:true }); }
       g.use(F.col, F.wood ? S.veneer : S.satin); for (const [u, v, s, t] of F.bars) g.box(X(u), Y(v), F.z-.034, X(s), Y(t), F.z+.004, F.gap ? '' : 'Z'); this.wins.push(Math.max(a, x0), .5*k.sy, Math.min(b, x1), top-.1);
-      if (F.gap) { this.open(k, F, X, Y, top); continue; } for (const [u, v, s, t] of F.panes) this.panes.push({ hole:k, x:X((u+s)/2), y:Y((v+t)/2), z:F.wood ? -.085 : F.hz ? -.18 : -.10, w:(s-u)*k.sx, h:(t-v)*k.sy }); const D = F.doors.map(d => X(d[0])).concat(F.doors.map(d => X(d[1]))), da = Math.min(...D), db = Math.max(...D);
+      for (const [u, v, s, t] of F.walls || []) { g.use(q[1], q[0]).box(X(u), Y(v), -FT, X(s), Y(t), -.03, 'Z'); this.hit(X(u), Y(v), -FT, X(s), Y(t), -.01, 'stone', { shell:true }); } if (F.gap) { this.open(k, F, X, Y, top); continue; } for (const [u, v, s, t] of F.panes) this.panes.push({ hole:k, x:X((u+s)/2), y:Y((v+t)/2), z:F.wood ? -.085 : F.hz ? -.18 : -.10, w:(s-u)*k.sx, h:(t-v)*k.sy }); const D = F.doors.map(d => X(d[0])).concat(F.doors.map(d => X(d[1]))), da = Math.min(...D), db = Math.max(...D);
       const [z8, z9] = F.hz || [-.14, -.06]; this.hit(Math.max(a, x0-.3), 0, z8, da-.01, top, z9, 'glass', { thin:true, front:k }).hit(db+.01, 0, z8, Math.min(b, x1+.3), top, z9, 'glass', { thin:true, front:k }).hit(da, Y(F.doors[0][2])+.03, z8, db, top, z9, 'glass', { thin:true, front:k });
       for (const [u, v, t, z] of F.doors) {
-        const i = this.doors.length, A = X(u), B = X(v), a0 = Math.min(A, B), b0 = Math.max(A, B), y1 = Y(t), dir = Math.sign(B-A), W = F.wood ? .09 : F.slide ? .036 : .052, th = F.slide ? .015 : .021, lo = F.wood ? .52*k.sy : F.slide ? .10 : .11, e = (i+1)/255, P = B-dir*(F.pull || 0)*k.sx; if (i > 3) continue;
+        const i = this.doors.length, A = X(u), B = X(v), a0 = Math.min(A, B), b0 = Math.max(A, B), y1 = Y(t), dir = Math.sign(B-A), W = F.wood ? .09 : F.slide ? .036 : .052, bare = F.free, th = F.slide ? .015 : .021, lo = F.wood ? .52*k.sy : F.slide ? .10 : .11, e = (i+1)/255, P = B-dir*(F.pull || 0)*k.sx; if (i > 3 || bare) continue;
         g.use(F.col, F.wood ? S.veneer : S.satin, e); g.box(a0, .03, z-th, a0+W, y1, z+th).box(b0-W, .03, z-th, b0, y1, z+th).box(a0+W, y1-W-.01, z-th, b0-W, y1, z+th, 'xX').box(a0+W, .03, z-th, b0-W, lo, z+th, 'xX'); if (F.wood) g.tone(.86).box(a0+W+.03, .10, z-th-.006, b0-W-.03, lo-.05, z+th+.006); 
         if (F.pull) g.use(F.wood ? '#b08a48' : '#c9cbcc', S.metal, e); if (F.pull) for (const s of [-1, 1]) { const zz = z+s*.062; g.box(P-.011, .84*k.sy, zz-.011, P+.011, 1.42*k.sy, zz+.011).box(P-.008, .90*k.sy, Math.min(z, zz), P+.008, .916*k.sy, Math.max(z, zz), 'zZ').box(P-.008, 1.35*k.sy, Math.min(z, zz), P+.008, 1.366*k.sy, Math.max(z, zz), 'zZ'); } g.use(F.col, S.satin, 0);
         l.use('#aebcb8', S.matt, e).dim(.045); l.box(a0+W-.005, lo, z-.004, b0-W+.005, y1-W, z+.004, 'xXyY'); l.use('#aebcb8', S.matt, 0).dim(1); this.doors.push({ x:A, z, dir, a:a0, b:b0, h:y1, ang:0, hole:k, run:F.slide ? -dir*F.slide*k.sx : 0 }); this.panes.push({ hole:k, x:(a0+b0)/2, y:(lo+y1)/2, z, w:b0-a0-2*W, h:y1-lo-W, door:i });
