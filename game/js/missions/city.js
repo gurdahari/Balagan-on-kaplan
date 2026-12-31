@@ -16,12 +16,17 @@ export function flights(H, n, from = 0) { const Y = H.Y, W = from ? [] : [[.25, 
 Object.assign(KIND, {
   /** names on a plate, the customer's note says which bell it is. names: [{ t, lines, ok, f }], note, head, wrong(m, n) */
   buzz:{
-    start(m) { m.film = null; m.miss = 0; }, stop(m) { m.film = null; if (m.ms.panel.P) m.ms.panel.shut(); m.ms.marks.clear('r:goal'); },
+    start(m, s) { m.film = null; m.miss = m.bz = m.bt = 0; m.names = typeof s.names === 'function' ? s.names(m) : s.names; }, stop(m) { m.film = null; if (m.ms.panel.P) m.ms.panel.shut(); m.ms.marks.clear('r:goal'); m.ms.marks.clear('a:door'); },
     open(m, s) {
-      const ms = m.ms, N = typeof s.names === 'function' ? s.names(m) : s.names, ok = () => !m.over && m.s === s; m.film = 'on'; ms.marks.clear('r:goal'); m.g.route = null;
+      const ms = m.ms, N = m.names, ok = () => !m.over && m.s === s; m.film = 'on'; m.bt = 0; ms.marks.clear('r:goal'); ms.marks.clear('a:door'); m.g.route = null;
       ms.panel.choose(N.map(o => t(o.t)), i => { const o = N[i]; o.used = !o.ok; buzz(m.g.sound, .10); m.g.after(1, () => { if (!ok()) return; if (!o.ok) { m.miss++; s.wrong?.(m, m.miss); } ms.talk.say(o.lines, () => { if (!ok()) return; if (!o.ok) { m.film = null; return; } beep(m.g.sound, 420, 3, .05); o.f?.(m); m.film = 'done'; }); }); }, t(s.head), { cls:'bell', sub:t(s.note), used:N.map(o => o.used) });
     },
-    tick(m, s) { if (m.film) return m.film === 'done'; m.ring(s.at, { r:1.1, h:1.1 }); m.way(s.at); if (!near(m, s.at, s.r || 1.8)) return false; if (m.g.player.car) { m.tip = [['F', t('m_out')]]; return false; } if (!still(m.g.player)) return false; m.tip = [['E', t('m_buzz')]]; if (m.use()) this.open(m, s); return false; },
+    /** nobody searches for long: an arrow over the door from the start, after twenty seconds a line that says so and a longer arm; after a wrong bell or fifteen seconds the right one lights up */
+    tick(m, s, dt) {
+      if (m.film === 'done') return true; if (m.film) { if (m.ms.panel.P && ((m.bt += dt) > 15 || m.miss)) m.ms.panel.light(m.names.findIndex(o => o.ok)); return false; } const P = m.g.player, a = m.at(s.at), late = (m.bz += dt) > 20, d = m.dist(a);
+      m.ring(a, { r:1.1, h:1.1 }); m.ms.marks.set('a:door', { shape:'arrow', x:a.x, y:(a.y ?? m.g.city.T(a.x, a.z))+2.7, z:a.z, col:COL.goal }); m.way(a); if (late && d > 2.2) m.goal('m_bellhint', { n:Math.round(d) }); else m.goal(s.goal);
+      if (!near(m, a, late ? 3 : s.r || 2.1)) return false; if (P.car) { m.tip = [['F', t('m_out')]]; return false; } if (!still(P)) return false; m.tip = [['E', t('m_buzz')]]; if (m.use()) this.open(m, s); return false;
+    },
   },
   /** an order in a real shop (at: its door, shop: its name). The kitchen calls numbers, the own one has to be caught. calls: [[he, en, mine]], ask, no, got: lines */
   counter:{
