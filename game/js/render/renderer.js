@@ -1,5 +1,5 @@
 // WebGL renderer, sun shadow cascades and the post-processing chain (AO, bloom, motion blur, tone mapping, grading, FXAA/sharpen).
-import { THREE, U, Q } from './shared.js';
+import { THREE, U, Q, V, GRADE } from './shared.js';
 import { multi } from './multi.js';
 import { clamp } from '../core/util.js';
 export const PRESETS = {
@@ -13,7 +13,7 @@ const pass = (fs, uniforms, defines) => new THREE.RawShaderMaterial({ glslVersio
 const DEPTH = `uniform sampler2D tDepth; uniform vec4 uProj; uniform vec2 uNF; float lin(vec2 u){ float z=texture(tDepth,u).r; return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x)); } vec3 vpos(vec2 u){ float z=lin(u); return vec3((u*2.-1.)*uProj.xy*z,-z); }`;
 export class Renderer {
   constructor(canvas, preset, over = {}) {
-    this.canvas = canvas; this.q = { ...PRESETS[preset], ...over }; this.preset = preset; Q.cascades = this.q.cascades; Q.interiors = this.q.interiors; Q.relief = this.q.relief;
+    this.canvas = canvas; this.q = { ...PRESETS[preset], ...over }; this.preset = preset; Q.cascades = this.q.cascades; Q.interiors = this.q.interiors; Q.relief = this.q.relief; Q.crisp = !this.q.msaa;
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance', stencil:false, alpha:false }); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.BasicShadowMap; r.shadowMap.autoUpdate = true; r.info.autoReset = false; r.setPixelRatio(1);
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(60, 1, .12, 5200); this.scene.add(this.cam); this.scene.fog = new THREE.FogExp2(0xaabbcc, .0004);
     this.dyn = 1; this.fsCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2)); this.quad.frustumCulled = false; this.fsScene = new THREE.Scene(); this.fsScene.add(this.quad);
@@ -26,7 +26,7 @@ export class Renderer {
     multi(this); this.build(); this.resize();
   }
   build() {
-    const D = { tDepth:{value:null}, uProj:{value:new THREE.Vector4()}, uNF:{value:new THREE.Vector2()} }; this.D = D;
+    const D = { tDepth:V.tDepth, uProj:{value:new THREE.Vector4()}, uNF:V.uNF }; this.D = D;
     this.mAO = pass(`${DEPTH} uniform vec2 uPx; uniform float uT; 
       float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
       void main(){ float z0=lin(vUv); if(z0>260.){o=vec4(1.,z0,0.,1.);return;} vec3 p=vpos(vUv); vec3 dx=dFdx(p),dy=dFdy(p); vec3 a=vpos(vUv+vec2(uPx.x,0.))-p,b=p-vpos(vUv-vec2(uPx.x,0.)),c=vpos(vUv+vec2(0.,uPx.y))-p,d=p-vpos(vUv-vec2(0.,uPx.y)); vec3 ex=abs(a.z)<abs(b.z)?a:b,ey=abs(c.z)<abs(d.z)?c:d; vec3 n=normalize(cross(ex,ey)); 
@@ -38,9 +38,8 @@ export class Renderer {
     this.mUp = pass(`uniform sampler2D t,hi; uniform vec2 px; uniform float k; void main(){ vec3 s=texture(t,vUv+vec2(-2.,0.)*px).rgb+texture(t,vUv+vec2(2.,0.)*px).rgb+texture(t,vUv+vec2(0.,2.)*px).rgb+texture(t,vUv+vec2(0.,-2.)*px).rgb; s+=2.*(texture(t,vUv+px).rgb+texture(t,vUv-px).rgb+texture(t,vUv+vec2(px.x,-px.y)).rgb+texture(t,vUv+vec2(-px.x,px.y)).rgb); o=vec4(texture(hi,vUv).rgb+s/12.*k,1.); }`, { t:{value:null}, hi:{value:null}, px:{value:new THREE.Vector2()}, k:{value:1} });
     // the eye gets used to the light: average brightness of the picture (the sky counts less), kept in one pixel
     this.mLum = pass(`uniform sampler2D t,old; uniform float k,sd; void main(){ float s=0.,w=0.; for(int i=0;i<72;i++){ vec2 q=fract(vec2(.7548777,.5698403)*(float(i)+sd)); float g=mix(1.,.16,smoothstep(.55,.95,q.y))*mix(1.,.55,smoothstep(.2,.5,abs(q.x-.5))); vec3 c=min(texture(t,q).rgb,vec3(6.)); s+=log(max(dot(c,vec3(.2126,.7152,.0722)),1e-4))*g; w+=g; } float n=s/w; o=vec4(mix(texture(old,vec2(.5)).r,n,k),0.,0.,1.); }`, { t:{value:null}, old:{value:null}, k:{value:1}, sd:{value:0} });
-    const L1 = () => new THREE.WebGLRenderTarget(1, 1, { type:THREE.HalfFloatType, minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, depthBuffer:false, generateMipmaps:false }); this.lum = [L1(), L1()]; this.eye = new THREE.Vector4(.30, .85, 2.1, .8); // key, lowest, highest, strength
-    this.mFinal = pass(`uniform sampler2D tLu; uniform vec4 uEye; uniform sampler2D tC,tAO,tB; ${DEPTH} uniform float uExp,uAOk,uBloom,uFade,uTm,uMB,uIn; uniform vec4 uG; uniform vec4 uG2; uniform mat4 uRe; uniform vec2 uPx;
-      vec3 tone(vec3 x){ const float m=.22,s0=.532; vec3 w0=1.-smoothstep(vec3(0.),vec3(m),x),w2=step(vec3(s0),x); return m*pow(x/m,vec3(1.30))*w0+x*(1.-w0-w2)+(1.-.468*exp(-2.137*(x-s0)))*w2; }   // soft toe, straight middle that keeps colours, long shoulder (after Uchimura)
+    const L1 = () => new THREE.WebGLRenderTarget(1, 1, { type:THREE.HalfFloatType, minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter, depthBuffer:false, generateMipmaps:false }); this.lum = [L1(), L1()]; this.eye = V.uEye.value; // key, lowest, highest, strength
+    this.mFinal = pass(`uniform sampler2D tC,tAO,tB; ${DEPTH} ${GRADE} uniform float uAOk,uBloom,uTm,uMB; uniform mat4 uRe;
       void main(){ vec2 u=vUv; if(uG2.y>0.){ u+=vec2(sin(u.y*9.+uTm*1.7),cos(u.x*8.+uTm*1.3))*.006*uG2.y; }
        vec3 c=texture(tC,u).rgb; 
        #ifdef MB
@@ -49,12 +48,8 @@ export class Renderer {
        #ifdef AO
        c*=mix(1.,texture(tAO,u).r,uAOk);
        #endif
-       c+=texture(tB,u).rgb*uBloom; c*=uExp*mix(1.,clamp(uEye.x*exp(-texture(tLu,vec2(.5)).r),uEye.y,uEye.z),uEye.w); 
-       float r=length((vUv-.5)*vec2(1.15,1.)); c*=1.-uG.w*smoothstep(.35,1.,r);
-       { float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.-.22*smoothstep(.8,6.,max(c.r,max(c.g,c.b)))); c=tone(max(c,0.)); }
-       float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uG.x); c=max(c,0.); c=pow(c,vec3(1./2.2)); c=(c-.5)*uG.y+.5+vec3(.018,.004,-.02)*uG.z; c=mix(c,vec3(dot(c,vec3(.33))),uG2.z); c=mix(c,vec3(.55,.02,.02),uG2.x*smoothstep(.25,.85,r)); 
-       c+=(fract(sin(dot(gl_FragCoord.xy+uTm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.006; c*=1.-uFade; o=vec4(c,1.); }`,
-      { tLu:{value:null}, uEye:{value:this.eye}, tC:{value:null}, tAO:{value:null}, tB:{value:null}, ...D, uExp:{value:1}, uAOk:{value:.9}, uBloom:{value:.06}, uFade:{value:0}, uTm:{value:0}, uMB:{value:0}, uIn:{value:0}, uG:{value:new THREE.Vector4(1,1,0,.2)}, uG2:{value:new THREE.Vector4()}, uRe:{value:new THREE.Matrix4()}, uPx:{value:new THREE.Vector2()} }, { ...(this.q.ao ? { AO:1 } : {}), ...(this.q.mblur ? { MB:1 } : {}) });
+       c+=texture(tB,u).rgb*uBloom; c=grade(c,vUv); c+=(fract(sin(dot(gl_FragCoord.xy+uTm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.006; o=vec4(c,1.); }`,
+      { ...D, tLu:V.tLu, uEye:V.uEye, uExp:V.uExp, uFade:V.uFade, uG:V.uG, uG2:V.uG2, tC:{value:null}, tAO:{value:null}, tB:{value:null}, uAOk:{value:.9}, uBloom:{value:.06}, uTm:{value:0}, uMB:{value:0}, uRe:{value:new THREE.Matrix4()} }, { ...(this.q.ao ? { AO:1 } : {}), ...(this.q.mblur ? { MB:1 } : {}) });
     this.mOut = pass(`uniform sampler2D t; uniform vec2 px; uniform float sh; float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
       #ifdef FX
       vec3 cr(vec2 u){ vec2 p=u/px,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)*px,a=(c-1.)*px,b=(c+2.)*px; float k=w.x*w0.y,l=w0.x*w.y,n=w.x*w.y,q=w3.x*w.y,r=w.x*w3.y; return max((texture(t,vec2(m.x,a.y)).rgb*k+texture(t,vec2(a.x,m.y)).rgb*l+texture(t,m).rgb*n+texture(t,vec2(b.x,m.y)).rgb*q+texture(t,vec2(m.x,b.y)).rgb*r)/(k+l+n+q+r),0.); }   // enlarges without the softness of the linear filter
@@ -103,7 +98,12 @@ export class Renderer {
     let up = this.bl[(n-1)*2]; for (let i = n - 2; i >= 0; i--) { const d = this.bl[i*2+1], u = this.mUp.uniforms; u.t.value = up.texture; u.hi.value = this.bl[i*2].texture; u.px.value.set(.5/up.width, .5/up.height); u.k.value = .85; this.fs(this.mUp, d); up = d; }
     { const q = this.mLum.uniforms; this.lum.reverse(); q.t.value = this.rt.texture; q.old.value = this.lum[1].texture; q.k.value = this.first ? 1 : 1-Math.exp(-Math.min(dt, .1)*1.5); q.sd.value = this.first ? 0 : (this.frame*72)%4096; this.fs(this.mLum, this.lum[0]); }
     const u = this.mFinal.uniforms, g = this.grade; u.tLu.value = this.lum[0].texture; this.curVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.tC.value = this.rt.texture; u.tAO.value = this.ao1?.texture; u.tB.value = up.texture; u.uExp.value = this.exposure; u.uTm.value = time % 100; u.uFade.value = this.fade; u.uG.value.set(g.sat, g.con, g.warm, g.vig); u.uG2.value.set(g.hurt, g.drunk, g.mono, 0); u.uRe.value.copy(this.curVP).invert().premultiply(this.first ? this.curVP : this.prevVP); u.uMB.value = this.first || this.noBlur ? 0 : clamp(.022 / Math.max(dt, .004), 0, 1.6) * this.q.mblur * (this.blurK ?? 1); this.prevVP.copy(this.curVP);
-    this.fs(this.mFinal, this.ldr); this.mOut.uniforms.t.value = this.ldr.texture; this.mOut.uniforms.px.value.set(1/this.W, 1/this.H); this.mOut.uniforms.sh.value = this.q.sharpen; this.fs(this.mOut, null); this.first = false;
+    this.fs(this.mFinal, this.ldr); this.mOut.uniforms.t.value = this.ldr.texture; this.mOut.uniforms.px.value.set(1/this.W, 1/this.H); this.mOut.uniforms.sh.value = this.q.sharpen; this.fs(this.mOut, null); if (Q.crisp) this.over(); this.first = false;
+  }
+  /** letters of signs: drawn on the finished picture at its full size, however small the picture of the world is drawn (layer 5, `crisp` in signs.js); hidden by what the depth of the world says */
+  over() {
+    const r = this.r, s = this.scene, c = this.cam, i = r.info.render, n = i.calls, t = i.triangles; if (this.noOver) return; V.uOut.value.set(this.W, this.H, 1/this.ow, 1/this.oh); for (const l of [...this.sun, this.spot, ...this.points]) l.layers.enable(5);
+    r.autoClear = false; s.matrixWorldAutoUpdate = false; c.layers.set(5); r.render(s, c); c.layers.set(0); s.matrixWorldAutoUpdate = true; r.autoClear = true; this.calls += i.calls-n; this.tris += i.triangles-t;
   }
   /** keep the frame rate: draw at a slightly lower resolution when the graphics card cannot follow, go back up when there is room.
    *  A step up that turned out too heavy is not tried again for a while. */

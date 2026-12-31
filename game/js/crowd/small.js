@@ -217,7 +217,7 @@ export class Small {
   }
   /** the phase has changed */
   to(p) {
-    const C = this.crowd, me = this.id, n = this.group.length; if (p === 'march') { if (!this.on) return; this.m = null; this.beaters(false); C.song = null; C.set('calm'); this.act = 'chat'; this.march.begin(this.q.M); } if (p === 'go' || p === 'pack') this.march.halt(); if (p === 'stand') { this.wait = 1+rnd()*3; this.act = 'chat'; }
+    if (!this.group) return; /* still loading: open() begins with the phase it finds */ const C = this.crowd, me = this.id, n = this.group.length; if (p === 'march') { if (!this.on) return; this.m = null; this.beaters(false); C.song = null; C.set('calm'); this.act = 'chat'; this.march.begin(this.q.M); } if (p === 'go' || p === 'pack') this.march.halt(); if (p === 'stand') { this.wait = 1+rnd()*3; this.act = 'chat'; }
     if (p === 'pack') { this.m = null; this.beaters(false); C.song = null; C.set('clap'); this.act = 'pack'; const soft = this.o.soft; if (this.first >= 0) { if (!soft) this.role(this.first, MV.mega); this.voice(this.first, this.o.end || 's_end', !soft); } this.g.after(5, () => { if (this.id !== me || !this.on) return; C.set('calm'); if (this.first >= 0 && C.st[this.first] === AT) this.role(this.first, MV.talk); }); }
     if (p === 'go') { this.due = []; const L = this.group.map((_, i) => i).sort(() => rnd()-.5), lead = this.first >= 0 ? C.grp[this.first] : -1; this.m = null; C.set('calm'); L.forEach((g, i) => { const t = this.panic ? 0 : g === lead ? 26 : i/n*24; this.g.after(t, () => { if (this.id === me && this.on) this.leave(g, this.panic); }); }); }
   }
