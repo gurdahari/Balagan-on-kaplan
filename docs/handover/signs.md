@@ -1,4 +1,4 @@
-# Handover: signs and shop fronts (`look`, 30 December 2026)
+# Handover: signs and shop fronts (`look`, 31 December 2026)
 
 What stands on a front, where it comes from and how to change it. Rules about brands: `docs/orders/brands.md`.
 
@@ -21,6 +21,14 @@ What stands on a front, where it comes from and how to change it. Rules about br
 Kinds of sign (`sign`): `box` light box (the ground shines at night, frame of aluminium), `letters` single raised letters that shine, `halo` dark letters with light behind, `panel` painted board with lamps, `neon`, `awning` cloth in the colour of the board with the mark on its edge, `glass` only film on the window. Optional fields: `font`, `cloth` (awning besides the board), `stripes`, `h` (height of the board, normal .95 m), `blade` (small box across the pavement with the symbol), `mono` (mark of one colour, takes `ink`), `sub` (mark is only the symbol, `word` stands beside it).
 
 A board of a brand may reach .5 m over the ceiling of the ground floor when no balcony is above it. A shop at the corner of a house has its sign on both walls (`around()`), if the second wall is free.
+
+## Readable from far, calm in motion (31 December)
+
+* Letters and marks (outdoors) on low and medium are not part of the small picture of the world: `Renderer.over()` draws them afterwards on the finished picture at its full size (layer 5, `Q.crisp`). The shader looks up the depth of the world itself (`seen()`), and `GRADE` in `shared.js` gives them the same exposure and colours as the rest. So signs stay sharp however small `adapt()` makes the picture. On high and ultra they are drawn with the world as before.
+* `grow()` (called after everything on a board has been written): the farther away, the larger the name, until it fills the board (up to 1.7 times); a line much smaller than the largest one fades out below about 4 pixels. Per letter 4 numbers `iG`: place on the board, how much it may grow (0 = small line), height in metres. `text()`, `rect()`, `logo()` write 20 numbers per letter, boards 16.
+* Small letters: nine points of the pixel in a finer mipmap = the true cover of the pixel. Print on the glass disappears below about 2 pixels instead of making specks.
+
+Measured on McDonald's in the London Ministore, slow walk from 27 m, low, 960 x 540: change from frame to frame 6.1 -> 1.4 of 255 by day, 6.6 -> 1.9 at night; pixels that jump by more than 25: 5.6 % -> 0.4 %. The name can be read at 45 m.
 
 Everything is instances: boards are one draw call per quarter, letters and marks together another one (style + 16 = mark, read from the second atlas in the same shader), the small print on the glass a third that is only drawn in the quarters around the player.
 

@@ -91,6 +91,7 @@ curl localhost:8793/quit
 | shutter_wood_closed | s m n d | 1.65 x 2.19 x 0.04 | 455/68, 455/68, 288/34, 682/68 |
 | ac_split_a | - | 0.97 x 1.57 x 0.43 | 721/86 |
 | ac_split_b | - | 1.10 x 1.73 x 0.47 | 911/78 |
+| ac_split_c | - | 0.99 x 2.13 x 0.44 | 949/92 |
 | ac_window | - | 0.66 x 0.90 x 0.44 | 228/54 |
 | ac_rack3 | - | 1.01 x 2.83 x 0.43 | 1559/222 |
 | pipe_drain | - | 0.56 x 3.20 x 0.15 | 558/8 |
