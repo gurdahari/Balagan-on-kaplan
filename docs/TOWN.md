@@ -54,3 +54,24 @@ A driver stops a metre behind the line, starts a moment after the one before him
 - `side(l, s)`: where one rides on a street, worked out from the ground: cycle path (surface 32) beside it or in the middle of a boulevard, else the edge of the road clear of parked cars.
 - Beyond 13 m from the player they glide along the line without a body, nearer they are bodies of the physics like every other vehicle.
 - A courier looks for a restaurant on the right side of the street he rides on (`doors`), gets off (`off`: he is a person with `p.job`, the machine stands there and can be taken), waits with his phone, goes in, comes out with the bag, rides on (`on`) and runs up to a house. If the machine is gone he shouts and runs after it (`gone`).
+
+## How the cars drive
+`js/actors/cars.js` (the wish: how hard to press which pedal) and `js/actors/drivers.js` (what a driver knows). Every vehicle knows **why** it is slow: `c.why` = `row` (the car ahead in the lane), `light`, `full` (the street behind the crossing is full, so he waits at the line; a share of `TEMPER.box` drives in all the same), `walk` (people on the crossing), `stop` (he stops for somebody), `halt` (closed by people), `way` (something on his line), `first` (somebody else goes first), `guard`; and `c.by` = who is in the way. A row can be followed car by car to the one who is the reason.
+- `eyes.guard(c)`: the last look. Where are he and the others in the next second and a half, each on his own line? If they would touch he brakes in time. Whoever is part of a planned accident (`combat/whims.js`) does not look.
+- `Cars.shove` with `touch`: whoever has touched the one in front keeps his foot on the brake for a second, so nobody is pushed along the street.
+- `eyes.knot(c)`: two who block each other: one of them goes back a little and lets the other one pass. Somebody parked badly or gone away: past it on the other side when nobody comes (`eyes.pass`). Whoever still stands after that and is not seen by anybody is taken away.
+- `eyes.asphalt(l)`: a lane that lies half on the pavement (the map is never exact) is moved over to the street, every 3 m; `swerve` adds it to the way round posts.
+- Nobody appears in a street so fast that he cannot stop.
+
+## Who stops in the street
+`js/town/service.js`, how often: `SERVICE` in `data/traffic.js`. `c.stopAt = { l, s, k, lat, dwell }` is all the driver needs.
+- **Buses and shared taxis** pull over to a stop, people get off, those who wait there get on, the bus leaves when nobody else is coming.
+- **Taxis** are waved down by somebody at the kerb, or let somebody out.
+- **Vans** unload in the second row with hazard lights and somebody who carries boxes to a shop.
+- **Drivers who only run into a shop** (`dash`): hazard lights, second row, back with coffee, a bag or flowers on a Friday.
+
+## The temper of the streets
+`TEMPER` in `data/traffic.js`: rush hour in the morning and in the afternoon, Friday noon, an evening out, the small hours, Shabbat, the hours before the rally, an ordinary day. How close together the cars are, how fast, how soon somebody sounds his horn, how many stand in the second row, how many look for a place to park, how many drive into a full crossing. The numbers of cars themselves come from the rows of `rhythm.js`. The row in force: `g.town.service.mood`.
+
+## Counting the traffic
+`node tools/test/traffic.mjs <port> [--secs=180] [--only=0,3] [--day=2] [--h=14] [--more]` stands at ten junctions and counts real accidents, contacts, pairs that push each other, who stands for more than a minute (and why, car by car), who drives over red, who is in the air. `--more` prints every case with its place.

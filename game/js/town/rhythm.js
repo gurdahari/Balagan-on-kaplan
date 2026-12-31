@@ -39,7 +39,7 @@ export class Rhythm {
   /** share of the tables taken now in a place of a kind (data/shops.js); out = those outside, which feel the season */
   tables(kind, h = this.hour, out) { const v = this.at(TAB[kind === 'bar' || kind === 'wine' ? 'bar' : /^(cafe|bakery|sweet)$/.test(kind) ? 'cafe' : 'food'], this.live.holiday ? 6 : this.g.life?.day ?? 4, h)/35; return out ? v*this.season : v; }
   /** how much more or less than usual of a kind of vehicle there is now in area i */
-  wheel(type, i) { const V = this.v, S = v => v/17.5; switch (type) { case 'taxi': return S(V.taxi[i])*1.6; case 'bus': return S(V.bus[i])*1.4; case 'scooter': return .25+S(V.rider[i])*.8+S(V.scooter[i])*.5; case 'motorbike': return .5+S(V.scooter[i])*.6; default: return RAD[type] ? S(this.at(RAD[type], this.live.holiday ? 6 : this.g.life?.day ?? 4, this.hour)) : 1; } }
+  wheel(type, i) { const V = this.v, S = v => v/17.5; switch (type) { case 'taxi': return S(V.taxi[i])*1.6; case 'bus': return S(V.bus[i])*1.4+S(V.line[i])*.8; case 'scooter': return .25+S(V.rider[i])*.8+S(V.scooter[i])*.5; case 'motorbike': return .5+S(V.scooter[i])*.6; default: return RAD[type] ? S(this.at(RAD[type], this.live.holiday ? 6 : this.g.life?.day ?? 4, this.hour)) : 1; } }
   /** a kind of people for this area, r = 0..1 */
   pick(i, r) { const W = this.who[i]; let t = r*W.s; for (const [n, v] of W.L) if ((t -= v) <= 0) return n; return W.L[0][0]; }
 }

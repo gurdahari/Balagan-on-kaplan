@@ -3,6 +3,7 @@
 import { THREE } from '../render/shared.js';
 import { RIDERS, MOTOR, PAINT, HIRE, STOP } from '../../data/riders.js';
 import { Car } from '../actors/cars.js';
+import { twoWheels } from '../vehicles/bikes.js';
 import { goTo } from '../combat/brains.js';
 import { clamp, wrap, damp, dampAngle, dist2, lerp } from '../core/util.js';
 const R = Math.random, STEP = 4, any = L => L[Math.floor(R()*L.length)], of = ([a, b]) => a+R()*(b-a), A = {}, B = {}, P = {}, Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), FW = new THREE.Vector3(0, 0, 1), { sin, cos, hypot, abs, min, max, atan2 } = Math;
@@ -35,17 +36,17 @@ export class Riders {
   hop(c) { const n = c.nextLink; if (!n) return false; const l = c.link; c.s = max(0, c.s-l.len); c.link = n; c.lane = n.off.length-1; this.put(c, n); this.plan(c); c.blink = 0; return true; }
   // ------------------------------------------------------------------ how he rides
   wish(c, dt) {
-    const l = c.link, G = this.g.graph, r = c.rider, left = l.len-c.s, lt = G.light(l); let v = r.v, gap = 1e9, ov = 0; const near = (d, w = 0) => { if (d < gap) { gap = max(.05, d); ov = w; } };
-    for (const o of l.riders || []) if (o !== c && (o.s > c.s || o.s === c.s && o.id > c.id)) near(o.s-c.s-2.1, o.speed); if (left < 14 && c.nextLink) for (const o of c.nextLink.riders || []) if (o !== c) near(o.s+left-2.1, o.speed);
-    if (lt > 0 && c.tu < 0) { const d = (l.stop || l.len-3)-c.s-1.1; if (d > -1 && (lt === 2 || d > c.speed*c.speed/6)) { if (r.red === undefined && d < 9) r.red = lt === 2 && R() < RIDERS[r.k].red && !this.busy(l); if (!r.red) near(d); else v = min(v, 3.6); } } else r.red = undefined;
-    for (const cw of l.cw || []) { const d = cw-c.s-2.4; if (d > -.4 && d < 22 && this.g.crossing?.(l, cw)) near(d); } if (r.at && r.at.l === l) { near(r.at.s-c.s+1); v = min(v, 1.6+max(0, r.at.s-c.s)*.42); }
-    if (c.tw && c.tu >= 0) v = min(v, c.tw.v); else if (c.nextLink && abs(c.turn) > .5 && left < 26) v = min(v, 3.4+max(0, left-7)*.3); const o = this.front(c); if (o < gap) { near(o); if (o < 3 && c.speed > 1.5) this.ring(c); }
-    if (c.v) { const e = this.g.cars.eyes.ahead(c); if (e && e.d < gap) { gap = max(.05, e.d); ov = e.v; } } const ss = 1+max(0, c.speed*.75+c.speed*(c.speed-ov)/(2*Math.sqrt(1.9*3))); return clamp(1.9*(1-(c.speed/max(.8, v))**4-(ss/gap)**2), -6.5, 1.9);
+    const l = c.link, G = this.g.graph, r = c.rider, left = l.len-c.s, lt = G.light(l); let v = r.v, gap = 1e9, ov = 0, why = '', by = null; const near = (d, w = 0, k = '', o = null) => { if (d < gap) { gap = max(.05, d); ov = w; why = k; by = o; } };
+    for (const o of l.riders || []) if (o !== c && (o.s > c.s || o.s === c.s && o.id > c.id)) near(o.s-c.s-2.1, o.speed, 'row', o); if (left < 14 && c.nextLink) for (const o of c.nextLink.riders || []) if (o !== c) near(o.s+left-2.1, o.speed, 'row', o);
+    if (lt > 0 && c.tu < 0) { const d = (l.stop || l.len-3)-c.s-1.1; if (d > -1 && (lt === 2 || d > c.speed*c.speed/6)) { if (r.red === undefined && d < 9) r.red = lt === 2 && R() < RIDERS[r.k].red && !this.busy(l); if (!r.red) near(d, 0, 'light'); else v = min(v, 3.6); } } else r.red = undefined;
+    for (const cw of l.cw || []) { const d = cw-c.s-2.4; if (d > -.4 && d < 22 && this.g.crossing?.(l, cw)) near(d, 0, 'walk'); } if (r.at && r.at.l === l) { near(r.at.s-c.s+1, 0, 'stop'); v = min(v, 1.6+max(0, r.at.s-c.s)*.42); }
+    if (c.tw && c.tu >= 0) v = min(v, c.tw.v); else if (c.nextLink && abs(c.turn) > .5 && left < 26) v = min(v, 3.4+max(0, left-7)*.3); const T = this.g.time, o = r.past > T ? 1e9 : this.front(c); if (r.past > T) v = min(v, 2.2); if (o < gap) { near(o, 0, 'front', this.by); if (o < 3 && c.speed > 1.5) this.ring(c); if (c.speed > .3) r.st = 0; else if (o < 2 && (r.st = (r.st || 0)+.05) > 2.4) { r.st = 0; r.past = T+3.2; r.rt = 0; this.ring(c); } }
+    if (c.v) { const e = this.g.cars.eyes.ahead(c); if (e && e.d < gap) { gap = max(.05, e.d); ov = e.v; why = 'way'; by = e.o; } } c.why = gap < 6 ? why : ''; c.by = by; const ss = 1+max(0, c.speed*.75+c.speed*(c.speed-ov)/(2*Math.sqrt(1.9*3))); return clamp(1.9*(1-(c.speed/max(.8, v))**4-(ss/gap)**2), -6.5, 1.9);
   }
   /** does anybody drive towards this junction, or across it? */
   busy(l) { const e = this.g.graph.at(l, l.len, 0, B); for (const o of this.g.cars.traffic) if (!o.rider && (o.x-e.x)**2+(o.z-e.z)**2 < 30*30 && o.speed > 1.2) return true; return false; }
   /** metres to whoever stands or walks on his line: the player and people near him */
-  front(c) { if (c.pd > 45*45) return 1e9; let b = 1e9; const s = sin(c.yaw), k = cos(c.yaw), f = (x, z, w) => { const dx = x-c.x, dz = z-c.z, a = dx*s+dz*k; if (a > .3 && a < 9 && abs(dx*k-dz*s) < w) b = min(b, a-1.2); }, p = this.g.player; if (p && !p.car) f(p.pos.x, p.pos.z, .75); for (const q of this.g.people?.near || []) if (q.alive && q.d2 < 45*45) f(q.x, q.z, .55); return b; }
+  front(c) { if (c.pd > 45*45) return 1e9; let b = 1e9; const s = sin(c.yaw), k = cos(c.yaw), f = (x, z, w, q) => { const dx = x-c.x, dz = z-c.z, a = dx*s+dz*k; if (a > .3 && a < 9 && abs(dx*k-dz*s) < w && a-1.2 < b) { b = a-1.2; this.by = q; } }, p = this.g.player; if (p && !p.car) f(p.pos.x, p.pos.z, .75, p); for (const q of this.g.people?.near || []) if (q.alive && q.d2 < 45*45) f(q.x, q.z, .55, q); return b; }
   ring(c) { const T = this.g.time; if ((c.bellT || 0) > T || c.type === 'scooter') return; c.bellT = T+3+R()*4; for (let i = 0; i < 2; i++) this.g.after(i*.16, () => this.g.sound.play('wheel_tick', { x:c.x, y:c.y+1, z:c.z, vol:.5, rate:3.1+c.id%5*.16, ref:4, roll:1.3 })); }
   /** one step without a body */
   move(c, dt) {
@@ -63,11 +64,13 @@ export class Riders {
   step(c, d, dt, night) {
     const K = this.g.cars, r = c.rider; c.pd = d; c.lights = night ? 1 : 0; if (d > FAR*FAR || c.gone2 || c.lost > 4) { K.remove(c); return; }
     if (r.at && r.at.l === c.link && c.speed < .5 && abs(r.at.s-c.s) < 2.4 && !(r.hold > 0)) { this.arrive(c, d); if (!c.ai) return; } if (r.hold > 0) { c.speed = 0; if ((r.hold -= dt) <= 0) this.done(c); else return; }
-    const to = r.at && r.at.l === c.link && r.at.s-c.s < 9 && !c.link.cyc ? 1.5 : 0; r.out = damp(r.out || 0, to, 1.3, dt);
+    r.out = damp(r.out || 0, r.at && r.at.l === c.link && r.at.s-c.s < 9 ? c.link.cyc ? 1.25*c.link.cyc : 1.5 : this.round(c, dt), 1.6, dt);
     if (c.v) { if (d > (BODY+5)**2) { K.sleep(c); c.fresh = true; c.lean = 0; this.pose(c); } return; } if (d < BODY*BODY && K.active.length < 44 && !K.active.some(o => K.overlap(c, o, .35)) && !(this.g.player?.car && K.overlap(c, this.g.player.car, .35))) { const q = c.q; c.q = null; if (K.wake(c)) { c.v.setSpeed(c.speed); return; } if (c.gone) return; c.q = q; } if (!this.move(c, dt)) K.remove(c);
   }
+  /** a machine stands on his line, or somebody who only gets going: a little to the left */
+  round(c, dt) { const r = c.rider; if ((r.rt = (r.rt || 0)-dt) > 0) return r.to || 0; r.rt = .25+R()*.1; r.to = 0; if (c.pd > 60*60 || c.tu >= 0) return 0; const s = sin(c.yaw), k = cos(c.yaw), f = (x, z) => { const dx = x-c.x, dz = z-c.z, a = dx*s+dz*k; if (a > -1 && a < 11 && abs(dx*k-dz*s) < 1.05) r.to = -1.15; }; for (const p of this.foot) if (p.job) f(p.job.c.x, p.job.c.z); for (const o of this.g.cars.loose) if (!o.gone && twoWheels(o)) f(o.x, o.z); for (const o of c.link.riders || []) if (o !== c && o.s > c.s && o.rider.hold > 0) f(o.x, o.z); if (r.past > this.g.time) { const p = this.g.player; if (!p.car) f(p.pos.x, p.pos.z); for (const q of this.g.people?.near || []) if (q.alive && q.d2 < 45*45) f(q.x, q.z); } return r.to; }
   /** cars that come up from behind or cross see those without a body, too; called by Drivers.ahead */
-  see(c, E) { for (const o of this.L) if (!o.v && o.ai && (o.x-c.x)**2+(o.z-c.z)**2 < 34*34) E.see(c, o.x, o.z, sin(o.yaw)*o.speed, cos(o.yaw)*o.speed, .34); }
+  see(c, E) { for (const o of this.L) if (!o.v && o.ai && (o.x-c.x)**2+(o.z-c.z)**2 < 34*34) { E.who = o; E.see(c, o.x, o.z, sin(o.yaw)*o.speed, cos(o.yaw)*o.speed, .34); } }
   /** how far a car moves to the left to overtake somebody on light wheels in front of it */
   pass(c, l) { let m = 0; const o0 = l.off[c.lane]; for (const o of l.riders || []) { const d = o.s-c.s; if (d < -5 || d > 24) continue; m = max(m, .34+this.g.cars.eyes.wide(c)+.36-(this.side(l, o.s)+(o.rider?.out || 0)-o0)); } return min(m, c.lane || l.two ? 1 : .6); }
   // ------------------------------------------------------------------ what a courier does
