@@ -18,6 +18,8 @@ export const REAL = {
   greg:[eat('ארוחת בוקר גרג','Greg breakfast',56,48,'box'), sip('הפוך גדול','Large cappuccino',17,14,'coffee_cup',hot) /* ~ */, sip('קפה קר','Iced coffee',21,14,'juice_cup',hot) /* ~ */, eat('טוסט','Toastie',44,32) /* ~ */],
   roladin:[eat('סופגניית פרימיום','Premium doughnut',20,14), it('שישיית סופגניות','Box of six doughnuts',84,20), eat('סופגניית ריבה','Jam doughnut',14,12) /* ~ */, eat('קרואסון שוקולד','Chocolate croissant',19,16) /* ~ */, sip('הפוך','Cappuccino',15,12,'coffee_cup',hot) /* ~ */, it('חלה לשבת','Challah for the weekend',22,18) /* ~ */],
   lehamim:[it('לחם מחמצת','Sourdough loaf',36,20) /* ~ */, eat('בורקס גבינה','Cheese burekas',16,20) /* ~ */, it('חלה','Challah',19,18) /* ~ */, eat('סופגניית ריבה','Jam doughnut',12,12) /* ~ */, eat('עוגיית טחינה','Tahini biscuit',8,6) /* ~ */],
+  maxbrenner:[sip('האג מאג: שוקו חם','Hug Mug hot chocolate',32,16,'coffee_cup',hot) /* ~ */],
+  anita:[eat('גלידה, שני טעמים','Ice cream, two flavours',29,18,'cone') /* ~ */],
   golda:[eat('גולדה, גודל בסיס','Golda, basic size',22,16,'cone'), eat('גולדה בינונית','Golda, medium',29,18,'cone'), eat('גולדה גדולה','Golda, large',35,20,'cone'), it('קילו גולדה','A kilo of Golda',119,30), eat('טעימה. רק טעימה','A taste. Only a taste',0,2,'cone')],
   rebar:[sip('שייק ריבר','Rebar shake',34,24,'juice_cup') /* ~ */, sip('קומבו: שייק ומשהו ליד','Combo: a shake and a bite',39,30,'juice_cup'), sip('תפוזים סחוט','Orange juice',22,18,'juice_cup') /* ~ */],
   dominos:[it('מגש משפחתי, איסוף עצמי','Family pizza, collected',63.1,40), it('המנה החדשה של דומינו׳ס','The new dish of Domino\'s',39.9,30), eat('משולש','Slice',17,20,'slice') /* ~ */, sip('קוקה־קולה','Coca-Cola',12,8,'can') /* ~ */],
@@ -59,3 +61,5 @@ export const COOKS = {
   meat:[eat('אנטריקוט 300 גרם','Entrecote, 300 g',149,60,'box'), eat('שיפוד פרגית','Skewer of chicken thigh',62,44,'pita'), eat('קבב בפיתה','Kebab in a pita',58,42,'pita'), eat('צ׳יפס','Fries',24,18,'box')],
 };
 if (BRANDS.real) { Object.assign(GOODS, REAL, SHELF); for (const k in COOKS) GOODS['~'+k] = COOKS[k]; }
+/** what one gets first at a real place that stands inside a landmark (world/inside.js), or null */
+export const first = (he, en) => { if (!BRANDS.real) return null; const n = `${he} ${en}`, k = BRANDS.of(he, en) || (/מקס ברנר|max brenner/i.test(n) ? 'maxbrenner' : /אניטה|\banita\b/i.test(n) ? 'anita' : null); return REAL[k]?.[0] || null; };

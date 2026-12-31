@@ -36,6 +36,7 @@ export class Cars {
   fits(c) { const X = Math.floor(c.x/64), Z = Math.floor(c.z/64); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of this.cell.get((X+a)*4096+Z+b) || []) if (Math.abs(o.x-c.x) < 8 && Math.abs(o.z-c.z) < 8 && this.overlap(c, o, .1)) return false; return true; }
   /** a bay with a bin, a kiosk or a terrace on it stays empty: a car inside a thing would be thrown into the air as soon as somebody comes near */
   blocked(c) {
+    if (c.two) return false;      // bikes and scooters stand in their racks and docks on purpose
     const m = this.L.model(c.type), S = this.P.scells, s = Math.sin(c.yaw), k = Math.cos(c.yaw), L = m.len/2-.1, W = m.wid/2-.06;
     for (let i = Math.floor((c.x-4)/64); i <= Math.floor((c.x+4)/64); i++) for (let j = Math.floor((c.z-4)/64); j <= Math.floor((c.z+4)/64); j++) for (const e of S.get(i*4096+j)?.l || []) {
       const [X, Y, Z, p, q, r] = e.a, x = X-c.x, z = Z-c.z; if (e.off || Math.abs(x) > 6 || Math.abs(z) > 6 || Y+q < c.y+.28 || Y-q > c.y+1.2) continue; const a = Math.abs(x*s+z*k), b = Math.abs(x*k-z*s);
