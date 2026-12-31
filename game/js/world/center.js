@@ -2,7 +2,7 @@
 // Near the player the real rooms of world/rooms take their place. Buildings: tools/landmarks/center*.py, shops: data/center.js, plan and sources: docs/CENTER.md
 import { THREE, U } from '../render/shared.js';
 import { hash, clamp } from '../core/util.js';
-import { Signs, signsReady, marksReady, look } from './signs.js';
+import { Signs, signsReady, marksReady, look, face } from './signs.js';
 import { goodsReady, GOODS, goodsPicture } from './rooms/mat.js';
 import { BRANDS } from '../../data/brands.js';
 import { PLACE } from '../../data/rooms.js';
@@ -59,13 +59,16 @@ void main(){ vec3 o=vP,d=normalize(vP-vE); d.z=min(d.z,-.002); vec3 i=1./(d+vec3
 }`;
 export class Center {
   constructor(g) {
-    this.g = g; const L = this.L = g.landmarks.list.find(l => l.id === 'center'); if (!L) return; this.units = SHOPS.filter(r => r.length > 11).map((r, i) => this.unit(r, i)); this.stalls = SHOPS.filter(r => r.length < 12); this.by = new Map(this.units.map(u => [u.key, u])); for (const r of this.stalls) this.by.set(r[0], { key:r[0], he:r[4], en:r[5], sign:r[6], bg:r[7], fg:r[8], kind:r[3], real:true });
+    this.g = g; const L = this.L = g.landmarks.list.find(l => l.id === 'center'); if (!L) return; this.units = SHOPS.filter(r => r.length > 11).map((r, i) => this.unit(r, i)); this.stalls = SHOPS.filter(r => r.length < 12); this.by = new Map(this.units.map(u => [u.key, u])); for (const r of this.stalls) this.by.set(r[0], { key:r[0], he:r[4], en:r[5], sign:r[6], bg:r[7], fg:r[8], kind:r[3], real:true, item:r[10] });
     this.group = new THREE.Group(); this.group.name = 'center'; g.R.scene.add(this.group); this.t = 0;
     Promise.all([signsReady, marksReady]).then(() => this.boards()).catch(e => console.warn('center', e)); goodsReady.then(() => this.rooms()).catch(e => console.warn('center', e));
   }
-  unit(r, i) { const [key, b, k, kind, he, en, sign, bg, fg, open, x, y, z, yaw, W, w, d, street, edge] = r; return { i, id:9e6+i, key, b, k, kind, he, en, sign, bg, fg, open, x:x+ORIGIN[0], y:y+ORIGIN[2], z:z-ORIGIN[1], yaw, W, w, d, street, edge, real:true, look:look({ he, en, real:true }) }; }
-  /** what stands on a board of w x h at P: the mark of the brand or the name in the colours of the house */
+  unit(r, i) { const [key, b, k, kind, he, en, sign, bg, fg, open, x, y, z, yaw, W, w, d, street, edge, item] = r; return { i, id:9e6+i, key, b, k, kind, he, en, sign, bg, fg, open, x:x+ORIGIN[0], y:y+ORIGIN[2], z:z-ORIGIN[1], yaw, W, w, d, street, edge, item, real:true, look:look({ he, en, real:true }) }; }
+  /** the logo the shop shows on the Center's own page (item = its number there), or null */
+  mark(u) { return u.item ? u.mark ??= face('c'+u.item) : null; }
+  /** what stands on a board of w x h at P: the logo of the shop, the mark of the brand or the name in the colours of the house */
   name(S, P, u, w, h, st, o = {}) {
+    const m = !o.row && !o.fg && this.mark(u); if (m) return S.mark(P, m, h, w-.10, st, hx(m.ink));
     const b = u.look ?? (u.he !== undefined ? look({ he:u.he, en:u.en, real:true }) : null), W = w-.16; if (b && !o.plain) { if (Signs.has(b.logo) || b.word) return S.mark(P, b, h, W, st, o.fg ? hx(o.fg) : hx(b.ink)); }
     let he = o.he ?? u.he, en = o.en ?? u.en; if (!BRANDS.real && u.real) { const q = PLACE[u.kind] || ['חנות', 'Shop']; he = q[0]; en = q[1][0].toUpperCase()+q[1].slice(1); } const fg = hx(o.fg || u.fg || '#ffffff'), s = o.sign || u.sign || 'both', f = o.font || 'heebo', two = s === 'both' && he && en && he !== en && h > .34, main = s === 'en' ? en || he : he || en;
     if (o.row && he && en) { S.text(P, f, he, W*.22, h*.30, h*.40, W*.46, fg, st); S.text(P, 'assistant', en, -W*.25, h*.30, h*.40, W*.42, fg, st); return; } S.text(P, HE.test(main) ? f : 'assistant', main, 0, two ? h*.44 : h*.27, h*(two ? .36 : .46), W, fg, st); if (two) S.text(P, 'assistant', en, 0, h*.14, h*.18, W, fg, st);
@@ -78,10 +81,10 @@ export class Center {
       if (b.lev) { const red = hx('#e0141b'), o = [x, y, z, b.a, .10]; S.text(o, 'karantina', 'lev TEL AVIV', -w*.31, .28, 1.05, w*.36, red, 4); const c = Math.cos(b.a), s = Math.sin(b.a); S.board(x, y-.05, z, b.a, 1.9, 1.75, .12, hx('#101010'), 2); S.text([x, y, z, b.a, .15], 'icon', '♥', 0, .5, .8, 1.2, red, 4); this.heart(S, [x, y, z, b.a, .14], red); S.text(o, 'karantina', 'לב תל אביב', w*.31, .28, 1.05, w*.36, red, 4); continue; }
       if (b.be) { const p = hx('#6b2a86'); S.text(P, 'assistant', 'Be', -w*.36, .30, 1.0, 1.7, p, 4); S.text(P, 'heebo', 'בית מרקחת', w*.10, .86, .46, 4, p, 4); S.text(P, 'assistant', 'Pharmacy', w*.10, .22, .46, 4, p, 4); continue; }
       if (b.gate) { S.board(x, y, z, b.a, w, h, .08, hx('#6a1b4a'), 0); const q = [x, y, z, b.a, .092], white = [1,1,1]; S.text(q, 'heebo', 'דיזנגוף סנטר', w*.20, h*.52, h*.26, w*.5, white, 0); S.text(q, 'assistant', 'DIZENGOFF CENTER', w*.20, h*.18, h*.17, w*.5, white, 0); S.rect(q, -w*.30, h*.12, h*.76, h*.76, white, 0); S.text([x, y, z, b.a, .097], 'assistant', String(b.gate), -w*.30, h*.28, h*.44, h*.6, hx('#6a1b4a'), 0); S.text(q, 'heebo', 'שער', -w*.30+h*.82, h*.36, h*.22, h*.56, white, 0); continue; }
-      const k = u.look ?? (u.he !== undefined && u.real ? look({ he:u.he, en:u.en, real:true }) : null), bg = b.bg === null ? null : b.bg || k?.board || u.bg; if (bg) S.board(x, y, z, b.a, w, h, .08, hx(bg), b.st === 4 ? 2 : 0);
+      const k = !b.row && !b.fg && this.mark(u) || (u.look ?? (u.he !== undefined && u.real ? look({ he:u.he, en:u.en, real:true }) : null)), bg = k?.sheet ? k.board : b.bg === null ? null : b.bg || k?.board || u.bg; if (bg) S.board(x, y, z, b.a, w, h, .08, hx(bg), b.st === 4 ? 2 : 0);
       this.name(S, bg ? [x, y, z, b.a, .092] : [x, y, z, b.a, .05], u, w, h, b.st ?? 0, b.en !== undefined || b.he !== undefined ? { he:b.he, en:b.en, fg:b.fg, font:b.font, sign:b.he && b.en ? 'both' : b.he ? 'he' : 'en', row:b.row, plain:b.key !== 'zara' && b.key !== 'castrow' || !b.key } : {});
     }
-    for (const u of this.units) { if (u.street) continue; const s = I[u.b], c = u.look, bg = c?.board || u.bg, w = Math.min(u.W-.3, 6.5), h = .60, x = u.x+Math.sin(u.yaw)*.06, z = u.z+Math.cos(u.yaw)*.06; s.board(x, u.y+H+.10, z, u.yaw, w, h, .07, hx(bg), 0); this.name(s, [x, u.y+H+.10, z, u.yaw, .082], u, w, h, 0); }
+    for (const u of this.units) { if (u.street) continue; const s = I[u.b], c = this.mark(u) || u.look, bg = c?.board || u.bg, w = Math.min(u.W-.3, 6.5), h = .60, x = u.x+Math.sin(u.yaw)*.06, z = u.z+Math.cos(u.yaw)*.06; s.board(x, u.y+H+.10, z, u.yaw, w, h, .07, hx(bg), 0); this.name(s, [x, u.y+H+.10, z, u.yaw, .082], u, w, h, 0); }
     for (const b of ['A', 'B']) {                                // names of the stands in the open and the round signs on the railings
       const l = this.g.landmarks.list.find(l => l.id === 'center_'+b.toLowerCase()); if (!l) continue; const at = (q, o) => [q.p[0]+l.x, q.p[1]+l.h, q.p[2]+l.z, q.a, o];
       for (const q of l.meta.stalls || []) { const u = this.by.get(q.key); if (u) this.name(I[b], at(q, .012), u, q.w, q.h, 0); } for (const q of l.meta.labels || []) this.name(I[b], at(q, .01), { he:q.he, en:q.en, kind:'sign', fg:'#ffffff' }, q.w, q.h, 0); for (const q of l.meta.market?.boards || []) this.name(I.M, at(q, .008), { he:q.he, en:q.en, kind:'food', fg:'#f6efe0' }, q.w, q.h, 0); for (const q of l.meta.badges || []) I[b].text(at(q, .008), 'assistant', q.t, 0, -.075, .15, .26, [1,1,1], 0);
