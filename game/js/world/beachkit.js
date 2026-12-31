@@ -1,6 +1,6 @@
 // Things of the beach and the promenade, made of simple parts in the manner of props.js: name(g, q, v, lm, p), they look along +z. Sizes and looks after the aerial view of 2026 and photographs of 2018-2026 (docs/handover/sea.md)
 import { CELLS, SIZE } from '../../data/beach_signs.js';
-const TAU = Math.PI*2, PL = 62, CO = 8, ME = 26, WO = 30, WD = 12, CV = 23, GL = 63, ST = 4, RS = 18, HE = 21;
+const TAU = Math.PI*2, PL = 62, CO = 8, ME = 26, WO = 30, WD = 12, CV = 62, GL = 63, ST = 4, RS = 18, HE = 21;
 const DARK = [.055,.058,.062], ANTH = [.13,.135,.14], GREY = [.46,.48,.49], WHITE = [.90,.90,.87], CREAM = [.80,.77,.64], TEAK = [.55,.36,.21], LOG = [.40,.29,.18], ORANGE = [.85,.20,.03], RED = [.58,.045,.035], BLUE = [.03,.16,.42], SKY = [.12,.42,.62], YEL = [.86,.55,.03], PEBBLE = [.66,.65,.62], ROOF = [.21,.115,.075], CONC = [.80,.78,.73], GREEN = [.05,.22,.11];
 /** a cell of the sheet (assets/sea/signs.webp): centre, width, height, direction it looks; lit = shines at night */
 export const pic = (p, cell, x, y, z, w, h, yaw = 0, lit = 0) => { if (!p) return; const [X, Y, W, H] = CELLS[cell], s = Math.sin(yaw)*w/2, c = Math.cos(yaw)*w/2, k = h/2, a = (X+.6)/SIZE, b = (X+W-.6)/SIZE, d = 1-(Y+H-.6)/SIZE, e = 1-(Y+.6)/SIZE; p.quad([x-c, y-k, z+s], [x+c, y-k, z-s], [x+c, y+k, z-s], [x-c, y+k, z+s], [lit, 1, 1], 0, [a, d, b, e]); };

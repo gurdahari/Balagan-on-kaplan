@@ -5,8 +5,8 @@ import { loadBitmap, hash } from '../core/util.js';
 import { worldMaterial } from './ground.js';
 import { Signs } from './signs.js';
 import { KIT, SHAPES, REACH, SOLID } from './beachkit.js';
-import { THINGS, DECKS, SAILS, TENTS, SEATS, KITCHENS, BEDS, EDGE, WALK, RINGS, RAILS, BEACHES, uv2map, map2uv } from '../../data/beach.js';
-const DG = Math.PI/180, UP = .14, AXIS = Math.atan2(-.30650, .95186), PL = 62, CO = 8, ME = 26, WD = 12, WO = 30, CV = 23, GL = 63, PV = 2;
+import { THINGS, DECKS, SAILS, TENTS, SEATS, KITCHENS, BEDS, EDGE, WALK, RINGS, FLOOR, PALMS, NOTREE, RAILS, BEACHES, uv2map, map2uv } from '../../data/beach.js';
+const DG = Math.PI/180, UP = .14, AXIS = Math.atan2(-.30650, .95186), PL = 62, CO = 8, ME = 26, WD = 12, WO = 30, CV = 62, GL = 63, PV = 2;
 const DARK = [.055,.058,.062], ANTH = [.13,.135,.14], GREY = [.46,.48,.49], TEAK = [.55,.36,.21], CREAM = [.80,.76,.68], W1 = [1,1,1];
 /** a point of the strip in the game: [x, z] */
 export const at = (u, v) => { const [x, y] = uv2map(u, v); return [x, -y]; };
@@ -69,6 +69,12 @@ export class Build {
   /** strip on the ground from line a to line b, both [[u, v], ...] of the same length */
   band(a, b, col, l, h = .03) { for (let i = 1; i < a.length; i++) { const q = [a[i-1], b[i-1], b[i], a[i]].map(p => this.y(p[0], p[1], h)), up = (q[1][2]-q[0][2])*(q[3][0]-q[0][0])-(q[1][0]-q[0][0])*(q[3][2]-q[0][2]) > 0; if (!up) q.reverse(); this.C.quad(...q, col, l, [0,0,1,1], [0,1,0]); } }
   ring([u, v, r]) { const n = Math.max(20, Math.round(r*7)), P = R => Array.from({ length:n+1 }, (_, i) => [u+Math.cos(i/n*6.28318)*R, v+Math.sin(i/n*6.28318)*R]); const w = Math.min(1.15, r*.28); this.band(P(r-w), P(r), [.36,.355,.35], PV, .022); this.band(P(r-w-.10), P(r-w), [.60,.59,.57], PV, .024); }
+  /** the dancing floor of Gordon: light slabs, rings of paint, a low wall to sit on towards the sea */
+  dance({ u, v, rings, wall }) {
+    const n = 7; for (let i = 0; i < n; i++) { const a = v[0]+(v[1]-v[0])*i/n, b = v[0]+(v[1]-v[0])*(i+1)/n; for (let j = 0; j < 3; j++) { const p = u[0]+(u[1]-u[0])*j/3, q = u[0]+(u[1]-u[0])*(j+1)/3, s = .94+.10*hash(i, j, 5); this.band([[p, a], [q, a]], [[p, b], [q, b]], [.86*s,.85*s,.81*s], CO, .016); } }
+    for (const [x, y, r, w, a = 0, b = 1] of rings) { const m = Math.max(16, Math.round(r*11*(b-a))), P = R => Array.from({ length:m+1 }, (_, i) => { const t = (a+(b-a)*i/m)*6.28318; return [x+Math.cos(t)*R, y+Math.sin(t)*R]; }); this.band(P(r-w), P(r), w < .4 ? [.72,.48,.16] : [.80,.46,.07], PL, .024); }
+    const [x, w, h] = wall, m = Math.round((v[1]-v[0])/2); for (let i = 0; i < m; i++) { const a = v[0]+(v[1]-v[0])*(i+.5)/m, l = (v[1]-v[0])/m, c = this.y(x, a, 0); this.G.box(c[0], c[1]-.1, c[2], w, h+.1, l*.995, [.80,.79,.75], CO, AXIS); this.box([c[0], c[1]+h/2, c[2]], w/2, h/2, l/2); }
+  }
   walk([v0, v1]) { const n = Math.ceil((v1-v0)/2.5); for (const [o, e] of [[-4.5,-2.2],[-2.2,.15]]) this.band(...[o, e].map(k => Array.from({ length:n+1 }, (_, i) => { const v = v0+(v1-v0)*i/n; return [edge(v)+k, v]; })), CREAM, CO, .035); }
   /** net and ropes of a court for beach volleyball */
   court(t) { const c = Math.cos(t.yaw), s = Math.sin(t.yaw), y = this.T(t.x, t.z)+UP, P = (a, h, b) => [t.x+a*c+b*s, y+h, t.z-a*s+b*c]; this.N.quad(P(-4.6,1.48,0), P(4.6,1.48,0), P(4.6,2.40,0), P(-4.6,2.40,0), W1, 0, [0,0,23,2.3]); const g = (a, b) => { const p = P(a, 0, b); return [p[0], this.T(p[0], p[2])+UP+.02, p[2]]; }, R = [[-4,-8],[4,-8],[4,8],[-4,8]]; for (let i = 0; i < 4; i++) { const a = R[i], b = R[(i+1)%4], n = 4; for (let k = 0; k < n; k++) { const p = g(a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n), q = g(a[0]+(b[0]-a[0])*(k+1)/n, a[1]+(b[1]-a[1])*(k+1)/n); this.G.bar(p, q, .022, [.05,.14,.36], CV, 3); } } }
@@ -93,6 +99,8 @@ const SIZE = { hut:[7.5,10], roof:[9.5,5], hex:[3.4,3.5], climb:[4.5,5], flag:[1
 /** posts to walk against: [x, z, radius, half height] in the thing's own directions */
 const P6 = Array.from({ length:6 }, (_, i) => [Math.sin(i*Math.PI/3)*2.62, Math.cos(i*Math.PI/3)*2.62, .11, 1.2]), POSTS = { hex:() => P6, roof:() => [[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[2.7,2.7]].map(p => [...p,.24,2]), arbor:() => [[-4.6,0,.14,1.4],[4.6,0,.14,1.4]], vpost:() => [[-4.7,0,.09,1.25],[4.7,0,.09,1.25]], hut:() => [-3.7,0,3.7].flatMap(x => [-2.9,2.9].map(z => [x,z,.18,1.2])), goal:() => [[-1.5,0,.07,1],[1.5,0,.07,1]], swing:v => (v ? [-3.9,0,3.9] : [-2,2]).flatMap(x => [[x,-.85,.12,1.2],[x,.85,.12,1.2]]), sign:v => v === 0 ? [[-1.05,0,.06,1],[1.05,0,.06,1]] : v < 2 || v === 5 || v === 7 ? [[-.5,0,.06,1],[.5,0,.06,1]] : [[0,0,.06,1.1]], bars:v => v === 1 ? [[-.9,0,.32,.62],[.9,0,.32,.62]] : v === 2 ? [[-1.8,-.45],[1.8,-.45],[-1.8,.45],[1.8,.45]].map(p => [...p,.07,1.2]) : [-2.2,-1.1,.5,2.1].map(x => [x,0,.07,1.2]), machine:() => [[0,0,.35,.6]] };
 export class Beach {
+  /** the palms of the promenade as they stand today, before the first quarter is planted */
+  static trees(P) { const L = P.lms ||= []; PALMS.forEach(([u, v], i) => { const [x, z] = at(u, v); L.push([x, z, 'washi', .92+.2*hash(i, 3), -1]); }); const row = PALMS.filter(p => p[1] < 990); P.skip = (x, z) => { const [u, v] = map2uv(x, -z); if (u < 70 || u > 140 || v < -480 || v > 1410) return false; if (v < 984) { let i = 1; while (i < row.length-1 && row[i][1] < v) i++; const a = row[i-1], b = row[i], r = a[0]+(b[0]-a[0])*Math.min(1, Math.max(0, (v-a[1])/(b[1]-a[1]))); if (Math.abs(u-r) < 7.5) return true; } return NOTREE.some(b => Math.abs(u-b[0]) < b[2] && Math.abs(v-b[1]) < b[3]); }; }
   static async load(low) { return loadBitmap('assets/sea/signs.webp', { imageOrientation:'flipY', ...(low ? { resizeWidth:512, resizeHeight:512, resizeQuality:'high' } : {}) }); }
   constructor(g, im) {
     this.g = g; this.group = new THREE.Group(); this.group.name = 'beach'; g.R.scene.add(this.group); this.lv = {}; this.on = new Set(); const t = new THREE.Texture(im), aniso = Math.min(8, g.R.q.aniso || 4); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = aniso; t.needsUpdate = true;
@@ -107,7 +115,7 @@ export class Beach {
   index() {
     if (this.by) return this.by; const M = this.by = new Map(), Q = this.g.quarters, of = (x, z) => { const k = Q.at(x, z)?.key; return k && (M.get(k) || M.set(k, { items:{}, jobs:[] }).get(k)); }, job = (u, v, f) => of(...at(u, v))?.jobs.push(f); const L = this.L = layout(this.share());
     for (const k in L) for (const t of L[k]) { const e = of(t.x, t.z); if (!e) continue; (e.items[k] ||= []).push(t); if (k === 'vpost') e.jobs.push(B => B.court(t)); else if (k === 'goal') e.jobs.push(B => B.goalnet(t)); else if (k === 'totem' || k === 'hut') e.jobs.push(B => B.letters(k, t)); }
-    for (const d of DECKS) job(d.r[0][0], (d.r[0][1]+d.r[6][1])/2, B => B.deck(d)); for (const k of KITCHENS) job(k.at[0], k.at[1], B => B.kitchen(k)); for (const s of SAILS) job(s.p[0][0], s.p[0][1], B => B.sail(s)); for (const r of RINGS) job(r[0], r[1], B => B.ring(r)); for (const [a, b] of WALK) for (let v = a; v < b; v += 30) job(edge(v)-2, v+15, B => B.walk([v, Math.min(b, v+30)])); for (const r of RAILS) for (let i = 1; i < r.length; i++) job((r[i-1][0]+r[i][0])/2, (r[i-1][1]+r[i][1])/2, B => B.rail([r[i-1], r[i]], undefined, true)); job(104, 44, B => B.stone(112.4, 44, 180, 'חוף ירושלים', 'Jerusalem Beach')); return M;
+    for (const d of DECKS) job(d.r[0][0], (d.r[0][1]+d.r[6][1])/2, B => B.deck(d)); for (const k of KITCHENS) job(k.at[0], k.at[1], B => B.kitchen(k)); for (const s of SAILS) job(s.p[0][0], s.p[0][1], B => B.sail(s)); for (const r of RINGS) job(r[0], r[1], B => B.ring(r)); job(FLOOR.u[1], (FLOOR.v[0]+FLOOR.v[1])/2, B => B.dance(FLOOR)); for (const [a, b] of WALK) for (let v = a; v < b; v += 30) job(edge(v)-2, v+15, B => B.walk([v, Math.min(b, v+30)])); for (const r of RAILS) for (let i = 1; i < r.length; i++) job((r[i-1][0]+r[i][0])/2, (r[i-1][1]+r[i][1])/2, B => B.rail([r[i-1], r[i]], undefined, true)); job(104, 44, B => B.stone(112.4, 44, 180, 'חוף ירושלים', 'Jerusalem Beach')); return M;
   }
   /** height of a wooden deck at this place, or null */
   deck(u, v) { for (const d of DECKS) if (inside(d.r, u, v)) return Build.top(d, (x, z) => this.g.city.T(x, z)); return null; }

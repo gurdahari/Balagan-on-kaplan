@@ -5,7 +5,7 @@ import { THREE } from '../render/shared.js';
 import { clamp, damp, dampAngle, hash, loadPack } from '../core/util.js';
 import { B, NQ, PN } from '../actors/anim.js';
 import { dressAs, Faces } from '../actors/looks.js';
-import { THINGS, BEACHES, map2uv } from '../../data/beach.js';
+import { THINGS, BEACHES, FLOOR, map2uv } from '../../data/beach.js';
 import { GROUPS, COURTS, FOOT, GUARDS, SUNSET, SUNNY, LOOKS, CAST } from '../../data/beach_people.js';
 import { gear } from './gear.js';
 import { Group, place, sea, edge, LV } from './shorebase.js';
@@ -22,25 +22,26 @@ const THING = {
   seatowel(p) { p.box(0, .012, 0, .78, .014, 1.72, [1,1,1], 1); for (const z of [-.70, -.62, .62, .70]) p.box(0, .0195, z, .78, .0022, .045, CLOTH); },
   speaker(p) { p.box(0, .33, 0, .38, .64, .34, DARK); for (const [y, r] of [[.20, .145], [.50, .075]]) { p.dome(0, y, .160, r, r, .022, 0, PI, [.16,.16,.17], 0, 14, 6); p.dome(0, y, .176, r*.36, r*.36, .014, 0, PI, [.05,.05,.05], 0, 9, 4); } p.box(0, .665, 0, .16, .03, .04, [.2,.2,.21]); },
 };
-/** folk dancing: rings that go left and right in step, a loudspeaker, people who clap */
+/** folk dancing on the floor of Gordon: a ring that goes left and right in step, a smaller one, some by themselves, a loudspeaker, people on the low wall who watch and clap */
 class Dance extends Group {
   constructor(S, d) {
-    super(S, d); const n = Math.round(d.want*.82), a = Math.min(12, Math.max(6, Math.round(n*.36))), L = n >= 16 ? [n-a, a] : [n]; this.rings = L.map((c, k) => ({ n:c, r:c*.88/TAU, a:R()*TAU, dir:k ? -1 : 1, m:[] })); if (this.rings[1]) this.rings[0].r = Math.max(this.rings[0].r, this.rings[1].r+1.25); this.k = -1; this.next = 0;
-    this.rings.forEach((q, j) => { for (let i = 0; i < q.n; i++) { const p = this.man(this.x, this.z, 0); if (!p) break; p.fixed = false; p.sh.ring = j; p.sh.a = i/q.n*TAU; q.m.push(p); } }); const n2 = d.want-this.m.length; for (let i = 0; i < n2; i++) { const a = R()*TAU, r = this.rings[0].r+2+R()*1.6, x = this.x+Math.sin(a)*r, z = this.z+Math.cos(a)*r, p = this.man(x, z, a+PI); if (!p) break; p.sh.look = 1; p.act(R() < .55 ? 'clap_1' : 'sway', { at:R()*2 }); p.sh.until = 6+R()*9; }
-    this.music = null; this.box = place(103.6, 1277.6); this.turn(0);
+    super(S, d); const n = d.want, a = clamp(Math.round(n*.46), 6, 14), b = n-a > 11 ? Math.round(n*.24) : 0, ring = (c, u, v, dir) => { const [x, z] = place(u, v), q = { n:c, r:Math.max(.95, c*.87/TAU), x, z, a:R()*TAU, dir, m:[] }; for (let i = 0; i < c; i++) { const p = this.man(x, z, 0); if (!p) break; p.sh.ring = q; p.sh.a = i/c*TAU; q.m.push(p); } return q; };
+    this.k = 2; this.next = 0; this.rings = [ring(a, 110.9, 1292.4, 1)]; if (b) this.rings.push(ring(b, 110.7, 1281.6, -1)); const O = [[108.1,1287.2],[113.4,1286.6],[107.9,1298.6],[113.8,1299.4]], alone = Math.min(4, Math.round((n-a-b)*.4)); for (let i = 0; i < alone; i++) { const [x, z] = place(...O[i]), p = this.man(x, z, R()*TAU); if (!p) break; p.sh.solo = 1; p.sh.until = 0; }
+    const [w] = FLOOR.wall, N = n-this.m.length; for (let i = 0; i < N; i++) { const [x, z] = place(w+.1, 1278.6+(i+.5)/N*21+(R()-.5)), p = this.man(x, z, S.yawOf(180)+(R()-.5)*.2); if (!p) break; p.fixed = true; p.y = S.floor(x, z)-.08; p.sh.sit = 1; p.sh.until = 4+R()*12; p.act(['sit_look','sit_chair','sit_relaxed'][i%3], { at:R()*3 }); }
+    this.music = null; this.box = place(107.2, 1276.6); this.turn(0);
   }
   /** all in step: to the left, on the spot, to the right */
-  turn(dt) { if ((this.next -= dt) > 0) return; const L = [['hora_l', 11.52, 1], ['clap_high', 3.2, 0], ['hora_r', 11.52, -1], ['dance_mizrahi', 7.6, 0]]; this.k = (this.k+1)%L.length; const [c, s, w] = L[this.k]; this.next += s; this.w = w; for (const q of this.rings) for (const p of q.m) p.act(q.dir < 0 && w ? w > 0 ? 'hora_r' : 'hora_l' : c, { fade:.35 }); if (w) this.say(this.m[R()*this.m.length|0], 'sea_dance', .5); }
+  turn(dt) { if ((this.next -= dt) > 0) return; const L = [['hora_l', 11.52, -1], ['clap_high', 3.2, 0], ['hora_r', 11.52, 1], ['dance_mizrahi', 7.6, 0]]; this.k = (this.k+1)%L.length; const [c, s, w] = L[this.k]; this.next += s; this.w = w; for (const q of this.rings) { const v = w*q.dir; for (const p of q.m) p.act(v > 0 ? 'hora_r' : v < 0 ? 'hora_l' : c, { fade:.35 }); } if (w) this.say(this.m[R()*this.m.length|0], 'sea_dance', .5); }
   update(dt) {
-    this.turn(dt); for (const q of this.rings) q.a += this.w*q.dir*.5/q.r*dt; const [x, z] = this.box, S = this.S, near = Math.hypot(this.g.player.pos.x-x, this.g.player.pos.z-z) < 75; S.put('speaker', x, S.floor(x, z), z, S.quat(Math.atan2(this.x-x, this.z-z)));
+    this.turn(dt); for (const q of this.rings) q.a += this.w*q.dir*.5/q.r*dt; const [x, z] = this.box, S = this.S, near = Math.hypot(this.g.player.pos.x-x, this.g.player.pos.z-z) < 75; if (this.near) S.put('speaker', x, S.floor(x, z), z, S.quat(Math.atan2(this.x-x, this.z-z)));
     if (near !== !!this.music) { if (near) this.music = this.g.sound.loop?.('radio_med_1', { x, y:S.floor(x, z)+1, z, vol:.55, rate:.97, ref:7 }) || null; else { this.music?.stop?.(); this.music = null; } }
   }
   step(p, dt) {
-    const h = p.sh, q = this.rings[h.ring]; if (!q) { p.v = 0; if ((h.until -= dt) < 0) { h.until = 5+R()*10; p.act(['clap_1','sway','clap_2','film'][R()*4|0], { fade:.4 }); } return; }
-    const a = h.a+q.a, x = this.x+Math.sin(a)*q.r, z = this.z+Math.cos(a)*q.r; p.x = x; p.z = z; p.v = 0; p.yaw = a+PI;
+    const h = p.sh, q = h.ring; p.v = 0; if (q) { const a = h.a+q.a; p.x = q.x+Math.sin(a)*q.r; p.z = q.z+Math.cos(a)*q.r; p.yaw = a+PI; return; } if ((h.until -= dt) > 0) return;
+    if (h.solo) { h.until = 6+R()*8; p.act(['dance_mizrahi','dance_neutral','dance_mizrahi','clap_high'][R()*4|0], { fade:.4 }); } else { h.until = 7+R()*14; p.act(['sit_look','sit_chair','sit_relaxed','sit_phone'][R()*4|0], { fade:.6 }); if (R() < .4) p.gesture?.('clap_1', { mask:'upper' }); }
   }
-  left(p) { for (const q of this.rings) { const i = q.m.indexOf(p); if (i >= 0) q.m.splice(i, 1); } }
-  done() { this.music?.stop?.(); this.music = null; }
+  left(p) { for (const q of this.rings) { const i = q.m.indexOf(p); if (i >= 0) q.m.splice(i, 1); } p.fixed = false; }
+  done() { this.music?.stop?.(); this.music = null; for (const p of this.m) if (p.sh?.sit) { p.fixed = false; p.y = undefined; } }
 }
 /** the bars: pull-ups, dips, press-ups on the ground, long rests and good advice */
 class Gym extends Group {
@@ -132,7 +133,7 @@ export class Shore {
     const h = p.sh, G = h?.g; if (!h) { p.brain = null; return; } if (p.state !== 'post') { this.off(p); return; } if (h.way) { this.walk(p, dt); return; } if (h.end && this.time >= h.end) { h.end = 0; if (h.next) p.act(h.next, { fade:.22 }); } G.step(p, dt, near);
   };
   /** he has something better to do now (fled, fell, was hit): the engine lets go of him */
-  off(p) { const G = p.sh?.g; this.lose(p); if (p.state === 'flee') { p.sh = { way:null }; this.home(p, true); } G?.lost(p); }
+  off(p) { const G = p.sh?.g; this.lose(p); if (p.state === 'flee') this.home(p, true); G?.lost(p); }
   lose(p, gone) { if (p.sh) this.n--; p.sh = null; p.brain = null; p.own = null; p.keep = false; p.fixed = false; p.wear = p.wear.filter(w => !THING[w[0]] && !/matkot|megaphone/.test(w[0])); if (gone && !p.gone) this.g.people.remove(p); }
   /** to the promenade on foot, then he is an ordinary passer-by; run = away from danger */
   home(p, run) {
@@ -177,6 +178,6 @@ export class Shore {
   seen(d) { const c = this.g.R.cam, e = c.matrixWorld.elements; return (d.x-c.position.x)*-e[8]+(d.z-c.position.z)*-e[10] > 0; }
   make(d) {
     const g = this.g; if (d.kind === 'guard') { const [x, z] = [d.x, d.z], yaw = d.yaw, c = Math.cos(yaw), s = Math.sin(yaw); d.x = x+1.6*s; d.z = z+1.6*c; const q = new KIND.guard(this, d); d.x = x; d.z = z; q.x = x; q.z = z; return q.m.length ? q : null; } if (d.kind === 'sun' && g.beach?.L?.bed) { const L = g.beach.L.bed; d.beds = L.filter(b => Math.hypot(b.x-d.x, b.z-d.z) < 26 && b.y !== undefined && hash(b.i ?? b.x, this.day, 3) < SUNNY[this.month-1]*.35).slice(0, 5); }
-    try { const q = new KIND[d.kind](this, d); if (q.m.length) return q; d.shut = this.time+3; return null; } catch (e) { g.fault(e, 'shore '+d.id); d.shut = this.time+60; return null; }
+    try { const q = new KIND[d.kind](this, d); if (q.m.length >= Math.min(d.want, q.least ?? 2)) return q; q.drop(); d.shut = this.time+3; return null; } catch (e) { g.fault(e, 'shore '+d.id); d.shut = this.time+60; return null; }
   }
 }

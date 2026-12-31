@@ -221,7 +221,7 @@ export class Plants {
     const city = this.city, b = city.buf, items = R0.map(() => []), idx = this.idx ||= this.models.reduce((o, m, i) => ((o[m.name.replace(/\d$/, '')] ||= []).push(i), o), {});
     const add = (x, z, k, s0, id, y, inside = 0) => { let n = k; const named = typeof k === 'string', r = rng(Math.round(x*9)*7919+Math.round(z*9)); if (named) k = Math.max(0, MIX.findIndex(q => q.some(e => e[0] === n))); else { if (!MIX[k]) return; let h = hash(Math.floor(x/55), Math.floor(z/55))*.7+r()*.3; n = MIX[k][0][0]; for (const [q, w] of MIX[k]) if ((h -= w) < 0) { n = q; break; } }
       const want = R0[k]*s0, S = this.models[idx[n][0]]; if (!named && BIG[n] && want < S.R*.72 && idx[BIG[n]]) n = BIG[n]; const L = idx[n], m = L[Math.floor(r()*L.length)], M = this.models[m], s = named || k === 5 || k === 4 ? s0*r.range(.92, 1.08) : clamp(want/M.R, .55, 1.45)*r.range(.93, 1.07); items[k].push({ x, z, y:y ?? city.T(x, z)+.02, yaw:r()*6.283, s, v:m+.02+r()*.96, m, id, inside }); };
-    for (let i = q.t0; i < q.t0+q.tn; i++) add(q.x0+b.tp[i*2]/20, q.z1-b.tp[i*2+1]/20, b.tk[i], b.ts[i]/1000, i);
+    for (let i = q.t0; i < q.t0+q.tn; i++) { const x = q.x0+b.tp[i*2]/20, z = q.z1-b.tp[i*2+1]/20; if (!this.skip?.(x, z)) add(x, z, b.tk[i], b.ts[i]/1000, i); }
     for (const t of this.lms || []) if (t[0] >= q.x0 && t[0] < q.x1 && t[1] >= q.z0 && t[1] < q.z1) add(...t);
     yield; const own = { K:[], S:[], q }; for (let k = 0; k < items.length; k++) {
       const it = items[k], n = it.length; if (!n) continue; let o = this.rack.take(n); if (o < 0) { console.warn('plants: no room'); continue; } const K = this.fields.add('tree'+k, it, this.lv[k], { rad:R0[k]*1.2, top:8 }); K.sort = k; own.K.push(K); this.kinds.push({ k, K }); own.S.push([o, n]);

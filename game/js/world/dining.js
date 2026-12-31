@@ -7,7 +7,7 @@ import { Buildings } from './buildings.js';
 import { FRONT } from './rooms/plan.js';
 import { PLACES } from '../../data/places/index.js';
 import { terraces } from './beach.js';
-const PL = 62, CO = 8, ME = 26, WO = 30, WD = 12, CV = 23, GL = 63, HE = 21;
+const PL = 62, CO = 8, ME = 26, WO = 30, WD = 12, CV = 62, GL = 63, HE = 21;
 const W1 = [1,1,1], IRON = [.17,.18,.19], CHINA = [.97,.96,.93], WOOD = [.86,.62,.42], AMBER = [.93,.60,.13], LEMON = [.86,.88,.42], COLA = [.22,.10,.06];
 // ------------------------------------------------------------------ what stands on a table
 const plate = (g, x, y, z, c, q) => { g.cyl(x, y, z, .08, .122, .014, q ? 14 : 7, CHINA, PL); if (c) { g.cyl(x, y+.012, z, .078, .045, .024, q ? 9 : 5, c, PL); if (q) g.cyl(x+.03, y+.03, z-.02, .022, .016, .016, 6, [c[0]*.6+.1,c[1]*.9,c[2]*.5], PL); } };
