@@ -127,7 +127,7 @@ export class Breaches {
   show(H) { const D = this.g.facades.E.get(H.B.id)?.D; if (H.hid.length) for (const [g, i, w] of H.hid) D ? this.g.facades.hide(H.B, g, i, w) : w ? H.B.gone?.set(g*4096+i, w) : H.B.gone?.delete(g*4096+i); H.hid = []; H.done = null; }
   /** floor, back, sides and lid of the room, and the rubble one drives over. Boxes are thick, nobody falls out behind them */
   shell(H) {
-    const P = this.g.phys, yaw = Math.atan2(H.nx, H.nz), C = H.solid = [], w = (H.uR-H.uL)/2, m = (H.uR+H.uL)/2, D = H.D, h = (H.C-H.F)/2, at = (u, y, n, hx, hy, hz) => { const c = P.box(H.ox+H.ux*u+H.nx*n, y, H.oz+H.uz*u+H.nz*n, hx, hy, hz, yaw, { friction:.75 }); c.tag = 'building'; c.gate = H; C.push(c); }; if (H.state) { at((H.x0+H.x1)/2, (H.bot+H.top)/2, -.03, (H.x1-H.x0)/2, (H.top-H.bot)/2, .03); return; }
+    const P = this.g.phys, yaw = Math.atan2(H.nx, H.nz), C = H.solid = [], w = (H.uR-H.uL)/2, m = (H.uR+H.uL)/2, D = H.D, h = (H.C-H.F)/2, at = (u, y, n, hx, hy, hz) => { const c = P.box(H.ox+H.ux*u+H.nx*n, y, H.oz+H.uz*u+H.nz*n, hx, hy, hz, yaw, { friction:.75 }); c.tag = 'building'; c.gate = H.state ? null : H; C.push(c); }; if (H.state) { at((H.x0+H.x1)/2, (H.bot+H.top)/2, -.03, (H.x1-H.x0)/2, (H.top-H.bot)/2, .03); return; }
     at(m, H.F-.25, -D/2-.1, w+.3, .25, D/2+.08); at(m, H.F+h, -D-.15, w+.3, h+.2, .15); for (const s of [-1, 1]) at(m+s*(w+.15), H.F+h, -D/2, .15, h+.2, D/2); at(m, H.C+.1, -D/2-TH/2, w+.3, .1, D/2);
     const M = this.mound(H, 6, 6), V = []; for (const p of M.p) V.push(H.ox+H.ux*p[0]+H.nx*p[2], p[1]-.02, H.oz+H.uz*p[0]+H.nz*p[2]); if (!H.k) { const c = P.mesh(Float32Array.from(V), Uint32Array.from(M.i), { tag:'building', friction:.8 }); c.gate = H; C.push(c); }
   }
@@ -181,7 +181,7 @@ export class Breaches {
   /** the same room behind a shutter or a garage door of the facade kit that is out (damage.js, `inner`): m, w = middle and half width of the opening along the front, D = how deep */
   store(G, m, w, D) {
     const R = G.hurt, me = this, P = this.g.phys, H = { B:G.B, f:G.f, ox:G.x, oz:G.z, ux:G.nz, uz:-G.nx, nx:G.nx, nz:G.nz, seed:R.seed, core:2, door:true, k:0, F:G.y+.012, C:G.y+G.h+.22, x0:m-w, x1:m+w, bot:G.y, top:G.y+G.h-.1, area:2*w*G.h, uL:m-w-.03, uR:m+w+.03, D, low:true, th:0 }, job = R.job = {}; H.g = u => P.floor(H.ox+H.ux*u+H.nx*.7, H.oz+H.uz*u+H.nz*.7, G.y+.3, 1.5) ?? G.y;
-    this.d.work.unshift((function* () { const Q = new Geo(); Q.H = H; H.li = me.light(H); me.room(Q, H); me.rubble(Q, H); if (R.job !== job) return; R.box = Q.mesh(me.mat); me.g.R.scene.add(R.box); })());
+    this.d.work.unshift((function* () { const Q = new Geo(); Q.H = H; H.li = me.light(H); me.room(Q, H); yield; me.rubble(Q, H); yield; if (R.job !== job) return; R.box = Q.mesh(me.mat); me.g.R.scene.add(R.box); })());
   }
   unstore(R) { R.job = null; if (R.box) { this.g.R.scene.remove(R.box); R.box.geometry.dispose(); R.box = null; } }
   /** surface of the heap: points [u, y, n] and triangles, higher in the middle of the hole, thin at its edge */
