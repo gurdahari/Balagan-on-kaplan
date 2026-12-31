@@ -32,7 +32,7 @@ export class Balance {
   /** where the feet carry: writes the nearest point under the feet into P2, returns how far away it is */
   under(x, z) { const [a, b] = this.F; let k; if (a.on && b.on) { const dx = b.x-a.x, dz = b.z-a.z, l = dx*dx+dz*dz; k = l > 1e-6 ? clamp(((x-a.x)*dx+(z-a.z)*dz)/l) : 0; } else k = a.on ? 0 : 1; P2[0] = a.x+(b.x-a.x)*k; P2[1] = a.z+(b.z-a.z)*k; return Math.hypot(x-P2[0], z-P2[1]); }
   step(dt) {
-    const f = this.f, o = f.o, s = f.s, OM = 3.25/Math.sqrt(s), n = Math.max(1, Math.ceil(dt/.011)), h = dt/n, X = o.x, Z = o.z; let x = X, z = Z; this.age += dt; this.tone = Math.min(1, this.tone+dt*(.55-.3*(1-f.stam))); this.slam = Math.max(0, this.slam-dt); this.able(); this.wall(x, z);
+    const f = this.f, o = f.o, s = f.s, OM = 3.25/Math.sqrt(s), n = Math.max(1, Math.ceil(dt/.011)), h = dt/n, X = o.x, Z = o.z; let x = X, z = Z; this.age += dt; this.tone = Math.min(1, this.tone+dt*(.55-.3*(1-f.stam))); this.slam = Math.max(0, this.slam-dt); this.able(); this.wall(x, z); this.apart(x, z, dt);
     for (let i = 0; i < n; i++) {
       for (const q of this.F) if (!q.on) { q.t += h/q.T; if (q.t >= 1) this.land(q); }
       if (this.wait > 0) this.wait -= h; if (this.stuck > 0) this.stuck -= h; const kx = x+this.vx/OM, kz = z+this.vz/OM, d = this.under(kx, kz), r = .105*s*(.5+.5*this.tone); this.out = d-r; const sx = P2[0], sz = P2[1];
@@ -80,6 +80,9 @@ export class Balance {
     const C = this.C, me = this.f, T = C.g.time; if (v < .8 || this.see > T) return; const hit = (q, V) => { const dx = q.x-x, dz = q.z-z, a = dx*ux+dz*uz, d = Math.hypot(dx, dz); if (d > .52 || a < .1 || Math.abs((q.y ?? 0)-(me.o.y ?? 0)) > 1) return false; this.see = T+.5; const F = C.of(V); if (!F.up || F === me || F.grip) return false; const k = clamp(v*.42, .3, 1.5); F.bal.push(ux*k, uz*k, { wait:.09 }); if (!F.me) { F.o.busy = Math.max(F.o.busy || 0, T+.5); F.stun = Math.max(F.stun, .25); F.o.mood = 1; } this.vx *= .6; this.vz *= .6; C.play('grab', F, .5); C.leaned?.(me, F, v); return true; };
     if (!me.me && C.me.up && hit(C.g.player, 'player')) return; for (const p of C.g.people.near) if (p !== me.o && !p.gone && !p.rag && !p.frozen && !p.inCar && hit(p, p)) return;
   }
+  /** two bodies are never in the same place */
+  apart(x, z, dt) { const C = this.C, me = this.f; if (me.grip) return; if (!me.me && C.me.up) this.away(C.g.player, x, z, dt); for (const p of C.g.people.near) if (p !== me.o && !p.gone && !p.rag && !p.frozen && !p.inCar) this.away(p, x, z, dt); }
+  away(q, x, z, dt) { const dx = x-q.x, dz = z-q.z, d2 = dx*dx+dz*dz; if (d2 > .194 || d2 < 1e-6) return; const d = Math.sqrt(d2), k = (.44-d)*34*dt/d; this.vx += dx*k; this.vz += dz*k; }
   /** the body meets something hard with v metres per second */
   crash(H, v) { if (v < .55 || this.slam > 0) return; this.slam = .35; if (this.C.slammed(this.f, H, v)) this.stop(); }
   fall() { const v = this.trip; this.trip = false; this.stop(); this.C.tumble(this.f, this.vx, this.vz, { trip:v, tone:this.tone }); }
