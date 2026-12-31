@@ -3,8 +3,8 @@ import { THREE, U, Q, V, GRADE } from './shared.js';
 import { multi } from './multi.js';
 import { clamp } from '../core/util.js';
 export const PRESETS = {
-  low:    { scale:.72, msaa:0, shadow:[1024,1024,0], cascades:2, ao:0, bloom:1, mblur:0, aniso:2, tex:256, crowd:260, traffic:16, view:1300, detail:.55, grass:0, interiors:false, relief:0, sharpen:.35, near:34 },
-  medium: { scale:.9,  msaa:0, shadow:[1536,1536,1024], cascades:3, ao:1, bloom:1, mblur:0, aniso:4, tex:512, crowd:600, traffic:26, view:1900, detail:.8, grass:.5, interiors:true, relief:10, sharpen:.3, near:42 },
+  low:    { scale:.72, msaa:0, taa:1, shadow:[1024,1024,0], cascades:2, ao:0, bloom:1, mblur:0, aniso:2, tex:256, crowd:260, traffic:16, view:1300, detail:.55, grass:0, interiors:false, relief:0, sharpen:.35, near:34 },
+  medium: { scale:.9,  msaa:0, taa:1, shadow:[1536,1536,1024], cascades:3, ao:1, bloom:1, mblur:0, aniso:4, tex:512, crowd:600, traffic:26, view:1900, detail:.8, grass:.5, interiors:true, relief:10, sharpen:.3, near:42 },
   high:   { scale:1,   msaa:4, shadow:[2048,2048,2048], cascades:3, ao:1, bloom:1, mblur:1, aniso:8, tex:512, crowd:1200, traffic:36, view:2600, detail:1, grass:1, interiors:true, relief:14, sharpen:.2, near:48 },
   ultra:  { scale:1.25,msaa:4, shadow:[4096,3072,2048], cascades:3, ao:2, bloom:1, mblur:1, aniso:16, tex:512, crowd:2400, traffic:48, view:3200, detail:1.3, grass:1.4, interiors:true, relief:22, sharpen:.15, near:56 },
 };
@@ -50,23 +50,26 @@ export class Renderer {
        #endif
        c+=texture(tB,u).rgb*uBloom; c=grade(c,vUv); c+=(fract(sin(dot(gl_FragCoord.xy+uTm*61.,vec2(12.9898,78.233)))*43758.5453)-.5)*.006; o=vec4(c,1.); }`,
       { ...D, tLu:V.tLu, uEye:V.uEye, uExp:V.uExp, uFade:V.uFade, uG:V.uG, uG2:V.uG2, tC:{value:null}, tAO:{value:null}, tB:{value:null}, uAOk:{value:.9}, uBloom:{value:.06}, uTm:{value:0}, uMB:{value:0}, uRe:{value:new THREE.Matrix4()} }, { ...(this.q.ao ? { AO:1 } : {}), ...(this.q.mblur ? { MB:1 } : {}) });
-    this.mOut = pass(`uniform sampler2D t; uniform vec2 px; uniform float sh; float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
-      #ifdef FX
-      vec3 cr(vec2 u){ vec2 p=u/px,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)*px,a=(c-1.)*px,b=(c+2.)*px; float k=w.x*w0.y,l=w0.x*w.y,n=w.x*w.y,q=w3.x*w.y,r=w.x*w3.y; return max((texture(t,vec2(m.x,a.y)).rgb*k+texture(t,vec2(a.x,m.y)).rgb*l+texture(t,m).rgb*n+texture(t,vec2(b.x,m.y)).rgb*q+texture(t,vec2(m.x,b.y)).rgb*r)/(k+l+n+q+r),0.); }   // enlarges without the softness of the linear filter
-      #endif
-      void main(){ vec3 n=texture(t,vUv+vec2(0.,-px.y)).rgb,s=texture(t,vUv+vec2(0.,px.y)).rgb,w=texture(t,vUv+vec2(-px.x,0.)).rgb,ee=texture(t,vUv+vec2(px.x,0.)).rgb;
-      #ifdef FX
-       vec3 m=cr(vUv); vec3 nw=texture(t,vUv+vec2(-1.,-1.)*px).rgb,ne=texture(t,vUv+vec2(1.,-1.)*px).rgb,sw=texture(t,vUv+vec2(-1.,1.)*px).rgb,se=texture(t,vUv+vec2(1.,1.)*px).rgb; float a=L(nw),b=L(ne),c=L(sw),d=L(se),e=L(m),mn=min(e,min(min(a,b),min(c,d))),mx=max(e,max(max(a,b),max(c,d)));
-       if(mx-mn>max(.035,mx*.09)){ vec2 dir=vec2(-((a+b)-(c+d)),((a+c)-(b+d))); float rd=max((a+b+c+d)*.03125,.0078125),rc=1./(min(abs(dir.x),abs(dir.y))+rd); dir=clamp(dir*rc,-8.,8.)*px; vec3 A=.5*(texture(t,vUv+dir*(1./3.-.5)).rgb+texture(t,vUv+dir*(2./3.-.5)).rgb),B=A*.5+.25*(texture(t,vUv+dir*-.5).rgb+texture(t,vUv+dir*.5).rgb); float lb=L(B),h=L(n),i=L(s),j=L(w),k=L(ee);
-        m=mix((lb<mn||lb>mx)?A:B,m,smoothstep(.02,.10,max(max(min(e-h,e-i),min(e-j,e-k)),max(min(h-e,i-e),min(j-e,k-e))))); }   // strokes one pixel wide (letters, wires) are no steps: they stay as they are
-      #else
-       vec3 m=texture(t,vUv).rgb;
-      #endif
-       vec3 lo=min(m,min(min(n,s),min(w,ee))),hi=max(m,max(max(n,s),max(w,ee))); vec3 r=m+(m*4.-n-s-w-ee)*sh; m=clamp(r,lo-.02,hi+.02); o=vec4(m,1.); }`, { t:{value:null}, px:{value:new THREE.Vector2()}, sh:{value:.2} }, this.q.msaa ? {} : { FX:1 });
+    // Small presets: the picture is drawn at a lower size, each time shifted by a part of a pixel, and the frames are gathered into one picture of full size (`hist`): smooth edges, no specks, no flicker.
+    // Where a point was in the last picture comes from the depth (the world stands still) or, close to the eye, from the same place on the screen (the hero, the car one sits in); what no longer fits its surroundings is thrown away.
+    this.mTaa = this.q.taa ? pass(`uniform sampler2D t,h,tDepth; uniform vec4 uS; uniform vec2 uJ,uO,uNF; uniform mat4 uRe; uniform float uN;
+      vec3 yc(vec3 c){ return vec3(dot(c,vec3(.25,.5,.25)),.5*(c.r-c.b),dot(c,vec3(-.25,.5,-.25))); } vec3 rgb(vec3 c){ float a=c.x-c.z; return vec3(a+c.y,c.x+c.z,a-c.y); }
+      vec4 cr(vec2 u){ vec2 p=u/uO,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,m=(c+w2/w)*uO,a=(c-1.)*uO,b=(c+2.)*uO; float k=w.x*w0.y,l=w0.x*w.y,n=w.x*w.y,q=w3.x*w.y,r=w.x*w3.y; vec4 M=texture(h,m); return vec4(max((texture(h,vec2(m.x,a.y)).rgb*k+texture(h,vec2(a.x,m.y)).rgb*l+M.rgb*n+texture(h,vec2(b.x,m.y)).rgb*q+texture(h,vec2(m.x,b.y)).rgb*r)/(k+l+n+q+r),0.),M.a); }
+      void main(){ vec2 q=vUv*uS.xy-uJ,c=floor(q)+.5,zc=c; ivec2 g0=ivec2(c),m=ivec2(uS.xy)-1; vec3 a=vec3(0.),b=a,s=a; float ws=0.,z=1.;
+       for(int i=0;i<9;i++){ ivec2 g=ivec2(i%3-1,i/3-1),k=clamp(g0+g,ivec2(0),m); vec3 v=yc(texelFetch(t,k,0).rgb); vec2 d=c+vec2(g)-q; float w=exp(-2.6*dot(d,d)),y=texelFetch(tDepth,k,0).r; s+=v*w; ws+=w; a+=v; b+=v*v; if(y<z){ z=y; zc=c+vec2(g); } }
+       s/=ws; a/=9.; b=sqrt(max(b/9.-a*a,0.)); vec2 d=(c-q)/(uO*uS.xy); float wc=exp(-1.1*dot(d,d));   // how near this frame hit the middle of the pixel
+       vec2 uz=(zc+uJ)*uS.zw; vec4 r=uRe*vec4(vec3(uz,z)*2.-1.,1.); vec2 v=uz-(r.xy/r.w*.5+.5),u=vUv-v; float mv=length(v/uO);
+       vec4 H=cr(u); vec3 y=yc(H.rgb); float n=u.x<0.||u.y<0.||u.x>1.||u.y>1.?0.:H.a;
+       if(mv>.3&&uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x))<14.){ vec4 G=texture(h,vUv); vec3 k=yc(G.rgb); if(dot(abs(k-a),vec3(1.))*1.4+.008<dot(abs(y-a),vec3(1.))){ y=k; n=G.a; mv=0.; } }
+       vec3 e=b*mix(2.2,1.15,clamp(mv*.7,0.,1.))+.003,o1=y-a,k=abs(o1)/e; float f=max(k.x,max(k.y,k.z)); if(f>1.){ vec3 w=a+o1/f; n/=1.+length(y-w)*14.; y=w; }
+       o=vec4(rgb((y*n+s*wc)/(n+wc)),min(n+wc,uN)); }`, { t:{value:null}, h:{value:null}, tDepth:V.tDepth, uNF:V.uNF, uS:{value:new THREE.Vector4()}, uJ:V.uJit, uO:{value:new THREE.Vector2()}, uRe:this.mFinal.uniforms.uRe, uN:{value:12} }) : null;
+    this.mOut = pass(`uniform sampler2D t; uniform vec2 px; uniform float sh;
+      void main(){ vec3 m=texture(t,vUv).rgb,n=texture(t,vUv+vec2(0.,-px.y)).rgb,s=texture(t,vUv+vec2(0.,px.y)).rgb,w=texture(t,vUv+vec2(-px.x,0.)).rgb,e=texture(t,vUv+vec2(px.x,0.)).rgb,lo=min(m,min(min(n,s),min(w,e))),hi=max(m,max(max(n,s),max(w,e)));
+       o=vec4(clamp(m+(m*4.-n-s-w-e)*sh,lo-.02,hi+.02),1.); }`, { t:{value:null}, px:{value:new THREE.Vector2()}, sh:{value:.2} });
   }
   resize() {
     const w = Math.max(2, this.canvas.clientWidth || innerWidth), h = Math.max(2, this.canvas.clientHeight || innerHeight), dpr = Math.min(window.devicePixelRatio || 1, 2), cap = Math.min(1, 1440 / (h * dpr)); this.cw = w; this.ch = h;
-    const ow = Math.round(w * dpr * cap), oh = Math.round(h * dpr * cap); this.r.setSize(ow, oh, false); this.ow = ow; this.oh = oh; const k = Math.min(1.5, this.q.scale) * this.dyn, W = Math.max(64, Math.round(ow * k)), H = Math.max(64, Math.round(oh * k)); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.W === W && this.H === H) return; this.W = W; this.H = H; U.uRes.value.set(W, H);
+    const ow = Math.round(w * dpr * cap), oh = Math.round(h * dpr * cap); if (this.ow !== ow || this.oh !== oh) { this.r.setSize(ow, oh, false); this.hist?.forEach(t => t.dispose()); this.hist = this.q.taa ? [0,1].map(() => new THREE.WebGLRenderTarget(ow, oh, { type:THREE.HalfFloatType, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, generateMipmaps:false })) : null; this.first = true; } this.ow = ow; this.oh = oh; const k = Math.min(1.5, this.q.scale) * this.dyn, W = Math.max(64, Math.round(ow * k)), H = Math.max(64, Math.round(oh * k)); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (this.W === W && this.H === H) return; this.W = W; this.H = H; U.uRes.value.set(W, H);
     for (const k2 of ['rt','ao1','ao2','ldr']) this[k2]?.dispose(); this.bl?.forEach(b => b.dispose());
     const HF = THREE.HalfFloatType, o = { type:HF, minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:false, generateMipmaps:false };
     const d = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.NearestFilter; this.rt = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer:true, depthTexture:d, samples:this.q.msaa });
@@ -91,20 +94,29 @@ export class Renderer {
   fs(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.fsScene, this.fsCam); }
   render(dt, time, focus) {
     const r = this.r, cam = this.cam; r.info.reset(); this.pieces = 0; this.tick = (this.tick || 0)+1; cam.updateMatrixWorld(); this.updateShadows(focus || cam.position, this.first); U.uCam.value.copy(cam.position); this.scene.fog.color.setRGB(...U.uFogCol.value.toArray()); this.scene.fog.density = U.uFogD.value;
-    r.shadowMap.enabled = true; r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam); r.shadowMap.enabled = false; this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
+    r.shadowMap.enabled = true; r.setRenderTarget(this.rt); r.clear(); this.shift(cam, 1); r.render(this.scene, cam); this.shift(cam, 0); r.shadowMap.enabled = false; this.calls = r.info.render.calls; this.tris = r.info.render.triangles;
     const D = this.D, t = Math.tan(cam.fov*Math.PI/360); D.tDepth.value = this.rt.depthTexture; D.uProj.value.set(t*cam.aspect, t, 0, 0); D.uNF.value.set(cam.near, cam.far);
     if (this.q.ao) { this.mAO.uniforms.uPx.value.set(1/this.W, 1/this.H); this.fs(this.mAO, this.ao1); this.mAOb.uniforms.t.value = this.ao1.texture; this.mAOb.uniforms.d.value.set(2/this.W, 0); this.fs(this.mAOb, this.ao2); this.mAOb.uniforms.t.value = this.ao2.texture; this.mAOb.uniforms.d.value.set(0, 2/this.H); this.fs(this.mAOb, this.ao1); }
     let src = this.rt.texture, sw = this.W, sh = this.H; const n = this.bl.length / 2; for (let i = 0; i < n; i++) { const d = this.bl[i*2], u = this.mDown.uniforms; u.t.value = src; u.px.value.set(1/sw, 1/sh); u.th.value = i ? 0 : 1.15 / this.exposure; this.fs(this.mDown, d); src = d.texture; sw = d.width; sh = d.height; }
     let up = this.bl[(n-1)*2]; for (let i = n - 2; i >= 0; i--) { const d = this.bl[i*2+1], u = this.mUp.uniforms; u.t.value = up.texture; u.hi.value = this.bl[i*2].texture; u.px.value.set(.5/up.width, .5/up.height); u.k.value = .85; this.fs(this.mUp, d); up = d; }
     { const q = this.mLum.uniforms; this.lum.reverse(); q.t.value = this.rt.texture; q.old.value = this.lum[1].texture; q.k.value = this.first ? 1 : 1-Math.exp(-Math.min(dt, .1)*1.5); q.sd.value = this.first ? 0 : (this.frame*72)%4096; this.fs(this.mLum, this.lum[0]); }
     const u = this.mFinal.uniforms, g = this.grade; u.tLu.value = this.lum[0].texture; this.curVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.tC.value = this.rt.texture; u.tAO.value = this.ao1?.texture; u.tB.value = up.texture; u.uExp.value = this.exposure; u.uTm.value = time % 100; u.uFade.value = this.fade; u.uG.value.set(g.sat, g.con, g.warm, g.vig); u.uG2.value.set(g.hurt, g.drunk, g.mono, 0); u.uRe.value.copy(this.curVP).invert().premultiply(this.first ? this.curVP : this.prevVP); u.uMB.value = this.first || this.noBlur ? 0 : clamp(.022 / Math.max(dt, .004), 0, 1.6) * this.q.mblur * (this.blurK ?? 1); this.prevVP.copy(this.curVP);
-    this.fs(this.mFinal, this.ldr); this.mOut.uniforms.t.value = this.ldr.texture; this.mOut.uniforms.px.value.set(1/this.W, 1/this.H); this.mOut.uniforms.sh.value = this.q.sharpen; this.fs(this.mOut, null); if (Q.crisp) this.over(); this.first = false;
+    this.fs(this.mFinal, this.ldr); let pic = this.ldr, pw = this.W, ph = this.H;
+    if (this.mTaa) { const T = this.mTaa.uniforms, [a, b] = this.hist.reverse(); T.t.value = this.ldr.texture; T.h.value = b.texture; T.uS.value.set(this.W, this.H, 1/this.W, 1/this.H); T.uO.value.set(1/this.ow, 1/this.oh); T.uN.value = this.rain ? 4 : 12; if (this.first) { r.setRenderTarget(b); r.clear(); } this.fs(this.mTaa, a); pic = a; pw = this.ow; ph = this.oh; }
+    this.mOut.uniforms.t.value = pic.texture; this.mOut.uniforms.px.value.set(1/pw, 1/ph); this.mOut.uniforms.sh.value = this.q.sharpen; this.fs(this.mOut, null); if (Q.crisp) this.over(); this.first = false;
+  }
+  /** shifts the picture by a part of a pixel, another one each frame (Halton 2, 3); the longer the row, the smaller the picture is drawn */
+  shift(cam, on) {
+    const j = V.uJit.value; if (!this.mTaa) return; const e = cam.projectionMatrix.elements; if (!on) { [e[8], e[9]] = this.e89; return; } this.e89 = [e[8], e[9]]; const n = clamp(Math.round(8*(this.oh/this.H)**2), 8, 32), H = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f*(i%b); i = Math.floor(i/b); } return r; }, i = this.tick%n+1;
+    j.set(H(i, 2)-.5, H(i, 3)-.5); e[8] += 2*j.x/this.W; e[9] += 2*j.y/this.H;
   }
   /** letters of signs: drawn on the finished picture at its full size, however small the picture of the world is drawn (layer 5, `crisp` in signs.js); hidden by what the depth of the world says */
   over() {
     const r = this.r, s = this.scene, c = this.cam, i = r.info.render, n = i.calls, t = i.triangles; if (this.noOver) return; V.uOut.value.set(this.W, this.H, 1/this.ow, 1/this.oh); for (const l of [...this.sun, this.spot, ...this.points]) l.layers.enable(5);
     r.autoClear = false; s.matrixWorldAutoUpdate = false; c.layers.set(5); r.render(s, c); c.layers.set(0); s.matrixWorldAutoUpdate = true; r.autoClear = true; this.calls += i.calls-n; this.tris += i.triangles-t;
   }
+  /** one picture for tests: as many frames as it takes to gather it */
+  still(time, at) { this.first = true; for (let i = 0; i < (this.mTaa ? this.stills || 5 : 1); i++) this.render(i ? .001 : .016, time, at); }
   /** keep the frame rate: draw at a slightly lower resolution when the graphics card cannot follow, go back up when there is room.
    *  A step up that turned out too heavy is not tried again for a while. */
   adapt(ms, target) {
