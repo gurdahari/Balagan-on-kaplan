@@ -5,7 +5,6 @@ import { THREE, U, Q, V, GRADE, std } from '../render/shared.js';
 import { hash, loadJSON, loadBitmap, clamp } from '../core/util.js';
 import { KINDS, PAL, NEON, LOOK } from '../../data/shops.js';
 import { BRANDS } from '../../data/brands.js';
-import { FRONTS } from '../../data/fronts.js';
 import { PAPER, BIG, WORD, GLOW, CHALK } from '../../data/windows.js';
 import { HOURS, SHABBAT } from '../../data/rooms.js';
 let A = null, tex = null, L = null, texL = null, X = null; const M = {};                // L = marks of the real brands: one picture, colour and distance to the edge (tools/signs/mark.py); X = sheets of the logos of single shops (tools/signs/sheet.py), each loaded only while one of its boards is in view
@@ -29,7 +28,7 @@ const LOGO = { all:{}, blank:null,                                            //
     const half = (Q.detail ?? 1) < .6, j = X.sheets[name]; loadBitmap(`assets/tex/${/\d_/.test(name) ? 'q/' : 'logos_'}${name}.webp`, half ? { resizeWidth:j.w/2, resizeHeight:j.h/2, resizeQuality:'high' } : undefined).then(b => { const t = new THREE.Texture(b); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; o.u.value = t; o.on = 2; }).catch(e => { console.warn('logos', name, e); o.on = 3; }); } };
 /** the look of a real shop, or null: u = { he, en, real } */
 const looks = new Map();
-export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : street(u) || FRONTS.of(u.he, u.en); looks.set(k, r); } return BRANDS.real ? r : null; }
+export function look(u) { if (!u.real) return null; const k = u.he+'|'+u.en; let r = looks.get(k); if (r === undefined) { const id = BRANDS.of(u.he, u.en); r = id ? { id, ...BRANDS.list[id] } : street(u); looks.set(k, r); } return BRANDS.real ? r : null; }
 /** names on the signs: with BRANDS.real = false a real brand gets its invented name */
 export const names = u => { if (BRANDS.real || !u.real) return u; const p = BRANDS.list[BRANDS.of(u.he, u.en)]?.plain; return p ? { ...u, he:p[0], en:p[1] } : u; };
 const FAT = { bellefair:.10, amatic:.10, gveret:.11, solitreo:.09, assistant:.08, miriam:.05, frank:.03, karantina:.02 };   // thin fonts get thicker letters

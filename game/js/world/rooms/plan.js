@@ -74,7 +74,7 @@ export class Plan {
     if (!best) return null; const { o, w, d, nx, nz } = best, yaw = Math.atan2(nx, nz); return { yaw, c:Math.cos(yaw), s:Math.sin(yaw), x:o[0], z:o[1], w, d, want:d, h:clamp(B.fh-.28, 2.6, 3.3), y:B.y0+B.gf+(n-1)*B.fh+.02, holes:[], nx, nz };
   }
   /** edges of the house seen from the middle of a front: [u0, v0, u1, v1], u along the wall, v into the house */
-  edges(B, x, z, nx, nz) { const out = []; for (const R of B.rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i+1)%R.length], U = p => (p[0]-x)*nz-(p[1]-z)*nx, V = p => -(p[0]-x)*nx-(p[1]-z)*nz; out.push([U(a), V(a), U(b), V(b)]); } return out; }
+  edges(B, x, z, nx, nz) { const out = []; for (const R of B.arc ? [B.arc.core, ...B.rings.slice(1)] : B.rings) for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i+1)%R.length], U = p => (p[0]-x)*nz-(p[1]-z)*nx, V = p => -(p[0]-x)*nx-(p[1]-z)*nz; out.push([U(a), V(a), U(b), V(b)]); } return out; }
   /** how deep a room between x0 and x1 can be */
   reach(L, x0, x1, skin = .12) { let m = 40; const e = .03; for (const [a, b, c, d] of L) { let t0 = 0, t1 = 1; const du = c-a; if (Math.abs(du) < 1e-6) { if (a < x0+e || a > x1-e) continue; } else { const p = (x0+e-a)/du, q = (x1-e-a)/du; t0 = Math.max(0, Math.min(p, q)); t1 = Math.min(1, Math.max(p, q)); if (t0 >= t1) continue; } const v0 = b+(d-b)*t0, v1 = b+(d-b)*t1, lo = Math.min(v0, v1), up = Math.max(v0, v1); if (up < skin) continue; m = Math.min(m, Math.max(0, lo)); } return m; }
 }
