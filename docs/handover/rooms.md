@@ -14,10 +14,13 @@ How it works, tools, tests and all kinds: `docs/ROOMS.md`.
 - Offices: about 500 lobbies, lift, floors with people at work, the guard and the ways past him, the desk upstairs (`data/desk.js`: water, wifi, a CV, the management comes out), people at desks who answer what is said to them, real tenants on the boards.
 - Institutions: 65 of 89 houses in the play area (school 13, synagogue 23, scouts 1, community 3, health fund 6, post 2, counter 11, library 1, theatre 3, museum 2). The other 24 stand in houses without a free bay of at least 18 m² (counters 13 m²); there nothing changed.
 - Every hour has its life: 35 kinds of happenings, the people come from the street, take part, go out together and talk about it (`data/hours.js`, `rooms/hours.js`, `data/dialogue/threads_places.js`).
-- `node tools/rooms/walk.mjs` (no browser): WALKN doors of real shops in and out. In the game (`tools/test/scripts/shopdoors.js`): not repeated since the brands came in.
+- `node tools/rooms/walk.mjs` (no browser): 2,823 of 2,826 doors of real shops in and out on the map of 31 Dec, 07:43 (centre and the strip along the sea). Shut for the player: fish shop 1275073 in the Carmel market (its floor is .5 m over the lane and no step is built, the ground there is lower than `city.T` says), wine bar 1438049, gym 322263. In the game (`tools/test/scripts/shopdoors.js`): not repeated since the brands came in.
 - `g.rooms.where(p)` = plain name of the place, the work and what is on just now, for whoever chooses words.
 - Open door leaves thin out before the lens (`leaf()` in `mat.js`; a leaf that never moves has number 11).
 - Garden walls open in front of institutions (`lanes` in `world/maker.js`, `parts()` in `world/ground.js`; two ways that cross the border of a quarter are in `data/home.js`).
+
+- `node tools/test/feet.mjs`, before the strip along the sea came in: 0 of 10,371 people too high, 9 stood through something solid, 1 in an object.
+- Happenings played from beginning to end in the game without a browser window: 12 of 34, nobody stuck. The other 22 are not played yet.
 
 **Open**
 - Recipe rooms in the browser: joints of the new surfaces (`mat.js`, layers 32 to 38), letters on the boards, marks on the counters, evening light and frame time have not been seen yet.
