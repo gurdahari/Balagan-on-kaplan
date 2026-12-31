@@ -4,8 +4,8 @@ import { rng, hash } from '../core/util.js';
 import { worldMaterial } from './ground.js';
 import { GR } from '../phys/world.js';
 import { BRK } from '../fx/breakables.js';
-import { SCULPT, REAL } from './sculptures.js';
 import { Street } from './street.js';
+import { SCULPT, REAL } from './sculptures.js';
 import { Buildings } from './buildings.js';
 import { FRONT as SHOPFRONT } from './rooms/plan.js';
 /** share of the shops of a kind with a fridge and with an ice cream chest outside */

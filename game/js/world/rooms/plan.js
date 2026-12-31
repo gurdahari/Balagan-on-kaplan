@@ -3,21 +3,22 @@
 import { Buildings } from '../buildings.js';
 import { hash, clamp } from '../../core/util.js';
 import { SIZE } from '../../../data/rooms.js';
+import { front } from '../places.js';
 const on = Buildings.on;
 /** sides and lid of the painted room, they reach a little farther to the street than the rest */
 const HULL = (y, z) => [-1.8,-.1,-2.9, -1.585,3.4,z, 1.585,-.1,-2.9, 1.8,3.4,z, -1.8,y,-2.9, 1.8,3.4,z];
 /** fronts of the kit (tools/facades/kit_door.py), metres of the module: z = back of the frame, doors [x of the hinge, x of the free edge, top, z of the leaf], panes [x0,y0,x1,y1], bars [x0,y0,x1,y1] of the frame that need a back, out = boxes of the painted room and the door leaf that make place for the real ones */
-export const FRONT = {
+export const FRONT = new Proxy({
   shop_glass_a:{ z:-.128, H:2.62, col:'#4a4c4e', doors:[[1.451, .486, 2.076, -.112]], pull:.095, panes:[[-1.455,.445,-.515,2.575],[-.485,.445,.438,2.575],[.486,2.125,1.451,2.575]], bars:[[-1.5,0,-1.455,2.62],[-1.455,2.575,1.455,2.62],[-1.455,0,.438,.445],[.438,0,.486,2.575],[1.451,0,1.5,2.62],[.486,2.076,1.451,2.125],[-.515,.445,-.485,2.575]], out:[-1.8,-.05,-2.8, 1.8,3.4,-.121, ...HULL(2.70,-.105), .47,.025,-.17, 1.468,2.092,.03] },
   shop_glass_b:{ z:-.128, H:2.72, col:'#8d8d88', doors:[[-.537,-.003,2.156,-.112],[.537,.003,2.156,-.112]], pull:.072, panes:[[-1.46,.14,-.58,2.68],[.58,.14,1.46,2.68],[-.54,2.20,.54,2.68]], bars:[[-1.5,0,-1.46,2.72],[-1.46,2.68,1.46,2.72],[-1.46,0,-.58,.14],[.58,0,1.46,.14],[-.58,0,-.54,2.68],[.54,0,.58,2.68],[1.46,0,1.5,2.72],[-.54,2.156,.54,2.20]], out:[-1.8,-.05,-2.8, 1.8,3.4,-.121, ...HULL(2.80,-.105), -.545,.025,-.17, .545,2.172,.03] },
   shop_wood:{ z:-.118, H:2.60, col:'#5a3c26', wood:true, doors:[[-.486,.446,2.096,-.102]], pull:.08, panes:[[-1.5,.65,-.57,2.10],[.53,.65,1.5,2.10],[-1.5,2.155,1.5,2.54]], bars:[[-1.5,0,-.55,.65],[.51,0,1.5,.65],[-.55,0,-.486,2.6],[.446,0,.51,2.6],[-1.5,2.10,1.5,2.155],[-1.5,2.54,1.5,2.60],[-1.05,.65,-1.01,2.10],[1.0,.65,1.04,2.10]], out:[-1.8,-.05,-2.8, 1.8,3.4,-.111, ...HULL(2.63,-.095), -.50,.025,-.17, .462,2.112,.03] },
   // entrance of an office house: two leaves slide behind the fixed panes. ft = thickness of the wall here, hz = where the glass stops a body
   door_office:{ z:-.19, H:2.86, ft:.24, hz:[-.23,-.14], col:'#6b6e70', slide:.655, doors:[[-.74, -.055, 2.30, -.165],[.74, .055, 2.30, -.165]], panes:[[-1.36,.06,-.76,2.26],[.76,.06,1.36,2.26],[-1.41,2.46,1.41,2.75]], bars:[[-1.5,0,-1.41,2.86],[1.41,0,1.5,2.86],[-1.41,2.77,1.41,2.86],[-1.41,2.30,1.41,2.44],[-1.41,0,-.70,.05],[.70,0,1.41,.05],[-.76,.05,-.70,2.30],[.70,.05,.76,2.30]], out:[-1.8,-.05,-3.1, 1.8,3.4,-.246, -1.8,-.05,-3.1, -1.42,3.4,-.20, 1.42,-.05,-3.1, 1.8,3.4,-.20, -1.8,2.78,-3.1, 1.8,3.4,-.20, -.745,.024,-.186, .745,2.305,-.142] }
-};
+}, { get:(t, k) => t[k] || front(k)?.F });   // fronts of real places come from their recipes
 // the same front of glass with another painted room behind it: food over a counter, goods on white shelves
 FRONT.shop_glass_f = { ...FRONT.shop_glass_b, col:'#26282a' }; FRONT.shop_glass_c = FRONT.shop_glass_f; FRONT.shop_glass_m = FRONT.shop_glass_e = { ...FRONT.shop_glass_b, col:'#d3d4d2' };
 /** boxes of the painted room alone, for fronts whose painted room reaches into the real one of a neighbour around the corner */
-export const hull = n => FRONT[n].out.slice(0, 24);
+export const hull = n => FRONT[n].out.slice(0, FRONT[n].place ? 6 : 24);
 /** does the painted room behind gate G reach into the room of plan p? */
 export const reaches = (p, G) => { const a = [], yaw = Math.atan2(G.nx, G.nz), c = Math.cos(yaw), s = Math.sin(yaw); for (const u of [-1.55, 0, 1.55]) for (const v of [-.2, -1.4, -2.75]) a.push(into(p, G.x+u*c+v*s, p.y, G.z-u*s+v*c)); return a.some(q => Math.abs(q[0]) < p.w/2+.05 && q[2] < 0 && q[2] > -p.d-.05); };
 /** frames of the front, painted per shop (facades.js uses the same list) */
