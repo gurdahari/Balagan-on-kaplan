@@ -4,16 +4,19 @@ A building number 0 is looked up by its address in the city's address list."""
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import dna, gis
+# English name in tenants.txt -> mark in assets/tex/brands.webp (OFFICE in brands.py)
+MARK = {'Meta':'meta', 'Workday':'workday', 'Tenable':'tenable', 'Walmart Israel':'walmart', 'J.P. Morgan':'jpmorgan', 'Okta':'okta', 'Google':'google', 'PayPal':'paypal', 'Samsung':'samsung', 'WeWork':'wework', 'PwC Israel':'pwc', 'EY Israel':'ey', 'Deloitte Israel':'deloitte', 'KPMG Somekh Chaikin':'kpmg', 'Check Point':'checkpoint', 'Waze':'waze', 'Microsoft Reactor':'microsoft', 'Citibank':'citi', 'Akamai':'akamai'}
 txt = lambda v: re.sub(r'\s+', ' ', str(v or '')).strip()
 def main():
-    S = {}; T = []; bad = []
+    S = {}; T = []; O = {}; bad = []; at = None
     for l in open(os.path.join(HERE, 'inputs/tenants.txt'), encoding='utf-8'):
         l = l.rstrip('\n')
         if not l.strip() or l.startswith('#'): continue
         c = [x.strip() for x in l[1:].split('|')]
         if l[0] == 'S': S[int(c[0])] = [c[1], c[2]]
-        elif l[0] == 'T': c += ['']*(8-len(c)); T.append(dict(b=[int(x) for x in c[0].split()], he=c[1], en=c[2], a=c[3], ae=c[4], use=c[5], st=c[6], note=c[7], t=[]))
-        else: c += ['']*(9-len(c)); T[-1]['t'].append(dict(k=c[0], he=c[1], en=c[2], w=[c[3], c[4]], fl=c[5], st=c[6], src=[int(x) for x in c[7].split()], note=c[8]))
+        elif l[0] == 'T': c += ['']*(8-len(c)); T.append(dict(b=[int(x) for x in c[0].split()], he=c[1], en=c[2], a=c[3], ae=c[4], use=c[5], st=c[6], note=c[7], t=[])); at = T[-1]['t']
+        elif l[0] == 'H': at = O.setdefault(int(c[0]), [])
+        else: c += ['']*(9-len(c)); at.append(dict(k=c[0], he=c[1], en=c[2], w=[c[3], c[4]], fl=c[5], st=c[6], src=[int(x) for x in c[7].split()], note=c[8], m=MARK.get(c[2], '')))
     m, G = dna.city(); gid = {}
     for b in G: gid.setdefault(b['id'], b)
     H = {a['id_binyan']: a for a in gis.layer(513)}
@@ -34,7 +37,8 @@ def main():
     out += [f' {k}:{js(v)},' for k, v in S.items()]+['};', 'export const TOWERS = [']
     for t in T:
         L = t.pop('t'); t.pop('real', None); head = js(clean(t)); out.append(' '+(head[:-1]+', t:[\n'+',\n'.join('  '+js(clean(r)) for r in L)+'] },' if L else head+','))
-    out += ['];', 'export const TOWER = Object.fromEntries(TOWERS.flatMap(t => t.b.map(b => [b, t])));   // by building number', '']
+    out += ['];', '// firms in ordinary houses with a lobby: building number -> the same rows as t above', 'export const OFFICES = {']+[f' {b}:{js([clean(r) for r in L])},' for b, L in O.items() if b in gid or bad.append(b)]
+    out += ['};', 'export const TOWER = Object.fromEntries(TOWERS.flatMap(t => t.b.map(b => [b, t])));   // by building number', '']
     open(os.path.join(HERE, '../../game/data/tenants.js'), 'w', encoding='utf-8').write('\n'.join(out))
-    print('towers', len(T), 'tenants', sum(len(t.get('t', [])) for t in T) or '-', 'not found:', bad)
+    print('towers', len(T), 'tenants', sum(len(t.get('t', [])) for t in T) or '-', 'houses', len(O), 'not found:', bad)
 if __name__ == '__main__': main()

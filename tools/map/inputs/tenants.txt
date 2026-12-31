@@ -1,6 +1,7 @@
 # Who sits in the office buildings (hand table for tenants.py -> ../../game/data/tenants.js). Names of companies only, no persons.
 #   S number | source | day of the report
 #   T building numbers | Hebrew | English | address he | address en | use | state | note        use: office, homes, state, hotel, site (not open yet)
+#   H building number | address: an ordinary house with a lobby, only for the list of firms there (OFFICES in tenants.js)
 #   - kind (word of WORK in game/data/citylogic.js) | Hebrew | English | what it is, Hebrew | what it is, English | floors | state | sources | note
 #   state: ok = reported there in 2025 or 2026 or on the firm's own page, old = older report, may have moved, soon = contract signed, moves in later, leaving = still there, leaves later, listed = only in the open map data of December 2026
 S 1 | Globes, Wiz leases 13 floors in Tel Aviv tower (names the tenants of tower A) | 2026-03
@@ -27,6 +28,7 @@ S 21 | city building map and Overture | 2026
 S 22 | office-hub, Regus and Spaces locations | 2025
 S 23 | Overture Maps places, release of December 2026, address compared with the city's address list | 2026-12
 S 24 | Dan Hotels, Link hotel and hub, Shaul HaMelech 39; israstar and wolt on the pizzeria Zutt | 2025-12
+S 26 | open map data (Overture, December 2026) in the houses with a lobby, chosen by eye: companies only, no law firms, no names of persons, no embassies and authorities | 2026-12
 S 25 | Time Out Tel Aviv and ias.co.il, Isrotel opens the hotel Dizengoff 99 with 122 rooms | 2026-07
 T 68715 | מגדל לנדמרק A | Landmark Tower A | אליאב אריה לובה 22 | Lova Eliav 22 | office | ok | 41 floors, fully let, about 40 per cent cyber companies
 - office_tech | מטא | Meta | רשת חברתית | social networks | | ok | 1 |
@@ -61,6 +63,8 @@ T 43834 | מגדל אלקטרה | Electra Tower | אלון יגאל 98 | Yigal A
 - law | גולדפרב גרוס זליגמן | Goldfarb Gross Seligman | משרד עורכי דין | law firm | | ok | 6 7 | contract until 2037
 - law | אגמון עם טולצ'ינסקי | Agmon with Tulchinsky | משרד עורכי דין | law firm | 46-47 | ok | 7 |
 - cowork | ריג'ס | Regus | חללי עבודה | co-working | | old | 22 |
+- office_tech | ווייז | Waze | ניווט | navigation | | listed | 26 |
+- agency | גריי | Grey | פרסום | advertising | | listed | 26 |
 T 69090 | עזריאלי טאון | Azrieli Town | בגין מנחם 146 | Menachem Begin 146 | office | ok | 36 office floors, let since 2021
 - cowork | וויוורק | WeWork | חללי עבודה | co-working | | ok | 8 10 | nine floors in 2019
 - accountants | פי.דבליו.סי ישראל | PwC Israel | רואי חשבון | accountants | | old | 10 |
@@ -70,6 +74,8 @@ T 63118 | מגדל מידטאון | Midtown Tower | בגין מנחם 144 | Mena
 - accountants | אי.ווי ישראל | EY Israel | רואי חשבון | accountants | | ok | 9 | 21 floors of its own, own entrance and six lifts
 - cowork | וויוורק | WeWork | חללי עבודה | co-working | | ok | 8 | top floors
 - hotel | פליי מידטאון | Play Midtown | מלון | hotel | | listed | 23 | address Begin 144a, tower not certain
+- cowork | מיקרוסופט ריאקטור | Microsoft Reactor | מרחב למפתחים | space for developers | | listed | 26 |
+- accountants | אקאונטנט | AccountNet | חשבונאות ברשת | bookkeeping online | | listed | 26 |
 T 68235 15640 | מגדלי המגורים מידטאון | Midtown Residences | בגין מנחם 144 | Menachem Begin 144 | homes | ok |
 T 19141 | המגדל המשולש | Azrieli Triangular Tower | בגין מנחם 132 | Menachem Begin 132 | office | ok |
 - office_tech | ראפיד | Rapyd | תשלומים | payments | | old | 12 | eight floors by the contract of 2021
@@ -86,6 +92,9 @@ T 5599 | מגדל המילניום | Millennium Tower | הארבעה 17 | HaArba
 - accountants | קיי.פי.אם.ג'י סומך חייקין | KPMG Somekh Chaikin | רואי חשבון | accountants | | ok | 15 |
 T 5571 | בית פלטינום | Platinum House | הארבעה 21 | HaArbaa 21 | office | ok | no list of tenants found
 T 44261 64718 | מגדלי הארבעה | HaArbaa Towers | הארבעה 28 | HaArbaa 28 | office | ok | no list of tenants found; restaurants on floor 14 of both
+- architects | קבוצת חג'ג' | Hagag Group | ייזום נדל"ן | property development | | listed | 26 | builder of the towers
+- startup | פרימטר 81 | Perimeter 81 | סייבר | cyber security | | old | 26 | bought by Check Point in 2023
+- agency | אנגורה מדיה | Angora Media | מדיה דיגיטלית | digital media | | listed | 26 |
 T 65475 | מגדל המוזיאון | Museum Tower | ברקוביץ 4 | Berkovich 4 | office | ok |
 - law | שבולת | Shibolet | משרד עורכי דין | law firm | | ok | 7 |
 T 24256 | בית אמריקה | America House | שאול המלך 35 | Shaul HaMelech 35 | office | ok | 13 floors
@@ -139,3 +148,70 @@ T 0 | מלון ויטל | Vital Hotel | ויצמן 14 | Weizmann 14 | hotel | li
 - hotel | מלון ויטל | Vital Hotel | מלון | hotel | | listed | 23 |
 T 0 | מלון אופיר | Ophir Hotel | דיזנגוף 43 | Dizengoff 43 | hotel | listed | 
 - hotel | מלון אופיר | Ophir Hotel | מלון | hotel | | listed | 23 |
+H 7510 | הארבעה 21
+- insurance | סיטיבנק | Citibank | בנק | bank | | listed | 26 |
+H 16797 | יגאל אלון 94
+- office_tech | מרצדס-בנץ, מרכז פיתוח | Mercedes-Benz R&D | פיתוח לכלי רכב | car software | | listed | 26 |
+- insurance | קולמקס | Colmex | מסחר בשוק ההון | trading | | listed | 26 |
+- cowork | ווי-ביז | WeBiz | חללי עבודה | co-working | | listed | 26 |
+H 16780 | יגאל אלון 94
+- agency | אפקו | APCO Worldwide | יחסי ציבור | public relations | | listed | 26 |
+- agency | אורתרא | Ortra | כנסים ותיירות | congresses and travel | | listed | 26 |
+- cowork | אלון ביזנס סנטר | Alon Business Center | חללי עבודה | co-working | | listed | 26 |
+H 15643 | בגין מנחם 156
+- agency | מצדה טורס | Mazada Tours | סוכנות נסיעות | travel agency | 25 | listed | 26 |
+- agency | פגסוס | Pegasus Tours | סוכנות נסיעות | travel agency | | listed | 26 |
+H 26114 | בגין מנחם 53
+- cowork | דה האב תל אביב | The Hub Tel Aviv | חללי עבודה | co-working | | listed | 26 |
+- cowork | גלא | GLA | משרדי בוטיק להשכרה | small offices for rent | | listed | 26 |
+H 31064 | קפלן 2
+- startup | גסטי | Guesty | ניהול דירות נופש | software for holiday flats | | listed | 26 |
+- architects | HQ אדריכלים | HQ Architects | אדריכלות | architects | | listed | 26 |
+H 43895 | תוצרת הארץ 8
+- office_tech | אקמאי | Akamai | תשתיות אינטרנט | internet infrastructure | | listed | 26 |
+H 10038 | בגין מנחם 82
+- insurance | מיקא | Mika Insurance | סוכנות לביטוח | insurance agency | | listed | 26 |
+H 9804 | בגין מנחם 82
+- agency | רימון טורס | Rimon Tours | סוכנות נסיעות | travel agency | | listed | 26 |
+- agency | בון וויאג' | Bon Voyage | סוכנות נסיעות | travel agency | | listed | 26 |
+H 19187 | שפע טל 8
+- insurance | אס קיוב, קבוצת IBI | S Cube, IBI group | שוק ההון | capital market | | listed | 26 |
+H 66705 | קרליבך 14
+- accountants | פרסייס | Precise | ניהול כספים | financial management | | listed | 26 |
+H 66702 | החשמונאים 91
+- insurance | ביטוח חקלאי | Bituach Haklai | סוכנות לביטוח | insurance agency | | listed | 26 |
+- agency | קסטה | Cassetta | הפקת סרטונים | video production | | listed | 26 |
+H 66703 | החשמונאים 91
+- insurance | משקי הקיבוצים | Mishkei HaKibbutzim | רכש וביטוח | purchasing and insurance | | listed | 26 |
+H 13167 | יהודית 35
+- insurance | יעדים | Yeadim | פיננסים ומשכנתאות | finance and mortgages | | listed | 26 |
+H 26115 | בגין מנחם 66
+- insurance | אשרא | ASHRA | ביטוח סיכוני סחר חוץ | export credit insurance | | listed | 26 |
+H 9552 | מנורת המאור 3
+- agency | קנס טורס | Kenes Tours | כנסים ותיירות | congresses and travel | | listed | 26 |
+H 13273 | הנצי"ב 6
+- agency | אופיר טורס | Ophir Tours | סוכנות נסיעות | travel agency | | listed | 26 |
+H 15558 | בן אביגדור 16
+- architects | גו-ארץ' | Go-arch | אדריכלות | architects | | listed | 26 |
+H 20403 | האחים מסלאויטה 14
+- agency | אופן | OPEN | פרסום | advertising | | listed | 26 |
+H 15717 | הסוללים 6
+- agency | AG הפקות | AG Production Solutions | ציוד והפקה | film equipment | | listed | 26 |
+H 13354 | שץ גרשון 41
+- agency | וירטואלס | Virtuals.TV | הפקת וידאו | video production | | listed | 26 |
+H 11559 | השלום 7
+- agency | החדר הירוק | The Green Room | אולפן מסך ירוק | green screen studio | | listed | 26 |
+H 13287 | בק ישראל 3
+- agency | וידאו הד | Video Head | סרטי תדמית | company films | | listed | 26 |
+H 9806 | המסגר 53
+- insurance | הומי | Hommie | ביטוח דירה ברשת | home insurance online | | listed | 26 |
+H 69483 | ארניה אוסוולדו 32
+- architects | אזורים | Azorim | בנייה ונדל"ן | building company | | listed | 26 |
+H 67677 | הארבעה 8
+- cowork | פלאזה גבעון | Plaza Givon | משרדים להשכרה | offices for rent | | listed | 26 |
+H 15656 | התעשייה 3
+- architects | אקו סיטי | Ecocity | יזמות נדל"ן | property development | | listed | 26 |
+H 13249 | בית שמאי 10
+- agency | איגוד השיווק הישראלי | Israel Marketing Association | ארגון אנשי השיווק | marketing association | | listed | 26 |
+H 15670 | בגין מנחם 154
+- accountants | קרדן | Kardan | חברת אחזקות | holding company | | listed | 26 |
