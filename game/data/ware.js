@@ -38,6 +38,7 @@ speedo|swim|swim|1|w|
 trekmarket|camp|bag|1|w|
 yakyak|tshirt|cap|1|w|sport
 ricochet|camp|bag|1|w|sport
+shut1|||6|-|
 daniel|bag|bag|1|-|
 tikhatikim|bag|bag|1|-|
 gentleman|gift|gift|1|w|

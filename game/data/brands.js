@@ -276,7 +276,7 @@ export const BRANDS = { real:true, norm, of(he, en) { return this.real ? K.get(n
   "partner":{"he":"פרטנר","en":"Partner","group":"telecom","ground":"#ffffff","ink":"#111111","ink2":"#00d1c1","where":["shop","poster"],"logo":"partner","mono":1},
   "pelephone":{"he":"פלאפון","en":"Pelephone","group":"telecom","ground":"#ffffff","ink":"#1a2fd8","ink2":"#1a2fd8","where":["shop","poster"],"logo":"pelephone"},
   "yes":{"he":"yes","en":"yes","group":"telecom","ground":"#2b2f8f","ink":"#ffffff","ink2":"#e2231a","where":["dish","van"],"logo":"yes","mono":1},
-  "pais":{"he":"מפעל הפיס","en":"Mifal HaPais","group":"lottery","ground":"#1d4fa3","ink":"#ffffff","ink2":"#ffd400","where":["booth","poster"],"logo":"pais"},
+  "pais":{"he":"מפעל הפיס","en":"Mifal HaPais","group":"lottery","ground":"#1d4fa3","ink":"#ffffff","ink2":"#ffd400","where":["booth"],"logo":"pais"},
   "lotto":{"he":"לוטו","en":"Lotto","group":"lottery","ground":"#d3202b","ink":"#ffd400","ink2":"#ffffff","where":["booth","poster","ticket"],"logo":"lotto"},
   "winner":{"he":"ווינר","en":"Winner","group":"lottery","ground":"#00833e","ink":"#ffffff","ink2":"#ffd400","where":["booth","poster","ticket"],"logo":"winner","mono":1},
   "pango":{"he":"פנגו","en":"Pango","group":"parking","ground":"#ff6a13","ink":"#ffffff","ink2":"#1b2f86","where":["parkingsign","windowsticker"],"logo":"pango","mono":1},

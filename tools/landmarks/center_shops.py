@@ -1,4 +1,4 @@
-"""The shops of Dizengoff Center in December 2026, read from the public list of the Center itself (www.dizengof-center.co.il/shops, 31 Dec 2026: 284 entries, two shops for adults left out). One line per shop:
+"""The shops of Dizengoff Center in December 2026, read from the public list of the Center itself (www.dizengof-center.co.il/shops, 31 Dec 2026: 284 entries; three shops for adults are not in the game: 62076, 80200 and 62085, in whose place stands a dark shop without a name, shut1). One line per shop:
 key | item | building and floor (A1 = building A, floor 1; A-1 = below the street; S = own door to the street) | place | kind of room (game/data/rooms.js) | size | sign | name he | name en | board, letters | times
 item: number of the shop in that list; its picture there is the real logo, cell c<item> of game/assets/tex/logos_center (tools/signs/sheet.py).  123=456 or 123=key: the logo of that shop or of game/data/brands.js.  141486 (Quiksilver) and 141491 (Shani Jacobi, whose own page names the stand opposite Zara) come from the pages of the brands.  123p: the picture shows the front, board and letters like there.  123-: no picture, plain name in black on white.
 size: k stall in the corridor, s 4 m, m 6 m, l 9 m, x a big one.   place: gate or neighbour as the Center itself writes it, empty = no hint, then the place in the plan is ours.
@@ -229,6 +229,7 @@ chao|137814|B1|gate 2|electro|s|en|צ׳או מובייל|Chao Mobile|#ffffff #11
 dmo|62142|B1||electro|s|en|די. אם. או|D.M.O|#111111 #ffffff|10-19/10-15
 tlvpiercing|141473-|B1||hair|s|both|TLV פירסינג|TLV Piercing|#ffffff #111111|
 mooz|62034|B2||clothes|s|both|מוז|Mooz|#ffffff #111111|10.5-20.5/10.5-16
+shut1||B2||toys|s|he|||#2b2b2b #ffffff|x/x/x
 myst|62037|B2||toys|s|en|מיסט|THE MYST|#111111 #ffffff|10-20/9-15
 nataly|62055|B2||jewels|s|he|נטלי תכשיטים עתיקים|Nataly antique jewelry|#ffffff #111111|12-18/10-14
 stereo|82852|B2||electro|s|both|סטריאו וקולנוע ביתי|Stereo Scope|#514c49 #ffffff|11-17
@@ -288,7 +289,7 @@ tabac|69706|BS|gate 6, outside|kiosk|s|both|טבק סנטר|Tabac Center|#111111
 triangle|81601|BS|King George, gate 6|clothes|m|en|טריאנגל|Triangle|#ffffff #111111|10.5-20.5/10-16/x
 '''
 KEYS = ('key', 'item', 'lvl', 'near', 'kind', 'size', 'sign', 'he', 'en', 'col', 'times')
-SHUT = {'perfect', 'hsn', 'mdc', 'dental', 'wclinic', 'icc', 'amlaser', 'sothys', 'escaperoom'}      # treatment rooms and the like: a lit window
+SHUT = {'perfect', 'hsn', 'mdc', 'dental', 'wclinic', 'icc', 'amlaser', 'sothys', 'escaperoom', 'shut1'}      # treatment rooms and the like: a lit window
 def shops():
     L = []
     for r in T.strip().split('\n'):

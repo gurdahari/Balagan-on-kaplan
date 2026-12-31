@@ -6,6 +6,7 @@ usage: sheet.py <name> <folder> [--drop id,id] [--field id,id] [--pre c] [--px 1
 import glob, json, os, sys
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
+BANNED = {'62076', '80200', '62085', '69706', '62043'}      # numbers in the list of Dizengoff Center that never come into the game: shops for adults, the hemp leaf of a tobacco shop, the lottery
 from PIL import Image
 from mark import cell, PAD
 G = os.path.join(D, '../../game/assets/tex/'); Image.MAX_IMAGE_PIXELS = 60_000_000
@@ -65,7 +66,7 @@ def main():
     A = sys.argv[1:]; opt = lambda k, d=None: A[A.index(k)+1] if k in A else d; name, src = A[0], A[1]; drop, field = set((opt('--drop') or '').split(',')), set((opt('--field') or '').split(',')); pre, px = opt('--pre', ''), float(opt('--px', 15000)); C, info, bad = [], {}, []
     for f in sorted(glob.glob(os.path.join(src, '*'))):
         i = os.path.splitext(os.path.basename(f))[0]
-        if i in drop or f.endswith(('.tsv', '.json', '.txt')): continue
+        if i in drop or i in BANNED or f.endswith(('.tsv', '.json', '.txt')): continue
         try:
             r = work(f, i in field)
             if r is None: bad.append((i, 'empty')); continue

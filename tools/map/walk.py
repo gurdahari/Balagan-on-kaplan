@@ -115,6 +115,11 @@ def build(S, B, props, curbs, paths, XW, links, NX, holes, deep, play):
             if math.dist(q, p) < 1.: return c
             if s.dry([p], [q], [False])[0]: s.P.append(tuple(p)); s.join(len(s.P)-1, c); return len(s.P)-1
         return None
+    def reach(p, u):                                         # the zebra ends on asphalt (an island that is not drawn, a wide mouth of a street): straight on to the pavement behind it
+        for d, j in s.onto(p, 13):
+            A, B = s.P[s.E[j][0]], s.P[s.E[j][1]]; w = max(0, min(1, ((p[0]-A[0])*(B[0]-A[0])+(p[1]-A[1])*(B[1]-A[1]))/max(1e-6, (B[0]-A[0])**2+(B[1]-A[1])**2))); q = (A[0]+(B[0]-A[0])*w, A[1]+(B[1]-A[1])*w)
+            if (q[0]-p[0])*u[0]+(q[1]-p[1])*u[1] > .35*d and s.dry([p], [q], [True])[0]: return s.split(j, p)
+        return None
     for c in XW:
         e = []
         for sg in (1, -1):
@@ -122,7 +127,7 @@ def build(S, B, props, curbs, paths, XW, links, NX, holes, deep, play):
             for k in range(8):                               # up to 2.4 m further if the kerb is not reached yet
                 if s.kind(np.array([p]))[0] != 4: break
                 v += .35*sg; p = (c['x']-math.sin(c['th'])*v, c['y']+math.cos(c['th'])*v)
-            e.append(tie(p, 7.5))
+            q = tie(p, 7.5); e.append(reach(p, (-math.sin(c['th'])*sg, math.cos(c['th'])*sg)) if q is None else q)
         if None in e or e[0] == e[1]: continue
         j = st.query(Point(c['x'], c['y']), predicate='dwithin', distance=26); sc = sg_[min(j, key=lambda j: math.dist((c['x'], c['y']), sg_[j][1][:2]))][1][3] if len(j) else -1; ph = 0
         if sc >= 0: b = min(((abs((l['h']-math.degrees(c['th'])+90) % 180-90), l.get('ph', 0)) for l in links if l['sig'] == sc), default=(0, 0)); ph = b[1]

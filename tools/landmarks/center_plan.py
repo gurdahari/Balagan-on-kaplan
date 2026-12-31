@@ -154,7 +154,7 @@ ORDER = {
  ('A', 2): {'ring.e': 'nintendo kitan drgav', 'sq.e': 'crocs', 'ne': 'speedo shilav kayamut change parcelhome soho', 's.l': 'levcinema', 's.r': 'opticana', 'sw': 'mcdonalds', 'sq.w': 'trekmarket', 'ring.w': 'lametayel yakyak decada booknet gali', 'ring.i': 'outline georges amlaser icc'},
  ('A', -1): {'ring.e': 'hummuseliyahu yummy oshioshi miniso', 'sq.e': 'tamnoon', 'ne': 'rebar buydigital samsung bug shakoof mac leia', 's.l': 'ing outsiders', 's.r': 'magnolia', 'sw': 'delta renuar urbanica vardinon daniel kravitz', 'sq.w': 'bloom', 'ring.w': 'carrefour megasport holmes'},
  ('B', 0): {'g2.l': 'onlywang chao', 'g2.r': 'shiraz', 'o': 'lyra kumatoys robotika freaktlv aniplay ivory petbuy yaarfeyot', 'i': 'loccitane sothys missunshine tlvpiercing zipipaf ayelet', 'g6.l': 'ksp', 'g6.r': '-6 triangleo', 'g4.l': '-5 dmo lumiere', 'g4.r': '-6 tevanaot'},
- ('B', 1): {'nb.l': 'ronphone mooz circus -4', 'nb.r': 'petcenter fashion21 hsn', 'o': 'comicaza coolioo anime geekshelter arcadia retrogame sidequest myst', 'i': 'caligo psycho planet tribal ats pizzacards', 'e.l': 'greg artcenter', 'e.r': 'topdeck -7', 'se': '',
+ ('B', 1): {'nb.l': 'ronphone mooz circus -4', 'nb.r': 'petcenter fashion21 hsn', 'o': 'comicaza coolioo anime geekshelter arcadia retrogame sidequest shut1 myst', 'i': 'caligo psycho planet tribal ats pizzacards', 'e.l': 'greg artcenter', 'e.r': 'topdeck -7', 'se': '',
             'sb.l': '-7 nataly booknetlib stereo romano dani mdc', 'sb.r': 'dryclean tipatshemen seasun dental perfect dtb holyfoot', 'nw': ''},
  ('B', 2): {'nb.l': 'memez', 'nb.r': 'clalit opticjunior', 'e.l': 'roshem dollar', 'e.r': 'hamezion', 'sb.l': '-7 chi wclinic', 'sb.r': '-11 escaperoom'},
  ('B', -1): {'nb.l': 'romeo kerenor', 'nb.r': 'usbeva zamsh', 'o': 'golf golfco naaman frid sancenter puzzleland minigood', 'i': 'avivit bose beautycare', 'sb.l': 'pangea goldi bostondeli lohesh naturapil', 'sb.r': 'homecenter superpharm golfkids oshri'},
@@ -263,7 +263,8 @@ def where(u): e = u.edge; return ('door to '+{'dizengoff': 'Dizengoff Street', '
 def fl(k): return '-1' if k < 0 else str(k+1)
 def write(U):
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); st_ = [(b, k, q) for b, v in STALLS.items() for k, w in v.items() for q in w.split()]; R = []
-    for u in U: R.append((u.b, u.k, u.edge, SHOPS[u.key], where(u), 'yes' if u.s['open'] and u.d >= 3.4 else 'counter' if u.s['open'] else 'window'))
+    for u in U:
+        if SHOPS[u.key]['en']: R.append((u.b, u.k, u.edge, SHOPS[u.key], where(u), 'yes' if u.s['open'] and u.d >= 3.4 else 'counter' if u.s['open'] else 'window'))
     for b, k, q in st_: R.append((b, k, 'zz', SHOPS[q], 'stall in the open', 'stall'))
     R.sort(key=lambda r: (r[0], r[1])); f = os.path.join(root, 'tools', 'map', 'malls.tsv'); L = open(f, encoding='utf8').read().rstrip('\n').split('\n'); H = L[0].split('\t')
     for c in ('building', 'place', 'open'):

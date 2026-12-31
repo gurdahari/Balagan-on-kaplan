@@ -42,6 +42,7 @@
 545:13 | Bar Kochba Mikveh | מקווה בר כוכבא
 634:27 | Rabbinical Court | בית הדין הרבני
 634:28 | Tel Aviv-Yafo Religious Council | המועצה הדתית תל אביב-יפו
+634:8 | Hassan Bek Mosque | מסגד חסן בק
 634:26 | Hassan Bek Mosque | מסגד חסן בק
 # the public lot HaHashmonaim 25 / Borochov 24 has two houses: the northern one is the synagogue, the southern one the scouts
 = 568:326 | 36836

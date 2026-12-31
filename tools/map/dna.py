@@ -10,7 +10,7 @@ Sources: municipal GIS layers 513 buildings, 527 addresses, 682 preservation, 49
 import collections, glob, json, math, os, pickle, re, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
-GAME = os.path.join(HERE, '../../game/assets/'); WORK = os.environ.get('FACWORK', '/tmp/claude-0/s/565722510795/scratchpad/fac/')
+GAME = os.path.join(HERE, '../../game/assets/'); import region; from yards import FULL; PACKS = os.environ.get('CITYOUT', region.R['out']); WORK = os.environ.get('FACWORK', '/tmp/claude-0/s/565722510795/scratchpad/fac/')
 
 
 # ------------------------------------------------------------------------------------------------ openings of the facade tiles
@@ -66,7 +66,7 @@ def city():
     """the building list exactly as the game reads it"""
     from pack import read_pack
     from shapely.geometry import Polygon
-    m, b = read_pack(GAME + 'city/city.pack.json'); bm, bn, bv, be = b['bm'], b['bn'], b['bv'].reshape(-1, 2) / 20., b['be']; ir = iv = 0; out = []
+    m, b = read_pack(PACKS + 'city.pack.json'); bm, bn, bv, be = b['bm'], b['bn'], b['bv'].reshape(-1, 2) / 20., b['be']; ir = iv = 0; out = []
     for k in range(len(bm)):
         nr = int(bn[ir]); ir += 1; rs = []; ee = []
         for _ in range(nr): c = int(bn[ir]); ir += 1; rs.append(bv[iv:iv + c]); ee.append(be[iv:iv + c]); iv += c
@@ -99,6 +99,7 @@ def facts():
         if b['st'] == 'stone': e = 'stone'
         elif b['army'] and not b['lm']: e = 'army'
         elif b['st'] == 'shed' or area < 45 and f < 2: e = 'shed'
+        elif b['id'] in FULL: e = 'public' if f < 9 else 'office' if y < 1992 else 'office_new'      # belongs wholly to a school, museum, court ...
         elif f >= 14 or b['h'] > 48: e = 'tower'
         elif b['raw'].get('t_sug_mivne') == 'מבנה ציבור' or b['st'] in ('public',) or b['zone'] == 'מבנים ומוסדות ציבור': e = 'public'
         elif 'אקלקטי' in b['pres'] or 1900 < y < 1929 and f <= 4 and not b['com']: e = 'eclectic'
@@ -112,11 +113,12 @@ def facts():
     # building permits: finished additions = renovated, works in progress on an existing house = scaffolding
     n = collections.Counter()
     for a in gis.layer(499):
-        s, st, t = a['sug_bakasha'] or '', a['matzav_bniya'] or '', a['tochen_bakasha'] or ''; add = 'תוספ' in s or 'תוספת קומות' in t; new = 'בניה חדשה/' in s and not add
+        s, st, t = a.get('sug_bakasha') or '', a['matzav_bniya'] or '', a.get('tochen_bakasha') or ''; bare = 'sug_bakasha' not in a; add = 'תוספ' in s or 'תוספת קומות' in t; new = 'בניה חדשה/' in s and not add
         q = re.search(r'כמות קומות לתוספת: ([\d.]+)', t); q = float(q.group(1)) if q else 0
         for j in T.query(a['g'], predicate='intersects'):
             b = B[int(j)]; k = a['g'].intersection(b['g']).area / max(b['g'].area, 1)
             if k < .45 or b['g'].area < 60: continue
+            if bare: add = 1900 < b['year'] < 1992; s = 'שונות'                # only the state of the works is known: on an old house it is an addition
             b.setdefault('permits', []).append((st, add, new, q, s[:60]))
             if add and st == 'גמר בניה': b['reno'] = 1; n['finished'] += 1
             if add and st in ('תחילת עבודות', 'גמר יסודות', 'גמר שלד') and ('תמ"א' in s or q >= 1 or 'שונות' in s) and b['f'] < 12: b['scaf'] = 1; n['scaffold'] += 1
@@ -316,7 +318,7 @@ def roofs(limit=48):
 def old_roofs():
     """measured roofs out of the pack that is already in the repo (photo tiles and roofs.pkl live only in the scratch folder)"""
     from pack import read_pack
-    f = GAME + 'city/dna.pack.json'
+    f = PACKS + 'dna.pack.json'
     if not os.path.exists(f): return {}
     b = read_pack(f)[1]; ri = b['ri'].reshape(-1, 7); ro = b['ro']; out = {}
     for k in range(len(b['id'])):
@@ -344,7 +346,7 @@ def pack():
     bufs = dict(id=np.array([b['id'] for b in B], np.uint32), at=np.array([[round(b['x'] * 10), round(b['y'] * 10)] for b in B], np.int16), era=u8([EI[b['era']] for b in B]), fl=fl, add=u8([b['add'] for b in B]), wear=u8([b['wear'] * 255 for b in B]), fin=u8([FIN.index(b['fin']) for b in B]), yr=np.array([b['y2'] for b in B], np.uint16), c1=u8([b['c1'] for b in B]), c2=u8([b['c2'] for b in B]), bal=bl,
                 ad=np.array(ad, np.uint16).reshape(-1, 5), ro=ro, ri=np.array(ri, np.int16).reshape(-1, 7))
     meta = dict(n=n, eras=ERA, finishes=FIN, balconies=BAL, flags=['preserved', 'eclectic', 'renovated', 'scaffold', 'arcade', 'army', 'survey', 'hotel', 'pilotis yes', 'pilotis no', 'roof measured'], streets=[[s, names[s]] for s in NL], roof=['type', 'x cm', 'z cm', 'w cm', 'd cm', 'yaw 0.1 deg', 'h cm / count'], attribution='Tel Aviv-Yafo Municipality GIS')
-    write_pack(GAME + 'city/dna.pack.json', meta, bufs); print('dna.pack.json', os.path.getsize(GAME + 'city/dna.pack.json') // 1024, 'kB', {k: v.shape for k, v in bufs.items()})
+    write_pack(PACKS + 'dna.pack.json', meta, bufs); region.ID and (sys.path.append(os.path.join(HERE, '../publish')), __import__('squeeze').one(PACKS + 'dna.pack.json')); print('dna.pack.json', os.path.getsize(PACKS + 'dna.pack.json') // 1024, 'kB', {k: v.shape for k, v in bufs.items()})
     print(collections.Counter(b['era'] for b in B if b['play']).most_common()); print('renovated', sum(b['ren'] for b in B if b['play']), 'added', collections.Counter(b['add'] for b in B if b['play']), 'scaffold', sum(bool(b.get('scaf')) for b in B if b['play']), 'preserved', sum(bool(b['pres']) for b in B if b['play']), 'with address', sum(bool(b['adr']) for b in B if b['play']))
 
 

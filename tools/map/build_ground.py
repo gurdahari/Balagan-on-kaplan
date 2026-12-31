@@ -116,7 +116,8 @@ for nm,sel,cl,ex in(('hashalom',hash_,14,1.8),('moses',moz,9,1.2),('navon',nav,3
     g=deck(sel,cl,ex).intersection(T.buffer(1.0)); g=unary_union(polys(g,25)); decks.append((nm,g)); print('deck',nm,len(sel),round(g.area),[round(v) for v in g.bounds])
 DK=unary_union([g for _,g in decks])
 # ---------------------------------------------------------------- Begin underpass
-Uall=unary_union([strip(r['g'],3.9,3.9,'flat') for r in under]).buffer(2.4).buffer(-2.4)
+HW=3.9 if CITY else 4.7                    # at Kikar Atarim the outer lane runs 3 m beside the axis: with 3.9 every car scraped along the wall
+Uall=unary_union([strip(r['g'],HW,HW,'flat') for r in under]).buffer(2.4).buffer(-2.4)
 if CITY: Ucut=pj(Uall.intersection(unary_union([box(200,-60,600,31),box(200,97,600,185)]))); Ucov=pj(Uall.intersection(box(200,31,600,97))); R.append(pj(Uall.difference(box(200,-60,600,185))))
 else: Ucov=pj(Uall.intersection(SHORE['deck'])); Ucut=pj(Uall.difference(SHORE['deck'].buffer(.05)))
 # ---------------------------------------------------------------- asphalt
@@ -175,8 +176,12 @@ take('plaza',unary_union([plaza,pedw]).difference(park.difference(hab)).union(ha
 take('path',foot.intersection(unary_union([park,mil]+OPEN))); take('playground',play); take('pitch',pitch); take('median',MED); take('construction',constr)
 if CITY: take('grass',unary_union([park,OPENU]))
 else:                                                     # parks, promenade and car parks as the photo shows them
+    import coast as co_; HZ=terrain.coast()['z']['land']; gy,gx=np.gradient(HZ.astype(float),co_.F); SL=np.hypot(gx,gy)
+    st_=lambda lim:unary_union([box(co_.X0+i*4-2,co_.Y0+j*4-2,co_.X0+i*4+2,co_.Y0+j*4+2) for j,i in zip(*np.nonzero(SL>lim))]).buffer(4).buffer(-4)
+    A1,A2=st_(.26),st_(.48); open_=unary_union([park,OPENU]).difference(R0.buffer(2)); take('soil',A2.intersection(open_)); take('grass',A1.intersection(open_))        # nobody paves a cliff: earth, with grass on the gentler parts
     import photo; C_=photo.Photo().ground(unary_union([park,OPENU]).intersection(G0).buffer(0)); beach=SHORE['sand'].buffer(46); walkway=unary_union([a['g'] for a in LU if a['t_yeud_karka'] in('טיילת','חוף ים','חוף רחצה')]).union(beach)
     take('grass',C_['green']); take('path',C_['path'].difference(beach)); take('yard_asphalt',C_['dark'].difference(walkway).intersection(unary_union([r['g'].buffer(26) for r in surf if r['k']=='service'] or [Polygon()])))
+    take('grass',park.difference(walkway))                 # what lies in the shade of the trees
 take('sidewalk',ROW.union(PROP.intersection(R0.buffer(9))) if CITY else unary_union([ROW,PROP.intersection(R0.buffer(9)),OPENU,park])); inrow=DATA.difference(unary_union([a['g'] for a in LU]).buffer(.5)); take('sidewalk',R0.buffer(3.4,quad_segs=3).intersection(inrow))
 # yards plot by plot, so that each one has its own ground (read from the photo: green, paved, parking, bare)
 import photo; PH=photo.Photo(); yards=[]; cnt=collections.Counter()
@@ -201,15 +206,21 @@ PU=unary_union([a['g'] for a in PLOTS]).buffer(.02)
 for c in cells:
     for p in polys(c.difference(PU) if not PU.contains(c) else None,1): yards.append((p,'paved')); cnt['rest']+=1
 print('yards',dict(cnt))
+if not CITY:                                              # the same for steep yards
+    n_=[]
+    for p,k in yards:
+        if k!='paved' or not p.intersects(A1): n_.append((p,k)); continue
+        for g,q in((p.difference(A1),'paved'),(p.intersection(A1).difference(A2),'green'),(p.intersection(A2),'soil')): n_+=[(z,q) for z in polys(g,1)]
+    print('steep yards',round(A1.area),round(A2.area),'m2, pieces',len(yards),'->',len(n_)); yards=n_
 for k in('green','soil','asphalt','paved'): surfaces['yard_'+k]=polys(unary_union([p for p,q in yards if q==k]).simplify(.12))+(surfaces.get('yard_'+k) or [])
 for k in list(surfaces):
     if not k.startswith('yard'): surfaces[k]=polys(MultiPolygon([p for p in surfaces[k] if p.area>.05]).simplify(.05))
 surfaces['road']=polys(R0)
 if not CITY:                                              # the strip along the sea: kind@zone, each zone with its own heights (coast.py)
-    TR_=coast.treads(SHORE); ST_=unary_union([g.buffer(.01) for g in TR_])
+    TR_=coast.treads(SHORE); POOL=pj(unary_union([r['g'] for r in load('water') if r['class'] in('swimming_pool','water','pond') and 'olygon' in r['g'].geom_type and r['g'].area<3000 and r['g'].within(SHORE['land'].buffer(1))]).difference(BUS.buffer(.3))); ST_=unary_union([g.buffer(.01) for g in TR_]+[POOL])
     for k in list(surfaces): surfaces[k]=[q for p in surfaces[k] for q in (polys(p.difference(ST_)) if p.intersects(ST_) else [p])]
     own=box(*region.OWN); sea=box(region.OWN[0],region.OWN[1],region.OWN[2],region.OWN[3]).intersection(SHORE['sea'])
-    for k,g in dict([('slab@%d'%i,g) for i,g in enumerate(TR_)],**{'sand@sand':SHORE['sand'],'rock@rock':SHORE['rock'],'slab@quay':SHORE['quay'],'wood@pier':SHORE['pier'].intersection(SHORE['basin'].buffer(1)),'seabed@sea':sea,'seabed@basin':SHORE['basin'],'plaza@deck':SHORE['deck'].difference(BUS)}).items(): surfaces[k]=polys(clean(g.intersection(own)))
+    for k,g in dict([('slab@%d'%i,g) for i,g in enumerate(TR_)],**{'sand@sand':SHORE['sand'],'rock@rock':SHORE['rock'],'slab@quay':SHORE['quay'],'wood@pier':SHORE['pier'].intersection(SHORE['basin'].buffer(1)),'seabed@sea':sea,'seabed@basin':SHORE['basin'],'plaza@deck':SHORE['deck'].difference(BUS).difference(POOL),'water@pool':POOL}).items(): surfaces[k]=polys(clean(g.intersection(own)))
 surfaces={k:MultiPolygon([q for p in v for q in polys(clean(p),.05)]) for k,v in surfaces.items()}; print('points',{k:shapely.get_num_coordinates(v) for k,v in surfaces.items()})
 # low garden walls along the front of the plots
 fences=[]; 
@@ -238,4 +249,4 @@ for a in PLOTS:
             for p,q in zip(c[:-1],c[1:]):
                 if math.dist(p,q)>.25: fences.append((p[0],p[1],q[0],q[1],round(h,2),kind))
 print('front walls',len(fences),round(sum(math.dist(f[:2],f[2:4]) for f in fences)),'m',round(time.time()-t0,1),'s')
-pickle.dump(dict(surfaces=surfaces,T=T,decks=decks,Ucut=Ucut,Ucov=Ucov,Uall=Uall,surf=surf,paths=paths,ramps=ramps,hw=hw,under=under,rails=rails,G0=G0,mil=mil,hab=hab,buildings=bl,shelters=shelters,park=pj(unary_union([park,OPENU])),constr=constr,PLAY=PLAY,DATA=DATA,BLV=BLV,ROW=ROW,fences=fences,trace=TR,yards=yards,drift=(drift.X,drift.Y,drift.F)),open(W+'ground.pkl','wb'))
+pickle.dump(dict(surfaces=surfaces,T=T,decks=decks,Ucut=Ucut,Ucov=Ucov,Uall=Uall,surf=surf,paths=paths,ramps=ramps,hw=hw,under=under,rails=rails,G0=G0,mil=mil,hab=hab,buildings=bl,shelters=shelters,park=pj(unary_union([park,OPENU])),constr=constr,PLAY=PLAY,DATA=DATA,BLV=BLV,ROW=ROW,fences=fences,trace=TR,yards=yards,drift=(drift.X,drift.Y,drift.F),**({} if CITY else dict(shore=SHORE,flights=[(-1642.6,1338.2,-1629.9,1373.4,4.2),(-1586.6,1505.6,-1599.6,1466.0,4.2)]))),open(W+'ground.pkl','wb'))

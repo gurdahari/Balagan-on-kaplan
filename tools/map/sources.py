@@ -1,7 +1,7 @@
 """One building list for the whole pipeline: the municipality's footprints (measured heights, floors, year, use), Overture only where the city's data ends."""
 import os, sys, math, collections, random, json, pickle
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import numpy as np, shapely, gis
+import numpy as np, shapely, gis, region
 from geo import load, name, proj
 from shapely.geometry import Point, Polygon, box
 from shapely import STRtree
@@ -14,6 +14,7 @@ def polys(g, mina=0.):
 LAND = {'az_round': (19166, 187, 49, 'grid'), 'az_tri': (19141, 169, 46, 'grid'), 'az_square': (19165, 154, 42, 'grid'), 'az_podium': (19151, 19, 4, 'grid'), 'spiral': (15625, 196, 50, 'glass_blue'), 'az_sarona': (65447, 238, 61, 'glass_blue'),
         'sarona_mall': (43128, 22, 5, 'glass_grey'), 'gov_tower': (63992, 158, 42, 'glass_grey'), 'heichal': (31105, 19, 3, 'public'), 'helena': (31185, 9, 2, 'public')}
 AT = {'habima': ((-655, 25), 26, 3, 'public'), 'marganit': ((145, 239), 138, 22, 'concrete'), 'matkal': ((341, 271), 107, 18, 'office')}
+if not region.CENTRE: LAND, AT = {}, {}
 def height(b, area):
     """height above ground and floors from floors, 2019 survey and surface model"""
     f = b['ms_komot'] or 0; sx = b['gova_simplex_2019'] or 0; dm = b['dsm_mean'] or 0; dx = b['dsm_max'] or 0; pil = 2.6 if b['t_amudim'] == 'כן' else .6

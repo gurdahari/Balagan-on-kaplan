@@ -15,7 +15,7 @@ def grilles():
 HERE = os.path.dirname(os.path.abspath(__file__)); U, _ = C.place(); R = []
 def logo(d):
     """number of the logo in the Center's own list (column item of center_shops.py), 0 = none there"""
-    m = re.match(r'(\d+)(?:=(\d+))?', d['item']); return int(m[2] or m[1])
+    m = re.match(r'(\d+)(?:=(\d+))?', d['item'] or '0'); return int(m[2] or m[1])
 def hash_(a, b):
     """the hash of js/core/util.js"""
     M = 0xffffffff; h = (a*374761393+b*668265263) & M; h = ((h ^ (h >> 13))*1274126177) & M; return (h ^ (h >> 16))/2**32

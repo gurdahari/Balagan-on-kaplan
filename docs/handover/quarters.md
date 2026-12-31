@@ -8,13 +8,13 @@ A thing belongs to the quarter in which its **middle** lies; lines (kerbs, walls
 
 | file | content |
 |---|---|
-| `base.pack.json` (0.5 MB) | everything that stays whole: terrain, street graph, trees, tables, list of quarters, a box for every house (far view), who lives and works where |
-| `q/b<I>_<J>.pack.json` | the packs of 2 x 2 quarters by key, `{"-2_0": pack, …}`, `I = floor(i/2)`; one quarter has 42 kB on average, 84 at most |
+| `base.pack.json` (0.9 MB with the strip) | everything that stays whole: terrain, street graph, trees, tables, list of quarters, a box for every house (far view), who lives and works where |
+| `q/b<I>_<J>.pack.json` | the packs of 2 x 2 quarters by key, `{"-2_0": pack, …}`, `I = floor(i/2)`; one quarter has 39 kB in the middle, 146 at most |
 | `q/m<I>_<J>.json` | 4 x 4 pieces of the large map by key, webp in base64, 2 px/m, north up; `I = floor(i/4)` |
 | `map.webp`, `far.webp` | the whole map at 2 m/px; the ground from far above at 2 m/px: colours of the materials with trees and dark yards, alpha = lamp light by night. Frame of both: `box` in `base.pack.json` |
 | `biz.json` | all businesses for the large map: `{kinds, list:[[x, y, kind, he, en, trust]]}` |
 
-The published page may hold 512 files, therefore several quarters share one: today's area has 42 files, the strip along the sea adds about 40. `packFile(i, j)` and `mapFile(i, j)` of `world/maker.js` name the file, `fromFile(url, key)` of `core/util.js` reads one thing out of it.
+The published page may hold 512 files, therefore several quarters share one: centre and strip together have 80. Buffers are stored with whichever of these codes makes them smallest (`tools/publish/squeeze.py`, read by `unsqueeze` in `core/util.js` and `tools/pack.py`): `d` differences over a stride, `z` signs folded, `c` columns one after the other, `q` floats as whole numbers of 1/q; heights are rounded to millimetres. `packFile(i, j)` and `mapFile(i, j)` of `world/maker.js` name the file, `fromFile(url, key)` of `core/util.js` reads one thing out of it.
 `quarters.py -2_0 -1_0` writes only these packs (and the base). Region packs (`city.pack.json`, `dna.pack.json`, `places.json`, `ao.webp` of today's area) are input only: not published, not read by the game.
 
 ### A new region
