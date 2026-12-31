@@ -137,7 +137,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 אבן גבירול	70	rest	בראסרי	Brasserie	דליקטסן בראסרי	0.98	listed		2026-12-31	https://www.delitlv.co.il/	-447	865		אבן גבירול 70
 אבן גבירול	72	cafe	ארקפה	Arcaffe	Arcaffe	1	open		2026-12-31	wolt31	-447	890	arcaffe-kikar-rabin	אבן גבירול 72
 אבן גבירול	72	cafe	ארומה אספרסו-בר		ארומה אספרסו-בר	0.66	listed		2026-12-31	https://www.rest.co.il/rest/80014620/	-447	884		אבן גבירול 72
-אבן גבירול	72	bakery	ארקפה בייקרי		ארקפה בייקרי כיכר רבין	0.9	listed		2026-12-30	wolt	-447	884		אבן גבירול 72
 אבן גבירול	72	electro	יויו דיגיטל	YoYo Digital	יויו דיגיטל | YoYo Digital	1	open		2026-12-31	wolt31	-447	890	yoyo-digital	אבן גבירול 72
 אבן גבירול	72	asian	סופר סושי	SUPER SUSHI	סופר סושי	0.7	unseen		2026-12-31	nothing found	-447	893		אבן גבירול 72
 אבן גבירול	74	sweet	לאונידס	Leonidas	לאונידס	1	open		2026-12-31	wolt31	-447	912	+leonidas-tel-aviv	אבן גבירול 74
@@ -541,7 +540,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 דיזנגוף	74	flowers	דנה עטים	Dana Pens	Dana Pens - דנה עטים	0.84	unseen		2026-12-31	nothing found	-1078	403		מאיר דיזנגוף 74
 דיזנגוף	75	gym		MORAN PILATES	Moran Pilates	0.95	open		2026-12-31	https://www.moranpilates.co.il/	-1107	405		Dizengoff St 75
 דיזנגוף	75	jewels	צ'אקרה פירסינג	CHAKRA	צ'אקרה פירסינג	0.89	unseen		2026-12-31	nothing found	-1108	409		Dizengoff St 75
-דיזנגוף	76	hair	ברבריה	BARBERIA	Barberia Dizengoff 76	0.93	listed		2026-12-31	https://www.barberia.co.il/	-1084	416		Dizengoff St 76
 דיזנגוף	76	print	דפוס דנה		דפוס דנה בע"מ	0.61	unseen		2026-12-31	nothing found	-1082	410		כיכר דיזנגוף 76
 דיזנגוף	77	gallery	באוהאוס	Bauhaus Center	Bauhaus Center Tel-Aviv | מרכז באוהאוס תל-אביב	1.0	listed		2026-12-31	https://www.bauhaus-center.com/	-1111	420		מאיר דיזנגוף 77
 דיזנגוף	79	shoes		Scoop Shoes	Scoop Shoes	0.53	unseen		2026-12-31	nothing found	-1115	437		סוקולוב
@@ -622,6 +620,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 דיזנגוף	112	music	ימאהה	YAMAHA	ימאהה בית ספר למוסיקה	0.95	listed		2026-12-31	https://www.yamaha-music-tlv.co.il/	-1157	837		השל"ה 9
 דיזנגוף	112	cafe	קפה רוזה		קפה רוזה	0.59	unseen		2026-12-31	nothing found	-1157	837		פרישמן 32
 דיזנגוף	112	street	קראנץ'	Crunch Tlvvv	קראנץ'	1	open		2026-12-31	wolt31	-1157	837	+crunch-tlvvv	דיזנגוף 112
+דיזנגוף	114	hair	ברבריה	BARBERIA	Barberia Dizengoff 76	1	open		2026-12-31	barberia	-1156	858		Dizengoff St 76
 דיזנגוף	116	clothes		Names	Names	0.92	unseen		2026-12-31	nothing found	-1157	866		Dizengoff St 113
 דיזנגוף	116	kiosk		Smoking	Smoking	0.95	unseen		2026-12-31	nothing found	-1157	871		Dizengoff St 115
 דיזנגוף	116	bar		Tzina Bar	Tzina Bar	0.89	listed		2026-12-31	https://www.rest.co.il/rest/80302954/	-1157	869		Dizengoff St 116
@@ -954,7 +953,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 ויצמן	14	bakery	רולדין איכילוב		רולדין איכילוב	0.58	listed		2026-12-31	https://www.rest.co.il/rest/80181324/	290	971		ויצמן סיטי 14
 ויצמן	14	market	שופרסל שלי		שופרסל שלי	0.85	unseen		2026-12-31	nothing found	290	962		ויצמן 14 א
 ורבורג	10	electro	שיפשופ	ShipShop	ShipShop שיפשופ	0.52	unseen		2026-12-31	nothing found	-795	-35		
-זמנהוף	1	cafe		Nahat Coffee	Nahat Coffee	0.91	listed		2026-12-31	https://www.nahatcafe.com	-1075	574		Dizengoff Square 10
+זמנהוף	1	cafe	אסתר	Esther	Nahat Coffee	0.91	listed		2026-12-31	https://www.nahatcafe.com	-1075	574		Dizengoff Square 10
 זמנהוף	10	hair	קטיה המספרה		קטיה המספרה	0.97	unseen		2026-12-31	nothing found	-984	542		Zamenhoff St 10
 זמנהוף	18	cafe		Cafelix Shlomo Hamelech	Cafelix Shlomo Hamelech	0.99	listed		2026-12-31	https://www.cafelix.co.il	-903	519		Shlomo HaMelekh St 12
 זמנהוף	18	cafe		Caffe' Zamenhof 26	Caffe' Zamenhof 26 TLV - Kasher	0.53	unseen		2026-12-31	nothing found	-903	524		
@@ -1175,7 +1174,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	slug	address
 צייטלין	20	gym		STAGE	STAGE TLV	0.58	unseen		2026-12-31	nothing found	-167	703		צייטלין 20
 צינה דיזנגוף	1	clothes		Blueberry	Blueberry	0.53	listed		2026-12-31	https://blueberrytlv.co.il/	-1144	526		Dizengoff Square 1
 צינה דיזנגוף	1	clothes	נטע ונועה בגדי מעצבים		נטע ונועה בגדי מעצבים	0.5	unseen		2026-12-31	nothing found	-1142	525		כיכר דיזנגוף 1
-צינה דיזנגוף	2	hair	ברבריה	BARBERIA	Barberia - ברבריה	0.94	listed		2026-12-31	https://www.barberia.co.il/	-1102	534		כיכר דיזנגוף 92
 צינה דיזנגוף	2	rest	לה שוק	La Shuk	La Shuk	1	open		2026-12-31	wolt31	-1108	530	la-shuk	דיזנגוף 92
 צינה דיזנגוף	2	clothes	בוטיק שמלות ערב		בוטיק שמלות ערב	0.62	unseen		2026-12-31	nothing found	-1104	532		כיכר דיזנגוף 2
 צינה דיזנגוף	3	cafe		Plaza cafe	Plaza cafe	0.95	unseen		2026-12-31	nothing found	-1149	527		Dizengoff Square 3
