@@ -34,6 +34,8 @@ export const CORE = [{ w:.255, h:.077, c:[.70,.68,.62] }, { w:.41, h:.21, c:[.47
 export const coreOf = B => B.stone || B.era === 'eclectic' ? 4 : B.fam === 'A' ? 0 : B.era === 'new' || B.era === 'b90' ? 3 : B.house || B.era === 'shed' ? 1 : 2;
 /** crater of a small hard thing: volume = work / strength; first a bowl, then it runs along the skin. Returns its radius */
 export const crater = (m, w) => { const V = w/m.S; return Math.max(Math.min(Math.cbrt(3*V/6.2832), m.skin), Math.sqrt(V/(3.1416*m.skin))); };
+/** openings (fx/breach.js). ease = how much easier it gets once blocks are out (area = (energy / strength of a square metre) ^ ease), person and ball = square metres from which a car or something round leaves a real one, pass = joules into the wall from which a car is asked whether it goes right through, glass = J per square metre for a front of glass that is only drawn, max = metres; rows and slots = size of the list in the wall shader */
+export const HOLE = { ease:1.4, person:1.36, ball:.55, pass:24e3, glass:6e3, max:4.3, rows:36, slots:32 };
 /** height of the nose of a car on the wall */
 export const NOSE = .52;
 /** what a broad hit does: 0 nothing, 1 scratched, 2 flakes and cracks, 3 bare core, 4 blocks knocked out, 5 a hole right through */

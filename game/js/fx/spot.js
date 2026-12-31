@@ -5,7 +5,7 @@ import { MAT, KEEP, coreOf } from '../../data/materials.js';
 import { LIST } from '../../data/institutions.js';
 const on = Buildings.on, S9 = 10;
 // walls of the facade atlas that are not plaster, and what fills an opening that has no pane at that spot
-const WALLS = {}, FILL = { 4:'plastic', 12:'plastic', 18:'wood', 21:'metal', 37:'wood', 38:'wood', 45:'shutter', 46:'shutter', 49:'shutter' }; [['concrete', 22,26,33,34,39,40,56,61], ['stone', 23,24,35,36,37,38,54,60], ['metal', 25,27,28,29,30,31,32,41,42,43,44,51,53,57,58,59]].forEach(([m, ...l]) => l.forEach(i => WALLS[i] = m));
+const WALLS = {}; export const FILL = { 4:'plastic', 12:'plastic', 18:'wood', 21:'metal', 37:'wood', 38:'wood', 45:'shutter', 46:'shutter', 49:'shutter' }; [['concrete', 22,26,33,34,39,40,56,61], ['stone', 23,24,35,36,37,38,54,60], ['metal', 25,27,28,29,30,31,32,41,42,43,44,51,53,57,58,59]].forEach(([m, ...l]) => l.forEach(i => WALLS[i] = m));
 export const FINISH = ['', 'plaster', 'stone', 'tiles', 'concrete', 'plaster'];
 const SAFE = new Map(); for (const q of LIST) if (KEEP.test(q.k)) for (const m of q.b || []) SAFE.set(m, Math.max(SAFE.get(m) || 0, q.full ? 2 : 1));
 /** does a house belong to a synagogue, a school, a hospital, an embassy ... (2), or is one of them in it (1)? */
