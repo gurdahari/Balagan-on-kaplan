@@ -34,6 +34,8 @@ export class Spot {
   }
   pane(o) { const L = this.rects(o); for (let j = 0; j < L.length; j++) { const r = L[j]; if (r[3]-r[1] > .1 && o.u > r[0]-.03 && o.u < r[2]+.03 && o.v > r[1]-.03 && o.v < r[3]+.02) return this.paneOf(o, r, j); } return null; }
   paneOf(o, r, j) { const { B, f } = o, um = (r[0]+r[2])/6.4, p = on(f, (o.c+(o.mir ? 1-um : um))*f.W); return { key:`${B.id}|${f.k}|${o.k}|${o.c}|${j}`, g:this.kindOf(B, o.tile), x:p[0], y:B.y0+o.y1+(r[1]+r[3])/2*o.vs, z:p[1], nx:p[2], ny:0, nz:p[3], w:(r[2]-r[0])/2*o.us, h:(r[3]-r[1])/2*o.vs, d:r[4], B, lamp:[f, o.i], what:o.tile > 41 && o.tile < 55 && !o.k ? 'shopfront' : 'window' }; }
+  /** a roller door that is only drawn on the wall at t metres along side f: its middle, half width and height, depth, height of a slat; or null */
+  door(B, f, t, y) { const o = { B, f, t:clamp(t, .02, f.L-.02), y:y-B.y0 }; this.bay(o); const X = this.g.facades.open[o.tile]?.open?.[0]; if (!X || FILL[o.tile] !== 'shutter') return null; const r = X.r, um = (r[0]+r[2])/6.4, m = on(f, (o.c+(o.mir ? 1-um : um))*f.W); return { x:m[0], y:B.y0+o.y1+(r[1]+r[3])/2*o.vs, z:m[1], nx:m[2], nz:m[3], w:(r[2]-r[0])/2*o.us, h:(r[3]-r[1])/2*o.vs, d:X.d, sl:(o.tile === 49 ? .149 : .1)*o.vs }; }
   kindOf(B, tile) { if (tile > 24 && tile < 32 && tile !== 26 || tile === 41) return 'tower'; if (tile > 41 && tile < 55) return hash(B.id, 71) < .6 ? 'safe' : 'web'; if (tile > 21) return B.year && B.year < 1990 || B.wear > .45 ? 'old' : 'safe'; return B.fam === 'C' || B.reno ? 'safe' : 'old'; }
   /** material of the wall at a place that is no pane */
   matter(o) {
