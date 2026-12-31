@@ -20,7 +20,7 @@ export const CAUSES = {
 };
 // who comes. wait = seconds until they set out, r = where they start (metres), top = m/s, stop = how close they drive up
 export const UNITS = {
-  medic:{ type:'motorbike', wait:[6, 14], r:[90, 170], top:17, stop:6.5, siren:1, c1:[.90,.36,.04], c2:[.92,.92,.90], he:'"שתי דקות", חובשים מתנדבים', en:'"Two Minutes", volunteer medics' },
+  medic:{ type:'motorbike', wait:[6, 14], r:[90, 170], top:17, stop:6.5, siren:1, c1:[.90,.36,.04], c2:[.92,.92,.90], he:'איחוד הצלה, חובשים מתנדבים', en:'United Hatzalah, volunteer medics' },
   police:{ type:'police', wait:[16, 32], r:[95, 180], top:15, stop:10, siren:1, c1:[.94,.94,.94], he:'ניידת תנועה', en:'traffic police' },
   fire:{ type:'truck', wait:[14, 26], r:[110, 200], top:13, stop:12, siren:1, big:true, firm:'fire', he:'כבאית', en:'fire engine' },
   tow:{ type:'truck', wait:[38, 62], r:[100, 190], top:11.5, stop:2.2, siren:0, big:true, firm:'shagrir', he:'גרר', en:'tow truck' },
