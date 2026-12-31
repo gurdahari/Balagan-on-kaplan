@@ -6,7 +6,7 @@ import { Signs, signsReady, marksReady, look, face } from './signs.js';
 import { goodsReady, GOODS, goodsPicture } from './rooms/mat.js';
 import { BRANDS } from '../../data/brands.js';
 import { PLACE } from '../../data/rooms.js';
-import { ORIGIN, SHOPS } from '../../data/center.js';
+import { ORIGIN, SHOPS, TIMES } from '../../data/center.js';
 import { CenterIn } from './centerin.js';
 export const H = 3;                                                          // height of the opening of a shop
 /** what stands in the painted room: 0 racks and dolls, 1 shelves, 2 counter with kitchen, 3 tables, 4 glass cases, 5 chairs and mirrors, 6 frosted glass */
@@ -14,6 +14,8 @@ const LOOKS = { cinema:2, clothes:0, shoes:0, bags:0, sport:0, market:1, kiosk:1
 const GOOD = { market:'dry', kiosk:'bar', nuts:'snack', sweet:'bar', wineshop:'wine', pharm:'med', health:'med', books:'book', toys:'cereal', music:'record', home:'tub', electro:'ebox', print:'spine', pets:'pet_food', gallery:'art', cosmetics:'cream', shoes:'shoebox', sport:'shoebox', clothes:'fabric', bags:'fabric', deli:'can', greens:'can', flowers:'art', bikes:'ebox', laundry:'clean', tailor:'fabric', optic:'small', jewels:'small', hair:'cream', nails:'cream', phones:'phone', copy:'spine', library:'spine', clinic:'med', gym:'pet', bakery:'cereal' };
 const FLOORS = ['#b9a88d', '#8f8a82', '#c9c2b4', '#a87f55', '#6e6a66', '#d8d3c8'], WALLS = ['#efeae0', '#f4f2ee', '#e6ddd0', '#dfe3e4', '#d9cfc0'];
 const hx = s => Signs.hex(s);
+/** hours of a shop by day, Sunday first: "9-22/9-14/17.9-23" = Sunday to Thursday / Friday / Saturday, x = closed, null = not given */
+const times = t => { const [w, f, s] = t.split('/'), D = w.split(','), P = q => !q || q === 'x' ? [] : q.split('+').map(a => a.split('-').map(Number)); return [0,1,2,3,4].map(i => P(D[i] ?? D[0])).concat([f ? P(f) : null, P(s)]); };
 /** opening without a door: middle and half width; the rest of the front is glass. The real room uses the same */
 export const gapOf = u => { const r = hash(u.i, 21); return u.W > 6.4 ? [u.gx || 0, u.W > 10 ? 1.7 : 1.25] : u.gx !== undefined ? [u.gx, .92] : [(r < .5 ? -1 : 1)*(u.W/2-1.12-(u.W-u.w)/2), .92]; };
 const VS = `attribute vec4 iA,iB,iC,iD,iE,iF,iG; varying vec3 vP; flat varying vec3 vE; flat varying vec4 vB,vC,vD,vF,vG,vH; void main(){ float s=sin(iA.w),c=cos(iA.w); vec3 l=vec3(position.x*iB.x,position.y*iB.w,0.); vP=l; vB=iB; vC=iC; vD=iD; vF=iE; vG=iF; vH=iG; vec3 e=cameraPosition-iA.xyz; vE=vec3(e.x*c-e.z*s,e.y,e.x*s+e.z*c);
@@ -63,7 +65,7 @@ export class Center {
     this.group = new THREE.Group(); this.group.name = 'center'; g.R.scene.add(this.group); this.t = 0;
     Promise.all([signsReady, marksReady]).then(() => this.boards()).catch(e => console.warn('center', e)); goodsReady.then(() => this.rooms()).catch(e => console.warn('center', e));
   }
-  unit(r, i) { const [key, b, k, kind, he, en, sign, bg, fg, open, x, y, z, yaw, W, w, d, street, edge, item, gx] = r; return { i, id:9e6+i, key, b, k, kind, he, en, sign, bg, fg, open, x:x+ORIGIN[0], y:y+ORIGIN[2], z:z-ORIGIN[1], yaw, W, w, d, street, edge, item, gx, real:true, look:look({ he, en, real:true }) }; }
+  unit(r, i) { const [key, b, k, kind, he, en, sign, bg, fg, open, x, y, z, yaw, W, w, d, street, edge, item, gx] = r; return { i, id:9e6+i, key, b, k, kind, he, en, sign, bg, fg, open, x:x+ORIGIN[0], y:y+ORIGIN[2], z:z-ORIGIN[1], yaw, W, w, d, street, edge, item, gx, times:TIMES[key] && times(TIMES[key]), real:true, look:look({ he, en, real:true }) }; }
   /** the logo the shop shows on the Center's own page (item = its number there), or null */
   mark(u) { return u.item ? u.mark ??= face('c'+u.item) : null; }
   /** what stands on a board of w x h at P: the logo of the shop, the mark of the brand or the name in the colours of the house */
@@ -110,8 +112,8 @@ export class Center {
   frame(u) { const r = k => hash(u.i, k); return u.look?.frame || (r(3) < .6 ? '#1c1c1e' : r(3) < .8 ? '#c9c9c6' : u.bg); }
   /** light of the shops by the hour */
   hour(now) { const h = this.g.sky?.hours ?? 12, d = this.g.life?.day ?? 4; if (!this.A) return; let ch = false; for (const u of this.units) { const on = this.open(u, d, h) ? 1 : .10; if (this.A[5].getW(u.i) !== on) { this.A[5].setW(u.i, on); ch = true; } } if (ch) this.A[5].needsUpdate = true; }
-  /** open now? The house keeps Sunday to Thursday 10-22, Friday 9-15, Saturday evening until 1; shops with a door to the street and the food keep longer */
-  open(u, d, h) { const late = /cafe|bar|rest|burger|pizza|asian|street|falafel|shawarma|hummus|juice|gelato|kiosk/.test(u.kind) && u.street, x = d === 6 ? h >= 19.5 : d === 5 ? h >= 9 && h < 15 : h >= (u.kind === 'cafe' || u.kind === 'bakery' ? 8 : 10) && h < 22; return x || d === 0 && h < 1 || late && (d < 5 && h < 24 && h >= 9 || d === 5 && h < 16); }
+  /** open now? The shop's own hours (its page in the list of the Center); without them the house keeps Sunday to Thursday 10-22, Friday 9-15, Saturday evening until 1; shops with a door to the street and the food keep longer */
+  open(u, d, h) { const T = u.times?.[d]; if (T) return T.some(q => h >= q[0] && h < (q[1] > q[0] ? q[1] : 24)) || !!u.times[(d+6)%7]?.some(q => q[1] < q[0] && h < q[1]); const late = /cafe|bar|rest|burger|pizza|asian|street|falafel|shawarma|hummus|juice|gelato|kiosk/.test(u.kind) && u.street, x = d === 6 ? late && h >= 19.5 : d === 5 ? h >= 9 && h < 15 : h >= (u.kind === 'cafe' || u.kind === 'bakery' ? 8 : 10) && h < 22; return x || d === 0 && h < 1 || late && (d < 5 && h < 24 && h >= 9 || d === 5 && h < 16); }
   update(dt) {
     if (!this.L) return; const c = this.g.R.cam.position, d = Math.hypot(c.x-this.L.x, c.z-this.L.z); this.group.visible = d < 520; if (d > 520) return; if ((this.t -= dt || 0) <= 0) { this.t = 2; this.hour(); } if (dt > 0) { if (!this.within && this.g.rooms?.plan && this.g.inside) this.within = new CenterIn(this); this.within?.update(dt); }
     if (this.mesh) this.mesh.visible = d < 420; if (this.in) { this.in.A.visible = Math.hypot(c.x+1066, c.z+270) < 110; const b = Math.hypot(c.x+1004, c.z+292); this.in.B.visible = b < 95; this.in.M.visible = b < this.in.M.userData.far; }
