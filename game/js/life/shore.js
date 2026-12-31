@@ -13,6 +13,8 @@ import { Circle, Volley, Matkot, Join } from './shoreball.js';
 import { Surf } from './shoresea.js';
 const R = Math.random, PI = Math.PI, TAU = PI*2, UP = new THREE.Vector3(0, 1, 0), T0 = new Float32Array(PN);
 const CLOTH = [.86,.84,.78], DARK = [.09,.09,.10], STEEL = [.7,.71,.73];
+/** how far the things of the beach reach: a game keeps away from them */
+const WIDE = { bed:1, para:.7, tent:2.4, hex:3.3, hut:5, roof:8, vpost:8.6, light:.3, cloth:0, hasake:2, swing:3.5, climb:4.5, ship:4.5, sign:.8, cabana:2, pile:1.4, lounge:1.2 };
 /** things that are not in the pack: origin = grip of the right hand, +Y thumb, +Z fingers, +X out of the palm */
 const THING = {
   volleyball(p) { for (const [a, b, c] of [[0, 1.05, [.93,.74,.10]], [1.05, 2.09, [.93,.92,.88]], [2.09, PI, [.10,.26,.56]]]) p.dome(0, 0, 0, .105, .105, .105, a, b, c, 0, 14, 4); },
@@ -111,7 +113,9 @@ export class Shore {
   /** the water line, looked for from the land */
   water(v) { const T = this.g.city; let u = 60; for (let k = 0; k < 40 && T.T(...place(u, v)) < LV; k++) u += 2; for (; u > -150; u -= .5) if (T.T(...place(u, v)) < LV+.02) return u; return 20; }
   /** first use: the numbers that need the ground */
-  fix(d) { if (d.uv) return; d.uv = [this.water(d.at[1])+d.at[0], d.at[1]]; [d.x, d.z] = place(...d.uv); }
+  fix(d) { if (d.ok) return; if (!d.uv) { d.uv = [this.water(d.at[1])+d.at[0], d.at[1]]; [d.x, d.z] = place(...d.uv); } if (!this.g.beach?.L) return; d.ok = true; const r = { circle:3, matkot:4.3, yoga:4, drums:4 }[d.kind]; if (r) for (let k = 0; k < 90; k++) { const a = k*2.4, e = 1.5*Math.sqrt(k), x = d.x+Math.sin(a)*e, z = d.z+Math.cos(a)*e; if (this.g.city.T(x, z) > LV+.2 && this.open(x, z, r)) { d.x = x; d.z = z; d.uv = map2uv(x, -z); return; } } }
+  /** is the sand free there? */
+  open(x, z, r) { const L = this.g.beach.L; for (const k in L) { const e = r+(WIDE[k] ?? 1); for (const t of L[k]) if ((t.x-x)**2+(t.z-z)**2 < e*e) return false; } return true; }
   // ------------------------------------------------------------------ when
   hour(h, m) { if (typeof h === 'number') return h; const s = SUNSET[m-1], [, k, o] = /^(dusk|dawn)([+-][\d.]+)?$/.exec(h); return (k === 'dusk' ? s : s > 18.5 ? 5.6 : 6.4)+(+o || 0); }
   get month() { return this.g.pulse?.date?.[0] || 12; }
@@ -123,6 +127,8 @@ export class Shore {
     if (d.kind === 'sun') { const s = SUNSET[m-1]; k *= SUNNY[m-1]*(day > 4 ? 1.5 : .8)*clamp((s-h)/1.6, .15, 1)*(1-.6*(g.sky.clouds ?? 0)); } else if (d.kind === 'surf' && (h > 10 && h < 14)) k *= .6; if (this.max < 30) k *= .6; return Math.round(d.n[0]+(d.n[1]-d.n[0])*clamp(k));
   }
   // ------------------------------------------------------------------ people
+  /** are the figures there that this kind needs? they are loaded one after the other */
+  able(kind) { const c = this.can ||= {}; if (c[kind]) return true; const C = CAST[kind] || CAST.sun, B = this.g.bodies; return c[kind] = [0, 1].every(i => { const on = LOOKS[C[i]].on, n = B.list.filter(a => on[a.id]).length; return n && B.list.filter(a => a.slots && on[a.id]).length >= Math.min(n, 2); }); }
   /** a new person of the beach in clothes that fit */
   man(kind, x, z, yaw, o = {}) {
     const P = this.g.people, C = CAST[kind] || CAST.sun, K = LOOKS[C[o.f ?? R() < C[2] ? 1 : 0]], L = this.g.bodies.ready || P.B.ready || []; let s = 0, b = null, bn = 1e9; for (const a of L) if (a.slots && K.on[a.id]) s += K.on[a.id]; if (!s) return null;
@@ -164,15 +170,15 @@ export class Shore {
   /** the motions of the beach are fetched when somebody comes near for the first time */
   fetch() { if (this.loaded) return this.loaded === 2; this.loaded = 1; loadPack('assets/sea/clips.pack.json').then(p => { if (this.g.people.lib.more(p)) { const wait = () => { if (this.g.things.items && Object.keys(this.g.things.items).length) { gear(this.g.things, THING); this.loaded = 2; this.first = true; } else setTimeout(wait, 300); }; wait(); } else this.g.fault(new Error('no room for the motions of the beach'), 'shore'); }, e => { this.loaded = 0; this.wait = this.time+20; console.warn('shore', e); }); return false; }
   update(dt, force) {
-    const g = this.g, P = g.player.pos, c = g.started || g.state === 'play' ? P : g.R.cam.position; this.time += dt; if ((this.k -= dt) <= 0 || force) { this.k = .45; this.choose(c); }
-    for (const [id, q] of this.live) { if (q.over) { this.live.delete(id); continue; } q.t += dt; q.d2 = (q.x-c.x)**2+(q.z-c.z)**2; q.near = q.d2 < 75*75; try { q.update(dt); } catch (e) { g.fault(e, 'shore '+id); q.drop(); this.live.delete(id); } } if (this.join) this.join.frame?.(dt);
+    const g = this.g, P = g.player.pos, e = g.R.cam.position, c = g.started || g.state === 'play' ? P : e; this.time += dt; if ((this.k -= dt) <= 0 || force) { this.k = .45; this.choose(c); }
+    for (const [id, q] of this.live) { if (q.over) { this.live.delete(id); continue; } q.t += dt; q.d2 = Math.min((q.x-c.x)**2+(q.z-c.z)**2, (q.x-e.x)**2+(q.z-e.z)**2); q.near = q.d2 < 75*75; try { q.update(dt); } catch (e) { g.fault(e, 'shore '+id); q.drop(); this.live.delete(id); } } if (this.join) this.join.frame?.(dt);
   }
   /** who has to come, who has to go */
   choose(c) {
     if (c.x > -1180 || (this.wait || 0) > this.time) { if (this.live.size) for (const [k, q] of this.live) { q.drop(); this.live.delete(k); } return; } if (!this.fetch()) return; this.day = this.g.life?.day ?? 6; const jump = !this.was || Math.hypot(c.x-this.was.x, c.z-this.was.z) > 60, first = this.first || jump; this.first = false; this.was = { x:c.x, z:c.z }; const L = this.C ||= []; L.length = 0;
     for (const [id, q] of this.live) { if (q.over || Math.hypot(q.x-c.x, q.z-c.z) > this.far+45) { if (!q.over) q.drop(); this.live.delete(id); } else if (q !== this.join?.group && !this.due(q.d)) { q.end(); this.live.delete(id); } }
     for (const d of this.list) { if (Math.abs(d.x-c.x)+Math.abs(d.z-c.z) > 420 || this.live.has(d.id)) continue; this.fix(d); const D = Math.hypot(d.x-c.x, d.z-c.z); if (D > this.far) continue; if ((d.shut || 0) > this.time) continue; const n = this.due(d); if (n) { d.want = n; d.D = D+d.row*22; L.push(d); } }
-    L.sort((a, b) => a.D-b.D); let made = 0; for (const d of L) { const kinds = [...this.live.values()].filter(q => q.d.kind === d.kind).length; if (this.n+Math.min(d.want, 4) > this.max || kinds >= (d.kind === 'volley' ? Math.max(1, this.max/14|0) : d.kind === 'matkot' ? 4 : 3)) continue; if (!first && Math.hypot(d.x-c.x, d.z-c.z) < 45 && this.seen(d)) continue; d.want = Math.min(d.want, this.max-this.n); const q = this.make(d); if (q) { this.live.set(d.id, q); if (++made > (first ? 2 : 1)) { if (first) { this.first = true; this.k = .03; } break; } } }
+    L.sort((a, b) => a.D-b.D); let made = 0; for (const d of L) { if (!this.able(d.kind)) { if (first) this.first = true; continue; } const kinds = [...this.live.values()].filter(q => q.d.kind === d.kind).length; if (this.n+Math.min(d.want, 4) > this.max || kinds >= (d.kind === 'volley' ? Math.max(1, this.max/14|0) : d.kind === 'matkot' ? 4 : 3)) continue; if (!first && Math.hypot(d.x-c.x, d.z-c.z) < 45 && this.seen(d)) continue; d.want = Math.min(d.want, this.max-this.n); const q = this.make(d); if (q) { this.live.set(d.id, q); if (++made > (first ? 2 : 1)) { if (first) { this.first = true; this.k = .03; } break; } } }
   }
   /** nobody appears out of thin air before the eyes of the player */
   seen(d) { const c = this.g.R.cam, e = c.matrixWorld.elements; return (d.x-c.position.x)*-e[8]+(d.z-c.position.z)*-e[10] > 0; }

@@ -22,7 +22,7 @@ export class Ball {
   /** true = it has arrived */
   step(dt) {
     const f = this.f, S = this.S; let came = false; if (f) { f.t += dt; const t = Math.min(f.t, f.T), k = t/f.T; this.x = f.a+(f.x-f.a)*k; this.z = f.c+(f.z-f.c)*k; this.y = f.b+(f.y-f.b)*k+.5*G*t*(f.T-t); if (f.t >= f.T) { this.late = f.t-f.T; this.f = null; this.v = [(f.x-f.a)/f.T, (f.y-f.b)/f.T-.5*G*f.T, (f.z-f.c)/f.T]; came = true; } }
-    else if (this.v) { const v = this.v, y0 = S.floor(this.x, this.z)-.14+this.r; v[1] -= G*dt; this.x += v[0]*dt; this.y += v[1]*dt; this.z += v[2]*dt; if (this.y < y0) { this.y = y0; if (v[1] < -1.2) { v[1] *= -.34; v[0] *= .55; v[2] *= .55; } else { v[1] = 0; const k = Math.max(0, 1-3.2*dt); v[0] *= k; v[2] *= k; if (Math.hypot(v[0], v[2]) < .05) v[0] = v[2] = 0; } } }
+    else if (this.v) { const v = this.v, y0 = S.floor(this.x, this.z)+this.r; v[1] -= G*dt; this.x += v[0]*dt; this.y += v[1]*dt; this.z += v[2]*dt; if (this.y < y0) { this.y = y0; if (v[1] < -1.2) { v[1] *= -.34; v[0] *= .55; v[2] *= .55; } else { v[1] = 0; const k = Math.max(0, 1-3.2*dt); v[0] *= k; v[2] *= k; if (Math.hypot(v[0], v[2]) < .05) v[0] = v[2] = 0; } } }
     const w = this.w, n = Math.hypot(...w)*(f || this.v && Math.hypot(this.v[0], this.v[2]) > .1 ? 1 : 0); if (n > .1 && dt) this.q.premultiply(QS.setFromAxisAngle(AX.set(w[0], w[1], w[2]).normalize(), n*dt)); return came;
   }
   /** the player runs into a ball that lies or rolls there: it flies off */
@@ -31,7 +31,7 @@ export class Ball {
 }
 /** the player as one of them */
 class Me {
-  constructor(g) { this.g = g; this.me = true; this.sex = 'm'; this.s = g.player.hero.s || 1; this.sh = { end:0 }; this.alive = true; }
+  constructor(g) { this.g = g; this.isMe = true; this.sex = 'm'; this.s = g.player.hero.s || 1; this.sh = { end:0 }; this.alive = true; }
   get x() { return this.g.player.x; } get y() { return this.g.player.y; } get z() { return this.g.player.z; } get yaw() { return this.g.player.yaw; } set yaw(v) { this.g.player.yaw = v; } get d2() { return 0; }
 }
 /** what football circle, volleyball and matkot have in common */
@@ -42,8 +42,8 @@ export class Game extends Group {
     const h = HIT[clip], yaw = Math.atan2(fx-x, fz-z), c = Math.cos(yaw), s = Math.sin(yaw), q = o.s || 1, H = o.sh; H.clip = clip; H.yaw = yaw; H.x = x-(h[2]*c+h[4]*s)*q; H.z = z-(-h[2]*s+h[4]*c)*q; H.due = this.t+T; H.hit = false; H.wild = wild; this.who = o; this.ball.fly(x, this.S.floor(H.x, H.z)+h[3]*q, z, T);
   }
   /** the ball goes where nobody is */
-  lose(x, z, T) { this.who = null; this.ph = 'dead'; this.ball.fly(x, this.S.floor(x, z)-.14+this.ball.r, z, T); }
-  play(o, clip, next, fade = .12, at = 0) { if (!o.me) return this.S.play(o, clip, next, fade, at); const P = this.g.player, c = this.g.people.lib.get(clip, 'm'); if (!c || !P.hero) return 0; P.hero.an.play(clip, { fade:.09, next:'loco', at }); o.sh.end = this.t+c.dur-at; return c.dur; }
+  lose(x, z, T) { this.who = null; this.ph = 'dead'; this.ball.fly(x, this.S.floor(x, z)+this.ball.r, z, T); }
+  play(o, clip, next, fade = .12, at = 0) { if (!o.isMe) return this.S.play(o, clip, next, fade, at); const P = this.g.player, c = this.g.people.lib.get(clip, 'm'); if (!c || !P.hero) return 0; P.hero.an.play(clip, { fade:.09, next:'loco', at }); o.sh.end = this.t+c.dur-at; return c.dur; }
   /** one player for one frame: runs to his place, starts his motion in time, looks at the ball */
   step(p, dt) {
     const h = p.sh, b = this.ball; if (p.d2 < 900) this.S.look(p, b.x, b.y, b.z); if (this.fetch === p) { this.bring(p, dt); return; }
@@ -62,7 +62,7 @@ export class Game extends Group {
   /** the ball in both hands before the chest */
   carry(p, dt) { const b = this.ball, s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = Math.min(1, dt*12), y = (p.y ?? this.S.floor(p.x, p.z))+1.02*p.s; b.v = b.f = null; b.x += (p.x+s*.34-b.x)*k; b.z += (p.z+c*.34-b.z)*k; b.y += (y-b.y)*k; }
   /** who is nearest to the ball */
-  nearest(L = this.m) { const b = this.ball; let q = null, bd = 1e9; for (const p of L) { if (p.me) continue; const d = (p.x-b.x)**2+(p.z-b.z)**2; if (d < bd) { bd = d; q = p; } } return q; }
+  nearest(L = this.m) { const b = this.ball; let q = null, bd = 1e9; for (const p of L) { if (p.isMe) continue; const d = (p.x-b.x)**2+(p.z-b.z)**2; if (d < bd) { bd = d; q = p; } } return q; }
   left(p) { if (this.fetch === p) this.fetch = null; if (this.who === p) { this.who = null; this.ph = 'dead'; } }
   update(dt) {
     const b = this.ball; const came = b.step(dt); if (came) this.arrive(); else if (b.kicked(this.g)) { this.S.g.life?.event('kick', b.x, b.z, { who:'player', what:'ball', tags:'beach play', k:.2 }); this.say(this.nearest(), 'sea_ball_kicked', .7, 'player'); }
@@ -77,15 +77,15 @@ export class Circle extends Game {
   home(p) { const L = this.all, [x, z] = this.spot(L.indexOf(p), L.length); return [x, z, Math.atan2(this.x-x, this.z-z)]; }
   /** the ball to somebody; T = time of the flight */
   pass(o, T) {
-    const [x, z] = this.home(o), b = this.ball, clip = pick(TOUCH), m = o.me ? .25 : .5, ax = x+(this.x-x)*.18+(R()-.5)*2*m, az = z+(this.z-z)*.18+(R()-.5)*2*m, d = Math.hypot(ax-b.x, az-b.z); T ||= 1+Math.min(.45, d*.06)+R()*.12; if (o.me) T = Math.max(T, 1.25);
-    if (!o.me && R() < .055) { const s = R() < .5 ? .55 : -.55; this.lose(ax+(az-this.z)*s*.5+(ax-this.x)*.3, az-(ax-this.x)*s*.5+(az-this.z)*.3, T); this.missed = o; return; } this.send(o, clip, ax, az, T, b.x, b.z); if (o.me) this.S.join?.ring(T-HIT[clip][0]);
+    const [x, z] = this.home(o), b = this.ball, clip = pick(TOUCH), m = o.isMe ? .25 : .5, ax = x+(this.x-x)*.18+(R()-.5)*2*m, az = z+(this.z-z)*.18+(R()-.5)*2*m, d = Math.hypot(ax-b.x, az-b.z); T ||= 1+Math.min(.45, d*.06)+R()*.12; if (o.isMe) T = Math.max(T, 1.25);
+    if (!o.isMe && R() < .055) { const s = R() < .5 ? .55 : -.55; this.lose(ax+(az-this.z)*s*.5+(ax-this.x)*.3, az-(ax-this.x)*s*.5+(az-this.z)*.3, T); this.missed = o; return; } this.send(o, clip, ax, az, T, b.x, b.z); if (o.isMe) this.S.join?.ring(T-HIT[clip][0]);
   }
   /** the same one again: a small one straight up */
   again(o) { const clip = pick([['ball_knee', .4], ['ball_foot', .4], ['ball_inside', .1], ['ball_head', .1]]), b = this.ball; this.send(o, clip, b.x+(R()-.5)*.16, b.z+(R()-.5)*.16, .82+R()*.2, this.x, this.z); }
   arrive() {
-    const o = this.who, b = this.ball; if (!o) { this.S.sound('hit_dirt_1', b.x, b.y, b.z, .16); if (this.ph === 'dead') this.fell(); return; } if (o.me && !this.S.join?.met()) { this.who = null; b.v[1] *= .3; b.v[0] = (R()-.5)*3; b.v[2] = (R()-.5)*3; this.fell(true); return; }
-    this.row++; o.sh.due = undefined; this.S.sound(R() < .5 ? 'kick_1' : 'kick_2', b.x, b.y, b.z, .30, 1.25); const c = COUNT.find(q => q[0] === this.row); if (c) this.count(c); else if (o.me && this.row > 2 && R() < .12) this.say(this.other(o), 'sea_good', 1, 'player');
-    if (o.me ? false : R() < .34 && (o.sh.n = (o.sh.n || 0)+1) < 4) { this.again(o); return; } o.sh.n = 0; const L = this.all.filter(q => q !== o && !q.gone), w = this.S.join?.group === this && !o.me && R() < .45 ? L.find(q => q.me) : null; this.pass(w || L[R()*L.length|0]);
+    const o = this.who, b = this.ball; if (!o) { this.S.sound('hit_dirt_1', b.x, b.y, b.z, .16); if (this.ph === 'dead') this.fell(); return; } if (o.isMe && !this.S.join?.met()) { this.who = null; b.v[1] *= .3; b.v[0] = (R()-.5)*3; b.v[2] = (R()-.5)*3; this.fell(true); return; }
+    this.row++; o.sh.due = undefined; this.S.sound(R() < .5 ? 'kick_1' : 'kick_2', b.x, b.y, b.z, .30, 1.25); const c = COUNT.find(q => q[0] === this.row); if (c) this.count(c); else if (o.isMe && this.row > 2 && R() < .12) this.say(this.other(o), 'sea_good', 1, 'player');
+    if (o.isMe ? false : R() < .34 && (o.sh.n = (o.sh.n || 0)+1) < 4) { this.again(o); return; } o.sh.n = 0; const L = this.all.filter(q => q !== o && !q.gone), w = this.S.join?.group === this && !o.isMe && R() < .45 ? L.find(q => q.isMe) : null; this.pass(w || L[R()*L.length|0]);
   }
   other(o) { const L = this.m.filter(q => q !== o); return L[R()*L.length|0]; }
   count([n, he, en]) { const p = this.other(this.who); if (p && (this.near || this.S.join?.group === this) && p.d2 < 30*30) { this.g.life?.say(p, [he, en]); if (n > 9) for (const q of this.m) if (q !== this.who && R() < .4) q.gesture?.('clap_high', { mask:'upper' }); } }
@@ -109,20 +109,20 @@ export class Matkot extends Game {
   }
   home(p) { const i = typeof p === 'number' ? p : this.pair.indexOf(p), s = i ? -1 : 1; if (i < 0) { const h = p.sh; return [h.side?.[0] ?? p.x, h.side?.[1] ?? p.z, Math.atan2(this.x-p.x, this.z-p.z)]; } return [this.x+this.dir[0]*this.D*s, this.z+this.dir[1]*this.D*s, Math.atan2(-this.dir[0]*s, -this.dir[1]*s)]; }
   hit(o, T = this.T) {
-    const [x, z, yaw] = this.home(o), s = Math.sin(yaw), c = Math.cos(yaw), k = R(), clip = k < .55 ? 'mat_fore' : k < .85 ? 'mat_back' : 'mat_low', m = HIT[clip], q = (R()-.5)*(o.me ? .3 : .75), b = this.ball, X = x+s*m[4]+c*(m[2]+q), Z = z+c*m[4]-s*(m[2]+q);
-    if (!o.me && R() < 1/(this.S.join?.group === this ? 40 : 26)) { this.lose(x-s*(1.5+R()*3)+c*q*3, z-c*(1.5+R()*3)-s*q*3, T*1.5); return; } this.send(o, clip, X, Z, T, X+s, Z+c); if (o.me) this.S.join?.ring(T-m[0]);
+    const [x, z, yaw] = this.home(o), s = Math.sin(yaw), c = Math.cos(yaw), k = R(), clip = k < .55 ? 'mat_fore' : k < .85 ? 'mat_back' : 'mat_low', m = HIT[clip], q = (R()-.5)*(o.isMe ? .3 : .75), b = this.ball, X = x+s*m[4]+c*(m[2]+q), Z = z+c*m[4]-s*(m[2]+q);
+    if (!o.isMe && R() < 1/(this.S.join?.group === this ? 40 : 26)) { this.lose(x-s*(1.5+R()*3)+c*q*3, z-c*(1.5+R()*3)-s*q*3, T*1.5); return; } this.send(o, clip, X, Z, T, X+s, Z+c); if (o.isMe) this.S.join?.ring(T-m[0]);
   }
   arrive() {
-    const o = this.who, b = this.ball; if (!o) { this.S.sound('hit_dirt_1', b.x, b.y, b.z, .10, 1.4); if (this.ph === 'dead') this.fell(); return; } if (o.me && !this.S.join?.met()) { this.who = null; this.fell(true); return; }
+    const o = this.who, b = this.ball; if (!o) { this.S.sound('hit_dirt_1', b.x, b.y, b.z, .10, 1.4); if (this.ph === 'dead') this.fell(); return; } if (o.isMe && !this.S.join?.met()) { this.who = null; this.fell(true); return; }
     this.row++; o.sh.due = undefined; this.S.sound(R() < .5 ? 'hit_wood_1' : 'hit_wood_2', b.x, b.y, b.z, .42, 1.62); const c = this.S.join?.group === this && COUNT.find(q => q[0] === this.row); if (c) this.count(c); else if (!this.S.join && this.row%31 === 9) this.say(o, 'sea_matkot', .6); this.hit(this.pair[o === this.pair[0] ? 1 : 0], this.S.join?.group === this ? Math.max(.52, .80-this.row*.012) : undefined);
   }
-  count([n, he, en]) { const p = this.pair.find(q => !q.me); if (p) this.g.life?.say(p, [he, en]); }
+  count([n, he, en]) { const p = this.pair.find(q => !q.isMe); if (p) this.g.life?.say(p, [he, en]); }
   fell(mine) { if (this.S.join?.group === this) this.S.join.down(this.row); if (this.row > 12) this.say(this.nearest(), mine ? 'sea_drop' : 'sea_matkot', .5, mine ? 'player' : undefined); this.row = 0; this.ph = 'dead'; this.who = null; this.fetch = this.nearest(this.pair); if (this.fetch) { this.fetch.sh.got = 0; this.fetch.sh.t = -.3; } }
   carry(p, dt) { const b = this.ball, q = this.S.bone(p, p.pose || 'mat_ready', 0, 'handL', AX); b.v = b.f = null; if (q) { const k = Math.min(1, dt*14); b.x += (q.x-b.x)*k; b.y += (q.y-b.y)*k; b.z += (q.z-b.z)*k; } }
   back(p, dt) { const [x, z, yaw] = this.home(p); if (Math.hypot(p.x-x, p.z-z) > .4) { this.S.to(p, dt, x, z, 2); return; } p.v = 0; if (p.pose !== this.ready) p.act(this.ready, { fade:.2 }); p.yaw = dampAngle(p.yaw, yaw, 8, dt); if ((p.sh.ok = (p.sh.ok || 0)+dt) < .6) return; p.sh.ok = 0; p.sh.got = 0; this.fetch = null; this.serve(p); }
   /** a small drop, then the first stroke */
-  serve(p) { const [x, z, yaw] = this.home(p), s = Math.sin(yaw), c = Math.cos(yaw), m = HIT.mat_fore; this.ph = 'play'; this.send(p, 'mat_fore', x+s*m[4]+c*m[2], z+c*m[4]-s*m[2], .42, x+s*9, z+c*9); if (p.me) this.S.join?.ring(.42-m[0]); }
-  start() { const p = this.pair.find(q => !q.me); if (p && !this.fetch && !this.who && !this.ball.f) this.serve(p); }
+  serve(p) { const [x, z, yaw] = this.home(p), s = Math.sin(yaw), c = Math.cos(yaw), m = HIT.mat_fore; this.ph = 'play'; this.send(p, 'mat_fore', x+s*m[4]+c*m[2], z+c*m[4]-s*m[2], .42, x+s*9, z+c*9); if (p.isMe) this.S.join?.ring(.42-m[0]); }
+  start() { const p = this.pair.find(q => !q.isMe); if (p && !this.fetch && !this.who && !this.ball.f) this.serve(p); }
   left(p) { super.left(p); this.end(); }
   offer() { if (this.g.life) this.door = this.g.life.spot({ x:this.x, z:this.z, y:this.S.floor(this.x, this.z), r:3.9, name:WORDS.matkot, tags:'play', pull:1, acts:[{ id:'join', he:WORDS.join_matkot[0], en:WORDS.join_matkot[1], best:70, kind:'play', k:.2, if:() => !this.S.join, run:() => { this.S.enter(this); return 1; } }] }); }
   /** the nearer of the two hands his paddle over and watches */
