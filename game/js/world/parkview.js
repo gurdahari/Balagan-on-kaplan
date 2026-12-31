@@ -2,11 +2,11 @@
 import { Geo } from '../render/shared.js';
 import { hash } from '../core/util.js';
 import { stones, kind, UV } from './park.js';
-import { SHADES, FLOORS, TREES, MACHINES, BENCHES, PARK } from '../../data/park.js';
+import { SHADES, FLOORS, TREES, MACHINES, BENCHES, PARK, ROUND } from '../../data/park.js';
 const UP = .14;
 /** a quarried block, half lengths 1: a cube with round edges, pushed in here and there; n = pieces of an edge */
 export function block(s, n) {
-  const g = new Geo(), W = (x, y, z) => { const a = Math.sin(x*2.1+s*5.3+y*1.3)*Math.sin(z*2.7+s*3.1)+.6*Math.sin(x*4.3-z*3.7+s*9.7+y*2.9); return a; }, at = (a, b, f) => { const p = [[1,b,-a],[-1,b,a],[a,1,-b],[a,-1,b],[a,b,1],[-a,b,-1]][f], r = Math.pow(Math.abs(p[0])**7+Math.abs(p[1])**7+Math.abs(p[2])**7, -1/7), k = r*(1+.05*W(...p)); return [p[0]*k, p[1]*k, p[2]*k]; };
+  const g = new Geo(), W = (x, y, z) => { const a = Math.sin(x*2.1+s*5.3+y*1.3)*Math.sin(z*2.7+s*3.1)+.6*Math.sin(x*4.3-z*3.7+s*9.7+y*2.9); return a; }, at = (a, b, f) => { const p = [[1,b,-a],[-1,b,a],[a,1,-b],[a,-1,b],[a,b,1],[-a,b,-1]][f], r = Math.pow(Math.abs(p[0])**11+Math.abs(p[1])**11+Math.abs(p[2])**11, -1/11), k = r*(1+.065*W(...p)); return [p[0]*k, p[1]*k, p[2]*k]; };
   for (let f = 0; f < 6; f++) { const o = [], e = .02; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const a = i/n*2-1, b = j/n*2-1, p = at(a, b, f), q = at(a+e, b, f), r = at(a, b+e, f), x = q.map((c, k) => c-p[k]), y = r.map((c, k) => c-p[k]), N = [x[1]*y[2]-x[2]*y[1], x[2]*y[0]-x[0]*y[2], x[0]*y[1]-x[1]*y[0]], L = Math.hypot(...N) || 1, c = .55+.45*Math.min(1, Math.max(0, (p[1]+.9)/1.2)); o.push(g.v(...p, N[0]/L, N[1]/L, N[2]/L, 0, 0, [c, c, c], 0)); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = o[j*(n+1)+i], b = o[j*(n+1)+i+1], c = o[(j+1)*(n+1)+i+1], d = o[(j+1)*(n+1)+i]; g.i.push(a, b, c, a, c, d); } }
   return g.build();
 }
@@ -17,12 +17,12 @@ export function* rows(g, q, own, solid) {
   const C = [[q.x0,q.z0],[q.x1,q.z0],[q.x1,q.z1],[q.x0,q.z1]].map(p => UV(...p)), A = i => [Math.min(...C.map(c => c[i])), Math.max(...C.map(c => c[i]))], [u0, u1] = A(0), [v0, v1] = A(1), L = Array.from({ length:BLOCKS }, () => []), T = g.city, { edge } = T.lift;
   for (const _ of stones(u0, u1, v0, v1, (u, v, a, l, h, d, course, r) => {
     const x = -2166+.95186*u+.30650*v, z = .30650*u-.95186*v; if (x < q.x0 || x >= q.x1 || z < q.z0 || z >= q.z1) return; let y; if (course >= 0) { const [t, f] = edge(v), s = (t-f)/4; h = s*.56; y = t-course*s-s*.47+(course ? 0 : .02); } else y = T.T(x, z)+h*.45; const w = .80+.24*hash(r*999, 3), k = hash(r*777, 5), yaw = a-.31151+Math.PI/2;
-    L[Math.floor(r*BLOCKS*.999)].push({ x, y:y+UP, z, yaw, sx:l*1.02, sy:h, sz:d, v:r, c:[w*(.50+.03*k), w*(.455+.01*k), w*(.375-.02*k)] }); if (course < 0) solid('box', [x, y+UP, z, l*.9, h*.9, d*.9], yaw);
+    L[Math.floor(r*BLOCKS*.999)].push({ x, y:y+UP, z, yaw, sx:l*1.02, sy:h, sz:d, v:r, c:[w*(.66+.04*k), w*(.60+.01*k), w*(.50-.03*k)] }); if (course < 0) solid('box', [x, y+UP, z, l*.9, h*.9, d*.9], yaw);
   })) yield;
   for (let v = 0; v < BLOCKS; v++) if (L[v].length) { own.K.push(g.fields.add('blocks', L[v], kinds[v], { rad:1.6, top:.9 })); yield; }
 }
 
-const TAU = Math.PI*2, PL = 62, CO = 8, ME = 26, RU = 25, GREY = [.46,.48,.49], BAND = [.72,.50,.16];
+const TAU = Math.PI*2, PL = 62, CO = 8, WD = 12, ME = 26, RU = 25, GREY = [.46,.48,.49], BAND = [.72,.50,.16];
 /** a sail between any number of posts: its edges are ropes that hang inwards, the cloth sinks a little towards the middle */
 export function shade(B, [c, h, p]) {
   const n = p.length, m = 5, K = 3, G = B.G, u0 = p.reduce((s, a) => s+a[0], 0)/n, v0 = p.reduce((s, a) => s+a[1], 0)/n, g = Math.max(...p.map(a => B.y(a[0], a[1])[1])), at = (u, v, y) => { const q = B.y(u, v); q[1] = y; return q; }, H = a => g+h+(a[2] || 0), mid = p.reduce((s, a) => s+H(a), 0)/n-.10;
@@ -46,8 +46,15 @@ const MADE = {
   round(B, [u, v, r]) { circle(B, u, v, 0, r, [.44,.62,.86], CO, .02); circle(B, u, v, 1.2, 1.7, [.70,.82,.94], CO, .026); rim(B, u, v, r, .4, .25, [.84,.82,.76]); },
   arena(B, [u, v, r]) { circle(B, u, v, 0, r, [.78,.63,.49], 5, .02); circle(B, u, v, r-4.6, r, [.50,.50,.48], CO, .026, .42, .66); for (let k = 0; k < 3; k++) rim(B, u, v, r+.6+k*.95, .9, .35+k*.38, [.88,.86,.80], .52, .845); rim(B, u, v, r, .35, .45, [.86,.84,.78], .36, .52); },
 };
+/** the round house without guests: white wall, white ring for a roof on thin posts, wooden rows towards the sea */
+function manta(B, [u, v, r, R, a0, a1]) {
+  const G = B.G, W = [.84,.83,.79], n = 36, y = B.y(u, v)[1], at = (q, i, h) => { const a = i/n*TAU, p = B.y(u+Math.cos(a)*q, v+Math.sin(a)*q); p[1] = y+h; return p; };
+  for (let i = 0; i < n; i++) { const j = i+1, w = i%6 === 3 ? [.16,.17,.18] : W; G.quad(at(r, i, -.3), at(r, j, -.3), at(r, j, 3.1), at(r, i, 3.1), w, PL); G.quad(at(R, i, 3.1), at(R, j, 3.1), at(R, j, 3.45), at(R, i, 3.45), W, PL); G.quad(at(R, i, 3.45), at(R, j, 3.45), at(r-.4, j, 3.45), at(r-.4, i, 3.45), W, CO); G.quad(at(R, j, 3.1), at(R, i, 3.1), at(r, i, 3.1), at(r, j, 3.1), W.map(c => c*.8), PL); G.tri(at(r-.4, i, 3.2), at(r-.4, j, 3.2), at(0, 0, 3.2), [.17,.17,.18], PL); if (i%3 === 0) { const p = at(R-.35, i, -.2); G.cyl(p[0], p[1], p[2], .09, .09, 3.3, 8, W, PL, false); } }
+  for (let i = 0; i < 12; i++) { const a = i/12*TAU, c = Math.cos(a)*r*.8, s = Math.sin(a)*r*.8, p = B.y(u+c, v+s), q = B.y(u-c, v-s); p[1] = q[1] = y+3.32; if (i < 6) G.bar(p, q, .06, [.30,.29,.27], PL, 4); } const [X, , Z] = B.y(u, v); B.solid.push(['cyl', [X, y+1.6, Z, r, 1.7], 0]);
+  const m = 22; for (const [q, h, d] of [[17.4,.42,.55],[19.4,.42,.55],[21.4,.42,.55],[23.35,1.05,.08]]) for (let k = 0; k < m; k++) { const b = (a0+(a1-a0)*(k+.5)/m)/57.2958, l = (a1-a0)/m/57.2958*q, p = B.y(u+Math.cos(b)*q, v+Math.sin(b)*q), yaw = Math.atan2(-.30650, .95186)+b; if (h > 1) { const e = B.y(u+Math.cos(b)*q, v+Math.sin(b)*q, h); G.box(e[0], e[1]-.05, e[2], .12, .05, l, [.50,.36,.24], WD, yaw); for (const g of [.35,.7]) G.box(p[0], p[1]+g, p[2], .03, .03, l, GREY, ME, yaw); G.box(p[0], p[1]-.1, p[2], .07, h, .07, GREY, PL, yaw); B.box([p[0], p[1]+.55, p[2]], .06, .6, l/2, yaw); } else if (k%6 !== 5) { G.box(p[0], p[1]+h-.07, p[2], d, .07, l*.98, [.48,.35,.24], WD, yaw); G.box(p[0], p[1]-.05, p[2], d*.7, h-.02, l*.9, [.34,.25,.18], WD, yaw); B.box([p[0], p[1]+h/2, p[2]], d/2, h/2, l/2, yaw); } }
+}
 /** everything of the park that is one mesh per quarter: job(u, v, f) */
-export function parkJobs(job) { for (const s of SHADES) job(s[2][0][0], s[2][0][1], B => shade(B, s)); for (const k in FLOORS) job(FLOORS[k][0], FLOORS[k][1], B => MADE[k](B, FLOORS[k])); }
+export function parkJobs(job) { for (const s of SHADES) job(s[2][0][0], s[2][0][1], B => shade(B, s)); for (const k in FLOORS) job(FLOORS[k][0], FLOORS[k][1], B => MADE[k](B, FLOORS[k])); job(ROUND[0], ROUND[1], B => manta(B, ROUND)); }
 /** what stands alone: put(kind, u, v, turn, shape, colour) */
 export function parkThings(put) { for (const [u, v, a, q] of MACHINES) put('machine', u, v, a, q, [.20,.20,.21]); for (const [u, v, a] of BENCHES) put('bench', u, v, a, 0, [.17,.15,.13]); }
 /** trees of the register instead of those the map guesses: P = world/plants.js, before the first quarter is planted */
