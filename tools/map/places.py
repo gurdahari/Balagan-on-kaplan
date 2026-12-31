@@ -81,10 +81,11 @@ def snap(k, x, y):
     p = Point(x, y); j = min(BYK[k], key=lambda j: EDG[j].distance(p)); q = EDG[j].interpolate(EDG[j].project(p)); return q.x, q.y, EDG[j].distance(p)
 # --- the list
 fix = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_fix.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'places_fix.json')) else {'drop':[], 'name':{}}
-play = CM['play']; A = box(play[0], play[1], play[2], play[3]); out = []; stat = collections.Counter()
+LOST = []; play = CM['play']; A = box(play[0], play[1], play[2], play[3]); out = []; stat = collections.Counter()
 for r in load('place'):
     if not A.contains(r['g']): continue
-    H = (r.get('taxonomy') or {}).get('hierarchy') or []; c = H[-1] if H else ''; n = name(r) or ''; food = c in FOOD; kind = FOOD.get(c) or SHOP.get(c)
+    H = (r.get('taxonomy') or {}).get('hierarchy') or []; c = H[-1] if H else ''; n = name(r) or ''; food = c in FOOD; kind = FOOD.get(c) or SHOP.get(c); T = next((t for t in fix.get('take', []) if n.startswith(t[0])), None) if not kind else None
+    if T: kind = T[1]
     if not kind: continue
     a = (r.get('addresses') or [{}])[0].get('freeform') or ''; x, y = r['g'].x, r['g'].y; ss, no = address(a); at = None; ig = any('אבן גבירול' in ST[s][0] for s in ss)
     if r['confidence'] < (.25 if ig and food else .42 if food else .5): stat['low'] += 1; continue
@@ -98,14 +99,15 @@ for r in load('place'):
     if at: k = at[0]; px, py = (x, y) if snap(k, x, y)[2] < 28 else at[1:]; X, Y, d = snap(k, px, py); src = 'addr'
     else:
         j, d = TR.query_nearest(Point(x, y), return_distance=True, all_matches=False)
-        if not len(j) or d[0] > 24: stat['no house'] += 1; continue
+        if not len(j) or d[0] > 24:
+            stat['no house'] += 1; LOST.append((round(r['confidence'], 2), kind, n[:40], a[:36], round(x), round(y))); continue
         k = EK[int(j[0])][0]; X, Y, d = snap(k, x, y); src = 'near'
-    he, en = names(n); o = fix['name'].get(n)
+    he, en = names(n); o = fix['name'].get(n) or T and [T[2] or None, T[3] or None, T[1]]
     if n in fix['drop'] or any(w in n for w in fix.get('dropWords', [])) or not (he or en): stat['dropped'] += 1; continue
     if not food:      # shops are often filed under the wrong type: the words of the name decide
         w = next((k for r_, k in SWORDS if re.search(r_, n, re.I)), None)
         if kind == 'pharm' and w != 'pharm' and not w: stat['no pharmacy'] += 1; continue
-        kind = w or kind
+        kind = kind if T else w or kind
     en = en if en and len(re.findall('[A-Za-z]', en)) > 1 else (en if he is None and en and len(en) < 6 else None)
     if o: he, en, kind = o[0], o[1], o[2] or kind
     ph = set(r.get('phones') or []); web = {re.sub(r'^https?://(www\.)?|/.*$', '', w) for w in (r.get('websites') or [])} - {'facebook.com', 'instagram.com', 'wolt.com', 'linktr.ee', ''}
@@ -184,3 +186,4 @@ L.sort(key=lambda q: (q['street'], q['no'], q['name'])); open(os.path.join(os.pa
 if '--list' in sys.argv: json.dump([dict(q, raw=p['raw'], c=round(p['c'], 2), adr=p.get('adr', ''), web=sorted(p['web']), soc=p.get('soc', []), upd=p.get('upd', ''), st=p.get('st')) for q, p in ((q, next(p for p in keep if bare(p['raw']) == q['name'] and round(p['x']) == q['x'] and round(p['y']) == q['y'])) for q in L)], open(sys.argv[sys.argv.index('--list')+1], 'w'), ensure_ascii=False, indent=0)
 if '-v' in sys.argv:
     for p in sorted([p for p in keep if p['ig']], key=lambda p: p['y']): print('%5d %6.0f %6.0f %-8s %.2f no %-3d %-26s| %-26s <- %s' % (p['mid'], p['x'], p['y'], p['kind'], p['c'], p['no'], p['he'], p['en'], p['raw']))
+if '--lost' in __import__('sys').argv: print(*sorted(LOST, reverse=True), sep='\n')      # businesses without a front within 24 m

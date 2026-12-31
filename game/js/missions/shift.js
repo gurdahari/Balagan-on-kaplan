@@ -3,7 +3,7 @@
 import { dist2 } from '../core/util.js';
 import { t } from '../core/i18n.js';
 import { KIND } from './steps.js';
-import { bag, kerb } from './city.js';
+import { arm, bag, kerb } from './city.js';
 import { Well } from './well.js';
 import { beep } from '../audio/tune.js';
 import { CAST } from '../../data/missions/cast.js';
@@ -65,9 +65,9 @@ Object.assign(KIND, {
     },
   },
   /** the pin is somewhere near, the door has to be found by the numbers on the houses; after a while it shows itself */
-  hunt:{ start(m) { m.hu = 0; }, stop(m) { m.ms.marks.clear('r:goal'); }, tick(m, s, dt) { const P = m.g.player, a = { x:s.door[0], z:s.door[1] }, d = m.dist(a), c = m.dist(s.to); if (c < 34) m.hu += dt; const on = m.hu > 26 || d < 7; m.ring(on ? a : s.to, on ? { r:1.1, h:1.4 } : { r:20, h:.5 }); m.way(on ? a : s.to); if (P.car) { if (c < 26 && P.car.v?.speed < 4) m.tip = [['F', t('m_out')]]; return false; } return d < 2.6; } },
+  hunt:{ start(m) { m.hu = 0; }, stop(m) { m.ms.marks.clear('r:goal'); }, tick(m, s, dt) { const P = m.g.player, a = { x:s.door[0], z:s.door[1] }, d = m.dist(a), c = m.dist(s.to); if (c < 34) m.hu += dt; const on = m.hu > 26 || d < 7; m.ring(on ? a : s.to, on ? { r:1.1, h:1.4 } : { r:20, h:.5 }); m.way(on ? a : s.to); if (P.car) { if (c < 26 && P.car.v?.speed < 4) m.tip = [['F', t('m_out')]]; return false; } return d < (m.hu > 34 ? Math.min(7, 2.6+(m.hu-34)*.16) : 2.6); } },
   /** the bag is put down at the door */
-  lay:{ tick(m, s) { const P = m.g.player; m.goal('m_atdoor'); m.ring(s.at, { r:1, h:1 }); if (m.dist(s.at) > 1.9 || P.car) return false; m.tip = [['E', t('m_lay')]]; if (!m.use()) return false; P.hero.an.play('pickup', { fade:.12, rate:1.4, next:'loco' }); m.g.sound.play('cloth_2', { vol:.5 }); m.spawn({ w_bag:{ thing:s.thing, at:[s.at[0]+Math.sin(s.at[2])*.55, s.at[1]+Math.cos(s.at[2])*.55, s.at[2]] } }); m.ms.panel.flash(); return true; } },
+  lay:{ tick(m, s) { const P = m.g.player; m.goal('m_atdoor'); m.ring(s.at, { r:1, h:1 }); if (m.dist(s.at) > arm(m, 1.9, 14) || P.car) return false; m.tip = [['E', t('m_lay')]]; if (!m.use()) return false; P.hero.an.play('pickup', { fade:.12, rate:1.4, next:'loco' }); m.g.sound.play('cloth_2', { vol:.5 }); m.spawn({ w_bag:{ thing:s.thing, at:[s.at[0]+Math.sin(s.at[2])*.55, s.at[1]+Math.cos(s.at[2])*.55, s.at[2]] } }); m.ms.panel.flash(); return true; } },
   /** into a stairwell behind the door, and out again */
   into:{ start(m, s) { m.film = null; m.ms.cover(() => { if (m.over || m.s !== s) return; const w = m.with('well', new Well(m.g, s.D, { doors:s.doors, dark:s.dark })), a = w.pt(.25, w.Y[0], -1.9), d = w.door(s.floor, 1, .75); m.spawn({ [s.who]:{ at:[d.x, d.z, d.yaw, d.y], fixed:1, pose:s.pose || 'idle_waiting' } }); m.ms.stand(a[0], a[2], w.p.yaw+PI, a[1]); m.film = 'done'; }); }, tick(m) { return m.film === 'done'; } },
   outside:{ start(m, s) { m.film = null; m.ms.cover(() => { if (m.over || m.s !== s) return; for (const k of Object.keys(m.A)) if (k.startsWith('w_')) m.drop(k); const o = m.get('well')?.out; m.without('well'); if (o) m.ms.stand(o.x, o.z, o.yaw); m.film = 'done'; }); }, tick(m) { return m.film === 'done'; } },
@@ -75,7 +75,7 @@ Object.assign(KIND, {
   basket:{
     start(m, s) { m.film = null; m.by = s.top; m.spawn({ bask:{ thing:'basket', at:[...s.at, 0] }, rope:{ thing:'rope', at:[...s.at, 0] } }); this.at(m, s); m.g.sound.play('metal_clang', { vol:.15, rate:1.6 }); },
     at(m, s) { const b = m.A.bask, r = m.A.rope; if (!b || !r) return; b.o.position.y = b.y+m.by; r.o.position.y = b.y+m.by+.3; r.o.scale.y = Math.max(.2, s.top+1-m.by); },
-    tick(m, s, dt) { const P = m.g.player, sway = Math.sin(m.t*2.1)*.03; if (m.A.bask) m.A.bask.o.rotation.z = sway; if (m.film === 'up') { m.by = Math.min(s.top, m.by+dt*1.5); this.at(m, s); return m.by >= s.top && !m.ms.talk.busy; } if (m.by > .75) { m.by = Math.max(.75, m.by-dt*1.7); this.at(m, s); } m.ring(s.at, { r:1, h:1 }); if (m.dist(s.at) > 1.9 || P.car || m.by > .8) return false; m.tip = [['E', t('m_basket')]]; if (!m.use()) return false; P.hero.an.play('pickup', { fade:.12, rate:1.4, next:'loco' }); m.g.sound.play('cloth_2', { vol:.5 }); m.film = 'up'; m.ms.marks.clear('r:goal'); m.ms.talk.say(s.lines); return false; },
+    tick(m, s, dt) { const P = m.g.player, sway = Math.sin(m.t*2.1)*.03; if (m.A.bask) m.A.bask.o.rotation.z = sway; if (m.film === 'up') { m.by = Math.min(s.top, m.by+dt*1.5); this.at(m, s); return m.by >= s.top && !m.ms.talk.busy; } if (m.by > .75) { m.by = Math.max(.75, m.by-dt*1.7); this.at(m, s); } m.ring(s.at, { r:1, h:1 }); if (m.dist(s.at) > arm(m, 1.9, 14) || P.car || m.by > .8) return false; m.tip = [['E', t('m_basket')]]; if (!m.use()) return false; P.hero.an.play('pickup', { fade:.12, rate:1.4, next:'loco' }); m.g.sound.play('cloth_2', { vol:.5 }); m.film = 'up'; m.ms.marks.clear('r:goal'); m.ms.talk.say(s.lines); return false; },
   },
   /** stars, a sentence, money */
   verdict:{

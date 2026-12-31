@@ -4,7 +4,7 @@
 import { THREE, Q, std, Geo } from '../render/shared.js';
 import { Pool, Rack, sight, sub } from '../render/multi.js';
 import { hash, rng, clamp, loadJSON } from '../core/util.js';
-import { KINDS, MADE } from '../../data/shops.js';
+import { KINDS, MADE, VACANT, SHUTTERED } from '../../data/shops.js';
 import { Signs, signsReady, marksReady, look } from './signs.js';
 import { WALLS } from '../../data/wallsigns.js';
 import { HOUSE as HERO, openings } from '../../data/home.js';
@@ -191,7 +191,7 @@ export class Buildings {
     const B = P.B, n = f.cols, U = f.units = [], at = f.unit = new Int16Array(n).fill(-1), door = P.door?.f === f && n > 1 ? P.door.c : -1, Z = f.biz || [], wide = k => KINDS[k].big || (KINDS[k].dine > 1 ? 2 : 1), tight = Z.reduce((s, z) => s+wide(z.kind), 0) > n-1;
     const free = (a, w) => { for (let i = a; i < a+w; i++) if (i < 0 || i >= n || i === door || at[i] >= 0) return false; return true; }, take = (a, w, o) => { const i = U.length, K = KINDS[o.kind], id = B.id*61+f.k*17+a; at.fill(i, a, a+w); U.push({ ...o, a, b:a+w, id, tile:!K.dine && !o.real && hash(id, 34) < .09 ? 46 : BRANDED[o.kind] && look(o) ? woody(look(o)) ? 44 : BRANDED[o.kind] === 'shop_glass_b' ? 42 : 43 : K.t[Math.floor(hash(id, 33)*K.t.length)], open:hash(id, 85) < K.late }); };
     for (const z of Z) if (z.at && free(z.at[2], z.at[3])) take(z.at[2], z.at[3], z); for (const z of Z) { let ok = !!U.some(u => u.at && u.at === z.at); for (let w = z.inst ? wide(z.kind) : tight ? 1 : wide(z.kind); w > 0 && !ok; w--) { const c = Math.round(z.t/f.W-w/2); for (let d = 0; d <= n && !ok; d++) for (const s of [c+d, c-d]) if (!ok && free(s, w)) { take(s, w, z); ok = true; } } }
-    for (let c = 0; c < n;) { if (!free(c, 1)) { c++; continue; } const h = hash(B.id*19+f.k, c), w = h < .5 && free(c, 2) ? 2 : 1, q = hash(B.id*23+f.k*5, c+3); let o; const no = B.full && !Buildings.trial ? 2 : B.shut?.get(f.k*512+c); if (no === 2) { c += w; continue; } if (q < .07) o = { kind:'rent', he:'להשכרה', en:'' }; else { o = MADE[Math.floor(hash(B.id*29+f.k*7, c+11)*MADE.length)]; if (q < .30) o = { ...o, he:KINDS[o.kind].w, en:KINDS[o.kind].e }; } take(c, w, o); if (no) U[U.length-1].tile = 46; c += w; }
+    for (let c = 0; c < n;) { if (!free(c, 1)) { c++; continue; } const h = hash(B.id*19+f.k, c), w = h < .5 && free(c, 2) ? 2 : 1, q = hash(B.id*23+f.k*5, c+3); let o; const no = B.full && !Buildings.trial ? 2 : B.shut?.get(f.k*512+c) ?? (!Buildings.trial && q > 1-SHUTTERED ? 1 : 0); if (no === 2) { c += w; continue; } o = q < VACANT ? { kind:'rent', he:'להשכרה', en:'' } : MADE[Math.floor(hash(B.id*29+f.k*7, c+11)*MADE.length)]; take(c, w, o); if (no) U[U.length-1].tile = 46; c += w; }
   }
   /** light state of one bay of a flat; t = column type */
   home(fk, h, t, p = .66) { const u = hash(fk, 81); if (u > p) return u > .94 && t !== 'u' ? 6 : 0; const v = hash(h, 83), w = hash(fk, 82); if (t === 'u') return v < .28 ? 3 : 0; if (w < .11) return t === 'b' || t === 'W' ? 4 : v < .25 ? 6 : 0; if (t === 'b' || t === 'f') return v < .47 ? 1 : v < .64 ? 15 : v < .74 ? 2 : v < .86 ? 5 : v < .92 ? 4 : 0; return v < .34 ? 1 : v < .50 ? 2 : v < .60 ? 3 : v < .80 ? 5 : v < .86 ? 6 : 0; }
@@ -222,7 +222,8 @@ export class Buildings {
 
       }
       if (B.site && k > 0) { tile = 28; nc = 0; } if (k === 0 && tile > 41) nc = tile === 47 || tile === 51 || tile === 48 ? 12 : tile < 47 || tile === 53 || tile === 54 ? (f.unit && f.unit[c] >= 0 && f.units[f.unit[c]].open ? 13 : 14) : 0;
-      X[o] = tile | (NOFLIP.has(tile) ? 0 : tile === fam.blank ? (hash(h, 8) < .5 ? 64 : 0) : flipC[c]) | bal; X[o+1] = dr | tint << 4; X[o+2] = sd*255; if (!clean && B.wear > .4 && hash(h, 51) < .07*B.wear) fl |= 8; X[o+3] = pal | fl | nc << 4;
+      X[o] = tile | (NOFLIP.has(tile) ? 0 : tile === fam.blank ? (hash(h, 8) < .5 ? 64 : 0) : flipC[c]) | bal; X[o+1] = tile === 26 ? (hash(B.id*37+k*53, c*7+f.k*11+91) < .30+.35*hash(B.id, 92) ? 1 : 0) | (hash(B.id*41+k*59, c*13+f.k*17+93) < .30+.35*hash(B.id, 94) ? 2 : 0) : dr | tint << 4;   // office with coolers: which of the two are missing (1 upper, 2 lower)
+      X[o+2] = sd*255; if (!clean && B.wear > .4 && hash(h, 51) < .07*B.wear) fl |= 8; X[o+3] = pal | fl | nc << 4;
     }
     // what a flat did with its balcony, and slab shadows
     for (let k = 1; k < R; k++) for (let c = 0; c < n; c++) if (X[(k*n+c)*4] & 128) { const fk = B.id*131+f.k*37+f.flat[c]*7+k*1009; if (!(B.add && k >= R-B.add) && B.house && hash(fk, 61) < P.closeP) closed.set(k*256+c, hash(fk, 62) < .6 ? 'trissim' : 'alu'); X[((k-1)*n+c)*4+3] |= 4; }
@@ -256,20 +257,21 @@ export class Buildings {
   /** facade material: one atlas tile per bay, chosen by the layout texture; relief near the camera, movable shutters, rooms behind glass, weathering.
    *  aB = bays per row | tile, -, seed, flags (1 fixed tile aB.y with aF in bays, 8 belongs to building aO.y and aF.y is metres above its door, 16 hidden while the 3D parts are up), aO = first bay in the layout texture, building */
   facadeMat(params, o = {}) {
-    this.share(); const T = this.tex, defs = { ...(Q.interiors ? { INTERIOR:1 } : {}), ...(Q.relief && T.fh ? { RELIEF:Q.relief } : {}) };
+    this.share(); const T = this.tex, defs = { TK:Q.crisp ? '.7' : '1.', ...(Q.interiors ? { INTERIOR:1 } : {}), ...(Q.relief && T.fh ? { RELIEF:Q.relief } : {}) };
     return std(params, { key:'facade2' + (Q.interiors ? 1 : 0) + (Q.relief || 0), tint:false, ao:'gAo', uniforms:{ fC:{value:T.fc}, fN:{value:T.fn}, fM:{value:T.fm}, fH:{value:T.fh || T.fm}, uTi:{value:this.tileInfo()}, uNs:{value:this.ns}, uLay:this.uLay, uBi:this.uBi, uDr:this.uDr, uEve:this.uEve }, defs, sunMul:'gRs',
       vs:`attribute vec2 aF,aO; attribute vec4 aB; uniform highp sampler2D uBi,uDr; varying vec2 vF; flat varying vec4 vB,vP,vQ,vR,vS; flat varying vec2 vO; varying vec3 vWn; varying vec3 vW;`,
       vmain:`vF=aF; vB=aB; vO=aO; vWn=normal; vW=transformed; vP=vec4(3.2,3.2,99.,2.); vQ=vec4(1.,1.,1.,.4); vR=vec4(99.,0.,0.,0.); vS=vec4(0.); { int fl=int(aB.w+.5); if((fl&8)!=0){ int k=int(aO.y+.5); ivec2 t=ivec2((k&63)*4,k>>6); vP=texelFetch(uBi,t,0); vQ=texelFetch(uBi,t+ivec2(1,0),0); vR=texelFetch(uBi,t+ivec2(2,0),0); vS=texelFetch(uBi,t+ivec2(3,0),0); float dr=texelFetch(uDr,ivec2(k&127,k>>7),0).r; if(dr>.9||(fl&16)!=0&&dr>.5) transformed=vec3(0.,-900.,0.); } }`,
       fs:LAMP + LAMPS + `uniform mediump sampler2DArray fC,fN,fM,fH; uniform highp sampler2D uTi,uLay; uniform sampler2D uNs; varying vec2 vF; flat varying vec4 vB,vP,vQ,vR,vS; flat varying vec2 vO; varying vec3 vWn; varying vec3 vW;
-       vec4 gN,gM,gA,gB2; vec3 gEm,gRev; float gRs,gCw,gAo,gMx,gE,gE2,gZ; bool gPane; int gTile;
-       vec2 rm(vec2 q){ if(gMx<0.) q.x=1.-q.x; if(gPane){ bool s=q.x>=gB2.x; float x=q.x-(s?gB2.y:0.),e=s?gE2:gE; if(x>=gA.x&&x<=gA.y&&q.y>=gB2.w&&q.y<=gA.z){ if(q.y>e){ float d=q.y-e; q.x=x; q.y=gA.w+(d<.0156?d:.0156+mod(d-.0156,gZ)); } else q.y=gB2.w+(q.y-gB2.w)*((s?gB2.z:gA.w)-gB2.w)/max(e-gB2.w,.01); } } return q; }
+       vec4 gN,gM,gA,gB2; vec3 gEm,gRev; float gRs,gCw,gAo,gMx,gE,gE2,gZ; bool gPane; int gTile,gCo;
+       vec2 rm(vec2 q){ if(gMx<0.) q.x=1.-q.x; if(gCo>0&&q.x>.66){ bool b=q.y<.425; if(q.x>.718){ if(q.y>.14&&q.y<.70&&(gCo&(b?2:1))!=0) q.y=.705+(q.y-(b?.14:.43))*.93; } else if(gCo==3&&q.y<.86) q.x=.955+(q.x-.66)*.6; }   // bare wall where a cooler is missing
+       if(gPane){ bool s=q.x>=gB2.x; float x=q.x-(s?gB2.y:0.),e=s?gE2:gE; if(x>=gA.x&&x<=gA.y&&q.y>=gB2.w&&q.y<=gA.z){ if(q.y>e){ float d=q.y-e; q.x=x; q.y=gA.w+(d<.0156?d:.0156+mod(d-.0156,gZ)); } else q.y=gB2.w+(q.y-gB2.w)*((s?gB2.z:gA.w)-gB2.w)/max(e-gB2.w,.01); } } return q; }
        float reliefH(vec2 q,vec2 dx,vec2 dy){ q=rm(clamp(q,.003,.997)); return (textureGrad(fH,vec3(q.x,1.-q.y,float(gTile)),dx,dy).r*255.-128.)*.004; }`,
-      map:`{ int fl=int(vB.w+.5); bool fixd=(fl&1)!=0,info=(fl&8)!=0; vec3 fN0=normalize(vWn),fT=normalize(vec3(fN0.z,0.,-fN0.x)),fV=normalize(vW-cameraPosition); float dc=length(vViewPosition),sd=vB.z,y=99.; vec2 cell,f; vec4 L=vec4(0.); gMx=1.; gRs=1.; gAo=1.; gPane=false; gRev=vec3(0.); vec2 dx=dFdx(vF),dy=dFdy(vF),wp=vec2(dot(vW,fT),vW.y),fwp=fwidth(wp);
+      map:`{ int fl=int(vB.w+.5); bool fixd=(fl&1)!=0,info=(fl&8)!=0; vec3 fN0=normalize(vWn),fT=normalize(vec3(fN0.z,0.,-fN0.x)),fV=normalize(vW-cameraPosition); float dc=length(vViewPosition),sd=vB.z,y=99.; vec2 cell,f; vec4 L=vec4(0.); gCo=0; gMx=1.; gRs=1.; gAo=1.; gPane=false; gRev=vec3(0.); vec2 dx=dFdx(vF)*TK,dy=dFdy(vF)*TK,wp=vec2(dot(vW,fT),vW.y),fwp=fwidth(wp);
         if(fixd){ cell=floor(vF+1e-4); f=fract(vF+1e-4); gTile=int(vB.y+.5); if(info) L=vec4(0.,vB.x,sd,0.); }
         else { y=vF.y; float v,s; if(y<vP.x){ s=1./min(vP.x,3.2); cell.y=0.; v=y*s; } else if(y<vP.z){ s=1./vP.y; float q=(y-vP.x)*s; cell.y=min(1.+floor(q),max(vP.w-1.,1.)); v=q-cell.y+1.; } else { s=1./3.2; cell.y=vP.w; v=(y-vP.z)*s; }
           cell.x=vB.x>.5?clamp(floor(vF.x),0.,vB.x-1.):floor(vF.x); f=vec2(clamp(vF.x-cell.x,0.,1.),v); dx.y*=s; dy.y*=s; gTile=int(vR.z+.5);
           if(vB.x>.5&&y>=0.&&y<vP.z&&v<=1.001){ int i=int(vO.x+.5)+int(cell.y)*int(vB.x+.5)+int(cell.x); L=floor(texelFetch(uLay,ivec2(i&2047,i>>11),0)*255.+.5); gTile=int(L.r)&63; if((int(L.r)&64)!=0) gMx=-1.; } else { cell.y+=floor(v)*7.+3.; f.y=fract(v); gMx=hash12(cell+sd)<.5?-1.:1.; } }
-        ivec2 ti=ivec2(gTile,0); gA=texelFetch(uTi,ti,0); gB2=texelFetch(uTi,ti+ivec2(0,1),0); vec4 op=texelFetch(uTi,ti+ivec2(0,2),0),mi=texelFetch(uTi,ti+ivec2(0,3),0); gZ=mi.x; int LG=int(L.g),LA=int(L.a); float dr=float(LG&15)/15.; if(info&&gA.z>0.){ gPane=true; float d2=fract(dr*1.7+hash12(cell+sd*1.3)*.9)*step(.03,dr); gE=mix(gA.z,gB2.w,dr); gE2=mix(gA.z,gTile==11?.44:gB2.w,gMx*sd>0.?d2:dr); }
+        ivec2 ti=ivec2(gTile,0); gA=texelFetch(uTi,ti,0); gB2=texelFetch(uTi,ti+ivec2(0,1),0); vec4 op=texelFetch(uTi,ti+ivec2(0,2),0),mi=texelFetch(uTi,ti+ivec2(0,3),0); gZ=mi.x; int LG=int(L.g),LA=int(L.a); gCo=gTile==26&&info?LG&3:0; float dr=gTile==26?0.:float(LG&15)/15.; if(info&&gA.z>0.){ gPane=true; float d2=fract(dr*1.7+hash12(cell+sd*1.3)*.9)*step(.03,dr); gE=mix(gA.z,gB2.w,dr); gE2=mix(gA.z,gTile==11?.44:gB2.w,gMx*sd>0.?d2:dr); }
         dx*=vec2(gMx,-1.); dy*=vec2(gMx,-1.); vec2 p=f; float hz=0.;
         #ifdef RELIEF
         vec2 rg=mi.zw; if(dc<72.&&rg.y-rg.x>.024){ float fade=1.-smoothstep(46.,72.,dc),vz=max(abs(dot(fV,fN0)),.14); vec2 sl=vec2(dot(fV,fT),fV.y)/vz/3.2*fade; float dz=(rg.y-rg.x+.01)/float(RELIEF),z=rg.x-.002,hp=rg.x,hc=0.; 

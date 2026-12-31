@@ -4,10 +4,11 @@ KINDS maps a kind to its furnishing function f(s): s.w, s.d width and depth, s.r
 from furniture import *
 HC = 4.0                                                     # clear height of a shop
 class Unit:
-    def __init__(s, m, g, w, d, id, he, en, kind, o): s.m, s.g, s.w, s.d, s.id, s.he, s.en, s.kind, s.o = m, g, w, d, id, he, en, kind, o; s.r = rng(id); s.dc = w/2; s.h = HC
+    def __init__(s, m, g, w, d, id, he, en, kind, o): s.m, s.g, s.w, s.d, s.id, s.he, s.en, s.kind, s.o = m, g, w, d, id, he, en, kind, o; s.r = rng(id); s.dc = w/2; s.h = HC; s.br = o.pop('brand', None)      # br = look of a real business (real_shops.py)
     def wall(s, side, off=.06): return wallframe(s.m, side, s.w, s.d, off)
     def room(s, floor=PARQUET, wall='#ece8e0', back=None, ceil='#f1f0ec', left=None, right=None, skirt='#5a5650', lamps='spots', warm='#ffe6c4', I=1., rows=None, cell=1.35, cz=HC):
         """floor, ceiling, walls, lamps"""
+        if s.br and s.br['floor']: k, c = s.br['floor']; floor = world({'wood': 15, 'tile': 13, 'concrete': 8, 'rubber': 25, 'stone': 4, 'marble': 14}[k], tuple(min(255, v*(1.5 if k == 'wood' else 1.2)) for v in C(c))); wall = s.br['wall']
         m, g, w, d = s.m, s.g, s.w, s.d; W = lambda q: q if isinstance(q, Mat) else P(q, 0); F = W(floor); e = .06
         g.flat(F, sbox(0, .14, w, d), 0, cell=cell); g.quad(DINOX, (0, 0, .001), (w, 0, .001), (w, .14, .001), (0, .14, .001), (0, 0, 1)); g.flat(W(ceil), sbox(0, .26, w, d), cz, up=False, cell=cell*1.2); m.cflat(sbox(0, 0, w, d), 0)
         for mat, a, b in ((back or wall, (w, d-e), (0, d-e)), (left or wall, (e, d), (e, .26)), (right or wall, (w-e, .26), (w-e, d))):
@@ -21,6 +22,8 @@ class Unit:
             for i in range(rows or max(2, round(w/2.4))): x = w*(i+.5)/(rows or max(2, round(w/2.4))); g.box(WHT, x, (d+1)/2, cz-.10, .09, d-1.8, .10, faces='nsew'); g.quad(glow(C(warm)), (x-.035, d-.42, cz-.101), (x+.035, d-.42, cz-.101), (x+.035, 1.42, cz-.101), (x-.035, 1.42, cz-.101), (0, 0, -1)); [m.light(x, 1.4+(d-1.8)*(k+.5)/max(2, round(d/1.6)), cz-.15, C(warm), I) for k in range(max(2, round(d/1.6)))]
     def front(s, door=2.3, pos=.5, frame=BLK, head='#f0efeb', bg='#1f2024', fg='#ffffff', disp=None, dispd=.95, plat=.20, open_=False, leaves=True, platmat=None, lit=False, gate=True, sign=True, H=3.0, stripe=None, spot=True):
         """shop front 30 cm deep with sign board, windows with a raised display and an open door"""
+        b = s.br
+        if b: bg, fg = b['board'], b['ink']; lt = min(C(bg)) > 225; head = '#f1f0ec' if lt else bg; stripe = None; frame = b['frame'] if b['frame'] and min(C(b['frame'])) < 200 else frame if not lt else BLK
         m, g, w = s.m, s.g, s.w; pw = .24; fr = frame if isinstance(frame, Mat) else P(frame); hd = head if isinstance(head, Mat) else P(head, 1); free = w-2*pw-door
         if free < .9: open_ = True
         d0, d1 = (pw, w-pw) if open_ else (pw+free*pos, pw+free*pos+door)
@@ -30,9 +33,10 @@ class Unit:
         g.quad(hd, (0, -.06, H), (w, -.06, H), (w, -.06, top), (0, -.06, top)); g.quad(hd.k(.9), (0, .28, H), (w, .28, H), (w, -.06, H), (0, -.06, H), (0, 0, -1)); g.quad(hd.k(.8), (w, .28, H), (0, .28, H), (0, .28, HC), (w, .28, HC))
         if stripe: g.quad(glow(tuple(v*.8 for v in C(stripe))), (.1, -.075, H+.03), (w-.1, -.075, H+.03), (w-.1, -.075, H+.075), (.1, -.075, H+.075), (0, -1, 0))
         n = len(s.en); tw = min(w-1.0, max(1.8, .23*max(n, len(s.he)*1.15)+.5)); th = min(.66, max(.42, tw*.17)); zc = H+.64
+        if b and b['q']: k = min(.80, 4.6/b['q'], (w-1.5)/b['q']); tw, th = k*b['q']+.30, k+.16          # a mark: as large as the board above the window allows
         if sign:
             c = C(bg); g.box(plain(1, c), w/2, -.11, zc-th/2-.09, tw+.34, .10, th+.18); (g.quad(glow(tuple(min(255, v*.9+4) for v in c)), (w/2-tw/2-.13, -.174, zc-th/2-.05), (w/2+tw/2+.13, -.174, zc-th/2-.05), (w/2+tw/2+.13, -.174, zc+th/2+.05), (w/2-tw/2-.13, -.174, zc+th/2+.05), (0, -1, 0)) if lit else None)
-            m.sign(s.id, w/2, -.185, zc, -pi/2, round(tw, 2), round(th, 2), tuple(int(bg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), tuple(int(fg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), text_he=s.he, text_en=s.en)
+            m.sign(s.id, w/2, -.185, zc, -pi/2, round(tw, 2), round(th, 2), tuple(int(bg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), tuple(int(fg.lstrip('#')[i:i+2], 16) for i in (0, 2, 4)), text_he=s.he, text_en=s.en, **(dict(brand=b['id']) if b and b['id'] else {}))
         for a, b in ((pw, d0), (d1, w-pw)):
             if b-a < .3: continue
             L = b-a; k = max(1, round(L/1.7)); g.box(fr, (a+b)/2, .05, 0, L, .10, .10, faces='nst'); g.box(fr, (a+b)/2, .05, H-.05, L, .08, .05, faces='nsb'); g.quad(SHOPGLASS, (a, .05, .10), (b, .05, .10), (b, .05, H-.05), (a, .05, H-.05)); m.cwall((a+b)/2, .06, 0, L, .12, H)
@@ -408,9 +412,9 @@ def icecream(s):
         menu(g, r, w*.2, w*.8, 2.1, 2.9, .05, 3, '#ff8fb0', '#ffffff'); shelf(g, w*.2, w*.8, .3, 1.7, 3, WHT, P('#fdeef2', 0), lambda k, a, b, z, c: [g.lathe(P('#d9a35a', 0), a+.06+.13*i, .16, [(.012, 0), (.045, .13)], 6, z) for i in range(int((b-a)/.13))])
     for x_ in (.7, 1.3): stool(g, x_, 1.2, c='#ff8fb0'); g.m.cbox(x_, 1.2, 0, .3, .3, .7)
     g.lathe(P('#d9a35a', 0), w-.75, 1.1, [(.02, .1), (.26, 1.1), (.28, 1.15)], 12); g.ball(P('#f4a6c0', 0), w-.75, 1.1, 1.32, .30, 12); g.ball(P('#f7efe0', 0), w-.75, 1.1, 1.72, .24, 12); g.ball(P('#e23b3b', 4), w-.75, 1.1, 2.0, .07, 8); g.cyl(WHT, w-.75, 1.1, 0, .3, .1, 12); g.m.cbox(w-.75, 1.1, 0, .55, .55, 2)
-def stall(s, bg, fg, front, tiles, accent, what, pal=('#e8743b', '#7cb342', '#f2d23a', '#c0392b', '#f4efe4')):
+def stall(s, bg, fg, front=None, tiles='#f2eee4', accent='#2a2a2c', what='grill', pal=('#e8743b', '#7cb342', '#f2d23a', '#c0392b', '#f4efe4')):
     """counter of the food court: glass over the dishes, lit menu, kitchen behind"""
-    g, r, w, d = s.g, s.r, s.w, s.d; m = s.m
+    g, r, w, d = s.g, s.r, s.w, s.d; m = s.m; front = front or world(29, srgb(tiles))
     s.front(bg=bg, fg=fg, lit=True, open_=True, gate=False, head=accent, H=2.9, stripe=fg); s.room(world(29, srgb('#e8e8e4')), world(29, srgb(tiles)), world(29, srgb(tiles)), '#3a3a3c', lamps='none'); y = .75; L = w-1.35
     g.box(front, .24+L/2, y, 0, L, .8, .95, faces='nsew'); g.box(P('#eceae4', 4), .24+L/2, y-.02, .95, L+.02, .88, .04, faces='nsewtb'); g.quad(WARM, (.26, y-.414, .90), (.22+L, y-.414, .90), (.22+L, y-.414, .93), (.26, y-.414, .93), (0, -1, 0)); m.cbox(.24+L/2, y, 0, L, .82, 1.05); g.box(front, w-.32, y+.3, 0, .16, .3, .95, faces='nsewt')
     a, b = .5, .24+L*.60; g.quad(SHOPGLASS, (a, y-.36, .99), (b, y-.36, .99), (b, y-.22, 1.36), (a, y-.22, 1.36)); g.quad(SHOPGLASS, (a, y-.22, 1.36), (b, y-.22, 1.36), (b, y+.05, 1.38), (a, y+.05, 1.38)); n = max(2, int((b-a)/.36))      # dishes

@@ -10,7 +10,15 @@ export const U = {
   uAO:{value:one}, uLight:{value:zero}, uMapR:{value:new THREE.Vector4(-1440,-1310,1/2700,1/2270)}, uLampK:{value:0}, uTer:{value:zero}, uTerM:{value:new THREE.Vector4(0,0,0,0)},
   csm0:{value:dt}, csm1:{value:dt}, csm2:{value:dt}, csmM:{value:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]}, csmT:{value:v3(1/2048,1/2048,1/2048)}, csmB:{value:v3(.02,.08,.4)}, uCam:{value:v3(0,0,0)}, uRes:{value:new THREE.Vector2(1,1)},
 };
-export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true };   // set by the quality preset before materials compile
+/** what the eye makes of the light (filled by the renderer every frame): exposure, colours, edge of the picture. Shared with things that are drawn on the finished picture (signs) */
+export const V = { tDepth:{value:null}, uNF:{value:new THREE.Vector2(.1, 1000)}, tLu:{value:null}, uEye:{value:new THREE.Vector4(.30, .85, 2.1, .8)}, uExp:{value:1}, uFade:{value:0}, uG:{value:new THREE.Vector4(1,1,0,.2)}, uG2:{value:new THREE.Vector4()}, uOut:{value:new THREE.Vector4(1,1,1,1)}, uJit:{value:new THREE.Vector2()} };   // uOut = size of the drawn picture, 1/size of the shown one; uJit = shift of this frame in pixels of the drawn picture
+export const GRADE = /* glsl */`uniform sampler2D tLu; uniform vec4 uEye,uG,uG2; uniform float uExp,uFade;
+      vec3 tone(vec3 x){ const float m=.22,s0=.532; vec3 w0=1.-smoothstep(vec3(0.),vec3(m),x),w2=step(vec3(s0),x); return m*pow(x/m,vec3(1.30))*w0+x*(1.-w0-w2)+(1.-.468*exp(-2.137*(x-s0)))*w2; }   // soft toe, straight middle that keeps colours, long shoulder (after Uchimura)
+      vec3 grade(vec3 c,vec2 u){ c*=uExp*mix(1.,clamp(uEye.x*exp(-texture(tLu,vec2(.5)).r),uEye.y,uEye.z),uEye.w); float r=length((u-.5)*vec2(1.15,1.)); c*=1.-uG.w*smoothstep(.35,1.,r);
+       { float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.-.22*smoothstep(.8,6.,max(c.r,max(c.g,c.b)))); c=tone(max(c,0.)); }
+       float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uG.x); c=max(c,0.); c=pow(c,vec3(1./2.2)); c=(c-.5)*uG.y+.5+vec3(.018,.004,-.02)*uG.z; c=mix(c,vec3(dot(c,vec3(.33))),uG2.z); c=mix(c,vec3(.55,.02,.02),uG2.x*smoothstep(.25,.85,r)); return c*(1.-uFade); }
+`;
+export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true, crisp:false };   // crisp = letters are drawn on the finished picture, at its full size; set by the quality preset before materials compile
 const C = THREE.ShaderChunk;
 const BASE = /* glsl */`
 uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK,uRoomK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;

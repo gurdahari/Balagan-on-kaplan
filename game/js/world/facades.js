@@ -67,6 +67,7 @@ export class Facades {
     const main = pack(B.col), white = pack([1.04,1.03,1]), wc = P.white ? white : main, front = P.pal2 && B.fam !== 'S' ? pack(B.col2) : wc, lob = b.lobbyOf(B, P), door = P.door; let g = null, gasDone = false;
     const group = f => { g = G.find(q => q.f === f); if (!g) { const m = on(f, f.L/2); G.push(g = { f, nx:f.nx, nz:f.nz, x:m[0], z:m[1], bent:f.bent, a:[] }); } return g; };
     const put = (name, x, y, z, yaw, sx, sy, sz, c = 0, st = 0) => { const id = this.id.get(name); if (id !== undefined) g.a.push(id, x, y+Y0, z, yaw, sx, sy, sz, c, st); };
+    const cooler = r => { const w = clean ? 0 : B.wear*.55; return r < w ? 'ac_split_c' : r < w+(1-w)*.55 ? 'ac_split_a' : 'ac_split_b'; };   // the older the house, the more rusty ones
     /** light state of a bay for its parts: state | seed << 4 | 4096 when the light comes from below */
     const lamp = (f, k, c) => { const o = (k*f.cols+c)*4; return f.cells[o+3]>>4 | f.cells[o+2] << 4; };
     /** part on the wall of face f at t metres from its left end, y above the door, `out` in front of the wall */
@@ -82,15 +83,15 @@ export class Facades {
           else if (k && !clean && !B.pres && h < (street ? .07 : .10)) wall(f, (h2 < .55 ? 'awning_fold_' : 'awning_plastic_')+s, cx, wy, sx, sy, 1, pack([[.93,.92,.88],[.90,.86,.74],[.34,.42,.36],[.62,.30,.24],[.42,.50,.60]][Math.floor(h3*5)]));
           else if (k && h2 < (street ? .06 : .03) && s !== 'n' && tile !== 11) wall(f, 'flowerbox_'+s, cx, wy, sx, 1, 1);
           // coolers beside or below the window, never on the front of a preserved house
-          const pAC = B.army ? .10 : B.pres && street ? 0 : clean ? (street ? 0 : .10) : street ? .10 : f.role === 3 ? .20 : .30; if (tile === 2 || tile === 10) { const a = X[tile].out.find(v => v.k === 'box' && v.d > .3)?.r; if (a) wall(f, 'ac_split_'+(h2 < .5 ? 'a' : 'b'), (c+(mir ? 3.2-(a[0]+a[2])/2 : (a[0]+a[2])/2)/3.2)*W, y+a[1]*vs-.02, 1.16, 1.12, .98); }
-          else if (k && h3 < pAC) { const free = mir ? x0 : W-x1, side = mir ? c*W+x0-.52 : c*W+x1+.52; if (free > .98 && h2 < .55) wall(f, 'ac_split_'+(h < .5 ? 'a' : 'b'), side, wy+.1); else if (w[1] > .9) wall(f, h2 > .9 ? 'ac_window' : 'ac_split_'+(h < .5 ? 'a' : 'b'), cx+(h-.5)*.4, wy-.88); }
+          const pAC = B.army ? .10 : B.pres && street ? 0 : clean ? (street ? 0 : .10) : street ? .10 : f.role === 3 ? .20 : .30; if (tile === 2 || tile === 10) { const a = X[tile].out.find(v => v.k === 'box' && v.d > .3)?.r; if (a) wall(f, cooler(h2), (c+(mir ? 3.2-(a[0]+a[2])/2 : (a[0]+a[2])/2)/3.2)*W, y+a[1]*vs-.02, 1.16, 1.12, .98); }
+          else if (k && h3 < pAC) { const free = mir ? x0 : W-x1, side = mir ? c*W+x0-.52 : c*W+x1+.52; if (free > .98 && h2 < .55) wall(f, cooler(h), side, wy+.1); else if (w[1] > .9) wall(f, h2 > .9 ? 'ac_window' : cooler(h), cx+(h-.5)*.4, wy-.88); }
           if (k && yard && !clean && !B.army && tile !== 10 && h > .80 && h < .80+.16*B.wear) wall(f, h2 < .5 ? 'laundry_a' : 'laundry_b', cx, wy-1.0, Math.min(1.25, ww/1.7), 1, 1);
         } else if (w && !bal && (tile === 36 || tile === 37)) { const x0 = w[0]*us, x1 = w[2]*us; wall(f, (tile === 36 ? 'shutter_wood_open_' : 'shutter_wood_closed_')+'s', mir ? (c+1)*W-(x0+x1)/2 : c*W+(x0+x1)/2, y+w[1]*vs, (x1-x0)/1.2, (w[3]-w[1])*vs/1.2, 1, pack(B.seed%3 === 0 ? [.42,.50,.40] : B.seed%3 === 1 ? [.10,.26,.17] : [.30,.42,.50])); }
         else if (tile === 6 && k && B.fam === 'A') wall(f, 'stair_glass', mid, y, Math.min(1.15, us), B.fh/3.2, 1, main, 0, 7 | B.seed << 4);
         else if (tile === 14 && k) wall(f, 'brise_soleil', mid, y, us*1.06, B.fh/3.2, 1, wc, 0, 7 | B.seed << 4);
         else if (tile === 7 || tile === 15) { if (k && yard && h < .12 && !clean) wall(f, 'ac_split_b', c*W+(mir ? W-.62*us : .62*us), y+.5); }
-        else if (tile === 22 && k && !tall) wall(f, 'ledge_window', mid, y+.86*vs, us, 1, .8); else if (tile === 23 && k && !tall) wall(f, 'fin_vertical', c*W, y, 1, B.fh/3.2, 1);
-        else if (tile === 26 && k) for (const v of X[26].out.filter(v => v.k === 'box')) wall(f, 'ac_split_a', (c+(mir ? 3.2-(v.r[0]+v.r[2])/2 : (v.r[0]+v.r[2])/2)/3.2)*W, y+v.r[1]*vs-.02, .98, 1, .95);
+        else if (tile === 22 && k && !tall) { wall(f, 'ledge_window', mid, y+.86*vs, us, 1, .8); } else if (tile === 23 && k && !tall) wall(f, 'fin_vertical', c*W, y, 1, B.fh/3.2, 1);
+        else if (tile === 26 && k) X[26].out.filter(v => v.k === 'box').forEach((v, i) => { if (!(C[o+1] & (v.r[1] > 1 ? 1 : 2))) wall(f, cooler(hash(B.id+k*7+c*13, i+57)), (c+(mir ? 3.2-(v.r[0]+v.r[2])/2 : (v.r[0]+v.r[2])/2)/3.2)*W+(h-.5)*.05, y+v.r[1]*vs-.02, .98, 1, .95); });
         if (!k && tile === 52) wall(f, 'electric_cabinet', c*W+.62*us, 0);
       }
       if (n && (B.house || B.era === 'office')) { // runs over the full height
