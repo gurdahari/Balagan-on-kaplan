@@ -49,4 +49,14 @@ def stand(k, he, en, bg, fg):
     """names, colours and mark of stall k of the market"""
     t = MARKET.get(k)
     if not t: return he, en, bg, fg, {}
-    r = ROW.get(t['id']) if t['id'] else t; return t['he'], t['en'], r['board'], r['ink'], dict(brand=t['id']) if t['id'] else {}
+    return look(t)
+# houses of Sarona. ROOMS = the six one can enter and the kiosk: who is really there where that is known (McDonald's Arania 6, Tasting Room Kaplan 36), otherwise only what it is; the visitor centre stands really at Mendler 14.
+ROOMS = dict(cafe=b('mcdonalds'), wine=n('Tasting Room', 'Tasting Room', '#2a1a1e', '#e8d2a0'), restaurant=n('מסעדה', 'Restaurant', '#5a2a22', '#f2e2c0'), visitors=n('מרכז מבקרים שרונה', 'Sarona Visitor Center', '#2c4656', '#f4efe2'),
+    museum=n('המועצה לשימור אתרי מורשת', 'Heritage Sites Council', '#e9dfc6', '#4a3424'), design=n('סטודיו לעיצוב', 'Design Studio', '#f1ede4', '#2a2d2f'), kiosk=n('קיוסק', 'Kiosk', '#5a3a26', '#f3e6c8'))
+# house: [(number of the door, who)] = boards over the doors of the houses that stay shut (tools/map/places_list.tsv)
+TENANTS = {1764: [(0, n('Vineria', 'Vineria', '#3c1f2a', '#f0dfc0'))], 5623: [(0, n('BROOKS', 'BROOKS', '#1c4fa1', W)), (2, n('דסקלידס', 'Daskalidès', '#3a1f14', '#e9c98a'))], 1749: [(0, n("Molly Bloom's", "Molly Bloom's", '#12402b', '#e8cf8a'))], 1732: [(0, n('DIESEL', 'DIESEL', '#c8102e', W))],
+    1731: [(0, n('קפה נמרוד', 'Cafe Nimrod', '#ece4d2', '#33302a'))], 1725: [(0, n('אניטה', 'Anita', '#f6ead6', '#8a2f3c'))], 1742: [(0, n('Mae Cafe', 'Mae Cafe', '#efe9dc', '#3a4a3c'))], 5615: [(0, n('קפה בית הבד', 'Cafe Beit HaBad', '#4d5a2e', '#f0ead0'))], 5626: [(0, b('landwer'))], 1733: [(0, n('מזרח ומערב', 'Mizrah uMaarav', '#7a3a22', '#f3dca8'))],
+    1735: [(0, n('ASSOS', 'ASSOS', K, W))], 43676: [(0, n('Akiko', 'Akiko Sushi Bar', '#17181a', '#f2e6da'))], 43671: [(0, n('PAULANER', 'Paulaner Biergarten', '#0f2f5f', W))]}
+def look(t):
+    """he, en, board, letters and what the sign needs besides"""
+    r = ROW[t['id']] if t['id'] else t; return t['he'], t['en'], r['board'], r['ink'], dict(brand=t['id']) if t['id'] else {}

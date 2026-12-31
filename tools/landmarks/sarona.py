@@ -4,6 +4,7 @@ import time; _t0 = time.time()
 from furn_sarona import *
 import sarona_house as sh_, sarona_rooms as rooms
 import sources, gis, sarona_garden
+from real_shops import TENANTS, look
 from shapely import affinity
 OX, OY = 104., -48.; OZ = round(T(OX, OY), 2)
 M = Model('sarona', (OX, OY, OZ))
@@ -52,7 +53,7 @@ H = {
  5633: dict(w=[W(-5.7,-11.4,6.3,8.6,8.6,3,'gable','z',.24,'hip','hip'), W(-7.0,8.6,1.9,12.2,6.4,2,'flat')], office=1, tint=GREY, sc=None, sur='none', F=.4, doors=[(1,'N',0,1.8,2.4)], plain=1),
  1733: dict(w=[W(-6.3,-8.1,4.4,7.9,7.0,2,'gable','z',.66,'hip','hip'), W(4.4,-3.0,7.1,6.9,3.4,1,'flat',bal='stone')], tint=CREAM, sc=GREEN2, quo=1, sur='block', F=.6, chim=[(-2.0,1.0)], doors=[(0,'S',0,1.4,2.8),(1,'E',0,1.3,2.5)]),
 }
-for i_, k_, d_, hc in ((1715, 'cafe', (0, 1), 3.4), (63435, 'restaurant', (0,), 2.93), (5544, 'wine', (0,), 3.42), (43674, 'museum', (0, 1), 3.35), (43677, 'visitors', (0, 1), 5.2), (1741, 'design', (0, 1), 2.88)): H[i_].update(open=k_, od=d_, hc=hc)
+for i_, k_, d_, hc in ((1715, 'cafe', (0, 1), 3.4), (63435, 'restaurant', (0,), 2.93), (5544, 'visitors', (0,), 3.42), (43674, 'museum', (0, 1), 3.35), (43677, 'wine', (0,), 5.2), (1741, 'design', (0, 1), 2.88)): H[i_].update(open=k_, od=d_, hc=hc)
 FRONT = {1715, 1764, 63435, 5544, 43671, 1741, 43674, 43676, 5623, 43677}
 M.replaces += list(H)+[5632, 'at:36,0']
 LIMIT = dict(n=420., s=300., t=300.)                                               # up to here the full houses are drawn, further away the simple ones
@@ -148,7 +149,13 @@ def house(i, s):
             wing_roof(M, w, s, tint, stone, tier)
         extras(i, s, WS, tier, tint, stone)
         if ent: enter(i, s, WS, inner)
+        for n, t in TENANTS.get(i, ()): board(i, s, WS, n, t)
     return info
+def board(i, s, WS, n, t):
+    """name board of a real business over the door of a house that stays shut; under a veranda, a porch or a small roof it hangs at the front edge"""
+    k, d, u, wd, hd = s['doors'][n]; w = WS[k]; wx, wz, yaw, hl = w.wall(d); he, en, bg, fg, br = look(t); H = w.h/w.fl if w.fl > 1 else w.h; P = [q for q in s.get('portico', []) if q[0] == k and q[1] == d and q[2] < u < q[3]]; B = [q for q in s.get('bal', []) if q[0] == k and q[1] == d and q[2] < u < q[3]]
+    y, z = (H-.2, P[0][4]+.12) if P else (H-.10, B[0][4]+.03) if B else (hd+.12, 1.25) if i % 2 == 0 and hd < 2.75 else (hd+.62 if hd < 2.8 else hd+.72, 0.); w_ = 2.3 if P or B else 2.
+    with M.push(wx, 0, wz, yaw): p = M.pt((u, y, z+.075)); a = (M.yaw+math.pi) % math.tau-math.pi; M.box('plain', u-w_/2-.03, y-.26, z, u+w_/2+.03, y+.26, z+.06, lin(bg), 1, 'xXyYzZ'); M.meta.setdefault('signs', []).append(dict(shop=f't{i}', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=w_, h=.46, bg=bg, fg=fg, text_he=he, text_en=en, **br))
 def enter(i, s, WS, inner):
     """furnishes the ground floor of an open house and connects it with the garden"""
     k = s['open']; w = WS[0]; Hc = s['hc']; a, b = w.a-.30, w.b-.30; g = M.g; col = dict(cafe=lin('#f2e6cd'), restaurant=lin('#ead8b8'), wine=lin('#e9dcc0'), museum=lin('#e4e0d0'), visitors=lin('#f4efe2'), design=lin('#f7f5f0'))[k]
@@ -164,7 +171,7 @@ def enter(i, s, WS, inner):
     for n in s['od']:
         _, d, u, wd, hd = s['doors'][n]; wx, wz, yaw, hl = w.wall(d)
         with M.push(wx, 0, wz, yaw):
-            M.spot('door', u, 0, .1, 0, shop=k); q = [M.pt((u, 0, z)) for z in (-.9, .5)]; far = 3.2 if not s.get('portico') else 4.6; e = M.pt((u, 0, far)); gy = M.gy(e[0], e[2]); a0 = len(M.nodes); M.nodes += [[round(v, 2) for v in q[0]], [round(v, 2) for v in q[1]], [round(e[0], 2), round(gy, 2), round(e[2], 2)]]; M.links += [[a0, a0+1], [a0+1, a0+2]]; j = min(ids, key=lambda j: math.dist(M.nodes[j], q[0])); M.links.append([j, a0]); M.meta.setdefault('entries', []).append(dict(shop=k, node=a0+2)); rooms.sign(M, k, u, hd+.62 if hd < 2.8 else hd+.72, .075, 2.0, .46); M.box('plain', u-1.03, hd+.36 if hd < 2.8 else hd+.46, 0, u+1.03, hd+.88 if hd < 2.8 else hd+.98, .06, lin(rooms.SHOPS[k][3]), 1, 'xXyYZ')
+            M.spot('door', u, 0, .1, 0, shop=k); q = [M.pt((u, 0, z)) for z in (-.9, .5)]; far = 3.2 if not s.get('portico') else 4.6; e = M.pt((u, 0, far)); gy = M.gy(e[0], e[2]); a0 = len(M.nodes); M.nodes += [[round(v, 2) for v in q[0]], [round(v, 2) for v in q[1]], [round(e[0], 2), round(gy, 2), round(e[2], 2)]]; M.links += [[a0, a0+1], [a0+1, a0+2]]; j = min(ids, key=lambda j: math.dist(M.nodes[j], q[0])); M.links.append([j, a0]); M.meta.setdefault('entries', []).append(dict(shop=k, node=a0+2)); y, z = (hd+.12, 1.25) if i == 1715 else (hd+.62 if hd < 2.8 else hd+.72, 0.); rooms.sign(M, k, u, y, z+.075, 2.0, .46); M.box('plain', u-1.03, y-.26, z, u+1.03, y+.26, z+.06, lin(rooms.SHOPS[k][3]), 1, 'xXyYzZ')      # at the front edge of the small roof, otherwise on the wall
 def parapet(M, w, hl, g, stone, tier):
     """gable wall that rises above the tiles, with coping and kneelers"""
     q = .34; y0 = w.h; pts = [(-hl-.10, y0+q-.10), (-.35, y0+g+q), (.35, y0+g+q), (hl+.10, y0+q-.10)]; c = sh(stone, 1.02)
