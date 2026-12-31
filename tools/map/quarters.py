@@ -139,13 +139,14 @@ def signals(W, L):
         for q, big in ((r, multi), (e, False)):
             if q: x, y, yaw = L.at(l, *q); out.append([x, y, l['P'][-1, 2], yaw+math.pi, int(big), l['id']])
     return out
-STEEP = [(-1684, 1590.6), (-1494, 2031)]                     # service lanes up the cliff by the marina and by the Hilton: the ground climbs 3.5 m in one go, no car can use them
+NOCAR = [(-1684, 1590.6), (-1494, 2031),                      # service lanes up the cliff by the marina and by the Hilton: the ground climbs 3.5 m in one go
+         (-2153.6, -1300.2), (-2132.7, -1456.7), (-2130.2, -1092.7), (-1849.9, -1356.8), (-1909.4, -1150), (-1743.1, -1659.9), (-1699.3, -1578.6), (-1810.8, -275.2), (-1778.6, -363)]   # alleys of Neve Tzedek and Kerem HaTeimanim where the corner of a house stands in the lane
 def lanes(W, L):
     """where the lane data does not fit the surface map the lane stays empty, nobody drives on a pavement: a bit per lane of every link"""
-    out = []; road = lambda c: c < 2 or c == 35; steep = lambda l: any(math.hypot(p[0]-x, p[1]-y) < 4 for x, y in STEEP for p in (L.at(l, s, 0) for s in np.arange(0, l['len'], 2).tolist()))
+    out = []; road = lambda c: c < 2 or c == 35; nocar = lambda l: any(math.hypot(p[0]-x, p[1]-y) < 3.5 for x, y in NOCAR for p in (L.at(l, s, 0) for s in np.arange(0, l['len'], 2).tolist()))
     for l in L.L:
         k = 0
-        if l['cls'] in ('living_street', 'service') and steep(l): out.append(0); continue
+        if l['cls'] in ('living_street', 'service', 'residential') and nocar(l): out.append(0); continue
         for i, o in enumerate(l['off']):
             if l['low'] or l['cls'] == 'motorway' or l['len'] < 9: k |= 1 << i; continue
             S = np.arange(4, l['len']-3, 3).tolist(); a = sum(all(road(W.surf(*L.at(l, s, o+e)[:2])) for e in (-.75, 0, .75)) for s in S); k |= (not S or a/len(S) > .72) << i

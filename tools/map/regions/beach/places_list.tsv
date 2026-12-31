@@ -179,6 +179,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 אלנבי	75	cafe		Gili	Gili	0.77					-1392	-607	75 Allenby St
 אלנבי	75	clothes		Lorin's Streetwear	Lorin's Streetwear	0.88					-1391	-610	Allenby St 75
 אלנבי	75	sweet	הבית		הבית של פיסטוק	0.43					-1392	-607	אלנבי 75
+אלנבי	76	cosmetics	סאקרה	SACARA	Sacara	0.63					-1447	-524	Allenby St 76
 אלנבי	76	jewels	תכשיטי מנדלבאום עיצובים		תכשיטי מנדלבאום עיצובים	0.7					-1447	-522	Allenby St 76
 אלנבי	78	street	גולדות		גולדות	0.77					-1438	-551	אלנבי 78
 אלנבי	79	jewels		Allenby Synthetics	Allenby Synthetics	0.57					-1366	-675	אלנבי 79
@@ -317,6 +318,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 בית הבד	6	hummus	חומוס הכרם		חומוס הכרם	1.0					-1508	-1329	סמטת בית הבד 6
 בית הבד	7	rest	השחף		השחף	0.82					-1500	-1320	הרצל 22
 בית השואבה	1	bar		Azazel Bar	Azazel Bar	0.99					-1375	-721	Allenby St 94
+בית השואבה	1	cosmetics	פרסייס	PRECISE	Precise	0.88					-1387	-715	Simtat Beit HaSho'eva 1
 בית השואבה	1	bags	איטלי גולד בעמ		איטלי גולד בעמ	0.82					-1375	-721	Allenby St 94
 בית השואבה	1	jewels	יוניברס תכשיטים		יוניברס תכשיטים	0.76					-1375	-722	Allenby St 94
 בית השואבה	1	jewels	ייצר תכשיטים בלנקשטיין		ייצר תכשיטים בלנקשטיין	0.74					-1375	-722	Allenby St 94
@@ -1312,6 +1314,7 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 פינסקר	30	asian		Moon Sushi Bar	Moon Sushi Bar	0.98					-1413	255	Pinsker St 30
 פינסקר	42	clothes		Mantra	Mantra	0.52					-1334	358	Pinsker St 42
 פינסקר	51	gym		Studio 51	Studio 51	0.95					-1322	394	Pinsker St 51
+פינסקר	66	cosmetics		STIKA BEAUTY	STIKA Beauty TLV	0.85					-1194	498	Pinsker St 66
 פינסקר	67	flowers	הילולה		הילולה	0.98					-1203	515	Pinsker St 67
 פינסקר	68	wineshop		Alcohome	Alcohome	0.93					-1186	506	Pinsker St 68
 פינסקר	69	pharm	סופר-פארם	Super-Pharm	סופר-פארם	1	open		2026-12-30	pharm+duty	-1182	535	
