@@ -2,7 +2,7 @@
 """Sheets of the real logos of shops: a folder of pictures (whatever the shop shows on its own page) -> game/assets/tex/logos_<name>.webp and its cells in game/assets/tex/logos.json.
 usage: sheet.py <name> <folder> [--drop id,id] [--field id,id] [--pre c] [--px 15000] [--look sheet.jpg]        run with python -I: the pictures come from outside
   id = name of the file without its ending (with --pre in front). A mark on an even ground is cut out, the ground becomes the colour of the board; a picture without an even ground stays whole ("field").
-  logos.json: { pad, sheets:{ <name>:{ w, h, cells:{ <id>:[x, y, w, h, ground, ink, field] } } } }; alpha of the sheet = distance to the edge as in mark.py"""
+  logos.json: { pad, sheets:{ <name>:{ w, h, cells:{ <id>:[x, y, w, h, ground, ink, field, cover] } } } }; alpha of the sheet = distance to the edge as in mark.py; cover = how much of its rectangle the mark fills, in per cent (below 50 its shape alone is readable: white on glass)"""
 import glob, json, os, sys
 import numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
@@ -63,7 +63,7 @@ def main():
     W = 2048; P, H = pack(C, W); H = (H+7)//8*8
     if H <= 1024 and W == 2048 and sum(c.width*c.height for _, c in C) < 900_000: W = 1024; P, H = pack(C, W); H = (H+7)//8*8
     S = Image.new('RGBA', (W, H), (0, 0, 0, 0)); cells = {}
-    for i, c in C: x, y = P[i]; S.paste(c, (x, y)); g, ink, fl = info[i]; cells[i] = [x+PAD, y+PAD, c.width-2*PAD, c.height-2*PAD, g, ink]+([1] if fl else [])
+    for i, c in C: x, y = P[i]; S.paste(c, (x, y)); g, ink, fl = info[i]; m = np.asarray(c)[PAD:-PAD, PAD:-PAD, 3]; cells[i] = [x+PAD, y+PAD, c.width-2*PAD, c.height-2*PAD, g, ink, fl, int(round(float((m > 127).mean())*100))]
     S.save(f'{G}logos_{name}.webp', 'WEBP', quality=90, method=6, exact=True, alpha_quality=100); p = G+'logos.json'; J = json.load(open(p)) if os.path.exists(p) else {'pad':PAD, 'sheets':{}}
     J['sheets'][name] = {'w':W, 'h':H, 'cells':dict(sorted(cells.items()))}; json.dump(J, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(name, len(cells), 'marks,', sum(v[2] for v in info.values()), 'whole pictures,', f'{W}x{H},', os.path.getsize(f'{G}logos_{name}.webp')//1024, 'KB; without:', bad)
     if opt('--look'):                                                                                      # every logo on its board as the game shows it
