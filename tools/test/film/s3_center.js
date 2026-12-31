@@ -8,5 +8,5 @@
   cam(g) { const c = g.R.cam, k = this.u, L = (a, b) => a+(b-a)*k; c.up.set(0, 1, 0); c.fov = 64; c.updateProjectionMatrix(); const T = this.T0 ??= g.city.T(-989, -309); c.position.set(L(-989, -992.5), T+L(3.4, 2.2), L(-309, -311.5)); c.lookAt(L(-1012, -1013), T+L(.4, -1.6), L(-324, -321)); g.R.blurK = .3; },
   warmUp(dt, g, F) { F.stand(); if (!this.w) { this.w = 1; g.player.place(...this.at); } },
   begin(g, F) {},
-  play(t, dt, g, F) { this.u = Math.min(1, t/3.8); if (t < 3.6) { F.stand(); return; } if (!this.f) { this.f = 1; this.free(); g.rig.yaw = this.at[2]-.5; } F.go(this.L, dt, { free:true }); F.view(this.at[2]+.25, .03, dt, 1.2); if (Math.floor(t) !== Math.floor(t-dt)) F.log.push(`${t.toFixed(1)} ${g.player.x.toFixed(1)} ${g.player.z.toFixed(1)} h ${g.player.y.toFixed(1)} people ${g.people.list.length} rooms ${g.rooms.list.length}`); }
+  play(t, dt, g, F) { this.u = .45+Math.min(1, t/3.8)*.8; if (t < 3.6) { F.stand(); return; } if (!this.f) { this.f = 1; this.free(); g.rig.yaw = this.at[2]-.5; } F.go(this.L, dt, { free:true }); F.view(this.at[2]+.25, .03, dt, 1.2); if (Math.floor(t) !== Math.floor(t-dt)) F.log.push(`${t.toFixed(1)} ${g.player.x.toFixed(1)} ${g.player.z.toFixed(1)} h ${g.player.y.toFixed(1)} people ${g.people.list.length} rooms ${g.rooms.list.length}`); }
 })

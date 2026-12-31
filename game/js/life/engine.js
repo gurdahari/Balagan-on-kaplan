@@ -21,7 +21,7 @@ const MEAN = new Set(['pocket','shove','trip','hit','insult','tease','threaten',
 export class Life {
   constructor(g) {
     this.g = g; this.n = 0; this.first = []; this.spots = new Set(); this.loose = []; this.animals = []; this.tg = new WeakMap(); this.held = new Map(); this.heard = {}; this.focus = null; this.last = null; this.me = new Target('person', g.player, WHO.me, ['person','me','man','self']); this.find = new Finder(this); this.hands = new Hands(this); this.reach_ = new Reach(this); this.pets = new Animals(this); this.present = new Present(this);
-    this.day = store.get('day', 4); this.h0 = g.sky.hours; g.on('event', e => { this.last = e; for (const f of this.heard[e.verb] || NONE) f(e); });
+    this.day = store.get('day', 6); this.h0 = g.sky.hours; g.on('event', e => { this.last = e; for (const f of this.heard[e.verb] || NONE) f(e); });
   }
   get time() { return this.g.time; }
   get hour() { return this.g.sky.hours; }
