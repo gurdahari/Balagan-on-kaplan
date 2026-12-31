@@ -7,21 +7,21 @@
   logos.py table <work> <folder>                  -> logos.tsv
 columns: key · he · en (spellings separated by ;) · source · picture · date · state (logo; plain = real name, no logo found: plain letters on a plain board; unseen = the business itself was found nowhere, same treatment) · file (in the folder, without ending)
   · kind (mark = logo on an even or transparent ground, field = the picture fills the board, photo = not a logo) · mark (id in tools/map/brands.tsv: the chain has its mark already) · area (ibn, diz, east, rest, malls or several) · n (branches)
-logos_fix.txt: what was decided by eye.   photo|field|mark|drop: key key ...      key | column=value | ...      same: key = key (two names of one business)"""
+logos_fix.txt: what was decided by eye.   photo|field|mark|drop: key key ...      key | column=value | ...      same: key = key (two names of one business)      bad: host (the page belongs to somebody else today)"""
 import collections, concurrent.futures as cf, csv, glob, io, json, math, os, re, subprocess, sys, unicodedata, urllib.parse
 D = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(D, '../map/'); UA = 'Mozilla/5.0 (compatible; map-research/1.0)'; DAY = '2026-12-31'
 tsv = lambda f: list(csv.DictReader(open(f, encoding='utf8'), delimiter='\t')); plain = lambda s: re.sub(r'[^a-z0-9א-ת]', '', unicodedata.normalize('NFKD', s or '').lower())
 LAT = dict(zip('אבגדהוזחטיכךלמםנןסעפףצץקרשת', 'a b g d h v z h t i k k l m m n n s a p f tz tz k r sh t'.split()))
 def slug(s): s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode() if not re.search('[א-ת]', s) else ''.join(LAT.get(c, c if c.isascii() else '') for c in s); return re.sub('[^a-z0-9]+', '_', re.sub("['\"`]", '', s.lower())).strip('_')[:28].strip('_')
 def fixes():
-    F = dict(kind={}, drop=set(), col={}, same=[])
+    F = dict(kind={}, drop=set(), col={}, same=[], bad=set())
     for l in open(os.path.join(D, 'logos_fix.txt'), encoding='utf8') if os.path.exists(os.path.join(D, 'logos_fix.txt')) else []:
         l = l.split('#')[0].strip()
         if not l: continue
-        m = re.match(r'(photo|field|mark|drop|same):\s*(.*)', l)
+        m = re.match(r'(photo|field|mark|drop|same|bad):\s*(.*)', l)
         if not m: k, *c = [q.strip() for q in l.split('|')]; F['col'].setdefault(k, {}).update(dict(q.split('=', 1) for q in c if '=' in q))
         elif m[1] == 'same': F['same'].append([q.strip() for q in m[2].split('=')])
-        elif m[1] == 'drop': F['drop'] |= set(m[2].split())
+        elif m[1] in ('drop', 'bad'): F[m[1]] |= set(m[2].split())
         else: F['kind'].update({k:m[1] for k in m[2].split()})
     return F
 def brand(names):      # the lookup of the game itself
@@ -34,7 +34,7 @@ def rows(work, sites='', lst=''):
     def area(p):
         x = float(p['x'] or 0); return 'ibn' if p['street'] == 'אבן גבירול' else 'east' if x > 130 else 'diz' if x < -690 else 'rest'
     def own(u):
-        u = 'https://'+u.split('://')[-1] if u else ''; s = O.get(u) or {}; P = [] if s.get('skip') or s.get('code') != '200' else s.get('pics', []); o = [q for q in P if q[0] in ('img', 'ld')]
+        u = 'https://'+u.split('://')[-1] if u else ''; s = {} if urllib.parse.urlsplit(u).netloc.lower().removeprefix('www.') in F['bad'] else O.get(u) or {}; P = [] if s.get('skip') or s.get('code') != '200' else s.get('pics', []); o = [q for q in P if q[0] in ('img', 'ld')]
         t = ' '.join([s.get('title', ''), s.get('text', '')])
         return [[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), q[1], q[0]] for q in o[:2]]+([[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), s['svg'], 'svg']] if s.get('svg') and P is not None and not s.get('skip') and s.get('code') == '200' else [])+[[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), q[1], q[0]] for q in P if q[0] in ('touch', 'og')][:2]
     wl = lambda w: [['wolt.com', 'https://imageproxy.wolt.com/'+w['logo'], 'wolt']] if w and w['logo'] else []
@@ -42,6 +42,11 @@ def rows(work, sites='', lst=''):
         w = W.get(p['slug'].lstrip('+')); R.append(dict(he=p['he'], en=p['en'], raw=p['name'], area=area(p), at='%s %s' % (p['street'], p['no']), state=p['state'], kind=p['kind'], cand=wl(w)+[c for u in U.get((p['street'], p['no'], p['name']), [])[:1] for c in own(u)]))
     for w in W.values():
         if w['use'] in ('azrieli', 'azrieli_sarona', 'sarona_market', 'tlv_mall'): R.append(dict(he=w['he'], en=w['en'], raw='', area='malls', at=w['use'], state='open', kind=w['kind'], cand=wl(w)))
+    x = os.path.join(work, 'malls.json'); J = json.load(open(x, encoding='utf8')) if os.path.exists(x) else []      # [[mall, name, address of the logo on the mall's own page]]
+    for m in tsv(M+'malls.tsv'):
+        if m['mall'] == 'center' or m['name'].startswith(('מתחם', 'מלון')): continue
+        n = m['name']; h = bool(re.search('[א-ת]', n)); c = [[urllib.parse.urlsplit(u).netloc.removeprefix('www.'), u, 'mall'] for a, b, u in J if a == m['mall'] and (plain(b) == plain(n) or min(len(plain(b)), len(plain(n))) > 3 and (plain(b) in plain(n) or plain(n) in plain(b)))]
+        R.append(dict(he=n if h else '', en='' if h else n, raw='', area='malls', at=m['mall'], state='open', kind=m['kind'], cand=c))
     B = brand([[r['he'], r['en'] or r['raw']] for r in R]); up = list(range(len(R)))
     def top(i):
         while up[i] != i: i = up[i]
@@ -61,7 +66,7 @@ def rows(work, sites='', lst=''):
         for r in L:
             for q in r['cand']:
                 if q[1] not in [z[1] for z in c]: c.append(q)
-        c.sort(key=lambda q: q[2] != 'wolt'); A = {r['area'] for r in L}
+        c.sort(key=lambda q: q[2] not in ('wolt', 'mall')); A = {r['area'] for r in L}
         out[k] = dict(he=he[:3], en=en[:3], mark=L[0]['mark'], area=A.pop() if len(A) == 1 else 'several', n=len(L), state='unseen' if all(r['state'] in ('unseen', 'unknown') for r in L) else '', kinds=pick(r['kind'] for r in L)[:2], at=[r['at'] for r in L][:4], cand=c[:6])
     for a, b in F['same']:
         if a in out and b in out: q = out.pop(b); o = out[a]; o['he'] += [z for z in q['he'] if z not in o['he']]; o['en'] += [z for z in q['en'] if z not in o['en']]; o['cand'] += q['cand']; o['n'] += q['n']; o['area'] = o['area'] if o['area'] == q['area'] else 'several'
@@ -79,6 +84,10 @@ def raster(b):         # vector -> png 900 wide with the converter named in RESV
     p = subprocess.run(['node', '-e', js, os.environ.get('RESVG', '@resvg/resvg-js')], input=b, capture_output=True, timeout=40); return p.stdout if p.returncode == 0 and p.stdout[:4] == b'\x89PNG' else b''
 def get(work, folder, n='9999'):
     from PIL import Image; Image.MAX_IMAGE_PIXELS = 60_000_000; os.makedirs(folder, exist_ok=True); C = json.load(open(os.path.join(work, 'cand.json'), encoding='utf8')); F = fixes(); g = os.path.join(work, 'got.json'); T = json.load(open(g, encoding='utf8')) if os.path.exists(g) else {}
+    for k in [k for k in T if k not in C]:      # a key of an earlier run: its picture goes too
+        for f in glob.glob(os.path.join(folder, k+'.*')):
+            if 'picture' in T[k] and not f.endswith('.img'): os.remove(f)
+        T.pop(k)
     have = {os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(folder, '*'))} & {k for k, r in T.items() if 'picture' in r}
     def one(k):
         c = C[k]['cand']; o = F['col'].get(k, {}).get('picture'); c = [[urllib.parse.urlsplit(o).netloc, o, 'hand']]+c if o else c; no = set(T.get(k, {}).get('no', [])); err = ''
