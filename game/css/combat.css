@@ -34,4 +34,4 @@
 .cross.dead:after{inset:-.75em!important;background:linear-gradient(45deg,transparent 45%,#ff3b22 45%,#ff3b22 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#ff3b22 45%,#ff3b22 55%,transparent 55%)!important}
 .cross.no,.cross.no u{background:rgba(255,255,255,.35)}
 .touch .focb{bottom:auto;top:calc(1em + 9.4em);left:calc(1em + env(safe-area-inset-left));width:11.4em}
-.tpad.cover{right:calc(178px + env(safe-area-inset-right));bottom:44px;width:58px;height:58px}.tpad.focus{right:calc(160px + env(safe-area-inset-right));bottom:176px;width:50px;height:50px}#touch.slowmo .for-slowmo{display:flex}#touch.gun .tpad.yield{bottom:112px}
+.tpad.cover{right:calc(196px + env(safe-area-inset-right));bottom:88px;width:58px;height:58px}.tpad.focus{right:calc(160px + env(safe-area-inset-right));bottom:176px;width:50px;height:50px}#touch.slowmo .for-slowmo{display:flex}#touch.gun .tpad.yield{bottom:112px}

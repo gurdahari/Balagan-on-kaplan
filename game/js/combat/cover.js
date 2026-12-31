@@ -43,7 +43,8 @@ export class Cover {
   keys(dt, l, run, dir) {
     const g = this.g, I = g.input, C = this.C, P = g.player, f = C.me, N = this.now, hot = !!C.arms.cur?.D.gun || this.hot > g.time; if (N && (!P.alive || P.hero.rag || P.car || f.grip || g.missions?.busy)) { this.leave(); return; } if (!N && !hot) { this.near = null; return; }
     if (!N && (this.nt -= dt) <= 0) { this.nt = .3; this.near = P.aiming || f.busy ? null : this.find(P.x, P.y, P.z, l > .05 ? dir : g.rig.yaw, K.reach, null, .8, 5); }
-    if (!I.press('cover') || C.arms.wheel.open) return; I.eat('cover', 'kick', 'grab'); if (f.lying || f.stun > .15 || f.mv && !f.free(true)) return;
+    // pressed in the middle of a roll or lying on the side: it counts as soon as he can
+    let ask = I.press('cover') && !C.arms.wheel.open; if (ask) { I.eat('cover', 'kick', 'grab'); if (f.stun > .15 || f.mv && !f.free(true)) { this.wait = g.time+.8; if (f.mv?.q === 'dive') f.mv.held = 99; return; } } else if (this.wait > g.time && f.stun <= .15 && !(f.mv && !f.free(true))) ask = true; if (!ask) return; this.wait = 0; if (f.lying) return;
     const r = K.reach+P.speed*K.run; if (N) { const S = N.k !== 'go' && l > .3 ? this.find(P.x, P.y, P.z, dir, K.far, null, .7, 11, P) : null; if (S) this.take(S); else this.leave(); return; }
     const way = l > .05 && !P.aiming ? dir : g.rig.yaw, F = this.peril(), S = this.find(P.x, P.y, P.z, way, r, F) || F && this.find(P.x, P.y, P.z, way, Math.min(r, 4.5), F, 3.14, 24) || this.find(P.x, P.y, P.z, way, r) || this.find(P.x, P.y, P.z, way, 2.6, null, 3.14, 20); if (S) this.take(S);
   }
@@ -64,8 +65,8 @@ export class Cover {
     if (out) this.out(N, dt, v, a); else { // against it
       if (N.k === 'out') { N.k = 'in'; N.w = null; N.home = { x:N.x, z:N.z }; } const q0 = N.gap-N.off, q = Math.abs(q0) < .06 ? 0 : clamp(q0*11, -2.4, 2.4); let hx = 0, hz = 0; if (N.home) { hx = (N.home.x-P.x)*16; hz = (N.home.z-P.z)*16; const m = Math.hypot(hx, hz); if (m < 1 || N.t0 > .4) N.home = null; else if (m > K.out) { hx *= K.out/m; hz *= K.out/m; } N.t0 = N.home ? (N.t0 || 0)+dt : 0; }
       if (N.home) { P.vx = hx; P.vz = hz; } else { P.vx = damp(P.vx, N.L0*v+w0*q, 18, dt); P.vz = damp(P.vz, N.L1*v+w1*q, 18, dt); N.x = P.x; N.z = P.z; }
-      const e = N.side > 0 ? N.eL : N.eR, open = e < .34 && !(N.side > 0 ? N.aL : N.aR); N.pe = damp(N.pe, open && dirn ? 1 : 0, 12, dt); N.edge = open ? N.side : 0; const ph = low ? .5 : .42, k0 = low ? w0 : N.nx, k1 = low ? w1 : N.nz, cs = Math.cos(ph), sn = Math.sin(ph)*N.side; P.yaw = dampAngle(P.yaw, N.bl > 0 ? N.by : Math.atan2(k0*cs+N.L0*sn, k1*cs+N.L1*sn), 20, dt); P.crouch = low; this.pose(N, dt, Math.abs(v) > .12 || !!N.home, low);
-    } N.d = damp(N.d, N.k === 'out' && !P.crouch && N.w ? clamp(1.5-N.w.h, 0, .5) : 0, 18, dt); an.fix = N.fix ||= G => this.shape(G); return true;
+      const moving = Math.abs(v) > .12 || !!N.home, e = N.side > 0 ? N.eL : N.eR, open = e < .34 && !(N.side > 0 ? N.aL : N.aR); N.pe = damp(N.pe, open && dirn ? 1 : 0, 12, dt); N.edge = open ? N.side : 0; const ph = low ? .5 : .42, k0 = low ? w0 : N.nx, k1 = low ? w1 : N.nz, cs = Math.cos(ph), sn = Math.sin(ph)*N.side; P.yaw = dampAngle(P.yaw, N.bl > 0 && N.by !== undefined ? N.by : Math.atan2(k0*cs+N.L0*sn, k1*cs+N.L1*sn), 20, dt); P.crouch = low; this.pose(N, dt, moving, low);
+    } if (N.pop > 0) N.pop -= dt; N.d = damp(N.d, N.k === 'out' ? !P.crouch && N.w ? clamp(1.5-N.w.h, 0, .5) : 0 : N.bl > 0 && Math.abs(v) < .12 ? -(N.up || 0) : 0, 18, dt); an.fix = N.fix ||= G => this.shape(G); return true;
   }
   /** runs to the place; with some speed the last metre is a slide on the knees */
   going(N, dt) {
@@ -92,13 +93,13 @@ export class Cover {
     const P = this.g.player, f = this.C.me, an = P.hero.an, w = this.C.arms.cur, long = w?.D.hand === 2; if (moving) { f.legs(P.vx, P.vz, true); an.arms(false, false); if (an.mode !== 'loco') an.loco(.11); an.layer('cov', w?.D.gun ? long ? 'ready_rifle' : 'ready_pistol' : null, { mask:'arms', once:false, fade:.1 }); } else { const n = low ? 'cover_low' : 'cover_high'; if (an.mode !== 'clip' || an.clip.name !== n) an.play(n, { fade:.13 }); an.layer('cov', long ? 'ready_rifle' : null, { mask:'arms', once:false, fade:.14 }); }
   }
   /** legs give way as far as the gun has to stay down; the back leans out to look round the corner */
-  shape(G) { const N = this.now; if (!N) return; if (N.d > .01) { bend(G, N.d); for (let b = 0; b < NB; b++) G[b*7+5] -= N.d; } if (N.pe > .02 && !(N.low || N.duck)) { const a = this.g.player.yaw, x = N.L0*Math.cos(a)-N.L1*Math.sin(a), s = Math.sign(x)*N.side; rot(G, B.spine, 0, 0, -s*.17*N.pe); rot(G, B.spine1, 0, 0, -s*.15*N.pe); rot(G, B.neck, 0, s*.5*N.pe, 0); } }
+  shape(G) { const N = this.now; if (!N) return; if (N.d > .01 || N.d < -.01) { bend(G, N.d); for (let b = 0; b < NB; b++) G[b*7+5] -= N.d; } if (N.pe > .02 && !(N.low || N.duck)) { const a = this.g.player.yaw, x = N.L0*Math.cos(a)-N.L1*Math.sin(a), s = Math.sign(x)*N.side; rot(G, B.spine, 0, 0, -s*.17*N.pe); rot(G, B.spine1, 0, 0, -s*.15*N.pe); rot(G, B.neck, 0, s*.5*N.pe, 0); } }
   // ------------------------------------------------------------------ blind shots
-  /** the hand goes over the thing or round its end, the head stays down. Gives the place of the gun or null; from the middle of a high wall he hurries to the nearer end first */
+  /** the hand goes over the thing or round its end, the head stays down. Gives the place of the gun or null; from the middle of a high wall he hurries to the nearer end first, and where the hand reaches nothing he looks out for a moment instead (N.pop) */
   blind(N, w) {
-    const P = this.g.player, o = this.at ||= { x:0, y:0, z:0 }; N.pull = 0; if (N.low && N.top < 1.24) { o.x = P.x-N.nx*(N.off-.14); o.z = P.z-N.nz*(N.off-.14); o.y = P.y+N.top+.13; return o; } const L = N.aL ? 9 : N.eL, R = N.aR ? 9 : N.eR, e = Math.min(L, R), s = L < R ? 1 : -1; if (e > 1.2) return null; if (e > .42) { N.pull = s; return null; } N.side = s; o.x = P.x+N.L0*s*(e+.13)-N.nx*.08; o.z = P.z+N.L1*s*(e+.13)-N.nz*.08; o.y = P.y+(N.low || N.duck ? .82 : 1.36); return o;
+    const P = this.g.player, o = this.at ||= { x:0, y:0, z:0 }; N.pull = 0; N.up = 0; if (N.low && N.top < 1.42) { N.up = clamp(N.top-1.17, 0, .24); o.x = P.x-N.nx*(N.off-.14); o.z = P.z-N.nz*(N.off-.14); o.y = P.y+N.top+.13; return o; } const L = N.aL ? 9 : N.eL, R = N.aR ? 9 : N.eR, e = Math.min(L, R), s = L < R ? 1 : -1; if (e > 1.2) { N.pop = .5; return null; } if (e > .42) { N.pull = s; return null; } N.side = s; o.x = P.x+N.L0*s*(e+.13)-N.nx*.08; o.z = P.z+N.L1*s*(e+.13)-N.nz*.08; o.y = P.y+(N.low || N.duck ? .82 : 1.36); return o;
   }
   // ------------------------------------------------------------------ what others want to know
-  /** for the camera: which shoulder and how far, how high */
-  view(o) { const N = this.now; if (!N || N.k === 'go') return o; const e = N.k === 'out' ? N.edge : N.edge || 0; o.cov = { side:e ? -e : 0, k:N.pe, h:N.k === 'out' ? N.w ? N.w.h+.16 : 1.4 : N.low || N.duck ? Math.max(1.3, Math.min(1.62, N.top+.3)) : 1.62, out:N.k === 'out' }; if (N.vt > 0) { o.turn = N.view; } return o; }
+  /** for the camera: which shoulder and how far, how high; it goes down with him in a dive, a roll and on a slide */
+  view(o) { const N = this.now, q = this.C.me.mv?.q; if (q && this.C.arms.cur?.D.gun) { const M = this.C.me.mv; o.cov = q === 'dive' ? { side:M.name === 'dive_side' ? -1 : 1, k:0, h:1.02, out:true, arm:3.1 } : { side:0, k:0, h:1.14, out:true, arm:2.2 }; return o; } if (!N || N.k === 'go') return o; const e = N.k === 'out' ? N.edge : N.edge || 0; o.cov = { side:e ? -e : 0, k:N.pe, h:N.k === 'out' ? N.w ? N.w.h+.16 : 1.4 : N.low || N.duck ? Math.max(1.3, Math.min(1.62, N.top+.3)) : 1.62, out:N.k === 'out' }; if (N.vt > 0) { o.turn = N.view; } return o; }
 }
