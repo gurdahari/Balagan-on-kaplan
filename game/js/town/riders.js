@@ -79,7 +79,7 @@ export class Riders {
     const G = g.graph, m = G.at(l, l.len/2, 0, A), r = l.len/2+16, D = l.doors = { food:[], house:[] }; for (let i = Math.floor((m.x-r)/64); i <= Math.floor((m.x+r)/64); i++) for (let j = Math.floor((m.z-r)/64); j <= Math.floor((m.z+r)/64); j++) for (const [x, z, k] of this.H.get(i*4096+j) || []) { const q = G.project(l, x, z); if (q.o > l.mid+l.w/2+.6 && q.o < l.mid+l.w/2+13 && q.d < q.o+1 && q.s > 12 && q.s < (l.stop || l.len)-9) D[k].push([q.s, x, z]); } return D;
   }
   /** a door on this street behind s where he can stop: { l, s, x, z, k }, not where three are waiting already */
-  door(l, s, k) { const L = (this.doors(l)?.[k] || []).filter(q => q[0] > s+14 && (k !== 'food' || this.L.filter(o => o.rider.at && dist2(o.rider.at.x, o.rider.at.z, q[1], q[2]) < 9).length < STOP.most)); if (!L.length) return null; const q = any(L); return { l, s:q[0]-1.5-R()*2.5, x:q[1], z:q[2], k }; }
+  door(l, s, k) { const L = (this.doors(l)?.[k] || []).filter(q => q[0] > s+14 && (k !== 'food' || this.L.filter(o => o.rider.at && dist2(o.rider.at.x, o.rider.at.z, q[1], q[2]) < 9).length < STOP.most)); if (!L.length) return null; const q = any(L), full = s => this.foot.some(p => p.job && p.job.l === l && abs(p.job.s-s) < 1.9) || this.L.some(o => o.rider.at?.l === l && abs(o.rider.at.s-s) < 1.9); let S = q[0]-1.5-R()*2.5; for (let i = 0; i < 5 && full(S) && S > s+6; i++) S -= 2; return { l, s:S, x:q[1], z:q[2], k }; }
   /** is there something for him on this street? */
   look(c) { const r = c.rider; if (r.k !== 'courier' || r.at) return; if (r.has && r.way > 0) { r.way -= c.link.len; return; } r.at = this.door(c.link, c.s, r.has ? 'house' : 'food'); }
   /** done here: with the food to a house, or back to the restaurants */
@@ -94,7 +94,7 @@ export class Riders {
   brain = (p, dt) => {
     const J = p.job, g = this.g, a = J.r.at, food = a.k === 'food', C = g.combat, go = (x, z, v, near) => { J.t += dt; return goTo(C, p, x, z, v, dt, near) || J.t > 7+J.far*1.6; }, next = s => { J.st = s; J.t = 0; }; if (!C) { this.on(p); return; }
     switch (J.st) {
-      case 0: { const u = J.x0-a.x, w = J.z0-a.z, m = hypot(u, w) || 1, e = p.id%2 ? 1.5 : -1.5; if (J.wx === undefined) { J.wx = a.x+(food ? u/m*1.1-w/m*e : u/m*.5); J.wz = a.z+(food ? w/m*1.1+u/m*e : w/m*.5); } if (go(J.wx, J.wz, food ? 1.7 : 3, .5)) { next(1); J.w = of(food ? STOP.wait : STOP.ring); if (food) p.act('phone_text'); } break; }
+      case 0: { const u = J.x0-a.x, w = J.z0-a.z, m = hypot(u, w) || 1, n = p.id%2 ? 1 : -1; if (J.wx === undefined) for (let i = 0; i < 6; i++) { const e = n*(i%2 ? -1 : 1)*(1.5+(i>>1)*1.1); J.wx = a.x+(food ? u/m*1.1-w/m*e : u/m*.5); J.wz = a.z+(food ? w/m*1.1+u/m*e : w/m*.5); if (!food || !this.foot.some(q => q !== p && q.job && hypot(q.job.wx-J.wx, q.job.wz-J.wz) < 1)) break; } if (go(J.wx, J.wz, food ? 1.7 : 3, .5)) { next(1); J.w = of(food ? STOP.wait : STOP.ring); if (food) p.act('phone_text'); } break; }
       case 1: p.v = damp(p.v, 0, 10, dt); p.yaw = dampAngle(p.yaw, food ? atan2(J.x0-p.x, J.z0-p.z) : atan2(a.x-p.x, a.z-p.z), 5, dt); if ((J.t += dt) > J.w) { p.act(null, { fade:.3 }); next(food ? 2 : 4); } break;
       case 2: if (go(a.x, a.z, 1.4, .45)) { next(3); p.inside = true; J.w = of(STOP.in); } break;
       case 3: p.v = 0; if ((J.t += dt) > J.w) { p.inside = false; p.wear.push(['shopping_bag','handR']); next(4); } break;

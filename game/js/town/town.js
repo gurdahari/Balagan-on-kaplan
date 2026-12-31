@@ -187,7 +187,7 @@ export class Town {
     this.draw(dt, t); this.flush(cam); this.ms = this.ms*.96+(performance.now()-t0)*.04;
   }
   /** another place or another hour: everybody new */
-  fresh() { for (const c of [...this.list]) if (c.st === 'whole') { const K = this.g.people; for (const q of c.m) { const p = q.p; if (!p.gone && this.loose(p) && !p.keep) { p.co && (p.co.over = true); p.co = null; K.remove(p); } if (p.tw === c) p.tw = null; this.free.push(q.row); } c.m = []; if (c.spot) c.spot.c = null; this.drop(c); } else this.drop(c); this.ways.wait.fill(0); this.first = true; this.spots = null; }
+  fresh() { if (!this.ways) return; for (const c of [...this.list]) if (c.st === 'whole') { const K = this.g.people; for (const q of c.m) { const p = q.p; if (!p.gone && this.loose(p) && !p.keep) { p.co && (p.co.over = true); p.co = null; K.remove(p); } if (p.tw === c) p.tw = null; this.free.push(q.row); } c.m = []; if (c.spot) c.spot.c = null; this.drop(c); } else this.drop(c); this.ways.wait.fill(0); this.first = true; this.spots = null; }
   /** light figures between the whole persons and the pictures */
   draw(dt, t) {
     const g = this.g, B = g.bodies, c0 = g.R.cam.position, cx = c0.x, cy = c0.y, cz = c0.z, pic = this.pic, far2 = (pic*1.07)**2, lib = g.people.lib, zk = g.R.zk || 1, near2 = (24*zk)**2, low = g.R.preset === 'low'; let n = 0, all = 0, vis = 0; for (const c of this.list) { if (c.st === 'whole') { vis += c.n; continue; } for (const q of c.m) {
