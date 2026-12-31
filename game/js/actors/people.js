@@ -7,6 +7,7 @@ import { start } from '../combat/brains.js';
 import { KO } from '../../data/weapons.js';
 import { Ragdoll, toPose, room, places } from '../phys/ragdoll.js';
 import { CLOTHES, MIX, NAMES, BARKS } from '../../data/people.js';
+import { Livery } from '../vehicles/livery.js';
 import { ridePose } from '../player/hero.js';
 import { lang } from '../core/i18n.js';
 import { manner, freeHands } from './ways.js';
@@ -15,7 +16,7 @@ const UP = new THREE.Vector3(0,1,0), Q1 = new THREE.Quaternion(), V1 = new THREE
 const CW = CLOTHES.reduce((a, c) => a+c[0], 0), cloth = r => { let t = r*CW; for (const c of CLOTHES) if ((t -= c[0]) <= 0) return [c[1]/255, c[2]/255, c[3]/255, 1]; return [.2,.2,.2,1]; };
 const WALKS = ['walk_neutral_1','walk_neutral_3','walk_fast','walk_cool','walk_stroll','walk_neutral_2'], IDLES = ['idle_neutral_1','idle_neutral_2','idle_neutral_3','idle_look_around','idle_breathe','idle_waiting'];
 /** what is in the hand with these arms */
-const HELD = { phone_text:'phone', phone_talk:'phone', film:'phone_film', drink:'tumbler', drink_idle:'coffee_cup', eat:'sandwich', smoke:'cigarette' }, CUP = { bar:'beer_glass', wine:'wine_glass', cafe:'coffee_cup' };
+const HELD = { phone_text:'phone', phone_talk:'phone', film:'phone_film', drink:'tumbler', drink_idle:'coffee_cup', eat:'sandwich', smoke:'cigarette', vape:'lighter' }, CUP = { bar:'beer_glass', wine:'wine_glass', cafe:'coffee_cup' };
 /** {a|b}: form for a man | for a woman */
 export const gendered = (s, sex) => s.replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, a, b) => sex === 'f' ? b : a);
 export class Person {
@@ -157,7 +158,7 @@ export class People {
     else if (p.state === 'sit' && p.group) { p.v = 0; if (near) this.tableTalk(p, d2); }
     else { p.v = 0; if (p.until && T > p.until && p.state === 'stand' && p.leave) { p.state = 'walk'; p.act(null); } }
     // height of the feet: exact near the camera, from the terrain far away
-    const E = p.edge, base = g.city.T(p.x, p.z)+(E?.t ? .012 : .14); if (p.home || p.fixed || p.state === 'carried') {} else if (p.state !== 'sit') { if (near && d2 < 30*30) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .07+p.r*.05; const f = g.phys.floor(p.x, p.z, (p.y ?? base)+1.1, 2.6); /* nobody hops onto a window sill he was pushed against for a moment */ if (f !== null && p.y !== undefined && f > p.y+.42 && (p.hop = (p.hop || 0)+1) < 7) ; else { p.hop = 0; p.yT = f !== null && Math.abs(f-base) < 1.4 ? f : base; } } } else p.yT = base; p.y = p.y === undefined || Math.abs(p.y-p.yT) > 1.5 ? p.yT : damp(p.y, p.yT, 13, dt); }
+    const E = p.edge, base = g.city.T(p.x, p.z)+(E?.t ? .012 : .14); if (p.home || p.fixed || p.state === 'carried') {} else if (p.state !== 'sit') { if (near && d2 < 30*30) { if ((p.fy = (p.fy || 0)-dt) <= 0) { p.fy = .07+p.r*.05; const f = g.phys.feet(p.x, p.z, (p.y ?? base)+1.1, 2.6); /* nobody hops onto a window sill he was pushed against for a moment */ if (f !== null && p.y !== undefined && f > p.y+.42 && (p.hop = (p.hop || 0)+1) < 7) ; else { p.hop = 0; p.yT = f !== null && Math.abs(f-base) < 1.4 ? f : base; } } } else p.yT = base; p.y = p.y === undefined || Math.abs(p.y-p.yT) > 1.5 ? p.yT : damp(p.y, p.yT, 13, dt); }
     if (near && !p.edge?.t && p.state !== 'sit' && !p.fixed && !p.leap && !p.duty && p.state !== 'carried') { for (const q of this.cell(p)) if (q !== p && q.id > p.id && !q.rag) { const dx = q.x-p.x, dz = q.z-p.z, d = Math.hypot(dx, dz); if (d < .46 && d > .001 && q.state !== 'sit' && !q.fixed && !(p.co && p.co === q.co)) { const k = (.46-d)*.5/d*Math.min(1, dt*9); this.nudge(p, -dx*k, -dz*k); this.nudge(q, dx*k, dz*k); } } }
   }
   /** pushes somebody aside, but never into a wall, a shop window or the leaf of a door */
@@ -184,7 +185,13 @@ export class People {
     if (dt > 0 || force) { const first = !this.filled, town = g.town?.on && g.town.L; /* js/town sends the people of the streets, the benches and the terraces */ if (((this.gt -= dt) <= 0 || force) && !town) { this.gt = first ? .1 : .3; this.dine(first || force); } this.st -= dt; const G = this.guests+own+(this.g.rally?.full || 0); if (!town && this.list.length-G < want && (this.st <= 0 || force)) { for (let i = 0; i < (force ? 400 : first ? 9 : 2) && this.list.length-G < want; i++) this.spawn(first); this.st = first ? 0 : .12; if (this.list.length-G >= want*.94 || this.time > 12) this.filled = true; } }
     // who is where
     const cx = cam.position.x, cz = cam.position.z; this.grid.clear(); this.near.length = 0; this.onX.length = 0; this.road.length = 0; const walkers = this.list.length-this.guests-own-(this.g.rally?.full || 0); this.guests = 0; for (let i = this.list.length-1; i >= 0; i--) { const p = this.list[i], d2 = p.d2 = dist2(p.x, p.z, P.x, P.z); const tb = p.spot?.tb; if (!p.keep && (p.co?.going || (tb ? d2 > 92*92 : d2 > 165*165 || d2 > 95*95 && walkers > want+6 && !(p.shown && d2 < 150*150)) && (!p.co || p.co.leave(p)))) { this.remove(p); continue; } if (tb) this.guests++; if (p.frozen && !p.keep && !p.alive && d2 > 70*70) { this.remove(p); continue; } if (d2 < 60*60) { this.near.push(p); const k = Math.floor(p.x/2)*8192+Math.floor(p.z/2); let L = this.grid.get(k); if (!L) this.grid.set(k, L = []); L.push(p); } if (p.edge?.t && (p.state === 'walk' || p.state === 'flee' || p.state === 'watch')) { this.onX.push(p); this.road.push(p); } else if (p.go) this.onX.push(p); else if (p.state === 'down' || p.leap || p.state === 'flee' || p.foe || p.onRoad || !p.spot && !p.home && g.ground.surface(p.x, p.z) < 2) this.road.push(p); } if (!g.player.car) this.onX.push(P);
-    if (dt > 0) { this.traffic(dt); for (const p of [...this.list]) this.one(p, dt, p.d2); } for (const p of this.list) if (p.crowd !== undefined) { const C = p.mob; C.part(p); const { sx, sz } = C; this.draw(p, dt, cx, cz); p.x -= sx; p.z -= sz; } else this.draw(p, dt, cx, cz);
+    if (dt > 0) { this.traffic(dt); for (const p of [...this.list]) try { this.one(p, dt, p.d2); } catch (e) { this.mend(p, e); } } let bad = null; for (const p of this.list) try { if (p.crowd !== undefined) { const C = p.mob; C.part(p); const { sx, sz } = C; this.draw(p, dt, cx, cz); p.x -= sx; p.z -= sz; } else this.draw(p, dt, cx, cz); } catch (e) { (bad ||= []).push([p, e]); } if (bad) for (const [p, e] of bad) this.mend(p, e);
+  }
+  /** somebody whose behaviour failed: near the player he forgets what he was at and walks on, else (or the second time) he is gone; the game goes on in any case */
+  mend(p, e) {
+    this.g.fault(e, 'person ('+[p.state, p.goal, p.home?.R?.kind].filter(Boolean).join(', ')+')'); p.bad = (p.bad || 0)+1;
+    if (p.bad < 2 && p.d2 < 400 && p.alive && !p.home) { p.brain = p.own = p.goal = p.foe = null; p.state = 'walk'; return; }
+    try { if (p.home?.drop) p.home.drop(p, true); if (!p.gone) this.remove(p); } catch { const i = this.list.indexOf(p); if (i >= 0) this.list.splice(i, 1); p.gone = true; }
   }
   draw(p, dt, cx, cz) {
     const B0 = this.B, av = p.av; if (!av.slots || p.inside || p.y === undefined && !p.G) return; const d2 = dist2(p.x, p.z, cx, cz), d = Math.sqrt(d2); if (d > 150) return; SP.center.set(p.x, (p.y ?? p.y0)+.9, p.z); SP.radius = d < 14 ? 3.4 : 1.6; const inView = vis.intersectsSphere(SP); if (!inView && d > 16) { p.shown = false; if (p.an && d > 20) this.drop(p); return; } p.shown = true;
@@ -200,6 +207,9 @@ export class People {
   // ------------------------------------------------------------------ people inside vehicles
   /** d = interpolated transform of the car */
   driver(c, d) { if (c.out) return; const cam = this.g.R.cam.position, D = dist2(d.x, d.z, cam.x, cam.z); if (D > 48*48 || !this.ok) return; const w = c.drv ||= this.newDriver(c); if (!w) return; const M = this.g.look.model(c.type), R = M.rider?.hip, s = R ? { x:R[0], y:R[1], z:R[2] } : M.seats?.[0]; if (!s) return; const cl = this.lib.get(ridePose(M), w.av.sex), t = (this.time+w.t)%cl.dur, f = t*cl.fps, i = Math.min(f|0, cl.frames-2); this.seat(w, d, s, cl, cl.start+i, cl.start+i+1, f-i, D < 9*9 ? 1 : 2, R ? 1 : .93); const m = c.mate, q = M.seats?.[1]; if (m && q) { const e = this.lib.get('sit_chair', m.av.sex), h = (this.time+m.t)%e.dur*e.fps, j = Math.min(h|0, e.frames-2); this.seat(m, d, q, e, e.start+j, e.start+j+1, h-j, D < 9*9 ? 1 : 2); } }
-  newDriver(c) { const av = this.pick(); return av ? { av, t:this.r()*5, k:{ tone:.8+this.r()*.34, girth:0, tint:av.tintable ? cloth(this.r()) : null, seed:this.r() } } : null; }
-  seat(w, d, s, cl, fa, fb, m, lod, k = .93) { const h = cl.hip, q = d.q; V1.set(s.x-h[0]*k, s.y-h[1]*k, s.z-h[2]*k).applyQuaternion(q); this.B.push(w.av.slots[lod], d.x+V1.x, d.y+V1.y, d.z+V1.z, k, q, fa, fb, m, w.av.i, w.av.lum, w.k); }
+  newDriver(c) {
+    const av = this.pick(); if (!av) return null; const w = { av, t:this.r()*5, k:{ tone:.8+this.r()*.34, girth:0, tint:av.tintable ? cloth(this.r()) : null, seed:this.r() } }, ten = Livery.courier(c), hat = Livery.helmet(c);
+    if (ten !== null && this.g.dress?.courier) { const q = this.g.dress.courier(av, ten); w.k = q.k; w.wear = q.wear.filter(e => e[1] !== 'back' && e[1] !== 'head'); w.wear.push(hat); } else if (hat) w.wear = [hat]; return w;      // the food is in the box, not on his back
+  }
+  seat(w, d, s, cl, fa, fb, m, lod, k = .93) { const h = cl.hip, q = d.q; V1.set(s.x-h[0]*k, s.y-h[1]*k, s.z-h[2]*k).applyQuaternion(q); this.B.push(w.av.slots[lod], d.x+V1.x, d.y+V1.y, d.z+V1.z, k, q, fa, fb, m, w.av.i, w.av.lum, w.k); if (w.wear) for (const e of w.wear) this.B.attach(e[0], w.av.sex, e[1], d.x+V1.x, d.y+V1.y, d.z+V1.z, k, q, fa, fb, m, e[2], e[3], e[4] || 0, w.k.seed); }
 }

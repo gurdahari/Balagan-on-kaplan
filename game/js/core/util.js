@@ -37,5 +37,5 @@ export async function loadBitmap(url, opt) { return picture(await get(url, 'blob
 /** many small things in one JSON file { name: pack or picture in base64 }, because the published page may hold only 512 files; fetched once, when the first of them is asked for */
 const shelf = new Map(); export const fromFile = async (url, name) => { let f = shelf.get(url); if (!f) { shelf.set(url, f = loadJSON(url)); f.catch(() => shelf.delete(url)); } return (await f)[name]; };
 export const bitmapFrom = async (url, name) => picture(new Blob([b64(await fromFile(url, name))], { type:'image/webp' }));
-export class Emitter { constructor() { this.h = {}; } on(e, f) { (this.h[e] ||= []).push(f); return () => { this.h[e] = this.h[e].filter(x => x !== f); }; } emit(e, ...a) { for (const f of this.h[e] || []) f(...a); } }
+export class Emitter { constructor() { this.h = {}; } on(e, f) { (this.h[e] ||= []).push(f); return () => { this.h[e] = this.h[e].filter(x => x !== f); }; } emit(e, ...a) { for (const f of this.h[e] || []) if (this.fault) try { f(...a); } catch (x) { this.fault(x, 'message '+e); } else f(...a); } }
 export const idle = () => new Promise(r => setTimeout(r, 0));

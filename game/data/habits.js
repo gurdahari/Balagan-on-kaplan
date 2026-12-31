@@ -21,6 +21,9 @@ export const HABITS = {
   stretch:{ he:'מתמתחים', en:'stretches', at:'here', w:9, do:'fid_stretch|stretch_side', x:{ tired:4, early:2.5, sport:2, uniform:.4, hurry:.2 } },
   dance:  { he:'רוקדים עם האוזניות', en:'dances with the headphones on', at:'here', w:60, need:'music', do:'dance_cool|dance_neutral:4-10', x:{ shy:.1, business:.2 } },
   // in passing, without stopping (on): a gesture, or a thing in the hand for some seconds
+  drop:   { he:'נופל משהו ומרימים', en:'drops something and picks it up', at:'here', w:1.6, do:'drop_thing pickup', x:{ hurry:3, rush:2, tired:1.6, sport:.4 } },
+  vapor:  { he:'מאדים בהליכה', en:'vapes while walking', on:1, w:8, do:'vape:9-24', x:{ sport:0, running:0, uniform:.1, age0:2, age2:.05, night:1.6, business:1.3 } },
+  nails:  { he:'כוססים ציפורניים', en:'bites the nails', on:1, w:3, do:'bite_nails:3-7', x:{ running:0, sport:.2, stressed:5, hurry:2, age2:.4 } },
   sip:    { he:'שותים בדרך', en:'takes a sip', on:1, w:12, do:'drink:3-5', x:{ hot:3, sport:3, running:2, cold:.6 } },
   puff:   { he:'מעשנים בהליכה', en:'smokes while walking', on:1, w:9, do:'smoke:18-45', x:{ sport:0, running:0, uniform:.1, rain:.2, night:1.5, stressed:3 } },
   yawn:   { he:'מפהקים', en:'yawns', on:1, w:9, do:'fid_yawn', x:{ tired:5, early:3, night:2, running:0 } },

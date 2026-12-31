@@ -1,4 +1,5 @@
 // Streets, pavements, squares, boulevards, trench, bridges, kerbs and painted markings.
+import { CELLARS } from '../../data/cellars.js';
 import { THREE, U, Q, std, lit, Geo, GLSL_PARS } from '../render/shared.js';
 import { Pool } from '../render/multi.js';
 import { hash } from '../core/util.js';
@@ -23,7 +24,7 @@ export function worldMaterial(tex, opt = {}) {
        vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 d1=dFdx(vUvL),d2=dFdy(vUvL); vec3 q2=cross(dp2,vWn),q1=cross(vWn,dp1); T=normalize(q2*d1.x+q1*d2.x+vec3(1e-6,0.,0.)); B=normalize(q2*d1.y+q1*d2.y+vec3(0.,1e-6,0.)); return vUvL;
       #endif
       if(a.y>.55){T=vec3(1.,0.,0.);B=vec3(0.,0.,-1.);return vec2(vW.x,-vW.z);} vec3 h=normalize(vec3(-vWn.z,0.,vWn.x)); T=-h; B=vec3(0.,1.,0.); return vec2(dot(vW,T),vW.y); }`,
-    map:`{ vec2 uvw=wuv(gT,gB); int L=vL; float s=mS[L]; vec2 u1=vec2(uvw.x,-uvw.y)*s; /* row 0 of the pictures is their top */ vec4 c=texture(mC,vec3(u1,float(L))); vec4 n=texture(mN,vec3(u1,float(L)));
+    map:`{ vec2 uvw=wuv(gT,gB); int L=vL; float s=mS[min(L,31)]; vec2 u1=vec2(uvw.x,-uvw.y)*s; /* row 0 of the pictures is their top */ vec4 c=texture(mC,vec3(u1,float(L))); vec4 n=texture(mN,vec3(u1,float(L))); if(L==62){ c=vec4(.73,.73,.72,1.); n=vec4(.5,.5,.42,1.); } else if(L==63){ c=vec4(.30,.33,.34,1.); n=vec4(.5,.5,.07,1.); } /* 62: smooth paint, plastic; 63: glass one cannot see through */
       float far=smoothstep(14.,60.,length(vViewPosition)); float ma=fbm(uvw*.043),mb=vnoise(uvw*.31);
       if(L<8||L==19||L==32){ vec2 u2=mat2(.788,-.616,.616,.788)*uvw*s*.37+.37; vec3 c2=texture(mC,vec3(u2,float(L))).rgb; if(L<2||L>4) c.rgb=mix(c.rgb,c2,.42+.2*far); }
       if(vW.y<-19.4) c.rgb*=mix(.56,1.,smoothstep(-19.95,-19.45,vW.y));      // wet sand
@@ -43,6 +44,17 @@ export function worldMaterial(tex, opt = {}) {
 const F3 = Float32Array, NO = [Int16Array, 4, true], CO = [Uint8Array, 4, true];
 /** what the corners carry, per pool */
 const SPEC = { ground:{ position:[F3, 3], normal:NO, color:CO, aL:[F3, 1] }, solid:{ position:[F3, 3], normal:NO, color:CO, aL:[F3, 1] }, kerbs:{ position:[F3, 3], normal:NO, color:CO, aL:[F3, 1], uv:[F3, 2] }, marks:{ position:[F3, 3], normal:NO, uv:[F3, 2], aK:[F3, 3] } };
+/** the ground is open over the cellars one can walk into (data/cellars.js: convex pieces [x0, z0, x1, z1, ...]): cuts them out of a tile, exactly along their edges */
+function dig(t) {
+  const x0 = t.i*128-2, z1 = -t.j*128+2, C = CELLARS.filter(c => c.box[0] < x0+132 && c.box[2] > x0 && c.box[1] < z1 && c.box[3] > z1-132).flatMap(c => c.pieces); if (!C.length) return t;
+  const { P, H, L, ix } = t, V = [], N = [], I = [], half = (p, ax, az, dx, dz) => { const A = [], B = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i+1)%p.length], u = (a[0]-ax)*dz-(a[2]-az)*dx, v = (b[0]-ax)*dz-(b[2]-az)*dx; (u >= 0 ? A : B).push(a); if (u*v < 0) { const k = u/(u-v), m = a.map((q, j) => q+(b[j]-q)*k); A.push(m); B.push(m); } } return [A, B]; }, size = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i+1)%p.length]; s += a[0]*b[2]-b[0]*a[2]; } return Math.abs(s)/2; };
+  for (let k = 0; k < ix.length; k += 3) {
+    const tri = [0, 1, 2].map(i => { const v = ix[k+i]; return [P[v*3], P[v*3+1], P[v*3+2], H[v]]; }), X = tri.map(p => p[0]), Z = tri.map(p => p[2]), lo = Math.min(...X), hi = Math.max(...X), zl = Math.min(...Z), zh = Math.max(...Z); let R = [tri], hit = false;
+    for (const c of C) { if (c.x0 > hi || c.x1 < lo || c.z0 > zh || c.z1 < zl) continue; const out = []; for (const p of R) { let q = p; const cut = []; for (let i = 0; i < c.p.length && q.length > 2; i += 2) { const j = (i+2)%c.p.length, [a, b] = half(q, c.p[i], c.p[i+1], c.p[j]-c.p[i], c.p[j+1]-c.p[i+1]); if (b.length > 2) cut.push(b); q = a; } if (q.length > 2 && size(q) > .002) { hit = true; out.push(...cut); } else out.push(p); } R = out; }
+    if (!hit) { I.push(ix[k], ix[k+1], ix[k+2]); continue; } for (const p of R) { if (size(p) < .002) continue; const n = L.length+V.length; for (const q of p) { V.push(q); N.push(L[ix[k]]); } for (let i = 1; i+1 < p.length; i++) I.push(n, n+i, n+i+1); }
+  }
+  const n = L.length, p = new Float32Array((n+V.length)*3), h = new Float32Array(n+V.length), l = new Uint8Array(n+V.length); p.set(P); h.set(H); l.set(L); V.forEach((q, i) => { p.set(q.slice(0, 3), (n+i)*3); h[n+i] = q[3]; l[n+i] = N[i]; }); return { ...t, P:p, H:h, L:l, ix:new Uint32Array(I) };
+}
 export class Ground {
   /** bare: only makes the geometry of quarters (world/maker.js, in a worker) */
   constructor(city, tex, R, bare) {
@@ -58,7 +70,7 @@ export class Ground {
   *add(q, m) { this.grids.set(q.i*4096+q.j, m.grid); this.li = 1e9; const own = q.ground = {}; for (const k in this.pools) if (m[k]) own[k] = yield* this.pools[k].put(m[k]); }
   drop(q) { this.grids.delete(q.i*4096+q.j); this.li = 1e9; for (const k in q.ground) this.pools[k].drop(q.ground[k]); q.ground = null; }
   decode() {
-    const b = this.city.buf, out = [], gt = b.gt; for (let k = 0; k < gt.length; k += 6) { const [i, j, v0, nv, i0, ni] = gt.subarray(k, k + 6), P = new Float32Array(nv*3), Hr = new Float32Array(nv), L = new Uint8Array(nv), ix = new Uint32Array(ni); for (let v = 0; v < nv; v++) { const x = P[v*3] = i*128 + (b.gv[(v0+v)*2] - 400) / 200, z = P[v*3+2] = -(j*128 + (b.gv[(v0+v)*2+1] - 400) / 200); Hr[v] = b.gh[v0+v] / 1000; P[v*3+1] = Hr[v] + this.city.T(x, z); L[v] = b.gl[v0+v]; } for (let t = 0; t < ni; t++) ix[t] = b.gi[i0+t]; out.push({ i, j, P, H:Hr, L, ix }); }
+    const b = this.city.buf, out = [], gt = b.gt; for (let k = 0; k < gt.length; k += 6) { const [i, j, v0, nv, i0, ni] = gt.subarray(k, k + 6), P = new Float32Array(nv*3), Hr = new Float32Array(nv), L = new Uint8Array(nv), ix = new Uint32Array(ni); for (let v = 0; v < nv; v++) { const x = P[v*3] = i*128 + (b.gv[(v0+v)*2] - 400) / 200, z = P[v*3+2] = -(j*128 + (b.gv[(v0+v)*2+1] - 400) / 200); Hr[v] = b.gh[v0+v] / 1000; P[v*3+1] = Hr[v] + this.city.T(x, z); L[v] = b.gl[v0+v]; } for (let t = 0; t < ni; t++) ix[t] = b.gi[i0+t]; out.push(dig({ i, j, P, H:Hr, L, ix })); }
     return out;
   }
   // 1 m grid of surface kinds of the quarter: 255 = nothing (building)

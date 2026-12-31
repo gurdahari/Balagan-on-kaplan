@@ -140,7 +140,7 @@ def vault(cx, cy, ang, w, l, z, h, mat, n=8):
         for s_ in (-1, 1): ro.poly(STONE, [(-cos(pi*i/n)*w/2*s_, s_*l/2*-1, sin(pi*i/n)*h) for i in range(n+1)][::-1], (0, -s_, 0))
     m.cbox(cx, cy, z, w, l, h*.8, ang)
 vault(-966., 300.5, rad(-28), 24., 30., 14.6, 3.2, world(20, srgb('#c5c9c9'))); vault(-984., 284., rad(-28), 9., 11., 14.6, 2.6, plain(0, srgb('#c8ae86'))); vault(-976., 278.5, rad(62), 6., 9., 14.6, 2., MET); vault(-985., 253., rad(47), 8.5, 17., 14.6, 2.2, MET)
-rd.flat(world(6), Polygon([(-998, 312), (-979, 306), (-976, 313), (-996, 321)]), DECK_B+.5); rd.strip(DECK, ring(Polygon([(-998, 312), (-979, 306), (-976, 313), (-996, 321)])), DECK_B, DECK_B+.5, True); rd.flat(world(6), Polygon([(-983, 262), (-975, 256), (-971, 263), (-979, 268)]), 14.65)
+exec(open(os.path.join(HERE, 'center_garden.py'), encoding='utf8').read()); rd.flat(world(6), Polygon([(-983, 262), (-975, 256), (-971, 263), (-979, 268)]), 14.65)
 # ------------------------------------------------------------------ car ramp to the roof along Tchernichovsky Street
 OU = Front(C.RAMP); IN = Front([A[0], A[33], A[32], A[31], A[30]]); NR = 16; zr = lambda t: st(*C.RAMP[0])+.02+(DECK_A-st(*C.RAMP[0])-.02)*min(1., max(0., (t-.03)/.90)); XS = []
 for i in range(NR+1): t = i/NR; XS.append((OU.at(OU.L*t, -.35), IN.at(IN.L*min(1., t*1.02), .02), zr(t)))
