@@ -6,7 +6,8 @@ import base64, collections, glob, io, json, math, os, shutil, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '../..')); OUT = os.path.join(ROOT, 'game/assets/city/'); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools/publish')]
 from pack import read_pack, write_pack
 import squeeze
@@ -152,6 +153,20 @@ def lanes(W, L):
             S = np.arange(4, l['len']-3, 3).tolist(); a = sum(all(road(W.surf(*L.at(l, s, o+e)[:2])) for e in (-.75, 0, .75)) for s in S); k |= (not S or a/len(S) > .72) << i
         out.append(k)
     return out
+def rim(RS, R, inset=1.2, step=8.):
+    """[(p, q)...] pieces of a hoarding along the sides of the strip where no ground follows, so that nobody falls off the map; not in deep water, not through houses. The centre needs none: its ground goes on 200 m beyond its streets"""
+    if R.id == 0: return []
+    x0, y0, x1, y1 = R.m['data']; t = R.m['terrain']; tg = R.b['tg'].reshape(t['ny'], t['nx'])/100.; tx, tf = R.b['tx'], R.b['tf']; H = [Polygon(h['R'][0]).buffer(0) for h in R.H if h['bb'][2] > x1-4 or h['bb'][3] > y1-4 or h['bb'][1] < y0+4 or h['bb'][0] < x0+4]; H = unary_union(H); out = []
+    def T(x, y):
+        u, v = (x-t['x0'])/t['cell'], (y-t['y0'])/t['cell']; i, j = int(u), int(v); u -= i; v -= j; k = int(tx[j*t['nx']+i]); return tg[j, i]*(1-u)*(1-v)+tg[j, i+1]*u*(1-v)+tg[j+1, i]*(1-u)*v+tg[j+1, i+1]*u*v+(tf[(k-1)*81+int(v*8)*9+int(u*8)]/100. if k else 0)
+    for a, b, n in (((x1-inset, y0+inset), (x1-inset, y1-inset), (3, 0)), ((x0+inset, y1-inset), (x1-inset, y1-inset), (0, 3)), ((x0+inset, y0+inset), (x1-inset, y0+inset), (0, -3)), ((x0+inset, y0+inset), (x0+inset, y1-inset), (-3, 0))):
+        L = math.dist(a, b); m = int(L//step)+1
+        for i in range(m):
+            p, q = [tuple(a[c]+(b[c]-a[c])*f/m for c in (0, 1)) for f in (i, i+1)]; c = (p[0]+q[0])/2, (p[1]+q[1])/2
+            if any(O is not R and O.inside(O.m['data'], c[0]+n[0], c[1]+n[1]) for O in RS) or T(*c) < -21.6: continue
+            g = LineString([p, q]).difference(H)
+            out += [(s.coords[0], s.coords[-1]) for s in getattr(g, 'geoms', [g]) if s.geom_type == 'LineString' and s.length > .5]
+    return out
 def boxes(P, depth=0):
     """a house for the far view: upright boxes with the same area: [x, y, w, d, yaw]"""
     P = Polygon(P) if not isinstance(P, Polygon) else P; P = P if P.is_valid else P.buffer(0); P = max(P.geoms, key=lambda g: g.area) if hasattr(P, 'geoms') and len(P.geoms) else P
@@ -222,6 +237,7 @@ def main(only):
         for i, w in enumerate(b['fn'].reshape(-1, 6).tolist()): put('fn', R, (w[0]+w[2])/2, (w[1]+w[3])/2, (w, F*FENCES+i))
         for ring in R.m.get('constr') or []:
             for p, q in zip(ring, ring[1:]): put('hf', R, (p[0]+q[0])/2, (p[1]+q[1])/2, [*p, *q, len(ring) % 4])
+        for p, q in rim(RS, R): put('hf', R, (p[0]+q[0])/2, (p[1]+q[1])/2, [*p, *q, 1]); N['hoarding at the edge'] += 1
         # houses: their records, addresses, roofs, businesses
         ids = d['id'].tolist(); same = len(ids) == len(R.H); by = {v:i for i, v in enumerate(ids) if v and v != 4294967295} if not same else {}; ad = collections.defaultdict(list); lm = {v:k for k, v in R.m['landmarks'].items()}; at = [tuple(float(v) for v in s[3:].split(',')) for s in gone if s.startswith('at:')]; own = collections.defaultdict(list)
         for r in d['ad'].reshape(-1, 5).tolist(): ad[r[0]].append([r[1]+st0, *r[2:]])

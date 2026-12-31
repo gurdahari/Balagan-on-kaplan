@@ -93,7 +93,7 @@ BUS={'בתי קפה ומסעדות':'cafe|rest|rest','מזנונים':'falafel',
  'סניף בנק':'bank','"שרותי מט"ח"':'bank','מכוני כושר ואולמות ספורט':'gym','אולמות התעמלות':'gym','מסחר בספרים':'books','מסחר בצורכי משרד':'books','מסחר בפרחים':'flowers','מסחר בדברי אומנות':'gallery','מסחר בדברי מאפה':'juice','גלידריה':'juice','הכנה וממכר מיצים':'juice','מסחר בצרכי פנאי וספורט':'sport','מסחר בכלי תחבורה':'sport',
  'מסחר בצעצועים ומתנות':'home','מסחר וציוד לבעלי חיים':'pets','מרפאות לבעלי חיים':'pets','משרד תיווך':'office','סוכנויות נסיעות':'office','מקומות לבילוי ופנאי':'bar','אולם ארועים':'bar','מסחר בצרכי בניין וציוד טכני':'home'}
 # the municipal list of businesses (layer 925) holds personal data: only the old copy of the centre is read, nothing of it is ever asked for again; the strip along the sea knows its shops from Overture
-if region.CENTRE: SHOPS=[(a['g'],rnd.choice(BUS[a['shimush']].split('|'))) for a in gis.layer(925) if a['shimush'] in BUS and PB.contains(a['g'])]
+if region.ID==0: SHOPS=[(a['g'],rnd.choice(BUS[a['shimush']].split('|'))) for a in gis.layer(925) if a['shimush'] in BUS and PB.contains(a['g'])]
 else: import place_kinds; SHOPS=[(r['g'],k) for r in PL if PB.contains(r['g']) and r['confidence']>.45 for k in [place_kinds.room(((r.get('taxonomy') or {}).get('hierarchy') or [''])[-1])] if k]
 print('real shops in the area',len(SHOPS))
 for g,k in SHOPS:
