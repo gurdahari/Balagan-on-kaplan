@@ -21,8 +21,11 @@ bad: nahatcafe.com alfredgallery.com siamassage.com marie.co.il kinggeorge.co.il
 # pictures of dishes, rooms and people
 photo: mayer akiko_sushi_bar ash_tbk cityzen dixie havana_music_club hvvanh_klab philippe pop_and_pope tndvri yaffo
 # not the logo of this business: mark of the maker of the page, of a brand on sale, of another firm, or a page that belongs to somebody else today
-drop: madame_bella greener hakosem hashoftim milh telavivi ari_ice_cream butra maison_kayser miznon mr_marak pepper aminach atzm_haniin avptikh_blisimh avzn_mkshiri_ktibh bit_dpvs bond_menswear carte_blanche cp_gym dizi_fun gavra_energy gomobile hummus_ful_house kli_vhvmr kph_midtavn kph_tiatrvn kuma_toys light mari_antvant alfred_gallery nahat_coffee nta_vnvah_bgdi_matzbim nys_fashion orthopedica_steiner plapl_ntv schnitzel_company scott_sports shawarma shba_shgb_lbniin shihvt_am_hbrmn shimi_barber_shop shvvarmh_strit_pth_tkvvh siam_thai_massage thpvshvt training_room waycup_coffee king_gvrg_harbah beer_garden beef_steak_chips brasserie stvdiv_aimvnvi
+drop: holala madame_bella greener hakosem hashoftim milh telavivi ari_ice_cream butra maison_kayser miznon mr_marak pepper aminach atzm_haniin avptikh_blisimh avzn_mkshiri_ktibh bit_dpvs bond_menswear carte_blanche cp_gym dizi_fun gavra_energy gomobile hummus_ful_house kli_vhvmr kph_midtavn kph_tiatrvn kuma_toys light mari_antvant alfred_gallery nahat_coffee nta_vnvah_bgdi_matzbim nys_fashion orthopedica_steiner plapl_ntv schnitzel_company scott_sports shawarma shba_shgb_lbniin shihvt_am_hbrmn shimi_barber_shop shvvarmh_strit_pth_tkvvh siam_thai_massage thpvshvt training_room waycup_coffee king_gvrg_harbah beer_garden beef_steak_chips brasserie stvdiv_aimvnvi
 burger | mark=burgerking
 kitto_katto | picture=https://static.wixstatic.com/media/d9f96e_af080581a65d461e875d86058f694b6a%7Emv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/d9f96e_af080581a65d461e875d86058f694b6a%7Emv2.png
 cafe_nona | crop=0,0,1,.74      # address and number below the name
 same: agvania = pizza_agvania
+# logos the game does not show, 31 Dec 2026: tobacco, vape and cannabis goods | faces of real persons
+ban: tabac_center tabak_abudi four_twenty_co puffiz puff_roll ash_tbk tbk_br htbkiih smoking
+ban: bar_gurion

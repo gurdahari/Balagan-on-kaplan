@@ -7,7 +7,7 @@
   logos.py table <work> <folder>                  -> logos.tsv
 columns: key · he · en (spellings separated by ;) · source · picture · date · state (logo; plain = real name, no logo found: plain letters on a plain board; unseen = the business itself was found nowhere, same treatment) · file (in the folder, without ending)
   · kind (mark = logo on an even or transparent ground, field = the picture fills the board, photo = not a logo) · mark (id in tools/map/brands.tsv: the chain has its mark already) · area (ibn, diz, east, rest, malls or several) · n (branches)
-logos_fix.txt: what was decided by eye.   photo|field|mark|drop: key key ...      key | column=value | ...      same: key = key (two names of one business)      bad: host (the page belongs to somebody else today)"""
+logos_fix.txt: what was decided by eye.   photo|field|mark|drop|ban: key key ... (ban = its own logo, but the game does not show it: tobacco, vape, cannabis, gambling, adult shop, party, face of a real person)      key | column=value | ...      same: key = key (two names of one business)      bad: host (the page belongs to somebody else today)"""
 import collections, concurrent.futures as cf, csv, glob, io, json, math, os, re, subprocess, sys, unicodedata, urllib.parse
 D = os.path.dirname(os.path.abspath(__file__)); M = os.path.join(D, '../map/'); UA = 'Mozilla/5.0 (compatible; map-research/1.0)'; DAY = '2026-12-31'
 tsv = lambda f: list(csv.DictReader(open(f, encoding='utf8'), delimiter='\t')); plain = lambda s: re.sub(r'[^a-z0-9א-ת]', '', unicodedata.normalize('NFKD', s or '').lower())
@@ -18,10 +18,10 @@ def fixes():
     for l in open(os.path.join(D, 'logos_fix.txt'), encoding='utf8') if os.path.exists(os.path.join(D, 'logos_fix.txt')) else []:
         l = l.split('#')[0].strip()
         if not l: continue
-        m = re.match(r'(photo|field|mark|drop|same|bad):\s*(.*)', l)
+        m = re.match(r'(photo|field|mark|drop|ban|same|bad):\s*(.*)', l)
         if not m: k, *c = [q.strip() for q in l.split('|')]; F['col'].setdefault(k, {}).update(dict(q.split('=', 1) for q in c if '=' in q))
         elif m[1] == 'same': F['same'].append([q.strip() for q in m[2].split('=')])
-        elif m[1] in ('drop', 'bad'): F[m[1]] |= set(m[2].split())
+        elif m[1] in ('drop', 'ban', 'bad'): F['bad' if m[1] == 'bad' else 'drop'] |= set(m[2].split())
         else: F['kind'].update({k:m[1] for k in m[2].split()})
     return F
 def brand(names):      # the lookup of the game itself
