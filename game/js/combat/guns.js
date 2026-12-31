@@ -2,12 +2,14 @@
 import { THREE } from '../render/shared.js';
 import { clamp, damp, dist2, lerp, wrap } from '../core/util.js';
 import { HARD } from './aim.js';
-import { BULLET, FIRE, WET } from '../../data/weapons.js';
+import { BULLET, COVER, FIRE, KO, WET } from '../../data/weapons.js';
 import { DEED } from '../../data/law.js';
 import { water } from '../audio/tune.js';
+import { reach, turn } from './body.js';
+import { B } from '../actors/anim.js';
 import { tr } from './status.js';
 import { Panes } from './panes.js';
-const V = new THREE.Vector3(), V1 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), M4 = new THREE.Matrix4(), S1 = new THREE.Vector3(1,1,1), Z = new THREE.Vector3(0,0,1), H = new Float32Array(6), OUT = { x:0, y:0, z:0, s:0, hit:null }, PAINT = [[.95,.25,.12],[.10,.45,.95],[.98,.80,.10],[.25,.80,.25],[.90,.20,.65]];
+const V = new THREE.Vector3(), V1 = new THREE.Vector3(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), M4 = new THREE.Matrix4(), S1 = new THREE.Vector3(1,1,1), Z = new THREE.Vector3(0,0,1), UP = new THREE.Vector3(0,1,0), LOOK = new THREE.Matrix4(), H = new Float32Array(6), OUT = { x:0, y:0, z:0, s:0, hit:null }, PAINT = [[.95,.25,.12],[.10,.45,.95],[.98,.80,.10],[.25,.80,.25],[.90,.20,.65]];
 const SURF = { stone:'dust', plaster:'dust', concrete:'dust', asphalt:'dust', metal:'spark', car:'spark', wood:'splinter', glass:'glass', dirt:'dust', shutter:'spark' };
 export class Guns {
   constructor(C) { this.C = C; this.g = C.g; this.on = false; this.hot = 0; this.tr = []; this.cs = []; this.fires = []; this.steam = []; this.fl = []; this.mk = 0; this.hitT = 0; this.kill = 0; this.panes = new Panes(C); for (let i = 0; i < 14; i++) this.tr.push({ t:0, a:[0,0,0], d:[0,0,1], l:1 }); this.ti = 0; }
@@ -15,12 +17,12 @@ export class Guns {
   // ------------------------------------------------------------------ holding and aiming
   /** brings the barrel on to a point of the world; true = it is there */
   level(f, w, x, y, z, dt) {
-    const a = f.an, A = f.at, S = this.st(f), n = w.D.hand === 2 ? 'aim_rifle' : 'aim_pistol'; if (S.clip !== n) { a.layer('gun', n, { mask:'upper', level:true, fade:.12 }); S.clip = n; } const dx = x-A.x, dz = z-A.z, d = Math.hypot(dx, dz) || .01, T = a.sight; T[0] = damp(T[0], clamp(wrap(Math.atan2(dx, dz)-A.yaw), -1.3, 1.3), 34, dt); T[1] = damp(T[1], clamp(Math.atan2(A.y+1.43*f.s-y, d), -1.15, 1.15), 34, dt)-S.up; T[2] = 0; S.raise = Math.min(1, S.raise+dt/.15); return S.raise >= 1;
+    const a = f.an, A = f.at, S = this.st(f), n = w.D.hand === 2 ? 'aim_rifle' : 'aim_pistol'; if (S.clip !== n) { a.layer('gun', n, { mask:'upper', level:true, fade:.12 }); S.clip = n; } const dx = x-A.x, dz = z-A.z, d = Math.hypot(dx, dz) || .01, T = a.sight; if (S.wy === undefined || !S.raise) S.wy = A.yaw+T[0]; S.wy += wrap(Math.atan2(dx, dz)-S.wy)*(1-Math.exp(-34*dt)); T[0] = clamp(wrap(S.wy-A.yaw), -1.35, 1.35); T[1] = damp(T[1], clamp(Math.atan2(A.y+(S.eye ?? 1.43)*f.s-y, d), -1.15, 1.15), 34, dt)-S.up; T[2] = S.lean || 0; S.raise = Math.min(1, S.raise+dt/.15); return S.raise >= 1;
   }
   lower(f) { const S = f.gs; if (!S) return; if (S.clip) { f.an.layer('gun', null, { fade:.22 }); S.clip = null; } S.raise = 0; }
   /** the end of the barrel in the world */
   tip(f, w, out) { const p = this.C.arms.inHand(f, out, Q), t = this.g.things.item(w.n)?.tip; if (t) p.add(V1.set(t[0], t[1], t[2]).applyQuaternion(Q)); return p; }
-  spread(f, w) { const S = this.st(f), D = w.D, P = f.me ? this.g.player : null, v = P ? P.speed : f.o.v || 0; return lerp(D.spr[0], D.spr[1], clamp(S.open+Math.min(.5, v*.17)+(P && !this.sure ? .35 : 0)))*(f.o.crouch && v < .3 ? .6 : 1); }
+  spread(f, w) { const S = this.st(f), D = w.D, P = f.me ? this.g.player : null, v = P ? P.speed : f.o.v || 0; const q = f.mv?.q; return lerp(D.spr[0], D.spr[1], clamp(S.open+(q === 'dive' ? .3 : q ? .4 : Math.min(.5, v*.13))+(P && !this.sure ? .35 : 0)))*(f.o.crouch && v < .3 ? .6 : 1)*(S.wide || 1); }
   // ------------------------------------------------------------------ the player
   /** the gun has just come into the hand: the arm needs a moment, and the line at the bottom says what the keys do */
   drawn(w) { const S = this.st(this.C.me); S.cool = Math.max(S.cool, w.D.hand === 2 ? .62 : .4); S.open = 0; this.told = this.g.time+8; this.last = w; }
@@ -28,15 +30,36 @@ export class Guns {
   holster() { const A = this.C.arms; if (A.cur?.D.gun) return A.equip(null); const L = A.list.filter(q => q?.D.gun), w = L.includes(this.last) ? this.last : L[0]; if (w) A.equip(w); }
   /** on foot, before the fight looks at its buttons; l dir = where the keys want to go */
   control(dt, l = 0, dir = 0) {
-    const g = this.g, C = this.C, I = g.input, P = g.player, f = C.me, S = this.st(f), A = C.aim, busy = g.missions?.busy || C.arms.wheel.open, out = f.stun > 0 || !!f.mv || !!f.hand || f.lying; if (S.load) this.loading(f, dt); if (!busy && !out && I.press('holster')) this.holster(); const w = C.arms.cur, D = w?.D; if (!D?.gun || busy || out) { if (this.on) this.off(f); this.long(f, null); return; }
-    if (I.press('reload')) this.reload(f, w); const aim = I.is('guard'), fire = I.is('hit'); if (fire) { this.hot = 1.3; if (I.press('hit') && w.mag <= 0 && !S.load) { if (w.am > 0 || D.free) this.reload(f, w); else { C.play('gun.dry', f, .6); if (w.D.kind) this.hot = 0; } } } else this.hot = Math.max(0, this.hot-dt); const up = aim || this.hot > 0; this.long(f, D.hand === 2 && !up ? w : null); if (!up) { if (this.on) this.off(f); return; }
-    // nobody holds the mouse: the arm goes to whoever is meant, and with nobody there the keys to the left and right turn it
-    let F = null; this.turns = false; if (A.blind) { F = A.lock(dt, Math.min(40, D.far[1]), !this.on, l, dir, true); if (!F) { this.turns = true; g.rig.yaw -= I.move()[0]*dt*1.9; } } else if (!this.on && A.thumb) F = A.snap(45, true); if (F) f.foe = F; this.on = true; this.sure = aim; P.aiming = true; const T = this.mark(D.far[1], A.blind ? F : null); f.tense = Math.max(f.tense, .5); const there = this.level(f, w, T.x, T.y, T.z, dt);
+    const g = this.g, C = this.C, I = g.input, P = g.player, f = C.me, S = this.st(f), A = C.aim, K = C.cover.now, busy = g.missions?.busy || C.arms.wheel.open, out = f.stun > 0 || !!f.mv && !f.mv.gun || !!f.hand || f.lying; S.wide = 1; if (S.load) this.loading(f, dt); if (!busy && !out && I.press('holster')) this.holster(); const w = C.arms.cur, D = w?.D; if (!D?.gun || busy || out) { if (this.on) this.off(f); this.long(f, null); return; }
+    if (I.press('reload')) this.reload(f, w); const aim = I.is('guard') && K?.k !== 'go', fire = I.is('hit'); if (fire) { this.hot = 1.3; if (I.press('hit') && w.mag <= 0 && !S.load) { if (w.am > 0 || D.free) this.reload(f, w); else { C.play('gun.dry', f, .6); if (w.D.kind) this.hot = 0; } } } else this.hot = Math.max(0, this.hot-dt); if (K) { if (!aim) { if (this.on) this.off(f); this.long(f, null); if (K.k === 'in') this.blind(f, w, dt, fire, l, dir); return; } this.hot = 0; } else S.lean = 0; const up = aim || this.hot > 0; this.long(f, D.hand === 2 && !up ? w : null); if (!up) { if (this.on) this.off(f); return; }
+    // nobody holds the mouse: the arm goes to whoever is meant, and with nobody there the keys to the left and right turn it; key E = the next one
+    const F = this.seek(dt, D, l, dir); if (F) f.foe = F; this.on = true; this.sure = aim; P.aiming = true; if (I.press('shoulder')) { g.rig.hand = -(g.rig.hand || 1); I.eat('shoulder', 'cam', 'lookBack'); } const T = this.mark(D.far[1], A.blind ? F : null); f.tense = Math.max(f.tense, .5); const lies = f.mv?.q === 'dive', there = lies ? this.arm(f, w, null, T, dt) : this.level(f, w, T.x, T.y, T.z, dt) && (!K || K.ready);
     if (there && !S.load && S.cool <= 0 && (D.auto ? fire : I.press('hit') || this.want > 0)) { this.want = 0; if (w.mag > 0) this.shoot(f, w, T); } else if (I.press('hit') && !D.auto) this.want = .22; this.want = Math.max(0, (this.want || 0)-dt);
   }
+  /** whom the gun is meant for: without a mouse the nearest opponent, held until he is out; key E jumps to the next one, with the mouse too */
+  seek(dt, D, l, dir) {
+    const g = this.g, I = g.input, A = this.C.aim, far = Math.min(60, D.far[1]), next = I.press('aimnext'), h = this.C.lv.aim; this.turns = false; if (next) { I.eat('aimnext'); A.next(far); } if (A.blind) { const F = A.lock(dt, far, !this.on && !next, 0, dir, true); if (!F) { this.turns = true; const m = I.move()[0]; this.tv = damp(this.tv || 0, m, 9, dt); g.rig.yaw -= this.tv*dt*2.3; } return F; }
+    if (next && A.who) { this.to = A.who; this.toT = .22; } else if (!this.on) { if (A.thumb) return A.snap(45, true); if (h && A.snap(45, true, h[3], true)) { this.to = A.who; this.toT = .2; } } if (this.toT > 0) { this.toT = Math.abs(I.mx)+Math.abs(I.my) > 14 ? 0 : this.toT-dt; const p = this.to; if (p.gone || !p.alive) this.toT = 0; else A.turn(p, 1-Math.exp(-20*dt)); } return null;
+  }
+  /** shots without aiming from behind a cover: only hand and gun come over it or round its end */
+  blind(f, w, dt, fire, l, dir) {
+    const C = this.C, N = C.cover.now, I = this.g.input, A = C.aim, D = w.D, S = this.st(f); N.bl = fire ? .5 : Math.max(0, N.bl-dt); const at = N.bl > 0 && !S.load && D.kind !== 'spray' ? C.cover.blind(N, w) : null; if (!at) { if (!(N.bl > 0)) { N.pull = 0; this.want = 0; } else if (I.press('hit')) this.want = .9; this.want = Math.max(0, (this.want || 0)-dt); return; } const F = A.blind ? A.lock(dt, Math.min(40, D.far[1]), S.raise <= 0, 0, dir, true) : null, T = this.mark(D.far[1], F), low = N.low || N.duck, yw = Math.atan2(-N.nx, -N.nz); this.sure = false; N.by = N.low && N.top < 1.24 || N.side < 0 ? yw : yw+Math.PI; S.wide = COVER.blind;
+    if (this.arm(f, w, at, T, dt) && S.cool <= 0 && (D.auto ? fire || this.want > 0 : I.press('hit') || this.want > 0)) { this.want = 0; if (w.mag > 0) this.shoot(f, w, T); } else if (I.press('hit') && !D.auto) this.want = .3; this.want = Math.max(0, (this.want || 0)-dt); f.tense = Math.max(f.tense, .4);
+  }
+  // ------------------------------------------------------------------ the arm alone
+  /** only the arm points with the gun: in a dive, over a wall, round a corner. at = where the hand is, null = straight out from the shoulder. true = it is there */
+  arm(f, w, at, T, dt) {
+    const a = f.an, S = this.st(f), A = f.at, R = S.fa ||= { d:[0,0,1], p:[0,0,0], at:false, two:false, k:0, on:false, raise:0 }, c = Math.cos(A.yaw), s = Math.sin(A.yaw), o = B.armR*7+4, G = a.G; if (S.clip) { a.layer('gun', null, { fade:.1 }); S.clip = null; S.raise = 0; } let x, y, z; if (at) { const X = (at.x-A.x)/f.s, Z = (at.z-A.z)/f.s; x = X*c-Z*s; y = (at.y-A.y)/f.s; z = X*s+Z*c; } else { x = G[o]; y = G[o+1]; z = G[o+2]; } const X = T.x-A.x, Z = T.z-A.z, dx = (X*c-Z*s)/f.s-x, dy = (T.y-A.y)/f.s-y, dz = (X*s+Z*c)/f.s-z, l = Math.hypot(dx, dy, dz) || 1, q = 1-Math.exp(-30*dt); for (const [i, v] of [[0, dx/l], [1, dy/l+S.up*.6], [2, dz/l]]) R.d[i] += (v-R.d[i])*(R.k > .05 ? q : 1); if (at) { R.p[0] = x; R.p[1] = y; R.p[2] = z; } R.at = !!at; R.two = w.D.hand === 2; R.on = true; a.gunarm = S.hook ||= G2 => this.point(G2, f, S.fa); return R.k >= .85;
+  }
+  free(f) { if (f.gs?.fa) f.gs.fa.on = false; }
+  /** brings hand and barrel there in the finished pose */
+  point(G, f, R) {
+    const a = f.an, M = this.C.arms.mount(a.sk, a.sex, 'handR'), k = R.k*R.k*(3-2*R.k), o = B.armR*7+4, d = R.d, l = Math.hypot(d[0], d[1], d[2]) || 1, x = d[0]/l, y = d[1]/l, z = d[2]/l; if (k < .01) return; const px = R.at ? R.p[0]-x*.09 : G[o]+x*.50, py = R.at ? R.p[1]-y*.09-.03 : G[o+1]+y*.50, pz = R.at ? R.p[2]-z*.09 : G[o+2]+z*.50; reach(G, B.armR, B.foreR, B.handR, px, py, pz, -.75, R.at ? -.2 : -.7, -.45, k);
+    LOOK.lookAt(V1.set(x, y, z), V.set(0, 0, 0), UP); Q1.setFromRotationMatrix(LOOK).multiply(Q.copy(M.q).invert()); const h = M.b; Q.set(-G[h], -G[h+1], -G[h+2], G[h+3]); Q1.multiply(Q); if (Q1.w < 0) Q1.set(-Q1.x, -Q1.y, -Q1.z, -Q1.w); Q.set(0, 0, 0, 1).slerp(Q1, k); turn(G, h/7, Q.x, Q.y, Q.z, Q.w); if (R.two) { const i = B.handR*7+4; reach(G, B.armL, B.foreL, B.handL, G[i]+x*.34, G[i+1]+y*.34+.02, G[i+2]+z*.34, .7, -.7, 0, k*.95); }
+  }
   /** the point under the middle of the picture, bodies included; the line may lean a little towards somebody close to it */
-  mark(max, F) { const A = this.C.aim, T = this.T ||= { x:0, y:0, z:0, V:null }, on = F => { const C = F.caps(); T.x = (C[7]+C[10])/2; T.y = (C[8]+C[11])/2; T.z = (C[9]+C[12])/2; T.V = F; return T; }; if (F) return on(F); const p = A.point(Math.max(60, max)), l = Math.hypot(p.x-A.ox, p.y-A.oy, p.z-A.oz), b = A.body(A.ox, A.oy, A.oz, A.dx, A.dy, A.dz, l, this.C.me); T.V = b?.V || null; if (b) { T.x = b.x; T.y = b.y; T.z = b.z; } else { T.x = p.x; T.y = p.y; T.z = p.z; const Q2 = this.panes.lamp(A.ox, A.oy, A.oz, A.dx, A.dy, A.dz, Math.min(l, max)); if (Q2) { T.x = Q2.x; T.y = Q2.y; T.z = Q2.z; return T; } if (A.thumb) { const N = A.near(Math.min(max, l+2), .22, .02); if (N) return on(N); } } return T; }
-  off(f) { this.on = this.turns = false; this.hot = 0; const P = this.g.player; P.aiming = false; if (P.crouch) f.tense = 0; this.lower(f); }
+  mark(max, F) { const A = this.C.aim, T = this.T ||= { x:0, y:0, z:0, V:null }, on = F => { const C = F.caps(); T.x = (C[7]+C[10])/2; T.y = (C[8]+C[11])/2; T.z = (C[9]+C[12])/2; T.V = F; return T; }; if (F) return on(F); const p = A.point(Math.max(60, max)), l = Math.hypot(p.x-A.ox, p.y-A.oy, p.z-A.oz), b = A.body(A.ox, A.oy, A.oz, A.dx, A.dy, A.dz, l, this.C.me); T.V = b?.V || null; if (b) { T.x = b.x; T.y = b.y; T.z = b.z; } else { T.x = p.x; T.y = p.y; T.z = p.z; const Q2 = this.panes.lamp(A.ox, A.oy, A.oz, A.dx, A.dy, A.dz, Math.min(l, max)); if (Q2) { T.x = Q2.x; T.y = Q2.y; T.z = Q2.z; return T; } const h = this.C.lv.aim, N = A.thumb ? A.near(Math.min(max, l+2), .22, .02) : h ? A.near(Math.min(max, l+2), h[0], h[1], true) : null; if (N) return on(N); } return T; }
+  off(f) { this.on = this.turns = false; this.hot = this.toT = 0; if (f.gs) f.gs.lean = 0; const P = this.g.player; P.aiming = false; if (P.crouch) f.tense = 0; this.lower(f); }
   /** a long gun is carried across the body with both hands */
   long(f, w) { const n = w ? 'ready_rifle' : null; if (f.rdy === n) return; f.rdy = n; f.an.layer('ready', n, { mask:'arms', once:false, fade:.2 }); }
   // ------------------------------------------------------------------ loading
@@ -55,9 +78,11 @@ export class Guns {
     if (D.kind === 'spray') { this.spray(f, w, x, y, z, dx, dy, dz); return; } if (D.kind === 'water') { this.squirt(f, w, x, y, z, dx, dy, dz); return; } if (D.kind === 'flare') this.rocket(f, x, y, z, dx, dy, dz); const got = new Map(), n = D.pel || 1, side = Math.hypot(dx, dz) || 1; for (let i = 0; i < n && D.kind !== 'flare'; i++) { const r = spr*Math.sqrt(Math.random()), a = Math.random()*6.283, u = Math.cos(a)*r, v = Math.sin(a)*r, X = dx+dz/side*u-dx*dy/side*v, Y = dy+side*v, W = dz-dx/side*u-dz*dy/side*v, k = 1/Math.hypot(X, Y, W); this.ray(f, w, x, y, z, X*k, Y*k, W*k, got); if (i < 3 && !D.kind) this.trace(x, y, z, X*k, Y*k, W*k, OUT.s, n > 1 || w.mag%3 === 1, me); }
     for (const [F, q] of got) this.wound(f, F, w, q, n); if (D.kind !== 'zap') C.play(D.snd, { x, y, z }, Math.min(1, D.loud || 1)); else C.play(D.snd, { x, y, z }, .5);
     if (!D.kind) { g.particles.emit('muzzle', x+dx*.06, y+dy*.06, z+dz*.06, 1, [0,0,0], 0, { size:n > 1 ? 1 : D.hand === 2 ? .8 : .55, w:.05 }); g.particles.emit('smoke', x+dx*.1, y+dy*.1, z+dz*.1, 1, [dx*.8, .25, dz*.8], .2, { size:.16, life:.45, o:.5 }); this.flash = { x, y, z, dx:dx/side, dz:dz/side, at:g.time }; if (!D.pump) this.shell(f, w); else { const s = S; g.after(.28, () => { if (f.item === w && !s.load) { C.play('gun.pump', f, .55); this.shell(f, w); } }); } }
-    if (me) { const up = D.up*(this.sure ? .75 : .5)*(f.o.crouch ? .75 : 1); g.rig.pitch -= up; S.rec += up*.8; g.rig.yaw += (Math.random()-.5)*D.up*.5; g.rig.shake = Math.min(.5, g.rig.shake+D.up*5); C.status.arm(); if (w.mag <= 0 && w.am > 0) g.after(.25, () => { if (f.item === w && w.mag <= 0) this.reload(f, w); }); }
+    if (!me && !D.kind) this.past(f, x, y, z, dx, dy, dz); if (me) { const up = D.up*(this.sure ? .75 : .5)*(f.o.crouch ? .75 : 1); g.rig.punch = Math.min(3, (g.rig.punch || 0)+.35+D.up*26); g.rig.pitch -= up; S.rec += up*.8; g.rig.yaw += (Math.random()-.5)*D.up*.5; g.rig.shake = Math.min(.5, g.rig.shake+D.up*5); C.status.arm(); if (w.mag <= 0 && w.am > 0) g.after(.25, () => { if (f.item === w && w.mag <= 0) this.reload(f, w); }); }
     if (!D.kind) { g.emit('shot', { x, y, z, dx, dy, dz, loud:1, p:me ? undefined : f.o, item:w.n }); } else if (D.look !== 'toy') g.people.stim('fight', x, z, 12, null, .4);
   }
+  /** a bullet flew past the player: he knows from where, and it wakes him up */
+  past(f, x, y, z, dx, dy, dz) { const g = this.g, P = g.player, p = P.pos, t = (p.x-x)*dx+(p.y+1.2-y)*dy+(p.z-z)*dz; if (t < 1 || !P.alive || OUT.s < t-1.5) return; const d = Math.hypot(x+dx*t-p.x, y+dy*t-p.y-1.2, z+dz*t-p.z); if (d > 3.5) return; this.C.cover.shotBy(f.o); this.C.status.from(f.o, .5); if (d < 1.6 && d > .3) this.C.focus.add('near'); }
   /** follows one bullet: people, crowd, cars, street furniture, walls and glass */
   ray(f, w, x, y, z, dx, dy, dz, got) {
     const g = this.g, C = this.C, D = w.D, P = g.phys, by = f.me ? 'player' : f.o; let left = D.far[1], e = 1, run = 0; OUT.hit = null; for (let n = 0; n < 4 && left > .1; n++) {
@@ -73,7 +98,7 @@ export class Guns {
   zone(k) { return ['head','chest','belly','arm','arm','arm','arm','leg','leg','leg','leg'][k]; }
   wound(f, F, w, q, pel) {
     const C = this.C, g = this.g, D = w.D, B = this.B ||= { m:{ push:1, up:4, heavy:1 } }; if (D.kind === 'paint') { this.splat(q.H[0], q.H[1], q.H[2], null, F); if (F.me) return; if (f.me) { g.people.harm(F.o, .6, 'player', 'paint'); F.react(this.zone(q.k), 'f', 0, 0, 0, 0, 0, 0); } return; }
-    B.dx = q.dx; B.dz = q.dz; B.d = q.d; B.raw = true; B.w = w; B.touch = false; B.how = D.kind === 'zap' ? 'taser' : 'gun'; B.snd = 'bullet.body'; const near = q.s < 8 && pel > 1 && q.n > pel*.45; B.point = q.raw*.09; B.k = F.me ? 0 : D.kind === 'zap' ? 3 : near ? 3 : Math.min(2, D.k); B.m.push = near ? 3.2 : .5+D.e*.0005; B.m.up = near ? 14 : 3; H.set(q.H); C.blow(f, F, q.k, H, B); B.raw = false; if (f.me && !F.me) { this.hitT = .16; this.kill = F.o.alive ? 0 : 1; }
+    B.dx = q.dx; B.dz = q.dz; B.d = q.d; B.raw = true; B.w = w; B.touch = false; B.how = D.kind === 'zap' ? 'taser' : 'gun'; B.snd = 'bullet.body'; const near = q.s < 8 && pel > 1 && q.n > pel*.45; B.point = q.raw*.09; B.k = F.me ? 0 : D.kind === 'zap' ? 3 : near ? 3 : Math.min(2, D.k); B.m.push = near ? 3.2 : .5+D.e*.0005; B.m.up = near ? 14 : 3; H.set(q.H); C.blow(f, F, q.k, H, B); B.raw = false; if (f.me && !F.me) { const was = this.hitT > 0 && this.kill; this.kill = beaten(F.o) ? 1 : 0; this.hitT = this.kill ? .34 : Math.max(this.hitT, .16); if (was) this.kill = 1; if (F.o.foe === f || F.o.gunman) this.C.focus.add(this.kill && !F.o.told_ ? 'out' : 'hit'); if (this.kill) F.o.told_ = true; }
   }
   /** cars far from the player have no body yet: the nearest one whose box is in the way, null = none; this.ct = metres to it */
   asleep(x, y, z, dx, dy, dz, s) {
@@ -145,12 +170,14 @@ export class Guns {
   }
   // ------------------------------------------------------------------ frame by frame
   update(dt) {
-    if (dt > 0) { this.rest(this.C.me, dt); for (const p of this.g.people.near) this.rest(p.f, dt); this.hitT = Math.max(0, this.hitT-dt); this.flames(dt); if (this.fl.length) this.flying(dt); const S = this.C.me.gs; if (this.tap && this.g.time-(S?.wet || 0) > .2) { this.tap(); this.tap = null; } if (S?.hiss && this.g.time-S.hiss > .25) { S.hiss = 0; this.g.sound.event?.('smoke', { key:'spray', on:false }); } if (this.on && (this.g.player.car || this.g.player.hero.rag || !this.g.player.alive || this.C.me.grip)) this.off(this.C.me); } this.draw(dt);
+    if (dt > 0) { this.rest(this.C.me, dt*(this.g.player.quick || 1)); for (const p of this.g.people.near) this.rest(p.f, dt); this.hitT = Math.max(0, this.hitT-dt); this.flames(dt); if (this.fl.length) this.flying(dt); const S = this.C.me.gs; if (this.tap && this.g.time-(S?.wet || 0) > .2) { this.tap(); this.tap = null; } if (S?.hiss && this.g.time-S.hiss > .25) { S.hiss = 0; this.g.sound.event?.('smoke', { key:'spray', on:false }); } if (this.on && (this.g.player.car || this.g.player.hero.rag || !this.g.player.alive || this.C.me.grip)) this.off(this.C.me); } this.draw(dt);
   }
   /** between two shots: the arm comes down, the hand gets calm, the view goes back to where it was unless the player has moved it there himself */
-  rest(f, dt) { const S = f?.gs; if (!S) return; S.cool -= dt; S.open = Math.max(0, S.open-dt*(S.cool > 0 ? .5 : 2.2)); S.up = damp(S.up, 0, 16, dt); if (S.rec > 1e-4 && f.me) { const g = this.g, q = S.rec*(1-Math.exp(-7*dt)); S.rec = Math.max(0, S.rec-q-Math.max(0, g.input.my)*.0012); g.rig.pitch += q; } }
+  rest(f, dt) { const S = f?.gs; if (!S) return; const R = S.fa; if (R && (R.on || R.k > 0)) { R.k = clamp(R.k+(R.on ? dt/.13 : -dt/.16)); R.on = false; if (!R.k) f.an.gunarm = null; } S.cool -= dt; S.open = Math.max(0, S.open-dt*(S.cool > 0 ? .5 : 2.2)); S.up = damp(S.up, 0, 16, dt); if (S.rec > 1e-4 && f.me) { const g = this.g, q = S.rec*(1-Math.exp(-7*dt)); S.rec = Math.max(0, S.rec-q-Math.max(0, g.input.my)*.0012); g.rig.pitch += q; } }
   /** the flash lights the street for a moment (nightlights.js) */
   glow(N) { for (const q of this.fl) { const k = Math.min(1, q.t*3, (11-q.t)*.6)*(.88+.12*Math.sin(q.t*31)); N.add(q.x, q.y, q.z, 7, 5*k, .7*k, .4*k); N.add(q.x, (q.g ??= this.g.city.T(q.x, q.z))+2, q.z, 34, .62*k, .08*k, .05*k, 1, 0, -1, 0); } const q = this.flash; if (!q || this.g.time-q.at > .05) return; N.add(q.x, q.y, q.z, 1.5, 5, 3.4, 1.5); N.add(q.x, q.y-1.2, q.z, 3.2, .8, .55, .28, 1, q.dx, 0, q.dz); }
 }
+/** out of the fight: dead, unconscious or with the hands up */
+export const beaten = o => !o.alive || !!o.yields || o.hp <= KO.hp && (!!o.rag || o.state === 'down');
 const R = Math.random, C2 = (C, p, L) => C.tell(p, tr(L[R()*L.length|0]));
 const v0 = c => { c.ai = null; if (c.v) { c.v.input.throttle = .12; c.v.input.brake = 0; c.v.input.steer = (Math.random()-.5)*.7; } };

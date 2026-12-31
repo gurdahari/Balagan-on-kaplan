@@ -55,12 +55,24 @@ export const REACT = {
 export const KO = { hp:30, s:[9, 16], back:38, wake:{ fist:1, throw:.9, bat:.55, fall:.8 } }; // below hp out cold for s seconds; share of those who come round by themselves, the others need the ambulance
 /** the person with the controls: share of the damage that arrives, seconds without a hit before health comes back, points per second, up to this share by itself */
 export const PLAYER = { armour:.5, wait:3, back:16, top:100 }; // the hero: share of a blow he feels, seconds without a blow until he heals, points a second, up to where (the owner, 30 Dec 2026: he has to be himself again quickly)
+/** Cover: metres within which the key finds one (and as many more per m/s of the run), distance of the body from low and from high things, lowest height that hides anybody, height up to which one shoots over it and from which one can stand behind it,
+ *  speed along it (low, high), on the way into it, out of it to aim and back; seconds of pulling away until he lets go; how much wider blind shots fly */
+export const COVER = { reach:3.6, run:.55, off:[.45, .30], min:.62, over:1.42, high:1.62, v:[2.1, 2.5], go:5.8, out:4.2, let:.20, blind:3.2, far:8 };
+/** Quick moves with a gun in the hand. rate of the clip, len metres on the way, cancel = second of the clip from which something new may begin, inv = as long nobody hits him with a fist */
+export const QUICK = {
+  roll: { clip:'roll', rate:1.26, len:2.3, cancel:.74, inv:.6 },
+  dive: { clip:'dive_side', rate:1.22, len:2.35, cancel:1.18, inv:.5, hold:.84 },
+  slide:{ clip:'slide_knees', rate:1, len:3.0, dur:.78, cancel:.5, inv:.3 },
+};
+/** Focus: seconds the meter holds, speed of the world and of the hero while it lasts, what fills it (a hit, somebody out, a bullet that passes close), from how much on it can be used, how much there is at the beginning */
+export const FOCUS = { max:4, world:1/3, me:.82, hit:.32, out:.9, near:.35, from:.5, first:2 };
 /** how hard the fights are (settings). pause = longer wait between two attacks, slow = share of the speed with which the others wind up, skill = how often they cover and dodge, turns = how many attack at the same time,
- *  power = what a blow of the player counts, stun = how long the player is shaken, grip = how quickly he gets out of a hold, me = PLAYER of this level */
+ *  power = what a blow of the player counts, stun = how long the player is shaken, grip = how quickly he gets out of a hold, me = PLAYER of this level,
+ *  aim = soft help with a gun: a line that passes an opponent within so many metres (and as many more per metre of distance) goes to him, speed of the view while it passes over him, how far (radians) it turns to him when the gun comes up */
 export const LEVEL = {
-  easy:  { pause:1.9, slow:.30, skill:.55, turns:1, power:1.05, warn:2.2, stun:.55, grip:1.35, me:{ armour:.5, wait:3, back:16, top:100 } },
-  normal:{ pause:1.15, slow:.40, skill:.85, turns:2, power:1, warn:1.2, stun:.85, grip:1.1, me:{ armour:.75, wait:6, back:7, top:80 } },
-  hard:  { pause:.8, slow:.55, skill:1.2, turns:3, power:.9, warn:.6, stun:1.1, grip:.75, me:{ armour:1, wait:10, back:3, top:50 } },
+  easy:  { pause:1.9, slow:.30, skill:.55, turns:1, power:1.05, warn:2.2, stun:.55, grip:1.35, aim:[.42, .040, .55, .32], me:{ armour:.5, wait:3, back:16, top:100 } },
+  normal:{ pause:1.15, slow:.40, skill:.85, turns:2, power:1, warn:1.2, stun:.85, grip:1.1, aim:[.16, .014, .78, .14], me:{ armour:.75, wait:6, back:7, top:80 } },
+  hard:  { pause:.8, slow:.55, skill:1.2, turns:3, power:.9, warn:.6, stun:1.1, grip:.75, aim:null, me:{ armour:1, wait:10, back:3, top:50 } },
 };
 /** how the people of the street fight; one of the lists is one attack. w = how often, brave = only from this courage on */
 export const STREET = [
@@ -144,10 +156,12 @@ export const LITTER = { bin:[['beer_bottle',3], ['beer_green',2], ['can',3], ['w
 /** words on the glass */
 /** what the keys do in a fight, and which ones: letters beside W A S D, the left hand for those who walk with the arrows, a gamepad */
 export const KEYS = {
-  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I', reload:'R', holster:'H', drop:'G', crouch:'X' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q', reload:'R', holster:'H', drop:'G', crouch:'X' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X', reload:'X', holster:'RB', drop:'▶', crouch:'L3' },
+  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I', reload:'R', holster:'H', drop:'G', crouch:'X', cover:'Q', focus:'F', aimnext:'E', shoulder:'C', jump:'␣', run:'⇧' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q', reload:'R', holster:'H', drop:'G', crouch:'X', cover:'Q', focus:'F', aimnext:'E', shoulder:'C', jump:'␣', run:'⇧' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X', reload:'X', holster:'RB', drop:'▶', crouch:'L3', cover:'B', focus:'Y', aimnext:'◀', shoulder:'R3', jump:'A', run:'A' },
   hit:{ he:'מכה, החזקה = חזקה', en:'hit, hold = heavy' }, kick:{ he:'בעיטה', en:'kick' }, guard:{ he:'הגנה', en:'guard' }, dodge:{ he:'התחמקות', en:'dodge' }, grab:{ he:'תפיסה', en:'grab' },
   free:{ he:'להשתחרר, שוב ושוב', en:'break free, again and again' }, knee:{ he:'ברך או מרפק', en:'knee or elbow' }, fling:{ he:'הטלה, עם כיוון', en:'throw, with a direction' }, lock:{ he:'יד מאחורי הגב', en:'arm lock' }, let:{ he:'לעזוב', en:'let go' }, floor:{ he:'לרצפה', en:'to the ground' },
   shoot:{ he:'ירי', en:'shoot' }, spray:{ he:'להתיז', en:'spray' }, aim:{ he:'כיוון', en:'aim' }, load:{ he:'טעינה', en:'reload' }, away:{ he:'להחביא', en:'put away' }, drop:{ he:'לזרוק', en:'drop it' }, hands:{ he:'לזרוק ולהרים ידיים', en:'drop it, hands up' },
+  hide:{ he:'לקפוץ למחסה', en:'into cover' }, peep:{ he:'להציץ ולכוון', en:'look out and aim' }, blindly:{ he:'ירי בלי להציץ', en:'shoot without looking' }, over:{ he:'לקפוץ מעל', en:'over it' }, dash:{ he:'לזנק הלאה', en:'dash on' }, leave:{ he:'לצאת מהמחסה', en:'leave cover' },
+  roll:{ he:'גלגול, הצידה = צלילה', en:'roll, sideways = dive' }, slide:{ he:'החלקה תוך כדי ריצה', en:'slide while running' }, slow:{ he:'זמן איטי', en:'slow time' }, next:{ he:'לכוון אל הבא בתור', en:'next one' }, side:{ he:'כתף שנייה', en:'other shoulder' },
 };
 export const TXT = { grab:{ he:'להרים: {n}', en:'Pick up: {n}' }, fists:{ he:'ידיים', en:'Bare hands' }, slots:{ fists:{ he:'ידיים', en:'Hands' }, melee:{ he:'להכות', en:'To hit' }, throw:{ he:'לזרוק', en:'To throw' }, pistol:{ he:'אקדח', en:'Pistol' }, smg:{ he:'תת מקלע', en:'Submachine gun' }, shotgun:{ he:'רובה ציד', en:'Shotgun' }, rifle:{ he:'רובה', en:'Rifle' }, special:{ he:'מיוחד', en:'Special' } }, empty:{ he:'ריק', en:'Empty' } };
 /** what a bullet does by the part of the body */

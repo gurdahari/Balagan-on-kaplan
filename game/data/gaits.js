@@ -101,13 +101,15 @@ export const ROWS = {
   sit_nap:      { c:'sit_relaxed', sit:1, pz:.05, lean:-15, bend:18, head:30, tilt:13, arm:.2, breath:3, bn:2, feet:[[.15,0,.52,20],[-.16,0,.46,20]], hands:[{ at:[.05,.09,.225], el:[.9,-.3,-.4] }, { at:[-.05,.065,.24], el:[-.9,-.3,-.4] }] },
   sit_turned:   { c:'sit_relaxed', sit:1, lean:-4, yaw:24, feet:[[.20,0,.36,30],[.01,0,.45,12]], look:[[0,24,0],[.35,32,3],[.55,6,0],[.7,28,-2],[1,24,0]], hands:[{ on:'ground', at:[.47,.93,-.17], el:[.5,.1,-1] }, { on:'ground', fn:o => [[o.knee[1][0]+.02, o.knee[1][1]+.10, o.knee[1][2]-.14]], el:[-.8,-.3,-.5] }] },
   sit_jitter:   { c:'sit_chair', sit:1, lean:17, bend:7, head:-1, tap:-13, tn:11, fps:16, feet:[[.12,0,.38,8],[-.13,0,.30,10]], hands:[{ at:[.035,.12,.33], el:[.8,-.5,-.4] }, { at:[-.045,.15,.32], el:[-.8,-.5,-.4] }], look:[[0,0,0],[.25,22,-4],[.45,20,-4],[.6,-24,-2],[.85,-18,0],[1,0,0]] },
+  // on the knees over the ground, leaning back (combat/fighter.js, quick)
+  slide_knees:  { c:'kneel_surrender', sit:1, lean:-15, bend:-3, head:12, py:-.05, pz:-.06 },
 };
 /** the mirror image of a clip of the pack or of a row above: [new name, from]; with a third number the same one backwards, at this speed */
 export const MIRRORS = [['walk_haul_l','walk_haul'],['stand_haul_l','stand_haul'],['walk_rail_r','walk_rail'],['stand_rail_r','stand_rail'],['walk_load_l','walk_load_r'],['walk_limp_l','walk_limp'],['stand_hip_r','stand_hip'],['stand_folded_l','stand_folded'],['stand_akimbo_1r','stand_akimbo_1'],['hang_r','hang_l'],['squeeze_r','squeeze_l'],['roll_side_r','roll_side'],
   ['share_sound_r','share_sound_l'],['selfie_lean_r','selfie_lean_l'],['hop_leg_r','hop_leg'],['backhand_l','backhand'],['swing_miss_l','swing_miss'],['hurt_rib_r','hurt_rib'],['hurt_knee_l','hurt_knee'],['stretch_leg_l','stretch_leg'],['tie_shoe_l','tie_shoe'],['arm_shoulder_r','arm_shoulder'],['walk_arm_lm','walk_arm_l'],['walk_arm_rm','walk_arm_r'],['walk_hug_lm','walk_hug_l'],['walk_hug_rm','walk_hug_r'],
   ['walk_supported_l','walk_supported'],['walk_support_r','walk_support'],
   ['jacket_off','jacket_on',1],['close_umbrella','open_umbrella',.9],
-  ['ladder_down','ladder_up',.9],['climb_down','climb_up',.8],['climb_off','climb_low',.85],['lie_down','get_up',.8],['lie_down_belly','get_up_belly',1.1]];
+  ['dive_side_r','dive_side'],['ladder_down','ladder_up',.9],['climb_down','climb_up',.8],['climb_off','climb_low',.85],['lie_down','get_up',.8],['lie_down_belly','get_up_belly',1.1]];
 /** Ways of being on the street: walk, idle (standing), run, sit = motions to choose from; w = how often; x = what makes it more (>1) or less likely: age0 (up to 25) age1 age2 (from 55), f, belly, heels, the tags of a figure (business, hoodie, sport, worker, uniform, shorts ..),
  *  rush early eve night (hour), rain, cold, hot, wild calm timid (character); has = things: name:place; if = only with this */
 const HEELS = 'female_adult_04 female_adult_05 female_adult_08 female_adult_13 female_adult_15 business_female_02', S0 = 'sit_chair sit_relaxed sit_cross sit_ankles sit_look';

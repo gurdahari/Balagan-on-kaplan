@@ -2,6 +2,8 @@
 import { clamp } from '../core/util.js';
 export const DEFAULT_KEYS = { fwd:['KeyW','ArrowUp'], back:['KeyS','ArrowDown'], left:['KeyA','ArrowLeft'], right:['KeyD','ArrowRight'], run:['ShiftLeft','ShiftRight'], jump:['Space'], use:['KeyE'], enter:['KeyF','Enter'], cam:['KeyC'], lookBack:['KeyB'], horn:['KeyH'], lights:['KeyL'], radio:['KeyR'], phone:['KeyT','ArrowUp_'], map:['KeyM'], crouch:['KeyX'], hit:['KeyJ','KeyZ'], kick:['KeyQ','KeyK'], guard:['KeyL'], dodge:['KeyU'], weapon:['Tab'], drop:['KeyG'], reload:['KeyR'], holster:['KeyH'], pause:['Escape','KeyP'], reset:['Backspace'], photo:['KeyV'], next:['KeyN'], hand:['Space'], act1:['Digit1'], act2:['Digit2'], act3:['Digit3'], act4:['Digit4'], act5:['Digit5'], act6:['Digit6'], act7:['Digit7'] };
 DEFAULT_KEYS.grab = ['KeyI'];
+/** only with a gun in the hand: into and out of cover, focus, the other shoulder, the next target. Whoever uses such a press eats it (Input.eat), so that it does not kick, grab or open a door as well */
+Object.assign(DEFAULT_KEYS, { cover:['KeyQ'], focus:['KeyF'], shoulder:['KeyC','KeyB'], aimnext:['KeyE'] });
 /** who walks with the arrow keys has the left hand free: W A S D then fight */
 const ARROWS = { hit:'KeyA', kick:'KeyS', guard:'KeyD', dodge:'KeyW', grab:'KeyQ' }, WALK = { KeyW:'fwd', KeyA:'left', KeyS:'back', KeyD:'right' };
 /** actions of the mouse buttons */
@@ -30,9 +32,11 @@ export class Input {
   tap(c) { this.hit.add(c); this.down.add(c); setTimeout(() => { this.down.delete(c); this.up.add(c); }, 110); }
   press(a) { const m = MOUSE[a]; return this.enabled && ((this.map[a] || []).some(k => this.hit.has(k)) || m !== undefined && this.aims && !!this.mbHit[m]) || !!this.ph?.[a]; }
   key(c) { return this.hit.has(c); }
+  /** a press that has been used up: nobody else sees it */
+  eat(...L) { for (const a of L) { for (const k of this.map[a] || []) this.hit.delete(k); if (this.ph?.[a]) this.ph[a] = 0; } }
   poll() { // gamepad: standard mapping
     const g = (navigator.getGamepads?.() || []).find(p => p && p.connected && p.axes.length >= 4); this.pb = {}; this.ph = {}; this.ax = [0,0,0,0]; this.trig = [0,0]; if (!g) return; const dz = v => Math.abs(v) < .14 ? 0 : (v - Math.sign(v)*.14)/.86, B = i => g.buttons[i]?.value || 0; this.ax = [dz(g.axes[0]), dz(g.axes[1]), dz(g.axes[2]), dz(g.axes[3])]; this.trig = [B(6), B(7)]; if (this.ax.some(v => v) || g.buttons.some(b => b.pressed)) this.device = 'pad';
-    const M = { jump:0, enter:3, use:2, run:0, crouch:10, phone:12, map:8, pause:9, weapon:4, horn:10, hand:5, cam:13, radio:14, reload:2, holster:5, lights:15, drop:15, kick:1, lookBack:11, hit:7, guard:6 }, on = i => (g.buttons[i]?.value || 0) > (i === 6 || i === 7 ? .35 : .5); for (const a in M) { const p = on(M[a]); if (p) this.pb[a] = 1; if (p && !this.padPrev[M[a]]) this.ph[a] = 1; } this.padPrev = g.buttons.map((b, i) => on(i));
+    const M = { jump:0, enter:3, use:2, run:0, crouch:10, phone:12, map:8, pause:9, weapon:4, horn:10, hand:5, cam:13, radio:14, reload:2, holster:5, lights:15, drop:15, kick:1, lookBack:11, hit:7, guard:6, cover:1, focus:3, shoulder:11, aimnext:14 }, on = i => (g.buttons[i]?.value || 0) > (i === 6 || i === 7 ? .35 : .5); for (const a in M) { const p = on(M[a]); if (p) this.pb[a] = 1; if (p && !this.padPrev[M[a]]) this.ph[a] = 1; } this.padPrev = g.buttons.map((b, i) => on(i));
   }
   // movement vector (right, forward) and driving axes
   move() { let x = (this.is('right') ? 1 : 0) - (this.is('left') ? 1 : 0) + (this.ax?.[0] || 0) + this.touch.x, y = (this.is('fwd') ? 1 : 0) - (this.is('back') ? 1 : 0) - (this.ax?.[1] || 0) + this.touch.y; const l = Math.hypot(x, y); return l > 1 ? [x/l, y/l] : [x, y]; }
