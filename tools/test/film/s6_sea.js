@@ -6,9 +6,9 @@
   },
   /** nobody drives into a car that suddenly stands there */
   free(g, F) { for (const c of [...g.cars.traffic]) { if (c === this.c) continue; const v = c.v || c, p = F.proj(this.road, v.x, v.z); if (p.s < 140 && p.d < 9) g.cars.remove(c); } },
-  warmUp(dt, g, F) { this.free(g, F); F.stand(); g.input.touch.brake = 1; for (const l of this.sig) F.light(l, 0); },
+  warmUp(dt, g, F) { this.free(g, F); F.stand(); F.key('Space', true) /* the brake pedal would drive backwards */; for (const l of this.sig) F.light(l, 0); },
   begin(g, F) { this.A = F.sea || [-1822,3.1,-742, -1818,2.6,-730, -1870,-1.2,-722, -1868,-1.2,-700]; g.combat.injury.heal(g.player.body || g.combat.me.o || g.player); g.player.health = 100; g.scape.wantRadio = 0; this.on = false; g.rig.vehicle = () => this.cam(g); this.back = () => { delete g.rig.vehicle; g.rig.cut(); }; },
   play(t, dt, g, F) {
-    for (const l of this.sig) F.light(l, 0); this.u = Math.min(1, t/3.6); if (t < 3.5) { F.stand(); g.input.touch.brake = 1; return; } if (!this.on) { this.on = true; this.back(); const q = this.q; g.input.touch.brake = 0; F.roll(this.c, q.x, q.z, Math.atan2(q.dx, q.dz), 15); this.road.s = 0; }
+    for (const l of this.sig) F.light(l, 0); this.u = Math.min(1, t/3.6); if (t < 3.5) { F.stand(); F.key('Space', true); return; } if (!this.on) { this.on = true; this.back(); const q = this.q; F.key('Space', false); F.roll(this.c, q.x, q.z, Math.atan2(q.dx, q.dz), 15); this.road.s = 0; }
     const r = F.drive(this.road, { speed:() => 21, lat:[-.4,.4] }, dt); F.view(Math.atan2(r.dx, r.dz)+(t < 4.6 ? .05 : -.62), .0, dt, 1.3); if (Math.floor(t) !== Math.floor(t-dt)) F.log.push(`${t.toFixed(1)} s ${r.s.toFixed(0)} v ${(r.sp*3.6).toFixed(0)} n ${r.n} ${this.c.v.x.toFixed(0)} ${this.c.v.z.toFixed(0)}`); }
 })
