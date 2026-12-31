@@ -160,6 +160,7 @@
   "front": "house (id_binyan), x, y, why: the wall nearest to this point carries shop fronts although it stands back from the street line"
  },
  "sources": {
+  "pudlo": ["https://www.gillespudlowski.com/", "2026-12", "visits of a food critic with photos of the shops, June to December 2026; numbers of the articles in game/data/places/dizengoff.js"],
   "barberia": ["https://www.barberia.co.il/", "2026-12-31", "own site: Dizengoff 114"],
   "esther": ["https://www.calcalist.co.il/style/article/sy19cc8heg", "2025-09-30", "café Nahat left Dizengoff Square; its team runs Esther in the Cinema Hotel, Zamenhof 1, and Nahat at Reines 20"],
   "wolt31": ["https://wolt.com/he/isr/tel-aviv", "2026-12-31", "public list of the delivery service, read on this day: name, address, metres (inputs/wolt.tsv)"],
@@ -487,6 +488,7 @@
   ["תרס\"ט", 4, "Loveat", "closed for good", "loveat", "2026-12-30"]
  ],
  "moved": [
+  ["פרישמן", 72, "קפה 38", "שלמה המלך", 38, "pudlo", "2026-12-31"],
   ["דיזנגוף", 76, "Barberia Dizengoff 76", "דיזנגוף", 114, "barberia", "2026-12-31"],
   ["אבן גבירול", 12, "האחים", "אבן גבירול", 26, "achim", "2026-12-30"],
   ["אלעזר דוד", 8, "קפה נמרוד", "אלעזר דוד", 12, "ontopo+wolt+easy", "2026-12-30"],
@@ -517,6 +519,8 @@
   ["ריינס", 20, "Lisselota (ליזלוטה)", "נחת", "Cafe Nahat", "cafe", "war42+sat46", "2026-12-30"]
  ],
  "new": [
+  ["בוגרשוב", 72, "לה מולן", "Le Moulin", "bakery", "", "pudlo", "2026-12-31"],
+  ["שינקין מנחם", 43, "עדינה", "Adina", "deli", "", "pudlo", "2026-12-31"],
   ["אבן גבירול", 36, "ויטרינה", "Vitrina", "burger", "2025", "vitrina", "2026-12-31"],
   ["אבן גבירול", 19, "בית מרקחת הקריה", "HaKirya Pharmacy", "pharm", "", "pharm", "2026-12-30"],
   ["אבן גבירול", 20, "קיוסק דל פסטה", "Kiosk del Pasta", "italian", "2024-07", "atly", "2026-12-30"],
@@ -564,6 +568,9 @@
   ["תרס\"ט", 2, "בבקה", "Babka Bakery", "bakery", "", "babka", "2026-12-30"]
  ],
  "open": [
+  ["דיזנגוף", 83, "Cafe CUCU", "a", "pudlo", "2026-12-31"],
+  ["דיזנגוף", 45, "Roladin", "a", "pudlo", "2026-12-31"],
+  ["כהן הרמן", 2, "אטליז גדעון etlizgidon", "a", "pudlo", "2026-12-31"],
   ["דיזנגוף", 88, "CAFÈ AT8", "a", "at8", "2026-12-31"],
   ["המלך ג'ורג'", 87, "טאפלה", "a", "tepale", "2026-12-31"],
   ["המלך ג'ורג'", 89, "סילון בר", "b", "silon", "2026-12-31"],
