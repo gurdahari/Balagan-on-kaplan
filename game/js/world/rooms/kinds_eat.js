@@ -1,13 +1,13 @@
 // Places to eat and drink: cafe, bakery, street food, sweets, restaurants, bars. One plan for each family, the kinds differ in style, machines, food, light and things to do.
 import { S } from './shape.js';
 import * as K from './kits.js';
-import { PI, calm, other, back, from, run, card, yard, hang, dress, lights, strings, neon, exits, usual, benches, free, windowbar, servery, barside, pass, bays, QUICK } from './lay.js';
+import { PI, calm, other, back, from, run, card, yard, hang, dress, lights, strings, neon, exits, usual, benches, free, windowbar, servery, barside, pass, bays, QUICK, shorten } from './lay.js';
 import { clamp } from '../../core/util.js';
 import { sells, chain, strong, lum } from './brand.js';
 const LANE = .80, BOOTH = 1.36;
 /** counter first, places to sit where there is room */
 function *eatery(m, o) {
-  const s = dress(m, o.styles, o.shell), side = calm(m), opp = other(side), X = back(side), zb = m.z0, [wa, wb] = m.way(), small = m.w < 2.95, b = chain(m), quick = b && QUICK.test(b.kind); yield; const wood = s.wood, xs = side === 'L' ? m.x0 : m.x1, xo = -xs, r = m.r; lights(m, quick ? 'panel' : o.light || 'bulb', { col:b ? s.dark : o.lampCol || s.dark }); yield;
+  const s = dress(m, o.styles, o.shell), side = calm(m), opp = other(side), X = back(side), [wa, wb] = m.way(), small = m.w < 2.95, b = chain(m), quick = b && QUICK.test(b.kind); if (small && o.seats === 0) shorten(m, s, -4.3); const zb = m.z0; yield; const wood = s.wood, xs = side === 'L' ? m.x0 : m.x1, xo = -xs, r = m.r; lights(m, quick ? 'panel' : o.light || 'bulb', { d:-zb, col:b ? s.dark : o.lampCol || s.dark }); yield;
   const Q = { of:o.of, front:o.front || m.pick([[S.veneer, wood],[S.panels, s.dark],[S.tilesP, s.accent],[S.satin, s.accent]]), top:o.top || m.pick([[S.marble,'#ded9ce'],[S.veneer, wood],[S.satin,'#e6e1d6']]), menu:card(sells(m, o.card || o.of), 8), title:o.title, font:o.font, lit:o.lit, board:o.board, accent:o.accentCol || '#e8b85a', boardText:o.boardText, tiles:o.tiles && [S.tilesP, typeof o.tiles === 'string' ? o.tiles : s.accent, 2.0], case:o.case, put:o.put?.(m), step:o.step, machine:o.machine, behind:o.behind, clips:o.clips, keep:o.keep || 1.0 }, SERVE = Q.keep+.72;
   let z1, lane; // z at which the counter ends, middle of the lane behind it
   if (small) { const len = m.w-.78, x = xs+X*len/2; servery(m, 'B', x, len, X, { ...Q, case:Math.min(o.case ?? 1.1, len-1.0) }); exits(m, xo-X*.52, { what:'staff' }); z1 = zb+Q.keep+1.25; } else { const z = from(m, side, SERVE), len = clamp(m.d*(o.len || .42), 1.9, Math.min(4.6, m.d+z-1.25)); servery(m, side, z-len/2, len, back(side), Q); z1 = z-len-.72; } yield;

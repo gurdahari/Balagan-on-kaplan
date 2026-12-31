@@ -64,6 +64,8 @@ export const neon = (m, side, c, y, t, col = '#ff5a8a', H = .24) => { m.on(side,
 export function exits(m, x, o = {}) { const put = (a, w) => m.put(() => { m.on('B', a, 0); K.backdoor(m, 0, w, { col:o.col }); m.up(); }); if (o.two) { put(x-.54, 'staff'); put(x+.54, 'wc'); } else put(x, o.what || 'staff'); }
 /** things every shop has: mat, camera, cooler, clock, extinguisher */
 export function usual(m, opp, o = {}) { const [a, b] = m.way(); if (o.mat !== 0) K.mat(m, (a+b)/2, -.60, Math.min(1.4, b-a), .6, o.mat || '#3b3a38'); if (o.cam !== 0) K.camera(m, opp === 'R' ? m.x1-.16 : m.x0+.16, m.h, m.z0+.4); if (o.cool !== 0) { m.on(opp, Math.max(m.z0+.6, -1.9), 0); K.cooler(m, 0, m.h-.40); m.up(); } }
+/** a narrow deep room without seats gets a wall across it at z: what lies behind is the store */
+export function shorten(m, s, z) { if (m.z0 > z-.8) return; m.g.use(...s.wall.slice().reverse()).box(m.x0, 0, z-.08, m.x1, m.h, z, 'z'); m.hit(m.x0, 0, z-.10, m.x1, m.h, z, 'stone'); m.z0 = z; }
 /** benches with tables along a side wall */
 export function *benches(m, side, za, zb, o = {}) { const L = za-zb; if (L < .86) return; const n0 = m.tables.length; if (!m.put(() => { m.on(side, (za+zb)/2, 0); K.booths(m, L, { step:.94, ...o }); m.up(); })) { if (L > 2.7) { yield* benches(m, side, za, (za+zb)/2+.05, o); yield* benches(m, side, (za+zb)/2-.05, zb, o); } return; } yield; if (o.lamp) for (let i = n0; i < m.tables.length; i += o.every || 2) { const t = m.tables[i]; K.pendant(m, t.x, o.lampY || 1.78, t.z, { kind:o.lamp-1, col:o.lampCol, r:.13 }); } }
 /** tables that stand free between xa, xb and za, zb; o.table goes to kit_eat.js */

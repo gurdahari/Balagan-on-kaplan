@@ -4,7 +4,7 @@ import * as K from './kits.js';
 import { PI, calm, other, back, from, bays, run, till, backtill, card, hang, dress, lights, exits, usual, servery, yard, neon } from './lay.js';
 import { SUB } from '../../../data/rooms.js';
 import { clamp } from '../../core/util.js';
-import { sells } from './brand.js';
+import { sells, chain } from './brand.js';
 /** which special kind hides in the name of the shop */
 export const sub = m => { const n = `${m.e.u.he || ''} ${m.e.u.en || ''}`; for (const [q, k] of SUB) if (q.test(n)) return k; return null; };
 /** o = { styles, light, of, wall:[[length, build, weight, stretch]], mid(m, len, i), midLen, midD, window(m, len, s), last:[length, build], rear(m, a, b), behind(m, len), till, more } */
@@ -20,7 +20,7 @@ export function *retail(m, o) {
   // tables in the middle
   if (o.mid) { const wide = m.w-(o.wallD ?? .5)*2, D = o.midD || .8, n = wide >= D*2+.86*3 ? 2 : wide >= D+.84*2 ? 1 : 0, z0 = -1.75, z1 = zc+(tb ? .55 : .95), L = z0-z1; if (n && L > .9) { const len = o.midLen || 1.5, k = Math.max(1, Math.floor((L+.75)/(len+.75))), l = Math.min(len, L); for (let i = 0; i < k; i++) for (let j = 0; j < n; j++) { const x = n === 1 ? 0 : (j ? 1 : -1)*(D/2+.45); m.put(() => { m.at(x, 0, z0-(i+.5)*L/k, PI/2); o.mid(m, l, i+j*k, C); m.up(); }); yield; } } }
   if (o.deco !== 0 && m.h > 2.95) for (const q of ['L','R']) if (r() < .5) { m.on(q, zc+(-zc)*.5, 0); K.art(m, Math.floor(r()*10), 0, m.h-.42, 1.0, .5, { spot:false, tag:false }); m.up(); }
-  usual(m, opp, { cool:m.h > 2.95 ? 1 : 0, mat:o.mat }); yield; yield* o.extra?.(m, { ...C, xs, xo, zc, tb, start }) || [];
+  usual(m, opp, { cool:m.h > 2.95 ? 1 : 0, mat:o.mat }); yield; yield* o.extra?.(m, { ...C, xs, xo, zc, tb, start }) || []; if (chain(m)) K.offers(m);
 }
 const shelves = o => (m, len, C) => { if (o.stock) K.backshelf(m, len, { goods:o.stock, wood:C.s.name !== 'clean', col:C.s.name === 'clean' ? '#eceeee' : C.s.wood }); else { m.g.use(C.s.accent, S.satin).box(-len/2, 0, 0, len/2, Math.min(m.h, 2.6), .02, 'z'); if (!m.br) m.text(m.e.u.he || m.e.u.en || '', 0, 1.95, .024, Math.min(.24, 1.6*len/Math.max(6, (m.e.u.he || '').length)), { col:'#ffffff', font:'secular', max:len-.2 }); } };
 /** low step behind the pane with something on it: put(m, len, height) */
