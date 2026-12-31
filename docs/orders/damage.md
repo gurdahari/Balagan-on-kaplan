@@ -1,0 +1,11 @@
+# damage: everything can break, by the energy of the hit (owner, 31 Dec 2026, 07:22 UTC)
+
+The owner, word for word: *can one already destroy buildings with special means, a plane that hits a building destroys it and so on? Everything can be destroyed, it only depends on logical physics; of course, if I punch it or shoot at it, nothing happens.*
+
+Start: work/damage 003d11b (not joined: `game/js/fx/damage.js`, `marks.js`, `game/data/materials.js`, `marks.webp`; begun 30 Dec, older than the quarters and the new fronts).
+
+**One rule**: energy in joule against the strength of the material (`data/materials.js`: plaster, block wall, concrete, stone, glass, shutter, awning, balcony slab, railing, kiosk wall, column). A fist does nothing to a wall. A bullet: mark in the plaster, dust, broken glass. A car at 60 km/h: shop window, shutter, plaster off, wall of a kiosk or fence down, a pillar of an arcade chipped. A lorry, a falling crane, a wrecking ball, a gas explosion: hole in the wall with rooms behind it, balconies come down, a house of up to four floors can collapse in parts when its pillars are gone. A light aircraft: big hole, fire, rubble; a tower is damaged but does not fall.
+**What follows**: dust, rubble that lies on the pavement and stops cars, alarm, people run and film, fire engine, police, building inspector with tape, scaffolding and net days later, repaired after some game days (saved: list of hits per house, small).
+**Means the player can find**: excavator and wrecking ball on a building site (urban renewal is a real thing in this city), crane, tanker, gas bottles of a restaurant; later a light plane from Sde Dov's past? No: the airfield is closed since 2019; a plane is only added when flying is a part of the game (helicopter first).
+**Limits**: no attack of the kind of a terror attack, no missile, no mission or bonus that rewards hurting people in a house; people get out or are out before a part falls (nobody is shown crushed); no gore; no named institution, embassy, synagogue, hospital as target of a mission.
+**Numbers**: at most 40 loose bodies, sleeping after 4 s, merged into a heap afterwards; nothing per frame when nothing breaks; `low` stays playable.
