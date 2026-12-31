@@ -230,6 +230,14 @@ export default {
     in:{ floor:['tile', '#8c877c'], wall:'#4a4742', counter:'metal', light:'white', what:['lit cold counter'] } },
 
   // ---------------------------------------------------------------- Frishman
+  // About 2017, in the evening: open arcade on pale square pillars, long brick-red canvas with Gusto in white script, a terrace behind boxes of bushes on a fence of frosted glass in dark steel, old street lanterns between the tables, bright open kitchen with white tiles
+  gusto:{ he:['גוסטו'], en:['Gusto'], at:[-606, 727], addr:'Frishman 90', src:[E+'gusto/'], seen, sure, w:9.4,
+    skin:['plaster', '#d9d6c8'], trim:[ [-4.7, 0, -4.2, 3.2, .3, 'plaster', '#cfd6c9'], [-.35, 0, .1, 3.2, .3, 'plaster', '#cfd6c9'], [4.2, 0, 4.7, 3.2, .3, 'plaster', '#cfd6c9'] ],
+    open:[ { t:'hatch', x:-2.3, w:3.4, y:1.0, h:1.7, frame:'#4a463f', bar:['stone', .3, '#c9c4b8'] }, { t:'door', x:.85, w:1.2, h:2.6, frame:'#3b3833', leaf:'none' }, { t:'window', x:2.8, w:2.3, y:.5, h:2.1, frame:'#3b3833', grid:[2, 1] } ],
+    sign:{ t:'painted', x:.6, y:2.82, w:1.7, h:.42, board:null, ink:'#7e2f1f', text:'Gusto', font:'solitreo' }, awning:{ t:'drop', x:0, w:9.4, y:3.45, d:1.9, c:'#8b3322', text:'Gusto', ink:'#ffffff', font:'solitreo' },
+    lamps:[ ['lantern', -3.9, 1.95], ['lantern', -.12, 1.95], ['lantern', 4.0, 1.95] ], rail:{ w:9.2, d:3.4, h:.9, t:'planter', c:'#59625f', gap:[.1, 1.7] },
+    out:[ ...set(oak, cW, -3.2, 1.2, 1), ...set(oak, cW, -1.3, 1.3, 1), ...set(oak, cW, 3.1, 1.2, 1), ...set(oak, cW, -2.4, 2.6), ...set(oak, cW, 2.7, 2.6) ],
+    in:{ floor:['tile', '#a49c8d'], wall:'#efece2', counter:'stone', light:'warm', what:['open kitchen with white tiles'] } },
   // August 2026: one shop for both now, grey plaster, long white light box with black letters, dark awning with the same in white, black steel panes that fold, counter of corrugated metal, the name once more in small black letters on the wall
   frishman:{ he:['סביח פרישמן', 'סביח פלאפל פרישמן', 'פלאפל פרישמן'], en:['Sabich Frishman', 'Falafel Frishman'], at:[-1178, 773], addr:'Frishman 42', src:[P+'433719/restaurants/tel-aviv-le-sabich-selon-frishman'], seen, sure, w:6.4,
     skin:['plaster', '#9da0a3'],
