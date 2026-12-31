@@ -180,7 +180,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Noxou | נוקסו | sweet | stall in the open |  | stall |
 | partner | פרטנר | electro | stall in the open |  | stall |
 | Kaktus | קקטוס | flowers | stall in the open |  | stall |
-| Shani Yaakobi | שני יעקבי | jewels | stall in the open |  | stall |
+| Shani Jacobi | שני יעקובי | jewels | stall in the open | opposite Zara | stall |
 | All Mobile | אול מובייל | electro | stall in the open |  | stall |
 | Havaya | חוויה | toys | stall in the open |  | stall |
 
@@ -311,6 +311,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | KSP | קיי אס פי מחשבים | electro | corridor of gate 6 |  | open |
 | Lyra | ליירה, דברים קסומים | toys | outer gallery round the hall |  | open |
 | Kuma Toys | קומה טויס | toys | outer gallery round the hall |  | open |
+| Robotika | רובוטיקה | toys | outer gallery round the hall | entrance floor | open |
 | FREAK TLV | פריק תל אביב | toys | outer gallery round the hall |  | open |
 | Ani Play | אני פליי | toys | outer gallery round the hall |  | open |
 | Ivory | אייבורי מחשבים | electro | outer gallery round the hall |  | open |
@@ -329,7 +330,6 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Triangle Outlet | טרייאנגל אאוטלט | clothes | corridor of gate 6 |  | open |
 | D.M.O | די. אם. או | electro | corridor of gate 4 |  | open |
 | Lumière | לומייר | cosmetics | corridor of gate 4 | gate 4 | open |
-| Robotika | רובוטיקה | toys | stall in the open | entrance floor | stall |
 
 **Building B, floor 2**
 
