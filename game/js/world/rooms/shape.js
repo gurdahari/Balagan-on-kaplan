@@ -3,6 +3,7 @@
 import { THREE } from '../../render/shared.js';
 /** surfaces: 0..31 = layers of assets/tex/mat.json used as detail over the vertex colour, from 40 on plain ones, 60.. pictures of assets/tex/goods.webp */
 export const S = { pavers:2, stone:4, concrete:8, plaster:9, deck:12, terrazzo:13, marble:14, parquet:15, carpet:16, panels:17, rough:18, hedge:21, canvas:23, tilesP:24, rubber:25, steel:26, black:27, brick:28, tiles:29, veneer:30, card:31,
+  sq:32, metro:33, mosaic:34, slab:35, planks:36, ribs:37, flower:38,   // drawn by the shader: white square tiles, tiles like bricks, mosaic, floor tiles, boards that stand, corrugated metal, tiles with a flower
   matt:40, satin:41, gloss:42, metal:43, chrome:44, cloth:45, skin:46, mirror:47, glow:50, on:51, pic:60, picGlow:61, picGloss:62 };
 const SIDE = { x:1, X:2, y:4, Y:8, z:16, Z:32 }, masks = new Map(), mask = s => { let m = masks.get(s); if (m === undefined) { m = 0; for (const c of s) m |= SIDE[c]; masks.set(s, m); } return m; };
 const cols = new Map(), hex = s => { let c = cols.get(s); if (!c) { const v = parseInt(s.slice(1), 16); cols.set(s, c = [v>>16&255, v>>8&255, v&255]); } return c; };

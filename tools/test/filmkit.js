@@ -12,7 +12,8 @@
   const seen = new WeakMap(), css = () => { for (const a of document.getAnimations()) { let s = seen.get(a); if (s === undefined) { a.pause(); seen.set(a, s = F.gt); } a.currentTime = (F.gt-s)*1000; } };
   /** one picture of the film; draw = false only runs the game */
   F.step = draw => {
-    const g = window.game, dt = 1/F.fps; F.gt += dt; if (F.rec) F.t += dt; for (const q of F.timers.filter(q => q.at <= F.gt)) { F.timers.splice(F.timers.indexOf(q), 1); q.f(); }
+    const g = window.game, dt = 1/F.fps; F.gt += dt; if (F.rec) F.t += dt; if (F.rec && F.t < .5 && !F.scene.guide) g.hud.toastBox.innerHTML = '';   // no phone message from the start of the game in the first pictures
+    for (const q of F.timers.filter(q => q.at <= F.gt)) { F.timers.splice(F.timers.indexOf(q), 1); q.f(); }
     F.act?.(dt); g.R.render = draw ? F.render : () => {}; if (draw && !F.drawn) g.R.first = true; F.drawn = draw; g.frame(dt); css(); if (draw) { const gl = g.R.r.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
   };
   F.start = async scene => {
