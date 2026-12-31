@@ -24,6 +24,8 @@ import { Run, Thing } from './run.js';
 import { KIND } from './steps.js';
 import './city.js';
 import { app } from './shift.js';
+import './town.js';
+import './street.js';
 import { gear } from './props.js';
 import { walk, show, closed } from './nav.js';
 import { Phone } from '../ui/phone.js';
@@ -83,7 +85,7 @@ export class Missions {
   win() {
     const g = this.g, m = this.run, M = m.M, d = this.save.d, book = M.job ? d.jobs : d.done; M.rest?.(m); const old = book[M.id], T = m.T; m.over = true; const medals = (M.bonus || []).map(b => [b.t, !!b.ok(m)]), n = medals.filter(q => q[1]).length, pay = Math.round(m.bonus+n*(M.star || 60)), rec = M.score ? M.score(m) : null, best = rec !== null && (old?.s === undefined || (M.low ? rec < old.s : rec > old.s));
     book[M.id] = { n:(old?.n || 0)+1, t:Math.round(Math.min(old?.t || 1e9, T)), m:Math.max(old?.m || 0, n), s:rec === null ? old?.s : best ? rec : old.s }; d.stats.passed++; if (pay) this.pay(pay, M.title); this.music(null); g.sound.play('music_success', { vol:.8, bus:'music' });
-    this.panel.result({ ok:true, title:M.job ? 'm_done' : 'm_passed', sub:M.title, rows:[...(pay ? [['m_pay', '₪'+pay]] : []), ['m_took', clock(T)], ...m.rows, ...(best && old && M.job ? [['m_record', '★']] : [])], medals, ms:8.5 }); this.leave(m); if (M.end) for (const q of M.end) g.after(q.after || 7, () => this.sms(q.who, q.t, q)); this.quiet = M.job ? 6 : 26; if (M.fame) { d.fame = { id:M.id, i:0 }; this.fameT = 40; } this.tale(M); if (!old) this.home(M); if (!old && M.id === 'first') this.callT = 12; if (!old && !this.story && CHAPTER1.includes(M)) g.after(18, () => this.sms('mazal', LAST)); this.save.write(); g.emit('mission', { id:M.id, ok:true });
+    this.panel.result({ ok:true, title:M.job ? 'm_done' : 'm_passed', sub:M.title, rows:[...(pay ? [['m_pay', '₪'+pay]] : []), ['m_took', clock(T)], ...m.rows, ...(best && old && M.job ? [['m_record', '★']] : [])], medals, ms:8.5 }); this.leave(m); if (M.end) for (const q of M.end) if (!q.if || q.if(m)) g.after(q.after || 7, () => this.sms(q.who, q.t, q)); this.quiet = M.job ? 6 : 26; if (M.fame) { d.fame = { id:M.id, i:0 }; this.fameT = 40; } this.tale(M); if (!old) this.home(M); if (!old && M.id === 'first') this.callT = 12; if (!old && !this.story && CHAPTER1.includes(M)) g.after(18, () => this.sms('mazal', LAST)); this.save.write(); g.emit('mission', { id:M.id, ok:true });
   }
   lost(why) { const g = this.g; this.wait4 = { why, t:0 }; this.scene = null; this.panel.bars(false); this.panel.shut(); this.talk.stop(); this.camera.close(); this.save.d.stats.failed++; this.music(null); g.sound.play('music_fail', { vol:.7, bus:'music' }); this.panel.result({ ok:false, title:'m_failed', sub:why, ms:1e6 }); g.route = null; g.emit('mission', { id:this.run.M.id, ok:false }); }
   retry() { const m = this.run; if (!m || this.dark) return; this.wait4 = null; this.cover(() => { this.panel.over(); m.tries++; const i = m.again; m.restore(i); m.start(i); }, m.spot()); }
@@ -177,7 +179,7 @@ export class Missions {
     if (!this.door && P.car && !busy) for (const M of this.jobs) if (M.car && M.car.includes(P.car.type) && (P.car.v.speed < 3)) this.door = { M, car:true };
     // an invitation for the next mission, the way to the first one is shown without asking
     if (this.callT > 0 && !this.run && (this.callT -= dt) <= 0) this.friend(); const S = this.story; if (this.quiet > 0) this.quiet -= dt; else if (S && !d.seen[S.id] && !g.rally?.on) { d.seen[S.id] = 1; const v = S.invite; if (v) this.sms(S.who, v, { m:S.id }); if (!this.nav) this.lead(this.place(S.at), S.id); this.cityT = 45; }
-    const C = this.city; if (C && !d.seen[C.id] && !(this.quiet > 0) && !g.rally?.on && !this.fresh && (this.cityT = (this.cityT ?? 45)-dt) <= 0) { d.seen[C.id] = 1; this.sms(C.who, C.invite, { m:C.id }); this.cityT = 45; }
+    const C = this.city; if (C && !d.seen[C.id] && !(this.quiet > 0) && !g.rally?.on && !this.fresh && (this.cityT = (this.cityT ?? 45)-dt) <= 0) { d.seen[C.id] = 1; this.sms(C.from || C.who, C.invite, { m:C.id }); this.cityT = 45; }
     this.first(S, dt); this.fame(dt);
     const n = this.nav; if (n) { const D = Math.hypot(n.x-p.x, n.z-p.z); if ((n.t -= dt) <= 0) { n.t = 1.6; const v = P.car?.v, pts = D < 13 ? null : v ? show(g, v, n.x, n.z) : walk(g, p.x, p.z, n.x, n.z); g.route = pts ? { pts:v ? pts : [...pts, [n.x, 0, n.z]], col:n.key === 'mark' ? '#c76bff' : '#ffb52e' } : null; } if (D < 9 && n.key === 'mark') { d.mark = null; this.lead(null); } if (n.key === 'home') { if (D < 3 || g.inside?.zone && D < 25) { this.marks.clear('home'); this.lead(null); } else if (D < 90) this.marks.set('home', { shape:'ring', x:n.x, z:n.z, r:1.2, h:1.6, col:COL.home }); } else this.marks.clear('home'); }
     if (n || !S || !this.green || g.inside?.zone || g.rally?.on) this.loneT = 0; else if ((this.loneT += dt) > 20) this.lead(this.place(S.at), S.id);
