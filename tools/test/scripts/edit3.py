@@ -39,7 +39,8 @@ if out=='-': sys.exit()
 src=[]; caps=[]
 for s,*_ in rows: src+=['-i',O+s+'.v.mp4']
 inp=src+['-i',F+'mix3.wav','-loop','1','-framerate','30','-t','%.3f'%(T/FPS),'-i',F+'caps/credit.png' if os.path.exists(F+'caps/credit.png') else R+'tools/test/film/credit.png']; ni=len(rows)+2
-fc=''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS[p%d];'%(k,i,j,k) for k,(s,i,j,g,_) in enumerate(rows))
+late=lambda s:fr(float(open(O+s+'.from').read())) if os.path.exists(O+s+'.from') else 0   # <scene>.from: second at which its picture begins, when only a part was rendered
+fc=''.join('[%d:v]trim=start_frame=%d:end_frame=%d,setpts=PTS-STARTPTS[p%d];'%(k,i-late(s),j-late(s),k) for k,(s,i,j,g,_) in enumerate(rows))
 fc+=''.join('[p%d]'%k for k in range(len(rows)))+'concat=n=%d:v=1:a=0[f0];'%len(rows); v='f0'
 for k,(s,i,j,g,t0) in enumerate(rows):
     p=F+'caps/'+s+'.png'

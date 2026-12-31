@@ -1,8 +1,12 @@
 # GTA TEL AVIV
 
+**Play in the browser: https://gurdahari.github.io/gta-tel-aviv/**
+
+**Download for Windows and Mac:** [Windows](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Windows.exe), [Mac with an Apple chip](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg), [Mac with an Intel processor](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg). How to get past the warning of an unsigned program: [page of the game](https://github.com/gurdahari/gta-tel-aviv#readme)
+
 ![Kaplan Street on a Saturday evening](docs/img/protest_2026.jpg)
 
-An unofficial, non-commercial fan game in the browser: an open world on the real streets around **Kaplan Street, Habima Square, Sarona and the Azrieli Center** in Tel Aviv. Drive, ride a scooter, walk, get into trouble, buy falafel in the mall, watch a comedy at the theatre, and stand among tens of thousands of people at the Saturday evening protests of 2023 and 2026. Hebrew and English.
+An unofficial, non-commercial fan game in the browser: an open world on the real streets around **Kaplan Street, Habima Square, Sarona and the Azrieli Center** in Tel Aviv. Drive, ride a scooter, walk, get into trouble, buy falafel in the mall, watch a comedy at the theatre, and stand among tens of thousands of people at a demonstration. On Saturday evenings from 19:00 the demonstration happens by itself on Kaplan Street, usually the left, now and then the right. Hebrew and English.
 
 **Developer: Gur Dahari** (מפתח: גור דהרי). It is not made by, supported by or connected to Rockstar Games or Take-Two Interactive. All characters, brands, music and art are original; both political camps are treated alike.
 
@@ -10,7 +14,7 @@ An unofficial, non-commercial fan game in the browser: an open world on the real
 
 ## בעברית
 
-משחק מעריצים לא רשמי ולא מסחרי בדפדפן: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, שרונה ועזריאלי. נוהגים, רוכבים על קורקינט, הולכים, מסתבכים, קונים פלאפל בקניון, נכנסים להצגה ועומדים בתוך עשרות אלפי אנשים בהפגנות מוצאי שבת של 2023 ושל 2026.
+משחק מעריצים לא רשמי ולא מסחרי בדפדפן: עולם פתוח ברחובות האמיתיים סביב קפלן, הבימה, שרונה ועזריאלי. נוהגים, רוכבים על קורקינט, הולכים, מסתבכים, קונים פלאפל בקניון, נכנסים להצגה ועומדים בתוך עשרות אלפי אנשים בהפגנה. במוצאי שבת, החל מ-19:00, ההפגנה בקפלן מתחילה לבד: בדרך כלל של השמאל, ומדי פעם של הימין.
 
 </div>
 
@@ -20,7 +24,8 @@ An unofficial, non-commercial fan game in the browser: an open world on the real
 
 ## Play
 
-- Open page of the game: https://gurdahari.github.io/gta-tel-aviv/ (closed for now)
+- Open page of the game: https://gurdahari.github.io/gta-tel-aviv/
+- As a program for Windows and Mac: the three links at the top. The first start loads the game, about 140 MB; after that it plays without internet.
 - The same game as an artifact: https://claude.ai/artifact/WS1YT7YD42AhkMj7F3pAWT (its owner decides who can open it)
 - On your own computer: `cd game && python3 -m http.server 8000`, then open http://localhost:8000. There is no build step.
 - A computer with a current Chrome, Edge or Firefox is best. Phones and tablets get controls on the glass, but the game is heavy for them.
