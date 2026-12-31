@@ -13,7 +13,7 @@ export class Service {
     const g = this.g, S = g.props?.all('busstop') || []; if (S.length === this.n) return; this.n = S.length; this.by = new Map(); for (const b of S) { if (b.on === undefined) { b.on = null; let bd = 11; for (const l of g.graph.near(b.x, b.z, 26)) { if (!l.go || l.len < 24) continue; const q = g.graph.project(l, b.x, b.z); if (q.o < 0 || q.d > bd || q.s < 8 || q.s > (l.stop || l.len)-4) continue; bd = q.d; b.on = { l, s:q.s }; } } if (b.on) { let L = this.by.get(b.on.l); if (!L) this.by.set(b.on.l, L = []); L.push(b); } }
   }
   /** how far to the side the middle of a vehicle stands when it has pulled over at s: to the kerb, or beside the cars that are parked there */
-  over(c, l, s, gap = .3) { const G = this.g.graph, E = this.g.cars.eyes, e = G.at(l, s, 0, A), hl = E.half(c)+5, Z = E.posts(e.x, e.z, hl+6, e.y); let r = l.mid+l.w/2-gap; for (let i = 0; i < Z.length; i += 3) { const q = G.project(l, Z[i], Z[i+1]); if (abs(q.s-s) < hl && q.o > l.off[c.lane] && q.d < q.o+1) r = min(r, q.o-Z[i+2]-.3); } return clamp(r-E.wide(c)-l.off[c.lane], 0, 4); }
+  over(c, l, s, gap = .3) { const G = this.g.graph, E = this.g.cars.eyes, e = G.at(l, s, 0, A), hl = E.half(c)+5, Z = E.posts(e.x, e.z, hl+6, e.y); let r = l.mid+l.w/2-gap; for (let i = 0; i < Z.length; i += 3) { const q = G.project(l, Z[i], Z[i+1]); if (abs(q.s-s) < hl && q.o > l.off[c.lane] && q.d < q.o+1) r = min(r, q.o-Z[i+2]-.3); } return clamp(r-E.wide(c)-l.off[c.lane]-E.swerve(l, c.lane, s, E.wide(c)), 0, 4); }
   /** enough way left to brake gently */
   can(c, l, s) { return s > c.s+c.speed*c.speed/3+3 && s < (l.stop || l.len)-3-this.g.cars.eyes.half(c); }
   update(dt) {
