@@ -1,8 +1,9 @@
 """Heads that every figure can wear, and what the shader paints onto them: python build_heads.py <folder with Assets/Avatars, several with :> <folder of av_*.webp> <out dir>
 Writes heads_<n>.webp (1024 x 512, two heads each, same place as the head in av_*.webp; alpha = 1 - hair) and heads.pack.json (colours of the heads, regions, shapes).
 All heads of the source share one layout (head_map.py), so a face, a beard or the folds of an old man fit on everybody."""
-import sys, os, glob, json, numpy as np, cv2
+import sys, os, glob, json, zlib, numpy as np, cv2
 from PIL import Image
+from scipy.special import erf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import head_map as M, pack
 N, HALF, HH = 1024, 512, 400
@@ -12,7 +13,7 @@ WOMEN = {'Business_Female_01': dict(), 'Business_Female_03': dict(old=1, bob=1),
 # invented people of Tel Aviv (facelist.py, faces.py) take the place of most of them; what stays of the source:
 try:
     from facelist import FACES
-    KEEP = ('Male_Adult_19', 'Male_Adult_15', 'Medical_Male_03', 'Female_Adult_09', 'Female_Adult_14', 'Female_Adult_07')
+    KEEP = ('Business_Male_07', 'Male_Adult_15', 'Medical_Male_03', 'Female_Adult_09', 'Female_Adult_14', 'Female_Adult_07')
     NEW = {n: dict(new=1, **{k: f[3][k] for k in ('bald', 'beard', 'old', 'bob') if k in f[3]}) for n, f in FACES.items() if os.path.exists(f'{os.path.dirname(os.path.abspath(__file__))}/faces/{n}.webp')}
     MEN = {**{n: o for n, o in NEW.items() if n[0] == 'm'}, **{n: o for n, o in MEN.items() if n in KEEP or sum(q[0] == 'm' for q in NEW) < 10}}; WOMEN = {**{n: o for n, o in NEW.items() if n[0] == 'f'}, **{n: o for n, o in WOMEN.items() if n in KEEP or sum(q[0] == 'f' for q in NEW) < 10}}
 except ImportError: pass
@@ -39,13 +40,51 @@ def folds(src, sex, R):
     m = 1. if sex == 'm' else .82; o = fine * 1.05 * m + coarse * .55 * m; o = np.clip(o, -.65, .45); o *= skin[..., None]; return np.exp(o)
 def cheek(rgb, R):
     x, v = R['x'], R['v']; s = ((x > .05) & (x < .125) & (v > .305) & (v < .36)); return np.maximum(np.median(M.lin(rgb[s].astype(np.float32) / 255), 0), 1e-3)
-def beard(src, R):
-    """strands of a full beard: brightness relative to its mean (.5 = mean) and how dense it is"""
-    rgb = fill(src('Gardener_Male_01')); a = lab_log(rgb) @ M.LUM; h, _ = M.hairness(rgb, 'm', 1., 1.); d = a - blur(a, 11); s = d[(R['beard'] > .8) & (h > .6)].std(); d = np.clip(d / (s * 2.6), -1, 1)
-    full, _ = M.hairness(fill(src('Male_Adult_19')), 'm', 1., 1.); full = blur(np.maximum(full, h) * np.clip(R['beard'] + R['side'], 0, 1), 2.5); return .5 + .5 * d, np.clip(full * 1.25, 0, 1)
+def wide(a, s):
+    """a gaussian blur, quick also when it is a very wide one"""
+    if s <= 12: return blur(a, s)
+    f = int(s // 6); n = a.shape[0] // f; return cv2.resize(blur(cv2.resize(a.astype(np.float32), (n, n), interpolation=cv2.INTER_AREA), s / f), a.shape[1::-1], interpolation=cv2.INTER_LINEAR)
+def shave(rgb, h, R, name, sex, new=0, bald=0):
+    """takes the hair off a head -> the skin below it (linear; of a beard and of brows light and shade stay in it, as a relief) and how dense the hair stands, 0..1, with a border 6 to 10 mm wide.
+    The hairs themselves are in strands(), one picture for all heads: the shader lets as many of them stand as the density says, so every edge ends in single hairs"""
+    x, v, none = R['x'], R['v'], R['none']; c = M.lin(rgb.astype(np.float32) / 255); L = c @ M.LUM; grow = lambda a, k: cv2.dilate(np.asarray(a, np.float32), np.ones((k, k), np.uint8)); r = np.random.default_rng(zlib.crc32(name.encode()))
+    w = (1 - M.step(grow(h, 11), .02, .15)) * (1 - np.clip(blur(grow(np.maximum(none, R['brow'] > .2), 7), 2) * 1.2, 0, 1)) * (1 - R['ear']) * (v < .66) + 1e-5; F = None
+    for q in (150, 70, 34, 16, 8, 4): k = wide(w, q); f = wide(c * w[..., None], q) / k[..., None]; F = f if F is None else F + (f - F) * M.step(k, .04, .30)[..., None]
+    skin = c + (F - c) * (np.maximum(M.step(grow(h, 7), .03, .25), M.step(blur(R['scalp'], 14), .04, .25) * (v < .30)) * (1 - M.step(none, .3, .9)))[..., None]
+    hw = h * h + 1e-4; e = np.clip(L / np.maximum(blur(L * hw, 7) / blur(hw, 7), 1e-4), .35, 2.2) ** .85; face = np.clip(R['beard'] + R['side'] + R['brow'], 0, 1)
+    skin = skin * (1 + (e - 1) * M.step(h, .35, .85) * blur(face * .95 + (1 - face) * (.2 if new else .6), 3))[..., None]
+    bw = h * M.step(blur(np.abs(L / np.maximum(F @ M.LUM, 1e-3) - 1), 1.2), .10, .34)
+    # shade on a temple is no hair: on a head with a full hair line only what lies next to it counts. A beard is as dense as it is around a place, so stubble is even and not in patches
+    fb, fw, mo = blur(np.clip(R['beard'] + R['side'], 0, 1), 6), blur(R['brow'] > .15, 4), blur((v > .352) & (v < .402) & (x < .085), 5); hs = np.maximum(h, M.step(blur(h, 6), .5, .75) * R['scalp']) * (1 - fb)
+    if bald: hs = hs * M.step(blur(h, 24), .16, .40)
+    else: hs = np.maximum(hs * M.step(blur(R['scalp'], 9), .04, .20), R['scalp'] * (v < .44) * (1 - R['ear']))
+    fine, soft_ = blur(hs, 5), blur(hs, 9); D = soft_ + (fine - soft_) * M.step(v, .20, .27); both = (h + h[:, ::-1]) / 2; lo = blur(both, 4) * mo + blur(both, 13) * (1 - mo); D += (np.clip(lo * 1.12, 0, 1) - D) * fb; D = np.clip(D * 1.05 - .05, 0, 1) * (1 - np.clip(blur(none, 1.5) * 1.3, 0, 1))
+    # nobody has the same hair line: a small peak in the middle, temples further back, a little unrest
+    if not bald:
+        m = sex == 'm'; n = blur(r.standard_normal(x.shape), 26); n /= n.std(); d = r.uniform(-.004, .011) * np.exp(-(x / .034) ** 2) - r.uniform(0, .032 if m else .009) * np.exp(-((x - .105) / .036) ** 2) - r.uniform(-.004, .008 if m else .002) + .0032 * n
+        Y, X = np.mgrid[0:N, 0:N].astype(np.float32); D = cv2.remap(D, X, (Y - d * N * (1 - M.step(v, .20, .27))).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return skin, np.clip(D + (bw - D) * fw, 0, 1)
+def flow(a, du, dv, length, k=12):
+    """noise drawn out along a field of directions"""
+    Y, X = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32); o = a.copy(); s = length / 2 / k; at = lambda q, p: cv2.remap(q, p[0], p[1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    for z in (1, -1):
+        p = [X, Y]
+        for i in range(k): a0, b0 = at(du, p), at(dv, p); p = [p[0] + z * s * a0, p[1] + z * s * b0]; o += at(a, p) * (1 - i / k)
+    return o
+def strands(R):
+    """the hairs of all heads, one picture for long ones (hair, a full beard) and one for short ones (a short beard, stubble, clipped sides) -> light and shade between them (mean 1), and the order in which they fall out (0 last, 1 first; every value equally often)"""
+    x, v = R['x'], R['v']; side = np.sign(R['u'] - .5); r = np.random.default_rng(7); g = lambda s: (lambda q: q / q.std())(blur(r.standard_normal(x.shape), s)); one = lambda a: (a - blur(a, 30)) / np.sqrt(blur((a - blur(a, 30)) ** 2, 30))
+    k = lambda a, s: blur(a, s); mid = np.clip(x / .03, 0, 1); front = 1 - M.step(x, .10, .20) * 1.; hx, hv = (.22 + .30 * M.step(x, .16, .30)) * mid * (1 - front) + side * .55 * front, np.ones_like(x)  # hair falls down and a little back, above the forehead to one side
+    for a, dx, dv in ((k((x > .075) & (x < .235) & (v > .33), 9), -.24 * mid, 1.), (k((x <= .075) & (v > .41), 9), .12 * mid, 1.), (k((x < .085) & (v > .355) & (v < .400), 5), mid, .42), (k(R['brow'] > .1, 5), mid, .25 - .8 * np.clip(1 - x / .07, 0, 1))): hx = hx + (dx - hx) * a; hv = hv + (dv - hv) * a
+    o = []
+    for L, sg, cl in ((36, 1.4, .42), (9, 1.1, .12)):
+        t = np.arctan2(hv, side * hx) + .20 * g(28) + .16 * g(9); du, dv = np.cos(t).astype(np.float32), np.sin(t).astype(np.float32); a = one(.85 * one(flow(g(sg), du, dv, L)) + cl * one(flow(g(4.2), du, dv, L * 1.5))); b = one(.8 * one(flow(g(sg * .9), du, dv, L)) - .6 * a)
+        q = np.exp(.44 * b); o.append((q / q.mean(), .5 * (1 + erf(a / 2 ** .5))))
+    return o
 def order(R):
-    """r: which hair a man loses first (1 crown and forehead .. 0 back and sides), g: cheeks and jaw of a beard, b: moustache and chin, a: moustache"""
-    x, v = R['x'], R['v']; top = R['near'] * np.clip(1.15 - 1.55 * np.maximum(0, x - .10) / .4 - 2.4 * np.maximum(0, v - .10), 0, 1); mo = M.spot(x, v, 0, .378, .062, .017, .35) * (v < .392); mo = np.maximum(mo, M.spot(x, v, .055, .395, .016, .026, .4)); chin = np.maximum(M.spot(x, v, 0, .462, .052, .048, .3), M.spot(x, v, .060, .425, .014, .035, .4)) * (1 - R['none']); return top, np.clip(R['beard'] + .8 * R['side'], 0, 1), np.maximum(mo, chin), mo
+    """r: which hair a man loses first (1 crown and forehead .. 0 back and sides), g: a full beard, b: moustache and chin, a: where the hair of the head grows"""
+    x, v = R['x'], R['v']; top = R['near'] * np.clip(1.15 - 1.55 * np.maximum(0, x - .10) / .4 - 2.4 * np.maximum(0, v - .10), 0, 1); mo = M.spot(x, v, 0, .378, .062, .017, .35) * (v < .392); mo = np.maximum(mo, M.spot(x, v, .055, .395, .016, .026, .4)); chin = np.maximum(M.spot(x, v, 0, .462, .052, .048, .3), M.spot(x, v, .060, .425, .014, .035, .4)) * (1 - R['none']); up = M.curve(x, [(0, .372), (.055, .372), (.078, .384), (.11, .390), (.15, .383), (.185, .360), (.21, .318), (.24, .298)]); so = M.curve(x, [(0, .006), (.06, .006), (.10, .017), (.20, .017), (.24, .010)])
+    full = M.step(v, up - so, up + so) * (1 - M.step(x, .200, .243)) * (1 - M.step(v, .525, .600)) * (1 - np.clip(blur(R['none'], 2) * 1.25, 0, 1)) * (1 - .45 * M.spot(x, v, .037, .433, .013, .010, .6)); return top, np.clip(full, 0, 1), np.maximum(mo, chin), blur(R['scalp'] * (v < .60) * (1 - R['ear']), 4)
 def shapes(R, n=64):
     """how a head changes, metres in the resting pose, in the layout of the finished picture: 0 an old man, 1 an old woman, 2 a long beard, 3 a heavy face -> int8 x 8000"""
     x, v = R['x'], R['v']; side = np.sign(R['u'] - .5); Z = np.zeros(x.shape + (3,), np.float32); L = []
@@ -71,12 +110,14 @@ def main(dirs, avd, out):
                 t = fill(src(o['top'])); k = blur(np.maximum(R[s]['near'] * (R[s]['v'] < .43), M.step(R[s]['v'], .135, .105)), 9)[..., None]; k = np.maximum(k, (rgb.max(-1, keepdims=True) < 8) * 1.); q = cheek(rgb, R[s]) / cheek(t, R[s]); t = M.gam(M.lin(t.astype(np.float32) / 255) * q) * 255; rgb = np.clip(fill(rgb) * (1 - k) + t * k, 0, 255).astype(np.uint8)
             rgb = fill(rgb); h, _ = M.hairness(rgb, s, o.get('bald', 0), o.get('beard', 0), o.get('bob', 0)); a, m = to(rgb), np.clip(to(h.astype(np.float32)), 0, 1); k, E = eyes[s]
             if E and not o.get('new'): e = E[i % len(E)]; a = a * (1 - k) + e * k
-            c = cheek(rgb, R[s]); lin = M.lin(np.clip(a, 0, 255) / 255); top = m * (to((R[s]['scalp'] > .5).astype(np.float32)) > .5); L = float((lin @ M.LUM * top).sum() / max(top.sum(), 1)) if top.sum() > 400 else .05
+            c = cheek(rgb, R[s]); top = m * (to((R[s]['scalp'] > .5).astype(np.float32)) > .5); q, D = shave(rgb, h, R[s], n, s, o.get('new', 0), o.get('bald', 0)); q = M.gam(to(q.astype(np.float32))) * 255; m = np.clip(to(D.astype(np.float32)), 0, 1)
+            if E and not o.get('new'): q = q * (1 - k) + a * k
+            a = q; L = float(c @ M.LUM)                                              # hair is as bright as the skin in its place: the relief is all that counts
             H.append(np.dstack([np.clip(a, 0, 255), 255 * (1 - m * M.DEPTH)])); meta.append(dict(id=n.lower(), sex=s, skin=[round(float(q), 4) for q in c], scalp=round(L, 4), old=o.get('old', 0), bald=o.get('bald', 0), beard=o.get('beard', 0), new=o.get('new', 0), hair=round(float(top.sum() / (HALF * HH)), 3)))
     flat = np.full((HH, HALF, 1), 255.)
-    assert len(H) % 2 == 0, f'{len(H)} heads: the shader wants folds_m and the beard in the left half of their picture, so the number of heads has to be even'
+    assert len(H) % 2 == 0, f'{len(H)} heads: the shader wants folds_m and the long strands in the left half of their picture, so the number of heads has to be even'
     for s in 'mf': H.append(np.dstack([np.clip(to(np.clip(M.gam(folds(src, s, R[s]) * .2140), 0, 1).astype(np.float32)) * 255, 0, 255), flat])); meta.append(dict(id='folds_' + s))
-    st, co = beard(src, R['m']); H.append(np.dstack([np.repeat(to(st.astype(np.float32))[..., None] * 255, 3, 2), 255 * (.4 + .6 * np.clip(to(co.astype(np.float32)), 0, 1))])); meta.append(dict(id='beard'))
+    for q, a in strands(R['m']): H.append(np.dstack([np.repeat(M.gam(np.clip(to(q.astype(np.float32)), 0, 4.6) * .2140)[..., None] * 255, 3, 2), 255 * (.4 + .6 * np.clip(to(a.astype(np.float32)), 0, 1))])); meta.append(dict(id='strands' if len(meta) % 2 == 0 else 'strands_short'))
     while len(H) % 2: H.append(np.dstack([np.full((HH, HALF, 3), 128.), flat]))
     os.makedirs(out, exist_ok=True)
     for i in range(0, len(H), 2):

@@ -88,11 +88,10 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | RENUAR | רנואר | clothes | straight gallery, back side |  | open |
 | URBANICA | אורבניקה | clothes | straight gallery, back side |  | open |
 | VARDINON | ורדינון | home | straight gallery, back side |  | open |
-| Daniel | דניאל, ארנקים תיקים מזוודות | bags | straight gallery, back side |  | open |
+| Daniel | דניאל, ארנקים, תיקים, מזוודות | bags | straight gallery, back side |  | open |
 | Kravitz | קרביץ | print | straight gallery, back side |  | open |
 | ING | אי אן ג׳י | sport | corridor of gate 7 |  | open |
 | Outsiders | אאוטסיידרס | sport | corridor of gate 7 |  | open |
-| Minene | מיננה | toys | corridor of gate 7 |  | open |
 | Magnolia | מגנוליה | jewels | corridor of gate 7 |  | open |
 | Bloom | בלום | flowers | square by the big stair | by Carrefour | counter at the front |
 
@@ -114,11 +113,11 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Tailor David | חייט דויד | tailor | by the office tower, side of Dizengoff |  | open |
 | Studio Hafif | סטודיו חפיף | hair | by the office tower, side of Dizengoff | by Zara | open |
 | ZARA | זארה | clothes | by the office tower, side of Dizengoff | by the north bridge | open |
-| Brownies | בראוניז | clothes | by the office tower, side of Dizengoff | by Zara | open |
+| Brownies | בראוניז | health | by the office tower, side of Dizengoff | by Zara | open |
 | ERROCA | אירוקה | optic | corridor of gate 7 | gate 5 | open |
 | Grass | גראס | jewels | corridor of gate 7 | gate 5 | open |
 | Triumph | טריומף | clothes | corridor of gate 7 | gate 7 | open |
-| CASTRO | קסטרו נשים וילדים | clothes | corridor of gate 7 | King George corner, gate 7 | open |
+| Castro Women & Kids | קסטרו נשים וילדים | clothes | corridor of gate 7 | King George corner, gate 7 | open |
 | TRAFFIC | טראפיק | clothes | by the office tower, west side |  | open |
 | Femina | פמינה | clothes | by the office tower, west side |  | open |
 | NIKE | נייקי | sport | by the office tower, west side | also floor 2 | open |
@@ -127,9 +126,9 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | S.Wear | אס וור | clothes | by the office tower, west side |  | open |
 | Afrodita | אפרודיטה | clothes | by the office tower, west side |  | open |
 | Candy World | עולם הממתקים | sweet | by the office tower, west side |  | open |
-| Halperin | אופטיקה הלפרין | optic | straight gallery, back side |  | open |
+| Optica Halperin | אופטיקה הלפרין | optic | straight gallery, back side |  | open |
 | CAROLINA LEMKE BERLIN | קרולינה למקה ברלין | optic | straight gallery, back side |  | open |
-| Halperin young | הלפרין לצעירים | optic | straight gallery, back side |  | open |
+| Optica Halperin | אופטיקה הלפרין לצעירים | optic | straight gallery, back side |  | open |
 | FOX | פוקס | clothes | straight gallery, back side |  | open |
 | adidas | אדידס | sport | straight gallery, back side |  | open |
 | AMERICAN EAGLE | אמריקן איגל | clothes | straight gallery, back side |  | open |
@@ -147,7 +146,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | aerie | ארי | clothes | curved gallery, side of Dizengoff |  | open |
 | Laline | ללין | cosmetics | curved gallery, side of Dizengoff |  | counter at the front |
 | Kiehl's | קילס | cosmetics | curved gallery, side of Dizengoff |  | counter at the front |
-| xiaomi | שיאומי | electro | corridor of gate 7 | gate 7 | open |
+| Xiaomi | חנות שיאומי הרשמית | electro | corridor of gate 7 | gate 7 | open |
 | Chase | צ׳ייס | toys | corridor of gate 7 | gate 7 | open |
 | Dickies | דיקיס | clothes | corridor of gate 7 |  | open |
 | Quiksilver | קוויק סילבר | clothes | corridor of gate 7 |  | open |
@@ -162,7 +161,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Sunglass Hut | סאנגלאס האט | optic | round the foot of the office tower |  | open |
 | IL MAKIAGE | איל מקיאג׳ | cosmetics | round the foot of the office tower |  | open |
 | OPATRA | אופטרה | cosmetics | round the foot of the office tower |  | open |
-| JOYA | ג׳ויה תכשיטים | jewels | round the foot of the office tower |  | open |
+| Joya Jewellery | ג׳ויה תכשיטים | jewels | round the foot of the office tower |  | open |
 | Yifrat | יפרט תכשיטים | jewels | round the foot of the office tower |  | open |
 | S.G.I Diamonds | יהלומי ש.ג.י | jewels | round the foot of the office tower |  | open |
 | Assaf & Tomer | אסף ותומר | jewels | round the foot of the office tower |  | open |
@@ -181,7 +180,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Noxou | נוקסו | sweet | stall in the open |  | stall |
 | partner | פרטנר | electro | stall in the open |  | stall |
 | Kaktus | קקטוס | flowers | stall in the open |  | stall |
-| Shani Yaakobi | שני יעקבי | jewels | stall in the open |  | stall |
+| Shani Jacobi | שני יעקובי | jewels | stall in the open | opposite Zara | stall |
 | All Mobile | אול מובייל | electro | stall in the open |  | stall |
 | Havaya | חוויה | toys | stall in the open |  | stall |
 
@@ -191,9 +190,9 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 |---|---|---|---|---|---|
 | PULL&BEAR | פול אנד בר | clothes | by the office tower, side of Dizengoff | by the north bridge | open |
 | LA GALLERIA | לה גלריה | clothes | by the office tower, side of Dizengoff |  | open |
-| CASTRO | קסטרו גברים וילדים | clothes | corridor of gate 7 | King George corner | open |
+| Castro Men & Kids | קסטרו גברים וילדים | clothes | corridor of gate 7 | King George corner | open |
 | Daisy Gifts Center | מרכז המתנות דיזי שופס | home | corridor of gate 7 |  | open |
-| HaMashbir | המשביר לצרכן | clothes | by the office tower, west side |  | open |
+| Mashbir | המשביר לצרכן | clothes | by the office tower, west side |  | open |
 | FOX HOME | פוקס הום | home | by the office tower, west side |  | open |
 | LEGO | לגו | toys | square by the big stair |  | open |
 | YVES ROCHER | איב רושה | cosmetics | curved gallery, side of Dizengoff |  | open |
@@ -205,12 +204,12 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | TEMI | תמי | jewels | curved gallery, side of Dizengoff |  | open |
 | Uniqa Swimwear | יוניקה בגדי ים | clothes | curved gallery, side of Dizengoff |  | open |
 | 9to5 | תשע עד חמש | optic | corridor of gate 7 |  | open |
-| Mizrahi Tefahot | בנק מזרחי טפחות | bank | corridor of gate 7 |  | open |
+| Mizrahi-Tefahot Bank | בנק מזרחי־טפחות | bank | corridor of gate 7 |  | open |
 | Discount Bank | בנק דיסקונט | bank | corridor of gate 7 |  | open |
 | Camera | קאמרה | electro | straight gallery, back side |  | open |
 | PURPLE BEARD | זקן סגול | clothes | straight gallery, back side |  | open |
 | Pizza Agvania | פיצה עגבניה | pizza | straight gallery, back side | by Carolina Lemke | open |
-| CAROLINA LEMKE | קרולינה למקה אופטומטריסט | optic | straight gallery, back side | between Brurya and Pizza Agvania | open |
+| Carolina Lemke | קרולינה למקה אופטומטריסט | optic | straight gallery, back side | between Brurya and Pizza Agvania | open |
 | Brurya | ברוריה | home | straight gallery, back side | by Carolina Lemke | open |
 | Laryna boutique | לרינה בוטיק | cosmetics | straight gallery, back side | corridor by Brurya | open |
 | TONY VESPA | טוני וספה | pizza | straight gallery, back side |  | open |
@@ -227,7 +226,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Fetish Tattoo | פטיש קעקועים | hair | round the foot of the office tower |  | open |
 | Freak Show | פריק שואו | hair | round the foot of the office tower |  | open |
 | Nails College | ניילס קולג׳ | hair | round the foot of the office tower |  | open |
-| Thai Massage | עיסוי תאילנדי | health | round the foot of the office tower |  | open |
+| Nuad Thai massage | עיסוי תאילנדי | health | round the foot of the office tower |  | open |
 | Medical Vet | וטרינר בסנטר | clinic | round the foot of the office tower |  | open |
 | Yogo | יוגו | gelato | stall in the open |  | stall |
 
@@ -235,7 +234,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 
 | Shop | Name | Kind | Where | Hint of the Center | In the game |
 |---|---|---|---|---|---|
-| lev TEL AVIV | קולנוע לב | cinema | corridor of gate 7 | above Castro | open |
+| Lev Cinema | קולנוע לב | cinema | corridor of gate 7 | above Castro | open |
 | speedo | ספידו | sport | curved gallery, side of Dizengoff |  | open |
 | Shilav | שילב | toys | curved gallery, side of Dizengoff |  | open |
 | City Sustainability Centre | מרכז קיימות עירוני | library | curved gallery, side of Dizengoff | left of Shilav | open |
@@ -243,10 +242,10 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Parcel Home | פרסל הום | kiosk | curved gallery, side of Dizengoff | by SOHO | open |
 | SOHO | סוהו | home | curved gallery, side of Dizengoff |  | open |
 | McDonald's | מקדונלד׳ס | burger | straight gallery, back side |  | open |
-| LaMetayel | למטייל | sport | by the office tower, west side |  | open |
-| YakYak | יאקיאק | sport | by the office tower, west side |  | open |
+| Lametayel | למטייל, מרכז לטיולים | sport | by the office tower, west side |  | open |
+| YakYak Sport Collection | יאקיאק | sport | by the office tower, west side |  | open |
 | Decada Center | דקדה סנטר | electro | by the office tower, west side |  | open |
-| Tzomet Sfarim | צומת ספרים | books | by the office tower, west side |  | open |
+| Booknet | צומת ספרים | books | by the office tower, west side |  | open |
 | Gali | גלי | shoes | by the office tower, west side |  | open |
 | Nintendo | נינטנדו | toys | by the office tower, side of Dizengoff |  | open |
 | Kitan | כיתן | home | by the office tower, side of Dizengoff |  | open |
@@ -254,7 +253,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | crocs | קרוקס | shoes | square by the big stair |  | open |
 | Opticana | אופטיקנה | optic | corridor of gate 7 |  | open |
 | OUTLINE | אאוטליין | clothes | round the foot of the office tower |  | open |
-| Georges | ג׳ורג׳ס | clothes | round the foot of the office tower |  | open |
+| Georges | גורג׳ס | clothes | round the foot of the office tower |  | open |
 | American Laser | אמריקן לייזר | health | round the foot of the office tower |  | lit window |
 | ICC | המרכז הישראלי לקוסמטיקה מקצועית | clinic | round the foot of the office tower |  | lit window |
 | Trek Market | טרק מרקט | sport | square by the big stair |  | open |
@@ -283,7 +282,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | BOSE | בוס סנטר | electro | inner gallery, foot of the flats tower |  | open |
 | BeautyCare | ביוטיקר | cosmetics | inner gallery, foot of the flats tower |  | open |
 | Pangea | פנגאה | clothes | towards the south bridge |  | open |
-| Goldi & Adi | גולדי ועדי | nuts | towards the south bridge |  | open |
+| Goldi & Adi | גולדי ועדי | rest | towards the south bridge |  | open |
 | Boston Deli | בוסטון דלי | deli | towards the south bridge |  | open |
 | HaLochesh LaSirim | הלוחש לסירים | rest | towards the south bridge |  | open |
 | Naturapil | נאטורפיל | health | towards the south bridge |  | open |
@@ -300,7 +299,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Ricochet | ריקושט | bikes | door to Dizengoff Street | Dizengoff, between gates 2 and 4 | open |
 | Mesudarot | מסודרות | cosmetics | door to Dizengoff Street | Dizengoff | open |
 | Steimatzky | סטימצקי | books | door to Dizengoff Street | Dizengoff | open |
-| Leumi | בנק לאומי | bank | door to Dizengoff Street | Dizengoff | open |
+| Bank Leumi | בנק לאומי | bank | door to Dizengoff Street | Dizengoff | open |
 | Go Mobile | גומובייל | electro | door to Dizengoff Street | gate 4 | open |
 | Be | בי | pharm | door to Dizengoff Street | gate 4 | open |
 | Happy Hour | הפי האואר | cosmetics | door to King George Street | King George | open |
@@ -312,6 +311,7 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | KSP | קיי אס פי מחשבים | electro | corridor of gate 6 |  | open |
 | Lyra | ליירה, דברים קסומים | toys | outer gallery round the hall |  | open |
 | Kuma Toys | קומה טויס | toys | outer gallery round the hall |  | open |
+| Robotika | רובוטיקה | toys | outer gallery round the hall | entrance floor | open |
 | FREAK TLV | פריק תל אביב | toys | outer gallery round the hall |  | open |
 | Ani Play | אני פליי | toys | outer gallery round the hall |  | open |
 | Ivory | אייבורי מחשבים | electro | outer gallery round the hall |  | open |
@@ -330,7 +330,6 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Triangle Outlet | טרייאנגל אאוטלט | clothes | corridor of gate 6 |  | open |
 | D.M.O | די. אם. או | electro | corridor of gate 4 |  | open |
 | Lumière | לומייר | cosmetics | corridor of gate 4 | gate 4 | open |
-| Robotika | רובוטיקה | toys | stall in the open | entrance floor | stall |
 
 **Building B, floor 2**
 
@@ -338,8 +337,8 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 |---|---|---|---|---|---|
 | Pet Center | פט סנטר | pets | towards the north bridge |  | open |
 | Fashion 21 | פאשן 21 | clothes | towards the north bridge |  | open |
-| HSN | מרפאת שיניים HSN | clinic | towards the north bridge |  | lit window |
-| COMIKAZA | קומיקאזה | books | outer gallery round the hall |  | open |
+| HSN | HSN מרפאת שיניים | clinic | towards the north bridge |  | lit window |
+| Comicaza | קומיקאזה | books | outer gallery round the hall |  | open |
 | Coolioo | קוליו | toys | outer gallery round the hall |  | open |
 | ANIME SHOP | אנימה שופ | toys | outer gallery round the hall |  | open |
 | GEEK SHELTER | גיק שלטר | toys | outer gallery round the hall |  | open |
@@ -352,23 +351,23 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Art Center | ארט סנטר | print | east corridor | opposite Top Deck | open |
 | TOP DECK | טופ דק | toys | east corridor | opposite Art Center | open |
 | Nataly antique jewelry | נטלי תכשיטים עתיקים | jewels | towards the south bridge |  | open |
-| Tzomet Sfarim Library | צומת ספרים, הספרייה | books | towards the south bridge |  | open |
+| Booknet | צומת ספרים הספרייה | books | towards the south bridge |  | open |
 | Stereo Scope | סטריאו וקולנוע ביתי | electro | towards the south bridge |  | open |
 | Romano stamps | רומנו, בית מכירות בולים | print | towards the south bridge |  | open |
 | Dani Delicatessen | דני מעדניה | deli | towards the south bridge |  | open |
-| M.D.C | דנטל קליניק M.D.C | clinic | towards the south bridge |  | lit window |
+| M.D.C | M.D.C דנטל קליניק, מרפאת שיניים | clinic | towards the south bridge |  | lit window |
 | Ron Phone | רון פון | electro | towards the north bridge |  | open |
-| Mooz | מוז | home | towards the north bridge |  | open |
+| Mooz | מוז | clothes | towards the north bridge |  | open |
 | Circus | קרקס | clothes | towards the north bridge |  | open |
 | Caligo piercing | קליגו פירסינג | hair | inner gallery, foot of the flats tower |  | open |
 | Psycho Tattoo | פסיכו קעקועים | hair | inner gallery, foot of the flats tower |  | open |
 | Planet Tattoo | פלאנט טאטו | hair | inner gallery, foot of the flats tower |  | open |
 | Tribal Tattoo | טרייבל טאטו | hair | inner gallery, foot of the flats tower |  | open |
-| ATS Tattoo Supply | אמסטרדם ציוד לקעקועים | print | inner gallery, foot of the flats tower |  | open |
+| ATS Tattoo Supply | אמסטרדם אספקת ציוד לקעקועים | print | inner gallery, foot of the flats tower |  | open |
 | PIZZA CARDS | פיצה קארד | toys | inner gallery, foot of the flats tower |  | open |
 | Dry Clean Express | דריי קלין אקספרס | laundry | towards the south bridge |  | open |
 | Tipat Shemen | טיפת שמן | health | towards the south bridge |  | open |
-| Sea Sun | סי סאן, המרכז לשיזוף | health | towards the south bridge |  | open |
+| Sea Sun | המרכז לשיזוף, סי סאן | health | towards the south bridge |  | open |
 | Dental Clinic | דנטל קליניק, מרפאת שיניים | clinic | towards the south bridge |  | lit window |
 | Perfect Aesthetics | פרפקט אסתטיקס | clinic | towards the south bridge |  | lit window |
 | DTB | DTB | clothes | towards the south bridge |  | open |
@@ -385,5 +384,5 @@ Official pages of the Center (shops with floor and neighbour, gates, hours, park
 | Everything in dollar | הכל בדולר | home | east corridor |  | open |
 | Escape Room | חדר בריחה | toys | towards the south bridge |  | lit window |
 | Memez | מימז | toys | towards the north bridge |  | open |
-| chi | chi מרכז בריאות סיני | health | towards the south bridge |  | open |
+| chi | צ׳י, מרכז בריאות סיני | health | towards the south bridge |  | open |
 | Wclinic | Wclinic | clinic | towards the south bridge |  | lit window |

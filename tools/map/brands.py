@@ -72,6 +72,6 @@ open(G+'data/brands.js', 'w', encoding='utf8').write('''// Real brands of Tel Av
 const N = {'''+','.join(f'{js(b)}:{js("|".join(v))}' for b, v in by.items())+'''};
 const K = new Map(); for (const id in N) for (const n of N[id].split('|')) K.set(n, id);
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f\\u0591-\\u05c7]/g, '').replace(/['"\\u05f3\\u05f4`\\u2019\\u2018.]/g, '').replace(/[^0-9a-z\\u05d0-\\u05ea]+/g, ' ').trim();
-export const BRANDS = { real:true, of(he, en) { return this.real ? K.get(norm(he)) || K.get(norm(en)) || null : null; }, list:{
+export const BRANDS = { real:true, norm, of(he, en) { return this.real ? K.get(norm(he)) || K.get(norm(en)) || null : null; }, list:{
 '''+',\n'.join(out)+'\n}, things:{\n'+',\n'.join(tl)+'\n} };\n')
 print(len(rows), 'shops,', len(things), 'things,', os.path.getsize(G+'data/brands.js')//1024, 'KB data; shops without a mark:', *[r['id'] for r in rows if r['id'] not in at])
