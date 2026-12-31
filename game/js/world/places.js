@@ -207,7 +207,7 @@ function lines(g, a, e, y, w, d, yaw) {
 function sign(g, s, R, y0, yaw, at) {
   const [st, lt, d] = ST[s.t] || ST.panel, ink = lin(s.ink || '#ffffff'), p = at(s.x, s.glass ? -.118 : (s.z || 0)+.022), D = s.board ? d : .02, P = [p[0], y0+s.y, p[1], yaw, D+.012], L = Array.isArray(s.text) ? s.text : null, i = g.t.length;
   if (s.board) g.board(p[0], y0+s.y, p[1], yaw, s.w, s.h, D, lin(s.board), st, s.t === 'neon' ? ink : s.t === 'halo' ? [1,.78,.48] : [0,0,0]);
-  if (s.repeat) { const n = Math.max(1, Math.round(s.h/(s.repeat > .02 && s.repeat < 1 ? s.repeat : .17))), h = s.h/n; for (let j = 0; j < n; j++) { const m = Math.max(1, Math.round(s.w/(h*.62*(s.text.length*.55+1)))); for (let k = 0; k < m; k++) g.text(P, s.font || 'gveret', s.text, (k+.5)/m*s.w-s.w/2, j*h+h*.26, h*.62, s.w/m*.94, ink, lt); } return; }
+  if (s.repeat) { const n = Math.max(1, Math.round(s.h/(s.repeat < 1 ? s.repeat : .17))), h = s.h/n; for (let j = 0; j < n; j++) { const m = Math.max(1, Math.round(s.w/(h*.62*(s.text.length*.55+1)))), odd = m > 1 ? j%2 : 0; for (let k = 0; k < m-odd; k++) g.text(P, s.font || 'gveret', s.text, (k+.5+odd/2)/m*s.w-s.w/2, j*h+h*.26, h*(.58+hash(j*7+k, 44)*.10), s.w/m*.94, ink, lt); } return; }
   if (L) { const h = s.h/L.length; L.forEach((t, j) => g.text(P, s.font || 'heebo', t, 0, s.h-(j+1)*h+h*.24, h*.6, s.w*.92, ink, lt)); return; }
   g.mark(P, { logo:s.logo, word:s.text || R.he?.[0] || R.en[0], sub:!!(s.logo && s.text && s.both), font:s.font, mono:s.mono, word2:s.text2, ink2:s.ink2, icon:s.icon }, s.h, s.w-.12, lt, ink); g.grow(P, i, s.w-.10, s.h);
 }
