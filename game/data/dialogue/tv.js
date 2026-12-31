@@ -233,7 +233,7 @@ export const LINES = {
   ],
   // ================================================================== Minute Ninety-Seven: football talk about clubs that do not exist
   tv_fb: [
-    ['fb_1_1h', 'אריות השדרה נגד נמרי הנמל. אפס אפס. ובכל זאת, יש לנו ארבע שעות.', "Boulevard Lions against Harbour Tigers. Nil nil. And still we have four hours.", { who:['host'], sex:'m' }],
+    ['fb_1_1h', 'מכבי תל אביב נגד הפועל תל אביב. אפס אפס. ובכל זאת, יש לנו ארבע שעות.', "Maccabi Tel Aviv against Hapoel Tel Aviv. Nil nil. And still we have four hours.", { who:['host'], sex:'m' }],
     ['fb_1_2a', 'זה לא היה אפס אפס. זה היה אפס אפס עם אופי.', "It wasn't nil nil. It was nil nil with character.", { ...G1 }],
     ['fb_1_3b', 'החלוץ רץ אחד־עשר קילומטר. חבל שלא לכיוון השער.', "The striker ran eleven kilometres. A pity it wasn't towards the goal.", { ...G1 }],
     ['fb_1_4a', 'תן לו זמן, הוא בן שלושים ושש, כל הקריירה לפניו.', "Give him time, he is thirty-six, his whole career is ahead of him.", { ...G1, to:'m' }],
@@ -319,11 +319,11 @@ export const LINES = {
   ],
   // ================================================================== between the programmes
   tv_ad: [
-    ['ad_1_1v', '״קח״. כי מגיע לך. לא בחינם, אבל מגיע לך.', "\"Take\". Because you deserve it. Not for free, but you deserve it.", { ...SM, mood:.4, to:'any' }],
-    ['ad_2_1v', 'קולה כרמל. אותו טעם, אותו רעש, שלוש שניות שמחה.', "Carmel Cola. The same taste, the same noise, three seconds of joy.", { ...SF, mood:.6 }],
-    ['ad_3_1v', 'בנק המגדל. הכסף שלכם. ... העמלות שלנו.', "Tower Bank. Your money. ... Our fees.", { ...SM, mood:.2, to:'any' }],
-    ['ad_4_1v', '״זוז״, ההסעות של העיר. ארבע דקות. תמיד ארבע דקות.', "\"Move\", the rides of the city. Four minutes. Always four minutes.", { ...SF, mood:.5 }],
-    ['ad_5_1v', 'עין מים. יש בזה מים. מה עוד צריך להגיד.', "Water Spring. There is water in it. What else is there to say.", { ...SM, mood:.2 }],
+    ['ad_1_1v', 'וולט. כי מגיע לך. לא בחינם, אבל מגיע לך.', "Wolt. Because you deserve it. Not for free, but you deserve it.", { ...SM, mood:.4, to:'any' }],
+    ['ad_2_1v', 'קוקה־קולה. אותו טעם, אותו רעש, שלוש שניות שמחה.', "Coca-Cola. The same taste, the same noise, three seconds of joy.", { ...SF, mood:.6 }],
+    ['ad_3_1v', 'בנק לאומי. הכסף שלכם. ... הקפה עלינו.', "Bank Leumi. Your money. ... The coffee is on us.", { ...SM, mood:.2, to:'any' }],
+    ['ad_4_1v', 'גט. המונית אצלכם בעוד ארבע דקות. תמיד ארבע דקות.', "Gett. Your taxi in four minutes. Always four minutes.", { ...SF, mood:.5 }],
+    ['ad_5_1v', 'נביעות. יש בזה מים. מה עוד צריך להגיד.', "Neviot. There is water in it. What else is there to say.", { ...SM, mood:.2 }],
   ],
   // ================================================================== the camera above the junction on Kaplan
   tv_sq: [
