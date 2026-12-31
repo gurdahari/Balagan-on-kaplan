@@ -202,3 +202,6 @@ naaman-vardinon-tlv | use=tlv_mall
 tzomet-sfarim | use=tlv_mall
 bonita-de-mass | use=tlv_mall
 chicken-station-yigal-alon | same=Chicken Station
+falafel-frishman | use=no | note=one shop with Sabich Frishman since 2026, one sign for both
+q-sh-qtrynh | kind=gelato | en=Casa Caterina
+golda-frishman | en=Golda Dizengoff

@@ -8,7 +8,7 @@ const M2 = 2, SIDE = 256, C = SIDE/M2, REACH = 44, STEP = 64;                 //
 const FALL = Float32Array.from({ length:STEP+1 }, (_, i) => Math.pow(1-i/STEP, 1.6)*.5);
 /** many lamps close together brighten the street less and less, like the eye sees it */
 const EYE = Uint8Array.from({ length:256 }, (_, i) => { const v = i/127.5; return Math.min(255, 255*1.12*v/(v+.74)); });
-const LAMP = { white:[23, [196,180,150]], warm:[20, [190,128,66]], small:[12, [150,116,74]], tall:[44, [205,198,180]], stop:[8, [190,190,180]], shop:[8, [150,122,86]], eat:[8, [92,66,39]], shut:[7, [75,60,42]] };
+const LAMP = { white:[23, [196,180,150]], warm:[20, [190,128,66]], small:[12, [150,116,74]], tall:[44, [205,198,180]], stop:[8, [190,190,180]], shop:[8, [150,122,86]], eat:[8, [92,66,39]], shut:[7, [75,60,42]], arc:[6.5, [118,96,66]] };
 export class NightLights {
   /** r: radius of loaded houses in metres. Two maps wrap around the whole world (what comes takes the place of what lies far behind): U.uLight, light on the street, and U.uAO, open sky over the street */
   constructor(g, r) { this.g = g; this.maps(r); this.glows(); }
@@ -29,7 +29,7 @@ export class NightLights {
   *load(q) {
     const b = q.buf, L = [], put = (k, x, z) => L.push([x, z, ...LAMP[k]]), r = this.g.R.r, gl = r.getContext(), at = v => ((v%this.N)+this.N)%this.N; if (b.ao) sub(r, this.ao, at(q.i)*C, at(-q.j-1)*C, C, C, gl.RED, gl.UNSIGNED_BYTE, b.ao);
     for (const [n, off, m] of q.meta.props || []) if (n === 'lamp' || n === 'lamp2' || n === 'lampH' || n === 'busstop') for (let i = off; i < off+m; i++) { const x = b.pp[i*2]/20, z = -b.pp[i*2+1]/20, yaw = Math.PI/2+b.pa[i*2]/1000; if (n === 'lamp') put(b.pa[i*2+1] >= 2000 || hash(b.pk[i], 3) < .55 ? 'white' : 'warm', x+Math.sin(yaw)*1.5, z+Math.cos(yaw)*1.5); else put(n === 'lamp2' ? 'small' : n === 'lampH' ? 'tall' : 'stop', x, z); }
-    for (const s of q.built.shopfronts) { const x = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), z = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(x) && Number.isFinite(z) && hash(Math.round(x*7), Math.round(z*3)) < .75) put('shop', x+(s.nx ?? 0)*2.5, z+(s.nz ?? 0)*2.5); } for (const u of q.built.units) if (u.u.open) put(KINDS[u.u.kind].dine ? 'eat' : 'shut', u.x+u.nx*2.2, u.z+u.nz*2.2);
+    for (const s of q.built.shopfronts) { const x = s.x ?? (s.p0 ? (s.p0[0]+s.p1[0])/2 : s[0]), z = s.z ?? (s.p0 ? (s.p0[1]+s.p1[1])/2 : s[1]); if (Number.isFinite(x) && Number.isFinite(z) && hash(Math.round(x*7), Math.round(z*3)) < .75) put('shop', x+(s.nx ?? 0)*2.5, z+(s.nz ?? 0)*2.5); } for (let i = 0, D = q.built.lit || []; i < D.length; i += 2) put('arc', D[i], D[i+1]); for (const u of q.built.units) if (u.u.open) put(KINDS[u.u.kind].dine ? 'eat' : 'shut', u.x+u.nx*2.2, u.z+u.nz*2.2);
     yield; yield* this.sums(q, L, 1); return L;
   }
   *free(q, L) { yield* this.sums(q, L, -1); }
