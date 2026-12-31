@@ -191,10 +191,12 @@ def seam(dec, a, b):
     return [round(float(s1), 3), round(float(s2), 3)]
 
 
-def write_index(order=None):
+def write_index(order=None, recorded=None):
     """update audio.json with everything rendered in this work folder; other entries stay, dead ones go"""
     p = os.path.join(OUT, 'audio.json')
     idx = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    if recorded:
+        idx.update(recorded)
     stats = []
     for f in sorted(os.listdir(META)):
         if f.endswith('.json'):

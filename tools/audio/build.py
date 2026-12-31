@@ -1,4 +1,4 @@
-"""Rebuild every sound of the game from scratch -> game/assets/audio/*.mp3 + audio.json
+"""Rebuild the synthesised sounds of the game -> game/assets/audio/*.mp3 + audio.json
 
     pip install -r requirements.txt        (plus the programs ffmpeg with libmp3lame, and espeak-ng 1.51)
     python build.py                        everything (about 25 minutes of cpu time)
@@ -6,7 +6,7 @@
     python build.py engine_ horn_          only sounds whose name starts with ...
     python build.py --check                no rendering: measure what is there, list problems
 
-All sounds are synthesised here: no samples, no downloads, fixed seeds. Work files (tts cache, float masters, statistics)
+The Israeli Mix tracks are finished MP3s kept in game/assets/audio. All other sounds use fixed seeds. Work files (tts cache, float masters, statistics)
 go to $BALAGAN_AUDIO_WORK, default <tmp>/balagan-audio. $BALAGAN_AUDIO_OUT writes the result somewhere else (to compare).
 
     dsp.py fx.py drums.py inst.py voice.py   synthesis          bank.py   mp3 writer, loop points, loudness, index
@@ -19,7 +19,9 @@ go to $BALAGAN_AUDIO_WORK, default <tmp>/balagan-audio. $BALAGAN_AUDIO_OUT write
     tests/          classifier checks and recipe tuning      speech/        Hebrew speech recogniser check, downloader
 """
 import importlib
+import json
 import os
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -29,6 +31,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODULES = ['sfx_drive', 'crowd', 'protest_drums', 'sfx_world', 'score', 'radio', 'sfx_guns', 'sfx_melee', 'sfx_voice', 'sfx_town']
 LIMIT = 25_000_000
+RECORDED = ['radio_tlv_1', 'radio_tlv_2', 'radio_tlv_3', 'radio_tlv_4']
 JOBS = int(os.environ.get('JOBS', '2'))
 
 
@@ -47,7 +50,6 @@ def render(job):
 
 def check(names):
     """measure the finished folder; returns the number of problems"""
-    import json
     import bank
     import dsp
     idx = json.load(open(os.path.join(bank.OUT, 'audio.json'), encoding='utf-8'))
@@ -94,14 +96,23 @@ def check(names):
 def main():
     a = [q for q in sys.argv[1:] if not q.startswith('--')]
     jobs = catalogue()
-    names = [n for _, n in jobs]
+    names = [n for _, n in jobs] + RECORDED
     fails = 0
     if '--check' not in sys.argv:
         pick = [j for j in jobs if not a or j[0] in a or any(j[1].startswith(q) for q in a)]
         with ThreadPoolExecutor(JOBS) as ex:
             fails = sum(1 for c in ex.map(render, pick) if c)
     import bank
-    bank.write_index(names)
+    # An alternate render folder starts empty. Bring the finished recordings and their titles along.
+    source = os.path.join(HERE, '../../game/assets/audio')
+    recorded = {}
+    if '--check' not in sys.argv and not os.path.samefile(source, bank.OUT):
+        with open(os.path.join(source, 'audio.json'), encoding='utf-8') as f:
+            index = json.load(f)
+        for name in RECORDED:
+            recorded[name] = index[name]
+            shutil.copyfile(os.path.join(source, name + '.mp3'), os.path.join(bank.OUT, name + '.mp3'))
+    bank.write_index(names, recorded)
     sys.exit(1 if fails + check(names) else 0)
 
 

@@ -33,7 +33,7 @@ An unofficial, non-commercial fan game in the browser: an open world on the real
 ## Play
 
 - Open page of the game: https://gurdahari.github.io/gta-tel-aviv/
-- As a program for Windows and Mac: the three links at the top. The first start loads the game, about 140 MB; after that it plays without internet.
+- The three Windows and Mac downloads above load about 156 MB on first launch. The game then works offline and installs updates in the background for the next launch.
 - On your own computer: `cd game && python3 -m http.server 8000`, then open http://localhost:8000. There is no build step.
 - A computer with a current Chrome, Edge or Firefox is best. Phones and tablets get controls on the glass, but the game is heavy for them.
 
@@ -44,7 +44,10 @@ An unofficial, non-commercial fan game in the browser: an open world on the real
 | Shift, Space | run, jump (handbrake in a car) |
 | F, E | get in and out of vehicles, use things: buy, sit, talk, lift, cash machine |
 | 1 to 6 | in the protest: chant, clap, jump, phone light, flag, heckle |
-| H, R, L, C, Esc | horn, radio, lights, camera, menu |
+| H, L, C, Esc | horn, lights, camera, menu |
+| R, Y | change radio station (hold R for power), skip to the next track |
+
+The car radio starts on Israeli Mix unless you saved a station or switched the radio off. The four original instrumentals are stored as MP3s in `game/assets/audio/radio_tlv_*.mp3`. To add your own local songs, open Settings → My Radio → Add files.
 
 ## In this repository
 
