@@ -8,6 +8,7 @@ import { WORK } from './kinds_work.js';
 import { DESKS } from './kinds_desk.js';
 import { FLOORS } from './kinds_floor.js';
 import { TOWN } from './kinds_town.js';
+import { ware } from './kinds_ware.js';
 import { READY, chain } from './brand.js';
 export const KIND = {
   ...TOWN,
@@ -31,4 +32,4 @@ export const KIND = {
     K.mat(m, (wa+wb)/2, -.62, Math.min(1.3, wb-wa)); K.camera(m, side === 'L' ? m.x1-.2 : m.x0+.2, m.h, zb+.3); m.on(opp, -.62, 0); K.cooler(m, 0, m.h-.42); m.up(); if (chain(m)) K.offers(m);
   }
 };
-Object.assign(KIND, EAT, SHOP, WORK, DESKS, FLOORS); for (const k of ['market', ...Object.keys(EAT), ...Object.keys(SHOP)]) READY.add(k);
+Object.assign(KIND, EAT, SHOP, WORK, DESKS, FLOORS); for (const k of [...Object.keys(SHOP), 'hair']) { const f = KIND[k]; KIND[k] = m => ware(m) || f(m); } for (const k of ['market', ...Object.keys(EAT), ...Object.keys(SHOP)]) READY.add(k);

@@ -7,8 +7,11 @@ export const LAMPS = 8, FEET = 8;
 export let GOODS = { cells:{}, sets:{} };
 let pic = null;
 export const goodsPicture = () => pic || white();
-/** pictures of goods, posters and screens (tools/rooms/goods.py) */
-export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBitmap('assets/tex/goods.webp')]).then(([j, b]) => { GOODS = j; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); b.close?.(); pic = new THREE.CanvasTexture(c); pic.flipY = false; pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 4; pic.generateMipmaps = true; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.onUpdate = () => { c.width = c.height = 1; pic.onUpdate = null; }; }).catch(e => console.warn('goods', e.message));
+/** pictures of goods, posters and screens (tools/rooms/goods.py, ware.py). row = set -> [height of its shelf in m, 1 = things on white, the wall shows through] */
+export const goodsReady = Promise.all([loadJSON('assets/tex/goods.json'), loadBitmap('assets/tex/goods.webp'), ...['json','webp'].map(e => (e === 'json' ? loadJSON : loadBitmap)('assets/tex/ware.'+e).catch(() => null))]).then(([j, b, q, w]) => {
+  // the goods of special shops (tools/rooms/ware.py) hang below the others in the same picture; cells stay in 1/4096 of its width and height
+  const c = document.createElement('canvas'), o = q && w ? w.height : 0, H = b.height, h = H+o, C = {}, k = H/h; for (const n in j.cells) { const e = j.cells[n]; C[n] = [e[0], e[1]*k, e[2], e[3]*k]; } if (o) for (const n in q.cells) { const e = q.cells[n]; C[n] = [e[0]*2, (H+e[1])*4096/h, e[2]*2, e[3]*4096/h]; }
+  GOODS = { cells:C, sets:{ ...j.sets, ...(o ? q.sets : null) }, row:o ? q.row : {}, w:b.width, h }; c.width = b.width; c.height = h; const x = c.getContext('2d'); x.drawImage(b, 0, 0); b.close?.(); if (o) { x.drawImage(w, 0, H); w.close?.(); } pic = new THREE.CanvasTexture(c); pic.flipY = false; pic.colorSpace = THREE.SRGBColorSpace; pic.anisotropy = 4; pic.generateMipmaps = true; pic.minFilter = THREE.LinearMipmapLinearFilter; pic.onUpdate = () => { c.width = c.height = 1; pic.onUpdate = null; }; }).catch(e => console.warn('goods', e.message));
 const VS = /* glsl */`
 attribute vec4 color,aK; uniform vec4 uDoor[10]; varying vec3 vP,vN,vC; varying vec2 vI,vT; varying float vA; flat varying int vL; flat varying float vX; flat varying vec3 vE;
 void main(){ vec3 p=position,n=normal; vL=int(aK.x+.5); vX=aK.w;

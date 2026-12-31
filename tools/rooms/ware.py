@@ -155,7 +155,16 @@ def shoe(c, k, a, b, sole='#f4f2ec'):
     elif k == 'run': c.poly(sm([(26, 40), (42, 38), (66, 26), (50, 40), (34, 46)], 5), b)
     else: c.box(12, 22, 9, 12, b, 2)
     c.box(5, 45, 93, 8.5, sole, 4); c.box(5, 51, 93, 2.6, dark(sole, .8) if k != 'wave' else '#8a5a34', 1.3)
-for k, a, b in (('run', '#f4f4f2', '#d8262c'), ('three', '#f4f4f2', '#17171a'), ('wave', '#17171a', '#f4f4f2'), ('high', '#c81e2a', '#1c3a8a'), ('boot', '#8a5a30', '#e8c88a'), ('sandal', '#5a3a24', '#d8b46a'), ('clog', '#6ac05a', W), ('run', '#26262b', '#3ae0c0'), ('heel', '#a01a2a', W), ('low', '#e8dcc8', '#8a6a4a'), ('clog', '#f39ac0', W), ('three', '#1c4aa0', '#f4f4f2'), ('flat', '#17171a', '#d8b46a'), ('boot', '#1b1b1e', '#8a8e92')): c = C(102, 60); shoe(c, k, a, b); put('shoe', c, [29, 17, 11], .28, 1)
+def shoes(group, L):
+    for k, a, b, *o in L: c = C(102, 60); shoe(c, k, a, b, *o); put(group, c, [29, 17, 11], .28, 1)
+def oxford(c, a, b): c.poly(sm([(9, 22), (18, 18), (30, 24), (46, 14), (58, 22), (78, 32), (97, 42), (96, 48), (8, 48), (7, 32)], 6), a); c.line(sm([(66, 27), (72, 36), (80, 44), (70, 38), (62, 30)], 4)[:14], b, 1.2); [c.line([(46+i*4, 18+i*3), (53+i*4, 17+i*3)], b, 1.2) for i in range(4)]; c.box(6, 47, 92, 4, '#1c1713', 1); c.box(6, 47, 22, 10, '#1c1713', 1)
+shoes('sneaker', (('run', '#f4f4f2', '#d8262c'), ('three', '#f4f4f2', '#17171a'), ('wave', '#17171a', '#f4f4f2'), ('high', '#c81e2a', '#1c3a8a'), ('run', '#26262b', '#3ae0c0'), ('low', '#e8dcc8', '#8a6a4a'), ('three', '#1c4aa0', '#f4f4f2'), ('run', '#6ad0c8', '#e8368f'), ('low', '#f4f4f2', '#1f7a4a'), ('high', '#17171a', '#c81e2a')))
+shoes('clog', (('clog', '#6ac05a', W), ('clog', '#f39ac0', W), ('clog', '#1c4aa0', W), ('clog', '#f7c81e', W), ('clog', '#f4f4f2', W), ('clog', '#17171a', W), ('clog', '#d8262c', W), ('clog', '#a88ad0', W)))
+shoes('sandal', (('sandal', '#5a3a24', '#d8b46a'), ('sandal', '#17171a', '#c4cad0'), ('sandal', '#a8683a', '#d8b46a'), ('flat', '#17171a', '#d8b46a'), ('sandal', '#c81e2a', '#d8b46a'), ('flat', '#c8a078', '#8a5a34'), ('sandal', '#d8c8a8', '#8a5a34'), ('boot', '#8a5a30', '#e8c88a')))
+shoes('ladyshoe', (('heel', '#a01a2a', W), ('heel', '#17171a', W), ('flat', '#17171a', '#d8b46a'), ('sandal', '#d8ac42', '#d8b46a'), ('heel', '#e8c8b0', W), ('boot', '#1b1b1e', '#8a8e92'), ('heel', '#c4cad0', W), ('flat', '#f39ac0', W)))
+for a, b in (('#17171a', '#5c5c62'), ('#5a3018', '#a87a4a'), ('#8a4a20', '#d8a060'), ('#26304a', '#6a7a9a'), ('#3a2418', '#8a6a4a'), ('#6a1a20', '#b86a6a')): c = C(102, 60); oxford(c, a, b); put('oxford', c, [29, 17, 11], .28, 1)
+shoes('kidshoe', (('low', '#f39ac0', '#f7dc4a'), ('three', '#1c62b8', '#f7dc4a'), ('clog', '#6ac05a', W), ('high', '#f07c1e', '#1c62b8'), ('run', '#7a4ab8', '#6af0c8'), ('sandal', '#3a8ad0', '#f7dc4a'), ('low', '#d8262c', W), ('boot', '#f7c81e', '#17171a')))
+shoes('skateshoe', (('low', '#17171a', W), ('wave', '#c81e2a', W), ('high', '#17171a', W), ('low', '#1c3a6a', W), ('wave', '#17171a', W), ('low', '#7a5a34', W)))
 def specs(c, a, lens, k):
     for s in (-1, 1): X = 48+s*21; P = sm([(X-15, 12), (X+15, 12 if k != 2 else 8 if s > 0 else 12), (X+15, 28), (X+4, 35), (X-6, 35), (X-15, 27)], 6) if k else arcp(X, 23, 15, 13.5, 0, 2*pi, 26); c.poly(P, a); c.poly([(X+(x-X)*.80, 23+(y-23)*.78) for x, y in P], lens); c.poly([(X-7, 15), (X-2, 15), (X-9, 30), (X-12, 28)], light(lens, .4)); c.line([(X+s*14, 16), (X+s*22, 14)], a, 3)
     c.line(arcp(48, 22, 7, 6, pi, 2*pi, 8), a, 2.6)
@@ -312,13 +321,97 @@ def plant(c, k):
     c.poly([(24, 58), (56, 58), (51, 84), (29, 84)], pot); c.box(22, 55, 36, 6, light(pot, .15), 1.5)
 for k in range(8): c = C(80, 88); plant(c, k); put('plant', c, [30, 33, 24], .46, 1)
 for t, a, b, tc in (('WHEY PROTEIN', '#17171a', '#d8262c', W), ('CREATINE', '#f4f4f2', '#1c62b8', '#1c62b8'), ('BCAA', '#1c3a8a', '#6af0f0', W), ('MASS GAINER', '#c81e2a', '#17171a', W), ('ISO 100', '#e8b81e', '#17171a', K), ('PRE-WORKOUT', '#26262b', '#a8f02a', '#a8f02a')): c = C(64, 86); c.box(8, 16, 48, 66, a, 6); c.box(6, 4, 52, 15, K, 4); [c.box(9+i*4, 5, 1.4, 13, '#3a3a3e') for i in range(12)]; c.box(8, 34, 48, 30, b); c.word(32, 44, t, 'black', 10, tc if b != tc else W, maxw=42); c.txt(32, 56, '2.27 kg', 'mont', 6, W if b != '#6af0f0' and b != '#a8f02a' else K); put('tubs', c, [21, 28, 21], .36, 1)
+# ---------------------------------------------------------------- telephones, computers, sound, household machines, tools
+for t, a, k in (('Galaxy', '#26262b', 3), ('Galaxy', '#a8b8d8', 3), ('iPhone', '#e8e4dc', 2), ('iPhone', '#c86a3a', 2), ('Xiaomi', '#3a5a4a', 1), ('Pixel', '#8ab0c8', 4), ('Galaxy', '#d8c0e0', 3), ('iPhone', '#2a3a5a', 2)): c = C(64, 78); c.box(8, 5, 32, 68, a, 6); [c.oval(15, 13+i*8, 3.4, 3.4, K) if k == 3 else c.oval(15+i*8, 14+i*6, 3.8, 3.8, K) for i in range(3 if k > 2 else 2)] if k < 4 else c.box(8, 14, 32, 8, K, 4); c.box(28, 8, 30, 66, K, 5); c.grad(30, 11, 26, 60, mix(a, '#3a6ad0', .5), mix(a, '#f0a0c0', .5)); c.txt(43, 24, '9:41', 'mont5', 7, W); [c.box(33+i*6, 60, 4, 4, q, 1) for i, q in enumerate(('#3aa24a', '#1c8ae0', '#f07c1e', '#f4f4f2'))]; put('mobile', c, [15, 18, 6], .23, 1)
+def pc(c, k):
+    if k in (0, 4): a = ('#c8ccd0', '#26262b')[k > 0]; c.box(18, 10, 62, 40, a, 3); c.grad(20.5, 12.5, 57, 35, '#1c3a8a' if k else '#6ab0e8', '#e8368f' if k else '#f0c8a0'); c.poly([(10, 54), (88, 54), (92, 59), (6, 59)], dark(a, .85)); c.box(18, 50, 62, 4, dark(a, .7))
+    elif k == 1: c.box(8, 6, 82, 44, K, 2); c.grad(10, 8, 78, 39, '#0f1a3a', '#3ab0c8'); c.poly([(10, 47), (40, 22), (58, 38), (72, 26), (88, 47)], '#1c4a5a'); c.box(44, 50, 10, 8, '#3a3c40'); c.box(32, 57, 34, 3, '#3a3c40', 1)
+    elif k == 2: c.box(4, 24, 90, 30, '#1b1b1e', 3); [c.box(7+i*6.7, 27+j*6, 5.4, 4.8, ('#e8368f', '#3a8ae0', '#3ae0a0')[(i+j) % 3] if k == 2 and (i*j) % 4 == 1 else '#4a4c52', 1) for i in range(13) for j in range(4)]
+    elif k == 3: c.poly(sm([(38, 12), (60, 12), (66, 34), (58, 56), (40, 56), (32, 34)], 6), '#26262b'); c.line([(49, 13), (49, 30)], '#5c6166', 1.2); c.box(46.5, 18, 5, 9, '#3ae0a0', 2)
+    elif k == 5: c.box(14, 20, 70, 34, '#e4e6e8', 4); c.box(24, 8, 50, 14, W, 1); c.box(24, 8, 50, 1, '#a8acb0'); c.box(22, 38, 54, 6, K, 2); c.box(28, 40, 42, 17, W); [c.box(31, 45+i*3.4, 36, 1, '#8ab0d8') for i in range(3)]; c.oval(78, 27, 2, 2, '#3aa24a')
+    elif k == 6: c.box(22, 32, 54, 18, K, 4); [c.box(27+i*14, 8, 3, 26, K, 1) for i in range(4)]; [c.oval(30+i*7, 41, 1.6, 1.6, '#3ae0a0') for i in range(5)]
+    else: c.box(28, 6, 42, 54, '#c8ccd0', 4); c.grad(31, 9, 36, 48, '#f0a0c0', '#3a6ad0'); [c.box(35+i % 3*10, 30+i//3*9, 7, 7, W, 2) for i in range(6)]
+for k in range(8): c = C(98, 64); pc(c, k); put('computer', c, [40, 26, 20], .34, 1)
+def audio(c, k):
+    if k in (0, 5): a = ('#17171a', '#e8e4dc')[k > 0]; c.line(arcp(38, 36, 23, 27, pi, 2*pi, 24), a, 6); [c.box(38+s*23-7, 32, 14, 25, dark(a, .85), 7) for s in (-1, 1)]; [c.box(38+s*17-4, 33, 8, 23, '#3a3c40' if k == 0 else '#c8b8a0', 4) for s in (-1, 1)]
+    elif k == 1: c.box(18, 6, 40, 64, '#3a2418', 2); c.oval(38, 22, 9, 9, K); c.oval(38, 22, 4, 4, '#8a9096'); c.oval(38, 49, 16, 16, K); c.oval(38, 49, 11, 11, '#4a4c52'); c.oval(38, 49, 4, 4, '#8a9096')
+    elif k == 2: c.box(6, 26, 64, 30, '#1c4aa0', 14); [c.oval(38+s*17, 41, 10, 10, '#14306a') for s in (-1, 1)]; c.box(30, 21, 16, 5, '#26262b', 2)
+    elif k == 3: c.box(4, 22, 68, 36, '#c8ccd0', 3); c.box(8, 27, 38, 12, '#0f2a3a', 1); c.txt(27, 33, 'FM 91.8', 'mont', 7, '#6af0f0', maxw=34); c.oval(59, 38, 9, 9, '#8a9096'); c.line([(59, 38), (64, 31)], K, 1.6); [c.oval(12+i*9, 48, 2.6, 2.6, '#5c6166') for i in range(4)]
+    elif k == 4: c.box(5, 20, 66, 38, '#6a4226', 3); c.oval(30, 39, 17, 15, K); c.oval(30, 39, 5, 4.6, '#d8262c'); c.line([(58, 26), (56, 42), (44, 48)], '#dce0e4', 2.4); c.oval(58, 26, 4, 4, '#8a9096')
+    elif k == 6: c.box(3, 34, 70, 13, K, 5); [c.oval(12+i*7.4, 40.5, 2.4, 2.4, '#3a3c40') for i in range(8)]
+    else: [c.oval(28+i*20, 34, 7, 7, W) for i in range(2)]; [c.box(26+i*20-(i*0), 36, 5, 18, '#e4e6e8', 2) for i in range(2)]; [c.oval(28+i*20, 34, 6, 6, '#d8dce0', 1.6) for i in range(2)]; c.box(18, 56, 40, 14, '#e4e6e8', 6)
+for k in range(8): c = C(76, 74); audio(c, k); put('audio', c, [26, 25, 18], .34, 1)
+def machine(c, k):
+    if k == 0: c.box(20, 4, 36, 78, '#dce0e4', 2); c.box(20, 30, 36, 1.4, '#8a9096'); [c.box(50, 12+i*24, 2, 13, '#8a9096') for i in range(2)]
+    elif k == 1: c.box(10, 20, 56, 60, W, 2); c.box(10, 20, 56, 60, '#c8ccd0', 2); c.box(12, 22, 52, 56, W, 1); c.oval(38, 54, 20, 20, '#8a9096'); c.oval(38, 54, 15, 15, '#2a3a4a'); c.box(15, 25, 22, 6, '#e4e6e8'); c.oval(58, 28, 3.4, 3.4, '#5c6166')
+    elif k == 2: c.box(10, 26, 56, 52, '#26262b', 2); c.box(15, 42, 46, 28, '#4a3a2a', 1); c.box(15, 36, 46, 2.4, '#c8ccd0'); [c.oval(18+i*13.4, 31, 2.8, 2.8, '#c8ccd0') for i in range(4)]
+    elif k == 3: c.poly([(24, 30), (54, 30), (60, 76), (18, 76)], '#c8ccd0'); c.box(18, 72, 42, 6, K, 2); c.line(arcp(58, 50, 11, 15, -pi/2, pi/2), K, 5); c.oval(39, 28, 9, 4, K); c.poly([(24, 34), (12, 28), (24, 44)], '#c8ccd0')
+    elif k == 4: c.oval(38, 32, 26, 26, '#c8ccd0', 1.6); [c.poly(sm([(38, 32), (38+cos(a)*20-sin(a)*9, 32+sin(a)*20+cos(a)*9), (38+cos(a)*23, 32+sin(a)*23)], 4), '#6ab0d0') for a in (0, 2.09, 4.19)]; c.oval(38, 32, 5, 5, '#3a3c40'); c.box(36, 58, 4, 18, '#c8ccd0'); c.oval(38, 78, 15, 3.6, '#3a3c40')
+    elif k == 5: c.oval(38, 58, 28, 13, K); c.oval(38, 55, 28, 12, '#3a3c40'); c.oval(38, 52, 7, 3.4, '#8a9096'); c.oval(58, 56, 2, 1.4, '#3ae0a0')
+    elif k == 6: c.box(4, 18, 68, 44, K, 2); c.grad(6, 20, 64, 39, '#f07c5a', '#3a2a8a'); [c.box(18+i*36, 62, 4, 6, K) for i in range(2)]
+    else: c.box(12, 32, 52, 40, '#d8262c', 6); c.box(18, 27, 40, 8, '#3a1a1a', 2); c.box(62, 42, 5, 9, K, 2); [c.box(22+i*18, 18, 14, 12, '#d8a058', 3) for i in range(2)]
+for k in range(8): c = C(76, 84); machine(c, k); put('machine', c, [44, 48.6, 40], .58, 1)
+def tool(c, k):
+    if k == 0: c.box(8, 18, 48, 17, '#f2b41e', 5); c.poly([(28, 32), (42, 32), (48, 62), (32, 62)], '#26262b'); c.box(56, 22, 12, 8, '#5c6166', 1); c.box(68, 25, 9, 2.4, '#c8ccd0'); c.box(26, 60, 26, 9, '#26262b', 2)
+    elif k == 1: c.box(36, 22, 8, 50, '#c8843a', 2); c.box(20, 10, 34, 14, '#5c6166', 3); c.poly([(54, 12), (66, 20), (54, 22)], '#5c6166')
+    elif k in (2, 5): a = ('#1c62b8', '#3aa24a')[k > 2]; c.box(16, 22, 48, 48, '#e4e6e8', 3); c.box(16, 34, 48, 24, a); c.word(40, 46, 'PAINT', 'black', 10, W, maxw=40); c.oval(40, 22, 24, 5, a); c.line(arcp(40, 26, 25, 20, pi, 2*pi), '#8a9096', 1.6)
+    elif k == 3: c.box(8, 34, 64, 34, '#d8262c', 3); c.box(8, 34, 64, 11, '#8a1a1e', 3); c.line(arcp(40, 34, 14, 13, pi, 2*pi), K, 4); [c.box(20+i*34, 42, 7, 7, '#c8ccd0', 1) for i in range(2)]
+    elif k == 4: c.poly([(6, 50), (62, 26), (62, 40), (14, 58)], '#c8ccd0'); [c.poly([(12+i*5, 58-i*1.8), (15+i*5, 61-i*1.8), (17+i*5, 56-i*1.8)], '#c8ccd0') for i in range(9)]; c.poly(sm([(58, 22), (76, 20), (78, 38), (62, 44)], 5), '#c8843a')
+    elif k == 6: c.oval(40, 32, 15, 17, '#fbe8a8'); c.box(33, 48, 14, 14, '#c8ccd0', 2); [c.line([(33, 52+i*4), (47, 53+i*4)], '#8a9096', 1.2) for i in range(3)]; c.box(37, 62, 6, 4, K, 2)
+    else: c.box(10, 26, 60, 10, '#f2c61e', 5); c.box(36, 34, 7, 14, '#8a9096'); c.box(33, 46, 13, 26, '#d8262c', 4)
+for k in range(8): c = C(80, 76); tool(c, k); put('tool', c, [28, 26.6, 12], .32, 1)
+# ---------------------------------------------------------------- linen to wear, small sizes, costumes
+def under(c, k):
+    if k in (0, 4): a = ('#17171a', '#e8b8c0')[k > 0]; [c.poly(sm([(38+s*3, 34), (38+s*8, 24), (38+s*24, 22), (38+s*28, 36), (38+s*14, 44)], 6), a) for s in (-1, 1)]; [c.line([(38+s*20, 23), (38+s*14, 6)], a, 2) for s in (-1, 1)]; c.box(8, 33, 60, 4, a, 1); c.poly([(12, 56), (64, 56), (62, 62), (44, 76), (32, 76), (14, 62)], a)
+    elif k == 1: c.poly(sm([(26, 6), (30, 24), (46, 24), (50, 6), (56, 8), (56, 44), (62, 62), (44, 74), (32, 74), (14, 62), (20, 44), (20, 8)], 5), '#1c4aa0'); c.line([(20, 40), (56, 40)], '#6ad0f0', 3)
+    elif k == 2: c.poly([(22, 8), (54, 8), (68, 24), (60, 32), (56, 28), (56, 44), (20, 44), (20, 28), (16, 32), (8, 24)], '#8ab0d8'); c.poly([(20, 46), (56, 46), (60, 82), (42, 82), (38, 58), (34, 82), (16, 82)], '#8ab0d8'); [c.oval(18+(i*13) % 42, 14+(i*17) % 62, 1.6, 1.6, W) for i in range(18)]; c.line([(38, 8), (38, 44)], '#5a80a8', 1)
+    elif k == 3: [c.poly(sm([(12+i*20, 12), (24+i*20, 12), (24+i*20, 42), (32+i*20, 52), (28+i*20, 60), (12+i*20, 50)], 5), a) for i, a in enumerate(('#d8262c', '#17171a', '#6ad0c8'))]
+    elif k == 5: c.poly([(24, 8), (52, 8), (64, 30), (56, 34), (58, 82), (18, 82), (20, 34), (12, 30)], '#f4e8e0'); c.poly([(32, 8), (44, 8), (38, 40)], '#d8a8a0'); c.box(18, 42, 40, 5, '#d8a8a0')
+    elif k == 6: c.poly([(12, 30), (64, 30), (66, 62), (42, 62), (38, 48), (34, 62), (10, 62)], '#26304a'); c.box(12, 28, 52, 7, W); c.txt(38, 31.8, 'COTTON', 'mont', 4.6, K)
+    else: c.poly([(14, 26), (62, 26), (64, 60), (40, 60), (38, 46), (36, 60), (12, 60)], '#f07c1e'); [c.oval(20+i*9, 40+i % 2*9, 3.4, 3.4, '#f7dc4a') for i in range(5)]; c.line([(34, 28), (36, 38)], W, 1.4); c.line([(42, 28), (40, 38)], W, 1.4)
+for k in range(8): c = C(76, 88); under(c, k); put('under', c, [38, 44, 4], .52, 1)
+def kid(c, k):
+    A = ('#f7c81e', '#f39ac0', '#6ab0e8', '#6ac05a', '#e8dcc4', '#d8262c')[k]
+    if k in (0, 3): c.poly([(24, 12), (50, 12), (66, 26), (58, 34), (53, 30), (53, 62), (21, 62), (21, 30), (16, 34), (8, 26)], A); c.icon(37, 40, ('pets', 'directions_car')[k > 0], 20, W)
+    elif k in (1, 5): c.poly([(28, 8), (46, 8), (48, 30), (64, 66), (10, 66), (26, 30)], A); c.box(26, 28, 22, 4, W); [c.oval(18+i*9, 54+i % 2*5, 2, 2, W) for i in range(5)]
+    elif k == 2: c.poly([(20, 14), (54, 14), (54, 34), (58, 70), (40, 70), (37, 46), (34, 70), (16, 70), (20, 34)], A); [c.line([(26+i*22, 14), (28+i*18, 4)], A, 4) for i in range(2)]; c.box(28, 22, 18, 12, dark(A, .85), 2)
+    else: c.poly(sm([(24, 14), (32, 10), (42, 10), (50, 14), (62, 26), (54, 33), (51, 30), (51, 50), (44, 60), (30, 60), (23, 50), (23, 30), (20, 33), (12, 26)], 5), A); star(c, 37, 36, 7, '#6ab0a0')
+for k in range(6): c = C(74, 74); kid(c, k); put('kidwear', c, [32, 32, 3], .42, 1)
+def costume(c, k):
+    if k == 0: c.poly(sm([(8, 30), (24, 22), (38, 30), (52, 22), (68, 30), (62, 48), (46, 50), (38, 42), (30, 50), (14, 48)], 6), '#7a4ab8'); [c.oval(38+s*15, 36, 7, 4.4, W) for s in (-1, 1)]; [leaf_(c, 38+s*24, 28, 24, -pi/2+s*.5, a) for s, a in ((-1, '#f2c61e'), (1, '#6ad0c8'))]
+    elif k == 1: c.poly([(12, 56), (10, 22), (24, 40), (38, 14), (52, 40), (66, 22), (64, 56)], '#f2c61e'); c.box(12, 54, 52, 9, '#d8a42a', 1); [c.oval(20+i*18, 58, 3, 3, a) for i, a in enumerate(('#d8262c', '#1c62b8', '#d8262c'))]
+    elif k == 2: c.poly(sm([(8, 46), (24, 40), (30, 18), (46, 18), (52, 40), (68, 46), (56, 56), (20, 56)], 6), '#1b1b1e'); skull(c, 38, 32, 8)
+    elif k == 3: [c.oval(38+cos(i*.7)*21, 34+sin(i*.7)*19, 11, 11, ('#d8262c', '#f07c1e', '#f7dc4a')[i % 3]) for i in range(9)]; c.oval(38, 36, 17, 18, '#f6d3b2'); c.oval(38, 40, 5, 5, '#d8262c'); [c.oval(38+s*7, 32, 2, 3, K) for s in (-1, 1)]; c.line(arcp(38, 42, 9, 8, .3, pi-.3), '#d8262c', 2.4)
+    elif k == 4: c.poly([(38, 4), (56, 54), (20, 54)], '#2a1a5a'); c.oval(38, 55, 32, 7, '#2a1a5a'); c.poly([(22, 48), (54, 48), (56, 54), (20, 54)], '#f07c1e'); star(c, 38, 32, 5, '#f7dc4a')
+    elif k == 5: c.poly(sm([(26, 8), (50, 8), (58, 40), (68, 72), (8, 72), (18, 40)], 5), '#c81e2a'); c.box(28, 6, 20, 5, '#f2c61e', 2); bat(c, 38, 42, 15, K)
+    elif k == 6: c.poly(sm([(20, 16), (38, 8), (56, 16), (62, 50), (54, 70), (46, 40), (30, 40), (22, 70), (14, 50)], 6), '#e8368f'); c.poly(sm([(24, 24), (38, 16), (52, 24), (48, 34), (28, 34)], 5), '#f07ab8')
+    else: c.poly([(24, 8), (30, 14), (46, 14), (52, 8), (56, 30), (50, 44), (58, 72), (18, 72), (26, 44), (20, 30)], '#17171a'); [c.line([(34, 18+i*7), (42, 23+i*7)], '#d8262c', 1.4) for i in range(7)]; [c.line([(42, 18+i*7), (34, 23+i*7)], '#d8262c', 1.4) for i in range(7)]
+for k in range(8): c = C(76, 78); costume(c, k); put('costume', c, [32, 33, 12], .42, 1)
+# ---------------------------------------------------------------- stamps and coins, crystals and cards, irises, flowers in a bunch
+for k in range(8):
+    c = C(84, 60, '#26262b' if k % 2 else '#f4f0e4'); q = random.Random(60+k)
+    if k % 2: [(c.oval(13+i*14.6, 16+j*15, 6, 6, a := mix(('#c8903a', '#c4cad0', '#a8683a')[q.randint(0, 2)], K, q.random()*.2)), c.oval(13+i*14.6, 16+j*15, 4.4, 4.4, dark(a, .82), .8)) for i in range(5) for j in range(3)]
+    else: [(c.box(6+i*19, 5+j*27, 16, 22, W), c.box(7.4+i*19, 6.4+j*27, 13.2, 19.2, a := q.choice(('#c81e2a', '#1c4aa0', '#1f7a4a', '#e07a1e', '#7a4ab8', '#3ab0c8'))), c.icon(14+i*19, 15+j*27, q.choice(('flight', 'local_florist', 'account_balance', 'sailing', 'pets', 'star', 'train')), 10, light(a, .7)), c.txt(14+i*19, 23+j*27, str(q.choice((2, 5, 10, 20, 50))), 'mont', 3.6, W)) for i in range(4) for j in range(2)]
+    put('stamp', c, [28, 20, 2], .26)
+def magic(c, k):
+    if k < 3: a = ('#9a6ad8', '#f0a8c0', '#6ac0d8')[k]; [c.poly([(x, 62), (x+w*.1, 62-h*.75), (x+w*.5, 62-h), (x+w*.9, 62-h*.7), (x+w, 62)], light(a, i*.16)) or c.poly([(x+w*.5, 62-h), (x+w*.9, 62-h*.7), (x+w, 62), (x+w*.5, 62)], dark(a, .75+i*.06)) for i, (x, w, h) in enumerate(((10, 18, 34), (42, 17, 38), (24, 22, 56), (34, 14, 24)))]; c.oval(36, 63, 28, 5, '#5a4a5a')
+    elif k == 3: [(c.poly([(px+x*cos(t)-y*sin(t), py+x*sin(t)+y*cos(t)) for x, y in ((-10, -18), (10, -18), (10, 18), (-10, 18))], '#2a1a5a'), star(c, px, py, 7, '#f2c61e', 8, .4)) for px, py, t in ((20, 42, -.35), (36, 36, 0), (52, 42, .35))]
+    elif k == 4: c.box(10, 58, 52, 5, '#8a5a34', 2); [c.line([(20+i*8, 58), (30+i*8, 20)], '#5a3a2a', 1.6) for i in range(3)]; [c.line(sm([(30+i*8, 20), (26+i*8, 14), (33+i*8, 9), (30+i*8, 3)], 4)[:14], '#b8b8c0', 1.2) for i in range(3)]
+    elif k == 5: c.poly([(20, 66), (52, 66), (46, 54), (26, 54)], '#8a5a34'); c.oval(36, 34, 23, 23, '#8a9ae0'); c.oval(36, 34, 18, 18, '#b8b0f0'); c.oval(28, 26, 6, 5, W); star(c, 42, 42, 5, W, 4, .3)
+    elif k == 6: c.box(14, 12, 44, 54, '#1f3a5a', 3); c.oval(36, 36, 15, 15, '#f2c61e', 2); c.poly(arcp(36, 36, 10, 10, .9, 5.4), '#f2c61e'); c.oval(40, 36, 8, 9, '#1f3a5a')
+    else: c.box(16, 30, 40, 34, '#b8743a', 4); c.oval(36, 30, 20, 6, '#8a4a20'); c.oval(36, 30, 14, 4, '#e8d8b0'); c.line([(56, 20), (38, 32)], '#c8843a', 4)
+for k in range(8): c = C(72, 70); magic(c, k); put('mystic', c, [18, 17.5, 10], .27, 1)
+for a, b, d_ in (('#4a8ad8', '#c8e0f8', '#1c3a6a'), ('#5a9a4a', '#d8e88a', '#2a4a1a'), ('#8a5a24', '#e8b85a', '#3a1f0c'), ('#7a8a9a', '#e4e8f0', '#3a4450'), ('#3aa0a0', '#f0d88a', '#14484a'), ('#a86a2a', '#6ab06a', '#3a2410')):
+    c = C(74, 74, '#0a0a0c'); q = random.Random(a); c.oval(37, 37, 30, 30, d_); [c.line([(37+cos(t)*11, 37+sin(t)*11), (37+cos(t+q.uniform(-.06, .06))*q.uniform(20, 29), 37+sin(t+q.uniform(-.06, .06))*q.uniform(20, 29))], mix(a, b, q.random()), .9) for t in [i*2*pi/150 for i in range(150)]]; c.oval(37, 37, 13, 13, b, 2); c.oval(37, 37, 10.5, 10.5, '#050506'); put('iris', c, [50, 50, 2], .62)
+for i, P_ in enumerate((('#d8262c', '#a81a24'), ('#f7c81e', '#f0a01e'), ('#f39ac0', '#e86aa0'), ('#f4f4f2', '#e8dcc4'), ('#a88ad0', '#7a4ab8'), ('#f07c1e', '#f7c81e'), ('#d8262c', '#f4f4f2'), ('#f0b8a8', '#f8e0d8'))): c = C(72, 92); q = random.Random(80+i); c.poly([(12, 40), (60, 40), (44, 88), (28, 88)], ('#d8c8a8', '#e8e4dc', '#c8d8c8')[i % 3]); [leaf_(c, 36, 48, q.uniform(24, 34), -pi/2+(j-4)*.34, '#4a8a4a') for j in range(9)]; [(c.oval(x := 36+q.uniform(-21, 21), y_ := 28+q.uniform(-16, 14), 7.4, 7, a := q.choice(P_)), c.oval(x, y_, 4.2, 4, dark(a, .85)), c.oval(x, y_, 1.8, 1.8, dark(a, .68))) for _ in range(17)]; c.box(27, 62, 18, 4, '#c81e2a', 1); put('bouquet', c, [32, 41, 26], .54, 1)
+for i, (a, b) in enumerate((('#d8302a', '#f06a4a'), ('#7a5a34', '#5a8a2a'), ('#f0e8dc', '#d8ccb8'), ('#2f4a24', '#4a6a34'), ('#f2d24a', '#f7e48a'), ('#f07c1e', '#f0a04a'), ('#6a2a5a', '#8a4a7a'), ('#5aa03a', '#8ac05a'))): c = C(88, 60); c.box(3, 26, 82, 32, '#b8864a', 2); [c.box(3, 34+j*11, 82, 1.2, '#8a5f2c') for j in range(2)]; c.box(8, 14, 72, 22, '#6a4a24', 2); q = random.Random(90+i); [c.ball(q.uniform(13, 75), q.uniform(10, 30), 6.6, mix(a, b, q.random())) for _ in range(46)]; c.box(3, 34, 82, 24, '#b8864a', 1); [c.box(3, 41+j*8, 82, 1.2, '#8a5f2c') for j in range(2)]; c.box(28, 40, 32, 13, W, 1); c.txt(44, 47, ('עגבניות', 'קיווי', 'פטריות', 'אבוקדו', 'תירס', 'קלמנטינות', 'חצילים', 'תפוחים')[i], 'heebo', 7.6, K, maxw=29); put('crate', c, [40, 27, 34], .40, 1)
+put('blank', C(24, 24, W), [10, 10, 0])
 # ---------------------------------------------------------------- the sheet: rows by height, 3 px of its own edge around every picture
-P, N = 3, 2048; items.sort(key=lambda t: (-t[1].height, -t[1].width)); L_, cells, y = [], {}, 0
-rows_ = []
-for n, im in items:
-    w, h = im.width+2*P, im.height+2*P; r = next((r for r in rows_ if r[2] >= h and r[0]+w <= N and r[2] <= h*(1.55 if y > 420 else 1.3)), None)
+P, N = 3, 2048; L_, cells, y, rows_, by = [], {}, 0, [], dict(items)          # every set lies in one row: the painted fronts step from one picture to the next
+for k in sorted(sets, key=lambda k: (-by[sets[k][0][0]].height, -len(sets[k]))):
+    I_ = [(q[0], by[q[0]]) for q in sets[k]]; w, h = sum(im.width+2*P for _, im in I_), I_[0][1].height+2*P; r = next((r for r in rows_ if r[2] >= h and r[0]+w <= N), None)
     if not r: r = [0, y, h]; rows_.append(r); y += h
-    L_.append((n, im, r[0]+P, r[1]+P)); r[0] += w
+    for n, im in I_: L_.append((n, im, r[0]+P, r[1]+P)); r[0] += im.width+2*P
 H_ = (y+63)//64*64; sheet = Image.new('RGB', (N, H_), (128, 128, 128))
 for n, im, x, y in L_:
     w, h = im.width+2*P, im.height+2*P; big = im.resize((w, h)); big.paste(im, (P, P)); [big.paste(im.crop((0, 0, 1, im.height)), (k, P)) or big.paste(im.crop((im.width-1, 0, im.width, im.height)), (w-1-k, P)) for k in range(P)]

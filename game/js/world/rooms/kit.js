@@ -21,7 +21,7 @@ function bag(g, n, x, y, z, w, h, d) {
   const c = cell(n), o = g.n, N = 3; g.room(16, 54); g.l = S.pic; g.e = 0; g.r = g.g = g.b = 255; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const u = i/N*2-1, v = j/N*2-1, b = (1-u*u)*(1-v*v*v*v), k = 1-.10*(1-u*u)*Math.abs(v); g.v(x+u*w/2*(1-.05*(1-v*v)), y+(v+1)/2*h, z-d*(1-b)*.9*k, u*1.15, v*.5, 1.1, (c[0]+c[2]*i/N)*16, (c[1]+c[3]*(1-j/N))*16); }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = o+j*4+i; g.t(q, q+1, q+5); g.t(q, q+5, q+4); }
 }
-const BOX = /^(cereal|med|small|ebox|shoebox|bar|book|carton|spine)$/;
+const BOX = /^(cereal|med|small|ebox|shoebox|bar|book|carton|spine|lego|comic|manga|game|board|tcg|figure|kidbox|puzzle|perfume|cd|stamp)$/;
 /** one article of the list `kind`: it = [picture, width, height, depth, colour], x = middle, z = its front */
 export function article(m, kind, it, x, y, z, turn = 0) {
   const g = m.g, w = it[1]/200, h = it[2]/100, d = it[3]/100, c = it[4]; if (turn) { g.at(x, 0, z-d/2, turn); article(m, kind, it, 0, y, d/2); g.up(); return; }

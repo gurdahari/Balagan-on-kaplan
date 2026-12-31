@@ -5,6 +5,7 @@ import { PI, calm, other, back, from, bays, run, till, backtill, card, hang, dre
 import { SUB } from '../../../data/rooms.js';
 import { clamp } from '../../core/util.js';
 import { sells, chain } from './brand.js';
+import { logowall } from './kinds_ware.js';
 /** which special kind hides in the name of the shop */
 export const sub = m => { const n = `${m.e.u.he || ''} ${m.e.u.en || ''}`; for (const [q, k] of SUB) if (q.test(n)) return k; return null; };
 /** o = { styles, light, of, wall:[[length, build, weight, stretch]], mid(m, len, i), midLen, midD, window(m, len, s), last:[length, build], rear(m, a, b), behind(m, len), till, more } */
@@ -22,7 +23,7 @@ export function *retail(m, o) {
   if (o.deco !== 0 && m.h > 2.95) for (const q of ['L','R']) if (r() < .5) { m.on(q, zc+(-zc)*.5, 0); K.art(m, Math.floor(r()*10), 0, m.h-.42, 1.0, .5, { spot:false, tag:false }); m.up(); }
   usual(m, opp, { cool:m.h > 2.95 ? 1 : 0, mat:o.mat }); yield; yield* o.extra?.(m, { ...C, xs, xo, zc, tb, start }) || []; if (chain(m)) K.offers(m);
 }
-const shelves = o => (m, len, C) => { if (o.stock) K.backshelf(m, len, { goods:o.stock, wood:C.s.name !== 'clean', col:C.s.name === 'clean' ? '#eceeee' : C.s.wood }); else { m.g.use(C.s.accent, S.satin).box(-len/2, 0, 0, len/2, Math.min(m.h, 2.6), .02, 'z'); if (!m.br) m.text(m.e.u.he || m.e.u.en || '', 0, 1.95, .024, Math.min(.24, 1.6*len/Math.max(6, (m.e.u.he || '').length)), { col:'#ffffff', font:'secular', max:len-.2 }); } };
+const shelves = o => (m, len, C) => { if (o.stock) K.backshelf(m, len, { goods:o.stock, wood:C.s.name !== 'clean', col:C.s.name === 'clean' ? '#eceeee' : C.s.wood }); else { m.g.use(C.s.accent, S.satin).box(-len/2, 0, 0, len/2, Math.min(m.h, 2.6), .02, 'z'); if (m.e.m?.item && !m.br && logowall(m, len, m.e.m)) return; if (!m.br) m.text(m.e.u.he || m.e.u.en || '', 0, 1.95, .024, Math.min(.24, 1.6*len/Math.max(6, (m.e.u.he || '').length)), { col:'#ffffff', font:'secular', max:len-.2 }); } };
 /** low step behind the pane with something on it: put(m, len, height) */
 const podium = (put, h = .30, col) => (m, len, C) => { m.g.use(col || C.s.wood, S.veneer).box(-len/2, 0, .02, len/2, h, .60, 'z'); m.hit(-len/2, 0, 0, len/2, h, .60, 'wood'); m.at(0, h, .30); m.g.goods(true); put(m, len, C); m.g.goods(false); m.up(); };
 const bodies = (m, len) => { const n = Math.max(1, Math.round(len/.85)); for (let i = 0; i < n; i++) K.dummy(m, (i-(n-1)/2)*len/n, 0, (m.r()-.5)*.7, { head:m.r() < .6 }); };
