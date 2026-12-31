@@ -193,10 +193,10 @@ export class Buildings {
   nextWall(P, f, d) { for (let i = 1; i < 4; i++) { const g = P.F[(f.k+d*i+P.F.length)%P.F.length]; if (!g || g === f || g.ri !== 0) return null; if (g.L >= 1.6) return g; } return null; }
   /** places with a front of their own (places.js) get their real width: from the bays of invented shops, then from a doubtful business, which moves to a free bay on another front of the house */
   roomy(P, S) {
-    const doorOf = f => P.door?.f === f && f.cols > 1 ? P.door.c : -1, wOf = z => z.at?.[3] || 1, used = f => f.biz.reduce((s, z) => s+wOf(z), doorOf(f) < 0 ? 0 : 1);
+    const kept = new Set(), doorOf = f => P.door?.f === f && f.cols > 1 ? P.door.c : -1, wOf = z => z.at?.[3] || 1, used = f => f.biz.reduce((s, z) => s+wOf(z), doorOf(f) < 0 ? 0 : 1);
     for (const f of S) for (const z of f.biz) z.pl = PLACES.of(z.he, z.en, z.x, z.z);
-    const out = (z, f) => { const h = S.find(h => h !== f && !h.biz.some(q => q.pl) && used(h) < h.cols); if (!h) return false; f.biz.splice(f.biz.indexOf(z), 1); h.biz.push({ ...z, at:undefined, t:h.L/2 }); return true; }, weak = z => !z.pl && !z.inst && z.c%100 < 60;
-    for (const f of S) for (const z of [...f.biz]) if (z.pl && PLACES.list[z.pl].side) for (const d of [-1, 1]) { const g = this.nextWall(P, f, d); if (g && S.includes(g)) for (const v of g.biz.filter(weak)) out(v, g); }
+    const out = (z, f) => { const h = S.find(h => h !== f && !kept.has(h) && !h.biz.some(q => q.pl) && used(h) < h.cols); if (!h) return false; f.biz.splice(f.biz.indexOf(z), 1); h.biz.push({ ...z, at:undefined, t:h.L/2 }); return true; }, weak = z => !z.pl && !z.inst && z.c%100 < 60;
+    for (const f of S) for (const z of [...f.biz]) if (z.pl && PLACES.list[z.pl].side) for (const d of [-1, 1]) { const g = this.nextWall(P, f, d); if (!g || g.bent || g.L < 2.2) continue; const p = Buildings.on(f, d > 0 ? f.L : 0), q = Buildings.on(g, d > 0 ? 0 : g.L); if (Math.hypot(p[0]-q[0], p[1]-q[1]) > 1.25) continue; if (S.includes(g)) { kept.add(g); for (const v of g.biz.filter(weak)) out(v, g); } break; }
     for (const f of S) {
       if (!f.biz.some(z => z.pl)) continue; const d = doorOf(f), segs = d < 0 ? [[0, f.cols]] : [[0, d], [d+1, f.cols]].filter(s => s[1] > s[0]), of = z => { const c = z.t/f.W; return segs.length > 1 && c > d+.5 ? segs[1] : segs[0]; };
       for (const g of segs) {
