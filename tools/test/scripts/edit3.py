@@ -3,7 +3,7 @@
 import subprocess,wave,numpy as np,sys,os
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))+'/'; F=os.environ.get('FILM','film').rstrip('/')+'/'; O=F+'out/'; A=R+'game/assets/audio/'; SR=48000; FPS=30; BAR=240/104; crf=sys.argv[1] if len(sys.argv)>1 else '20'; out=sys.argv[2] if len(sys.argv)>2 else F+'gta_tel_aviv.mp4'; size=sys.argv[3] if len(sys.argv)>3 else ''
 # scene, first second used, length in bars (or seconds, negative), loudness change in dB
-P=[('s1_gabirol',.2,4,6),('s2_courier',.6,4,3),('s3_center',.6,3,8),('s4_fight',.3,4,6),('s6_sea',.3,4,3),('s7_home',2.6,2,8),('s5_chase',.2,5,3),('s8_crowd',.3,4,2),('s9_end',0,-10.4,1)]
+P=[('s1_gabirol',.2,4,6),('s2_courier',.6,4,3),('s3_center',.5,3.5,8),('s4_fight',.3,3.5,6),('s6_sea',.3,4,3),('s7_home',2.6,2,8),('s5_chase',.2,5,3),('s8_crowd',.3,4,2),('s9_end',0,-10.4,1)]
 CURVE={'s9_end':([0,5.6,7.2,10.4],[1,1,-4,-4])}
 END=32*BAR+2.6   # last note of the song
 def music(lay,at,B):
