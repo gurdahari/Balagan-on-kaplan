@@ -17,6 +17,7 @@ function *eatery(m, o) {
   if (!small) { const deep = z1-zb, both = m.w > BOOTH*2+LANE, taken = rest >= BOOTH+LANE && room, x0 = xs+X*(both && room ? BOOTH : .1), x1 = xo-X*(taken ? BOOTH : .1), w = Math.abs(x1-x0); lane = (x0+x1)/2;
     if (deep > 1.0) { if (both && room) { yield* benches(m, side, z1+.05, zb+.25, B); if (w > LANE*2+1.0) yield* free(m, Math.min(x0, x1)+LANE, Math.max(x0, x1)-LANE, z1, zb+1.0, { table:T, small:w < LANE*2+1.25 }); } else if (!o.corner) { const p = r() < .5; m.put(() => { m.on(side, zb+.55, .30); if (p) K.plant(m, 0, 0, 1.4); else K.crate(m, 0, 0, 0, s.accent); m.up(); }); } } exits(m, w > 1.1 ? lane : xs+X*.62+(both ? X*.8 : 0), { two:w > 2.3, what:r() < .5 ? 'wc' : 'staff' }); }
   const h0 = za, h1 = end; if (h0-h1 > 1.1) hang(m, opp, Math.min(h0, h1)+.1, Math.max(h0, h1)-.1, { posters:o.posters ?? r() < .5, step:b ? 1.7 : 1.25, put:b && ((m, x, i) => K.promo(m, i)) }); usual(m, opp, { cool:m.h > 2.95 ? 1 : 0 }); if (!b && r() < .6 && o.neon) neon(m, opp, clamp((za+end)/2, zb+1, -1), 2.42, m.pick(o.neon), m.pick(['#ff5a8a','#5ad0ff','#ffd05a','#7aff9a'])); if (!b && r() < .4) strings(m, -.6, zb+.6); yield;
+  if (b && small && !room) K.offers(m, 'טעים', '#fff4e6');
   // where one orders at a column: two of them between the door and the counter
   if (b && K.COLUMN.test(b.id) && !small && m.w > 4.2) { const x = xo-X*Math.min(1.9, rest*.45); for (const [z, yaw] of [[-1.75, 0],[-2.35, PI]]) m.put(() => K.kiosk(m, x, z, yaw)); yield; } yield* o.extra?.(m, { side, opp, X, xs, xo, z1, za, end, s, small, lane }) || [];
 }
