@@ -2,6 +2,7 @@
   python3 tools/landmarks/sarona_market.py     -> game/assets/landmarks/sarona_market.pack.json"""
 import time; _t0 = time.time()
 from furn_sarona import *
+from real_shops import stand
 OX, OY, OZ = 258., -62., .05
 M = Model('sarona_market', (OX, OY, OZ), ['sarona_mall', 43128]); R = random.Random(5); pi = math.pi
 P = lambda x, y: (x-OX, OY-y)
@@ -90,12 +91,12 @@ def case(x0, x1, z0, z1, y=.92, h=.40, front='steel', col=STEELW, doors=True):
 SHOPS = []
 def stall_frame(k, he, en, kind, w, d, back, bcol, side, scol, bg, fg, island=False):
     """partitions, back wall, soffit with lights, sign band; registers the shop"""
-    H = 3.2; BK = 'plain' if back is None else 'world'; sd = 'plain' if side is None else 'world'
+    he, en, bg, fg, br = stand(k, he, en, bg, fg); H = 3.2; BK = 'plain' if back is None else 'world'; sd = 'plain' if side is None else 'world'
     gquad(BK, (-w/2, 0, .04), (w/2, 0, .04), (w/2, H, .04), (-w/2, H, .04), bcol, back or 0, .60)
     for s in (-1, 1): M.box(sd, s*w/2-.06, 0, 0, s*w/2+.06, H, d-.55, scol, side or 1, 'xXZ'); M.solid(s*w/2-.06, 0, 0, s*w/2+.06, H, d-.55); M.box('plain', s*w/2-.05, 0, d-.12, s*w/2+.05, H, d-.02, DGREY, 1, 'xXzZ'); M.solid(s*w/2-.05, 0, d-.12, s*w/2+.05, H, d-.02)
     M.box('plain', -w/2-.05, H, 0, w/2+.05, H+.05, d, DGREY, 0, 'y'); M.box('plain', -w/2-.05, H, d-.10, w/2+.05, H+.70, d, calm(bg), 1, 'xXyYzZ'); M.box('plain', -w/2-.06, H+.70, d-.12, w/2+.06, H+.74, d+.03, BRASS if k % 3 else DGREY, 2); M.box('plain', -w/2-.06, H-.04, d-.12, w/2+.06, H, d+.03, BRASS if k % 3 else DGREY, 2); M.solid(-w/2, 0, -.05, w/2, H, .06)
     n = max(2, round(w/1.5)); [M.box('glow', -w/2+w*(i+.5)/n-.30, H-.035, d*.42, -w/2+w*(i+.5)/n+.30, H-.012, d*.42+.05, lin('#fff0d8'), 0, 'yxXzZ') for i in range(n)]
-    p = M.pt((0, H+.35, d+.012)); a = (M.yaw+pi) % math.tau-pi; M.meta.setdefault('signs', []).append(dict(shop=f'm{k:02d}', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=round(min(w-.5, 4.6), 2), h=.50, bg=bg, fg=fg)); register_shop(k, he, en, kind, w, d)
+    p = M.pt((0, H+.35, d+.012)); a = (M.yaw+pi) % math.tau-pi; M.meta.setdefault('signs', []).append(dict(shop=f'm{k:02d}', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=round(min(w-.5, 4.6), 2), h=.50, bg=bg, fg=fg, **br)); register_shop(k, he, en, kind, w, d)
 def calm(c, k=.22): v = lin(c); g = sum(v)/3; return tuple(a+(g-a)*k for a in v)
 def register_shop(k, he, en, kind, w, d, kz=1.45):
     p = M.pt((0, 0, kz)); a = (M.yaw+pi) % math.tau-pi; q = np.array([M.pt((x, y, z)) for x in (-w/2, w/2) for y in (0, 3.9) for z in (0, d)]); M.meta.setdefault('shops', []).append(dict(id=f'm{k:02d}', he=he, en=en, kind=kind, level=0, keeper=[round(p[0], 2), round(p[1], 2), round(p[2], 2), round(a, 3)], door=[round(v, 2) for v in M.pt((0, 0, d+.7))], box=[round(float(v), 2) for v in (*q.min(0), *q.max(0))])); s = f'm{k:02d}'; M.spot('keeper', 0, 0, kz, 0, shop=s); [M.spot('customer', x, 0, d+.55, pi, shop=s) for x in (-w*.24, w*.24)]; SHOPS.append(s)
@@ -192,7 +193,7 @@ def t_donuts(w, d):
     menu(0, 1.5, min(w-1.4, 3.), 1.2); M.box('world', -w/2+.2, 0, .06, w/2-.2, .92, .62, STEELW, 26, 'xXYZ'); M.solid(-w/2, 0, 0, w/2, .92, .62); espresso(M, w/4, .92, .36) if w > 5 else None; lamps(w, d-.55, kind='globe')
 # ---- islands: open on every side, counter ring with stools, steel canopy hanging from the ceiling
 def island(k, he, en, kind, x, y, w, d, bg, fg, front, top, col, stools, inner, lampc=BLACK, lampk='dome', yaw=0.):
-    X, Z = P(x, y); M.group('stalls_'+('w' if x < 252 else 'e')+'i')
+    he, en, bg, fg, br = stand(k, he, en, bg, fg); X, Z = P(x, y); M.group('stalls_'+('w' if x < 252 else 'e')+'i')
     with M.push(X, 0, Z, yaw):
         cw = .60; H = 3.25
         for z0, yw in ((d/2, 0.), (-d/2, pi)):
@@ -206,7 +207,7 @@ def island(k, he, en, kind, x, y, w, d, bg, fg, front, top, col, stools, inner, 
         for sx in (-1, 1): M.box('plain', sx*(w/2-.06)-.04, H, -d/2, sx*(w/2-.06)+.04, H+.56, d/2, calm(bg), 1)
         for i in range(5): u = -w/2+w*(i+.5)/5; M.box('plain', u-.02, H+.02, -d/2, u+.02, H+.07, d/2, DGREY, 1, 'xXy')
         for yw, D in ((0., d/2), (pi, d/2)):
-            with M.push(0, 0, 0, yw): p = M.pt((0, H+.28, D-.06+.052)); a = (M.yaw+pi) % math.tau-pi; M.meta.setdefault('signs', []).append(dict(shop=f'm{k:02d}', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=round(min(w-.6, 4.2), 2), h=.42, bg=bg, fg=fg)); lamps(w-.6, D-.32, H, .85, lampk, lampc)
+            with M.push(0, 0, 0, yw): p = M.pt((0, H+.28, D-.06+.052)); a = (M.yaw+pi) % math.tau-pi; M.meta.setdefault('signs', []).append(dict(shop=f'm{k:02d}', x=round(p[0], 3), y=round(p[1], 3), z=round(p[2], 3), yaw=round(a, 4), w=round(min(w-.6, 4.2), 2), h=.42, bg=bg, fg=fg, **br)); lamps(w-.6, D-.32, H, .85, lampk, lampc)
         register_shop(k, he, en, kind, w, d/2, kz=.3); inner(w, d)
         for yw in stools:
             with M.push(0, 0, 0, yw): hw, D = (w/2, d/2) if abs(math.sin(yw)) < .5 else (d/2, w/2); n = int((2*hw-.6)/.66); [stool(M, -hw+.3+(2*hw-.6)*(i+.5)/n, D+.34, pi, h=.76, col=lin('#7b5638') if lampk != 'globe' else lin('#8a3a30')) for i in range(n)]
@@ -580,10 +581,10 @@ def lobby():
     while more: more = [q for a, b in M.links for p, q in ((a, b), (b, a)) if p in seen and q not in seen]; seen.update(more)
     print('lobby nodes', len(ids), 'not reached', [pts[i-ids[0]] for i in ids if i not in seen]); M.meta['entries'].append(dict(shop='lobby', node=ids[0]))
     b = hall.bounds; M.zone('tower_lobby', b[0], -.3, b[1], b[2], LH, b[3], True, sound='lobby'); M.zone('tower_lobby_front', LOBX[0], DF-.3, 37.2, LOBX[1], 9.2, 45.7, True, sound='lobby'); k = [s_ for s_ in M.spots if s_['kind'] == 'keeper' and s_.get('shop') == 'lobby'][0]
-    M.meta['shops'].append(dict(id='lobby', he='מגדל ברוש', en='Cypress Tower', kind='lobby', level=0, keeper=[k['x'], k['y'], k['z'], k['yaw']], door=[10.64, round(F0+DF, 2), 45.84], box=[-12, round(F0, 2), 16.2, 19.2, round(F0+LH, 2), 45.9])); M.pop()
+    M.meta['shops'].append(dict(id='lobby', he='מגדלי שרונה', en='Sarona Towers', kind='lobby', level=0, keeper=[k['x'], k['y'], k['z'], k['yaw']], door=[10.64, round(F0+DF, 2), 45.84], box=[-12, round(F0, 2), 16.2, 19.2, round(F0+LH, 2), 45.9])); M.pop()
 if __name__ == '__main__':
     for g in ('wn', 'ws', 'en', 'es', 'wi', 'ei'): M.group('stalls_'+g, indoor=.98, far=300., cast=False)
-    hall(); stalls(); M.meta.setdefault('shops', []).insert(0, dict(id='market', he='שוק הרימון', en='Pomegranate Market', kind='market', level=0, keeper=None, door=[round(v, 2) for v in (*P(252.5, -25.2)[:1], 0, P(0, -25.2)[1])], box=[round(v, 2) for v in (HALL.bounds[0], 0, HALL.bounds[1], HALL.bounds[2], HC, HALL.bounds[3])]))
+    hall(); stalls(); M.meta.setdefault('shops', []).insert(0, dict(id='market', he='שרונה מרקט', en='Sarona Market', kind='market', level=0, keeper=None, door=[round(v, 2) for v in (*P(252.5, -25.2)[:1], 0, P(0, -25.2)[1])], box=[round(v, 2) for v in (HALL.bounds[0], 0, HALL.bounds[1], HALL.bounds[2], HC, HALL.bounds[3])]))
     b = HALL.bounds; M.zone('sarona_market', b[0], -.3, b[1], b[2], HC, b[3], True, sound='market'); entrance(252.5, -25.25, pi, 9.0, True); entrance(233.75, -52.1, -pi/2, 8.6, False); podium(); walkgraph(); lobby(); c = {}
     for (g, k), q in M.parts.items(): c[g] = c.get(g, 0)+len(q.I)//3
     print(c); M.write(); index_add('sarona_market'); print('%.1f s' % (time.time()-_t0))

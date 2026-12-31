@@ -1,5 +1,5 @@
-"""Which real business stands behind which front of the Azrieli mall: list of the centre of 30 Dec 2026 (tools/map/malls.tsv), floors as there as far as the model has them.
-Where a shop lies within its floor is not known, so the kind of the room decides. b(id) = a row of tools/map/brands.tsv (mark, colours, floor and walls come from there), n(...) = a name in letters.
+"""Which real business stands behind which front of the Azrieli mall and of Sarona Market: lists of the centres of 30 Dec 2026 (tools/map/malls.tsv), floors as there as far as the model has them.
+Where a shop lies within its floor or its hall is not known, so the kind of the room decides. b(id) = a row of tools/map/brands.tsv (mark, colours, floor and walls come from there), n(...) = a name in letters.
 The second argument changes the kind of the unit (shops.py); shutters and hoardings became windows and food counters, for the real mall is let."""
 import csv, json, os
 _D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'map'); _T = os.path.join(_D, '..', '..', 'game', 'assets', 'tex')
@@ -39,3 +39,14 @@ def real(T, id, he, en, kind, o):
     if k in ('display', 'stall', 'fashion', 'tech', 'cafe', 'cosmetics', 'shoes'): o['bg'], o['fg'] = x['board'], x['ink']
     if k in ('display', 'stall'): o['accent'] = x['accent'] or (x['board'] if sum(int(x['board'][i:i+2], 16) for i in (1, 3, 5)) < 700 else x['ink'])
     return t['he'], t['en'], k, o
+# stalls of Sarona Market: number, names, board, letters. Colours are ours where no brand row is named; what sells flowers and kitchen things there is not known: a plain word.
+MARKET = {1: n('נוי השדה', 'Noy HaSade', '#2f7a35', W), 2: n('באשר', 'Basher', '#efe6d0', '#3a2c20'), 3: n('לאה צרפתי', 'Lea Tzarfati', '#4d5a2e', '#f0ead0'), 4: n('פישופ', 'FISHOP', '#24485a', '#eef4f4'), 5: n('מיטמן', 'MeatMan', '#17181a', '#f2e2cc'), 6: n("לה פורמז'רי", 'La Fromagerie', '#f0d27a', '#3a2418'),
+    7: n('פרחים', 'Flowers', '#e9e2d6', '#3f5a42'), 8: n('סופט קוקי', 'Soft Cookie', '#c9737f', '#fff6ee'), 9: n("ג'ורנו בייקרי", 'Jorno Bakery', '#e8dcc2', '#5a3a22'), 10: n('מקס ברנר', 'MAX BRENNER', '#3a241a', '#f2e6d0'), 11: n('עולם הממתקים', 'World of Sweets', '#d9147c', W), 12: n('מזרח ומערב', 'Mizrah uMaarav', '#7a3a22', '#f3dca8'),
+    13: n('מזרח ומערב', 'Mizrah uMaarav', '#7a3a22', '#f3dca8'), 14: n('ניצת הדובדבן', 'Nitzat HaDuvdevan', W, '#3b7a2a'), 15: n('פלה דה תה', 'Palais des Thés', '#1c2f33', '#f0e8d0'), 16: n('כלי מטבח', 'Kitchen', '#33454f', '#f3ede0'), 17: n('יין בשוק', 'Yain BaShuk', '#4a1c2a', '#f0dcc0'), 18: n('פסטה פיורי', 'Pasta Fiori', '#2f5a48', '#f6ecd2'),
+    19: n('ווק טו ווק', 'Wok to Wok', '#8f2a22', '#fbeed2'), 20: b('hummuseliyahu'), 21: n('פיתה בסטה', 'Pita Basta', '#d9a02a', '#2f2a22'), 22: n('מיטבר', 'MEAT BAR', '#26282a', '#f0b04a'), 23: n('פיצה הר סיני', 'Pizza Har Sinai', '#8a2f24', '#f6e6c4'), 24: n("אוג'ק דונר", 'Ojak Doner', '#c8662a', '#fff2d8'), 25: n('בורקס הבולגרי', 'Bourekas HaBulgari', '#b8842f', '#fff6e2'),
+    26: n('אוטלו', 'Otello Gelato', '#17181a', '#fffaf0'), 27: n('B-fresh', 'B-fresh', '#e08a2a', '#fff8e6'), 28: n('מיקסי', 'MIXI', '#5c7a3a', '#f8f4e0'), 29: n('בירה בשוק', 'Beer BaShuk', '#2a2a28', '#e6b85a'), 30: b('arcaffe'), 31: n('טומו', 'TOMO', '#1f2a30', '#f2efe6'), 32: n('פישבר', 'FISHBAR', '#2f4f5a', '#eef4f4'), 33: n('מידלבר', 'MIDDLE BAR', '#2a2f2c', '#f0dca8'), 34: n('אלוהה', 'ALOHA', '#e8743b', W)}
+def stand(k, he, en, bg, fg):
+    """names, colours and mark of stall k of the market"""
+    t = MARKET.get(k)
+    if not t: return he, en, bg, fg, {}
+    r = ROW.get(t['id']) if t['id'] else t; return t['he'], t['en'], r['board'], r['ink'], dict(brand=t['id']) if t['id'] else {}
