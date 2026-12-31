@@ -18,7 +18,7 @@
 | Mac עם שבב Apple (M1 ומעלה), macOS 13 ומעלה | [GTA-TEL-AVIV-Mac-Apple.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg) | @ARM@ MB |
 | Mac עם מעבד Intel, macOS 13 ומעלה | [GTA-TEL-AVIV-Mac-Intel.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg) | @X64@ MB |
 
-- בהפעלה הראשונה המשחק עצמו יורד, עוד כ-130 MB. אחר כך משחקים גם בלי אינטרנט, וכשיש חיבור המשחק מתעדכן לבד.
+- בהפעלה הראשונה המשחק עצמו יורד, עוד כ-140 MB. אחר כך משחקים גם בלי אינטרנט, וכשיש חיבור המשחק מתעדכן לבד.
 - **Windows** מזהיר, כי לתוכנה אין חתימה בתשלום: אם הדפדפן שואל, לשמור את הקובץ (Keep), ואחרי הפתיחה לבחור "מידע נוסף" (More info) ואז "הפעל בכל זאת" (Run anyway).
 - **Mac:** לפתוח את הקובץ, לגרור את המשחק אל Applications ולהפעיל משם. אם הפתיחה נחסמת: הגדרות המערכת (System Settings), פרטיות ואבטחה (Privacy & Security), ושם לאשר פתיחה בכל זאת (Open Anyway).
 
@@ -44,7 +44,7 @@ A computer with a current Chrome, Edge or Firefox is best. Phones and tablets ha
 | Mac with an Apple chip (M1 or newer), macOS 13 or newer | [GTA-TEL-AVIV-Mac-Apple.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Apple.dmg) | @ARM@ MB |
 | Mac with an Intel processor, macOS 13 or newer | [GTA-TEL-AVIV-Mac-Intel.dmg](https://github.com/gurdahari/gta-tel-aviv/raw/downloads/GTA-TEL-AVIV-Mac-Intel.dmg) | @X64@ MB |
 
-- The first start loads the game itself, about 130 MB more. After that it plays without internet, and renews itself when there is a connection.
+- The first start loads the game itself, about 140 MB more. After that it plays without internet, and renews itself when there is a connection.
 - **Windows** warns, because the program has no paid signature: if the browser asks, choose "Keep", and after opening the file "More info", then "Run anyway".
 - **Mac:** open the file, drag the game to Applications and start it there. If it is blocked: System Settings, Privacy & Security, "Open Anyway".
 

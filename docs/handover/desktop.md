@@ -1,6 +1,6 @@
 # Programs for Windows and Mac
 
-Since 31 Dec 2026 there are two kinds. **Small (`lite`, what people download):** only the program, it loads the game from the open site https://gurdahari.github.io/gta-tel-aviv/ at the first start (about 130 MB), afterwards it runs without internet and renews itself. **Full:** the game inside, never asks the network. Both have the same `main.cjs`; a folder `game` beside it makes the difference.
+Since 31 Dec 2026 there are two kinds. **Small (`lite`, what people download):** only the program, it loads the game from the open site https://gurdahari.github.io/gta-tel-aviv/ at the first start (about 140 MB), afterwards it runs without internet and renews itself. **Full:** the game inside, never asks the network. Both have the same `main.cjs`; a folder `game` beside it makes the difference.
 
 Files in `tools/desktop/`: `main.cjs` the program around the game, `load.cjs` loads, checks and renews the game files, `load/index.html` the page of the first start, `installer.nsi` the Windows installer, `build.mjs` makes everything, `site.mjs` + `test.mjs` the proof, `icon.svg` + `icon.mjs`. And `tools/publish/files.py`: the list `files.json` for the site.
 
