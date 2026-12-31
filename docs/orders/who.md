@@ -1,3 +1,20 @@
+# 31 Dec, 04:52 UTC: who is at work (12 helpers; the owner's limit: at most fifteen jobs at once, browsers of main included)
+| post | port | order |
+|---|---|---|
+| today | 8822 | register of real places, logos (tools/signs/logos.tsv) |
+| center | 8825 | Dizengoff Center after its own list: goods, fronts |
+| look | 8807 | builder of fronts (world/places.js), fifteen kinds of ordinary fronts |
+| gabirol | 8831 | known places of Ibn Gabirol, data/places/gabirol.js, GDB first |
+| dizengoff | 8832 | known places of Dizengoff and west, data/places/dizengoff.js |
+| east | 8833 | known places Sarona, Carlebach, Rothschild, Habima, data/places/east.js |
+| arcade | 8834 | colonnades of Ibn Gabirol (buildings.js, facades.js) |
+| rooms | 8818 | feet of people, happenings, then insides of the known places |
+| people | 8803 | faces, hair, beards |
+| missions | 8810 | courier in a row, sofa, parking, influencer |
+| town | 8820 | couriers in traffic, pushing cars, rush hour |
+| city | 8805 | sea strip ready to join |
+things has finished, its post is free. Waiting for a place: combat, pulse, sound, indoor, ride, speed, voices, sea.
+
 # Who is at work (30 Dec, 23:10; the owner's limit: at most fifteen jobs at the same time, helpers and browsers together)
 **At work (12):** today, look, things, people, missions, center, pulse, combat, rooms, city, town, talk2 (and `main`). Test browsers: 2 for the helpers (`slot web`; a third one is lent when main does not need it), 1 for main.
 **Next, as soon as somebody has finished (in this order):** sound (murmur of crowds, cafe and mall from real voices), indoor (restaurants: book, sit, order with the real menus), ride (locks, thieves), speed (weak Windows computer), voices (only when the owner has agreed to more credits).
