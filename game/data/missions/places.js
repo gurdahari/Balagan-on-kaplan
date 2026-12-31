@@ -27,4 +27,6 @@ export const PLACES = {
 export const SETS = [
   { at:[-105,-48.3], r:190, things:[{ thing:'kiosk', at:[-105,-48.3,PI], solid:[1.7,1.3,1.05] }] },
   { at:[-298,243], r:150, things:[{ thing:'speaker', at:[-296,240.6,PI*.9], solid:[.36,.6,.36] }, { thing:'speaker', at:[-294.9,240.9,PI*1.1], solid:[.36,.6,.36] }, { thing:'generator', at:[-300.6,240.2,.4], solid:[.8,.55,.45] }] },
+  // the living room without walls that Mika left on the boulevard: whoever walks by sits down on it (need = the mission that has to be finished; bench = the people of the street may use it)
+  { at:[-849.8,-27.0], r:150, need:'sofa', things:[{ thing:'sofa', at:[-849.793,-27.03,-.5528], solid:[.98,.4,.42] }, { thing:'lamp', at:[-848.411,-26.412,-.5528] }], bench:{ x:-849.835, z:-26.962, y:0, yaw:-.5528 } },
 ];
