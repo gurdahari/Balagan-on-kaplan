@@ -124,13 +124,17 @@ export class Pool {
     let g = 0, l = 0, c = 0; for (const h of this.blocks) { const G = h.gs.length, C = h.cg.length-1; this.gc.set(h.gc, g); this.gb.set(h.gb, g); this.gk.set(h.gk, g); this.ga.set(h.ga, g*2); this.top.set(h.top, g); this.lb.set(h.lb, l*6); this.cb.set(h.cb, c*6); for (let i = 0; i < G; i++) { this.gs[g+i] = h.gs[i]+h.i0; this.gl[g+i] = h.gl[i]+l; } for (let i = 0; i < C; i++) { this.cg[c+i] = h.cg[i]+g; this.cl[c+i] = h.cl[i]+l; } g += G; l += h.lb.length/6; c += C; } if (nc) { this.cg[nc] = ng; this.cl[nc] = nl; } for (let i = 0; i < nc; i++) this.ord[i] = i;
   }
   /** fills the list of pieces for pass k: 0 picture, 1..3 sun maps, -1 everything */
-  pick(k, cam) { if (this.stale) this.join(); if (k < 0) { let n = 0; for (const h of this.blocks) n = piece(h.i0, h.ni, n); return n; } return k ? this.sun(k-1, cam) : this.view(cam); }
+  pick(k, cam) { if (this.stale) this.join(); if (k < 0 && cam.down) return this.below(cam); if (k < 0) { let n = 0; for (const h of this.blocks) n = piece(h.i0, h.ni, n); return n; } return k ? this.sun(k-1, cam) : this.view(cam); }
   /** a sun map: everything that stands in its square and throws a shadow */
   sun(k, cam) {
     const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, see, nc } = this; let n = 0, any = 0; for (const c of cls) any |= c.sun[k]; if (!any) return 0; const e = cam.matrixWorld.elements, sx = e[8], sz = e[10];
     for (let c = 0; c < nc; c++) { if (!lies(cam, cb, c*6)) continue; for (let l = cl[c]; l < cl[c+1]; l++) see[l] = lies(cam, lb, l*6) ? 1 : 0;
       for (let g = cg[c]; g < cg[c+1]; g++) { const o = cls[gk[g]], w = o.sun[k]; if (!w || o.on === false || !see[gl[g]]) continue; const b = gb[g]; if (b < 8 || b > 11) { if (w === 3) continue; const q = (b > 11 ? b-12 : b)*2, s = w === 1 ? 1 : -1; if (s*(sx*NX[q]+sz*NZ[q]) <= 0 && s*(sx*NX[q+1]+sz*NZ[q+1]) <= 0) continue; } else if (b === 9 ? w === 1 : b === 10 ? w === 3 : w !== 1) continue; n = piece(gs[g], gc[g], n); } }
     return n;
+  }
+  /** for a camera with `down` that looks straight down (world/grass.js): everything in its square but the walls */
+  below(cam) {
+    const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, see, nc } = this; let n = 0; for (let c = 0; c < nc; c++) { if (!lies(cam, cb, c*6)) continue; for (let l = cl[c]; l < cl[c+1]; l++) see[l] = lies(cam, lb, l*6) ? 1 : 0; for (let g = cg[c]; g < cg[c+1]; g++) if (see[gl[g]] && cls[gk[g]].on !== false && (gb[g] === 8 || gb[g] === 10 || gb[g] === 11)) n = piece(gs[g], gc[g], n); } return n;
   }
   view(cam) {
     const { cls, cb, lb, cg, cl, gs, gc, gl, gb, gk, ga, top, see, ord, d, nc } = this, s = sight; s.look(cam); const { x, y, z } = s; let n = 0, mf = 0; for (const c of cls) mf = Math.max(mf, c.far*this.reach);

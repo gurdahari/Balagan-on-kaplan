@@ -4,6 +4,7 @@ import { THREE, U, Q, std, lit, Geo, GLSL_PARS } from '../render/shared.js';
 import { Pool } from '../render/multi.js';
 import { hash } from '../core/util.js';
 import { WAY } from '../../data/home.js';
+import { LAWN } from './grass.js';
 const ONE = [[0, 1]];
 const CH = 256, SIDE = 256;                                                  // render chunk, side of a quarter in metres
 export const ORIGIN = 0;
@@ -18,7 +19,7 @@ export function worldMaterial(tex, opt = {}) {
       w4=instanceMatrix*w4; wn=mat3(instanceMatrix)*wn;
      #endif
      vW=(modelMatrix*w4).xyz; vWn=normalize(mat3(modelMatrix)*wn); } ${opt.uvLocal ? 'vUvL=uv;' : ''}`,
-    fs:`uniform mediump sampler2DArray mC,mN; uniform sampler2D mRd; uniform float mS[32]; flat varying int vL; varying vec3 vW; varying vec3 vWn; vec4 gNm; vec3 gT,gB; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}
+    fs:`${LAWN} uniform mediump sampler2DArray mC,mN; uniform sampler2D mRd; uniform float mS[32]; flat varying int vL; varying vec3 vW; varying vec3 vWn; vec4 gNm; vec3 gT,gB; ${opt.uvLocal ? 'varying vec2 vUvL;' : ''}
      vec2 wuv(out vec3 T,out vec3 B){ vec3 a=abs(vWn); 
       #ifdef UVL
        vec3 dp1=dFdx(vW),dp2=dFdy(vW); vec2 d1=dFdx(vUvL),d2=dFdy(vUvL); vec3 q2=cross(dp2,vWn),q1=cross(vWn,dp1); T=normalize(q2*d1.x+q1*d2.x+vec3(1e-6,0.,0.)); B=normalize(q2*d1.y+q1*d2.y+vec3(0.,1e-6,0.)); return vUvL;
@@ -30,10 +31,13 @@ export function worldMaterial(tex, opt = {}) {
       if(L<8||L==19||L==32){ vec2 u2=mat2(.788,-.616,.616,.788)*uvw*s*.37+.37; vec3 c2=texture(mC,vec3(u2,float(L))).rgb; if(L<2||L>4) c.rgb=mix(c.rgb,c2,.42+.2*far); }
       if(vW.y<-19.4) c.rgb*=mix(.56,1.,smoothstep(-19.95,-19.45,vW.y));      // wet sand
       if(L==0||L==1){ c.rgb*=vec3(1.42,1.38,1.32); float w=smoothstep(.52,.75,fbm(uvw*.11+7.)); c.rgb*=mix(1.,.80,w)*(.90+.26*ma); c.rgb=mix(c.rgb,c.rgb*vec3(1.05,1.02,.97),mb); }
-      else if(L==6){ float g=dot(c.rgb,vec3(.3,.59,.11)); float dry=smoothstep(.38,.72,fbm(uvw*.075+11.)); c.rgb=mix(c.rgb,g*mix(vec3(1.02,1.16,.52),vec3(1.42,1.20,.66),dry),.62)*(1.12+.30*ma); }
+      else if(L==6){ float g=dot(c.rgb,vec3(.3,.59,.11)); vec4 lw=lawn(uvw); c.rgb=mix(c.rgb*1.25,g*lw.rgb*1.22,.80); c.rgb=mix(c.rgb,vec3(.27,.215,.145)*(.55+4.2*g),lw.w*.72); }
       else if(vWn.y>.5&&L<8) c.rgb*=.86+.28*ma-.06*smoothstep(.6,.85,mb);
+      else if(L==11){ /* roof tiles: every few tiles another firing; soot, lichen and rain run down the slope */ vec2 sd=normalize(vWn.xz+1e-4),sq=vec2(dot(vW.xz,vec2(-sd.y,sd.x)),vW.y); float g=dot(c.rgb,vec3(.3,.59,.11)),t1=vnoise(sq*vec2(3.6,4.4)),t2=vnoise(sq*vec2(1.05,1.7)+9.),run=fbm(vec2(sq.x*.85,sq.y*.42)+3.); c.rgb=mix(c.rgb,g*vec3(1.24,.95,.78),.42)*(.52+.30*t1+.24*t2+.26*ma); c.rgb=mix(c.rgb,g*vec3(.60,.59,.53),smoothstep(.46,.74,run)*.62); }
       else if(L==8) c.rgb*=.80+.34*fbm(vec2(uvw.x*.25,uvw.y*.07))-.10*smoothstep(.55,.8,vnoise(vec2(uvw.x*2.1,uvw.y*.12)));
       #ifndef INDOOR
+       if(abs(vWn.y)<.5&&L<62&&L!=0){ // outer walls: rain has run down them, the foot is splashed, no two metres have quite the same colour
+        float hg=vW.y-terH(vW.xz),st=vnoise(vec2(uvw.x*2.3,uvw.y*.13))*.6+vnoise(vec2(uvw.x*.62+4.,uvw.y*.10))*.4,sp=smoothstep(1.5+.8*mb,.0,hg)*step(-.8,hg); c.rgb*=(.80+.18*ma+.12*mb)*(1.-.22*smoothstep(.50,.86,st)); c.rgb=mix(c.rgb,c.rgb*vec3(.66,.60,.52),sp*.62); }
        if(vWn.y>.7&&(L<5||L==64)){ // repairs, cracks, lids, oil on the street; other stones, gum and stains on the pavement. The picture lies along the streets: near the sea they follow the shore
         vec2 rq=(uvw.x<-1000.?mat2(.9519,-.3065,.3065,.9519):mat2(.9976,-.0699,.0699,.9976))*uvw*.025; vec3 rd=texture(mRd,rq).rgb;
         if(L<2){ c.rgb*=rd.r*2.06; float sm=rd.g-.5; n.b=clamp(n.b-sm*1.15,.12,1.); n.rg=mix(n.rg,vec2(.5),smoothstep(.10,.30,sm)); } else c.rgb*=mix(1.,rd.b*2.,L==64?.75:.9); }

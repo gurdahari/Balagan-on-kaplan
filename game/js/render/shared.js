@@ -6,7 +6,7 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z), one = new THREE.DataTexture(
 const dt = new THREE.DepthTexture(1, 1); dt.compareFunction = THREE.LessEqualCompare;
 export const U = {
   uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)}, uRoomK:{value:1},
-  uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uGround:{value:v3(.32,.29,.25)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
+  uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uHaze:{value:1.15}, uGround:{value:v3(.205,.190,.170)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
   uAO:{value:one}, uLight:{value:zero}, uMapR:{value:new THREE.Vector4(-1440,-1310,1/2700,1/2270)}, uLampK:{value:0}, uTer:{value:zero}, uTerM:{value:new THREE.Vector4(0,0,0,0)},
   csm0:{value:dt}, csm1:{value:dt}, csm2:{value:dt}, csmM:{value:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]}, csmT:{value:v3(1/2048,1/2048,1/2048)}, csmB:{value:v3(.02,.08,.4)}, uCam:{value:v3(0,0,0)}, uRes:{value:new THREE.Vector2(1,1)},
 };
@@ -21,7 +21,7 @@ export const GRADE = /* glsl */`uniform sampler2D tLu; uniform vec4 uEye,uG,uG2;
 export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true, crisp:false, fine:1 };   // crisp = letters are drawn on the finished picture, at its full size; set by the quality preset before materials compile
 const C = THREE.ShaderChunk;
 const BASE = /* glsl */`
-uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK,uRoomK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
+uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uHaze,uLampK,uRoomK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
 float terH(vec2 xz){return texture2D(uTer,vec2(xz.x-uTerM.x,-xz.y-uTerM.y)*uTerM.zw).r;}
 #ifndef HASHES
 #define HASHES
@@ -56,7 +56,7 @@ float csmShadow(vec3 wp,vec3 n){
 `, FOG = /* glsl */`
 vec3 fogApply(vec3 col,vec3 wp){
   vec3 d=wp-cameraPosition; float l=length(d); vec3 v=d/max(l,.01); float hh=max(cameraPosition.y,0.);
-  float k=uFogH*v.y; float f=uFogD*l*exp(-uFogH*hh)*(abs(k*l)>1e-3?(1.-exp(-k*l))/(k*l):1.); f=1.-exp(-f-pow(l*uFogD*.55,2.));
+  float k=uFogH*v.y; float f=uFogD*l*exp(-uFogH*hh)*(abs(k*l)>1e-3?(1.-exp(-k*l))/(k*l):1.); f=1.-exp(-f-l*uFogD*uHaze*exp(-hh*.0006)-pow(l*uFogD*.55,2.));
   float s=pow(clamp(dot(v,uSun),0.,1.),6.); return mix(col,mix(uFogCol,uFogSun,s),clamp(f,0.,1.));
 }
 `;
