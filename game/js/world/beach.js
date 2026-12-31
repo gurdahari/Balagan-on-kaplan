@@ -5,7 +5,7 @@ import { loadBitmap, hash } from '../core/util.js';
 import { worldMaterial } from './ground.js';
 import { Signs } from './signs.js';
 import { KIT, SHAPES, REACH, SOLID } from './beachkit.js';
-import { THINGS, DECKS, SAILS, TENTS, SEATS, BEDS, EDGE, WALK, RINGS, RAILS, BEACHES, uv2map } from '../../data/beach.js';
+import { THINGS, DECKS, SAILS, TENTS, SEATS, KITCHENS, BEDS, EDGE, WALK, RINGS, RAILS, BEACHES, uv2map, map2uv } from '../../data/beach.js';
 const DG = Math.PI/180, UP = .14, AXIS = Math.atan2(-.30650, .95186), PL = 62, CO = 8, ME = 26, WD = 12, WO = 30, CV = 23, GL = 63, PV = 2;
 const DARK = [.055,.058,.062], ANTH = [.13,.135,.14], GREY = [.46,.48,.49], TEAK = [.55,.36,.21], CREAM = [.80,.76,.68], W1 = [1,1,1];
 /** a point of the strip in the game: [x, z] */
@@ -15,12 +15,16 @@ export const yawOf = a => { const c = -Math.cos(a*DG), s = Math.sin(a*DG); retur
 const NB = [[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]];
 const edge = v => { let i = 1; while (i < EDGE.length-1 && EDGE[i][0] < v) i++; const a = EDGE[i-1], b = EDGE[i], t = Math.max(0, Math.min(1, (v-a[0])/(b[0]-a[0]))); return a[1]+(b[1]-a[1])*t; };
 const inside = (r, u, v) => { let c = false; for (let i = 0, j = r.length-1; i < r.length; j = i++) if ((r[i][1] > v) !== (r[j][1] > v) && u < (r[j][0]-r[i][0])*(v-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c = !c; return c; };
+const LAID = new Map(), DOOR = -1.5; // number of a restaurant -> its tables that dining.js lays; place of the door in the front of a kitchen
 /** everything that stands alone: kind -> [{ x, z, u, v, yaw, vv: shape, c: colour }]; share = how many of the loungers are out, 0..1 */
 export function layout(share = 1) {
   const L = {}; let n = 0; const put = (k, u, v, a = 0, q = 0, c) => { const [x, z] = at(u, v), t = { x, z, u, v, yaw:yawOf(a), vv:q, c, i:n++ }; (L[k] ||= []).push(t); return t; }, grid = (u, v, nu, nv, rot, su, f) => { const c = Math.cos(rot*DG), s = Math.sin(rot*DG); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = (i-(nu-1)/2)*su, b = (j-(nv-1)/2)*su; f(u+a*c-b*s, v+a*s+b*c, i, j); } };
   for (const k in THINGS) for (const t of THINGS[k]) { put(k, t[0], t[1], t[2] || 0, k === 'flag' ? 0 : t[3] || 0); if (k === 'flag') put('cloth', t[0], t[1], 200, 0, [.90,.90,.88]).up = 8.9; }
-  for (const [u, v, nu, nv, rot, s, c] of TENTS) grid(u, v, nu, nv, rot, s, (a, b, i, j) => { put('tent', a, b, -rot, 0, c); put('table', a, b, -rot, 0, [.42,.30,.19]); for (const [e, f, w] of [[-.62,0,180],[.62,0,0],[0,.62,-90],[0,-.62,90]]) if (hash(n, 3) < .8) put('chair', a+e, b+f, w+hash(n, 4)*24-12, 0, [.62,.58,.50]); });
-  for (const [u, v, nu, nv, s, c, stripe, w] of SEATS) grid(u, v, nu, nv, hash(nu, nv)*8-4, s, (a, b, i, j) => { a += hash(n, 5)*.8-.4; b += hash(n, 6)*.8-.4; put('para', a, b, 0, stripe, c); put('table', a+.35, b, hash(n, 7)*60, 0, w); for (let k = 0; k < 3; k++) { const e = k*2.1+hash(n, 8); if (hash(n, 9) < .85) put('chair', a+.35+Math.cos(e)*.78, b+Math.sin(e)*.78, Math.atan2(-Math.sin(e), Math.cos(e))/DG, 0, w); } });
+  // tables under the parasols: the nearest to the kitchen of their restaurant are laid and served (dining.js), at the others there is only the furniture
+  const cand = KITCHENS.map(() => []), spot = (g, i, t, f) => { const k = KITCHENS.findIndex(q => q[g].includes(i)); if (k < 0) f(); else cand[k].push({ ...t, i:n++, f }); };
+  TENTS.forEach(([u, v, nu, nv, rot, s, c], g) => grid(u, v, nu, nv, rot, s, (a, b) => { put('tent', a, b, -rot, 0, c); spot('t', g, { u:a, v:b, a:-rot, par:1, col:0 }, () => { put('table', a, b, -rot, 0, [.42,.30,.19]); for (const [e, f, w] of [[-.62,0,180],[.62,0,0],[0,.62,-90],[0,-.62,90]]) if (hash(n, 3) < .8) put('chair', a+e, b+f, w+hash(n, 4)*24-12, 0, [.62,.58,.50]); }); }));
+  SEATS.forEach(([u, v, nu, nv, s, c, stripe, w], g) => grid(u, v, nu, nv, hash(nu, nv)*8-4, s, (a, b) => { a += hash(n, 5)*.8-.4; b += hash(n, 6)*.8-.4; put('para', a, b, 0, stripe, c); const r = hash(n, 7)*60; spot('s', g, { u:a+.42, v:b, a:r, par:0, col:w }, () => { put('table', a+.35, b, r, 0, w); for (let k = 0; k < 3; k++) { const e = k*2.1+hash(n, 8); if (hash(n, 9) < .85) put('chair', a+.35+Math.cos(e)*.78, b+Math.sin(e)*.78, Math.atan2(-Math.sin(e), Math.cos(e))/DG, 0, w); } }); }));
+  KITCHENS.forEach((K, k) => { const [u, v] = K.at, C = cand[k].sort((a, b) => (a.u-u)**2+(a.v-v)**2-(b.u-u)**2-(b.v-v)**2); LAID.set(K.id, C.slice(0, K.n).map(t => { const [x, z] = at(t.u, t.v); return { x, z, yaw:yawOf(t.a), par:t.par, col:t.col, i:t.i }; })); for (const t of C.slice(K.n)) t.f(); });
   for (const [u0, u1, v0, v1, du, dv, c, w] of BEDS) for (let u = u0, k = 0; u <= u1; u += du) for (let v = v0; v <= v1; v += dv, k++) { const s = share < 1 ? w*share*1.6 : 1; if (hash(k*7+Math.round(v0), 21) > s) continue; const e = (v-v0)/(v1-v0)*0; put('bed', u+e, v-.42, 0, 0); if (hash(k, 22) < .85) put('bed', u+e, v+.42, 0, 0); if (hash(k, 23) < .62) put('para', u-.55, v, 0, hash(k, 24) < .8 ? 0 : 2, c); }
   return L;
 }
@@ -41,6 +45,15 @@ export class Build {
       Q(p, q, g, g+1.35, [.50,.36,.24], WD); Q(p, q, g+1.35, top-.75, DARK, GL); Q(p, q, top-.75, top-.34, ANTH, PL); for (let k = 0; k <= m; k++) { const t = k/m, c = [p[0]+(q[0]-p[0])*t+nu*.04, p[1]+(q[1]-p[1])*t+nv*.04], e = at(...c); G.box(e[0], g, e[1], .10, top-.34-g, .10, ANTH, PL, AXIS, 15); } this.rail([a, b], () => top); const c = at((p[0]+q[0])/2, (p[1]+q[1])/2); this.box([c[0], (g+top)/2, c[1]], Math.hypot(q[0]-p[0], q[1]-p[1])/2, (top-g)/2, .12, yawOf(0)+Math.atan2(nv, -nu)*-1); }
     if (best >= 0 && this.S) { const a = IN[best], b = IN[(best+1)%n], [nu, nv] = out(best), c = at((a[0]+b[0])/2+nu*1.14, (a[1]+b[1])/2+nv*1.14), yaw = yawOf(Math.atan2(nv, -nu)/DG), g = this.S, w = Math.min(len-.3, 4.6); g.board(c[0], top-.62, c[1], yaw, w, .62, .06, [.93,.92,.88], 1); const K = [c[0], top-.62, c[1], yaw, .072]; g.text(K, 'heebo', d.he, 0, .24, .26, w-.4, [.05,.10,.16], 1); g.text(K, 'assistant', d.en.toUpperCase(), 0, .08, .11, w-.4, [.05,.10,.16], 1); }
     const V = R.map(p => p[1]), v0 = Math.min(...V), v1 = Math.max(...V), k = Math.ceil((v1-v0)/2), h = (v1-v0)/k; for (let i = 0; i < k; i++) { const v = v0+(i+.5)*h, X = []; for (let j = 0; j < n; j++) { const a = R[j], b = R[(j+1)%n]; if ((a[1] > v) !== (b[1] > v)) X.push(a[0]+(b[0]-a[0])*(v-a[1])/(b[1]-a[1])); } X.sort((a, b) => a-b); for (let j = 0; j+1 < X.length; j += 2) { const c = at((X[j]+X[j+1])/2, v); this.box([c[0], top-.17, c[1]], (X[j+1]-X[j])/2, .17, h/2); } }
+  }
+  /** kitchen and bar of a restaurant before the edge of the promenade: door on the left, a counter with a hatch, the name above */
+  kitchen({ at:[u, v, a], he, en }) {
+    const G = this.G, S = this.S, yaw = yawOf(a), c = Math.cos(yaw), s = Math.sin(yaw), [X, Z] = at(u, v), W = 4.8, D = 1.9, H = 2.5, P = (x, z) => [X+x*c+z*s, Z-x*s+z*c]; let F = -99; for (let i = -4; i <= 4; i++) for (let j = 0; j < 5; j++) { const p = P(i*.6, -D*j/4); F = Math.max(F, this.T(...p)); } F += UP+.02; const g = this.T(...P(DOOR, .5))+UP;
+    const box = (x, y, z, w, h, d, col, l, f = 63, hard = true) => { const p = P(x, z); G.box(p[0], F+y, p[1], w, h, d, col, l, yaw, f); if (hard) this.box([p[0], F+y+h/2, p[1]], w/2, h/2, d/2, yaw); }, soft = (x, y, z, w, h, d, col, l, f) => box(x, y, z, w, h, d, col, l, f, false);
+    box(0, -.7, -D/2, W, .7, D, [.34,.31,.28], CO, 31); if (F-g > .16) box(DOOR, g-F-.3, .17, 1.3, (F-g)/2+.3, .34, TEAK, WD, 31); box(0, 0, -D+.05, W, H, .10, ANTH, PL); for (const x of [-1, 1]) box(x*(W/2-.05), 0, -D/2, .10, H, D-.2, [.42,.30,.20], WD);
+    box(-.80, 0, -.05, .14, H, .10, ANTH, PL); box(-2.26, 0, -.05, .28, H, .10, ANTH, PL); box(.83, 0, -.10, 3.12, 1.04, .16, [.45,.32,.21], WD); box(.83, 1.04, -.02, 3.2, .05, .52, TEAK, WD); soft(0, 2.12, -.06, W, H-2.12, .12, ANTH, PL); soft(0, H, -D/2+.22, W+.5, .12, D+.9, ANTH, PL);
+    soft(.9, 1.25, -D+.20, 2.9, .03, .22, TEAK, WD); soft(.9, 1.66, -D+.20, 2.9, .03, .22, TEAK, WD); for (let i = 0; i < 17; i++) { const e = hash(i, 71), h = .18+hash(i, 72)*.12; soft(-.45+(i%9)*.33+e*.08, i < 9 ? 1.28 : 1.69, -D+.20, .07, h, .07, [[.06,.16,.06],[.30,.10,.03],[.62,.60,.52],[.05,.05,.05],[.45,.30,.06]][Math.floor(e*5)], GL, 15); } soft(1.9, 0, -D+.45, .62, 1.02, .6, [.62,.64,.65], ME, 23); soft(.6, 1.09, -.02, .26, .30, .30, [.55,.56,.57], ME, 31);
+    if (S) { const L = P(.9, -D+.115); S.board(L[0], F+2.0, L[1], yaw, 2.6, .10, .03, [.95,.80,.55], 1, [1,.72,.42]); const N = P(0, .02); S.board(N[0], F+2.32, N[1], yaw, 3.6, .34, .05, [.93,.92,.88], 1); const K = [N[0], F+2.32, N[1], yaw, .06]; S.text(K, 'heebo', he, -.8, -.06, .17, 1.6, [.05,.10,.16], 1); S.text(K, 'assistant', en.toUpperCase(), .85, -.05, .12, 1.7, [.05,.10,.16], 1); }
   }
   /** leaning posts, five bars, a broad wooden top; L = [[u, v], ...], base(u, v) = height */
   rail(L, base = (u, v) => this.y(u, v)[1], wide = false) {
@@ -68,6 +81,14 @@ export class Build {
   }
   stone(u, v, a, he, en) { const [x, y, z] = this.y(u, v, .55), yaw = yawOf(a), S = this.S; if (!S) return; S.board(x, y, z, yaw, 1.7, .95, .08, [.55,.54,.50], 1, undefined, .5); const P = [x, y, z, yaw, .09, .5]; S.text(P, 'frank', he, 0, .60, .15, 1.5, [.06,.06,.06], 1); S.text(P, 'assistant', en, 0, .42, .07, 1.5, [.10,.10,.10], 1); }
 }
+/** the restaurants of the beach whose kitchen stands in a quarter, as houses for dining.js: { u, f, x, z, nx, nz, y, a, b, tables, floor(x, z) = one can walk here } */
+export function terraces(g, q) {
+  if (q.x0 > -1500 || q.x1 < -2400) return []; if (!LAID.size) layout(); const R = [], T = (x, z) => g.city.T(x, z);
+  for (const K of KITCHENS) {
+    const [u, v, a] = K.at, yaw = yawOf(a), c = Math.cos(yaw), s = Math.sin(yaw), [X, Z] = at(u, v), x = X+DOOR*c, z = Z-DOOR*s; if (x < q.x0 || x >= q.x1 || z < q.z0 || z >= q.z1) continue; const y0 = T(x+s*.5, z+c*.5);
+    R.push({ u:{ id:K.id, kind:K.kind, he:K.he, en:K.en, open:true }, B:{ quarter:q }, f:{ W:0, L:1, S:[{ t:0, a:[x, z], ux:c, uz:-s, nx:s, nz:c, L:1 }] }, a:0, b:0, x, z, nx:s, nz:c, y:y0+UP, tables:LAID.get(K.id), floor:(x, z) => { const h = T(x, z), [U, V] = map2uv(x, -z); return h < y0+.6 && h > y0-1.9 && !DECKS.some(d => inside(d.r, U, V)); } });
+  } return R;
+}
 const SIZE = { hut:[7.5,10], roof:[9.5,5], hex:[3.4,3.5], climb:[4.5,5], flag:[1,9.5], cloth:[1.8,1.4], swing:[4.6,3], arbor:[6,3.2], tent:[3,3.1], van:[3,2.6], ship:[4.2,2.6], light:[1.5,9.2], vpost:[5,2.7], rack:[2.6,2.8], locker:[1.7,2.3], bed2:[3.2,1.2], cubes:[2,1] };
 /** posts to walk against: [x, z, radius, half height] in the thing's own directions */
 const P6 = Array.from({ length:6 }, (_, i) => [Math.sin(i*Math.PI/3)*2.62, Math.cos(i*Math.PI/3)*2.62, .11, 1.2]), POSTS = { hex:() => P6, roof:() => [[-2.7,-2.7],[2.7,-2.7],[-2.7,2.7],[2.7,2.7]].map(p => [...p,.24,2]), arbor:() => [[-4.6,0,.14,1.4],[4.6,0,.14,1.4]], vpost:() => [[-4.7,0,.09,1.25],[4.7,0,.09,1.25]], hut:() => [-3.7,0,3.7].flatMap(x => [-2.9,2.9].map(z => [x,z,.18,1.2])), goal:() => [[-1.5,0,.07,1],[1.5,0,.07,1]], swing:v => (v ? [-3.9,0,3.9] : [-2,2]).flatMap(x => [[x,-.85,.12,1.2],[x,.85,.12,1.2]]), sign:v => v === 0 ? [[-1.05,0,.06,1],[1.05,0,.06,1]] : v < 2 || v === 5 || v === 7 ? [[-.5,0,.06,1],[.5,0,.06,1]] : [[0,0,.06,1.1]], bars:v => v === 1 ? [[-.9,0,.32,.62],[.9,0,.32,.62]] : v === 2 ? [[-1.8,-.45],[1.8,-.45],[-1.8,.45],[1.8,.45]].map(p => [...p,.07,1.2]) : [-2.2,-1.1,.5,2.1].map(x => [x,0,.07,1.2]), machine:() => [[0,0,.35,.6]] };
@@ -86,7 +107,7 @@ export class Beach {
   index() {
     if (this.by) return this.by; const M = this.by = new Map(), Q = this.g.quarters, of = (x, z) => { const k = Q.at(x, z)?.key; return k && (M.get(k) || M.set(k, { items:{}, jobs:[] }).get(k)); }, job = (u, v, f) => of(...at(u, v))?.jobs.push(f); const L = this.L = layout(this.share());
     for (const k in L) for (const t of L[k]) { const e = of(t.x, t.z); if (!e) continue; (e.items[k] ||= []).push(t); if (k === 'vpost') e.jobs.push(B => B.court(t)); else if (k === 'goal') e.jobs.push(B => B.goalnet(t)); else if (k === 'totem' || k === 'hut') e.jobs.push(B => B.letters(k, t)); }
-    for (const d of DECKS) job(d.r[0][0], (d.r[0][1]+d.r[6][1])/2, B => B.deck(d)); for (const s of SAILS) job(s.p[0][0], s.p[0][1], B => B.sail(s)); for (const r of RINGS) job(r[0], r[1], B => B.ring(r)); for (const [a, b] of WALK) for (let v = a; v < b; v += 30) job(edge(v)-2, v+15, B => B.walk([v, Math.min(b, v+30)])); for (const r of RAILS) for (let i = 1; i < r.length; i++) job((r[i-1][0]+r[i][0])/2, (r[i-1][1]+r[i][1])/2, B => B.rail([r[i-1], r[i]], undefined, true)); job(104, 44, B => B.stone(112.4, 44, 180, 'חוף ירושלים', 'Jerusalem Beach')); return M;
+    for (const d of DECKS) job(d.r[0][0], (d.r[0][1]+d.r[6][1])/2, B => B.deck(d)); for (const k of KITCHENS) job(k.at[0], k.at[1], B => B.kitchen(k)); for (const s of SAILS) job(s.p[0][0], s.p[0][1], B => B.sail(s)); for (const r of RINGS) job(r[0], r[1], B => B.ring(r)); for (const [a, b] of WALK) for (let v = a; v < b; v += 30) job(edge(v)-2, v+15, B => B.walk([v, Math.min(b, v+30)])); for (const r of RAILS) for (let i = 1; i < r.length; i++) job((r[i-1][0]+r[i][0])/2, (r[i-1][1]+r[i][1])/2, B => B.rail([r[i-1], r[i]], undefined, true)); job(104, 44, B => B.stone(112.4, 44, 180, 'חוף ירושלים', 'Jerusalem Beach')); return M;
   }
   /** height of a wooden deck at this place, or null */
   deck(u, v) { for (const d of DECKS) if (inside(d.r, u, v)) return Build.top(d, (x, z) => this.g.city.T(x, z)); return null; }

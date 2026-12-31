@@ -6,6 +6,7 @@ import { hash, clamp } from '../core/util.js';
 import { Buildings } from './buildings.js';
 import { FRONT } from './rooms/plan.js';
 import { PLACES } from '../../data/places/index.js';
+import { terraces } from './beach.js';
 const PL = 62, CO = 8, ME = 26, WO = 30, WD = 12, CV = 23, GL = 63, HE = 21;
 const W1 = [1,1,1], IRON = [.17,.18,.19], CHINA = [.97,.96,.93], WOOD = [.86,.62,.42], AMBER = [.93,.60,.13], LEMON = [.86,.88,.42], COLA = [.22,.10,.06];
 // ------------------------------------------------------------------ what stands on a table
@@ -78,7 +79,7 @@ export class Dining {
   constructor(g) { this.g = g; this.tables = []; this.at = new Map(); this.cells = new Map(); this.ob = new Map(); this.id = 0; }
   /** the terraces of a quarter: only what stands in the quarter itself counts, so that they do not depend on what was loaded before */
   *load(q) {
-    const g = this.g, own = { K:[], E:[], tables:[], at:new Map() }; if (!q.built.units.some(o => o.u.open && KINDS[o.u.kind].dine)) return own; const T = (x, z) => g.city.T(x, z), G = { surface:(x, z) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 ? g.ground.surface(x, z) : 255 }, items = {}, put = (k, x, z, yaw, o = {}) => { const L = items[k] ||= [], t = { x, z, a:yaw-Math.PI/2, s:1, i:L.length*13+k.length*101, ...o }; L.push(t); return t; };
+    const g = this.g, own = { K:[], E:[], tables:[], at:new Map() }, sand = terraces(g, q); if (!sand.length && !q.built.units.some(o => o.u.open && KINDS[o.u.kind].dine)) return own; const T = (x, z) => g.city.T(x, z), G = { surface:(x, z) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 ? g.ground.surface(x, z) : 255 }, items = {}, put = (k, x, z, yaw, o = {}) => { const L = items[k] ||= [], t = { x, z, a:yaw-Math.PI/2, s:1, i:L.length*13+k.length*101, ...o }; L.push(t); return t; };
     // everything that already stands on the pavements, in 4 m cells
     const ob = own.ob = new Map(), block = (x, z, r) => { const k = key(x, z); const o = [x, z, r]; (ob.get(k) || ob.set(k, []).get(k)).push(o); return o; }, free = (x, z, r) => { const n = Math.ceil((r+2.4)/4); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const q of ob.get(key(x+i*4, z+j*4)) || []) if ((q[0]-x)**2+(q[1]-z)**2 < (r+q[2])**2) return false; return true; };
     for (const K of ['plants', 'signals', 'props', 'fronts'].flatMap(n => q.own[n]?.K || [])) { const c = COL[K.name], r = /^tree/.test(K.name) ? .35 : c === 0 ? .4 : !c ? .3 : c === 'stop' ? 2.2 : c.length === 2 ? c[0] : Math.hypot(c[0], c[2]); for (let i = 0; i < K.n; i++) if (!K.hide[i]) block(K.x[i], K.z[i], r); }
@@ -112,6 +113,7 @@ export class Dining {
       if (r(60) < .62) { const s = r(61) < .5 ? -1 : 1; for (const k of [s, -s, s*1.35, -s*1.35, s*1.8, -s*1.8]) { const t = door+k*.98, p = on(t, .62); if (t > q.a && t < q.b && ok(p[0], p[1], y0, .3) && free(p[0], p[1], .34) && line(p[0], p[1])[0] > .6) { put('menu', p[0], p[1], Math.atan2(p[2], p[3])-Math.sign(k)*.35); block(p[0], p[1], .35); q.board = k; break; } } }
       if (rows.length && r(62) < .5) for (const t of [q.a+.12, q.b-.12]) { const p = on(t, rows[0]); if (ok(p[0], p[1], y0) && free(p[0], p[1], .42) && line(p[0], p[1])[0] > .9) { put('tubs', p[0], p[1], Math.atan2(p[2], p[3])+1.571); block(p[0], p[1], .45); } }
     }
+    for (const t of sand) { this.sand(t, own, put, block); yield; }
     for (const k in items) { g.props.begin(own); g.props.kind(k, items[k]); g.props.begin(null); yield; } for (const K of own.K) if (K.name.endsWith('0')) for (let i = 0; i < K.n; i++) g.fields.hide(K, i);
     this.tables.push(...own.tables); for (const t of own.tables) { const k = Math.floor(t.x/32)*8192+Math.floor(t.z/32); (this.cells.get(k) || this.cells.set(k, []).get(k)).push(t); } for (const [k, L] of ob) this.ob.set(k, L); for (const [q, L] of own.at) this.at.set(q, L); own.L = [...own.at.keys()].map(q => [q.x+q.nx*2.9, q.z+q.nz*2.9, 11, [226,164,92]]); yield* g.nights.few(own.L, 1); return own;
   }
@@ -121,6 +123,13 @@ export class Dining {
     for (const s of S) { let b = null, d = 1.3; for (const t of T) { const e = Math.hypot(s[1]-t[1], s[2]-t[2]); if (e < d) { d = e; b = t; } } (b ? own.get(b) : alone).push(s); }
     for (const [t, c] of own) { const high = t[0] === 'hightable', s = c[0], kind = s?.[0] === 'stool' || high ? 'stool' : s?.[5] || chair; table(high ? 'tblH' : c.length > 2 || t[5] === 'long' ? 'tblL' : r(8) < .5 ? 'tblR' : 'tblS', at(t[1]), t[2], (t[3] || 0)/57.3, c.map(e => [e[1]-t[1], e[2]-t[2]]), kind, lin(s?.[4]) || col, { r:.55, l:.6 }); }
     for (const s of alone) single(s[0] === 'stool' ? 'stool' : chair, at(s[1]), s[2], { col:lin(s[4]) || col }); for (const e of L) { const o = { umbrella:'para', heater:'heat', menu:'menu', planter:'tubs' }[e[0]]; if (o) single(o, at(e[1]), e[2], o === 'para' ? { col:lin(e[4]) || [.86,.84,.78], vv:0, v:0 } : {}); }
+  }
+  /** a restaurant of the beach (terraces in beach.js): its tables stand where its parasols are, on the sand */
+  sand(q, own, put, block) {
+    const L = [], bar = BARS.has(q.u.kind), T = (x, z) => this.g.city.T(x, z)+.14; q.own = []; own.at.set(q, L); for (const p of q.tables) {
+      const r = i => hash(p.i*5+1, i), c = Math.cos(p.yaw), s = Math.sin(p.yaw), at = (a, b) => [p.x+a*c+b*s, p.z-a*s+b*c], big = p.par && r(1) < .4, k = big ? 'tblL' : p.par || bar ? 'tblS' : 'tblR', S = big ? [[-.32,-.68],[.32,-.68],[-.32,.68],[.32,.68]] : p.par ? [[-.70,0],[.70,0],[0,-.70],[0,.70]].slice(0, r(2) < .3 ? 2 : 4) : r(2) < .5 ? [[0,-.70],[0,.70]] : [[.70,0],[0,-.70],[0,.70]], ck = p.col ? 'chairP' : 'chairW', cc = p.col ? [.95,.95,.93] : TIMBER[Math.floor(hash(q.u.id, 2)*4)], vv = r(3) < .5 ? 0 : 1, [t, o] = [(p.x-q.x)*q.f.S[0].ux+(p.z-q.z)*q.f.S[0].uz, (p.x-q.x)*q.nx+(p.z-q.z)*q.nz];
+      const tb = { id:this.id++, x:p.x, z:p.z, y:T(p.x, p.z), kind:q.u.kind, unit:q, u:hash(q.u.id+17, L.length), seats:[], out:o, t, yaw:p.yaw, model:k, vv:VARS[k] ? vv : 0, top:TOP[k][0], rx:TOP[k][1], rz:TOP[k][2], round:!!TOP[k][3] }; if (p.par) tb.par = 1; tb.it = put(k, p.x, p.z, p.yaw, { vv }); tb.it0 = put(k+'0', p.x, p.z, p.yaw, { vv });
+      for (const e of S) { const [x, z] = at(...e), a = Math.atan2(p.x-x, p.z-z); put(ck, x, z, a+(r(9+x|0)-.5)*.22, { col:cc }); tb.seats.push({ x, z, y:T(x, z), yaw:a, h:SEAT[ck], occ:0, tb }); q.own.push(block(x, z, .26)); } q.own.push(block(p.x, p.z, .42)); L.push(tb); own.tables.push(tb); } delete q.tables;
   }
   *free(own) {
     this.g.props.free(own); if (!own.tables.length && !own.ob) return; const S = new Set(own.tables); this.tables = this.tables.filter(t => !S.has(t)); for (const q of own.at.keys()) this.at.delete(q); for (const k of own.ob.keys()) this.ob.delete(k); for (const k of new Set(own.tables.map(t => Math.floor(t.x/32)*8192+Math.floor(t.z/32)))) { const L = this.cells.get(k).filter(t => !S.has(t)); if (L.length) this.cells.set(k, L); else this.cells.delete(k); } yield* this.g.nights.few(own.L, -1);
