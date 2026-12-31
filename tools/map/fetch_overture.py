@@ -1,8 +1,9 @@
 import sys, os, time
 import pyarrow as pa, pyarrow.dataset as ds, pyarrow.compute as pc, pyarrow.parquet as pq
 import pyarrow.fs as fs
-out=sys.argv[1]
-W,S,E,N = 34.7705,32.0635,34.8000,32.0850
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import region      # REGION=1 python fetch_overture.py [folder]
+out=sys.argv[1] if len(sys.argv)>1 else region.R['map']; os.makedirs(out,exist_ok=True)
+W,S,E,N = region.R['fetch']
 REL='release/2026-12-16.0'
 kw=dict(anonymous=True, region='us-west-2')
 from urllib.parse import urlparse
@@ -20,7 +21,7 @@ def get(theme,typ):
     path=f'overturemaps-us-west-2/{REL}/theme={theme}/type={typ}/'
     d=ds.dataset(path, filesystem=s3, format='parquet')
     f=(pc.field('bbox','xmin')<E)&(pc.field('bbox','xmax')>W)&(pc.field('bbox','ymin')<N)&(pc.field('bbox','ymax')>S)
-    tb=d.to_table(filter=f)
+    tb=d.to_table(filter=f,columns=[c for c in d.schema.names if c not in('phones','emails')])      # nobody's telephone or mail address
     pq.write_table(tb, f'{out}/{typ}.parquet')
     print(theme,typ,tb.num_rows, round(time.time()-t,1),'s', flush=True)
 for th,ty in [('buildings','building'),('buildings','building_part'),('transportation','segment'),('transportation','connector'),('base','land_use'),('base','land'),('base','water'),('base','infrastructure'),('places','place'),('addresses','address')]:

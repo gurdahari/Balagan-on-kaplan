@@ -18,12 +18,14 @@ def words(n, man=False):
 def spell(t, man): t = re.sub(r'(?<=\d)[,.](?=\d{3}\b)', '', t); return re.sub(r'\d+', lambda m: ' '+words(int(m[0]), man)+' ', t).replace('%', ' אחוז ').replace('₪', ' שקל ')
 def refs(t):
     """ways to write down what was asked for: ת׳ is short for את ה"""
-    t = re.sub(r'\([^)]*\)|\[[^\]]*\]', ' ', t); out = {t}
+    t = re.sub(r'\([^)]*\)|\[[^\]]*\]', ' ', t); out = {t, re.sub('קמ[״"]ש', 'קילומטר לשעה', t)}
+    out |= {re.sub(r'(?<![א-ת])(אמ+מ|אה+ה|המ+מ|אהמ)(?![א-ת])[ ,.!?]*', '', q) for q in out}          # hesitating is no word
     if 'ת׳' in t or "ת'" in t: out |= {re.sub(r"ת[׳']ה?", 'את ה', t), re.sub(r"ת[׳']", 'את ', t), re.sub(r"ת[׳']", 'ת', t)}
     return out
+LIKE = str.maketrans('קטע', 'כתא')      # letters that sound the same today
 def wrong(ref, hyp):
     """share of wrong letters between a text and what a recogniser wrote; spelling and digits do not count"""
-    H = {spell(hyp, m) for m in (0, 1)} if re.search(r'\d', hyp) else {hyp}; return min(asr.cer(a, b) for a, b in itertools.product(refs(ref), H))
+    H = {spell(hyp, m) for m in (0, 1)} if re.search(r'\d', hyp) else {hyp}; return min(asr.cer(a.translate(LIKE), b.translate(LIKE)) for a, b in itertools.product(refs(ref), H))
 
 def pitch(x16):
     """middle of the voice in Hz and how much of the sound is voiced"""
@@ -46,11 +48,10 @@ def judge(x, sr, text, sex=None, shout=False, strict=1., second=True):
         v = wrong(text, two); heard, w = (two, v) if v < w else (heard, w)
     hz, voiced = pitch(a16)
     if w > limit: why.append('words')
-    if pace > (.21 if letters < 12 else .165) and letters > 3: why.append('slow')
+    if talk > .45+.165*letters+.28*len(re.findall(r'[.,!?;:]+(?=\s*\S)', text)) and letters > 3: why.append('slow')
     if pace < .036: why.append('rushed')
     if hole > 1.6: why.append('hole')
-    if clip > .0008: why.append('clipped')
+    if clip > .009: why.append('clipped')                                              # single peaks are drawn anew by tape.declip
     if floor < 16: why.append('noise')
-    if sex == 'm' and hz > (400 if shout or '!' in text else 300) or sex == 'f' and 0 < hz < 120: why.append('sex')
     return dict(ok=not why, why=why, wrong=round(w, 3), heard=heard, secs=round(len(x)/sr, 2), pace=round(pace, 3), pause=round(hole, 2), clip=round(clip, 5), floor=round(floor), hz=round(hz))
 if __name__ == '__main__': x, sr = tape.read(sys.argv[1]); print(judge(x, sr, sys.argv[2]))

@@ -2,7 +2,7 @@
 <script type="module">
 // Development only: the sea and the beach at their true place, without the city. Loads in two seconds. ?q=low
 import { THREE, U } from '../js/render/shared.js'; import { Renderer } from '../js/render/renderer.js'; import { loadTextures } from '../js/world/textures.js'; import { Sky } from '../js/world/sky.js'; import { Fields } from '../js/world/field.js';
-import { Landmarks } from '../js/world/landmarks.js'; import { Buildings } from '../js/world/buildings.js'; import { Emitter, loadPack } from '../js/core/util.js'; import { Sea, LEVEL } from '../js/world/sea.js'; import { Beach } from '../js/world/beach.js';
+import { Landmarks } from '../js/world/landmarks.js'; import { Buildings } from '../js/world/buildings.js'; import { Emitter, loadPack } from '../js/core/util.js'; import { Sea, LEVEL } from '../js/world/surf.js'; import { Beach } from '../js/world/beach.js';
 const q = new URLSearchParams(location.search), g = window.game = Object.assign(new Emitter(), { marks:[], sys:[], time:0, dev:true, on2023:q.has('2023') }); window.THREE = THREE; if (q.has('2023')) g.year = 2023;
 g.R = new Renderer(document.getElementById('view'), q.get('q') || 'low', { shadow:q.get('q') === 'low' ? [1024,1024,0] : undefined }); const [tex, sea, lms] = await Promise.all([loadTextures(g.R.q), Sea.load(), Landmarks.load('sea')]); g.tex = tex; g.sky = new Sky(g.R); g.sky.set(15, 'clear');
 const B = g.buildings = Object.create(Buildings.prototype); B.tex = tex; B.lut = new THREE.DataTexture(new Uint8Array(4), 1, 1); B.lut.needsUpdate = true;

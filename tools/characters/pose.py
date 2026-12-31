@@ -18,6 +18,8 @@ Channels
   lf/rf foot (x, y, z, toe-out yaw, pitch, roll): x,z = where the ankle would be if the foot stood flat; pitch>0 rolls over the ball, <0 over the heel; roll>0 sole faces outward
   lft/rft toe bend, lfk/rfk knee pole yaw offset, lfw/rfw foot IK weight
         lf2/rf2 + lfm/rfm: a second track in the pelvis frame (ankle x, y, z, toe-out yaw, pitch), blended in by lfm (0..1)
+`clip.ends` = [('start' or 'end', loop, seconds)]: the clip leaves (until ..) or reaches (from ..) exactly the first picture of that mocap loop
+feet may have the value 'end' = the ordinary stance at the end of the way (`move`, `path`); `clip.spin` = f(t) -> quaternions that turn the whole body in world axes on top of `pelr`
 `clip.on` = name of a mocap loop of the pack (standing, walking or sitting) that moves everything without a channel; then all key times are shares of the loop (0..1)
 Meta `move` [x, y, z] (linear over the clip) or `path` [[t, x, z], ...] (piecewise linear): way of the root; all keys are then written in fixed ground coordinates;
 meta `turn` [[t, degrees], ...]: the same for the direction the person looks in (+ = to the own left)
@@ -56,7 +58,7 @@ def pchip(ts, vs, t, period=None):
 class Clip:
     def __init__(s, name, T, fps=24, loop=False, frame=None, speed=0.0, **meta):
         s.name, s.T, s.fps, s.loop, s.speed = name, T, fps, loop, speed; s.ch = {}; s.fn = {}; s.meta = meta
-        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.grip = set(); s.exact = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}; s.fem = {}; s.on = None; s.follow = False
+        s.frame = {'lh': 'chest', 'rh': 'chest'}; s.frame.update(frame or {}); s.base = None; s.ends = []; s.grip = set(); s.exact = set(); s.ground = None; s.scale_world = False; s.hand_floor = False; s.walk = None; s.gait = None; s.prop = None; s.extra = []; s.points = {}; s.fem = {}; s.spin = None; s.on = None; s.follow = False
     def k(s, ch, *keys):
         """keys: (t, value) pairs or a single constant value"""
         if len(keys) == 1 and not (isinstance(keys[0], tuple) and len(keys[0]) == 2 and np.ndim(keys[0][1]) > 0): keys = [(0.0, keys[0])]
@@ -221,7 +223,7 @@ class Solver:
             dy = 0 if it == 0 else dy
             Sm = np.broadcast_to(I4, (F, K.NB, 4)).copy(); W = np.zeros((F, K.NB, 3)); Q = BQ.copy()
             pel = g('pel', (0, 0, 0)) - trav; W[:, 1] = (np.asarray(c.meta['hip'], float) if 'hip' in c.meta else BW[:, 1]) + pel + np.array([0, 1., 0]) * (dy if it else 0)
-            Sm[:, 1] = E(g('pelr', (0, 0, 0))); Q[:, 1] = K.qmul(Sm[:, 1], BQ[:, 1])
+            Sm[:, 1] = E(g('pelr', (0, 0, 0))); Sm[:, 1] = K.qmul(c.spin(t), Sm[:, 1]) if c.spin else Sm[:, 1]; Q[:, 1] = K.qmul(Sm[:, 1], BQ[:, 1])
             chest = g('chest', (0, 0, 0)); par = 1
             for b, w in (('spine', .30), ('spine1', .35), ('spine2', .35)):
                 j = B[b]; Sm[:, j] = K.qmul(Sm[:, par], E(chest * w)); Q[:, j] = K.qmul(Sm[:, j], BQ[:, j]); W[:, j] = W[:, par] + K.qrot(Q[:, par], np.broadcast_to(rig.T[j], (F, 3))); par = j
@@ -290,7 +292,7 @@ class Solver:
                 jt, jk, ja, jo = [B[n+S] for n in ('thigh', 'calf', 'foot', 'toe')]
                 W[:, jt] = W[:, 1] + K.qrot(Q[:, 1], np.broadcast_to(rig.T[jt], (F, 3)))
                 if c.has(f):
-                    v = g(f, res=lambda x: s.foot0[S]); yaw = v[:, 3] * sg; qy = K.qaxis([0, 1., 0], yaw); rl = v[:, 5] * sg
+                    v = g(f, res=lambda x: s.foot0[S] + (np.r_[trav[-1], 0, 0, 0] if x == 'end' else 0)); yaw = v[:, 3] * sg; qy = K.qaxis([0, 1., 0], yaw); rl = v[:, 5] * sg
                     R = K.qmul(qy, K.qmul(K.qaxis([1., 0, 0], v[:, 4]), K.qaxis([0, 0, 1.], rl)))
                     piv = np.where(v[:, 4:5] >= 0, np.array([[0, -s.ankle_h, s.ball]]), np.array([[0, -s.ankle_h, -s.heel]]))
                     flat = np.stack([v[:, 0], v[:, 1] + s.ankle_h, v[:, 2]], -1) - trav
@@ -322,6 +324,9 @@ class Solver:
         rot = K.qcontinuous(K.world_to_local(Q)); rot[:, 0] = I4; pos = W[:, 1] - rig.wp[1]
         if 'turn' in c.meta:                                                                            # written in ground coordinates, stored in the space of the person, whom the game turns
             a = -np.interp(t, *np.asarray(c.meta['turn'], float).T); q = E(np.stack([0 * a, a, 0 * a], -1)); rot[:, 1] = K.qmul(q, rot[:, 1]); rot = K.qcontinuous(rot); pos = K.qrot(q, W[:, 1]) - rig.wp[1]
+        for q, src, u in c.ends:                                                                        # the first / last picture is exactly the first picture of a mocap loop
+            o = s.loop(src); k = 1 - smooth(t, 0, u) if q == 'start' else smooth(t, u, c.T); r1 = o['rot'][0]; r1 = r1 * np.where((rot[0 if q == 'start' else -1] * r1).sum(-1, keepdims=True) < 0, -1, 1)
+            rot = K.qcontinuous(K.slerp(rot, np.broadcast_to(r1, rot.shape), np.broadcast_to(k[:, None], rot.shape[:2]))); pos = pos + (o['pos'][0] - pos) * k[:, None]
         if c.loop: rot[-1] = rot[0]; pos[-1] = pos[0]
         # ---- diagnostics
         for S in 'LR':

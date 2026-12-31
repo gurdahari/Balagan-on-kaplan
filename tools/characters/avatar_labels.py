@@ -2,7 +2,7 @@
 Island numbers come from avatar_islands.islands().  Letters: S skin, T upper garment, B lower garment, F shoes, H headwear, R hair, X other
 (never recoloured), D drop.  Islands that are not listed are guessed from the bones they follow (guess())."""
 
-PART = {'S': 0, 'X': 6, 'T': 1, 'B': 2, 'H': 3, 'R': 4, 'F': 5}          # value of the optional per-vertex buffer pt<i>
+PART = {'S': 0, 'X': 6, 'T': 1, 'B': 2, 'H': 3, 'R': 4, 'F': 5, 'head': 7}          # value of the optional per-vertex buffer pt<i>
 
 LABEL = {
  'business_female_02': 'T0,3,4,7,8,16,17,20 X11,12,15 B1,2,18,19 S5,6 F9,10,13,14',
@@ -44,6 +44,9 @@ HEAD = {'female_adult_06': 'H', 'male_adult_17': 'H', 'police_male_01': 'H', 'po
 # materials: hair cards by default when the name ends in _opacity
 MATS = {'f202_opacity': 'D', 'f015_glasses': 'X', 'm107_helmet': 'X', 'm157_helmet': 'X', 'm157_equipment': 'X', 'm220_equipment': 'X', 'm157_opacity': 'D',
         'm157_pistol': 'D', 'm157_shotgun': 'D', 'm157_machinegun': 'D', 'm220_pistol': 'D'}
+BALD = dict.fromkeys(['business_male_04', 'male_adult_14', 'male_adult_03', 'male_adult_11'], 1)                       # scalp only where it looks like hair
+BEARD = {'male_adult_04', 'male_adult_05', 'male_adult_17', 'male_adult_20', 'police_male_01', 'police_male_07', 'delivery_male_01', 'sports_male_04', 'business_male_04'}      # beard or stubble in the picture
+BOB = {'female_adult_05', 'female_adult_03', 'business_female_03'}                     # painted hair hangs over the ears
 UNIFORM = {'medical_male_02', 'police_female_01', 'police_male_01', 'police_male_07'}        # keep their colours: tint mask is 1.0 everywhere
 
 # islands left out of the last level of detail (small gear inside or on top of bigger pieces), and islands moved back there by some metres

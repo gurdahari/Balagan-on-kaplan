@@ -1,7 +1,7 @@
 """Keeps the city as it was wherever the ground did not change. Shrubs, benches, bins, parked cars, open shops and so on are drawn from one random stream, so a new street in
 one place would shuffle them everywhere. The first complete build (inputs/*.pkl.xz) stays the reference: outside the zone in which the asphalt or a traced region differs
 from it, its results are taken over; inside the zone the new ones count."""
-import os, lzma, pickle, math
+import region, os, lzma, pickle, math
 from shapely import STRtree, prepare
 from shapely.geometry import Point
 from shapely.ops import unary_union
@@ -17,7 +17,7 @@ def zone(G, G0):
             q = t.query(p, predicate='intersects'); d = p.difference(unary_union([Y[j] for j in q]).buffer(.05)) if len(q) else p; out += [g.buffer(4) for g in polys(d, .6)]
     Z = unary_union(out+[G['trace']['REG'].buffer(6), G0['trace']['REG'].buffer(6)]).simplify(.2); prepare(Z); return Z
 def take(G, B, doors, props, park):
-    if not os.path.exists(os.path.join(I, 'city_b.pkl.xz')): print('no reference build: everything is new'); return doors, props, park
+    if region.ID or not os.path.exists(os.path.join(I, 'city_b.pkl.xz')): print('no reference build: everything is new'); return doors, props, park
     O = ref('city_b'); Z = zone(G, ref('ground')); OB = O['B']; out = {}; n = [0, 0]
     key = lambda b: (b['id'], round(b['p'].centroid.x, 1), round(b['p'].centroid.y, 1)); old = {key(b): b for b in OB}
     for b in B:                                              # rooms and shops belong to the house, not to the street

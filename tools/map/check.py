@@ -2,6 +2,7 @@
   python check.py [pack] [--list 20] [--doors doors.json]      numbers per test, the worst places with coordinates (x east, y north)
 Uses the same rules as the game: 1 m surface raster (ground.js), lane test and flow (cars.js), collision sizes (props.js)."""
 import sys, os, math, json, collections, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import region
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..')); sys.path.insert(0, HERE)
 from pack import read_pack
@@ -65,7 +66,7 @@ class City:
             s.B.append((rs, int(b['bm'][k][3]), int(b['bid'][k])))
 def main():
     import shapely; from shapely import STRtree; from shapely.geometry import Polygon
-    ap = argparse.ArgumentParser(); ap.add_argument('pack', nargs='?', default=os.path.join(HERE, '../../game/assets/city/city.pack.json')); ap.add_argument('--list', type=int, default=6); ap.add_argument('--doors', default=os.path.join(HERE, 'inputs/doors.json')); a = ap.parse_args(); s = City(a.pack); s.lanes(); x0, y0, x1, y1 = s.play; ins = lambda p: (p[..., 0] > x0) & (p[..., 0] < x1) & (p[..., 1] > y0) & (p[..., 1] < y1)
+    ap = argparse.ArgumentParser(); ap.add_argument('pack', nargs='?', default=os.path.join(os.environ.get('CITYOUT', region.R['out']), 'city.pack.json')); ap.add_argument('--list', type=int, default=6); ap.add_argument('--doors', default=os.path.join(HERE, 'inputs/doors%s.json' % (region.ID or ''))); a = ap.parse_args(); s = City(a.pack); s.lanes(); x0, y0, x1, y1 = s.play; ins = lambda p: (p[..., 0] > x0) & (p[..., 0] < x1) & (p[..., 1] > y0) & (p[..., 1] < y1)
     def say(t, n, of, L=()): print(f'{"ok  " if n == 0 else "    "}{t}: {n}'+(f' of {of}' if of is not None else '')); [print('        ', *q) for q in list(L)[:a.list]]
     # ---- lanes
     sh = [(round(l['len']), l['name'] or l['cls'], '%d,%d' % tuple(l['p'][len(l['p'])//2, :2]), 'share', l['share'][i]) for l in s.K for i, o in enumerate(l['open']) if not o]; say('lanes closed because they leave the asphalt', len(sh), sum(len(l['o']) for l in s.K), sorted(sh, reverse=True))

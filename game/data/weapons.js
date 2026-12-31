@@ -17,6 +17,7 @@ export const MOVES = {
   stomp:     { d:12, k:1, at:'lying', rate:1.05, push:.4, heavy:1 },
   shove:     { d:1,  k:2, at:'chest', rate:1.15, push:4.6, heavy:2, soft:1 },
   counter_r: { d:16, k:2, at:'head',  rate:1.15, push:2.6, heavy:2, up:18 },
+  trip:      { clip:'trip_kick', d:5, k:1, at:'leg', rate:1.1, push:.4 },
   // blows with the button held down: the same motions with the whole weight behind them
   heavy_1:   { clip:'hook_r',     d:20, k:2, at:'head', rate:.92, push:3.0, heavy:1, up:16 },
   heavy_2:   { clip:'cross_r',    d:19, k:2, at:'head', rate:.86, push:3.6, heavy:1, up:12 },
@@ -51,13 +52,20 @@ export const REACT = {
   stagger:{ f:['stagger_back','stumble'], l:['stagger_r','stumble'], r:['stagger_l','stumble'], b:['stumble'] },
 };
 /** health of somebody on the street below which he or she stays down for a while; seconds on the ground; what comes back while lying there */
-export const KO = { hp:30, s:[9, 16], back:38 };
+export const KO = { hp:30, s:[9, 16], back:38, wake:{ fist:1, throw:.9, bat:.55, fall:.8 } }; // below hp out cold for s seconds; share of those who come round by themselves, the others need the ambulance
 /** the person with the controls: share of the damage that arrives, seconds without a hit before health comes back, points per second, up to this share by itself */
-export const PLAYER = { armour:.72, wait:8, back:3.2, top:50 };
+export const PLAYER = { armour:.5, wait:3, back:16, top:100 }; // the hero: share of a blow he feels, seconds without a blow until he heals, points a second, up to where (the owner, 30 Dec 2026: he has to be himself again quickly)
+/** how hard the fights are (settings). pause = longer wait between two attacks, slow = share of the speed with which the others wind up, skill = how often they cover and dodge, turns = how many attack at the same time,
+ *  power = what a blow of the player counts, stun = how long the player is shaken, grip = how quickly he gets out of a hold, me = PLAYER of this level */
+export const LEVEL = {
+  easy:  { pause:1.9, slow:.30, skill:.55, turns:1, power:1.05, warn:2.2, stun:.55, grip:1.35, me:{ armour:.5, wait:3, back:16, top:100 } },
+  normal:{ pause:1.15, slow:.40, skill:.85, turns:2, power:1, warn:1.2, stun:.85, grip:1.1, me:{ armour:.75, wait:6, back:7, top:80 } },
+  hard:  { pause:.8, slow:.55, skill:1.2, turns:3, power:.9, warn:.6, stun:1.1, grip:.75, me:{ armour:1, wait:10, back:3, top:50 } },
+};
 /** how the people of the street fight; one of the lists is one attack. w = how often, brave = only from this courage on */
 export const STREET = [
   { w:4, L:['jab_l','cross_r'] }, { w:3, L:['cross_r'] }, { w:2, L:['jab_l','jab_l','cross_r'] }, { w:3, L:['hook_l','hook_r'] }, { w:2, L:['shove'] }, { w:1.6, L:['kick_front'], brave:.5 }, { w:1.2, L:['kick_low','cross_r'], brave:.5 },
-  { w:1, L:['shove','hook_r'], brave:.6 }, { w:.7, L:['headbutt'], brave:.75, near:1 }, { w:.8, L:['jab_l','hook_r','uppercut_r'], brave:.8 },
+  { w:1, L:['shove','hook_r'], brave:.6 }, { w:1.3, L:['grab'], brave:.45 }, { w:.35, L:['tackle'], brave:.8 }, { w:.7, L:['headbutt'], brave:.75, near:1 }, { w:.8, L:['jab_l','hook_r','uppercut_r'], brave:.8 },
 ];
 /** sounds as long as the sound system has no events of its own: event -> names in the pack */
 export const SND = { 'hit.fist.body':['punch_1','punch_2','punch_3'], 'hit.heavy.body':['punch_2','punch_3'], 'hit.kick.body':['punch_3'], 'hit.block':['punch_1'], 'hit.slam':['body_fall'], 'swing.light':['whoosh_1','whoosh_2'], 'swing.heavy':['whoosh_1','whoosh_2'] };
@@ -112,6 +120,17 @@ export const ITEMS = {
   trash_bag:{ he:'שקית זבל', en:'Bin bag', slot:'throw', hand:1, d:.7, k:1, life:4, mat:'plastic', snd:'chair', fly:9 },
   gas_bottle:{ he:'בלון גז', en:'Gas bottle', slot:'throw', hand:1, d:2.2, k:2, mat:'metal', snd:'pipe', fly:6.5 },
   jerrycan:{ he:'ג׳ריקן מים', en:'Water canister', slot:'throw', hand:1, d:1.6, k:2, mat:'plastic', snd:'chair', fly:7 },
+  // guns: no names, no brands. d = damage of one hit, gap = seconds between two shots, mag = rounds in it, max = rounds one can carry, spr = spread in radians calm | after long fire, up = how far the barrel jumps, e = energy in joule for walls and sheet metal,
+  // far = full damage up to | falls until | what is left; pel = pellets of a shot; auto = fires as long as the button is held; pierce = goes through a body; rel = motion of loading; calm = no panic, no police (a toy)
+  pistol:{ he:'אקדח', en:'Pistol', slot:'pistol', hand:1, gun:1, mat:'metal', d:27, k:1, gap:.17, mag:15, max:90, spr:[.007,.05], up:.017, e:500, far:[16,70,.45], snd:'gun.pistol', rel:'reload_pistol', clip:'mag_pistol' },
+  revolver:{ he:'אקדח תופי', en:'Revolver', slot:'pistol', hand:1, gun:1, mat:'metal', d:50, k:2, gap:.42, mag:6, max:36, spr:[.006,.05], up:.036, e:850, far:[20,80,.5], snd:'gun.pistol', rel:'reload_pistol', loud:1.2 },
+  smg:{ he:'תת מקלע', en:'Submachine gun', slot:'smg', hand:2, gun:1, mat:'metal', d:16, k:0, gap:.074, mag:30, max:180, auto:1, spr:[.013,.075], up:.0085, e:450, far:[12,55,.4], snd:'gun.smg', rel:'reload_rifle', clip:'mag_pistol' },
+  shotgun:{ he:'רובה ציד', en:'Shotgun', slot:'shotgun', hand:2, gun:1, mat:'metal', d:11, k:2, pel:8, gap:.86, mag:6, max:36, spr:[.045,.065], up:.05, e:200, far:[6,30,.12], snd:'gun.shotgun', rel:'reload_shell', shell:1, pump:1 },
+  rifle:{ he:'רובה סער', en:'Assault rifle', slot:'rifle', hand:2, gun:1, mat:'metal', d:30, k:1, gap:.096, mag:30, max:150, auto:1, spr:[.005,.055], up:.0125, e:1800, far:[45,150,.6], snd:'gun.rifle', rel:'reload_rifle', clip:'mag_rifle', pierce:1 },
+  marksman:{ he:'רובה צלפים', en:'Marksman rifle', slot:'rifle', hand:2, gun:1, mat:'metal', d:96, k:3, gap:1.05, mag:8, max:32, spr:[.0012,.08], up:.042, e:3000, far:[120,320,.9], snd:'gun.marksman', rel:'reload_rifle', clip:'mag_rifle', pierce:1, zoom:12 },
+  taser:{ he:'טייזר', en:'Taser', slot:'special', hand:1, gun:1, mat:'gun', kind:'zap', d:5, k:3, gap:1.7, mag:1, max:12, spr:[.004,.02], up:.01, e:0, far:[9,9,1], snd:'gun.gas', rel:'reload_pistol' },
+  pepper_spray:{ he:'גז פלפל', en:'Pepper spray', slot:'special', hand:1, gun:1, mat:'metal', kind:'spray', d:1, k:0, gap:.12, mag:60, max:120, auto:1, spr:[.05,.05], up:0, e:0, far:[3.6,3.6,1], rel:'reload_pistol' },
+  paintgun:{ he:'רובה פיינטבול', en:'Paintball gun', slot:'special', hand:2, gun:1, mat:'plastic', kind:'paint', d:1.5, k:0, gap:.11, mag:40, max:200, auto:1, spr:[.012,.04], up:.003, e:12, far:[60,60,1], snd:'gun.silenced', rel:'reload_rifle', calm:1 },
 };
 /** names under which the same thing stands about or is held by people -> what it is in the hand of somebody who fights */
 export const AS = { beer_bottle:'beer_bottle_club', beer_green:'beer_green_club', wine_bottle:'wine_bottle_club', arak_bottle:'arak_bottle_club', broom:'broom_club', cane:'cane_club', guitar:'guitar_club', fire_extinguisher:'fire_extinguisher_club' };
@@ -120,4 +139,16 @@ export const LIFT = { chairP:'chair_plastic', chairA:'chair_cafe', chairW:'chair
 /** what lies about: place -> [thing, how often] */
 export const LITTER = { bin:[['beer_bottle',3], ['beer_green',2], ['can',3], ['water_bottle',2], ['wine_bottle',.6]], greenbin:[['wine_bottle',2], ['beer_bottle',2], ['crate',1.4], ['box_card',2], ['trash_bag',2], ['plank',.6], ['chair_plastic',.5], ['broom',.4]], bench:[['can',2], ['beer_green',2], ['water_bottle',1.5], ['coffee_cup',2]], site:[['brick',4], ['plank',2.4], ['pipe',1.6], ['stone',2], ['cone',2], ['hammer',.4], ['crowbar',.35], ['wrench',.3]] };
 /** words on the glass */
+/** what the keys do in a fight, and which ones: letters beside W A S D, the left hand for those who walk with the arrows, a gamepad */
+export const KEYS = {
+  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X' },
+  hit:{ he:'מכה, החזקה = חזקה', en:'hit, hold = heavy' }, kick:{ he:'בעיטה', en:'kick' }, guard:{ he:'הגנה', en:'guard' }, dodge:{ he:'התחמקות', en:'dodge' }, grab:{ he:'תפיסה', en:'grab' },
+  free:{ he:'להשתחרר, שוב ושוב', en:'break free, again and again' }, knee:{ he:'ברך או מרפק', en:'knee or elbow' }, fling:{ he:'הטלה, עם כיוון', en:'throw, with a direction' }, lock:{ he:'יד מאחורי הגב', en:'arm lock' }, let:{ he:'לעזוב', en:'let go' }, floor:{ he:'לרצפה', en:'to the ground' },
+};
 export const TXT = { grab:{ he:'להרים: {n}', en:'Pick up: {n}' }, fists:{ he:'ידיים', en:'Bare hands' }, slots:{ fists:{ he:'ידיים', en:'Hands' }, melee:{ he:'להכות', en:'To hit' }, throw:{ he:'לזרוק', en:'To throw' }, pistol:{ he:'אקדח', en:'Pistol' }, smg:{ he:'תת מקלע', en:'Submachine gun' }, shotgun:{ he:'רובה ציד', en:'Shotgun' }, rifle:{ he:'רובה', en:'Rifle' }, special:{ he:'מיוחד', en:'Special' } }, empty:{ he:'ריק', en:'Empty' } };
+/** what a bullet does by the part of the body */
+export const BULLET = { head:3.3, chest:1, belly:.9, arm:.45, leg:.5 };
+/** half a dozen quiet corners of the city where somebody has left something: thing, x, z, rounds. It is there again after `back` seconds */
+export const STASH = { back:900, L:[] };
+/** a car that burns: seconds until it goes up, reach and force of it */
+export const BLAST = { wait:[5.5, 8.5], r:7.5, d:135, push:7 };

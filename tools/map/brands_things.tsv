@@ -1,0 +1,134 @@
+id	he	en	group	ground	ink	ink2	where
+wolt	וולט	Wolt	courier	#00c2e8	#ffffff	#1f1f1f	bag jacket scooterbox doorsticker poster market
+tenbis	תן ביס	10bis	courier	#ff8000	#ffffff	#1a1a1a	doorsticker card poster
+cibus	סיבוס	Cibus Pluxee	courier	#221c46	#ffffff	#00eb5e	doorsticker card
+yangodeli	יאנגו דלי	Yango Deli	courier	#ff1a1a	#ffffff	#1a1a1a	bag jacket
+lime	ליים	Lime	scooter	#00d53b	#ffffff	#1a1a1a	scooter ebike
+bird	בירד	Bird	scooter	#1a1a1a	#ffffff	#2fb8e6	scooter
+dott	דוט	Dott	scooter	#00a4e0	#ffffff	#f2387c	scooter
+metrofun	מטרופאן	Metrofun	scooter	#00a99d	#ffffff	#1a1a1a	bike dock
+dan	דן	Dan	bus	#004d9e	#ffffff	#7fb2dd	bus busstop
+egged	אגד	Egged	bus	#00a651	#ffffff	#1d4f91	bus
+metropoline	מטרופולין	Metropoline	bus	#f7941d	#ffffff	#6d6e71	bus
+kavim	קווים	Kavim	bus	#1b2f6b	#ffffff	#8dc63f	bus
+superbus	סופרבוס	Superbus	bus	#17b3a6	#ffffff	#0d5f6b	bus
+afikim	אלקטרה אפיקים	Electra Afikim	bus	#1f8fd0	#ffffff	#0b4a7d	bus
+nativexpress	נתיב אקספרס	Nativ Express	bus	#f58220	#ffffff	#9d9fa2	bus
+dankal	דנקל	Dankal	rail	#ffffff	#1f2a44	#e4002b	tram station map
+israelrail	רכבת ישראל	Israel Railways	rail	#0f3c78	#ffffff	#1f8fd0	train station
+gett	גט	Gett	taxi	#ffc800	#111111	#ffffff	taxi poster
+yango	יאנגו	Yango	taxi	#ff1a1a	#ffffff	#111111	taxi poster
+autotel	אוטותל	AutoTel	carshare	#ffffff	#1b3f8c	#59b947	car parkingspot
+israelpost	דואר ישראל	Israel Post	parcel	#e2001a	#ffffff	#ffd400	van mailbox branch
+cheetah	צ'יטה	Cheetah	parcel	#ffffff	#f58220	#1a1a1a	van
+hfd	HFD	HFD	parcel	#ffffff	#1b4f9c	#e4002b	van
+dhl	DHL	DHL	parcel	#ffcc00	#d40511	#ffffff	van
+fedex	FedEx	FedEx	parcel	#ffffff	#4d148c	#ff6600	van
+ups	UPS	UPS	parcel	#351c15	#ffb500	#ffffff	van
+goldstar	גולדסטאר	Goldstar	beer	#b3141c	#ffffff	#d8a13a	bottle can glass tap umbrella neon crate
+maccabeer	מכבי	Maccabee	beer	#ffffff	#c8102e	#caa04a	bottle can glass tap
+carlsberg	קרלסברג	Carlsberg	beer	#00512b	#ffffff	#c9a24b	bottle can glass tap umbrella
+tuborg	טובורג	Tuborg	beer	#ffffff	#00863d	#c8102e	bottle can tap umbrella
+heineken	היינקן	Heineken	beer	#007a33	#ffffff	#e2231a	bottle can tap umbrella
+stella	סטלה ארטואה	Stella Artois	beer	#ffffff	#c8102e	#c9a24b	bottle glass tap
+corona	קורונה	Corona	beer	#ffffff	#12336b	#e7b62e	bottle
+guinness	גינס	Guinness	beer	#111111	#ffffff	#c9a24b	glass tap
+leffe	לף	Leffe	beer	#ffffff	#1a1a1a	#c9a24b	glass tap
+budweiser	באדווייזר	Budweiser	beer	#c8102e	#ffffff	#1d2f55	bottle can
+barkan	ברקן	Barkan	wine	#ffffff	#8a1d22	#c9a24b	bottle
+carmel	כרמל	Carmel	wine	#f3ead6	#1d1a16	#8a6d2f	bottle
+golanheights	ירדן	Yarden	wine	#f6f0e2	#1d2f55	#b08a3c	bottle
+elitearak	ערק עלית	Elite Arak	spirit	#0f5a45	#ffffff	#caa04a	bottle
+jackdaniels	ג'ק דניאל'ס	Jack Daniel's	spirit	#111111	#ffffff	#ffffff	bottle
+smirnoff	סמירנוף	Smirnoff	spirit	#c8102e	#ffffff	#c9a24b	bottle
+cocacola	קוקה-קולה	Coca-Cola	drink	#e61a27	#ffffff	#111111	bottle can fridge umbrella chair neon truck machine
+cocacolazero	קוקה-קולה זירו	Coca-Cola Zero	drink	#111111	#e61a27	#ffffff	bottle can fridge
+pepsi	פפסי	Pepsi	drink	#005cb9	#ffffff	#e4002b	bottle can fridge
+fanta	פאנטה	Fanta	drink	#ff7f00	#ffffff	#1d4fa3	bottle can
+schweppes	שוופס	Schweppes	drink	#ffe100	#1a1a1a	#c8102e	bottle can
+xl	XL	XL	drink	#1a1a1a	#e4002b	#ffffff	can fridge
+redbull	רד בול	Red Bull	drink	#1d2f6b	#e4002b	#c9ced6	can fridge
+prigat	פריגת	Prigat	drink	#ffffff	#0c8a43	#e2231a	bottle carton
+spring	ספרינג	Spring	drink	#f28c1c	#ffffff	#2c9b3f	bottle
+tapuzina	תפוזינה	Tapuzina	drink	#f07d1c	#ffffff	#1d4fa3	bottle
+nestea	נסטי	Nestea	drink	#0a4ea2	#ffffff	#e2231a	bottle can
+neviot	נביעות	Neviot	water	#ffffff	#1560ac	#35a8e0	bottle sixpack
+meieden	מי עדן	Mei Eden	water	#0b4da2	#ffffff	#7fd0f5	bottle sixpack cooler
+evian	אוויאן	Evian	water	#ffffff	#d4145a	#0b4da2	bottle
+perrier	פרייה	Perrier	water	#00693c	#ffffff	#ffd400	bottle
+bamba	במבה	Bamba	snack	#8fd0f2	#e3202b	#1d4fa3	bag
+bissli	ביסלי	Bissli	snack	#e3202b	#ffe000	#b3141c	bag
+tapuchips	תפוצ'יפס	Tapuchips	snack	#ffd21f	#e3202b	#ffffff	bag
+doritos	דוריטוס	Doritos	snack	#d3202b	#ffffff	#ff8c00	bag
+cheetos	צ'יטוס	Cheetos	snack	#ff8c00	#111111	#ffe000	bag
+pringles	פרינגלס	Pringles	snack	#c8102e	#ffd400	#111111	can
+lays	לייז	Lay's	snack	#ffd21f	#e3202b	#ffffff	bag
+oreo	אוראו	Oreo	sweet	#0a4ea2	#ffffff	#111111	pack
+kinder	קינדר	Kinder	sweet	#ffffff	#e2231a	#111111	bar pack
+milka	מילקה	Milka	sweet	#7a5da8	#ffffff	#ffffff	bar
+snickers	סניקרס	Snickers	sweet	#4b2a1b	#ffffff	#0a4ea2	bar
+mars	מארס	Mars	sweet	#111111	#e2231a	#e7b62e	bar
+twix	טוויקס	Twix	sweet	#e7b62e	#e2231a	#ffffff	bar
+bounty	באונטי	Bounty	sweet	#8fc73e	#111111	#ffffff	bar
+kitkat	קיט קט	KitKat	sweet	#d3202b	#ffffff	#ffffff	bar
+mms	M&M's	M&M's	sweet	#ffd21f	#4b2a1b	#e2231a	bag
+haribo	הריבו	Haribo	sweet	#ffffff	#e2231a	#0a4ea2	bag
+mentos	מנטוס	Mentos	sweet	#0a6fc2	#ffffff	#e2231a	roll
+orbit	אורביט	Orbit	sweet	#ffffff	#0a4ea2	#35a8e0	pack
+tictac	טיק טק	Tic Tac	sweet	#ffffff	#00863d	#ffffff	box
+elite	עלית	Elite	sweet	#c8102e	#ffffff	#12294a	bar pack
+krembo	קרמבו	Krembo	sweet	#c9d6e8	#ffffff	#1d4fa3	foil winter
+nutella	נוטלה	Nutella	sweet	#ffffff	#e2231a	#111111	jar
+ferrero	פררו	Ferrero	sweet	#4b2a1b	#e7c46a	#ffffff	box
+nestleice	גלידות נסטלה	Nestle Ice Cream	ice	#ffffff	#0a6fc2	#e2231a	freezer flag
+strauss	שטראוס	Strauss	ice	#ffffff	#e3202b	#f9b21c	freezer flag yoghurt
+benjerrys	בן אנד ג'ריס	Ben & Jerry's	ice	#0a6fc2	#ffffff	#e7b62e	freezer tub
+haagendazs	האגן דאז	Haagen-Dazs	ice	#7a1230	#ffffff	#c9a24b	freezer tub
+osem	אסם	Osem	food	#ffd21f	#e3202b	#ffffff	pack
+tnuva	תנובה	Tnuva	food	#ffffff	#1d4fa3	#1f9a4a	milk cheese cottage truck
+tara	טרה	Tara	food	#ffffff	#1d4fa3	#35a8e0	milk
+danone	דנונה	Danone	food	#0a4ea2	#ffffff	#e2231a	yoghurt
+telma	תלמה	Telma	food	#e3202b	#ffffff	#ffd21f	cereal pack
+heinz	היינץ	Heinz	food	#d3202b	#ffffff	#0c8a43	ketchup
+wissotzky	ויסוצקי	Wissotzky	food	#8a1d22	#e8cf8a	#ffffff	teabox
+elitecoffee	קפה עלית	Elite Coffee	food	#c8102e	#ffffff	#caa04a	coffee
+nescafe	נסקפה	Nescafe	food	#c8102e	#ffffff	#111111	coffee cup
+lavazza	לוואצה	Lavazza	food	#12294a	#ffffff	#c9a24b	coffee cup umbrella
+illy	אילי	illy	food	#d3202b	#ffffff	#c9ced6	coffee cup
+nespresso	נספרסו	Nespresso	food	#1a1a1a	#ffffff	#b08a5c	coffee
+lipton	ליפטון	Lipton	food	#ffd21f	#e2231a	#ffffff	teabox
+sano	סנו	Sano	clean	#1d4fa3	#ffffff	#e2231a	bottle bleach
+isracard	ישראכרט	Isracard	card	#ffffff	#1b2f86	#e2231a	card terminal doorsticker
+max	מקס	max	card	#0a1650	#5cf0d8	#ffffff	card
+visa	ויזה	Visa	card	#1a1f71	#ffffff	#f7b600	card terminal doorsticker atm
+mastercard	מאסטרקארד	Mastercard	card	#1a1a1a	#eb001b	#f79e1b	card terminal doorsticker atm
+amex	אמריקן אקספרס	American Express	card	#2e77bc	#ffffff	#ffffff	card doorsticker
+applepay	אפל פיי	Apple Pay	card	#ffffff	#111111	#111111	terminal doorsticker
+googlepay	גוגל פיי	Google Pay	card	#ffffff	#5f6368	#4285f4	terminal doorsticker
+bit	ביט	bit	card	#00bfb3	#ffffff	#0b2a4a	qrsticker poster
+paz	פז	Paz	fuel	#ffd100	#0f4c94	#ffffff	station gascan
+sonol	סונול	Sonol	fuel	#e4002b	#ffffff	#f58220	station
+delek	דלק	Delek	fuel	#0a4ea2	#ffffff	#e4002b	station
+doralon	דור אלון	Dor Alon	fuel	#00833e	#ffffff	#f58220	station
+ten	טן	Ten	fuel	#8dc63f	#ffffff	#1a1a1a	station
+pazgas	פזגז	Pazgas	gas	#ffffff	#0f4c94	#1f9a4a	gascylinder truck
+iec	חברת החשמל	Israel Electric	power	#f58220	#ffffff	#1b2f86	cabinet van bill
+bezeq	בזק	Bezeq	telecom	#ffffff	#3a4a72	#f2b61c	cabinet van payphone
+hot	הוט	HOT	telecom	#e4002b	#ffffff	#ffffff	cabinet van
+cellcom	סלקום	Cellcom	telecom	#ffffff	#5b2a8c	#8a4fc0	shop poster
+partner	פרטנר	Partner	telecom	#ffffff	#111111	#00d1c1	shop poster
+pelephone	פלאפון	Pelephone	telecom	#ffffff	#1a2fd8	#1a2fd8	shop poster
+yes	yes	yes	telecom	#2b2f8f	#ffffff	#e2231a	dish van
+pais	מפעל הפיס	Mifal HaPais	lottery	#1d4fa3	#ffffff	#ffd400	booth poster
+lotto	לוטו	Lotto	lottery	#d3202b	#ffd400	#ffffff	booth poster ticket
+winner	ווינר	Winner	lottery	#00833e	#ffffff	#ffd400	booth poster ticket
+pango	פנגו	Pango	parking	#ff6a13	#ffffff	#1b2f86	parkingsign windowsticker
+cellopark	סלופארק	Cellopark	parking	#ffffff	#1d4f91	#62b22f	parkingsign windowsticker
+elal	אל על	EL AL	airline	#ffffff	#0a3c8c	#35a8e0	poster plane
+israir	ישראייר	Israir	airline	#ffffff	#1d2f6b	#f28c1c	poster plane
+tami4	תמי 4	Tami4	home	#ffffff	#4a4a4c	#e3202b	waterbar poster
+waze	ווייז	Waze	app	#33ccff	#ffffff	#111111	phone poster
+whatsapp	וואטסאפ	WhatsApp	app	#25d366	#ffffff	#ffffff	phone sticker
+spotify	ספוטיפיי	Spotify	app	#1db954	#111111	#ffffff	phone poster
+wix	וויקס	Wix	app	#ffffff	#111111	#111111	poster tower
+monday	מאנדיי	monday.com	app	#ffffff	#111111	#ff3d57	poster tower

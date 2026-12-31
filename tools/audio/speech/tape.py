@@ -35,6 +35,17 @@ def lufs(x, sr=RATE):
 
 def frames(x, sr, ms=10):
     n = int(sr*ms/1000); m = len(x)//n; return 10*np.log10((x[:m*n].reshape(m, n).astype('f8')**2).mean(1)+1e-12) if m else np.full(1, -120.)
+def declip(x):
+    """peaks that hit the ceiling for a few samples get their round top back"""
+    from scipy.interpolate import CubicSpline
+    p = np.abs(x).max() if len(x) else 0
+    if p < .96: return x
+    m = np.flatnonzero(np.abs(x) >= .985*p); y = x.astype('f8').copy()
+    for r in np.split(m, np.flatnonzero(np.diff(m) > 1)+1) if len(m) else []:
+        a, b = r[0], r[-1]+1
+        if b-a < 2 or b-a > 24 or a < 4 or b > len(x)-4: continue
+        i = np.r_[a-3:a, b:b+3]; q = CubicSpline(i, x[i])(np.arange(a, b)); g = np.sign(x[a]); y[a:b] = g*np.clip(np.maximum(g*q, g*x[a:b]), 0, 1.7*p)
+    return y.astype('f4')
 def spans(x, sr, down=None):
     """(first, last) sample of every stretch with a voice in it, and the level of the background in dB below the speech"""
     f = frames(x, sr); n = int(sr/100); top = np.percentile(f, 92); low = np.percentile(f, 4); g = max(top-(down or 38), min(low+9, top-14)); v = f > g; out = []; i = 0
@@ -66,7 +77,7 @@ def limit(x, sr, top=-2.4, ms=3):
     if h.min() > .9999: return x.astype('f4')
     for i in range(len(h)): c = min(h[i], c+(1-c)*r); h[i] = c   # falls at once, comes back slowly
     return np.clip(x*uniform_filter1d(h, n), -t, t).astype('f4')
-def level(x, sr, target=-18., top=-2.4):
+def level(x, sr, target=-18., top=-3.):
     """to `target` LUFS; twice, because the limiter takes a little away"""
     for _ in range(2): x = limit(x*un(np.clip(target-lufs(x, sr), -40, 40)), sr, top)
     return x
@@ -76,8 +87,18 @@ def mp3(x, sr, path, kbit=48):
 def play(path, sr=RATE):
     """what a browser gets: decoded with the delay of the encoder taken off"""
     p = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], capture_output=True, check=True); return np.frombuffer(p.stdout, 'f4')
+def tempo(x, sr, k):
+    """k times faster at the same pitch (overlapping pieces of the wave, as every player does it). For answers in passing, which have to fit into the moment"""
+    if k <= 1.01: return x
+    pad = np.zeros(int(.2*sr), 'f4'); p = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-i', '-', '-af', f'atempo={k:.4f}', '-f', 'f32le', '-ac', '1', '-ar', str(sr), '-'], input=np.concatenate([pad, x, pad]).astype('f4').tobytes(), capture_output=True, check=True); return trim(np.frombuffer(p.stdout, 'f4'), sr)
 def join(clips, path, sr=RATE, gap=.14, kbit=48):
     """clips [array] -> one mp3 and the place of every clip [(start, length)], measured on the decoded file"""
     parts, at, t = [np.zeros(int(.05*sr), 'f4')], [], int(.05*sr)
     for c in clips: at.append((t, len(c))); g = np.zeros(int(gap*sr), 'f4'); parts += [c, g]; t += len(c)+len(g)
     src = np.concatenate(parts); mp3(src, sr, path, kbit); d = play(path, sr); n = min(len(src), len(d)); s0 = max(range(-60, 61), key=lambda k: float(np.dot(src[2000:n-2000:3], d[2000+k:n-2000+k:3]))); return [((s+s0)/sr, k/sr) for s, k in at], d
+
+def colour(x, sr):
+    """the sound of a voice as a few numbers: middle spectrum of its loud moments in 24 bands (dB, own mean removed)"""
+    n = int(.03*sr); m = len(x)//n
+    if m < 8: return None
+    X = np.abs(np.fft.rfft(x[:m*n].reshape(m, n)*np.hanning(n)))**2; e = X.sum(1); X = X[e > np.percentile(e, 60)]; f = np.fft.rfftfreq(n, 1/sr); b = np.geomspace(120, 9000, 25); Y = np.array([X[:, (f >= a) & (f < z)].mean() if ((f >= a) & (f < z)).any() else np.nan for a, z in zip(b, b[1:])]); Y = 10*np.log10(np.where(np.isnan(Y), np.nanmin(Y), Y)+1e-12); return Y-Y.mean()

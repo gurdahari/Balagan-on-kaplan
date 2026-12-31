@@ -5,15 +5,23 @@ export { THREE };
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z), one = new THREE.DataTexture(new Uint8Array([255,255,255,255]), 1, 1), zero = new THREE.DataTexture(new Uint8Array([0,0,0,255]), 1, 1); one.needsUpdate = zero.needsUpdate = true;
 const dt = new THREE.DepthTexture(1, 1); dt.compareFunction = THREE.LessEqualCompare;
 export const U = {
-  uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)},
+  uTime:{value:0}, uNight:{value:0}, uWet:{value:0}, uSun:{value:v3(.4,.8,.3)}, uSunCol:{value:v3(1,1,1)}, uAmb:{value:1}, uIndoorCol:{value:v3(1,.93,.82)}, uRoomK:{value:1},
   uFogCol:{value:v3(.7,.8,.9)}, uFogSun:{value:v3(1,.9,.7)}, uFogD:{value:.00042}, uFogH:{value:.012}, uGround:{value:v3(.32,.29,.25)}, uSky:{value:[v3(.4,.5,.7),v3(0,0,0),v3(0,.2,.3),v3(0,0,0)]},
   uAO:{value:one}, uLight:{value:zero}, uMapR:{value:new THREE.Vector4(-1440,-1310,1/2700,1/2270)}, uLampK:{value:0}, uTer:{value:zero}, uTerM:{value:new THREE.Vector4(0,0,0,0)},
   csm0:{value:dt}, csm1:{value:dt}, csm2:{value:dt}, csmM:{value:[new THREE.Matrix4(),new THREE.Matrix4(),new THREE.Matrix4()]}, csmT:{value:v3(1/2048,1/2048,1/2048)}, csmB:{value:v3(.02,.08,.4)}, uCam:{value:v3(0,0,0)}, uRes:{value:new THREE.Vector2(1,1)},
 };
-export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true };   // set by the quality preset before materials compile
+/** what the eye makes of the light (filled by the renderer every frame): exposure, colours, edge of the picture. Shared with things that are drawn on the finished picture (signs) */
+export const V = { tDepth:{value:null}, uNF:{value:new THREE.Vector2(.1, 1000)}, tLu:{value:null}, uEye:{value:new THREE.Vector4(.30, .85, 2.1, .8)}, uExp:{value:1}, uFade:{value:0}, uG:{value:new THREE.Vector4(1,1,0,.2)}, uG2:{value:new THREE.Vector4()}, uOut:{value:new THREE.Vector4(1,1,1,1)}, uJit:{value:new THREE.Vector2()} };   // uOut = size of the drawn picture, 1/size of the shown one; uJit = shift of this frame in pixels of the drawn picture
+export const GRADE = /* glsl */`uniform sampler2D tLu; uniform vec4 uEye,uG,uG2; uniform float uExp,uFade;
+      vec3 tone(vec3 x){ const float m=.22,s0=.532; vec3 w0=1.-smoothstep(vec3(0.),vec3(m),x),w2=step(vec3(s0),x); return m*pow(x/m,vec3(1.30))*w0+x*(1.-w0-w2)+(1.-.468*exp(-2.137*(x-s0)))*w2; }   // soft toe, straight middle that keeps colours, long shoulder (after Uchimura)
+      vec3 grade(vec3 c,vec2 u){ c*=uExp*mix(1.,clamp(uEye.x*exp(-texture(tLu,vec2(.5)).r),uEye.y,uEye.z),uEye.w); float r=length((u-.5)*vec2(1.15,1.)); c*=1.-uG.w*smoothstep(.35,1.,r);
+       { float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.-.22*smoothstep(.8,6.,max(c.r,max(c.g,c.b)))); c=tone(max(c,0.)); }
+       float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uG.x); c=max(c,0.); c=pow(c,vec3(1./2.2)); c=(c-.5)*uG.y+.5+vec3(.018,.004,-.02)*uG.z; c=mix(c,vec3(dot(c,vec3(.33))),uG2.z); c=mix(c,vec3(.55,.02,.02),uG2.x*smoothstep(.25,.85,r)); return c*(1.-uFade); }
+`;
+export const Q = { shadowTaps:5, cascades:3, interiors:true, normals:true, crisp:false };   // crisp = letters are drawn on the finished picture, at its full size; set by the quality preset before materials compile
 const C = THREE.ShaderChunk;
 const BASE = /* glsl */`
-uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
+uniform float uTime,uNight,uWet,uAmb,uFogD,uFogH,uLampK,uRoomK; uniform vec3 uSun,uSunCol,uFogCol,uFogSun,uGround,uIndoorCol,uSky[4]; uniform sampler2D uAO,uLight; uniform highp sampler2D uTer; uniform vec4 uMapR,uTerM;
 float terH(vec2 xz){return texture2D(uTer,vec2(xz.x-uTerM.x,-xz.y-uTerM.y)*uTerM.zw).r;}
 #ifndef HASHES
 #define HASHES
@@ -76,6 +84,10 @@ C.lights_fragment_begin = lb.slice(0, a) + /* glsl */`
 C.lights_fragment_maps = C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', `\n#ifdef GAME_LIT\n iblIrradiance += PI*skyE(gWN);\n#else\n iblIrradiance += getIBLIrradiance( geometryNormal );\n#endif\n`);
 C.shadowmap_vertex = ''; C.shadowmap_pars_vertex = ''; C.shadowmap_pars_fragment = '';
 C.aomap_fragment = C.aomap_fragment + /* glsl */`
+#ifndef AO_AT
+ #define AO_AT(m) texture2D(uAO,m).r
+ #define LAMP_AT(m) texture2D(uLight,m).rgb
+#endif
 #ifdef GAME_LIT
  { vec2 muv=(gWP.xz-uMapR.xy)*uMapR.zw; float up=gWN.y*.5+.5; float gH=gWP.y-terH(gWP.xz);
   #ifdef INDOOR
@@ -83,9 +95,9 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
    reflectedLight.indirectSpecular*=.22*INDOOR;
   #else
    #ifdef ROOMY
-   if(ROOMY){ vec3 amb=uIndoorCol*1.7; reflectedLight.indirectDiffuse=material.diffuseColor*amb*(.62+.38*up)*RECIPROCAL_PI*3.; reflectedLight.indirectSpecular*=.37; } else {
+   if(ROOMY){ vec3 amb=uIndoorCol*(1.7*uRoomK); reflectedLight.indirectDiffuse=material.diffuseColor*amb*(.62+.38*up)*RECIPROCAL_PI*3.; reflectedLight.indirectSpecular*=.37; } else {
    #endif
-   float v0=texture2D(uAO,muv).r; float hk=clamp(gH/34.,0.,1.); float vis=mix(v0,1.,hk*(2.-hk)*.9); vis=mix(vis*.85+.02,1.,vis*vis);
+   float v0=AO_AT(muv); float hk=clamp(gH/34.,0.,1.); float vis=mix(v0,1.,hk*(2.-hk)*.9); vis=mix(vis*.85+.02,1.,vis*vis);
    vis*=gH<-.6?mix(1.,.35,smoothstep(.6,5.,-gH)*UNDER):1.;
    #ifdef GAME_AO
     vis*=GAME_AO;
@@ -93,7 +105,7 @@ C.aomap_fragment = C.aomap_fragment + /* glsl */`
    vec3 bounce=uGround*uSunCol*(1.-up)*(.25+.75*vis)*.42; 
    { vec3 sk=reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse=sk*vis+material.diffuseColor*bounce*RECIPROCAL_PI*3.; } 
    reflectedLight.indirectSpecular*=mix(vis*vis,1.,smoothstep(.25,.0,material.roughness)*.55)*mix(.35,1.,vis);
-   if(uLampK>.001){ vec3 L=texture2D(uLight,muv).rgb; L*=L; float fall=exp(-max(gH-1.,0.)*.16)*(gH<-.8?.25:1.); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.45+.55*up)*RECIPROCAL_PI*3.;
+   if(uLampK>.001){ vec3 L=LAMP_AT(muv); L*=L; float fall=exp(-max(gH-1.,0.)*.16)*mix(1.,.25,smoothstep(1.6,3.,-gH)); reflectedLight.indirectDiffuse+=material.diffuseColor*L*uLampK*fall*(.45+.55*up)*RECIPROCAL_PI*3.;
     vec3 rv=reflect(-geometryViewDir,geometryNormal); float gl=pow(max(dot(rv*mat3(viewMatrix),vec3(0.,1.,0.)),0.),mix(28.,3.,material.roughness))*(1.-material.roughness); reflectedLight.indirectSpecular+=L*uLampK*gl*fall*.8*material.specularColor*4.; }
    #ifdef ROOMY
    }

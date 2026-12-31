@@ -343,28 +343,6 @@ def crowd_laugh(i):
     return fade(dsp.compress(norm(y + .35 * dsp.conv(y, np.ravel(crowd.plaza_ir(1, .8, 'laugh', .06)))[:len(y)]), -18, 2, .01, .2, 6), .004, .5)
 
 
-def mumble(i, sex):
-    """a phrase of a language that does not exist, for people too far away to be understood"""
-    r = rng('mumble-' + sex, i)
-    var = (vc.MEN if sex == 'm' else vc.WOMEN)[i * 3 % 10]
-    x = vc.say(crowd.gibberish(r, (8, 6, 9, 7)[i - 1]), 'he', var, int(r.integers(150, 185)), int(r.integers(38, 62)))
-    x = vc.natural(x, r, (.98 if sex == 'm' else 1.12) * r.uniform(.94, 1.06), r.uniform(.96, 1.04), 1.35, .10)
-    x = vc.up2(x)
-    x = x[:secs(3.6)]
-    x = dsp.eq(x, ('peak', 320, 2, .8), ('peak', 2700, 3.5, .9), ('high', 6000, -4))
-    return fade(dsp.compress(norm(hp(x, 95, 2)), -20, 2.6, .006, .12, 6), .01, .12)
-
-
-@sound('mumble_m', 'voice', -23, 4, br=48)
-def mumble_m(i):
-    return mumble(i, 'm')
-
-
-@sound('mumble_f', 'voice', -23, 4, br=48)
-def mumble_f(i):
-    return mumble(i, 'f')
-
-
 # ================================================================ music from other cars, the space between stations
 BOOM = (('radio_hiphop_1', 8), ('radio_med_1', 8), ('radio_techno_1', 8), ('radio_hiphop_2', 8))
 

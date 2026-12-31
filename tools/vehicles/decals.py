@@ -1,7 +1,7 @@
 """Decal atlas for all vehicles (veh_decals.webp, 1024x1024 RGBA).
 
 Fonts: Heebo and Rubik (SIL OFL 1.1) from the npm packages @fontsource/heebo and @fontsource/rubik 6.0.0, converted to TTF
-(FONT_DIR).  Everything drawn here is original; names and companies are invented.  alpha = 0 -> the vehicle paint shows
+(FONT_DIR).  Companies are real (order: docs/orders/brands.md; signs: tools/brands and tools/map/logos/png), the rest is ours.  alpha = 0 -> the vehicle paint shows
 through (RGB is white there, so ignoring alpha still looks fine on white vehicles).
 """
 import os, sys, random
@@ -21,6 +21,7 @@ R = {  # name: (x, y, w, h) in pixels, y down
     'van': (0, 706, 420, 100), 'truck': (426, 706, 424, 100), 'hazard': (0, 656, 256, 46), 'train_num': (520, 664, 160, 38), 'train_disp': (684, 664, 166, 38),
     'heli': (0, 812, 300, 72), 'cart': (304, 812, 200, 72), 'cargo': (508, 812, 150, 72), 'star': (662, 812, 72, 72), 'screen2': (738, 812, 256, 96),
     'zuz_box': (0, 890, 200, 130), 'warn': (204, 890, 130, 130), 'bus_logo': (338, 890, 330, 60), 'water_he': (338, 954, 330, 66), 'speaker': (674, 914, 106, 106), 'white': (1000, 990, 20, 20), 'glow': (1000, 960, 20, 20),
+    'ad': (784, 914, 200, 40), 'car': (784, 958, 180, 60),                                       # empty here: places for the cells of veh_brands.webp (brands.py)
 }
 
 
@@ -62,6 +63,18 @@ def text(im, box, t, col, fam='heebo', w=900, fit=.80, align='c', stretch=None, 
     im.paste(Image.new('RGBA', T.size, (*col, 255)), (round(px), round(py)), T); return nw, nh
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def sign(im, box, name, col, word, fam='rubik', w=900, fit=.80, pad=.04):
+    """the sign of a real brand in one colour (col) or in its own (None); as long as its file is missing the word instead"""
+    L = [f'{HERE}/../brands/{name}.png', f'{HERE}/../map/logos/png/{name}.w.png'] if col else [f'{HERE}/../map/logos/png/{name}.png', f'{HERE}/../brands/{name}.png']; f = next((f for f in L if os.path.exists(f)), None)
+    if not f: return text(im, box, word, col or (20, 20, 20), fam, w, fit)
+    m = Image.open(f).convert('RGBA'); x, y, bw, bh = box; k = min(bw * (1 - 2 * pad) / m.width, bh * fit / m.height); m = m.resize((max(1, round(m.width * k)), max(1, round(m.height * k))), Image.LANCZOS)
+    if col: m = Image.merge('RGBA', [Image.new('L', m.size, v) for v in col] + [m.getchannel('A')])
+    im.alpha_composite(m, (round(x + (bw - m.width) / 2), round(y + (bh - m.height) / 2)))
+
+
 def led(im, box, t, col=(255, 150, 20), num=None):
     """amber dot matrix display"""
     x, y, w, h = box; d = ImageDraw.Draw(im); d.rectangle([x, y, x + w - 1, y + h - 1], fill=(8, 8, 9, 255)); L = Image.new('RGBA', (w, h), (8, 8, 9, 255))
@@ -87,11 +100,11 @@ def build(path, preview=None):
     for i, (a, b) in enumerate((('318', '27-04'), ('946', '51-88'), ('207', '63-15'))):
         x, y, w, h = R[f'plate_m{i}']; d.rounded_rectangle([x, y, x + w - 1, y + h - 1], 5, fill=(*YEL, 255), outline=(*BLK, 255), width=2); d.rectangle([x + 4, y + 4, x + 18, y + h // 2 - 2], fill=(*BLUE, 255))
         text(im, (x + 20, y + 3, w - 24, h * .46), a, BLK, 'rubik', 500, .80); text(im, (x + 3, y + h * .49, w - 6, h * .46), b, BLK, 'rubik', 500, .80)
-    # hire bike, e-scooters
-    text(im, R['bike'], 'גלגלון', (255, 255, 255), 'rubik', 900, .82); rect('bike2', (20, 110, 60), 10); text(im, R['bike2'], 'אופניים לכולם', (255, 255, 255), 'rubik', 700, .5)
-    text(im, R['zuz_en'], 'ZUZ', (255, 255, 255), 'rubik', 900, .84, stretch=1.25); text(im, R['zuz_he'], 'זוז', (255, 255, 255), 'rubik', 900, .84, stretch=1.25)
-    text(im, R['take_en'], 'TAKE', (24, 24, 26), 'rubik', 900, .80); text(im, R['take_he'], 'קח', (24, 24, 26), 'rubik', 900, .84, stretch=1.2)
-    x, y, w, h = R['zuz_box']; rect('zuz_box', (250, 250, 250), 8); text(im, (x, y, w, h * .62), 'זוז', (14, 150, 74), 'rubik', 900, .84, stretch=1.2); text(im, (x, y + h * .6, w, h * .34), 'חם ומהיר', (30, 30, 30), 'rubik', 700, .8)
+    # hire bike (Metrofun), hired e-scooters (Lime, Bird), box of the couriers (Wolt)
+    sign(im, R['bike'], 'metrofun', (255, 255, 255), 'Metrofun', fit=.82); rect('bike2', (20, 110, 60), 10); text(im, R['bike2'], 'מטרופאן', (255, 255, 255), 'rubik', 700, .6)
+    for n in ('zuz_en', 'zuz_he'): sign(im, R[n], 'lime', (255, 255, 255), 'Lime', fit=.88)
+    for n in ('take_en', 'take_he'): sign(im, R[n], 'bird', (24, 24, 26), 'BIRD', fit=.80)
+    rect('zuz_box', (0, 194, 232), 8); sign(im, R['zuz_box'], 'wolt', (255, 255, 255), 'Wolt', fit=.7, pad=.10)
     # taxi, police, ambulance, sherut
     x, y, w, h = R['taxi']; rect('taxi', (252, 250, 240)); text(im, (x, y, w, h * .70), 'מונית', (16, 16, 18), 'heebo', 900, .92); d.rectangle([x, y + int(h * .72), x + w, y + h], fill=(250, 200, 20, 255)); text(im, (x, y + h * .72, w, h * .28), 'TAXI', (16, 16, 18), 'heebo', 900, .74, stretch=1.5)
     text(im, R['police_he'], 'משטרה', (16, 44, 140), 'heebo', 900, .90); text(im, R['police_en'], 'POLICE', (16, 44, 140), 'heebo', 900, .72)
@@ -119,18 +132,18 @@ def build(path, preview=None):
     for k, (a, b) in enumerate((('מנה', '18'), ('חצי מנה', '12'), ('סביח', '24'), ('חומוס', '20'), ('צ׳יפס', '14'), ('שתייה', '8'), ('לימונדה', '10'))):
         yy = y + 42 + k * 26; text(im, (x + 48, yy, w - 58, 24), a, (240, 240, 235), 'rubik', 500, .74, 'r'); text(im, (x + 10, yy, 36, 24), b, (255, 214, 90), 'rubik', 500, .70, 'l')
     # liveries
-    x, y, w, h = R['van']; text(im, (x, y, w, h * .68), 'טס לך משלוחים', (24, 92, 190), 'rubik', 900, .86); text(im, (x, y + h * .66, w, h * .32), 'מהדלת לדלת', (240, 120, 20), 'rubik', 700, .80)
+    x, y, w, h = R['van']; sign(im, (x, y, w, h), 'israelpost', (210, 18, 46), 'דואר ישראל', 'heebo', 900, .72)
     x, y, w, h = R['truck']; text(im, (x, y, w, h * .68), 'במה והגברה', (30, 30, 34), 'rubik', 900, .86); text(im, (x, y + h * .66, w, h * .32), 'סאונד - תאורה - מסכים', (210, 40, 40), 'rubik', 700, .78)
     x, y, w, h = R['hazard']; q = Image.new('RGBA', (w, h), (250, 200, 20, 255)); e = ImageDraw.Draw(q)
     for k in range(-2, 9): e.polygon([(k * 40, h), (k * 40 + 20, h), (k * 40 + 20 + h, 0), (k * 40 + h, 0)], fill=(200, 26, 26, 255))
     im.paste(q, (x, y))
     text(im, R['train_num'], '7041', (28, 34, 40), 'rubik', 700, .84); text(im, R['heli'], '4X-BLG', (20, 24, 40), 'heebo', 900, .80)
-    x, y, w, h = R['cart']; rect('cart', (226, 60, 44), 8); text(im, (x, y, w, h), 'סל מלא', (255, 255, 255), 'rubik', 900, .72)
+    x, y, w, h = R['cart']; rect('cart', (226, 30, 40), 8); sign(im, (x, y, w, h), 'shufersal', (255, 255, 255), 'שופרסל', 'rubik', 900, .66)
     x, y, w, h = R['cargo']; rect('cargo', (238, 176, 40), 6); text(im, (x, y, w, h), 'שביר', (30, 30, 30), 'rubik', 900, .74)
     x, y, w, h = R['star']; d.ellipse([x + 2, y + 2, x + 70, y + 70], fill=(238, 110, 24, 255))      # invented pulse icon, no organisation emblem
     d.line([(x + 9, y + 38), (x + 24, y + 38), (x + 30, y + 20), (x + 39, y + 54), (x + 46, y + 32), (x + 50, y + 38), (x + 63, y + 38)], fill=(255, 255, 255, 255), width=5, joint='curve')
     x, y, w, h = R['warn']; d.polygon([(x + w / 2, y + 8), (x + w - 8, y + h - 12), (x + 8, y + h - 12)], fill=(250, 200, 20, 255), outline=(20, 20, 20, 255), width=6); text(im, (x + 40, y + 44, 50, 66), '!', (20, 20, 20), 'rubik', 900, .9)
-    text(im, R['bus_logo'], 'אוטובוס העיר', (12, 104, 72), 'rubik', 700, .78); text(im, R['water_he'], 'משטרה', (255, 255, 255), 'heebo', 900, .86)
+    sign(im, R['bus_logo'], 'dan', (0, 92, 66), 'דן', 'heebo', 900, .86); text(im, R['water_he'], 'משטרה', (255, 255, 255), 'heebo', 900, .86)
     x, y, w, h = R['speaker']; d.rectangle([x, y, x + w - 1, y + h - 1], fill=(16, 16, 17, 255))
     for r_, c_ in ((48, 44), (42, 22), (30, 38), (13, 60)): d.ellipse([x + 53 - r_, y + 53 - r_, x + 53 + r_, y + 53 + r_], fill=(c_, c_, c_ + 2, 255))
     rect('white', (255, 255, 255)); rect('glow', (255, 240, 200))
