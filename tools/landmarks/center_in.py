@@ -143,7 +143,7 @@ class House:
             for k in (0, 1, 2): s.cut[k].append(hole(-4.1, 4.1, 1.62))
         else: s.st = None
         for k in (-1, 0, 1, 2): s.floor(k)
-        s.hall(); s.ways(); s.extra(); [s.closing(k, C.public(s.b, k)) for k in (-1, 0, 1, 2)]; s.gates(); s.furnish(); s.sweep(); m.extra = {'badges': s.badges, 'stalls': s.stalls, 'rails': s.rails}; s.roofdoor() if not A else None
+        s.hall(); s.ways(); s.extra(); [s.closing(k, C.public(s.b, k)) for k in (-1, 0, 1, 2)]; s.gates(); s.furnish(); s.sweep(); m.extra = {'badges': s.badges, 'stalls': s.stalls, 'rails': s.rails}; (s.roofdoor(), s.directory(), s.steps()) if not A else None
         return m
     def floor(s, k):
         A, L, m = s.A, s.L, s.m; n = L.n; at = L.at; z = s.LOW if k < 0 else k*F; low = GREYT2 if k < 0 else TILE; pub = C.public(s.b, k)
@@ -433,6 +433,15 @@ class House:
             c = m.pt((.062, 0, 2.62)); m.extra['labels'] = [dict(he='לגינה שעל הגג · שער 10', en='ROOF GARDEN · GATE 10', p=[round(c[0]-m.ox, 2), round(c[2], 2), round(m.oy-c[1], 2)], a=m.yaw(a), w=2.2, h=.55)]; m.spot('lift', .95, 0, 0, pi, to=up, he='לגינה שעל הגג', en='To the roof garden'); dn = m.pt((1.0, 0, .02))
         with m.at(up[0], up[1], 13.2, GA): m.spot('lift', 0, 0, 0, pi, to=dn, he='חזרה לסנטר, קומה 3', en='Back to the mall, floor 3')
         with m.at(-996.5, 325., 13.2, GA): [m.spot('seat', x+e, -5.75, .45, pi/2) for x in (11.2, 16.4) for e in (-.45, .45)]          # the benches of the garden
+    def directory(s):
+        """building B, floor 1: the wall under the rising gallery carries the directory of the house"""
+        m = s.m; (ax, ay), (bx, by) = s.guide; l = hypot(bx-ax, by-ay); i_ = s.L.at['nw'][0]+1; q = lerp(s.L.I[i_ % s.L.n], s.L.O[i_ % s.L.n], .5); x, y = (ax+bx)/2, (ay+by)/2; n = (-(by-ay)/l, (bx-ax)/l); n = n if n[0]*(q[0]-x)+n[1]*(q[1]-y) > 0 else (-n[0], -n[1]); a = math.atan2(n[1], n[0])
+        with m.at(x, y, 0, a): s.th.box(DARKSTEEL, .04, 0, .62, .06, 3.7, 2.34); s.th.box(plain(1, srgb('#17324d')), .05, 0, .68, .06, 3.58, 2.22)
+        for z, h, w, he, en in ((2.62, .34, 3.2, 'מדריך לקומות · בניין ב׳', 'DIRECTORY · BUILDING B'), (2.19, .26, 3.3, '3   המציאון · הכל בדולר · מימז', ''), (1.88, .26, 3.3, '2   קומיקאזה · רטרו גיים · קעקועים · בולים', ''), (1.57, .26, 3.3, '1   כלי זמר · סטימצקי · פט ביי · פירסינג', ''), (1.26, .26, 3.3, '1-   הום סנטר · סופר־פארם · שוק האוכל', ''), (.88, .24, 2.6, 'אתם כאן. בערך.', '')):
+            m.extra['labels'].append(dict(he=he, en=en, p=[round(x+n[0]*.095-m.ox, 2), round(z, 2), round(m.oy-y-n[1]*.095, 2)], a=round(m.yaw(a), 3), w=w, h=h))
+    def steps(s):
+        """places to sit on the big stair of the hall: x, height, z, yaw, row"""
+        m = s.m; (x, y), an = s.st; c, q = cos(an), sin(an); r_ = (-2.75-s.LOW)/11; m.extra['steps'] = [[round(x+c*u-q*v-m.ox, 2), round(s.LOW+i*r_, 3), round(m.oy-(y+q*u+c*v), 2), round(m.yaw(an), 3), i] for i in (3, 5, 7) for v in np.arange(-3.5, 3.6, 1.0) for u in (8.2+(12-i)*.32-.14,)]
     def fair(s):
         """food market of Thursday and Friday: stands in the hall, a part of its own that world/centerin.js shows only in those hours. Made after the light is baked, so it leaves no shadow on the empty floor"""
         import furniture as fu
@@ -500,3 +509,4 @@ if __name__ == '__main__':
         if b == 'B': h.fair()
         m.save(os.path.join(OUT, f'center_{b.lower()}{o}.pack.json'))
         if not o: register('center_'+b.lower())
+    if not o: import subprocess; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'center_flood.mjs'), '-join'], check=True)          # joins the ways of galleries, stairs, wings and gates

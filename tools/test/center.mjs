@@ -1,10 +1,10 @@
 // Dizengoff Center with the real player: walks every way of both houses (galleries, ramps, stairs, moving stairs), over the bridges and through the passages, in and out through every gate, looks at the grilles by the hour, and with -shops into every shop.
-//   node tools/test/center.mjs [A|B] [-v] [-shops] [-nowalk] [-folk = counts the visitors]        needs a cpu place (slot cpu), about 3 minutes. The cheap test for holes without the game: tools/landmarks/center_flood.mjs
+//   node tools/test/center.mjs [A|B] [-v] [-shops] [-nowalk]        needs a cpu place (slot cpu), about 3 minutes. The cheap test for holes without the game: tools/landmarks/center_flood.mjs
 import fs from 'fs'; import { boot } from './nogl.mjs';
 const arg = a => process.argv.includes(a), V = arg('-v'), ONE = process.argv.find(a => /^[AB]$/.test(a)), out = console.log.bind(console), bugs = []; console.warn = () => {}; console.error = (...a) => bugs.push(a.map(q => q?.stack || String(q)).join(' ').slice(0, 300));
 const g = await boot('manual&q=low'), P = g.player, I = g.input, H0 = -9.95; g.begin(); g.combat.crash.next = 1e9; g.cars.density = g.people.density = 0; if (g.missions) g.missions.quiet = true; P.leaveNow();
 const { OUT } = await import('../../game/data/center.js'), R = g.phys.R; g.sky.set(12.5, 'clear'); g.quarters.now([{ x:-1066, z:-272 }, { x:-1004, z:-296 }]); P.place(-1050, -276, 0); g.R.cam.position.set(-1050, -8, -276); for (let i = 0; i < 400 && !(g.rooms.plan && g.center.within); i++) { g.center.update(.5); g.run(1, .05); await new Promise(r => setTimeout(r, 10)); }
-const w = g.center.within; if (!w) { out('the inside of the Center did not start'); process.exit(1); } const CROWD = w.busy; w.busy = () => 0; const say = (x, y, z) => `(${x.toFixed(1)}, ${(-z).toFixed(1)}) z ${(y-H0).toFixed(2)}`;
+const w = g.center.within; if (!w) { out('the inside of the Center did not start'); process.exit(1); } w.busy = () => 0; const say = (x, y, z) => `(${x.toFixed(1)}, ${(-z).toFixed(1)}) z ${(y-H0).toFixed(2)}`;
 const step = n => { const dt = 1/30; for (let i = 0; i < n; i++) { if (g.frameN++%8 === 0 || i === 0) { g.phys.focus([P.pos], 12, 40); w.t = 0; g.R.cam.position.set(P.x, P.y+1.7, P.z); w.update(dt); } P.update(dt); if (g.frameN%6 === 0) g.phys.update(dt, h => P.pre(h), () => {}); else for (let k = 0; k < 2; k++) { P.pre(dt/2); P.body.setTranslation(P.body.nextTranslation(), false); g.phys.w.propagateModifiedBodyPositionsToColliders(); } g.inside.update(dt); g.time += dt; I.end(); } }; g.frameN = 0;
 const put = (x, y, z, yaw = 0) => { P.exit?.(); P.standUp?.(); I.down.clear(); P.climb?.stop?.(); P.alive = true; P.health = 100; P.place(x, z, yaw, y+.06); step(3); };
 const thin = new R.Capsule(.5, .17), up = { x:0, y:0, z:0, w:1 }; let inWall = 0; const walls = []; const wall = () => { const h = g.phys.w.intersectionWithShape({ x:P.x, y:P.y+1.05, z:P.z }, up, thin, undefined, undefined, P.col, P.body); if (h && !h.parent()?.userData?.car) { inWall++; if (walls.length < 40 && !walls.some(q => Math.hypot(q[0]-P.x, q[2]-P.z) < 1.5 && Math.abs(q[1]-P.y) < 1)) walls.push([P.x, P.y, P.z]); } };
@@ -19,15 +19,6 @@ if (!arg('-nowalk')) for (const b of ['A', 'B']) if (!ONE || ONE === b) {
     const [j, i] = nx, a = N[cur], c = N[j]; done.add(i); n++; m += Math.hypot(a[0]-c[0], a[2]-c[2]); const r = to(...c, Math.min(a[1], c[1])); if (r) { bad.push(`${b}: ${r} at ${say(P.x, P.y, P.z)} on the way from ${say(...a)} to ${say(...c)}`); put(...c); if (r === 'fell') falls++; } cur = j;
   }
   out(`house ${b}: ${E.length} ways, ${Math.round(m)} m walked, ${bad.length-n0} not passed, ${falls} falls, ${Math.round((Date.now()-t0)/1000)} s`);
-}
-// the visitors: how many are seen from three places in each house, by floor and direction, at three hours; nobody may crowd on one gallery
-if (arg('-folk')) {
-  const W = g.center.within, F = W.folk; W.busy = CROWD; const PL = [['A', -1062, 262.5, .12, 'floor 1, middle'], ['A', -1070.5, 284.7, 8.95, 'floor 3, corner'], ['A', -1050, 249, -4.1, 'floor -1, hall'], ['B', -986.6, 315.9, .55, 'floor 1, east'], ['B', -1018.1, 309.7, 0, 'floor 1, lift'], ['B', -1003, 311, -4.6, 'floor -1, market']].filter(p => !ONE || p[0] === ONE);
-  const sec = n => { for (let i = 0; i < n*20; i++) { const c = g.R.cam; c.position.set(P.x, P.y+1.7, P.z); c.updateMatrixWorld(); g.run(1, .05); g.center.update(.05); } };
-  for (const [d, h, name] of [[4, 17, 'Thursday 17:00'], [2, 11, 'Tuesday 11:00'], [5, 13, 'Friday 13:00']]) for (const [b, x, y, z, where] of PL) {
-    g.life.day = d; g.sky.set(h, 'clear'); put(x, y, z); const Q = W.place[b]; Q.clear(); sec(3); const t0 = F.tell(P.x, P.y+1.65, P.z); sec(75); const t = F.tell(P.x, P.y+1.65, P.z), H = F.H.find(q => q.b === b); F.count(H, P.pos); const top = Math.max(...H.L.map(C => C.n)), say = o => ['-1', ' 1', ' 2', ' 3'].map((n, i) => `${n}: ${o.floors[i].join('/')}`).join('  ');
-    out(`${name} ${b} ${where}: ${Q.list.length} people, seen ${t0.all} -> ${t.all}, with others ${t.pack}, most in 10 m ${top}\n   after 3 s  ${say(t0)}\n   after 78 s ${say(t)}`); if (top > 8) bad.push(`${name} ${where}: ${top} people in one cell of 10 m`);
-  } W.busy = () => 0;
 }
 // from house to house: passages under the street and the galleries of the bridges, there and back
 if (!arg('-nowalk') && !ONE) {

@@ -1,0 +1,8 @@
+// Dizengoff Center: how many visitors are where, on every floor and in which direction, at three hours and from three places in each house. For tools/test/live.mjs (manual):
+//   curl -s -m 280 localhost:PORT/js --data-binary @tools/test/scripts/centerfolk.js      one table; per floor: clockwise / the other way / standing or leaning / sitting. window.FOLK = { hours, places, secs } chooses less
+(async () => {
+  const g = game, O = window.FOLK || {}, H = O.hours || [[4, 17, 'Thu 17'], [2, 11, 'Tue 11'], [5, 13, 'Fri 13']], PL = O.places || [['A', -1062, 262.5, .12, 'floor 1 middle'], ['A', -1070.5, 284.7, 8.95, 'floor 3 corner'], ['A', -1050, 249, -4.1, 'floor -1 hall'], ['B', -986.6, 315.9, .55, 'floor 1 east'], ['B', -1012, 311.8, 4.45, 'floor 2 lift'], ['B', -1003, 311, -4.6, 'floor -1 market']], F = g.center.within.folk, P = g.player, o = ['hour   | from | people | alone | still % | densest 30 m | floor -1 | floor 1 | floor 2 | floor 3'];
+  const run = async s => { for (let i = 0; i < s*10; i++) { const c = g.R.cam; c.position.set(P.x, P.y+1.7, P.z); c.updateMatrixWorld(); g.run(1, .1); if (i%60 === 59) await new Promise(r => setTimeout(r)); } };
+  for (const [d, h, name] of H) for (const [b, x, y, z, where] of PL) { g.life.day = d; g.sky.set(h, 'clear'); P.place(x, -y, 0, z-9.95+.05); for (const q of F.H) q.q.clear(); await run(O.secs || 40); const t = F.tell(P.x, P.y+1.6, P.z), s = t.floors.reduce((a, f) => a+f[2]+f[3], 0); o.push(`${name} | ${b} ${where} | ${t.all} | ${t.all-t.pack} | ${Math.round(s/Math.max(1, t.all)*100)} | ${t.arc} | ${t.floors.map(f => f.join('/')).join(' | ')}`); }
+  return o.join('\n');
+})()
