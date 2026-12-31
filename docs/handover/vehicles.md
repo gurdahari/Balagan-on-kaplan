@@ -10,7 +10,9 @@ Sources `tools/vehicles/`, helpers `tools/vehicles/dev/`, fonts (OFL) `tools/veh
 * **Fire engine** = truck with the outfit `fire`, tow truck = `tow` (firm `shagrir`); `combat/crew.js` and `data/crash.js` use them, `combat/rigs.js` only keeps the folding ramps.
 * **Hired two-wheelers** stand where the map has places (`js/vehicles/hire.js`); one can ride away on them. Couriers and hired scooters in the traffic: give `firm:'lime'|'bird'|'dott'` to an `escooter`, `'lime'|'metrofun'` to a `bicycle`, `'wolt'|'10bis'|'dominos'|...` to a `scooter`, `null` to a private one, and no colours of your own.
 * `BRANDS.real = false` leaves only public ones (police, ambulance, fire brigade, city, school, line numbers).
-* **Levels:** the vertices of a type are numbered mesh after mesh (`lv.v`). Before, police car and ambulance lost their marks and the light bar beyond five metres, because their parts lay more than 65535 vertices apart. Standing two-wheelers change to a coarser level at half the distance.
+* **Levels:** the vertices of a type are numbered mesh after mesh (`lv.v`). Before, police car and ambulance lost their marks and the light bar beyond five metres, because their parts lay more than 65535 vertices apart. Standing two-wheelers change to a coarser level at half the distance, cast the shadow of their coarsest level only, and show up to 180 m on "low" (`quarters.js`), 260 m above it.
+* **Vehicles of missions:** `firm:'wolt'` in the cast (`missions/actors.js` hands it on). Without `firm` a mission car keeps its own colours and never gets a sign.
+* **Cost** on ten streets ("low", 13 h): before 86.9 draw calls and 340,000 triangles, now 89.6 and 360,000.
 
 ## State
 * `vehicles.pack.json` (6.7 MB) is the last working pack: 20 types, all with baked occlusion and LOD:
