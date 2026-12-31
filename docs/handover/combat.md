@@ -39,9 +39,11 @@ Order: docs/orders/guns.md. All designs are invented; no gore, nobody under 18, 
 | `force.js` (`C.police.force`) | the police against a gun, one clock `k`: 1 call, 2 shot into the air, 3 legs, 4 body (only after he has shot); `surrender()`, `near`, `out` |
 
 Keys: H draws and puts away, right mouse aims, left fires, R reloads, G drops it, with police near G = drop it and hands up; Tab wheel. On the glass: pads for fire, aim (a switch), reload, away, hands up (only with police near). Pad: see `KEYS.pad`.
-A person who is frightened has `p.scare` (cover, back, in) and `state 'scene'`; `Alarm.free` gives him back. A closed front has `e.scare` (rooms/index.js `hour` bolts the door). Closed roads: `Alarm.links`, back to normal after `FEAR.road[1]` seconds.
+A person who is frightened has `p.scare` (cover, back, in) and `state 'scene'`; `Alarm.free` gives him back. A closed front has `e.scare` (rooms/index.js `hour` bolts the door). Closed roads: `Alarm.links`, back to normal after `FEAR.road[1]` seconds. People run by `Alarm.ways(x, z)`: metres on foot to safety for every corner of the pavements, reckoned once per place; `people.next` follows it when `p.from.out` is there. `Alarm.shut` keeps new walkers away for 25 s.
 Events: `shot` (`p` undefined = the player), `weapon` (`kind:null` for toys), `event` with `deal`, `giveup`, `car_fire`.
 Test: `tools/test/guns.mjs [-v] [--short] [--only=new,hits,things,toys,deal,rob,case,street,police,rally]`.
+Switch off: a seller or a case with `after:1e9` in `data/deal.js` (`SELLERS`, `HOLDUP`, `CASE`); without a gun in the game nothing of alarm and police steps ever starts (test part `new`).
+Open: nobody has looked at it on a real screen or phone yet (gun in the hand, crosshair, pads); the street of Ibn Gabirol still has groups of friends running after 14 s; no sounds of its own for the shutters beyond the two in `SND`.
 For missions: a mission that must not see any of this needs nothing, `C.deals.calm` is false while it runs; to give or take a gun use `C.arms.give(C.arms.thing(name, { mag, am }), true)` and `C.arms.lose()`.
 
 ## Rules worth keeping

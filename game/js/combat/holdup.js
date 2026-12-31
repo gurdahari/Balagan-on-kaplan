@@ -23,7 +23,7 @@ export class Holdup {
   // ------------------------------------------------------------------ the robbery
   /** kind: 'me' the player, 'other' a passer-by, nothing = what fits. False when nobody is there for it */
   rob(kind) {
-    const g = this.g, P = g.player, near = g.people.near, L = near.filter(p => this.free(p)).map(p => [p, dist(p, P)]).filter(q => q[1] > 10 && q[1] < 34).sort((a, b) => a[1]-b[1]); if (!L.length || this.police(60) || near.filter(p => p.alive && dist(p, P) < 16).length > 7) return false;
+    const g = this.g, P = g.player, near = g.people.near, L = near.filter(p => this.free(p)).map(p => [p, dist(p, P)]).filter(q => q[1] > 10 && q[1] < 34).sort((a, b) => a[1]-b[1]); if (!L.length || this.police(60) || near.filter(p => p.alive && !p.home && dist(p, P) < 16).length > 7) return false; /* those in shops and flats do not see it */
     const pay = P.money >= H.min*2; let p = L.find(q => q[0].sex === 'm')?.[0] || L[0][0], v = kind === 'me' ? null : L.find(q => q[0] !== p && dist(q[0], p) < 16)?.[0] || null; if (kind === 'other' && !v) return false; if (!kind && v && pay && R() < .5) v = null; if (!v && !pay) return false;
     const G = any(H.guns), A = this.A = { p, v, k:'come', t:0, T:0, w:this.C.arms.thing(G[0], { mag:G[1]+(R()*(G[2]-G[1]+1)|0), am:0 }), nerve:.35+R()*.5+p.courage*.2, aim:0, near:0, d0:9 }; this.due.at = this.C.deals.save.stats.time+H.every[0]+R()*(H.every[1]-H.every[0]); p.began = true; this.seize(p, (_, dt) => this.rogue(A, dt)); if (v) this.seize(v, (_, dt) => this.prey(A, dt)); return true;
   }
