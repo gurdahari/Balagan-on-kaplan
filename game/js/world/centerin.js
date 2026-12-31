@@ -15,7 +15,7 @@ const inside = (P, x, z) => { let c = false; for (let i = 0, j = P.length-1; i <
 export class CenterIn {
   constructor(C) {
     const g = this.g = C.g; this.C = C; this.t = 0; this.solid = new Map(); this.L = { A:g.landmarks.list.find(l => l.id === 'center_a'), B:g.landmarks.list.find(l => l.id === 'center_b') }; this.place = {}; for (const b of ['A', 'B']) { const q = this.place[b] = this.L[b] && g.inside.places.find(p => p.L === this.L[b]); if (q) { q.busy = () => this.busy(); q.center = this; } }
-    for (const z of g.landmarks.zones) for (const b of ['A', 'B']) if (z.L && z.L === this.L[b] && z.name === 'mall') { const P = OUT[b], low = z.L.h-.9; z.in = (x, y, zz) => inside(P, x, zz) || y < low; }
+    for (const z of g.landmarks.zones) for (const b of ['A', 'B']) if (z.L && z.L === this.L[b] && z.name === 'mall') { const P = OUT[b], low = z.L.h-.9, top = z.L.h+(b === 'A' ? 12.8 : 13.1); z.in = (x, y, zz) => y < top && inside(P, x, zz) || y < low; }
     // the shops as rooms
     const F = g.rooms.plan; for (const u of C.units) {
       if (!u.open || !this.L[u.b]) continue; const c = Math.cos(u.yaw), s = Math.sin(u.yaw), B = this['B'+u.b] ||= { id:9e6+(u.b === 'A' ? 1e5 : 2e5), gf:4.45, fh:4.45, y0:0, rings:[], mall:true }, G = { mall:u, o:{ name:'mall', t:0 }, B }, F0 = openFront(u, C.frame(u));
@@ -36,13 +36,25 @@ export class CenterIn {
   back(p, b) { const q = this.place[b]; if (!q || q.list.length > q.cap*1.15) { this.g.people.remove(p); return; } p.home = q; p.brain = q.brain; p.keep = true; p.k.room = 1; p.goal = p.seg = p.way = p.last = null; if (p.state !== 'flee') { p.state = 'walk'; p.act(null); } q.list.push(p); }
   // ------------------------------------------------------------------ hours
   /** 0 the house is shut, 1 as full as it gets */
-  busy(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { const at = L => { for (let i = 1; i < L.length; i += 2) if (h < L[i+1]) { const t = (h-L[i-1])/(L[i+1]-L[i-1]); return L[i]+(L[i+2]-L[i])*Math.max(0, Math.min(1, t)); } return L[L.length-1]; }; return d === 5 ? at([0, 0, 7, 0, 9.5, .7, 12, 1, 14.5, .8, 15.3, .05, 24, .03]) : d === 6 ? at([0, .02, 9, .04, 19.2, .05, 20, .7, 22, .85, 24, .5]) : at([0, .03, 6, .03, 8.5, .15, 10.5, .4, 13, .65, 16, .8, 18.5, 1, 20.5, .8, 21.8, .35, 22.3, .06, 24, .03]); }
+  busy(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { const at = L => { for (let i = 1; i < L.length; i += 2) if (h < L[i+1]) { const t = (h-L[i-1])/(L[i+1]-L[i-1]); return L[i]+(L[i+2]-L[i])*Math.max(0, Math.min(1, t)); } return L[L.length-1]; }; return d === 5 ? at([0, 0, 7, 0, 9.5, .7, 12, 1, 14.5, .8, 15.5, .4, 16.8, .25, 17.4, .04, 24, .03]) : d === 6 ? at([0, .02, 9, .04, 19.2, .05, 20, .7, 22, .85, 24, .5]) : at([0, .03, 6, .03, 8.5, .15, 10.5, .4, 13, .65, 16, .8, 18.5, 1, 20.5, .8, 21.8, .35, 22.3, .06, 24, .03]); }
   /** may one walk through the whole house? */
-  shut(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { return d === 5 ? h < 7 || h >= 15.5 : d === 6 ? h < 19 : h < 6.5 && h >= (d === 0 ? 1.5 : 0) || h >= 22.5; }
+  shut(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { return d === 5 ? h < 7 || h >= 17.4 : d === 6 ? h < 19 : h < 6.5 && h >= (d === 0 ? 1.5 : 0) || h >= 22.5; }
   /** gate 5 and the way to gate 7: Sunday to Thursday 6-24, Friday 6-1, Saturday 9-1 */
   night(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { return d === 6 ? h >= 1 && h < 9 : h < 6 && !(d === 0 && h < 1); }
   /** who of the staff is on duty: at gate 5 always when it is open, at the others with the house */
-  duty(q) { return q.gate === 5 ? !this.night() : !this.shut(); }
+  duty(q) { return q.fair ? this.fair() : q.gate === 5 ? !this.night() : !this.shut(); }
+  // ------------------------------------------------------------------ food market in the hall of building B
+  /** Thursday 12-20, Friday 10-17 */
+  fair(d = this.g.life?.day ?? 4, h = this.g.sky.hours) { return d === 4 ? h >= 12 && h < 20 : d === 5 && h >= 10 && h < 17; }
+  /** the stands come and go only while nobody stands among them, or when the clock has jumped */
+  market(me) {
+    const L = this.L.B, M = L?.meta.market, q = this.place.B, C = this.C.in?.M; if (!M) return; const h = this.g.sky.hours, want = this.fair(), jump = Math.abs(h-(this.was ?? -9)) > .25; this.was = h;
+    if (want !== this.fairOn && (jump || this.fairOn === undefined || dist2(me.x, me.z, L.x, L.z) > 34*34 || Math.abs(me.y-L.h+4.6) > 3)) {
+      this.fairOn = want; for (const c of this.tables || []) this.g.phys.w.removeCollider(c, false); this.tables = want ? M.boxes.map(b => this.g.phys.box(b[0]+L.x, b[1]+L.h, b[2]+L.z, b[3], b[4], b[5], b[6], { groups:GR.static, tag:'building' })) : null;
+      if (q) { for (const s of q.spots) if (s.fair) s.occ = want ? 0 : 1; if (!want) for (const s of q.posts) if (s.fair && s.p) { const p = s.p; s.p = null; q.drop(p); } }
+    }
+    for (const p of L.parts) if (p.o.name === 'market') { p.spin = 0; p.far = this.fairOn ? 75 : -1; } if (C) C.userData.far = this.fairOn ? 60 : 0;
+  }
   // ------------------------------------------------------------------ grilles that close the galleries when the house is shut: [building, x, y, z, yaw, width]
   grilles() {
     this.gr = []; this.lots = [0, 1].map(() => ({ P:[], N:[], I:[] })); const box = (P, N, I, a, x, y, z, X, Y, Z) => { const [ox, oy, oz, yaw] = a, C = Math.cos(yaw), S = Math.sin(yaw), q = [[x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z]].map(p => [ox+p[0]*C+p[2]*S, oy+p[1], oz-p[0]*S+p[2]*C]); for (const [i, j, k, l, n] of [[4,5,6,7,[0,0,1]],[1,0,3,2,[0,0,-1]]]) { const v = P.length/3; for (const m of [i, j, k, l]) { P.push(...q[m]); N.push(n[2]*S, 0, n[2]*C); } I.push(v, v+1, v+2, v, v+2, v+3); } };
@@ -54,6 +66,7 @@ export class CenterIn {
   update(dt) {
     if ((this.t -= dt) > 0) return; this.t = .4; const g = this.g, P = g.player.pos, me = { x:P.x, y:P.y, z:P.z }; let n = 0; if (this.near === false && dist2(P.x, P.z, this.C.L.x, this.C.L.z) > 260*260) return; this.near = dist2(P.x, P.z, this.C.L.x, this.C.L.z) < 240*240;
     for (const u of this.C.units) { const want = this.near && this.L[u.b]?.there !== false && dist2(u.x, u.z, me.x, me.z) < (NEAR+u.W/2)**2, has = this.solid.has(u); if (want !== has && !u.room && (want || dist2(u.x, u.z, me.x, me.z) > (NEAR+12)**2) && n++ < 40) this.bar(u, want); }
+    if (this.near) this.market(me);
     // the grilles go down only behind the last ones, and never before the eyes of somebody who stands in them
     if (this.near) for (const late of [0, 1]) { const s = late ? this.night() : this.shut(); if (s !== this.lots[late].on && !(s && this.gr.some(r => r.late === late && Math.abs(r.y-me.y) < 3 && dist2(r.x, r.z, me.x, me.z) < 2.2*2.2))) this.close(late, s); }
   }

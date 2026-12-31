@@ -122,7 +122,7 @@ class House:
             for k in (0, 1, 2): s.cut[k].append(hole(-4.1, 4.1, 1.62))
         else: s.st = None
         for k in (-1, 0, 1, 2): s.floor(k)
-        s.hall(); s.ways(); s.extra(); [s.closing(k, C.public(s.b, k)) for k in (-1, 0, 1, 2)]; s.gates(); s.furnish(); m.extra = {'badges': s.badges, 'stalls': s.stalls}
+        s.hall(); s.ways(); s.extra(); [s.closing(k, C.public(s.b, k)) for k in (-1, 0, 1, 2)]; s.gates(); s.furnish(); m.extra = {'badges': s.badges, 'stalls': s.stalls}; s.roofdoor() if not A else None
         return m
     def floor(s, k):
         A, L, m = s.A, s.L, s.m; n = L.n; at = L.at; z = s.LOW if k < 0 else k*F; low = GREYT2 if k < 0 else TILE; pub = C.public(s.b, k)
@@ -338,11 +338,12 @@ class House:
                     if min([hypot(p[0]-q[0], p[1]-q[1]) for q in took+o] or [99]) < gap: break
                     o.append(p)
                 took.extend(o); return o
-            for key, p in zip(names.get(k, '').split(), spot(2.9, 9)): s.stall(key, p, z, ways, k, r)
-            for i, p in enumerate(spot(2.6, 7 if k < 0 else 5)):
+            for key, p in zip(names.get(k, '').split(), spot(2.9, len(names.get(k, '').split()))): s.stall(key, p, z, ways, k, r)
+            for i, p in enumerate(spot(2.6, 3 if k < 0 and not s.A else 7 if k < 0 else 5)):
                 q = ways.interpolate(ways.project(Point(p))); a = math.atan2(q.y-p[1], q.x-p[0])
                 if i % 2: fu.plant(s.th, r, *p, z, h=1.9, pot='#4a4a48', rad=.30, kind='ficus', n=30)
                 else: fu.bench(s.th, *p, a, L=1.9, z=z); e = (p[0]-sin(a)*1.35, p[1]+cos(a)*1.35); fu.bin_(s.th, *e, z) if free.contains(Point(e)) else None
+            if k < 0 and not s.A: s.fairs = [(p, (lambda q: math.atan2(q.y-p[1], q.x-p[0]))(ways.interpolate(ways.project(Point(p))))) for p in spot(2.75, len(FAIR))]; print(len(s.fairs), 'stands of the food market')
             print(s.b, 'floor', k, 'free', round(free.area), 'm2', len(took), 'things')
     def stall(s, key, p, z, ways, k, r):
         """stand in the open: counter on four sides, goods on it, roof on thin posts, the name on both long sides"""
@@ -363,6 +364,53 @@ class House:
                 else: g.box(plain(1, srgb(r.choice(['#f4f1e8', '#f0c040', '#d8433a', '#3a7ad0']))), x, y, z+.96, .16, .22, .012, 0)
             m.spot('keeper', 0, .12, z, -pi/2, shop=key); m.spot('customer', .1, -D/2-.55, z, pi/2, shop=key)
             for sg in (-1, 1): c = m.pt((0, sg*(D/2+.055), 0)); s.stalls.append(dict(key=key, p=[round(c[0]-m.ox, 2), round(z+2.36, 2), round(m.oy-c[1], 2)], a=m.yaw(a if sg < 0 else a+pi), w=L, h=.32))
+    def roofdoor(s):
+        """building B, floor 3, bare outer wall of the gallery: door to the stairs up to the roof garden (gate 14); the hut on the roof stands right above it (center_garden.py)"""
+        m = s.m; e = C.edges('B', 2)['o']; L = LineString([p[:2] for p in e]); u = L.project(Point(-1001.26, 324.19)); p, q = L.interpolate(u-.3), L.interpolate(u+.3); a = math.atan2(-(q.x-p.x), q.y-p.y); x, y = L.interpolate(u).coords[0]; z = s.zat(2, x+cos(a)*.8, y+sin(a)*.8); g = s.th; GA = rad(-17.5); up = (-996.5-1.5*cos(GA)+2.2*sin(GA), 325.-1.5*sin(GA)-2.2*cos(GA), 13.22)
+        with m.at(x, y, z, a):
+            g.box(DARKSTEEL, .03, 0, 0, .06, 1.75, 2.28); g.box(glow((90, 235, 120)), .08, 0, 2.34, .03, .55, .2, 0, 'nsewtb'); g.box(BADGE, .03, 0, 2.62, .05, 2.3, .55)
+            for k in (-1, 1): g.box(POST, .065, k*.41, .03, .04, .79, 2.18); g.box(DARKSTEEL, .10, k*.12, .95, .03, .04, .30)
+            c = m.pt((.062, 0, 2.62)); m.extra['labels'] = [dict(he='לגינה שעל הגג · שער 14', en='ROOF GARDEN · GATE 14', p=[round(c[0]-m.ox, 2), round(c[2], 2), round(m.oy-c[1], 2)], a=m.yaw(a), w=2.2, h=.55)]; m.spot('lift', .95, 0, 0, pi, to=up, he='לגינה שעל הגג', en='To the roof garden'); dn = m.pt((1.0, 0, .02))
+        with m.at(up[0], up[1], 13.2, GA): m.spot('lift', 0, 0, 0, pi, to=dn, he='חזרה לסנטר, קומה 3', en='Back to the mall, floor 3')
+    def fair(s):
+        """food market of Thursday and Friday: stands in the hall, a part of its own that world/centerin.js shows only in those hours. Made after the light is baked, so it leaves no shadow on the empty floor"""
+        import furniture as fu
+        m, r = s.m, fu.rng('fair'); g = m.group('market', far=60, indoor=1.05, spin=1e-9); out = dict(boards=[], boxes=[]); nb, no = len(m.boxes), len(m.obst); c_ = lambda h, l=0, k=1.: plain(l, tuple(v*k for v in srgb(h))); L, D = 2.3, 1.7; WOOD, INOX_, WHC = c_('#a87a4e', 0, .85), c_('#c4c8ca', 2), c_('#f1ede2', 0, .9)
+        for (key, he, en, col, kind, food), (p, a) in zip(FAIR, s.fairs):
+            with m.at(p[0], p[1], s.LOW, a+pi/2):                  # the front, -y, looks to the people
+                fy = -D/2+.35; g.box(c_(col, 0, .8), 0, fy, .0, L, .70, .86, 0, 'nsew'); g.box(WHC, 0, fy, .86, L+.05, .75, .025); m.cbox(0, fy, 0, L, .70, .90); g.box(WOOD, 0, D/2-.22, .70, L-.3, .42, .04); m.cbox(0, D/2-.22, 0, L-.3, .42, .74)
+                for x in (-L/2+.3, L/2-.3): g.box(DARKSTEEL, x, D/2-.22, 0, .04, .36, .70, 0, 'nsew')
+                for i in range(3): g.box(c_(['#2b62a8', '#e9e6dc', '#c9862e'][i], 0, .8), -.7+i*.7, D/2-.22, .74, .50, .34, .28)          # boxes with what comes next
+                for x in (-L/2-.02, L/2+.02):
+                    for y in (-D/2-.05, D/2-.02): g.box(DARKSTEEL, x, y, 0, .04, .04, 2.42 if y > 0 else 2.24, 0, 'nsew')
+                n = 9
+                for i in range(n):                                  # striped cloth roof with a hanging edge
+                    x0, x1 = -L/2-.12+(L+.24)*i/n, -L/2-.12+(L+.24)*(i+1)/n; mt = c_(col, 0, .95) if i % 2 == 0 else WHC; y0, y1 = -D/2-.35, D/2+.05; g.quad(mt, (x0, y0, 2.22), (x1, y0, 2.22), (x1, y1, 2.46), (x0, y1, 2.46), two=True); g.quad(mt, (x0, y0, 2.0), (x1, y0, 2.0), (x1, y0, 2.22), (x0, y0, 2.22), two=True)
+                g.box(c_('#2a2320', 0), 0, -D/2-.10, 2.24, 1.96, .03, .36, 0); q = m.pt((0, -D/2-.118, 2.24)); out['boards'].append(dict(he=he, en=en, p=[round(q[0]-m.ox, 2), round(q[2], 2), round(m.oy-q[1], 2)], a=m.yaw(m.ang-pi/2), w=1.9, h=.36))
+                pick = lambda: c_(r.choice(food), 0, .9)
+                if kind == 'pots':
+                    for i in range(5): x = -L/2+.28+i*.435; rad = .185; g.cyl(INOX_, x, fy, .885, rad, .20, 14, top=False); g.cyl(pick(), x, fy, .885, rad-.012, .165, 14); g.beam(DARKSTEEL, (x+.05, fy+.02, 1.05), (x+.16, fy+.17, 1.30), .014, .014)
+                elif kind == 'steam':
+                    for i in range(7):
+                        x = -L/2+.24+i*.305; k = r.choice((2, 3, 4)); [g.cyl(c_('#c79c5a', 0, .75+.1*(j % 2)), x, fy-.02, .885+j*.075, .135, .068, 12) for j in range(k)]; g.cyl(c_('#e3c48c', 0, .9), x, fy-.02, .885+k*.075, .115, .02, 12)
+                elif kind == 'cheese':
+                    for i in range(9):
+                        x = -L/2+.2+i*.24; y = fy+(.14 if i % 2 else -.12); rad = r.uniform(.09, .135); h = r.uniform(.05, .10); g.cyl(pick(), x, y, .885, rad, h, 14); (g.cyl(pick(), x, y, .885+h, rad*.85, h*.8, 12) if r.random() < .5 else None)
+                else:                                              # flat trays, full
+                    for i in range(5):
+                        for y in (fy-.17, fy+.17):
+                            x = -L/2+.27+i*.44; g.box(INOX_, x, y, .885, .41, .31, .035, 0); f = pick()
+                            if kind == 'pastry': [g.cyl(c_('#d49a4a', 0, r.uniform(.7, 1.)), x-.14+.093*u, y-.09+.09*v, .92, .040, .035, 7) for u in range(4) for v in range(3)]
+                            else: g.box(f, x, y, .92, .36, .26, .03, 0); [g.box(pick(), x+r.uniform(-.13, .13), y+r.uniform(-.08, .08), .945, .07, .05, .02, r.uniform(0, 3)) for _ in range(5)]
+                g.cyl(WHC, L/2-.18, D/2-.3, .74, .11, .16, 12)
+                if key == 'fair_druze':                            # the hot dome for the thin bread
+                    g.cyl(DARKSTEEL, -L/2+.32, fy, .885, .20, .06, 14); g.lathe(c_('#1d1b1a', 1), -L/2+.32, fy, [(.20, .945), (.17, 1.01), (.09, 1.045), (0., 1.055)], 14)
+                m.spot('keeper', .1, .12, 0, -pi/2, shop=key, fair=1); m.spot('customer', r.uniform(-.5, .5), -D/2-.62, 0, pi/2, shop=key, fair=1)
+        for b in m.boxes[nb:]: out['boxes'].append([round(b[0]-m.ox, 3), round(b[2], 3), round(m.oy-b[1], 3), round(b[3], 3), round(b[5], 3), round(b[4], 3), round(b[6], 4)])
+        del m.boxes[nb:]; del m.obst[no:]; m.extra['market'] = out; print('food market:', len(out['boards']), 'stands')
+# food market: shop id, name, colour of the cloth, how it lies there, colours of the food. The cuisines are those the Center names, the place in the hall is ours
+FAIR = [('fair_persian', 'אוכל פרסי', 'PERSIAN HOME FOOD', '#1f6b57', 'pots', ('#5f7a2c', '#e8c25a', '#a8442a', '#c98a3a', '#7a5a2a')), ('fair_morocco', 'מהמטבח המרוקאי', 'MOROCCAN HOME FOOD', '#b23a2a', 'pots', ('#c4502a', '#d8862e', '#8a5a2a', '#b8a03a')), ('fair_druze', 'פיתה דרוזית', 'DRUZE PITA', '#2f5f9a', 'trays', ('#f2ead2', '#5f7a2c', '#e8d9a8', '#a8442a')), ('fair_dimsum', 'דים סאם', 'DIM SUM', '#a8232c', 'steam', ('#f2ead2',)), ('fair_empanadas', 'אמפנדס', 'EMPANADAS', '#d08a1e', 'pastry', ('#d49a4a',)),
+        ('fair_bukhara', 'אוכל בוכרי', 'BUKHARAN FOOD', '#6a3a7a', 'pots', ('#d8a03a', '#c87a2a', '#7a4a22', '#e2c88a')), ('fair_cheese', 'גבינות מהמשק', 'FARM CHEESES', '#3f7a3a', 'cheese', ('#f0d890', '#f4efdc', '#e2b34a', '#e6dfca', '#c56a3a')), ('fair_vegan', 'סירים טבעוניים', 'VEGAN POTS', '#4f8f3a', 'pots', ('#5f7a2c', '#c4502a', '#e0b84a', '#7a3a5a')), ('fair_iraq', 'אוכל עיראקי', 'IRAQI FOOD', '#1f4f7a', 'trays', ('#b8482a', '#e0b84a', '#8a5a2a', '#5f7a2c')), ('fair_tripoli', 'אוכל טריפוליטאי', 'TRIPOLITANIAN FOOD', '#9a5a1f', 'trays', ('#c4502a', '#8a5a2a', '#d8a03a', '#7a8a2c')), ('fair_italian', 'פסטה ביתית', 'HOMEMADE PASTA', '#2f7a4a', 'trays', ('#e8d08a', '#c4402a', '#f0e6c8', '#5f8a2c'))]
 def dens3(P, step):
     o = []
     for a, b in zip(P[:-1], P[1:]): n = max(1, round(hypot(b[0]-a[0], b[1]-a[1])/step)); o += [lerp(a, b, i/n) for i in range(n)]
@@ -370,7 +418,8 @@ def dens3(P, step):
 if __name__ == '__main__':
     o = next((a[5:] for a in sys.argv if a.startswith('-out=')), ''); W = [b for b in 'AB' if b in sys.argv] or ['A', 'B']
     for b in W:
-        m = House(b).build()
+        h = House(b); m = h.build()
         if '-dark' not in sys.argv: import bake; bake.light(m, sky=(1.5, 1.6, 1.8))
+        if b == 'B': h.fair()
         m.save(os.path.join(OUT, f'center_{b.lower()}{o}.pack.json'))
         if not o: register('center_'+b.lower())
