@@ -28,7 +28,7 @@ export class Surf extends Group {
   }
   /** their time is over: they paddle in, one after the other, and walk away over the sand */
   end() { if (this.over) return; if (!this.m.length) { this.drop(); return; } if (this.bye) return; this.bye = true; for (const p of this.m) if (p.sh) p.sh.late = R()*9; }
-  rise() { this.W.push({ c:FROM, a:0, v:0, A:.75+R()*.55, q0:(R()-.5)*22, w:0, n:0 }); }
+  rise() { this.W.push({ c:FROM, a:0, v:0, A:.75+R()*.55, q0:(R()-.5)*22, w:0, l:null, r:null }); }
   /** height of the water here, over the level of the sea */
   height(c, q) { let y = 0; for (const w of this.W) { const s = c-w.c; if (s < -14 || s > 6) continue; const k = s < 0 ? BACK : FRONT; y += w.a*Math.exp(-s*s/(k*k))*(1-smooth(14, HALF, Math.abs(q-w.q0*.35))); } return y; }
   world(c, q, out) { out.x = this.o[0]+this.I[0]*c+this.N[0]*q; out.z = this.o[1]+this.I[1]*c+this.N[1]*q; }
@@ -43,8 +43,8 @@ export class Surf extends Group {
   step(p, dt) {
     const h = p.sh, t = this.S.time; p.v = 0; h.t -= dt; let dc = 0, dq = 0, face = null; if (this.bye && h.st !== 'in' && !/up|ride|fall|under|paddle/.test(h.st) && (h.late -= dt) < 0) { h.st = 'in'; p.act('surf_paddle', { fade:.6 }); }
     if (h.st === 'in') { dc = 2.1; face = this.yaw(1, 0); if (h.c > -2.5) { this.m.splice(this.m.indexOf(p), 1); this.S.home(p); if (!this.m.length) { this.over = true; this.done(); } return; } }
-    else if (h.st === 'wait') { face = this.yaw(-1, Math.sin(h.i*2.1)*.5); dq = Math.sin(t*.3+h.i)*.12; const w = this.W.find(w => w.c < h.c-9 && w.c > h.c-15 && w.n < 2); if (w && h.t < 0) { if (R() < .62) { w.n++; h.w = w; h.st = 'paddle'; h.sp = .4; p.act('surf_paddle', { fade:.5 }); } else h.t = 3; } }
-    else if (h.st === 'paddle') { const w = h.w; h.sp = Math.min(3.6, h.sp+1.5*dt); dc = h.sp; face = this.yaw(1, 0); if (w.c > h.c-1.4) { h.st = 'up'; h.t = 1; h.dir = h.q > w.q0 ? 1 : -1; h.vq = 0; this.S.play(p, 'surf_up', 'surf_ride', .1); } }
+    else if (h.st === 'wait') { face = this.yaw(-1, Math.sin(h.i*2.1)*.5); dq = Math.sin(t*.3+h.i)*.12; const w = this.W.find(w => w.c < h.c-9 && w.c > h.c-15 && !w[h.q > w.q0 ? 'l' : 'r']); if (w && h.t < 0) { if (R() < .62) { h.dir = h.q > w.q0 ? 1 : -1; w[h.dir > 0 ? 'l' : 'r'] = p; h.w = w; h.st = 'paddle'; h.sp = .4; p.act('surf_paddle', { fade:.5 }); } else h.t = 3; } }
+    else if (h.st === 'paddle') { const w = h.w; h.sp = Math.min(3.6, h.sp+1.5*dt); dc = h.sp; face = this.yaw(1, 0); if (w.c > h.c-1.4) { h.st = 'up'; h.t = 1; h.vq = 0; this.S.play(p, 'surf_up', 'surf_ride', .1); } }
     else if (h.st === 'up' || h.st === 'ride') {
       const w = h.w, L = this.W.includes(w); if (!L) { h.st = 'out'; p.act('surf_paddle', { fade:.4 }); return; } if (h.st === 'up' && h.t < 0) { h.st = 'ride'; h.t = 4+R()*5; if (this.near) this.say(p, 'sea_surf', .2); }
       const c1 = w.c+1.25, q1 = w.q0+h.dir*(w.w+2.6); dc = (c1-h.c)*3.2+w.v; h.vq = damp(h.vq, clamp((q1-h.q)*1.6, -1.2, 4.2)*(h.st === 'up' ? .3 : 1), 3, dt); dq = h.vq; face = this.yaw(Math.max(1.4, dc*.75), dq*1.15);
@@ -52,6 +52,8 @@ export class Surf extends Group {
     else if (h.st === 'fall') { dc = 1.4; if (h.t < 0) { h.st = 'under'; h.t = 1.1+R(); this.g.sound && this.S.sound('step_wet_1', p.x, LV, p.z, .5, .6); } }
     else if (h.st === 'under') { if (h.t < 0) { h.st = 'out'; h.b.go = null; p.act('surf_paddle'); } }
     else { const c1 = h.c1 ??= LINE+(R()-.5)*8, side = h.q < 0 ? -1 : 1, q1 = h.q2 ??= side*(9+R()*17), dx = c1-h.c, dy = q1-h.q, d = Math.hypot(dx, dy), v = 1.7; if (d < 1) { h.st = 'wait'; h.c1 = h.q2 = undefined; h.t = 2+R()*6; p.act('surf_sit', { fade:.6 }); } else { dc = dx/d*v; dq = dy/d*v; face = this.yaw(dc, dq); } }
+    // nobody drifts onto the board of another
+    if (h.st !== 'under') for (const o of this.m) { const e = o.sh; if (o === p || !e) continue; const a = h.c-e.c, b = h.q-e.q, d = Math.hypot(a, b); if (d < 2.8) { const k = (2.8-d)*1.6; dq += (b || h.i-e.i) > 0 ? k : -k; if (h.st === 'out' || h.st === 'wait') dc += a > 0 ? k*.4 : -k*.4; } }
     h.c += dc*dt; h.q += dq*dt; this.world(h.c, h.q, p); if (face !== null) p.yaw = dampAngle(p.yaw, face, h.st === 'ride' || h.st === 'up' ? 5 : 1.6, dt); const y = this.height(h.c, h.q), b = h.b, under = h.st === 'under'; p.y = LV+.07+y+Math.sin(t*1.1+h.i*1.7)*.035-(under ? 2.4 : 0);
     if (b.go) { b.x += b.go[0]*dt; b.z += b.go[1]*dt; b.y = LV+.08+y*.6; b.yaw += dt*.8; if (under) { h.c += ((b.x-this.o[0])*this.I[0]+(b.z-this.o[1])*this.I[1]-h.c)*Math.min(1, dt*2); h.q += ((b.x-this.o[0])*this.N[0]+(b.z-this.o[1])*this.N[1]-h.q)*Math.min(1, dt*2); } } else { b.x = p.x; b.y = p.y; b.z = p.z; b.yaw = p.yaw; b.tip = damp(b.tip || 0, h.st === 'ride' || h.st === 'up' ? .10 : 0, 4, dt); }
   }
