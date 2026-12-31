@@ -216,3 +216,135 @@ alcohome | same=Alcohome
 hillula | same=הילולה
 agvania-sheinkin | same=פיצה עגבניה רחוב שנקין תל אביב
 ampm-king-george | same=AM:PM
+# --- the strip along the sea (wolt_strip.tsv), 31 Dec 2026
+fetishdeal | use=no | note=adult shop
+love-passion | use=no | note=adult shop
+wolt-market-ben-yehuda | use=no | note=warehouse of the delivery service
+strauss-ice-cream-tlv | use=no | note=goods of a brand, no shop known there
+strauss-matalon | use=no | note=goods of a brand, no shop known there
+summer-market | use=no | note=sells from several flat addresses, no shop known
+titanium-suitcases-warehouse | use=no | note=warehouse
+lamer-warehouse | use=no | note=warehouse
+yomi-vegan-line-tel-aviv | use=no | note=second listing of Yomi
+pizza-lila-bakery | use=no | note=second listing of Lila Pizza
+anak-hamashkaot | en=HaCarmel 7 | same=-
+pizza-boutique | same=Allenby 44
+pizza-tel-aviv | he=פיצה אלנבי | en=Pizza Allenby | same=-
+kuba-hacarmel | en=Kuba HaCarmel | same=-
+pizza-bugrashov | en=Pizza Bograshov | same=-
+thai-at-har-sinai | same=Thai at Har Sinai
+tobacco-haaliya | kind=kiosk | en=Tabak HaAliya | same=-
+the-smoke-shop-herzel | kind=kiosk | en=The Smoke Shop | same=The Smoke Shop
+4-twenty-co | kind=kiosk | en=Four Twenty & Co | same=4twenty&co
+cauffa | kind=kiosk | same=בית הנרגילה
+lucky-corner-allenby | kind=kiosk | en=Lucky Corner
+goosto-tel-aviv | kind=kiosk
+cig-tel-aviv | kind=kiosk
+pinat-habeer-bacarmel | kind=kiosk | en=Pinat HaBe'er
+snax-bograshov | kind=market | en=Neeman Convenience Store
+pina-balev | kind=market
+pina-balev-alenbi | kind=market | en=Pina Balev
+mochi-migdalhaopera | kind=sweet | en=Mochi Tel Aviv
+madeleine-patisserie | kind=bakery
+festive-ramat-gan | kind=jewels
+golda-bograshov | kind=gelato | he=גולדה
+golda-rothschild | kind=gelato
+beitea | kind=juice
+enerjuicer | kind=juice
+mr-juice-king-george | kind=juice | en=Mr. Juice
+fruit-kingdom-sheinkin | kind=juice
+juice-and-more | kind=juice | en=Juice & More
+tea-wei-2 | kind=juice
+kohi-1 | kind=cafe | same=Kohi Coffee Shop
+sabra-cafe | kind=cafe
+maison-kayser-tlv | kind=bakery
+rollin-dise-vinyl-records-merch | kind=music
+soho-hatachana | en=SOHO
+wild-thing-bar | kind=cafe | he=
+meatmarket | kind=butcher
+zhemah-butcher-shop | kind=butcher
+butcher-shop-tlv | kind=butcher
+umtza-bashuk | kind=butcher
+atliz-hertzel | kind=butcher
+m25-hacarmel | kind=grill
+a-place-for-meat | kind=grill | he=מקום של בשר | en=Makom Shel Basar | same=נווה צדק - מקום של בשר
+off-market | kind=grill
+the-plancha | kind=grill
+gogis-grill-bar | kind=grill
+penne-pasta-bar | kind=italian
+nutstation | kind=deli
+pereg-spices | kind=deli | en=Pereg
+the-balkon-yahaloma | kind=deli | en=HaBalkon
+bourekas-non-stop | kind=bakery
+kiortosh-shuk-hacarmel | kind=bakery
+dallalbakery | kind=bakery | en=Dallal Bakery
+pokeshop-rothschild | kind=asian | en=Poke Shop
+jome-bar | kind=asian
+bread-station | en=
+falafel-gabai | kind=falafel | en=Gabai | same=Falafel Gabay
+-14 | kind=hummus | en=Sharon Ful
+chala | kind=street
+fish-chips-market | kind=street
+sandwich-bar-tlv | kind=street
+mumas-kubane | kind=street | he=הקובנה של מומה | en=Muma's Kubane | same=הקובנה של מסעדת מומה
+halevantini | kind=shawarma
+yotams-donuts-tel-aviv | kind=sweet | en=Yotam's Donuts
+fruits-co | kind=bar | en=Fruits & Co. | same=Fruits and Co
+mikes-place-tlv | kind=bar | en=Mike's Place | same=Mike's Place
+sheinkin-glasses | kind=optic | en=Sheinkin Glasses
+lulu-vintage | kind=clothes
+second | kind=clothes
+la-pelota | kind=sport
+titanium-suitcases | kind=bags
+chernichovski-3 | kind=greens | en=Tchernichovsky 3
+hamashbir | en=Brodstein Burger
+g-wnw-pt-stwr | en=Juno Pet Store
+kl-bw-sby | he=כלבו שבי | en=Kolbo Shabi
+pwp-p-byygls | en=Pop Up Bagels
+ester-hamalka | en=Ester HaMalka
+1596048 | en=Mamtakey HaIr
+water-salt | en=Water & Salt
+kooper-pako | en=Kooper & Pako
+cafe-xoho | en=Cafe Xoho | same=CafeXoho
+eats-cafeteria-sheinkin | en=Eats | same=Eats Cafeteria
+minus-417-tel-aviv | en=Minus 417
+anitashabazi | en=Anita
+gingiz-ben-yehuda | en=Gingiz
+good-bagels | addr=אלנבי 50
+# the same shop under its other name in the map data (read by eye, twice.py of 31 Dec)
+zeit-fr-brot-ahad-haam | same=Zeit für Brot | en=Zeit für Brot
+greenroll | same=The Green Roll | en=Green Roll
+jon-mattaeng | same=JMT - Jon Mattaeng
+la-panne | same=La Pane Bakery
+hapizza | same=HaPizza
+moon-sushi-bar | same=Moon Sushi
+tiv-taam-ben-yehuda | same=Tiv Taam
+cotta-pizza | same=Cotta TLV
+khao-san | same=Khao San Thai Food TLV
+ahan-thaicarmel | same=Ahan Thai Restaurant
+tandoori-tel-aviv | same=Tandoori Lands End tlv
+villa-mara-tlv | same=Villa Mare TLV
+otello-herzel | same=Otello
+ning-thai-food-herzel | same=Ning Thai restaurant
+tony-and-ester | same=Tony and Esther
+levinsky-53 | same=Levinsky 53
+stefan-gelato | same=Stefan Austrian bakery & Artisanal Gelato
+cafe-fiori-tlv | same=Cafe Fiori Carmel Market
+garger-hazahav | same=Garger HaZahav
+kimchis | same=Kimchi's
+vitrina | same=Vitrina Lili
+kimuraya-j-israel | same=Kimura-ya.J Authentic Japanese Restaurant
+wine-in-the-vineyard | same=Wine Bakerem
+moon-pinsker | same=Moon Sushi Bar
+eisan | same=Eisan Thai Restaurant
+zo-tlv | same=מסעדת זו Zo Tlv
+mcdonalds-rothschild | same=McDonald's
+le-bouchon | same=Le Bouchon Wine Store
+tau-77 | same=Tau77
+arte-gelateria | same=Arte Italian Ice Cream
+boutique-gourmet | same=Comptoir Francais
+lolita-taco | same=Taco.de.Lolita
+agadir-nachalat-binyamin | same=Agadir
+ola-ola | same=Ola-ola בר מסעדה כשר
+artur-drinks | same=ארתור משקאות חריפים
+bezzo-pizza-hayarkon | same=פיצה בזזו-Bezzo Pizza

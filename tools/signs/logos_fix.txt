@@ -18,6 +18,7 @@ same: diana_express = dianh_bair
 same: mercaz_hahummus_haasly = mrkz_hhvmvs_hasli
 # pages that belong to somebody else today (gambling, other firms)
 bad: nahatcafe.com alfredgallery.com siamassage.com marie.co.il kinggeorge.co.il humus101.com gana.co.il levtlv.co.il
+bad: aromatlv.com kaful.co.il savtott.co.il hayamhasini.com israel-outlet.com shelegjericho.com buddhaburgers.co.il mapu-rest.co.il
 # pictures of dishes, rooms and people
 photo: mayer akiko_sushi_bar ash_tbk cityzen dixie havana_music_club hvvanh_klab philippe pop_and_pope tndvri yaffo
 # not the logo of this business: mark of the maker of the page, of a brand on sale, of another firm, or a page that belongs to somebody else today

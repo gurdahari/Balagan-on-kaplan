@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The public list of a delivery service (shops, bars, restaurants with name, address, metres, logo address; read on 31 Dec 2026) -> inputs/wolt.tsv, one row per place, for places.py.
-usage: MAPDATA=<folder>/ python wolt.py <area_all.json>      what the rules get wrong is corrected by hand in inputs/wolt_fix.txt (slug | column=value ...)"""
+usage: MAPDATA=<folder>/ python wolt.py <area_all.json>      with REGION=1 the strip along the sea -> inputs/wolt_strip.tsv      what the rules get wrong is corrected by hand in inputs/wolt_fix.txt (slug | column=value ...)"""
 import csv, json, math, os, re, sys, unicodedata
 H = os.path.dirname(os.path.abspath(__file__)); os.chdir(H); sys.path.insert(0, H); SRC = sys.argv[1]; sys.argv = sys.argv[:1]
 exec(open('places.py', encoding='utf8').read().split('# --- the list')[0].replace('__file__', repr(os.path.join(H, 'places.py'))))
@@ -57,5 +57,5 @@ for w in W:
         if C: at = min(C, key=lambda q: math.dist(q[1:], (w['x'], w['y']))); st = s; break
     off = round(math.dist(at[1:], (w['x'], w['y']))) if at else -1
     sm = f.get('same') or (partner(w, he) if u == 'street' else ''); r = dict(slug=w['slug'], use=u, he='' if L else he, en=he if L else english(w['slug'], he), kind=kind(w, he), street=ST[st][0] if at else '', no=no if at else 0, x=w['x'], y=w['y'], off=off, same='' if sm == '-' else sm, logo=(w['logo'] or '').replace('https://imageproxy.wolt.com/', ''), note='' if at else a); r.update({k:v for k, v in f.items() if k in COLS and k != 'same'}); out.append(r)
-out.sort(key=lambda r: (r['use'], r['street'], int(r['no']), r['slug'])); open('inputs/wolt.tsv', 'w', encoding='utf8').write('\t'.join(COLS)+'\n'+'\n'.join('\t'.join(str(r[c]) for c in COLS) for r in out)+'\n')
+out.sort(key=lambda r: (r['use'], r['street'], int(r['no']), r['slug'])); open('inputs/wolt_strip.tsv' if region.ID else 'inputs/wolt.tsv', 'w', encoding='utf8').write('\t'.join(COLS)+'\n'+'\n'.join('\t'.join(str(r[c]) for c in COLS) for r in out)+'\n')
 import collections; print(collections.Counter(r['use'] for r in out)); print('no address of the city:', [(r['he'] or r['en'], r['note']) for r in out if r['use'] == 'street' and not r['street']]); print('far from its address:', [(r['he'] or r['en'], r['street'], r['no'], r['off']) for r in out if r['use'] == 'street' and int(r['off']) > 60])

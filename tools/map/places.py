@@ -175,8 +175,8 @@ for s, no, n, floor, src, day in fix.get('upper', []):      # upstairs in a towe
 for s, no, n, why, day in fix.get('unknown', []):
     p = who('unknown', s, no, n)
     if p: p.update(state='unknown', chk=day, by=why); stat['unknown'] += 1
-# --- the public list of a delivery service, read on 31 Dec 2026 (inputs/wolt.tsv, made by wolt.py): who is there today, with address and metres; it moves what we have and adds what we lack
-wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs/wolt.tsv'); WD = '2026-12-31'
+# --- the public list of a delivery service, read on 31 Dec 2026 (inputs/wolt.tsv and wolt_strip.tsv, made by wolt.py): who is there today, with address and metres; it moves what we have and adds what we lack
+wf = [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs', f) for f in ('wolt.tsv', 'wolt_strip.tsv')]; WD = '2026-12-31'
 def lay(p, s, no, x, y):      # on the house of the address, as near to the metres as its fronts allow; without an address on the nearest front
     L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]]] if s else []; q = min(L, key=lambda q: math.dist(q[1:], (x, y))) if L else None
     j, d0 = TR.query_nearest(Point(x, y), return_distance=True, all_matches=False); j, d0 = int(j[0]), float(d0[0])
@@ -188,7 +188,7 @@ def lay(p, s, no, x, y):      # on the house of the address, as near to the metr
 def ours(x, y, s, no):      # beside the seam and at the rim: only what stands on a house that has fronts in this region
     if (x < region.SEAM-25) if region.ID else (region.SEAM+25 < x < region.OWN[2]): return True
     q = spot(s, no) if s else None; return bool(BYK[q[0]]) if q else float(TR.query_nearest(Point(x, y), return_distance=True, all_matches=False)[1][0]) < (14 if region.ID else 8)
-for r in csv.DictReader(open(wf, encoding='utf8'), delimiter='\t') if os.path.exists(wf) else []:
+for r in [r for f in wf if os.path.exists(f) for r in csv.DictReader(open(f, encoding='utf8'), delimiter='\t')]:
     x, y, no = float(r['x']), float(r['y']), int(r['no'])
     if r['use'] != 'street': continue
     c = sorted([p for p in keep if r['same'] and (same(p, r['same']) or re.sub(r'\s+', ' ', bare(p['raw'])) == r['same']) and not p.get('wolt') and math.dist((p['x'], p['y']), (x, y)) < 180], key=lambda p: math.dist((p['x'], p['y']), (x, y))); p = c[0] if c else None
@@ -204,9 +204,9 @@ for r in csv.DictReader(open(wf, encoding='utf8'), delimiter='\t') if os.path.ex
         keep.append(p); stat['listed, new'] += 1; p.update(plus='+', he=r['he'] or None, en=r['en'] or None, kind=r['kind'])
     else: lay(p, r['street'], no, x, y); stat['listed, known'] += 1; p.update(he=r['he'] or p.get('he') or None, en=r['en'] if not p.get('en') or 'en=' in r['note'] else p['en'])
     p.update(c=1, state='open', chk=WD, by='wolt31', wolt=r['slug'], adr='%s %d' % (r['street'], no) if r['street'] else p.get('adr', ''))
-# what the rest shows of itself (inputs/seen.tsv: own site or a public directory, looked up on the day given); whoever is found nowhere is 'unseen': its name comes from the map data alone, so it gets plain letters and no look of its own
-sf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs/seen.tsv'); SEEN = {}
-for r in csv.DictReader(open(sf, encoding='utf8'), delimiter='\t') if os.path.exists(sf) else []: SEEN[(r['street'], r['no'], r['name'])] = r
+# what the rest shows of itself (inputs/seen.tsv, seen_strip.tsv: own site or a public directory, looked up on the day given); whoever is found nowhere is 'unseen': its name comes from the map data alone, so it gets plain letters and no look of its own
+SEEN = {}
+for r in [r for f in ('seen.tsv', 'seen_strip.tsv') for sf in [os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs', f)] if os.path.exists(sf) for r in csv.DictReader(open(sf, encoding='utf8'), delimiter='\t')]: SEEN[(r['street'], r['no'], r['name'])] = r
 ONCE = {n:r for n, c in collections.Counter(k[2] for k in SEEN).items() if c == 1 for k, r in SEEN.items() if k[2] == n}          # at the seam the other map may give the same front another number
 for s, no, n, x, y, src, day in fix.get('pos', []):      # the exact place of a front: a long house has one number for everybody in it
     p = who('pos', s, no, n, 300)

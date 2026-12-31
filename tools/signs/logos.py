@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Register of the logos of the businesses in the streets and in the malls -> logos.tsv: one row per business, not per branch. The pictures themselves stay outside the repo; sheet.py makes the sheets of the game out of them.
-  logos.py rows <work> [sites.json] [list.json]   names from tools/map/places_list.tsv, malls.tsv and inputs/wolt.tsv + where a picture of the logo may be -> <work>/cand.json      (sites.json: pictures on the own sites, list.json: places.py --list)
+  logos.py rows <work> [sites.json] [list.json]   names from tools/map/places_list.tsv (centre and strip), malls.tsv and inputs/wolt*.tsv + where a picture of the logo may be -> <work>/cand.json      (sites.json: pictures on the own sites, list.json: places.py --list, several with a comma between)
   logos.py get <work> <folder> [n]                fetches what is missing, four at a time, as <folder>/<key>.<ending>; what a server refuses is not asked again
   logos.py next <work> <folder> key key ..        these pictures were not the logo: the next one on the same page
   logos.py look <work> <folder> [key key ..]      contact sheets with the keys, <work>/look_*.jpg
@@ -28,8 +28,8 @@ def brand(names):      # the lookup of the game itself
     js = "import(process.argv[1]).then(async m=>{let s='';for await(const c of process.stdin)s+=c;console.log(JSON.stringify(JSON.parse(s).map(([h,e])=>(i=>i&&(m.BRANDS.list[i].logo||m.BRANDS.list[i].sym)?i:'')(m.BRANDS.of(h,e)))))})"
     return json.loads(subprocess.run(['node', '-e', js, os.path.join(D, '../../game/data/brands.js')], input=json.dumps(names), capture_output=True, text=True, check=True).stdout)
 def rows(work, sites='', lst=''):
-    F = fixes(); W = {r['slug']:r for r in tsv(M+'inputs/wolt.tsv')}; O = json.load(open(sites, encoding='utf8')) if sites else {}; U = {}
-    for q in json.load(open(lst, encoding='utf8')) if lst else []: U[(q['street'], str(q['no'] or ''), q['name'])] = q.get('url') or []
+    F = fixes(); W = {r['slug']:r for f in ('wolt.tsv', 'wolt_strip.tsv') for r in tsv(M+'inputs/'+f)}; O = json.load(open(sites, encoding='utf8')) if sites else {}; U = {}
+    for q in [q for f in lst.split(',') if f for q in json.load(open(f, encoding='utf8'))]: U[(q['street'], str(q['no'] or ''), q['name'])] = q.get('url') or []
     R = []      # he, en, area, place, state, candidates
     def area(p):
         x = float(p['x'] or 0); return 'ibn' if p['street'] == 'אבן גבירול' else 'east' if x > 130 else 'diz' if x < -690 else 'rest'
