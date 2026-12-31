@@ -4,7 +4,7 @@
 // Supermarkets: Kipa, Maariv, Bizportal (cola, Bamba, Bissli, cottage cheese, 2026) · draught beer: Expatistan, Combien coute (Jan. 2026: 33-34 for half a litre in Tel Aviv) · hummus: Maariv (2026: 30-46 a plate)
 import { BRANDS } from './brands.js';
 import { GOODS } from './rooms.js';
-const eat = (he, en, nis, hp, hold = 'bun') => ({ he, en, nis, hp, how:'eat', hold }), sip = (he, en, nis, hp, hold = 'coffee_cup', o) => ({ he, en, nis, hp, how:'drink', hold, ...o }), it = (he, en, nis, hp = 0, o) => ({ he, en, nis, hp, how:'bag', ...o }), hot = { snd:'coffee_machine' }, beer = (he, en, nis) => sip(he, en, nis, 6, 'tumbler', { drunk:1 });
+const eat = (he, en, nis, hp, hold = 'bun') => ({ he, en, nis, hp, how:'eat', hold }), sip = (he, en, nis, hp, hold = 'coffee_cup', o) => ({ he, en, nis, hp, how:'drink', hold, ...o }), it = (he, en, nis, hp = 0, o) => ({ he, en, nis, hp, how:'bag', ...o }), hot = { snd:'coffee_machine' }, beer = (he, en, nis) => sip(he, en, nis, 6, 'beer_glass', { drunk:1 });
 const cola = nis => it('קוקה־קולה, 1.5 ליטר','Coca-Cola, 1.5 litres',nis,8), bamba = nis => it('במבה אוסם, 80 גרם','Osem Bamba, 80 g',nis,8), cottage = nis => it('קוטג׳ תנובה 5%','Tnuva cottage cheese 5%',nis,10), bissli = nis => it('ביסלי גריל, 200 גרם','Bissli grill, 200 g',nis,8);
 /** by id of the brand (data/brands.js) */
 export const REAL = {
@@ -12,6 +12,7 @@ export const REAL = {
   gdb:[eat('GDB','GDB burger',67,48), eat('המבורגר קלאסי','Classic burger',50,42), eat('המבורגר טבעוני','Vegan burger',59,42), eat('ארוחת GDB','GDB meal',84,60,'box'), eat('צ׳יפס','Fries',17,18,'box')],
   bbb:[eat('המבורגר 220 גרם','Burger, 220 g',69,46), eat('המבורגר 160 גרם','Burger, 160 g',59,38), eat('צ׳יזבורגר 220 גרם','Cheeseburger, 220 g',85,50), eat('המבורגר עם אסאדו מפורק','Burger with pulled asado',89,54)],
   aroma:[sip('אייס ארומה','Ice Aroma',20,14,'juice_cup',hot), sip('הפוך קטן','Small cappuccino',14,12,'coffee_cup',hot), sip('אייס ארומה דיאט','Ice Aroma diet',20,10,'juice_cup',hot), eat('כריך חביתה','Omelette sandwich',36,32,'pita'), eat('קרואסון חמאה','Butter croissant',16,16) /* ~ */, eat('השוקולד הקטן שעל הצלוחית','The small chocolate on the saucer',0,1)],
+  cofix:[sip('הפוך של קופיקס','Cofix cappuccino',9,12,'coffee_cup',hot) /* ~ */, eat('קרואסון','Croissant',9,14) /* ~ */, eat('כריך קטן','Small sandwich',12,20) /* ~ */, sip('קפה קר','Iced coffee',12,12,'juice_cup',hot) /* ~ */],
   arcaffe:[sip('הפוך','Cappuccino',16,12,'coffee_cup',hot) /* ~ */, eat('קרואסון שקדים','Almond croissant',24,18) /* ~ */, sip('תה','Tea',18,8), eat('שקשוקה איטלקית','Italian shakshuka',75,44,'box'), eat('ארוחת בוקר ליחיד','Breakfast for one',89,54,'box'), eat('ארוחת בוקר זוגית','Breakfast for two',169,60,'box')],
   landwer:[sip('הפוך של לנדוור','Landwer cappuccino',16,12,'coffee_cup',hot) /* ~ */, eat('שניצל לנדוור','Landwer schnitzel',79,50,'box') /* ~ */, eat('ארוחת בוקר לנדוור','Landwer breakfast',79,52,'box') /* ~ */, eat('עוגת גבינה','Cheesecake',42,20,'box') /* ~ */],
   greg:[eat('ארוחת בוקר גרג','Greg breakfast',56,48,'box'), sip('הפוך גדול','Large cappuccino',17,14,'coffee_cup',hot) /* ~ */, sip('קפה קר','Iced coffee',21,14,'juice_cup',hot) /* ~ */, eat('טוסט','Toastie',44,32) /* ~ */],

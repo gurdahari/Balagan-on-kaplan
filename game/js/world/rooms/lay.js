@@ -2,7 +2,7 @@
 import { S } from './shape.js';
 import * as K from './kits.js';
 import { GOODS } from '../../../data/rooms.js';
-import { styles, colours, crest, sells, bench, walls } from './brand.js';
+import { styles, colours, crest, sells, bench, walls, chain } from './brand.js';
 export const PI = Math.PI;
 /** wall that is farther from the doors, for the till; the other one */
 export const calm = m => { const [a, b] = m.way(); return a-m.x0 > m.x1-b+.05 ? 'L' : m.x1-b > a-m.x0+.05 ? 'R' : m.r() < .5 ? 'L' : 'R'; }, other = s => s === 'L' ? 'R' : 'L', back = s => s === 'L' ? 1 : -1;
@@ -34,7 +34,7 @@ export const card = (k, n = 8) => (GOODS[k] || []).filter(q => q.nis).slice(0, n
 /** door in the back wall in the corner away from `side`; returns the free stretch of the back wall */
 export function yard(m, side, what = 'staff', o = {}) { const x = side === 'L' ? m.x1-.58 : m.x0+.58; m.on('B', x, 0); K.backdoor(m, 0, what, o); m.up(); return side === 'L' ? [m.x0+.02, x-.52] : [x+.52, m.x1-.02]; }
 /** pictures, posters and other things on a wall that is free: x along the wall between a and b */
-export function hang(m, side, a, b, o = {}) { const n = Math.floor((b-a)/(o.step || 1.1)); for (let i = 0; i < n; i++) { const x = a+(i+.5)*(b-a)/n; m.on(side, x, 0); if (o.put) o.put(m, 0, i); else if (o.posters) K.poster(m, Math.floor(m.r()*12), 0, 1.68+(m.r()-.5)*.1, .9+m.r()*.3, o.framed ?? m.r() < .6); else K.art(m, Math.floor(m.r()*10), 0, 1.62, .46+m.r()*.2, .40+m.r()*.24, { spot:false, tag:false, col:o.col }); m.up(); } }
+export function hang(m, side, a, b, o = {}) { const n = Math.floor((b-a)/(o.step || 1.1)); for (let i = 0; i < n; i++) { const x = a+(i+.5)*(b-a)/n; m.on(side, x, 0); if (o.put && o.put(m, 0, i) !== false); else if (o.posters) K.poster(m, Math.floor(m.r()*12), 0, 1.68+(m.r()-.5)*.1, .9+m.r()*.3, o.framed ?? m.r() < .6); else K.art(m, Math.floor(m.r()*10), 0, 1.62, .46+m.r()*.2, .40+m.r()*.24, { spot:false, tag:false, col:o.col }); m.up(); } }
 /** everything a style fixes: floor, wall, ceiling, wood, colour, warm or cold light */
 export const STYLE = {
   white:{ floor:[S.terrazzo,'#cfcabf'], wall:[S.plaster,'#f2efe8'], ceil:[S.plaster,'#f1eee8'], skirt:'#d8d4ca', wood:'#c9a878', dark:'#8a6a48', accent:'#2f6a5a', light:[.80,.745,.66] },
@@ -48,8 +48,8 @@ export const STYLE = {
   clean:{ floor:[S.tiles,'#dcdcd8'], wall:[S.plaster,'#f4f5f4'], ceil:[S.panels,'#f0f1f0'], skirt:'#c4c8ca', wood:'#d8c8b0', dark:'#5a6a74', accent:'#1f7aa8', light:[.755,.765,.755] },
 };
 /** picks one of these styles, builds the shell and sets the light; returns the style */
-export function dress(m, names, o = {}) { const n = m.pick(m.br ? styles(m.br) : names), s = { ...STYLE[n], ...o, name:n, ...(m.br && colours(m.br, STYLE[n])) }; if (!m.br && s.wall[0] === S.brick && m.r() < .85) { s.sides = { [m.pick(['B','B','L','R'])]:s.wall, ...s.sides }; s.wall = [S.plaster, m.pick(['#e9e2d4','#d8cfc0','#f0ece2','#c9bfae'])]; }   // bare brick on one wall is enough
-  if (m.br) Object.assign(s, walls(m.br, s)); m.shell(s); m.lampCol = s.light; if (n === 'dark') m.amb = .20; return s; }
+export function dress(m, names, o = {}) { const b = chain(m), n = m.pick(b ? styles(b) : names), s = { ...STYLE[n], ...o, name:n, ...(b ? colours(b, STYLE[n]) : m.br && { accent:m.br.in.accent }) }; if (!b && s.wall[0] === S.brick && m.r() < .85) { s.sides = { [m.pick(['B','B','L','R'])]:s.wall, ...s.sides }; s.wall = [S.plaster, m.pick(['#e9e2d4','#d8cfc0','#f0ece2','#c9bfae'])]; }   // bare brick on one wall is enough
+  if (b) Object.assign(s, walls(b, s)); m.shell(s); m.lampCol = s.light; if (n === 'dark') m.amb = .20; return s; }
 // ------------------------------------------------------------------ lamps, walls, doors
 /** lamps over the whole room by name */
 export function lights(m, kind, o = {}) {
@@ -74,15 +74,17 @@ const table = (m, x, z, o) => K.table(m, x, z, 0, o);
 /** boards with stools behind the window panes; returns the bays that were used */
 export function windowbar(m, o = {}) { const L = bays(m, .75).filter(q => !o.not || q[1] <= o.not[0]+.02 || q[0] >= o.not[1]-.02); return L.filter(([a, b]) => m.put(() => { m.on('F', (a+b)/2, 0); K.ledge(m, b-a, o); m.up(); })); }
 // ------------------------------------------------------------------ counters of food shops and bars, along a side wall ('L' 'R', c = z) or the back wall ('B', c = x); s = 1 when the free end lies at +x of the piece
+/** chains with a row of screens over the counter */
+export const QUICK = /^(burger|pizza|street|asian|juice|gelato|hummus|italian)$/;
 export function servery(m, side, c, len, s, o = {}) {
-  const b = m.br; if (b) o = { ...o, front:bench(b, o.front?.[0]), tiles:o.tiles && [S.tilesP, b.in.wall, 2.0], lit:true };
+  const b = m.br; if (chain(m)) o = { ...o, front:bench(b), tiles:o.tiles && [S.tilesP, b.in.wall, 2.0], lit:true };
   const keep = o.keep || 1.0, D = .60, cl = Math.min(o.case ?? 1.3, len-.95), rest = len-cl; m.on(side, c, keep+D/2); if (cl > .5) { m.at(-s*(len/2-cl/2), 0, -D/2-.08); K.vitrine(m, cl-.01, { kind:'food', col:o.front?.[1], l:o.front?.[0], put:o.put, step:o.step || .32, look:false }); m.up(); }
   m.at(s*(len/2-rest/2), 0, 0); K.counter(m, rest, { d:D, front:o.front, top:o.top }); K.register(m, -s*(rest/2-.36), .98, -.05, { side:.33 }); if (o.machine && rest > 1.3) o.machine(m, s*(rest/2-.70), rest); m.spot('keep', -s*(rest/2-.36), -D/2-.38, 0, { clips:o.clips }); m.spot('till', -s*(rest/2-.36), D/2+.42, PI, { of:sells(m, o.of) }); if (len > 2.9 && m.w > 3.2) m.spot('staff', s*(rest/2-.6), -D/2-.38, 0, { clips:o.work || ['work_mid','work_counter','work_mid'] }); m.up(); m.up();
-  m.on(side, c, 0); if (o.tiles) m.g.use(o.tiles[1], o.tiles[0]).box(-len/2, 0, 0, len/2, o.tiles[2] || 2.0, .012, 'z'); if (o.menu) K.menu(m, 0, Math.min(m.h-.55, 2.42), Math.min(len-.1, o.wide || 2.3), Math.min(.98, m.h-2.02), o.title || 'תפריט', o.menu.map(q => [q.he, q.nis]), { font:o.font, two:o.menu.length > 4, lit:o.lit, col:o.board, accent:o.accent, text:o.boardText }); o.behind?.(m, len, s); m.up(); if (b && !o.menu) crest(m, side, c, len); else if (b) (m.crests ||= []).push(side);
+  m.on(side, c, 0); if (o.tiles) m.g.use(o.tiles[1], o.tiles[0]).box(-len/2, 0, 0, len/2, o.tiles[2] || 2.0, .012, 'z'); const F = chain(m) && QUICK.test(m.br.kind) && len > 1.5; if (o.menu && F) K.screens(m, 0, Math.min(m.h-.40, 2.36), Math.min(len-.05, 3.6), Math.min(.62, m.h-2.1), o.menu); else if (o.menu) K.menu(m, 0, Math.min(m.h-.55, 2.42), Math.min(len-.1, o.wide || 2.3), Math.min(.98, m.h-2.02), o.title || 'תפריט', o.menu.map(q => [q.he, q.nis]), { font:o.font, two:o.menu.length > 4, lit:o.lit, col:o.board, accent:o.accent, text:o.boardText }); o.behind?.(m, len, s); m.up(); if (b && !o.menu) crest(m, side, c, len); else if (b) (m.crests ||= []).push(side);
 }
 export function barside(m, side, c, len, s, o = {}) {
-  m.on(side, c, 0); K.backbar(m, len-.06, o.backbar); K.bottles(m, len-.06, { wine:o.wine, Y:m.h > 3 ? undefined : [1.12,1.46], ...o.bottles }); m.up(); const H = 1.06, e = len/2-.40; m.on(side, c, .55+.86+.29); K.barline(m, len, { free:[Math.min(-s*len/2, -s*(len/2-.75)), Math.max(-s*len/2, -s*(len/2-.75))], ...o }); K.taps(m, s*(len/2-.8), H, -.02, o.taps || 3); K.register(m, -s*e, H, -.08, { side:.30 }); m.g.goods(true); for (let i = 0; i < 6; i++) K.glass(m.g, s*(len/2-1.35)-s*i*.085, H, -.2+(i%2)*.07); m.g.goods(false);
-  m.spot('keep', -s*e, -.29-.44, 0, { clips:o.clips || ['work_counter','work_mid','lean_wall'] }); m.spot('till', -s*e, .29+.44, PI, { of:sells(m, o.of || 'bar') }); if (len > 2.6) m.spot('staff', s*len*.2, -.29-.44, 0, { clips:['work_mid','work_counter','talk_relaxed'] }); m.up(); return 2.5;
+  m.on(side, c, 0); K.backbar(m, len-.06, o.backbar); K.bottles(m, len-.06, { wine:o.wine, Y:m.h > 3 ? undefined : [1.12,1.46], ...o.bottles }); m.up(); const H = 1.06, e = len/2-.40; m.on(side, c, .55+.86+.29); K.barline(m, len, { free:[Math.min(-s*len/2, -s*(len/2-.75)), Math.max(-s*len/2, -s*(len/2-.75))], ...o }); const T = o.taps || ['goldstar','maccabee','heineken'], tw = T.length*.056+.12, tx = s*(len/2-.22-tw); K.taps(m, tx, H, -.02, T); K.register(m, -s*e, H, -.08, { side:.30 }); m.g.goods(true); for (let i = 0; i < 6; i++) K.glass(m.g, tx-s*(tw+.14+i*.085), H, -.2+(i%2)*.07); if (o.pints) for (const q of m.bar) if (q.row === m.bars && m.r() < .34) K.pint(m.g, q.u+.13, H, .12, .15+m.r()*.85, m.r() < .25); m.g.goods(false);
+  m.spot('keep', -s*e, -.29-.44, 0, { clips:o.clips || ['work_counter','work_mid','lean_wall'] }); m.spot('till', -s*e, .29+.44, PI, { of:sells(m, o.of || 'bar') }); if (len > 2.6) m.spot('staff', Math.abs(tx+s*e) > .75 ? tx : s*len*.2, -.29-.44, 0, { clips:['work_mid','work_counter','work_mid','talk_relaxed'] }); m.up(); return 2.5;
 }
 /** wall with a hatch, the kitchen behind it; returns the z in front of it */
 export function pass(m, side, depth, s, o = {}) {

@@ -2,7 +2,7 @@
 import { Shape, S } from './shape.js';
 import { GOODS, lin } from './mat.js';
 import { rng, clamp } from '../../core/util.js';
-import { brand, walls } from './brand.js';
+import { brand, walls, chain } from './brand.js';
 export const FT = .16, CELL = .25;
 const G0 = new Shape(52000, 120000), L0 = new Shape(6000, 12000);
 export class Make {
@@ -57,7 +57,7 @@ export class Make {
   // ------------------------------------------------------------------ shell
   /** o = { floor, wall, ceil:[surface, colour], skirt:colour, dado:[height, surface, colour], sides:{ L|R|B:[surface, colour] } } */
   shell(o) {
-    if (this.br) o = walls(this.br, o);
+    if (chain(this)) o = walls(this.br, o);
     const { g, x0, x1, z0, h, d, w } = this, C = .6, wall = (s, f) => { const q = o.sides?.[s] || o.wall, D = o.dado && !o.sides?.[s] ? o.dado : null, y = D ? D[0] : 0; g.use(q[1], q[0]); f(y, h); if (D) { g.use(D[2], D[1]); f(0, y); } };
     g.use(o.floor[1], o.floor[0]).field(x0, 0, 0, w, 0, 0, 0, 0, -d, C); g.use(o.ceil[1], o.ceil[0]).field(x0, h, -d, w, 0, 0, 0, 0, d, C*1.25);
     wall('L', (a, b) => g.field(x0, a, 0, 0, 0, -d, 0, b-a, 0, C)); wall('R', (a, b) => g.field(x1, a, -d, 0, 0, d, 0, b-a, 0, C)); wall('B', (a, b) => g.field(x0, a, -d, w, 0, 0, 0, b-a, 0, C));
