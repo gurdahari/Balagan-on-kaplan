@@ -3,7 +3,7 @@
 const { app, BrowserWindow, protocol, session, shell, Menu } = require('electron'); const { existsSync, readFileSync, writeFileSync, promises:{ readFile } } = require('fs'), { join, normalize, extname, sep } = require('path'), { Store, nap } = require('./load.cjs');
 const ORIGIN = 'app://game', SITE = (process.env.GTA_SITE || 'https://gurdahari.github.io/gta-tel-aviv/').replace(/\/*$/, '/'), ROOT = join(__dirname, 'game'), FULL = existsSync(join(ROOT, 'index.html')), TEST = !!(process.env.GTA_TEST || process.env.GTA_SITE), say = (...a) => { if (TEST) console.log('[gta]', ...a); };
 const TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.wasm':'application/wasm', '.webp':'image/webp', '.png':'image/png', '.jpg':'image/jpeg', '.svg':'image/svg+xml', '.mp3':'audio/mpeg', '.ogg':'audio/ogg', '.opus':'audio/ogg', '.wav':'audio/wav', '.woff2':'font/woff2', '.ttf':'font/ttf', '.txt':'text/plain; charset=utf-8' };
-const FIRST = app.requestSingleInstanceLock(); app.setName('GTA TEL AVIV'); if (!FIRST) app.quit();
+app.setName('GTA TEL AVIV'); const FIRST = app.requestSingleInstanceLock(); if (!FIRST) app.quit();
 protocol.registerSchemesAsPrivileged([{ scheme:'app', privileges:{ standard:true, secure:true, supportFetchAPI:true, stream:true, codeCache:true } }]);
 app.commandLine.appendSwitch('ignore-gpu-blocklist'); // old graphics chips are allowed to try
 app.commandLine.appendSwitch('force_high_performance_gpu'); // laptops with two graphics chips take the fast one
