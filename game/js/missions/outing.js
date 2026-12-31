@@ -31,4 +31,4 @@ Object.assign(KIND, {
   },
 });
 /** the two entries of a contact in the phone */
-export function goOut(phone, who) { const ms = phone.ms, g = ms.g, p = g.player.pos; if (ms.run || ms.dark || g.rally?.on) { g.hud.toast(t('ph_busy')); return; } if (!bench(g, p.x, p.z)) { g.hud.toast(t('m_nobench'), 3500); return; } phone.close(); ms.start(BENCH, { who }); }
+export function goOut(phone, who) { const ms = phone.ms, g = ms.g, p = g.player.pos; if (ms.run || ms.dark || g.rally?.on) { g.hud.toast(t('ph_busy')); return; } if (g.sky.rain > .35) { g.hud.toast(t('m_benchrain'), 3500); return; } if (!bench(g, p.x, p.z)) { g.hud.toast(t('m_nobench'), 3500); return; } phone.close(); ms.start(BENCH, { who }); }

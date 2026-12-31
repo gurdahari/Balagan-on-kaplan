@@ -9,7 +9,7 @@ import { WHO, POSTS, ANY, SEEN } from '../../data/missions/feed.js';
 const W = 160, H = 200, N = 30, COLS = 6, STEP = .2, TAIL = 2.2, CLIPS = 6, KEEP = 9, DUE = [5, 35, 100, 230, 420], V = new THREE.Vector3(), any = L => L[Math.floor(Math.random()*L.length)], cell = i => [i%COLS*W, Math.floor(i/COLS)*H];
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, sheet = () => canvas(W*COLS, H*N/COLS), tl = a => t({ he:a[0], en:a[1] }), mix = L => { for (let i = L.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
 /** word of the city's memory (life/fame.js) → kind of post */
-const KIND = { dance:'dance', sing:'sing', shout:'shout', rude:'rude', fight:'fight', climb:'climb', weird:'weird', horn:'horn', help:'help', gift:'help', clean:'help', mess:'mess' };
+const KIND = { dance:'dance', sing:'sing', shout:'shout', rude:'rude', fight:'fight', climb:'climb', weird:'weird', horn:'horn', help:'help', gift:'gift', clean:'clean', mess:'mess' };
 export class Feed {
   constructor(ms) {
     this.ms = ms; this.g = ms.g; this.clips = new Map(); this.ring = null; this.n = 0; this.next = 0; this.step = STEP; this.cost = 0; this.x = this.y = 0; this.want = null; this.last = -60; this.S = { t:0, fast:0, roof:0 }; this.tell = null;
