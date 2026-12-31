@@ -1,6 +1,6 @@
 # Handover: today (which businesses really stand where)
 
-State of 2026-12-31, about 04:00 UTC. Done: businesses of the core area (451 signs, 304 of them looked at), the institutions,
+State of 2026-12-31, about 04:15 UTC. Done: businesses of the core area (451 signs, 304 of them looked at), the institutions,
 the tenants of the office towers, real brands, **the Azrieli mall and Sarona Market with their real shops, boards on the houses
 of Sarona and at Habima, no invented shop names in the streets any more**. "What is hot this month" has not been started.
 
@@ -34,7 +34,10 @@ of Sarona and at Habima, no invented shop names in the streets any more**. "What
   persons, no embassies, no authorities). Field `m` = mark on the board (`MARK` in `tenants.py`); 20 marks, 64 px high, in `brands.webp`
   (`OFFICE` in `brands.py`, sources in `tools/map/logos/src.json`).
 - World: `rooms/firms.js` (which floor), `directory()` in `rooms/kit_desk.js` (board: floor, name, white plate with the mark), name of the
-  tower on the front desk (`kinds_desk.js`). On the floor itself only what the firm does, never its name.
+  tower on the front desk (`kinds_desk.js`). The name also stands in the list of the lift and on the wall of the floor; people and
+  events there are invented. Law firms keep invented names everywhere.
+- A mark on a white plate needs `col:'#9c9c9c'` in `m.logo`: the light of the rooms bleaches it otherwise.
+- To look at a board: `$S/agents/today/py/lob.js` (`LOB(<id_binyan>)` puts the player into the lobby and prints where the board hangs).
 - Towers without a lobby in the game: Azrieli (three towers), Azrieli Sarona, Spiral, Millennium, Platinum House, America House.
   No list of tenants found for: Azrieli Square and Round Tower, Platinum House, Museum Tower (only a law firm). Da Vinci: flats.
 
@@ -42,7 +45,8 @@ of Sarona and at Habima, no invented shop names in the streets any more**. "What
 
 `LM.kaplan_towers` in `wallsigns.js`: 14 boards on Aluf Kalman Magen 3, 5, 7 and Lova Eliav 5 (Benedict, Fishop, Fiori, Super-Pharm ...).
 The tenants are real, which bay belongs to whom is a guess. Without a board: Samarkand and Crossfit (Government Tower), Nike, AllSaints,
-Shoofra and Arcaffe on the street side of Azrieli Sarona.
+Shoofra and Arcaffe on the street side of Azrieli Sarona. The painted panel of a bay lies .27 m behind the outer wall, its middle 2.5 m
+above the pavement: a board must hang .22 m behind the outer wall (measure that with `game.phys.cast`), otherwise the front hides it.
 
 ## Fronts of which nobody knows who is there
 
@@ -51,6 +55,14 @@ restaurants; `VACANT` (12 %) stands for rent, `SHUTTERED` (12 %) has the shutter
 (`INSIDE` in `buildings.js` gives them the phone shop or the supermarket). Table `take` in `places_fix.json`: hairdressers,
 beauty, tattoo, yoga, dance, vets, music schools, clubs of the open map data, chosen by eye (no single doctors, no adult venues).
 `python places.py --lost` lists businesses that find no house front (most sit inside Azrieli, Dizengoff Center, Gan HaIr).
+
+Count of 31 Dec: 4,182 fronts, 1,052 with their real tenant, 3,130 without (426 of them for rent; `SHUTTERED` closes another 12 %, not counted).
+
+## Marks: only with a licence
+
+Take files only from collections with a licence (`src.json` names each one, `CREDITS.md` too). `zenmoney/banks` and `home-assistant/brands`
+have none, so Hapoalim, Leumi, Mizrahi, First International, Israel Railways, Pazgas and Tami4 are now drawn by hand (`marks.py`). The label
+sheet of the things (`tools/things/labels.py`, gas bottles) still shows the old Pazgas picture until its next build.
 
 ## Changing a sign
 
@@ -106,7 +118,11 @@ the other 45 are businesses that are gone.
 
 - Read by machine without trouble: `www.azrielimalls.co.il`, `saronamarket.co.il` (one request per page).
 - Refuse automatic reading, so only extracts of the web search were used: Time Out (403, bot check). Leave it at that.
-- `overpass-api.de` dropped every connection; nothing in this step comes from OpenStreetMap.
+- `overpass-api.de` dropped every connection, on 30 and on 31 December; nothing here comes from OpenStreetMap.
+- **Ask only hosts the owner has allowed:** the two above, `dizengof-center.co.il`, `tlvmall.com`, `secrettelaviv.com`, `overpass-api.de`, the
+  web search, npm and GitHub for marks. Never try the sites of single restaurants or newspapers, not even once. Worth asking the owner
+  for: `timeout.co.il` (guide with 43 bars, updated 15 October 2026, lists of openings): most bars on Dizengoff and King George come
+  from the open map data and were not checked one by one.
 - Never use layer 925 of the municipal map service, nor a saved copy of it (personal data). Layer 964 (registry of businesses
   with a licence) was not touched either: it may hold names of licence holders. Ask the owner first.
 - No phone numbers, no names of private persons, no adult venues: `places.py` strips numbers, `dropWords` and `drop` do the rest.
