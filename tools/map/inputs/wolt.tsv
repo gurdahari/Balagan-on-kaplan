@@ -344,7 +344,7 @@ sachi-sushi-tlv	street	סאצ'י ראמן & סושי	Sachi Sushi	asian	דיזנ�
 asian-by-haim-cohen	street	אינוצ'י	Inochi	asian	דיזנגוף	99	-1185.7	695.5	33			
 super-yuda-dizengoff-square	street	סופר יודה	Super Yuda	market	דיזנגוף	100	-1150.7	731.5	18		mes-image/d569d008-fe9c-495f-b273-573efc969da7/97b19f6f-9541-4f53-96d7-432473d3eb11	
 jusa	street	ג'וסה	Jusa	juice	דיזנגוף	101	-1181.1	740.6	10	Jusa	assets/6989e5de4fe07fe9e189e1c6	
-teva-castel	street	טבע קסטל	Teva Castel	greens	דיזנגוף	101	-1162.5	753.7	29	Teva Castel	mes-image/7a3d6559-bda6-4005-a35a-7ae368f46227/1310cccb-9343-446b-8e21-97f969fc046e	
+teva-castel	street	טבע קסטל	Teva Castel	greens	דיזנגוף	101	-1176.5	752	29	Teva Castel	mes-image/7a3d6559-bda6-4005-a35a-7ae368f46227/1310cccb-9343-446b-8e21-97f969fc046e	
 be-pharm-frishman	street		Be Pharm	pharm	דיזנגוף	102	-1146.9	754.9	27		mes-image/20cf0b5d-e48e-4041-a063-6bc186680890/671d4ebf-1ca9-49d5-a019-a00fe25f828d	
 yashka-dizengoff	street	יאשקה	Yashka	grill	דיזנגוף	105	-1177.1	787.2	14	Yashka	mes-image/dd72012f-e1cf-49e8-abbb-e8e414e1d1d8/2fd14d69-1929-4592-9980-a4a9462e2fed	
 4-twenty-co-dizengoff	street	פור טוונטי אנד קו	Four Twenty & Co	kiosk	דיזנגוף	106	-1150.4	782.6	3		mes-image/1c4c7cb7-c62b-45e4-8590-f14ace59613f/fb5035ba-637e-430f-8d16-e87066b65431	
@@ -407,7 +407,7 @@ havat-naomi-tel-aviv	street	חוות נעמי	Havat Naomi	deli	החשמונאי�
 home-center	street	הום סנטר	Home	home	החשמונאים	117	-45.4	-363.4	8		mes-image/5285bce2-6184-46ea-87ee-80b6f14a304b/94377f60-74f8-4b96-b83a-99b11421ff72	
 aluf-hashnitzel	street	אלוף השניצל	Aluf Hashnitzel	street	החשמונאים	119	-18.7	-363.8	6	אלוף השניצל		
 hummus-ful-house	street	בית החומוס והפול	Hummus Ful House	hummus	החשמונאים	119	-18.7	-363.8	6	בית החומוס והפול		
-ampm-king-george	street		am:pm	market	המלך ג'ורג'	24	-1183.4	-101.5	14		mes-image/f075c9bf-d8ac-4256-9895-46d7db1ef9dd/6ec440f6-9bb1-47f8-be9c-1d0f60052264	
+ampm-king-george	street		am:pm	market	המלך ג'ורג'	24	-1183.4	-101.5	14	AM:PM	mes-image/f075c9bf-d8ac-4256-9895-46d7db1ef9dd/6ec440f6-9bb1-47f8-be9c-1d0f60052264	
 oh-mam	street	הו מאמא	Oh Mama	rest	המלך ג'ורג'	26	-1177.8	-86.8	10	Oh Mama		
 lumpur	street	למפור	Lumpur	asian	המלך ג'ורג'	30	-1141.0	-58.8	3	Lampur		
 tomi-flower-shop	street	תומי פרחים	Tomi Flower Shop	flowers	המלך ג'ורג'	30	-1143.7	-60.5	3	Tomi Flower Shop		
@@ -506,13 +506,13 @@ bennys-restaurant	street	המסעדה של בני	Bennys Restaurant	grill	סול
 mercato	street	מרקטו	Mercato	market	סעדיה גאון	19	-385.4	-595.9	22		mes-image/8d3d54a6-8796-41bf-8c76-0315d0aabcba/d77a4b50-7d5e-4045-b017-e02c944a2499	
 alcohol-bair	street	אלכוהול בעיר	Alcohol Bair	wineshop	סעדיה גאון	24	-353.3	-531.0	19		mes-image/b944c8fd-1526-4d92-bbe5-95f3efafa5e0/0384876b-9554-421d-983a-7aec590fa0b3	
 yellow-reshef	street		Yellow Market	market	סעדיה גאון	24	-353.5	-529.1	18		mes-image/26999a95-b3f3-40f7-a9a4-c71bad856bc4/485c03fd-fbe8-4992-bf14-b5eb0164d513	
-hillula	street	הילולה	Hillula	toys	פינסקר	67	-1204.3	516.4	3			
+hillula	street	הילולה	Hillula	toys	פינסקר	67	-1204.3	516.4	3	הילולה		
 alcohome	street		ALCOHOME	wineshop	פינסקר	68	-1185.1	504.0	3	Alcohome	assets/6a2580e8dd5a970267f912c6	
 zomer-bakery	street	מאפיית זומר בייקרי	Zomer Bakery	bakery	פרישמן	39	-1180.3	777.8	17	זומר בייקרי		
 alibi-sushi-bar	street	אליבי	Alibi	asian	פרישמן	41	-1143.5	788.9	11	Alibi asian kitchen		
 burekas-frishman	street	בורקס פרישמן	Burekas	bakery	פרישמן	42	-1209.7	759.8	3			
 itzik-and-ruti	street	איציק ורותי	Itzik And Ruti	street	פרישמן	42	-1211.3	756.7	1	הסנדוויץ' של איציק ורותי	assets/690c67d0eb8ebc3e962c111c	
-juicery	street	ג'וסרי	Juicery	juice	פרישמן	42	-1190.8	766.0	22			
+juicery	street	ג'וסרי	Juicery	juice	פרישמן	42	-1190.8	766.0	22	Juicery		
 sabichfrishmantelaviv	street	סביח פרישמן	Sabichfrishmantelaviv	street	פרישמן	42	-1181.5	765.8	31	סביח פרישמן		
 eliya-barista-caffe	street	אליה קפה	Eliya Barista	cafe	פרישמן	73	-687.9	761.6	4	אליה קפה - eliya caffe		
 we-love-plants	street		We Love Plants	flowers	פרישמן	73	-687.9	761.6	4	We Love Plants		
@@ -559,7 +559,7 @@ olivery	street	אוליברי	Olivery	italian	שאול המלך	23	-48.3	406.2	3
 habibi-tel-aviv-2	street	חביבי	Habibi	grill	שאול המלך	39	460.4	576.0	42		assets/6a43cfd7bbd7dc9c5f6247f0	
 zutt	street	זוט	Zutt	pizza	שאול המלך	39	424.5	560.7	4		assets/695e379c353291b883fe1b86	
 spar-tel-aviv	street	ספאר	Spar	market	שאול המלך	41	468.6	578.4	10		mes-image/67d594de-60c0-4ac2-a6a7-a7cebd60325c/7b4a0d0b-6071-4c78-8f0b-c3ee5ad21477	
-agvania-sheinkin	street	פיצה עגבנייה	Pizza Agvania	pizza	שינקין מנחם	19	-1197.8	-390.1	1		mes-image/6af3f80e-939e-494e-a972-187186dcb11c/4569f0b5-9d2d-440c-aa09-0f0e5251354f	
+agvania-sheinkin	street	פיצה עגבנייה	Pizza Agvania	pizza	שינקין מנחם	19	-1197.8	-390.1	1	פיצה עגבניה רחוב שנקין תל אביב	mes-image/6af3f80e-939e-494e-a972-187186dcb11c/4569f0b5-9d2d-440c-aa09-0f0e5251354f	
 isun-tel-aviv	street		Isun	home	שינקין מנחם	27	-1132.8	-400.8	6		assets/6a6b48b9e1e874fd80089b66	
 yayin-bair-shenkin	street	יין בעיר	Yayin Bair	wineshop	שינקין מנחם	35	-1059.9	-421.0	6		mes-image/c814df21-d6b8-443e-b6dd-ee4e3e59bbe7/ad548a33-121c-4ad2-9d4c-0612276fb79d	
 tenlachayot-shenkin	street	אניפט	Tenlachayot	pets	שינקין מנחם	39	-1020.6	-438.1	13		mes-image/996ed16c-b923-424a-9f6a-9a2bc2cc9459/f5a9a843-2d8a-4f5a-b34a-75ed3b92e6b8	

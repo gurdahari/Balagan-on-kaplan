@@ -26,7 +26,7 @@ def cut(s, n=24):
     while w and len(o)+len(w[0])+1 <= n: o = (o+' '+w.pop(0)).strip()
     return o or s[:n]
 def names(n):
-    n = tidy(n); parts = [p for p in re.split(r'\s[-–—]\s|[|()•·:/]|\s[-–—]|[-–—]\s|,\s', n) if p.strip()]; he = en = None
+    n = re.sub(r'(?i)\bam\s?:\s?pm\b', 'ampm', tidy(n)); parts = [p for p in re.split(r'\s[-–—]\s|[|()•·:/]|\s[-–—]|[-–—]\s|,\s', n) if p.strip()]; he = en = None
     for p in parts:
         q = clean(p); q = re.sub(r'\s(של|by|של השף)\s\S+(\s\S+)?$', '', q)
         if len(q) < 2: continue
@@ -132,12 +132,15 @@ same = lambda p, n: n in (p['raw'].strip(), bare(p['raw']), p['he'], p['en'])
 def spot(s, no, front=False): L = [q for q in AD.get((SN.get(s, -1), no), []) if BYK[q[0]] or not front]; return L[0] if L else None
 def near(s, no): return next((n for d in (0, 2, -2, 4, -4) for n in [no+d] if n > 0 and spot(s, n)), None)      # a number that the municipality does not have: the next one on the same side
 def who(t, s, no, n, far=130):
-    q = spot(s, no); c = [p for p in keep if same(p, n) and (not q or math.dist((p['x'], p['y']), q[1:]) < far)]; c.sort(key=lambda p: math.dist((p['x'], p['y']), q[1:]) if q else 0)
+    q = spot(s, no)
+    if not q and region.ID: return None          # an address of the centre
+    c = [p for p in keep if same(p, n) and (not q or math.dist((p['x'], p['y']), q[1:]) < far)]; c.sort(key=lambda p: math.dist((p['x'], p['y']), q[1:]) if q else 0)
     if not c: print('  ! %s: nothing called %r at %s %d any more' % (t, n, s, no))
     return c[0] if c else None
 def put(p, s, no, i=0):      # on the front of an address, the i-th newcomer some steps beside the first
     q = spot(s, no, True) or spot(s, no)
     if not q: print('  ! no such address: %s %d' % (s, no)); return False
+    if not BYK[q[0]] and (q[1] < region.SEAM) != (region.ID == 1): return False      # a house of the other region
     k = q[0] if BYK[q[0]] else EK[int(TR.query_nearest(Point(q[1:]), all_matches=False)[0])][0]; X, Y, d = snap(k, *q[1:])
     if i: e = min(BYK[k], key=lambda j: EDG[j].distance(Point(X, Y))); a, b = EDG[e].coords; L = EDG[e].length; t = ((i+1)//2)*(4.5 if i%2 else -4.5)/L; X, Y, d = snap(k, X+(b[0]-a[0])*t, Y+(b[1]-a[1])*t)
     p.update(k=k, mid=B[k]['mid'], x=X, y=Y, src='hand'); return True
@@ -149,7 +152,7 @@ for s, no, n, s2, no2, src, day in fix.get('moved', []):
     if not p: continue
     stat['moved'] += 1; no2 = int(no2 or 0); want = no2; no2 = near(s2, no2) if no2 else 0
     if want and no2 != want: print('  ! moved: no such address: %s %d, %r %s' % (s2, want, n, 'stands at %d' % no2 if no2 else 'is left out'))
-    if no2 and spot(s2, no2): put(p, s2, no2); p.update(**how(src), chk=day, by=src)
+    if no2 and spot(s2, no2) and put(p, s2, no2): p.update(**how(src), chk=day, by=src)
     else: keep.remove(p)
 for s, no, n, he, en, kind, src, day in fix.get('rename', []):
     p = who('rename', s, no, n)
@@ -182,11 +185,17 @@ def lay(p, s, no, x, y):      # on the house of the address, as near to the metr
     elif q: k = q[0]; X, Y, d = snap(k, *q[1:])
     else: return False
     p.update(k=k, mid=B[k]['mid'], x=X, y=Y, src='hand'); return True
+def ours(x, y, s, no):      # beside the seam and at the rim: only what stands on a house that has fronts in this region
+    if (x < region.SEAM-25) if region.ID else (region.SEAM+25 < x < region.OWN[2]): return True
+    q = spot(s, no) if s else None; return bool(BYK[q[0]]) if q else float(TR.query_nearest(Point(x, y), return_distance=True, all_matches=False)[1][0]) < (14 if region.ID else 8)
 for r in csv.DictReader(open(wf, encoding='utf8'), delimiter='\t') if os.path.exists(wf) else []:
     x, y, no = float(r['x']), float(r['y']), int(r['no'])
-    if r['use'] != 'street' or not region.OWN[0] <= x < region.OWN[2]: continue          # the other region takes it
+    if r['use'] != 'street': continue
     c = sorted([p for p in keep if r['same'] and (same(p, r['same']) or re.sub(r'\s+', ' ', bare(p['raw'])) == r['same']) and not p.get('wolt') and math.dist((p['x'], p['y']), (x, y)) < 180], key=lambda p: math.dist((p['x'], p['y']), (x, y))); p = c[0] if c else None
     if not p: p = next((q for q in keep if not q.get('wolt') and any(z and same(q, z) for z in (r['he'], r['en'])) and math.dist((q['x'], q['y']), (x, y)) < 60), None)
+    if not ours(x, y, r['street'], no):          # the other region takes it, together with what the map data knew of it here
+        if p: keep.remove(p); stat['stands in the other region'] += 1
+        continue
     if r['same'] and not p: print('  ! list of the delivery service: nothing called %r near %s %d any more, %r is new' % (r['same'], r['street'], no, r['he'] or r['en']))
     food = r['kind'] in set(FOOD.values()) | {'gelato', 'juice', 'sweet', 'bakery', 'cafe'}
     if not p:
@@ -198,18 +207,22 @@ for r in csv.DictReader(open(wf, encoding='utf8'), delimiter='\t') if os.path.ex
 # what the rest shows of itself (inputs/seen.tsv: own site or a public directory, looked up on the day given); whoever is found nowhere is 'unseen': its name comes from the map data alone, so it gets plain letters and no look of its own
 sf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'inputs/seen.tsv'); SEEN = {}
 for r in csv.DictReader(open(sf, encoding='utf8'), delimiter='\t') if os.path.exists(sf) else []: SEEN[(r['street'], r['no'], r['name'])] = r
+ONCE = {n:r for n, c in collections.Counter(k[2] for k in SEEN).items() if c == 1 for k, r in SEEN.items() if k[2] == n}          # at the seam the other map may give the same front another number
 for s, no, n, x, y, src, day in fix.get('pos', []):      # the exact place of a front: a long house has one number for everybody in it
     p = who('pos', s, no, n, 300)
     if p: j = int(TR.query_nearest(Point(x, y), all_matches=False)[0]); q = EDG[j].interpolate(EDG[j].project(Point(x, y))); p.update(k=EK[j][0], mid=B[EK[j][0]]['mid'], x=q.x, y=q.y, pos=1); stat['exact place'] += 1
 for p in keep:      # the branch list of the chain itself inside the map data: as good as a check by hand, on the day of that list
     if p.get('chain') and not p.get('state'): p.update(state='open', chk=p['chain'], by='chain'); stat['open by list of the chain'] += 1
+if region.ID:          # houses at the seam are in both maps: what the list of the centre has already is left out here
+    L = [(q['he'], q['en'], (float(q['x']), float(q['y']))) for q in csv.DictReader(open(os.path.join(region.HERE, 'places_list.tsv'), encoding='utf8'), delimiter='\t')]; n = len(keep)
+    keep = [p for p in keep if not any(math.dist(q[2], (p['x'], p['y'])) < 60 and {key(p['he']), key(p['en'])} & {key(q[0]), key(q[1])} - {''} for q in L)]; stat['in the list of the centre'] = n-len(keep)
 print(dict(stat), 'kept', len(keep), 'food', sum(p['food'] for p in keep)); print(collections.Counter(p['kind'] for p in keep).most_common())
 KINDS = sorted({p['kind'] for p in keep}); json.dump(dict(source='Overture Maps places 2026-12-16 (CDLA-Permissive-2.0): Meta, Microsoft, Foursquare; house numbers: Tel Aviv-Yafo Municipality', kinds=KINDS, list=[[p['mid'], round(p['x'], 1), round(p['y'], 1), KINDS.index(p['kind']), p['he'] or '', p['en'] or '', round(p['c']*100)] for p in sorted(keep, key=lambda p: (p['y'], p['x'])) if not p.get('floor') and stays(p['mid'], p['kind'], p['c'])]), open(ROOT+'places.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(ROOT+'places.json'), 'bytes')
 # --- the same as a table to read: street, number, state (open, listed, upper = on a higher floor and without a sign, unseen = looked for in vain, empty = never checked: the whole strip along the sea), day of the check; fresh.py and the next audit work from it
 PT = [(s, no, q) for (s, no), L in AD.items() for q in L]; TA = STRtree([Point(q[1:]) for _, _, q in PT]); L = []
 for p in keep:
     c = [PT[int(i)] for i in TA.query(Point(p['x'], p['y']).buffer(45))]; c.sort(key=lambda t: math.dist(t[2][1:], (p['x'], p['y']))+(0 if t[2][0] == p['k'] else 14)); s, no = (c[0][0], c[0][1]) if c else (None, 0)
-    r = SEEN.get((ST[s][0] if s is not None else '', str(no or ''), re.sub(r'\s+', ' ', bare(p['raw']))))
+    n = re.sub(r'\s+', ' ', bare(p['raw'])); r = SEEN.get((ST[s][0] if s is not None else '', str(no or ''), n)) or (ONCE.get(n) if region.ID and p['x'] > region.SEAM-40 else None)
     if r and p.get('state') not in ('open', 'upper'): p.update(state=r['state'], chk=r['day'], by=r['source']); stat['seen'] += 1
     elif not r and p.get('state') in (None, '', 'unknown') and SEEN and region.ID == 0: p.update(state='unseen', chk=WD, by='nothing found'); stat['unseen'] += 1
     L.append(dict(street=ST[s][0] if s is not None else '', no=no, kind=p['kind'], he=p['he'] or '', en=p['en'] or '', name=bare(p['raw']), trust=round(p['c'], 2), state=p.get('state', ''), floor=p.get('floor', ''), checked=p.get('chk', ''), by=p.get('by', ''), x=round(p['x']), y=round(p['y']), slug=p.get('plus', '')+p.get('wolt', ''), address=bare(re.sub(r'[\s\u200e\u200f\u202a-\u202e]+', ' ', (p.get('adr') or '').replace('\\n', ' ')))[:44]))
