@@ -1,5 +1,5 @@
 // Third film (31 Dec 2026): a late December afternoon on Ibn Gabirol, along the pillars, past the tables and the burger window
-({ len:9, warm:7, music:[],
+({ len:9.6, warm:7, music:[],
   async setup(g, F) { await F.there(-407.6, -103.2, Math.PI, 15.9, 'fair'); },
   warmUp(dt, g, F) { F.stand(); F.view(Math.PI-.42, .03, dt); },
   begin(g, F) { this.L = [[-407.2,-108],[-405.9,-113],[-405.0,-119],[-404.8,-127],[-405.2,-142]]; },
