@@ -48,6 +48,21 @@ export const LINES = {
     ['sea_su2', 'שלי! הייתי פה לפני הגל!', "Mine! I was here before the wave!", { shout:true, tags:['sport'] }],
     ['sea_su3', 'עוד גל אחד ואני בעבודה.', "One more wave and I am at work.", { tags:['work','sport'] }],
   ],
+  // the Gordon pool: ground water of 24 degrees all year, changed every day (page of the municipality)
+  sea_pool:[
+    ['sea_po1', 'עשרים וארבע מעלות כל השנה. המים יותר יציבים ממני.', "Twenty-four degrees all year round. The water is steadier than I am.", { tags:['sport','weather'] }],
+    ['sea_po2', 'זה המסלול המהיר. ככה לפחות כתוב.', "This is the fast lane. At least that is what the sign says.", { tags:['sport'] }],
+    ['sea_po3', 'ארבעים בריכות. טוב, ארבע. אבל עם המון אופי.', "Forty lengths. All right, four. But with a lot of character.", { tags:['sport'] }],
+    ['sea_po4', 'המים פה מלוחים כמו השכירות.', "The water here is as salty as the rent.", { tags:['rent','money'] }],
+    ['sea_po5', 'הרופא אמר לשחות. על לצאת מהמים בדצמבר הוא לא אמר כלום.', "The doctor said to swim. He said nothing about getting out of the water in December.", { tags:['weather','sport'] }],
+    ['sea_po6', 'ים? בים יש גלים, מדוזות ומטקות. פה יש קווים.', "The sea? The sea has waves, jellyfish and matkot. Here we have lines.", { tags:['sport','city'] }],
+  ],
+  sea_pool_day:[
+    ['sea_pd1', 'ביום חול שישים ותשע שקל, בשבת שבעים ותשע. המים כלולים.', "Sixty-nine shekels on a weekday, seventy-nine on Shabbat. Water included.", { tags:['money'] }],
+  ],
+  sea_pool_sat:[
+    ['sea_ps1', 'היום שבת, אז שבעים ותשע שקל. בשש סוגרים.', "It is Shabbat, so seventy-nine shekels. We close at six.", { tags:['money'] }],
+  ],
   sea_sun:[
     ['sea_so1', 'שני מטר מהמגבת, תודה. שלושה אם מנערים.', "Two metres from the towel, thank you. Three if you are shaking sand.", { tags:['weather'] }],
     ['sea_so2', 'דצמבר, חולצה קצרה. שלא יספרו לאירופה.', "December, short sleeves. Do not tell Europe.", { tags:['weather'] }],

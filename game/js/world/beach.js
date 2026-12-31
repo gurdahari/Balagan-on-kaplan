@@ -5,6 +5,7 @@ import { loadBitmap, hash } from '../core/util.js';
 import { worldMaterial } from './ground.js';
 import { Signs } from './signs.js';
 import { KIT, SHAPES, REACH, SOLID } from './beachkit.js';
+import { BeachFar } from './beachfar.js';
 import * as MK from './marinakit.js';
 import { pool, yard, yardAt, quayAt, poolTop, poolMat, inPool } from './marina.js';
 import { BOATS, ASHORE, COVERS, POSTS as TAPS, POOL, YARD } from '../../data/marina.js';
@@ -130,7 +131,7 @@ export class Beach {
   share() { const y = this.g.year ?? this.g.missions?.year; return y === 2023 ? 1 : .8; }
   /** what belongs to which quarter; made once */
   index() {
-    if (this.by) return this.by; const M = this.by = new Map(), Q = this.g.quarters, of = (x, z) => { const k = Q.at(x, z)?.key; return k && (M.get(k) || M.set(k, { items:{}, jobs:[] }).get(k)); }, job = (u, v, f) => of(...at(u, v))?.jobs.push(f); const L = this.L = layout(this.share(), (x, z) => this.g.city.T(x, z));
+    if (this.by) return this.by; const M = this.by = new Map(), Q = this.g.quarters, of = (x, z) => { const k = Q.at(x, z)?.key; return k && (M.get(k) || M.set(k, { items:{}, jobs:[] }).get(k)); }, job = (u, v, f) => of(...at(u, v))?.jobs.push(f); const L = this.L = layout(this.share(), (x, z) => this.g.city.T(x, z)); this.afar = new BeachFar(this.g, L, (x, z) => this.g.city.T(x, z));
     for (const k in L) for (const t of L[k]) { const e = of(t.x, t.z); if (!e) continue; (e.items[k] ||= []).push(t); if (k === 'vpost') e.jobs.push(B => B.court(t)); else if (k === 'goal') e.jobs.push(B => B.goalnet(t)); else if (k === 'totem' || k === 'hut') e.jobs.push(B => B.letters(k, t)); }
     for (const d of DECKS) job(d.r[0][0], (d.r[0][1]+d.r[6][1])/2, B => B.deck(d)); for (const k of KITCHENS) job(k.at[0], k.at[1], B => B.kitchen(k)); for (const s of SAILS) job(s.p[0][0], s.p[0][1], B => B.sail(s)); for (const r of RINGS) job(r[0], r[1], B => B.ring(r)); job(FLOOR.u[1], (FLOOR.v[0]+FLOOR.v[1])/2, B => B.dance(FLOOR)); for (const [a, b] of WALK) for (let v = a; v < b; v += 30) job(edge(v)-2, v+15, B => B.walk([v, Math.min(b, v+30)])); for (const r of RAILS) for (let i = 1; i < r.length; i++) job((r[i-1][0]+r[i][0])/2, (r[i-1][1]+r[i][1])/2, B => B.rail([r[i-1], r[i]], undefined, true)); job(42, 1567, B => pool(B)); for (let v = YARD.v[0]; v < YARD.v[1]; v += 30) job(-18, v+15, B => yard(B, v, Math.min(YARD.v[1], v+30))); { const [a, b, c, d] = YARD.walk; for (let v = c; v < d; v += 30) job(a, v+15, B => { const e = Math.min(d, v+30), n = Math.ceil((e-v)/2.5), P = u => Array.from({ length:n+1 }, (_, i) => [u, v+(e-v)*i/n]); B.band(P(a), P((a+b)/2), [.42,.28,.20], WD, .03); B.band(P((a+b)/2), P(b), [.42,.28,.20], WD, .03); }); } job(104, 44, B => B.stone(112.4, 44, 180, 'חוף ירושלים', 'Jerusalem Beach')); return M;
   }
@@ -146,5 +147,5 @@ export class Beach {
     add(B.C, this.pave, false, 1); yield; add(B.G, g.ground.matD, true); yield; add(B.N, this.net, false, 1001); if (B.S) for (const e of B.S.build()) o.add(e); if (B.W) add(B.W, this.water ||= poolMat(), false); if (o.children.length) { o.name = 'beach '+q.key; this.group.add(o); const s = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere()); o.userData.c = s.center; o.userData.r = s.radius; this.on.add(o); own.m.push(o); } return own;
   }
   free(own) { for (const K of own.K) this.g.fields.drop(K); for (const m of own.m) { this.group.remove(m); this.on.delete(m); m.traverse(e => e.geometry && !e.geometry.isInstancedBufferGeometry && e.geometry.dispose()); } if (own.solid.length) this.g.phys.forget(own.solid); }
-  update() { const c = this.g.R.cam.position, R = Math.min(this.far, 420); for (const m of this.on) { const u = m.userData; m.visible = Math.hypot(c.x-u.c.x, c.z-u.c.z)-u.r < R; } }
+  update() { this.index(); this.afar.update(); const c = this.g.R.cam.position, R = Math.min(this.far, 420); for (const m of this.on) { const u = m.userData; m.visible = Math.hypot(c.x-u.c.x, c.z-u.c.z)-u.r < R; } }
 }
