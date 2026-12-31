@@ -1,4 +1,4 @@
-# Building the map (state of 30 Dec 2026)
+# Building the map (state of 31 Dec 2026)
 Two regions: 0 = centre (`game/assets/city/`), 1 = strip along the sea, Hilton to Charles Clore (`tools/map/regions/beach/`). Metres, x east, y north; game level 0 = 20 m above the sea, seam at x = -1184. How the finished packs are cut into quarters: `quarters.md`.
 
 ## Commands (in `tools/map`, python with shapely, numpy, pyarrow, pillow, mapbox_earcut)
@@ -8,18 +8,18 @@ Two regions: 0 = centre (`game/assets/city/`), 1 = strip along the sea, Hilton t
 | facts per house | `dna.py pack` | same |
 | businesses | `places.py` (needs the Overture extract of `today`; do not run it without `MAPDATA`) | same |
 | places with outlines | - | `sites.py` |
-| both | `both.sh [first stage of the centre] [first stage of the strip]` does all of this and then `join_graph.py` (one street graph, one walking net), `yards.py` (`game/data/yards.js`), `quarters.py`, `node ../rooms/settle.mjs`, `quarters.py` again, `node ../landmarks/far.mjs`; `both.sh 5 5` = only the joint part | |
+| both | `both.sh [first stage of the centre] [first stage of the strip]` does all of this and then `join_graph.py` (one street graph, one walking net), `yards.py` (`game/data/yards.js`), `quarters.py`, `node ../rooms/settle.mjs`, `quarters.py` again, `node ../landmarks/far.mjs`; `both.sh 5 5` = only the joint part. It clears `WORK`, `CITYOUT`, `REGION`, `GISDATA`, `MAPDATA` itself: give it nothing but `PY` and `PLACES=1`. 2.5 minutes for `4 4` with `PLACES=1`, 10 for `1 1` | |
 | check | `check.py`: lanes, things in the way, doors, walking net, holes. Look at it after every build | same |
 `region.py` holds limits, folders and special rules; `WORK` = pickles between the stages, `CITYOUT` = where the packs go. The municipal layers lie in `$S/gis` and `$S/agents/city/r1/gis`, the small ones the centre needs also in `inputs/`. **Never run `fetch_gis.py` without layer numbers, never ask for layer 925 (personal data).**
 
 ## What happens in which file
 - `keep.py`: the centre stays as it was where the ground did not change (reference in `inputs/*_b.pkl.xz`), else every new street would shuffle all shops, shrubs and cars. The strip has no reference.
-- `fixes.py`: heights, split houses, outlines that are no houses, houses under hand-made places. `landcut.py`: holes for landmark packs.
-- `lanes.py`: lanes lie where the asphalt is (`recut`, `fit`, `patch`, `centre`); `shut` lists the lanes the game keeps empty.
+- `fixes.py`: heights, split houses, outlines that are no houses (`NOT_THERE`: a wrong outline in a street makes a pit there, the asphalt is cut out under it), houses under hand-made places. `landcut.py`: holes for landmark packs.
+- `lanes.py`: lanes lie where the asphalt is (`recut`, `fit`, `patch`, `centre`); `shut` lists the lanes the game keeps empty; `NOCAR` in `quarters.py` does the same by hand for alleys with a corner of a house in the lane.
 - `clear.py`: last pass over everything loose: nothing on asphalt, in a lane, in a wall, before a door (`inputs/doors.json`, `doors1.json`, exported from the running game: house, x, y, direction, shop) or in a parked car; bays 5.6 m apart.
 - `walk.py`: walking net along kerbs, over zebras, along paths, through yard gates; never through a fence.
-- `yards.py` + `inputs/yards.json` + `game/js/world/yards.js`: yards of `game/data/institutions.js`: fence, gate, booth, courts, shade roofs, scouts' gate and tower, steps of the city hall, names in plain letters. Courts, roofs and things are read from the aerial view by hand; the rest follows from the outline and the kind. Houses with `full:1` have no shops (`yards.FULL`).
-- `coast.py` + `inputs/coast.json`: beaches, promenade, steps, cliff, breakwaters, marina, deck of Kikar Atarim, sea bed; `coast_mesh.py` makes their ground. Ground kinds 38 sand, 39 sea bed, 40 rock; fine heights every 4 m in `tx`, `tf`.
+- `yards.py` + `inputs/yards.json` + `game/js/world/yards.js`: yards of `game/data/institutions.js`: fence, gate, booth, courts, shade roofs, scouts' gate and tower, steps of the city hall, names in plain letters. Courts, roofs and things are read from the aerial view by hand; the rest follows from the outline and the kind. Houses with `full:1` have no shops (`yards.FULL`), except real, confirmed food places (`yards.stays`): Pastel stays in the museum.
+- `coast.py` + `inputs/coast.json`: beaches, promenade, steps, cliff, breakwaters, marina, deck of Kikar Atarim, sea bed; `coast_mesh.py` makes their ground. Under the deck runs a street 5 m lower (`lower`): houses that stand on the deck carry the mark 2048 (`B.deck` in `buildings.js`) so that their walls end on the deck; walls between deck and land are left out under a house. Ground kinds 38 sand, 39 sea bed, 40 rock; fine heights every 4 m in `tx`, `tf`.
 - `place_kinds.py`: kinds of businesses for both regions.
 
 ## The sea (`game/js/world/sea.js`), and what is left for `sea`

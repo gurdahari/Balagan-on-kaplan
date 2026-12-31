@@ -527,13 +527,11 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	105	bar		Leny Bar	Leny Bar	0.67					-1187	778	Dizengoff St 105
 דיזנגוף	105	health		Teva Castel	Teva Castel	0.97					-1178	773	דיזינגוף לו, 101
 דיזנגוף	105	street		Yashka	Yashka	0.92					-1174	777	מלכי ישראל
-דיזנגוף	105	bakery	זומר בייקרי		זומר בייקרי	0.89					-1190	776	Frishman St 39
 דיזנגוף	105	falafel	סביח פרישמן	SABICH FRISHMAN	סביח פרישמן	0.98					-1178	773	פרישמן 42
 דיזנגוף	105	falafel	פלאפל פרישמן	FALAFEL FRISHMAN	פלאפל פרישמן	0.69					-1178	773	פרישמן 42
 דיזנגוף	106	bar		Alibi asian kitchen	Alibi asian kitchen	0.97					-1148	778	פרישמן 41
 דיזנגוף	106	bank		Mercantile Bank	Mercantile Bank	0.55					-1155	780	
 דיזנגוף	106	clothes		One O Six	One O Six	0.94					-1155	783	Dizengoff St 106
-דיזנגוף	107	books	סטימצקי		סטימצקי	0.7					-1180	813	כיכר דיזנגוף 87
 דיזנגוף	108	street	הסנדוויץ'		הסנדוויץ' של איציק ורותי	0.86					-1154	811	פרישמן 42
 דיזנגוף	110	clothes		Isabella	Isabella	0.74					-1154	818	כיכר דיזנגוף 92
 דיזנגוף	110	clothes		Lala Boutique	Lala Boutique	0.88					-1154	818	מאיר דיזנגוף 110
@@ -549,7 +547,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 דיזנגוף	116	asian	ג'אפו	Japo	ג'אפו Japo	0.59					-1157	868	Меьир Дизенгоф 116
 דיזנגוף	116	pets	זאמפה		זאמפה	0.77					-1157	866	Dizengoff St 116
 דיזנגוף	118	bar	דרינק פוינט	Drink Point	Drink Point (דרינק פוינט)	0.45					-1157	884	כיכר דיזנגוף 87
-דיזנגוף	118	italian		Fabrizzio	Fabrizzio	0.77					-1157	888	Dizengoff St 118
 דיזנגוף	118	shoes	נעלי ארו		נעלי ארו | נעלי כלה וערב	0.86					-1157	888	מאיר דיזנגוף 118
 דיזנגוף	119	clothes	נטע דיזינגוף		נטע דיזינגוף	0.87					-1184	904	כיכר דיזנגוף 87
 דיזנגוף	119	bar	ספייסהאוס	Spicehaus	ספייסהאוס	1	open		2026-12-30	spice	-1184	904	
@@ -881,7 +878,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 יהודית	25	greens	פירות השדרה		פירות השדרה - תמיד דברים טובים	0.83					491	-306	שדרות יהודית 27
 יהודית	28	kiosk	טבק-בר		טבק-בר	0.71					461	-331	שדרות יהודית 28
 יהודית	35	bikes	חנות אופניים		חנות אופניים	0.97					558	-330	שדרות יהודית 33
-יוחנן הסנדלר	30	cafe		WayCup Coffee	WayCup Coffee	1.0					-1178	-269	Yohanan HaSandlar St 23
 יוסף אליהו	11	books	חמניה הוצאה לאור		חמניה הוצאה לאור	0.53					-522	228	
 יוסף אליהו	13	cafe	בוטיק סנטרל		בוטיק סנטרל	0.92					-520	245	יוסף אליהו 13
 ילין מור נתן	6	print		HC Studio Editions	HC Studio Editions	0.53					471	-439	Natan Yellin Mor St 6
@@ -994,8 +990,6 @@ street	no	kind	he	en	name	trust	state	floor	checked	by	x	y	address
 סעדיה גאון	24	gym	דאנס תל אביב	DANCE TEL AVIV	דאנס תל אביב - Dance Tel Aviv	0.94					-370	-510	Сеадья Гаон 24
 עמק ברכה	6	print		Inbal Printing	Inbal Printing	0.75					882	468	Yoqneam St 16
 פיארברג	19	butcher	הקצביה בשינקין		הקצביה בשינקין	0.99					-918	-480	Sheinkin St 56
-פינסקר	66	cosmetics		STIKA BEAUTY	STIKA Beauty TLV	0.85					-1194	498	Pinsker St 66
-פינסקר	68	wineshop		Alcohome	Alcohome	0.93					-1186	506	Pinsker St 68
 פינסקר	69	pharm	סופר-פארם	Super-Pharm	סופר-פארם	1	open		2026-12-30	pharm+duty	-1182	535	
 פינסקר	72	cafe		Jekyll and Hyde	Jekyll and Hyde	1.0					-1162	531	Pinsker St 72
 פריש דניאל	1	bar	קומדי בר	Comedy Bar	קומדי בר	1	open		2026-12-30	comedy	-348	181	אבן גבירול 26
