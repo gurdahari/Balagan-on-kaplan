@@ -141,14 +141,15 @@ export const LITTER = { bin:[['beer_bottle',3], ['beer_green',2], ['can',3], ['w
 /** words on the glass */
 /** what the keys do in a fight, and which ones: letters beside W A S D, the left hand for those who walk with the arrows, a gamepad */
 export const KEYS = {
-  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X' },
+  letters:{ hit:'J', kick:'K', guard:'L', dodge:'U', grab:'I', reload:'R', holster:'H', drop:'G', crouch:'X' }, arrows:{ hit:'A', kick:'S', guard:'D', dodge:'W', grab:'Q', reload:'R', holster:'H', drop:'G', crouch:'X' }, pad:{ hit:'RT', kick:'B', guard:'LT', dodge:'A', grab:'X', reload:'X', holster:'RB', drop:'▶', crouch:'L3' },
   hit:{ he:'מכה, החזקה = חזקה', en:'hit, hold = heavy' }, kick:{ he:'בעיטה', en:'kick' }, guard:{ he:'הגנה', en:'guard' }, dodge:{ he:'התחמקות', en:'dodge' }, grab:{ he:'תפיסה', en:'grab' },
   free:{ he:'להשתחרר, שוב ושוב', en:'break free, again and again' }, knee:{ he:'ברך או מרפק', en:'knee or elbow' }, fling:{ he:'הטלה, עם כיוון', en:'throw, with a direction' }, lock:{ he:'יד מאחורי הגב', en:'arm lock' }, let:{ he:'לעזוב', en:'let go' }, floor:{ he:'לרצפה', en:'to the ground' },
+  shoot:{ he:'ירי', en:'shoot' }, spray:{ he:'להתיז', en:'spray' }, aim:{ he:'כיוון', en:'aim' }, load:{ he:'טעינה', en:'reload' }, away:{ he:'להחביא', en:'put away' }, drop:{ he:'לזרוק', en:'drop it' }, hands:{ he:'לזרוק ולהרים ידיים', en:'drop it, hands up' },
 };
 export const TXT = { grab:{ he:'להרים: {n}', en:'Pick up: {n}' }, fists:{ he:'ידיים', en:'Bare hands' }, slots:{ fists:{ he:'ידיים', en:'Hands' }, melee:{ he:'להכות', en:'To hit' }, throw:{ he:'לזרוק', en:'To throw' }, pistol:{ he:'אקדח', en:'Pistol' }, smg:{ he:'תת מקלע', en:'Submachine gun' }, shotgun:{ he:'רובה ציד', en:'Shotgun' }, rifle:{ he:'רובה', en:'Rifle' }, special:{ he:'מיוחד', en:'Special' } }, empty:{ he:'ריק', en:'Empty' } };
 /** what a bullet does by the part of the body */
 export const BULLET = { head:3.3, chest:1, belly:.9, arm:.45, leg:.5 };
 /** half a dozen quiet corners of the city where somebody has left something: thing, x, z, rounds. It is there again after `back` seconds */
 export const STASH = { back:900, L:[] };
-/** a car that burns: seconds until it goes up, reach and force of it */
-export const BLAST = { wait:[5.5, 8.5], r:7.5, d:135, push:7 };
+/** a car whose engine burns: seconds until only a black wreck is left, how long that burns on, what it costs per second to stay inside */
+export const FIRE = { wait:[7, 11], burns:60, d:14 };
