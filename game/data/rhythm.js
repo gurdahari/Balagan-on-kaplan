@@ -121,9 +121,9 @@ export const TYPES = {
   lunch:{ fig:'biz:4 plain:4 young:4', way:'plain:5 amble:2 texting:2 pockets:1 folded:1', co:.68, tie:'colleagues:8 friends:2 boss:.6', to:'food:5 cafe:3 office:4', v:.95 },
   tech:{ fig:'young:6 plain:3 biz:1', way:'texting:3 coffee:2.4 cool:2 plain:4 strap:2 hiker:1.4 pockets:2', co:.35, tie:'colleagues:5 friends:2', to:'office:5 cafe:3 food:2' },
   worker:{ fig:'work:5 male:3', way:'boots:4 tired:3 plain:2 load:1', co:.3, tie:'colleagues:5', to:'work:4 stop:3 kiosk:2' },
-  clean:{ fig:'older:3 work:2 plain:2', way:'tired:4 plain:2 load_l:1', co:.12, tie:'colleagues:3 friends:1', to:'office:3 stop:3 shop:1', v:.9 },
-  home:{ fig:'plain:5 young:4 older:1.6', way:'plain:6 amble:2.4 load:2 load_r:1.4 texting:2 caller:1.4 pockets:2 flipflop:.8', co:.3, tie:'couple:3 friends:2 neighbours:2 flatmates:2 parent:1.4 best:1', to:'home:5 shop:4 cafe:1.4 kiosk:1' },
-  old:{ fig:'older:1', way:'aged:5 cane:3 hands_back:2.4 amble:2 load_l:1', co:.34, tie:'couple_old:4 carer:3 neighbours:2 parent:1.4', to:'park:3 shop:3 cafe:2 home:3 clinic:1.6', v:.95 },
+  clean:{ fig:'hand:6 older:1.5', way:'tired:4 plain:2 load_l:1', co:.12, tie:'colleagues:3 friends:1', to:'office:3 stop:3 shop:1', v:.9 },
+  home:{ fig:'plain:5 young:4 older:1.6', way:'plain:6 amble:2.4 load:2 load_r:1.4 market:.5 texting:2 caller:1.4 pockets:2 flipflop:.8', co:.3, tie:'couple:3 friends:2 neighbours:2 flatmates:2 parent:1.4 best:1', to:'home:5 shop:4 cafe:1.4 kiosk:1' },
+  old:{ fig:'older:1', way:'aged:5 cane:3 hands_back:2.4 amble:2 market:3 load_l:1', co:.34, tie:'couple_old:4 carer:3 neighbours:2 parent:1.4', to:'park:3 shop:3 cafe:2 home:3 clinic:1.6', v:.95 },
   shop:{ fig:'plain:5 young:4 older:1.4', way:'load:3 load_l:2 load_r:2 plain:4 amble:2 heels:1 texting:1', co:.45, tie:'friends:3 best:2 couple:3 sisters:2 parent:2', to:'shop:7 cafe:2 stop:1 home:1', v:.93 },
   food:{ fig:'plain:4 young:5 older:1', way:'plain:5 amble:3 cool:1 heels:1.4 in_love:.6 pockets:1.4', co:.78, tie:'friends:4 couple:4 best:2 couple_new:1.4 couple_old:1 colleagues:1', to:'food:7 bar:2 cafe:2 home:1', v:.92 },
   night:{ fig:'young:8 plain:2.4', way:'plain:4 cool:3 swagger:1.4 heels:3 model:1.4 texting:1.4 caller:1 tipsy:.8 pockets:2 dancer:.5 in_love:.6', co:.74, tie:'friends:5 best:3 couple_new:2 date:1.4 flatmates:1.4 army:1.4 study:1 band:.4 couple_cross:.5', to:'bar:8 kiosk:1 falafel:1.6 home:1.6 stop:.6', v:.95 },
@@ -135,7 +135,7 @@ export const TYPES = {
   dog:{ fig:'plain:5 young:4 older:2', way:'amble:4 plain:3 texting:2 hands_back:1 flipflop:1', dog:1, co:.14, tie:'couple:2 neighbours:2 friends:1', to:'park:4 green:4 home:3', v:.84 },
   pray:{ fig:'pious:5 older:2', way:'plain:5 amble:3 hands_back:2 aged:1.4', kip:1, white:.8, bare:1, co:.42, tie:'brothers:3 parent:2 neighbours:3 couple:2 couple_old:1.4', to:'synagogue:8 home:2', v:.94 },
   culture:{ fig:'older:3 plain:4 biz:1.6 young:2', way:'plain:5 amble:3 heels:2 aged:1 hands_back:1', co:.82, tie:'couple:4 couple_old:3 best:3 friends:2 parent:1', to:'theatre:8 cafe:1.4 food:1.4', v:.9 },
-  sold:{ fig:'young:1', way:'hiker:4 strap:2 texting:2 plain:2 tired:1.4', olive:1, co:.4, tie:'army:1', to:'station:6 stop:3 home:2 food:1', has:[['duffel','back',1]] },
+  sold:{ fig:'army:1', way:'hiker:4 strap:2 texting:2 plain:2 tired:1.4', olive:1, co:.4, tie:'army:1', to:'station:6 stop:3 home:2 food:1', has:[['duffel','back',1]] },
   med:{ fig:'med:5 plain:3', way:'tired:3 brisk:3 coffee:1.4 plain:2', co:.25, tie:'colleagues:1', to:'hospital:6 stop:2 cafe:2' },
   visit:{ fig:'plain:5 older:4 young:2', way:'plain:4 load_r:2 sad:1 tired:1.4 aged:2 cane:1', co:.5, tie:'parent:4 couple:2 couple_old:3 carer:2 sisters:1 brothers:1', to:'hospital:7 stop:2 cafe:1', v:.92 },
   stud:{ fig:'young:1', way:'texting:4 hiker:2.4 cool:2 plain:3 strap:2 pockets:1', co:.42, tie:'study:4 friends:3 best:2', to:'college:3 cafe:3 stop:2 home:1' },
@@ -165,7 +165,7 @@ export const GROUPS = {
   plain:'female_adult_05 female_adult_12 female_adult_13 female_adult_15 female_adult_17 male_adult_04 male_adult_05 male_adult_08 male_adult_09 male_adult_11 male_adult_12 male_adult_16 female_adult_04 female_adult_08 female_adult_06',
   young:'female_adult_01 female_adult_04 female_adult_08 female_adult_12 female_adult_15 female_adult_17 male_adult_01 male_adult_04 male_adult_06 male_adult_09 male_adult_11 male_adult_12 male_adult_16 male_adult_17 male_adult_18 male_adult_20',
   older:'female_adult_13 female_adult_06 male_adult_03 male_adult_05 male_adult_14 business_male_04 business_female_02', male:'male_adult_04 male_adult_09 male_adult_12 male_adult_17 male_adult_20 male_adult_16',
-  work:'construction_male_07 delivery_male_01', sport:'sports_male_04 female_adult_12 male_adult_01 male_adult_06', med:'medical_male_02', pious:'male_adult_08 male_adult_03 male_adult_05 male_adult_09 male_adult_11 male_adult_04 female_adult_15 female_adult_13 female_adult_05',
+  work:'construction_male_07 male_adult_16 male_adult_09', hand:'male_adult_16 male_adult_09 female_adult_08 female_adult_17 female_adult_12', army:'male_adult_14 male_adult_08 female_adult_01', sport:'sports_male_04 male_adult_16 male_adult_09 female_adult_08 female_adult_17 female_adult_12', med:'medical_male_02', pious:'male_adult_08 male_adult_03 male_adult_05 male_adult_09 male_adult_11 male_adult_04 female_adult_15 female_adult_13 female_adult_05',
 };
 /** where people go. shops, houses, inst = kinds of data/shops.js, of the houses (flat, office, tower, hotel) and of data/institutions.js; at = places of their own [x, y]; far = how far somebody walks for it (metres), n = how many are known at a time around the player, stay = seconds one stays there in the street; whoever has no `stay` goes in. open = hours (above 24 = after midnight; a day that is missing is like w) */
 export const GOALS = {
