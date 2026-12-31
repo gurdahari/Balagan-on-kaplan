@@ -9,13 +9,13 @@ export const LAYER = { flake:[0,1,2,3], breach:[4,5], star:6, long:7, bullet:[8,
 const S = 24, W = 16, TMP = new THREE.Vector3();
 export class Marks {
   constructor(g) {
-    this.g = g; const low = g.R.q.detail < .7, n = this.n = low ? 256 : 640; this.a = new Float32Array(n*S); this.used = new Uint8Array(n); this.age = new Float64Array(n); this.pin = new Uint8Array(n); this.gen = new Uint32Array(n).fill(1); this.own = new Array(n).fill(null); this.lost = null; this.top = 0; this.live = 0; this.warm = 3;
+    this.g = g; const low = g.R.q.detail < .7, n = this.n = low ? 256 : 640; this.a = new Float32Array(n*S); this.used = new Uint8Array(n); this.age = new Float64Array(n); this.pin = new Uint8Array(n); this.gen = new Uint32Array(n).fill(1); this.own = new Array(n).fill(null); this.house = new Array(n).fill(null); this.lost = null; this.top = 0; this.live = 0; this.warm = 3;
     const q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1,-1,0, 1,-1,0, 1,1,0, -1,1,0]), 3)); q.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]), 3)); q.setIndex([0,1,2,0,2,3]); q.instanceCount = 0;
     const b = this.buf = new THREE.InstancedInterleavedBuffer(this.a, S, 1).setUsage(THREE.DynamicDrawUsage); 'ABCDEF'.split('').forEach((c, i) => q.setAttribute('i'+c, new THREE.InterleavedBufferAttribute(b, 4, i*4)));
     this.tex = { value:null }; const o = this.mesh = new THREE.Mesh(q, this.material()); o.name = 'marks'; o.frustumCulled = false; o.receiveShadow = true; o.matrixAutoUpdate = false; o.renderOrder = 3; g.R.scene.add(o);
     const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; this.tex.value = t; loadBitmap('assets/tex/damage.webp').then(m => { this.tex.value = atlasArray(m, 4, 4, low ? 128 : 256, false, 2); m.close?.(); }, () => null);
   }
-  /** iA: x y z roll | iB: normal, kind | iC: half width, half height, birth, seed | iD: colour, level | iE: four numbers of the kind | iF: fades from this time on, layer, building + 1 (its real parts are shown: then a hole is a hole), one more number.
+  /** iA: x y z roll | iB: normal, kind | iC: half width, half height, birth, seed | iD: colour, level | iE: four numbers of the kind | iF: fades from this time on, layer, slot of the building + 1 (its real parts are shown: then a hole is a hole), one more number.
    *  wall: iE = depth where the core begins, where the hole begins, metres along the wall of a concrete column (999 none), kind of core (CORE in data/materials.js). glass: iE = point of the blow, depth of the pane behind the wall (-1: nothing behind it but the world), how it breaks (GLASS.how); iF.w = rim of the quad, with a building: how far it lies behind the wall */
   material() {
     const b = this.g.buildings; b.share(); return std({ roughness:.9, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-4 }, { key:'marks'+(Q.relief ? 1 : 0), tint:false, defs:Q.relief ? { RELIEF:1 } : {}, uniforms:{ tM:this.tex, uNs:{value:b.ns}, uDr:b.uDr },
@@ -67,10 +67,10 @@ export class Marks {
       normal:`vec3 nF=normal; { vec3 P=-vViewPosition,dx=dFdx(P),dy=dFdy(P),r1=cross(dy,normal),r2=cross(normal,dx); float dt=dot(dx,r1); vec2 dh=vec2(dFdx(gH),dFdy(gH)); normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2)); }`,
       final:`if(gOv>.5){ vec3 L=normalize((viewMatrix*vec4(uSun*.9+vec3(0.,.55,0.),0.)).xyz); float s=dot(normal-nF,L)*1.5; outgoingLight=s>0.?uFogCol*.85+uSunCol*.12:vec3(0.); diffuseColor.a*=clamp(abs(s)*1.4,0.,.72); outgoingLight=mix(outgoingLight,uFogCol*.8,gGl*.6); diffuseColor.a=max(diffuseColor.a,gGl*.5); } else if(gGl>.5){ outgoingLight=reflectedLight.directSpecular*1.5+gEm+uFogCol*.05+uLampK*vec3(.05,.045,.035); }` });
   }
-  /** a new mark; o = { x,y,z, nx,ny,nz, w,h (half sizes), roll, col, level, p:[4], layer, seed, B, q, pin, own }. Returns its number; own is handed to `lost` when the pool is full and it has to go */
+  /** a new mark; o = { x,y,z, nx,ny,nz, w,h (half sizes), roll, col, level, p:[4], layer, seed, B, q, pin, own, house }. Returns its number; house = goes when the quarter of that house goes; own is handed to `lost` when the pool is full and it has to go */
   add(kind, o) {
-    let i = 0; const n = this.n; while (i < n && this.used[i]) i++; if (i === n) { i = this.oldest(); this.drop(i); } this.live++; this.used[i] = 1; this.pin[i] = o.pin ? 1 : 0; this.own[i] = o.own || null; this.age[i] = this.g.time; const a = this.a, k = i*S, p = o.p, c = o.col;
-    a[k] = o.x; a[k+1] = o.y; a[k+2] = o.z; a[k+3] = o.roll || 0; a[k+4] = o.nx; a[k+5] = o.ny || 0; a[k+6] = o.nz; a[k+7] = kind; a[k+8] = o.w; a[k+9] = o.h; a[k+10] = U.uTime.value; a[k+11] = o.seed ?? Math.random()*97; a[k+12] = c ? c[0] : .6; a[k+13] = c ? c[1] : .57; a[k+14] = c ? c[2] : .5; a[k+15] = o.level ?? 0; a[k+16] = p ? p[0] : 0; a[k+17] = p ? p[1] : 0; a[k+18] = p ? p[2] : 0; a[k+19] = p ? p[3] : 0; a[k+20] = 0; a[k+21] = o.layer ?? 0; a[k+22] = o.B ? o.B.id+1 : 0; a[k+23] = o.q ?? 0;
+    let i = 0; const n = this.n; while (i < n && this.used[i]) i++; if (i === n) { i = this.oldest(); this.drop(i); } this.live++; this.used[i] = 1; this.pin[i] = o.pin ? 1 : 0; this.own[i] = o.own || null; this.house[i] = o.house || o.B || null; this.age[i] = this.g.time; const a = this.a, k = i*S, p = o.p, c = o.col;
+    a[k] = o.x; a[k+1] = o.y; a[k+2] = o.z; a[k+3] = o.roll || 0; a[k+4] = o.nx; a[k+5] = o.ny || 0; a[k+6] = o.nz; a[k+7] = kind; a[k+8] = o.w; a[k+9] = o.h; a[k+10] = U.uTime.value; a[k+11] = o.seed ?? Math.random()*97; a[k+12] = c ? c[0] : .6; a[k+13] = c ? c[1] : .57; a[k+14] = c ? c[2] : .5; a[k+15] = o.level ?? 0; a[k+16] = p ? p[0] : 0; a[k+17] = p ? p[1] : 0; a[k+18] = p ? p[2] : 0; a[k+19] = p ? p[3] : 0; a[k+20] = 0; a[k+21] = o.layer ?? 0; a[k+22] = o.B ? o.B.slot+1 : 0; a[k+23] = o.q ?? 0;
     this.touch(i); if (this.live > n*.94) this.drop(this.oldest(true), true); return this.gen[i]*1024+i;
   }
   /** is that mark still there? */
@@ -82,14 +82,16 @@ export class Marks {
   set(m, level) { if (this.ok(m)) { this.a[(m%1024)*S+15] = level; this.touch(m%1024); } }
   /** lets a mark vanish within three seconds, or at once */
   fade(m, now) { if (!this.ok(m)) return; const i = m%1024; if (now) { this.free(i); return; } if (!this.a[i*S+20]) { this.a[i*S+20] = U.uTime.value; this.touch(i); this.g.after(3.2, () => { if (this.ok(m)) this.free(i); }); } }
-  free(i) { this.used[i] = 0; this.gen[i]++; this.own[i] = null; this.live--; this.a[i*S+8] = 0; this.touch(i); while (this.top && !this.used[this.top-1]) this.top--; this.mesh.geometry.instanceCount = this.top; if (!this.live) this.mesh.visible = false; }
+  /** the houses with these numbers are gone, and what was on their walls */
+  leave(S) { for (let i = 0; i < this.top; i++) if (this.used[i] && this.house[i] && S.has(this.house[i].id)) this.free(i); }
+  free(i) { this.used[i] = 0; this.gen[i]++; this.own[i] = this.house[i] = null; this.live--; this.a[i*S+8] = 0; this.touch(i); while (this.top && !this.used[this.top-1]) this.top--; this.mesh.geometry.instanceCount = this.top; if (!this.live) this.mesh.visible = false; }
   update() { if (this.warm) this.mesh.visible = --this.warm > 0 || this.live > 0; }   // the shader is made ready before the first blow
 }
 /** kinds of pieces. s = shape: 0 lump, 1 glass, 2 sheet, 3 stick; m = sound of the loose body; a b = size in metres; flat = thickness as a share of it */
 export const BIT = { plaster:{ s:0, m:'stone', a:.012, b:.07, flat:.3 }, concrete:{ s:0, m:'stone', a:.01, b:.06, flat:.6 }, stone:{ s:0, m:'stone', a:.012, b:.08, flat:.35 }, glass:{ s:1, m:'glass', a:.012, b:.10, flat:.06 }, crumb:{ s:1, m:'glass', a:.006, b:.016, flat:.6 }, metal:{ s:2, m:'metal', a:.01, b:.06, flat:.1 }, splinter:{ s:3, m:'wood', a:.02, b:.16, flat:.35 }, plastic:{ s:2, m:'plastic', a:.02, b:.09, flat:.1 }, leaf:{ s:2, m:'paper', a:.02, b:.05, flat:.05 }, brick:{ s:0, m:'stone', a:.10, b:.20, flat:.5 } };
 export class Bits {
   constructor(g) {
-    this.g = g; const low = g.R.q.detail < .7, n = this.n = low ? 220 : 620; this.maxBody = low ? 24 : 60; this.a = new Float32Array(n*W); this.v = new Float32Array(n*7); this.st = new Uint8Array(n); this.age = new Float32Array(n); this.body = new Array(n).fill(null); this.fly = []; this.next = 0; this.top = 0; this.bodies = 0; this.warm = 3;
+    this.g = g; const low = g.R.q.detail < .7, n = this.n = low ? 220 : 620; this.maxBody = low ? 24 : 40; this.a = new Float32Array(n*W); this.v = new Float32Array(n*7); this.st = new Uint8Array(n); this.age = new Float32Array(n); this.body = new Array(n).fill(null); this.fly = []; this.next = 0; this.top = 0; this.bodies = 0; this.warm = 3;
     const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(), q = new THREE.InstancedBufferGeometry(); q.setAttribute('position', box.attributes.position); q.setAttribute('normal', box.attributes.normal); q.instanceCount = 0; const b = this.buf = new THREE.InstancedInterleavedBuffer(this.a, W, 1).setUsage(THREE.DynamicDrawUsage); 'ABCD'.split('').forEach((c, i) => q.setAttribute('i'+c, new THREE.InterleavedBufferAttribute(b, 4, i*4)));
     const m = std({ roughness:.9 }, { key:'bits', tint:false, uniforms:{ uNs:{value:g.buildings.ns} }, vs:`attribute vec4 iA,iB,iC,iD; flat varying vec4 vD; varying vec3 vL; float hv(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}`,
       // every corner is moved by its own amount, so no two pieces look alike; panes become triangles, sticks taper
@@ -118,7 +120,7 @@ export class Bits {
   update(dt) {
     if (this.warm) this.mesh.visible = --this.warm > 0 || this.top > 0; const F = this.fly; if (!F.length || !dt) return; const a = this.a, v = this.v, h = Math.min(dt, .05); let lo = 1e9, hi = -1, n = 0;
     for (let q = 0; q < F.length; q++) { const i = F[q], k = i*W, m = i*7; if (this.st[i] !== 1) continue; if (i < lo) lo = i; if (i > hi) hi = i; const t = this.age[i] += h, b = this.body[i];
-      if (b) { const p = b.translation(), r = b.rotation(); a[k] = p.x; a[k+1] = p.y; a[k+2] = p.z; a[k+4] = r.x; a[k+5] = r.y; a[k+6] = r.z; a[k+7] = r.w; if (t > .8 && b.isSleeping() || t > 7 || p.y < v[m+6]-30) { this.drop(i); this.st[i] = 2; continue; } F[n++] = i; continue; }
+      if (b) { const p = b.translation(), r = b.rotation(); a[k] = p.x; a[k+1] = p.y; a[k+2] = p.z; a[k+4] = r.x; a[k+5] = r.y; a[k+6] = r.z; a[k+7] = r.w; if (t > .8 && b.isSleeping() || t > 4 || p.y < v[m+6]-30) { this.drop(i); this.st[i] = 2; continue; } F[n++] = i; continue; }
       const light = a[k+15] === 2 ? 1.6 : a[k+15] === 1 ? .25 : .12, d = Math.exp(-light*h); v[m] *= d; v[m+2] *= d; v[m+1] = v[m+1]*d-9.81*h; a[k] += v[m]*h; a[k+1] += v[m+1]*h; a[k+2] += v[m+2]*h; const rest = a[k+10]*.5+.002; let x = a[k+4], y = a[k+5], z = a[k+6], w = a[k+7]; const X = v[m+3]*h*.5, Y = v[m+4]*h*.5, Z = v[m+5]*h*.5, nx = x+X*w+Y*z-Z*y, ny = y+Y*w+Z*x-X*z, nz = z+Z*w+X*y-Y*x, nw = w-X*x-Y*y-Z*z, l = 1/Math.hypot(nx, ny, nz, nw); x = nx*l; y = ny*l; z = nz*l; w = nw*l;
       if (a[k+1] < v[m+6]+rest && v[m+1] < 0) {
         if (t < 90) { const f = this.g.phys.floor(a[k], a[k+2], a[k+1]+.55, 3); v[m+6] = f === null ? this.g.city.T(a[k], a[k+2]) : f; this.age[i] = 100; }   // the real ground is looked up once, where it lands

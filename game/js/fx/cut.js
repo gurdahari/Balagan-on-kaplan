@@ -1,0 +1,70 @@
+// Takes a piece out of what never moves: walls, slabs and roofs in the pools (render/multi.js) and the colliders under them.
+// The triangles near by are read back from the graphics card (a few frames later, without stopping it), cut along convex pieces; what is left of them goes into one small mesh per pool with the same material, so nobody else has to know that a wall has a hole.
+//   const C = new Cut(g, q, slot);  C.pieces = [prism(...), box(...)];  yield* C.apply();   again after pieces have changed; C.free() puts everything back
+import { THREE } from '../render/shared.js';
+import { piece } from '../render/multi.js';
+const FLAT = new Set(['aB', 'aO', 'aLI', 'aL']);   // these are the same on a whole triangle: the last corner says it
+/** convex piece: planes [nx, ny, nz, d], inside is n.p <= d; b = its box */
+export const convex = (planes, b) => ({ L:planes, b });
+/** upright box around (x, z): half length a along (ux, uz), half depth c across it, from y0 to y1 */
+export function box(x, z, ux, uz, a, c, y0, y1) { const nx = -uz, nz = ux, u = ux*x+uz*z, n = nx*x+nz*z, X = Math.abs(ux)*a+Math.abs(nx)*c, Z = Math.abs(uz)*a+Math.abs(nz)*c; return convex([[ux,0,uz,u+a], [-ux,0,-uz,a-u], [nx,0,nz,n+c], [-nx,0,-nz,c-n], [0,1,0,y1], [0,-1,0,-y0]], [x-X, y0, z-Z, x+X, y1, z+Z]); }
+/** a band of a ragged hole in a wall: o = [x, z] on the wall, (ux, uz) along it, (nx, nz) out of it; between y0 and y1 it reaches from l0..r0 (below) to l1..r1 (above) metres along the wall, from `out` metres before it to `deep` metres behind it */
+export function band(o, ux, uz, nx, nz, y0, y1, l0, r0, l1, r1, out, deep) {
+  const U = o[0]*ux+o[1]*uz, N = o[0]*nx+o[1]*nz, h = y1-y0, side = (a, b, s) => { const k = (b-a)/h, l = 1/Math.hypot(1, k); return [ux*s*l, -k*s*l, uz*s*l, (U+a-k*y0)*s*l]; }, a = Math.min(l0, l1), b = Math.max(r0, r1), X = [], Z = []; for (const t of [a, b]) for (const d of [out, -deep]) { X.push(o[0]+ux*t+nx*d); Z.push(o[1]+uz*t+nz*d); }
+  return convex([side(r0, r1, 1), side(l0, l1, -1), [nx,0,nz,N+out], [-nx,0,-nz,deep-N], [0,1,0,y1], [0,-1,0,-y0]], [Math.min(...X), y0, Math.min(...Z), Math.max(...X), y1, Math.max(...Z)]);
+}
+const E = 1e-4, meet = (a, b) => a[0] < b[3] && a[3] > b[0] && a[1] < b[4] && a[4] > b[1] && a[2] < b[5] && a[5] > b[2];
+/** corners are [x, y, z, u, v], u and v = where in the old triangle. Splits a polygon at a plane into [outside, inside] */
+function split(P, q) {
+  const D = P.map(p => q[0]*p[0]+q[1]*p[1]+q[2]*p[2]-q[3]); if (D.every(d => d <= E)) return [null, P]; if (D.every(d => d >= -E)) return [P, null]; const O = [], I = []; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i+1)%P.length], da = D[i], db = D[(i+1)%P.length]; if (da >= -E) O.push(a); if (da <= E) I.push(a); if (da > E && db < -E || da < -E && db > E) { const t = da/(da-db), m = a.map((v, k) => v+(b[k]-v)*t); O.push(m); I.push(m); } } return [O.length > 2 ? O : null, I.length > 2 ? I : null];
+}
+/** what is left of a polygon without the convex pieces C, and in `cut` what was taken out; null when nothing touches it */
+export function minus(tri, C, cut) {
+  let L = [tri], hit = false; for (const c of C) { const N = []; for (const P of L) { const b = [1e9,1e9,1e9,-1e9,-1e9,-1e9]; for (const p of P) for (let k = 0; k < 3; k++) { if (p[k] < b[k]) b[k] = p[k]; if (p[k] > b[k+3]) b[k+3] = p[k]; } if (b[0] > c.b[3] || b[3] < c.b[0] || b[1] > c.b[4] || b[4] < c.b[1] || b[2] > c.b[5] || b[5] < c.b[2]) { N.push(P); continue; }
+    const out = []; let I = P; for (const q of c.L) { const [o, i] = split(I, q); if (o) out.push(o); I = i; if (!I) break; } if (!I) { N.push(P); continue; } hit = true; N.push(...out); cut?.push(I); } L = N; } return hit ? L : null;
+}
+class Rest { constructor(n, w, o) { this.n = n; this.w = w; this.o = o; this.far = 1e9; this.shade = true; } pick(k) { return k && !this.shade ? 0 : piece(0, this.n, 0); } }
+export class Cut {
+  /** q = quarter, slot = place of the house in the textures of the buildings (-1: the ground, with fences and garden walls); tag = name of the colliders that are cut */
+  constructor(g, q, slot, tag) { this.g = g; this.q = q; this.slot = slot; this.tag = tag; this.pieces = []; this.runs = []; this.mesh = []; this.solids = new Map(); this.group = new THREE.Group(); this.group.name = 'cut'; g.R.scene.add(this.group); }
+  bounds() { const b = [1e9,1e9,1e9,-1e9,-1e9,-1e9]; for (const c of this.pieces) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], c.b[k]); b[k+3] = Math.max(b[k+3], c.b[k+3]); } return b; }
+  /** the blocks this place is made of */
+  blocks() { const b = this.g.buildings, o = this.slot < 0 ? this.q.ground : this.q.built, P = this.slot < 0 ? { ground:this.g.ground.pools.ground } : b.pools, L = []; if (o) for (const k in P) if (o[k]) L.push([k, P[k], o[k]]); return L; }
+  *apply() {
+    const g = this.g, B = this.bounds(), job = this.job = (this.job || 0)+1, off = () => this.job !== job || this.dead; this.solid(); const made = []; for (const [k, pool, h] of this.blocks()) { const T = yield* this.read(pool, h, B); if (off()) return; if (T) made.push([k, pool, h, this.trim(k, pool, h, T, B)]); yield; if (off()) return; }
+    for (const o of this.mesh) this.lose(o); this.mesh = []; this.runs = []; for (const [k, pool, h, r] of made) if (r) { this.write(pool, h, r.runs, 1); this.runs.push([pool, h, r.runs]); if (r.n) this.show(k, pool, r); } this.done = true;
+  }
+  /** index and corners of all triangles in the squares that touch the box. What an earlier hole took out is there again */
+  *read(pool, h, B) {
+    const gl = pool.ctx, G = []; let n = 0; for (let g = 0; g < h.gs.length; g++) { const l = h.gl[g]*6, b = h.lb; if (b[l] > B[3] || b[l+3] < B[0] || b[l+1] > B[4] || b[l+4] < B[1] || b[l+2] > B[5] || b[l+5] < B[2]) continue; G.push([h.gs[g], h.gc[g], n]); n += h.gc[g]; } if (!n) return null;
+    const take = function* (list, src, out, ix) { const S = gl.createBuffer(), w = out.BYTES_PER_ELEMENT; if (ix) { gl.bindVertexArray(null); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, S); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null); pool.r.resetState(); } gl.bindBuffer(gl.COPY_WRITE_BUFFER, S); gl.bufferData(gl.COPY_WRITE_BUFFER, out.byteLength, gl.STREAM_READ); gl.bindBuffer(gl.COPY_READ_BUFFER, src); for (const [from, c, to] of list) gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, from*w, to*w, c*w); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null); gl.bindBuffer(gl.COPY_READ_BUFFER, null); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); for (let i = 0; i < 30 && gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED; i++) yield; gl.deleteSync(f); gl.bindBuffer(gl.COPY_READ_BUFFER, S); gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, out); gl.bindBuffer(gl.COPY_READ_BUFFER, null); gl.deleteBuffer(S); return out; };
+    const J = yield* take(G.map(([s, c, o]) => [s+h.i0, c, o]), pool.X, new Uint32Array(n), true); for (const [p, H, R] of this.runs) if (H === h) for (const [at, a] of R) for (const [s, c, o] of G) if (at < s+c && at+a.length > s) for (let i = 0; i < a.length; i++) { const k = at+i-s; if (k >= 0 && k < c) J[o+k] = a[i]; }
+    let v0 = 1e9, v1 = -1; for (let i = 0; i < n; i++) { if (J[i] < v0) v0 = J[i]; if (J[i] > v1) v1 = J[i]; } const A = {}; for (const k in pool.spec) { const [T, s] = pool.spec[k]; A[k] = yield* take([[v0*s, (v1-v0+1)*s, 0]], pool.B[k], new T((v1-v0+1)*s)); } return { J, A, G, v0 };
+  }
+  /** cuts them; answers with the corners of what is left and the places in the index that go dark */
+  trim(k, pool, h, T, B) {
+    const { J, A, G, v0 } = T, P = A.position, id = k === 'walls' ? 'aO' : k === 'ground' ? null : 'aLI', S = this.slot+(k === 'walls' ? 0 : 1), names = Object.keys(pool.spec), out = {}, runs = []; let n = 0; for (const a of names) out[a] = []; const p3 = v => [P[v*3], P[v*3+1], P[v*3+2]];
+    for (const [s, c, o] of G) { let run = null; for (let i = 0; i < c; i += 3) { const a = J[o+i]-v0, b = J[o+i+1]-v0, e = J[o+i+2]-v0; if (a === b && b === e || id && A[id][e*2+1] !== S) continue; const pa = p3(a), pb = p3(b), pe = p3(e); let far = false; for (let q = 0; q < 3; q++) if (Math.min(pa[q], pb[q], pe[q]) > B[q+3] || Math.max(pa[q], pb[q], pe[q]) < B[q]) { far = true; break; } if (far) continue;
+      const L = minus([[...pa, 0, 0], [...pb, 1, 0], [...pe, 0, 1]], this.pieces); if (!L) continue; if (run && run[0]+run[1].length === s+i) run[1].push(J[o+i], J[o+i+1], J[o+i+2]); else runs.push(run = [s+i, [J[o+i], J[o+i+1], J[o+i+2]]]);
+      for (const Q of L) for (let t = 1; t < Q.length-1; t++) for (const w of [Q[0], Q[t], Q[t+1]]) { n++; for (const nm of names) { const sz = pool.spec[nm][1], X = A[nm], f = FLAT.has(nm); for (let j = 0; j < sz; j++) out[nm].push(f ? X[e*sz+j] : nm === 'position' ? w[j] : X[a*sz+j]*(1-w[3]-w[4])+X[b*sz+j]*w[3]+X[e*sz+j]*w[4]); } } } }
+    return { out, runs, n };
+  }
+  /** on = 1: these triangles vanish (all corners in one place), 0: they are back */
+  write(pool, h, runs, on) { const gl = pool.ctx; if (!pool.blocks.includes(h) || !pool.X) return; gl.bindBuffer(gl.COPY_WRITE_BUFFER, pool.X); for (const [at, a] of runs) gl.bufferSubData(gl.COPY_WRITE_BUFFER, (h.i0+at)*4, on ? new Uint32Array(a.length).fill(a[0]) : Uint32Array.from(a)); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null); }
+  show(k, pool, r) {
+    const geo = new THREE.BufferGeometry(), I = r.n > 65535 ? new Uint32Array(r.n) : new Uint16Array(r.n); for (let i = 0; i < r.n; i++) I[i] = i; for (const nm in r.out) { const [T, s, nm1] = pool.spec[nm], b = new THREE.BufferAttribute(T.from(r.out[nm]), s, !!nm1); geo.setAttribute(nm, b); } geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.computeBoundingSphere();
+    const o = new THREE.Mesh(geo, pool.mesh.material); o.name = 'cut '+k; o.multi = new Rest(r.n, I.BYTES_PER_ELEMENT, o); o.multi.shade = pool.mesh.castShadow; o.matrixAutoUpdate = false; o.castShadow = pool.mesh.castShadow; o.receiveShadow = true; o.renderOrder = pool.mesh.renderOrder; if (pool.mesh.customDepthMaterial) o.customDepthMaterial = pool.mesh.customDepthMaterial; this.group.add(o); this.mesh.push(o);
+  }
+  lose(o) { this.group.remove(o); o.geometry.dispose(); }
+  // ------------------------------------------------------------------ colliders
+  /** the pieces of 64 m of the quarter that touch the box, cut anew from what they were at first; several holes of one quarter share them (q.cuts) */
+  solid() { const q = this.q, L = q.own?.solid; if (!L) return; (q.cuts ||= new Set()).add(this); const B = this.bounds(); L.forEach((c, i) => { if ((c.tag || undefined) !== this.tag) return; const b = c.box ? c.box : this.boxOf(c); if (meet(b, B) || this.solids.has(i)) { this.solids.set(i, 1); this.recut(L, i); } }); }
+  boxOf(c) { const P = c.vertices(), b = [1e9,1e9,1e9,-1e9,-1e9,-1e9]; for (let i = 0; i < P.length; i++) { const k = i%3; if (P[i] < b[k]) b[k] = P[i]; if (P[i] > b[k+3]) b[k+3] = P[i]; } return c.box = b; }
+  recut(L, i) {
+    const P0 = this.g.phys, c = L[i], O = (this.q.firm ||= new Map()).get(i) || this.q.firm.set(i, { P:c.vertices(), I:c.indices(), f:c.friction(), g:c.collisionGroups() }).get(i), C = [...this.q.cuts].filter(k => k.solids.has(i) && !k.dead).flatMap(k => k.pieces), V = [], J = [], old = c.box; const p3 = v => [O.P[v*3], O.P[v*3+1], O.P[v*3+2], 0, 0];
+    for (let t = 0; t < O.I.length; t += 3) { const T = [p3(O.I[t]), p3(O.I[t+1]), p3(O.I[t+2])], M = C.length ? minus(T, C) : null; for (const Q of M || [T]) { const o = V.length/3; for (const p of Q) V.push(p[0], p[1], p[2]); for (let k = 1; k < Q.length-1; k++) J.push(o, o+k, o+k+1); } }
+    P0.w.removeCollider(c, false); const n = L[i] = J.length ? P0.mesh(Float32Array.from(V), Uint32Array.from(J), { tag:this.tag, friction:O.f, groups:O.g }) : P0.box(0, -900, 0, .1, .1, .1); n.tag = this.tag; n.box = old;
+  }
+  /** everything is as it was; gone: the quarter has left, nothing there to repair */
+  free(gone) { this.dead = true; for (const o of this.mesh) this.lose(o); this.mesh = []; this.g.R.scene.remove(this.group); if (gone) return; for (const [pool, h, r] of this.runs) this.write(pool, h, r, 0); this.runs = []; const L = this.q.own?.solid; this.q.cuts?.delete(this); if (L) for (const i of this.solids.keys()) this.recut(L, i); this.solids.clear(); }
+}
