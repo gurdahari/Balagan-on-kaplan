@@ -65,7 +65,7 @@ class Gym extends Group {
 class Sun extends Group {
   constructor(S, d) {
     super(S, d); this.least = 1; this.cloth = []; const dusk = d.kind === 'dusk', T = [[.82,.22,.20],[.16,.42,.66],[.90,.72,.22],[.24,.55,.47],[.86,.84,.80],[.70,.34,.52]], [u0, v0] = d.uv; let v = v0-d.wide/2+R()*4, left = d.want, k = 0;
-    while (left > 0 && k++ < 30) { const n = Math.min(left, 1+(R() < .5)+(R() < .15)), u = u0+(hash(d.i, k, S.day)-.5)*(dusk ? 12 : 16); for (let i = 0; i < n; i++) { const [x, z] = place(u+(hash(k, i)-.5)*.5, v+i*1.15); if (S.blocked(x, z)) continue; const yaw = sea+(hash(k, i, 3)-.5)*.5, p = this.man(x, z, yaw); if (!p) continue; left--; this.pose(p, dusk); if (!dusk || hash(k, 9) < .4) this.cloth.push([x, z, yaw, T[Math.floor(hash(k, i, 5)*T.length)], S.floor(x, z)]); } v += 3+n*1.2+hash(k, 7)*4; if (v > v0+d.wide/2) { v = v0-d.wide/2+R()*6; } }
+    while (left > 0 && k++ < 30) { const n = Math.min(left, 1+(R() < .5)+(R() < .15)), u = u0+(hash(d.i, k, S.day)-.5)*(dusk ? 12 : 16); for (let i = 0; i < n; i++) { const [x, z] = place(u+(hash(k, i)-.5)*.5, v+i*1.15); if (S.floor(x, z) < -19.15 || S.blocked(x, z)) continue; const yaw = sea+(hash(k, i, 3)-.5)*.5, p = this.man(x, z, yaw); if (!p) continue; left--; this.pose(p, dusk); if (!dusk || hash(k, 9) < .4) this.cloth.push([x, z, yaw, T[Math.floor(hash(k, i, 5)*T.length)], S.floor(x, z)]); } v += 3+n*1.2+hash(k, 7)*4; if (v > v0+d.wide/2) { v = v0-d.wide/2+R()*6; } }
     // loungers of the blocks nearby, some of them taken
     if (!dusk && d.beds) for (const b of d.beds) { const p = this.man(b.x, b.z, b.yaw); if (!p) break; p.fixed = true; p.y = b.y; p.sh.bed = 1; p.act('lounge', { at:R()*3 }); p.sh.t = 1e9; }
   }

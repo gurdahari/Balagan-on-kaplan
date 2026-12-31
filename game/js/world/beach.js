@@ -16,16 +16,19 @@ const NB = [[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]];
 const edge = v => { let i = 1; while (i < EDGE.length-1 && EDGE[i][0] < v) i++; const a = EDGE[i-1], b = EDGE[i], t = Math.max(0, Math.min(1, (v-a[0])/(b[0]-a[0]))); return a[1]+(b[1]-a[1])*t; };
 const inside = (r, u, v) => { let c = false; for (let i = 0, j = r.length-1; i < r.length; j = i++) if ((r[i][1] > v) !== (r[j][1] > v) && u < (r[j][0]-r[i][0])*(v-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c = !c; return c; };
 const LAID = new Map(), DOOR = -1.5; // number of a restaurant -> its tables that dining.js lays; place of the door in the front of a kitchen
-/** everything that stands alone: kind -> [{ x, z, u, v, yaw, vv: shape, c: colour }]; share = how many of the loungers are out, 0..1 */
-export function layout(share = 1) {
+/** loungers, parasols and tables stand at least so high (metres of the ground in the game): the waves run up to 0.75 m above the sea at -20 */
+const DRY = -19.08;
+/** everything that stands alone: kind -> [{ x, z, u, v, yaw, vv: shape, c: colour }]; share = how many of the loungers are out, 0..1; T(x, z) = height of the ground: what would stand in the run-up of the waves moves inland or stays away */
+export function layout(share = 1, T = null) {
+  const wet = (u, v) => T && T(...at(u, v))+UP < DRY, dry = (u, v, step, most) => { let d = 0; while (d <= most && wet(u+d, v)) d += step; return d > most ? null : u+d; }, full = new Set();
   const L = {}; let n = 0; const put = (k, u, v, a = 0, q = 0, c) => { const [x, z] = at(u, v), t = { x, z, u, v, yaw:yawOf(a), vv:q, c, i:n++ }; (L[k] ||= []).push(t); return t; }, grid = (u, v, nu, nv, rot, su, f) => { const c = Math.cos(rot*DG), s = Math.sin(rot*DG); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = (i-(nu-1)/2)*su, b = (j-(nv-1)/2)*su; f(u+a*c-b*s, v+a*s+b*c, i, j); } };
-  for (const k in THINGS) for (const t of THINGS[k]) { put(k, t[0], t[1], t[2] || 0, k === 'flag' ? 0 : t[3] || 0); if (k === 'flag') put('cloth', t[0], t[1], 200, 0, [.90,.90,.88]).up = 8.9; }
+  for (const k in THINGS) for (const t of THINGS[k]) { const u = /sign|rack|hex|pile|swing|shower/.test(k) ? dry(t[0], t[1], 1, 14) : t[0]; if (u === null) continue; put(k, u, t[1], t[2] || 0, k === 'flag' ? 0 : t[3] || 0); if (k === 'flag') put('cloth', t[0], t[1], 200, 0, [.90,.90,.88]).up = 8.9; }
   // tables under the parasols: the nearest to the kitchen of their restaurant are laid and served (dining.js), at the others there is only the furniture
   const cand = KITCHENS.map(() => []), spot = (g, i, t, f) => { const k = KITCHENS.findIndex(q => q[g].includes(i)); if (k < 0) f(); else cand[k].push({ ...t, i:n++, f }); };
   TENTS.forEach(([u, v, nu, nv, rot, s, c], g) => grid(u, v, nu, nv, rot, s, (a, b) => { put('tent', a, b, -rot, 0, c); spot('t', g, { u:a, v:b, a:-rot, par:1, col:0 }, () => { put('table', a, b, -rot, 0, [.42,.30,.19]); for (const [e, f, w] of [[-.62,0,180],[.62,0,0],[0,.62,-90],[0,-.62,90]]) if (hash(n, 3) < .8) put('chair', a+e, b+f, w+hash(n, 4)*24-12, 0, [.62,.58,.50]); }); }));
-  SEATS.forEach(([u, v, nu, nv, s, c, stripe, w], g) => grid(u, v, nu, nv, hash(nu, nv)*8-4, s, (a, b) => { a += hash(n, 5)*.8-.4; b += hash(n, 6)*.8-.4; put('para', a, b, 0, stripe, c); const r = hash(n, 7)*60; spot('s', g, { u:a+.42, v:b, a:r, par:0, col:w }, () => { put('table', a+.35, b, r, 0, w); for (let k = 0; k < 3; k++) { const e = k*2.1+hash(n, 8); if (hash(n, 9) < .85) put('chair', a+.35+Math.cos(e)*.78, b+Math.sin(e)*.78, Math.atan2(-Math.sin(e), Math.cos(e))/DG, 0, w); } }); }));
+  SEATS.forEach(([u, v, nu, nv, s, c, stripe, w], g) => grid(u, v, nu, nv, hash(nu, nv)*8-4, s, (a, b) => { a += hash(n, 5)*.8-.4; b += hash(n, 6)*.8-.4; if (wet(a-.6, b)) return; put('para', a, b, 0, stripe, c); const r = hash(n, 7)*60; spot('s', g, { u:a+.42, v:b, a:r, par:0, col:w }, () => { put('table', a+.35, b, r, 0, w); for (let k = 0; k < 3; k++) { const e = k*2.1+hash(n, 8); if (hash(n, 9) < .85) put('chair', a+.35+Math.cos(e)*.78, b+Math.sin(e)*.78, Math.atan2(-Math.sin(e), Math.cos(e))/DG, 0, w); } }); }));
   KITCHENS.forEach((K, k) => { const [u, v] = K.at, C = cand[k].sort((a, b) => (a.u-u)**2+(a.v-v)**2-(b.u-u)**2-(b.v-v)**2); LAID.set(K.id, C.slice(0, K.n).map(t => { const [x, z] = at(t.u, t.v); return { x, z, yaw:yawOf(t.a), par:t.par, col:t.col, i:t.i }; })); for (const t of C.slice(K.n)) t.f(); });
-  for (const [u0, u1, v0, v1, du, dv, c, w] of BEDS) for (let u = u0, k = 0; u <= u1; u += du) for (let v = v0; v <= v1; v += dv, k++) { const s = share < 1 ? w*share*1.6 : 1; if (hash(k*7+Math.round(v0), 21) > s) continue; const e = (v-v0)/(v1-v0)*0; put('bed', u+e, v-.42, 0, 0); if (hash(k, 22) < .85) put('bed', u+e, v+.42, 0, 0); if (hash(k, 23) < .62) put('para', u-.55, v, 0, hash(k, 24) < .8 ? 0 : 2, c); }
+  for (const [u0, u1, v0, v1, du, dv, c, w] of BEDS) for (let u = u0, k = 0; u <= u1; u += du) for (let v = v0; v <= v1; v += dv, k++) { const s = share < 1 ? w*share*1.6 : 1; if (hash(k*7+Math.round(v0), 21) > s) continue; const e = dry(u-1, v, du, 18); if (e === null || full.has(e+'|'+v)) continue; full.add(e+'|'+v); const U = e+1; put('bed', U, v-.42, 0, 0); if (hash(k, 22) < .85) put('bed', U, v+.42, 0, 0); if (hash(k, 23) < .62) put('para', U-.55, v, 0, hash(k, 24) < .8 ? 0 : 2, c); }
   return L;
 }
 /** what is one mesh: decks with their fronts, tents, walks, rings, rails, nets, letters. T(x, z) = height of the ground */
@@ -89,7 +92,7 @@ export class Build {
 }
 /** the restaurants of the beach whose kitchen stands in a quarter, as houses for dining.js: { u, f, x, z, nx, nz, y, a, b, tables, floor(x, z) = one can walk here } */
 export function terraces(g, q) {
-  if (q.x0 > -1500 || q.x1 < -2400) return []; if (!LAID.size) layout(); const R = [], T = (x, z) => g.city.T(x, z);
+  if (q.x0 > -1500 || q.x1 < -2400) return []; const R = [], T = (x, z) => g.city.T(x, z); if (!LAID.size) layout(1, T);
   for (const K of KITCHENS) {
     const [u, v, a] = K.at, yaw = yawOf(a), c = Math.cos(yaw), s = Math.sin(yaw), [X, Z] = at(u, v), x = X+DOOR*c, z = Z-DOOR*s; if (x < q.x0 || x >= q.x1 || z < q.z0 || z >= q.z1) continue; const y0 = T(x+s*.5, z+c*.5);
     R.push({ u:{ id:K.id, kind:K.kind, he:K.he, en:K.en, open:true }, B:{ quarter:q }, f:{ W:0, L:1, S:[{ t:0, a:[x, z], ux:c, uz:-s, nx:s, nz:c, L:1 }] }, a:0, b:0, x, z, nx:s, nz:c, y:y0+UP, tables:LAID.get(K.id), floor:(x, z) => { const h = T(x, z), [U, V] = map2uv(x, -z); return h < y0+.6 && h > y0-1.9 && !DECKS.some(d => inside(d.r, U, V)); } });
@@ -113,7 +116,7 @@ export class Beach {
   share() { const y = this.g.year ?? this.g.missions?.year; return y === 2023 ? 1 : .8; }
   /** what belongs to which quarter; made once */
   index() {
-    if (this.by) return this.by; const M = this.by = new Map(), Q = this.g.quarters, of = (x, z) => { const k = Q.at(x, z)?.key; return k && (M.get(k) || M.set(k, { items:{}, jobs:[] }).get(k)); }, job = (u, v, f) => of(...at(u, v))?.jobs.push(f); const L = this.L = layout(this.share());
+    if (this.by) return this.by; const M = this.by = new Map(), Q = this.g.quarters, of = (x, z) => { const k = Q.at(x, z)?.key; return k && (M.get(k) || M.set(k, { items:{}, jobs:[] }).get(k)); }, job = (u, v, f) => of(...at(u, v))?.jobs.push(f); const L = this.L = layout(this.share(), (x, z) => this.g.city.T(x, z));
     for (const k in L) for (const t of L[k]) { const e = of(t.x, t.z); if (!e) continue; (e.items[k] ||= []).push(t); if (k === 'vpost') e.jobs.push(B => B.court(t)); else if (k === 'goal') e.jobs.push(B => B.goalnet(t)); else if (k === 'totem' || k === 'hut') e.jobs.push(B => B.letters(k, t)); }
     for (const d of DECKS) job(d.r[0][0], (d.r[0][1]+d.r[6][1])/2, B => B.deck(d)); for (const k of KITCHENS) job(k.at[0], k.at[1], B => B.kitchen(k)); for (const s of SAILS) job(s.p[0][0], s.p[0][1], B => B.sail(s)); for (const r of RINGS) job(r[0], r[1], B => B.ring(r)); job(FLOOR.u[1], (FLOOR.v[0]+FLOOR.v[1])/2, B => B.dance(FLOOR)); for (const [a, b] of WALK) for (let v = a; v < b; v += 30) job(edge(v)-2, v+15, B => B.walk([v, Math.min(b, v+30)])); for (const r of RAILS) for (let i = 1; i < r.length; i++) job((r[i-1][0]+r[i][0])/2, (r[i-1][1]+r[i][1])/2, B => B.rail([r[i-1], r[i]], undefined, true)); job(104, 44, B => B.stone(112.4, 44, 180, 'חוף ירושלים', 'Jerusalem Beach')); return M;
   }
