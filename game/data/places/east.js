@@ -61,8 +61,8 @@ export default {
   // Cocktail bar in the lobby of the hotel Berdichevsky: ground floor of dark grey steel with tall panes under sand-coloured plaster, narrow scalloped black awning, above it a steel beam with golden letters, barn lamps on arms. No sign of the bar itself is to be seen
   bellboy:{ he:['בלבוי'], en:['Bellboy'], src:['https://www.hotelbtlv.co.il/en/', 'https://www.hotelbtlv.co.il/en/bellboy-bar/', 'https://www.timeout.com/israel/bars/bellboy'], seen:'2026-12-31', sure:'photo', w:3.9,
     skin:['metal', '#33363a'],
-    open:[ { t:'window', x:-.98, w:1.7, y:.42, h:2.0, frame:'#26282b' }, { t:'door', x:.92, w:1.62, h:2.42, frame:'#26282b', leaf:'glass', double:1 } ],
-    sign:{ t:'letters', x:0, y:2.86, w:3.7, h:.36, board:'#2c2e31', ink:'#e0b545', text:'HOTEL BERDICHEVSKY' }, awning:{ t:'drop', x:0, w:3.86, y:2.80, d:.7, c:'#1c1d1f' }, lamps:[ ['goose', -1.55, 2.46], ['goose', 1.75, 2.46] ],
+    open:[ { t:'window', x:-.98, w:1.7, y:.42, h:1.90, frame:'#26282b' }, { t:'door', x:.92, w:1.62, h:2.32, frame:'#26282b', leaf:'glass', double:1 } ],
+    sign:{ t:'letters', x:0, y:2.50, w:3.7, h:.36, board:'#2c2e31', ink:'#e0b545', text:'HOTEL BERDICHEVSKY' }, awning:{ t:'drop', x:0, w:3.86, y:2.46, d:.6, c:'#1c1d1f' }, lamps:[ ['goose', -1.55, 2.30], ['goose', 1.75, 2.30] ],
     in:{ floor:['wood', '#5a3a22'], wall:'#3a2b22', counter:'wood', light:'warm', what:['bar of carved dark wood with a marble top', 'row of bare bulbs', 'round stools with green velvet', 'gold-green pressed ceiling', 'old telephone, brass still and jars', 'oil paintings and heavy curtains'] } },
   butler:{ he:['באטלר'], en:['Butler'], src:['https://www.hotelbtlv.co.il/en/', 'https://www.timeout.com/israel/bars/bellboy'], seen:'2026-12-31', sure:'text', w:3.9,
     skin:['metal', '#33363a'],
